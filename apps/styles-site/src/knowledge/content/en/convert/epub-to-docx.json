@@ -94,46 +94,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "What is the difference between Save As DOCX and Edit as a document?",
-      "a": "Both make the same Word document. Save As writes it to a file; **Edit as a document** opens it at once in a new tab of the Document app, unsaved, so you choose where to save it later.",
-      "src": [
-        "packages/ebook/src/open.svelte.ts",
-        "docs/spec/viewers.md › E-book"
-      ]
-    },
-    {
-      "q": "Can I turn the edited document back into an EPUB?",
-      "a": "Yes. In the Document app choose File › Export › **EPUB (.epub)**. Chapters split at Heading 1, the contents list Heading 1 and 2, and an image before any text becomes the cover.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Docs and Markdown export to EPUB",
-        "packages/docs-core/src/i18n/app/en.ts appExportEpub",
-        "packages/ebook/tests/html-epub.test.ts the first picture before any text is the cover; chapters split at Heading 1"
-      ]
-    },
-    {
-      "q": "Can I convert a comic (CBZ) to Word?",
-      "a": "No. A comic is only images, so the E-book app offers PDF, EPUB and AZW3 for it, not DOCX.",
-      "src": [
-        "packages/ebook/src/convert/index.ts bookConverters comic"
-      ]
-    },
-    {
-      "q": "Does it convert EPUB books with DRM?",
-      "a": "No. Protected books are refused when you open them, with the message \"This book is protected (DRM) and cannot be opened\".",
-      "src": [
-        "packages/ebook/src/drm.ts refusal",
-        "packages/ebook/src/locales/en.ts protectedBook"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/epub-to-pdf",
     "convert/epub-to-azw3",

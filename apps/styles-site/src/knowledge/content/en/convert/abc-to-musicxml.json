@@ -127,40 +127,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why are the flats written as sharps?",
-      "a": "The app stores pitches as keys on a keyboard and the MusicXML export writes every black key as a sharp. Most notation programs have a respell command that fixes this in one step.",
-      "src": [
-        "packages/music-core/src/interchange/musicxml-export.ts pitchXml"
-      ]
-    },
-    {
-      "q": "What happens to the part order `P:AABB`?",
-      "a": "MusicXML has no field for named parts in a play order, so the parts are written out in that order: A, A again, then B twice. Repeat signs inside a part are kept as repeat signs.",
-      "src": [
-        "packages/music-core/src/interchange/musicxml-export.ts section/form",
-        "docs/spec/music.md › ABC"
-      ]
-    },
-    {
-      "q": "My file is a tunebook with many tunes. How do I convert them all?",
-      "a": "The app opens the first tune only. Put each tune in a file of its own and convert them one by one.",
-      "src": [
-        "docs/spec/music.md › Editor wiring"
-      ]
-    },
-    {
-      "q": "Can I convert the MusicXML back to ABC?",
-      "a": "Yes, see [MusicXML to ABC](convert/musicxml-to-abc). The notes come back the same.",
-      "src": [
-        "docs/spec/music.md › ABC"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/musicxml-to-abc",
     "convert/abc-to-pdf",

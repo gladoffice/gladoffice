@@ -138,40 +138,6 @@
       "apps/docs/src/web/save-as.ts macroFormats"
     ]
   },
-  "faq": [
-    {
-      "q": "Is it safe to open a DOCM file in GladOffice?",
-      "a": "GladOffice never runs the macros, so opening the file runs no code from it. The macros stay in the file, though, so take care if you later open it in Word.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "How do I remove the macros from a DOCM file?",
-      "a": "Open it in the [Document app](apps/doc), choose File › Save As… and pick Word Document (.docx). The copy has no macros.",
-      "src": [
-        "apps/docs/src/web/save-as.ts repackage",
-        "apps/web/src/i18n/en.ts saveFormat_docx"
-      ]
-    },
-    {
-      "q": "Can I run or edit the macros?",
-      "a": "No. GladOffice keeps the macro project as it is but has no VBA editor and never runs macros. Use Word for that.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "Does editing the document damage its macros?",
-      "a": "No. When you save as DOCM, the macro project and its relationships are written back as they were.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/docx",
     "formats/dotx",

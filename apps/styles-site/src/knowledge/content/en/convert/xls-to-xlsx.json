@@ -102,41 +102,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I have to convert XLS to edit it?",
-      "a": "No. The Spreadsheet app edits `.xls` files and Save writes them back as `.xls`. Convert only when you want the newer format.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
-    },
-    {
-      "q": "Why does the first XLS file take longer?",
-      "a": "It downloads the converter, about 35 MB. Later files use the stored copy and open faster, offline too.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use"
-      ]
-    },
-    {
-      "q": "Will the file open in current Excel after conversion?",
-      "a": "Yes. Every saved workbook goes through a compatibility check that fixes what Excel would refuse or repair.",
-      "src": [
-        "docs/spec/editors.md › Sheets chrome › Saving",
-        "docs/spec/architecture.md › Office compatibility on save"
-      ]
-    },
-    {
-      "q": "Does the converter need an internet connection?",
-      "a": "Only for its first download. After that the browser keeps it and conversions work offline. With the full offline install it is downloaded in advance.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use",
-        "docs/spec/shell.md › Install"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/xls-to-csv",
     "convert/xlsx-to-xls",

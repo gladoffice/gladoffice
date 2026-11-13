@@ -118,43 +118,6 @@
       "general: ICO, PNG and SVG icon use, MDN and Microsoft documentation"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I convert an ICO to PNG?",
-      "a": "Open the ICO in the Image app, choose File › Save As and pick **PNG Image (.png)**. You get a PNG with its transparency. See [ICO to PNG](convert/ico-to-png).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_png",
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "My ICO has several sizes. Which one opens?",
-      "a": "One of them: the one your browser's decoder chooses. The other sizes are not opened.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode createImageBitmap"
-      ]
-    },
-    {
-      "q": "Can I make a favicon with the Image app?",
-      "a": "Yes. Open or draw a square image and choose File › Save As with **Windows Icon (.ico)**. The icon holds the sizes 16, 32, 48 and 256 px. See [PNG to ICO](convert/png-to-ico).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_ico",
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
-        "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
-      ]
-    },
-    {
-      "q": "Can I edit an icon pixel by pixel?",
-      "a": "Yes. Zoom in up to 3200 %. Past 200 % the Image app draws each pixel as a sharp square, so you can see exactly what you paint.",
-      "src": [
-        "docs/spec/picture-editor.md › Document Zoom and pan"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/png",
     "formats/bmp",

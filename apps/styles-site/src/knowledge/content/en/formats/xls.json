@@ -149,42 +149,6 @@
       "general: Excel specifications and limits, Microsoft documentation"
     ]
   },
-  "faq": [
-    {
-      "q": "Should I convert XLS to XLSX?",
-      "a": "If nobody needs the old format, yes: XLSX holds larger sheets and newer features, and more programs read it well. Choose File › Save As… and pick Excel Workbook (.xlsx). See [XLS to XLSX](convert/xls-to-xlsx).",
-      "src": [
-        "general: Excel file formats, Microsoft documentation",
-        "apps/web/src/i18n/en.ts saveFormat_xlsx"
-      ]
-    },
-    {
-      "q": "Why does an XLS file take longer to open the first time?",
-      "a": "The first `.xls` file downloads the document converter, about 35 MB. After that it comes from your browser's storage, offline too.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use",
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
-    },
-    {
-      "q": "Can I save a workbook as XLS for an old program?",
-      "a": "Yes. Choose File › Save As… and pick Excel 97–2003 Workbook (.xls). The choice appears where the document converter can write the format. See [XLSX to XLS](convert/xlsx-to-xls).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_xls",
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
-    },
-    {
-      "q": "Do macros in an XLS file run?",
-      "a": "No. GladOffice never runs macros.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Formats and output"
-      ]
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "formats/xlsx",
     "formats/xlsb",

@@ -127,39 +127,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why does my new presentation save as .glad and not .pptx?",
-      "a": "A new deck saves as `.glad`, which keeps everything the editor can do. Export writes PowerPoint whenever you need it. A deck opened from a PPTX saves as PPTX.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
-      ]
-    },
-    {
-      "q": "Can I start a new deck as PPTX instead?",
-      "a": "Yes. The address `gladoffice.com/new/pptx` starts a new deck whose first save is a `.pptx`.",
-      "src": [
-        "docs/spec/shell.md › New links (Format aliases choose the first save)"
-      ]
-    },
-    {
-      "q": "Will the deck look the same in PowerPoint?",
-      "a": "Close to it, with the losses listed above. Fonts are not embedded, so use fonts the other computer has, or expect PowerPoint to substitute them.",
-      "src": [
-        "docs/spec/pptx-mapping.md › Lossy on export"
-      ]
-    },
-    {
-      "q": "Are speaker notes exported?",
-      "a": "Yes. Each slide's notes go into the PPTX notes.",
-      "src": [
-        "docs/spec/editors.md › Presentation › PPTX export"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/ppsx-to-pptx",
     "convert/pptx-to-pdf",

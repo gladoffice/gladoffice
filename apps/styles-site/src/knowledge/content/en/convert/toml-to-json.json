@@ -117,43 +117,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I convert pyproject.toml or Cargo.toml to JSON?",
-      "a": "Yes. Any valid TOML file converts. Open it in the Code & Text app and save it as JSON.",
-      "src": [
-        "apps/code/src/save-formats.ts targets toml",
-        "apps/code/src/convert/data.ts"
-      ]
-    },
-    {
-      "q": "Why did my date become a string?",
-      "a": "JSON has no date type. The date is written as ISO 8601 text, which most programs can read back as a date.",
-      "src": [
-        "apps/code/src/convert/data.ts write json (checked)",
-        "general: JSON value types, RFC 8259"
-      ]
-    },
-    {
-      "q": "What happens if my TOML has an error?",
-      "a": "Nothing is written. The status line reads `Not saved as JSON:` with the parser's message, which names the line and column.",
-      "src": [
-        "apps/code/src/strings.ts convertFailed",
-        "apps/code/src/convert/data.ts read"
-      ]
-    },
-    {
-      "q": "Can I convert the JSON back to TOML?",
-      "a": "Yes, see [JSON to TOML](convert/json-to-toml). Comments do not come back, and dates come back as quoted strings.",
-      "src": [
-        "apps/code/src/save-formats.ts targets json",
-        "apps/code/src/convert/data.ts (checked)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/json-to-toml",
     "convert/yaml-to-toml",

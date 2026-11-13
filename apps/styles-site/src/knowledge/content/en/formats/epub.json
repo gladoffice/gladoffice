@@ -136,15 +136,8 @@
   },
   "faq": [
     {
-      "q": "Is EPUB better than PDF?",
-      "a": "For reading on a phone or e-reader, usually yes: EPUB text reflows to fit the screen and you choose the font size. PDF fixes every line to a page, which is better for printing, forms and anything whose layout must not move.",
-      "src": [
-        "general: EPUB and PDF specifications"
-      ]
-    },
-    {
       "q": "Can a Kindle read EPUB?",
-      "a": "Not when the file is copied over a USB cable: Kindle devices read AZW3 and MOBI that way. Amazon's Send to Kindle service accepts EPUB and converts it on Amazon's servers. To keep the book off any server, convert it to AZW3 in GladOffice and copy that.",
+      "a": "Not when the file is copied over a USB cable: Kindle devices read AZW3 and MOBI that way. Amazon's Send to Kindle service accepts EPUB and converts it on Amazon's servers.",
       "src": [
         "docs/spec/viewers.md › E-book",
         "general: Send to Kindle, Amazon's help pages"
@@ -171,14 +164,6 @@
       "src": [
         "docs/spec/viewers.md › E-book",
         "packages/ebook/src/locales/en.ts"
-      ]
-    },
-    {
-      "q": "How do I edit an EPUB?",
-      "a": "In GladOffice, open the book in the [E-book app](apps/ebook) and choose **Edit as a document**. It becomes a Word document in the Document app; edit it and export it as EPUB again.",
-      "src": [
-        "packages/ebook/src/locales/en.ts editAsDocument",
-        "apps/docs/src/renderer/file-actions.ts exportEpub"
       ]
     }
   ],

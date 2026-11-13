@@ -111,42 +111,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How much smaller is the FLAC?",
-      "a": "Usually about half the size of the WAV. Quiet speech and silence compress more, loud and noisy music less.",
-      "src": [
-        "general: FLAC compression ratios, Xiph.Org"
-      ]
-    },
-    {
-      "q": "Is anything lost?",
-      "a": "No sound is lost from a 16-bit or 24-bit WAV. Only tags in the WAV are not copied.",
-      "src": [
-        "packages/audio-core/src/flac.ts encodeFlacFile",
-        "packages/music-core/src/flac.ts encodeFlac",
-        "packages/music-core/src/flac.ts STREAMINFO is the only metadata block"
-      ]
-    },
-    {
-      "q": "Can I get the WAV back later?",
-      "a": "Yes. Open the FLAC and save it as WAV with the same bit depth; see [FLAC to WAV](convert/flac-to-wav).",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav",
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
-      ]
-    },
-    {
-      "q": "Does the FLAC play everywhere?",
-      "a": "It plays in most music players and current browsers. Some older devices and car stereos need MP3 instead.",
-      "src": [
-        "general: FLAC player support"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/flac-to-wav",
     "convert/wav-to-mp3",

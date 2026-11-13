@@ -150,43 +150,6 @@
       "general: YAML 1.2.2; RFC 8259; TOML v1.0.0; INI file conventions"
     ]
   },
-  "faq": [
-    {
-      "q": "What is the difference between .yaml and .yml?",
-      "a": "None; both are YAML. GladOffice opens both and keeps the extension the file has when you save it.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code",
-        "apps/code/src/save-formats.ts convertibleFormat"
-      ]
-    },
-    {
-      "q": "How do I convert YAML to JSON?",
-      "a": "Open the file in Code & Text, choose File › Save As… and pick JSON. The JSON is indented by two spaces. See [YAML to JSON](convert/yaml-to-json).",
-      "src": [
-        "docs/spec/conversions.md §5",
-        "apps/code/src/convert/data.ts write json"
-      ]
-    },
-    {
-      "q": "Why does my YAML file not convert?",
-      "a": "Usually the indentation is uneven or a tab is used to indent. The status line shows the parser's message and the line, and no file is written.",
-      "src": [
-        "docs/spec/conversions.md §5",
-        "general: YAML 1.2.2 specification, indentation"
-      ]
-    },
-    {
-      "q": "Does Code & Text check my YAML while I type?",
-      "a": "No. It highlights the syntax but does not validate it; the file is only parsed when you save it in another format.",
-      "src": [
-        "apps/code/src/languages.ts yaml",
-        "apps/code/src/convert/data.ts"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/json",
     "formats/toml",

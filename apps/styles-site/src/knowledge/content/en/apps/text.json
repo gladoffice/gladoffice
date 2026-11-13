@@ -74,6 +74,17 @@
       ]
     },
     {
+      "glyph": "shield-check",
+      "title": "Safe previews",
+      "text": "Scripts in a previewed HTML or Markdown file don't run, and nothing loads from other sites; a note says what was left out. Export as Word and printing follow the same rule.",
+      "src": [
+        "docs/spec/editors.md › Code & Text › Remote content",
+        "apps/code/src/inert-html.ts",
+        "apps/code/src/strings.ts remoteNotLoaded",
+        "apps/code/tests/chrome.test.ts the preview frame never runs script"
+      ]
+    },
+    {
       "glyph": "sigma",
       "title": "Formulas and diagrams in Markdown",
       "text": "`$…$` and `$$…$$` formulas render with KaTeX. ` ```mermaid ` blocks render as diagrams and ` ```wavedrom ` blocks as timing diagrams; a block that does not parse shows its error.",
@@ -212,72 +223,6 @@
           ]
         }
       ]
-    }
-  ],
-  "privacy": {
-    "h2": "Previews that load nothing",
-    "text": "Your file is read and saved on your device. Before an HTML or Markdown preview is shown, scripts, frames, forms and every address on another site are removed, and the preview runs in a sandbox with scripts turned off. A line above the preview tells you when something was left out. Export as Word and printing follow the same rule.",
-    "src": [
-      "docs/spec/editors.md › Code & Text › Remote content",
-      "apps/code/src/inert-html.ts",
-      "apps/code/src/strings.ts remoteNotLoaded"
-    ]
-  },
-  "faq": [
-    {
-      "q": "How do I turn a Markdown file into a Word document?",
-      "a": "Open the `.md` file and choose File › Export as Word…. Headings, lists, tables, formulas and Mermaid diagrams come across. See [Markdown to Word](convert/md-to-docx).",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word",
-        "apps/code/src/strings.ts exportWord"
-      ]
-    },
-    {
-      "q": "Can I make a PDF from Markdown or HTML?",
-      "a": "Yes. File › Print prints the rendered preview, and your browser's print dialog can save it as PDF. You can also add Markdown and HTML files to a PDF in the [PDF app](apps/pdf). See [Markdown to PDF](convert/md-to-pdf).",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Print",
-        "docs/spec/editors.md › PDF ribbon and adding pages",
-        "apps/pdf/src/app/add-files/model.ts markdown, html"
-      ]
-    },
-    {
-      "q": "Does the HTML preview run the page's scripts?",
-      "a": "No. Scripts are removed and the preview frame cannot run any. Links in the preview do not open, and images or styles from other sites are not loaded.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Remote content",
-        "apps/code/tests/chrome.test.ts the preview frame never runs script"
-      ]
-    },
-    {
-      "q": "My file shows strange characters. What can I do?",
-      "a": "Click the encoding in the status bar and choose Reopen with encoding, for example GBK or Shift-JIS. When you save, the file is written as UTF-8 unless you choose its old encoding under Save with encoding.",
-      "src": [
-        "docs/spec/conversions.md §1",
-        "apps/code/src/strings.ts reopenWithEncoding, saveWithEncoding"
-      ]
-    },
-    {
-      "q": "Can I edit Markdown without seeing the syntax?",
-      "a": "Yes. Choose File › Open with › Document. The [Document app](apps/doc) shows the file as a formatted document and saves it back as Markdown.",
-      "src": [
-        "apps/web/src/file-kind.ts markdownEditors",
-        "docs/spec/editors.md › Code & Text › Editor choice"
-      ]
-    },
-    {
-      "q": "Which files can Code & Text open?",
-      "a": "Markdown, plain text, HTML, SVG, CSS, JavaScript, TypeScript, JSON, XML, YAML, TOML, Python, SQL, LaTeX, subtitles and many programming languages. Any other file whose bytes are text opens too.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code",
-        "apps/web/src/file-kind.ts kindForFile"
-      ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

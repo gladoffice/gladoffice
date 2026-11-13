@@ -88,46 +88,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why does Save As offer OTF instead of TTF?",
-      "a": "The font inside the WOFF2 has CFF outlines. Its natural file is an OTF, which installs like a TTF on Windows, macOS and Linux. GladOffice does not convert CFF outlines to TrueType.",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts info.cff",
-        "general: operating system support for OpenType CFF fonts"
-      ]
-    },
-    {
-      "q": "Why does my WOFF2 say the font is damaged?",
-      "a": "The file may use the optional `hmtx` transform or hold a font collection, which GladOffice's decoder does not read, or it may really be damaged.",
-      "src": [
-        "packages/fonts/src/woff2.ts",
-        "packages/viewer-font/src/locales/en.ts corrupt"
-      ]
-    },
-    {
-      "q": "Am I allowed to install a web font?",
-      "a": "That depends on the font's licence. Many open-source fonts allow it; some commercial web font licences do not. The Font app shows the licence text on the Info view.",
-      "src": [
-        "general: font licensing",
-        "packages/viewer-font/src/FontView.svelte vf-license"
-      ]
-    },
-    {
-      "q": "Does it work with variable WOFF2 fonts?",
-      "a": "Yes. The variation tables are kept, and the saved TTF is still a variable font.",
-      "src": [
-        "packages/fonts/src/woff2.ts",
-        "packages/viewer-font/src/sfnt.ts axesOf"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/woff-to-ttf",
     "convert/ttf-to-woff2",

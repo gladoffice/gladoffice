@@ -107,22 +107,11 @@
       ]
     },
     {
-      "q": "Why are my dates text after opening the TSV?",
-      "a": "The app turns only plain numbers into numbers. Dates keep the exact form they had in the file, so nothing is misread as a different day or month.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
-    },
-    {
       "q": "Can I add the TSV to a workbook I already have?",
       "a": "Yes. Open the workbook, select a cell and choose Data › From Text/CSV. It imports up to 50,000 cells.",
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appFromTextCsv appFromTextCsvTitle appCsvTooLarge"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

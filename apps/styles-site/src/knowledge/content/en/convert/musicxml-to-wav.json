@@ -122,14 +122,6 @@
       ]
     },
     {
-      "q": "Is there a smaller lossless format?",
-      "a": "Yes. File › Export › FLAC (lossless)… writes 24-bit FLAC that decodes to exactly the same samples as the 24-bit WAV.",
-      "src": [
-        "docs/spec/music.md › FLAC",
-        "apps/music/src/strings.ts exportFlac"
-      ]
-    },
-    {
       "q": "Does a soloed part still have the others' reverb?",
       "a": "No. With any track soloed only soloed tracks play, and each track sends its own sound to the reverb.",
       "src": [
@@ -143,9 +135,6 @@
         "docs/spec/music.md › Metronome in the transport",
         "apps/music/src/mount.svelte.ts exportAs"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -107,42 +107,6 @@
       "general: PowerPoint file types, Microsoft documentation"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I edit a PPSX file?",
-      "a": "Open it in the Presentation app. It opens in the editor, not as a show, and saves back as a PPSX.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Save as type",
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
-    },
-    {
-      "q": "How do I change a PPSX into a PPTX?",
-      "a": "Open it and choose File › Export design › PowerPoint. See [PPSX to PPTX](convert/ppsx-to-pptx).",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte pptx"
-      ]
-    },
-    {
-      "q": "Can I rename a .ppsx to .pptx?",
-      "a": "In PowerPoint that usually works, because the contents are the same. GladOffice never renames to convert: a saved file always keeps the extension of its format.",
-      "src": [
-        "general: PowerPoint Show file type, Microsoft documentation",
-        "docs/spec/shell.md › Saving (Renaming is not converting)"
-      ]
-    },
-    {
-      "q": "Does GladOffice play a PPSX as a show?",
-      "a": "Press Present. You get the full-screen show, or the presenter view with your notes and the next slide.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Slides layout",
-        "packages/artboard/src/i18n/en.ts Present 'Presenter view'"
-      ]
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "formats/pptx",
     "formats/pptm",

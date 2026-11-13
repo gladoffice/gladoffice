@@ -98,43 +98,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is it safe to open a .py file in GladOffice?",
-      "a": "Yes. Code & Text shows the code as text and never runs it. Running it is a separate step you take with Python.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Editor",
-        "apps/code/src/CodeEditor.svelte"
-      ]
-    },
-    {
-      "q": "Can I run Python in GladOffice?",
-      "a": "No. Code & Text edits and highlights Python, and the Notebook app shows a notebook's saved outputs, but neither runs code.",
-      "src": [
-        "apps/code/src/CodeEditor.svelte",
-        "docs/spec/viewers.md › Notebook"
-      ]
-    },
-    {
-      "q": "How do I turn a Jupyter notebook into a .py file?",
-      "a": "Open the `.ipynb` file in the Notebook app and choose File › Save As… › Python Script (.py). Markdown cells become comments.",
-      "src": [
-        "docs/spec/viewers.md › Notebook",
-        "apps/web/src/i18n/en.ts saveFormat_py"
-      ]
-    },
-    {
-      "q": "Why does my Python code break after editing?",
-      "a": "Python groups code by indentation. Mixing tabs and spaces, or changing how far a line is indented, changes what the code means. Keep Wrap lines off to see each line as it is.",
-      "src": [
-        "general: The Python Language Reference, Indentation",
-        "apps/code/src/strings.ts wrap"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/ipynb",
     "formats/toml",

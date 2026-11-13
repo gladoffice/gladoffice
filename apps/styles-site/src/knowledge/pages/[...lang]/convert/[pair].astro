@@ -71,7 +71,7 @@ const label = conversionName(page.key, lang)
       lang,
       steps: data.steps.map((st) => ({ name: st.title, text: plainText(st.text) })),
     }),
-    faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) }))),
+    ...(faq.length ? [faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) })))] : []),
   ]}
   bodyClass="t-convert"
   bodyStyle={convertTheme(a, b)}
@@ -163,7 +163,7 @@ const label = conversionName(page.key, lang)
     </div>
   </section>
 
-  <Faq heading={s.questions} items={faq} />
+  {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
   <Related heading={s.relatedConversions} cards={related} />
   <Related heading={s.seeAlso} cards={seeAlso} id="see-h" />
   <EndCall art={pair(a, b, 56)} heading={s.endConvert} text={s.endConvertText} button={button} />

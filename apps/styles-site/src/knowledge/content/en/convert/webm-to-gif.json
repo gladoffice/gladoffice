@@ -104,43 +104,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why does my GIF have a black background?",
-      "a": "The WebM had transparent areas. The GIF is written without a transparent colour, so those areas get a solid colour.",
-      "src": [
-        "packages/viewer-video/src/gif.ts writeFrame options",
-        "packages/viewer-video/src/encode.ts gifOf getImageData"
-      ]
-    },
-    {
-      "q": "My recording shows no length. Will the GIF work?",
-      "a": "Yes. The Video app works out the length of the WebM when it opens it, before you mark the part.",
-      "src": [
-        "packages/viewer-video/src/viewer.svelte.ts loaded"
-      ]
-    },
-    {
-      "q": "Can I choose the frame rate?",
-      "a": "No. The GIF is always taken at 15 frames a second, and frames that do not change are merged into one longer frame.",
-      "src": [
-        "packages/viewer-video/src/gif.ts GIF_MAX_FPS, same"
-      ]
-    },
-    {
-      "q": "Does it work in every browser?",
-      "a": "Yes, in every browser that plays the WebM. Animated GIF needs no video encoder from the browser, so it is always in Save As.",
-      "src": [
-        "packages/viewer-video/src/formats.ts videoFormats gif always"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "account"
-    }
-  ],
   "related": [
     "convert/mp4-to-gif",
     "convert/mov-to-gif",

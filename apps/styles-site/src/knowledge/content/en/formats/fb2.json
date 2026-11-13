@@ -133,45 +133,6 @@
       "general: FictionBook 2.0 schema; EPUB 3, W3C; KF8, MobileRead wiki"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open an FB2 file?",
-      "a": "Open it in the [E-book app](apps/ebook) in your browser. It works on Windows, macOS and Linux without installing a reader.",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
-    },
-    {
-      "q": "How do I read an FB2 book on a Kindle?",
-      "a": "Convert it: open the FB2 and choose File › Save As › Kindle E-book (.azw3), then copy the file to the Kindle by cable. See [FB2 to EPUB](convert/fb2-to-epub) for other readers.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As › AZW3"
-      ]
-    },
-    {
-      "q": "My FB2 is inside a ZIP. What do I do?",
-      "a": "GladOffice opens `.fb2` files, not `.fb2.zip` or `.fbz`. Open a `.fb2.zip` in the [Archive app](apps/archive) and double-click the `.fb2` inside; it opens in the E-book app. A `.fbz` is a ZIP too: rename a copy to end in `.zip` first.",
-      "src": [
-        "apps/web/src/file-kind.ts ebook, archive",
-        "docs/spec/viewers.md › Archive"
-      ]
-    },
-    {
-      "q": "Why is the Cyrillic text garbled in other programs?",
-      "a": "Older FB2 files use a Cyrillic code page such as windows-1251 and say so in their first line. A program that ignores it shows wrong letters. GladOffice reads the declared code page, and the EPUB it saves is UTF-8.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/fb2.js encoding",
-        "general: XML encoding declaration",
-        "packages/ebook/src/book.ts xhtmlDocument"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "formats/epub",
     "formats/mobi",

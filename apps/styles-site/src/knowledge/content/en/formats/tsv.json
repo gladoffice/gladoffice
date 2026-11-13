@@ -141,40 +141,6 @@
       "general: RFC 4180; IANA text/tab-separated-values"
     ]
   },
-  "faq": [
-    {
-      "q": "What is the difference between TSV and CSV?",
-      "a": "Only the delimiter: TSV uses a tab, CSV a comma. TSV is easier when your data contains commas. See [TSV to CSV](convert/tsv-to-csv) and [CSV to TSV](convert/csv-to-tsv).",
-      "src": [
-        "general: RFC 4180; IANA text/tab-separated-values"
-      ]
-    },
-    {
-      "q": "My TSV file has a .txt extension. Can I open it as a table?",
-      "a": "Rename it to end in `.tsv` and open it again. A `.txt` file opens in [Code & Text](apps/text) as plain text.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
-    },
-    {
-      "q": "Does Save keep my file as TSV?",
-      "a": "Yes. Save writes TSV again, with tabs between the fields. When the sheet has formulas or formatting, the app first asks whether to keep TSV, which keeps only values, or save as `.xlsx`.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
-      ]
-    },
-    {
-      "q": "Can I turn a TSV file into an Excel workbook?",
-      "a": "Yes. Open it, choose File › Save As… and pick Excel Workbook (.xlsx). See [TSV to XLSX](convert/tsv-to-xlsx).",
-      "src": [
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
-        "apps/web/src/i18n/en.ts saveFormat_xlsx"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/csv",
     "formats/xlsx",

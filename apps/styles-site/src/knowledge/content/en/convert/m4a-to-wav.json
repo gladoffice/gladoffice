@@ -105,45 +105,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does M4A to WAV improve the quality?",
-      "a": "No. The WAV holds the decoded sound without further loss, but it cannot restore what AAC left out.",
-      "src": [
-        "general: lossy compression is not reversible"
-      ]
-    },
-    {
-      "q": "Which bit depth should I pick?",
-      "a": "For AAC sound, 16-bit is enough. For a 24-bit Apple Lossless file, pick 24-bit.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24",
-        "general: bit depth and dynamic range"
-      ]
-    },
-    {
-      "q": "Can I convert M4A in Firefox?",
-      "a": "Yes. Converting from M4A only needs the browser to decode it, which current browsers do for AAC. Only saving as M4A needs an AAC encoder, which Firefox lacks.",
-      "src": [
-        "apps/audio/src/decode.ts decodeAudio",
-        "apps/audio/src/locales/en.ts cannotDecode",
-        "apps/audio/src/formats.ts availableFormats",
-        "docs/spec/music.md › M4A (AAC)",
-        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes",
-        "general: AAC decoding in browsers, MDN media codec guide"
-      ]
-    },
-    {
-      "q": "Are the tags kept?",
-      "a": "No. The WAV holds only the sound.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav 44-byte header"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/m4a-to-mp3",
     "convert/wav-to-m4a",

@@ -118,45 +118,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does converting MOV to MP4 lose quality?",
-      "a": "Not when you save the whole video: the image and sound are copied into the MP4 as they are. A part that starts between key frames, or a save in a browser without WebCodecs, is re-encoded and loses a little quality.",
-      "src": [
-        "packages/viewer-video/src/encode.ts convert, record",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode"
-      ]
-    },
-    {
-      "q": "Why is MP4 not in the Save As list?",
-      "a": "Your browser has no H.264 encoder the page can use. The Video app checks this when the video opens and lists only what it can write. Try another browser, or save as WebM.",
-      "src": [
-        "packages/viewer-video/src/formats.ts videoFormats",
-        "packages/viewer-video/tests/formats.test.ts Save As lists only the formats this browser encodes"
-      ]
-    },
-    {
-      "q": "How long does the conversion take?",
-      "a": "Copying the whole video is fast, because nothing is re-encoded. Re-encoding takes longer, and in a browser without WebCodecs saving takes as long as the video plays.",
-      "src": [
-        "packages/viewer-video/src/encode.ts convert, record"
-      ]
-    },
-    {
-      "q": "Can I convert an iPhone video that is in HEVC?",
-      "a": "Yes, if your browser plays it. The MP4 then keeps the HEVC image. If the browser cannot play the MOV, the Video app cannot convert it.",
-      "src": [
-        "packages/viewer-video/src/viewer.svelte.ts loaded",
-        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat getSupportedCodecs hevc"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/mov-to-gif",
     "convert/webm-to-mp4",

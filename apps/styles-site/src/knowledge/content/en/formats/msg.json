@@ -131,27 +131,11 @@
   },
   "faq": [
     {
-      "q": "How do I open an MSG file without Outlook?",
-      "a": "Open it in the [Email app](apps/email). It reads the Outlook properties itself and shows the message in your browser.",
-      "src": [
-        "docs/spec/viewers.md › Email",
-        "packages/viewer-email/src/msg.ts parseMsg"
-      ]
-    },
-    {
       "q": "Why does my MSG file show no message text?",
       "a": "Some messages keep their body only as compressed RTF, which the Email app does not read. Most messages also store a plain-text or HTML body, and that one is shown.",
       "src": [
         "docs/spec/viewers.md › Email",
         "packages/viewer-email/src/msg.ts"
-      ]
-    },
-    {
-      "q": "How do I convert MSG to EML?",
-      "a": "Open it in the Email app and choose File › Save As › Email Message (.eml). The EML keeps the attachments. See [MSG to EML](convert/msg-to-eml).",
-      "src": [
-        "docs/spec/viewers.md › Email",
-        "apps/web/src/i18n/en.ts saveFormat_eml"
       ]
     },
     {
@@ -167,9 +151,6 @@
       "src": [
         "packages/viewer-email/src/msg.ts an attached message becomes an eml"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

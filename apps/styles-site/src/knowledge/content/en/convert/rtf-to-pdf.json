@@ -103,42 +103,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How do I convert RTF to PDF on Windows or Mac without Word?",
-      "a": "Open the RTF in the Document app in your browser and choose File › Export PDF. This works the same on Windows, macOS and Linux.",
-      "src": [
-        "docs/spec/docs-format-entry.md",
-        "docs/spec/docs-pdf-export.md"
-      ]
-    },
-    {
-      "q": "Can I choose A4 or Letter for the PDF?",
-      "a": "Yes. Set the paper on Layout › Size before you export. Each PDF page takes the paper size and orientation of its section.",
-      "src": [
-        "packages/docs-core/src/i18n/ribbon/en.ts ribbonPaperSize",
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
-    },
-    {
-      "q": "Is the PDF text searchable?",
-      "a": "Yes. The text is real PDF text, so you can search, select and copy it.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
-    },
-    {
-      "q": "Can I edit the text before making the PDF?",
-      "a": "Yes. The RTF opens as an editable document. Export PDF uses the current state; Save writes the RTF back if you want to keep the edits there too.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/docx-to-pdf",
     "convert/doc-to-pdf",

@@ -99,43 +99,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is TIFF to PNG lossless?",
-      "a": "Yes for 8-bit TIFFs: the PNG has exactly the same pixels. A 16-bit TIFF is reduced to 8 bits per channel first.",
-      "src": [
-        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels",
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
-      ]
-    },
-    {
-      "q": "Will the PNG be smaller than the TIFF?",
-      "a": "Usually, if the TIFF was uncompressed, because PNG compresses without loss. A TIFF that was already compressed may end up a similar size.",
-      "src": [
-        "general: PNG deflate compression versus uncompressed and LZW TIFF"
-      ]
-    },
-    {
-      "q": "Which page of a multi-page TIFF do I get?",
-      "a": "The largest one, by width times height. The other pages are not opened.",
-      "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff"
-      ]
-    },
-    {
-      "q": "Do I need a browser that shows TIFF?",
-      "a": "No. GladOffice reads TIFF with its own module, so this works in Chrome, Edge, Firefox and Safari alike.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats (TIFF with UTIF.js)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/tiff-to-jpg",
     "convert/png-to-tiff",

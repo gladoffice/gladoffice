@@ -109,41 +109,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does the script include the outputs?",
-      "a": "No. A Python script holds code only. Save the notebook as [HTML](convert/ipynb-to-html) or [PDF](convert/ipynb-to-pdf) if you need the results too.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy"
-      ]
-    },
-    {
-      "q": "What happens to my Markdown notes?",
-      "a": "They are kept as comments. Each line starts with `# `, under a `# %% [markdown]` marker.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy"
-      ]
-    },
-    {
-      "q": "Can I convert the .py file back to a notebook?",
-      "a": "Not in GladOffice. Tools such as Jupytext read the `# %%` format and make a notebook from it.",
-      "src": [
-        "packages/viewer-notebook/src/viewer.svelte.ts converters",
-        "general: Jupytext documentation"
-      ]
-    },
-    {
-      "q": "Does it work for R or Julia notebooks?",
-      "a": "The file is always named `.py`, with `# %%` markers. The code of each cell is copied as it is, so for an R or Julia notebook, rename the file to `.r` or `.jl`.",
-      "src": [
-        "packages/viewer-notebook/src/py.ts notebookPy",
-        "packages/viewer-notebook/src/viewer.svelte.ts converters"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/ipynb-to-html",
     "convert/ipynb-to-pdf",

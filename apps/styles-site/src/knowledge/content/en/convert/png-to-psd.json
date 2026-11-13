@@ -109,45 +109,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does the PSD keep my PNG's transparency?",
-      "a": "Yes. Each layer keeps its transparent pixels, and areas no layer covers stay transparent.",
-      "src": [
-        "packages/picture-editor/src/formats/psd.ts encodePsd"
-      ]
-    },
-    {
-      "q": "Can I put several PNG files into one PSD?",
-      "a": "Yes. Open the first PNG, then add the others with **Add image as layer**. Each becomes a separate layer in the PSD.",
-      "src": [
-        "packages/picture-editor/src/locales/en.ts addPicture",
-        "packages/picture-editor/src/formats/psd.ts encodePsd"
-      ]
-    },
-    {
-      "q": "Does the Image app separate my image into layers?",
-      "a": "No. A flat PNG stays one layer. You can copy a selected part to its own layer with **Layer via copy** before saving.",
-      "src": [
-        "packages/picture-editor/src/doc.ts docFrom",
-        "packages/picture-editor/src/locales/en.ts layerViaCopy"
-      ]
-    },
-    {
-      "q": "Do I need Photoshop to make or open the PSD?",
-      "a": "No. The Image app writes the PSD and opens it again with its layers, in your browser.",
-      "src": [
-        "packages/picture-editor/src/formats/psd.ts decodePsd encodePsd",
-        "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/psd-to-png",
     "convert/psd-to-jpg",

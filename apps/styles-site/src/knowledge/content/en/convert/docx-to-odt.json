@@ -103,40 +103,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I need LibreOffice to save as ODT?",
-      "a": "No. GladOffice runs its own copy of LibreOffice, built for WebAssembly, inside your browser.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
-    },
-    {
-      "q": "Will the ODT look the same in LibreOffice?",
-      "a": "Close to it. LibreOffice writes the file, so LibreOffice reads it well, but Word features without an OpenDocument equivalent can be simplified.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "general: differences between OpenDocument and Office Open XML"
-      ]
-    },
-    {
-      "q": "Can I keep editing after saving as ODT?",
-      "a": "Yes. The tab reopens on the ODT, and each Save writes ODT again.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "How do I convert ODT back to DOCX?",
-      "a": "Open the ODT and save it as Word Document (.docx); see [ODT to DOCX](convert/odt-to-docx).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_docx"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/odt-to-docx",
     "convert/docx-to-rtf",

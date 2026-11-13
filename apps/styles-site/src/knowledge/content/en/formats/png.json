@@ -161,50 +161,6 @@
       "general: PNG, JPEG, WebP and GIF feature comparison, format specifications"
     ]
   },
-  "faq": [
-    {
-      "q": "Does saving a PNG lose quality?",
-      "a": "No. PNG is lossless, so the Image app saves every pixel as it is. Only an image larger than 4096 px is scaled down when it opens.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
-    {
-      "q": "Why is my PNG so large?",
-      "a": "PNG keeps every detail, which costs space for photos. Save a photo as JPG or WebP for a much smaller file; see [PNG to JPG](convert/png-to-jpg).",
-      "src": [
-        "general: lossless versus lossy compression of photographs"
-      ]
-    },
-    {
-      "q": "What happens to transparency when I convert PNG to JPG?",
-      "a": "JPG has no transparency. The Image app puts the image on white, so transparent areas become white. Save as WebP instead to keep them; see [PNG to WebP](convert/png-to-webp).",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "docs/spec/picture-editor.md › Formats"
-      ]
-    },
-    {
-      "q": "Can I make a PNG background transparent?",
-      "a": "Yes. Use Image › Remove background, or select the background and press Delete, then save as PNG.",
-      "src": [
-        "docs/spec/picture-editor.md › Tools Remove background",
-        "docs/spec/picture-editor.md › Keyboard"
-      ]
-    },
-    {
-      "q": "Does the Image app keep animated PNG frames?",
-      "a": "No. An animated PNG opens as its first image. To make an animation, save the layers as a GIF.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode",
-        "packages/picture-editor/src/formats/gif.ts encodeGif"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/jpg",
     "formats/webp",

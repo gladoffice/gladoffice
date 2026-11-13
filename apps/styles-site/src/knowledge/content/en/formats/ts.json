@@ -103,25 +103,6 @@
       "src": [
         "general: TypeScript documentation; ISO/IEC 13818-1"
       ]
-    },
-    {
-      "q": "Can I compile TypeScript in GladOffice?",
-      "a": "No. Code & Text edits and highlights the source but does not compile or run it.",
-      "src": [
-        "apps/code/src/languages.ts",
-        "apps/code/src/CodeEditor.svelte"
-      ]
-    },
-    {
-      "q": "What is a .tsx file?",
-      "a": "TypeScript with JSX, the HTML-like tags of React components. Code & Text opens it with TypeScript and JSX highlighting.",
-      "src": [
-        "apps/code/src/languages.ts loadSyntax jsx",
-        "general: TypeScript handbook, JSX"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

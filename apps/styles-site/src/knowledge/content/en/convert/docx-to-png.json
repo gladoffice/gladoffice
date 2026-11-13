@@ -90,41 +90,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "What resolution are the PNG files?",
-      "a": "192 dpi, twice the 96 dpi screen size of the page. A US Letter page becomes 1632 × 2112 pixels.",
-      "src": [
-        "apps/docs/src/renderer/file-actions.ts IMAGE_EXPORT_DPI",
-        "general: US Letter is 8.5 × 11 inches"
-      ]
-    },
-    {
-      "q": "Why did I get a ZIP file?",
-      "a": "A document with more than one page is saved as one ZIP with a PNG per page, so you save once instead of once per page.",
-      "src": [
-        "apps/docs/src/renderer/file-actions.ts exportImages"
-      ]
-    },
-    {
-      "q": "Are the backgrounds transparent?",
-      "a": "No. Each image shows the whole page, including its paper colour, which is white unless the document sets another.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages (page picture on white, page colour painted)"
-      ]
-    },
-    {
-      "q": "Does it look the same in light and dark theme?",
-      "a": "Yes. Document content and exports do not depend on the app's theme.",
-      "src": [
-        "docs/spec/editors.md › Docs UI (exports independent of the chrome theme)",
-        "AGENTS.md › UI rules › Theme"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/docx-to-pdf",
     "convert/pdf-to-jpg",

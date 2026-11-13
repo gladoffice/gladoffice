@@ -101,43 +101,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is PNG or JPG better for PDF pages?",
-      "a": "PNG for pages of text, tables and drawings, because it keeps edges sharp. JPG for pages that are mostly photos, because the files are much smaller; see [PDF to JPG](convert/pdf-to-jpg).",
-      "src": [
-        "general: PNG and JPEG compared, ISO/IEC 15948 and ISO/IEC 10918"
-      ]
-    },
-    {
-      "q": "Can I get a PNG with a transparent background?",
-      "a": "No. Pages are drawn on white paper, as they print.",
-      "src": [
-        "apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"
-      ]
-    },
-    {
-      "q": "Which resolution should I choose for printing?",
-      "a": "Choose 300 dpi. 150 dpi, the default, is enough for screens, and 72 dpi gives small previews.",
-      "src": [
-        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte (72, 150, 300; default 150)",
-        "general: 300 dpi as a common print resolution"
-      ]
-    },
-    {
-      "q": "How do I save every page as a separate PNG?",
-      "a": "Choose All under Pages and press Export. You get one ZIP file that holds a PNG for each page, numbered by page.",
-      "src": [
-        "apps/pdf/src/app/convert/convertActions.ts toImages (zipSync, <name>-<page>.png)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/pdf-to-jpg",
     "convert/png-to-pdf",

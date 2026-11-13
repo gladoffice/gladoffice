@@ -125,21 +125,6 @@
   ],
   "faq": [
     {
-      "q": "Is MXL to MusicXML lossless?",
-      "a": "For the music, nearly: every note comes back. Layout, enharmonic spelling and marks the app does not hold, such as fingering, change or are lost. Unzip the file instead to keep it byte for byte.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "packages/music-core/src/interchange/musicxml-export.ts pitchXml"
-      ]
-    },
-    {
-      "q": "Can GladOffice save MXL?",
-      "a": "No. It opens `.mxl` but exports uncompressed `.musicxml` only.",
-      "src": [
-        "apps/music/src/mount.svelte.ts EXPORT_FORMATS"
-      ]
-    },
-    {
       "q": "Why is the MusicXML file so much bigger?",
       "a": "MusicXML is verbose XML, and MXL is that XML compressed in a ZIP archive. The uncompressed file is often several times larger.",
       "src": [
@@ -152,9 +137,6 @@
       "src": [
         "packages/music-core/src/interchange/musicxml-xml.ts musicXmlText"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

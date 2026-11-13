@@ -124,41 +124,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How do I make an XML attribute from JSON?",
-      "a": "Start the key with `@`. `{\"book\": {\"@id\": \"7\", \"title\": \"Alpha\"}}` becomes `<book id=\"7\">` with a `<title>` child.",
-      "src": [
-        "apps/code/src/convert/xml.ts element",
-        "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
-      ]
-    },
-    {
-      "q": "Why is my XML wrapped in a root element?",
-      "a": "An XML document has exactly one root element. If your JSON is not an object with a single key, the converter adds `<root>` around it.",
-      "src": [
-        "apps/code/src/convert/xml.ts valueToXml",
-        "general: XML 1.0 well-formedness, W3C"
-      ]
-    },
-    {
-      "q": "How are arrays written?",
-      "a": "The element is repeated for each item: `{\"tag\": [\"a\", \"b\"]}` gives two `<tag>` elements.",
-      "src": [
-        "apps/code/src/convert/xml.ts element"
-      ]
-    },
-    {
-      "q": "Does the XML follow my schema?",
-      "a": "The converter knows nothing about schemas. It writes the elements in the order and with the names your JSON has, so shape the JSON the way the schema expects.",
-      "src": [
-        "apps/code/src/convert/xml.ts valueToXml"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/xml-to-json",
     "convert/json-to-yaml",

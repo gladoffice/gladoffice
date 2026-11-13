@@ -89,43 +89,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I choose the JPG quality?",
-      "a": "Not yet. The quality is fixed at 0.92. The Quality setting in the dialog sets the image size, 1x to 3x.",
-      "src": [
-        "packages/artboard/src/export/rasterize.ts quality",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
-      ]
-    },
-    {
-      "q": "Why is the background white where my slide was transparent?",
-      "a": "JPG cannot store transparency. Use PNG with **Transparent background** instead; see [PowerPoint to PNG](convert/pptx-to-png).",
-      "src": [
-        "packages/artboard/src/export/rasterize.ts encode",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Transparent background"
-      ]
-    },
-    {
-      "q": "How do I get all slides as JPG?",
-      "a": "Set Pages to **All**. You get one ZIP with an image per slide, numbered in their order.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
-        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
-        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
-      ]
-    },
-    {
-      "q": "Can I put the JPG images into a PDF later?",
-      "a": "Yes. The [PDF app](apps/pdf) makes a PDF from images. To make a PDF of the deck directly, see [PowerPoint to PDF](convert/pptx-to-pdf).",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
-      ]
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/pptx-to-png",
     "convert/pptx-to-pdf",

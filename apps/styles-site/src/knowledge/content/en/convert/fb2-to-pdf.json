@@ -105,41 +105,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does Cyrillic text come out right?",
-      "a": "Yes. The FB2's code page, such as windows-1251, is read from its first line, and the PDF is set in Carlito, which has Cyrillic letters.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/fb2.js encoding",
-        "general: Carlito character coverage"
-      ]
-    },
-    {
-      "q": "Can I choose the page size or font size?",
-      "a": "No. The PDF always has A5 pages and the same text size. For another layout, save the book as Word and format it in the [Document app](apps/doc).",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts PAGE_PT, PAGE_CSS",
-        "packages/ebook/src/convert/index.ts bookConverters docx"
-      ]
-    },
-    {
-      "q": "Is the text in the PDF searchable?",
-      "a": "Yes. The words are real text over each page's image, so you can search, select and copy them.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf"
-      ]
-    },
-    {
-      "q": "Should I convert to EPUB instead?",
-      "a": "For reading on a phone or e-reader, yes: an EPUB reflows to the screen while a PDF keeps A5 pages. See [FB2 to EPUB](convert/fb2-to-epub).",
-      "src": [
-        "general: reflowable EPUB versus fixed-page PDF"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/fb2-to-epub",
     "convert/epub-to-pdf",

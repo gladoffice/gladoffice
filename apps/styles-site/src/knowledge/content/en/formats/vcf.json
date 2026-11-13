@@ -129,21 +129,6 @@
   },
   "faq": [
     {
-      "q": "How do I open a VCF file on a computer?",
-      "a": "Open it in the [Calendar & Contacts app](apps/calendar). Every card in the file appears in a list; choose one to see its details.",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts"
-      ]
-    },
-    {
-      "q": "How do I convert VCF contacts to Excel?",
-      "a": "Open the file in the Calendar & Contacts app and choose File › Save As › Excel Workbook (.xlsx). Each contact becomes one row. See [VCF to XLSX](convert/vcf-to-xlsx).",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts",
-        "apps/web/src/i18n/en.ts saveFormat_xlsx"
-      ]
-    },
-    {
       "q": "Are contact photos shown?",
       "a": "Yes, when the photo is stored inside the card. A photo the card only links to on another website is not fetched. Photos are not written to the CSV or XLSX.",
       "src": [
@@ -157,17 +142,6 @@
       "src": [
         "packages/viewer-calendar/src/vcard.ts rawValue"
       ]
-    },
-    {
-      "q": "Can one VCF file hold many contacts?",
-      "a": "Yes. Each card is a `BEGIN:VCARD` to `END:VCARD` block, and the app lists every one.",
-      "src": [
-        "general: RFC 6350 section 3",
-        "packages/viewer-calendar/src/vcard.ts parseVcf"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

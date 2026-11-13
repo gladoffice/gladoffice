@@ -121,51 +121,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why are my images missing from the EPUB?",
-      "a": "The export loads nothing from your disk or the web, so images linked by a path such as `images/cover.png` are replaced by their alt text. Images written into the Markdown as `data:` addresses are kept.",
-      "src": [
-        "packages/ebook/src/html-epub.ts picture"
-      ]
-    },
-    {
-      "q": "How do I add a cover?",
-      "a": "Put an image at the very start of the file, before any text. The export takes it as the cover.",
-      "src": [
-        "packages/ebook/src/html-epub.ts htmlToBook cover",
-        "packages/ebook/tests/html-epub.test.ts"
-      ]
-    },
-    {
-      "q": "How are chapters made?",
-      "a": "Each Heading 1 (`# Title`) starts a chapter. Heading 2 entries appear under it in the table of contents.",
-      "src": [
-        "packages/ebook/src/html-epub.ts htmlToBook"
-      ]
-    },
-    {
-      "q": "Why is Export as EPUB not in my File menu?",
-      "a": "It appears only for Markdown files (`.md` or `.markdown`). For a `.txt` file written in Markdown, use File › Save As… with a `.md` name first. A Word document exports to EPUB from the [Document app](apps/doc) with File › Export.",
-      "src": [
-        "apps/code/src/CodeEditor.svelte previewKind markdown",
-        "apps/code/tests/chrome.test.ts plain text has no EPUB export",
-        "docs/spec/editors.md › Code & Text \"Saving under a new name switches the syntax and preview\"",
-        "apps/docs/src/renderer/file-actions.ts exportEpub"
-      ]
-    },
-    {
-      "q": "Can I make a Word file from the same Markdown?",
-      "a": "Yes. File › Export as Word writes a `.docx`. See [Markdown to DOCX](convert/md-to-docx).",
-      "src": [
-        "apps/code/src/strings.ts exportWord",
-        "docs/spec/editors.md › Code & Text \"Export as Word\""
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/md-to-docx",
     "convert/md-to-html",

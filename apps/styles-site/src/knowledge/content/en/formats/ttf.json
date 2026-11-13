@@ -149,42 +149,6 @@
       "general: OpenType specification; W3C WOFF 2.0 Recommendation"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I see all the characters in a TTF font?",
-      "a": "Open the file in the [Font app](apps/font) and choose Glyphs. Every character the font maps is shown, grouped by Unicode block, with its code point on hover.",
-      "src": [
-        "docs/spec/viewers.md › Font",
-        "packages/viewer-font/src/FontView.svelte"
-      ]
-    },
-    {
-      "q": "What is the difference between TTF and OTF?",
-      "a": "Both are sfnt fonts with the same tables. A TTF has TrueType outlines; an OTF usually has CFF outlines from PostScript. Operating systems and browsers handle both. See [OTF](formats/otf).",
-      "src": [
-        "general: OpenType specification, glyf and CFF tables"
-      ]
-    },
-    {
-      "q": "Can I use a TTF font on my website?",
-      "a": "Yes, but convert it to WOFF2 first so pages load faster, and check that the licence allows web use. The Font app shows the licence text on its Info view.",
-      "src": [
-        "general: CSS Fonts Module @font-face",
-        "packages/viewer-font/src/FontView.svelte vf-license"
-      ]
-    },
-    {
-      "q": "Why does my TTF file not open?",
-      "a": "The Font app refuses a font collection, which holds several fonts in one file and usually ends in `.ttc`. A damaged file shows \"The font is damaged and cannot be read.\"",
-      "src": [
-        "packages/viewer-font/src/locales/en.ts collection corrupt",
-        "packages/viewer-font/src/sfnt.ts formatOf"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/otf",
     "formats/woff2",

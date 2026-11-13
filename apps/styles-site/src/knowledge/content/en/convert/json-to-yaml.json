@@ -117,43 +117,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does converting JSON to YAML keep the key order?",
-      "a": "Yes. The keys are written in the order they have in the JSON file.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml"
-      ]
-    },
-    {
-      "q": "What happens if my JSON has an error?",
-      "a": "Nothing is written. The status line reads `Not saved as YAML:` followed by the parser's message, so you can find and fix the mistake.",
-      "src": [
-        "apps/code/src/strings.ts convertFailed",
-        "docs/spec/conversions.md › 5 \"A source that does not parse\""
-      ]
-    },
-    {
-      "q": "Can I convert the YAML back to JSON?",
-      "a": "Yes. Open the `.yaml` file and save it as JSON. Data without comments comes back the same. See [YAML to JSON](convert/yaml-to-json).",
-      "src": [
-        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
-      ]
-    },
-    {
-      "q": "Is the result valid for Kubernetes or Docker Compose?",
-      "a": "The YAML holds the same data as your JSON. Whether those tools accept it depends on the data itself, exactly as with the JSON.",
-      "src": [
-        "apps/code/src/convert/data.ts convertText"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/yaml-to-json",
     "convert/json-to-toml",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Knowledge site's own words (docs/spec/knowledge-site.md, Content files, Languages): the
-// templates' headings, buttons and labels, the GladOffice line, the four promises and the
-// shared answers. English is the source; text fields use the content's three inline marks.
+// templates' headings, buttons and labels, the GladOffice line. English
+// is the source; text fields use the content's three inline marks.
 // `{app}`, `{format}`, `{from}`, `{to}` and `{count}` are placeholders.
 
 export default {
@@ -19,25 +19,30 @@ export default {
   openApp: 'Open {app}',
   openFormat: 'Open {format} files',
 
-  // the GladOffice line (owner, 2026-11-12) and the four promises of an app page
-  // (README.md "No account, application server, advertising or analytics";
-  // docs/spec/shell.md install table; AGENTS.md "No third-party requests at runtime")
+  // the GladOffice intro under every hero (owner, 2026-11-13): a lead and four cards with the
+  // suite's promises (README.md "No account, application server, advertising or analytics";
+  // docs/spec/shell.md install table; AGENTS.md "No third-party requests at runtime";
+  // docs/spec/ai.md)
   aboutGladOffice: 'About GladOffice',
-  gladLine:
-    '**GladOffice** is a free office suite that runs in your browser. No account, no tracking, and AI only if you add your own key.',
-  promiseOffline: 'Works offline',
-  promiseOfflineText: 'Install it once and keep working without a connection.',
-  promiseDevice: 'Your files stay on your device',
-  promiseDeviceText: 'Nothing is uploaded. The work happens in your browser.',
-  promiseAccount: 'No account',
-  promiseAccountText: 'No sign-up, no email, no trial. Open the page and start.',
-  promiseFree: 'Free and open source',
-  promiseFreeText: 'No ads, no watermarks, no paid tier. The code is public.',
+  introLead: '**GladOffice** is a free and open-source office suite that runs in your browser.',
+  introDevice: 'Nothing leaves your device',
+  introDeviceText:
+    'Frontend-only, just static files: the whole app runs on your device, so no server ever sees your documents. Everything is local and not uploaded.',
+  introAccount: 'No account, no tracking',
+  introAccountText: "Open it and start. There's no sign-up, and nothing counts what you do.",
+  introOffline: 'Works offline',
+  introOfflineText:
+    'Install it from your browser or as a desktop app, then use it without a connection.',
+  introAi: 'AI only with your key',
+  introAiText:
+    "AI stays off until you add your own provider's key, and then it talks only to that provider.",
 
   // headings of the templates
   atAGlance: 'At a glance',
   facts: 'Facts',
   glanceOpens: 'Opens',
+  // the rest of a long Opens or Saves row, behind a disclosure
+  moreFormats: '+{count} more',
   glanceSaves: 'Saves',
   glanceOpensAndSaves: 'Opens and saves',
   glanceFrom: 'From',
@@ -120,22 +125,4 @@ export default {
   cat_mail: 'Email',
   cat_calendar: 'Calendar and contacts',
   cat_other: 'Other',
-
-  // the shared answers (Shapes, FaqItem `shared`)
-  // offline: docs/spec/shell.md install table (~190 MB full, ~50 MB light); README.md "Desktop app"
-  shared_offline_q: 'Does it work offline?',
-  shared_offline_a:
-    'Yes, once it is loaded. Install GladOffice from the browser (the install button on the home page) or download the desktop app for Windows or Linux (macOS is coming). The full web install is about 190 MB and includes text recognition and the converter for older Office formats; the light install is about 50 MB and downloads those the first time you use them.',
-  // free: README.md "No account, application server, advertising or analytics"; LICENSE
-  shared_free_q: 'Is it really free? What is the catch?',
-  shared_free_a:
-    'It is free and open source: no account, no ads, no watermark, no file limits per day, nothing to upgrade to. GladOffice has no servers that process your files, so there is nothing to pay for. The source code and its licences are public.',
-  // uploaded: AGENTS.md "No third-party requests at runtime"; docs/spec/architecture.md (static hosting)
-  shared_uploaded_q: 'Are my files uploaded anywhere?',
-  shared_uploaded_a:
-    'No. The file opens in your browser and every change and conversion runs there too. GladOffice has no server that receives documents. The only things the app downloads are its own program files, fonts and language data, all from GladOffice’s own sites.',
-  // account: README.md "No account"
-  shared_account_q: 'Do I need an account?',
-  shared_account_a:
-    'No. There is no sign-up, no email and no trial. Open the page and start working; GladOffice has no accounts.',
 }

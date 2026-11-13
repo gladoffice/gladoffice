@@ -156,14 +156,6 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your fonts stay on your device",
-    "text": "The font is read and drawn in your browser tab. It is added to that tab's own font list while the tab is open and removed when you close it. Nothing is uploaded, and the font is not installed on your system.",
-    "src": [
-      "packages/viewer-font/src/viewer.svelte.ts document.fonts.add document.fonts.delete",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
   "faq": [
     {
       "q": "Can I install a font with GladOffice?",
@@ -175,15 +167,6 @@
       ]
     },
     {
-      "q": "Which font files can the Font app open?",
-      "a": "TrueType (`.ttf`), OpenType (`.otf`), WOFF and WOFF2. Font collections (`.ttc`, `.otc`) do not open, and a collection saved under one of those four extensions is refused with \"Font collections are not supported.\"",
-      "src": [
-        "apps/web/src/file-kind.ts font",
-        "packages/viewer-font/src/sfnt.ts formatOf ttcf",
-        "packages/viewer-font/src/locales/en.ts collection"
-      ]
-    },
-    {
       "q": "Why is my WOFF2 larger than one from a font service?",
       "a": "GladOffice's own Brotli compressor uses no context modelling and no built-in dictionary, and the WOFF2 writer stores the outline tables without the WOFF2 glyph transform. The file is valid and every browser reads it, but it is less tightly packed than files made with Google's encoder.",
       "src": [
@@ -192,32 +175,11 @@
       ]
     },
     {
-      "q": "How do I see a font's licence?",
-      "a": "Open the font and stay on the Info view. The Licence row shows the licence text from the font's name table, or a dash when the font has none.",
-      "src": [
-        "packages/viewer-font/src/FontView.svelte vf-license"
-      ]
-    },
-    {
-      "q": "Does it work with variable fonts?",
-      "a": "Yes. Info lists each variable axis with its tag, range and default, and the Sample view has a slider for each axis so you can see the font at any setting.",
-      "src": [
-        "packages/viewer-font/src/FontView.svelte vf-axis",
-        "packages/viewer-font/tests/font.test.ts a variable font lists its axes"
-      ]
-    },
-    {
       "q": "Can I convert OTF to TTF?",
       "a": "No. The Font app does not convert CFF outlines to TrueType outlines. Save As offers OTF for a font with CFF outlines and TTF for a font with TrueType outlines.",
       "src": [
         "packages/viewer-font/src/viewer.svelte.ts info.cff"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

@@ -115,46 +115,6 @@
       "general: M4V format and FairPlay, Apple; ISO/IEC 14496-14; QuickTime File Format"
     ]
   },
-  "faq": [
-    {
-      "q": "Can I rename an M4V file to MP4?",
-      "a": "Often yes, because the structure is the same. Saving it as MP4 in the Video app writes a new MP4 file; when you save the whole video, the image and sound are copied. Neither way removes copy protection.",
-      "src": [
-        "general: M4V and MP4 share ISO/IEC 14496-14",
-        "packages/viewer-video/src/encode.ts Mp4OutputFormat"
-      ]
-    },
-    {
-      "q": "Why does my M4V from iTunes not play?",
-      "a": "It is protected with FairPlay DRM. GladOffice does not open protected videos, and it does not remove protection.",
-      "src": [
-        "general: FairPlay DRM, Apple",
-        "packages/viewer-video/src/locales/en.ts cannotPlay"
-      ]
-    },
-    {
-      "q": "How do I save an M4V as MP4?",
-      "a": "Open it in the Video app, choose File › Save As and pick **MP4 Video**. MP4 is listed when your browser can encode H.264.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_mp4",
-        "packages/viewer-video/src/formats.ts CONTAINERS mp4"
-      ]
-    },
-    {
-      "q": "Can I get the sound of an M4V as MP3?",
-      "a": "Yes, for an unprotected file. Choose File › Open with › Audio, then save the sound as MP3. The steps are the same as for [MP4 to MP3](convert/mp4-to-mp3).",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices video",
-        "apps/audio/src/formats.ts FORMATS mp3"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "account"
-    }
-  ],
   "related": [
     "formats/mp4",
     "formats/mov",

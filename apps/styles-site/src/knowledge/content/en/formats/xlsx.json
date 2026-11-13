@@ -178,48 +178,6 @@
       "general: spreadsheet file formats, ECMA-376, OASIS OpenDocument, RFC 4180"
     ]
   },
-  "faq": [
-    {
-      "q": "What is the difference between XLSX and XLS?",
-      "a": "XLS is the binary format of Excel 97 to 2003. XLSX is the newer XML format: files are usually smaller, sheets are much larger, and other programs read it more reliably. See [XLS](formats/xls).",
-      "src": [
-        "general: Excel file formats, Microsoft documentation"
-      ]
-    },
-    {
-      "q": "How can I open an XLSX file without Excel?",
-      "a": "Open it in the [Spreadsheet app](apps/sheet). It runs in your browser, and you can edit the workbook and save it back as `.xlsx`.",
-      "src": [
-        "apps/web/src/file-kind.ts sheets"
-      ]
-    },
-    {
-      "q": "Why does my XLSX file open as a ZIP archive?",
-      "a": "An XLSX file is a ZIP archive of XML parts. Some systems show it as a ZIP when the extension is lost or changed. Rename it to end in `.xlsx` and open it again.",
-      "src": [
-        "general: ECMA-376 Part 2, Open Packaging Conventions"
-      ]
-    },
-    {
-      "q": "Can I turn an XLSX file into a PDF?",
-      "a": "Yes. Open it in the Spreadsheet app and choose File › Export PDF…. The PDF has real, selectable text. See [XLSX to PDF](convert/xlsx-to-pdf).",
-      "src": [
-        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf",
-        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
-      ]
-    },
-    {
-      "q": "Does editing in GladOffice change the parts I did not touch?",
-      "a": "No. Your edits are applied to the original file, and parts the app does not edit, such as charts it cannot change, are kept.",
-      "src": [
-        "docs/spec/editors.md › Sheets chrome › Saving",
-        "apps/sheets/tests/xlsx-preservation.test.ts writes a formula while preserving unknown and chart parts"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/xls",
     "formats/xlsm",

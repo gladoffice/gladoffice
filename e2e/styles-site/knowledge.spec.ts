@@ -17,8 +17,13 @@ async function guard(page: Page): Promise<string[]> {
 test('an app page shows its hero, features, conversions and FAQ', async ({ page }) => {
   await page.goto('/apps/pdf')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Edit, sign and convert PDFs')
-  await expect(page.locator('.glad-line')).toContainText('GladOffice is a free office suite')
-  await expect(page.locator('.promise li')).toHaveCount(4)
+  // the GladOffice intro: a lead and four cards, no privacy section of its own (owner, 2026-11-13)
+  await expect(page.locator('.glad-line')).toContainText(
+    'GladOffice is a free and open-source office suite that runs in your browser.',
+  )
+  await expect(page.locator('.glad-cards li')).toHaveCount(4)
+  await expect(page.locator('.glad-cards li').first()).toContainText('Nothing leaves your device')
+  await expect(page.locator('.sec-privacy')).toHaveCount(0)
   await expect(page.locator('.feat')).toHaveCount(12)
   await expect(page.locator('.conv li').first()).toBeVisible()
   await expect(page.locator('.conv')).toContainText('PDF to DOCX')
@@ -26,6 +31,32 @@ test('an app page shows its hero, features, conversions and FAQ', async ({ page 
   await expect(faq.first()).toBeVisible()
   await faq.first().locator('summary').click()
   await expect(faq.first().locator('.a')).toBeVisible()
+})
+
+test("an app page's hero fits a 1440 x 900 screen with both columns ending together", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  // the pages with the longest Opens and Saves rows (owner, 2026-11-13)
+  for (const app of ['text', 'image', 'doc', 'video', 'audio']) {
+    await page.goto(`/apps/${app}`)
+    const box = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+      return {
+        left: r('.hero-text').bottom,
+        right: r('.hero .panel').bottom,
+        hero: r('.hero').bottom,
+      }
+    })
+    expect(Math.abs(box.left - box.right), app).toBeLessThanOrEqual(24)
+    expect(box.hero, app).toBeLessThanOrEqual(900)
+  }
+  // "+N more" opens in place, without script
+  await page.goto('/apps/text')
+  const more = page.locator('.more-chips details').first()
+  await expect(more.locator('.chips a').first()).toBeHidden()
+  await more.locator('summary').click()
+  await expect(more.locator('.chips a').first()).toBeVisible()
 })
 
 test("the Open button goes to the app's new link", async ({ page }) => {
@@ -45,7 +76,9 @@ test('a format page links to its apps and conversions', async ({ page }) => {
   const apps = page.locator('#apps-h').locator('xpath=ancestor::section')
   await expect(apps.getByRole('link', { name: 'E-book' })).toHaveAttribute('href', '/apps/ebook')
   // every conversion row links to its page
-  for (const href of await page.locator('.conv a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))))
+  for (const href of await page
+    .locator('.conv a')
+    .evaluateAll((a) => a.map((x) => x.getAttribute('href'))))
     expect(href).toMatch(/^\/convert\/[a-z0-9]+-to-[a-z0-9]+$/)
 })
 
@@ -55,6 +88,8 @@ test('a conversion page shows steps, kept and changes', async ({ page }) => {
   await expect(page.locator('.kc .yes-row').first()).toBeVisible()
   await expect(page.locator('.kc .change-row').first()).toBeVisible()
   await expect(page.locator('.art-convert')).toHaveAttribute('aria-label', 'HEIC to JPG')
+  // the same intro cards under every hero
+  await expect(page.locator('.glad-cards li')).toHaveCount(4)
 })
 
 test('the knowledge pages follow the theme switch', async ({ page }) => {

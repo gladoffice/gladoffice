@@ -102,41 +102,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Which encoding does the TXT file use?",
-      "a": "UTF-8 without a byte order mark, which holds every language. To save in another encoding, open the TXT in [Code & Text](apps/text) and pick one under Save with encoding.",
-      "src": [
-        "apps/docs/src/web/save-as.ts plainText",
-        "docs/spec/conversions.md › 1. Text encodings and line endings"
-      ]
-    },
-    {
-      "q": "Are tracked changes included?",
-      "a": "Inserted text is included and deleted text is left out, as if all changes were accepted. Comments are not included.",
-      "src": [
-        "apps/docs/src/web/save-as.ts plainText"
-      ]
-    },
-    {
-      "q": "What happens to tables?",
-      "a": "Each row becomes one line, with a tab between cells. Paste the lines into a spreadsheet and the cells land in columns.",
-      "src": [
-        "apps/docs/src/web/save-as.ts plainText"
-      ]
-    },
-    {
-      "q": "Why does Save As warn me before saving as text?",
-      "a": "Plain text cannot hold formatting, images or layout, so the dialog says that only the text and basic structure are kept. The Word file itself is not changed.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormatNoticeLossy",
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/docx-to-md",
     "convert/docx-to-rtf",

@@ -145,40 +145,6 @@
       "apps/web/src/file-kind.ts binaryExtensions"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open a .tar.gz or .tgz file?",
-      "a": "Open it in the [Archive app](apps/archive). It unpacks the gzip and lists the TAR inside as files and folders that you can open or extract.",
-      "src": [
-        "packages/viewer-archive/src/gzip.ts readGzip"
-      ]
-    },
-    {
-      "q": "How do I convert a TAR.GZ to ZIP?",
-      "a": "Open it and choose File › Save As › ZIP Archive (.zip). See [GZ to ZIP](convert/gz-to-zip).",
-      "src": [
-        "packages/viewer-archive/src/extract.ts saveAsZip"
-      ]
-    },
-    {
-      "q": "My .gz holds a single file. How do I get it out?",
-      "a": "Open the `.gz`, choose the one file in the list and press **Extract**, or double-click it to open it in its app.",
-      "src": [
-        "packages/viewer-archive/src/gzip.ts readGzip",
-        "packages/viewer-archive/src/locales/en.ts extract"
-      ]
-    },
-    {
-      "q": "Can GladOffice open .tar.bz2 or .tar.xz?",
-      "a": "No. Only gzip-compressed TARs open. Files ending in `.bz2` or `.xz` are not opened.",
-      "src": [
-        "apps/web/src/file-kind.ts binaryExtensions"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/tar",
     "formats/zip",

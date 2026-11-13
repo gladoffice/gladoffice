@@ -113,13 +113,6 @@
   },
   "faq": [
     {
-      "q": "Can GladOffice convert OTF to TTF?",
-      "a": "No. Turning CFF curves into TrueType curves changes the outlines, and the Font app does not do it. Save As offers OTF and WOFF2 for an OTF font.",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts info.cff"
-      ]
-    },
-    {
       "q": "How do I see which OpenType features a font has?",
       "a": "The Font app does not list OpenType features such as ligatures or small capitals. It shows the names, licence, glyph count, scripts, variable axes and every mapped character.",
       "src": [
@@ -133,17 +126,6 @@
       "src": [
         "general: OpenType specification, glyf and CFF tables"
       ]
-    },
-    {
-      "q": "Does the Font app open variable OTF fonts?",
-      "a": "Yes. A variable font lists its axes on the Info view, and the Sample view has a slider for each axis.",
-      "src": [
-        "packages/viewer-font/src/sfnt.ts axesOf",
-        "packages/viewer-font/src/FontView.svelte vf-axis"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -87,45 +87,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Are contact photos included in the Excel file?",
-      "a": "No. The app shows a photo stored in the card, but the workbook holds text only.",
-      "src": [
-        "packages/viewer-calendar/src/ContactsView.svelte vcc-photo",
-        "packages/viewer-calendar/src/table.ts contactRows"
-      ]
-    },
-    {
-      "q": "Will the phone numbers lose their leading zero?",
-      "a": "No. Every cell in the workbook is written as text, so Excel shows the numbers exactly as they are in the card.",
-      "src": [
-        "packages/viewer-calendar/src/xlsx.ts inlineStr"
-      ]
-    },
-    {
-      "q": "Can I convert the Excel file back to VCF?",
-      "a": "No. The Calendar & Contacts app saves as CSV and XLSX only.",
-      "src": [
-        "docs/spec/viewers.md › Kinds",
-        "packages/viewer-calendar/src/viewer.svelte.ts converters"
-      ]
-    },
-    {
-      "q": "How many contacts can one file hold?",
-      "a": "GladOffice sets no limit on the number of cards; each card becomes a row.",
-      "src": [
-        "packages/viewer-calendar/src/vcard.ts parseVcf",
-        "packages/viewer-calendar/src/table.ts contactRows"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/vcf-to-csv",
     "convert/ics-to-xlsx",

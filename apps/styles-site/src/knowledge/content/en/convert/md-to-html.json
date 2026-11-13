@@ -110,40 +110,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does the HTML page include CSS?",
-      "a": "No. It is a plain page with a `<title>` and the content. Add your own stylesheet if you want a design.",
-      "src": [
-        "packages/markdown-docx/src/index.ts markdownToHtml"
-      ]
-    },
-    {
-      "q": "Why does it switch to the Document app?",
-      "a": "The Code & Text app edits the Markdown source and does not write HTML from it. The Document app reads the Markdown as a document and saves it in other formats, HTML among them.",
-      "src": [
-        "apps/code/src/save-formats.ts",
-        "apps/docs/src/web/save-as.ts docsSaveFormats"
-      ]
-    },
-    {
-      "q": "Is my front matter kept?",
-      "a": "No. The YAML block at the top of the file is not part of the page. Copy it by hand if your site generator needs it.",
-      "src": [
-        "apps/docs/src/web/save-as.ts lossyMarkdown frontmatter ''"
-      ]
-    },
-    {
-      "q": "Can I go back from HTML to Markdown?",
-      "a": "Yes. See [HTML to Markdown](convert/html-to-md).",
-      "src": [
-        "apps/docs/src/web/save-as.ts docsSaveFormats md"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/html-to-md",
     "convert/md-to-docx",

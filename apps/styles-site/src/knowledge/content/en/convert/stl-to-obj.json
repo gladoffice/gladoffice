@@ -103,33 +103,12 @@
       ]
     },
     {
-      "q": "Why are there so many vertices in the OBJ?",
-      "a": "Each triangle's three corners are written on their own, as in the STL. Merge by distance in your 3D program to join them; the shape does not change.",
-      "src": [
-        "node_modules/three/examples/jsm/exporters/OBJExporter.js non-indexed faces"
-      ]
-    },
-    {
       "q": "Can I add textures to the OBJ?",
       "a": "Not in GladOffice. The OBJ has no texture coordinates, because STL has none. Unwrap the model in a 3D program first.",
       "src": [
         "general: STL format, 3D Systems",
         "docs/spec/viewers.md › 3D model"
       ]
-    },
-    {
-      "q": "Does the triangle count change?",
-      "a": "No. The OBJ has the same triangles as the STL. The 3D Model app shows the count under the model.",
-      "src": [
-        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles",
-        "packages/viewer-model/src/stats.ts triangles"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

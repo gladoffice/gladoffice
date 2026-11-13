@@ -98,40 +98,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why does the first PPT take longer to open?",
-      "a": "The office converter, about 35 MB, downloads the first time. Later PPT files open without that download.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use"
-      ]
-    },
-    {
-      "q": "Is the PPT uploaded to a server for conversion?",
-      "a": "No. The converter is LibreOffice built for the browser and runs on your computer. It is served from GladOffice's own site.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "AGENTS.md › No third-party requests at runtime"
-      ]
-    },
-    {
-      "q": "Can I also keep a PPTX copy?",
-      "a": "Yes. Choose File › Save As and pick `.pptx`. See [PPT to PPTX](convert/ppt-to-pptx).",
-      "src": [
-        "packages/artboard/src/mount.ts saveFormats"
-      ]
-    },
-    {
-      "q": "Can I convert several PPT files into one PDF?",
-      "a": "Yes. In the [PDF app](apps/pdf), choose Home › Create › Combine files and add the decks; PPT is one of the accepted kinds.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
-      ]
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/pptx-to-pdf",
     "convert/ppt-to-pptx",

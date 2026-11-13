@@ -106,42 +106,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I convert a DOC to PDF without Word?",
-      "a": "Yes. The Document app reads the DOC with its own converter and writes the PDF in your browser.",
-      "src": [
-        "docs/spec/docs-format-entry.md",
-        "docs/spec/docs-pdf-export.md"
-      ]
-    },
-    {
-      "q": "Is the text in the PDF selectable?",
-      "a": "Yes. The text is real PDF text in embedded fonts, so you can search it and copy it.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages, Faces"
-      ]
-    },
-    {
-      "q": "Should I convert the DOC to DOCX first?",
-      "a": "You do not need to. Export PDF works on the opened DOC. Convert to DOCX if you also want an editable file in the current Word format; see [DOC to DOCX](convert/doc-to-docx).",
-      "src": [
-        "docs/spec/docs-pdf-export.md",
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "Can I export only some pages?",
-      "a": "Export PDF writes every page. To keep only some, open the PDF in the [PDF app](apps/pdf) and delete or extract pages there.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages",
-        "docs/spec/editors.md › PDF ribbon and adding pages"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/docx-to-pdf",
     "convert/odt-to-pdf",

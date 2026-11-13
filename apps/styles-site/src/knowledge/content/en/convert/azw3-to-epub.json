@@ -115,41 +115,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I convert books I bought on Kindle?",
-      "a": "Usually not. Kindle store books carry DRM or come as KFX, and GladOffice does not remove DRM. Books without DRM, such as ones you made yourself, convert.",
-      "src": [
-        "packages/ebook/src/drm.ts refusal"
-      ]
-    },
-    {
-      "q": "Does it work for .azw files too?",
-      "a": "Yes. GladOffice opens `.azw` like `.azw3` when the book has no DRM.",
-      "src": [
-        "apps/web/src/file-kind.ts ebook",
-        "packages/ebook/src/drm.ts refusal"
-      ]
-    },
-    {
-      "q": "Can I convert the EPUB back to AZW3 later?",
-      "a": "Yes. Open the EPUB and choose File › Save As › Kindle E-book (.azw3); see [EPUB to AZW3](convert/epub-to-azw3).",
-      "src": [
-        "packages/ebook/src/convert/index.ts bookConverters"
-      ]
-    },
-    {
-      "q": "Do my Kindle highlights come along?",
-      "a": "No. Kindle highlights are stored by the Kindle, not in the book file. Highlights you make in GladOffice's E-book app stay in your browser and are not written into converted files either.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "general: Kindle annotations stored separately from the book file"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/mobi-to-epub",
     "convert/epub-to-azw3",

@@ -115,44 +115,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is the text in the PDF selectable?",
-      "a": "Yes. File › Export PDF in the Document app writes real text, so you can search and copy it.",
-      "src": [
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
-    },
-    {
-      "q": "Will my Markdown file be changed?",
-      "a": "No. Opening it in the Document app and exporting a PDF does not change the `.md` file unless you edit it and save.",
-      "src": [
-        "docs/spec/docs-format-entry.md (Preserve frontmatter and untouched Markdown bytes)",
-        "docs/spec/editors.md › Document (Markdown)"
-      ]
-    },
-    {
-      "q": "Can I make the Document app open Markdown files every time?",
-      "a": "Yes. Your choice under File › Open with is remembered for Markdown files on this device.",
-      "src": [
-        "docs/spec/shell.md › New and Open with (remembers the choice for the format)"
-      ]
-    },
-    {
-      "q": "Can I combine several Markdown files into one PDF?",
-      "a": "Yes, in the PDF app: choose Home › Combine files and add the `.md` files in order. That way the pages are images, without selectable text.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Add files dialog: Markdown)",
-        "apps/pdf/src/engine/convert/html/index.ts htmlToPdf"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/md-to-docx",
     "convert/html-to-pdf",

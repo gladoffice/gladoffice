@@ -120,41 +120,6 @@
       "general: WebVTT specification, W3C; SubRip SRT format description"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open a VTT file?",
-      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text as text you can edit and save.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
-    },
-    {
-      "q": "How do I convert VTT to SRT?",
-      "a": "Open the `.vtt` file, choose File › Save As… and pick SubRip Subtitles (.srt). See [VTT to SRT](convert/vtt-to-srt).",
-      "src": [
-        "docs/spec/conversions.md §5",
-        "apps/web/src/i18n/en.ts saveFormat_srt"
-      ]
-    },
-    {
-      "q": "What is lost when VTT becomes SRT?",
-      "a": "Positions, alignment, styles, comments and voice names. The text, the times and italic, bold and underline are kept.",
-      "src": [
-        "docs/spec/conversions.md §5 Subtitles",
-        "apps/code/src/convert/subtitles.ts"
-      ]
-    },
-    {
-      "q": "Can I watch the video with these subtitles in GladOffice?",
-      "a": "No. The [Video app](apps/video) plays the video but does not load subtitle files.",
-      "src": [
-        "docs/spec/viewers.md › Video"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/srt",
     "formats/webm",

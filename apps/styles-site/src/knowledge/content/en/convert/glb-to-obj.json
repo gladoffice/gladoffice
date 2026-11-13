@@ -105,14 +105,6 @@
   ],
   "faq": [
     {
-      "q": "Why does my OBJ have no colours?",
-      "a": "The 3D Model app writes no `.mtl` material file, so the materials' colours and textures are not in the OBJ. Vertex colours, when the GLB has them, are kept.",
-      "src": [
-        "node_modules/three/examples/jsm/exporters/OBJExporter.js usemtl, colors",
-        "packages/viewer-model/src/save.ts OBJExporter"
-      ]
-    },
-    {
       "q": "Is the scale kept?",
       "a": "The numbers are written as they are. glTF counts in metres and OBJ has no unit, so set the unit to metres when you import the OBJ.",
       "src": [
@@ -127,20 +119,6 @@
         "packages/viewer-model/src/load.ts loadGltf outside",
         "packages/viewer-model/src/locales/en.ts errorOutside"
       ]
-    },
-    {
-      "q": "Will my OBJ work in a slicer?",
-      "a": "Many slicers read OBJ. For 3D printing, STL is the safer choice. See [GLB to STL](convert/glb-to-stl).",
-      "src": [
-        "general: slicer input formats",
-        "packages/viewer-model/src/save.ts STLExporter"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

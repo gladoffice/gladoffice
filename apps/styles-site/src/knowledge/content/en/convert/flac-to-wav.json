@@ -104,46 +104,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is FLAC to WAV really lossless?",
-      "a": "Yes, when the WAV has at least the FLAC's bit depth. Both formats store the exact samples.",
-      "src": [
-        "general: FLAC is lossless, RFC 9639",
-        "packages/audio-core/src/wav.ts writeWav",
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
-      ]
-    },
-    {
-      "q": "Why did my 24-bit FLAC save as a 16-bit FLAC?",
-      "a": "Your browser decodes FLAC without saying its bit depth, so Save writes 16 bits. Use File › Save As and **WAV Audio, 24-bit** to keep all 24 bits.",
-      "src": [
-        "apps/audio/src/decode.ts decodeAudio bits",
-        "apps/audio/src/mount.svelte.ts save bits",
-        "apps/web/src/i18n/en.ts saveFormat_wav24"
-      ]
-    },
-    {
-      "q": "Is a 96 kHz FLAC kept at 96 kHz?",
-      "a": "Yes. The Audio app opens the file at its own sample rate and writes the WAV at that rate.",
-      "src": [
-        "apps/audio/src/decode.ts sniffRate",
-        "packages/audio-core/src/sniff.ts sniffRate",
-        "packages/audio-core/src/wav.ts writeWav",
-        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
-      ]
-    },
-    {
-      "q": "Are the tags kept?",
-      "a": "No. The WAV holds only the sound.",
-      "src": [
-        "packages/audio-core/src/wav.ts writeWav 44-byte header"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/wav-to-flac",
     "convert/flac-to-mp3",

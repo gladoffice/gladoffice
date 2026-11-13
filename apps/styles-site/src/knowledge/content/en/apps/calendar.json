@@ -167,32 +167,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your calendar and contacts stay on your device",
-    "text": "Calendars and address books hold private details. The file is read in your browser, and the CSV or XLSX is written there too. Nothing is uploaded, and no photo or link in a contact card is fetched.",
-    "src": [
-      "docs/spec/viewers.md › Rules for every viewer",
-      "packages/viewer-calendar/src/vcard.ts",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
   "faq": [
-    {
-      "q": "How do I open an ICS file?",
-      "a": "Press **Open Calendar & Contacts** on this page and choose the `.ics` file, or drop it on GladOffice's window. An `.ics` attached to an email can be opened from the Email app with **Open**.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "docs/spec/viewers.md › Shell Opening from inside a viewer"
-      ]
-    },
-    {
-      "q": "Can I add events or edit contacts?",
-      "a": "No. The app shows the file and converts it. To change the data, save it as XLSX and edit it in the [Spreadsheet app](apps/sheet).",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/file-kind.ts sheets"
-      ]
-    },
     {
       "q": "In which time zone are times exported?",
       "a": "In your device's time zone, written as `YYYY-MM-DD HH:mm`. All-day events are written as dates, with the last day the event covers as the end.",
@@ -210,25 +185,11 @@
       ]
     },
     {
-      "q": "Which vCard versions are supported?",
-      "a": "vCard 2.1, 3.0 and 4.0, including the quoted-printable text and character sets older phones write.",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts",
-        "packages/viewer-calendar/src/vcard.ts rawValue"
-      ]
-    },
-    {
       "q": "Why does a phone number start with an apostrophe in the CSV?",
       "a": "A value that starts with `=`, `@` or a plus or minus sign followed by a letter could run as a formula in a spreadsheet, so it is written as text with a leading apostrophe. Ordinary phone numbers such as `+1 555 0100` are written as they are.",
       "src": [
         "packages/viewer-calendar/src/table.ts writeCsv"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

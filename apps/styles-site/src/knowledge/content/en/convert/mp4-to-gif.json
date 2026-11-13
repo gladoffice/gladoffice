@@ -121,45 +121,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is there a length limit for the GIF?",
-      "a": "No. But each second adds up to 15 full frames, so a long GIF gets large and takes a while to write. A few seconds is usually enough.",
-      "src": [
-        "packages/viewer-video/src/gif.ts gifTimes",
-        "packages/viewer-video/src/cut.ts (no maximum)"
-      ]
-    },
-    {
-      "q": "Can I make the GIF bigger than 480 px?",
-      "a": "No. The Video app writes GIFs at most 480 px wide and 15 frames a second, and has no setting to change that.",
-      "src": [
-        "packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, GIF_MAX_FPS"
-      ]
-    },
-    {
-      "q": "Does every browser make GIFs?",
-      "a": "Yes, every browser that can play the MP4. The GIF is written by a small encoder that comes with GladOffice, not by your browser, so Animated GIF is always in Save As.",
-      "src": [
-        "packages/viewer-video/src/formats.ts videoFormats gif always",
-        "packages/viewer-video/src/gif.ts gifenc"
-      ]
-    },
-    {
-      "q": "Is a watermark added?",
-      "a": "No. The GIF has only the frames of your video.",
-      "src": [
-        "packages/viewer-video/src/encode.ts gifOf drawImage",
-        "packages/viewer-video/src/gif.ts writeGif"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/mov-to-gif",
     "convert/webm-to-gif",

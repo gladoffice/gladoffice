@@ -92,42 +92,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "My Kindle already reads MOBI. Why convert?",
-      "a": "You do not have to. AZW3 is the newer Kindle format and holds more styling than MOBI. The file GladOffice writes carries the cover, title, authors and language in its headers.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts exthRecords",
-        "general: Kindle Format 8, Amazon Kindle Publishing Guidelines"
-      ]
-    },
-    {
-      "q": "Can I convert a MOBI with DRM?",
-      "a": "No. A MOBI whose encryption type is not 0 is refused when you open it, and GladOffice does not remove DRM.",
-      "src": [
-        "packages/ebook/src/drm.ts refusal",
-        "packages/ebook/tests/drm.test.ts a protected MOBI is refused"
-      ]
-    },
-    {
-      "q": "How do I put the AZW3 on my Kindle?",
-      "a": "Connect the Kindle to your computer by USB and copy the file to it. Kindle devices read AZW3 copied this way.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As › AZW3"
-      ]
-    },
-    {
-      "q": "Is my MOBI file changed?",
-      "a": "No. The AZW3 is a new file named after the MOBI, and the tab stays on the MOBI.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "packages/viewer-kit/src/index.ts renameTo"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/epub-to-azw3",
     "convert/mobi-to-epub",
