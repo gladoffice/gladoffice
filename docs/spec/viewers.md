@@ -443,7 +443,10 @@ by the browser with the file loaded as a `FontFace`. WOFF is unwrapped with the 
 `DecompressionStream`, each table into its stated length and stopped past it, at most
 256 MB of tables in all (security review 2026-11-13: a 500 KB table inflated to 512 MB
 before its length was compared; acceptance `a WOFF table that inflates past its stated
-length is refused without holding it`). WOFF2 is decoded with the repository's own decoder
+length is refused without holding it`). A WOFF2 whose tables state more than 256 MB in
+all is refused before it is decompressed (fontkit's brotli decoder allocates the stated
+total first; acceptance `a WOFF2 whose tables state more than 256 MB in all is refused
+before it is decompressed`). WOFF2 is decoded with the repository's own decoder
 (`@gladoffice/fonts/woff2`, with the PDF writers' fontkit), loaded with the first WOFF2;
 it reads no `hmtx` transform and no collections. WOFF2 is written by our own writer
 (`woff2-write.ts`: the null transform for every table) and Brotli compressor
