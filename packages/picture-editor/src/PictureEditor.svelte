@@ -606,7 +606,20 @@
             ? 'progress'
             : typeof handler?.cursor === 'function'
               ? handler.cursor()
-              : (handler?.cursor ?? 'crosshair')
+              : !handler && tool === 'move'
+                ? moveCursor()
+                : (handler?.cursor ?? 'crosshair')
+  }
+  /** the Move tool: a resize cursor over a handle of its frame (by the handle's side), else move */
+  function moveCursor(): string {
+    if (!moving || !pointer) return 'move'
+    const { corner, edge } = moveHit(pointer[0], pointer[1])
+    const handle = corner >= 0 ? moving.quad[corner] : edge >= 0 ? edgeHandles(moving.quad)[edge] : undefined
+    if (!handle) return 'move'
+    const cx = moving.quad.reduce((sum, [x]) => sum + x, 0) / 4
+    const cy = moving.quad.reduce((sum, [, y]) => sum + y, 0) / 4
+    const eighth = Math.round(Math.atan2(handle[1] - cy, handle[0] - cx) / (Math.PI / 4))
+    return ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][((eighth % 4) + 4) % 4]!
   }
   $effect(() => {
     void [tool, held, busy, handler, altDown]
@@ -738,7 +751,7 @@
     const [px, py] = toPicture(view, sx, sy)
     pointer = [px, py]
     if (altDown !== e.altKey) altDown = e.altKey
-    if (handler?.cursor) refreshCursor()
+    if (handler?.cursor || (!handler && tool === 'move')) refreshCursor()
     if (pan) {
       view = { ...view, x: pan.vx + sx - pan.x, y: pan.vy + sy - pan.y }
       return

@@ -346,3 +346,24 @@ describe('shortcuts list', () => {
   })
 })
 
+
+describe('cursors', () => {
+  it('the Move tool shows move inside its frame and resize cursors over its handles', async () => {
+    const { $ } = mountEditor()
+    const canvas = $('[data-pe-canvas]')!
+    await press('v')
+    const at = async (x: number, y: number) => {
+      await fireEvent.pointerMove(canvas, { clientX: x, clientY: y, buttons: 0, pointerId: 1 })
+      return canvas.style.cursor
+    }
+    // no frame yet: a drag moves the layer
+    expect(await at(200, 150)).toBe('move')
+    await fireEvent.click($('[data-pe-flip-h]')!)
+    // the 40 × 30 picture at (180, 135): its corners, an edge's middle and its inside
+    expect(await at(180, 135)).toBe('nwse-resize')
+    expect(await at(220, 135)).toBe('nesw-resize')
+    expect(await at(220, 150)).toBe('ew-resize')
+    expect(await at(200, 165)).toBe('ns-resize')
+    expect(await at(200, 150)).toBe('move')
+  })
+})

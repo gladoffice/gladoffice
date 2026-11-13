@@ -105,7 +105,9 @@ draws, takes input and calls it.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
   vertically, Rotate 90° left and right, and a frame with four corner handles: dragging a
   corner moves it alone (four-corner warp), Shift-dragging scales evenly about the
-  opposite corner, dragging inside moves; Enter or Apply commits, Escape cancels. Every
+  opposite corner, dragging inside moves; Enter or Apply commits, Escape cancels. The
+  cursor says what a drag does: a resize cursor over a handle (by the handle's side of the
+  frame), move elsewhere (usability review, 2026-11-13). Every
   transform maps the selection's box onto a quadrilateral (a homography, sampled
   bilinearly), so flip, rotate, scale and warp share one function.
 - **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
@@ -1016,6 +1018,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `history rows are left-aligned, above the editor's centred buttons` (`tests/history-panel.test.ts`)
 - `a long row keeps its keys beside the first line of its name` (`tests/toolbar.test.ts`)
 - `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
+- `the Move tool shows move inside its frame and resize cursors over its handles` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
