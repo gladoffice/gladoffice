@@ -368,4 +368,7 @@ export default {
   batchUnreadable: 'このファイルは画像として読み取れません。',
   batchCanceled: 'キャンセルしました',
   batchFailed: '画像をエクスポートできませんでした: {error}',
+  discardTitle: '変更を破棄しますか？',
+  discardChanges: '変更を破棄',
+  keepEditing: '編集を続ける',
 } satisfies Record<keyof typeof en, string>

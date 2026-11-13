@@ -368,4 +368,7 @@ export default {
   batchUnreadable: 'Tento soubor nelze přečíst jako obrázek.',
   batchCanceled: 'Zrušeno',
   batchFailed: 'Obrázky se nepodařilo exportovat: {error}',
+  discardTitle: 'Zahodit změny?',
+  discardChanges: 'Zahodit změny',
+  keepEditing: 'Pokračovat v úpravách',
 } satisfies Record<keyof typeof en, string>

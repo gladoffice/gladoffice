@@ -367,4 +367,7 @@ export default {
   batchUnreadable: 'לא ניתן לקרוא את הקובץ הזה כתמונה.',
   batchCanceled: 'בוטל',
   batchFailed: 'לא ניתן היה לייצא את התמונות: {error}',
+  discardTitle: 'לבטל את השינויים?',
+  discardChanges: 'ביטול השינויים',
+  keepEditing: 'המשך עריכה',
 } satisfies Record<keyof typeof en, string>

@@ -372,4 +372,7 @@ export default {
   batchUnreadable: 'Dit bestand kan niet als afbeelding worden gelezen.',
   batchCanceled: 'Geannuleerd',
   batchFailed: 'De afbeeldingen konden niet worden geëxporteerd: {error}',
+  discardTitle: 'Wijzigingen verwerpen?',
+  discardChanges: 'Wijzigingen verwerpen',
+  keepEditing: 'Doorgaan met bewerken',
 } satisfies Record<keyof typeof en, string>

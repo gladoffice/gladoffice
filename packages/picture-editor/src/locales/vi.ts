@@ -367,4 +367,7 @@ export default {
   batchUnreadable: 'Không thể đọc tệp này dưới dạng ảnh.',
   batchCanceled: 'Đã hủy',
   batchFailed: 'Không thể xuất ảnh: {error}',
+  discardTitle: 'Bỏ thay đổi?',
+  discardChanges: 'Bỏ thay đổi',
+  keepEditing: 'Tiếp tục chỉnh sửa',
 } satisfies Record<keyof typeof en, string>
