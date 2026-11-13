@@ -94,6 +94,9 @@ describe('status bar fits (docs/spec/editors.md, Status bar zoom group)', () => 
   })
 })
 
+/** the toast on show (a call: TypeScript does not narrow it to the null set above) */
+const toastNow = () => overlays.toast
+
 describe('adding a scene to a video', () => {
   it('a video 30 minutes long takes no more scenes, with a plain toast', () => {
     const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
@@ -107,8 +110,9 @@ describe('adding a scene to a video', () => {
     overlays.toast = null
     expect(addScene()).toBe(false)
     expect(editor.doc.pages).toHaveLength(3)
-    expect(overlays.toast?.message).toBe('A video is at most 30 minutes long.')
-    expect(overlays.toast?.action).toBeUndefined()
+    const shown = toastNow()
+    expect(shown?.message).toBe('A video is at most 30 minutes long.')
+    expect(shown?.action).toBeUndefined()
     // a design adds its page as before
     editor.loadDoc(createDocument({ width: 1920, height: 1080 }))
     expect(addScene()).toBe(true)
