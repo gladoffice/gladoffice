@@ -36,6 +36,11 @@ export interface PictureTabProps {
   /** a 3D picture's commands (docs/spec/docs-model3d.md, Editor); `edit` only with linked tabs */
   onModel3d?(command: Model3dCommand): void
   canEditModel3dInTab?: boolean
+  /**
+   * the 3D switch (docs/spec/scene3d.md, Feature switch), `FEATURE_3D` when not given:
+   * without it a 3D picture still turns, but Replace model and Edit in 3D editor are hidden
+   */
+  with3d?: boolean
 }
 
 /** what the Picture tab's 3D model group asks for */

@@ -112,9 +112,8 @@ const buttonOf = (root: HTMLElement, text: string) =>
   )
 const t = (key: StringKey) => translate('en', key)
 
-it('Insert offers 3D model and inserts a 3D picture from a file', async () => {
-  const editor = makeEditor('<p>Alpha</p>')
-  const props: ComponentProps<typeof Insert> = createComponentProps({
+function insertProps(editor: Editor, with3d?: boolean): ComponentProps<typeof Insert> {
+  return createComponentProps({
     editor,
     lang: 'en',
     hasDoc: true,
@@ -134,11 +133,31 @@ it('Insert offers 3D model and inserts a 3D picture from a file', async () => {
     onTableInserted: vi.fn(),
     pickImage: vi.fn(async () => null),
     onError: vi.fn(),
+    ...(with3d === undefined ? {} : { with3d }),
   })
+}
+
+function showInsert(props: ComponentProps<typeof Insert>) {
   const target = document.body.appendChild(document.createElement('div'))
   const component = mount(Insert, { target, props })
   disposers.unshift(() => unmount(component))
   flushSync()
+  return target
+}
+
+it('Insert excludes 3D model when the 3D switch is off and includes it when on', () => {
+  const editor = makeEditor('<p>Alpha</p>')
+  expect(buttonOf(showInsert(insertProps(editor)), t('ribbon3dModel'))).toBeUndefined()
+  document.body.replaceChildren()
+  expect(buttonOf(showInsert(insertProps(editor, false)), t('ribbon3dModel'))).toBeUndefined()
+  document.body.replaceChildren()
+  expect(buttonOf(showInsert(insertProps(editor, true)), t('ribbon3dModel'))).toBeDefined()
+})
+
+it('Insert offers 3D model and inserts a 3D picture from a file', async () => {
+  const editor = makeEditor('<p>Alpha</p>')
+  const props = insertProps(editor, true)
+  const target = showInsert(props)
   const button = buttonOf(target, t('ribbon3dModel'))!
   expect(button.dataset.tip).toBe(t('ribbon3dModelTip'))
   button.click()
@@ -162,7 +181,7 @@ it('Insert offers 3D model and inserts a 3D picture from a file', async () => {
   expect(props.onError).not.toHaveBeenCalled()
 })
 
-function pictureTab(model3d: DocModel3d | null, linked = false) {
+function pictureTab(model3d: DocModel3d | null, linked = false, with3d = true) {
   setMeasurementUnit('in')
   const editor = makeEditor(pictureDoc(model3d))
   editor.commands.setNodeSelection(0)
@@ -177,6 +196,7 @@ function pictureTab(model3d: DocModel3d | null, linked = false) {
     onReplacePicture: vi.fn(),
     onModel3d,
     canEditModel3dInTab: linked,
+    with3d,
     lang: 'en',
   })
   const target = document.body.appendChild(document.createElement('div'))
@@ -249,4 +269,12 @@ it('Edit in 3D editor opens the GLB in a linked tab and its Save replaces the mo
   // the picture deleted: its Save has nowhere to go
   editor.commands.setContent('<p>gone</p>')
   expect(await link.save({ ...file, bytes: bigger })).toBe('gone')
+})
+
+it('with the 3D switch off a 3D picture still turns, without Replace model or Edit in 3D editor', async () => {
+  const off = pictureTab(model(), true, false)
+  await vi.waitFor(() => expect(buttonOf(off.target, t('ribbon3dTurn'))).toBeDefined())
+  expect(buttonOf(off.target, t('ribbon3dResetView'))).toBeDefined()
+  expect(buttonOf(off.target, t('ribbon3dReplace'))).toBeUndefined()
+  expect(buttonOf(off.target, t('ribbon3dEdit'))).toBeUndefined()
 })

@@ -18,6 +18,7 @@
   import Dropdown from './DialogDropdown.svelte'
   import LengthInput from './LengthInput.svelte'
   import Icon from './PictureTabIcon.svelte'
+  import { FEATURE_3D } from '@gladoffice/platform/features'
 
   let props: PictureTabProps & { lang: Lang } = $props()
   const actions = createPictureTabActions(() => props)
@@ -99,6 +100,7 @@
       <Model3dGroup
         {disabled}
         {t}
+        with3d={props.with3d ?? FEATURE_3D}
         canEditInTab={!!props.canEditModel3dInTab}
         onCommand={model3dCommand}
       />

@@ -26,6 +26,7 @@ import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 import { linkHost } from '../../media/link-host'
 import { svgArtworkOf } from '../../media/artwork'
+import { FEATURE_3D } from '@gladoffice/platform/features'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -37,9 +38,13 @@ export function openCanvasMenu(
   x: number,
   y: number,
   targetId: string | null,
-  /** `save` hands a picture to the host (the editor's `saveExport`) */
-  opts: { save?: (blob: Blob, filename: string) => Promise<boolean> } = {},
+  /**
+   * `save` hands a picture to the host (the editor's `saveExport`); `with3d` is the 3D
+   * switch (docs/spec/scene3d.md, Feature switch): without it, no Edit in 3D editor
+   */
+  opts: { save?: (blob: Blob, filename: string) => Promise<boolean>; with3d?: boolean } = {},
 ) {
+  const with3d = opts.with3d ?? FEATURE_3D
   if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
   const ids = targetId ? editor.selection : []
   const els = targetId ? editor.selectedElements : []
@@ -193,13 +198,16 @@ export function openCanvasMenu(
       label: t('Turn|3D model'),
       onClick: () => void import('../../model3d/ui.svelte').then((m) => m.startOrbit(single.id)),
     })
-    if (openLinked)
+    if (with3d && openLinked)
       items.push({
         label: t('Edit in 3D editor'),
-        onClick: () =>
-          void import('../../model3d/linked').then(({ openLinkedModel3d }) =>
-            openLinkedModel3d(openLinked, single.id),
-          ),
+        // the off build drops the linked tab's code
+        onClick: () => {
+          if (FEATURE_3D)
+            void import('../../model3d/linked').then(({ openLinkedModel3d }) =>
+              openLinkedModel3d(openLinked, single.id),
+            )
+        },
       })
   }
   // any audio clip, background music or a voice clip: its sound in a linked Audio tab

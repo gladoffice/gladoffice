@@ -41,6 +41,7 @@
   import EquationGallery from './InsertEquationGallery.svelte'
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
+  import { FEATURE_3D } from '@gladoffice/platform/features'
   import Icon from './InsertIcon.svelte'
   import Shape from './InsertShapePreview.svelte'
   import Cover from './InsertCoverPreview.svelte'
@@ -68,6 +69,8 @@
     onError?: (error: unknown) => void
     documentKey?: unknown
     readOnly?: boolean
+    /** the 3D switch (docs/spec/scene3d.md, Feature switch): Insert › 3D model only with it */
+    with3d?: boolean
   } = $props()
   const t: TFunc = (key, values) => translate(props.lang, key, values)
   const covers = $derived.by(() => {
@@ -487,25 +490,27 @@
         },
         'ribbonPictureTip',
       )}
-      {@render action(
-        'ribbon3dModel',
-        'Model3d',
-        () => {
-          // the picker opens in the click; the 3D core loads once a file is picked
-          const valid = capture(true, true, true)
-          const editor = props.editor
-          void pickModelFile()
-            .then(async (file) => {
-              if (!file || !valid()) return
-              const { insertModel3dFile } = await loadModel3dActions()
-              await insertModel3dFile(editor, file, valid)
-            })
-            .catch((error) => {
-              if (valid()) props.onError?.(error)
-            })
-        },
-        'ribbon3dModelTip',
-      )}
+      {#if props.with3d ?? FEATURE_3D}
+        {@render action(
+          'ribbon3dModel',
+          'Model3d',
+          () => {
+            // the picker opens in the click; the 3D core loads once a file is picked
+            const valid = capture(true, true, true)
+            const editor = props.editor
+            void pickModelFile()
+              .then(async (file) => {
+                if (!file || !valid()) return
+                const { insertModel3dFile } = await loadModel3dActions()
+                await insertModel3dFile(editor, file, valid)
+              })
+              .catch((error) => {
+                if (valid()) props.onError?.(error)
+              })
+          },
+          'ribbon3dModelTip',
+        )}
+      {/if}
       {@render action(
         'ribbonChart',
         'Chart',
