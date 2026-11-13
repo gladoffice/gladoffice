@@ -2663,6 +2663,7 @@ export default {
   'Caption text': 'कैप्शन का टेक्स्ट',
   Captions: 'कैप्शन',
   'Captions menu': 'कैप्शन मेनू',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'सबटाइटल निर्यात करें (.srt)',
   'Export subtitles (.vtt)': 'सबटाइटल निर्यात करें (.vtt)',
   Font: 'फ़ॉन्ट',

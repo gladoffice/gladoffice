@@ -2695,6 +2695,7 @@ export default {
   'Caption text': 'Tekst napisu',
   Captions: 'Napisy',
   'Captions menu': 'Menu napisów',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Eksportuj napisy (.srt)',
   'Export subtitles (.vtt)': 'Eksportuj napisy (.vtt)',
   Font: 'Czcionka',

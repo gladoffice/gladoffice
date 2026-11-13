@@ -6,6 +6,7 @@ import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument } from '../../utils/factory'
+import { createMedia } from '../../media/media'
 import Timeline from './Timeline.svelte'
 import { timeline } from './state.svelte'
 
@@ -16,6 +17,12 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 } as unknown as typeof ResizeObserver
+// a video clip's thumbnails wait for their bar to show
+globalThis.IntersectionObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof IntersectionObserver
 
 afterEach(() => {
   timeline.stopPreview()
@@ -70,5 +77,40 @@ it('the timeline zoom buttons are named apart from the canvas zoom', () => {
   expect(view.getByRole('button', { name: 'Zoom timeline in' })).toBeTruthy()
   expect(view.getByRole('button', { name: 'Zoom timeline out' })).toBeTruthy()
   expect(view.queryByRole('button', { name: 'Zoom in' })).toBeNull()
+  view.unmount()
+})
+
+it("a selected clip's ⋯ opens its menu, and the transport's Split splits it at the playhead", async () => {
+  loadVideo()
+  const clip = {
+    ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AA==', mimeType: 'video/mp4' }),
+    id: 'clip',
+    time: { start: 0, end: 6000 },
+  }
+  editor.mapDocument((d) => void (d.pages[0]!.elements = [clip]))
+  const view = render(Timeline)
+  flushSync()
+  // nothing selected: neither shows
+  expect(view.queryByRole('button', { name: 'Clip menu' })).toBeNull()
+  expect(view.queryByRole('button', { name: 'Split at the playhead' })).toBeNull()
+  editor.select(['clip'])
+  flushSync()
+  await fireEvent.click(view.getByRole('button', { name: 'Clip menu' }))
+  expect(document.querySelector('[data-clip-menu]')).toBeTruthy()
+  // Split: disabled at the clip's very start, splits once the playhead is inside it
+  // the transport's (the menu has one too)
+  const split = view.container.querySelector<HTMLButtonElement>('[data-transport] [data-split]')!
+  expect(split.getAttribute('aria-label')).toBe('Split at the playhead')
+  timeline.seek(0)
+  flushSync()
+  expect(split.disabled).toBe(true)
+  timeline.seek(3000)
+  flushSync()
+  expect(split.disabled).toBe(false)
+  await fireEvent.click(split)
+  expect(editor.doc.pages[0]!.elements.map((e) => e.time)).toEqual([
+    { end: 3000 },
+    { start: 3000, end: 6000 },
+  ])
   view.unmount()
 })

@@ -2699,6 +2699,7 @@ export default {
   'Caption text': 'Texto da legenda',
   Captions: 'Legendas',
   'Captions menu': 'Menu de legendas',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Exportar legendas (.srt)',
   'Export subtitles (.vtt)': 'Exportar legendas (.vtt)',
   Font: 'Fonte',

@@ -2697,6 +2697,7 @@ export default {
   'Caption text': 'Teks sari kata',
   Captions: 'Sari kata',
   'Captions menu': 'Menu sari kata',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Eksport sari kata (.srt)',
   'Export subtitles (.vtt)': 'Eksport sari kata (.vtt)',
   Font: 'Fon',

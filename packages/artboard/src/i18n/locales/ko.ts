@@ -2655,6 +2655,7 @@ export default {
   'Caption text': '자막 텍스트',
   Captions: '자막',
   'Captions menu': '자막 메뉴',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': '자막 내보내기 (.srt)',
   'Export subtitles (.vtt)': '자막 내보내기 (.vtt)',
   Font: '글꼴',

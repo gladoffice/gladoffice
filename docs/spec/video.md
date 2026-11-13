@@ -958,7 +958,11 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   - Timeline: the extent is a dashed lighter box behind the bar; thumbnails come from one
     hidden `<video>` seeking one frame at a time, cached by source and 100 ms. A trim stops
     where the offset reaches 0. The bar's menu opens on a right-click, the context-menu
-    key or Shift+F10. Split: the first part keeps its effects and fade in, the second has
+    key or Shift+F10, and from a `⋯` button ("Clip menu") at the end of the selected
+    clip's bar (owner decision 2026-11-13, V-N6). While one video or audio element is
+    selected the transport bar shows Split (scissors, "Split at the playhead (S)"), the
+    same action as S; it is disabled while the playhead is not at least 100 ms inside the
+    clip. Split: the first part keeps its effects and fade in, the second has
     no effects (it plays by itself) and keeps the fade out. The Format panel is the media
     toolbar (`MediaControls`), which loads `ClipFields` only in a video document: Speed,
     Mute, Fade in, Fade out (Volume and Loop are already on it).

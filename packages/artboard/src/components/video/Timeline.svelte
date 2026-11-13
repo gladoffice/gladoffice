@@ -1,11 +1,21 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
-  import { ChevronDown, ChevronUp, Magnet, Pause, Play, SkipBack, ZoomIn, ZoomOut } from 'lucide'
+  import {
+    ChevronDown,
+    ChevronUp,
+    Magnet,
+    Pause,
+    Play,
+    Scissors,
+    SkipBack,
+    ZoomIn,
+    ZoomOut,
+  } from 'lucide'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import type { AudioClip } from '../../types'
-  import { SCENE_MAX, SCENE_MIN, sceneLength, videoLength } from '../../video/model'
+  import { SCENE_MAX, SCENE_MIN, TIME_MIN, sceneLength, videoLength } from '../../video/model'
   import { setSceneLength, splitMedia } from '../../video/ops'
   import { placeMedia } from '../../video/media-clip'
   import { audioLanes, sceneBlocks, sceneRows } from '../../video/rows'
@@ -177,6 +187,16 @@
     }
   })
 
+  /** the one selected video or audio element's row, which Split cuts */
+  const clipRow = $derived.by(() => {
+    const [id, more] = editor.selection
+    return id && !more ? rows.find((r) => r.id === id && r.el.type === 'media') : undefined
+  })
+  const canSplit = $derived.by(() => {
+    const at = timeline.playhead - offset
+    return !!clipRow && at - clipRow.start >= TIME_MIN && clipRow.end - at >= TIME_MIN
+  })
+
   /** S: split the selected video or audio element at the playhead (video.md, 11) */
   function splitSelected(): boolean {
     const [id, more] = editor.selection
@@ -296,6 +316,20 @@
     >
       <Icon icon={ZoomIn} size={15} />
     </button>
+    {#if clipRow}
+      <!-- the selected clip's Split, as S (docs/spec/video.md, 11) -->
+      <button
+        type="button"
+        class="{buttonClass} disabled:opacity-40 disabled:hover:bg-transparent"
+        title={t('Split at the playhead (S)')}
+        aria-label={t('Split at the playhead')}
+        disabled={!canSplit}
+        data-split
+        onclick={splitSelected}
+      >
+        <Icon icon={Scissors} size={15} />
+      </button>
+    {/if}
     <button
       type="button"
       class="{buttonClass} {timeline.snap ? 'bg-brand-50 text-brand-700' : ''}"

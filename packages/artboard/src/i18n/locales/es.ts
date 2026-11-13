@@ -2707,6 +2707,7 @@ export default {
   'Caption text': 'Texto del subtítulo',
   Captions: 'Subtítulos',
   'Captions menu': 'Menú de subtítulos',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Exportar subtítulos (.srt)',
   'Export subtitles (.vtt)': 'Exportar subtítulos (.vtt)',
   Font: 'Fuente',

@@ -2562,6 +2562,7 @@ export default {
   'Caption text': '字幕文字',
   Captions: '字幕',
   'Captions menu': '字幕菜单',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': '导出字幕 (.srt)',
   'Export subtitles (.vtt)': '导出字幕 (.vtt)',
   Font: '字体',

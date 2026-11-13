@@ -2670,6 +2670,7 @@ export default {
   'Caption text': 'Text titulku',
   Captions: 'Titulky',
   'Captions menu': 'Nabídka titulků',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Exportovat titulky (.srt)',
   'Export subtitles (.vtt)': 'Exportovat titulky (.vtt)',
   Font: 'Písmo',

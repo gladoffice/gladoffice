@@ -2598,6 +2598,7 @@ export default {
   'Caption text': 'טקסט הכתובית',
   Captions: 'כתוביות',
   'Captions menu': 'תפריט כתוביות',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'ייצוא כתוביות (.srt)',
   'Export subtitles (.vtt)': 'ייצוא כתוביות (.vtt)',
   Font: 'גופן',

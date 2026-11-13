@@ -2657,6 +2657,7 @@ export default {
   'Caption text': 'Văn bản phụ đề',
   Captions: 'Phụ đề',
   'Captions menu': 'Menu phụ đề',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Xuất phụ đề (.srt)',
   'Export subtitles (.vtt)': 'Xuất phụ đề (.vtt)',
   Font: 'Phông chữ',

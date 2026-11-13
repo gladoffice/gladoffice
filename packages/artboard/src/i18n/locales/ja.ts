@@ -2657,6 +2657,7 @@ export default {
   'Caption text': '字幕テキスト',
   Captions: '字幕',
   'Captions menu': '字幕メニュー',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': '字幕をエクスポート（.srt）',
   'Export subtitles (.vtt)': '字幕をエクスポート（.vtt）',
   Font: 'フォント',

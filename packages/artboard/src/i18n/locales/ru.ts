@@ -2682,6 +2682,7 @@ export default {
   'Caption text': 'Текст субтитра',
   Captions: 'Субтитры',
   'Captions menu': 'Меню субтитров',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Экспортировать субтитры (.srt)',
   'Export subtitles (.vtt)': 'Экспортировать субтитры (.vtt)',
   Font: 'Шрифт',

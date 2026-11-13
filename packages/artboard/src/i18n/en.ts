@@ -2680,6 +2680,7 @@ export const en = {
   'Caption text': 'Caption text',
   Captions: 'Captions',
   'Captions menu': 'Captions menu',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Export subtitles (.srt)',
   'Export subtitles (.vtt)': 'Export subtitles (.vtt)',
   Font: 'Font',

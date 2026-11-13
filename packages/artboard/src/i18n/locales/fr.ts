@@ -2713,6 +2713,7 @@ export default {
   'Caption text': 'Texte du sous-titre',
   Captions: 'Sous-titres',
   'Captions menu': 'Menu des sous-titres',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Exporter les sous-titres (.srt)',
   'Export subtitles (.vtt)': 'Exporter les sous-titres (.vtt)',
   Font: 'Police',

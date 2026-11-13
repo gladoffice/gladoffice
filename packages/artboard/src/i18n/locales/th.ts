@@ -2622,6 +2622,7 @@ export default {
   'Caption text': 'ข้อความคำบรรยาย',
   Captions: 'คำบรรยาย',
   'Captions menu': 'เมนูคำบรรยาย',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'ส่งออกคำบรรยาย (.srt)',
   'Export subtitles (.vtt)': 'ส่งออกคำบรรยาย (.vtt)',
   Font: 'ฟอนต์',

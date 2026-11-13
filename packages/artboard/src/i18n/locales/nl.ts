@@ -2693,6 +2693,7 @@ export default {
   'Caption text': 'Ondertiteltekst',
   Captions: 'Ondertitels',
   'Captions menu': 'Ondertitelmenu',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Ondertitels exporteren (.srt)',
   'Export subtitles (.vtt)': 'Ondertitels exporteren (.vtt)',
   Font: 'Lettertype',

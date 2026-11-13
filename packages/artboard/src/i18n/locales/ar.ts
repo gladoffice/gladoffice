@@ -2615,6 +2615,7 @@ export default {
   'Caption text': 'نص الترجمة',
   Captions: 'الترجمات',
   'Captions menu': 'قائمة الترجمات',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'تصدير الترجمة (.srt)',
   'Export subtitles (.vtt)': 'تصدير الترجمة (.vtt)',
   Font: 'الخط',

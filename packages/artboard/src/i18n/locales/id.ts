@@ -2689,6 +2689,7 @@ export default {
   'Caption text': 'Teks takarir',
   Captions: 'Takarir',
   'Captions menu': 'Menu takarir',
+  'Clip menu': 'Clip menu',
   'Export subtitles (.srt)': 'Ekspor subtitel (.srt)',
   'Export subtitles (.vtt)': 'Ekspor subtitel (.vtt)',
   Font: 'Font',
