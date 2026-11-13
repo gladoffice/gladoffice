@@ -41,7 +41,7 @@ interface Selection {
 const PREVIEW = 10
 
 /** a long action under way (docs/spec/audio.md, Long actions) */
-export interface Task {
+interface Task {
   /** its step, in the UI language */
   label: () => string
   /** the share done, where the work counts it */
