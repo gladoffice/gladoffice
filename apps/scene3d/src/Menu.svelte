@@ -63,9 +63,13 @@
     if (refocus) trigger?.focus()
   }
 
-  // a context menu at the pointer, inside the window
+  // a context menu at the pointer, a button's menu under the button; fixed, so a scrolling
+  // toolbar does not clip it, and inside the window
   $effect(() => {
-    if (at && panel) placeMenu(panel, at)
+    if (!panel) return
+    if (at) return placeMenu(panel, at)
+    const box = trigger?.getBoundingClientRect()
+    if (open && box) placeMenu(panel, { x: box.left, y: box.bottom })
   })
 
   $effect(() => {
@@ -121,7 +125,6 @@
     <div
       bind:this={panel}
       class="s3-menu"
-      class:s3-at={Boolean(at)}
       role="menu"
       tabindex="-1"
       aria-label={label}
@@ -150,9 +153,7 @@
     position: relative;
   }
   .s3-menu {
-    position: absolute;
-    top: 100%;
-    inset-inline-start: 0;
+    position: fixed;
     z-index: 10;
     display: grid;
     min-width: 200px;
@@ -163,10 +164,6 @@
     border-radius: var(--radius-md);
     background: var(--surface);
     box-shadow: var(--shadow-menu);
-  }
-  .s3-menu.s3-at {
-    position: fixed;
-    top: auto;
   }
   .s3-menu-heading {
     padding: 6px 10px 2px;

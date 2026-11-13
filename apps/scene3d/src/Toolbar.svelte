@@ -311,12 +311,20 @@
 </div>
 
 <style>
+  /* one row at every width: a narrow window scrolls it sideways instead of wrapping it to
+     four rows (its menus are fixed, so the scroll does not clip them) */
   .s3-toolbar {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 2px;
     padding: 2px 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .s3-toolbar > :global(*) {
+    flex: none;
   }
   .s3-group {
     display: flex;

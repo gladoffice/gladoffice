@@ -340,4 +340,23 @@ describe('3D editor usability', () => {
       delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
     }
   })
+
+  it('a toolbar menu shows under its button outside the scrolling toolbar', async () => {
+    await open()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.getAttribute('aria-haspopup'))
+        return { left: 50, right: 110, top: 64, bottom: 92, width: 60, height: 28 } as DOMRect
+      const left = parseFloat(this.style.left) || 0
+      const top = parseFloat(this.style.top) || 0
+      return { left, top: top + 64, width: 200, height: 300 } as DOMRect
+    })
+    button('Add')!.click()
+    flushSync()
+    await tick()
+    const menu = host.querySelector<HTMLElement>('[role="menu"]')!
+    // fixed under the button, so the toolbar's horizontal scroll does not clip it
+    expect([menu.style.left, menu.style.top]).toEqual(['50px', '28px'])
+  })
 })

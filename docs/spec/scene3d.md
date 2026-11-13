@@ -608,7 +608,9 @@ two panels become drawers opened from the toolbar.
   object: the gallery; Model from file; Model library); the tools Select (`Q`), Move
   (`W`), Rotate (`E`), Scale (`R`); snapping on and off (0.1 m, 15°); shading: Solid,
   Wireframe, Rendered; grid; views: Front, Right, Top, Camera; Frame selection (`F`);
-  Render image.
+  Render image. One row at every width: a narrow window scrolls the toolbar sideways
+  instead of wrapping it (its menus are `position: fixed` under their buttons, so the
+  scroll does not clip them).
 - **Add frames what it adds** (owner decision, 2026-11-12): after any Add (a primitive, a
   light, a camera, a parametric object, a model from a file, dropped on the viewport or
   from the model library) the new object is selected and the view frames it exactly as
@@ -679,6 +681,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `a long touch press on an outliner row opens its menu`
 - `Shift+click selects a range of outliner rows and Ctrl or Cmd+click toggles one`
 - `the selected row scrolls into view in the outliner`
+- `a toolbar menu shows under its button outside the scrolling toolbar`
 - `the outliner menu opens at the pointer inside a page that starts 64 px down`,
   `a context menu near the bottom or the right edge flips or moves inside the window`
 - `every string has a key in every language`

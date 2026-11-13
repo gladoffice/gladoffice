@@ -206,7 +206,6 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    flex-wrap: wrap;
     border-bottom: 1px solid var(--border);
     background: var(--chrome-bg);
   }
