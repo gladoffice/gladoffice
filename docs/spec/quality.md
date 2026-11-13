@@ -1205,6 +1205,9 @@ handler, javascript: URL or remote load from its content`).
   `the HTML export of an opened .docx carries only safe link targets, quoted`;
   `packages/markdown-docx/tests/markdown-docx.test.ts`: `a .docx made from Markdown links
 only to http, https, mailto and bookmarks`).
+- PowerPoint: a hostile .pptx opened in Slides and exported as a website, and a hostile
+  .glad saved as .pptx, which links only to safe addresses and refers to no picture
+  outside the file (`packages/artboard/src/export/untrusted-pptx.test.ts`).
 
 One deliberate exception: Markdown to HTML keeps a remote picture (`![…](https://…)`), as
 its author wrote it, the way an exported site loads the embeds its user added (owner rule
