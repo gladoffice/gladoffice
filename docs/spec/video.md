@@ -337,7 +337,20 @@ sounds.ts`), a video element's own sound staying on its clip.
 - **Pages:** choosing Video or GIF in a video document's Export dialog picks all its scenes
   (All); Current page then exports only the scene on screen
   (`components/dialogs/ExportDialog.test.ts`).
+- **The Export dialog in a video document** opens on Video with all its scenes chosen (a
+  format the user picks stays theirs for the dialog's life). It has no "Seconds per page"
+  (each scene has its own length). In every kind, the progress row, the Export button and
+  a failure line sit in the dialog's fixed footer under the options, so they stay in view
+  however many options a format shows.
+- **Closing does not cancel an export** (shell.md, Closing never cancels silently):
+  while a video or GIF is being made, Escape, ✕ and a click beside the dialog are
+  ignored; the progress row's Cancel is the one way to stop it.
 - A sound that cannot be decoded is skipped and named in the notice.
+
+Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
+Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
+offered for a design but not in a video document`, `the Export button sits in the dialog
+fixed footer`, `closing the dialog while a video exports does not cancel it`.
 
 Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.test.ts`, E2E
 `e2e/web/video-export.spec.ts`): `the audio plan lists effect, transition, music, media and
