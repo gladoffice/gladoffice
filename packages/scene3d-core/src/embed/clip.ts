@@ -92,7 +92,7 @@ export async function openModelClip(
   // a recipe's spinning group turns over the scene clip's length (Spinning groups)
   let spinning = false
   doc.root.traverse((o) => {
-    if (o.userData.gdSpin) spinning = true
+    if ((o.userData.gdSpin as { rpm?: number } | undefined)?.rpm) spinning = true
   })
   const loop = Math.min(
     600,

@@ -152,14 +152,13 @@ export function glbAnimated(bytes: Uint8Array): boolean {
   return Array.isArray(json?.nodes) && json.nodes.some(spins)
 }
 
-/** a node's saved recipe has a spinning group (scene3d.md, Spinning groups) */
+/**
+ * a node is a spinning group that turns: its saved `gdSpin` (the build's, with the speed
+ * worked out) has a speed other than 0 (scene3d.md, Spinning groups)
+ */
 const spins = (node: unknown): boolean => {
-  const recipe = (node as { extras?: { gladoffice?: { recipe?: { parts?: unknown } } } } | null)
-    ?.extras?.gladoffice?.recipe
-  return (
-    Array.isArray(recipe?.parts) &&
-    recipe.parts.some((p: unknown) => !!p && typeof p === 'object' && 'spin' in p)
-  )
+  const rpm = (node as { extras?: { gdSpin?: { rpm?: unknown } } } | null)?.extras?.gdSpin?.rpm
+  return typeof rpm === 'number' && Number.isFinite(rpm) && rpm !== 0
 }
 
 /** whether a 3D clip moves: its GLB has animations or its camera turns; else it is its poster */
