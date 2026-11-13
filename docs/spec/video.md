@@ -234,7 +234,10 @@ fitted with the preview stage margin, so Play does not resize it`).
   element's time is fitted to the new length in the same undo step, from the times the
   drag started with, so an element past a shortened scene's end still shows in its last
   100 ms: `video/ops.test.ts` `shortening a scene fits each element's time to it in the
-  same undo step`); dragging a block reorders; `+` adds a scene after
+  same undo step`); dragging a block reorders; Delete or Backspace on a focused block
+  deletes that scene, with Undo in the toast, as the pages bar does (never the last one:
+  `components/video/SceneStrip.test.ts` `Delete on a focused scene block deletes the
+  scene, with Undo`); `+` adds a scene after
   the selected one (it and the pages bar's Add refuse, with a plain toast "A video is at
   most 30 minutes long.", once the shown scenes reach 30 minutes: `components/
   actions.test.ts` `a video 30 minutes long takes no more scenes, with a plain toast`); a transition shows as a wedge on the block's left edge (click opens

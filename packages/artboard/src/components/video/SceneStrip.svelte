@@ -9,7 +9,7 @@
   import type { SceneBlock } from '../../video/rows'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import Icon from '../ui/Icon.svelte'
-  import { addScene } from '../actions'
+  import { addScene, deletePageWithUndo } from '../actions'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
 
@@ -106,6 +106,12 @@
           e.preventDefault()
           e.stopPropagation()
           choose(block.index)
+        } else if (e.key === 'Delete' || e.key === 'Backspace') {
+          // the scene, not the canvas selection (the last scene stays)
+          e.preventDefault()
+          e.stopPropagation()
+          timeline.stopPreview()
+          deletePageWithUndo(block.index)
         }
       }}
     >
