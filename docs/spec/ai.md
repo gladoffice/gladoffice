@@ -121,7 +121,11 @@ panel language, never as host text`.
   runs `packages/agent-core` (a ReAct loop) with:
   - the editor's catalog as tools;
   - the document's structured summary and the current selection as context;
-  - document text treated as untrusted data.
+  - document text treated as untrusted data. This holds in every request that carries
+    document or tool text, not only the editor's (security review 2026-11-13): the
+    history compressor records as instructions only what the user wrote, and its summary
+    says that what it reports from documents and tools is untrusted (`the compressor
+treats document and tool text as untrusted data, and the summary says so`).
 - **Viewers.** Every viewer's tab gets the same panel, hidden until a provider is
   configured, over the `viewer` domain: `viewer_info`, `viewer_read`, `viewer_formats`
   and `viewer_convert`, read-only but for writing a converted copy through the shell's
