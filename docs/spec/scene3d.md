@@ -614,21 +614,33 @@ two panels become drawers opened from the toolbar.
   light, a camera, a parametric object, a model from a file, dropped on the viewport or
   from the model library) the new object is selected and the view frames it exactly as
   Frame selection does (leaving a camera's view), so a small object such as the 8 cm Mug
-  is not tiny. Undo removes the object and leaves the view where it is.
+  is not tiny. Undo removes the object and leaves the view where it is. A light or a
+  camera is framed at its place. Add in edit mode leaves edit mode first, so there is one
+  selection.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
   removes; `Ctrl/⌘+D` duplicates; `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z` and `Ctrl/⌘+Y` undo and
   redo; arrow keys nudge the selection by the snap step on the ground plane. A model file
-  dropped on the viewport is added to the scene. A gizmo drag is one undo step.
+  dropped on the viewport is added to the scene; when files cannot be added, each one's
+  message shows (joined with ` · `), naming the file once. A gizmo drag is one undo step;
+  with several objects selected the gizmo sits on the first and the others take the same
+  change (moved by the same offset, turned by the same angles, scaled by the same
+  factors) in the same step, as the arrow keys move them all. The background is the
+  scene's background colour when one is set, else the theme's canvas colour. While the
+  browser has taken the WebGL context away, the viewport shows the no-WebGL note until
+  the context is back. In the narrow layout a press on the viewport closes an open
+  drawer.
 - **Outliner:** the tree with an icon per kind; click selects; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename.
 - **Properties:** for the selection: name; Transform (position, rotation, scale; number
   fields that accept dragging; X, Y and Z share one row, shown to two decimals for metres
   and the scale and one for degrees, without spin buttons, so every value is readable;
-  the value keeps its full precision until the field is edited); Object (a primitive's sizes, or a recipe's parameters as
+  the value keeps its full precision until the field is edited; a scale is 0.001 or more,
+  from a field or the gizmo, as at 0 the object vanishes); Object (a primitive's sizes, or a recipe's parameters as
   sliders with number fields, from `min`, `max` and `step`); Material (colour, metalness,
-  roughness, emissive colour and strength, opacity, double-sided, image); Light
+  roughness, emissive colour and strength, opacity, double-sided, image: a file that
+  cannot be read as a picture shows the cannot-add message); Light
   (colour, intensity, range, angle, softness; casts shadows); Camera (kind, field of view
   or size, near, far; **Look through**; **Use as render camera**). With nothing selected:
   Scene (background colour, ambient light). A slider drag is one undo step.
@@ -656,6 +668,13 @@ Acceptance (`apps/scene3d/tests/`):
 - `the properties panel edits transform, sizes and material as operations`
 - `a recipe's parameters show as sliders within their limits and rebuild the object`
 - `a gizmo drag is one undo step`
+- `a gizmo drag moves, turns and scales every selected object by the same change, one undo step`
+- `Render image draws the current view when the scene has no render camera`
+- `the scene's background shows in the view; none follows the theme`
+- `adding a light or a camera frames it`, `Add in edit mode leaves edit mode first`
+- `scale stays at 0.001 or more`
+- `every file that cannot be added says so, each name once`, `a material image that cannot be read says so`
+- `a lost WebGL context shows the no-WebGL note until it is back`, `a press on the viewport closes an open drawer`
 - `keys choose tools, delete, duplicate, undo and redo`
 - `a new scene saves as GLB and opens again with the same tree`
 - `every string has a key in every language`

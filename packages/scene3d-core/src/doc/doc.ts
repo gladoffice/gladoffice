@@ -360,7 +360,7 @@ export class SceneDoc {
         name: name.replace(/\.[^.]+$/, ''),
         animations: bindToUuids(animations, object),
       }
-    } else throw new Error(`${name}: not a model or an image`)
+    } else throw new Error('not a model or an image')
     const id = this.mintAsset()
     if (asset.kind === 'picture') asset.texture.userData.gdAsset = id
     this.assets.set(id, asset)
