@@ -103,6 +103,7 @@ export default {
   promptKindSocial: 'โพสต์โซเชียลมีเดีย',
   promptKindPicture: 'รูปภาพ',
   promptKindCard: 'การ์ด',
+  promptKindVideo: 'วิดีโอ',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'ดาวน์โหลด DESIGN.md',
   promptExamples: 'ใส่ลิงก์ตัวอย่างให้ AI ศึกษา',

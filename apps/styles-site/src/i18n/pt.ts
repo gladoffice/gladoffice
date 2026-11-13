@@ -106,6 +106,7 @@ export default {
   promptKindSocial: 'Publicação para redes sociais',
   promptKindPicture: 'Imagem',
   promptKindCard: 'Cartão',
+  promptKindVideo: 'Vídeo',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'Baixar DESIGN.md',
   promptExamples: 'Incluir links de exemplo para a IA analisar',

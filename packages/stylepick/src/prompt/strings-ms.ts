@@ -267,4 +267,64 @@ export const PROMPT_MS: PromptStrings = {
   forUserKind: (name, kind) => `Reka ${KIND_MS[kind]} dalam gaya ${name}.`,
   subject:
     'Tulis setiap arahan gambar mengikut templat ini dengan menggantikan `{subject}` dengan satu ayat mudah yang menamakan semua unsur yang mesti kelihatan, contohnya: “Subjek: gubahan objek pegun di atas meja: teko seramik bulat, dua cawan kecil dan sebuah buku tertutup.” Tiada teks, logo atau wajah dalam gambar.',
+  video: {
+    intro: 'Hasilkan video dalam gaya {name}.',
+    motion: 'Gerakan',
+    rules: 'Video',
+    personalities: {
+      calm: 'Tenang: tidak tergesa-gesa dan lembut; tiada apa yang melantun. Lengkung gerakan: ease-out.',
+      smooth:
+        'Lancar: unsur meluncur kira-kira 12 px ke kedudukannya dan menetap tanpa terlajak. Lengkung gerakan: cubic-bezier(0.22, 1, 0.36, 1), ease-out yang kuat.',
+      spring:
+        'Anjal: unsur membesar daripada 96 % dengan sedikit terlajak, kemudian menetap. Lengkung gerakan: pegas.',
+      'stop-motion':
+        'Gerak henti: setiap gerakan dalam 4 langkah yang jelas kelihatan, seolah-olah dirakam bingkai demi bingkai; setiap unsur mendarat dengan kecondongan rawak sehingga 1°.',
+      showcase:
+        'Serlahan: satu gerakan tanda khas membawa seluruh tenaga; semua yang lain kekal tenang. Lengkung gerakan: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Tajuk dan nombor',
+      text: 'Teks dan butang',
+      picture: 'Gambar',
+      other: 'Ikon, carta dan bentuk',
+    },
+    entrance: '{part}: {effect}, {ms} ms ({frames} bingkai)',
+    stagger: 'Satu demi satu mengikut urutan bacaan, berjarak {ms} ms ({frames} bingkai).',
+    emphasis: 'Penegasan: {effect}, sekali sahaja, pada nombor utama atau seruan tindakan.',
+    noEmphasis: 'Penegasan melalui saiz dan warna, bukan melalui gerakan.',
+    transition: 'Antara babak: {effect}, {ms} ms ({frames} bingkai).',
+    effects: {
+      fade: 'muncul perlahan',
+      'fly-up': 'naik ke kedudukannya dari bawah',
+      'fly-left': 'menggelongsor masuk dari kiri',
+      zoom: 'membesar dari saiz sedikit lebih kecil',
+      wipe: 'tersapu masuk',
+      typewriter: 'ditaip huruf demi huruf',
+      pulse: 'satu denyutan',
+      grow: 'membesar sedikit kemudian menetap',
+      teeter: 'goyangan kecil dari sisi ke sisi',
+      spin: 'satu pusingan penuh',
+    },
+    transitions: {
+      fade: 'pudar silang',
+      dissolve: 'larut',
+      push: 'babak baharu menolak babak lama keluar',
+      wipe: 'sapuan',
+      zoom: 'zum masuk ke babak seterusnya',
+      cover: 'babak baharu menggelongsor masuk menutupi babak lama',
+      uncover: 'babak lama menggelongsor pergi untuk menyingkap babak baharu',
+      split: 'terbelah terbuka dari tengah',
+      morph: 'morf, unsur yang dikongsi bergerak ke tempat barunya',
+      circle: 'bulatan yang terbuka dari tengah',
+    },
+    frame:
+      'Saiz video: 16:9 (1920 × 1080) atau 9:16 (1080 × 1920), 30 fps. Letakkan teks dan wajah dalam kawasan selamat, 5 % ke dalam dari setiap tepi; dalam 9:16, kosongkan juga 15 % di bahagian atas dan 20 % di bahagian bawah, tempat aplikasi meletakkan butangnya.',
+    scenes:
+      'Satu idea setiap babak, {min}–{max} s setiap satu; variasikan susun atur di atas dari babak ke babak.',
+    read: 'Biarkan setiap teks pada skrin cukup lama untuk dibaca dua kali: sekurang-kurangnya 2 s, ditambah 1 s bagi setiap 15 aksara (bagi setiap 6 aksara untuk bahasa Cina, Jepun atau Korea).',
+    captions:
+      'Kapsyen: tengah bawah dalam kawasan selamat, paling banyak dua baris, tidak pernah lebih pantas daripada 25 aksara sesaat; di atas gambar yang padat, letakkan pada plat gelap lut sinar. Alihkan ke atas hanya apabila bahagian bawah mesti dibiarkan kosong.',
+    beat: 'Dengan muzik, potong pada rentak dan jatuhkan kemunculan utama pada rentak itu; tanpa muzik, potong sebaik sahaja teks terakhir selesai dibaca.',
+    loop: 'Klip di bawah 15 s untuk suapan media sosial dimainkan berulang: bingkai terakhirnya menyambung semula ke bingkai pertamanya. Video yang lebih panjang berakhir dengan bingkai akhir yang ditahan sekurang-kurangnya 2 s.',
+  },
 }

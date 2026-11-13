@@ -106,6 +106,7 @@ export default {
   promptKindSocial: 'सोशल मीडिया पोस्ट',
   promptKindPicture: 'इमेज',
   promptKindCard: 'कार्ड',
+  promptKindVideo: 'वीडियो',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'DESIGN.md डाउनलोड करें',
   promptExamples: 'AI के अध्ययन के लिए उदाहरणों के लिंक जोड़ें',

@@ -262,4 +262,64 @@ export const PROMPT_NL: PromptStrings = {
   forUserKind: (name, kind) => `Ontwerp een ${KIND_NL[kind]} in de stijl ${name}.`,
   subject:
     'Schrijf elke afbeeldingsprompt volgens dit sjabloon en vervang `{subject}` door één eenvoudige zin die alle elementen noemt die in beeld moeten komen, bijvoorbeeld: “Onderwerp: een stilleven op een tafelblad: een ronde keramische theepot, twee kleine kopjes en een gesloten boek.” Geen tekst, logo’s of gezichten in afbeeldingen.',
+  video: {
+    intro: 'Maak een video in de stijl {name}.',
+    motion: 'Beweging',
+    rules: 'Video',
+    personalities: {
+      calm: 'Rustig: gemoedelijk en zacht; niets stuitert. Bewegingscurve: ease-out.',
+      smooth:
+        'Vloeiend: elementen glijden ongeveer 12 px naar hun plek en komen zonder doorschieten tot rust. Bewegingscurve: cubic-bezier(0.22, 1, 0.36, 1), een krachtige ease-out.',
+      spring:
+        'Veerkrachtig: elementen groeien vanaf 96 % en schieten even licht door voordat ze tot rust komen. Bewegingscurve: een veer.',
+      'stop-motion':
+        'Stop-motion: elke beweging in 4 zichtbare stappen, alsof beeld voor beeld gefilmd; elk element landt met een willekeurige kanteling van maximaal 1°.',
+      showcase:
+        'Blikvanger: één kenmerkende beweging draagt de energie; al het andere blijft rustig. Bewegingscurve: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Titels en cijfers',
+      text: 'Tekst en knoppen',
+      picture: 'Afbeeldingen',
+      other: 'Pictogrammen, grafieken en vormen',
+    },
+    entrance: '{part}: {effect}, {ms} ms ({frames} frames)',
+    stagger: 'Na elkaar in leesvolgorde, met {ms} ms ({frames} frames) ertussen.',
+    emphasis: 'Nadruk: {effect}, één keer, op het kerncijfer of de call-to-action.',
+    noEmphasis: 'Nadruk door grootte en kleur, niet door beweging.',
+    transition: 'Tussen scènes: {effect}, {ms} ms ({frames} frames).',
+    effects: {
+      fade: 'in beeld vervagen',
+      'fly-up': 'van onderaf op hun plek stijgen',
+      'fly-left': 'van links naar binnen schuiven',
+      zoom: 'groeien vanaf een iets kleiner formaat',
+      wipe: 'met een veegeffect',
+      typewriter: 'letter voor letter intypen',
+      pulse: 'één puls',
+      grow: 'licht groeien en tot rust komen',
+      teeter: 'een kleine schommelbeweging heen en weer',
+      spin: 'één volledige draai',
+    },
+    transitions: {
+      fade: 'overvloeiing',
+      dissolve: 'oplossing',
+      push: 'de nieuwe scène duwt de oude weg',
+      wipe: 'veegovergang',
+      zoom: 'inzoomen op de volgende scène',
+      cover: 'de nieuwe scène schuift over de oude heen',
+      uncover: 'de oude scène schuift weg en onthult de nieuwe',
+      split: 'vanuit het midden uit elkaar schuiven',
+      morph: 'morph, gedeelde elementen bewegen naar hun nieuwe plek',
+      circle: 'een cirkel die zich vanuit het midden opent',
+    },
+    frame:
+      'Beeldformaat: 16:9 (1920 × 1080) of 9:16 (1080 × 1920), 30 fps. Houd tekst en gezichten in het veilige gebied, 5 % van elke rand; laat in 9:16 ook de bovenste 15 % en de onderste 20 % vrij, waar apps hun knoppen plaatsen.',
+    scenes:
+      'Eén idee per scène, elk {min}–{max} s; wissel de lay-outs hierboven af van scène tot scène.',
+    read: 'Laat elke tekst lang genoeg in beeld om hem twee keer te kunnen lezen: minstens 2 s, plus 1 s per 15 tekens (per 6 bij Chinees, Japans of Koreaans).',
+    captions:
+      'Ondertitels: onderaan in het midden binnen het veilige gebied, hoogstens twee regels, nooit sneller dan 25 tekens per seconde; over een drukke afbeelding op een donker, doorschijnend vlak. Zet ze alleen bovenaan als de onderkant vrij moet blijven.',
+    beat: 'Met muziek: knip op de beat en laat belangrijke entrees erop landen; zonder muziek: knip zodra de laatste tekst gelezen is.',
+    loop: 'Een clip van minder dan 15 s voor een feed op sociale media loopt in een lus: het laatste beeld leidt terug naar het eerste. Een langere video eindigt op een slotbeeld dat minstens 2 s blijft staan.',
+  },
 }

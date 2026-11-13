@@ -258,4 +258,63 @@ export const PROMPT_VI: PromptStrings = {
   forUserKind: (name, kind) => `Thiết kế ${KIND_VI[kind]} theo phong cách ${name}.`,
   subject:
     'Viết mỗi yêu cầu tạo ảnh theo mẫu này, thay `{subject}` bằng một câu đơn giản nêu đủ các yếu tố phải xuất hiện, ví dụ: “Chủ thể: cảnh tĩnh vật trên mặt bàn: một ấm trà gốm tròn, hai tách nhỏ và một cuốn sách chưa mở.” Không có chữ, biểu trưng hay khuôn mặt trong ảnh.',
+  video: {
+    intro: 'Tạo video theo phong cách {name}.',
+    motion: 'Chuyển động',
+    rules: 'Video',
+    personalities: {
+      calm: 'Êm dịu: thong thả và mềm mại; không có gì nảy bật. Đường cong chuyển động: ease-out.',
+      smooth:
+        'Mượt mà: các yếu tố lướt khoảng 12 px vào đúng vị trí rồi dừng lại, không vọt quá điểm đến. Đường cong chuyển động: cubic-bezier(0.22, 1, 0.36, 1), một ease-out mạnh.',
+      spring:
+        'Đàn hồi: các yếu tố lớn dần từ 96 % với một chút vọt quá rồi ổn định. Đường cong chuyển động: lò xo.',
+      'stop-motion':
+        'Stop motion: mọi chuyển động chia thành 4 bước nhìn thấy rõ, như quay từng khung hình một; mỗi yếu tố hạ xuống với độ nghiêng ngẫu nhiên tối đa 1°.',
+      showcase:
+        'Trình diễn: một chuyển động đặc trưng mang toàn bộ năng lượng; mọi thứ còn lại giữ yên lặng. Đường cong chuyển động: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Tiêu đề và con số',
+      text: 'Văn bản và nút',
+      picture: 'Hình ảnh',
+      other: 'Biểu tượng, biểu đồ và hình dạng',
+    },
+    entrance: '{part}: {effect}, {ms} ms ({frames} khung hình)',
+    stagger: 'Lần lượt theo thứ tự đọc, cách nhau {ms} ms ({frames} khung hình).',
+    emphasis: 'Nhấn mạnh: {effect}, một lần, ở con số then chốt hoặc lời kêu gọi hành động.',
+    noEmphasis: 'Nhấn mạnh bằng kích thước và màu sắc, không bằng chuyển động.',
+    transition: 'Giữa các cảnh: {effect}, {ms} ms ({frames} khung hình).',
+    effects: {
+      fade: 'hiện dần',
+      'fly-up': 'trồi lên vị trí từ bên dưới',
+      'fly-left': 'trượt vào từ bên trái',
+      zoom: 'phóng to từ kích thước nhỏ hơn một chút',
+      wipe: 'quét hiện ra',
+      typewriter: 'gõ từng chữ một',
+      pulse: 'một nhịp đập',
+      grow: 'lớn lên một chút rồi ổn định',
+      teeter: 'một cái lắc nhẹ qua lại',
+      spin: 'xoay trọn một vòng',
+    },
+    transitions: {
+      fade: 'mờ chồng',
+      dissolve: 'hòa tan',
+      push: 'cảnh mới đẩy cảnh cũ ra ngoài',
+      wipe: 'quét',
+      zoom: 'phóng vào cảnh kế tiếp',
+      cover: 'cảnh mới trượt vào phủ lên cảnh cũ',
+      uncover: 'cảnh cũ trượt đi để lộ cảnh mới',
+      split: 'tách mở từ giữa',
+      morph: 'biến hình mượt, các yếu tố dùng chung di chuyển đến vị trí mới',
+      circle: 'một vòng tròn mở ra từ giữa',
+    },
+    frame:
+      'Khung hình: 16:9 (1920 × 1080) hoặc 9:16 (1080 × 1920), 30 fps. Giữ văn bản và khuôn mặt trong vùng an toàn, cách mỗi mép 5 %; với 9:16, cũng chừa trống 15 % phía trên và 20 % phía dưới, nơi các ứng dụng đặt nút của chúng.',
+    scenes: 'Mỗi cảnh một ý, dài {min}–{max} s; luân phiên các bố cục ở trên giữa các cảnh.',
+    read: 'Để mỗi đoạn văn bản hiện trên màn hình đủ lâu để đọc hai lần: tối thiểu 2 s, cộng thêm 1 s cho mỗi 15 ký tự (mỗi 6 ký tự với tiếng Trung, tiếng Nhật hoặc tiếng Hàn).',
+    captions:
+      'Phụ đề: giữa phía dưới trong vùng an toàn, tối đa hai dòng, không bao giờ nhanh hơn 25 ký tự mỗi giây; trên hình ảnh nhiều chi tiết, đặt trên một tấm nền tối trong mờ. Chỉ chuyển lên trên khi phần dưới phải để trống.',
+    beat: 'Khi có nhạc, cắt cảnh đúng nhịp và cho các lần xuất hiện quan trọng rơi vào nhịp đó; khi không có nhạc, cắt ngay khi đoạn văn bản cuối đã được đọc xong.',
+    loop: 'Clip dưới 15 s cho bảng tin mạng xã hội được lặp vòng: khung hình cuối nối liền về khung hình đầu. Video dài hơn kết thúc bằng một khung hình cuối được giữ ít nhất 2 s.',
+  },
 }
