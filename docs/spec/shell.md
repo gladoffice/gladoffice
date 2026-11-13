@@ -1787,7 +1787,18 @@ picture's first Save As in another format takes the written file as the tab's ow
   (xlsx, xlsm, xls, ods) still reopen the tab on the saved file, and so does the loss
   warning's **Save as .xlsx**. Acceptance: `a Sheets Save As in a text type writes a copy
 and the tab keeps its workbook`, `a never-saved workbook saved as CSV stays an unsaved
-workbook`. In the other editors a save in another format
+workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one rule now
+  holds for every editor: a Save As to a format that cannot hold the whole document writes
+  a copy and never replaces the tab. In Docs the text types txt, md and html are export
+  formats unless they are the tab's own format (a file opened as Markdown, text or HTML
+  still saves in place); docx, docm, dotx, dotm, doc, odt and rtf still reopen the tab
+  ([docs-format-entry.md](docs-format-entry.md)). In Code & Text every conversion is an
+  export format except JSON to YAML, which holds every JSON value
+  ([conversions.md](conversions.md), 5). The tab keeps its file, name, format, unsaved
+  state and undo history, a never-saved tab included, which stays unsaved. Acceptance:
+  `a Docs Save As in a text type writes a copy and the tab keeps its document`,
+  `a Code & Text lossy conversion writes a copy and the tab keeps its file`
+  (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a save in another format
   than the tab's reopens the tab on the saved file in the same place
   (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in

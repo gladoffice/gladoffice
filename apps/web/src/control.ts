@@ -435,7 +435,7 @@ const TOOLS: ToolSpec[] = [
     name: 'document_save_as',
     effect: 'edit',
     description:
-      "Save the tab to a new place the user picks, optionally in another of the tab's Save As formats (tabs_list saveFormats). Saving in another format reopens the tab on the saved file.",
+      "Save the tab to a new place the user picks, optionally in another of the tab's Save As formats (tabs_list saveFormats). Saving in another format reopens the tab on the saved file, unless the format cannot hold the whole document: then a copy is written and the tab stays.",
     properties: {
       tabId,
       format: id('A Save As format id of the tab, such as docx, odt, md or pdf.'),
@@ -1166,8 +1166,7 @@ export function createControlSkill(
     // no such tab: nothing to ask about, the tool itself says so (an empty name was shown)
     if (list.ok && !tab) return true
     const name = tab?.title || tab?.kind
-    if (!(await confirm(call, { kind: 'use-other-tab', ...(name ? { name } : {}) })))
-      return false
+    if (!(await confirm(call, { kind: 'use-other-tab', ...(name ? { name } : {}) }))) return false
     allowedTabs.add(tabId)
     return true
   }

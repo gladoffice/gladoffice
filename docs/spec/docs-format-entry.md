@@ -46,12 +46,27 @@ extension. Choosing the current format is the same-format Save As above.
 
 Capture requests without a format, and every background capture, use the current
 source format. A save acknowledgement whose extension is not the session's format is
-ignored, so encoded bytes are never relabeled. After a successful cross-format Save
-As the shell reopens the tab on the saved file in the same place: the tab now edits
-the new file, shows exactly what that format holds, and later saves write that
-format. Undo history and the tab's AI conversation do not survive this reopen (a
-same-format Save As keeps both). If the document changed while saving, the tab is
-not reopened and its next save asks where.
+ignored, so encoded bytes are never relabeled.
+
+**A lossy Save As writes a copy** (owner decision, 2026-11-13; [shell.md](shell.md),
+Save as type). txt, md and html cannot hold the whole document, so from a document in
+another format they are export formats (`SaveFormat.export`): Save As in one writes the
+copy, and the tab keeps its file, name, format, unsaved state, undo history and AI
+conversation, with headers, comments and everything else the text format dropped; a
+later Save writes the tab's own format. A never-saved document stays unsaved and
+untitled. A file opened as Markdown, text or HTML still saves in place on Save, and
+its own format is not an export format. Acceptance
+(`apps/docs/tests/docs-save-as.test.ts`): `the text types are copies unless they are
+the document's own format`; browser (`e2e/web/docs-save-as-formats.spec.ts`): `a docx
+with a header and a comment saved as Markdown keeps its tab, header and comment`.
+
+The full-fidelity formats (docx, docm, dotx, dotm, and doc, odt and rtf through the
+converter, which keep headers, comments, notes and tables) still switch the tab: after
+a successful Save As in one the shell reopens the tab on the saved file in the same
+place: the tab now edits the new file, shows exactly what that format holds, and later
+saves write that format. Undo history and the tab's AI conversation do not survive this
+reopen (a same-format Save As keeps both). If the document changed while saving, the
+tab is not reopened and its next save asks where.
 
 Because the reopen replaces the editor, a cross-format Save As cannot report its
 format conversion notes (macros removed, lossy text formats, converter warnings) in
@@ -164,7 +179,8 @@ Page keeps every picture and opens with all of them`.
 
 Browser acceptance (`e2e/web/docs-save-as-formats.spec.ts`):
 
-- `docx saves as md, txt and html with the right content and reopens`
+- `docx saves as md, txt and html with the right content and keeps its tab`
+- `a docx with a header and a comment saved as Markdown keeps its tab, header and comment`
 - `docx saves as dotx with the template content type and reopens`
 - `the Save as type chooser cancels cleanly and names what a format loses`
 - `rtf and odt show the unavailable converter message cleanly` (only where the converter

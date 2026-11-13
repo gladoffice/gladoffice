@@ -134,6 +134,21 @@ const file = (name: string, text: string): OfficeFile => ({
 afterEach(() => document.body.replaceChildren())
 
 describe('Save As in Code & Text', () => {
+  it('only JSON to YAML is a lossless conversion; every other one writes a copy', () => {
+    const copies = (name: string) =>
+      codeSaveFormats(name)!
+        .filter((format) => format.export)
+        .map((format) => format.id)
+    expect(copies('a.json')).toEqual(['toml', 'xml', 'csv'])
+    expect(copies('a.yml')).toEqual(['json', 'toml', 'xml', 'csv'])
+    expect(copies('a.toml')).toEqual(['json', 'yaml', 'xml'])
+    expect(copies('a.xml')).toEqual(['json', 'yaml'])
+    expect(copies('a.csv')).toEqual(['json', 'yaml', 'xml'])
+    expect(copies('a.tsv')).toEqual(['json', 'yaml', 'xml'])
+    expect(copies('a.srt')).toEqual(['vtt'])
+    expect(copies('a.vtt')).toEqual(['srt'])
+  })
+
   it("Save As offers the conversions of the open file's format", async () => {
     const ids = (name: string) => codeSaveFormats(name)?.map((format) => format.id)
     expect(ids('a.json')).toEqual(['json', 'yaml', 'toml', 'xml', 'csv'])
