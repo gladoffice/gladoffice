@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { ADJUSTMENTS } from '../src/adjust/registry'
 import { PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, imageOps, readImage, type ApplyEnv } from '../src/agent'
+import { previewOf } from '../src/agent/read'
 import { FILTERS } from '../src/agent/catalog'
 import { filters } from '../src/packs/filters'
 import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
@@ -208,6 +209,69 @@ describe('picture agent ops', () => {
     expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'cat-001.webp' }])).toMatchObject({
       failure: { error: /picture library/ },
     })
+  })
+})
+
+describe('transparency and masks through the agent', () => {
+  it('the preview shows transparency over a checkerboard and says its transparent share', () => {
+    const doc = picture()
+    // the right half (blue) made fully transparent, its colours kept
+    const p = doc.layers[0]!.pixels
+    for (let y = 0; y < 30; y++) for (let x = 20; x < 40; x++) p.data[(y * 40 + x) * 4 + 3] = 0
+    const shown = previewOf(doc)
+    expect(shown.scale).toBe(1)
+    expect(shown.text).toMatch(/transparent 50%/)
+    expect(shown.text).toMatch(/checkerboard/)
+    // every preview pixel is opaque; the transparent half is light grey or white, never the hidden blue
+    for (let i = 3; i < shown.pixels.data.length; i += 4) expect(shown.pixels.data[i]).toBe(255)
+    const greys = new Set<number>()
+    for (let y = 0; y < 30; y++)
+      for (let x = 20; x < 40; x++) {
+        const [r, g, b] = at(shown.pixels, x, y)
+        expect(r).toBe(g)
+        expect(g).toBe(b)
+        expect(r).toBeGreaterThan(180)
+        greys.add(r!)
+      }
+    // a checkerboard: two greys
+    expect(greys.size).toBe(2)
+    expect(at(shown.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    // an opaque picture says so
+    expect(previewOf(picture()).text).toMatch(/opaque/)
+    // a large picture is scaled down to 1024 px
+    expect(previewOf(new PictureDoc(2048, 100, solid(2048, 100, [0, 0, 0, 255]))).scale).toBe(0.5)
+  })
+
+  it('the guide says fill, gradient and shape paint pixels, never the mask', () => {
+    const topics = opGroupTopics(imageOpCatalogBody())
+    const paint = readGuide(topics, { topic: 'paint' }).output
+    for (const op of ['fill', 'gradient', 'shape']) {
+      const line = paint.split('\n').find((l) => l.trimStart().startsWith(`${op}:`))
+      expect(line).toMatch(/pixels/)
+      expect(line).toMatch(/never (its|the layer's|the) mask/)
+    }
+    const layer = readGuide(topics, { topic: 'layer' }).output
+    const mask = layer.split('\n').find((l) => l.trimStart().startsWith('addMask:'))
+    // how a mask is shaped with today's ops: the selection first
+    expect(mask).toMatch(/selection first/)
+    expect(mask).toMatch(/no op (paints|changes)/i)
+  })
+
+  it('remove background that changes nothing is rejected with that reason', async () => {
+    const doc = picture()
+    // a cut-out model that keeps everything
+    const keep: ApplyEnv = { subject: async (p) => new Uint8Array(p.width * p.height).fill(255) }
+    const none = await applyImageOps(doc, [{ op: 'removeBackground', layer: 0 }], keep)
+    expect(none).toMatchObject({ failure: { index: 0, op: 'removeBackground' } })
+    expect('failure' in none && none.failure.error).toMatch(/nothing/)
+    expect(doc.history.size).toBe(0)
+    // one that keeps the left half: the summary says how much is now transparent
+    const half: ApplyEnv = {
+      subject: async (p) => Uint8Array.from({ length: p.width * p.height }, (_, q) => (q % p.width < 20 ? 255 : 0)),
+    }
+    const done = await ok(doc, [{ op: 'removeBackground', layer: 0 }], half)
+    expect(done.summary[0]).toMatch(/50% of it transparent/)
+    expect(at(doc.layers[0]!.pixels, 30, 0)[3]).toBe(0)
   })
 })
 
