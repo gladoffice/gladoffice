@@ -372,5 +372,5 @@ export default {
   discardChanges: 'Отменить изменения',
   keepEditing: 'Продолжить редактирование',
   patchingShare: 'Заполнение… {percent}',
-  selectSubjectLoading: 'Loading the model… {percent}',
+  selectSubjectLoading: 'Загрузка модели… {percent}',
 } satisfies Record<keyof typeof en, string>

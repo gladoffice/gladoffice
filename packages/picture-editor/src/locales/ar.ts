@@ -369,5 +369,5 @@ export default {
   discardChanges: 'تجاهل التغييرات',
   keepEditing: 'متابعة التحرير',
   patchingShare: 'جارٍ الملء… {percent}',
-  selectSubjectLoading: 'Loading the model… {percent}',
+  selectSubjectLoading: 'جارٍ تحميل النموذج… {percent}',
 } satisfies Record<keyof typeof en, string>

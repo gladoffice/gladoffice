@@ -369,5 +369,5 @@ export default {
   discardChanges: 'Zahodit změny',
   keepEditing: 'Pokračovat v úpravách',
   patchingShare: 'Vyplňování… {percent}',
-  selectSubjectLoading: 'Loading the model… {percent}',
+  selectSubjectLoading: 'Načítání modelu… {percent}',
 } satisfies Record<keyof typeof en, string>

@@ -372,5 +372,5 @@ export default {
   discardChanges: 'Odrzuć zmiany',
   keepEditing: 'Kontynuuj edycję',
   patchingShare: 'Wypełnianie… {percent}',
-  selectSubjectLoading: 'Loading the model… {percent}',
+  selectSubjectLoading: 'Wczytywanie modelu… {percent}',
 } satisfies Record<keyof typeof en, string>

@@ -369,5 +369,5 @@ export default {
   discardChanges: '변경 내용 버리기',
   keepEditing: '계속 편집',
   patchingShare: '채우는 중… {percent}',
-  selectSubjectLoading: 'Loading the model… {percent}',
+  selectSubjectLoading: '모델을 불러오는 중… {percent}',
 } satisfies Record<keyof typeof en, string>
