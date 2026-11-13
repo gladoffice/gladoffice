@@ -606,6 +606,40 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
   size. One undo step. The dialog loads on use.
+- **Rotate and flip the image** (Image menu, after Image size…; owner decision,
+  2026-11-13, usability review finding 1.3): five rows, **Rotate 90° left**, **Rotate 90°
+  right**, **Rotate 180°**, **Flip horizontally** and **Flip vertically** (the Move tool's
+  own words; in the Image menu they act on the image). Each
+  turns or mirrors the whole image: every pixel layer and every layer mask (a group or an
+  adjustment layer has no pixels and is left as it is), and a 90° turn swaps the canvas's
+  width and height. It is one undo step, named as its row, through the same step that
+  changes the picture's size (`doc.resize`, as Crop and Image size); undo and redo bring the
+  pixels and the size back exactly. The selection turns or mirrors with the image, so it
+  still covers the same pixels; undo brings back the selection the step started with. A
+  pending edit (a Move frame, a text box, a crop, a mode) is applied first, as Enter would.
+  The turn is lossless (whole pixels moved, no resampling) and loads on use
+  (`src/size/turn.ts`); the AI's `flip` and `rotate` ops use the same code. **No keyboard
+  shortcut:** Photoshop and Photopea have none for these, and the obvious ones are taken
+  (Ctrl+R by the browser's reload, Ctrl+L by Levels and the browser's address bar, R by
+  the Blur group).
+  Acceptance (`tests/turn.test.ts`): `rotating the image turns every layer and swaps the
+  canvas sides in one undo step`, `flipping the image mirrors every layer and the
+  selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
+  the image after applying a pending transform`; E2E (`e2e/web/picture-editor-rotate.spec.ts`):
+  `Image › Rotate 90° right makes a landscape image portrait and undo brings it back`.
+- **Fit canvas to content** (Image menu, after the five rows above; owner decision,
+  2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
+  (each pixel whose alpha is not 0, hidden layers included; masks, groups and adjustment
+  layers do not count). A layer holds exactly the canvas's size and keeps no pixels beyond
+  it (Document), so there is nothing outside to grow the canvas to: the command trims the
+  fully transparent edges. Content is never scaled. Every layer and mask is cut to the box
+  as Crop cuts them, one undo step named as the row; the selection is cut with it (dropped
+  when nothing of it is left), and undo brings it back. When no layer has content (a fully
+  transparent picture) or the content already reaches all four edges, nothing changes and
+  no step is recorded. A pending edit is applied first, as for Rotate. No keyboard
+  shortcut. Acceptance (`tests/turn.test.ts`): `fitting the canvas trims the transparent
+  edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
+  picture as it is`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
