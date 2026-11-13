@@ -1037,7 +1037,7 @@ colour palette is itself a ribbon panel, so the ribbon layout places it`
 the menu's trigger button`, `a palette in a Table ribbon menu anchors to the menu's trigger
 button` (`apps/docs/tests/ribbon-palette-anchor.test.ts`), `Docs ribbon menus open under their
 trigger without anchor positioning`, `Docs ribbon palettes in Page and Table menus open under
-their trigger` (`e2e/web/docs-ribbon-menus.spec.ts`).
+their trigger and close on Escape` (`e2e/web/docs-ribbon-menus.spec.ts`).
 - **Long tasks yield** between chunks (a page, a batch of rows, a frame) with `yieldToMain`
   (`@gladoffice/platform/yield-to-main`): `scheduler.yield()` where the browser has it, else
   `setTimeout(0)`. Waits that must let a message from a worker or the shell in first (the

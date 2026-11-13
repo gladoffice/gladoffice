@@ -566,7 +566,10 @@
         else setDensity(density === 'compact' ? 'full' : 'compact')
         return
       }
-      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented || !dropdown) return
+      // ProseMirror prevents every Escape it receives, so one from the document still closes
+      const fromDocument = event.target instanceof Element && !!event.target.closest('.ProseMirror')
+      if (event.key !== 'Escape' || event.isComposing || !dropdown) return
+      if (event.defaultPrevented && !fromDocument) return
       const trigger = root.querySelector<HTMLButtonElement>(
         '[aria-expanded="true"]:not([data-ribbon-fold])',
       )
