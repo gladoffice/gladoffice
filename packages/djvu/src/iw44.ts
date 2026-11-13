@@ -74,6 +74,8 @@ for (let i = 0; i < 1024; i++) {
 /** One colour component's coefficients and coding state. */
 class Component {
   readonly coef: Int32Array
+  /** 1 for a coefficient activated and not refined since (see `reconstruct`) */
+  readonly fresh: Uint8Array
   readonly step = Int32Array.from(INITIAL_STEP)
   band = 0
   readonly bucketCtx = new Uint8Array(1)
@@ -83,6 +85,7 @@ class Component {
 
   constructor(blocks: number) {
     this.coef = new Int32Array(blocks * 1024)
+    this.fresh = new Uint8Array(blocks * 1024)
   }
 }
 
@@ -92,6 +95,8 @@ export class Iw44Decoder {
   height = 0
   grey = false
   private delay = 0
+  /** chroma at half resolution (the delay byte's top bit clear; see `render`) */
+  private halfChroma = false
   private serial = 0
   private comps: Component[] = []
   private blocksWide = 0
@@ -112,6 +117,7 @@ export class Iw44Decoder {
       this.width = (data[at + 2]! << 8) | data[at + 3]!
       this.height = (data[at + 4]! << 8) | data[at + 5]!
       this.delay = data[at + 6]! & 0x7f
+      this.halfChroma = (data[at + 6]! & 0x80) === 0
       at += 7
       if (this.width === 0 || this.height === 0) throw new Iw44Error('IW44 image is empty')
       this.blocksWide = (this.width + 31) >> 5
@@ -206,6 +212,7 @@ export class Iw44Decoder {
               const st = step[STEP_INDEX[i]!]!
               const v = st + (st >> 1)
               coef[base + i] = zp.passThrough() ? -v : v
+              comp.fresh[base + i] = 1
               np = 0
             }
             if (np > 0) np--
@@ -247,6 +254,7 @@ export class Iw44Decoder {
         if (s === 1) na = up ? a : a - 1
         else na = up ? a + (s >> 1) : a - (s >> 1)
         coef[base + i] = v < 0 ? -na : na
+        comp.fresh[base + i] = 0
       }
     }
   }
@@ -262,7 +270,14 @@ export class Iw44Decoder {
     const h = this.height
     const ow = Math.ceil(w / sub)
     const oh = Math.ceil(h / sub)
-    const planes = this.comps.map((c) => this.reconstruct(c, sub))
+    // As built (found by experiment; the specification says the delay byte's top bit is
+    // ignored): with the top bit clear, as c44 -crcbhalf writes it, DjVuLibre's decoder
+    // stops the chroma transform at scale 2 and repeats each sample over 2 x 2 pixels.
+    const planes = this.comps.map((c, k) =>
+      k > 0 && this.halfChroma && sub === 1
+        ? this.doubled(this.reconstruct(c, 2))
+        : this.reconstruct(c, sub),
+    )
     const rgba = new Uint8Array(ow * oh * 4)
     const y = planes[0]!
     for (let r = 0; r < oh; r++) {
@@ -291,6 +306,17 @@ export class Iw44Decoder {
     return { width: ow, height: oh, rgba }
   }
 
+  /** A plane reconstructed at half resolution, each sample repeated over 2 x 2 pixels. */
+  private doubled(half: Int32Array): Int32Array {
+    const w = this.width
+    const h = this.height
+    const hw = Math.ceil(w / 2)
+    const out = new Int32Array(w * h)
+    for (let r = 0; r < h; r++)
+      for (let c = 0; c < w; c++) out[r * w + c] = half[(r >> 1) * hw + (c >> 1)]!
+    return out
+  }
+
   /** Places the coefficients and runs the inverse transform; returns the plane at `sub`. */
   private reconstruct(comp: Component, sub: number): Int32Array {
     const w = this.width
@@ -298,22 +324,32 @@ export class Iw44Decoder {
     const bw = this.blocksWide
     const stride = bw * 32
     const rows = this.blocksHigh * 32
-    const plane = new Int32Array(stride * rows)
+    // One more row, all zeros: the columns' transform reads it for a missing neighbour.
+    const plane = new Int32Array(stride * (rows + 1))
     for (let by = 0; by < this.blocksHigh; by++)
       for (let bx = 0; bx < bw; bx++) {
         const base = (by * bw + bx) * 1024
         const origin = by * 32 * stride + bx * 32
         for (let i = 0; i < 1024; i++) {
-          const v = comp.coef[base + i]!
-          if (v !== 0) plane[origin + COEF_ROW[i]! * stride + COEF_COL[i]!] = v
+          let v = comp.coef[base + i]!
+          if (v === 0) continue
+          // As built: a coefficient activated but not yet refined is drawn an eighth of its
+          // activation step nearer zero than 1.5 steps (what DjVuLibre's decoder gives; found
+          // by experiment); its coding state keeps the 1.5 steps the refinements build on.
+          if (comp.fresh[base + i]) {
+            const a = v < 0 ? -v : v
+            const d = (1 << (31 - Math.clz32(a))) >> 3
+            v = v < 0 ? v + d : v - d
+          }
+          plane[origin + COEF_ROW[i]! * stride + COEF_COL[i]!] = v
         }
       }
     for (let s = 16; s >= sub; s >>= 1) {
       // Columns, then rows, over the samples whose indices are multiples of s.
       const kmaxRow = Math.floor((h - 1) / s)
       const kmaxCol = Math.floor((w - 1) / s)
-      for (let x = 0; x < w; x += s) lift(plane, x, s * stride, kmaxRow, true)
-      for (let y = 0; y < h; y += s) lift(plane, y * stride, s, kmaxCol, false)
+      liftColumns(plane, stride, rows * stride, w, s, kmaxRow)
+      for (let y = 0; y < h; y += s) lift(plane, y * stride, s, kmaxCol)
     }
     const ow = Math.ceil(w / sub)
     const oh = Math.ceil(h / sub)
@@ -324,26 +360,70 @@ export class Iw44Decoder {
   }
 }
 
-/** One inverse lifting step on the samples p[start + k * step], k = 0..kmax (section 10.6.4). */
 /** Scratch line for the transform: the samples of one row or column with 3 zeros each side. */
 let line = new Int32Array(64)
 
-/** One inverse lifting step on the samples p[start + k * step], k = 0..kmax (section 10.6.4). */
-function lift(p: Int32Array, start: number, step: number, kmax: number, vertical: boolean): void {
+/**
+ * The inverse transform of every column at scale s (section 10.6.4), a whole row of samples at
+ * a time so the plane is read in order: rows k * s for k = 0..kmax, columns 0, s, 2s, ... below
+ * w. `zero` is the offset of a row of zeros, read for a neighbour past either end.
+ */
+function liftColumns(
+  p: Int32Array,
+  stride: number,
+  zero: number,
+  w: number,
+  s: number,
+  kmax: number,
+): void {
+  if (kmax < 1) return
+  const row = (k: number) => (k < 0 || k > kmax ? zero : k * s * stride)
+  // Lifting of the even rows; missing neighbours count as 0.
+  for (let k = 0; k <= kmax; k += 2) {
+    const o = row(k)
+    const a = row(k - 1)
+    const b = row(k + 1)
+    const c = row(k - 3)
+    const d = row(k + 3)
+    for (let x = 0; x < w; x += s)
+      p[o + x] = p[o + x]! - ((9 * (p[a + x]! + p[b + x]!) - (p[c + x]! + p[d + x]!) + 16) >> 5)
+  }
+  // Prediction of the odd rows.
+  for (let k = 1; k <= kmax; k += 2) {
+    const o = row(k)
+    const a = row(k - 1)
+    if (k - 3 >= 0 && k + 3 <= kmax) {
+      const b = row(k + 1)
+      const c = row(k - 3)
+      const d = row(k + 3)
+      for (let x = 0; x < w; x += s)
+        p[o + x] = p[o + x]! + ((9 * (p[a + x]! + p[b + x]!) - (p[c + x]! + p[d + x]!) + 8) >> 4)
+    } else if (k + 1 <= kmax) {
+      const b = row(k + 1)
+      for (let x = 0; x < w; x += s) p[o + x] = p[o + x]! + ((p[a + x]! + p[b + x]! + 1) >> 1)
+    } else for (let x = 0; x < w; x += s) p[o + x] = p[o + x]! + p[a + x]!
+  }
+}
+
+/** One inverse lifting step on the row samples p[start + k * step], k = 0..kmax (section 10.6.4). */
+function lift(p: Int32Array, start: number, step: number, kmax: number): void {
   if (kmax < 1) return
   if (line.length < kmax + 8) line = new Int32Array((kmax + 8) * 2)
   const c = line
   c.fill(0, 0, kmax + 8)
   for (let k = 0; k <= kmax; k++) c[k + 3] = p[start + k * step]!
   // Lifting of the even samples; missing neighbours count as 0, as the specification says.
-  // As built: along rows ending on an even sample, the missing sample just past the end is
-  // taken equal to the one before the end (what DjVuLibre's decoder does).
-  if (!vertical && kmax % 2 === 0) c[kmax + 4] = c[kmax + 2]!
+  // As built (found by experiment against DjVuLibre's decoder): along a row of 4 to 7 samples
+  // (kmax 3 to 6), the odd neighbours past the end up to c7 take the last odd sample's value;
+  // columns, and longer or shorter rows, use 0.
+  if (kmax >= 3 && kmax <= 6) {
+    const last = c[(kmax % 2 ? kmax : kmax - 1) + 3]!
+    for (let j = kmax + 1; j <= 7; j++) c[j + 3] = last
+  }
   for (let k = 0; k <= kmax; k += 2) {
     const v = 9 * (c[k + 2]! + c[k + 4]!) - (c[k]! + c[k + 6]!)
     c[k + 3] = c[k + 3]! - ((v + 16) >> 5)
   }
-  c[kmax + 4] = 0
   // Prediction of the odd samples.
   for (let k = 1; k <= kmax; k += 2) {
     let d: number

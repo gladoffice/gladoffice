@@ -21,6 +21,7 @@ import {
   colourPicture,
   disc,
   drawText,
+  edgePicture,
   fill,
   glyph,
   greyPicture,
@@ -30,6 +31,7 @@ import {
   type Bitmap,
 } from '../tests/pictures'
 import { fixtureText } from '../tests/text'
+import { readIff } from '../src/iff'
 import { encodeJb2, type Jb2Record } from './jb2-encoder'
 
 const root = process.env.DJVULIBRE
@@ -99,6 +101,56 @@ tool('c44', [w('colour.ppm'), w('colour.djvu')])
 tool('ddjvu', ['-format=ppm', w('colour.djvu'), w('colour.ref.ppm')])
 keep('colour.djvu')
 keepPacked('colour.ref.ppm', 'colour.ppm.bzz')
+
+// Half-resolution chroma (c44 -crcbhalf: the delay byte's top bit clear), an odd size.
+put('half-47x61c.ppm', toPpm(edgePicture(47, 61)))
+tool('c44', ['-crcbhalf', w('half-47x61c.ppm'), w('half-47x61c.djvu')])
+tool('ddjvu', ['-format=ppm', w('half-47x61c.djvu'), w('half-47x61c.ref.ppm')])
+keep('half-47x61c.djvu')
+keepPacked('half-47x61c.ref.ppm', 'half-47x61c.ppm.bzz')
+
+// Legacy standalone IW44 picture files (FORM:PM44 colour, FORM:BM44 grey): the grey and colour
+// pictures' BG44 chunks rewrapped, as older encoders wrote them. ddjvu opens each as one page
+// and draws exactly the picture above, so the tests reuse those references (checked here).
+for (const [from, kind, ext] of [
+  ['colour', 'PM44', 'ppm'],
+  ['grey', 'BM44', 'pgm'],
+] as const) {
+  const page = readFileSync(w(`${from}.djvu`))
+  const iw = readIff(page).children!.filter((c) => c.id === 'BG44')
+  const name = `${from}-${kind.toLowerCase()}.djvu`
+  put(
+    name,
+    withMagic(
+      form(
+        kind,
+        iw.map((c) => chunk(kind, page.subarray(c.start, c.end))),
+      ),
+    ),
+  )
+  tool('ddjvu', [`-format=${ext}`, w(name), w(`${name}.ref.${ext}`)])
+  if (!readFileSync(w(`${name}.ref.${ext}`)).equals(readFileSync(w(`${from}.ref.${ext}`))))
+    throw new Error(`${name} does not render as ${from}.djvu`)
+  keep(name)
+}
+
+// IW44 pictures of sizes that are not multiples of 32, with detail up to the right and bottom
+// edges: the partial blocks and the transform's ends (grey keeps only the red channel).
+for (const [width, height, grey] of [
+  [33, 33, true],
+  [47, 61, true],
+  [100, 70, true],
+  [47, 61, false],
+  [181, 40, false],
+] as const) {
+  const name = `edge-${width}x${height}${grey ? 'g' : 'c'}`
+  const ext = grey ? 'pgm' : 'ppm'
+  put(`${name}.${ext}`, toPpm(edgePicture(width, height), grey))
+  tool('c44', [w(`${name}.${ext}`), w(`${name}.djvu`)])
+  tool('ddjvu', [`-format=${ext}`, w(`${name}.djvu`), w(`${name}.ref.${ext}`)])
+  keep(`${name}.djvu`)
+  keepPacked(`${name}.ref.${ext}`, `${name}.${ext}.bzz`)
+}
 
 // A compound page: the mask, a foreground at 1/12 and a background at 1/3 of the page.
 tool('djvuextract', [w('mask.djvu'), `Sjbz=${w('mask.sjbz')}`])
@@ -249,6 +301,17 @@ tool('ddjvu', ['-format=pbm', '-page=2', w('dict.djvu'), w('dict-2.ref.pbm')])
 keep('dict.djvu')
 keep('dict-1.ref.pbm', 'dict-1.pbm')
 keep('dict-2.ref.pbm', 'dict-2.pbm')
+
+// A many-page bundle: 24 pages, the compound page and the two shared-dictionary pages in turn
+// (for the test that opening reads no page data and decodes the shared dictionary once).
+const many: string[] = []
+for (let i = 0; i < 24; i++) {
+  const name = `m${String(i + 1).padStart(2, '0')}.djvu`
+  copyFileSync(w(['compound.djvu', 'd1.djvu', 'd2.djvu'][i % 3]!), w(name))
+  many.push(name)
+}
+tool('djvm', ['-c', w('many.djvu'), ...many])
+keep('many.djvu')
 
 function trimmed(bm: Bitmap): Bitmap {
   let x0 = bm.width

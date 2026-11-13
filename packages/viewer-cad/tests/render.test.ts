@@ -25,6 +25,25 @@ describe('render', () => {
     expect(svg).toContain('fill="#212830"')
   })
 
+  it('fitted text is squeezed or stretched to its length', async () => {
+    const drawing = await parseDxf(
+      entities([
+        [0, 'TEXT'],
+        [8, '0'],
+        [10, 0],
+        [20, 0],
+        [11, 30],
+        [21, 0],
+        [40, 1],
+        [72, 5],
+        [1, 'Fit'],
+      ]),
+    )
+    const svg = drawingToSvg(drawing, { ground: 'dark' })
+    expect(svg).toContain('textLength="30" lengthAdjust="spacingAndGlyphs"')
+    expect(svg).not.toContain('text-anchor')
+  })
+
   it('colour comes from the entity, its layer or its block', async () => {
     const drawing = await parseDxf(
       ascii(

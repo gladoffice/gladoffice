@@ -632,7 +632,9 @@ DjVu.js) and the rule is no new WASM.
   no thumbnails, no search, no text selection, no rotation.
 - **DjVu** (`packages/djvu`, Apache-2.0, DOM-free, our own decoder written from the public DjVu 3
   specification; never from GPL source): single-page files (`FORM:DJVU`) and bundled
-  multi-page files (`FORM:DJVM` with `DIRM`), shared `INCL` chunks (`Djbz` dictionaries);
+  multi-page files (`FORM:DJVM` with `DIRM`), legacy IW44 picture files (`FORM:PM44` colour,
+  `FORM:BM44` grey: one page, its `PM44`/`BM44` chunks the background at full size, no
+  mask; the page size from the first chunk, 100 dpi), shared `INCL` chunks (`Djbz` dictionaries);
   the ZP coder, BZZ, JB2 masks (`Sjbz`), IW44 backgrounds and foregrounds (`BG44`, `FG44`,
   colour and grey, progressive chunks), `FGbz` palettes, and the composition of mask,
   foreground and background at the page's size (`INFO`: size, dpi, rotation); the hidden text
@@ -650,17 +652,26 @@ DjVu.js) and the rule is no new WASM.
   in place: the ZP coder decodes the MPS when C ≥ Z and adapts on an MPS only when it
   renormalizes; BZZ's pass-through split is 0x8000 + A/2 (IW44 keeps the printed 3A/8); state
   163's increment is 0x0117; JB2's phase-2 bit is 1 while the number lies beyond the range
-  tested, and the first line starts at column 0; IW44 rows ending on an even sample mirror the
-  missing neighbour, and the YCbCr rounding is DjVuLibre's. JB2 masks (all record types,
-  refinement, shared dictionaries, numcoder resets) decode bit-exact; IW44 does not match the
-  reference to one level everywhere (measured on the fixtures: grey max 3, mean 0.57, 97 %
-  within one level; colour max 9, mean 0.85, 78 % within one level), and the test checks those
-  measured bounds. `page(i)` also returns `rotation` (clockwise degrees; width and height are
+  tested, and the first line starts at column 0; the YCbCr rounding is DjVuLibre's; in IW44's
+  inverse transform a row of 4 to 7 samples at its scale (kmax 3 to 6) gives the missing odd
+  neighbours past its end, up to c7, the value of its last odd sample (other rows and all
+  columns use 0, as printed), and a coefficient activated but not yet refined is drawn at
+  1.5 − 1/8 of its activation step (its coding state keeps 1.5); with the top bit of the IW44
+  header's delay byte clear (c44 `-crcbhalf`; the specification says that bit is ignored) the
+  chroma is reconstructed at half resolution and each sample repeated over 2 × 2 pixels. JB2 masks (all record types,
+  refinement, shared dictionaries, numcoder resets) and IW44 pictures of any size, edges
+  included, decode bit-exact on the fixtures (2026-11-13; before, pictures whose size is not a
+  multiple of 32 were up to 86 levels off in the right and top blocks). `page(i)` also returns `rotation` (clockwise degrees; width and height are
   as shown); `render(i, scale)` aligns reduced pixels to the page's bottom edge like the format;
   `jpegs(i)` hands out BGjp/FGjp bytes and `openDjvu(bytes, { decodeJpeg })` takes a
   synchronous decoder for them (without one the layer is left out). Errors: `DjvuFormatError`
   (not DjVu), `DjvuIndirectError` (pages in other files), `DjvuPageError` (one page).
-  MMR masks (`Smmr`) are not decoded.
+  MMR masks (`Smmr`) are not decoded. Opening reads the directory and, per page, only its
+  `INFO` chunk; a page's chunks are decoded when it is drawn, and a shared dictionary once per
+  document (2026-11-13, measured on a 62-page colour book of 2.9 MB in Bun on a loaded machine:
+  opening 2–3 ms, its first page 480 ms before and 300 ms after the columns' inverse transform
+  ran row by row and the background's scaling blended each pair of rows once; the 17 s the
+  sample check timed in the browser are not decoding).
 - **XPS** (`packages/viewer-paged/src/xps/`, our own reader on `fflate`): the OPC package
   (`_rels`, `FixedDocumentSequence`, `FixedDocument`, `FixedPage`; interleaved `[n].piece`
   parts joined), each page drawn as inline SVG built with DOM calls from the page's markup:
@@ -714,8 +725,10 @@ Acceptance:
   `document.test.ts`: `the ZP coder decodes what the reference encoder wrote`, `BZZ gives
 back the text it packed`, `a JB2 mask decodes to the reference bitmap`, `a JB2 page uses
 a shared dictionary`, `an IW44 picture decodes within one level of the reference per
-channel`, `a compound page composes mask, foreground and background`, `a bundled
-document lists its pages and reads each`, `an indirect document says its pages are in
+channel`, `an IW44 picture whose size is not a multiple of 32 matches the reference up to its
+edges`, `an IW44 picture with half-resolution chroma matches the reference`, `a compound page composes mask, foreground and background`, `a bundled
+document lists its pages and reads each`, `a standalone IW44 picture file opens as one
+page`, `opening a many-page bundled document decodes no page data`, `an indirect document says its pages are in
 other files`, `hidden text reads per page`, `a damaged chunk fails that page, not the
 document`. Fixtures are tiny files we made ourselves with DjVuLibre's encoders from our
   own pictures (a build tool, not shipped; `ASSET-MODIFICATIONS.md`), with reference
@@ -786,12 +799,13 @@ Acceptance:
 - `packages/viewer-cad/tests/parse.test.ts`: `group codes and values pair up in ASCII and
 binary files`, `layers carry colour and visibility`, `a polyline bulge becomes an arc`,
   `nested inserts place their blocks with scale and rotation`, `MTEXT codes are removed
-and line breaks kept`, `text in a legacy code page is read`, `unsupported entities are
-counted, not drawn`, `a drawing over the limit is refused`.
+and line breaks kept`, `text in a legacy code page is read`, `aligned and fit text runs
+between its two points`, `caret codes in text are decoded, and only the documented ones`, `centre, right and middle text sits at its second point`,
+  `unsupported entities are counted, not drawn`, `a drawing over the limit is refused`.
 - `packages/viewer-cad/tests/render.test.ts`: `entities become SVG in the drawing's
 extent with Y up`, `colour comes from the entity, its layer or its block`, `colour 7
 contrasts with the ground`, `a hidden layer draws nothing`, `an arc with a mirrored
-extrusion turns the other way`.
+extrusion turns the other way`, `fitted text is squeezed or stretched to its length`.
 - `packages/viewer-cad/tests/view.test.ts`: `the wheel zooms about the pointer`, `Fit
 shows the whole extent`, `unticking a layer hides its entities`.
 - `packages/viewer-cad/tests/convert.test.ts`: `Save As SVG holds the visible layers`,
@@ -819,7 +833,16 @@ one `<path>` per colour and hides an unticked layer in place; the ground button 
 PNG and PDF use the chosen ground and the visible layers like SVG; the PDF page's longer side
 is 1190.55 pt (A3), lines are PDF hairlines (width 0). Text Helvetica cannot write is left out
 of the PDF with the notice "Some text uses characters the PDF font cannot write and was left
-out" (no outlines from a page font). Parsing in a worker that does not finish within 60 s
+out" (no outlines from a page font). A `TEXT` with horizontal justification Aligned (72 = 3)
+or Fit (72 = 5) runs from its first point (10/20) to its second (11/21) along their direction:
+Aligned scales the height to that length (by the width estimate above), Fit keeps it, and
+both are drawn exactly to the length (SVG `textLength` with `lengthAdjust="spacingAndGlyphs"`,
+PDF horizontal scaling `Tz`, the extent the length); without a second point they start at the
+first. Centre, Right and Middle (72 = 1, 2, 4) and any vertical justification sit at the
+second point (2026-11-13). Caret codes in `TEXT`, `ATTRIB` and `MTEXT` are decoded, only the
+documented ones: `^J` (and `^M`, `^M^J`) a line break, `^I` a tab (a space in the PDF), `^ ` a
+caret; other carets stay as written; a `TEXT` with a line break is drawn as lines a height and
+two thirds apart (2026-11-13). Parsing in a worker that does not finish within 60 s
 counts as too large.
 
 As built (2026-11-12, CLI and MCP): `gladoffice paged read` / `paged_read` reads DjVu with

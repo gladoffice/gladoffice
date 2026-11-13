@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The plain text of a DXF string (docs/spec/viewers.md, CAD drawing): MTEXT's formatting
- * codes removed and its paragraph breaks kept, and the `%%` and `\U+` codes TEXT uses too.
+ * codes removed and its paragraph breaks kept, and the `%%`, `\U+` and caret (`^J`) codes TEXT
+ * uses too.
  */
 
 const SPECIAL: Record<string, string> = { c: 'Ø', d: '°', p: '±', '%': '%' }
@@ -21,9 +22,16 @@ function unicodeCodes(text: string): string {
   )
 }
 
-/** a TEXT or ATTRIB string as shown */
+/** DXF caret codes: `^J` line feed, `^I` tab, `^M` carriage return (`^M^J` one break), `^ ` a caret */
+function caretCodes(text: string): string {
+  return text.replace(/\^M\^J|\^[JIM ]/g, (code) =>
+    code === '^I' ? '\t' : code === '^ ' ? '^' : '\n',
+  )
+}
+
+/** a TEXT or ATTRIB string as shown; a line break (`^J`) starts a new line */
 export function plainText(text: string): string {
-  return percentCodes(unicodeCodes(text))
+  return percentCodes(unicodeCodes(caretCodes(text)))
 }
 
 /** an MTEXT string's lines as shown, its formatting codes removed */
