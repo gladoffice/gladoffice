@@ -85,5 +85,14 @@
     "convert/woff2-to-ttf",
     "formats/otf",
     "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Does it work with variable OTF fonts?",
+      "a": "Yes. The variation tables are copied with the rest, so the axes keep working in the browser.",
+      "src": [
+        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt variable"
+      ]
+    }
   ]
 }

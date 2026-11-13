@@ -126,5 +126,14 @@
     "formats/mp4",
     "apps/video",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Can I watch the video with these subtitles in GladOffice?",
+      "a": "No. The [Video app](apps/video) plays the video but does not load subtitle files.",
+      "src": [
+        "docs/spec/viewers.md › Video"
+      ]
+    }
   ]
 }

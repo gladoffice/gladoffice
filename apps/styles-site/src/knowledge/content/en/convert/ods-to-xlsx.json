@@ -103,5 +103,15 @@
     "convert/xls-to-xlsx",
     "formats/ods",
     "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Will my formulas still calculate in Excel?",
+      "a": "The converter writes the formulas into the `.xlsx`, and the Spreadsheet app recalculates them. Formulas that use functions only LibreOffice has may show an error in Excel.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "general: LibreOffice Calc functions without an Excel equivalent"
+      ]
+    }
   ]
 }

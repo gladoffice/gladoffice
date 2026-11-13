@@ -120,5 +120,15 @@
     "formats/mov",
     "convert/mov-to-mp4",
     "apps/video"
+  ],
+  "faq": [
+    {
+      "q": "Can I rename an M4V file to MP4?",
+      "a": "Often yes, because the structure is the same. Saving it as MP4 in the Video app writes a new MP4 file; when you save the whole video, the image and sound are copied. Neither way removes copy protection.",
+      "src": [
+        "general: M4V and MP4 share ISO/IEC 14496-14",
+        "packages/viewer-video/src/encode.ts Mp4OutputFormat"
+      ]
+    }
   ]
 }

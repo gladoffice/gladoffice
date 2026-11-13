@@ -103,5 +103,14 @@
     "convert/ppt-to-pptx",
     "convert/odp-to-pdf",
     "formats/ppt"
+  ],
+  "faq": [
+    {
+      "q": "Can I convert several PPT files into one PDF?",
+      "a": "Yes. In the [PDF app](apps/pdf), choose Home › Create › Combine files and add the decks; PPT is one of the accepted kinds.",
+      "src": [
+        "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
+      ]
+    }
   ]
 }

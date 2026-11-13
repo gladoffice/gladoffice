@@ -185,5 +185,14 @@
     "formats/csv",
     "convert/xlsx-to-pdf",
     "convert/xlsx-to-csv"
+  ],
+  "faq": [
+    {
+      "q": "Why does my XLSX file open as a ZIP archive?",
+      "a": "An XLSX file is a ZIP archive of XML parts. Some systems show it as a ZIP when the extension is lost or changed. Rename it to end in `.xlsx` and open it again.",
+      "src": [
+        "general: ECMA-376 Part 2, Open Packaging Conventions"
+      ]
+    }
   ]
 }

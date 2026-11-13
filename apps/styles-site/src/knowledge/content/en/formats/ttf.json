@@ -155,5 +155,15 @@
     "formats/woff",
     "convert/ttf-to-woff2",
     "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Why does my TTF file not open?",
+      "a": "The Font app refuses a font collection, which holds several fonts in one file and usually ends in `.ttc`. A damaged file shows \"The font is damaged and cannot be read.\"",
+      "src": [
+        "packages/viewer-font/src/locales/en.ts collection corrupt",
+        "packages/viewer-font/src/sfnt.ts formatOf"
+      ]
+    }
   ]
 }

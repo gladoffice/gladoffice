@@ -124,6 +124,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Does the XML follow my schema?",
+      "a": "The converter knows nothing about schemas. It writes the elements in the order and with the names your JSON has, so shape the JSON the way the schema expects.",
+      "src": [
+        "apps/code/src/convert/xml.ts valueToXml"
+      ]
+    }
+  ],
   "related": [
     "convert/xml-to-json",
     "convert/json-to-yaml",

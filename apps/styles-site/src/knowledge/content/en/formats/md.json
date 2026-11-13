@@ -203,5 +203,15 @@
     "formats/epub",
     "apps/text",
     "convert/md-to-html"
+  ],
+  "faq": [
+    {
+      "q": "Are .md and .markdown the same?",
+      "a": "Yes. Both are Markdown and open the same way. `.md` is the more common extension.",
+      "src": [
+        "apps/web/src/file-kind.ts isMarkdown",
+        "general: RFC 7763 file extensions"
+      ]
+    }
   ]
 }

@@ -92,6 +92,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I convert a MOBI with DRM?",
+      "a": "No. A MOBI whose encryption type is not 0 is refused when you open it, and GladOffice does not remove DRM.",
+      "src": [
+        "packages/ebook/src/drm.ts refusal",
+        "packages/ebook/tests/drm.test.ts a protected MOBI is refused"
+      ]
+    }
+  ],
   "related": [
     "convert/epub-to-azw3",
     "convert/mobi-to-epub",

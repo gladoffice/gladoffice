@@ -132,5 +132,15 @@
     "convert/woff2-to-ttf",
     "convert/ttf-to-woff2",
     "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Is the font I get from a WOFF2 the same as the original?",
+      "a": "It has the same glyphs and tables. When the outlines were transformed, the rebuilt `glyf` and `loca` tables may differ in bytes from the original file while drawing the same shapes.",
+      "src": [
+        "general: W3C WOFF File Format 2.0, section 5.1 glyf transform",
+        "packages/fonts/src/woff2.ts"
+      ]
+    }
   ]
 }

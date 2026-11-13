@@ -108,5 +108,15 @@
     "convert/ods-to-xlsx",
     "convert/xlsb-to-xlsx",
     "formats/xls"
+  ],
+  "faq": [
+    {
+      "q": "Will the file open in current Excel after conversion?",
+      "a": "Yes. Every saved workbook goes through a compatibility check that fixes what Excel would refuse or repair.",
+      "src": [
+        "docs/spec/editors.md › Sheets chrome › Saving",
+        "docs/spec/architecture.md › Office compatibility on save"
+      ]
+    }
   ]
 }

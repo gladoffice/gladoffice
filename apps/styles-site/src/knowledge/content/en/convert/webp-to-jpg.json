@@ -121,5 +121,15 @@
     "convert/jpg-to-webp",
     "formats/webp",
     "formats/jpg"
+  ],
+  "faq": [
+    {
+      "q": "Does it work in Safari and Firefox?",
+      "a": "Yes. Current versions of Chrome, Edge, Firefox and Safari decode WebP, and every browser writes JPEG.",
+      "src": [
+        "general: WebP decoding support in current browsers",
+        "packages/picture-editor/src/codec.ts encode (convertToBlob)"
+      ]
+    }
   ]
 }

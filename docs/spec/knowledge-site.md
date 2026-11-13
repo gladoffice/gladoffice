@@ -184,7 +184,7 @@ interface AppPage extends Meta {
   sections?: Section[]
   /** conversions planned but not built; the built ones are listed from the conversion pages */
   comingConversions?: Fact[]
-  /** 2–4, or left out (Questions) */
+  /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
   /** 3–6 page ids */
   related: string[]
@@ -202,7 +202,7 @@ interface FormatPage extends Meta {
   apps: { app: string; text: T; src: string[] }[]
   /** a comparison with the formats people confuse it with */
   compare?: { columns: string[]; rows: { label: string; cells: string[] }[]; src: string[] }
-  /** 2–4, or left out (Questions) */
+  /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
   /** 3–6 format ids or page ids */
   related: string[]
@@ -220,7 +220,7 @@ interface ConvertPage extends Meta {
   changes: Fact[]
   /** free sections (browser support, options, other ways to do it) */
   sections?: Section[]
-  /** 2–4, or left out (Questions) */
+  /** the page's own questions, or left out (Questions) */
   faq?: Faq[]
   /** 3–6 page ids, mostly neighbouring conversions */
   related: string[]
@@ -272,14 +272,14 @@ The site says everything else once, in its own place.
    a glance" box, the facts box, the steps, or the generated lists: "Which files can Code &
    Text open?" repeats the Opens row; "How do I convert HEIC to JPG?" repeats the steps; "What
    is an EPUB file?" repeats the lead.
-4. **Two to four questions, or none.** App, format and conversion pages each have 2–4
-   questions with an answer specific to that page (its format's quirks, the pair's options and
-   pitfalls, the app's limits). A page with fewer than two such questions has none, and its
-   questions section and its `FAQPage` data are left out. Questions are never written to reach
-   a count.
+4. **As many as are the page's own, or none.** There is no count (owner, 2026-11-13, replacing
+   the first "two to four"): a page has every question whose answer is specific to that page
+   (its format's quirks, the pair's options and pitfalls, the app's limits), one or many, and
+   no other. A page with none leaves out `faq`; its questions section and its `FAQPage` data
+   are then not shown. Questions are never written to fill a page.
 
-The validator checks what can be checked mechanically: the count (2–4, or no `faq`); no
-question matches the suite-wide patterns (`SUITE_QUESTION` in `lib/questions.ts`: offline,
+The validator checks what can be checked mechanically: an empty `faq` list (leave the field
+out instead); no question matches the suite-wide patterns (`SUITE_QUESTION` in `lib/questions.ts`: offline,
 upload, account or sign-up, free or price, open source, tracking, privacy); an app or format
 page's answer links to no conversion page, and its question does not ask to turn one format
 into another when a conversion page exists for that pair; a conversion page's answer links to
@@ -479,7 +479,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 
 - `every knowledge content file matches its schema`
 - `every English fact names a source`
-- `a page has two to four questions or none`
+- `a page has any number of its own questions, or none`
 - `no question asks about a promise of the whole suite`
 - `no question duplicates a conversion page`
 - `no question repeats the page's hero, glance or facts`

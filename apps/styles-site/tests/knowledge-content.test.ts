@@ -73,12 +73,11 @@ describe('knowledge content', () => {
   const reasons = (kind: string) =>
     CONTENT.issues.filter((i) => i.field.startsWith('faq') && i.reason.includes(kind))
 
-  it('a page has two to four questions or none', () => {
+  it('a page has any number of its own questions, or none', () => {
+    // no count (owner, 2026-11-13): one question, or many, or none
     expect(withFaq('apps/text', undefined)).toEqual([])
-    expect(withFaq('apps/text', own(2))).toEqual([])
-    expect(withFaq('apps/text', own(4))).toEqual([])
-    expect(withFaq('apps/text', own(1))[0]).toContain('has 1 questions')
-    expect(withFaq('formats/epub', own(5))[0]).toContain('has 5 questions')
+    expect(withFaq('apps/text', own(1))).toEqual([])
+    expect(withFaq('formats/epub', own(7))).toEqual([])
     // an empty list is refused by the schema: leave faq out
     const empty = validatePage(
       'apps',
@@ -86,7 +85,6 @@ describe('knowledge content', () => {
       { file: 'f', english: true },
     )
     expect(empty.map((i) => i.reason)).toContain('needs at least 1 item')
-    expect(CONTENT.issues.filter((i) => i.reason.includes('two to four'))).toEqual([])
   })
 
   it('no question asks about a promise of the whole suite', () => {

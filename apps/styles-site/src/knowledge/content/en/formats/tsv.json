@@ -147,5 +147,14 @@
     "formats/txt",
     "convert/tsv-to-csv",
     "convert/tsv-to-xlsx"
+  ],
+  "faq": [
+    {
+      "q": "My TSV file has a .txt extension. Can I open it as a table?",
+      "a": "Rename it to end in `.tsv` and open it again. A `.txt` file opens in [Code & Text](apps/text) as plain text.",
+      "src": [
+        "apps/web/src/file-kind.ts editors code"
+      ]
+    }
   ]
 }

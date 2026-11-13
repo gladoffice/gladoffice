@@ -190,5 +190,14 @@
     "apps/pdf",
     "apps/text",
     "apps/ebook"
+  ],
+  "faq": [
+    {
+      "q": "Can I open a password-protected Word file?",
+      "a": "Yes, for DOCX, DOCM, DOTX and DOTM files encrypted by Word 2007 or later or by LibreOffice. You type the password, the file is decrypted in your browser, and it keeps its password when you save. Other encryption schemes are refused.",
+      "src": [
+        "docs/spec/docs-encrypted-files.md › Opening, Saving"
+      ]
+    }
   ]
 }

@@ -91,6 +91,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I convert Kindle books I bought?",
+      "a": "Usually not. Kindle store books carry DRM or come as KFX, and GladOffice refuses both: \"This book is protected (DRM) and cannot be opened\" or \"KFX books are not supported\".",
+      "src": [
+        "packages/ebook/src/drm.ts refusal",
+        "packages/ebook/src/locales/en.ts protectedBook, kfxBook"
+      ]
+    }
+  ],
   "related": [
     "convert/azw3-to-epub",
     "convert/mobi-to-pdf",

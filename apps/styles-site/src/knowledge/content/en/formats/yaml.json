@@ -157,5 +157,15 @@
     "formats/ini",
     "apps/text",
     "convert/toml-to-yaml"
+  ],
+  "faq": [
+    {
+      "q": "Does Code & Text check my YAML while I type?",
+      "a": "No. It highlights the syntax but does not validate it; the file is only parsed when you save it in another format.",
+      "src": [
+        "apps/code/src/languages.ts yaml",
+        "apps/code/src/convert/data.ts"
+      ]
+    }
   ]
 }

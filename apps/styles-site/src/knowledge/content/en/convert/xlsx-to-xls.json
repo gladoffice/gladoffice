@@ -95,5 +95,15 @@
     "convert/xlsx-to-csv",
     "formats/xls",
     "formats/xlsx"
+  ],
+  "faq": [
+    {
+      "q": "Why is XLS missing from the Save As list?",
+      "a": "The app offers `.xls` only when the document converter can write it on this page. It asks the converter while the workbook opens, for up to 5 seconds.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "apps/sheets/src/web/sheets-converter.ts writableFormats PROBE_MS"
+      ]
+    }
   ]
 }

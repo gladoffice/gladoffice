@@ -124,5 +124,15 @@
     "formats/toml",
     "formats/json",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "What happens if my TOML has an error?",
+      "a": "Nothing is written. The status line reads `Not saved as JSON:` with the parser's message, which names the line and column.",
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "apps/code/src/convert/data.ts read"
+      ]
+    }
   ]
 }

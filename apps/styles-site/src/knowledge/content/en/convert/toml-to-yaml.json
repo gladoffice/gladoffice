@@ -121,5 +121,14 @@
     "convert/json-to-yaml",
     "formats/toml",
     "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Does the YAML use two-space indentation?",
+      "a": "Yes. Each level is indented by two spaces, and list items start with `- `.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    }
   ]
 }

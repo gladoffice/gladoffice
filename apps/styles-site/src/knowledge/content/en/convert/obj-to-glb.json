@@ -117,5 +117,15 @@
     "convert/obj-to-stl",
     "formats/obj",
     "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Are the parts of my OBJ kept separate?",
+      "a": "Yes. Each object of the OBJ becomes its own mesh in the GLB, under its name, and its material groups stay separate parts of that mesh.",
+      "src": [
+        "node_modules/three/examples/jsm/loaders/OBJLoader.js mesh.name, addGroup",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js processMesh primitives"
+      ]
+    }
   ]
 }

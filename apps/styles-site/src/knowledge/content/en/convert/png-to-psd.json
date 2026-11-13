@@ -115,5 +115,15 @@
     "convert/png-to-tiff",
     "formats/png",
     "formats/psd"
+  ],
+  "faq": [
+    {
+      "q": "Does the Image app separate my image into layers?",
+      "a": "No. A flat PNG stays one layer. You can copy a selected part to its own layer with **Layer via copy** before saving.",
+      "src": [
+        "packages/picture-editor/src/doc.ts docFrom",
+        "packages/picture-editor/src/locales/en.ts layerViaCopy"
+      ]
+    }
   ]
 }

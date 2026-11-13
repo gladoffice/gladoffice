@@ -121,6 +121,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Is MP3 export available in every browser?",
+      "a": "It works in current Chrome, Edge, Firefox and Safari: the encoder is WebAssembly that ships with GladOffice.",
+      "src": [
+        "docs/spec/music.md › Audio",
+        "apps/music/src/audio-encode.ts audioExportFormats"
+      ]
+    }
+  ],
   "related": [
     "convert/mid-to-wav",
     "convert/musicxml-to-mp3",

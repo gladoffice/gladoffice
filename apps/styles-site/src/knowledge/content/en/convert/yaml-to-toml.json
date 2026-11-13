@@ -115,5 +115,15 @@
     "formats/yaml",
     "formats/toml",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "What happens if my YAML has an error?",
+      "a": "Nothing is written. The status line reads `Not saved as TOML:` with the parser's message and the line.",
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"
+      ]
+    }
   ]
 }

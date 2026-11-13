@@ -110,6 +110,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Why does it switch to the Document app?",
+      "a": "The Code & Text app edits the Markdown source and does not write HTML from it. The Document app reads the Markdown as a document and saves it in other formats, HTML among them.",
+      "src": [
+        "apps/code/src/save-formats.ts",
+        "apps/docs/src/web/save-as.ts docsSaveFormats"
+      ]
+    }
+  ],
   "related": [
     "convert/html-to-md",
     "convert/md-to-docx",

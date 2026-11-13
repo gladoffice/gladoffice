@@ -112,5 +112,15 @@
     "formats/pptm",
     "formats/potx",
     "apps/slides"
+  ],
+  "faq": [
+    {
+      "q": "Can I rename a .ppsx to .pptx?",
+      "a": "In PowerPoint that usually works, because the contents are the same. GladOffice never renames to convert: a saved file always keeps the extension of its format.",
+      "src": [
+        "general: PowerPoint Show file type, Microsoft documentation",
+        "docs/spec/shell.md › Saving (Renaming is not converting)"
+      ]
+    }
   ]
 }

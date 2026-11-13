@@ -168,5 +168,15 @@
     "formats/csv",
     "formats/rtf",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Can I rename a .txt file to another extension?",
+      "a": "Yes. Plain text may be saved under any name, for example `notes.md` or `data.csv`, and Code & Text switches its highlighting and preview to the new type.",
+      "src": [
+        "docs/spec/shell.md › Saving",
+        "apps/code/tests/chrome.test.ts saving under a new name switches the preview and syntax to match"
+      ]
+    }
   ]
 }

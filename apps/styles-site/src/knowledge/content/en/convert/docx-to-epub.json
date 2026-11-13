@@ -117,6 +117,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Will the EPUB pass store checks?",
+      "a": "The writer follows the EPUB structure rules: the `mimetype` entry, the container, package metadata, a manifest and spine that agree, and the navigation. Stores may ask for more, such as an author.",
+      "src": [
+        "docs/spec/viewers.md › E-book › Save As"
+      ]
+    }
+  ],
   "related": [
     "convert/epub-to-pdf",
     "convert/docx-to-pdf",

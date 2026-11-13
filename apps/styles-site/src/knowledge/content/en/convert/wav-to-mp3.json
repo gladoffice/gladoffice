@@ -142,5 +142,15 @@
     "convert/flac-to-mp3",
     "formats/wav",
     "formats/mp3"
+  ],
+  "faq": [
+    {
+      "q": "Can I join several WAV files into one MP3?",
+      "a": "Yes. Open the first file, press Join to add each next file after the end, then save as MP3.",
+      "src": [
+        "docs/spec/audio.md › Editor",
+        "apps/audio/src/controller.svelte.ts join"
+      ]
+    }
   ]
 }

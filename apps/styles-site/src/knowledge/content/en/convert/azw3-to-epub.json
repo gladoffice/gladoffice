@@ -115,6 +115,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Do my Kindle highlights come along?",
+      "a": "No. Kindle highlights are stored by the Kindle, not in the book file. Highlights you make in GladOffice's E-book app stay in your browser and are not written into converted files either.",
+      "src": [
+        "docs/spec/viewers.md › The viewer frame",
+        "general: Kindle annotations stored separately from the book file"
+      ]
+    }
+  ],
   "related": [
     "convert/mobi-to-epub",
     "convert/epub-to-azw3",

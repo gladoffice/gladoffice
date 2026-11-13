@@ -94,6 +94,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I sort the events by date in Excel?",
+      "a": "Yes. The dates are text in `YYYY-MM-DD HH:mm` form, which sorts in date order as plain text. For date arithmetic, convert the column to dates first.",
+      "src": [
+        "packages/viewer-calendar/src/table.ts isoDateTime",
+        "packages/viewer-calendar/src/xlsx.ts inlineStr"
+      ]
+    }
+  ],
   "related": [
     "convert/ics-to-csv",
     "convert/vcf-to-xlsx",

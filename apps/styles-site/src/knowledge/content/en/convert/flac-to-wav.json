@@ -104,6 +104,17 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Why did my 24-bit FLAC save as a 16-bit FLAC?",
+      "a": "Your browser decodes FLAC without saying its bit depth, so Save writes 16 bits. Use File › Save As and **WAV Audio, 24-bit** to keep all 24 bits.",
+      "src": [
+        "apps/audio/src/decode.ts decodeAudio bits",
+        "apps/audio/src/mount.svelte.ts save bits",
+        "apps/web/src/i18n/en.ts saveFormat_wav24"
+      ]
+    }
+  ],
   "related": [
     "convert/wav-to-flac",
     "convert/flac-to-mp3",

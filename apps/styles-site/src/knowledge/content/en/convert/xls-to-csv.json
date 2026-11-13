@@ -93,5 +93,14 @@
     "convert/ods-to-csv",
     "formats/xls",
     "formats/csv"
+  ],
+  "faq": [
+    {
+      "q": "Why are my dates written differently in the CSV?",
+      "a": "The CSV holds what the cell shows. Change the date format of the column first, for example to `yyyy-mm-dd`, and the CSV follows it.",
+      "src": [
+        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
+      ]
+    }
   ]
 }

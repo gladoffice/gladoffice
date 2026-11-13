@@ -118,6 +118,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Will the OGG be smaller than the MP3?",
+      "a": "A little, if the MP3 is 192 kbit/s; larger, if the MP3 has a lower bit rate.",
+      "src": [
+        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
+        "general: file size follows bit rate"
+      ]
+    }
+  ],
   "related": [
     "convert/ogg-to-mp3",
     "convert/wav-to-ogg",

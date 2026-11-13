@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// The rules for a page's questions (docs/spec/knowledge-site.md, Questions; owner decision
-// 2026-11-13), as far as they can be checked mechanically: the count, no question about the
-// suite's promises, none that duplicates a conversion page, none that repeats the page itself.
+// The rules for a page's questions (docs/spec/knowledge-site.md, Questions; owner decisions
+// 2026-11-13), as far as they can be checked mechanically: no question about the suite's
+// promises, none that duplicates a conversion page, none that repeats the page itself. There
+// is no count: as many as are genuinely the page's own, or none.
 import { canonical } from './format-icon'
 import type { AppPage, ConvertPage, Faq, FormatPage, Issue, PageKind } from './schema'
 import { linkTargets } from './text'
-
-/** questions a page has when it has any (Questions, rule 4) */
-const FAQ_MIN = 2
-const FAQ_MAX = 4
 
 /** suite-wide promises (Questions, rule 2): stated under the hero, never asked */
 const SUITE_QUESTION =
@@ -93,8 +90,6 @@ export function questionIssues(pages: readonly QuestionPage[]): Issue[] {
     const fail = (field: string, reason: string) => issues.push({ file, field, reason })
     const faq: Faq[] | undefined = page.en.faq
     if (!faq) continue
-    if (faq.length < FAQ_MIN || faq.length > FAQ_MAX)
-      fail('faq', `has ${faq.length} questions: two to four, or leave faq out (Questions)`)
     // the page's own texts an answer must not restate: hero, glance, facts
     const own = [page.en.lead]
     if (page.kind === 'apps') own.push(...(page.en as AppPage).glance.map((g) => g.text))

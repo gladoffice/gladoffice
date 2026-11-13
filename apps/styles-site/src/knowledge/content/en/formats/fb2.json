@@ -139,5 +139,16 @@
     "formats/azw3",
     "convert/fb2-to-epub",
     "apps/ebook"
+  ],
+  "faq": [
+    {
+      "q": "Why is the Cyrillic text garbled in other programs?",
+      "a": "Older FB2 files use a Cyrillic code page such as windows-1251 and say so in their first line. A program that ignores it shows wrong letters. GladOffice reads the declared code page, and the EPUB it saves is UTF-8.",
+      "src": [
+        "packages/ebook/src/vendor/foliate-js/fb2.js encoding",
+        "general: XML encoding declaration",
+        "packages/ebook/src/book.ts xhtmlDocument"
+      ]
+    }
   ]
 }

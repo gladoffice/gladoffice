@@ -107,5 +107,15 @@
     "convert/pptx-to-mp4",
     "convert/png-to-jpg",
     "formats/png"
+  ],
+  "faq": [
+    {
+      "q": "Will my fonts look right in the image?",
+      "a": "Yes for fonts the app has: the export carries the font slices the slide needs into the image. Fonts the app lacks are drawn in a similar font, as in the editor.",
+      "src": [
+        "docs/spec/fonts.md › Exports (Page pictures)",
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    }
   ]
 }

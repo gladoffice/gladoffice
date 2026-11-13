@@ -149,5 +149,15 @@
     "formats/gltf",
     "convert/obj-to-stl",
     "apps/model"
+  ],
+  "faq": [
+    {
+      "q": "What units does an OBJ use?",
+      "a": "None. The numbers are whatever the program that wrote them meant, often metres or centimetres. The 3D Model app shows the size in the file's own numbers and never rescales.",
+      "src": [
+        "general: Wavefront OBJ file format",
+        "packages/viewer-model/src/stats.ts size in the model's units"
+      ]
+    }
   ]
 }

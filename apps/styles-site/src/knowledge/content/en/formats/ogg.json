@@ -153,5 +153,15 @@
     "convert/ogg-to-mp3",
     "convert/ogg-to-wav",
     "apps/audio"
+  ],
+  "faq": [
+    {
+      "q": "Are the tags kept?",
+      "a": "Not after an edit. The Ogg Opus file the Audio app writes names only the encoder, GladOffice, in its tags. A file saved without changes is written back untouched.",
+      "src": [
+        "packages/audio-core/src/encoders/ogg-mux.ts OpusTags vendor",
+        "apps/audio/src/mount.svelte.ts save returns original"
+      ]
+    }
   ]
 }

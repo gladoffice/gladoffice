@@ -100,6 +100,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "How do I stop my iPhone taking HEIC photos?",
+      "a": "On the iPhone, open Settings › Camera › Formats and choose **Most Compatible**. New photos are then JPG.",
+      "src": [
+        "general: iPhone camera formats, Apple support documentation"
+      ]
+    }
+  ],
   "related": [
     "convert/heic-to-png",
     "convert/jpg-to-pdf",

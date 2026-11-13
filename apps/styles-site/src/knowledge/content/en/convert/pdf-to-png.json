@@ -108,5 +108,15 @@
     "convert/png-to-jpg",
     "formats/png",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Which resolution should I choose for printing?",
+      "a": "Choose 300 dpi. 150 dpi, the default, is enough for screens, and 72 dpi gives small previews.",
+      "src": [
+        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte (72, 150, 300; default 150)",
+        "general: 300 dpi as a common print resolution"
+      ]
+    }
   ]
 }

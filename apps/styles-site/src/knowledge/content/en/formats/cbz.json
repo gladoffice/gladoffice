@@ -146,5 +146,15 @@
     "convert/cbz-to-pdf",
     "convert/cbz-to-epub",
     "apps/ebook"
+  ],
+  "faq": [
+    {
+      "q": "How do I see the files inside a CBZ?",
+      "a": "A `.cbz` always opens in the E-book app. To look at its images as files, rename a copy to end in `.zip` and open it in the [Archive app](apps/archive).",
+      "src": [
+        "docs/spec/viewers.md › Kinds",
+        "apps/web/tests/file-kind.test.ts an OOXML, EPUB or CBZ file is never routed to the archive viewer"
+      ]
+    }
   ]
 }

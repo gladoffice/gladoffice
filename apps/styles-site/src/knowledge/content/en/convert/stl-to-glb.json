@@ -111,5 +111,16 @@
     "convert/stl-to-obj",
     "formats/stl",
     "formats/glb"
+  ],
+  "faq": [
+    {
+      "q": "Is the GLB smaller than the STL?",
+      "a": "Compared with a text STL, yes: GLB stores numbers in binary. Compared with a binary STL, it is somewhat larger, because it stores a normal for each corner of a triangle where STL stores one per triangle.",
+      "src": [
+        "general: binary STL layout (50 bytes per triangle), 3D Systems",
+        "node_modules/three/examples/jsm/loaders/STLLoader.js normal per vertex",
+        "node_modules/three/examples/jsm/exporters/GLTFExporter.js NORMAL accessor"
+      ]
+    }
   ]
 }

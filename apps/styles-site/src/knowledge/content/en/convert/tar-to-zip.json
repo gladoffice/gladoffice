@@ -99,5 +99,15 @@
     "formats/tar",
     "formats/zip",
     "apps/archive"
+  ],
+  "faq": [
+    {
+      "q": "Is there a size limit?",
+      "a": "Yes. One file may unpack to 500 MB and all files together to 2 GB. A file over the limit is listed but cannot be unpacked, and then the ZIP cannot be written.",
+      "src": [
+        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
+        "packages/viewer-archive/src/extract.ts zipOf"
+      ]
+    }
   ]
 }

@@ -109,6 +109,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "What if the file does not open?",
+      "a": "If the converter is not available here, or cannot read that file, the app says so. Exporting from Keynote on a Mac is then the way.",
+      "src": [
+        "docs/spec/viewers.md › More formats › Apple Keynote (ConverterUnavailableError)"
+      ]
+    }
+  ],
   "related": [
     "convert/ppt-to-pptx",
     "convert/odp-to-pptx",

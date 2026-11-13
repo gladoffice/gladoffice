@@ -80,5 +80,14 @@
     "convert/woff-to-ttf",
     "formats/woff",
     "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Should I keep the WOFF on my site?",
+      "a": "Only for very old browsers. List the WOFF2 first in `@font-face`; browsers that read it never download the WOFF.",
+      "src": [
+        "general: CSS Fonts Module @font-face src fallback order"
+      ]
+    }
   ]
 }

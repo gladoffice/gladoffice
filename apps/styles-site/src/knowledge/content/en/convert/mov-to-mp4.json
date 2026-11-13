@@ -118,6 +118,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Why is MP4 not in the Save As list?",
+      "a": "Your browser has no H.264 encoder the page can use. The Video app checks this when the video opens and lists only what it can write. Try another browser, or save as WebM.",
+      "src": [
+        "packages/viewer-video/src/formats.ts videoFormats",
+        "packages/viewer-video/tests/formats.test.ts Save As lists only the formats this browser encodes"
+      ]
+    }
+  ],
   "related": [
     "convert/mov-to-gif",
     "convert/webm-to-mp4",

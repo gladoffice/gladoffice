@@ -109,6 +109,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Does it work for R or Julia notebooks?",
+      "a": "The file is always named `.py`, with `# %%` markers. The code of each cell is copied as it is, so for an R or Julia notebook, rename the file to `.r` or `.jl`.",
+      "src": [
+        "packages/viewer-notebook/src/py.ts notebookPy",
+        "packages/viewer-notebook/src/viewer.svelte.ts converters"
+      ]
+    }
+  ],
   "related": [
     "convert/ipynb-to-html",
     "convert/ipynb-to-pdf",

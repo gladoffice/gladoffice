@@ -117,5 +117,14 @@
     "convert/mov-to-mp4",
     "formats/webm",
     "formats/mp4"
+  ],
+  "faq": [
+    {
+      "q": "Why is MP4 missing from Save As?",
+      "a": "Your browser has no H.264 encoder that GladOffice can use. Save as GIF for a short silent clip, or try another browser.",
+      "src": [
+        "packages/viewer-video/src/formats.ts CONTAINERS mp4 avc, videoFormats"
+      ]
+    }
   ]
 }

@@ -85,6 +85,15 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Will the PDF be smaller than my BMP files?",
+      "a": "It depends on the image. If you need a smaller file, use Home › Compress after creating the PDF; it resamples images to 300, 150 or 96 dpi.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.high, dialogs.compress.medium, dialogs.compress.low"
+      ]
+    }
+  ],
   "related": [
     "convert/png-to-pdf",
     "convert/jpg-to-pdf",

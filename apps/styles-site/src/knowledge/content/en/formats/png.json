@@ -168,5 +168,15 @@
     "convert/png-to-jpg",
     "convert/png-to-webp",
     "apps/image"
+  ],
+  "faq": [
+    {
+      "q": "Can I make a PNG background transparent?",
+      "a": "Yes. Use Image › Remove background, or select the background and press Delete, then save as PNG.",
+      "src": [
+        "docs/spec/picture-editor.md › Tools Remove background",
+        "docs/spec/picture-editor.md › Keyboard"
+      ]
+    }
   ]
 }

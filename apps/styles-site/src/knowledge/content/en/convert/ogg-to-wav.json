@@ -110,5 +110,14 @@
     "convert/mp3-to-wav",
     "formats/ogg",
     "formats/wav"
+  ],
+  "faq": [
+    {
+      "q": "Should I pick 16-bit or 24-bit?",
+      "a": "16-bit is enough for sound decoded from Ogg. Pick 24-bit if your editor asks for it.",
+      "src": [
+        "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+      ]
+    }
   ]
 }

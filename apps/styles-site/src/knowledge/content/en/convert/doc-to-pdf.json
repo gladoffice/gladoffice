@@ -106,6 +106,16 @@
       ]
     }
   ],
+  "faq": [
+    {
+      "q": "Can I export only some pages?",
+      "a": "Export PDF writes every page. To keep only some, open the PDF in the [PDF app](apps/pdf) and delete or extract pages there.",
+      "src": [
+        "docs/spec/docs-pdf-export.md › Pages",
+        "docs/spec/editors.md › PDF ribbon and adding pages"
+      ]
+    }
+  ],
   "related": [
     "convert/docx-to-pdf",
     "convert/odt-to-pdf",
