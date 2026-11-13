@@ -117,6 +117,37 @@ describe("a 3D clip's plan in an exported video", () => {
     expect(keyedPlan.loop).toBeCloseTo(await coreLoop(keyed), 5)
   })
 
+  it("the exported viewer draws from the scene's keyed camera when core does", async () => {
+    const dolly = async (keyed: boolean) => {
+      const doc = SceneDoc.create()
+      await doc.apply([
+        { op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } },
+        { op: 'add', id: 'c', node: { kind: 'camera', camera: 'perspective' } },
+        { op: 'scene', activeCamera: 'c' },
+        { op: 'duration', seconds: 8 },
+        ...(keyed
+          ? [
+              { op: 'key', id: 'c', property: 'position', time: 0, value: [-4, 1, 5] },
+              { op: 'key', id: 'c', property: 'position', time: 8, value: [4, 1, 5] },
+            ]
+          : [{ op: 'transform', id: 'c', position: [-4, 1, 5] }]),
+      ] as never)
+      return doc.save()
+    }
+    // core draws a keyed active camera; the plan names it, else none
+    const keyed = read(await dolly(true))
+    expect(clipPlan(keyed.extras, keyed.animations).camera).toBe('c')
+    const still = read(await dolly(false))
+    expect(clipPlan(still.extras, still.animations).camera).toBeUndefined()
+    // keys on another node do not make the camera the scene's
+    expect(
+      clipPlan(
+        { sceneClip: 'Scene', activeCamera: 'c', tracks: [{ id: 'b', keys: [{ time: 0 }] }] },
+        [],
+      ).camera,
+    ).toBeUndefined()
+  })
+
   it("a model clip's time follows its trim, speed and loop", () => {
     const looped = { index: 0, scene: false, start: 0.5, end: 2.5, loop: true, speed: 2 }
     expect(actionTime(looped, 0)).toBe(0.5)

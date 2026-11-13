@@ -22,6 +22,12 @@ interface ClipPlan {
   /** seconds after which the clip starts again; 0: nothing plays (the rest pose) */
   loop: number
   actions: PlannedAction[]
+  /**
+   * the id of the scene's active camera when it has keys: the clip is drawn from it, the
+   * element's turn ignored (core's openModelClip; scene3d.md, Phase 2 › Video); the viewer
+   * takes it only when it is a perspective camera, as core does
+   */
+  camera?: string
 }
 
 /** the 3D editor's scene and speed limits (core's `ANIM_LIMITS`) */
@@ -58,6 +64,7 @@ export function clipPlan(
     duration?: unknown
     tracks?: unknown
     clips?: unknown
+    activeCamera?: unknown
   }
   const duration =
     finite(x.duration) && x.duration >= MIN_DURATION && x.duration <= MAX_DURATION
@@ -101,7 +108,15 @@ export function clipPlan(
   // the loop: the scene clip when it has keys, else the longest playing model clip
   const played = actions.filter((a) => !a.scene).map((a) => (a.end - a.start) / a.speed)
   const loop = Math.min(MAX_DURATION, keyed ? duration : Math.max(0, ...played))
-  return { loop, actions }
+  const active = x.activeCamera
+  const cameraKeyed =
+    ours &&
+    typeof active === 'string' &&
+    (x.tracks as unknown[]).some((t) => {
+      const track = t as { id?: unknown; keys?: unknown } | null
+      return track?.id === active && Array.isArray(track.keys) && track.keys.length > 0
+    })
+  return { loop, actions, ...(cameraKeyed ? { camera: active as string } : {}) }
 }
 
 /** an action's own time `t` seconds into the clip's loop (core's `Player`) */

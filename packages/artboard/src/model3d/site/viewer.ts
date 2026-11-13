@@ -203,6 +203,14 @@ function playClip(
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
   const lights = clipLights(root, scene)
+  // the scene's keyed camera, when the plan names one (perspective only; turn ignored)
+  let sceneCamera: PerspectiveCamera | null = null
+  if (plan.camera)
+    root.traverse((o) => {
+      const id = (o.userData?.gladoffice as { id?: unknown } | undefined)?.id
+      if (!sceneCamera && id === plan.camera && (o as PerspectiveCamera).isPerspectiveCamera)
+        sceneCamera = o as PerspectiveCamera
+    })
   const mixer = new AnimationMixer(root)
   const actions = plan.actions.map((a) => {
     const action = mixer.clipAction(gltf.animations[a.index]!)
@@ -225,14 +233,26 @@ function playClip(
       const h = Math.max(1, box.clientHeight)
       renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1))
       renderer.setSize(w, h, false)
-      const c = turnedCamera(config.camera, config.turn, seconds)
-      view.fov = c.fov
-      view.aspect = w / h
-      view.near = Math.max(1e-4, c.distance / 100)
-      view.far = c.distance * 100 + config.radius * 2
-      view.updateProjectionMatrix()
-      view.position.set(...orbitEye(c))
-      view.lookAt(...c.target)
+      const own = sceneCamera as PerspectiveCamera | null
+      if (own) {
+        // core's renderCamera: the camera in world space with the box's aspect
+        own.updateWorldMatrix(true, false)
+        own.matrixWorld.decompose(view.position, view.quaternion, view.scale)
+        view.fov = own.fov
+        view.near = own.near
+        view.far = own.far
+        view.aspect = w / h
+        view.updateProjectionMatrix()
+      } else {
+        const c = turnedCamera(config.camera, config.turn, seconds)
+        view.fov = c.fov
+        view.aspect = w / h
+        view.near = Math.max(1e-4, c.distance / 100)
+        view.far = c.distance * 100 + config.radius * 2
+        view.updateProjectionMatrix()
+        view.position.set(...orbitEye(c))
+        view.lookAt(...c.target)
+      }
       view.updateMatrixWorld()
       lights.update(view)
       renderer.render(scene, view)

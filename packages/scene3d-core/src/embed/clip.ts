@@ -6,7 +6,7 @@
  * by `turn`, or from the scene's own camera when it is keyed. Loaded only when a video
  * draws a moving 3D model.
  */
-import type { Camera, Object3D } from 'three'
+import type { Camera, Object3D, PerspectiveCamera } from 'three'
 import { Player } from '../anim'
 import { SceneDoc } from '../doc'
 import { disposeObject } from '../io'
@@ -130,10 +130,12 @@ export async function openModelClip(
   // the scene's own camera when it is keyed: the clip plays its move, `turn` ignored
   // (scene3d.md, Phase 2 › Video, The scene's camera)
   const active = doc.scene.activeCamera
-  const sceneCamera =
+  // a perspective one: the exported website's viewer draws through a perspective camera
+  const keyedCamera =
     active && info.tracks.some((t) => t.id === active && t.keys.length)
-      ? ((doc.node(active) as Camera | undefined) ?? null)
-      : null
+      ? (doc.node(active) as PerspectiveCamera | undefined)
+      : undefined
+  const sceneCamera = keyedCamera?.isPerspectiveCamera ? keyedCamera : null
   const sphere = sceneCamera ? sceneSphere(doc.root) : null
 
   const pose = (seconds: number): ClipPose => {

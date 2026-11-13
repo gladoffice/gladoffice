@@ -1760,10 +1760,13 @@ boolean in `tests/mesh-boolean.test.ts`.
     played length of a playing model clip, `(end - start) / speed`; 0 when nothing plays:
     the rest pose), and the camera is the element's with `azimuth + turn · s`.
   - **The scene's camera** (lead decision, 2026-11-13, KISS, no new UI): when the GLB's
-    active camera (`activeCamera` in its saved scene) has keys in the scene clip, the clip
-    is drawn from that camera, posed by the `Player` at the same time, with the element's
-    aspect, and `turn` is ignored for it; a camera move is the scene's only motion in
-    scenes such as a dolly. Any other GLB is drawn from the element's camera as above. A
+    active camera (`activeCamera` in its saved scene) is a perspective camera with keys in
+    the scene clip, the clip is drawn from that camera, posed by the `Player` at the same
+    time, with the element's aspect, and `turn` is ignored for it; a camera move is the
+    scene's only motion in scenes such as a dolly. The same holds wherever a 3D clip plays:
+    the Video editor's preview, the MP4 and WebM export (both `openModelClip`), and the
+    HTML and HyperFrames exports' live viewer (`clipPlan`'s `camera`, checked against
+    `openModelClip` in `clip-plan.test.ts`). Any other GLB is drawn from the element's camera as above. A
     camera-only animation is a glTF animation, so the clip moves (`glbAnimated`).
   - **Moving or still:** a 3D model whose GLB has animations or whose `turn` is not 0
     moves; any other is its poster, as on every page (`modelMoves`).
