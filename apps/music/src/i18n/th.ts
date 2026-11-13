@@ -30,6 +30,7 @@ export default {
   exporting: 'กำลังส่งออก {format}…',
   exportEncoding: 'กำลังเข้ารหัส {format}…',
   exportStill: 'ยังคงส่งออก {format} อยู่…',
+  importing: 'Importing “{name}”…',
   closeStopsExport:
     'การส่งออก {format} ยังทำงานอยู่ การปิดแท็บจะหยุดการส่งออกนี้ และจะไม่มีการบันทึกไฟล์',
   interchangeReport: 'รายงานการแปลง',

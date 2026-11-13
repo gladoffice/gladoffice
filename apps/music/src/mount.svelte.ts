@@ -4,15 +4,11 @@ import {
   MUSIC_EXTENSION,
   MUSIC_MIME,
   encodeWav,
-  importMusicXml,
-  importMidi,
   exportMusicXml,
   exportMidi,
-  importAbc,
   exportAbc,
   type InterchangeNote,
   type MixNote,
-  type ImportResult,
   MusicFileError,
   parseMusicFile,
   serialize,
@@ -30,6 +26,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
+import { importInWorker, importScore, sourceBase } from './import-score'
 import { createMusicAgentSurface } from './agent/surface'
 import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
@@ -57,17 +54,8 @@ const EXPORT_FORMATS: SaveFormat[] = [
 const AUDIO_EXPORTS = new Set(['mp3', 'ogg', 'm4a', 'flac'])
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
-const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
 /** The format as the export status names it: the menu's own name, not translated. */
 const FORMAT_NAMES: Record<string, string> = { musicxml: 'MusicXML', mid: 'MIDI', ogg: 'Ogg' }
-
-async function importScore(file: OfficeFile): Promise<ImportResult> {
-  const options = { title: sourceBase(file.name) }
-  if (/\.abc$/i.test(file.name)) return importAbc(file.bytes, options)
-  return /\.midi?$/i.test(file.name)
-    ? importMidi(file.bytes, options)
-    : importMusicXml(file.bytes, options)
-}
 
 /** A file name from a score's title, for a score not yet saved. */
 function nameFor(title: string, fallback: string): string {
@@ -142,8 +130,8 @@ export async function mountEditor(
     importedName ?? original?.name ?? nameFor(doc.meta.title, translate(strings, 'untitledTitle'))
   let untitledId: string = crypto.randomUUID()
   let edited = !!importedName
-  /** the running export's Cancel (docs/spec/music.md, Interchange) */
-  let exportAbort: AbortController | null = null
+  /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
+  let running: AbortController | null = null
   const controller = new MusicController(doc)
   const player = new Player()
   let agent: ReturnType<typeof createMusicAgentSurface> | undefined
@@ -232,6 +220,9 @@ export async function mountEditor(
           // the export follows the score's Show accompaniment tracks and Show tempo
           accompaniment: props.accompaniment,
           tempo: props.showTempo,
+          // the share of the systems drawn, a new whole percent only
+          progress: wholePercents((share) => step?.({ progress: share })),
+          ...(signal ? { signal } : {}),
         }),
         signal,
       )
@@ -286,7 +277,7 @@ export async function mountEditor(
     unsaved: edited || !original || !!context.unsaved,
     /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
     failure: null as MusicMessage | null,
-    /** an export in progress: the status line shows it (docs/spec/music.md, Interchange) */
+    /** an export or import in progress: the status line shows it (docs/spec/music.md, Interchange) */
     busy: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
     showTempo: storedTempo,
@@ -327,11 +318,23 @@ export async function mountEditor(
     // the shell's music library at its route (docs/spec/music-library.md, Shell)
     musicLibrary: { href: '#/music-library', open: () => context.request?.('music-library') },
     async onImport() {
+      // an export or import already running: Import starts nothing (Editor wiring)
+      if (props.busy) return
       let source: OfficeFile | undefined
+      // Cancel beside the status stops the conversion (Editor wiring)
+      let abort: AbortController | undefined
       try {
         ;[source] = await context.platform.files.open({ accept: IMPORT_TYPES, record: false })
-        if (!source) return
-        const result = await importScore(source)
+        if (!source || props.busy) return
+        props.failure = null
+        props.busy = { key: 'importing', params: { name: source.name } }
+        abort = running = new AbortController()
+        // the step paints before the conversion
+        await nextPaint()
+        abort.signal.throwIfAborted()
+        const result = await importInWorker(source, abort.signal)
+        abort.signal.throwIfAborted()
+        props.busy = null
         const file: OfficeFile = {
           id: crypto.randomUUID(),
           name: `${sourceBase(source.name)}.${MUSIC_EXTENSION}`,
@@ -360,9 +363,16 @@ export async function mountEditor(
             },
             error,
           }
+      } finally {
+        if (abort && running === abort) {
+          props.busy = null
+          running = null
+        }
       }
     },
     async onExport(format: string, bits?: 16 | 24) {
+      // an import running: the export starts nothing (Editor wiring)
+      if (props.busy?.key === 'importing') return
       // a second export while one runs joins it: it starts nothing and says so
       if (props.busy) {
         props.busy = { ...props.busy, key: 'exportStill' }
@@ -378,7 +388,7 @@ export async function mountEditor(
       props.busy = { key: 'exporting', params: { format: name } }
       const still = () => props.busy?.key === 'exportStill'
       // Cancel beside the status stops this export (Interchange)
-      const abort = (exportAbort = new AbortController())
+      const abort = (running = new AbortController())
       try {
         // the status paints before the score is rendered or encoded
         await nextPaint()
@@ -407,10 +417,10 @@ export async function mountEditor(
           }
       } finally {
         props.busy = null
-        exportAbort = null
+        running = null
       }
     },
-    onCancelExport: () => exportAbort?.abort(),
+    onCancel: () => running?.abort(),
     async onOpenExample() {
       let example: Awaited<ReturnType<typeof exampleScore>>
       try {

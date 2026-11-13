@@ -34,6 +34,7 @@ export default {
   exporting: 'Exportando {format}…',
   exportEncoding: 'Codificando {format}…',
   exportStill: 'Ainda exportando {format}…',
+  importing: 'Importing “{name}”…',
   closeStopsExport:
     'A exportação para {format} ainda está em andamento. Fechar a aba a interrompe e nenhum arquivo é salvo.',
   interchangeReport: 'Relatório de conversão',

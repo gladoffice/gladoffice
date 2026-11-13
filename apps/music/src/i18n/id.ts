@@ -30,6 +30,7 @@ export default {
   exporting: 'Mengekspor {format}…',
   exportEncoding: 'Mengenkode {format}…',
   exportStill: 'Masih mengekspor {format}…',
+  importing: 'Importing “{name}”…',
   closeStopsExport:
     'Ekspor {format} masih berjalan. Menutup tab akan menghentikannya, dan tidak ada file yang disimpan.',
   interchangeReport: 'Laporan konversi',

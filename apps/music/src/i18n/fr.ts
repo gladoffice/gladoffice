@@ -34,6 +34,7 @@ export default {
   exporting: 'Export {format} en cours…',
   exportEncoding: 'Encodage {format} en cours…',
   exportStill: 'Export {format} toujours en cours…',
+  importing: 'Importing “{name}”…',
   closeStopsExport:
     'L’export {format} est toujours en cours. Fermer l’onglet l’arrête et aucun fichier n’est enregistré.',
   interchangeReport: 'Rapport de conversion',

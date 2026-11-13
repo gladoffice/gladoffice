@@ -31,6 +31,7 @@ export default {
   exporting: '{format} 내보내는 중…',
   exportEncoding: '{format} 인코딩하는 중…',
   exportStill: '{format} 내보내기가 아직 진행 중입니다…',
+  importing: 'Importing “{name}”…',
   closeStopsExport:
     '{format} 내보내기가 아직 진행 중입니다. 탭을 닫으면 내보내기가 중단되고 파일이 저장되지 않습니다.',
   interchangeReport: '변환 보고서',

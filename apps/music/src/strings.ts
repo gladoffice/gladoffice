@@ -33,6 +33,8 @@ export const en = {
   exporting: 'Exporting {format}…',
   exportEncoding: 'Encoding {format}…',
   exportStill: 'Still exporting {format}…',
+  // the status while File › Import converts a file (Editor wiring); {name} is the file's name
+  importing: 'Importing “{name}”…',
   closeStopsExport:
     'The {format} export is still running. Closing the tab stops it, and no file is saved.',
   interchangeReport: 'Conversion report',

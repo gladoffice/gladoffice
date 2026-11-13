@@ -33,6 +33,7 @@ export default {
   exporting: '{format}を書き出し中…',
   exportEncoding: '{format}をエンコード中…',
   exportStill: '{format}はまだ書き出し中です…',
+  importing: 'Importing “{name}”…',
   closeStopsExport:
     '{format}の書き出しは実行中です。タブを閉じると中止され、ファイルは保存されません。',
   interchangeReport: '変換レポート',

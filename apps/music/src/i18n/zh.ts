@@ -30,6 +30,7 @@ export default {
   exporting: '正在导出{format}…',
   exportEncoding: '正在编码{format}…',
   exportStill: '仍在导出{format}…',
+  importing: 'Importing “{name}”…',
   closeStopsExport: '{format}导出仍在进行。关闭标签页将中止导出，不会保存任何文件。',
   interchangeReport: '转换报告',
   reportDropped: '已舍弃',
