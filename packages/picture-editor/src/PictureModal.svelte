@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { Redo2, Undo2, X } from './vendor/lucide/icons'
+  import DiscardQuestion from './DiscardQuestion.svelte'
   import Icon from './Icon.svelte'
   import { decode, encode } from './codec'
   import { docFrom, type PictureDoc } from './doc'
@@ -12,6 +13,7 @@
   /**
    * Edit picture (docs/spec/picture-editor.md): the editor full screen over the host;
    * Apply hands back the flattened picture, Cancel, Escape or the host's abort nothing.
+   * Escape with unapplied edits asks first (DiscardQuestion); Cancel and ✕ do not.
    */
   let {
     src,
@@ -90,14 +92,29 @@
     })
   }
   const cancel = () => finish(null)
+  /** Escape with unapplied edits: "Discard your changes?"; Keep editing leaves all as it was */
+  function askDiscard(on: NonNullable<typeof editor>) {
+    on.openDialog(
+      DiscardQuestion,
+      {
+        done: (discard: boolean) => {
+          if (discard) cancel()
+          else panel?.focus({ preventScroll: true })
+        },
+      },
+      { centred: true },
+    )
+  }
 
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      e.stopPropagation()
+      // the editor's own Escape row would run escape() a second time (and close the question)
+      e.stopImmediatePropagation()
       e.preventDefault()
       if (editor?.escape()) return
-      cancel()
+      if (editor && doc?.dirty) askDiscard(editor)
+      else cancel()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
