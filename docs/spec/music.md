@@ -2950,7 +2950,9 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   on is shown selected, and the score scrolls to keep it in view. Its accessible name says
   where it is: "Lyrics, verse 1, bar 3, note 2" (`lyricField`), so a screen reader
   announces each move; the status line shows the same place. Selecting a note with the
-  mouse or a tap while the field is open moves the field there.
+  mouse or a tap while the field is open moves the field there. When the systems break
+  again while it is open (a resize, a zoom, Fit width & height), the field follows its
+  note to its new system and keeps what was typed and the caret.
 - **Keys in the field**:
 
   | Key                | Action                                                                                                         |
@@ -2974,11 +2976,17 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   hyphen keeps its hyphen (and a held one its `extend`) when it is left with ↓ / ↑, Tab,
   Shift+Tab, Shift+Space, Enter or Escape. Space,
   hyphen or underscore at the very start of an empty field only moves on (a hyphen or
-  underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, an
-  underscore sets its `extend`; "previous" is the nearest earlier sung note with a
+  underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, so a word's
+  last syllable (`end`) becomes `middle` again, an underscore sets its `extend`; "previous" is the nearest earlier sung note with a
   syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
   in its first bar, stays on that note. Text longer than 40 characters is cut to 40 (the
   model's limit).
+  The keys that pick an input method candidate (Chinese, Japanese, Korean) only pick it:
+  while composing, and Safari's commit key after it (`isComposing` false, `keyCode` 229),
+  Enter and Space neither end the syllable nor move the field.
+  Enter, Escape and a press outside the score close the field even when the syllable
+  cannot be written (its note has become a rest meanwhile, as an agent's edit through the
+  live surface can do); other keys that are refused keep the field where it is.
 - **Touch and the on-screen keyboard**: the field is a real `<input>` (`inputmode="text"`,
   `enterkeyhint="next"`, autocapitalise and autocorrect off), so a phone's keyboard opens
   for it and its Enter key leaves. On-screen keyboards often send no key codes for Space
@@ -3002,15 +3010,19 @@ the drawn staff reports (`DrawnStaff.lyrics`).
 
 Tests (`apps/music/tests/lyrics.test.ts`): `music lyrics entry: space ends a word and
 moves to the next sung note, skipping rests, grace notes and tied notes`, `music lyrics
-entry: hyphens make begin, middle and end syllables`, `music lyrics entry: underscore
+entry: hyphens make begin, middle and end syllables`, `music lyrics a hyphen on an empty
+field after a word's last syllable makes it middle`, `music lyrics entry: underscore
 holds the syllable over the next note`, `music lyrics entry: tab goes to the next bar's
 first sung note, shift+tab to the previous bar's`, `music lyrics entry: an empty field
 removes the syllable and an unchanged one writes nothing`, `music lyrics entry: a pasted
 phrase fills the following notes in one step`, `music lyrics entry: verses move with the
-arrow keys`; (`apps/music/tests/editor.test.ts`) `L opens the lyrics field at the
+arrow keys`, `music lyrics entry: the keys that pick an input method candidate neither end
+nor move`; (`apps/music/tests/editor.test.ts`) `L opens the lyrics field at the
 selected note and every syllable is one undo step`, `the lyrics field is named by its
 verse, bar and note and Escape returns focus to the score`, `the lyrics field acts on
-input events without key codes (on-screen keyboards)`; browser
+input events without key codes (on-screen keyboards)`, `Enter, Escape and a press
+outside close the field when its note has become a rest`, `typed letters survive a
+re-break of systems while the lyrics field is open`; browser
 (`e2e/web/music-lyrics.spec.ts`, Chromium): `music lyrics: type words under a melody
 with space, hyphen and tab, see them drawn, undo and redo`, `music lyrics: the Marks tab
 button opens the field on a phone-sized window`.
@@ -3066,7 +3078,9 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
   smoothly, with the shared `createZoomWheelClassifier`. On touch, two fingers pinching on
   the score zoom it (the browser's own page zoom is not used: `touch-action: pan-x pan-y`
   on the score), around the point between the fingers. A one-finger drag still scrolls,
-  writes or drags notes as before.
+  writes or drags notes as before. A pinch never edits: the first finger's press is
+  dropped when the second lands, and no finger of the pinch writes a note at a rest, drags
+  a notehead or adds a chord note by a long press (a press follows only its own pointer).
 - **Keeping the place**: a zoom keeps the selected note in view, or else the point under
   the pointer or between the fingers, or else the top of the view.
 
@@ -3078,7 +3092,8 @@ plain notes is at least a third shorter than with fixed spacing`; (`apps/music/t
 divided by the zoom`, `music fit width & height fits the tallest system, at most 100 %`,
 `music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code, not in a text
 field, plain +/− still sharpen and flatten`; (`apps/music/tests/editor.test.ts`) `music
-status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height`;
+status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height`,
+`music pinch: a second finger writes, adds or drags no note`;
 browser (`e2e/web/music-zoom.spec.ts`, Chromium): `music zoom: the status bar and
 Ctrl+wheel zoom the score, clicks still write at the right pitch`, `music zoom: a
 twelve-track score opens fitted with a whole system in view`, `music zoom: two-finger

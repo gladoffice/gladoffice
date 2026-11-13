@@ -48,6 +48,9 @@ const FONTS = ${JSON.stringify(fonts)} && new URL(${JSON.stringify(fonts)}, SCOP
 // the converter (convert/) and this release's modules in it; the OCR language files
 // (pdf/tessdata/) and this release's folder of them
 const CONVERT = new URL('convert/', SCOPE).href;
+// its files: the module list and the module folders (<module>.<hash>/); the Knowledge site's
+// conversion pages beside them (/convert/<a>-to-<b>, its own Worker) are the network's
+const CONVERTER_FILE = /^(?:manifest\\.json$|[\\w-]+\\.\\w+\\/)/;
 const CONVERTER = ${JSON.stringify(onUse.converter)}.map(folder => new URL(folder, SCOPE).href);
 const OCR = new URL('pdf/tessdata/', SCOPE).href;
 const OCR_FOLDER = ${JSON.stringify(onUse.ocr)} && new URL(${JSON.stringify(onUse.ocr)}, SCOPE).href;
@@ -219,7 +222,7 @@ self.addEventListener('fetch', event => {
   // The converter, the OCR language data and Remove Background's files, kept once used: a packed converter piece
   // and an OCR file are named by their content, so a kept one answers without a request;
   // the converter's other files come from the network first, and from the cache offline.
-  if (url.href.startsWith(CONVERT)) {
+  if (url.href.startsWith(CONVERT) && CONVERTER_FILE.test(url.href.slice(CONVERT.length))) {
     fromFileSite(event, CONVERT_CACHE, url.pathname.endsWith('.gz') ? 'cache-first' : 'network-first');
     return;
   }

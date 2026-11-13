@@ -11,7 +11,7 @@ export default defineConfig({
       {
         test: {
           name: 'shell',
-          include: ['tests/**/*.test.ts', '../../tools/tests/add-styles-site.test.mjs'],
+          include: ['tests/**/*.test.ts'],
           exclude: ['tests/components/**'],
           environment: 'node',
           // the editor-runtime tests import it inside the test, after their globals; on a

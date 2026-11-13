@@ -48,7 +48,8 @@ const macroFormats = new Set<DocsFormat>(['docm', 'dotm'])
 
 /**
  * The Save As list of a document in `source`: the four Word families always, the
- * converter formats while the converter can write them, and the text formats.
+ * converter formats while the converter can write them, and the text formats, which
+ * are copies unless they are the source's own.
  */
 export function docsSaveFormats(
   source: DocsFormat,
@@ -72,6 +73,9 @@ export function docsSaveFormats(
         extensions: [...extensions[format]],
         mimeType: docsMimeType(format),
         ...(notice ? { notice } : {}),
+        // a text type cannot hold the whole document: it is written as a copy and the tab
+        // keeps its own (docs/spec/shell.md, Save as type › A lossy Save As writes a copy)
+        ...(format !== source && textFormats.has(format) ? { export: true as const } : {}),
       }
     })
 }

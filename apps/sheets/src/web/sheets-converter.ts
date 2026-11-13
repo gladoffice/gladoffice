@@ -84,7 +84,8 @@ export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): Sa
       : []),
     { id: own, extensions: [own], mimeType: XLSX_TYPES[own] },
     // the text formats keep the active sheet's values; Save asks first what they lose
-    // (docs/spec/editors.md, Sheets, Formats and output; conversions.md, 6)
+    // (docs/spec/editors.md, Sheets, Formats and output; conversions.md, 6), and they are
+    // written as copies: the tab keeps its workbook (shell.md, Save as type)
     ...(['json', 'csv', 'tsv'] as const)
       .filter((format) => format !== text)
       .map((format) => ({
@@ -92,6 +93,7 @@ export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): Sa
         extensions: [format],
         mimeType: mimeTypeFor(format),
         notice: 'lossy' as const,
+        export: true as const,
       })),
     ...writable.map((id) => ({
       id,

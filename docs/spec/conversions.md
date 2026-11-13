@@ -320,8 +320,14 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   saved as {format}: {reason}"; the shell's save-failed message says the same.
 - A source that does not parse, or data the target cannot hold, writes nothing and shows
   the parser's message with its line in the status line.
-- After a Save As in another format the shell reopens the tab on the saved file, as for
-  every editor.
+- **A lossy conversion writes a copy** (owner decision, 2026-11-13; shell.md, Save as
+  type). Every target but one drops something the source holds (comments, `null`, value
+  types, XML comments and processing instructions, cue numbers, settings and tags), so it
+  is an export format (`SaveFormat.export`): the copy is written and the tab stays on its
+  file, name, format, unsaved state and undo history. Only JSON to YAML, where YAML holds
+  every JSON value, reopens the tab on the saved file, as for other editors. The file's
+  own format is never an export format. Acceptance: `only JSON to YAML is a lossless
+conversion; every other one writes a copy`.
 - `.srt` and `.vtt` open in Code & Text (viewers.md, More formats; this package adds the
   two extensions only when that one has not landed).
 
@@ -333,10 +339,12 @@ Acceptance (`apps/code/tests/convert.test.ts`):
 - `data that does not fit CSV or TOML is refused with a reason`
 - `SRT becomes WebVTT and back`
 - `Save As offers the conversions of the open file's format`
+- `only JSON to YAML is a lossless conversion; every other one writes a copy`
 - `the YAML and TOML libraries load only on a conversion`
 
 E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as YAML and reopens as YAML`,
-`an SRT file saves as VTT`.
+`an SRT file saves as VTT`, `a JSON file saved as CSV writes a copy and the tab keeps
+its JSON`.
 
 ## 6. Sheets: JSON and HTML
 

@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# The style site (docs/spec/styles-site.md, Build and hosting): a static-assets Worker of its own,
+# no Worker script, on gladoffice.com/styles. `bun run build:styles-site` writes dist-styles/,
+# whose pages are already under styles/, so a path is looked up as it is requested.
+name = "gladoffice-styles"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [
+  { pattern = "gladoffice.com/styles", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/styles/*", zone_name = "gladoffice.com" },
+  { pattern = "gladoffice.com/sitemap-styles-*", zone_name = "gladoffice.com" },
+]
+
+[assets]
+directory = "./dist-styles"
+# a missing path under /styles/ answers with the nearest 404.html (dist-styles/styles/404.html,
+# dist-styles/styles/<lang>/404.html) and status 404
+not_found_handling = "404-page"
