@@ -2170,6 +2170,7 @@
   "packages/artboard/src/i18n/locales|Rectangles": ["fr"],
   "packages/artboard/src/i18n/locales|Region": ["de", "pl"],
   "packages/artboard/src/i18n/locales|Rendering…": ["it"],
+  "packages/artboard/src/i18n/locales|Rendering… {percent}": ["it"],
   "packages/artboard/src/i18n/locales|Resume": ["ms"],
   "packages/artboard/src/i18n/locales|Ring": ["de", "nl"],
   "packages/artboard/src/i18n/locales|Route": ["de", "nl"],
