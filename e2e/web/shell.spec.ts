@@ -41,9 +41,12 @@ test('each create card names its file types in two bubbles, and the template edi
     await expect(slot(id).getByRole('link', { name: /templates$/ })).toHaveText(
       /^[\d,]+ templates$/,
     )
+  // the SVG and 3D cards count their samples (svg-editor.md, Samples; scene3d.md)
+  for (const id of ['svg', 'scene3d'])
+    await expect(slot(id).locator('.card-templates')).toHaveCount(1)
   await expect(
     page.locator('.create-slot:not(:has(.create-card.music)) .card-templates'),
-  ).toHaveCount(4)
+  ).toHaveCount(6)
 })
 
 /** Layout problems of every Home format bubble (docs/spec/shell.md, Format bubbles). */
