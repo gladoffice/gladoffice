@@ -226,3 +226,30 @@ describe('undoPngPredictor', () => {
     expect(Array.from(undoPngPredictor(encoded, 1, 8, 3))).toEqual([5, 10, 15]);
   });
 });
+
+describe('RawPdf stream limits', () => {
+  it('a FlateDecode stream that inflates past 64 MB reads as unreadable, never held whole', async () => {
+    // about 300 KB of zlib data that inflates to 300 MB of spaces
+    const { deflateSync } = await import('node:zlib');
+    const packed = deflateSync(Buffer.alloc(300 * 1024 * 1024, 0x20), { level: 9 });
+    const pdf = await RawPdf.parse(
+      buildClassicPdf(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+          { num: 3, body: '<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>' },
+          { num: 4, body: streamBody('/Filter /FlateDecode', toLatin1(new Uint8Array(packed))) },
+        ],
+        1,
+      ),
+    );
+    const base = process.memoryUsage().rss;
+    let peak = 0;
+    const watch = setInterval(() => {
+      peak = Math.max(peak, process.memoryUsage().rss - base);
+    }, 2);
+    expect(await pdf!.streamData(4)).toBeNull();
+    clearInterval(watch);
+    expect(peak).toBeLessThan(150 * 1024 * 1024);
+  }, 60_000);
+});
