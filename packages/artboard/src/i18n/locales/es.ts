@@ -2527,7 +2527,7 @@ export default {
   'Replaced an image': 'Una imagen reemplazada',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Haz clic en el motivo principal de la imagen, o mueve el punto con las teclas de dirección y pulsa Entrar',
-  'Copy error details': 'Informar en GitHub',
+  'Report on GitHub': 'Informar en GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'No se puede abrir este archivo: una de sus partes supera los {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
