@@ -6317,10 +6317,14 @@ page.html` reads HTML semantically); a layout conversion there would need a brow
   the shell's "Untitled text" until the first save (the shell ignores titles editors
   send for a tab that has no file yet, `apps/web/src/lib/workspace.svelte.ts`). A pasted script whose first line is a `# comment` is named the same way;
   Save As picks any other name. Changing only the base name keeps the user's syntax
-  and preview choices; a new file type resets them. Acceptance (unit,
+  and preview choices; a new file type resets them. A rename of the tab
+  (`EditorHandle.rename`, or `document_new`'s `name`) to a name with an extension names
+  a new document for good: the syntax and Save follow that name and its heading no longer
+  renames it; a name without an extension leaves the heading naming on. Acceptance (unit,
   `apps/code/tests/auto-name.test.ts`, `apps/code/tests/mount.test.ts`): `names a new
 document from its first heading`, `leaves a document without a leading heading
-untitled`, `a new document is named from its first heading until it is saved`.
+untitled`, `a new document is named from its first heading until it is saved`, `a new
+document renamed with an extension keeps that name`.
 - **Saving:** an unedited file is saved as the bytes it was opened with. When the shell
   reports a finished write, the file counts as edited again if its text differs from
   the editor's, so text typed while the write ran goes into the next save. An untitled

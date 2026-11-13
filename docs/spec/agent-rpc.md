@@ -281,7 +281,7 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `templates_search`     | read   | `{ query?, limit? }`                                                                   | `{ templates: [{ id, name, description?, tags, category, width, height, pages }] }`                                                                                                 |
 | `music_library_search` | read   | `{ query?, style?, mood?, use?, instrument?, place?, tempo?, length?, loop?, limit? }` | `{ total, pieces: [{ id, name, description, style, styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }` ([music-library.md](music-library.md)) |
 | `music_library_open`   | edit   | `{ id, activate? }`                                                                    | `{ tabId, kind, title }` once the editor has started: a copy of the piece in a new music tab                                                                                        |
-| `document_new`         | edit   | `{ kind, template?, width?, height?, activate? }`                                      | `{ tabId, kind, title }` once the editor has started                                                                                                                                |
+| `document_new`         | edit   | `{ kind, template?, width?, height?, name?, activate? }`                               | `{ tabId, kind, title }` once the editor has started                                                                                                                                |
 | `file_open`            | edit   | `{ recentId \| name, bytesBase64, path?; activate? }`                                  | `{ tabId, kind, title }` once the editor has started                                                                                                                                |
 | `document_save`        | edit   | `{ tabId?, deliver? }`                                                                 | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns `{ file, notices, revision }`                                                                    |
 | `document_save_as`     | edit   | `{ tabId?, format?, deliver? }`                                                        | as `document_save`; `deliver: "bytes"` returns `{ file, notices, revision? }` (`revision` only in the tab's own format)                                                             |
@@ -297,6 +297,15 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
   `design`, `web` (a blank site) and `code`; `width`/`height` (50 to 8,000 px) size a
   new design; `template` (an id from `templates_search`) starts a design from that template.
+  `name` (a file name, no folders, checked as `file_open`'s) names the new tab as a rename
+  of the tab does (docs/spec/shell.md, Header › Tabs › Names): a `code` tab takes the whole
+  name, and its extension picks the syntax and the Save name as opening a file of that
+  name would (`test_inventory.py`; the editor stops naming it from its first heading);
+  another kind takes the name without its own extension (`Q3 report.docx` is
+  `Q3 report`), and Save adds the format's. A name whose extension another editor opens
+  (`notes.txt` for `docs`) is `invalid` (`newDocumentTitle`, `apps/web/src/doc-name.ts`).
+  Without a name the tab is "Untitled …" as on Home (a real-model evaluation, 2026-11-13:
+  a new `test_inventory.py` stayed "Untitled text" and saved as a text file).
   **`templates_search`** is Home's template search (`getCatalogSearch`, through
   `@gladoffice/artboard/template-search`): words of the names, descriptions, tags and
   categories in every language the catalog carries, ranked as the gallery ranks them;
@@ -435,6 +444,10 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control lists tabs and recent files as plain JSON`
 - `control refuses to close a tab with unsaved changes unless told to discard`
 - `control creates and opens documents in the background for the dock`
+- `control passes a new document's name and refuses one with folders`
+- `a new document's name fits its kind` (`apps/web/tests/doc-name.test.ts`)
+- `the shell control names a new document as a rename of its tab`
+  (`apps/web/tests/control-host.test.ts`)
 - `control saves through the shell flow with the chosen format and reports a closed prompt`
 - `control hands the bytes to a bridge caller and leaves the tab unsaved`
 - `control marks a tab saved with the revision of the bytes it delivered`

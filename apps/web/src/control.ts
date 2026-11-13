@@ -109,6 +109,8 @@ export interface WorkspaceControlHost {
     template?: string
     width?: number
     height?: number
+    /** the tab's name (`document_new`'s); a `ControlError` when it does not fit the kind */
+    name?: string
     activate: boolean
   }): Promise<string>
   /** Open a recent file (or show its tab); undefined when there is no such file. */
@@ -390,6 +392,9 @@ const TOOLS: ToolSpec[] = [
       template: id('A template id from templates_search; starts a design from that template.'),
       width: { type: 'integer', minimum: 50, maximum: 8000, description: 'Design width in px.' },
       height: { type: 'integer', minimum: 50, maximum: 8000, description: 'Design height in px.' },
+      name: fileName(
+        'The file name with its extension, such as test_inventory.py or Q3 report.docx (no folders): the tab and the first Save take it; for code its extension picks the language.',
+      ),
       activate: { type: 'boolean', description: 'Show the new tab (default true).' },
     },
     required: ['kind'],
@@ -870,12 +875,14 @@ export function createWorkspaceControl(
         throw new ControlError('invalid', 'Templates and sizes are for design and web only.')
       if ((input.width === undefined) !== (input.height === undefined))
         throw new ControlError('invalid', 'Give both width and height, or neither.')
+      if (input.name !== undefined) checkFileName(input.name as string)
       const id = await host.create({
         kind,
         ...(input.template !== undefined ? { template: input.template as string } : {}),
         ...(input.width !== undefined
           ? { width: input.width as number, height: input.height as number }
           : {}),
+        ...(input.name !== undefined ? { name: input.name as string } : {}),
         activate: bridge && input.activate !== false,
       })
       return started(id, signal)

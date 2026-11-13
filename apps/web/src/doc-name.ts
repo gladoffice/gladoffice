@@ -3,7 +3,7 @@
 // helpers for renaming, the copy's name, the saved file's name and the page title.
 import type { DesignBlank, EditorKind } from '@gladoffice/platform'
 import type { ShellKey } from './i18n/en'
-import { tileKind } from './file-kind'
+import { editors, fileKind, homeCategories, tileKind } from './file-kind'
 
 /** a file name's extension, lower case, without the dot; '' when it has none */
 function extensionOf(name: string): string {
@@ -55,6 +55,24 @@ export function kindKey(kind: EditorKind, docKind?: DesignBlank['kind']): ShellK
   if (tile === 'code') return 'kind_code'
   if (tile === 'music') return 'homeMusic'
   return `label_${tile}`
+}
+
+/**
+ * The tab's name for a new document a caller named (`document_new`'s `name`,
+ * docs/spec/agent-rpc.md): Code & Text keeps the whole name, whose extension picks the
+ * syntax and the Save name; another kind drops its own extension, which Save adds back.
+ * Undefined when another editor opens a file of that name.
+ */
+export function newDocumentTitle(
+  category: (typeof homeCategories)[number]['id'],
+  name: string,
+): string | undefined {
+  const kind = homeCategories.find((entry) => entry.id === category)!.kind
+  const extension = extensionOf(name)
+  const own = !!extension && editors[kind].extensions.includes(extension)
+  const owner = fileKind(name)
+  if (!own && owner && owner !== kind) return undefined
+  return own && kind !== 'code' ? name.slice(0, -extension.length - 1) : name
 }
 
 /** "• Report.docx · GladOffice Document": the browser's title for a tab */

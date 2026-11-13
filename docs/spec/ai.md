@@ -384,8 +384,11 @@ user did not allow`; `read_attachment marks the file text as untrusted data`).
     runs, 2026-11-05) (`the reply-language line names the language of the latest
     message`, `each request names the language of the latest message when it is plain`),
     the user's standing instructions and last the
-    date, captured once per run (no time of day, no ids) (`each request tells the model to
-reply in the language of the user's latest message`).
+    date with its weekday in English and the year ("Today is Friday, 2026-11-13; the
+    current year is 2026."), captured once per run (no time of day, no ids; the weekday
+    lets "this weekend" land on the right days) (`each request tells the model to
+reply in the language of the user's latest message`; `runtimePreamble names the weekday
+and the local calendar date`).
   - History is append-only between turns and runs. A restored conversation keeps each
     message as it was sent (an assistant turn with tool calls and no text stays without
     text), so the next run reuses the previous run's prefix. Compaction rewrites it.

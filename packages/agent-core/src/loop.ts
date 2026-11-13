@@ -389,17 +389,20 @@ export const STOPPED_NOTE = '[The user stopped this run; the task is not finishe
 export const FAILED_NOTE =
   '[This run ended with an error before it finished; the task is not finished. The tool results above are what was done.]'
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
 /**
  * Models default to their training-cutoff year without this (e.g. web searches
  * for "... 2024"). Spells out the year: measured against claude-opus-4-7 with the
  * docs prompt, the date alone (front or tail) still produced cutoff-year searches
  * in 6/6 runs; naming the year fixed all. It ends the system prompt, captured once
- * per run, so the prompt before it stays a cacheable prefix.
+ * per run, so the prompt before it stays a cacheable prefix. The English weekday
+ * keeps "this weekend" from landing a week late (a real-model evaluation, 2026-11-13).
  */
 export function runtimePreamble(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-  return `Today's date is ${date}; the current year is ${now.getFullYear()}.\n\n`
+  return `Today is ${WEEKDAYS[now.getDay()]}, ${date}; the current year is ${now.getFullYear()}.\n\n`
 }
 
 const SUMMARIZE_SYSTEM =

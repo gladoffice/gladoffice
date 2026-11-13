@@ -446,6 +446,24 @@ describe('workspace control', () => {
     })
   })
 
+  it("control passes a new document's name and refuses one with folders", async () => {
+    const { host } = setup()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    await dock.call('document_new', { kind: 'code', name: 'test_inventory.py' })
+    expect(host.create).toHaveBeenLastCalledWith({
+      kind: 'code',
+      name: 'test_inventory.py',
+      activate: false,
+    })
+    host.create.mockClear()
+    for (const name of ['src/inventory.js', '..', 'a\\b.py', ''])
+      expect(await dock.call('document_new', { kind: 'code', name })).toMatchObject({
+        ok: false,
+        code: 'invalid',
+      })
+    expect(host.create).not.toHaveBeenCalled()
+  })
+
   it('control saves through the shell flow with the chosen format and reports a closed prompt', async () => {
     const { host } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
