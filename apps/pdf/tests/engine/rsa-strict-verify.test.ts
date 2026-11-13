@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The basic signature check accepts only the one canonical PKCS#1 v1.5 DigestInfo:
-// node-forge's own parser lets extra data into the algorithm identifier, the room a
-// forgery against a small-exponent key needs (digitalbazaar/forge#1149).
+// node-forge before 1.4.3 let extra data into the algorithm identifier, the room a
+// forgery against a small-exponent key needs (digitalbazaar/forge#1149); the check stays
+// strict on its own, whatever node-forge's version.
 import forge from 'node-forge';
 import { describe, expect, it } from 'vitest';
 import { rsaSignatureVerifies } from '@/engine/sign/verify';
@@ -45,8 +46,6 @@ describe('basic RSA signature check', () => {
   it('rejects extra data hidden in the algorithm identifier', () => {
     const junk = asn1.create(asn1.Class.UNIVERSAL, asn1.Type.OCTETSTRING, false, 'x'.repeat(40));
     const forged = sign(digestInfo([junk]));
-    // node-forge's own check lets it through: this is what the strict check closes
-    expect(keys.publicKey.verify(digest, forged)).toBe(true);
     expect(rsaSignatureVerifies(keys.publicKey, sha256, digest, forged)).toBe(false);
   });
 
