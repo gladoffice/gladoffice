@@ -12,14 +12,14 @@
   import NumberField from '../ui/NumberField.svelte'
   import Icon from '../ui/Icon.svelte'
   import Splitter from '../panels/Splitter.svelte'
-  import { CANVAS_MIN_HEIGHT, shownSize } from '../panels/paneSize'
+  import { shownSize } from '../panels/paneSize'
   import AudioLanes from './AudioLanes.svelte'
   import CaptionRow from './CaptionRow.svelte'
   import ElementRows from './ElementRows.svelte'
   import SceneStrip from './SceneStrip.svelte'
   import { addClipMenu } from './addClip'
   import { drag } from './drag'
-  import { clock, timeline, TIMELINE } from './state.svelte'
+  import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
 
   /**
    * The timeline under the canvas of a video document (docs/spec/video.md, 3): the
@@ -31,7 +31,7 @@
     canvasHeight = 0,
     onAddClip = addClipMenu,
   }: {
-    /** the canvas's height, px: the panel takes no more than leaves it CANVAS_MIN_HEIGHT */
+    /** the canvas's height, px: the panel takes no more than leaves it VIDEO_CANVAS_MIN */
     canvasHeight?: number
     /** `+` on an audio lane (the lanes' pickers come later; for now an upload) */
     onAddClip?: (track: AudioClip['track'], anchor?: HTMLElement) => void
@@ -73,12 +73,7 @@
       out.push({ at, major: Math.abs(at / major - Math.round(at / major)) < 1e-6 })
     return out
   })
-  const tickLabel = (ms: number) =>
-    major < 1000
-      ? `${(ms / 1000).toFixed(1)}s`
-      : ms % 60_000
-        ? `${Math.round(ms / 1000)}s`
-        : `${ms / 60_000}:00`
+  const tickLabel = (ms: number) => rulerLabel(ms, major)
 
   let scroller = $state<HTMLElement>()
 
@@ -233,9 +228,7 @@
 
   /** the panel's measured height, and the most the window leaves it */
   let measured = $state(0)
-  const room = $derived(
-    canvasHeight && measured ? canvasHeight + measured - CANVAS_MIN_HEIGHT : Infinity,
-  )
+  const room = $derived(timelineRoom(canvasHeight, measured))
   const shownHeight = $derived(shownSize(TIMELINE, timeline.height, room))
   const buttonClass =
     'flex h-7 w-7 items-center justify-center rounded-md text-ink-500 hover:bg-ink-50 hover:text-ink-800'
