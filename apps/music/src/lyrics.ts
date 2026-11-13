@@ -121,9 +121,15 @@ interface KeyLike {
   ctrlKey?: boolean
   metaKey?: boolean
   altKey?: boolean
+  isComposing?: boolean
+  keyCode?: number
 }
-/** The end a key gives the syllable in the field, or undefined for a typed key. */
+/**
+ * The end a key gives the syllable in the field, or undefined for a typed key. A key of
+ * an input method (composing, or Safari's commit key: keyCode 229) never ends it.
+ */
 export function lyricKey(event: KeyLike): LyricEnd | undefined {
+  if (event.isComposing || event.keyCode === 229) return undefined
   if (event.ctrlKey || event.metaKey || event.altKey) return undefined
   switch (event.key) {
     case ' ':
@@ -248,9 +254,14 @@ export function endLyric(
     next = { text: word, ...(syllabic ? { syllabic } : {}), ...(extend ? { extend } : {}) }
   } else if ((end === 'hyphen' || end === 'underscore') && before && previous) {
     // an empty field: the sign marks the syllable before
+    // a hyphen reopens a word's last syllable as a middle, else starts a word there
+    const reopen = () =>
+      open(syllableBefore(doc, track, sung, sung.indexOf(before), verse).previous)
+        ? ('middle' as const)
+        : ('begin' as const)
     const marked =
       end === 'hyphen'
-        ? { ...previous, syllabic: open(previous) ? previous.syllabic : ('begin' as const) }
+        ? { ...previous, syllabic: open(previous) ? previous.syllabic : reopen() }
         : { ...previous, extend: true as const }
     if (!same(previous, marked)) ops.push(lyricOp(track, before, verse, marked))
   }

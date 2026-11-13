@@ -103,7 +103,7 @@ ${entries.join('')}</urlset>
 /** the generated files: output path → text */
 export function siteMetaFiles(siteUrl: string): Record<string, string> {
   return {
-    // an index: the app's sitemap, and the style site's once merged (tools/add-styles-site.mjs)
+    // an index: the app's sitemap, and the style and Knowledge sites' (tools/sitemap-index.mjs)
     'sitemap.xml': sitemapIndexXml(siteUrl, ['sitemap-app.xml']),
     'sitemap-app.xml': sitemapXml(siteUrl),
     ...Object.fromEntries(

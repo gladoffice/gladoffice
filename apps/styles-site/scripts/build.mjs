@@ -11,8 +11,8 @@
  *      fallback heroes and the template thumbnails (into dist-styles-thumb/ when
  *      GLADOFFICE_STYLES_THUMBS_URL is set), the share pictures beside the previews, and the
  *      _headers files.
- * dist-styles/ is laid out like the main site's dist/, into which tools/add-styles-site.mjs
- * merges it for a deploy. `--local-assets` (local review and tests only, never a deploy): the
+ * dist-styles/ is laid out like the main site's dist/ and deploys as a static-assets Worker of
+ * its own on gladoffice.com/styles (wrangler.styles.toml). `--local-assets` (local review and tests only, never a deploy): the
  * pictures and fonts come from the repository through links in dist-styles/styles/_img and
  * _font, on the site's own origin.
  */
@@ -34,6 +34,7 @@ import { dirname, join, relative } from 'node:path'
 import { CACHE, REPO, SITE_ROOT, readCatalog } from '../src/lib/paths.mjs'
 import { shareCacheFile, shareOutFile } from '../src/lib/share.mjs'
 import { renderShares, shareCards } from './share.mjs'
+import { siteHeaderRule } from './site-headers.mjs'
 import {
   PREVIEW_SITE_DIR,
   migratePreviewCache,
@@ -252,20 +253,15 @@ if (PREVIEWS_SITE)
       }),
     ),
   )
-// The style site's header rules, which tools/add-styles-site.mjs appends to the main site's
-// (docs/spec/styles-site.md, Header rules): all under /styles/, detaching the app's policy and
-// its require-corp (the preview site's frames send no CORP headers); the app's other headers
-// apply to the style pages as they are.
+// The style site's header rules (docs/spec/styles-site.md, Header rules): its own Worker serves
+// them alone, so the site-wide rule carries the app's headers but its policy, its Trusted Types
+// report and its require-corp (the preview site's frames send no CORP headers), then the style
+// site's own policy.
 writeFileSync(
   join(ROOT, '_headers'),
   [
     '# The style site (docs/spec/styles-site.md, Header rules): apps/styles-site/scripts/build.mjs',
-    '/styles/*',
-    '  ! Content-Security-Policy',
-    '  ! Cross-Origin-Embedder-Policy',
-    // the app's Trusted Types report is not the style site's (its own plan, Trusted Types)
-    '  ! Content-Security-Policy-Report-Only',
-    `  Content-Security-Policy: ${csp}`,
+    ...siteHeaderRule(csp),
     '/styles/_astro/*',
     '  ! Cache-Control',
     '  Cache-Control: public, max-age=31536000, immutable',
@@ -294,7 +290,7 @@ writeFileSync(
 )
 
 // the thumbnail and preview sites within Cloudflare Pages' 20,000 files of a project; the
-// pages go into the main site, which check-web-build counts (99,000 files)
+// pages are the style site's own Worker, which check-web-build counts (99,000 files)
 const count = (dir) => {
   if (!existsSync(dir)) return 0
   let n = 0
@@ -313,7 +309,7 @@ const sites = [
 ]
 const counts = sites.map(([dir]) => count(dir))
 console.log(
-  `${relative(REPO, ROOT)}: ${counts[0]} files (counted with the main site's, check-web-build); ${previews} previews (${mb(previewBytes)}) in ` +
+  `${relative(REPO, ROOT)}: ${counts[0]} files (its own Worker, check-web-build); ${previews} previews (${mb(previewBytes)}) in ` +
     `${PREVIEWS_SITE ? relative(REPO, PREVIEW_OUT) : `${relative(REPO, OUT)}/preview`}, ` +
     `heroes ${mb(heroBytes)}; ${shareCount} share pictures (${mb(shareBytes)}); ${thumbs} thumbnails (${mb(thumbBytes)}) in ${relative(REPO, thumbDir)}` +
     (THUMBS_SITE ? `; ${relative(REPO, THUMB_OUT)}: ${counts[1]} files` : '') +

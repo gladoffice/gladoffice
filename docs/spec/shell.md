@@ -1767,11 +1767,38 @@ it loses: text, picture, sound or video`. The chosen format travels in the captu
   a copy, as an export format does (`SaveFormat.export`): the tab is not reopened and keeps
   its layers, its lossless sound, its undo history, its file, name, format and saved
   state, and the editor keeps its own name and format for the next Save (it takes a new
-  name only in `saved`, which a copy never calls). A tab with no file yet (never saved)
-  has nothing to keep: it takes the written file as its own, still without reopening.
+  name only in `saved`, which a copy never calls). A copy (this one, an export format's,
+  a viewer's converted file) is stored under its own new id, never under the tab's file,
+  so recent files keep both and the tab's next Save still writes its own file. A tab with
+  no file yet (never saved) has nothing to keep: it takes the written file as its own,
+  still without reopening; so does a tab seeded with a file it never saved (a music-library
+  piece, a template, a `/new/` link, a Duplicate: `saveAsFirst`).
   Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
-tab keeps its document`, `a never-saved picture's Save As in another format names the tab
-without reopening it`. In the other editors a save in another format
+tab keeps its document`, `an Image, Audio or Music Save As in another format writes its
+copy under a new id, so the tab's next Save writes its own file`, `a never-saved picture's
+Save As in another format names the tab without reopening it`, `a music-library piece's
+first Save As in another format takes the written file as the tab's own`, `a duplicated
+picture's first Save As in another format takes the written file as the tab's own`. **A workbook keeps its sheets** (owner decision, 2026-11-13): in
+  Sheets the text types CSV, TSV and JSON, which hold neither several sheets nor formatting
+  nor formulas, are export formats (`SaveFormat.export`) unless they are the tab's own
+  format: Save As in one writes the copy, and the tab stays on its workbook (its file,
+  name, format, unsaved state and undo history), a never-saved workbook included, which
+  stays unsaved and untitled rather than taking the copy's name. The full-fidelity types
+  (xlsx, xlsm, xls, ods) still reopen the tab on the saved file, and so does the loss
+  warning's **Save as .xlsx**. Acceptance: `a Sheets Save As in a text type writes a copy
+and the tab keeps its workbook`, `a never-saved workbook saved as CSV stays an unsaved
+workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one rule now
+  holds for every editor: a Save As to a format that cannot hold the whole document writes
+  a copy and never replaces the tab. In Docs the text types txt, md and html are export
+  formats unless they are the tab's own format (a file opened as Markdown, text or HTML
+  still saves in place); docx, docm, dotx, dotm, doc, odt and rtf still reopen the tab
+  ([docs-format-entry.md](docs-format-entry.md)). In Code & Text every conversion is an
+  export format except JSON to YAML, which holds every JSON value
+  ([conversions.md](conversions.md), 5). The tab keeps its file, name, format, unsaved
+  state and undo history, a never-saved tab included, which stays unsaved. Acceptance:
+  `a Docs Save As in a text type writes a copy and the tab keeps its document`,
+  `a Code & Text lossy conversion writes a copy and the tab keeps its file`
+  (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a save in another format
   than the tab's reopens the tab on the saved file in the same place
   (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in

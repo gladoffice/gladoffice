@@ -478,19 +478,42 @@ describe('the office converter', () => {
     const [, json, csv, tsv, xls] = (
       await mount({ converter: fakeConverter() })
     ).bridge.saveFormats()
-    // the text types name what they lose in the chooser; Save still asks before writing
+    // the text types name what they lose in the chooser; Save still asks before writing,
+    // and the workbook keeps its sheets: they are written as copies (shell.md, Save as type)
     for (const [entry, mimeType] of [
       [json, 'application/json'],
       [csv, 'text/csv'],
       [tsv, 'text/tab-separated-values'],
     ] as const)
-      expect(entry).toEqual({ id: entry!.id, extensions: [entry!.id], mimeType, notice: 'lossy' })
+      expect(entry).toEqual({
+        id: entry!.id,
+        extensions: [entry!.id],
+        mimeType,
+        notice: 'lossy',
+        export: true,
+      })
     expect(xls).toEqual({
       id: 'xls',
       extensions: ['xls'],
       mimeType: 'application/vnd.ms-excel',
       notice: 'converter',
     })
+  })
+
+  it('the text types are copies unless they are the workbook’s own format', async () => {
+    const copies = async (file = book()) =>
+      (await mount({ file, converter: fakeConverter() })).bridge
+        .saveFormats()
+        .filter((format) => format.export)
+        .map((format) => format.id)
+    const textFile = (name: string, content: string) => ({
+      ...book(name),
+      bytes: new TextEncoder().encode(content),
+    })
+    expect(await copies()).toEqual(['json', 'csv', 'tsv'])
+    // a CSV saves as itself in place; the other text types are copies of it
+    expect(await copies(textFile('Data.csv', 'a,b\n1,2\n'))).toEqual(['json', 'tsv'])
+    expect(await copies(textFile('People.json', '[{"a":1}]'))).toEqual(['csv', 'tsv'])
   })
 
   it('the first format is the workbook’s own', async () => {

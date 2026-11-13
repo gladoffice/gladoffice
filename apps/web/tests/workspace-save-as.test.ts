@@ -206,6 +206,49 @@ it.each(['picture', 'audio', 'music'] as const)(
   },
 )
 
+it.each(['picture', 'audio', 'music'] as const)(
+  'an Image, Audio or Music Save As in another format writes its copy under a new id, so the tab’s next Save writes its own file (%s)',
+  async (kind) => {
+    const tab = await mounted(source, kind)
+    f.askSaveFormat.mockResolvedValueOnce(formats[1])
+    expect(await workspace.saveTab(tab, true)).toBe(true)
+    const [copy] = f.files.save.mock.calls[0] as [OfficeFile]
+    expect(copy.name).toBe('Report.md')
+    expect(copy.id).not.toBe(source.id)
+    // the tab's own file is untouched and its next Save writes it under its own id
+    expect(tab.file?.id).toBe(source.id)
+    expect(await workspace.saveTab(tab)).toBe(true)
+    const [own] = f.files.save.mock.calls[1] as [OfficeFile]
+    expect(own).toMatchObject({ id: source.id, name: 'Report.docx' })
+  },
+)
+
+it('a music-library piece’s first Save As in another format takes the written file as the tab’s own', async () => {
+  // a library piece opens on a seeded file that was never saved (music-library.svelte.ts)
+  const tab = await mounted(source, 'music')
+  tab.saveAsFirst = true
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.file?.name).toBe('Report.md')
+  expect(tab.title).toBe('Report.md')
+  expect(tab.saveAsFirst).toBe(false)
+})
+
+it('a duplicated picture’s first Save As in another format takes the written file as the tab’s own', async () => {
+  const tab = await mounted(source, 'picture')
+  const copy = (await workspace.duplicateTab(tab))!
+  await workspace.mountInPage(copy, document.createElement('div'), loader())
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(copy, true)).toBe(true)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  // the copy's own name ("… (copy)") in the written format
+  expect(copy.file?.name).toMatch(/\.md$/)
+  expect(copy.title).toBe(copy.file?.name)
+  expect(copy.dirty).toBe(false)
+})
+
 it('a never-saved picture’s Save As in another format names the tab without reopening it', async () => {
   const tab = await mounted(null, 'picture')
   const sent: unknown[] = []
@@ -223,6 +266,131 @@ it('a never-saved picture’s Save As in another format names the tab without re
   expect(tab.title).toBe('Report.md')
   expect(sent).toContainEqual(expect.objectContaining({ type: 'saved' }))
 })
+
+/** Sheets' text types are export formats (docs/spec/shell.md, A workbook keeps its sheets) */
+const csv: SaveFormat = {
+  id: 'csv',
+  extensions: ['csv'],
+  mimeType: 'text/csv',
+  notice: 'lossy',
+  export: true,
+}
+
+it('a Sheets Save As in a text type writes a copy and the tab keeps its workbook', async () => {
+  const book = { ...source, id: 'book', name: 'Book.xlsx', mimeType: 'application/xlsx' }
+  const tab = await mounted(book, 'sheets')
+  tab.saveFormats = [{ id: 'xlsx', extensions: ['xlsx'], mimeType: 'application/xlsx' }, csv]
+  tab.dirty = true
+  // the workbook's own capture (Save and recovery copies), or the CSV text
+  save.mockImplementation(async (options) =>
+    options?.format === 'csv' ? { ...book, name: 'Book.csv', mimeType: 'text/csv' } : book,
+  )
+  f.askSaveFormat.mockResolvedValueOnce(csv)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ name: 'Book.csv' }),
+    { ...phases, saveAs: true, extensions: ['csv'] },
+  )
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.mounted).toBe(true)
+  expect(tab.file?.name).toBe('Book.xlsx')
+  expect(tab.title).toBe('Book.xlsx')
+  expect(tab.dirty).toBe(true)
+  // the next Save writes the workbook's own format, in place
+  f.files.save.mockClear()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ name: 'Book.xlsx' }),
+    { ...phases, saveAs: false },
+  )
+})
+
+it('a never-saved workbook saved as CSV stays an unsaved workbook', async () => {
+  const tab = await mounted(null, 'sheets')
+  tab.saveFormats = [{ id: 'xlsx', extensions: ['xlsx'], mimeType: 'application/xlsx' }, csv]
+  tab.dirty = true
+  const title = tab.title
+  const sent: unknown[] = []
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    sent.push(message)
+    send(message)
+  }
+  f.askSaveFormat.mockResolvedValueOnce(csv)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ name: 'Report.csv' }),
+    { ...phases, saveAs: true, extensions: ['csv'] },
+  )
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  // not reopened, not named after the copy, still unsaved
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.mounted).toBe(true)
+  expect(tab.title).toBe(title)
+  expect(tab.named).toBe(false)
+  expect(tab.file?.name).not.toBe('Report.csv')
+  expect(tab.dirty).toBe(true)
+  expect(sent).not.toContainEqual(expect.objectContaining({ type: 'saved' }))
+})
+
+/** Docs' text types and Code & Text's lossy conversions are export formats too
+ * (docs/spec/shell.md, A lossy Save As writes a copy) */
+for (const [name, kind, own, lossy, file] of [
+  [
+    'a Docs Save As in a text type writes a copy and the tab keeps its document',
+    'docs',
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { ...formats[1]!, export: true },
+    source,
+  ],
+  [
+    'a Code & Text lossy conversion writes a copy and the tab keeps its file',
+    'code',
+    { id: 'json', extensions: ['json'], mimeType: 'application/json' },
+    { id: 'csv', extensions: ['csv'], mimeType: 'text/csv', export: true },
+    { ...source, name: 'Report.json', mimeType: 'application/json' },
+  ],
+] as const satisfies [string, EditorKind, SaveFormat, SaveFormat, OfficeFile][])
+  it(name, async () => {
+    const tab = await mounted(file, kind)
+    tab.saveFormats = [own, lossy]
+    tab.dirty = true
+    // the tab's own capture (Save and recovery copies), or the lossy text
+    save.mockImplementation(async (options) =>
+      options?.format === lossy.id
+        ? { ...file, name: `Report.${lossy.id}`, mimeType: lossy.mimeType }
+        : file,
+    )
+    const sent: unknown[] = []
+    const send = tab.send.bind(tab)
+    tab.send = (message) => {
+      sent.push(message)
+      send(message)
+    }
+    f.askSaveFormat.mockResolvedValueOnce(lossy)
+    expect(await workspace.saveTab(tab, true)).toBe(true)
+    expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: `Report.${lossy.id}` }),
+      { ...phases, saveAs: true, extensions: [...lossy.extensions] },
+    )
+    // stored under its own id, never over the tab's file
+    expect(f.files.save.mock.calls[0]![0]).not.toHaveProperty('id', file.id)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+    expect(tab.mounted).toBe(true)
+    expect(tab.file?.name).toBe(file.name)
+    expect(tab.title).toBe(file.name)
+    expect(tab.dirty).toBe(true)
+    expect(sent).not.toContainEqual(expect.objectContaining({ type: 'saved' }))
+    // the next Save writes the tab's own format, in place
+    f.files.save.mockClear()
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: file.name }),
+      { ...phases, saveAs: false },
+    )
+  })
 
 it('a same-format Save As keeps the mounted editor', async () => {
   const tab = await mounted()

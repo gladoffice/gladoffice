@@ -90,8 +90,10 @@ shape daily work:
   press Send.
 - **Theme** has two states and the first visit follows the system. **21 languages**,
   switched live. Templates carry English, French and Chinese text.
-- **Packaging:** web and PWA, with the style site, as one Cloudflare static-assets Workers
-  project (gladoffice.com, `wrangler.toml`; owner decision 2026-11-11), templates on a
+- **Packaging:** web and PWA, the style site and the Knowledge site as three Cloudflare
+  static-assets Workers on path routes of gladoffice.com (`wrangler.toml`,
+  `wrangler.styles.toml`, `wrangler.knowledge.toml`; owner decision 2026-11-13, each under
+  100,000 files), templates on a
   Pages project (tmpl0.gladoffice.com, then tmpl1, tmpl2… when one fills its 20,000 files); later
   Tauri builds as nsis, dmg and deb (no AppImage, no rpm), with templates bundled.
 - **Tooling:** Bun is the package manager (2026-10-11); ESLint and Prettier stay,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // One sitemap per language beside the site, `dist-styles/sitemap-styles-<lang>.xml`
-// (docs/spec/styles-site.md, Search engines); tools/add-styles-site.mjs lists them in the main
+// (docs/spec/styles-site.md, Search engines); tools/sitemap-index.mjs lists them in the main
 // site's sitemap index. Run with Bun, by scripts/build.mjs after the pages.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

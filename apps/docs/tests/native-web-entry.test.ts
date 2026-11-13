@@ -1064,9 +1064,15 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
       write: vi.fn(async () => {}),
     }
     const writer = { write: vi.fn(async (_bytes: Uint8Array) => {}), close: vi.fn(async () => {}) }
+    // a picker closed at once never opened and downloads instead (docs/spec/shell.md,
+    // Saving): the user closes this one after reading it for a second
+    let clock = 0
     // the user keeps the suggested name: a picked name must keep the export's extension
     const picker = vi.fn(async (options: { suggestedName: string }): Promise<BrowserFileHandle> => {
-      if (route.endsWith('cancel')) throw new DOMException('Picker closed', 'AbortError')
+      if (route.endsWith('cancel')) {
+        clock += 1000
+        throw new DOMException('Picker closed', 'AbortError')
+      }
       return {
         name: options.suggestedName,
         getFile: vi.fn(),
@@ -1077,6 +1083,7 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     const platform = createPlatform({
       storage,
       download,
+      now: () => clock,
       pickers: () => (route.endsWith('download') ? {} : { showSaveFilePicker: picker }),
     })
     const output = vi.spyOn(platform.files, 'export')

@@ -43,6 +43,11 @@ export function codeSaveFormats(name: string): SaveFormat[] | undefined {
   const first = formats[own]!
   return [
     { ...first, extensions: [extension, ...first.extensions.filter((e) => e !== extension)] },
-    ...targets[own]!.map((id) => formats[id]!),
+    // every conversion but JSON to YAML drops something (comments, null, value types,
+    // cue numbers, tags): it is written as a copy and the tab keeps its file
+    // (docs/spec/conversions.md, 5; shell.md, Save as type)
+    ...targets[own]!.map((id) =>
+      own === 'json' && id === 'yaml' ? formats[id]! : { ...formats[id]!, export: true as const },
+    ),
   ]
 }
