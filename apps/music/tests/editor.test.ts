@@ -388,8 +388,11 @@ describe('music editor interaction fixes', () => {
 
   it('music status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height', async () => {
     const { host, key } = await open()
+    // the zoom group loads after the editor's first open
+    await vi.waitFor(() =>
+      expect(host.querySelector('.music-status [data-zoom-group]')).not.toBeNull(),
+    )
     const group = host.querySelector<HTMLElement>('.music-status [data-zoom-group]')!
-    expect(group).not.toBeNull()
     const controls = [...group.querySelectorAll<HTMLElement>('button, [role="slider"]')]
     expect(controls.map((c) => c.getAttribute('aria-label'))).toEqual([
       'Zoom out',

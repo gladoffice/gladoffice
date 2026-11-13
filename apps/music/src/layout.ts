@@ -264,7 +264,13 @@ export function flowSystems(
         trillIn: [...trillIn[k]!],
       })),
     }
-    Object.assign(spec, staffSpacing(spec, row.some((b) => b.chords.length > 0)))
+    Object.assign(
+      spec,
+      staffSpacing(
+        spec,
+        row.some((b) => b.chords.length > 0),
+      ),
+    )
     for (const b of row)
       b.events.forEach((events, k) => {
         tieIn[k] = staffVoices(events).filter(
@@ -357,12 +363,7 @@ function staffRoom(spec: SystemSpec, s: number) {
       if (e.dyn || e.hairpin || e.hairpinText) lyricBase = Math.max(lyricBase, STAFF + 50)
       if (e.pedal || e.pedalAt?.length) lyricBase = Math.max(lyricBase, STAFF + 80)
       if (isRest(e)) continue
-      const ys = headYs(
-        e,
-        clef,
-        key,
-        clef === 'percussion' || !line ? 0 : OTTAVA_SHIFT[line],
-      )
+      const ys = headYs(e, clef, key, clef === 'percussion' || !line ? 0 : OTTAVA_SHIFT[line])
       if (!ys.length) continue
       const high = Math.min(...ys),
         low = Math.max(...ys)

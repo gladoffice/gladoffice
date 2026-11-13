@@ -49,7 +49,8 @@
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
-  import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
+  /** the shared zoom group, loaded after the editor's first open (quality.md, Budgets) */
+  const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomKey, zoomStep, zoomTo } from './zoom'
   import Transpose from './Transpose.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
@@ -1771,30 +1772,32 @@
         })}</span
       >
       <span>{controller.doc.global.timeSig.join('/')}</span>
-      <ZoomGroup
-        {zoom}
-        min={ZOOM_MIN}
-        max={ZOOM_MAX}
-        labels={{
-          zoom: t('zoomSlider'),
-          zoomOut: t('zoomOut'),
-          zoomIn: t('zoomIn'),
-          zoomLevel: t('zoomLevel'),
-          fitPage: t('fitWidthHeight'),
-        }}
-        tip={(label, keys) => ({ title: keys ? `${label} (${shortcut(keys)})` : label })}
-        onZoomTo={(next) => zoomBy(zoomTo(next))}
-        onZoomOut={() => zoomBy(zoomStep(zoom, -1))}
-        onZoomIn={() => zoomBy(zoomStep(zoom, 1))}
-        onFitPage={() => (fitted = true)}
-        fit={fitted ? 'page' : null}
-        class="music-zoom"
-        buttonClass="music-zoom-button"
-        pressedClass="pressed"
-        sliderClass="music-zoom-slider"
-        percentClass="music-zoom-percent"
-        fieldClass="music-zoom-percent music-zoom-field"
-      />
+      {#await zoomGroup then { default: ZoomGroup }}
+        <ZoomGroup
+          {zoom}
+          min={ZOOM_MIN}
+          max={ZOOM_MAX}
+          labels={{
+            zoom: t('zoomSlider'),
+            zoomOut: t('zoomOut'),
+            zoomIn: t('zoomIn'),
+            zoomLevel: t('zoomLevel'),
+            fitPage: t('fitWidthHeight'),
+          }}
+          tip={(label, keys) => ({ title: keys ? `${label} (${shortcut(keys)})` : label })}
+          onZoomTo={(next) => zoomBy(zoomTo(next))}
+          onZoomOut={() => zoomBy(zoomStep(zoom, -1))}
+          onZoomIn={() => zoomBy(zoomStep(zoom, 1))}
+          onFitPage={() => (fitted = true)}
+          fit={fitted ? 'page' : null}
+          class="music-zoom"
+          buttonClass="music-zoom-button"
+          pressedClass="pressed"
+          sliderClass="music-zoom-slider"
+          percentClass="music-zoom-percent"
+          fieldClass="music-zoom-percent music-zoom-field"
+        />
+      {/await}
     </span>
   </div>
 

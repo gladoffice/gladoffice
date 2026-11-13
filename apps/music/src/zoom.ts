@@ -5,18 +5,21 @@
  * and never an undo step; ScoreView applies it as CSS `zoom` on the page and lays the
  * systems out for the page's width divided by it.
  */
-import { clampZoom, notchStep } from '@gladoffice/ui/wheel-zoom'
-
 export const ZOOM_MIN = 0.5
 export const ZOOM_MAX = 2
 /** The page's widest on screen, in CSS pixels (`.music-paper`'s max-width at 100 %). */
 export const PAGE_MAX = 1100
 
-/** Zoom out (-1) or in (1) by ten points. */
-export const zoomStep = (zoom: number, dir: 1 | -1) => notchStep(zoom, dir, ZOOM_MIN, ZOOM_MAX)
+// as clampZoom and notchStep of @gladoffice/ui/wheel-zoom, which loads only on a wheel
+// zoom: the editor's first open stays within its request budget (quality.md, Budgets)
+const clamp = (zoom: number, max = ZOOM_MAX) => Math.min(max, Math.max(ZOOM_MIN, zoom))
+
+/** Zoom out (-1) or in (1) by ten points, in whole percents so steps never drift. */
+export const zoomStep = (zoom: number, dir: 1 | -1) =>
+  clamp(Math.round(zoom * 100 + dir * 10) / 100)
 
 /** A typed, dragged or pinched zoom: whole percents within the range. */
-export const zoomTo = (zoom: number) => clampZoom(Math.round(zoom * 100) / 100, ZOOM_MIN, ZOOM_MAX)
+export const zoomTo = (zoom: number) => clamp(Math.round(zoom * 100) / 100)
 
 /** The width the systems are laid out at: the page's width on screen divided by the zoom. */
 export const layoutWidth = (areaWidth: number, zoom: number) =>
@@ -28,7 +31,7 @@ export const layoutWidth = (areaWidth: number, zoom: number) =>
  */
 export function fitZoom(tallest: number, view: number): number {
   if (!(tallest > 0) || !(view > 0)) return 1
-  return clampZoom(Math.floor((view / tallest) * 100) / 100, ZOOM_MIN, 1)
+  return clamp(Math.floor((view / tallest) * 100) / 100, 1)
 }
 
 /** input types without text of their own */

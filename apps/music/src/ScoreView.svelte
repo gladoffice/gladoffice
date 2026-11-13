@@ -29,7 +29,6 @@
   import { fitOverlay } from './overlay'
   import type { Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
-  import { createZoomWheelClassifier } from '@gladoffice/ui/wheel-zoom'
   import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
 
   let {
@@ -231,13 +230,26 @@
 
   // Ctrl/⌘+wheel zooms in steps, a trackpad pinch smoothly; two fingers pinch on touch
   $effect(() => {
-    const wheel = createZoomWheelClassifier()
+    // the shared wheel classifier loads on the first Ctrl+wheel, not with the editor
+    let wheel: { feed: (event: WheelEvent, now: number) => string | null } | undefined
+    let loading = false
     /** a trackpad pinch's zoom before rounding, so small steps add up */
     let exact = zoom
     const onWheel = (event: WheelEvent) => {
       if (!(event.ctrlKey || event.metaKey)) return
       event.preventDefault()
-      const intent = wheel.feed(event, event.timeStamp)
+      if (!wheel && !loading) {
+        loading = true
+        void import('@gladoffice/ui/wheel-zoom').then(
+          (m) => (wheel = m.createZoomWheelClassifier()),
+        )
+      }
+      // until it is there, a wheel event is one step
+      const intent = wheel
+        ? wheel.feed(event, event.timeStamp)
+        : event.deltaY < 0
+          ? 'zoom-in'
+          : 'zoom-out'
       if (!intent) return
       const at = { x: event.clientX, y: event.clientY }
       if (intent === 'pinch') {

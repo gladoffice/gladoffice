@@ -116,8 +116,8 @@ describe('music spacing', () => {
     const staves = bars[0]!.staves
     const svg = target.querySelector('svg')!
     // the first staff's lowest mark: its notes, its dynamic and its last verse
-    const words = [...svg.querySelectorAll('.vf-music-lyrics text, .vf-annotation text')].map(
-      (t) => Number(t.getAttribute('y')),
+    const words = [...svg.querySelectorAll('.vf-music-lyrics text, .vf-annotation text')].map((t) =>
+      Number(t.getAttribute('y')),
     )
     expect(words.length).toBeGreaterThan(4)
     const lowest = Math.max(
