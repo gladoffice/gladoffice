@@ -166,6 +166,9 @@ Shift+letter steps through the group's tools.
 | Hand       | H      | Hand                                                              |
 | Zoom       | Z      | Zoom                                                              |
 
+- **Fits the window** (usability review, 2026-11-13): when the window is too short for the
+  rail, the tools and the colours wrap into a second column instead of scrolling out of
+  sight; a flyout or menu that would cross the window's edge opens moved back inside it.
 - **Foreground and background colour** sit under the tools: two overlapping swatches
   (a click opens the colour input for that one), a swap button (X) and a reset button (D:
   black on white, the start values). Brush, text, bucket, shapes and Alt+Backspace use the
@@ -975,6 +978,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `a file that is not an image fails with the translated cannot-open message`
 - `a PNG cut short opens and says the file is damaged`
 - `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
+- `the tool rail wraps into a second column when the window is short`, `a flyout near the bottom of the window opens inside it` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)

@@ -1401,6 +1401,17 @@
     flyout = null
     menu = { id, x: Math.max(8, Math.min(r.left, window.innerWidth - 268)), y: r.bottom + 2 }
   }
+  // a popup stays inside the window: one that would cross its edge moves back in
+  $effect(() => {
+    const at = flyout ?? menu
+    if (!popup || !at) return
+    const { width, height } = popup.getBoundingClientRect()
+    const x = Math.max(8, Math.min(at.x, window.innerWidth - 8 - width))
+    const y = Math.max(8, Math.min(at.y, window.innerHeight - 8 - height))
+    if (x === at.x && y === at.y) return
+    if (flyout) flyout = { ...flyout, x, y }
+    else if (menu) menu = { ...menu, x, y }
+  })
   // the popup takes the focus: its current row, else its first
   $effect(() => {
     if (!popup) return
@@ -1968,15 +1979,24 @@
     min-height: 0;
     display: flex;
   }
+  /* the tools run down and wrap into a second column when the window is short: in a vertical
+     writing mode the wrapped lines widen the rail, which a column-wrap flexbox does not */
   .pe-rail {
     flex: none;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    writing-mode: vertical-lr;
+    /* top to bottom in a right-to-left interface too */
+    direction: ltr;
     gap: 2px;
     padding: 6px;
-    overflow-y: auto;
+    overflow: hidden;
     border-inline-end: 1px solid var(--border);
     background: var(--surface-subtle);
+  }
+  .pe-rail > * {
+    writing-mode: horizontal-tb;
   }
   .pe-group {
     position: relative;

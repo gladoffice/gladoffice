@@ -292,3 +292,26 @@ describe('focus', () => {
     expect(canvas.tabIndex).toBe(-1)
   })
 })
+
+describe('fit the window', () => {
+  it('the tool rail wraps into a second column when the window is short', () => {
+    const rule = /\n {2}\.pe-rail \{([^}]*)\}/.exec(source)![1]!
+    // a vertical writing mode makes the wrapped lines widen the rail (a column-wrap flexbox does not)
+    expect(rule).toMatch(/writing-mode: vertical-lr/)
+    expect(rule).toMatch(/flex-wrap: wrap/)
+    expect(rule).not.toMatch(/overflow-y: auto/)
+  })
+
+  it('a flyout near the bottom of the window opens inside it', async () => {
+    const { $ } = mountEditor()
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('pe-group')) return new DOMRect(0, 540, 36, 36)
+      if (this.classList.contains('pe-popup')) return new DOMRect(40, parseFloat(this.style.top) || 0, 200, 212)
+      return new DOMRect()
+    })
+    await fireEvent.contextMenu($('[data-pe-group="healing"]')!)
+    const popup = $('[data-pe-flyout]')!
+    await waitFor(() => expect(parseFloat(popup.style.top)).toBe(600 - 8 - 212))
+  })
+})
