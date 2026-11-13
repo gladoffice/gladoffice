@@ -33,7 +33,7 @@ import { createMusicAgentSurface } from './agent/surface'
 import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
-import { loadStrings, translate, type MusicMessage } from './strings'
+import { dropFinalStop, loadStrings, translate, type MusicMessage } from './strings'
 import './music.css'
 
 const SAVE_FORMATS: SaveFormat[] = [
@@ -345,10 +345,7 @@ export async function mountEditor(
             params: {
               name: source?.name ?? '',
               // the message adds its own full stop
-              reason: (error instanceof Error ? error.message : String(error)).replace(
-                /\.\s*$/,
-                '',
-              ),
+              reason: dropFinalStop(error instanceof Error ? error.message : String(error)),
             },
             error,
           }

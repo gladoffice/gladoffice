@@ -84,3 +84,21 @@ describe('music track names', () => {
     }
   })
 })
+
+it("a reason's closing full stop is dropped in every script", async () => {
+  const { dropFinalStop } = await import('../src/strings')
+  expect(dropFinalStop('it is not a GladOffice music file.')).toBe(
+    'it is not a GladOffice music file',
+  )
+  // CJK, Devanagari and Urdu full stops, the full-width and half-width forms
+  expect(dropFinalStop('它不是GladOffice音乐文件。')).toBe('它不是GladOffice音乐文件')
+  expect(dropFinalStop('音楽ファイルではありません。 ')).toBe('音楽ファイルではありません')
+  expect(dropFinalStop('यह संगीत फ़ाइल नहीं है।')).toBe('यह संगीत फ़ाइल नहीं है')
+  expect(dropFinalStop('یہ فائل نہیں ہے۔')).toBe('یہ فائل نہیں ہے')
+  expect(dropFinalStop('不是音乐文件．')).toBe('不是音乐文件')
+  expect(dropFinalStop('不是音乐文件｡')).toBe('不是音乐文件')
+  // only one stop, and only at the end: an ellipsis and inner stops stay
+  expect(dropFinalStop('Wait…')).toBe('Wait…')
+  expect(dropFinalStop('a.b; choose a file')).toBe('a.b; choose a file')
+  expect(dropFinalStop('ไม่ใช่ไฟล์เพลง')).toBe('ไม่ใช่ไฟล์เพลง')
+})
