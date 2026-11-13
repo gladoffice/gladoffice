@@ -717,6 +717,16 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
 - Video timing: a video page shows for its `advanceAfter`, counted from when it appears;
   give a page more words and it stays longer. Re-run the tool on a template only after
   removing its animations.
+- Frames at a moment: `node tools/render.mjs <slug…> --time <ms[,ms…]> [--pages n]` draws
+  the template at each moment as the video export does (element times, motion and the
+  burned-in captions), through the CLI's own path: `gladoffice design create --template`
+  makes the document, `gladoffice render --time` draws each frame
+  (`tools/lib/render-at-time.mjs`). `ms` is on the video's clock (the whole video), or on
+  scene `n`'s with `--pages n`; one file a moment, `.render/<slug>/t<ms>.png` (with
+  `--pages n`, `p<n>-t<ms>.png`). Look at a frame where a timed element should not be
+  there yet, while it moves, and at the end of each scene. It needs Chrome, Chromium or
+  Edge, as `gladoffice render` does; the first run builds the CLI. Without `--time` the
+  tool draws each page at rest, as before.
 
 **v3, the family choreographer** (docs/spec/motion.md, 7.10 and 7.11; the flag is still
 `--v2`): picks each template's effects from its motion family's voice (pools of effects
@@ -1212,6 +1222,7 @@ only the buckets their terms need. Never raise the ceiling to fit more concepts.
 - [ ] roles: content elements and deck/site/app pages have their role (§Roles), checked with
       `node tools/render.mjs <slug> --roles`
 - [ ] `node scripts/validate.mjs <your-slugs>` → `✓ … valid`
+- [ ] videos: `node tools/render.mjs <slug> --time …` at a few moments of each scene; open every frame
 - [ ] `node tools/render.mjs <slug>` and **open every PNG** in `.render/<slug>/`; `measure.json` is empty
       or every entry is confirmed harmless (where Chromium cannot start, set
       `GLADOFFICE_RENDER_BROWSER=firefox` or `webkit`)

@@ -888,15 +888,20 @@ function importContainer(
   })
   const style = readStyle(items, path, context)
   const childNodes: SceneNode[] = []
+  // Each child's place in `items`, to keep groups and direct geometry in their item order.
+  const itemIndexOf = new Map<SceneNode, number>()
   items.forEach((item, index) => {
     if (item.ty !== 'gr') return
     const child = importGroup(item, `${path}[${index}]`, context)
-    if (child) childNodes.push(child)
+    if (child) {
+      childNodes.push(child)
+      itemIndexOf.set(child, index)
+    }
   })
   const geometryItems = items.filter(
     (item) => item.hd !== true && (item.ty === 'rc' || item.ty === 'el' || item.ty === 'sh'),
   )
-  const directGeometry: GeometryResult[] = []
+  const directGeometry: Array<GeometryResult & { itemIndex: number }> = []
   geometryItems.forEach((item, index) => {
     const itemIndex = items.indexOf(item)
     const result = geometryNode(
@@ -911,7 +916,7 @@ function importContainer(
         : item.smId,
       context,
     )
-    if (result) directGeometry.push(result)
+    if (result) directGeometry.push({ ...result, itemIndex })
   })
 
   const shouldGroup =
@@ -955,7 +960,10 @@ function importContainer(
     registerNode(node, context)
     addTrackSpecs(node.id, geometry.tracks, context)
     childNodes.push(node)
+    itemIndexOf.set(node, geometry.itemIndex)
   })
+  // The first Lottie item is on top; SVG children run bottom first.
+  childNodes.sort((left, right) => itemIndexOf.get(right)! - itemIndexOf.get(left)!)
   const group = createGroup({
     id: uniqueId(preferredId, context),
     name,

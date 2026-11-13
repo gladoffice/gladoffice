@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   checkProblems,
+  readCatalogue,
   readPending,
   readTranslations,
   sourceHash,
@@ -181,15 +182,29 @@ describe('translation files', () => {
 describe('every catalogue id and tag is translated in every language not pending', () => {
   const pending: string[] = readPending()
   const all = readTranslations()
+  // the sample scenes' names and tags are translated with the models' (scene3d.md)
+  const withScenes = readCatalogue()
+  it('the per-language check counts the sample scenes as catalogue entries', () => {
+    const ids = new Set(withScenes.models.map((entry: { id: string }) => entry.id))
+    for (const scene of scenes.scenes) expect(ids.has(scene.id), scene.id).toBe(true)
+    // a translated scene name is no problem once the scenes are in the catalogue
+    const scene = { id: 'scene-probe', name: 'Probe', tags: ['probe'], category: 'abstract' }
+    const catalogue = { ...real, models: [...real.models, scene as unknown as ModelEntry] }
+    const names = { names: { 'scene-probe': 'Sonde' }, tags: { probe: 'sonde' } }
+    const flagged = (c: typeof real) =>
+      checkProblems(c, { fr: names }, []).filter((p: string) => p.includes('not in the catalogue'))
+    expect(flagged(real).length).toBeGreaterThan(0)
+    expect(flagged(catalogue)).toEqual([])
+  })
   it('the pending list is sorted and names only languages not complete yet', () => {
-    const problems = checkProblems(real, all, pending).filter(
+    const problems = checkProblems(withScenes, all, pending).filter(
       (p: string) => p.startsWith('pending.json') || / complete, take it off/.test(p),
     )
     expect(problems).toEqual([])
   })
   for (const lang of TARGETS as string[])
     it.skipIf(pending.includes(lang))(lang, () => {
-      const problems = checkProblems(real, { [lang]: all[lang] }, []).filter(
+      const problems = checkProblems(withScenes, { [lang]: all[lang] }, []).filter(
         (p: string) => p.startsWith(`${lang} `) || p.startsWith(`${lang}:`),
       )
       expect(problems).toEqual([])
