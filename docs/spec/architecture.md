@@ -784,14 +784,15 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
       as `trustedScriptUrl`, anything else refused; no `createHTML` and no `createScript`,
       so every HTML sink still needs a named policy and no script text is made trusted.
       `installDefaultPolicy` (`@gladoffice/platform/trusted-types`) creates it once per
-      document; `apps/web/src/trusted-types-default.ts` is the first import of each page
-      entry (`main.ts`, `editor-runtime.ts`, `html2docx-host.ts`), before any module can
-      start a worker. Acceptance: `the default policy takes script URLs from the page
+      document or worker; `@gladoffice/platform/trusted-types-default` is the first import
+      of each page entry (`main.ts`, `editor-runtime.ts`, `html2docx-host.ts`) and of the
+      PDF office converter's worker, which starts OCR and raster workers of its own, before
+      any module can start a worker. Acceptance: `the default policy takes script URLs from the page
 origin or blob: only, and no HTML or script` (`packages/platform/tests/trusted-types.test.ts`),
       `each page entry installs the default Trusted Types policy before anything else runs`
-      (`apps/web/tests/static-headers.test.ts`). It does not reach inside a worker: a
-      worker's own `importScripts` or nested worker (tesseract.js, the LibreOffice
-      converter's threads) reports under the worker's own copy of the header. tiptap's
+      (`apps/web/tests/static-headers.test.ts`). A worker whose code is not ours
+      has no default policy: tesseract.js's `importScripts` in its blob worker reports under
+      that worker's own copy of the header. tiptap's
       `injectCSS` would write its stylesheet with `innerHTML`: every editor sets
       `injectCSS: false` and Docs loads the same rules as `apps/docs/src/renderer/tiptap.css`
       (`no tiptap editor writes its own stylesheet; Docs ships it as a file`,

@@ -55,11 +55,19 @@ describe('shipped static headers', () => {
   it('each page entry installs the default Trusted Types policy before anything else runs', () => {
     // a worker started by an earlier import would meet no default policy (architecture.md,
     // Trusted Types step 4)
-    for (const entry of ['src/main.ts', 'src/editor-runtime.ts', 'src/html2docx-host.ts']) {
+    // and a worker that starts workers of its own (the PDF office converter: OCR, raster)
+    for (const entry of [
+      'src/main.ts',
+      'src/editor-runtime.ts',
+      'src/html2docx-host.ts',
+      '../pdf/src/engine/convert/office.worker.ts',
+    ]) {
       const first = /^import\s+['"]([^'"]+)['"]/m.exec(
-        readFileSync(resolve(entry), 'utf8').replace(/^\/\/.*$/gm, ''),
+        readFileSync(resolve(entry), 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/^\/\/.*$/gm, ''),
       )?.[1]
-      expect(first, entry).toBe('./trusted-types-default')
+      expect(first, entry).toBe('@gladoffice/platform/trusted-types-default')
     }
   })
   it('allows no form submissions from any page', () => {
