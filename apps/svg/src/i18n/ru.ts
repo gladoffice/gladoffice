@@ -240,8 +240,9 @@ export default {
   'timeline.pauseShortcut': 'Пауза (пробел)',
   'timeline.playShortcut': 'Воспроизвести (пробел)',
   'timeline.loopPlayback': 'Зациклить воспроизведение',
-  'timeline.loop': 'Loop',
-  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
+  'timeline.loop': 'Зациклить',
+  'timeline.loopHint':
+    'Выключено: сохранённый файл воспроизводится один раз и останавливается на последнем кадре',
   'timeline.autoKey': 'Автоключи',
   'timeline.autoKeyHint':
     'Автоматически создавать ключевые кадры при изменении анимируемых свойств',

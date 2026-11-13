@@ -241,8 +241,8 @@ export default {
   'timeline.pauseShortcut': 'Wstrzymaj (spacja)',
   'timeline.playShortcut': 'Odtwórz (spacja)',
   'timeline.loopPlayback': 'Odtwarzanie w pętli',
-  'timeline.loop': 'Loop',
-  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
+  'timeline.loop': 'Pętla',
+  'timeline.loopHint': 'Wyłączone: zapisany plik odtworzy się raz i zatrzyma na ostatniej klatce',
   'timeline.autoKey': 'Auto-klatki',
   'timeline.autoKeyHint':
     'Automatycznie dodawaj klatki kluczowe przy zmianach animowanych właściwości',

@@ -242,7 +242,8 @@ export default {
   'timeline.playShortcut': 'Riproduci (Spazio)',
   'timeline.loopPlayback': 'Riproduzione in loop',
   'timeline.loop': 'Loop',
-  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
+  'timeline.loopHint':
+    'Disattivato: il file salvato viene riprodotto una volta e si ferma sull’ultimo fotogramma',
   'timeline.autoKey': 'Chiave auto',
   'timeline.autoKeyHint': 'Crea fotogrammi chiave automatici quando cambiano le proprietà animate',
   'timeline.currentTimeDuration': 'Tempo corrente e durata',

@@ -239,8 +239,9 @@ export default {
   'timeline.pauseShortcut': 'Jeda (Space)',
   'timeline.playShortcut': 'Main (Space)',
   'timeline.loopPlayback': 'Ulang main balik',
-  'timeline.loop': 'Loop',
-  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
+  'timeline.loop': 'Ulang',
+  'timeline.loopHint':
+    'Dimatikan: fail yang disimpan dimainkan sekali dan berhenti pada bingkai terakhir',
   'timeline.autoKey': 'Kunci auto',
   'timeline.autoKeyHint': 'Kunci auto perubahan sifat teranimasi',
   'timeline.currentTimeDuration': 'Masa semasa dan tempoh',
