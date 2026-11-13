@@ -461,7 +461,11 @@ reports thinking and the tool being written`).
   `apply_template`, `create_*`, `deck_build`), or edits whose results created at least 8
   elements or slides in all (`"created"` in the results of design or slides ops), so a
   page built with `design_apply` counts too (`a page built with design ops counts as the
-  first full build`).
+  first full build`). A document built page by page is still building while it has an
+  empty page (no elements but blank placeholders): the design surface's edit results list
+  them (`emptyPages`, one-based), and until an edit result lists none, each edit starts
+  the count again under the build limits (`a deck with empty pages left is still
+  building`); a whole-document write ends the building as before.
   A review round's message (Style and self-review in the dock) is not a new user message:
   it starts the count again in build mode (`a review round restarts the count in build mode`).
   When the budget has fired on a run that changed the document and Review before finishing

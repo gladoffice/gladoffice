@@ -772,6 +772,17 @@ describe('design ops refuse what the editor would not make', () => {
       expect(guide).toMatch(new RegExp(`shapeId[^\\n]*\\b${id}\\b`))
   })
 
+  it('a deck with empty pages left is still building: edit results list the empty pages', async () => {
+    const added = await apply('empty', [{ op: 'addPage' }, { op: 'addPage' }])
+    expect(added.output.emptyPages).toEqual([4, 5])
+    const filled = await apply('filled', [
+      { op: 'addPage' },
+      { op: 'addElement', page: 3, element: { type: 'text', text: 'Fourth' } },
+    ])
+    expect(filled.output.applied).toBe(true)
+    expect(filled.output).not.toHaveProperty('emptyPages')
+  })
+
   it("addElement takes the caller's id and later ops of the batch use it", async () => {
     const { output } = await apply('ids', [
       { op: 'addElement', page: 0, element: { type: 'shape', id: 'card-1', x: 0, y: 0 } },
