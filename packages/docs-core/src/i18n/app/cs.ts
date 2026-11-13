@@ -541,7 +541,7 @@ export const cs = {
   appDocsInvalidPackage: 'Tento soubor Wordu je poškozený nebo to není soubor Wordu.',
   appDocsConversionFailed: 'Dokument se nepodařilo převést. Podrobnosti: {details}',
   appDocsConverterBadOutput: 'Převodník dokumentů nevrátil použitelný soubor {format}.',
-  appCopyErrorDetails: 'Kopírovat podrobnosti chyby',
+  appCopyErrorDetails: 'Nahlásit na GitHubu',
   appExportNoPages: 'Náhled stránek neobsahuje žádné stránky k exportu.',
   appDocsFileTooLarge: 'Soubor je příliš velký pro otevření zde (limit: {limit} MB).',
   appDocsFileTooComplex:

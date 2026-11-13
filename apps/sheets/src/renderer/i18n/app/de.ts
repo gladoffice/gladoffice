@@ -1302,7 +1302,7 @@ export const de = {
   appIconColorDarkRed: 'Dunkelrot',
   appDefaultSheet: 'Tabelle{n}',
   appSheetTabs: 'Blattregister',
-  appCopyErrorDetails: 'Fehlerdetails kopieren',
+  appCopyErrorDetails: 'Auf GitHub melden',
   appRemotePictureNotLoaded: 'Externes Bild nicht geladen',
   appEditPictureInTab: 'Bild in neuem Tab bearbeiten',
   appOpenInNewTab: 'In neuem Tab öffnen',

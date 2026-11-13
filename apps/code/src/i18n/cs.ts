@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'V tomto náhledu se nenačítá obsah z jiných webů.',
   editorLabel: 'Text souboru {name}',
   notText: '„{name}“ není textový soubor, a proto jej zde nelze upravit.',
-  copyErrorDetails: 'Kopírovat podrobnosti chyby',
+  copyErrorDetails: 'Nahlásit na GitHubu',
   previewTooLarge: 'Soubor je příliš velký pro náhled (limit: {limit} MB).',
   previewTooComplex:
     'Soubor je pro náhled příliš složitý: příliš hluboké vnoření nebo příliš dlouhé čtení.',

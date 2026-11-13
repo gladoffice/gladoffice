@@ -179,12 +179,13 @@ export default {
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
   browserCannotOpenTitle: 'Browser ini tidak dapat membuka {name}',
   tryAgain: 'Coba lagi',
-  copyErrorDetails: 'Salin detail kesalahan',
+  copyErrorDetails: 'Laporkan di GitHub',
   errorReportWhere: 'Kirim detail yang disalin ke',
   githubIssues: 'Isu GitHub',
-  errorDetailsCopied: 'Detail kesalahan disalin. Tempel ke isu GitHub baru atau email ke {email}.',
+  errorDetailsCopied:
+    'Isu GitHub berisi detail kesalahan telah dibuka di tab baru: jelaskan apa yang Anda lakukan, lalu kirimkan. Detail juga disalin, untuk email ke {email}.',
   errorDetailsCopyFailed:
-    'Detail kesalahan tidak dapat disalin. Laporkan masalah di GitHub atau ke {email}.',
+    'Isu GitHub berisi detail kesalahan telah dibuka di tab baru: jelaskan apa yang Anda lakukan, lalu kirimkan. Detail tidak dapat disalin untuk email ke {email}.',
   openIssues: 'Buka isu GitHub',
   crashTitle: 'Bagian GladOffice ini berhenti berfungsi',
   crashBody: 'File yang terbuka tidak terpengaruh. Coba lagi, atau muat ulang jika terjadi lagi.',

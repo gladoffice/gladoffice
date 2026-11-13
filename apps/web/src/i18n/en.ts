@@ -194,13 +194,13 @@ export const en = {
   couldNotOpenTitle: 'Could not open {name}',
   browserCannotOpenTitle: 'This browser can’t open {name}',
   tryAgain: 'Try again',
-  copyErrorDetails: 'Copy error details',
+  copyErrorDetails: 'Report on GitHub',
   errorReportWhere: 'Send the copied details to',
   githubIssues: 'GitHub Issues',
   errorDetailsCopied:
-    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+    'A GitHub issue with the error details opened in a new tab: say what you did, then submit it. The details are also copied, for an email to {email}.',
   errorDetailsCopyFailed:
-    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+    'A GitHub issue with the error details opened in a new tab: say what you did, then submit it. The details could not be copied for an email to {email}.',
   openIssues: 'Open GitHub Issues',
   crashTitle: 'This part of GladOffice stopped working',
   crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',

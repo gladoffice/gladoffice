@@ -245,9 +245,9 @@
       "unsupportedSecurity": "„{{name}}“ používá nepodporovaný bezpečnostní modul.",
       "outOfMemory": "Soubor „{{name}}“ je příliš velký pro otevření s dostupnou pamětí. Zavřete ostatní karty a zkuste to znovu.",
       "unexpected": "Tuto akci se nepodařilo dokončit. Zkuste to znovu.",
-      "copyDetails": "Kopírovat podrobnosti chyby",
-      "copied": "Podrobnosti chyby zkopírovány.",
-      "copyFailed": "Podrobnosti chyby se nepodařilo zkopírovat.",
+      "copyDetails": "Nahlásit na GitHubu",
+      "copied": "Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby. Podrobnosti se také zkopírovaly pro e-mail.",
+      "copyFailed": "Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby. Podrobnosti se nepodařilo zkopírovat.",
       "reportWhere": "Zkopírované podrobnosti poslat na",
       "githubIssues": "Hlášení na GitHubu"
     },

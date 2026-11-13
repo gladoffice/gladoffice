@@ -1257,7 +1257,7 @@ export const ms = {
   appIconColorDarkRed: 'Merah Gelap',
   appDefaultSheet: 'Helaian{n}',
   appSheetTabs: 'Tab helaian',
-  appCopyErrorDetails: 'Salin butiran ralat',
+  appCopyErrorDetails: 'Laporkan di GitHub',
   appRemotePictureNotLoaded: 'Imej jauh tidak dimuatkan',
   appEditPictureInTab: 'Sunting imej dalam tab baharu',
   appOpenInNewTab: 'Buka dalam tab baharu',

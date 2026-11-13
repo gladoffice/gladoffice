@@ -179,13 +179,13 @@ export default {
   couldNotOpenTitle: '{name}を開けませんでした',
   browserCannotOpenTitle: 'このブラウザーでは{name}を開けません',
   tryAgain: '再試行',
-  copyErrorDetails: 'エラーの詳細をコピー',
+  copyErrorDetails: 'GitHubで報告',
   errorReportWhere: 'コピーした詳細の送信先',
   githubIssues: 'GitHubの課題',
   errorDetailsCopied:
-    'エラーの詳細をコピーしました。GitHubの新しい課題か、{email}宛てのメールに貼り付けてください。',
+    'エラーの詳細を含むGitHubの課題が新しいタブで開きました。行った操作を記入して送信してください。詳細は{email}宛てのメール用にもコピーしました。',
   errorDetailsCopyFailed:
-    'エラーの詳細をコピーできませんでした。GitHubの課題か{email}で問題をご報告ください。',
+    'エラーの詳細を含むGitHubの課題が新しいタブで開きました。行った操作を記入して送信してください。詳細を{email}宛てのメール用にコピーできませんでした。',
   openIssues: 'GitHubの課題を開く',
   crashTitle: 'GladOfficeのこの部分が停止しました',
   crashBody:

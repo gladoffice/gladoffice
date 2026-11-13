@@ -9,10 +9,13 @@ import {
   copyEditorError,
   copyText,
   errorDetails,
+  browserAndSystem,
   formatErrorReport,
+  issueUrl,
   lastUncaughtError,
   recordUncaughtError,
   setEditorErrorHandler,
+  setReportFileNames,
   watchUncaughtErrors,
 } from '../src/error-report'
 
@@ -154,5 +157,167 @@ describe('editor errors and uncaught errors', () => {
     })
     expect(handler).toHaveBeenNthCalledWith(2, { message: 'Plain message' })
     setEditorErrorHandler(undefined)
+  })
+})
+
+const CHROME_WINDOWS =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+
+/** The title and body an issue address carries. */
+function issueParts(url: string) {
+  const parsed = new URL(url)
+  return {
+    page: `${parsed.origin}${parsed.pathname}`,
+    keys: [...parsed.searchParams.keys()],
+    title: parsed.searchParams.get('title')!,
+    body: parsed.searchParams.get('body')!,
+  }
+}
+
+describe('the GitHub issue page', () => {
+  it('the issue address is a GitHub new-issue page whose title and body decode to the report', () => {
+    recordUncaughtError(
+      Object.assign(new Error('Worker died'), { stack: 'Error: Worker died\n    at w (w.js:1:1)' }),
+      new Date('2026-11-13T08:00:00Z'),
+    )
+    const url = issueUrl({
+      version: '1.0.0-alpha.1 (abc1234)',
+      userAgent: CHROME_WINDOWS,
+      language: 'fr',
+      editor: 'sheets',
+      time: new Date('2026-11-13T09:00:00Z'),
+      message: 'Could not read the workbook\nsecond line',
+      stack: 'Error: Could not read the workbook\n    at open (assets/sheets-1a2b.js:1:2)',
+      lastUncaught: lastUncaughtError(),
+      fileNames: [],
+    })
+    const { page, keys, title, body } = issueParts(url)
+    expect(page).toBe('https://github.com/gladoffice/gladoffice/issues/new')
+    expect(url.startsWith(`${BUG_REPORT_ISSUES}/new?`)).toBe(true)
+    expect(keys).toEqual(['title', 'body'])
+    expect(title).toBe('[sheets] Could not read the workbook')
+    const sections = body.split('\n').filter((line) => line.startsWith('### '))
+    expect(sections).toEqual([
+      '### What I did',
+      '### Error',
+      '### Stack',
+      '### Environment',
+      '### Last uncaught error (2026-11-13T08:00:00.000Z)',
+    ])
+    // the user's own line comes first, before anything else
+    expect(body.indexOf('### What I did')).toBe(0)
+    expect(body).toContain('Describe what you were doing')
+    expect(body).toContain('Could not read the workbook\nsecond line')
+    expect(body).toContain('at open (assets/sheets-1a2b.js:1:2)')
+    expect(body).toContain('- Version: 1.0.0-alpha.1 (abc1234)')
+    expect(body).toContain('- Browser: Chrome 131 on Windows')
+    expect(body).toContain(`- User agent: \`${CHROME_WINDOWS}\``)
+    expect(body).toContain('- Language: fr')
+    expect(body).toContain('- Editor: sheets')
+    expect(body).toContain('- Time: 2026-11-13T09:00:00.000Z')
+    expect(body).toContain('at w (w.js:1:1)')
+    expect(body).toContain('No document content or file names are included.')
+  })
+
+  it('the issue title names the editor and the first line of the message, cut to 80 characters', () => {
+    const base = { version: '1', userAgent: 'UA', fileNames: [] }
+    expect(issueParts(issueUrl({ ...base, message: 'Broken' })).title).toBe('[shell] Broken')
+    const title = issueParts(issueUrl({ ...base, editor: 'docs', message: 'x'.repeat(200) })).title
+    expect(title.length).toBe(80)
+    expect(title.startsWith('[docs] xxx')).toBe(true)
+    expect(title.endsWith('…')).toBe(true)
+  })
+
+  it('a huge stack and a non-ASCII message keep the issue address under 8,000 characters', () => {
+    const message = 'Не удалось открыть 文件 😀 '.repeat(400)
+    const huge = (label: string) =>
+      Array.from({ length: 3000 }, (_, i) => `    at ${label}${i} (x.js:${i}:1)`).join('\n')
+    recordUncaughtError({ message: 'Ещё одна ошибка 💥', stack: huge('uncaught') })
+    const url = issueUrl({
+      version: '1',
+      userAgent: CHROME_WINDOWS,
+      editor: 'docs',
+      message,
+      stack: huge('frame'),
+      lastUncaught: lastUncaughtError(),
+      fileNames: [],
+    })
+    expect(url.length).toBeLessThanOrEqual(8000)
+    // it still decodes: no character was split
+    const { title, body } = issueParts(url)
+    expect(title.startsWith('[docs] Не удалось открыть 文件 😀')).toBe(true)
+    expect(body.indexOf('### What I did')).toBe(0)
+    expect(body).toContain('### Environment')
+    expect(body).toContain('- Browser: Chrome 131 on Windows')
+    expect(body).toContain('…')
+    expect(body).not.toContain('\uFFFD')
+    // the stack is cut before the message: a short message survives a huge stack
+    const short = issueParts(
+      issueUrl({ version: '1', userAgent: 'UA', message: 'Short', stack: huge('s'), fileNames: [] }),
+    ).body
+    expect(short).toContain('Short')
+    expect(short).toContain('at s0 (x.js:0:1)')
+  })
+
+  it('the report replaces known file names, file-like names and blob, data and file URLs and local paths', () => {
+    setReportFileNames(() => ['Quarterly plan.docx', 'notes'])
+    const report = {
+      version: '1',
+      userAgent: 'UA',
+      editor: 'docs',
+      message: 'Could not open Quarterly plan.docx; “Budget 2027.xlsx” and photo.heic failed; notes too',
+      stack: [
+        'Error: Could not open Quarterly plan.docx',
+        '    at load (blob:https://gladoffice.com/2b9c-41d7)',
+        '    at read (data:application/pdf;base64,JVBERi0xLjcK)',
+        '    at f (file:///home/tom/Secret%20Folder/a.js:1:1)',
+        '    at g (/Users/tom/Documents/x.js:2:2)',
+        '    at h (C:\\Users\\Tom\\Desktop\\y.js:3:3)',
+        '    at open (https://gladoffice.com/assets/docs-1a2b.js:4:4)',
+      ].join('\n'),
+    }
+    const text = formatErrorReport(report)
+    const { title, body } = issueParts(issueUrl(report))
+    for (const shown of [text, title, body]) {
+      expect(shown).not.toMatch(/Quarterly|Budget|photo|notes too|tom|Tom|Secret|2b9c|JVBERi/)
+    }
+    expect(text).toContain('Could not open <file>; “<file>” and <file> failed; <file> too')
+    expect(title).toBe('[docs] Could not open <file>; “<file>” and <file> failed; <file> too')
+    expect(body).toContain('at load (blob:<url>)')
+    expect(body).toContain('at read (data:<…>)')
+    expect(body).toContain('at f (file:<path>)')
+    expect(body).toContain('at g (<path>)')
+    expect(body).toContain('at h (<path>)')
+    // the app's own script addresses stay readable
+    expect(body).toContain('at open (https://gladoffice.com/assets/docs-1a2b.js:4:4)')
+    setReportFileNames(undefined)
+  })
+
+  it('the browser and system read from common user agents', () => {
+    expect(browserAndSystem(CHROME_WINDOWS)).toBe('Chrome 131 on Windows')
+    expect(
+      browserAndSystem(
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+      ),
+    ).toBe('Safari 18.1 on macOS')
+    expect(
+      browserAndSystem('Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0'),
+    ).toBe('Firefox 133 on Linux')
+    expect(
+      browserAndSystem(
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.2903.70',
+      ),
+    ).toBe('Edge 131 on Windows')
+    expect(
+      browserAndSystem(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+      ),
+    ).toBe('Safari 18.1 on iOS')
+    expect(
+      browserAndSystem(
+        'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+      ),
+    ).toBe('Chrome 131 on Android')
+    expect(browserAndSystem('')).toBe('unknown')
   })
 })

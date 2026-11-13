@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The user-driven bug report (docs/spec/quality.md, Bug reports): a plain-text report the
- * user copies and sends themselves. Nothing here makes a request; the report never holds
- * document content.
+ * The user-driven bug report (docs/spec/quality.md, Bug reports): a prefilled GitHub
+ * new-issue page and the same report as plain text on the clipboard; the user sends it
+ * themselves. Nothing here makes a request; the report never holds document content or
+ * file names.
  */
 
 /** Where a user sends a report. */
@@ -24,6 +25,8 @@ export interface ErrorReport {
   time?: Date
   /** the last uncaught error of the page or frame, left out when it is the one reported */
   lastUncaught?: RecordedError | undefined
+  /** the open files' names to leave out; those of `setReportFileNames` when absent */
+  fileNames?: string[]
 }
 
 /** An error kept for the next report. */
@@ -49,14 +52,93 @@ export function errorDetails(error: unknown): { message: string; stack?: string 
 const cut = (stack: string | undefined) =>
   stack && stack.length > MAX_STACK ? `${stack.slice(0, MAX_STACK)}…` : stack
 
-export function formatErrorReport(report: ErrorReport): string {
-  const stack = cut(report.stack)
+let knownFileNames: () => string[] = () => []
+
+/**
+ * The names of the files this page or frame has open, left out of every report: the
+ * shell registers its tabs' names, an editor frame its own file's. `undefined` removes it.
+ */
+export function setReportFileNames(names: (() => string[]) | undefined): void {
+  knownFileNames = names ?? (() => [])
+}
+
+const reportFileNames = (): string[] => knownFileNames()
+
+// a word or quoted name that ends like a user's file (not the app's own .js/.css)
+const FILE_EXTENSIONS =
+  'docx?|docm|dotx|xlsx|xlsm|xlsb|xls|xltx|csv|tsv|pptx|pptm|ppsx|potx|ppt|pdf|odt|ods|odp|rtf|txt|md|markdown|html?|xml|json|ya?ml|toml|epub|glad|gladmusic|musicxml|mxl|midi?|abc|zip|heic|heif|avif|jxl|png|jpe?g|gif|webp|bmp|tiff?|svg|psd|mp3|wav|flac|ogg|opus|m4a|aac|mp4|webm|mov|mkv|srt|vtt'
+const QUOTED_FILE = new RegExp(
+  `(["“'‘«])[^"”'’»\\n]{1,200}\\.(?:${FILE_EXTENSIONS})(["”'’»])`,
+  'giu',
+)
+const BARE_FILE = new RegExp(
+  `(?<![\\w/.\\\\%-])[\\p{L}\\p{N}_-][\\p{L}\\p{N}_.()-]*\\.(?:${FILE_EXTENSIONS})(?![\\p{L}\\p{N}_])`,
+  'giu',
+)
+
+/**
+ * Leave file names and paths out of a report's text (docs/spec/quality.md, Bug reports):
+ * the known names (with and without their extension), names that end like a document or
+ * picture, `blob:`, `data:` and `file:` URLs, and home-folder or drive paths.
+ */
+function withoutFileNames(text: string, fileNames: string[] = reportFileNames()): string {
+  const names = new Set<string>()
+  for (const raw of fileNames) {
+    const name = raw.trim()
+    // a name this short would blank out ordinary words
+    if (name.length < 3) continue
+    names.add(name)
+    names.add(encodeURIComponent(name))
+    const stem = name.replace(/\.[^.\s]{1,10}$/, '')
+    if (stem !== name && stem.length >= 3) names.add(stem)
+  }
+  let out = text
+  for (const name of [...names].sort((a, b) => b.length - a.length))
+    out = out.split(name).join('<file>')
+  return out
+    .replace(/\bblob:[^\s)'"]+/g, 'blob:<url>')
+    .replace(/(?<![\w-])data:(?:[\w.+-]+\/[\w.+-]+)?[;,][^\s)'"]*/gi, 'data:<…>')
+    .replace(/\bfile:\/\/[^\s)'"]+/gi, 'file:<path>')
+    .replace(/(?<![\w.:/-])\/(?:home|Users)\/[^\s)'"]+/g, '<path>')
+    .replace(/(?<![\w])[A-Za-z]:\\[^\s)'"]+/g, '<path>')
+    .replace(QUOTED_FILE, '$1<file>$2')
+    .replace(BARE_FILE, '<file>')
+}
+
+/** The report with every text field cleared of file names. */
+function cleared(report: ErrorReport): ErrorReport {
+  const names = report.fileNames ?? reportFileNames()
+  const clear = (text: string | undefined) =>
+    text === undefined ? undefined : withoutFileNames(text, names)
   const last = report.lastUncaught
-  const lastShown =
-    last && !(last.message === report.message && (last.stack ?? '') === (report.stack ?? ''))
-      ? last
-      : undefined
-  const lastStack = cut(lastShown?.stack)
+  const stack = clear(report.stack)
+  const lastStack = clear(last?.stack)
+  return {
+    ...report,
+    message: clear(report.message)!,
+    ...(stack !== undefined ? { stack } : {}),
+    lastUncaught: last && {
+      ...last,
+      message: clear(last.message)!,
+      ...(lastStack !== undefined ? { stack: lastStack } : {}),
+    },
+  }
+}
+
+/** The last uncaught error, unless it is the one reported. */
+function otherUncaught(report: ErrorReport): RecordedError | undefined {
+  const last = report.lastUncaught
+  return last && !(last.message === report.message && (last.stack ?? '') === (report.stack ?? ''))
+    ? last
+    : undefined
+}
+
+export function formatErrorReport(raw: ErrorReport): string {
+  const lastShown = otherUncaught(raw)
+  const report = cleared(raw)
+  const last = lastShown && report.lastUncaught
+  const stack = cut(report.stack)
+  const lastStack = cut(last?.stack)
   const lines = [
     'GladOffice error report',
     `Version: ${report.version || 'unknown'}`,
@@ -67,10 +149,10 @@ export function formatErrorReport(report: ErrorReport): string {
     '',
     `Error: ${report.message}`,
     ...(stack ? ['', 'Stack:', stack] : []),
-    ...(lastShown
+    ...(last
       ? [
           '',
-          `Last uncaught error (${lastShown.time.toISOString()}): ${lastShown.message}`,
+          `Last uncaught error (${last.time.toISOString()}): ${last.message}`,
           ...(lastStack ? [lastStack] : []),
         ]
       : []),
@@ -78,6 +160,113 @@ export function formatErrorReport(report: ErrorReport): string {
     'No document content is included.',
   ]
   return lines.join('\n')
+}
+
+/** A short "Browser N on System" read from a user agent; "unknown" when it says nothing. */
+export function browserAndSystem(userAgent: string): string {
+  const major = (pattern: RegExp) => userAgent.match(pattern)?.[1]
+  const browser =
+    (major(/Edg(?:e|A|iOS)?\/(\d+)/) && `Edge ${major(/Edg(?:e|A|iOS)?\/(\d+)/)}`) ||
+    (major(/OPR\/(\d+)/) && `Opera ${major(/OPR\/(\d+)/)}`) ||
+    (major(/(?:Firefox|FxiOS)\/(\d+)/) && `Firefox ${major(/(?:Firefox|FxiOS)\/(\d+)/)}`) ||
+    (major(/(?:Chrome|CriOS)\/(\d+)/) && `Chrome ${major(/(?:Chrome|CriOS)\/(\d+)/)}`) ||
+    (/Safari\//.test(userAgent) && major(/Version\/(\d+(?:\.\d+)?)/)
+      ? `Safari ${major(/Version\/(\d+(?:\.\d+)?)/)}`
+      : '')
+  const system = /Windows/.test(userAgent)
+    ? 'Windows'
+    : /Android/.test(userAgent)
+      ? 'Android'
+      : /iPhone|iPad|iPod/.test(userAgent)
+        ? 'iOS'
+        : /CrOS/.test(userAgent)
+          ? 'ChromeOS'
+          : /Mac OS X|Macintosh/.test(userAgent)
+            ? 'macOS'
+            : /Linux/.test(userAgent)
+              ? 'Linux'
+              : ''
+  return [browser, system].filter(Boolean).join(' on ') || 'unknown'
+}
+
+const MAX_ISSUE_URL = 8000
+const MAX_TITLE = 80
+
+/** The first `count` characters (whole code points) of a text, with "…" when cut. */
+function codePoints(text: string, count: number): string {
+  const points = Array.from(text)
+  return points.length > count ? `${points.slice(0, count).join('')}…` : text
+}
+
+/**
+ * The prefilled GitHub new-issue page for a report (docs/spec/quality.md, Bug reports):
+ * a title naming the editor and the error, and a Markdown body that starts with the
+ * user's own "What I did". The whole address stays within 8,000 characters: the stack
+ * is cut first, then the last uncaught error's stack, then the messages.
+ */
+export function issueUrl(raw: ErrorReport): string {
+  const lastShown = otherUncaught(raw)
+  const report = cleared(raw)
+  const last = lastShown && report.lastUncaught
+  const editor = report.editor || 'shell'
+  const firstLine = report.message.split('\n')[0]!.trim()
+  const prefix = `[${editor}] `
+  const title = codePoints(prefix + firstLine, MAX_TITLE - 1)
+  const fence = (text: string) => ['````', text, '````']
+  const build = (message: string, stack?: string, lastMessage?: string, lastStack?: string) => {
+    const body = [
+      '### What I did',
+      '',
+      '_Describe what you were doing when the error appeared._',
+      '',
+      '### Error',
+      '',
+      ...fence(message),
+      ...(stack ? ['', '### Stack', '', ...fence(stack)] : []),
+      '',
+      '### Environment',
+      '',
+      `- Version: ${report.version || 'unknown'}`,
+      `- Browser: ${browserAndSystem(report.userAgent)}`,
+      `- User agent: \`${report.userAgent}\``,
+      ...(report.language ? [`- Language: ${report.language}`] : []),
+      `- Editor: ${editor}`,
+      `- Time: ${(report.time ?? new Date()).toISOString()}`,
+      ...(last
+        ? [
+            '',
+            `### Last uncaught error (${last.time.toISOString()})`,
+            '',
+            ...fence([lastMessage, lastStack].filter(Boolean).join('\n')),
+          ]
+        : []),
+      '',
+      'No document content or file names are included.',
+    ].join('\n')
+    return `${BUG_REPORT_ISSUES}/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`
+  }
+  // each part in turn is cut to the most code points that still fit
+  const parts: string[] = [
+    report.message,
+    cut(report.stack) ?? '',
+    last?.message ?? '',
+    cut(last?.stack) ?? '',
+  ]
+  const make = () => build(parts[0]!, parts[1] || undefined, parts[2], parts[3] || undefined)
+  for (const index of [1, 3, 0, 2]) {
+    if (make().length <= MAX_ISSUE_URL) break
+    const full = parts[index]!
+    let low = 0
+    let high = Array.from(full).length
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2)
+      parts[index] = codePoints(full, mid)
+      if (make().length <= MAX_ISSUE_URL) low = mid
+      else high = mid - 1
+    }
+    parts[index] = low > 0 ? codePoints(full, low) : ''
+  }
+  return make()
 }
 
 interface CopyEnvironment {
@@ -164,7 +353,7 @@ export function watchUncaughtErrors(target: ErrorTarget): () => void {
   }
 }
 
-/** An editor's error, as its Copy error details hands it to the host. */
+/** An editor's error, as its Report on GitHub hands it to the host. */
 export interface EditorError {
   message: string
   stack?: string
@@ -175,20 +364,20 @@ export interface EditorError {
 let editorErrorHandler: ((error: EditorError) => void) | undefined
 
 /**
- * The host's handler for editors' Copy error details: the shell page's, or an editor
- * frame's, which copies the report and has the shell say so. `undefined` removes it.
+ * The host's handler for editors' Report on GitHub: the shell page's, or an editor
+ * frame's, which opens the issue page, copies the report and has the shell say so. `undefined` removes it.
  */
 export function setEditorErrorHandler(handler: ((error: EditorError) => void) | undefined): void {
   editorErrorHandler = handler
 }
 
-/** Whether an editor may offer Copy error details: a host takes the report. */
+/** Whether an editor may offer Report on GitHub: a host takes the report. */
 export const canCopyEditorError = (): boolean => !!editorErrorHandler
 
 /**
- * The one Copy error details action of the editors' own error toasts and status errors
+ * The one Report on GitHub action of the editors' own error toasts and status errors
  * (Docs, Sheets, Slides and Design, Music, Code & Text): the host builds the report,
- * copies it and says where to send it.
+ * opens the issue page, copies it and says where else to send it.
  */
 export function copyEditorError(error: unknown, editor?: string): void {
   editorErrorHandler?.({ ...errorDetails(error), ...(editor ? { editor } : {}) })

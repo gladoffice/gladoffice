@@ -174,11 +174,13 @@ export default {
   couldNotOpenTitle: '无法打开{name}',
   browserCannotOpenTitle: '此浏览器无法打开{name}',
   tryAgain: '重试',
-  copyErrorDetails: '复制错误详情',
+  copyErrorDetails: '在GitHub上报告',
   errorReportWhere: '将复制的详情发送至',
   githubIssues: 'GitHub问题',
-  errorDetailsCopied: '错误详情已复制。请粘贴到新建的GitHub问题或发给{email}的邮件中。',
-  errorDetailsCopyFailed: '无法复制错误详情。请在GitHub问题中或向{email}报告问题。',
+  errorDetailsCopied:
+    '包含错误详情的GitHub问题已在新标签页中打开：请说明你的操作，然后提交。详情也已复制，可用于发给{email}的邮件。',
+  errorDetailsCopyFailed:
+    '包含错误详情的GitHub问题已在新标签页中打开：请说明你的操作，然后提交。无法复制详情用于发给{email}的邮件。',
   openIssues: '打开GitHub问题',
   crashTitle: 'GladOffice的此部分已停止工作',
   crashBody: '已打开的文件不受影响。请重试，若再次发生，请刷新页面。',

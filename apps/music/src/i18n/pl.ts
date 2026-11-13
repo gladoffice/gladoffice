@@ -552,6 +552,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'Akord zawiera już tę nutę.',
   loopBand: 'Pętla: takty od {from} do {to}',
-  copyErrorDetails: 'Kopiuj szczegóły błędu',
+  copyErrorDetails: 'Zgłoś na GitHub',
   partTooLarge: 'jedna z jego części przekracza {limit} MB',
 } satisfies MusicStrings

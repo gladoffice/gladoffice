@@ -528,7 +528,7 @@ export const he = {
   appDocsInvalidPackage: 'קובץ Word זה פגום או שאינו קובץ Word.',
   appDocsConversionFailed: 'לא ניתן היה להמיר את המסמך. פרטים: {details}',
   appDocsConverterBadOutput: 'ממיר המסמכים לא החזיר קובץ {format} שמיש.',
-  appCopyErrorDetails: 'העתקת פרטי השגיאה',
+  appCopyErrorDetails: 'דיווח ב-GitHub',
   appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
   appDocsFileTooLarge: 'הקובץ גדול מדי לפתיחה כאן (המגבלה: {limit} MB).',
   appDocsFileTooComplex:

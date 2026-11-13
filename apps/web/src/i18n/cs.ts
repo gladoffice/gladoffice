@@ -180,13 +180,13 @@ export default {
   couldNotOpenTitle: 'Nelze otevřít {name}',
   browserCannotOpenTitle: 'Tento prohlížeč nemůže otevřít {name}',
   tryAgain: 'Zkusit znovu',
-  copyErrorDetails: 'Kopírovat podrobnosti chyby',
+  copyErrorDetails: 'Nahlásit na GitHubu',
   errorReportWhere: 'Zkopírované podrobnosti poslat na',
   githubIssues: 'Hlášení na GitHubu',
   errorDetailsCopied:
-    'Podrobnosti chyby zkopírovány. Vložte je do nového hlášení na GitHubu nebo do e-mailu na {email}.',
+    'Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby: popište, co jste dělali, a odešlete ho. Podrobnosti se také zkopírovaly pro e-mail na {email}.',
   errorDetailsCopyFailed:
-    'Podrobnosti chyby se nepodařilo zkopírovat. Nahlaste problém na GitHubu nebo na {email}.',
+    'Na nové kartě se otevřelo hlášení na GitHubu s podrobnostmi chyby: popište, co jste dělali, a odešlete ho. Podrobnosti se nepodařilo zkopírovat pro e-mail na {email}.',
   openIssues: 'Otevřít hlášení na GitHubu',
   crashTitle: 'Tato část GladOffice přestala fungovat',
   crashBody:

@@ -179,11 +179,13 @@ export default {
   couldNotOpenTitle: 'تعذّر فتح {name}',
   browserCannotOpenTitle: 'لا يمكن لهذا المتصفح فتح {name}',
   tryAgain: 'إعادة المحاولة',
-  copyErrorDetails: 'نسخ تفاصيل الخطأ',
+  copyErrorDetails: 'الإبلاغ على GitHub',
   errorReportWhere: 'أرسل التفاصيل المنسوخة إلى',
   githubIssues: 'مشكلات GitHub',
-  errorDetailsCopied: 'تم نسخ تفاصيل الخطأ. الصقها في مشكلة جديدة على GitHub أو رسالة إلى {email}.',
-  errorDetailsCopyFailed: 'تعذّر نسخ تفاصيل الخطأ. أبلغ عن المشكلة على GitHub أو عبر {email}.',
+  errorDetailsCopied:
+    'فُتحت مشكلة على GitHub تتضمن تفاصيل الخطأ في علامة تبويب جديدة: اكتب ما فعلته ثم أرسلها. نُسخت التفاصيل أيضًا لاستخدامها في رسالة بريد إلكتروني إلى {email}.',
+  errorDetailsCopyFailed:
+    'فُتحت مشكلة على GitHub تتضمن تفاصيل الخطأ في علامة تبويب جديدة: اكتب ما فعلته ثم أرسلها. تعذّر نسخ التفاصيل لاستخدامها في رسالة بريد إلكتروني إلى {email}.',
   openIssues: 'فتح مشكلات GitHub',
   crashTitle: 'توقف هذا الجزء من GladOffice عن العمل',
   crashBody: 'لم تتأثر ملفاتك المفتوحة. حاول مجددًا، أو أعد تحميل الصفحة إذا تكرر الأمر.',

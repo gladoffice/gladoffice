@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'W tym podglądzie treści z innych witryn nie są wczytywane.',
   editorLabel: 'Tekst: {name}',
   notText: '„{name}” nie jest plikiem tekstowym, więc nie można go tu edytować.',
-  copyErrorDetails: 'Kopiuj szczegóły błędu',
+  copyErrorDetails: 'Zgłoś na GitHub',
   previewTooLarge: 'Plik jest za duży do podglądu (limit: {limit} MB).',
   previewTooComplex:
     'Plik jest zbyt złożony do podglądu: zbyt głębokie zagnieżdżenie lub zbyt długi odczyt.',

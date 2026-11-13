@@ -306,7 +306,7 @@ the one the page parse gave. The limits (`MARKUP_LIMITS`):
   refuses other raw HTML (`unsupported-html`).
 
 Docs shows a refused file on the tab's failure panel ("This file is too large to open
-here…", "This file is too complex to open…"), with Copy error details; Code & Text shows
+here…", "This file is too complex to open…"), with Report on GitHub; Code & Text shows
 the same in place of the preview; a paste that hits a limit pastes the text as it is.
 Without Worker support (tests, old engines) the same parse runs inline, after the same
 size and nesting checks. Acceptance: `a Markdown file over the size limit is refused
@@ -320,7 +320,7 @@ starts when the worker has loaded` (`packages/platform/tests/timed-worker.test.t
 text`, `the preview of normal Markdown is the same from worker tokens`
 (`apps/code/tests/preview.test.ts`, `apps/docs/tests/markdown-paste.test.ts`); `a Markdown
 preview past the time limit says so and the window keeps responding`, `a Markdown file
-past the time limit fails its Docs open with Copy error details`
+past the time limit fails its Docs open with Report on GitHub`
 (`e2e/web/markup-limits.spec.ts`, Chromium).
 
 **XML part limit** (fixed 2026-10-25). zip-gate (upstream code) allows 512 MiB a part,
@@ -1141,14 +1141,41 @@ http://127.0.0.1:4182/,http://127.0.0.1:4183/ --font http://127.0.0.1:4184/`. Al
 ## Bug reports
 
 GladOffice has no telemetry: nothing about an error leaves the device unless the user
-sends it. Where the user meets an error, a **Copy error details** button puts a plain-text
-report on the clipboard and the screen says where to send it: GitHub Issues
-(`https://github.com/gladoffice/gladoffice/issues`) or `contact@gladoffice.com`. The
-report holds the app version (with its commit), the browser's user agent, the interface
-language, the editor (or "shell"), the time, the error message and, when there is one, its
-stack (at most 4,000 characters). It never holds document content, file bytes or AI keys,
-and copying makes no request. The user pastes it and sees what is sent.
+sends it. Where the user meets an error, a **Report on GitHub** button (it was Copy
+error details) opens a prefilled GitHub new-issue page in a new tab
+(`https://github.com/gladoffice/gladoffice/issues/new?title=…&body=…`) and puts the same
+details on the clipboard as plain text, so reporting is two clicks: the button, then
+Submit on GitHub; the email route (`contact@gladoffice.com`, still named on screen) works
+with the copied text. The report holds the app version (with its commit), the browser and
+system (a short form such as "Chrome 131 on Windows" and the raw user agent), the
+interface language, the editor (or "shell"), the time, the error message and, when there
+is one, its stack (at most 4,000 characters). It never holds document content, file
+bytes, file names or AI keys, and the button makes no request of its own: the user sees
+the text on GitHub, edits it and decides whether to submit it.
 
+- **The issue page.** `issueUrl` in `@gladoffice/platform/error-report` builds the
+  address from the same report as `formatErrorReport`. Title: `[<editor>] <first line of
+  the message>`, at most 80 characters. Body (English Markdown, not a UI string): a "What
+  I did" section with a placeholder line for the user to replace, the error, the stack,
+  the environment (version, browser and system, user agent, language, editor, time), the
+  last uncaught error when there is one, and "No document content or file names are
+  included."
+- **Length.** The whole address stays at most 8,000 characters, measured after
+  `encodeURIComponent`, so GitHub and the browsers take it: the stack is cut first, then
+  the last uncaught error's stack, then the message (and the last uncaught error's
+  message); a cut ends in "…" and never splits a character.
+- **No file names.** The report (copied text, title and body) replaces the names of the
+  files the shell or frame knows (the open tabs' names, the frame's file, its sources and
+  renames, with and without the extension) with `<file>`, any word or quoted name ending
+  in a document, picture or media extension with `<file>`, `blob:` and `data:` URLs with
+  `blob:<url>` and `data:<…>`, `file:` URLs with `file:<path>`, and home-folder or drive
+  paths (`/home/…`, `/Users/…`, `C:\…`) with `<path>`. The known names are registered with
+  `setReportFileNames` (the shell: its tabs' names; an editor frame: its own).
+- **Who opens the tab.** The page whose button was clicked opens it with `window.open`
+  (`noopener,noreferrer`) before anything awaits, so popup blockers let it through: the
+  shell for its panels and notices and for Code & Text and Music, the editor frame
+  (`apps/web/src/editor-runtime.ts`, same origin, not sandboxed) for its own toasts, and
+  the PDF editor's error dialog for itself. Then the copy runs.
 - **Where.** The tab's failure panel ("Could not open …", shell.md › Opening) shows the
   button and the two addresses under Try again; an error notice (role `alert`) has the
   button beside Dismiss; a part of the shell that fails to render (Home) is
@@ -1163,39 +1190,51 @@ and copying makes no request. The user pastes it and sees what is sent.
 - **One shared action.** Editors call `copyEditorError` in `@gladoffice/platform/error-report`,
   which hands the error to the host's handler: the shell page's for Code & Text and Music,
   the editor frame's (`apps/web/src/editor-runtime.ts`) for the others, which builds the
-  report there (the user's click is in the frame), copies it and asks the shell to say so.
+  report there (the user's click is in the frame), opens the issue page, copies the text
+  and asks the shell to say so (`error-details-copied` with the issue address).
   An editor shows the button only while a handler is set (`canCopyEditorError`).
 - **Uncaught errors.** The shell page and each editor frame listen for `error` and
   `unhandledrejection` and keep the last one (`watchUncaughtErrors`). Nothing is shown
   for it; the next report carries it under "Last uncaught error" with its time and
   stack, unless it is the error being reported.
-- After a copy the shell says "Error details copied" with an **Open GitHub Issues**
-  action (a link the user follows, in a new tab; no request is made for them). Acceptance:
-  `the copied-report notice links to the GitHub issues in a new tab`
+- After a report the shell says that the issue page opened and the details were copied
+  for an email, with an **Open GitHub Issues** action that links to the same prefilled
+  page (a link the user follows, in a new tab). The action stays: it is the way through
+  when a popup blocker or the desktop app's web view stopped the tab from opening, which
+  the page cannot detect (`noopener` returns no window). Acceptance: `the report notice
+  links to the prefilled issue page in a new tab`
   (`apps/web/tests/components/error-report-ui.test.ts`). When the clipboard
   refuses, it says so and still names both addresses.
-- The builder is `formatErrorReport` in `@gladoffice/platform` (shared by the shell and
-  the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
+- The builders are `formatErrorReport` and `issueUrl` in `@gladoffice/platform` (shared by
+  the shell and the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
 - Acceptance (unit): `an error report names version, browser, editor and error, and no
 document content` (`packages/platform/tests/error-report.test.ts`), `a long stack is
 cut`, `an error report reads a thrown string or object`, `copying an error report falls
-back to a selected text area`; `the failure panel copies an error report with the
-editor's stack` (`apps/web/tests/components/error-report-ui.test.ts`), `an error notice
-offers Copy error details; a status notice does not`, `a crashed part of the shell
+back to a selected text area`; `the failure panel opens the issue page and copies a report
+with the editor's stack` (`apps/web/tests/components/error-report-ui.test.ts`), `an error
+notice offers Report on GitHub; a status notice does not`, `a crashed part of the shell
 shows the crash panel and recovers with Try again`; `an editor that fails to start sends
 its stack to the shell` (`apps/web/tests/editor-runtime-failure.test.ts`); `the PDF error
-dialog copies an error report` (`apps/pdf/tests/app/error-dialog-report.test.ts`).
+dialog opens the issue page and copies an error report without the file name`
+(`apps/pdf/tests/app/error-dialog-report.test.ts`).
 - Acceptance, second pass (unit): `an uncaught error or rejection is kept for the next
 report`, `a report names the last uncaught error unless it is the one reported`, `an
 editor's Copy error details goes to the host's handler` (`packages/platform/tests/error-report.test.ts`);
-  `an editor frame copies a report with its kind and the last uncaught error and tells the
-shell` (`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
-Copy error details` (`apps/docs/tests/web/toast-error-report.test.ts`); `a Sheets error
-toast offers Copy error details` (`apps/sheets/tests/toast-error-report.test.ts`); `a
-failed action's toast offers Copy error details` (`packages/artboard/src/components/overlays.test.ts`);
-  `a failed import shows its error in the status line with Copy error details`
-  (`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with Copy
-error details` (`apps/code/tests/chrome.test.ts`).
+  `an editor frame opens the issue page and copies a report with its kind and the last
+uncaught error, without its file name, and tells the shell`
+(`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
+Report on GitHub` (`apps/docs/tests/toast-error-report.test.ts`); `a Sheets error
+toast offers Report on GitHub` (`apps/sheets/tests/toast-error-report.test.ts`); `a
+failed action's toast offers Report on GitHub` (`packages/artboard/src/components/overlays.test.ts`);
+  `a failed import shows its error in the status line with Report on GitHub`
+  (`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with
+Report on GitHub` (`apps/code/tests/chrome.test.ts`).
+- Acceptance, issue page (unit, `packages/platform/tests/error-report.test.ts`): `the
+issue address is a GitHub new-issue page whose title and body decode to the report`,
+`the issue title names the editor and the first line of the message, cut to 80
+characters`, `a huge stack and a non-ASCII message keep the issue address under 8,000
+characters`, `the report replaces known file names, file-like names and blob, data and
+file URLs and local paths`, `the browser and system read from common user agents`.
 
 ## Security: exports
 

@@ -1236,7 +1236,7 @@ export const en = {
   appIconColorDarkRed: 'Dark Red',
   appDefaultSheet: 'Sheet{n}',
   appSheetTabs: 'Sheet tabs',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Report on GitHub',
   appRemotePictureNotLoaded: 'Remote image not loaded',
   appEditPictureInTab: 'Edit image in a new tab',
   appOpenInNewTab: 'Open in a new tab',

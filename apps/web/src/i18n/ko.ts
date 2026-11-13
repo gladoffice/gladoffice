@@ -179,13 +179,13 @@ export default {
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',
   browserCannotOpenTitle: '이 브라우저에서는 {name}을(를) 열 수 없습니다',
   tryAgain: '다시 시도',
-  copyErrorDetails: '오류 세부 정보 복사',
+  copyErrorDetails: 'GitHub에 문제 보고',
   errorReportWhere: '복사한 세부 정보를 보낼 곳',
   githubIssues: 'GitHub 이슈',
   errorDetailsCopied:
-    '오류 세부 정보를 복사했습니다. 새 GitHub 이슈나 {email}(으)로 보내는 이메일에 붙여넣으세요.',
+    '오류 세부 정보가 담긴 GitHub 이슈가 새 탭에서 열렸습니다. 어떤 작업을 했는지 적고 제출하세요. 세부 정보는 {email}(으)로 보낼 이메일용으로도 복사했습니다.',
   errorDetailsCopyFailed:
-    '오류 세부 정보를 복사하지 못했습니다. GitHub 이슈나 {email}(으)로 문제를 알려 주세요.',
+    '오류 세부 정보가 담긴 GitHub 이슈가 새 탭에서 열렸습니다. 어떤 작업을 했는지 적고 제출하세요. 세부 정보를 {email}(으)로 보낼 이메일용으로 복사하지 못했습니다.',
   openIssues: 'GitHub 이슈 열기',
   crashTitle: 'GladOffice의 이 부분이 작동을 멈췄습니다',
   crashBody: '열려 있는 파일에는 영향이 없습니다. 다시 시도하고, 재발하면 새로고침하세요.',

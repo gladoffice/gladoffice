@@ -178,12 +178,13 @@ export default {
   couldNotOpenTitle: '{name} नहीं खुल सका',
   browserCannotOpenTitle: '{name} इस ब्राउज़र में नहीं खुल सकता',
   tryAgain: 'फिर कोशिश करें',
-  copyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
+  copyErrorDetails: 'GitHub पर रिपोर्ट करें',
   errorReportWhere: 'कॉपी किया गया विवरण यहाँ भेजें',
   githubIssues: 'GitHub समस्याएँ',
   errorDetailsCopied:
-    'त्रुटि का विवरण कॉपी हो गया। इसे नई GitHub समस्या या {email} पर भेजे जाने वाले ईमेल में पेस्ट करें।',
-  errorDetailsCopyFailed: 'त्रुटि का विवरण कॉपी नहीं हो सका। GitHub पर या {email} पर समस्या बताएँ।',
+    'त्रुटि के विवरण वाली GitHub समस्या एक नए टैब में खुल गई है: बताएँ कि आपने क्या किया, फिर उसे सबमिट करें। विवरण {email} पर ईमेल के लिए भी कॉपी हो गया है।',
+  errorDetailsCopyFailed:
+    'त्रुटि के विवरण वाली GitHub समस्या एक नए टैब में खुल गई है: बताएँ कि आपने क्या किया, फिर उसे सबमिट करें। {email} पर ईमेल के लिए विवरण कॉपी नहीं हो सका।',
   openIssues: 'GitHub समस्याएँ खोलें',
   crashTitle: 'GladOffice के इस हिस्से ने काम करना बंद कर दिया',
   crashBody: 'आपकी खुली फ़ाइलें सुरक्षित हैं। फिर से कोशिश करें या दोबारा होने पर पेज रीलोड करें।',

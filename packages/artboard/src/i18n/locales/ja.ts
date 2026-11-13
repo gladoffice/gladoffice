@@ -2477,7 +2477,7 @@ export default {
   'Replaced an image': '画像を置き換えました',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     '画像の被写体をクリックするか、矢印キーで点を移動してEnterキーを押してください',
-  'Copy error details': 'エラーの詳細をコピー',
+  'Copy error details': 'GitHubで報告',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'このファイルを開けません。一部が{limit}MBを超えています。',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

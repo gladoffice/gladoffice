@@ -2519,7 +2519,7 @@ export default {
   'Replaced an image': 'Uma imagem substituída',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Clique na imagem onde está o elemento principal ou mova o ponto com as teclas de seta e pressione Enter',
-  'Copy error details': 'Copiar detalhes do erro',
+  'Copy error details': 'Relatar no GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Não é possível abrir este arquivo: uma das suas partes excede {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
