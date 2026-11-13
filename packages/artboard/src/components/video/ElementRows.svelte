@@ -8,6 +8,7 @@
   import { sourceSpan } from '../../video/media-clip'
   import { snapBar, snapTime } from '../../video/retime'
   import { sceneEdges, segmentSpan, type EffectSegment, type ElementRow } from '../../video/rows'
+  import { Ellipsis } from 'lucide'
   import Icon from '../ui/Icon.svelte'
   import { drag } from './drag'
   import { iconOf, labelOf } from '../panels/elementLabel'
@@ -305,6 +306,21 @@
           onpointerdown={(e) => onTrimDown(e, row, 'end')}
         ></div>
       </div>
+      {#if on && row.el.type === 'media'}
+        <!-- the selected clip's menu, also on a right-click (docs/spec/video.md, 11) -->
+        <button
+          type="button"
+          class="absolute top-1 bottom-1 z-[2] flex w-5 items-center justify-center rounded bg-surface text-ink-600 hover:bg-ink-50 hover:text-ink-800"
+          style:left="{px(offset + row.end) + 2}px"
+          title={t('Clip menu')}
+          aria-label={t('Clip menu')}
+          aria-haspopup="dialog"
+          data-clip-more={row.id}
+          onclick={(e) => openMenu(e, row)}
+        >
+          <Icon icon={Ellipsis} size={13} />
+        </button>
+      {/if}
     </div>
   </div>
 {/each}

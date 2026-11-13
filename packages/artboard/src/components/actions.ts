@@ -26,6 +26,14 @@ export function designScale(): number {
   return designScaleOf(editor.doc)
 }
 
+/**
+ * A new text's size: `design` px on a 1080 px page, or `video` px in a video (read on a
+ * phone: docs/spec/video.md, 1, Text sizes), both scaled with the page's short side.
+ */
+export function textSize(design: number, video: number): number {
+  return Math.round((isVideo(editor.doc) ? video : design) * designScale())
+}
+
 /** A new shape's side: a third of a 1080 px page's height, never past the page. */
 export function shapeSize(): number {
   const { doc } = editor
