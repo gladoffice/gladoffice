@@ -9,6 +9,7 @@ import { autoplays, clipSettings, sanitizeMediaClip } from './model'
 import {
   placeMedia,
   playable,
+  sceneCutsClip,
   sourceAt,
   sourceSpan,
   splitClip,
@@ -38,6 +39,19 @@ describe('media clips', () => {
     expect(sourceSpan(el, 1000)).toEqual({ from: 0, to: 5000 })
     expect(sourceSpan({ ...el, loop: true }, 1000)).toBeNull()
     expect(playable({ ...el, loop: true })).toBe(Infinity)
+  })
+
+  it('a clip whose end edge stops at the scene end while its source goes on is cut by the scene', () => {
+    const el = clip({ clip: { offset: 2000, rate: 2 } }) // plays 4 s
+    // stops at the scene's end with 1 s of source left
+    expect(sceneCutsClip(el, { start: 1000, end: 4000 }, 4000)).toBe(true)
+    // the source ends with the scene, or before the bar's end is reached
+    expect(sceneCutsClip(el, { start: 0, end: 4000 }, 4000)).toBe(false)
+    // trimmed short of the scene's end: the user's own trim, not the scene
+    expect(sceneCutsClip(el, { start: 0, end: 2000 }, 4000)).toBe(false)
+    // looped or of unknown length: always more to show
+    expect(sceneCutsClip({ ...el, loop: true }, { start: 0, end: 4000 }, 4000)).toBe(true)
+    expect(sceneCutsClip({ clip: undefined }, { start: 0, end: 4000 }, 4000)).toBe(true)
   })
 
   it('a file clip is cleaned and its settings default', () => {

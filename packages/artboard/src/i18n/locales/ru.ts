@@ -2718,4 +2718,5 @@ export default {
   '{name} (edited)': '{name} (отредактировано)',
   'Edit in the Audio editor': 'Редактировать в редакторе аудио',
   'Edit in SVG editor': 'Редактировать в редакторе SVG',
+  'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
 } satisfies Record<MessageKey, string>

@@ -2716,6 +2716,7 @@ export const en = {
   '{name} (edited)': '{name} (edited)',
   'Edit in the Audio editor': 'Edit in the Audio editor',
   'Edit in SVG editor': 'Edit in SVG editor',
+  'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
 }
 
 export type MessageKey = keyof typeof en

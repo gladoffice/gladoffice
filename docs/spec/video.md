@@ -909,7 +909,10 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
   at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and
   `offset` together (a trim, as video editors do); the right edge trims the end; with Alt
-  the left edge moves the start only (a slip). **Split** (S, or the bar's menu) at the
+  the left edge moves the start only (a slip). When the right edge stops at the scene's
+  end while the source goes on (or loops), its hover title says "The scene ends here: make
+  the scene longer to show more of this clip" (`video/media-clip.test.ts` `a clip whose end
+  edge stops at the scene end while its source goes on is cut by the scene`). **Split** (S, or the bar's menu) at the
   playhead makes two elements, the second starting where the first stops. The bar's menu
   and the Format panel have Speed (0.25×, 0.5×, 1×, 1.5×, 2×, 4×, or a number), Mute,
   Volume, Fade in, Fade out, Loop. Every change is one undo step.

@@ -2649,4 +2649,5 @@ export default {
   '{name} (edited)': '{name} (تم تحريره)',
   'Edit in the Audio editor': 'التحرير في محرر الصوت',
   'Edit in SVG editor': 'التحرير في محرر SVG',
+  'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
 } satisfies Record<MessageKey, string>
