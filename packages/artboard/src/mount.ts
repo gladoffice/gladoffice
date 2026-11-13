@@ -519,10 +519,6 @@ export async function mountEditor(
   editor.setPictureLibrary(context.templates?.pictures ?? null)
   linkHost.openLinked = context.openLinked
   model3dHost.pickLibraryModel = context.pickLibraryModel
-  // a video's timeline and stage (Editor.svelte loads them) are drawn before the editor
-  // says it is mounted: drawn later, they held up the shell's focus hand-over, and the
-  // first key pressed on the shown editor went to the shell
-  if (resolveKind(doc) === 'video') await import('./components/video/index')
   const app = mount(Editor, { target: container, props: { doc, config } })
   flushSync()
   // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)

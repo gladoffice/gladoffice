@@ -216,11 +216,13 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   `tools/tests/check-web-build.test.mjs`). A first-open helper that a part loaded from
   outside the artboard also imports (the SVG editor's exports) becomes a chunk of its own
   and a request more; such parts import no more than they use.
-- **First key.** A video's timeline and stage are loaded before the editor reports that it
-  is mounted, so they are drawn before the shell hands it the focus: the first key pressed
-  once the editor shows (T for text) reaches it (E2E `e2e/web/video-shortcuts.spec.ts`
-  `T as soon as the editor shows opens a text box`, `T after a click on the canvas opens a
-  text box`, 20 cold starts each).
+- **First key.** The shell asks the open tab's editor for the focus with its first
+  message after `initialize`, and the editor takes it as it mounts, before it reports
+  `mounted` (`apps/web/src/editor-runtime.ts`): a focus handed over only after `mounted`
+  came a round trip and the editor's first tasks (the video timeline's) late, so the first
+  key pressed on the shown editor (T for text) went to the shell. E2E
+  `e2e/web/video-shortcuts.spec.ts` `T as soon as the editor shows opens a text box`, `T
+  after a click on the canvas opens a text box` (20 cold starts each).
 
 Acceptance (`apps/web/tests/file-kind.test.ts`, `kind-colours.test.ts`, `new-links.test.ts`,
 E2E `e2e/web/video-kind.spec.ts`): `Home has a Video card that opens a 16:9 video
