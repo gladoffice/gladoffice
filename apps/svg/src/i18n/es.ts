@@ -241,6 +241,8 @@ export default {
   'timeline.pauseShortcut': 'Pausar (Barra espaciadora)',
   'timeline.playShortcut': 'Reproducir (Barra espaciadora)',
   'timeline.loopPlayback': 'Reproducir en bucle',
+  'timeline.loop': 'Loop',
+  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': 'Clave automática',
   'timeline.autoKeyHint': 'Crear fotogramas clave automáticamente al cambiar propiedades animadas',
   'timeline.currentTimeDuration': 'Tiempo actual y duración',

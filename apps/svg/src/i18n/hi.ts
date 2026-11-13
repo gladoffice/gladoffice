@@ -238,6 +238,8 @@ export default {
   'timeline.pauseShortcut': 'रोकें (Space)',
   'timeline.playShortcut': 'चलाएँ (Space)',
   'timeline.loopPlayback': 'प्लेबैक लूप करें',
+  'timeline.loop': 'Loop',
+  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': 'ऑटो-कीफ़्रेम',
   'timeline.autoKeyHint': 'ऐनिमेट किए गए गुणों में बदलावों पर अपने-आप कीफ़्रेम बनाएँ',
   'timeline.currentTimeDuration': 'वर्तमान समय और अवधि',

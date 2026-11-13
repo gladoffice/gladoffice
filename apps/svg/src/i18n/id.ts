@@ -238,6 +238,8 @@ export default {
   'timeline.pauseShortcut': 'Jeda (Space)',
   'timeline.playShortcut': 'Putar (Space)',
   'timeline.loopPlayback': 'Pemutaran berulang',
+  'timeline.loop': 'Loop',
+  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': 'Auto-key',
   'timeline.autoKeyHint': 'Otomatis buat keyframe saat properti animasi diubah',
   'timeline.currentTimeDuration': 'Waktu saat ini dan durasi',

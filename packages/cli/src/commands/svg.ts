@@ -6,7 +6,7 @@ export const svgCommand: CommandDef = {
   summary:
     "Read, edit, create and export SVG drawings (.svg) with the GladOffice SVG editor's operations: shapes, style, arrange, paths and booleans, keyframes, bones and IK. Saves the editor's own file, an SVG any browser plays; plain SVGs are imported. Export: a frame as PNG/WebP (local Chrome) or Lottie/dotLottie.",
   usage:
-    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|lottie|dotlottie --out <file> [--time ms] [--width px | --height px | --scale n] [--background #rrggbb|none] [--force]',
+    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|lottie|dotlottie --out <file> [--time ms] [--width px | --height px | --scale n] [--background #rrggbb|none] [--max-bytes n] [--force]',
   options: [
     {
       name: 'ids',
@@ -49,6 +49,11 @@ export const svgCommand: CommandDef = {
       name: 'background',
       value: 'color',
       description: '#rrggbb (export: or none)',
+    },
+    {
+      name: 'max-bytes',
+      value: 'n',
+      description: 'export png|webp: at most n bytes (webp: quality 80 down to 50, then lossless)',
     },
     { name: 'force', description: 'overwrite an existing output file' },
   ],

@@ -162,7 +162,8 @@
   let format = $state<ExportFormat>(editor.mode.mode === 'design' ? 'static-svg' : 'animated-svg')
   // static SVG and PNG show what the canvas shows: Design mode keeps the setup pose
   const setupPose = $derived(editor.mode.mode === 'design')
-  let loop = $state(true)
+  // the Animated SVG tab's Loop starts as the document's
+  let loop = $state(untrack(() => project.loop !== false))
   // named as the document's tab ("Untitled SVG" for a new drawing)
   let filename = $state(
     untrack(() =>
@@ -253,7 +254,7 @@
   function contentsWith(text: PreparedSvgText | undefined): string {
     // video, GIF and frames preview as the animation they render
     if (format === 'animated-svg') return exportAnimatedSvg(project, { loop, text })
-    if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: true })
+    if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: project.loop !== false })
     if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose, text })
     if (format === 'png') return frameSvg(project, currentTime, pngBackground, setupPose)
     return JSON.stringify(lottieExport.lottie, null, 2)
@@ -372,7 +373,13 @@
   /** The dotLottie writer loads on first use; the animation is named as the file. */
   async function dotLottieBytes(name: string): Promise<Uint8Array> {
     const { dotLottieId, toDotLottie } = await import('../../dotlottie')
-    return toDotLottie([{ id: dotLottieId(withoutExtension(name)), json: lottieExport.lottie }])
+    return toDotLottie([
+      {
+        id: dotLottieId(withoutExtension(name)),
+        json: lottieExport.lottie,
+        loop: project.loop !== false,
+      },
+    ])
   }
 
   /** Through the shell: its save picker, a download, or the desktop dialog. */

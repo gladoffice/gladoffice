@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice svg export` (docs/spec/svg-editor.md, Samples, (f)): a frame as PNG or WebP,
 // the animation as Lottie JSON or dotLottie.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { unzipSync, strFromU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
@@ -115,7 +115,7 @@ describe('svg export', () => {
     })
     const fake = () => async (svg: string, width: number, height: number, type: string) => {
       calls.push({ svg, width, height, type })
-      return new Uint8Array([1, 2, 3])
+      return [new Uint8Array([1, 2, 3])]
     }
     await exportFile(
       path,
@@ -132,6 +132,45 @@ describe('svg export', () => {
     await expect(
       exportFile(path, args({ format: 'png', out: 'b.png' }), ctx, () => null),
     ).rejects.toThrow(/needs Chrome, Chromium or Edge/)
+  })
+
+  it('svg export steps the WebP quality down to fit --max-bytes, then lossless, else fails', async () => {
+    const dir = tempDir()
+    const path = await drawing(dir)
+    const ctx: CommandContext = { cwd: dir, env, log: () => {}, warn: () => {} }
+    const asked: number[][] = []
+    // the encoded size at each quality (1: lossless)
+    const sizes: Record<number, number> = { 0.8: 50, 0.7: 40, 0.6: 30, 0.5: 25, 1: 20 }
+    const fake =
+      () => async (_svg: string, _w: number, _h: number, _t: string, q: readonly number[]) => {
+        asked.push([...q])
+        return q.map((quality) => new Uint8Array(sizes[quality]!))
+      }
+    const exportWith = (flags: Record<string, string>) =>
+      exportFile(path, { positionals: ['export', path], flags }, ctx, fake)
+
+    // without a cap: quality 80 only
+    const plain = await exportWith({ format: 'webp', out: 'a.webp' })
+    expect(asked.at(-1)).toEqual([0.8])
+    expect(plain.detail).toMatchObject({ bytes: 50, quality: 0.8 })
+    // the first quality that fits
+    const stepped = await exportWith({ format: 'webp', out: 'b.webp', 'max-bytes': '35' })
+    expect(asked.at(-1)).toEqual([0.8, 0.7, 0.6, 0.5, 1])
+    expect(stepped.detail).toMatchObject({ bytes: 30, quality: 0.6 })
+    expect(readFileSync(join(dir, 'b.webp')).length).toBe(30)
+    // then lossless
+    const lossless = await exportWith({ format: 'webp', out: 'c.webp', 'max-bytes': '22' })
+    expect(lossless.detail).toMatchObject({ bytes: 20, quality: 'lossless' })
+    // nothing fits: nothing is written, and the message says the smallest
+    await expect(exportWith({ format: 'webp', out: 'd.webp', 'max-bytes': '10' })).rejects.toThrow(
+      /d\.webp: 20 bytes at the smallest, more than --max-bytes 10; nothing was written/,
+    )
+    expect(existsSync(join(dir, 'd.webp'))).toBe(false)
+    // a PNG has no quality: it fits as it is or fails
+    await expect(exportWith({ format: 'png', out: 'e.png', 'max-bytes': '10' })).rejects.toThrow(
+      /more than --max-bytes 10/,
+    )
+    expect(asked.at(-1)).toEqual([0.8])
   })
 
   it.skipIf(!findBrowser())('svg export draws a frame at a time as PNG and WebP', async () => {
@@ -165,5 +204,24 @@ describe('svg export', () => {
     const head = readFileSync(join(dir, 'f.webp'))
     expect(head.subarray(0, 4).toString()).toBe('RIFF')
     expect(head.subarray(8, 12).toString()).toBe('WEBP')
+    // a cap below every lossy quality: the browser's lossless WebP (VP8L) when it fits
+    const capped = await cli(
+      [
+        'svg',
+        'export',
+        path,
+        '--format',
+        'webp',
+        '--out',
+        'g.webp',
+        '--width',
+        '64',
+        '--max-bytes',
+        '100000',
+      ],
+      dir,
+    )
+    expect(capped.code, capped.stderr).toBe(0)
+    expect(capped.json().detail).toMatchObject({ quality: 0.8 })
   })
 })

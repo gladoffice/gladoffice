@@ -242,6 +242,8 @@ export default {
   'timeline.pauseShortcut': 'Pause (Leertaste)',
   'timeline.playShortcut': 'Wiedergabe (Leertaste)',
   'timeline.loopPlayback': 'Wiedergabe wiederholen',
+  'timeline.loop': 'Loop',
+  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': 'Auto-Keyframe',
   'timeline.autoKeyHint':
     'Änderungen an animierbaren Eigenschaften automatisch als Keyframe setzen',

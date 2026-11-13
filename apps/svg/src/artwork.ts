@@ -13,8 +13,8 @@ import type { Project } from './model/types'
 export interface ArtworkClock {
   /** One pass of the animation, in milliseconds. */
   duration: number
-  /** The editor's saved files loop: the moment repeats every `duration`. */
-  loop: true
+  /** The document's Loop: true repeats the moment every `duration`; false holds the last frame. */
+  loop: boolean
   /** The still SVG of the drawing at `ms` on the artwork's own clock. */
   frameAt(ms: number): string
 }
@@ -38,12 +38,13 @@ export function artworkClock(svgText: string): ArtworkClock | null {
   const project = artworkProject(svgText)
   if (!project) return null
   const duration = Math.max(0, project.duration)
-  return {
-    duration,
-    loop: true,
-    frameAt: (ms) =>
-      exportStaticSvg(project, duration > 0 ? ((ms % duration) + duration) % duration : 0),
+  const loop = project.loop !== false
+  const moment = (ms: number) => {
+    if (duration <= 0) return 0
+    if (!loop) return Math.min(Math.max(0, ms), duration)
+    return ((ms % duration) + duration) % duration
   }
+  return { duration, loop, frameAt: (ms) => exportStaticSvg(project, moment(ms)) }
 }
 
 /** A Lottie animation as an SVG editor file, with what the import left out. Throws on a file that is not Lottie. */

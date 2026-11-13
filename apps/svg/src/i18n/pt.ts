@@ -241,6 +241,8 @@ export default {
   'timeline.pauseShortcut': 'Pausar (Espaço)',
   'timeline.playShortcut': 'Reproduzir (Espaço)',
   'timeline.loopPlayback': 'Repetir reprodução',
+  'timeline.loop': 'Loop',
+  'timeline.loopHint': 'Off: the saved file plays once and stops on its last frame',
   'timeline.autoKey': 'Quadro-chave automático',
   'timeline.autoKeyHint': 'Criar quadros-chave automaticamente ao alterar propriedades animadas',
   'timeline.currentTimeDuration': 'Tempo atual e duração',
