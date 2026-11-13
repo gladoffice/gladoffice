@@ -185,6 +185,51 @@ describe('design critic', () => {
     expect(issues[0]!.fix).toMatch(/real picture|type, colour or pattern/)
   })
 
+  // real-model evaluation, 2026-11-13: a menu page added to a three-page café site in its
+  // style, linked from no nav, footer or button, and reviewed as clean
+  function site(kind: DocKind, linkThird: 'none' | 'nav' | 'run' | 'self') {
+    const d = createDocument({ width: 1440, height: 900 })
+    d.kind = kind
+    d.pages = ['home', 'about', 'menu'].map((id) => ({ id, name: id, background: '#ffffff', elements: [] }))
+    const nav = (page: string): GroupElement => ({
+      id: `nav-${page}`, type: 'group', x: 0, y: 0, width: 1440, height: 80, rotation: 0, opacity: 1,
+      children: [
+        text({ id: `${page}-home`, text: 'Home', x: 900, y: 24, width: 100, height: 32, link: { page: 'home' } }),
+        text({ id: `${page}-about`, text: 'About', x: 1020, y: 24, width: 100, height: 32, link: { page: 'about' } }),
+      ],
+    })
+    for (const page of d.pages) page.elements = [nav(page.id)]
+    const about = d.pages[1]!.elements
+    if (linkThird === 'nav')
+      (about[0] as GroupElement).children.push(text({ id: 'about-menu', text: 'Menu', x: 1140, y: 24, width: 100, height: 32, link: { page: 'menu' } }))
+    if (linkThird === 'run')
+      about.push(text({ id: 'see', text: 'See the menu', x: 100, y: 400, width: 400, height: 40, paragraphs: [{ runs: [{ text: 'See the menu', href: 'page:menu' }] }] }))
+    if (linkThird === 'self')
+      d.pages[2]!.elements.push(text({ id: 'top', text: 'Back to top', x: 100, y: 800, width: 300, height: 40, link: { page: 'menu' } }))
+    return d
+  }
+
+  it('unlinked-page flags a site page no other page links to and passes one the nav links to', () => {
+    for (const how of ['none', 'self'] as const) {
+      const issues = only(critique(site('site', how)), 'unlinked-page')
+      expect(issues.map((i) => [i.page, i.severity])).toEqual([[2, 'warn']])
+      expect(issues[0]!.message).toMatch(/"menu"/)
+      expect(issues[0]!.fix).toMatch(/navigation/)
+      expect(issues[0]!.fix).toContain('setLink')
+      expect(issues[0]!.fix).toContain('"page": "menu"')
+    }
+    expect(only(critique(site('app', 'none')), 'unlinked-page').map((i) => i.page)).toEqual([2])
+    for (const how of ['nav', 'run'] as const) expect(only(critique(site('site', how)), 'unlinked-page')).toEqual([])
+    // one page checked: the links of the others still count, and other pages stay out
+    expect(only(critique(site('site', 'nav'), { pages: [2] }), 'unlinked-page')).toEqual([])
+    expect(only(critique(site('site', 'none'), { pages: [1] }), 'unlinked-page')).toEqual([])
+    expect(only(critique(site('site', 'none'), { pages: [2] }), 'unlinked-page')).toHaveLength(1)
+  })
+
+  it('unlinked-page never flags a deck or a design', () => {
+    for (const kind of ['deck', 'design'] as const) expect(only(critique(site(kind, 'none')), 'unlinked-page')).toEqual([])
+  })
+
   // a two-line title whose last line runs under the price cards drawn after it (live check
   // 2026-11-07, run E slide 4): too little of its glyphs to count as hidden, design_check clean
   it('overlap flags a card drawn over part of a text and passes a card clear of it', () => {

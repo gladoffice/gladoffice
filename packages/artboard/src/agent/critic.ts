@@ -50,6 +50,7 @@ export const CRITIC_CHECKS = [
   'stretched',
   'upscaled',
   'empty-frame',
+  'unlinked-page',
 ] as const
 export type CriticCheck = (typeof CRITIC_CHECKS)[number]
 
@@ -1900,6 +1901,43 @@ function checkPictures(c: Ctx): void {
 }
 
 /**
+ * The ids of the pages a link on another page goes to: an element's `link {page}` (in groups
+ * too) or a text run's `page:` link (docs/spec/agent-editors.md, Design critic, unlinked-page).
+ */
+function linkedPages(doc: ArtboardDocument): Set<string> {
+  const out = new Set<string>()
+  for (const page of doc.pages) {
+    const walk = (els: CanvasElement[]) => {
+      for (const el of els) {
+        if (!el || el.hidden) continue
+        if (el.link && 'page' in el.link && el.link.page !== page.id) out.add(el.link.page)
+        if (el.type === 'text')
+          for (const para of el.paragraphs ?? [])
+            for (const run of para.runs)
+              if (run.href?.startsWith('page:') && run.href.slice(5) !== page.id) out.add(run.href.slice(5))
+        if (el.type === 'group') walk(el.children)
+      }
+    }
+    walk(page.elements)
+  }
+  return out
+}
+
+/** a website's or app's page no other page links to: the exported site cannot reach it */
+function checkUnlinked(c: Ctx, linked: Set<string>): void {
+  if (c.index === 0 || linked.has(c.page.id)) return
+  const id = JSON.stringify(c.page.id)
+  push(c, {
+    check: 'unlinked-page',
+    severity: 'warn',
+    ids: [],
+    box: [0, 0, c.W, c.H],
+    message: `page ${c.index + 1}${c.page.name ? ` "${c.page.name}"` : ''} (${id}) is linked from no other page, so the exported ${c.kind === 'app' ? 'app' : 'site'} cannot reach it`,
+    fix: `link it from the navigation in the same batch: copy a nav link with addElement, in its style beside the others, and setLink {"id": <the copy>, "link": {"page": ${id}}}; the same in the footer nav when there is one`,
+  })
+}
+
+/**
  * The critic's findings for the listed pages (default every page), numbered in severity
  * order (docs/spec/agent-editors.md, Design critic).
  */
@@ -1907,6 +1945,8 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
   const kind: DocKind = doc.kind ?? 'design'
   const out: Draft[] = []
   const indexes = opts.pages ?? doc.pages.map((_, i) => i)
+  // real-model evaluation, 2026-11-13: new site pages linked from nowhere
+  const linked = kind === 'site' || kind === 'app' ? linkedPages(doc) : undefined
   for (const index of indexes) {
     const page = doc.pages[index]
     if (!page) continue
@@ -1956,6 +1996,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
     checkHollow(c, textOf)
     checkFontsAndColors(c)
     checkPictures(c)
+    if (linked) checkUnlinked(c, linked)
   }
   const rank: Record<Severity, number> = { error: 0, warn: 1, info: 2 }
   return merged(out)
@@ -2118,5 +2159,6 @@ export const CRITIC_GUIDE = [
   'hollow-box: a card or box with only a short heading, mostly empty, or empty beside cards that hold text (warn). Shrink or remove it, let the rest share the space, or enlarge its real facts; never invent text to fill it.',
   'fonts: more than 3 families on a page. colors: more than 6 distinct colours (8 warn).',
   'empty-frame: a picture frame with no picture (warn). Put a real picture in it, or remove it and carry the page with type, colour or pattern; keep it only where the user asked for a frame.',
+  'unlinked-page: a page of a website or app that no link on another page points to (warn; the first page is exempt). Link it from the navigation in the batch that adds it: copy a nav link with addElement and setLink {"id": <the copy>, "link": {"page": <the page id>}}, and from the footer nav when there is one.',
   'stretched: a picture drawn out of its aspect (warn 5 %, error 15 %). upscaled: drawn larger than its source by 1.5× (3× error; slides at 1920 wide). Use a larger picture or show it smaller.',
 ].join('\n')
