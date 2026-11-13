@@ -7,12 +7,11 @@ import {
   CONNECT_LOOPBACK,
   PROVIDER_API_ORIGINS,
   readAddedHosts,
-  TIMESTAMP_ORIGINS,
 } from '@gladoffice/ai-web/connect-hosts'
 
 type Env = Record<string, string | boolean | undefined>
 
-/** our own sites the build names, the providers, the timestamp servers, local http, the user's hosts */
+/** our own sites the build names, the providers, local http, the user's hosts */
 export function connectSources(env: Env, page: string, added: readonly string[]): string[] {
   const self = new URL(page).origin
   const sites = [
@@ -30,7 +29,6 @@ export function connectSources(env: Env, page: string, added: readonly string[])
       'blob:',
       ...sites,
       ...PROVIDER_API_ORIGINS,
-      ...TIMESTAMP_ORIGINS,
       ...CONNECT_LOOPBACK,
       ...added,
     ]),

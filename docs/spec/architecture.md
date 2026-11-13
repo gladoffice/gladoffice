@@ -699,12 +699,14 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
       `GLADOFFICE_MUSIC_URL`), the same variables that add them to `_headers`;
     - the AI providers' API hosts, never their web apps or user-content hosts: Anthropic,
       OpenAI, Google Gemini, DeepSeek, OpenRouter, and the Chinese providers' OpenAI-compatible
-      APIs (Alibaba DashScope/Qwen, Moonshot/Kimi, Zhipu/GLM, SiliconFlow), in
+      APIs (Alibaba Model Studio/Qwen: the DashScope hosts of Beijing, Singapore and Hong Kong
+      and the workspace hosts of every region, `https://*.maas.aliyuncs.com`, a CSP wildcard
+      of one or more leading labels that `connectAllows` matches the same way;
+      Moonshot/Kimi, Zhipu/GLM, SiliconFlow; hosts checked against the providers' docs on
+      2026-11-13), in
       `packages/ai-web/src/connect-hosts.ts`, the one list; a test reads every provider
       address of the AI settings and its client from the source and fails when one is
       missing (`every provider address the app knows is on the list`);
-    - the RFC 3161 timestamp servers a PDF signature most often names (FreeTSA, DigiCert,
-      Sectigo, GlobalSign, each vendor's public HTTPS endpoint);
     - `http://localhost:*` and `http://127.0.0.1:*` (a local model server). `http://[::1]`
       is not on it: a CSP source cannot name an IPv6 address, which is also why the AI
       settings refuse `[::1]`;
@@ -722,14 +724,22 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
       service worker fetches under the policy of its own response, the broad header (none
       of them fetches an address from a document). An allowed API host can still carry
       data out with an attacker's own key, so this is one layer against a document
-      fetching a third party, not a guarantee. A timestamp server must also send CORS
-      headers to answer a browser at all.
+      fetching a third party, not a guarantee.
+    - RFC 3161 timestamp servers are not on the list (owner decision, 2026-11-13; no
+      third-party relay as a preset). The common public ones are http only (DigiCert,
+      GlobalSign) or send no CORS headers (FreeTSA, Sectigo; probed 2026-11-13), so a page
+      cannot use them whatever its policy. On the web a timestamp server must be https and
+      send CORS headers, and the user adds its host under "Other hosts"; an http address is
+      refused before any request with "The timestamp server must use HTTPS". The desktop app
+      sends the request itself (no CORS, no page policy), still https only (`pki.ts`, and
+      the app's own request check): an https server without CORS works there, an
+      http-only one works nowhere today.
     - Acceptance: `apps/web/tests/connect-meta.test.ts` (`narrows connect-src to our sites,
-the providers, the timestamp servers, local http and the added hosts`, `every source
+the providers, local http and the added hosts`, `every source
 the meta allows is allowed by _headers`, `inserts nothing in the desktop app or on the
 dev server`, `every page entry imports it first, after the Trusted Types default policy`), `packages/ai-web/tests/connect-hosts.test.ts`
       (`every provider address the app knows is on the list`, `reads and keeps only valid
-added hosts`), `packages/ai-web/tests/panel-hosts.test.ts` (`a custom endpoint on a host the
+added hosts`, `tells whether an address is allowed by a list of sources`), `packages/ai-web/tests/panel-hosts.test.ts` (`a custom endpoint on a host the
 page does not allow says to add it and reload`), Chromium `e2e/web/connect-meta.spec.ts`
       (`the page refuses an unlisted host and still reaches the provider`).
   - **Trusted Types** (2026-11-12; Modern Web Guidance scan, TODO.md › Alpha). The plan has

@@ -9,7 +9,6 @@ import {
   APPLIED_SOURCES_KEY,
   CONNECT_LOOPBACK,
   PROVIDER_API_ORIGINS,
-  TIMESTAMP_ORIGINS,
   writeAddedHosts,
 } from '@gladoffice/ai-web/connect-hosts'
 import { connectSources, installConnectMeta, narrows } from '../src/connect-meta'
@@ -30,7 +29,7 @@ afterEach(() => {
 })
 
 describe('connections narrowed at startup', () => {
-  it('narrows connect-src to our sites, the providers, the timestamp servers, local http and the added hosts', () => {
+  it('narrows connect-src to our sites, the providers, local http and the added hosts', () => {
     const sources = connectSources(SITES, 'https://gladoffice.com/app', ['https://llm.example.net'])
     expect(sources.slice(0, 2)).toEqual(["'self'", 'blob:'])
     for (const site of [
@@ -39,13 +38,14 @@ describe('connections narrowed at startup', () => {
       'https://img0.gladoffice.com',
       'https://img1.gladoffice.com',
       ...PROVIDER_API_ORIGINS,
-      ...TIMESTAMP_ORIGINS,
       ...CONNECT_LOOPBACK,
       'https://llm.example.net',
     ])
       expect(sources).toContain(site)
     expect(sources).not.toContain('https:')
-    expect(sources.some((s) => s.includes('*.') || s === '*' || s === 'data:')).toBe(false)
+    // the only wildcard is a provider's API domain
+    expect(sources.filter((s) => s.includes('*.'))).toEqual(['https://*.maas.aliyuncs.com'])
+    expect(sources.some((s) => s === '*' || s === 'https:' || s === 'data:')).toBe(false)
     expect(new Set(sources).size).toBe(sources.length)
     // a site on the page's own origin (a build without site variables) is 'self'
     const own = connectSources(

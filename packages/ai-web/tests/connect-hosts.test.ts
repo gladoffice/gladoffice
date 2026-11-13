@@ -13,7 +13,6 @@ import {
   PROVIDER_API_ORIGINS,
   parseHosts,
   readAddedHosts,
-  TIMESTAMP_ORIGINS,
   writeAddedHosts,
 } from '../src/connect-hosts'
 
@@ -32,10 +31,17 @@ describe('the hosts the app may connect to', () => {
     for (const origin of named) expect(PROVIDER_API_ORIGINS, origin).toContain(origin)
     // API hosts only: never a provider's web app or user content
     for (const origin of PROVIDER_API_ORIGINS) {
-      expect(origin).toMatch(/^https:\/\/[a-z0-9.-]+$/)
+      expect(origin).toMatch(/^https:\/\/(\*\.)?[a-z0-9.-]+$/)
       expect(origin).not.toMatch(/claude\.ai|chatgpt\.com|usercontent/)
     }
-    for (const origin of TIMESTAMP_ORIGINS) expect(origin).toMatch(/^https:\/\/[a-z0-9.-]+$/)
+    // Alibaba Model Studio: the legacy hosts and the workspace hosts of every region
+    for (const host of [
+      'https://dashscope.aliyuncs.com',
+      'https://dashscope-intl.aliyuncs.com',
+      'https://cn-hongkong.dashscope.aliyuncs.com',
+      'https://*.maas.aliyuncs.com',
+    ])
+      expect(PROVIDER_API_ORIGINS).toContain(host)
   })
 
   it('reads and keeps only valid added hosts', () => {
@@ -69,5 +75,13 @@ describe('the hosts the app may connect to', () => {
     expect(connectAllows(sources, 'http://localhost/v1')).toBe(true)
     expect(connectAllows(sources, 'https://api.groq.com/openai/v1')).toBe(false)
     expect(connectAllows(sources, 'not a url')).toBe(false)
+    // a wildcard source matches one or more leading labels, as CSP does, never the bare domain
+    const wild = ['https://*.maas.aliyuncs.com']
+    expect(connectAllows(wild, 'https://ws1.us-east-1.maas.aliyuncs.com/compatible-mode/v1')).toBe(true)
+    expect(connectAllows(wild, 'https://ws1.maas.aliyuncs.com/v1')).toBe(true)
+    expect(connectAllows(wild, 'https://maas.aliyuncs.com/v1')).toBe(false)
+    expect(connectAllows(wild, 'https://evilmaas.aliyuncs.com/v1')).toBe(false)
+    expect(connectAllows(wild, 'http://ws1.maas.aliyuncs.com/v1')).toBe(false)
+    expect(connectAllows(wild, 'https://ws1.maas.aliyuncs.com.evil.example/v1')).toBe(false)
   })
 })

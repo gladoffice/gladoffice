@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The hosts a page of the app may connect to besides its own sites (docs/spec/architecture.md,
- * Connections narrowed at startup): the one list of AI provider API hosts and RFC 3161
- * timestamp servers, local http, and the hosts the user added in this browser. Read
+ * Connections narrowed at startup): the one list of AI provider API hosts, local http, and the hosts the user added in this browser. Read
  * synchronously at startup by `apps/web/src/connect-meta.ts`; no imports, so it stays tiny.
  */
 
@@ -13,9 +12,13 @@ export const PROVIDER_API_ORIGINS: readonly string[] = [
   'https://generativelanguage.googleapis.com',
   'https://api.deepseek.com',
   'https://openrouter.ai',
-  // Alibaba Cloud Model Studio (Qwen), OpenAI-compatible mode: China and international
+  // Alibaba Cloud Model Studio (Qwen), OpenAI-compatible mode: the legacy hosts (Beijing,
+  // Singapore, Hong Kong) and the workspace hosts of every region,
+  // `{WorkspaceId}.<region>.maas.aliyuncs.com` (Alibaba's API-only domain)
   'https://dashscope.aliyuncs.com',
   'https://dashscope-intl.aliyuncs.com',
+  'https://cn-hongkong.dashscope.aliyuncs.com',
+  'https://*.maas.aliyuncs.com',
   // Moonshot (Kimi): China and international
   'https://api.moonshot.cn',
   'https://api.moonshot.ai',
@@ -25,14 +28,6 @@ export const PROVIDER_API_ORIGINS: readonly string[] = [
   // SiliconFlow: China and international
   'https://api.siliconflow.cn',
   'https://api.siliconflow.com',
-]
-
-/** public RFC 3161 timestamp servers (HTTPS endpoints) a PDF signature most often names */
-export const TIMESTAMP_ORIGINS: readonly string[] = [
-  'https://freetsa.org',
-  'https://timestamp.digicert.com',
-  'https://timestamp.sectigo.com',
-  'https://timestamp.globalsign.com',
 ]
 
 /** a local model server; a CSP source cannot name an IPv6 address such as [::1] */
@@ -97,7 +92,10 @@ export function writeAddedHosts(origins: readonly string[]): void {
   }
 }
 
-/** whether a CSP source list (origins, `'self'`, `http://host:*`) lets the page reach `address` */
+/**
+ * whether a CSP source list (origins, `'self'`, `http://host:*`, `https://*.domain`) lets the
+ * page reach `address`; `*.` matches one or more leading labels, as CSP does
+ */
 export function connectAllows(sources: readonly string[], address: string): boolean {
   let url: URL
   try {
@@ -106,7 +104,13 @@ export function connectAllows(sources: readonly string[], address: string): bool
     return false
   }
   if (sources.includes(url.origin)) return true
-  return sources.includes(`${url.protocol}//${url.hostname}:*`)
+  if (sources.includes(`${url.protocol}//${url.hostname}:*`)) return true
+  return sources.some((source) => {
+    const wild = /^(https?:)\/\/\*\.([a-z0-9.-]+)$/.exec(source)
+    return (
+      !!wild && wild[1] === url.protocol && !url.port && url.hostname.endsWith(`.${wild[2]}`)
+    )
+  })
 }
 
 /** the sources this page's meta policy allows, or undefined where it is not narrowed */
