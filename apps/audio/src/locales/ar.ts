@@ -74,4 +74,9 @@ export default {
   noMicrophone: 'الميكروفون غير متاح.',
   aiEdited: 'تم تعديل الصوت ({count} عمليات)',
   aiEditRejected: 'تم رفض تعديل الصوت',
+  transport: 'التشغيل',
+  microphoneBlocked:
+    'حظر المتصفح الميكروفون. اسمح به لهذا الموقع في شريط العنوان، ثم اضغط على «تسجيل» مرة أخرى.',
+  savedAsWav: 'لا يستطيع هذا المتصفح حفظ ملفات {format}؛ سيتم حفظ الصوت باسم {name}.',
+  damaged: '{name} فارغ أو تالف.',
 } satisfies Record<keyof typeof en, string>

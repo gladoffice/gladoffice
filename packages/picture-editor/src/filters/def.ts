@@ -9,7 +9,8 @@ import type { Render } from '../adjust/maths'
 export type FilterValues = Record<string, number | string | boolean>
 
 export type Field =
-  | { key: Key; kind: 'range'; min: number; max: number; step?: number }
+  /** `px`: a distance in pixels, scaled with the copy a large image's preview runs on */
+  | { key: Key; kind: 'range'; min: number; max: number; step?: number; px?: true }
   | { key: Key; kind: 'choice'; options: readonly Key[] }
   | { key: Key; kind: 'check' }
 

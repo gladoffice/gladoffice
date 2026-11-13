@@ -327,6 +327,8 @@
   select {
     flex: 1;
     min-width: 0;
+    box-sizing: border-box;
+    height: 28px;
     font: inherit;
     cursor: pointer;
   }

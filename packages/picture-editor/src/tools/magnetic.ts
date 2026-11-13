@@ -11,6 +11,7 @@ import type { ToolFactory, ToolHandler, ToolPointer } from './context'
 import { MagneticOptions } from './select/magnetic-options.svelte'
 import Options from './select/MagneticOptions.svelte'
 import { markAnchors, modeOf, near, strokeOutline } from './select/outline'
+import { isUndoKey } from '../keys'
 
 export interface MagneticHandler extends ToolHandler {
   state: MagneticOptions
@@ -218,7 +219,7 @@ export const magnetic: ToolFactory = (ctx) => {
     },
     up() {},
     key(e) {
-      if (!run || e.key !== 'Backspace') return false
+      if (!run || (e.key !== 'Backspace' && !isUndoKey(e))) return false
       run.anchors.pop()
       if (!run.anchors.length) run = null
       else {

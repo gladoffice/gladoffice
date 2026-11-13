@@ -21,9 +21,13 @@ const SECTIONS = 16
 const SHORTEST = 0.5
 /** a window joins the running stretch within this many dB */
 const JOIN_DB = 6
-/** a window is clicky when its peak is this far above its RMS, and above CLICK_FLOOR */
-const CLICK_CREST = 18
+/** a window is clicky when its kurtosis is at least this, and its peak above CLICK_FLOOR */
+const CLICK_KURTOSIS = 10
 const CLICK_FLOOR = 10 ** (-40 / 20)
+/** the level that ends a stretch is smoothed over SMOOTH windows each side */
+const SMOOTH = 2
+/** a level boundary snaps within, and compares, this many windows each side */
+const SNAP = 4
 
 const round = (x: number, digits = 3) => {
   const k = 10 ** digits
@@ -68,59 +72,131 @@ export interface AudioSection {
 }
 
 interface Stretch {
+  /** window indexes, [from, to) */
   from: number
   to: number
   /** sum of squares over all channels */
   energy: number
+  /** sample frames */
+  frames: number
   peak: number
   /** frames in clicky windows */
   clicky: number
 }
 
-const levelOf = (s: Stretch, channels: number) =>
-  10 * Math.log10(Math.max(1e-10, s.energy / ((s.to - s.from) * channels)))
-const isClicky = (s: Stretch) => 2 * s.clicky >= s.to - s.from
+const dbPower = (energy: number, frames: number) =>
+  10 * Math.log10(Math.max(1e-10, energy / frames))
+const levelOf = (s: Stretch, channels: number) => dbPower(s.energy, s.frames * channels)
+const isClicky = (s: Stretch) => 2 * s.clicky >= s.frames
 
 /**
- * Consecutive stretches of similar level: windows of 0.1 s (longer for long files) join
- * while within JOIN_DB of the running stretch and of the same clickiness; then the closest
- * neighbours merge while one is shorter than SHORTEST or there are more than SECTIONS.
+ * Consecutive stretches of similar level (docs/spec/audio.md, Sections): windows of 0.1 s
+ * (longer for long files) join while their smoothed level stays within JOIN_DB of the
+ * running stretch and their clickiness is the same; level boundaries snap to the sharpest
+ * step nearby; then the closest neighbours merge while one is shorter than SHORTEST or
+ * there are more than SECTIONS.
  */
 function sections(channels: Channels, rate: number): AudioSection[] {
   const length = channels[0]?.length ?? 0
   const count = channels.length
   if (!length) return []
   const window = Math.max(Math.round(WINDOW * rate), Math.ceil(length / WINDOWS))
-  const list: Stretch[] = []
-  for (let from = 0; from < length; from += window) {
-    const to = Math.min(length, from + window)
-    let energy = 0,
-      peak = 0
+  const n = Math.ceil(length / window)
+  const energy = new Float64Array(n)
+  const peak = new Float64Array(n)
+  const clicky: boolean[] = []
+  const framesOf = (i: number) => Math.min(length, (i + 1) * window) - i * window
+  for (let w = 0; w < n; w++) {
+    let e = 0,
+      q = 0,
+      p = 0
     for (const c of channels)
-      for (let i = from; i < to; i++) {
-        const v = c[i]!
-        energy += v * v
-        peak = Math.max(peak, Math.abs(v))
+      for (let i = w * window, end = Math.min(length, i + window); i < end; i++) {
+        const v = c[i]! * c[i]!
+        e += v
+        q += v * v
+        p = Math.max(p, v)
       }
-    const rms = Math.sqrt(energy / ((to - from) * count))
-    const clicky = peak >= CLICK_FLOOR && peak >= rms * 10 ** (CLICK_CREST / 20) ? to - from : 0
-    const w: Stretch = { from, to, energy, peak, clicky }
-    const last = list.at(-1)
-    if (
-      last &&
-      isClicky(last) === !!clicky &&
-      Math.abs(levelOf(last, count) - levelOf(w, count)) <= JOIN_DB
-    ) {
-      last.to = to
-      last.energy += energy
-      last.peak = Math.max(last.peak, peak)
-      last.clicky += clicky
-    } else list.push(w)
+    const samples = framesOf(w) * count
+    energy[w] = e
+    peak[w] = Math.sqrt(p)
+    clicky.push(e > 0 && peak[w]! >= CLICK_FLOOR && (q * samples) / (e * e) >= CLICK_KURTOSIS)
+  }
+  // the sum of energy and frames over windows [a, b), clipped to the track
+  const sum = (a: number, b: number) => {
+    let e = 0,
+      f = 0
+    for (let i = Math.max(0, a); i < Math.min(n, b); i++) {
+      e += energy[i]!
+      f += framesOf(i)
+    }
+    return dbPower(e, f * count)
+  }
+  // cut before each window that starts a stretch; `level` marks a cut by level alone
+  const cuts: { at: number; level: boolean }[] = []
+  let runEnergy = 0,
+    runCount = 0
+  const smooth = (i: number) => {
+    let e = 0,
+      f = 0
+    for (let j = Math.max(0, i - SMOOTH); j <= Math.min(n - 1, i + SMOOTH); j++) {
+      e += energy[j]!
+      f += framesOf(j)
+    }
+    return e / (f * count)
+  }
+  for (let i = 0; i < n; i++) {
+    const s = smooth(i)
+    const level = runCount > 0 && Math.abs(dbPower(s, 1) - dbPower(runEnergy, runCount)) > JOIN_DB
+    if (i > 0 && (clicky[i] !== clicky[i - 1] || level)) {
+      cuts.push({ at: i, level: clicky[i] === clicky[i - 1] })
+      runEnergy = 0
+      runCount = 0
+    }
+    runEnergy += s
+    runCount++
+  }
+  // a level cut moves to the sharpest step within SNAP windows, between its neighbours
+  for (let k = 0; k < cuts.length; k++) {
+    const cut = cuts[k]!
+    if (!cut.level) continue
+    const lo = Math.max((cuts[k - 1]?.at ?? 0) + 1, cut.at - SNAP)
+    const hi = Math.min((cuts[k + 1]?.at ?? n) - 1, cut.at + SNAP)
+    let best = cut.at,
+      step = -1
+    for (let i = lo; i <= hi; i++) {
+      const d = Math.abs(sum(i - SNAP, i) - sum(i, i + SNAP))
+      if (d > step) {
+        step = d
+        best = i
+      }
+    }
+    cut.at = best
+  }
+  const list: Stretch[] = []
+  const bounds = [0, ...cuts.map((c) => c.at), n]
+  for (let k = 0; k + 1 < bounds.length; k++) {
+    const s: Stretch = {
+      from: bounds[k]!,
+      to: bounds[k + 1]!,
+      energy: 0,
+      frames: 0,
+      peak: 0,
+      clicky: 0,
+    }
+    if (s.to <= s.from) continue
+    for (let i = s.from; i < s.to; i++) {
+      s.energy += energy[i]!
+      s.frames += framesOf(i)
+      s.peak = Math.max(s.peak, peak[i]!)
+      if (clicky[i]) s.clicky += framesOf(i)
+    }
+    list.push(s)
   }
   const shortest = SHORTEST * rate
   const cost = (a: Stretch, b: Stretch) =>
     (Math.abs(levelOf(a, count) - levelOf(b, count)) + (isClicky(a) === isClicky(b) ? 0 : 20)) *
-    Math.min(a.to - a.from, b.to - b.from)
+    Math.min(a.frames, b.frames)
   for (;;) {
     const many = list.length > SECTIONS
     let best = -1,
@@ -128,7 +204,8 @@ function sections(channels: Channels, rate: number): AudioSection[] {
     for (let i = 0; i + 1 < list.length; i++) {
       const a = list[i]!,
         b = list[i + 1]!
-      if (!many && a.to - a.from >= shortest && b.to - b.from >= shortest) continue
+      if (!many && (isClicky(a) !== isClicky(b) || (a.frames >= shortest && b.frames >= shortest)))
+        continue
       const c = cost(a, b)
       if (c < bestCost) {
         bestCost = c
@@ -142,13 +219,14 @@ function sections(channels: Channels, rate: number): AudioSection[] {
       from: a.from,
       to: b.to,
       energy: a.energy + b.energy,
+      frames: a.frames + b.frames,
       peak: Math.max(a.peak, b.peak),
       clicky: a.clicky + b.clicky,
     })
   }
   return list.map((x) => ({
-    from: round(x.from / rate),
-    to: round(x.to / rate),
+    from: round((x.from * window) / rate),
+    to: round(Math.min(length, x.to * window) / rate),
     rmsDb: x.energy > 0 ? round(levelOf(x, count), 1) : null,
     peakDb: dbOf(x.peak),
     ...(isClicky(x) ? { clicks: true as const } : {}),

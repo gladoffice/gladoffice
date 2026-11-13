@@ -47,7 +47,9 @@
               <div class="pe-sc-row" data-pe-key-row={row.id}>
                 <dt>{label(row)}</dt>
                 <dd>
-                  {#each shownKeys(row, mac) as keys, i (i)}<kbd>{keys}</kbd>{/each}
+                  {#if row.showText}<kbd>{t(row.showText)}</kbd>{:else}
+                    {#each shownKeys(row, mac) as keys, i (i)}<kbd>{keys}</kbd>{/each}
+                  {/if}
                 </dd>
               </div>
             {/each}
@@ -123,15 +125,22 @@
     gap: 4px;
     margin: 0;
   }
+  /* a long name wraps in its own column; the keys stay beside its first line */
   .pe-sc-row {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex-wrap: nowrap;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 2px 12px;
   }
   dt {
+    flex: 1;
     min-width: 0;
+  }
+  dd {
+    flex: none;
+    max-width: 60%;
+    justify-content: flex-end;
   }
   dd {
     display: flex;

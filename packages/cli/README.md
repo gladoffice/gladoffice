@@ -225,11 +225,13 @@ copy of the document (atomic):
 | `removePage`    | `page`                                                                                                                                |
 | `fillFields`    | `values: { Field: value }`, `page?` (fills `{{Field}}` placeholders)                                                                  |
 
-These are the most used of the 47 design ops, in 8 groups (elements, arrange, format,
+These are the most used of the 48 design ops, in 8 groups (elements, arrange, format,
 tables, animation, pages, document, content); `gladoffice guide design` lists them all
 with their fields.
 
-`page` is a 0-based index or a page id. `design check` runs
+`page` is a 0-based index or a page id; an op given an element `id` and a `page` the element
+is not on is refused with the element's look-alikes on that page, and `addPage` with
+`duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `design check` runs
 `validateDocument` from `packages/templates/scripts/validate-core.mjs`, the
 validator the template library runs in CI (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the

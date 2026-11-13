@@ -465,7 +465,11 @@ cut short before its first version is checked`). A full build is judged by what 
   `apply_template`, `create_*`, `deck_build`), or edits whose results created at least 8
   elements or slides in all (`"created"` in the results of design or slides ops), so a
   page built with `design_apply` counts too (`a page built with design ops counts as the
-first full build`).
+first full build`). A document built page by page is still building while it has an
+  empty page (no elements but blank placeholders): the design surface's edit results list
+  them (`emptyPages`, one-based), and until an edit result lists none, each edit starts
+  the count again under the build limits (`a deck with empty pages left is still
+building`); a whole-document write ends the building as before.
   A review round's message (Style and self-review in the dock) is not a new user message:
   it starts the count again in build mode (`a review round restarts the count in build mode`).
   When the budget has fired on a run that changed the document and Review before finishing
@@ -1259,9 +1263,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
     `--host` with another address (`0.0.0.0`, a LAN address) needs `--token`
     (`refuses to listen beyond loopback without a token`; security review 2026-11-13).
 - **Added:**
-  - `design read|apply|check|create` for `.glad`. 47 ops in 8 groups (`guide design`
+  - `design read|apply|check|create` for `.glad`. 48 ops in 8 groups (`guide design`
     lists them), among them `addElement`, `updateElement`, `removeElement`, `setText`,
-    `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage` and `fillFields`. `check` is `validateDocument` from
+    `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`, `resizeDocument` and `fillFields`
+    (agent-editors.md, Design and Slides: an op with an element id and a page it is not on is refused). `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.
     `create` takes a template (library id in a checkout, or a template file) or
     `--blank WxH`.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The History panel under Layers (docs/spec/picture-editor.md, History panel and Acceptance).
+import panel from '../src/HistoryPanel.svelte?raw'
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
@@ -59,5 +60,14 @@ describe('history panel', () => {
     await waitFor(() => expect(state()).toEqual(['Open', 'Brush*', 'Fill-', 'Curves-']))
     paint('curves', 40)
     await waitFor(() => expect(state()).toEqual(['Open', 'Brush', 'Curves*']))
+  })
+})
+
+describe('history rows', () => {
+  it('history rows are left-aligned, above the editor\'s centred buttons', () => {
+    // the editor centres its buttons with `.pe-root :where(…) button`; the row rule must be
+    // more specific than that (an attribute on top of the scoped class)
+    const rule = /\.pe-history button\[data-pe-history-step\] \{([^}]*)\}/.exec(panel)
+    expect(rule?.[1]).toMatch(/justify-content: flex-start/)
   })
 })

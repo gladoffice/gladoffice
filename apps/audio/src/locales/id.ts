@@ -74,4 +74,10 @@ export default {
   noMicrophone: 'Mikrofon tidak tersedia.',
   aiEdited: 'Audio diedit (operasi: {count})',
   aiEditRejected: 'Pengeditan audio ditolak',
+  transport: 'Pemutaran',
+  microphoneBlocked:
+    'Browser memblokir mikrofon. Izinkan mikrofon untuk situs ini di bilah alamat, lalu tekan Rekam lagi.',
+  savedAsWav:
+    'Browser ini tidak dapat menyimpan file {format}; audio akan disimpan sebagai {name}.',
+  damaged: '{name} kosong atau rusak.',
 } satisfies Record<keyof typeof en, string>

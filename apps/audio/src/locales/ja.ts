@@ -74,4 +74,10 @@ export default {
   noMicrophone: 'マイクを利用できません。',
   aiEdited: '音声を編集しました（操作：{count}件）',
   aiEditRejected: '音声の編集が拒否されました',
+  transport: '再生',
+  microphoneBlocked:
+    'ブラウザーによってマイクがブロックされました。アドレスバーでこのサイトのマイクを許可してから、もう一度「録音」を押してください。',
+  savedAsWav:
+    'このブラウザーでは{format}ファイルを保存できないため、音声は{name}として保存されます。',
+  damaged: '{name}は空か、破損しています。',
 } satisfies Record<keyof typeof en, string>

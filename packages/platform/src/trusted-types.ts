@@ -76,3 +76,23 @@ export function trustedScriptUrl(url: string | URL): string {
   const current = htmlPolicy()
   return current ? (current.createScriptURL(value) as string) : checkScriptUrl(value)
 }
+
+let defaultInstalled = false
+
+/**
+ * The narrow `default` policy (architecture.md, Trusted Types step 4): the browser calls it
+ * for a script URL handed to a sink as a plain string, which is what Vite's bundled
+ * `new Worker(new URL(…, import.meta.url))` and the libraries' workers do. It lets through
+ * only the page's own origin and its `blob:` URLs, as `worker-src` does. It has no
+ * `createHTML` and no `createScript`: every HTML sink still needs a named policy and no
+ * script text is ever made trusted. Called first by each page entry, once per document.
+ */
+export function installDefaultPolicy(): void {
+  if (defaultInstalled) return
+  defaultInstalled = true
+  const factory = (globalThis as { trustedTypes?: PolicyFactory }).trustedTypes
+  if (typeof factory?.createPolicy !== 'function') return
+  ;(factory.createPolicy as (name: string, rules: object) => unknown)('default', {
+    createScriptURL: checkScriptUrl,
+  })
+}

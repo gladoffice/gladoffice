@@ -83,7 +83,7 @@ export function tiffAt(bytes: Uint8Array, base: number): { tiff: Tiff; first: nu
 
 /** directories a TIFF may have in all (pages, sub-IFDs, EXIF and GPS), and pixels a page */
 const MAX_IFDS = 64
-export const MAX_TIFF_PIXELS = 150_000_000
+const MAX_TIFF_PIXELS = 150_000_000
 const MAX_TIFF_SIDE = 16384
 /** the tags whose values point at more directories (UTIF.js follows them all) */
 const SUB_IFDS = new Set([330, 34665, 34853, 61440])

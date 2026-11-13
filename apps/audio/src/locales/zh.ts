@@ -74,4 +74,9 @@ export default {
   noMicrophone: '麦克风不可用。',
   aiEdited: '已编辑声音（操作数：{count}）',
   aiEditRejected: '声音编辑已被拒绝',
+  transport: '播放',
+  microphoneBlocked:
+    '浏览器已阻止使用麦克风。请在地址栏中为此网站允许使用麦克风，然后再次点击“录音”。',
+  savedAsWav: '此浏览器无法保存{format}文件，声音将保存为{name}。',
+  damaged: '{name}为空或已损坏。',
 } satisfies Record<keyof typeof en, string>

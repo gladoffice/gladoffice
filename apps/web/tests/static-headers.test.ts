@@ -56,7 +56,7 @@ describe('shipped static headers', () => {
       const headers = headersForPath(rules, path)
       const report = headers['Content-Security-Policy-Report-Only']!
       expect(report, path).toBe(
-        "require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard",
+        "require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default",
       )
       // no endpoint in production: the violations show in the console
       expect(report).not.toMatch(/report-(uri|to)/)
@@ -65,6 +65,24 @@ describe('shipped static headers', () => {
     // the frames with their own policy take no part
     for (const path of ['/web-present.html', '/web-present', '/embed-frame.html'])
       expect(headersForPath(rules, path)['Content-Security-Policy-Report-Only']).toBeUndefined()
+  })
+  it('each page entry installs the default Trusted Types policy before anything else runs', () => {
+    // a worker started by an earlier import would meet no default policy (architecture.md,
+    // Trusted Types step 4)
+    // and a worker that starts workers of its own (the PDF office converter: OCR, raster)
+    for (const entry of [
+      'src/main.ts',
+      'src/editor-runtime.ts',
+      'src/html2docx-host.ts',
+      '../pdf/src/engine/convert/office.worker.ts',
+    ]) {
+      const first = /^import\s+['"]([^'"]+)['"]/m.exec(
+        readFileSync(resolve(entry), 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/^\/\/.*$/gm, ''),
+      )?.[1]
+      expect(first, entry).toBe('@gladoffice/platform/trusted-types-default')
+    }
   })
   it('allows no form submissions from any page', () => {
     for (const path of ['/', '/index.html', '/editor.html'])
