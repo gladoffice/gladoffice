@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'الميكروفون غير متاح.',
   aiEdited: 'تم تعديل الصوت ({count} عمليات)',
   aiEditRejected: 'تم رفض تعديل الصوت',
+  saving: 'جارٍ الحفظ…',
   transport: 'التشغيل',
   microphoneBlocked:
     'حظر المتصفح الميكروفون. اسمح به لهذا الموقع في شريط العنوان، ثم اضغط على «تسجيل» مرة أخرى.',

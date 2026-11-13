@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'Mikrofon jest niedostępny.',
   aiEdited: 'Edytowano dźwięk (operacji: {count})',
   aiEditRejected: 'Odrzucono edycję dźwięku',
+  saving: 'Zapisywanie…',
   transport: 'Odtwarzanie',
   microphoneBlocked:
     'Przeglądarka zablokowała mikrofon. Zezwól na niego dla tej witryny na pasku adresu, a następnie ponownie naciśnij Nagrywaj.',

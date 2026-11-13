@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'Mikrofon tidak tersedia.',
   aiEdited: 'Audio disunting (operasi: {count})',
   aiEditRejected: 'Suntingan audio ditolak',
+  saving: 'Menyimpan…',
   transport: 'Main balik',
   microphoneBlocked:
     'Pelayar telah menyekat mikrofon. Benarkan mikrofon untuk laman web ini dalam bar alamat, kemudian tekan Rakam sekali lagi.',
