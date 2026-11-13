@@ -2955,8 +2955,8 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   hyphen keeps its hyphen (and a held one its `extend`) when it is left with ↓ / ↑, Tab,
   Shift+Tab, Shift+Space, Enter or Escape. Space,
   hyphen or underscore at the very start of an empty field only moves on (a hyphen or
-  underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, an
-  underscore sets its `extend`; "previous" is the nearest earlier sung note with a
+  underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, so a word's
+  last syllable (`end`) becomes `middle` again, an underscore sets its `extend`; "previous" is the nearest earlier sung note with a
   syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
   in its first bar, stays on that note. Text longer than 40 characters is cut to 40 (the
   model's limit).
@@ -2983,7 +2983,8 @@ the drawn staff reports (`DrawnStaff.lyrics`).
 
 Tests (`apps/music/tests/lyrics.test.ts`): `music lyrics entry: space ends a word and
 moves to the next sung note, skipping rests, grace notes and tied notes`, `music lyrics
-entry: hyphens make begin, middle and end syllables`, `music lyrics entry: underscore
+entry: hyphens make begin, middle and end syllables`, `music lyrics a hyphen on an empty
+field after a word's last syllable makes it middle`, `music lyrics entry: underscore
 holds the syllable over the next note`, `music lyrics entry: tab goes to the next bar's
 first sung note, shift+tab to the previous bar's`, `music lyrics entry: an empty field
 removes the syllable and an unchanged one writes nothing`, `music lyrics entry: a pasted

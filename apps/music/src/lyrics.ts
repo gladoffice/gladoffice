@@ -248,9 +248,14 @@ export function endLyric(
     next = { text: word, ...(syllabic ? { syllabic } : {}), ...(extend ? { extend } : {}) }
   } else if ((end === 'hyphen' || end === 'underscore') && before && previous) {
     // an empty field: the sign marks the syllable before
+    // a hyphen reopens a word's last syllable as a middle, else starts a word there
+    const reopen = () =>
+      open(syllableBefore(doc, track, sung, sung.indexOf(before), verse).previous)
+        ? ('middle' as const)
+        : ('begin' as const)
     const marked =
       end === 'hyphen'
-        ? { ...previous, syllabic: open(previous) ? previous.syllabic : ('begin' as const) }
+        ? { ...previous, syllabic: open(previous) ? previous.syllabic : reopen() }
         : { ...previous, extend: true as const }
     if (!same(previous, marked)) ops.push(lyricOp(track, before, verse, marked))
   }

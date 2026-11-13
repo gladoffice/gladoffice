@@ -114,6 +114,23 @@ describe('lyrics entry', () => {
     expect(lyric(doc, 2, 3)).toBeUndefined()
   })
 
+  it("music lyrics a hyphen on an empty field after a word's last syllable makes it middle", () => {
+    let doc = score()
+    let step = endLyric(doc, 'melody', field(1, 1), 'hel', 'hyphen')
+    doc = run(doc, step.ops)
+    step = endLyric(doc, 'melody', step.next!, 'lo', 'space')
+    doc = run(doc, step.ops)
+    expect(lyric(doc, 1, 4)).toEqual({ text: 'lo', syllabic: 'end' })
+    // the word goes on: a hyphen on the empty field after it reopens "lo" as a middle
+    step = endLyric(doc, 'melody', step.next!, '', 'hyphen')
+    doc = run(doc, step.ops)
+    expect(lyric(doc, 1, 1)).toEqual({ text: 'hel', syllabic: 'begin' })
+    expect(lyric(doc, 1, 4)).toEqual({ text: 'lo', syllabic: 'middle' })
+    step = endLyric(doc, 'melody', step.next!, 'world', 'space')
+    doc = run(doc, step.ops)
+    expect(lyric(doc, 2, 2)).toEqual({ text: 'world', syllabic: 'end' })
+  })
+
   it('music lyrics entry: underscore holds the syllable over the next note', () => {
     let doc = score()
     expect(lyricKey({ key: '_', shiftKey: true })).toBe('underscore')
