@@ -25,7 +25,7 @@ vi.mock('@gladoffice/music-library/view', () => ({
   },
 }))
 const render = vi.hoisted(() =>
-  vi.fn(async () => ({
+  vi.fn(async (_doc: unknown, _progress?: (done: number) => void) => ({
     left: new Float32Array(240).fill(1),
     right: new Float32Array(240).fill(1),
     sampleRate: 4,
@@ -131,7 +131,7 @@ it('rendering library music shows its progress as a percentage', async () => {
   let finish: () => void = () => {}
   render.mockImplementationOnce(
     (_doc: unknown, progress?: (done: number) => void) =>
-      new Promise((resolve) => {
+      new Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }>((resolve) => {
         report = progress!
         finish = () =>
           resolve({
@@ -139,7 +139,7 @@ it('rendering library music shows its progress as a percentage', async () => {
             right: new Float32Array(240).fill(1),
             sampleRate: 4,
           })
-      }) as never,
+      }),
   )
   dialogOn({ piece: 'canon', name: 'Canon in D', trim: TRIM })
   const status = () => document.querySelector('[data-music-progress]')

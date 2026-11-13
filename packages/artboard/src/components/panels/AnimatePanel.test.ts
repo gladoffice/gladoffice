@@ -347,6 +347,8 @@ function videoWithText(advanceAfter?: number) {
   editor.select([])
   overlays.toast = null
 }
+/** the toast now (a function, so a reset to null does not narrow it for the compiler) */
+const toastNow = () => overlays.toast
 const button = (name: string) =>
   [...document.querySelectorAll<HTMLButtonElement>('button')].find(
     (b) => b.textContent?.trim() === name,
@@ -359,7 +361,7 @@ it("auto-animate in a video says the scene's new length", async () => {
   await fireEvent.click(button('Auto-animate this scene'))
   const length = editor.page.advanceAfter!
   expect(length).not.toBe(5000)
-  expect(overlays.toast?.message).toBe(
+  expect(toastNow()?.message).toBe(
     `Scene length is now ${new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(length / 1000)} s`,
   )
   // all scenes: the video's new length
@@ -367,7 +369,7 @@ it("auto-animate in a video says the scene's new length", async () => {
   overlays.toast = null
   await fireEvent.click(button('Auto-animate all scenes'))
   const total = (editor.doc.pages[0]!.advanceAfter! + 4000) / 1000
-  expect(overlays.toast?.message).toBe(
+  expect(toastNow()?.message).toBe(
     `Video length is now ${new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format(total)} s`,
   )
   pane.unmount()
@@ -381,7 +383,7 @@ it('auto-animate that keeps the length says nothing', async () => {
   await fireEvent.click(button('Auto-animate this scene'))
   expect(editor.page.advanceAfter).toBe(6000)
   expect(editor.page.transition).toBeDefined()
-  expect(overlays.toast).toBeNull()
+  expect(toastNow()).toBeNull()
   pane.unmount()
   // a deck has no length to change
   const deck = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
@@ -391,6 +393,6 @@ it('auto-animate that keeps the length says nothing', async () => {
   const again = render(AnimatePanel)
   await settled()
   await fireEvent.click(button('Auto-animate this page'))
-  expect(overlays.toast).toBeNull()
+  expect(toastNow()).toBeNull()
   again.unmount()
 })
