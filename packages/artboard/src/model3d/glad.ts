@@ -29,10 +29,36 @@ export function clampCamera(c: Model3dCamera): Model3dCamera {
   }
 }
 
+/**
+ * Whether a GLB data URL's glTF JSON names a buffer or picture by an address (anything
+ * but a `data:` URL): three.js would fetch it wherever the model shows, an exported
+ * website included. Reads only the JSON chunk at the start of the GLB.
+ */
+export function glbLoadsOutside(src: string): boolean {
+  const b64 = src.slice(src.indexOf(',') + 1)
+  try {
+    const head = Uint8Array.from(atob(b64.slice(0, 28)), (c) => c.charCodeAt(0))
+    const length = new DataView(head.buffer).getUint32(12, true)
+    const json = Uint8Array.from(atob(b64.slice(0, Math.ceil((20 + length) / 3) * 4)), (c) =>
+      c.charCodeAt(0),
+    ).subarray(20, 20 + length)
+    const gltf = JSON.parse(new TextDecoder().decode(json)) as {
+      buffers?: { uri?: unknown }[]
+      images?: { uri?: unknown }[]
+    }
+    return [...(gltf.buffers ?? []), ...(gltf.images ?? [])].some(
+      (x) => x?.uri !== undefined && !(typeof x.uri === 'string' && /^data:/i.test(x.uri)),
+    )
+  } catch {
+    // not a GLB JSON chunk: nothing here names an address, and the model fails to load
+    return false
+  }
+}
+
 /** why a 3D model cannot be read, or null when it can */
 export function model3dProblem(e: Record<string, unknown>): string | null {
-  if (typeof e.src !== 'string' || !GLB_DATA_URL.test(e.src))
-    return 'holds no GLB; a design file carries its own 3D models and never loads a remote address'
+  if (typeof e.src !== 'string' || !GLB_DATA_URL.test(e.src) || glbLoadsOutside(e.src))
+    return 'holds no GLB, or one that names a file outside it; a design file carries its own 3D models and never loads a remote address'
   const c = e.camera as Record<string, unknown> | null
   if (
     !c ||

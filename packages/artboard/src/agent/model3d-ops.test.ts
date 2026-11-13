@@ -17,13 +17,14 @@ import {
 import { createArtboardAgentSurface } from './surface'
 
 /** a GLB whose JSON names a 2 m cube at x = 3 */
-function glb(): string {
+function glb(extra: Record<string, unknown> = {}): string {
   let text = JSON.stringify({
     asset: { version: '2.0' },
     scenes: [{ nodes: [0] }],
     nodes: [{ translation: [3, 0, 0], mesh: 0 }],
     meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
     accessors: [{ min: [-1, -1, -1], max: [1, 1, 1], count: 8, type: 'VEC3', componentType: 5126 }],
+    ...extra,
   })
   while (text.length % 4) text += ' '
   const body = new TextEncoder().encode(text)
@@ -155,7 +156,12 @@ describe('3D model ops', () => {
   })
 
   it('addModel3d refuses a src that is not a GLB', () => {
-    for (const src of ['https://example.com/a.glb', 'data:model/gltf-binary;base64,AAAA']) {
+    for (const src of [
+      'https://example.com/a.glb',
+      'data:model/gltf-binary;base64,AAAA',
+      // a GLB that would fetch a picture from outside it (security review 2026-11-13)
+      glb({ images: [{ uri: 'https://evil.example/t.png' }] }),
+    ]) {
       const result = applyDesignOps(deck(), [{ op: 'addModel3d', page: 0, src }])
       expect('failure' in result && result.failure.error).toMatch(/^src: not a GLB/)
     }
