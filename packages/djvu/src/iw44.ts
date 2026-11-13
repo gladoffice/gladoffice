@@ -324,7 +324,8 @@ export class Iw44Decoder {
     const bw = this.blocksWide
     const stride = bw * 32
     const rows = this.blocksHigh * 32
-    const plane = new Int32Array(stride * rows)
+    // One more row, all zeros: the columns' transform reads it for a missing neighbour.
+    const plane = new Int32Array(stride * (rows + 1))
     for (let by = 0; by < this.blocksHigh; by++)
       for (let bx = 0; bx < bw; bx++) {
         const base = (by * bw + bx) * 1024
@@ -347,8 +348,8 @@ export class Iw44Decoder {
       // Columns, then rows, over the samples whose indices are multiples of s.
       const kmaxRow = Math.floor((h - 1) / s)
       const kmaxCol = Math.floor((w - 1) / s)
-      for (let x = 0; x < w; x += s) lift(plane, x, s * stride, kmaxRow, true)
-      for (let y = 0; y < h; y += s) lift(plane, y * stride, s, kmaxCol, false)
+      liftColumns(plane, stride, rows * stride, w, s, kmaxRow)
+      for (let y = 0; y < h; y += s) lift(plane, y * stride, s, kmaxCol)
     }
     const ow = Math.ceil(w / sub)
     const oh = Math.ceil(h / sub)
@@ -362,8 +363,50 @@ export class Iw44Decoder {
 /** Scratch line for the transform: the samples of one row or column with 3 zeros each side. */
 let line = new Int32Array(64)
 
-/** One inverse lifting step on the samples p[start + k * step], k = 0..kmax (section 10.6.4). */
-function lift(p: Int32Array, start: number, step: number, kmax: number, vertical: boolean): void {
+/**
+ * The inverse transform of every column at scale s (section 10.6.4), a whole row of samples at
+ * a time so the plane is read in order: rows k * s for k = 0..kmax, columns 0, s, 2s, ... below
+ * w. `zero` is the offset of a row of zeros, read for a neighbour past either end.
+ */
+function liftColumns(
+  p: Int32Array,
+  stride: number,
+  zero: number,
+  w: number,
+  s: number,
+  kmax: number,
+): void {
+  if (kmax < 1) return
+  const row = (k: number) => (k < 0 || k > kmax ? zero : k * s * stride)
+  // Lifting of the even rows; missing neighbours count as 0.
+  for (let k = 0; k <= kmax; k += 2) {
+    const o = row(k)
+    const a = row(k - 1)
+    const b = row(k + 1)
+    const c = row(k - 3)
+    const d = row(k + 3)
+    for (let x = 0; x < w; x += s)
+      p[o + x] = p[o + x]! - ((9 * (p[a + x]! + p[b + x]!) - (p[c + x]! + p[d + x]!) + 16) >> 5)
+  }
+  // Prediction of the odd rows.
+  for (let k = 1; k <= kmax; k += 2) {
+    const o = row(k)
+    const a = row(k - 1)
+    if (k - 3 >= 0 && k + 3 <= kmax) {
+      const b = row(k + 1)
+      const c = row(k - 3)
+      const d = row(k + 3)
+      for (let x = 0; x < w; x += s)
+        p[o + x] = p[o + x]! + ((9 * (p[a + x]! + p[b + x]!) - (p[c + x]! + p[d + x]!) + 8) >> 4)
+    } else if (k + 1 <= kmax) {
+      const b = row(k + 1)
+      for (let x = 0; x < w; x += s) p[o + x] = p[o + x]! + ((p[a + x]! + p[b + x]! + 1) >> 1)
+    } else for (let x = 0; x < w; x += s) p[o + x] = p[o + x]! + p[a + x]!
+  }
+}
+
+/** One inverse lifting step on the row samples p[start + k * step], k = 0..kmax (section 10.6.4). */
+function lift(p: Int32Array, start: number, step: number, kmax: number): void {
   if (kmax < 1) return
   if (line.length < kmax + 8) line = new Int32Array((kmax + 8) * 2)
   const c = line
@@ -373,7 +416,7 @@ function lift(p: Int32Array, start: number, step: number, kmax: number, vertical
   // As built (found by experiment against DjVuLibre's decoder): along a row of 4 to 7 samples
   // (kmax 3 to 6), the odd neighbours past the end up to c7 take the last odd sample's value;
   // columns, and longer or shorter rows, use 0.
-  if (!vertical && kmax >= 3 && kmax <= 6) {
+  if (kmax >= 3 && kmax <= 6) {
     const last = c[(kmax % 2 ? kmax : kmax - 1) + 3]!
     for (let j = kmax + 1; j <= 7; j++) c[j + 3] = last
   }

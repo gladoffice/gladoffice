@@ -666,7 +666,12 @@ DjVu.js) and the rule is no new WASM.
   `jpegs(i)` hands out BGjp/FGjp bytes and `openDjvu(bytes, { decodeJpeg })` takes a
   synchronous decoder for them (without one the layer is left out). Errors: `DjvuFormatError`
   (not DjVu), `DjvuIndirectError` (pages in other files), `DjvuPageError` (one page).
-  MMR masks (`Smmr`) are not decoded.
+  MMR masks (`Smmr`) are not decoded. Opening reads the directory and, per page, only its
+  `INFO` chunk; a page's chunks are decoded when it is drawn, and a shared dictionary once per
+  document (2026-11-13, measured on a 62-page colour book of 2.9 MB in Bun on a loaded machine:
+  opening 2–3 ms, its first page 480 ms before and 300 ms after the columns' inverse transform
+  ran row by row and the background's scaling blended each pair of rows once; the 17 s the
+  sample check timed in the browser are not decoding).
 - **XPS** (`packages/viewer-paged/src/xps/`, our own reader on `fflate`): the OPC package
   (`_rels`, `FixedDocumentSequence`, `FixedDocument`, `FixedPage`; interleaved `[n].piece`
   parts joined), each page drawn as inline SVG built with DOM calls from the page's markup:
@@ -723,7 +728,7 @@ a shared dictionary`, `an IW44 picture decodes within one level of the reference
 channel`, `an IW44 picture whose size is not a multiple of 32 matches the reference up to its
 edges`, `an IW44 picture with half-resolution chroma matches the reference`, `a compound page composes mask, foreground and background`, `a bundled
 document lists its pages and reads each`, `a standalone IW44 picture file opens as one
-page`, `an indirect document says its pages are in
+page`, `opening a many-page bundled document decodes no page data`, `an indirect document says its pages are in
 other files`, `hidden text reads per page`, `a damaged chunk fails that page, not the
 document`. Fixtures are tiny files we made ourselves with DjVuLibre's encoders from our
   own pictures (a build tool, not shipped; `ASSET-MODIFICATIONS.md`), with reference

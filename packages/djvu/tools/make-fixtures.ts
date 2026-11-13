@@ -302,6 +302,17 @@ keep('dict.djvu')
 keep('dict-1.ref.pbm', 'dict-1.pbm')
 keep('dict-2.ref.pbm', 'dict-2.pbm')
 
+// A many-page bundle: 24 pages, the compound page and the two shared-dictionary pages in turn
+// (for the test that opening reads no page data and decodes the shared dictionary once).
+const many: string[] = []
+for (let i = 0; i < 24; i++) {
+  const name = `m${String(i + 1).padStart(2, '0')}.djvu`
+  copyFileSync(w(['compound.djvu', 'd1.djvu', 'd2.djvu'][i % 3]!), w(name))
+  many.push(name)
+}
+tool('djvm', ['-c', w('many.djvu'), ...many])
+keep('many.djvu')
+
 function trimmed(bm: Bitmap): Bitmap {
   let x0 = bm.width
   let x1 = -1

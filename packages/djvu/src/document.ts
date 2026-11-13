@@ -401,24 +401,24 @@ function sampleLayer(layer: Rgba, W: number, H: number, s: number, out: Uint8Arr
     cx1[x] = Math.min(lw - 1, x0 + 1) * 4
     cwx[x] = Math.round((fx - x0) * 256)
   }
+  // Each output row: the two layer rows blended once (exact integers), then each pixel
+  // blends two of those columns; the same sums as blending four pixels per pixel.
+  const blended = new Int32Array(lw * 4)
   for (let y = 0; y < oh; y++) {
     const fy = Math.min(lh - 1, Math.max(0, ((y + 0.5) * s - padOut + padLayer) / r - 0.5))
     const y0 = Math.floor(fy)
     const r0 = y0 * lw * 4
     const r1 = Math.min(lh - 1, y0 + 1) * lw * 4
     const wy = Math.round((fy - y0) * 256)
+    for (let i = 0; i < lw * 4; i++) blended[i] = src[r0 + i]! * (256 - wy) + src[r1 + i]! * wy
     let o = y * ow * 4
     for (let x = 0; x < ow; x++, o += 4) {
       const wx = cwx[x]!
-      const a = r0 + cx0[x]!
-      const b = r0 + cx1[x]!
-      const c = r1 + cx0[x]!
-      const d = r1 + cx1[x]!
-      for (let ch = 0; ch < 3; ch++) {
-        const top = src[a + ch]! * (256 - wx) + src[b + ch]! * wx
-        const bot = src[c + ch]! * (256 - wx) + src[d + ch]! * wx
-        out[o + ch] = (top * (256 - wy) + bot * wy + 32768) >> 16
-      }
+      const a = cx0[x]!
+      const b = cx1[x]!
+      out[o] = (blended[a]! * (256 - wx) + blended[b]! * wx + 32768) >> 16
+      out[o + 1] = (blended[a + 1]! * (256 - wx) + blended[b + 1]! * wx + 32768) >> 16
+      out[o + 2] = (blended[a + 2]! * (256 - wx) + blended[b + 2]! * wx + 32768) >> 16
     }
   }
 }
