@@ -178,6 +178,7 @@ export default {
   editorLoadFailed:
     'Impossibile caricare l’editor. Controlla la connessione e riprova. Un editor deve essere caricato una volta online prima di poter essere aperto offline.',
   couldNotOpenTitle: 'Impossibile aprire {name}',
+  browserCannotOpenTitle: 'Questo browser non può aprire {name}',
   tryAgain: 'Riprova',
   copyErrorDetails: 'Copia dettagli dell’errore',
   errorReportWhere: 'Invia i dettagli copiati a',
@@ -197,6 +198,8 @@ export default {
     'Il ripristino locale di «{name}» non è riuscito: {error}. Salva una copia per conservare il lavoro.',
   downloadStartedFor:
     'Download di «{name}» avviato. Controlla i download del browser per conservare il file.',
+  pickerFailedDownload:
+    'La finestra di salvataggio del browser non si è aperta, quindi «{name}» viene scaricato al suo posto. Controlla i download del browser.',
   savedName: '«{name}» salvato.',
   downloadedButNoRecovery:
     'Il download è iniziato, ma non è stato possibile aggiornare la copia di ripristino del browser: {error}',

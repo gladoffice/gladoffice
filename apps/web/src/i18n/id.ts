@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'Editor tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi. Editor harus dimuat sekali saat online sebelum dapat dibuka secara offline.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
+  browserCannotOpenTitle: 'Browser ini tidak dapat membuka {name}',
   tryAgain: 'Coba lagi',
   copyErrorDetails: 'Salin detail kesalahan',
   errorReportWhere: 'Kirim detail yang disalin ke',
@@ -195,6 +196,8 @@ export default {
     'Pemulihan lokal untuk “{name}” gagal: {error}. Simpan salinan untuk menjaga pekerjaan Anda.',
   downloadStartedFor:
     'Unduhan “{name}” dimulai. Periksa unduhan browser Anda untuk menyimpan file.',
+  pickerFailedDownload:
+    'Dialog simpan browser tidak terbuka, jadi “{name}” diunduh sebagai gantinya. Periksa unduhan browser Anda.',
   savedName: '“{name}” disimpan.',
   downloadedButNoRecovery:
     'Unduhan dimulai, tetapi salinan pemulihan di browser tidak dapat diperbarui: {error}',

@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
+  browserCannotOpenTitle: 'Pelayar ini tidak dapat membuka {name}',
   tryAgain: 'Cuba lagi',
   copyErrorDetails: 'Salin butiran ralat',
   errorReportWhere: 'Hantar butiran yang disalin ke',
@@ -197,6 +198,8 @@ export default {
     'Pemulihan setempat untuk “{name}” gagal: {error}. Simpan salinan untuk mengekalkan kerja anda.',
   downloadStartedFor:
     'Muat turun “{name}” telah bermula. Semak muat turun pelayar anda untuk menyimpan fail.',
+  pickerFailedDownload:
+    'Dialog simpan pelayar tidak dibuka, jadi “{name}” dimuat turun sebagai gantinya. Semak muat turun pelayar anda.',
   savedName: '“{name}” disimpan.',
   downloadedButNoRecovery:
     'Muat turun telah bermula, tetapi salinan pemulihan pelayar tidak dapat dikemas kini: {error}',

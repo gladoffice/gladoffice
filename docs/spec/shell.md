@@ -1657,6 +1657,16 @@ document from the template`, `an unknown template opens Home with a notice`, `/n
   `EditorContext.onOpenFailed(message)`, sent as `failed` without a request: the tab
   shows the failure panel with that message and Try again, and is no longer mounted
   (no save, capture or recovery copy; a late `mounted` does not clear the panel).
+  A known browser limit is not a fault (owner decision, 2026-11-13): an editor that
+  cannot open a file because this browser lacks what the format needs (HEIC without an
+  HEVC decoder, JPEG XL without its decoder: picture-editor.md, Formats) throws
+  `BrowserLimitError` from `@gladoffice/platform` with its message, which says what to
+  use instead; it crosses to the shell as `failed` with `limit: true`. The panel then
+  states the limit plainly in its heading ("This browser can't open {name}"), shows the
+  message, and offers neither Try again nor the bug-report links. Tests: `a known
+  browser limit shows the plain heading and no Try again or bug report`, `a page
+  editor's browser limit reaches the panel as a limit`, `a HEIC this browser cannot
+  decode fails as a browser limit`.
   Tests: `an editor that loads after the 15 s limit clears its failure panel`, `a
 capture before the editor has loaded fails as not ready, without English text`, `an
 editor whose file fails to open after mounting shows the failure panel and never
@@ -1706,6 +1716,18 @@ never shows a download bar`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
+  - A save picker that fails to open is never silent. Chrome on Linux shows its picker
+    through the desktop's file-chooser portal; when the portal is broken (a missing
+    backend, 2026-11-13), the picker rejects with the same `AbortError` as a closed
+    dialog, within milliseconds and with no dialog shown. A picker that rejects that way
+    within 500 ms of opening was not closed by the user (no one reads and closes a save
+    dialog that fast): Save, Save As and every export then download the file instead,
+    and the shell says that the browser's save dialog did not open, besides the usual
+    "Download started". A later cancel stays a cancel. Tests:
+    - `a save picker that aborts at once falls back to a download and says so`
+    - `an export whose picker aborts at once is downloaded and says so`
+    - `a picker closed after the dialog showed stays a cancel`
+    - `Save As opens the picker before any await`
   - Renaming is not converting: a picked name must keep the file's extension, in every
     editor, before anything is written. Plain text (Code & Text: UTF-8 with no NUL byte
     anywhere, or UTF-16 with a BOM) may take any name,

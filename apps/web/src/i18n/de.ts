@@ -181,6 +181,7 @@ export default {
   editorLoadFailed:
     'Der Editor konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ein Editor muss einmal online geladen worden sein, bevor er offline geöffnet werden kann.',
   couldNotOpenTitle: '{name} konnte nicht geöffnet werden',
+  browserCannotOpenTitle: '{name} lässt sich in diesem Browser nicht öffnen',
   tryAgain: 'Erneut versuchen',
   copyErrorDetails: 'Fehlerdetails kopieren',
   errorReportWhere: 'Kopierte Details senden an',
@@ -202,6 +203,8 @@ export default {
     'Lokale Wiederherstellung für „{name}“ fehlgeschlagen: {error}. Speichern Sie eine Kopie, um Ihre Arbeit zu behalten.',
   downloadStartedFor:
     'Download von „{name}“ gestartet. Prüfen Sie die Downloads Ihres Browsers, um die Datei zu behalten.',
+  pickerFailedDownload:
+    'Der Speicherdialog des Browsers konnte nicht geöffnet werden, daher wird „{name}“ stattdessen heruntergeladen. Prüfen Sie die Downloads Ihres Browsers.',
   savedName: '„{name}“ gespeichert.',
   downloadedButNoRecovery:
     'Der Download wurde gestartet, aber die Wiederherstellungskopie im Browser konnte nicht aktualisiert werden: {error}',

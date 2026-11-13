@@ -182,6 +182,7 @@ export default {
   editorLoadFailed:
     'L’éditeur n’a pas pu se charger. Vérifiez votre connexion et réessayez. Un éditeur doit avoir été chargé une fois en ligne avant de pouvoir s’ouvrir hors ligne.',
   couldNotOpenTitle: 'Impossible d’ouvrir {name}',
+  browserCannotOpenTitle: 'Ce navigateur ne peut pas ouvrir {name}',
   tryAgain: 'Réessayer',
   copyErrorDetails: 'Copier les détails de l’erreur',
   errorReportWhere: 'Envoyer les détails copiés à',
@@ -203,6 +204,8 @@ export default {
     'La récupération locale de « {name} » a échoué : {error}. Enregistrez une copie pour conserver votre travail.',
   downloadStartedFor:
     'Téléchargement de « {name} » lancé. Consultez les téléchargements de votre navigateur pour conserver le fichier.',
+  pickerFailedDownload:
+    'La boîte de dialogue d’enregistrement du navigateur ne s’est pas ouverte, donc « {name} » est téléchargé à la place. Consultez les téléchargements de votre navigateur.',
   savedName: '« {name} » enregistré.',
   downloadedButNoRecovery:
     'Le téléchargement a commencé, mais la copie de récupération du navigateur n’a pas pu être mise à jour : {error}',

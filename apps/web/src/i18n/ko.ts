@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',
+  browserCannotOpenTitle: '이 브라우저에서는 {name}을(를) 열 수 없습니다',
   tryAgain: '다시 시도',
   copyErrorDetails: '오류 세부 정보 복사',
   errorReportWhere: '복사한 세부 정보를 보낼 곳',
@@ -196,6 +197,8 @@ export default {
     '“{name}”의 로컬 복구에 실패했습니다: {error}. 작업을 보존하려면 사본을 저장하세요.',
   downloadStartedFor:
     '“{name}” 다운로드를 시작했습니다. 파일을 보관하려면 브라우저의 다운로드를 확인하세요.',
+  pickerFailedDownload:
+    '브라우저의 저장 대화상자를 열지 못해 “{name}”을(를) 대신 다운로드하고 있습니다. 브라우저의 다운로드를 확인하세요.',
   savedName: '“{name}”을(를) 저장했습니다.',
   downloadedButNoRecovery:
     '다운로드는 시작했지만 브라우저의 복구 사본을 업데이트할 수 없습니다: {error}',

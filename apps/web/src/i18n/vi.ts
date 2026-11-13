@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'Không tải được trình chỉnh sửa. Hãy kiểm tra kết nối và thử lại. Trình chỉnh sửa cần được tải trực tuyến một lần trước khi có thể mở ngoại tuyến.',
   couldNotOpenTitle: 'Không mở được {name}',
+  browserCannotOpenTitle: 'Trình duyệt này không mở được {name}',
   tryAgain: 'Thử lại',
   copyErrorDetails: 'Sao chép chi tiết lỗi',
   errorReportWhere: 'Gửi chi tiết đã sao chép đến',
@@ -196,6 +197,8 @@ export default {
     'Khôi phục cục bộ cho “{name}” thất bại: {error}. Hãy lưu một bản sao để giữ công việc của bạn.',
   downloadStartedFor:
     'Đã bắt đầu tải xuống “{name}”. Kiểm tra mục tải xuống của trình duyệt để giữ tệp.',
+  pickerFailedDownload:
+    'Hộp thoại lưu của trình duyệt không mở được, nên “{name}” đang được tải xuống thay thế. Kiểm tra mục tải xuống của trình duyệt.',
   savedName: 'Đã lưu “{name}”.',
   downloadedButNoRecovery:
     'Đã bắt đầu tải xuống nhưng không cập nhật được bản sao khôi phục trong trình duyệt: {error}',

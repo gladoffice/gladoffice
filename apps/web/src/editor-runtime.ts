@@ -2,6 +2,7 @@
 // first: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
 import {
+  isBrowserLimit,
   platform,
   type EditorContext,
   type EditorHandle,
@@ -322,7 +323,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),
       onPlaying: (playing: boolean) => send({ type: 'playing', playing }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
-      onOpenFailed: (message: string) => send({ type: 'failed', message }),
+      onOpenFailed: (message: string, limit?: boolean) =>
+        send({ type: 'failed', message, ...(limit ? { limit } : {}) }),
       request: (command) => send({ type: 'command', command }),
       openNew: files.openNew,
       openLinked: (file, link) => void linkBridge().then((bridge) => bridge.open(file, link)),
@@ -366,7 +368,12 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     files?.dispose()
     if (isStaleChunkError(error)) send({ type: 'stale-build' })
     const { stack } = errorDetails(error)
-    send({ type: 'failed', message: messageForError(error), ...(stack ? { stack } : {}) })
+    send({
+      type: 'failed',
+      message: messageForError(error),
+      ...(stack ? { stack } : {}),
+      ...(isBrowserLimit(error) ? { limit: true } : {}),
+    })
   }
 })
 

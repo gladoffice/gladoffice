@@ -413,11 +413,13 @@ export function tauriPlatformOptions(): PlatformOptions {
     return {
       ...tauriFrameOptions(),
       pickers: () => documentPickers,
+      abortIsClose: true,
       storage: pathHandleStorage(new IndexedDbStorage()),
     }
   if (mobile) return tauriFrameOptions()
   return {
     pickers: () => tauriPickers,
+    abortIsClose: true,
     storage: pathHandleStorage(new IndexedDbStorage()),
     keychain: tauriKeychain,
     fetch: desktopFetch,
