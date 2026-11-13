@@ -119,4 +119,49 @@ describe('3D editor usability', () => {
     const menu = host.querySelector<HTMLElement>('[role="menu"]')!
     expect([menu.style.left, menu.style.top]).toEqual(['30px', '86px'])
   })
+
+  it('a long touch press on an outliner row opens its menu', async () => {
+    await open(three())
+    vi.useFakeTimers()
+    const press = (type: string, pointerType = 'touch', x = 20, y = 40) =>
+      row('b').dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerType, clientX: x, clientY: y }),
+      )
+    // a short tap opens nothing
+    press('pointerdown')
+    vi.advanceTimersByTime(200)
+    press('pointerup')
+    vi.advanceTimersByTime(600)
+    flushSync()
+    expect(host.querySelector('[role="menu"]')).toBeNull()
+    // a mouse press held long opens nothing either
+    press('pointerdown', 'mouse')
+    vi.advanceTimersByTime(600)
+    flushSync()
+    expect(host.querySelector('[role="menu"]')).toBeNull()
+    press('pointerup', 'mouse')
+    // a press that moves is a scroll or a drag
+    press('pointerdown')
+    press('pointermove', 'touch', 20, 70)
+    vi.advanceTimersByTime(600)
+    flushSync()
+    expect(host.querySelector('[role="menu"]')).toBeNull()
+    press('pointerup')
+    // 500 ms held: the row menu, on the pressed row
+    press('pointerdown')
+    vi.advanceTimersByTime(500)
+    flushSync()
+    expect(host.querySelector('[role="menu"]')).not.toBeNull()
+    expect(menuItem('Delete')).toBeDefined()
+    expect(FakeView.last!.selected).toEqual(['b'])
+    // the click that ends the press does not select again or close the menu
+    press('pointerup')
+    row('b').click()
+    flushSync()
+    expect(host.querySelector('[role="menu"]')).not.toBeNull()
+    vi.useRealTimers()
+    menuItem('Delete')!.click()
+    await settle()
+    expect(doc.describe().map((n) => n.id)).toEqual(['a', 'c'])
+  })
 })

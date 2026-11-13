@@ -612,7 +612,8 @@ two panels become drawers opened from the toolbar.
   dropped on the viewport is added to the scene. A gizmo drag is one undo step.
 - **Outliner:** the tree with an icon per kind; click selects; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
-  Delete, Group, Rename.
+  Delete, Group, Rename, opened by a right click, Shift+F10 or the Menu key, or a touch
+  held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`).
 - **Menus:** a context menu (the outliner's, the timeline's key menu) opens at the pointer
   and stays inside the window: moved left at the right edge, above the pointer when there
   is no room below. The editor page has `contain: strict`, so a `position: fixed` menu
@@ -653,6 +654,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `keys choose tools, delete, duplicate, undo and redo`
 - `a new scene saves as GLB and opens again with the same tree`
 - `Save As OBJ or STL writes a copy and the tab keeps its GLB scene`
+- `a long touch press on an outliner row opens its menu`
 - `the outliner menu opens at the pointer inside a page that starts 64 px down`,
   `a context menu near the bottom or the right edge flips or moves inside the window`
 - `every string has a key in every language`

@@ -20,7 +20,8 @@
   /**
    * The outliner (docs/spec/scene3d.md, The editor › Outliner): the scene's tree with an icon
    * per kind; a click selects, a double click or F2 renames, the eye shows and hides, a drag
-   * changes order and parent, and a context menu has Duplicate, Delete, Group and Rename.
+   * changes order and parent, and a context menu (right click, or a long press by touch) has
+   * Duplicate, Delete, Group and Rename.
    */
   let { controller }: { controller: SceneController } = $props()
   const c = $derived(controller)
@@ -47,8 +48,38 @@
   }
 
   function rowClick(event: MouseEvent, id: string) {
+    // the click that ends a long press is not a click
+    if (longPressed) return void (longPressed = false)
     c.click(id, event.shiftKey || event.ctrlKey || event.metaKey)
   }
+
+  /* a touch held still for 500 ms opens the row menu, as a right click does: a phone has no
+     right click, and iOS sends no contextmenu for a long press */
+  const LONG_PRESS = 500
+  let press: { timer: ReturnType<typeof setTimeout>; x: number; y: number } | null = null
+  let longPressed = false
+  function pressStart(event: PointerEvent, id: string) {
+    pressEnd()
+    longPressed = false
+    if (event.pointerType !== 'touch') return
+    const at = { x: event.clientX, y: event.clientY }
+    press = {
+      ...at,
+      timer: setTimeout(() => {
+        press = null
+        longPressed = true
+        openMenu(id, at)
+      }, LONG_PRESS),
+    }
+  }
+  function pressMove(event: PointerEvent) {
+    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) pressEnd()
+  }
+  function pressEnd() {
+    if (press) clearTimeout(press.timer)
+    press = null
+  }
+  $effect(() => pressEnd)
 
   function rowKey(event: KeyboardEvent, node: SceneNode) {
     // keys typed in the row's rename field are the field's (Space, arrows)
@@ -170,6 +201,10 @@
       draggable={c.renaming !== node.id}
       data-id={node.id}
       onclick={(event) => rowClick(event, node.id)}
+      onpointerdown={(event) => pressStart(event, node.id)}
+      onpointermove={pressMove}
+      onpointerup={pressEnd}
+      onpointercancel={pressEnd}
       ondblclick={() => (c.renaming = node.id)}
       onkeydown={(event) => rowKey(event, node)}
       oncontextmenu={(event) => {
