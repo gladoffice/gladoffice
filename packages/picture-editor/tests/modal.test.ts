@@ -87,6 +87,70 @@ it('the modal hands back the edited picture on Apply and nothing on Cancel', asy
   expect(document.querySelector('[data-picture-editor-modal]')).toBeNull()
 })
 
+/** the modal with one edit (Delete clears the layer) */
+async function openEdited() {
+  const { openPictureEditor } = await import('../src/index')
+  const result = openPictureEditor({ src: new Blob(), lang: () => 'en' })
+  let settled = false
+  void result.then(() => (settled = true))
+  await opened()
+  await fireEvent.keyDown(document.body, { key: 'Delete' })
+  await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull())
+  return { result, settled: () => settled }
+}
+const question = () => document.querySelector('[data-pe-discard-question]')
+const modal = () => document.querySelector<HTMLElement>('[data-picture-editor-modal]')
+
+it('Escape with edits in the Edit image modal asks before discarding', async () => {
+  const { result, settled } = await openEdited()
+  await fireEvent.keyDown(window, { key: 'Escape' })
+  await waitFor(() => expect(question()).not.toBeNull())
+  expect(screen.getByText('Discard your changes?')).toBeTruthy()
+  // Keep editing: the modal and its edit stay, the focus is back in the modal
+  await fireEvent.click(screen.getByText('Keep editing'))
+  await waitFor(() => expect(question()).toBeNull())
+  expect(modal()).not.toBeNull()
+  expect(modal()!.contains(document.activeElement)).toBe(true)
+  expect(document.querySelector('[data-pe-undo]:not([disabled])')).not.toBeNull()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(settled()).toBe(false)
+  // Escape again and Discard changes: closed, nothing handed back
+  await fireEvent.keyDown(window, { key: 'Escape' })
+  await waitFor(() => expect(question()).not.toBeNull())
+  await fireEvent.click(screen.getByText('Discard changes'))
+  expect(await result).toBeNull()
+  expect(modal()).toBeNull()
+})
+
+it('Escape in the discard question keeps editing', async () => {
+  const { result, settled } = await openEdited()
+  await fireEvent.keyDown(window, { key: 'Escape' })
+  await waitFor(() => expect(question()).not.toBeNull())
+  await fireEvent.keyDown(document.activeElement ?? window, { key: 'Escape' })
+  await waitFor(() => expect(question()).toBeNull())
+  expect(modal()).not.toBeNull()
+  expect(modal()!.contains(document.activeElement)).toBe(true)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(settled()).toBe(false)
+  await fireEvent.click(screen.getByText('Cancel'))
+  expect(await result).toBeNull()
+})
+
+it('Escape with no edits closes the Edit image modal at once', async () => {
+  const { openPictureEditor } = await import('../src/index')
+  const plain = openPictureEditor({ src: new Blob(), lang: () => 'en' })
+  await opened()
+  await fireEvent.keyDown(window, { key: 'Escape' })
+  expect(await plain).toBeNull()
+  expect(question()).toBeNull()
+  // an edit undone again leaves nothing to lose
+  const { result } = await openEdited()
+  await fireEvent.click(document.querySelector('[data-pe-undo]')!)
+  await waitFor(() => expect(document.querySelector('[data-pe-undo]:not([disabled])')).toBeNull())
+  await fireEvent.keyDown(window, { key: 'Escape' })
+  expect(await result).toBeNull()
+})
+
 it("Open in a new tab hands back the modal's picture with its unsaved changes", async () => {
   const { openPictureEditor } = await import('../src/index')
   // without the host's label there is no button

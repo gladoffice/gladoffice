@@ -2420,7 +2420,7 @@ export default {
   'Replaced an image': '已替换一张图片',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     '点击图片中主体所在的位置，或用方向键移动焦点后按Enter键',
-  'Copy error details': '在GitHub上报告',
+  'Report on GitHub': '在GitHub上报告',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     '无法打开此文件：其中一个部分超过{limit}MB。',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

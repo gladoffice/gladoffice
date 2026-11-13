@@ -1818,7 +1818,17 @@ never shows a download bar`.
 type's notice names what it loses: text, picture, sound, video or 3D scene`. The chosen format travels in the capture
   request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
-  before anything is written (`SaveOptions.extensions`). A save in another format
+  before anything is written (`SaveOptions.extensions`). **Media keep their document**
+  (owner decision, 2026-11-13, option A): in the Image, Audio and Music editors
+  (`picture`, `audio`, `music`) a save in another format than the tab's writes the file as
+  a copy, as an export format does (`SaveFormat.export`): the tab is not reopened and keeps
+  its layers, its lossless sound, its undo history, its file, name, format and saved
+  state, and the editor keeps its own name and format for the next Save (it takes a new
+  name only in `saved`, which a copy never calls). A tab with no file yet (never saved)
+  has nothing to keep: it takes the written file as its own, still without reopening.
+  Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
+tab keeps its document`, `a never-saved picture's Save As in another format names the tab
+without reopening it`. In the other editors a save in another format
   than the tab's reopens the tab on the saved file in the same place
   (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in
@@ -1998,7 +2008,12 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   shows the running action's progress and starts nothing new. It never returns silently.
 - **Closing never cancels silently.** Closing a view that a running action depends on
   either keeps the action going with its progress still visible, or asks before
-  cancelling it. Each editor says which in its spec.
+  cancelling it. Each editor says which in its spec. An editor whose action stops with its
+  tab reports it while it runs (`EditorContext.onBusy`, a sentence in the user's language
+  saying what closing stops; null when it ends); closing that tab first asks in the shell's
+  confirm dialog: title "Close {name}", that sentence, **Close anyway** and Cancel, which
+  keeps the tab and the action. A close an AI asked for with `discard` does not ask. A
+  reloaded editor starts with nothing running.
 - **One more click, made plain.** When the work outlasted the browser's user activation
   and the browser needs a fresh click to choose where a file goes, the shell's "Your file
   is ready" dialog says so in one sentence and offers **Save file** (focused, so Enter
@@ -2019,6 +2034,8 @@ docs-pdf-export.md, Progress. Tests:
   the same for `HTML (website folder .zip)` and `EPUB (.epub)`
 - `the status message is a live region that is there before any message`
   (`apps/docs/tests/svelte-status-bar.test.ts`)
+- `closing a tab whose editor reports a running action asks first, and Cancel keeps it`
+  (`apps/web/tests/workspace-busy.test.ts`)
 
 ### Saving shows on the tab
 
@@ -2299,6 +2316,11 @@ editor moves focus freely while the frame has focus, while it handles a key or p
 press of the user, or just after the shell hands focus over (activating its tab). Any other
 programmatic focus is ignored, so a menu, the palette or a dialog of the shell stays
 open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
+The open tab's editor takes the focus as it mounts; the first key pressed on a shown
+editor reaches it: the shell asks for the focus right after `initialize`, and the editor
+takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;
+`apps/web/tests/editor-runtime-focus.test.ts` `a focus asked while the editor loads is taken
+as it mounts, before mounted`).
 
 ## Keys a browser keeps
 
@@ -2602,7 +2624,14 @@ to no ribbon tab, so it shows whatever tab is open, and no editor restyles it:
 - Undo and Redo are disabled when the editor's history has nothing to undo or redo; Save
   is disabled when the document has no unsaved changes. A document that was never saved
   counts as unsaved once it has content (a template, an import, a merged PDF, the Music
-  starter score), an empty new one does not. Disabled buttons take the shared disabled
+  starter score), an empty new one does not. So does a tab that has something to save
+  before its first edit, though it opened with a file: a copy whose file exists nowhere
+  yet (a music library piece: the tab's `saveAsFirst`) or one the shell already counts
+  as unsaved (the example song, a derived copy): the shell tells an in-page editor so
+  as it mounts (`EditorContext.unsaved`), and Save agrees with Ctrl/⌘+S (tests:
+  `an in-page editor hears that its file exists nowhere yet`,
+  `apps/web/tests/workspace-busy.test.ts`; Music: `a never-saved library copy enables
+  quick access Save`, `apps/music/tests/mount.test.ts`). Disabled buttons take the shared disabled
   look (Disabled controls, above); enabled ones show the pointer;
 - the buttons run the same commands as the editor's keyboard shortcuts: Save asks the
   shell to save (as File › Save does), Undo and Redo step the editor's own history;

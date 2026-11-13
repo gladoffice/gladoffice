@@ -13,6 +13,7 @@ import {
   type InterchangeNote,
   type MixNote,
   type ImportResult,
+  MusicFileError,
   parseMusicFile,
   serialize,
   type MusicDoc,
@@ -26,13 +27,14 @@ import {
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
 import { createMusicAgentSurface } from './agent/surface'
-import { starterScore } from './starter'
+import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
-import { loadStrings, translate, type MusicMessage } from './strings'
+import { dropFinalStop, loadStrings, translate, type MusicMessage } from './strings'
 import './music.css'
 
 const SAVE_FORMATS: SaveFormat[] = [
@@ -125,9 +127,12 @@ export async function mountEditor(
               ? translate(strings, 'partTooLarge', {
                   limit: (error as Error & { limit: number }).limit / 1024 / 1024,
                 })
-              : error instanceof Error
-                ? error.message
-                : String(error),
+              : // another file's JSON: plain words, not the parser's field names
+                error instanceof MusicFileError && error.path === 'format'
+                ? translate(strings, 'notGladmusic')
+                : error instanceof Error
+                  ? error.message
+                  : String(error),
         }),
         { cause: error },
       )
@@ -137,6 +142,8 @@ export async function mountEditor(
     importedName ?? original?.name ?? nameFor(doc.meta.title, translate(strings, 'untitledTitle'))
   let untitledId: string = crypto.randomUUID()
   let edited = !!importedName
+  /** the running export's Cancel (docs/spec/music.md, Interchange) */
+  let exportAbort: AbortController | null = null
   const controller = new MusicController(doc)
   const player = new Player()
   let agent: ReturnType<typeof createMusicAgentSurface> | undefined
@@ -190,7 +197,17 @@ export async function mountEditor(
     )
   }
 
-  async function exportAs(format: string, bits: 16 | 24 = 16): Promise<OfficeFile> {
+  /**
+   * The export as a file. `step` hears an audio export's steps for the status line: the
+   * share rendered so far, then encoding and the share encoded where the encoder counts it;
+   * aborting `signal` stops it (docs/spec/music.md, Interchange).
+   */
+  async function exportAs(
+    format: string,
+    bits: 16 | 24 = 16,
+    step?: (next: { progress: number } | 'encoding' | { encoded: number }) => void,
+    signal?: AbortSignal,
+  ): Promise<OfficeFile> {
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
     let bytes: Uint8Array
@@ -208,20 +225,33 @@ export async function mountEditor(
       await showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
       const { exportScore } = await import('./score-export')
-      bytes = await exportScore($state.snapshot(controller.doc), format as 'pdf', {
-        lang: props.lang,
-        strings: props.strings,
-        // the export follows the score's Show accompaniment tracks and Show tempo
-        accompaniment: props.accompaniment,
-        tempo: props.showTempo,
-      })
+      bytes = await untilAborted(
+        exportScore($state.snapshot(controller.doc), format as 'pdf', {
+          lang: props.lang,
+          strings: props.strings,
+          // the export follows the score's Show accompaniment tracks and Show tempo
+          accompaniment: props.accompaniment,
+          tempo: props.showTempo,
+        }),
+        signal,
+      )
     } else {
-      const buffer = await player.current()
-      bytes =
-        format === 'wav'
-          ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
-          : await encodeAudio(buffer, format as AudioFormat)
+      // a new whole percent only
+      const buffer = await player.current(
+        wholePercents((share) => step?.({ progress: share })),
+        signal,
+      )
+      if (format === 'wav') bytes = encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
+      else {
+        step?.('encoding')
+        await nextPaint()
+        bytes = await encodeAudio(buffer, format as AudioFormat, {
+          ...(signal ? { signal } : {}),
+          progress: (share) => step?.({ encoded: share }),
+        })
+      }
     }
+    signal?.throwIfAborted()
     return {
       id: crypto.randomUUID(),
       name: `${sourceBase(name)}.${format === 'mid' ? midiExtension : format}`,
@@ -250,9 +280,10 @@ export async function mountEditor(
   const props = $state({
     /**
      * quick access's Save (docs/spec/shell.md, Quick access): an edit no save holds yet, or
-     * a score never saved (the starter, an import), which has content from the start
+     * a score never saved (the starter, an import, a library copy the shell says exists
+     * nowhere yet), which has content from the start
      */
-    unsaved: edited || !original,
+    unsaved: edited || !original || !!context.unsaved,
     /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
     failure: null as MusicMessage | null,
     /** an export in progress: the status line shows it (docs/spec/music.md, Interchange) */
@@ -324,22 +355,49 @@ export async function mountEditor(
             key: 'importFailed',
             params: {
               name: source?.name ?? '',
-              reason: error instanceof Error ? error.message : String(error),
+              // the message adds its own full stop
+              reason: dropFinalStop(error instanceof Error ? error.message : String(error)),
             },
             error,
           }
       }
     },
     async onExport(format: string, bits?: 16 | 24) {
-      // a second export while one runs starts nothing: the running one's status shows
-      if (props.busy) return
+      // a second export while one runs joins it: it starts nothing and says so
+      if (props.busy) {
+        props.busy = { ...props.busy, key: 'exportStill' }
+        return
+      }
+      // an audio export of a score that makes no sound says so (Transport)
+      if ((format === 'wav' || AUDIO_EXPORTS.has(format)) && isSilent(controller.doc)) {
+        props.failure = { key: 'nothingToPlay' }
+        return
+      }
       const name = FORMAT_NAMES[format] ?? format.toUpperCase()
       props.failure = null
       props.busy = { key: 'exporting', params: { format: name } }
+      const still = () => props.busy?.key === 'exportStill'
+      // Cancel beside the status stops this export (Interchange)
+      const abort = (exportAbort = new AbortController())
       try {
         // the status paints before the score is rendered or encoded
         await nextPaint()
-        await context.exportFile(await exportAs(format, bits))
+        abort.signal.throwIfAborted()
+        const file = await exportAs(
+          format,
+          bits,
+          (next) => {
+            if (!props.busy) return
+            props.busy =
+              next === 'encoding'
+                ? { key: still() ? 'exportStill' : 'exportEncoding', params: { format: name } }
+                : 'encoded' in next
+                  ? { ...props.busy, progress: next.encoded }
+                  : { ...props.busy, progress: next.progress }
+          },
+          abort.signal,
+        )
+        await context.exportFile(file)
       } catch (error) {
         if (!isPlatformCancellation(error))
           props.failure = {
@@ -349,8 +407,10 @@ export async function mountEditor(
           }
       } finally {
         props.busy = null
+        exportAbort = null
       }
     },
+    onCancelExport: () => exportAbort?.abort(),
     async onOpenExample() {
       let example: Awaited<ReturnType<typeof exampleScore>>
       try {
@@ -378,10 +438,20 @@ export async function mountEditor(
   const app = mount(MusicEditor, { target: container, props })
   // the shell's tab shows a speaker while the song sounds (docs/spec/shell.md, Tabs › Playing)
   let sounding = false
+  // an export stops with the tab: closing it asks first (shell.md, Long actions)
+  let exporting = false
   const stopSounding = $effect.root(() => {
     $effect(() => {
       const now = player.playing && !player.waiting
       if (now !== sounding) context.onPlaying?.((sounding = now))
+    })
+    $effect(() => {
+      const format = props.busy?.params?.format
+      if (format === undefined && !exporting) return
+      exporting = format !== undefined
+      context.onBusy?.(
+        exporting ? translate(props.strings, 'closeStopsExport', { format: String(format) }) : null,
+      )
     })
   })
   context.onTitle(name)
@@ -442,6 +512,10 @@ export async function mountEditor(
       agent?.dispose()
       stopSounding()
       if (sounding) context.onPlaying?.((sounding = false))
+      if (exporting) {
+        exporting = false
+        context.onBusy?.(null)
+      }
       player.dispose()
       void unmount(app)
     },

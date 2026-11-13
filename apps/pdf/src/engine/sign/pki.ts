@@ -122,14 +122,45 @@ export async function verifyTimestamp(
   };
 }
 
-/** Sends only the signature hash; a trusted root must have been imported explicitly. */
+/**
+ * The well-known timestamp servers the desktop app may reach over http (owner decision,
+ * 2026-11-13; docs/spec/architecture.md, Connections narrowed at startup): exact addresses,
+ * the same list as the desktop app's request check (`HTTP_TIMESTAMP_SERVERS` in
+ * apps/desktop/src-tauri/src/fetch.rs; a test compares them). A web page keeps https only.
+ */
+export const DESKTOP_HTTP_TIMESTAMP_SERVERS: readonly string[] = [
+  'http://timestamp.digicert.com/',
+  'http://timestamp.globalsign.com/tsa/r45standard',
+  'http://timestamp.sectigo.com/',
+  'http://freetsa.org/tsr',
+];
+
+/** https, or (`native`: the desktop app sends it) one of the well-known http servers */
+function timestampUrlAllowed(url: string, native: boolean): boolean {
+  const u = new URL(url);
+  if (u.protocol === 'https:') return true;
+  return (
+    native &&
+    u.protocol === 'http:' &&
+    !u.search &&
+    !u.hash &&
+    DESKTOP_HTTP_TIMESTAMP_SERVERS.includes(u.origin + u.pathname)
+  );
+}
+
+/**
+ * Sends only the signature hash; a trusted root must have been imported explicitly.
+ * `native`: `fetcher` is the desktop app's own request, which may reach the well-known http
+ * servers.
+ */
 export async function requestTimestamp(
   signature: Uint8Array,
   url: string,
   roots: pki.Certificate[],
   fetcher: typeof fetch = fetch,
+  native = false,
 ): Promise<Uint8Array> {
-  if (new URL(url).protocol !== 'https:') throw new Error('The timestamp server must use HTTPS');
+  if (!timestampUrlAllowed(url, native)) throw new Error('The timestamp server must use HTTPS');
   if (!roots.length)
     throw new Error('Import the timestamp authority’s trusted root certificate first');
   const random = crypto.getRandomValues(new Uint8Array(16));
@@ -201,6 +232,8 @@ export async function timestampCms(
   roots: Uint8Array[],
   fetcher?: typeof fetch,
 ): Promise<Uint8Array> {
+  // a fetch of the host is the desktop app's own request (SignOptions.fetch)
+  const native = fetcher !== undefined;
   const cms = cmsData(cmsDer);
   const signer = cms.signerInfos[0];
   if (!signer) throw new Error('No CMS signer');
@@ -209,6 +242,7 @@ export async function timestampCms(
     url,
     roots.map((b) => pki.Certificate.fromBER(asBuffer(b))),
     fetcher,
+    native,
   );
   signer.unsignedAttrs ??= new pki.SignedAndUnsignedAttributes({ type: 1, attributes: [] });
   signer.unsignedAttrs.attributes = signer.unsignedAttrs.attributes.filter(

@@ -57,7 +57,12 @@ User-Agent the plugin sets.
   status and headers; `fetch_read` answers the next piece of the response body (empty at
   the end); `fetch_cancel` aborts a request being sent or read (the request's abort
   signal). A page load cancels the page's open requests.
-- **Limits.** HTTPS only, or HTTP to `localhost` and `127.0.0.1`; no credentials in the
+- **Limits.** HTTPS only, or HTTP to `localhost` and `127.0.0.1`, or HTTP to exactly the
+  well-known timestamp servers (owner decision, 2026-11-13): `http://timestamp.digicert.com/`,
+  `http://timestamp.globalsign.com/tsa/r45standard`, `http://timestamp.sectigo.com/`,
+  `http://freetsa.org/tsr`, with no other path, port or query (`HTTP_TIMESTAMP_SERVERS` in
+  `fetch.rs`, the same list as the PDF editor's `DESKTOP_HTTP_TIMESTAMP_SERVERS` in
+  `pki.ts`, which accepts them only for a request the app sends); no credentials in the
   URL; no cookies, `Origin`, `Referer`, `Host`, `Proxy-*` or `Sec-*` headers from the
   page; never a redirect (a 3xx is answered as it is, and `redirect: 'error'` then fails
   as in a browser); at most 32 open at once.
@@ -74,6 +79,7 @@ User-Agent the plugin sets.
 
 Rust (`cargo test` in `apps/desktop/src-tauri`):
 `requests_go_only_to_https_or_local_http_without_credentials`,
+`http_goes_only_to_the_well_known_timestamp_servers`,
 `the_page_cannot_set_connection_or_identity_headers`,
 `a_response_streams_back_in_pieces_and_its_request_is_closed_at_the_end`,
 `a_redirect_is_answered_not_followed`, `canceling_ends_a_body_that_is_still_streaming`,
@@ -87,7 +93,10 @@ Platform (`packages/platform/tests/tauri-ai.test.ts`):
 `an editor frame uses the app through its top window's IPC, a browser frame does not`.
 
 PDF (`apps/pdf/tests/engine/signAdvanced.test.ts`):
-`sends the timestamp request through the host's fetch when it has one`.
+`sends the timestamp request through the host's fetch when it has one`;
+`apps/pdf/tests/engine/timestamp-servers.test.ts`: `the desktop app sends to exactly the
+well-known http servers`, `the web app refuses every http timestamp server before any
+request`, `the desktop app's request check lists the same servers`.
 
 AI (`packages/ai-web/tests/desktop-ai.test.ts`):
 `an unreachable provider is reported without the browser or CORS on the desktop`.

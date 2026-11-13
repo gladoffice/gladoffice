@@ -25,10 +25,16 @@ export const en = {
   exportSvg: 'Score image (SVG)…',
   exportPng: 'Score image (PNG)…',
   exportAccompaniment: 'Include accompaniment tracks',
-  importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML or MIDI file.',
+  importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML, MIDI or ABC file.',
+  notGladmusic: 'it is not a GladOffice music file.',
+  nothingToPlay: 'There are no notes to play yet.',
   exportFailed: 'Could not export this song: {reason}. Try another export format.',
   // the status while an export runs (docs/spec/music.md, Interchange); {format} is MP3, PDF…
   exporting: 'Exporting {format}…',
+  exportEncoding: 'Encoding {format}…',
+  exportStill: 'Still exporting {format}…',
+  closeStopsExport:
+    'The {format} export is still running. Closing the tab stops it, and no file is saved.',
   interchangeReport: 'Conversion report',
   reportDropped: 'Dropped',
   reportApproximated: 'Approximated',
@@ -130,7 +136,7 @@ export const en = {
   editChord: 'Edit the chord',
   addEditChord: 'Add/Edit chord',
   keyboardShortcuts:
-    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; Alt+Up/Down: switch tracks; Space: play or stop.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; L: lyrics; Alt+Up/Down: switch tracks; Space: play or stop.',
   hintSelect:
     'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, bar {bar}, note {note}: {pitch}, {duration}',
@@ -151,6 +157,10 @@ export const en = {
   lastSection: 'A song keeps at least one section.',
   formEmpty: 'The play order would be empty.',
   pitchOutOfRange: 'That note would be outside the playable range.',
+  tempoRange: 'Tempo must be between {min} and {max}.',
+  pasteCut: 'The paste stopped at the end of the section; the rest of the clip was left out.',
+  timeSigRemoved:
+    'Notes that no longer fit the new time signature were removed: {count}. Undo brings them back.',
   editRefused: 'That change could not be made.',
   // chords
   chordAt: 'Chord at bar {bar}, beat {beat}',
@@ -169,6 +179,11 @@ export const en = {
   addSlur: 'Add slur',
   removeSlur: 'Remove slur',
   slurNeedsTwo: 'Select two or more notes to add a slur.',
+  // lyrics entry (docs/spec/music.md, Lyrics entry)
+  lyrics: 'Lyrics',
+  // the lyrics field's accessible name and the status line while it is open
+  lyricField: 'Lyrics, verse {verse}, bar {bar}, note {note}',
+  lyricsNoNotes: 'No notes to put words under.',
   marksNeedNote: 'Select a note, not a rest, for this mark.',
   marksNeedText: 'Type the words to add.',
   dynamic: 'Dynamic',
@@ -550,6 +565,12 @@ export const en = {
   loopBand: 'Loop: bars {from} to {to}',
   // docs/spec/quality.md, Bug reports
   copyErrorDetails: 'Report on GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Zoom out',
+  zoomIn: 'Zoom in',
+  zoomLevel: 'Zoom level',
+  fitWidthHeight: 'Fit width & height',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
@@ -561,6 +582,8 @@ export interface MusicMessage {
   params?: Params
   /** a failure's thrown error: the status line offers Copy error details for it */
   error?: unknown
+  /** a long action's share done (0 to 1): the status line adds it as a percentage */
+  progress?: number
 }
 
 const shards = import.meta.glob<{ default: MusicStrings }>('./i18n/*.ts')
@@ -578,4 +601,13 @@ export async function loadStrings(lang: string): Promise<MusicStrings> {
 
 export function translate(strings: MusicStrings, key: MusicKey, params?: Params): string {
   return format(strings[key] ?? en[key], params)
+}
+
+/**
+ * A reason without its closing full stop, for a message that adds its own: the Latin stop
+ * and those of other scripts (CJK and its full- and half-width forms, Devanagari, Urdu,
+ * Armenian, Ethiopic), so a translated reason may end the way its language does.
+ */
+export function dropFinalStop(reason: string): string {
+  return reason.replace(/[.。．｡।۔։።]\s*$/u, '')
 }

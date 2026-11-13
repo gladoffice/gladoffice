@@ -23,9 +23,15 @@ export default {
   exportSvg: 'صورة المدونة (SVG)…',
   exportPng: 'صورة المدونة (PNG)…',
   exportAccompaniment: 'تضمين مسارات المرافقة',
-  importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI آخر.',
+  importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI أو ABC آخر.',
+  notGladmusic: 'الملف ليس ملف موسيقى من GladOffice.',
+  nothingToPlay: 'لا توجد نوتات للعزف بعد.',
   exportFailed: 'تعذر تصدير هذه الأغنية: {reason}. جرّب صيغة تصدير أخرى.',
   exporting: 'جارٍ تصدير {format}…',
+  exportEncoding: 'جارٍ ترميز {format}…',
+  exportStill: 'لا يزال تصدير {format} جاريًا…',
+  closeStopsExport:
+    'لا يزال تصدير {format} قيد التنفيذ. سيؤدي إغلاق علامة التبويب إلى إيقافه، ولن يُحفظ أي ملف.',
   interchangeReport: 'تقرير التحويل',
   reportDropped: 'تم الاستبعاد',
   reportApproximated: 'تم التقريب',
@@ -104,7 +110,7 @@ export default {
   deleteBar: 'حذف المازورة',
   addEditChord: 'إضافة/تعديل تآلف',
   keyboardShortcuts:
-    'A–G: كتابة نوتة؛ 1–7: مدة النوتة؛ أعلى/أسفل: نقل النوتة؛ يسار/يمين: تحديد النوتات؛ T: ربط؛ R: ثلاثية؛ K: رمز وتر؛ Alt+أعلى/أسفل: تبديل المسارات؛ المسافة: تشغيل أو إيقاف.',
+    'A–G: كتابة نوتة؛ 1–7: مدة النوتة؛ أعلى/أسفل: نقل النوتة؛ يسار/يمين: تحديد النوتات؛ T: ربط؛ R: ثلاثية؛ K: رمز وتر؛ L: كلمات الأغنية؛ Alt+أعلى/أسفل: تبديل المسارات؛ المسافة: تشغيل أو إيقاف.',
   editChord: 'تحرير التآلف',
   hintSelect:
     'اختر مدة النوتة ثم انقر على المدرج الموسيقي لكتابة النوتات، أو اكتب A–G. اسحب نوتة لتغيير درجتها.',
@@ -126,6 +132,10 @@ export default {
   lastSection: 'يجب أن تحتوي الأغنية على مقطع واحد على الأقل.',
   formEmpty: 'سيصبح ترتيب التشغيل فارغًا.',
   pitchOutOfRange: 'ستقع هذه النوتة خارج نطاق العزف.',
+  tempoRange: 'يجب أن تكون السرعة بين {min} و{max}.',
+  pasteCut: 'توقف اللصق عند نهاية المقطع، وتم تجاهل بقية المحتوى المنسوخ.',
+  timeSigRemoved:
+    'أُزيلت النوتات التي لم تعد تناسب الميزان الموسيقي الجديد: {count}. يعيدها التراجع.',
   editRefused: 'تعذر إجراء هذا التغيير.',
   // chords
   chordAt: 'التآلف في المازورة {bar}، النبضة {beat}',
@@ -483,6 +493,9 @@ export default {
   addSlur: 'إضافة قوس وصل',
   removeSlur: 'إزالة قوس وصل',
   slurNeedsTwo: 'حدد نوتتين أو أكثر لإضافة قوس وصل.',
+  lyrics: 'كلمات الأغنية',
+  lyricField: 'كلمات الأغنية، المقطع {verse}، المازورة {bar}، النوتة {note}',
+  lyricsNoNotes: 'لا توجد نوتات لكتابة الكلمات تحتها.',
   marksNeedNote: 'حدد نوتة، لا سكتة، لإضافة هذه العلامة.',
   marksNeedText: 'اكتب الكلمات التي تريد إضافتها.',
   dynamic: 'شدة الأداء',
@@ -544,5 +557,11 @@ export default {
   chordHasPitch: 'يحتوي التآلف على هذه النغمة بالفعل.',
   loopBand: 'تكرار: الموازير من {from} إلى {to}',
   copyErrorDetails: 'الإبلاغ على GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'تكبير/تصغير',
+  zoomOut: 'تصغير',
+  zoomIn: 'تكبير',
+  zoomLevel: 'مستوى التكبير/التصغير',
+  fitWidthHeight: 'ملاءمة العرض والارتفاع',
   partTooLarge: 'أحد أجزائه أكبر من {limit} م.ب',
 } satisfies MusicStrings

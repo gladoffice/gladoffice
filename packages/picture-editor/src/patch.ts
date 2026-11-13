@@ -5,51 +5,34 @@
 import type { Picture } from './patchmatch'
 import type { Pixels } from './pixels'
 import type { PatchRequest } from './patch.worker'
+import { runWorkerTask } from '@gladoffice/platform/worker-task'
 
-let worker: Worker | null = null
-let next = 0
-const waiting = new Map<number, (data: Uint8ClampedArray | Error) => void>()
-const progress = new Map<number, Progress>()
+/** the share of the fill done, 0–1 */
+export type Progress = (share: number) => void
 
-/** the fill's step: the pyramid level it is on, coarse to fine, of how many */
-export type Progress = (level: number, levels: number) => void
-
-function start(): Worker {
-  if (worker) return worker
-  worker = new Worker(new URL('./patch.worker.ts', import.meta.url), {
+/**
+ * fills the hole of `picture` in a patch worker of its own; resolves to the filled pixels.
+ * Aborting `signal` terminates the worker and rejects as a cancellation.
+ */
+async function inWorker(
+  picture: Picture,
+  hole: Uint8Array,
+  onProgress?: Progress,
+  signal?: AbortSignal,
+): Promise<Uint8ClampedArray> {
+  signal?.throwIfAborted()
+  const worker = new Worker(new URL('./patch.worker.ts', import.meta.url), {
     type: 'module',
     name: 'picture-patch',
   })
-  worker.onmessage = (
-    event: MessageEvent<{ id: number; data?: Uint8ClampedArray; error?: string; progress?: [number, number] }>,
-  ) => {
-    const { id, data, error, progress: step } = event.data
-    if (step) return progress.get(id)?.(...step)
-    waiting.get(id)?.(data ?? new Error(error ?? 'patch failed'))
-    waiting.delete(id)
-    progress.delete(id)
-  }
-  worker.onerror = (event) => {
-    for (const done of waiting.values()) done(new Error(event.message || 'patch worker failed'))
-    waiting.clear()
-    progress.clear()
-    worker?.terminate()
-    worker = null
-  }
-  return worker
-}
-
-/** fills the hole of `picture` in the patch worker; resolves to the filled pixels */
-async function inWorker(picture: Picture, hole: Uint8Array, onProgress?: Progress): Promise<Uint8ClampedArray> {
-  const id = ++next
-  const result = await new Promise<Uint8ClampedArray | Error>((resolve) => {
-    waiting.set(id, resolve)
-    if (onProgress) progress.set(id, onProgress)
-    const request: PatchRequest = { id, picture, hole }
-    start().postMessage(request, [picture.data.buffer, hole.buffer])
+  const request: PatchRequest = { picture, hole }
+  const { data } = await runWorkerTask<{ data: Uint8ClampedArray }>(worker, request, {
+    transfer: [picture.data.buffer, hole.buffer],
+    ...(signal ? { signal } : {}),
+    ...(onProgress ? { progress: onProgress } : {}),
+    failure: 'patch worker failed',
   })
-  if (result instanceof Error) throw result
-  return result
+  return data
 }
 
 /**
@@ -86,12 +69,18 @@ export function patchRegion(
 }
 
 /** fills the hole of a picture: the patch worker, or a stand-in in tests */
-export type Fill = (picture: Picture, hole: Uint8Array, onProgress?: Progress) => Promise<Uint8ClampedArray>
+export type Fill = (
+  picture: Picture,
+  hole: Uint8Array,
+  onProgress?: Progress,
+  signal?: AbortSignal,
+) => Promise<Uint8ClampedArray>
 
 /**
  * Fills the selected pixels of `p` (in place) from the rest of it (within `margin` px of
  * the selection's box, when given); a soft selection mixes the fill in by its value.
- * `onProgress` hears of each step. False when nothing is selected.
+ * `onProgress` hears the share done; aborting `signal` stops the fill and leaves `p` as it
+ * was. False when nothing is selected.
  */
 export async function fillSelection(
   p: Pixels,
@@ -99,6 +88,7 @@ export async function fillSelection(
   fill: Fill = inWorker,
   margin?: number,
   onProgress?: Progress,
+  signal?: AbortSignal,
 ): Promise<boolean> {
   const box = patchRegion(mask, p.width, p.height, margin)
   if (!box) return false
@@ -111,7 +101,9 @@ export async function fillSelection(
     data.set(p.data.subarray(((y + y0) * p.width + x0) * 4, ((y + y0) * p.width + x1) * 4), y * w * 4)
     for (let x = 0; x < w; x++) crop[y * w + x] = mask[(y + y0) * p.width + x0 + x] ? 1 : 0
   }
-  const result = await fill({ width: w, height: h, data }, crop, onProgress)
+  const result = await fill({ width: w, height: h, data }, crop, onProgress, signal)
+  // a fill that cannot stop is dropped once cancelled: `p` is written only after this
+  signal?.throwIfAborted()
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const m = mask[(y + y0) * p.width + x0 + x]!

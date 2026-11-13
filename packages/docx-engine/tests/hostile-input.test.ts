@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
@@ -28,7 +30,8 @@ describe('zip bomb protection', () => {
     const bytes = await buildDocx({ bodyXml: PLAIN_PARA })
     const zip = await JSZip.loadAsync(bytes)
     expect(Object.values(zip.files).filter((f) => !f.dir).length).toBeGreaterThanOrEqual(4)
-    const bomb = patchCentralSizes(bytes, 450 * 1024 * 1024)
+    // each part under the 256 MiB part limit, four or more past the 512 MiB total
+    const bomb = patchCentralSizes(bytes, 200 * 1024 * 1024)
     await expect(parseDocx(bomb)).rejects.toThrow(/total uncompressed/)
   })
 

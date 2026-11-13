@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'Mikrofon není k dispozici.',
   aiEdited: 'Zvuk byl upraven (operací: {count})',
   aiEditRejected: 'Úprava zvuku byla zamítnuta',
+  saving: 'Ukládání…',
   transport: 'Přehrávání',
   microphoneBlocked:
     'Prohlížeč zablokoval mikrofon. Povolte ho pro tento web v adresním řádku a poté znovu stiskněte Nahrávat.',

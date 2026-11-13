@@ -97,13 +97,13 @@ export function missingPictures(urls: string[]): void {
 }
 
 /**
- * A failed action's toast: with Copy error details while a host takes the report
+ * A failed action's toast: with Report on GitHub while a host takes the report
  * (docs/spec/quality.md, Bug reports), and shown long enough to reach it.
  */
 export function errorToast(message: string, error?: unknown) {
   if (!canCopyEditorError()) return toast(message)
   toast(message, {
-    action: { label: t('Copy error details'), onClick: () => copyEditorError(error ?? message) },
+    action: { label: t('Report on GitHub'), onClick: () => copyEditorError(error ?? message) },
     duration: 8000,
   })
 }

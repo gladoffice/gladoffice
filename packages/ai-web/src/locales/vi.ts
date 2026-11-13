@@ -9,6 +9,10 @@ export default {
   provider: 'Nhà cung cấp',
   customProvider: 'Tùy chỉnh, tương thích OpenAI',
   customBaseUrl: 'URL gốc của API tùy chỉnh',
+  hostsLabel: 'Các máy chủ khác mà ứng dụng được phép kết nối (mỗi dòng một máy chủ)',
+  hostsNote: 'Máy chủ đã thêm sẽ có hiệu lực sau khi bạn tải lại trang.',
+  hostNotAllowed:
+    'Trang này không được phép kết nối tới {host}. Hãy thêm nó vào “Các máy chủ khác mà ứng dụng được phép kết nối”, rồi tải lại trang.',
   modelId: 'ID mô hình',
   modelPlaceholder: 'Dùng ID mô hình của nhà cung cấp',
   apiKey: 'Khóa API',

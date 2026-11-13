@@ -133,11 +133,12 @@ export async function drawScore(
     const labelScale = Math.min(1.6, width / LAYOUT_WIDTH)
     return writtenSystems(doc, accompaniment, width, tempo).map((system) => {
       const target = host.appendChild(document.createElement('div'))
-      // drawn once with the editor's roomy staves, then again with print spacing
+      // drawn once with the editor's estimated spacing, then again with measured print spacing
       const first = notation.drawSystem(target, system.spec)
+      const staveY = system.spec.staffTops?.[0] ?? notation.STAVE_Y
       const spec = {
         ...system.spec,
-        ...printSpacing(target.querySelector('svg')!, first, system, notation.STAVE_Y, labelScale),
+        ...printSpacing(target.querySelector('svg')!, first, system, staveY, labelScale),
       }
       const bars = notation.drawSystem(target, spec)
       const svg = target.querySelector('svg')!

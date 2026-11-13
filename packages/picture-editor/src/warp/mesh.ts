@@ -6,6 +6,7 @@
 // points stay; the warped picture is drawn through a fine triangle mesh, sampled bilinearly.
 // Enter applies (one undo step), Escape cancels.
 import type { TileEdit } from '../history'
+import { Adjustments, type Pending } from '../pending'
 import { sample, type Pixels } from '../pixels'
 import { bounds } from '../selection'
 import type { ToolFactory, ToolHandler } from '../tools/context'
@@ -190,6 +191,9 @@ export const meshWarp: ToolFactory = (ctx) => {
   let grab: { k: number; from: Point; start: Point } | null = null
   let hover = -1
   let pending = 0
+  /** the points after each drag (Ctrl/⌘+Z steps back through them) */
+  let steps = new Adjustments<Point[]>([])
+  const copy = (list: Point[]) => list.map((pt) => [...pt] as Point)
 
   function redraw() {
     pending = 0
@@ -237,6 +241,7 @@ export const meshWarp: ToolFactory = (ctx) => {
       if (!session) return
       home = gridPoints(session.from.box, n)
       points = home.map((pt) => [...pt] as Point)
+      steps = new Adjustments(copy(points))
       redraw()
     },
     options: MeshOptions,
@@ -254,8 +259,28 @@ export const meshWarp: ToolFactory = (ctx) => {
       session = { from: lift(p, doc.selection, box), edit, scratch: new Uint8ClampedArray(p.data.length), selection: doc.selection }
       home = gridPoints(box, grid)
       points = home.map((pt) => [...pt] as Point)
+      steps = new Adjustments(copy(points))
       mesh = fineMesh(box, grid, home, points)
       ctx.draw()
+    },
+    pending(): Pending | null {
+      if (!session) return null
+      const show = () => {
+        grab = null
+        points = copy(steps.current)
+        redraw()
+      }
+      return {
+        undo() {
+          if (steps.undo()) return show()
+          handler.cancel!()
+          ctx.exitMode?.()
+        },
+        redo() {
+          if (steps.redo()) show()
+        },
+        canRedo: steps.canRedo,
+      }
     },
     down(p) {
       if (!session) return
@@ -272,7 +297,9 @@ export const meshWarp: ToolFactory = (ctx) => {
     },
     up() {
       if (!grab) return
+      const { k, start } = grab
       grab = null
+      if (points[k]![0] !== start[0] || points[k]![1] !== start[1]) steps.push(copy(points))
       redraw()
     },
     commit() {

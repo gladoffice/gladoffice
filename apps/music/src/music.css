@@ -153,6 +153,7 @@
 }
 .music-scrubber {
   width: 140px;
+  height: 24px;
   accent-color: var(--accent);
   cursor: pointer;
 }
@@ -190,7 +191,8 @@
 .gladoffice-music input[type='number'],
 .gladoffice-music input[type='text'],
 .music-select,
-.music-panel select {
+.music-panel select,
+.music-popover select {
   height: var(--control-height);
   padding: 0 var(--space-2);
   border: 1px solid var(--border);
@@ -205,6 +207,20 @@
   font-size: var(--text-sm);
 }
 
+/* the banners lie over the score's top edge, so the staff never moves under the pointer */
+.music-score-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.music-banners {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 3;
+}
 .music-banner {
   display: flex;
   flex-wrap: wrap;
@@ -213,6 +229,7 @@
   padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--border);
   background: var(--surface-subtle);
+  box-shadow: var(--shadow-menu);
   color: var(--text);
   font-size: var(--text-sm);
 }
@@ -233,6 +250,8 @@
   padding: var(--space-5);
   background: var(--canvas);
   outline: none;
+  /* two fingers zoom the score, not the page (Zoom and system spacing) */
+  touch-action: pan-x pan-y;
 }
 .music-clipboard {
   position: fixed;
@@ -338,15 +357,22 @@
 .music-staff-name.editing {
   font-weight: 700;
 }
+/* a muted track's name is dimmed */
+.music-staff-name.muted {
+  opacity: 0.45;
+}
 .music-chord {
   position: absolute;
+  min-width: 24px;
+  min-height: 24px;
   padding: 0 3px;
   border: none;
   border-radius: 3px;
   background: none;
   color: var(--music-ink);
-  font: 600 14px/20px var(--font-ui);
-  transform: translateX(-3px);
+  font: 600 14px/24px var(--font-ui);
+  text-align: start;
+  transform: translate(-3px, -2px);
 }
 .music-chord:hover {
   background: var(--music-chord-hover);
@@ -358,17 +384,33 @@
   background: var(--music-select);
   pointer-events: none;
 }
+/* The lyrics field (Lyrics entry): on the paper, at the lyric line, in the score's serif. */
+.music-system input.music-lyric-field {
+  position: absolute;
+  z-index: 2;
+  height: auto;
+  min-width: 4ch;
+  padding: 1px 2px;
+  border: 1px solid var(--music-select-edge);
+  border-radius: 3px;
+  background: var(--music-paper);
+  color: var(--music-ink);
+  font-family: serif;
+  line-height: 1.2;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
 .music-bar-number {
   position: absolute;
   top: 22px;
-  height: 18px;
+  height: 24px;
   padding: 0 0 0 3px;
   border: none;
   border-top: 3px solid transparent;
   border-radius: 0;
   background: none;
   color: var(--music-bar-number);
-  font: 10px/14px var(--font-ui);
+  font: 11px/18px var(--font-ui);
   text-align: start;
   user-select: none;
 }
@@ -419,8 +461,8 @@
 }
 .music-cursor-handle {
   position: absolute;
-  width: 13px;
-  margin-left: -6px;
+  width: 24px;
+  margin-left: -12px;
   cursor: ew-resize;
   touch-action: none;
 }
@@ -525,6 +567,7 @@
 }
 .music-track-name {
   min-width: 0;
+  min-height: 24px;
   overflow: hidden;
   padding: 0 var(--space-1);
   border: 1px solid transparent;
@@ -550,8 +593,8 @@
   font-size: var(--text-sm);
 }
 .music-toggle {
-  width: 24px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -583,6 +626,9 @@
   grid-column: span 2;
   min-width: 0;
 }
+.music-field.with-note input[type='number'] {
+  grid-column: auto;
+}
 .music-field.wide {
   grid-template-columns: 1fr;
 }
@@ -593,16 +639,21 @@
 }
 .music-field input[type='range'] {
   min-width: 0;
+  height: 24px;
   accent-color: var(--accent);
 }
 .music-check {
   display: flex;
   align-items: center;
+  min-height: 28px;
   gap: var(--space-2);
   font-size: var(--text-sm);
 }
 .music-disclosure {
+  width: 100%;
+  min-height: 28px;
   margin-top: var(--space-1);
+  text-align: start;
   padding: 0;
   border: none;
   background: none;
@@ -623,7 +674,7 @@
   margin: var(--space-2) 0;
 }
 .music-step {
-  height: 18px;
+  height: 24px;
   border: 1px solid var(--border);
   border-radius: 2px;
   background: var(--surface);
@@ -710,6 +761,8 @@
   font-size: var(--text-sm);
 }
 .music-chip button {
+  min-width: 24px;
+  min-height: 24px;
   border: none;
   background: none;
   color: var(--text-tertiary);
@@ -727,8 +780,17 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
+.music-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
 .music-message {
   color: var(--danger);
+}
+.music-message.music-busy {
+  color: var(--text);
 }
 .music-hint {
   color: var(--text);
@@ -740,6 +802,62 @@
 }
 .music-issues {
   color: var(--danger);
+}
+/* The status bar's zoom group (docs/spec/music.md, Zoom and system spacing). */
+.music-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.music-zoom-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.music-zoom-button:hover,
+.music-zoom-percent:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.music-zoom-button.pressed {
+  background: var(--music-selection);
+  color: var(--accent-dark);
+}
+.music-zoom-slider {
+  display: flex;
+}
+.music-zoom-percent {
+  width: 48px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+.music-zoom-field {
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  cursor: text;
+  outline: none;
+}
+/* as in the other editors, a phone-width bar has no slider */
+@media (max-width: 639px) {
+  .music-zoom-slider {
+    display: none;
+  }
 }
 
 .music-popover,
@@ -770,6 +888,7 @@
   margin: var(--space-2) 0;
 }
 .music-chip-button {
+  min-height: 28px;
   padding: 2px 8px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -950,5 +1069,36 @@
   }
   .music-piano-keys {
     height: 128px;
+  }
+}
+
+/* touch: 44 px targets on a coarse pointer (docs/spec/music.md, Hit areas) */
+@media (pointer: coarse) {
+  .music-tool,
+  .music-toggle,
+  .music-tab,
+  .music-chip-button,
+  .music-chip button,
+  .music-step,
+  .music-check,
+  .music-disclosure,
+  .music-track-name,
+  .music-menu button,
+  .music-select,
+  .music-panel select,
+  .music-popover select,
+  .music-count-in,
+  .gladoffice-music input[type='number'],
+  .gladoffice-music input[type='text'],
+  .gladoffice-music input[type='range'] {
+    min-height: 44px;
+  }
+  .music-tool,
+  .music-toggle,
+  .music-chip button {
+    min-width: 44px;
+  }
+  .music-bar-number {
+    height: 44px;
   }
 }

@@ -26,10 +26,16 @@ export default {
   exportPng: 'Immagine dello spartito (PNG)…',
   exportAccompaniment: 'Includi le tracce di accompagnamento',
   importFailed:
-    'Impossibile importare “{name}”: {reason}. Prova con un altro file MusicXML o MIDI.',
+    'Impossibile importare “{name}”: {reason}. Prova con un altro file MusicXML, MIDI o ABC.',
+  notGladmusic: 'non è un file musicale di GladOffice.',
+  nothingToPlay: 'Non ci sono ancora note da riprodurre.',
   exportFailed:
     'Impossibile esportare questo brano: {reason}. Prova con un altro formato di esportazione.',
   exporting: 'Esportazione {format} in corso…',
+  exportEncoding: 'Codifica {format} in corso…',
+  exportStill: 'Esportazione {format} ancora in corso…',
+  closeStopsExport:
+    "L'esportazione {format} è ancora in corso. Chiudendo la scheda viene interrotta e nessun file viene salvato.",
   interchangeReport: 'Rapporto di conversione',
   reportDropped: 'Omesso',
   reportApproximated: 'Approssimato',
@@ -110,7 +116,7 @@ export default {
   deleteBar: 'Elimina la battuta',
   addEditChord: 'Aggiungi/modifica accordo',
   keyboardShortcuts:
-    'A–G: scrivi una nota; 1–7: durata della nota; Su/Giù: sposta la nota; Sinistra/Destra: seleziona le note; T: legatura; R: terzina; K: sigla dell’accordo; Alt+Su/Giù: cambia traccia; Spazio: riproduci o ferma.',
+    'A–G: scrivi una nota; 1–7: durata della nota; Su/Giù: sposta la nota; Sinistra/Destra: seleziona le note; T: legatura; R: terzina; K: sigla dell’accordo; L: testo del brano; Alt+Su/Giù: cambia traccia; Spazio: riproduci o ferma.',
   editChord: "Modifica l'accordo",
   hintSelect:
     'Scegli una durata e fai clic sul pentagramma per scrivere le note, oppure digita A–G. Trascina una nota per cambiarne l’altezza.',
@@ -133,6 +139,11 @@ export default {
   lastSection: 'Un brano deve contenere almeno una sezione.',
   formEmpty: "L'ordine di riproduzione sarebbe vuoto.",
   pitchOutOfRange: "La nota sarebbe fuori dall'estensione riproducibile.",
+  tempoRange: 'Il tempo deve essere compreso tra {min} e {max}.',
+  pasteCut:
+    "L'incollaggio si è fermato alla fine della sezione; il resto del contenuto copiato è stato escluso.",
+  timeSigRemoved:
+    'Le note che non rientrano più nella nuova indicazione metrica sono state rimosse: {count}. Annulla le ripristina.',
   editRefused: 'Impossibile apportare questa modifica.',
   // chords
   chordAt: 'Accordo alla battuta {bar}, movimento {beat}',
@@ -493,6 +504,9 @@ export default {
   addSlur: 'Aggiungi legatura',
   removeSlur: 'Rimuovi legatura',
   slurNeedsTwo: 'Seleziona almeno due note per aggiungere una legatura.',
+  lyrics: 'Testo del brano',
+  lyricField: 'Testo del brano, strofa {verse}, battuta {bar}, nota {note}',
+  lyricsNoNotes: 'Nessuna nota sotto cui scrivere il testo.',
   marksNeedNote: 'Seleziona una nota, non una pausa, per questo segno.',
   marksNeedText: 'Digita il testo da aggiungere.',
   dynamic: 'Dinamica',
@@ -555,5 +569,11 @@ export default {
   chordHasPitch: 'L’accordo contiene già questa nota.',
   loopBand: 'Ripeti: battute da {from} a {to}',
   copyErrorDetails: 'Segnala su GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Riduci',
+  zoomIn: 'Ingrandisci',
+  zoomLevel: 'Livello di zoom',
+  fitWidthHeight: 'Adatta a larghezza e altezza',
   partTooLarge: 'una delle sue parti supera {limit} MB',
 } satisfies MusicStrings

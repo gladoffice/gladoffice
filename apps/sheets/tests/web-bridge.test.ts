@@ -67,6 +67,10 @@ vi.mock('../src/web/archive-source', () => ({
 vi.mock('../src/web/save-plan', () => ({
   planWorkbookChanges: async () => ({ touchedEntries: [] }),
 }))
+// the formula-result pass has its own tests (formula-cache-save.test.ts, bridge-engine.test.ts)
+vi.mock('../src/web/formula-cache', () => ({
+  cacheFormulaResults: async (_client: unknown, bytes: Uint8Array) => bytes,
+}))
 vi.mock('../src/web/print-pages', () => ({
   pagesToPdf: vi.fn(),
   printPages: vi.fn(),

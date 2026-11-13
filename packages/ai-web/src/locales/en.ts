@@ -8,6 +8,10 @@ export const en = {
   provider: 'Provider',
   customProvider: 'Custom OpenAI-compatible',
   customBaseUrl: 'Custom API base URL',
+  hostsLabel: 'Other hosts the app may connect to (one per line)',
+  hostsNote: 'Added hosts take effect after you reload the page.',
+  hostNotAllowed:
+    'This page may not connect to {host}. Add it under “Other hosts the app may connect to”, then reload the page.',
   modelId: 'Model ID',
   modelPlaceholder: 'Use a model ID from your provider',
   apiKey: 'API key',

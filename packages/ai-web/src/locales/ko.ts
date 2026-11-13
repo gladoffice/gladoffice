@@ -9,6 +9,10 @@ export default {
   provider: '제공업체',
   customProvider: '사용자 지정(OpenAI 호환)',
   customBaseUrl: '사용자 지정 API 기본 URL',
+  hostsLabel: '앱이 연결할 수 있는 다른 호스트 (한 줄에 하나씩)',
+  hostsNote: '추가한 호스트는 페이지를 새로고침하면 적용됩니다.',
+  hostNotAllowed:
+    '이 페이지는 {host}에 연결할 수 없습니다. “앱이 연결할 수 있는 다른 호스트”에 추가한 다음 페이지를 새로고침하세요.',
   modelId: '모델 ID',
   modelPlaceholder: '제공업체의 모델 ID를 입력하세요',
   apiKey: 'API 키',

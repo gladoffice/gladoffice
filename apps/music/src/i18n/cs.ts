@@ -26,9 +26,15 @@ export default {
   exportPng: 'Obrázek partitury (PNG)…',
   exportAccompaniment: 'Zahrnout doprovodné stopy',
   importFailed:
-    'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML nebo MIDI.',
+    'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML, MIDI nebo ABC.',
+  notGladmusic: 'nejde o hudební soubor GladOffice.',
+  nothingToPlay: 'Zatím nejsou žádné noty k přehrání.',
   exportFailed: 'Tuto skladbu se nepodařilo exportovat: {reason}. Zkuste jiný formát exportu.',
   exporting: 'Exportování do {format}…',
+  exportEncoding: 'Kódování do {format}…',
+  exportStill: 'Export do {format} stále probíhá…',
+  closeStopsExport:
+    'Export do {format} stále probíhá. Zavřením karty se zastaví a žádný soubor se neuloží.',
   interchangeReport: 'Zpráva o převodu',
   reportDropped: 'Vynecháno',
   reportApproximated: 'Aproximováno',
@@ -109,7 +115,7 @@ export default {
   deleteBar: 'Odstranit takt',
   addEditChord: 'Přidat/upravit akord',
   keyboardShortcuts:
-    'A–G: napsat notu; 1–7: délka noty; Nahoru/Dolů: posunout notu; Vlevo/Vpravo: vybrat noty; T: ligatura; R: triola; K: značka akordu; Alt+Nahoru/Dolů: přepnout stopu; Mezerník: přehrát nebo zastavit.',
+    'A–G: napsat notu; 1–7: délka noty; Nahoru/Dolů: posunout notu; Vlevo/Vpravo: vybrat noty; T: ligatura; R: triola; K: značka akordu; L: text písně; Alt+Nahoru/Dolů: přepnout stopu; Mezerník: přehrát nebo zastavit.',
   editChord: 'Upravit akord',
   hintSelect:
     'Zvolte délku noty a klikněte do notové osnovy, kam chcete noty psát, nebo zadejte A–G. Přetažením noty změníte její výšku.',
@@ -132,6 +138,10 @@ export default {
   lastSection: 'Skladba musí obsahovat alespoň jednu část.',
   formEmpty: 'Pořadí přehrávání by bylo prázdné.',
   pitchOutOfRange: 'Tato nota by byla mimo hratelný rozsah.',
+  tempoRange: 'Tempo musí být mezi {min} a {max}.',
+  pasteCut: 'Vložení skončilo na konci části; zbytek zkopírovaného obsahu byl vynechán.',
+  timeSigRemoved:
+    'Noty, které se již nevejdou do nového taktového označení, byly odstraněny: {count}. Zpět je vrátí.',
   editRefused: 'Tuto změnu se nepodařilo provést.',
   // chords
   chordAt: 'Akord v taktu {bar}, na době {beat}',
@@ -490,6 +500,9 @@ export default {
   addSlur: 'Přidat oblouček',
   removeSlur: 'Odstranit oblouček',
   slurNeedsTwo: 'Pro přidání legatového obloučku vyberte alespoň dvě noty.',
+  lyrics: 'Text písně',
+  lyricField: 'Text písně, sloka {verse}, takt {bar}, nota {note}',
+  lyricsNoNotes: 'Žádné noty, pod které lze psát text.',
   marksNeedNote: 'Pro tuto značku vyberte notu, nikoli pomlku.',
   marksNeedText: 'Zadejte text, který chcete přidat.',
   dynamic: 'Dynamika',
@@ -551,5 +564,11 @@ export default {
   chordHasPitch: 'Akord už tuto notu obsahuje.',
   loopBand: 'Smyčka: takty {from} až {to}',
   copyErrorDetails: 'Nahlásit na GitHubu',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Přiblížení',
+  zoomOut: 'Oddálit',
+  zoomIn: 'Přiblížit',
+  zoomLevel: 'Úroveň přiblížení',
+  fitWidthHeight: 'Přizpůsobit šířce a výšce',
   partTooLarge: 'jedna z jeho částí je větší než {limit} MB',
 } satisfies MusicStrings

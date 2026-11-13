@@ -6,7 +6,7 @@ import { newScore, parseKey, parseMusicFile, type NoteEvent } from '@gladoffice/
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { MARGIN } from '../src/layout'
 import { layoutScore } from '../src/full-score'
-import { drawSystem, STAVE_Y, staveNotes, type SystemSpec } from '../src/notation'
+import { drawSystem, staveNotes, type SystemSpec } from '../src/notation'
 import { fromNote } from '../src/staff-events'
 
 beforeAll(() => {
@@ -172,7 +172,10 @@ describe('music notation', () => {
       expect(bar.staves.map((s) => s.track)).toEqual(['melody', 'low'])
       expect(bar.staves[1]!.top).toBeGreaterThan(bar.staves[0]!.bottom)
     }
-    expect(bars[0]!.staves[0]!.top).toBeGreaterThanOrEqual(STAVE_Y)
+    // each staff's top line where the layout's spacing put it (Zoom and system spacing)
+    bars[0]!.staves.forEach((staff, k) =>
+      expect(staff.top).toBe(systems[0]!.spec.staffTops![k]! + 40),
+    )
   })
 })
 

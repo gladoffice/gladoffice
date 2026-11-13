@@ -23,9 +23,15 @@ export default {
   exportSvg: 'ภาพโน้ตเพลง (SVG)…',
   exportPng: 'ภาพโน้ตเพลง (PNG)…',
   exportAccompaniment: 'รวมแทร็กดนตรีประกอบ',
-  importFailed: 'ไม่สามารถนำเข้า “{name}” ได้: {reason} ลองใช้ไฟล์ MusicXML หรือ MIDI อื่น',
+  importFailed: 'ไม่สามารถนำเข้า “{name}” ได้: {reason} ลองใช้ไฟล์ MusicXML, MIDI หรือ ABC อื่น',
+  notGladmusic: 'ไม่ใช่ไฟล์เพลงของ GladOffice',
+  nothingToPlay: 'ยังไม่มีโน้ตให้เล่น',
   exportFailed: 'ไม่สามารถส่งออกเพลงนี้ได้: {reason} ลองส่งออกเป็นรูปแบบอื่น',
   exporting: 'กำลังส่งออก {format}…',
+  exportEncoding: 'กำลังเข้ารหัส {format}…',
+  exportStill: 'ยังคงส่งออก {format} อยู่…',
+  closeStopsExport:
+    'การส่งออก {format} ยังทำงานอยู่ การปิดแท็บจะหยุดการส่งออกนี้ และจะไม่มีการบันทึกไฟล์',
   interchangeReport: 'รายงานการแปลง',
   reportDropped: 'ตัดออก',
   reportApproximated: 'แปลงโดยประมาณ',
@@ -104,7 +110,7 @@ export default {
   deleteBar: 'ลบห้องเพลง',
   addEditChord: 'เพิ่ม/แก้ไขคอร์ด',
   keyboardShortcuts:
-    'A–G: เขียนโน้ต; 1–7: ความยาวโน้ต; ขึ้น/ลง: ย้ายโน้ต; ซ้าย/ขวา: เลือกโน้ต; T: เส้นโยง; R: ทริปเล็ต; K: สัญลักษณ์คอร์ด; Alt+ขึ้น/ลง: สลับแทร็ก; เว้นวรรค: เล่นหรือหยุด',
+    'A–G: เขียนโน้ต; 1–7: ความยาวโน้ต; ขึ้น/ลง: ย้ายโน้ต; ซ้าย/ขวา: เลือกโน้ต; T: เส้นโยง; R: ทริปเล็ต; K: สัญลักษณ์คอร์ด; L: เนื้อเพลง; Alt+ขึ้น/ลง: สลับแทร็ก; เว้นวรรค: เล่นหรือหยุด',
   editChord: 'แก้ไขคอร์ด',
   hintSelect:
     'เลือกความยาวโน้ต แล้วคลิกที่บรรทัดห้าเส้นเพื่อเขียนโน้ต หรือพิมพ์ A–G ลากโน้ตเพื่อเปลี่ยนระดับเสียง',
@@ -126,6 +132,9 @@ export default {
   lastSection: 'เพลงต้องมีอย่างน้อยหนึ่งท่อน',
   formEmpty: 'ลำดับการเล่นจะว่างเปล่า',
   pitchOutOfRange: 'โน้ตนี้จะอยู่นอกช่วงเสียงที่เล่นได้',
+  tempoRange: 'ความเร็วเพลงต้องอยู่ระหว่าง {min} ถึง {max}',
+  pasteCut: 'การวางหยุดที่ท้ายท่อน ส่วนที่เหลือของคลิปถูกข้ามไป',
+  timeSigRemoved: 'ลบโน้ตที่ไม่พอดีกับอัตราจังหวะใหม่แล้ว {count} ตัว เลิกทำจะนำกลับมา',
   editRefused: 'ไม่สามารถเปลี่ยนแปลงได้',
   // chords
   chordAt: 'คอร์ดที่ห้องเพลง {bar} จังหวะที่ {beat}',
@@ -483,6 +492,9 @@ export default {
   addSlur: 'เพิ่มเส้นสเลอร์',
   removeSlur: 'ลบเส้นสเลอร์',
   slurNeedsTwo: 'เลือกโน้ตอย่างน้อยสองตัวเพื่อเพิ่มเส้นสเลอร์',
+  lyrics: 'เนื้อเพลง',
+  lyricField: 'เนื้อเพลง, บทที่ {verse}, ห้องเพลงที่ {bar}, โน้ตตัวที่ {note}',
+  lyricsNoNotes: 'ไม่มีโน้ตสำหรับใส่เนื้อเพลง',
   marksNeedNote: 'เลือกตัวโน้ต ไม่ใช่ตัวหยุด สำหรับเครื่องหมายนี้',
   marksNeedText: 'พิมพ์ข้อความที่ต้องการเพิ่ม',
   dynamic: 'ความดังเบา',
@@ -543,5 +555,11 @@ export default {
   chordHasPitch: 'คอร์ดมีโน้ตนี้อยู่แล้ว',
   loopBand: 'วนซ้ำ: ห้อง {from} ถึง {to}',
   copyErrorDetails: 'รายงานบน GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'ซูม',
+  zoomOut: 'ซูมออก',
+  zoomIn: 'ซูมเข้า',
+  zoomLevel: 'ระดับการซูม',
+  fitWidthHeight: 'พอดีความกว้างและความสูง',
   partTooLarge: 'มีส่วนหนึ่งใหญ่กว่า {limit} MB',
 } satisfies MusicStrings

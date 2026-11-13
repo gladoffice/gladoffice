@@ -9,6 +9,10 @@ export default {
   provider: 'Provider',
   customProvider: 'Aangepast, OpenAI-compatibel',
   customBaseUrl: 'Basis-URL van aangepaste API',
+  hostsLabel: 'Andere hosts waarmee de app verbinding mag maken (één per regel)',
+  hostsNote: 'Toegevoegde hosts gelden nadat je de pagina opnieuw hebt geladen.',
+  hostNotAllowed:
+    'Deze pagina mag geen verbinding maken met {host}. Voeg de host toe onder “Andere hosts waarmee de app verbinding mag maken” en laad de pagina daarna opnieuw.',
   modelId: 'Model-ID',
   modelPlaceholder: 'Gebruik een model-ID van je provider',
   apiKey: 'API-sleutel',

@@ -37,7 +37,6 @@ export default {
     'Rodea lo que debe desaparecer, o usa la selección, y arrástrala al área desde la que copiar',
   contentAwareFill: 'Relleno según el contenido',
   patching: 'Rellenando…',
-  patchingStep: 'Rellenando… {n} de {total}',
   patchFailed: 'No se pudo rellenar el área.',
   selectAll: 'Seleccionar todo',
   deselect: 'Deseleccionar',
@@ -48,6 +47,8 @@ export default {
   flipV: 'Voltear verticalmente',
   rotateLeft: 'Girar 90° a la izquierda',
   rotateRight: 'Girar 90° a la derecha',
+  rotate180: 'Girar 180°',
+  fitCanvas: 'Ajustar el lienzo al contenido',
   transformHint:
     'Arrastra una esquina para deformar, Mayús+arrastrar para escalar, arrastra dentro para mover',
   layers: 'Capas',
@@ -135,8 +136,6 @@ export default {
   swapSides: 'Intercambiar ancho y alto',
   straighten: 'Enderezar',
   height: 'Alto',
-  applyCropQuestion: '¿Aplicar el recorte?',
-  dontCrop: 'No recortar',
   // paint
   bucket: 'Bote de pintura',
   gradient: 'Degradado',
@@ -368,4 +367,8 @@ export default {
   batchUnreadable: 'Este archivo no se puede leer como imagen.',
   batchCanceled: 'Cancelado',
   batchFailed: 'No se pudieron exportar las imágenes: {error}',
+  discardTitle: '¿Descartar los cambios?',
+  discardChanges: 'Descartar cambios',
+  keepEditing: 'Seguir editando',
+  patchingShare: 'Rellenando… {percent}',
 } satisfies Record<keyof typeof en, string>

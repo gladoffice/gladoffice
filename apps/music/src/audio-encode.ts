@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Compressed audio export, isolated from playback in a short-lived module Worker. */
 import type { StereoBuffer } from '@gladoffice/music-core'
+import { runWorkerTask } from '@gladoffice/platform/worker-task'
 import { supportsAac } from './aac-encode'
 
 export type AudioFormat = 'mp3' | 'ogg' | 'm4a' | 'flac'
@@ -22,23 +23,24 @@ export async function audioExportFormats(): Promise<AudioFormat[]> {
   return formats
 }
 
-export async function encodeAudio(buffer: StereoBuffer, format: AudioFormat): Promise<Uint8Array> {
+/**
+ * The file's bytes, encoded in a short-lived Worker. `progress` hears the share encoded
+ * where the encoder counts it (Ogg, M4A, FLAC); aborting `signal` terminates the Worker
+ * and rejects as a cancellation (docs/spec/music.md, Interchange).
+ */
+export async function encodeAudio(
+  buffer: StereoBuffer,
+  format: AudioFormat,
+  options: { signal?: AbortSignal; progress?: (share: number) => void } = {},
+): Promise<Uint8Array> {
   if (typeof Worker === 'undefined')
     throw new Error('This browser cannot run the audio encoder. Choose WAV export instead.')
+  options.signal?.throwIfAborted()
   const worker = new Worker(new URL('./audio-worker.ts', import.meta.url), { type: 'module' })
-  try {
-    return await new Promise<Uint8Array>((resolve, reject) => {
-      worker.onmessage = (event: MessageEvent<{ bytes?: Uint8Array; error?: string }>) => {
-        if (event.data.error) reject(new Error(event.data.error))
-        else resolve(event.data.bytes!)
-      }
-      worker.onerror = (event) =>
-        reject(new Error(event.message || 'The audio encoder failed. Choose WAV instead.'))
-      worker.onmessageerror = () =>
-        reject(new Error('Could not read the encoded audio. Choose WAV instead.'))
-      worker.postMessage({ buffer, format })
-    })
-  } finally {
-    worker.terminate()
-  }
+  const { bytes } = await runWorkerTask<{ bytes: Uint8Array }>(
+    worker,
+    { buffer, format },
+    { ...options, failure: 'The audio encoder failed. Choose WAV instead.' },
+  )
+  return bytes
 }

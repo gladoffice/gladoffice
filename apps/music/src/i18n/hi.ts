@@ -25,9 +25,15 @@ export default {
   exportPng: 'स्वरलिपि छवि (PNG)…',
   exportAccompaniment: 'संगत ट्रैक शामिल करें',
   importFailed:
-    '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML या MIDI फ़ाइल आज़माएँ।',
+    '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML, MIDI या ABC फ़ाइल आज़माएँ।',
+  notGladmusic: 'यह GladOffice की संगीत फ़ाइल नहीं है',
+  nothingToPlay: 'अभी बजाने के लिए कोई नोट नहीं है।',
   exportFailed: 'यह गीत निर्यात नहीं किया जा सका: {reason}। कोई दूसरा निर्यात प्रारूप आज़माएँ।',
   exporting: '{format} निर्यात किया जा रहा है…',
+  exportEncoding: '{format} एन्कोड किया जा रहा है…',
+  exportStill: '{format} अभी भी निर्यात किया जा रहा है…',
+  closeStopsExport:
+    '{format} निर्यात अभी भी चल रहा है। टैब बंद करने पर यह रुक जाएगा और कोई फ़ाइल सहेजी नहीं जाएगी।',
   interchangeReport: 'रूपांतरण रिपोर्ट',
   reportDropped: 'छोड़ा गया',
   reportApproximated: 'सन्निकट किया गया',
@@ -106,7 +112,7 @@ export default {
   deleteBar: 'बार हटाएँ',
   addEditChord: 'कॉर्ड जोड़ें/संपादित करें',
   keyboardShortcuts:
-    'A–G: नोट लिखें; 1–7: नोट की अवधि; ऊपर/नीचे: नोट हिलाएँ; बाएँ/दाएँ: नोट चुनें; T: टाई; R: ट्रिपलेट; K: कॉर्ड चिह्न; Alt+ऊपर/नीचे: ट्रैक बदलें; स्पेस: चलाएँ या रोकें।',
+    'A–G: नोट लिखें; 1–7: नोट की अवधि; ऊपर/नीचे: नोट हिलाएँ; बाएँ/दाएँ: नोट चुनें; T: टाई; R: ट्रिपलेट; K: कॉर्ड चिह्न; L: गीत के बोल; Alt+ऊपर/नीचे: ट्रैक बदलें; स्पेस: चलाएँ या रोकें।',
   editChord: 'कॉर्ड संपादित करें',
   hintSelect:
     'नोट की अवधि चुनें, फिर नोट लिखने के लिए स्टाफ़ पर क्लिक करें, या A–G टाइप करें। पिच बदलने के लिए नोट को खींचें।',
@@ -128,6 +134,10 @@ export default {
   lastSection: 'गीत में कम से कम एक खंड होना चाहिए।',
   formEmpty: 'बजाने का क्रम खाली हो जाएगा।',
   pitchOutOfRange: 'यह नोट बजाने योग्य स्वर सीमा से बाहर होगा।',
+  tempoRange: 'लय {min} और {max} के बीच होनी चाहिए।',
+  pasteCut: 'चिपकाना खंड के अंत पर रुक गया; क्लिप का बाकी हिस्सा छोड़ दिया गया।',
+  timeSigRemoved:
+    'जो नोट नए ताल चिह्न में नहीं समाते, उन्हें हटा दिया गया: {count}। पूर्ववत करने पर वे वापस आ जाएँगे।',
   editRefused: 'यह बदलाव नहीं किया जा सका।',
   // chords
   chordAt: 'बार {bar}, बीट {beat} पर कॉर्ड',
@@ -486,6 +496,9 @@ export default {
   addSlur: 'स्लर जोड़ें',
   removeSlur: 'स्लर हटाएँ',
   slurNeedsTwo: 'स्लर जोड़ने के लिए दो या अधिक नोट चुनें।',
+  lyrics: 'गीत के बोल',
+  lyricField: 'गीत के बोल, अंतरा {verse}, बार {bar}, नोट {note}',
+  lyricsNoNotes: 'बोल लिखने के लिए कोई नोट नहीं है।',
   marksNeedNote: 'इस चिह्न के लिए विराम की जगह कोई नोट चुनें।',
   marksNeedText: 'जोड़ने के लिए शब्द लिखें।',
   dynamic: 'डायनामिक',
@@ -546,5 +559,11 @@ export default {
   chordHasPitch: 'कॉर्ड में यह नोट पहले से है।',
   loopBand: 'लूप: बार {from} से {to}',
   copyErrorDetails: 'GitHub पर रिपोर्ट करें',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'ज़ूम',
+  zoomOut: 'ज़ूम आउट',
+  zoomIn: 'ज़ूम इन',
+  zoomLevel: 'ज़ूम स्तर',
+  fitWidthHeight: 'चौड़ाई और ऊँचाई में फ़िट करें',
   partTooLarge: 'इसका एक हिस्सा {limit} MB से बड़ा है',
 } satisfies MusicStrings

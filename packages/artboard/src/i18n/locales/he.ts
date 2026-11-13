@@ -2455,7 +2455,7 @@ export default {
   'Replaced an image': 'תמונה הוחלפה',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'לחצו בתמונה על הנושא המרכזי שלה, או הזיזו את הנקודה במקשי החצים ולחצו על Enter',
-  'Copy error details': 'דיווח ב-GitHub',
+  'Report on GitHub': 'דיווח ב-GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'לא ניתן לפתוח את הקובץ: אחד מחלקיו גדול מ-{limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

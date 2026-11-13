@@ -27,8 +27,8 @@ const MB = 1024 * 1024
  * loading an engine; tests/limits.test.ts keeps them equal to the engines' constants.
  */
 export const PACKAGE_LIMITS: Record<'docx' | 'pptx' | 'xlsx', PackageLimits> = {
-  docx: { maxParts: 10000, maxPartBytes: 512 * MB, maxTotalBytes: 1536 * MB },
-  pptx: { maxParts: 10000, maxPartBytes: 512 * MB, maxTotalBytes: 1536 * MB },
+  docx: { maxParts: 10000, maxPartBytes: 256 * MB, maxTotalBytes: 512 * MB },
+  pptx: { maxParts: 10000, maxPartBytes: 256 * MB, maxTotalBytes: 512 * MB },
   xlsx: { maxParts: 10_000, maxPartBytes: 256 * MB, maxTotalBytes: 256 * MB },
 }
 

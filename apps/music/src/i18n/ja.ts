@@ -26,9 +26,15 @@ export default {
   exportPng: '楽譜画像（PNG）…',
   exportAccompaniment: '伴奏トラックを含める',
   importFailed:
-    '「{name}」を読み込めませんでした：{reason}。別のMusicXMLまたはMIDIファイルを試してください。',
+    '「{name}」を読み込めませんでした：{reason}。別のMusicXML、MIDIまたはABCファイルを試してください。',
+  notGladmusic: 'GladOfficeの音楽ファイルではありません',
+  nothingToPlay: '再生できる音符がまだありません。',
   exportFailed: 'この曲を書き出せませんでした：{reason}。別の書き出し形式を試してください。',
   exporting: '{format}を書き出し中…',
+  exportEncoding: '{format}をエンコード中…',
+  exportStill: '{format}はまだ書き出し中です…',
+  closeStopsExport:
+    '{format}の書き出しは実行中です。タブを閉じると中止され、ファイルは保存されません。',
   interchangeReport: '変換レポート',
   reportDropped: '省略',
   reportApproximated: '近似変換',
@@ -109,7 +115,7 @@ export default {
   deleteBar: '小節を削除',
   addEditChord: 'コードを追加・編集',
   keyboardShortcuts:
-    'A–G：音符を入力、1–7：音価、上/下：音符を移動、左/右：音符を選択、T：タイ、R：3連符、K：コードネーム、Alt+上/下：トラックを切り替え、スペース：再生または停止。',
+    'A–G：音符を入力、1–7：音価、上/下：音符を移動、左/右：音符を選択、T：タイ、R：3連符、K：コードネーム、L：歌詞、Alt+上/下：トラックを切り替え、スペース：再生または停止。',
   editChord: 'コードを編集',
   hintSelect:
     '音価を選んで五線をクリックして音符を書き込むか、A–Gを入力します。音符をドラッグすると音高を変更できます。',
@@ -131,6 +137,10 @@ export default {
   lastSection: '曲には最低1つのセクションが必要です。',
   formEmpty: '演奏順序が空になってしまいます。',
   pitchOutOfRange: 'その音は演奏できる音域の範囲外になります。',
+  tempoRange: 'テンポは{min}から{max}の間で指定してください。',
+  pasteCut: '貼り付けはセクションの末尾で止まり、クリップの残りは含まれませんでした。',
+  timeSigRemoved:
+    '新しい拍子記号に収まらなくなった音符を削除しました：{count}個。元に戻すと復元できます。',
   editRefused: '変更できませんでした。',
   // chords
   chordAt: '第{bar}小節の第{beat}拍のコード',
@@ -488,6 +498,9 @@ export default {
   addSlur: 'スラーを追加',
   removeSlur: 'スラーを削除',
   slurNeedsTwo: 'スラーを追加するには、音符を2つ以上選択してください。',
+  lyrics: '歌詞',
+  lyricField: '歌詞、{verse}番、第{bar}小節、{note}番目の音符',
+  lyricsNoNotes: '歌詞を付ける音符がありません。',
   marksNeedNote: 'この記号を追加するには、休符ではなく音符を選択してください。',
   marksNeedText: '追加する文字を入力してください。',
   dynamic: '強弱記号',
@@ -548,5 +561,11 @@ export default {
   chordHasPitch: 'コードにはすでにその音符があります。',
   loopBand: 'ループ：{from}〜{to}小節',
   copyErrorDetails: 'GitHubで報告',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'ズーム',
+  zoomOut: '縮小',
+  zoomIn: '拡大',
+  zoomLevel: 'ズームレベル',
+  fitWidthHeight: '幅と高さに合わせる',
   partTooLarge: '一部が{limit}MBを超えています',
 } satisfies MusicStrings

@@ -26,12 +26,15 @@
     strings,
     target,
     run,
+    onLyrics,
   }: {
     strings: MusicStrings
     /** the shown track and the selected events; null without a selection */
     target: MarkTarget | null
     /** apply the ops as one undoable step, or explain why there are none */
     run: (ops: MarkOp[] | null, refused: MusicKey) => void
+    /** open the lyrics field (docs/spec/music.md, Lyrics entry) */
+    onLyrics: () => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -153,6 +156,11 @@
   </label>
 
   <h2>{t('marksAtPosition')}</h2>
+  <div class="music-marks-row">
+    <button type="button" class="music-tool" title={`${t('lyrics')} (L)`} onclick={onLyrics}
+      >{t('lyrics')}</button
+    >
+  </div>
   <form
     class="music-marks-text"
     onsubmit={(event) => {

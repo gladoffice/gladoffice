@@ -79,7 +79,12 @@ import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
 import { isStaleChunkError, STALE_BUILD_EVENT } from '../stale-build'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
-import type { AgentLaunchRequest, EditorCapture, ExportMethod, SaveResult } from '@gladoffice/platform'
+import type {
+  AgentLaunchRequest,
+  EditorCapture,
+  ExportMethod,
+  SaveResult,
+} from '@gladoffice/platform'
 
 interface SessionTab {
   id: string
@@ -213,6 +218,11 @@ export class Tab {
   docKind = $state<DesignBlank['kind']>()
   /** the document makes sound in the page: the tab shows a speaker (docs/spec/shell.md, Playing) */
   playing = $state(false)
+  /**
+   * what closing would stop: a long action the editor reports (`EditorContext.onBusy`);
+   * closing asks first (docs/spec/shell.md, Long actions)
+   */
+  busy = $state<string | null>(null)
   /** name, time and size of the file as opened: a second pick of it is this tab */
   /** what the opened file was, to find it again when it is picked a second time */
   openedAs?: { name: string; lastModified: number; size: number; digest: Promise<string> }
@@ -466,10 +476,7 @@ function saveWithUserGesture(
   return askSaveGesture(file, options, signal)
 }
 
-function exportWithUserGesture(
-  file: OfficeFile,
-  signal?: AbortSignal,
-): Promise<ExportMethod> {
+function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<ExportMethod> {
   const nativePicker =
     typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
   if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
@@ -524,6 +531,9 @@ export async function removeOwnRecovery(tab: Tab): Promise<void> {
     notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
   }
 }
+
+/** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
+const KEEPS_DOCUMENT = new Set<EditorKind>(['picture', 'audio', 'music'])
 
 /** The tab's Save As format now: its file's, else the editor's first (default) one. */
 export function currentTabFormat(tab: Tab): SaveFormat | undefined {
@@ -587,6 +597,9 @@ export async function saveTab(
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
       : format
     const changedFormat = target && current && target.id !== current.id
+    // Image, Audio and Music keep their document: another format is written as a copy,
+    // unless the tab has no file of its own yet (docs/spec/shell.md, Save as type)
+    const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
     const saved = await saveWithUserGesture(
       // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names)
       tab.renamed ? { ...file, name: fileNameFor(tab.title, file.name, tab.named) } : file,
@@ -598,10 +611,10 @@ export async function saveTab(
       },
       options.signal,
     )
-    if (viewer || target?.export) {
+    if (viewer || target?.export || (keeps && tab.file)) {
       // the converted file is written like a cross-format Save As, and the tab stays on
       // the file it opened (a viewer's; an export format's, such as an icon too small to
-      // hold the picture: docs/spec/picture-editor.md, ICO out)
+      // hold the picture: docs/spec/picture-editor.md, ICO out; a media editor's copy)
       const result = platform.files.lastSaveResult(saved.id)
       notify(savedNotice(result, saved.name))
       for (const notice of notices) notify(notice)
@@ -614,7 +627,7 @@ export async function saveTab(
     // `finally`. A copy another window wrote since is newer work and stays.
     if (tab.generation === generation) await removeOwnRecovery(tab)
     // another format: the tab now edits the saved file, reopened in its place
-    if (changedFormat) {
+    if (changedFormat && !keeps) {
       if (tab.generation === generation) reopen = saved
       else tab.saveAsFirst = true
     }
@@ -710,6 +723,16 @@ let closing = false
 /** Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them). */
 export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): Promise<void> {
   if (tab.closed || tab.closing || tab.saveRunning || closing) return
+  // a long action that closing would stop asks first (shell.md, Long actions)
+  if (tab.busy && !options.discard) {
+    closing = true
+    const close = await askConfirm({
+      title: t('closeTab', { name: tab.title }),
+      message: tab.busy,
+      confirm: t('linkedCloseAnyway'),
+    }).finally(() => (closing = false))
+    if (!close || tab.closed) return
+  }
   // a host whose linked tabs have unsaved changes asks first (shell.md, Linked tabs)
   const unsavedLinks = workspace.tabs.filter(
     (other) => other.link?.hostId === tab.id && other.dirty,
@@ -1171,6 +1194,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.docKind = data.kind
   } else if (data.type === 'playing') {
     tab.playing = data.playing
+  } else if (data.type === 'busy') {
+    tab.busy = data.message
   } else if (data.type === 'serialized' || data.type === 'failed') {
     if (data.requestId) {
       const request = requests.get(data.requestId)
@@ -1286,6 +1311,7 @@ function connect(tab: Tab): void {
   const channel = new MessageChannel()
   tab.channel = channel.port1
   tab.playing = false
+  tab.busy = null
   attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
   // typing in the editor keeps the idle preload waiting (shell.md, No editor before the first open)
@@ -1350,8 +1376,9 @@ export async function mountInPage(
     previousChannel = tab.channel
   const sessionId = previousMount ? crypto.randomUUID() : tab.agentSessionId
   tab.agentSessionId = sessionId
-  // a new editor starts silent (docs/spec/shell.md, Tabs › Playing)
+  // a new editor starts silent and idle (docs/spec/shell.md, Tabs › Playing; Long actions)
   tab.playing = false
+  tab.busy = null
   if (previousMount) {
     await previousMount.dispose()
     previousChannel?.postMessage({ type: 'dispose' })
@@ -1420,12 +1447,14 @@ export async function mountInPage(
       agentHost: agentMount.host,
       file: tab.file,
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
+      ...(tab.file && (tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
       platform,
       lang: currentLang(),
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onTitle: (title) => receiveMounted({ type: 'title', title }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
       onPlaying: (playing) => receiveMounted({ type: 'playing', playing }),
+      onBusy: (message) => receiveMounted({ type: 'busy', message }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message, limit) =>
         receiveMounted({ type: 'failed', message, ...(limit ? { limit } : {}) }),

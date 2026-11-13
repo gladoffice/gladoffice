@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Warps (docs/spec/picture-editor.md, Full picture editor › Warps): Mesh warp, Liquify, the
 // smudge's feel with Finger painting, and the four-corner frame's edge handles.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { smudgeFeel, Stroke } from '../src/paint'
 import { combine } from '../src/selection'
@@ -19,6 +19,8 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 10, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    cancellable: () => new AbortController().signal,
+    percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => (doc.selection = combine(doc.selection, m, mode)),
     setSelection: (m) => (doc.selection = m),
     recomposite() {},
@@ -229,5 +231,66 @@ describe('warps', () => {
       [30, 20],
       [10, 20],
     ])
+  })
+})
+
+/** a 30 × 30 colour ramp */
+function ramp() {
+  const pixels = solid(30, 30, [0, 0, 0, 255])
+  for (let y = 0; y < 30; y++) for (let x = 0; x < 30; x++) pixels.data.set([x * 8, y * 8, 100, 255], (y * 30 + x) * 4)
+  return new PictureDoc(30, 30, pixels)
+}
+const copy = (doc: PictureDoc) => [...doc.layer.pixels.data]
+
+// Pending operations (docs/spec/picture-editor.md): Ctrl/⌘+Z steps back inside a warp, then cancels it
+describe('pending warps', () => {
+  it('Ctrl+Z and Ctrl+Shift+Z step through a mesh warp\'s point drags, then cancel it', () => {
+    const doc = ramp()
+    const exitMode = vi.fn()
+    const tool = meshWarp({ ...context(doc), exitMode })
+    const start = copy(doc)
+    tool.activate!()
+    drag(tool, [10, 10], [14, 12])
+    const first = copy(doc)
+    drag(tool, [20, 20], [17, 23])
+    expect(copy(doc)).not.toEqual(first)
+    tool.pending!()!.undo()
+    expect(copy(doc)).toEqual(first)
+    expect(tool.pending!()!.canRedo).toBe(true)
+    tool.pending!()!.redo()
+    expect(copy(doc)).not.toEqual(first)
+    tool.pending!()!.undo()
+    tool.pending!()!.undo()
+    expect(copy(doc)).toEqual(start)
+    expect(exitMode).not.toHaveBeenCalled()
+    // nothing left: the warp is cancelled and the mode ends
+    tool.pending!()!.undo()
+    expect(exitMode).toHaveBeenCalledOnce()
+    expect(tool.pending!()).toBeNull()
+    expect(copy(doc)).toEqual(start)
+    expect(doc.history.steps.length).toBe(0)
+  })
+
+  it('Ctrl+Z steps back a liquify stroke, then cancels liquify', () => {
+    const doc = ramp()
+    const exitMode = vi.fn()
+    const tool = liquify({ ...context(doc), exitMode })
+    tool.state.size = 12
+    const start = copy(doc)
+    tool.activate!()
+    drag(tool, [8, 15], [14, 15])
+    const first = copy(doc)
+    expect(first).not.toEqual(start)
+    drag(tool, [20, 10], [20, 18])
+    tool.pending!()!.undo()
+    expect(copy(doc)).toEqual(first)
+    tool.pending!()!.redo()
+    tool.pending!()!.undo()
+    tool.pending!()!.undo()
+    expect(copy(doc)).toEqual(start)
+    tool.pending!()!.undo()
+    expect(exitMode).toHaveBeenCalledOnce()
+    expect(tool.pending!()).toBeNull()
+    expect(doc.history.steps.length).toBe(0)
   })
 })

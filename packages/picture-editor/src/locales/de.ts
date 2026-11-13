@@ -37,7 +37,6 @@ export default {
     'Kreise ein, was entfernt werden soll, oder nutze die Auswahl, und ziehe sie dann auf den Bereich, der kopiert werden soll',
   contentAwareFill: 'Inhaltsbasiert füllen',
   patching: 'Wird gefüllt…',
-  patchingStep: 'Wird gefüllt… {n} von {total}',
   patchFailed: 'Der Bereich konnte nicht gefüllt werden.',
   selectAll: 'Alles auswählen',
   deselect: 'Auswahl aufheben',
@@ -48,6 +47,8 @@ export default {
   flipV: 'Vertikal spiegeln',
   rotateLeft: 'Um 90° nach links drehen',
   rotateRight: 'Um 90° nach rechts drehen',
+  rotate180: 'Um 180° drehen',
+  fitCanvas: 'Arbeitsfläche an Inhalt anpassen',
   transformHint:
     'Ecke ziehen zum Verzerren, Umschalt+Ziehen zum Skalieren, innen ziehen zum Verschieben',
   layers: 'Ebenen',
@@ -137,8 +138,6 @@ export default {
   swapSides: 'Breite und Höhe vertauschen',
   straighten: 'Geraderichten',
   height: 'Höhe',
-  applyCropQuestion: 'Zuschnitt anwenden?',
-  dontCrop: 'Nicht zuschneiden',
   // paint
   bucket: 'Füllwerkzeug',
   gradient: 'Verlauf',
@@ -371,4 +370,8 @@ export default {
   batchUnreadable: 'Diese Datei kann nicht als Bild gelesen werden.',
   batchCanceled: 'Abgebrochen',
   batchFailed: 'Die Bilder konnten nicht exportiert werden: {error}',
+  discardTitle: 'Änderungen verwerfen?',
+  discardChanges: 'Änderungen verwerfen',
+  keepEditing: 'Weiter bearbeiten',
+  patchingShare: 'Wird gefüllt… {percent}',
 } satisfies Record<keyof typeof en, string>

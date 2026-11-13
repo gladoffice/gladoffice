@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The History panel under Layers (docs/spec/picture-editor.md, History panel): the opening
      state and every undo step by name, the current one marked, the undone ones dimmed; a
-     click undoes or redoes up to that state. -->
+     click undoes or redoes up to that state. While an operation is pending the rows wait
+     (disabled) until it is applied or cancelled (Pending operations). -->
 <script lang="ts">
   import { tick } from 'svelte'
   import { jump } from './history'
@@ -27,6 +28,7 @@
       type="button"
       class:pe-undone={i > rows.position}
       aria-current={i === rows.position ? 'step' : undefined}
+      disabled={ctx.pending}
       onclick={() => jump(ctx.doc.history, i, ctx.undo, ctx.redo)}
       data-pe-history-step={i}>{label}</button
     >

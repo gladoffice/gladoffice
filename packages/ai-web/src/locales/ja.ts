@@ -9,6 +9,10 @@ export default {
   provider: 'プロバイダー',
   customProvider: 'カスタム（OpenAI互換）',
   customBaseUrl: 'カスタムAPIベースURL',
+  hostsLabel: 'アプリが接続できるその他のホスト（1行に1つ）',
+  hostsNote: '追加したホストは、ページを再読み込みすると有効になります。',
+  hostNotAllowed:
+    'このページは{host}に接続できません。「アプリが接続できるその他のホスト」に追加してから、ページを再読み込みしてください。',
   modelId: 'モデルID',
   modelPlaceholder: 'プロバイダーのモデルIDを入力',
   apiKey: 'APIキー',

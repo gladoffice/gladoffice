@@ -3,8 +3,9 @@
 // through the browser's own path: the real WebAssembly engine opens each workbook (in a
 // Node worker thread, through XlsxWorkerClient) and the bridge builds its metadata; an
 // unedited save keeps every part (only a recalculation on load may be asked for); a save
-// after one cell changes, with the Office compatibility repair as its last step, passes
-// the ISO/IEC 29500 Transitional schema check (tools/ooxml-validate; skips without xmllint).
+// after one cell changes, with its formula results and the Office compatibility repair as
+// its last steps, passes the ISO/IEC 29500 Transitional schema check (tools/ooxml-validate;
+// skips without xmllint); the local engine's formula results match Excel's cached values.
 // The large workbook (28) is generated into a temporary folder once per run.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -14,6 +15,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { workbookMetadata } from '../src/web/bridge'
+import { cacheFormulaResults, computeFormulaResults } from '../src/web/formula-cache'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { LARGE_SHEET_NAME, buildLargeSheet } from './helpers/large-sheet'
@@ -32,6 +34,14 @@ const files = [FIXTURES, generated]
   .sort(([a], [b]) => a!.localeCompare(b!))
 
 const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_000 })
+/** Formula cells whose result from the local engine (IronCalc) differs from Excel's own
+ * cached value in the unedited workbook (editors.md, Formula results in the saved file). */
+const ENGINE_DIFFERENCES: Record<string, string[]> = {
+  // a 3-D reference, SUM(January:March!B8): #VALUE! in the engine
+  '07-multi-sheets-hidden-tabs.xlsx': ['Q1 Summary!R8C5'],
+  // TEXTJOIN keeps an empty item although ignore_empty is TRUE; TODAY() is volatile
+  '10-text-date-functions.xlsx': ['Text!R12C3', 'Dates!R14C3'],
+}
 afterAll(() => {
   client.dispose()
   fs.rmSync(generated, { recursive: true, force: true })
@@ -60,6 +70,20 @@ describe.each(files)('%s', (name, file) => {
     }
   }, 60_000)
 
+  it("computed formula results match Excel's cached values", async () => {
+    const meta = await open(name, bytes)
+    await client.close(meta.sessionId)
+    const differing = async (original?: Uint8Array) =>
+      (
+        await computeFormulaResults(client, bytes, { name, date1904: meta.date1904, original })
+      ).flatMap((sheet) =>
+        sheet.cells.map((cell) => `${sheet.sheetName}!R${cell.row + 1}C${cell.column + 1}`),
+      )
+    expect(await differing()).toEqual(ENGINE_DIFFERENCES[name] ?? [])
+    // saved unchanged, no stored value is replaced
+    expect(await differing(bytes)).toEqual([])
+  }, 60_000)
+
   it.skipIf(!xmllintAvailable())(
     'a saved workbook with one cell changed passes the Office schema check',
     async () => {
@@ -71,7 +95,12 @@ describe.each(files)('%s', (name, file) => {
           { sheetId: sheet.id, row: sheet.rowCount, column: 0, writeValue: true, value: 'Edited' },
         ])
         const { saved } = await save(client, bytes, meta, request)
-        expect(await validateOoxml(await repairPackage(saved, 'xlsx'))).toEqual([])
+        // with the formula results the save writes as its last step before the repair
+        const cached = await cacheFormulaResults(client, saved, {
+          name,
+          date1904: meta.date1904,
+        })
+        expect(await validateOoxml(await repairPackage(cached, 'xlsx'))).toEqual([])
       } finally {
         await client.close(meta.sessionId)
       }

@@ -22,6 +22,7 @@ export function encodeFlacFile(
   channels: Channels,
   sampleRate: number,
   bits: 16 | 24 = 16,
+  progress?: (share: number) => void,
 ): Uint8Array {
-  return encodeFlac(quantize(channels, bits), sampleRate, bits)
+  return encodeFlac(quantize(channels, bits), sampleRate, bits, progress)
 }

@@ -33,8 +33,8 @@ export interface Relationship {
 /** Shared with the CLI's pre-open check so both layers accept the same files. */
 export const PPTX_ZIP_LIMITS = {
   maxParts: 10000,
-  maxPartBytes: 512 * 1024 * 1024,
-  maxTotalBytes: 1.5 * 1024 * 1024 * 1024,
+  maxPartBytes: 256 * 1024 * 1024,
+  maxTotalBytes: 512 * 1024 * 1024,
 } as const
 
 /** Declared sizes from the central directory, checked before any part is inflated. */

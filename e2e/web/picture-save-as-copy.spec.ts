@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+// Save As in another format writes a copy in the Image editor (docs/spec/shell.md, Save as
+// type › Media keep their document; owner decision, 2026-11-13): the tab keeps its layers,
+// its undo history and its own file.
+import { expect, test } from '@playwright/test'
+import { editor, fallbackFileApis, saveDownload } from './helpers'
+
+test.setTimeout(120_000)
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+test('an Image Save As JPEG writes a copy and the tab keeps its layers and history', async ({ page }, testInfo) => {
+  await page.goto('/#/new/picture')
+  const root = await editor(page, 'picture')
+  await expect(root.locator('[data-pe-canvas]')).toBeVisible()
+  const tab = page.locator('.tab[aria-selected="true"]')
+
+  // saved once as PNG: the tab's own file
+  await saveDownload(page, testInfo, 'first.png', 'png')
+  await expect(tab).toContainText('.png')
+  const own = (await tab.textContent())!.trim()
+
+  // a second layer, then Save As JPEG
+  await root.locator('[data-pe-new-layer]').click()
+  await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+  const { bytes } = await saveDownload(page, testInfo, 'copy.jpg', 'jpeg')
+  expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
+
+  // the same tab: still the PNG, both layers, unsaved, and Undo takes the layer back
+  await expect(tab).toContainText(own)
+  await expect(tab).not.toContainText('.jpg')
+  await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+  await root.locator('[data-pe-canvas]').focus()
+  await page.keyboard.press('Control+z')
+  await expect(root.locator('[data-pe-layer]')).toHaveCount(1)
+})
