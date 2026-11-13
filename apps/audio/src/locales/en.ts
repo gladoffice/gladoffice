@@ -79,4 +79,6 @@ export const en = {
     'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
   aiEdited: 'Edited the sound ({count} operations)',
   aiEditRejected: 'Sound edit rejected',
+  // the toolbar's status while a save encodes the sound (docs/spec/audio.md, Save)
+  saving: 'Saving…',
 } as const

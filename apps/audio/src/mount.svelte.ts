@@ -20,6 +20,8 @@ import {
   type FormatId,
 } from './formats'
 import { stringsFor, text, uiLang } from './i18n'
+import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 
 function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {
@@ -116,6 +118,31 @@ export async function mountEditor(
       )
     : undefined
 
+  /**
+   * The mix encoded for a save, with "Saving…" and the share encoded in the toolbar and a
+   * Cancel that rejects with an AbortError (docs/spec/audio.md, Save).
+   */
+  async function encodeForSave(id: FormatId): Promise<Uint8Array> {
+    const abort = new AbortController()
+    controller.saving = {}
+    controller.cancelSave = () => abort.abort()
+    try {
+      // "Saving…" paints before the mix and the encoder hold the page
+      await nextPaint()
+      abort.signal.throwIfAborted()
+      const progress = wholePercents((share) => {
+        if (controller.saving) controller.saving = { progress: share }
+      })
+      return await untilAborted(
+        encode(id, mix(doc), doc.sampleRate, { signal: abort.signal, progress }),
+        abort.signal,
+      )
+    } finally {
+      controller.saving = null
+      controller.cancelSave = null
+    }
+  }
+
   /** the mix in a Save As format, for the agent's export (written nowhere) */
   async function exportAs(id: string): Promise<OfficeFile> {
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
@@ -140,13 +167,19 @@ export async function mountEditor(
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save as another codec', 'AbortError')
       }
+      if (original && !doc.dirty && !converted && !chosen) return original
+      // the new name and format hold only once the sound is encoded: a cancelled save
+      // leaves them as they were
+      const id = chosen?.id ?? format
+      // a recovery copy is written quietly, with no status
+      const bytes = options?.background
+        ? await encode(id, mix(doc), doc.sampleRate)
+        : await encodeForSave(id)
       if (chosen) {
         format = chosen.id
         if (!chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
           name = `${base(name)}.${chosen.extensions[0]}`
       }
-      if (original && !doc.dirty && !converted && !chosen) return original
-      const bytes = await encode(format, mix(doc), doc.sampleRate)
       const mimeType = FORMATS.find((f) => f.id === format)!.mimeType
       const file = {
         id: original?.id ?? untitledId,

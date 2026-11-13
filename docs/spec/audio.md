@@ -147,6 +147,17 @@ on import.
   Long actions). The mix is made again only after an edit; a single track at volume 1 with
   one clip from the start plays its own samples, with no mix. A Stop while the mix is made
   wins.
+- Save and Save As show "Saving…" (`saving`) in the toolbar's status at once and let it
+  paint before the mix is encoded; the status is a live region (`role="status"`) that is
+  there before its first message. Where the encoder counts its work (FLAC in the Worker,
+  M4A and Ogg Opus in chunks on the page) it adds the share encoded ("Saving… 40%", the
+  UI language's number format); WAV is quick and the MP3 encoder is one call, so they
+  show the step alone. A **Cancel** button (`cancel`) beside it stops the save: the
+  encoder Worker is terminated (the page's encoders stop at their next chunk), the
+  editor's `save()` rejects with an `AbortError`, so the shell shows no error and writes
+  nothing, the tab stays unsaved and its name and save format stay as they were. The
+  effects' "Working…" uses the same live region; effects run on the page and have no
+  Cancel.
 
 ## AI (owner-delegated decision, 2026-11-12)
 
@@ -293,6 +304,8 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `Space presses a focused button and Play/Pause keeps the focus`
 - `an effect shows Working… before its work starts`
 - `Play mixes several tracks after showing Working…, one plain track at once`
+- `a save shows Saving… with the share encoded before the file is written`
+- `Cancel during an audio save rejects as a cancellation and leaves the sound unsaved`
 - `a surround file plays mixed down to stereo`
 - `the effect dialog takes the keyboard: focus, Tab, Enter and Escape`
 - `the Effects menu takes the keyboard: arrows, Home, End and Escape`

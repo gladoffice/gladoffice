@@ -59,6 +59,10 @@ export class AudioController {
   elapsed = $state(0)
   level = $state(0)
   busy = $state(false)
+  /** a save encoding the sound: its share encoded where counted (docs/spec/audio.md, Save) */
+  saving = $state<{ progress?: number } | null>(null)
+  /** stops the running save */
+  cancelSave: (() => void) | null = null
   #message = $state('')
   /** the message is a note, not an error */
   note = $state(false)
