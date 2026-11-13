@@ -5,7 +5,10 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { dropFile, fallbackFileApis, repoRoot } from './helpers'
+import { dropFile, fallbackFileApis, feature3d, feature3dOff, repoRoot } from './helpers'
+
+// makes or edits 3D content: only with the 3D editor (scene3d.md, Feature switch)
+test.skip(!feature3d, feature3dOff)
 
 /** Mediabunny's browser bundle, put into the test page to read the file back */
 const MEDIABUNNY = readFileSync(

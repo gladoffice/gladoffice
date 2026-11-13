@@ -3,7 +3,14 @@
 // starts bridge-host per connection and a harness starts the MCP server per session, so
 // these paths, and --version, run from the entry chunk without any engine chunk.
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -237,6 +244,17 @@ describe('startup', () => {
     // the bundled chunks are not where three's relative decoder URLs point: dist/draco/
     // holds the copies build.mjs ships (docs/spec/scene3d.md, CLI packaging)
     expect(existsSync(join(dist, 'draco', 'draco_decoder.wasm'))).toBe(true)
+    // the model3d command is there only in a build with the 3D switch on (docs/spec/scene3d.md,
+    // Feature switch); an off build refuses it as an unknown command
+    const on = readdirSync(dist).some(
+      (f) =>
+        f.endsWith('.mjs') && readFileSync(join(dist, f), 'utf8').includes('FEATURE_3D = true'),
+    )
+    if (!on) {
+      const off = await start(['model3d', 'read', 'x.glb', '--json'])
+      expect(JSON.parse(off.stdout).error).toBe('unknown_command')
+      return
+    }
     const fixture = resolve(here, '../scene3d-core/tests/fixtures/box-draco.glb')
     const s = await start(['model3d', 'read', fixture, '--json'])
     expect(s.code, s.stdout).toBe(0)

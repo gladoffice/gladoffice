@@ -30,6 +30,9 @@ vi.mock('@gladoffice/templates', () => ({
   },
 }))
 
+// with 3D on: the 3D card is tested here, its absence in home-3d-off.test.ts
+vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true }))
+
 // the 3D card's count: the sample scenes (none unless a test says so)
 const sampleScenes = vi.hoisted(() => ({ scenes: [] as { id: string }[] }))
 vi.mock('@gladoffice/model-library/scenes', () => ({

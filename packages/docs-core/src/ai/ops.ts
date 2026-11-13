@@ -11,7 +11,8 @@ import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { headingStyleIdFor } from './heading-style'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
-import { model3dOpDefs } from './model3d-op-catalog'
+import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
+import { FEATURE_3D } from '@gladoffice/platform/features'
 import { linkRangeAt, safeLinkHref } from '../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../editor/case-transform'
 
@@ -166,19 +167,28 @@ function register(def: OpDef): void {
   REGISTRY.set(def.name, def)
 }
 
-const callable = () => [...REGISTRY.values()].filter((d) => !d.hidden)
+/** an op the model may call: not UI-only, and one that makes 3D content only with `with3d` */
+const offered = (d: OpDef, with3d = FEATURE_3D) =>
+  !d.hidden && (with3d || !MAKES_3D.includes(d.name))
 
-/** ops the model may call */
-export function opNames(): string[] {
-  return callable().map((d) => d.name)
+const callable = (with3d = FEATURE_3D) => [...REGISTRY.values()].filter((d) => offered(d, with3d))
+
+/**
+ * ops the model may call; the ones that make 3D content only with `with3d`
+ * (docs/spec/scene3d.md, Feature switch)
+ */
+export function opNames(with3d = FEATURE_3D): string[] {
+  return callable(with3d).map((d) => d.name)
 }
 
-export function opSignatures(): string[] {
-  return callable().map((d) => d.signature)
+export function opSignatures(with3d = FEATURE_3D): string[] {
+  return callable(with3d).map((d) => d.signature)
 }
 
-export function opCatalog(): Pick<OpDef, 'name' | 'signature' | 'keys' | 'target'>[] {
-  return callable().map((d) => ({
+export function opCatalog(
+  with3d = FEATURE_3D,
+): Pick<OpDef, 'name' | 'signature' | 'keys' | 'target'>[] {
+  return callable(with3d).map((d) => ({
     name: d.name,
     signature: d.signature,
     keys: d.keys,
@@ -1828,7 +1838,7 @@ export function executeOps(editor: Editor, ops: unknown, ctx: OpContext = {}): E
     }
     const op = raw as Op
     const def = REGISTRY.get(op.op)
-    if (!def || (def.hidden && ctx.source !== 'ui')) {
+    if (!def || (!offered(def) && ctx.source !== 'ui')) {
       errors.push(`${where}: unknown op "${op.op}". Supported ops: [${opNames().join(', ')}]`)
       return
     }

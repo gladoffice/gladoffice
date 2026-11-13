@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '../../../apps/code/src/agent/tools'
 import { musicTools } from '../../../apps/music/src/agent/surface'
@@ -19,6 +19,9 @@ import { createMcpServer } from '../src/mcp/server'
 import type { GuideDomain } from '../src/op-catalog'
 import { IN_APP_TOOLS } from '../src/surface'
 import { tempDir } from './helpers'
+
+// the skill names the 3D commands and tools: checked with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
 
 const REPO = resolve(__dirname, '../../..')
 const SKILL = readFileSync(join(REPO, 'skills/gladoffice/SKILL.md'), 'utf8')

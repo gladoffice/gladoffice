@@ -7,6 +7,7 @@
   "description": "Browser-only files, recovery, settings and operating-system capabilities for GladOffice",
   "exports": {
     ".": "./src/index.ts",
+    "./features": "./src/features.ts",
     "./op-catalog": "./src/op-catalog.ts",
     "./agent-surface": "./src/agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",

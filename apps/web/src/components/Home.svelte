@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { FEATURE_3D } from '@gladoffice/platform/features'
   import { tick } from 'svelte'
   import {
     readHomeLayout,
@@ -142,11 +143,12 @@
             ...templateCounts(withSamples(templateLibrary, currentLang).index),
           }),
       )
-      // the 3D card's: the sample scenes (scene3d.md, New from template)
-      void import('@gladoffice/model-library/scenes')
-        .then(({ loadScenes }) => loadScenes())
-        .then(({ scenes }) => (counts = { ...counts, scene3d: scenes.length }))
-        .catch(() => undefined)
+      // the 3D card's: the sample scenes (scene3d.md, New from template); none with 3D off
+      if (FEATURE_3D)
+        void import('@gladoffice/model-library/scenes')
+          .then(({ loadScenes }) => loadScenes())
+          .then(({ scenes }) => (counts = { ...counts, scene3d: scenes.length }))
+          .catch(() => undefined)
       musicFiles = newLibraryFiles()
       void musicFiles
         .then((files) => files.catalog())

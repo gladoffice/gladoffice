@@ -41,6 +41,7 @@ import {
   type Warning,
 } from './result'
 import { didYouMean } from './suggest'
+import { FEATURE_3D } from '../../platform/src/features'
 
 declare const __GLADOFFICE_VERSION__: string | undefined
 
@@ -57,7 +58,8 @@ function devVersion(): string {
   }
 }
 
-export function defaultRegistry(): CommandRegistry {
+/** Every command; `model3d` only with the 3D switch on (docs/spec/scene3d.md, Feature switch). */
+export function defaultRegistry(with3d = FEATURE_3D): CommandRegistry {
   const registry = new CommandRegistry()
     .register(infoCommand)
     .register(convertCommand)
@@ -68,7 +70,8 @@ export function defaultRegistry(): CommandRegistry {
     .register(designCommand)
     .register(textCommand)
     .register(musicCommand)
-    .register(model3dCommand)
+  if (with3d) registry.register(model3dCommand)
+  registry
     .register(svgCommand)
     .register(audioCommand)
     .register(imageCommand)

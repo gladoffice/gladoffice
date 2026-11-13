@@ -1419,6 +1419,36 @@ and transitions GladOffice has`.
   (`packages/cli/tests/package-manifest.test.ts`: `declares only the runtime
 dependencies the bundle leaves external`).
 
+### Feature switches
+
+Owner decision, 2026-11-13 (`TODO.md`, Alpha scope): Alpha ships everything on `beta`
+except the 3D editor. A part that is built but not released hides behind one build-time
+switch, so the code stays on the branch, stays lazy, and turning it on is one flag.
+
+- **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`, read
+  from the bare identifier `__GLADOFFICE_FEATURE_3D__`. The web build
+  (`apps/web/vite.config.ts`) and the CLI build (`packages/cli/build.mjs`) define it from
+  the environment variable of the same name: `GLADOFFICE_FEATURE_3D=on bun run build:web`
+  turns 3D on; anything else, or nothing, leaves it off. Vitest and the dev servers see no
+  value, so the default is off everywhere.
+- **Off means invisible and unreachable.** Every entry point checks the constant: Home
+  cards, File › New, Open with, Insert menus, linked-tab actions, gallery categories,
+  routes, the in-app agent's tools and the MCP tool list. A route or link to a hidden part
+  falls back as an unknown one does. Documents that already hold the part's content still
+  open, render and export (a 3D element's poster and live view, a 3D clip in a video).
+- **Off means not referenced.** Each `import()` of the part sits behind `if (FEATURE_3D)`,
+  which the build folds to `false`, so the part's chunks are not reachable from the first
+  open (`node tools/check-web-build.mjs` checks the off build). Shared code that renders
+  existing content (the 3D model viewer, posters, the export viewer) is not behind the
+  switch.
+- **Lists take the switch as a parameter.** Pure entry lists (`editorKinds`, Home's cards,
+  the agent's tool list, the MCP tool list) are built by functions with a `with3d`
+  argument that defaults to `FEATURE_3D`, so unit tests check both states.
+- **E2E.** Specs for a hidden part run only when `GLADOFFICE_FEATURE_3D=on` is set for the
+  test run as for the build; `e2e/web/feature-3d-off.spec.ts` checks the off build.
+- The `beta` preview and any Beta build set `GLADOFFICE_FEATURE_3D=on`; Alpha (`next`,
+  `main`, the deploy) leaves it unset.
+
 ## Releases and version numbers
 
 Owner decision, 2026-10-25. GladOffice has three named releases:

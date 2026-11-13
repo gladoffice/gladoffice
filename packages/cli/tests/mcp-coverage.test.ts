@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { PNG } from 'pngjs'
 import { defaultRegistry } from '../src/cli'
 import { findBrowser } from '../src/formats/diagrams'
@@ -16,6 +16,9 @@ import { createMcpServer } from '../src/mcp/server'
 import { pictureLibrary } from '../src/resources'
 import { tempDir, writeMinimalPdf } from './helpers'
 import { FAKE_TOOLS, liveEnv, shortHome, startFakeApp } from './live-helpers'
+
+// every tool, the 3D ones too, with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
 
 const REPO = resolve(__dirname, '../../..')
 const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')
@@ -48,7 +51,7 @@ const COVERED: Record<string, string> = {
   design_apply: 'mcp-workflows-office.test.ts',
   design_check: 'mcp-workflows-office.test.ts',
   design_create: 'mcp-workflows-office.test.ts',
-  style_prompt: 'agent-catalog-parity.test.ts',
+  style_prompt: 'catalog-parity.ts',
   template_search: 'mcp-workflows-office.test.ts',
   picture_search: 'mcp-workflows-office.test.ts',
   apply_template: 'mcp-workflows-office.test.ts',

@@ -2,7 +2,10 @@
 // Edit mode of the 3D editor (docs/spec/scene3d.md, Phase 2: modelling): a cube's top face is
 // extruded in the real view and the scene saves as GLB.
 import { expect, test, type Page } from '@playwright/test'
-import { fallbackFileApis, saveDownload } from './helpers'
+import { fallbackFileApis, feature3d, feature3dOff, saveDownload } from './helpers'
+
+// makes or edits 3D content: only with the 3D editor (scene3d.md, Feature switch)
+test.skip(!feature3d, feature3dOff)
 
 test.setTimeout(120_000)
 

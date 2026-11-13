@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '../../../apps/code/src/agent/tools'
 import { musicTools } from '../../../apps/music/src/agent/surface'
@@ -20,6 +20,9 @@ import { commandToCall, mcpEnvelope, mcpWording } from '../src/mcp/wording'
 import { IN_APP_TOOLS, outsideApp, surfaceVariant } from '../src/surface'
 import { tempDir } from './helpers'
 import { FAKE_TOOLS } from './live-helpers'
+
+// every guide and hint, the 3D ones too, with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
 
 const registry = defaultRegistry()
 const tools = resolveTools(registry)

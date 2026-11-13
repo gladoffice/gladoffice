@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { homeCategories } from './file-kind'
+import { listHomeCategories, type HomeCategory } from './file-kind'
 
 export type HomeSection = 'templates' | 'music' | 'recent'
 /** a create card: an editor's, or Other viewers, which opens the viewers page (viewers.md) */
-export type HomeCard = (typeof homeCategories)[number]['id'] | 'viewers'
+export type HomeCard = HomeCategory['id'] | 'viewers'
 export type HomeItem = HomeCard | HomeSection | 'install'
 interface HomeLayout {
   version: 1
@@ -13,8 +13,15 @@ interface HomeLayout {
 }
 const homeLayoutKey = 'gladoffice-home-layout'
 const sectionIds: HomeSection[] = ['templates', 'music', 'recent']
-/** the create cards in their default order: the editors', then Other viewers last */
-export const homeCards: HomeCard[] = [...homeCategories.map(({ id }) => id), 'viewers']
+/**
+ * the create cards in their default order: the editors', then Other viewers last; the 3D
+ * card only with 3D on (docs/spec/scene3d.md, Feature switch)
+ */
+export const listHomeCards = (with3d?: boolean): HomeCard[] => [
+  ...listHomeCategories(with3d).map(({ id }) => id),
+  'viewers',
+]
+export const homeCards = listHomeCards()
 const itemIds = [...homeCards, ...sectionIds, 'install']
 const cardIds = homeCards
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
@@ -59,9 +66,18 @@ const withMusic = (sections: HomeSection[]): HomeSection[] =>
     ? sections
     : sections.flatMap((id) => (id === 'templates' ? ['templates', 'music'] : [id]))
 
+/** a layout saved by a build with 3D loses its 3D card in one without (scene3d.md, Feature switch) */
+const withoutHidden = (ids: unknown) =>
+  Array.isArray(ids) ? ids.filter((id) => id !== 'scene3d' || cardIds.includes(id)) : ids
+
 export function readHomeLayout(): HomeLayout {
   try {
-    const saved = JSON.parse(localStorage.getItem(homeLayoutKey) ?? 'null')
+    const stored = JSON.parse(localStorage.getItem(homeLayoutKey) ?? 'null')
+    const saved = stored && {
+      ...stored,
+      hidden: withoutHidden(stored.hidden),
+      cards: withoutHidden(stored.cards),
+    }
     if (
       saved?.version === 1 &&
       Array.isArray(saved.hidden) &&
