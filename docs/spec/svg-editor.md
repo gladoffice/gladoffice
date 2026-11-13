@@ -284,7 +284,26 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   first animation (the manifest's first, else the first JSON under `animations/` or `a/`) is
   imported as a Lottie JSON is; the other animations, themes and state machines are left
   out. The shell does not route `.lottie` files (a Lottie `.json` is not routed to the
-  editor either; both come in through Import Lottie…).
+  editor either; both come in through Import Lottie…). The manifest's `loop` is still
+  written, but dotlottie-web ignores a manifest's per-animation `loop` and `autoplay`
+  (the page embedding the player chooses looping).
+- **Lottie conventions** (checked in lottie-web 5 with expressions and dotlottie-web; the
+  writer `io/lottie-export.ts` and the reader `io/lottie-import.ts` follow them both ways,
+  so an export imports back in the same draw order):
+  - In a shape list the first item is on top: root layers and a group's children are
+    written top first (the reverse of SVG order), the group's transform (`tr`) last; the
+    reader reverses them back.
+  - A shape's items are `[geometry, stroke, fill]`, so the stroke is drawn over the whole
+    fill, as in SVG; the reader takes a node's one fill and one stroke in any order and
+    draws the stroke over the fill.
+  - Dash entries carry names as After Effects writes them (`n` `d`, `g`, `o` with `nm`
+    `dash`, `gap`, `dash2`, `gap2`, …, `offset`); lottie-web's expression builds draw
+    nothing for unnamed entries.
+  - Acceptance (`lottie-export.test.ts`, `lottie-import.test.ts`): `dash entries are
+named dash, gap and offset`, `a group's children are written top first with the
+transform last`, `a shape writes its stroke before its fill`, `a Lottie group's first
+item imports on top`, `export then import keeps the draw order and the stroke over the
+fill`.
 - **Text in exported SVGs** (owner decision, 2026-11-12): Static SVG and Animated SVG show
   a **Text** choice, shown only for those two tabs and only for a drawing with text:
   - **Embed fonts** (the default): the fonts go into the file as `@font-face` rules with
