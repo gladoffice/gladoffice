@@ -393,13 +393,59 @@ function press(key: string, init: KeyboardEventInit = {}, target?: HTMLElement) 
   return event
 }
 
+/** a 1:1 view (one frame a pixel from 0), then a drag from frame `a` to `b` */
+function selectFrames(a: number, b: number) {
+  press('Home')
+  for (let i = 0; i < 20; i++) button('Zoom in').click()
+  for (let i = 0; i < 4; i++) button('Zoom out').click()
+  flushSync()
+  const canvas = host.querySelector<HTMLCanvasElement>('canvas.au-wave')!
+  const at = (type: string, x: number) => {
+    const event = new MouseEvent(type, { bubbles: true, button: 0 }) as PointerEvent
+    Object.defineProperty(event, 'offsetX', { value: x })
+    canvas.dispatchEvent(event)
+  }
+  at('pointerdown', a)
+  at('pointermove', b)
+  at('pointerup', b)
+  flushSync()
+}
+
+/** Effects › the effect: its dialog */
+function openEffect(name: string) {
+  button('Effects').click()
+  flushSync()
+  button(name).click()
+  flushSync()
+  return host.querySelector<HTMLElement>('[role="dialog"]')!
+}
+
 describe('audio editor usability', () => {
   it('Paste is enabled after Cut and after Copy', async () => {
     await open(wavFile())
     expect(button('Paste').disabled).toBe(true)
     press('a', { ctrlKey: true })
+    button('Cut').click()
+    flushSync()
+    expect(button('Paste').disabled).toBe(false)
+    handle!.dispose()
+    document.body.replaceChildren()
+    await open(wavFile())
+    press('a', { ctrlKey: true })
     button('Copy').click()
     flushSync()
     expect(button('Paste').disabled).toBe(false)
+  })
+
+  it('Preview runs the effect on the selected part, wherever it starts', async () => {
+    await open(wavFile())
+    selectFrames(RATE, RATE + RATE / 2)
+    openEffect('Gain')
+    const before = sources.length
+    button('Preview').click()
+    await vi.waitFor(() => expect(sources.length).toBe(before + 1))
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    // the excerpt from its start
+    expect((sources.at(-1)!.started as number[])[1]).toBe(0)
   })
 })

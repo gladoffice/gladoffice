@@ -116,7 +116,7 @@ user's.
   track. A batch runs on a copy of the track list and commits as one undo step; noise
   reduction, tempo and pitch load with the batch that needs them. The editor's own edit
   commands and effects run the same ops (the effect preview runs one on a copy of the
-  part). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
+  part, on the whole copy). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
   each time. `join` and `addTrack` take a sound file in `file`: a file the user attached
   to the message (`attachment:<index>`, 0-based) in the app, a WAV or FLAC path in the
   CLI.
@@ -232,6 +232,7 @@ of zero length`.
 Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 
 - `Paste is enabled after Cut and after Copy`
+- `Preview runs the effect on the selected part, wherever it starts`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

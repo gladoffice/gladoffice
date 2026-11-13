@@ -314,9 +314,14 @@ export class AudioController {
       )
       // the same op on a copy of the part, outside the document and its history
       const scratch = AudioDoc.fromChannels(part, this.rate, '')
-      const result = await applyAudioOps(scratch, [effectOp(effect, values)], this.#env())
+      // its own whole range: the document's selection is in the document's frames
+      const track = scratch.tracks[0]!.id
+      const result = await applyAudioOps(scratch, [effectOp(effect, values)], {
+        ...this.#env(),
+        selection: { track, start: 0, end: scratch.length },
+      })
       if ('failure' in result) this.message = result.failure.error
-      else this.#play(scratch.renderTrack(scratch.tracks[0]!.id, 0, scratch.length), 0)
+      else this.#play(scratch.renderTrack(track, 0, scratch.length), 0)
     } finally {
       this.busy = false
     }
