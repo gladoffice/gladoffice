@@ -132,6 +132,20 @@ class Checker {
       this.add(`${path}.name`, 'expected a string')
 
     const child = (p: unknown, at: string, n: ReadonlySet<string>) => this.part(p, at, n, depth + 1)
+    if (part.spin !== undefined) {
+      const spin = part.spin
+      if (kind !== 'group' || depth !== 1)
+        this.add(`${path}.spin`, 'only a group in the top-level parts can spin')
+      else if (!isObject(spin)) this.add(`${path}.spin`, 'expected { axis, rpm }')
+      else {
+        if (!['x', 'y', 'z'].includes(spin.axis as string))
+          this.add(`${path}.spin.axis`, 'expected "x", "y" or "z"')
+        if (spin.rpm === undefined) this.add(`${path}.spin.rpm`, 'missing: turns a minute')
+        else this.num(spin.rpm, `${path}.spin.rpm`, names)
+        for (const k of Object.keys(spin))
+          if (k !== 'axis' && k !== 'rpm') this.add(`${path}.spin.${k}`, `unknown field "${k}"`)
+      }
+    }
 
     if (kind === 'shape') {
       const shape = part.shape as string
@@ -182,7 +196,7 @@ class Checker {
       child(part.part, `${path}.part`, names)
     }
     for (const k of Object.keys(part))
-      if (!allowed.includes(k) && !COMMON.includes(k))
+      if (!allowed.includes(k) && !COMMON.includes(k) && k !== 'spin')
         this.add(`${path}.${k}`, `unknown field "${k}"`)
   }
 }

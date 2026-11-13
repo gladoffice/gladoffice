@@ -89,7 +89,15 @@ export async function openModelClip(
   const played = info.clips
     .filter((c) => !c.scene && c.playing)
     .map((c) => (c.end - c.start) / c.speed)
-  const loop = Math.min(600, info.tracks.length ? info.duration : Math.max(0, ...played))
+  // a recipe's spinning group turns over the scene clip's length (Spinning groups)
+  let spinning = false
+  doc.root.traverse((o) => {
+    if (o.userData.gdSpin) spinning = true
+  })
+  const loop = Math.min(
+    600,
+    info.tracks.length || spinning ? info.duration : Math.max(0, ...played),
+  )
   // the player poses within the scene clip's length: a longer model clip lengthens it
   if (loop > info.duration) await doc.apply([{ op: 'duration', seconds: loop }])
   const player = new Player(doc)

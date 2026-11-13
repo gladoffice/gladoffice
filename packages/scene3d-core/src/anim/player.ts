@@ -11,9 +11,12 @@ import {
   AnimationClip,
   AnimationMixer,
   PropertyBinding,
+  Quaternion,
+  Vector3,
   type AnimationAction,
   type Object3D,
 } from 'three'
+import type { SpinData } from '../recipe/build'
 import type { SceneDoc } from '../doc/doc'
 import { dataOf } from '../doc/nodes'
 import type { ClipEntry } from './model'
@@ -34,10 +37,25 @@ function clipTime(entry: ClipEntry, time: number): number {
   return entry.start + (entry.loop ? t % length : Math.min(t, length))
 }
 
+const AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) }
+
+/**
+ * A spinning recipe group's angle at timeline time `t` (docs/spec/scene3d.md, Spinning
+ * groups): its rpm rounded to whole turns per loop of `duration` (at least one when it
+ * turns), so the loop has no jump; 0 at time 0.
+ */
+export function spinAngle(rpm: number, duration: number, t: number): number {
+  if (!rpm || !(duration > 0)) return 0
+  const turns = Math.round((rpm * duration) / 60) || Math.sign(rpm)
+  return (2 * Math.PI * turns * t) / duration
+}
+
 export class Player {
   private mixer: AnimationMixer
   private playing: Playing[] = []
   private refresh: [Object3D, AnimProperty][] = []
+  /** the spinning recipe groups, posed from the time (no keys) */
+  private spinning: Object3D[] = []
   private dirty = true
   private t = 0
   private running = false
@@ -81,6 +99,13 @@ export class Player {
     for (const p of this.playing) p.action.time = p.local(t)
     this.mixer.update(0)
     for (const [o, property] of this.refresh) refreshAfterPose(o, property)
+    const duration = this.doc.animation.scene.duration
+    for (const o of this.spinning) {
+      const { axis, rpm, rest } = o.userData.gdSpin as SpinData
+      o.quaternion
+        .fromArray(rest)
+        .multiply(new Quaternion().setFromAxisAngle(AXES[axis], spinAngle(rpm, duration, t)))
+    }
     for (const listener of this.listeners) listener(t)
   }
 
@@ -120,11 +145,13 @@ export class Player {
     this.mixer = new AnimationMixer(this.doc.root)
     this.playing = []
     this.refresh = []
+    this.spinning = []
     const anim = this.doc.animation
     const nodes = new Map<string, Object3D>()
     const uuids = new Set<string>()
     this.doc.root.traverse((o) => {
       uuids.add(o.uuid)
+      if (o.userData.gdSpin) this.spinning.push(o)
       const id = dataOf(o)?.id
       if (id) nodes.set(id, o)
     })

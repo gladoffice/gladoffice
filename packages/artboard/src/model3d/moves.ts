@@ -13,7 +13,17 @@ import { GLB_DATA_URL } from './glb-url'
 export const glbBytes = (src: string): Uint8Array | null =>
   GLB_DATA_URL.test(src) ? fromBase64(src.slice(src.indexOf(',') + 1)) : null
 
-/** the GLB's JSON chunk has animations */
+/** a node's saved recipe has a spinning group (scene3d.md, Spinning groups) */
+const spins = (node: unknown): boolean => {
+  const recipe = (node as { extras?: { gladoffice?: { recipe?: { parts?: unknown } } } } | null)
+    ?.extras?.gladoffice?.recipe
+  return (
+    Array.isArray(recipe?.parts) &&
+    recipe.parts.some((p: unknown) => !!p && typeof p === 'object' && 'spin' in p)
+  )
+}
+
+/** the GLB's JSON chunk has animations, or a recipe with a spinning group */
 function glbAnimated(bytes: Uint8Array): boolean {
   if (bytes.length < 20) return false
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
@@ -23,8 +33,11 @@ function glbAnimated(bytes: Uint8Array): boolean {
   try {
     const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + length))) as {
       animations?: unknown
+      nodes?: unknown
     } | null
-    return Array.isArray(json?.animations) && json.animations.length > 0
+    if (Array.isArray(json?.animations) && json.animations.length > 0) return true
+    // a recipe's spinning group turns with no animation (scene3d.md, Spinning groups)
+    return Array.isArray(json?.nodes) && json.nodes.some(spins)
   } catch {
     return false
   }

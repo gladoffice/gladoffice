@@ -145,8 +145,21 @@ export const glbBounds = (bytes: Uint8Array, matrix?: Mat4): Bounds =>
 
 /** whether a GLB has animations (docs/spec/scene3d.md, Phase 2: 3D in the other editors › Video) */
 export function glbAnimated(bytes: Uint8Array): boolean {
-  const animations = glbJson(bytes)?.animations
-  return Array.isArray(animations) && animations.length > 0
+  const json = glbJson(bytes) as { animations?: unknown; nodes?: unknown } | null
+  const animations = json?.animations
+  if (Array.isArray(animations) && animations.length > 0) return true
+  // a recipe's spinning group turns with no animation (Spinning groups)
+  return Array.isArray(json?.nodes) && json.nodes.some(spins)
+}
+
+/** a node's saved recipe has a spinning group (scene3d.md, Spinning groups) */
+const spins = (node: unknown): boolean => {
+  const recipe = (node as { extras?: { gladoffice?: { recipe?: { parts?: unknown } } } } | null)
+    ?.extras?.gladoffice?.recipe
+  return (
+    Array.isArray(recipe?.parts) &&
+    recipe.parts.some((p: unknown) => !!p && typeof p === 'object' && 'spin' in p)
+  )
 }
 
 /** whether a 3D clip moves: its GLB has animations or its camera turns; else it is its poster */
