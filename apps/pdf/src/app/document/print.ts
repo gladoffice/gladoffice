@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Printing: render the pages to images inside a hidden iframe and call its print(). */
+import { trustedHtml } from '@gladoffice/platform/trusted-types';
 import { renderPages } from '@/engine/convert';
 import { blocked, readDocument } from './runDocumentOp';
 import { uiStore } from '@/app/stores/uiStore';
@@ -114,7 +115,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
     .page { display: block; width: 100%; height: 100%; object-fit: contain; }
   </style></head><body>${rendered.map((p, index) => `<section class="sheet" data-print-page="${index}" style="page:pdf-page-${index};width:${p.width}pt;height:${p.height}pt"><img class="page" src="${p.src}"></section>`).join('')}</body></html>`;
   docEl.open();
-  docEl.write(html);
+  docEl.write(trustedHtml(html));
   docEl.close();
   const ready = await new Promise<boolean>((resolve) => {
     const imgs = Array.from(docEl.images);

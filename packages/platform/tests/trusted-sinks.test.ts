@@ -30,7 +30,8 @@ const HTML_SINKS = [
   /\.srcdoc\s*=(?!=)\s*/g,
   /\bsrcdoc=\{\s*/g,
   /\binsertAdjacentHTML\(\s*[^,]+,\s*/g,
-  /\bdocument\.write(?:ln)?\(\s*/g,
+  // document.write, also on a frame's document held in a variable (docEl, doc, …)
+  /\b(?:document|doc\w*)\.write(?:ln)?\(\s*/g,
   /\.parseFromString\(\s*/g,
   /\bcreateContextualFragment\(\s*/g,
   /\bsetHTMLUnsafe\(\s*/g,
