@@ -117,6 +117,15 @@
       : defaultMusicOptions(0),
   )
   let busy = $state(false)
+  /** the share of the piece rendered so far while Apply renders a score, else null */
+  let done = $state<number | null>(null)
+  const progressText = $derived(
+    busy && done !== null
+      ? t('Rendering… {percent}', {
+          percent: new Intl.NumberFormat(locale.current, { style: 'percent' }).format(done),
+        })
+      : '',
+  )
   /** the chosen music's name; an edited score says so */
   const chosenName = (pick: Chosen) =>
     pick.kind === 'library'
@@ -183,7 +192,13 @@
       const record: MusicSource =
         pick.kind === 'library' ? { piece: pick.piece.id, name: pick.piece.name } : pick.music
       const score = new TextDecoder().decode((await backgroundMusicScore(record))!)
-      const { trim, ...bytes } = await renderMusicClip(JSON.parse(score) as MusicDoc, o, player)
+      // the synthesizer's progress, for the status line (shell.md, Long actions)
+      const progressive = { render: (doc: MusicDoc) => player.render(doc, (d) => (done = d)) }
+      const { trim, ...bytes } = await renderMusicClip(
+        JSON.parse(score) as MusicDoc,
+        o,
+        progressive,
+      )
       return { ...bytes, source: { ...record, trim }, seconds: trim.end - trim.start }
     }
     const source = { name: pick.name }
@@ -232,6 +247,7 @@
       errorToast(t('The music could not be added.'), error)
     } finally {
       busy = false
+      done = null
     }
   }
 
@@ -438,7 +454,10 @@
     {/if}
   </div>
   {#snippet footer()}
-    <div class="flex justify-end gap-2 text-sm" data-music-actions>
+    <div class="flex items-center justify-end gap-2 text-sm" data-music-actions>
+      <span role="status" class="min-w-0 flex-1 text-xs text-ink-500 tabular-nums" data-music-progress
+        >{progressText}</span
+      >
       <button
         type="button"
         class="cursor-pointer rounded-lg px-3 py-1.5 text-ink-600 hover:bg-ink-100"

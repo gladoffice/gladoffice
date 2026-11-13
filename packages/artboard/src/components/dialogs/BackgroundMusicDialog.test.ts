@@ -97,7 +97,7 @@ it('the dialog shows the suffixed name when a score is stored and the plain name
 it("applying the page's own music again renders its edited score and keeps it", async () => {
   dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
   await fireEvent.click(document.querySelector('[data-music-apply]')!)
-  await vi.waitFor(() => expect(render).toHaveBeenCalledWith({ title: 'edited' }))
+  await vi.waitFor(() => expect(render).toHaveBeenCalledWith({ title: 'edited' }, expect.any(Function)))
   await vi.waitFor(() =>
     expect((editor.page.elements.find(isBackgroundMusic) as MediaElement).src).toBe(
       'data:audio/mpeg;base64,AQID',
@@ -123,4 +123,40 @@ it('the Music lane opens the music picker with nothing selected', () => {
   mount(BackgroundMusicDialog, { props: { onclip: () => {} } })
   expect(document.querySelector('[data-music-chosen]')).toBeNull()
   expect(document.querySelector<HTMLInputElement>('[data-music-volume]')?.value).not.toBe('50')
+})
+
+it('rendering library music shows its progress as a percentage', async () => {
+  // a render that reports a quarter, then half, and finishes when the test says
+  let report: (done: number) => void = () => {}
+  let finish: () => void = () => {}
+  render.mockImplementationOnce(
+    (_doc: unknown, progress?: (done: number) => void) =>
+      new Promise((resolve) => {
+        report = progress!
+        finish = () =>
+          resolve({
+            left: new Float32Array(240).fill(1),
+            right: new Float32Array(240).fill(1),
+            sampleRate: 4,
+          })
+      }) as never,
+  )
+  dialogOn({ piece: 'canon', name: 'Canon in D', trim: TRIM })
+  const status = () => document.querySelector('[data-music-progress]')
+  // the live region is there before its first message
+  expect(status()?.getAttribute('role')).toBe('status')
+  expect(status()?.textContent?.trim()).toBe('')
+  const calls = render.mock.calls.length
+  await fireEvent.click(document.querySelector('[data-music-apply]')!)
+  await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(calls + 1))
+  report(0.25)
+  await vi.waitFor(() => expect(status()?.textContent?.trim()).toBe('Rendering… 25%'))
+  report(0.5)
+  await vi.waitFor(() => expect(status()?.textContent?.trim()).toBe('Rendering… 50%'))
+  finish()
+  await vi.waitFor(() =>
+    expect((editor.page.elements.find(isBackgroundMusic) as MediaElement).src).toBe(
+      'data:audio/mpeg;base64,AQID',
+    ),
+  )
 })

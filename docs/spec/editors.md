@@ -2545,6 +2545,15 @@ page settings) opens a dialog that gives the page a piece of music to play under
   `{ start, end, fadeIn, fadeOut, length }` in seconds, `length` the whole piece's; volume
   and Loop need no copy there, since they are the element's own `volume` and `loop` and
   nothing re-renders them.
+- **Progress** (UX review V-P3; shell.md, Long actions give immediate, visible progress).
+  Rendering a library piece or a stored score takes up to half a minute for a long piece.
+  While it runs, Apply reads "Rendering…" and is busy, and a status line in the dialog's
+  actions row (`role="status"`, there before its first message) reads "Rendering…
+  {percent}" with the synthesizer's progress (`PreviewPlayer.render`'s `onProgress`,
+  fed by the Worker's `render-progress` replies, music-library.md, Preview), rising
+  as the piece renders; an upload, which needs no synthesizer, shows no percentage.
+  Acceptance (`components/dialogs/BackgroundMusicDialog.test.ts`): `rendering library
+music shows its progress as a percentage`.
 - **Reopening the dialog** on a page whose music is a library piece with a stored `trim`
   shows that music chosen, with its trim, fades, volume and Loop; Apply then renders its
   score (the stored one first, as below) with the options as they are now. The chosen
