@@ -183,13 +183,13 @@ export default {
   couldNotOpenTitle: '{name} kan niet worden geopend',
   browserCannotOpenTitle: '{name} kan niet worden geopend in deze browser',
   tryAgain: 'Opnieuw proberen',
-  copyErrorDetails: 'Foutdetails kopiëren',
+  copyErrorDetails: 'Melden op GitHub',
   errorReportWhere: 'Gekopieerde details versturen naar',
   githubIssues: 'GitHub-meldingen',
   errorDetailsCopied:
-    'Foutdetails gekopieerd. Plak ze in een nieuwe GitHub-melding of een e-mail aan {email}.',
+    'Er is in een nieuw tabblad een GitHub-melding met de foutdetails geopend: vermeld wat je hebt gedaan en verstuur de melding. De details zijn ook gekopieerd, voor een e-mail aan {email}.',
   errorDetailsCopyFailed:
-    'De foutdetails konden niet worden gekopieerd. Meld het probleem op GitHub of via {email}.',
+    'Er is in een nieuw tabblad een GitHub-melding met de foutdetails geopend: vermeld wat je hebt gedaan en verstuur de melding. De details konden niet worden gekopieerd voor een e-mail aan {email}.',
   openIssues: 'GitHub-meldingen openen',
   crashTitle: 'Dit deel van GladOffice werkt niet meer',
   crashBody:

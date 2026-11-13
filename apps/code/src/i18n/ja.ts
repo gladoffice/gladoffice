@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'このプレビューでは、他のサイトのコンテンツは読み込まれません。',
   editorLabel: '{name}のテキスト',
   notText: '「{name}」はテキストファイルではないため、ここでは編集できません。',
-  copyErrorDetails: 'エラーの詳細をコピー',
+  copyErrorDetails: 'GitHubで報告',
   previewTooLarge: 'ファイルが大きすぎてプレビューできません（上限{limit}MB）。',
   previewTooComplex:
     'ファイルが複雑すぎてプレビューできません。入れ子が深すぎるか、読み込みに時間がかかりすぎています。',

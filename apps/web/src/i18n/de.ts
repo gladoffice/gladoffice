@@ -183,13 +183,13 @@ export default {
   couldNotOpenTitle: '{name} konnte nicht geöffnet werden',
   browserCannotOpenTitle: '{name} lässt sich in diesem Browser nicht öffnen',
   tryAgain: 'Erneut versuchen',
-  copyErrorDetails: 'Fehlerdetails kopieren',
+  copyErrorDetails: 'Auf GitHub melden',
   errorReportWhere: 'Kopierte Details senden an',
   githubIssues: 'GitHub-Issues',
   errorDetailsCopied:
-    'Fehlerdetails kopiert. Fügen Sie sie in ein neues GitHub-Issue oder eine E-Mail an {email} ein.',
+    'Ein GitHub-Issue mit den Fehlerdetails wurde in einem neuen Tab geöffnet: Beschreiben Sie, was Sie getan haben, und senden Sie es ab. Die Details wurden außerdem für eine E-Mail an {email} kopiert.',
   errorDetailsCopyFailed:
-    'Die Fehlerdetails konnten nicht kopiert werden. Melden Sie das Problem auf GitHub oder an {email}.',
+    'Ein GitHub-Issue mit den Fehlerdetails wurde in einem neuen Tab geöffnet: Beschreiben Sie, was Sie getan haben, und senden Sie es ab. Die Details konnten nicht für eine E-Mail an {email} kopiert werden.',
   openIssues: 'GitHub-Issues öffnen',
   crashTitle: 'Dieser Teil von GladOffice funktioniert nicht mehr',
   crashBody:

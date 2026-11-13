@@ -547,6 +547,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'Kord sudah mempunyai not itu.',
   loopBand: 'Gelung: bar {from} hingga {to}',
-  copyErrorDetails: 'Salin butiran ralat',
+  copyErrorDetails: 'Laporkan di GitHub',
   partTooLarge: 'salah satu bahagiannya melebihi {limit} MB',
 } satisfies MusicStrings

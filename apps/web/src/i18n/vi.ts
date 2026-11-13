@@ -179,13 +179,13 @@ export default {
   couldNotOpenTitle: 'Không mở được {name}',
   browserCannotOpenTitle: 'Trình duyệt này không mở được {name}',
   tryAgain: 'Thử lại',
-  copyErrorDetails: 'Sao chép chi tiết lỗi',
+  copyErrorDetails: 'Báo lỗi trên GitHub',
   errorReportWhere: 'Gửi chi tiết đã sao chép đến',
   githubIssues: 'Vấn đề trên GitHub',
   errorDetailsCopied:
-    'Đã sao chép chi tiết lỗi. Dán vào vấn đề mới trên GitHub hoặc email gửi đến {email}.',
+    'Một vấn đề trên GitHub chứa chi tiết lỗi đã được mở trong thẻ mới: hãy mô tả bạn đã làm gì rồi gửi đi. Chi tiết cũng đã được sao chép, để dùng cho email gửi đến {email}.',
   errorDetailsCopyFailed:
-    'Không thể sao chép chi tiết lỗi. Báo lỗi trên GitHub hoặc gửi đến {email}.',
+    'Một vấn đề trên GitHub chứa chi tiết lỗi đã được mở trong thẻ mới: hãy mô tả bạn đã làm gì rồi gửi đi. Không thể sao chép chi tiết để dùng cho email gửi đến {email}.',
   openIssues: 'Mở vấn đề trên GitHub',
   crashTitle: 'Phần này của GladOffice đã ngừng hoạt động',
   crashBody: 'Các tệp đang mở không bị ảnh hưởng. Thử lại hoặc tải lại trang nếu lỗi tái diễn.',

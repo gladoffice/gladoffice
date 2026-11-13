@@ -535,7 +535,7 @@ export const th = {
   appDocsInvalidPackage: 'ไฟล์ Word นี้เสียหายหรือไม่ใช่ไฟล์ Word',
   appDocsConversionFailed: 'ไม่สามารถแปลงเอกสารได้ รายละเอียด: {details}',
   appDocsConverterBadOutput: 'ตัวแปลงเอกสารไม่ได้ส่งคืนไฟล์ {format} ที่ใช้งานได้',
-  appCopyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
+  appCopyErrorDetails: 'รายงานบน GitHub',
   appExportNoPages: 'ตัวอย่างหน้าไม่มีหน้าให้ส่งออก',
   appDocsFileTooLarge: 'ไฟล์นี้ใหญ่เกินกว่าจะเปิดที่นี่ (จำกัด {limit} MB)',
   appDocsFileTooComplex:

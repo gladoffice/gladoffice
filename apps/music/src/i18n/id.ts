@@ -547,6 +547,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'Akor sudah memiliki not itu.',
   loopBand: 'Ulang: birama {from} sampai {to}',
-  copyErrorDetails: 'Salin detail kesalahan',
+  copyErrorDetails: 'Laporkan di GitHub',
   partTooLarge: 'salah satu bagiannya melebihi {limit} MB',
 } satisfies MusicStrings

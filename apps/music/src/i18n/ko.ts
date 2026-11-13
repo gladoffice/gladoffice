@@ -543,6 +543,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: '화음에 이미 해당 음표가 있습니다.',
   loopBand: '반복: {from}~{to}마디',
-  copyErrorDetails: '오류 세부 정보 복사',
+  copyErrorDetails: 'GitHub에 문제 보고',
   partTooLarge: '파일의 일부가 {limit}MB를 초과합니다',
 } satisfies MusicStrings

@@ -539,6 +539,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: '和弦已包含此音符。',
   loopBand: '循环：第{from}至{to}小节',
-  copyErrorDetails: '复制错误详情',
+  copyErrorDetails: '在GitHub上报告',
   partTooLarge: '其中一个部分超过{limit}MB',
 } satisfies MusicStrings

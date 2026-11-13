@@ -180,13 +180,13 @@ export default {
   couldNotOpenTitle: 'Не удалось открыть {name}',
   browserCannotOpenTitle: 'Этот браузер не может открыть {name}',
   tryAgain: 'Повторить',
-  copyErrorDetails: 'Копировать сведения об ошибке',
+  copyErrorDetails: 'Сообщить в GitHub',
   errorReportWhere: 'Отправить скопированные сведения',
   githubIssues: 'Задачи GitHub',
   errorDetailsCopied:
-    'Сведения об ошибке скопированы. Вставьте их в новую задачу GitHub или письмо на {email}.',
+    'В новой вкладке открыта задача GitHub со сведениями об ошибке: опишите, что вы делали, и отправьте её. Сведения также скопированы для письма на {email}.',
   errorDetailsCopyFailed:
-    'Не удалось скопировать сведения об ошибке. Сообщите о проблеме в GitHub или на {email}.',
+    'В новой вкладке открыта задача GitHub со сведениями об ошибке: опишите, что вы делали, и отправьте её. Не удалось скопировать сведения для письма на {email}.',
   openIssues: 'Открыть задачи GitHub',
   crashTitle: 'Эта часть GladOffice перестала работать',
   crashBody:

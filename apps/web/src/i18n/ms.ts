@@ -179,13 +179,13 @@ export default {
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
   browserCannotOpenTitle: 'Pelayar ini tidak dapat membuka {name}',
   tryAgain: 'Cuba lagi',
-  copyErrorDetails: 'Salin butiran ralat',
+  copyErrorDetails: 'Laporkan di GitHub',
   errorReportWhere: 'Hantar butiran yang disalin ke',
   githubIssues: 'Isu GitHub',
   errorDetailsCopied:
-    'Butiran ralat disalin. Tampalkannya dalam isu GitHub baharu atau e-mel kepada {email}.',
+    'Isu GitHub dengan butiran ralat telah dibuka dalam tab baharu: nyatakan apa yang anda lakukan, kemudian hantarkannya. Butiran juga disalin, untuk e-mel kepada {email}.',
   errorDetailsCopyFailed:
-    'Butiran ralat tidak dapat disalin. Laporkan masalah di GitHub atau kepada {email}.',
+    'Isu GitHub dengan butiran ralat telah dibuka dalam tab baharu: nyatakan apa yang anda lakukan, kemudian hantarkannya. Butiran tidak dapat disalin untuk e-mel kepada {email}.',
   openIssues: 'Buka isu GitHub',
   crashTitle: 'Bahagian GladOffice ini berhenti berfungsi',
   crashBody:

@@ -1289,7 +1289,7 @@ export const nl = {
   appIconColorDarkRed: 'Donkerrood',
   appDefaultSheet: 'Blad{n}',
   appSheetTabs: 'Bladtabs',
-  appCopyErrorDetails: 'Foutdetails kopiëren',
+  appCopyErrorDetails: 'Melden op GitHub',
   appRemotePictureNotLoaded: 'Externe afbeelding niet geladen',
   appEditPictureInTab: 'Afbeelding in een nieuw tabblad bewerken',
   appOpenInNewTab: 'Openen in een nieuw tabblad',

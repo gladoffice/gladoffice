@@ -555,7 +555,7 @@ export const fr = {
   appDocsConversionFailed: 'Le document n’a pas pu être converti. Détails : {details}',
   appDocsConverterBadOutput:
     'Le convertisseur de documents n’a pas renvoyé de fichier {format} utilisable.',
-  appCopyErrorDetails: 'Copier les détails de l’erreur',
+  appCopyErrorDetails: 'Signaler sur GitHub',
   appExportNoPages: 'L’aperçu des pages ne contient aucune page à exporter.',
   appDocsFileTooLarge: 'Ce fichier est trop volumineux pour être ouvert ici (limite : {limit} Mo).',
   appDocsFileTooComplex:
