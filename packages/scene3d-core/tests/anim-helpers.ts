@@ -113,3 +113,45 @@ export async function twoClipArm(): Promise<Uint8Array> {
   ])
   return writeGlb(root, { animations: [wave, bend] })
 }
+
+/**
+ * A box and the active camera `c`, which (with `keyed`) moves from (-4, 1, 5) to (4, 1, 5)
+ * over the 8-second scene clip, linearly: a scene whose only motion is its camera's.
+ */
+export async function cameraDolly(keyed = true): Promise<Uint8Array> {
+  const { SceneDoc } = await import('../src/doc/index')
+  const doc = SceneDoc.create()
+  await doc.apply([
+    { op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } },
+    { op: 'add', id: 'c', node: { kind: 'camera', camera: 'perspective' } },
+    { op: 'scene', activeCamera: 'c' },
+    { op: 'duration', seconds: 8 },
+    ...(keyed
+      ? [
+          { op: 'key', id: 'c', property: 'position', time: 0, value: [-4, 1, 5], ease: 'linear' },
+          { op: 'key', id: 'c', property: 'position', time: 8, value: [4, 1, 5], ease: 'linear' },
+        ]
+      : [{ op: 'transform', id: 'c', position: [-4, 1, 5] }]),
+  ] as never)
+  return doc.save()
+}
+
+/**
+ * A box and the active camera `c` held still under the group `rig`, which moves from
+ * (-4, 1, 5) to (4, 1, 5) over the 8-second scene clip: a camera on an animated dolly.
+ */
+export async function cameraOnDolly(): Promise<Uint8Array> {
+  const { SceneDoc } = await import('../src/doc/index')
+  const doc = SceneDoc.create()
+  await doc.apply([
+    { op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } },
+    { op: 'add', id: 'rig', node: { kind: 'group' } },
+    { op: 'add', id: 'c', parent: 'rig', node: { kind: 'camera', camera: 'perspective' } },
+    { op: 'transform', id: 'c', position: [0, 0, 0] },
+    { op: 'scene', activeCamera: 'c' },
+    { op: 'duration', seconds: 8 },
+    { op: 'key', id: 'rig', property: 'position', time: 0, value: [-4, 1, 5], ease: 'linear' },
+    { op: 'key', id: 'rig', property: 'position', time: 8, value: [4, 1, 5], ease: 'linear' },
+  ] as never)
+  return doc.save()
+}

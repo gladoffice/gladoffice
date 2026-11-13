@@ -10,6 +10,7 @@ import {
   MathUtils,
   Mesh,
   MeshStandardMaterial,
+  PerspectiveCamera,
   Vector3,
   type Mesh as MeshType,
   type Object3D,
@@ -19,7 +20,7 @@ import { writeGlb } from '../src/io/save'
 import { modelMoves, orbitEye, turnedCamera, type Model3dCamera } from '../src/embed'
 import { openModelClip, type ClipOptions } from '../src/embed/clip'
 import type { Stage, StageOptions } from '../src/render/stage'
-import { animatedModel } from './anim-helpers'
+import { animatedModel, cameraDolly, cameraOnDolly } from './anim-helpers'
 
 const roll = (o: Object3D) => MathUtils.radToDeg(new Euler().setFromQuaternion(o.quaternion).z)
 const CAMERA: Model3dCamera = {
@@ -189,5 +190,45 @@ describe('3D clip', () => {
     clip.dispose()
     expect(stage.disposed()).toBe(1)
     expect(() => clip.frame(2)).toThrow(/closed/)
+  })
+
+  // lead decision 2026-11-13: a scene whose only motion is its camera's move plays it
+  it('a 3D clip whose active camera has keys is drawn from that camera, turn ignored', async () => {
+    const glb = await cameraDolly()
+    expect(modelMoves(glb, 0)).toBe(true)
+    const stage = fakeStage()
+    const clip = await openModelClip(
+      { glb, camera: CAMERA, turn: 90, width: 320, height: 160 },
+      { stage: stage.stage, canvas: fakeCanvas().canvas },
+    )
+    expect(clip.loop).toBe(8)
+    const eye = (s: number) => clip.pose(s).camera.position.toArray()
+    expect(eye(0)).toEqual([-4, 1, 5].map((v) => expect.closeTo(v, 5)))
+    expect(eye(4)).toEqual([0, 1, 5].map((v) => expect.closeTo(v, 5)))
+    // the element's aspect, in world space, and the frame draws the same camera
+    const camera = clip.pose(2).camera as PerspectiveCamera
+    expect(camera.aspect).toBe(2)
+    clip.frame(4)
+    expect(stage.drawn[0]!.camera.toArray()).toEqual([0, 1, 5].map((v) => expect.closeTo(v, 5)))
+    clip.dispose()
+  })
+
+  it('a 3D clip whose active camera rides a keyed ancestor is drawn from that camera', async () => {
+    // the common camera rig: the camera parented to an animated dolly
+    const clip = await open(await cameraOnDolly(), { turn: 90 })
+    const eye = (s: number) => clip.pose(s).camera.position.toArray()
+    expect(eye(0)).toEqual([-4, 1, 5].map((v) => expect.closeTo(v, 5)))
+    expect(eye(4)).toEqual([0, 1, 5].map((v) => expect.closeTo(v, 5)))
+    // one camera for the clip, reused frame after frame (no new camera per frame)
+    expect(clip.pose(1).camera).toBe(clip.pose(2).camera)
+    clip.dispose()
+  })
+
+  it('a 3D clip whose active camera has no keys keeps the turned element camera', async () => {
+    const clip = await open(await cameraDolly(false), { turn: 90 })
+    expect(clip.pose(1).camera.position.toArray()).toEqual(
+      orbitEye(turnedCamera(CAMERA, 90, 1)).map((v) => expect.closeTo(v, 5)),
+    )
+    clip.dispose()
   })
 })

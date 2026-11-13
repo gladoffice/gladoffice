@@ -198,11 +198,34 @@ function playClip(
   canvas.style.pointerEvents = 'none'
   canvas.style.touchAction = 'auto'
   canvas.style.visibility = 'hidden'
-  const plan = clipPlan(gltf.scene.userData.gladoffice, gltf.animations)
+  // a node's ancestors' gladoffice ids, for a camera on a keyed dolly
+  const idOf = (o: import('three').Object3D) =>
+    (o.userData?.gladoffice as { id?: unknown } | undefined)?.id
+  const ancestors = (id: string) => {
+    let node: import('three').Object3D | undefined
+    gltf.scene.traverse((o) => {
+      if (!node && idOf(o) === id) node = o
+    })
+    const out: string[] = []
+    for (let p = node?.parent; p; p = p.parent) {
+      const own = idOf(p)
+      if (typeof own === 'string') out.push(own)
+    }
+    return out
+  }
+  const plan = clipPlan(gltf.scene.userData.gladoffice, gltf.animations, ancestors)
   // lit as the video's preview and MP4: the GLB's lights or core's rig, soft shadows
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
   const lights = clipLights(root, scene)
+  // the scene's keyed camera, when the plan names one (perspective only; turn ignored)
+  let sceneCamera: PerspectiveCamera | null = null
+  if (plan.camera)
+    root.traverse((o) => {
+      const id = (o.userData?.gladoffice as { id?: unknown } | undefined)?.id
+      if (!sceneCamera && id === plan.camera && (o as PerspectiveCamera).isPerspectiveCamera)
+        sceneCamera = o as PerspectiveCamera
+    })
   const mixer = new AnimationMixer(root)
   const actions = plan.actions.map((a) => {
     const action = mixer.clipAction(gltf.animations[a.index]!)
@@ -225,14 +248,26 @@ function playClip(
       const h = Math.max(1, box.clientHeight)
       renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1))
       renderer.setSize(w, h, false)
-      const c = turnedCamera(config.camera, config.turn, seconds)
-      view.fov = c.fov
-      view.aspect = w / h
-      view.near = Math.max(1e-4, c.distance / 100)
-      view.far = c.distance * 100 + config.radius * 2
-      view.updateProjectionMatrix()
-      view.position.set(...orbitEye(c))
-      view.lookAt(...c.target)
+      const own = sceneCamera as PerspectiveCamera | null
+      if (own) {
+        // core's renderCamera: the camera in world space with the box's aspect
+        own.updateWorldMatrix(true, false)
+        own.matrixWorld.decompose(view.position, view.quaternion, view.scale)
+        view.fov = own.fov
+        view.near = own.near
+        view.far = own.far
+        view.aspect = w / h
+        view.updateProjectionMatrix()
+      } else {
+        const c = turnedCamera(config.camera, config.turn, seconds)
+        view.fov = c.fov
+        view.aspect = w / h
+        view.near = Math.max(1e-4, c.distance / 100)
+        view.far = c.distance * 100 + config.radius * 2
+        view.updateProjectionMatrix()
+        view.position.set(...orbitEye(c))
+        view.lookAt(...c.target)
+      }
       view.updateMatrixWorld()
       lights.update(view)
       renderer.render(scene, view)

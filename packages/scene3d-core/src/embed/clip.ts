@@ -3,11 +3,14 @@
  * A 3D clip's frames (docs/spec/scene3d.md, Phase 2: 3D in the other editors › Video): a
  * 3D model element on a video's scene, its GLB opened as the 3D editor opens it and played
  * by its `Player`, drawn on one stage of `../render` from the element's orbit camera turned
- * by `turn`. Loaded only when a video draws a moving 3D model.
+ * by `turn`, or from the scene's own camera when it is keyed. Loaded only when a video
+ * draws a moving 3D model.
  */
-import type { Camera, Object3D } from 'three'
+import { PerspectiveCamera as PerspectiveCameraClass } from 'three'
+import type { Camera, Object3D, PerspectiveCamera } from 'three'
 import { Player } from '../anim'
 import { SceneDoc } from '../doc'
+import { dataOf } from '../doc/nodes'
 import { disposeObject } from '../io'
 import { DEFAULT_SAMPLES, MAX_SIZE, MIN_SIZE } from '../render/options'
 import { openStage, type Stage, type StageOptions } from '../render/stage'
@@ -125,10 +128,37 @@ export async function openModelClip(
   }
   const ctx = target.getContext('2d') as CanvasRenderingContext2D | null
 
+  // the scene's own camera when it is keyed, on itself or on any ancestor (a camera on an
+  // animated dolly): the clip plays its move, `turn` ignored (scene3d.md, Phase 2 › Video,
+  // The scene's camera). A perspective one: the exported website's viewer draws through one.
+  const active = doc.scene.activeCamera
+  const keyed = new Set(info.tracks.filter((t) => t.keys.length).map((t) => t.id))
+  const candidate = active ? doc.node(active) : undefined
+  let moves = false
+  for (let o: Object3D | null | undefined = candidate; o && o !== doc.root; o = o.parent)
+    if (keyed.has(dataOf(o)?.id ?? '')) moves = true
+  const sceneCamera =
+    moves && (candidate as PerspectiveCamera | undefined)?.isPerspectiveCamera
+      ? (candidate as PerspectiveCamera)
+      : null
+  // one camera for the clip, set from the scene's every frame (as the website's viewer does)
+  const view = sceneCamera ? new PerspectiveCameraClass() : null
+
   const pose = (seconds: number): ClipPose => {
     const s = Number.isFinite(seconds) ? Math.max(0, seconds) : 0
     player.seek(loop > 0 ? s % loop : 0)
-    const camera = threeCamera(turnedCamera(request.camera, request.turn, s), width / height)
+    let camera: Camera
+    if (sceneCamera && view) {
+      sceneCamera.updateWorldMatrix(true, false)
+      sceneCamera.matrixWorld.decompose(view.position, view.quaternion, view.scale)
+      view.fov = sceneCamera.fov
+      view.near = sceneCamera.near
+      view.far = sceneCamera.far
+      view.aspect = width / height
+      view.updateProjectionMatrix()
+      view.updateMatrixWorld(true)
+      camera = view
+    } else camera = threeCamera(turnedCamera(request.camera, request.turn, s), width / height)
     return { root: doc.root, camera }
   }
 

@@ -1759,6 +1759,16 @@ boolean in `tests/mesh-boolean.test.ts`.
     the **loop length** (the scene clip's duration when it has keys, else the longest
     played length of a playing model clip, `(end - start) / speed`; 0 when nothing plays:
     the rest pose), and the camera is the element's with `azimuth + turn · s`.
+  - **The scene's camera** (lead decision, 2026-11-13, KISS, no new UI): when the GLB's
+    active camera (`activeCamera` in its saved scene) is a perspective camera with keys in
+    the scene clip on the camera or any of its ancestors (a camera on an animated dolly),
+    the clip is drawn from that camera, posed by the `Player` at the same time, with the
+    element's aspect (one camera per clip, set from the scene's every frame), and `turn` is ignored for it; a camera move is the
+    scene's only motion in scenes such as a dolly. The same holds wherever a 3D clip plays:
+    the Video editor's preview, the MP4 and WebM export (both `openModelClip`), and the
+    HTML and HyperFrames exports' live viewer (`clipPlan`'s `camera`, checked against
+    `openModelClip` in `clip-plan.test.ts`). Any other GLB is drawn from the element's camera as above. A
+    camera-only animation is a glTF animation, so the clip moves (`glbAnimated`).
   - **Moving or still:** a 3D model whose GLB has animations or whose `turn` is not 0
     moves; any other is its poster, as on every page (`modelMoves`).
   - **Drawing a frame** (`@gladoffice/scene3d-core/embed/clip`, three.js, loaded only when
@@ -1781,7 +1791,7 @@ GLB's playing clip at the element's time and loops it`, `a 3D clip plays what th
 editor saved: its scene clip and only its playing model clips`, `a turning 3D clip moves
 its camera about the target by turn degrees a second`, `a model without animation or
 turn does not move`, `a 3D clip frame is drawn on one stage and copied to the clip's own
-canvas`.
+canvas`, `a 3D clip whose active camera has keys is drawn from that camera, turn ignored`.
   - **In the Video editor** ([video.md](video.md), 12): the clip is added, timed, previewed
     and exported as any element of a scene. Its HTML and HyperFrames exports play it live with
     the exported websites' viewer on the page's own clock (video.md, 12), planned from the

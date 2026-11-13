@@ -60,7 +60,9 @@ export const MODEL3D_OP_SCHEMAS = {
         .min(-360)
         .max(360)
         .optional()
-        .describe('in a video: degrees a second the camera turns about the target (0: still)'),
+        .describe(
+          "in a video: degrees a second the camera turns about the target (0: still); ignored when the model's own active camera has keys (the clip plays from it)",
+        ),
     })
     .describe(
       "Set a 3D model's orbit camera: a view frames the model, then the numbers given change it; in a video, turn makes it go round (one undo step)",
