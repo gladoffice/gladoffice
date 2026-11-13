@@ -488,7 +488,7 @@ module as the document` (`packages/cli/tests/model3d-bundle.test.ts`). Every CSG
   character, not only its size (leaf count and pot taper, arms, sail count, stages and
   fins, stripes, blade count, seats, drawers, belly and spout, frame size and step-through).
   The windmill's sails are one spinning group named `Rotor` at the hub (`spin` about z,
-  its speed the Sails speed slider, rpm), so one windmill node turns its sails and they
+  its speed the Sails speed slider, −30 to 30 rpm, negative turning the other way), so one windmill node turns its sails and they
   follow the hub height. Each has a name key
   for translation (`recipeDoorFrame` for `door-frame`). `galleryList()` lists ids and name
   keys without loading a recipe; `loadGalleryRecipe(id)` imports one file.

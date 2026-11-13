@@ -38,7 +38,7 @@
       "id": "speed",
       "label": "Sails speed (rpm)",
       "value": 12,
-      "min": 0,
+      "min": -30,
       "max": 30,
       "step": 1
     }
