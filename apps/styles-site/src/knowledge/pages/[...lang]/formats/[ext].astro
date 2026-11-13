@@ -10,7 +10,7 @@ import KnowledgePage from '../../../layouts/KnowledgePage.astro'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
 import { ALIASES, appTileUse, formatIconUse } from '../../../lib/format-icon'
 import { faqPage, techArticle } from '../../../lib/jsonld'
-import { appLink, conversionRow, faqItems, iconLinks, relatedCard, relatedIds, upper } from '../../../lib/parts'
+import { appLink, conversionRow, faqItems, iconLinks, relatedIds, upper } from '../../../lib/parts'
 import { APPS, CONTENT, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
 import { escapeHtml, plainText } from '../../../lib/text'
 import { formatTheme } from '../../../lib/theme'
@@ -50,8 +50,25 @@ const facts = [
 const toOthers = MODEL.conversionsFrom(ext)
 const toThis = MODEL.conversionsTo(ext)
 const faq = faqItems(data.faq, lang, from)
-const related = relatedIds(data.related).map((id) => relatedCard(id, lang, from))
+const related = relatedIds(data.related)
+/** a conversion list: the first eight, the rest behind "All N conversions" (Conversion diagrams) */
+const SHOWN = 8
+const convList = (pages: typeof toOthers) => {
+  const row = (c: (typeof toOthers)[number]) => conversionRow(c, lang, undefined, false)
+  const list = (items: typeof toOthers) => `<ul class="conv conv-1">${items.map(row).join('')}</ul>`
+  return pages.length <= SHOWN
+    ? list(pages)
+    : `${list(pages.slice(0, SHOWN))}<details class="conv-more"><summary>${escapeHtml(fill(s.moreConversions, { count: pages.length }, lang))}</summary>${list(pages.slice(SHOWN))}</details>`
+}
 const mediaType = data.facts.find((f) => /media type|mime/i.test(f.label))?.value.replace(/`/g, '')
+// "On this page": the page's own sections in their order (Page templates › Format)
+const toc = [
+  ...data.sections.map((sec, i) => [`s${i}-h`, sec.h2]),
+  ...(opening.length ? [['apps-h', fill(s.appsThatOpen, { format: FORMAT })]] : []),
+  ...(toOthers.length || toThis.length ? [['conv-h', s.conversions]] : []),
+  ...(data.compare ? [['cmp-h', fill(s.compared, { format: FORMAT })]] : []),
+  ...(faq.length ? [['faq-h', s.questions]] : []),
+]
 const ghost = formatIconUse({ ext, size: 160, label: false, className: 'ghost' })
 /** a comparison row's label linked to its format page when the label names one */
 const rowLabel = (label: string) => {
@@ -112,6 +129,10 @@ const rowLabel = (label: string) => {
     </div>
   </div>
   <GladLine lang={lang} />
+  <nav class="toc" aria-labelledby="toc-h">
+    <h2 id="toc-h">{s.onThisPage}</h2>
+    <ul>{toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+  </nav>
 
   <Sections sections={data.sections} lang={lang} from={from} />
 
@@ -154,11 +175,11 @@ const rowLabel = (label: string) => {
     (toOthers.length > 0 || toThis.length > 0) && (
       <section aria-labelledby="conv-h" class="sec">
         <h2 id="conv-h">{s.conversions}</h2>
-        <div class="cdia">
+        <div class={toThis.length && toOthers.length ? 'cdia' : 'cdia cdia-one'}>
           {toThis.length > 0 && (
             <>
               <div class="cdia-box">
-                <h3>{s.diagramFrom}</h3>
+                <h3>{fill(s.diagramFrom, { format: FORMAT })}</h3>
                 <Fragment set:html={iconLinks(toThis, 'from', lang)} />
               </div>
               <span class="cdia-arrow" aria-hidden="true" />
@@ -169,23 +190,24 @@ const rowLabel = (label: string) => {
             <>
               <span class="cdia-arrow" aria-hidden="true" />
               <div class="cdia-box">
-                <h3>{s.diagramTo}</h3>
+                <h3>{fill(s.diagramTo, { format: FORMAT })}</h3>
                 <Fragment set:html={iconLinks(toOthers, 'to', lang)} />
               </div>
             </>
           )}
         </div>
+        {/* each list under its box: the conversions into this format on the left */}
         <div class="grid2">
-          {toOthers.length > 0 && (
-            <div>
-              <h3>{fill(s.conversionsFrom, { format: FORMAT })}</h3>
-              <ul class="conv conv-1" set:html={toOthers.map((c) => conversionRow(c, lang, undefined, false)).join('')} />
-            </div>
-          )}
           {toThis.length > 0 && (
             <div>
               <h3>{fill(s.conversionsTo, { format: FORMAT })}</h3>
-              <ul class="conv conv-1" set:html={toThis.map((c) => conversionRow(c, lang, undefined, false)).join('')} />
+              <Fragment set:html={convList(toThis)} />
+            </div>
+          )}
+          {toOthers.length > 0 && (
+            <div>
+              <h3>{fill(s.conversionsFrom, { format: FORMAT })}</h3>
+              <Fragment set:html={convList(toOthers)} />
             </div>
           )}
         </div>
@@ -227,7 +249,7 @@ const rowLabel = (label: string) => {
   }
 
   {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
-  <Related heading={s.relatedFormats} cards={related} />
+  <Related ids={related} lang={lang} from={from} />
   {
     button && (
       <EndCall

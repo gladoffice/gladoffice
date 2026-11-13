@@ -168,6 +168,32 @@ export const relatedIds = (ids: readonly string[]) =>
       : `formats/${id}`,
   )
 
+/** the kinds a related list is grouped by, in their order, with their headings (Page templates › Related) */
+const RELATED_KINDS = [
+  ['formats', 'relatedFormats'],
+  ['convert', 'relatedConversions'],
+  ['apps', 'relatedApps'],
+] as const
+
+/**
+ * A related list grouped by kind: formats, conversions, apps (an index page goes with its
+ * kind), each with its heading; kinds with no page are left out.
+ */
+export function relatedGroups(ids: readonly string[], lang: KnowledgeLang) {
+  const s = knowledgeStrings(lang)
+  const kindOf = (id: string) => id.split('/')[0]
+  const known: readonly string[] = RELATED_KINDS.map(([kind]) => kind)
+  return [
+    ...RELATED_KINDS.map(([kind, key]) => ({
+      kind,
+      heading: s[key],
+      ids: ids.filter((id) => kindOf(id) === kind),
+    })),
+    // the hub
+    { kind: 'other', heading: s.related, ids: ids.filter((id) => !known.includes(kindOf(id)!)) },
+  ].filter((g) => g.ids.length)
+}
+
 /** the questions of a page, as HTML; none when it has no `faq` (Questions) */
 export const faqItems = (items: readonly Faq[] | undefined, lang: KnowledgeLang, from: string) =>
   (items ?? []).map((item) => ({ q: item.q, a: html(item.a, lang, from), plain: item.a }))

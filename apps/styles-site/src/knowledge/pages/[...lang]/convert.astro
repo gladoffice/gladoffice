@@ -9,7 +9,7 @@ import { LANGS, indexIn, indexLanguages, type KnowledgeLang } from '../../lib/co
 import { collectionPage } from '../../lib/jsonld'
 import { conversionName, conversionRow } from '../../lib/parts'
 import { CONTENT, MODEL, SITE_URL, absolute, html, langParam, pathOf } from '../../lib/site'
-import { neutralTheme } from '../../lib/theme'
+import { categoryTheme, neutralTheme } from '../../lib/theme'
 import { fill, knowledgeStrings, type KnowledgeKey } from '../../i18n/strings'
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang: langParam(lang) }, props: { lang } }))
@@ -18,6 +18,7 @@ const s = knowledgeStrings(lang)
 const meta = indexIn(CONTENT, lang).data.convert
 const url = (id: string) => absolute(pathOf(id, lang))
 const groups = MODEL.conversionsByCategory()
+const catName = (category: string) => s[`cat_${category}` as KnowledgeKey] ?? category
 ---
 
 <KnowledgePage
@@ -47,6 +48,16 @@ const groups = MODEL.conversionsByCategory()
     <div class="hero-text">
       <h1>{meta.h1}</h1>
       <p class="lead" set:html={html(meta.lead, lang, 'convert')} />
+      {/* jump links, one per category in the map's order and colours (Page templates › Index pages) */}
+      <nav class="jumps" aria-label={s.onThisPage}>
+        <ul>
+          {groups.map((g) => (
+            <li class="kind" style={categoryTheme(g.category)}>
+              <a href={`#c-${g.category}`}>{catName(g.category)}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   </div>
   <GladLine lang={lang} />
@@ -54,10 +65,13 @@ const groups = MODEL.conversionsByCategory()
   {
     groups.map((g) => (
       <section aria-labelledby={`c-${g.category}`} class="sec">
-        <h2 id={`c-${g.category}`}>
-          {fill(s.convertFrom, { category: s[`cat_${g.category}` as KnowledgeKey] ?? g.category })}
-        </h2>
-        <ul class="conv" set:html={g.pages.map((p) => conversionRow(p, lang)).join('')} />
+        {/* open in the HTML; on a phone the page's script folds all but the first */}
+        <details class="cgroup" open>
+          <summary>
+            <h2 id={`c-${g.category}`}>{fill(s.convertFrom, { category: catName(g.category) })}</h2>
+          </summary>
+          <ul class="conv" set:html={g.pages.map((p) => conversionRow(p, lang)).join('')} />
+        </details>
       </section>
     ))
   }
