@@ -3,6 +3,7 @@
 // Modified by GladOffice.
 import type { Step, Timeline } from './timeline'
 import type { Pieces, PiecesHost } from './pieces'
+import { fnSource } from './source'
 
 /** exported HTML defines this when its pages need the runtime pieces (shells.ts) */
 declare const motionPieces: ((host: PiecesHost) => Pieces) | undefined
@@ -683,4 +684,4 @@ export function artboardPlayer(
 }
 
 /** the player's source, embedded in exported HTML */
-export const PLAYER_SOURCE = artboardPlayer.toString()
+export const PLAYER_SOURCE = fnSource(artboardPlayer)

@@ -2864,7 +2864,12 @@ own Web Animations; it moves into the sampler with the transitions of batch 2. R
 motion plays it in 200 ms, off not at all.
 
 **Budgets** (1.8, measured 2026-10-21). The exported runtime (player, reduction, hooks) is
-3.7 KB gzip unminified, 2.9 KB minified, (budget 14 KB, a test); the initial JS of the app is unchanged
+3.7 KB gzip unminified, 2.9 KB minified, (budget 14 KB, a test); the initial JS of the app is unchanged.
+Measured again 2026-11-13, with the pieces, the material masks, the segmenter and the scroll
+module it now carries: 13 454 bytes gzip as the test measures it (each source as
+`toString()` gives it in an unminified build, every line without its indentation:
+`animation/source.ts`, `fnSource`; it was 14 335 with the indentation), about 11.3 KB
+minified as the app and the CLI ship it; the budget stays 14 KB
 (`tools/check-web-build.mjs`: 75.1 KiB Brotli; the engine is in the lazy editor and the
 export). Thirty elements flying in at once in headless Chromium play at the frame rate the
 browser's own Web Animations of them get (50–54 against 52 fps on a loaded machine with

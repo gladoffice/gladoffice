@@ -3,6 +3,7 @@
 // maps for an element, from its seed and the mask's size. Each pattern imitates how a
 // medium puts colour on a surface; a frame at progress p shows the pixels that have
 // arrived (maskAlpha), so every pattern is fully covered exactly at p = 1.
+import { fnSource } from './source'
 
 /** the patterns the engine draws */
 export const MATERIAL_PATTERNS = [
@@ -169,4 +170,4 @@ export function materialMask(
 }
 
 /** the engine's source, embedded in exported HTML whose pages reveal by material */
-export const MATERIAL_SOURCE = materialMask.toString()
+export const MATERIAL_SOURCE = fnSource(materialMask)
