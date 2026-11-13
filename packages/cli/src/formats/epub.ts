@@ -7,6 +7,7 @@
  */
 import { posix } from 'node:path'
 import JSZip from 'jszip'
+import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import type { Book, BookFile, TocEntry } from '@gladoffice/ebook/epub-write'
 
 // ── a small XML tree ──
@@ -179,22 +180,30 @@ function resolveHref(from: string, href: string): { path: string; hash: string }
   return { path: posix.normalize(posix.join(posix.dirname(from), path)).replace(/^\.\//, ''), hash }
 }
 
+/** XML read as text (container, package document, chapters): its tree takes many times its
+ * size, and 65 MB of XML took over 2 GB (security review 2026-11-13) */
+const XML_LIMIT = 16 * 1024 * 1024
+
 export async function openEpub(bytes: Uint8Array): Promise<Epub> {
   let zip: JSZip
   try {
+    // the zip-bomb gate first: JSZip inflates an entry whole, however much it says it holds
+    await assertZipInflatesWithinLimits(bytes)
     zip = await JSZip.loadAsync(bytes)
-  } catch {
-    throw new EbookError('not an EPUB: the file is not a zip')
+  } catch (error) {
+    throw new EbookError(
+      `not an EPUB: ${error instanceof Error && /^zip rejected/.test(error.message) ? error.message : 'the file is not a zip'}`,
+    )
   }
-  const read = async (path: string): Promise<Uint8Array> => {
+  const read = async (path: string, limit = ENTRY_LIMIT): Promise<Uint8Array> => {
     const entry = zip.file(path)
     if (!entry) throw new EbookError(`the book has no ${path}`)
     const size = (entry as unknown as { _data?: { uncompressedSize?: number } })._data
       ?.uncompressedSize
-    if ((size ?? 0) > ENTRY_LIMIT) throw new EbookError(`${path} is too large to read`)
+    if ((size ?? 0) > limit) throw new EbookError(`${path} is too large to read`)
     return entry.async('uint8array')
   }
-  const text = async (path: string) => new TextDecoder().decode(await read(path))
+  const text = async (path: string) => new TextDecoder().decode(await read(path, XML_LIMIT))
   if (!zip.file('META-INF/container.xml'))
     throw new EbookError('not an EPUB: it has no META-INF/container.xml')
   const container = parseXml(await text('META-INF/container.xml'))

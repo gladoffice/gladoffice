@@ -308,7 +308,10 @@ CSP's `style-src` allows `blob:` (only the app's own scripts make one).
   inflate: 10,000 parts, 512 MiB a part, 1.5 GiB in all, a lying size caught) before
   foliate-js reads it, since its zip reader inflates an entry whole; a book that fails it
   "could not be read" (security review 2026-11-13; acceptance `a CBZ or EPUB whose entries
-  inflate past what they declare is refused before it is read`).
+  inflate past what they declare is refused before it is read`). A MOBI's font records
+  inflate with our own capped zlib (`src/unzlib.ts`, at most 32 MB a font; foliate-js
+  used fflate's `unzlibSync`, which grows without end; acceptance `a MOBI font record
+  inflates to at most 32 MB, a real font in full`).
 - File types are told by extension in any case (`BOOK.CBZ`, `Tale.FB2`). A CBZ's pages
   are its pictures by extension in any case (`PAGE01.JPG`, `.Png`), in natural order
   (`page2` before `page10`).
@@ -418,7 +421,9 @@ with a plain reason.
   grow it. A `.tar.gz` past 500 MB unpacked is refused as too large: its whole tar is
   held while it is listed (2 GB, held twice while joined, took a tab past its memory from
   a 3 MB file; security review 2026-11-13; acceptance `a .tar.gz that unpacks past 500 MB
-  is refused as too large, from a small file`).
+  is refused as too large, from a small file`). A 7z's solid folder is decoded whole to
+  read any file in it, so a folder past 500 MB declared is listed but not opened
+  (acceptance `a 7z folder is unpacked whole only up to one entry limit (500 MB)`).
 
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
@@ -438,7 +443,10 @@ by the browser with the file loaded as a `FontFace`. WOFF is unwrapped with the 
 `DecompressionStream`, each table into its stated length and stopped past it, at most
 256 MB of tables in all (security review 2026-11-13: a 500 KB table inflated to 512 MB
 before its length was compared; acceptance `a WOFF table that inflates past its stated
-length is refused without holding it`). WOFF2 is decoded with the repository's own decoder
+length is refused without holding it`). A WOFF2 whose tables state more than 256 MB in
+all is refused before it is decompressed (fontkit's brotli decoder allocates the stated
+total first; acceptance `a WOFF2 whose tables state more than 256 MB in all is refused
+before it is decompressed`). WOFF2 is decoded with the repository's own decoder
 (`@gladoffice/fonts/woff2`, with the PDF writers' fontkit), loaded with the first WOFF2;
 it reads no `hmtx` transform and no collections. WOFF2 is written by our own writer
 (`woff2-write.ts`: the null transform for every table) and Brotli compressor

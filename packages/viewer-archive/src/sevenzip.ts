@@ -7,7 +7,7 @@
  * BCJ2 and the other branch filters (such entries are listed and say so when opened).
  */
 import { inflateSync } from 'fflate'
-import { ArchiveError, TOTAL_LIMIT, type Entry } from './archive'
+import { ArchiveError, ENTRY_LIMIT, type Entry } from './archive'
 import { bcjX86, CorruptError, delta, lzma, lzma2 } from './lzma'
 
 const ID = {
@@ -221,8 +221,15 @@ function checkMethods(streams: Streams) {
     if (folder.coders.some((c) => c.id === AES)) throw new ArchiveError('encrypted')
 }
 
+/**
+ * A solid folder is decoded whole (into its declared size) to read any file in it, so it
+ * gets one entry's limit, not the archive total (security review 2026-11-13).
+ */
+export const FOLDER_LIMIT = ENTRY_LIMIT
+export const folderTooLarge = (size: number) => size > FOLDER_LIMIT
+
 function runCoder(coder: Coder, input: Uint8Array, size: number): Uint8Array {
-  if (size > TOTAL_LIMIT) throw new ArchiveError('tooLarge')
+  if (folderTooLarge(size)) throw new ArchiveError('tooLarge')
   try {
     switch (coder.id) {
       case '00':
@@ -376,7 +383,7 @@ export function read7z(bytes: Uint8Array): Entry[] {
       packed: single ? sumPacked(streams, folder) : undefined,
       modified,
       // a folder too large to unpack keeps every file in it from being unpacked
-      blocked: folderSize(streams.folders[folder]!) > TOTAL_LIMIT,
+      blocked: folderTooLarge(folderSize(streams.folders[folder]!)),
       read: async () => {
         if (entry.blocked) throw new ArchiveError('tooLarge')
         let data = folders.get(at.folder)

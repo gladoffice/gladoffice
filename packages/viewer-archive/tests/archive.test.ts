@@ -340,3 +340,13 @@ test('a .tar.gz that unpacks past 500 MB is refused as too large, from a small f
   expect(error).toBeInstanceOf(ArchiveError)
   expect((error as ArchiveError).reason).toBe('tooLarge')
 }, 60_000)
+
+test('a 7z folder is unpacked whole only up to one entry limit (500 MB)', async () => {
+  // a solid folder is decoded whole to read any file in it: a tiny LZMA stream declaring
+  // 2 GB would make the viewer allocate 2 GB
+  const { folderTooLarge, FOLDER_LIMIT } = await import('../src/sevenzip')
+  expect(FOLDER_LIMIT).toBe(500 * 1024 ** 2)
+  expect(folderTooLarge(FOLDER_LIMIT)).toBe(false)
+  expect(folderTooLarge(FOLDER_LIMIT + 1)).toBe(true)
+  expect(folderTooLarge(2 * 1024 ** 3 - 1)).toBe(true)
+})
