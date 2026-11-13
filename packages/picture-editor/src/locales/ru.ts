@@ -37,7 +37,6 @@ export default {
     'Обведите то, что нужно убрать, или используйте выделение, затем перетащите его на область, откуда копировать',
   contentAwareFill: 'Заливка с учётом содержимого',
   patching: 'Заполнение…',
-  patchingStep: 'Заполнение… {n} из {total}',
   patchFailed: 'Не удалось заполнить область.',
   selectAll: 'Выделить всё',
   deselect: 'Снять выделение',
@@ -48,6 +47,8 @@ export default {
   flipV: 'Отразить по вертикали',
   rotateLeft: 'Повернуть на 90° влево',
   rotateRight: 'Повернуть на 90° вправо',
+  rotate180: 'Повернуть на 180°',
+  fitCanvas: 'Подогнать холст под содержимое',
   transformHint:
     'Перетащите угол — искажение, Shift+перетаскивание — масштаб, перетащите внутри — перемещение',
   layers: 'Слои',
@@ -135,8 +136,6 @@ export default {
   swapSides: 'Поменять ширину и высоту',
   straighten: 'Выпрямить',
   height: 'Высота',
-  applyCropQuestion: 'Применить кадрирование?',
-  dontCrop: 'Не кадрировать',
   // paint
   bucket: 'Заливка',
   gradient: 'Градиент',
@@ -369,4 +368,8 @@ export default {
   batchUnreadable: 'Этот файл нельзя прочитать как изображение.',
   batchCanceled: 'Отменено',
   batchFailed: 'Не удалось экспортировать изображения: {error}',
+  discardTitle: 'Отменить изменения?',
+  discardChanges: 'Отменить изменения',
+  keepEditing: 'Продолжить редактирование',
+  patchingShare: 'Заполнение… {percent}',
 } satisfies Record<keyof typeof en, string>

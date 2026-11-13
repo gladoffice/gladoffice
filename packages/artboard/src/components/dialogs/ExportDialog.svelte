@@ -104,7 +104,7 @@
   let progress = $state<string | null>(null)
   /** why the last export failed, shown in the dialog until the next try */
   let failure = $state<string | null>(null)
-  /** what the failure's Copy error details reports (docs/spec/quality.md, Bug reports) */
+  /** what the failure's Report on GitHub reports (docs/spec/quality.md, Bug reports) */
   let failureError: unknown
   let kind = $state<DocKind>(resolveKind(editor.doc))
   let htmlFormat = $state<'folder' | 'single' | null>(null)
@@ -989,8 +989,7 @@
           <button
             type="button"
             class="ml-1 cursor-pointer underline"
-            onclick={() => copyEditorError(failureError ?? failure)}
-            >{t('Copy error details')}</button
+            onclick={() => copyEditorError(failureError ?? failure)}>{t('Report on GitHub')}</button
           >
         {/if}
       </p>

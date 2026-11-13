@@ -2510,7 +2510,7 @@ export default {
   'Replaced an image': '이미지를 교체했습니다',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     '이미지에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
-  'Copy error details': 'GitHub에 문제 보고',
+  'Report on GitHub': 'GitHub에 문제 보고',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     '파일을 열 수 없습니다. 파일의 일부가 {limit}MB를 초과합니다.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

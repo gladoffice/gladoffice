@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./settings": "./src/settings.ts",
+    "./connect-hosts": "./src/connect-hosts.ts",
     "./decide": "./src/decide.ts",
     "./agent-session": "./src/agent-session.ts",
     "./agent-attachments": "./src/agent-attachments.ts",

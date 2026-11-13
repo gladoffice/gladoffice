@@ -24,9 +24,15 @@ export default {
   exportPng: '악보 이미지(PNG)…',
   exportAccompaniment: '반주 트랙 포함',
   importFailed:
-    '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML 또는 MIDI 파일로 다시 시도하세요.',
+    '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML, MIDI 또는 ABC 파일로 다시 시도하세요.',
+  notGladmusic: 'GladOffice 음악 파일이 아닙니다.',
+  nothingToPlay: '재생할 음표가 아직 없습니다.',
   exportFailed: '이 곡을 내보낼 수 없습니다: {reason}. 다른 내보내기 형식으로 다시 시도하세요.',
   exporting: '{format} 내보내는 중…',
+  exportEncoding: '{format} 인코딩하는 중…',
+  exportStill: '{format} 내보내기가 아직 진행 중입니다…',
+  closeStopsExport:
+    '{format} 내보내기가 아직 진행 중입니다. 탭을 닫으면 내보내기가 중단되고 파일이 저장되지 않습니다.',
   interchangeReport: '변환 보고서',
   reportDropped: '생략됨',
   reportApproximated: '근사 변환됨',
@@ -105,7 +111,7 @@ export default {
   deleteBar: '마디 삭제',
   addEditChord: '코드 추가/편집',
   keyboardShortcuts:
-    'A–G: 음표 쓰기, 1–7: 음표 길이, 위/아래: 음표 이동, 왼쪽/오른쪽: 음표 선택, T: 붙임줄, R: 셋잇단음표, K: 코드 기호, Alt+위/아래: 트랙 전환, 스페이스: 재생 또는 정지.',
+    'A–G: 음표 쓰기, 1–7: 음표 길이, 위/아래: 음표 이동, 왼쪽/오른쪽: 음표 선택, T: 붙임줄, R: 셋잇단음표, K: 코드 기호, L: 가사, Alt+위/아래: 트랙 전환, 스페이스: 재생 또는 정지.',
   editChord: '코드 편집',
   hintSelect:
     '음표 길이를 고른 다음 오선을 클릭해 음표를 쓰거나 A–G를 입력하세요. 음표를 끌어 음높이를 바꿀 수 있습니다.',
@@ -127,6 +133,10 @@ export default {
   lastSection: '곡에는 구간이 하나 이상 있어야 합니다.',
   formEmpty: '재생 순서가 비게 됩니다.',
   pitchOutOfRange: '이 음은 연주 가능한 음역을 벗어납니다.',
+  tempoRange: '템포는 {min}에서 {max} 사이여야 합니다.',
+  pasteCut: '붙여넣기가 구간 끝에서 멈췄습니다. 클립의 나머지는 제외되었습니다.',
+  timeSigRemoved:
+    '새 박자표에 맞지 않게 된 음표를 제거했습니다: {count}개. 실행 취소하면 되돌릴 수 있습니다.',
   editRefused: '변경할 수 없습니다.',
   // chords
   chordAt: '{bar}번째 마디, {beat}박의 코드',
@@ -484,6 +494,9 @@ export default {
   addSlur: '이음줄 추가',
   removeSlur: '이음줄 삭제',
   slurNeedsTwo: '이음줄을 추가하려면 음표를 두 개 이상 선택하세요.',
+  lyrics: '가사',
+  lyricField: '가사, {verse}절, {bar}번째 마디, {note}번째 음표',
+  lyricsNoNotes: '가사를 넣을 음표가 없습니다.',
   marksNeedNote: '이 기호를 추가하려면 쉼표 대신 음표를 선택하세요.',
   marksNeedText: '추가할 문구를 입력하세요.',
   dynamic: '셈여림',
@@ -544,5 +557,11 @@ export default {
   chordHasPitch: '화음에 이미 해당 음표가 있습니다.',
   loopBand: '반복: {from}~{to}마디',
   copyErrorDetails: 'GitHub에 문제 보고',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: '확대/축소',
+  zoomOut: '축소',
+  zoomIn: '확대',
+  zoomLevel: '확대/축소 수준',
+  fitWidthHeight: '너비와 높이에 맞추기',
   partTooLarge: '파일의 일부가 {limit}MB를 초과합니다',
 } satisfies MusicStrings

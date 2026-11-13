@@ -26,10 +26,16 @@ export default {
   exportPng: 'Partiturbild (PNG)…',
   exportAccompaniment: 'Begleitspuren einbeziehen',
   importFailed:
-    '„{name}“ konnte nicht importiert werden: {reason}. Versuchen Sie eine andere MusicXML- oder MIDI-Datei.',
+    '„{name}“ konnte nicht importiert werden: {reason}. Versuchen Sie eine andere MusicXML-, MIDI- oder ABC-Datei.',
+  notGladmusic: 'es ist keine GladOffice-Musikdatei.',
+  nothingToPlay: 'Es gibt noch keine Noten zum Abspielen.',
   exportFailed:
     'Dieses Stück konnte nicht exportiert werden: {reason}. Versuchen Sie ein anderes Exportformat.',
   exporting: '{format} wird exportiert…',
+  exportEncoding: '{format} wird kodiert…',
+  exportStill: '{format} wird noch exportiert…',
+  closeStopsExport:
+    'Der {format}-Export läuft noch. Das Schließen des Tabs bricht ihn ab, und es wird keine Datei gespeichert.',
   interchangeReport: 'Konvertierungsbericht',
   reportDropped: 'Ausgelassen',
   reportApproximated: 'Angenähert',
@@ -112,7 +118,7 @@ export default {
   deleteBar: 'Takt löschen',
   addEditChord: 'Akkord hinzufügen/bearbeiten',
   keyboardShortcuts:
-    'A–G: Note schreiben; 1–7: Notenwert; Auf/Ab: Note verschieben; Links/Rechts: Noten auswählen; T: Haltebogen; R: Triole; K: Akkordsymbol; Alt+Auf/Ab: Spur wechseln; Leertaste: Wiedergabe oder Stopp.',
+    'A–G: Note schreiben; 1–7: Notenwert; Auf/Ab: Note verschieben; Links/Rechts: Noten auswählen; T: Haltebogen; R: Triole; K: Akkordsymbol; L: Liedtext; Alt+Auf/Ab: Spur wechseln; Leertaste: Wiedergabe oder Stopp.',
   editChord: 'Akkord bearbeiten',
   hintSelect:
     'Wähle einen Notenwert und klicke dann ins Notensystem, um Noten zu schreiben, oder tippe A–G. Ziehe eine Note, um ihre Tonhöhe zu ändern.',
@@ -135,6 +141,11 @@ export default {
   lastSection: 'Ein Song muss mindestens einen Abschnitt enthalten.',
   formEmpty: 'Die Wiedergabereihenfolge wäre leer.',
   pitchOutOfRange: 'Diese Note läge außerhalb des spielbaren Tonumfangs.',
+  tempoRange: 'Das Tempo muss zwischen {min} und {max} liegen.',
+  pasteCut:
+    'Das Einfügen wurde am Ende des Abschnitts beendet; der Rest des kopierten Inhalts wurde ausgelassen.',
+  timeSigRemoved:
+    'Noten, die nicht mehr zur neuen Taktart passen, wurden entfernt: {count}. Mit „Rückgängig“ kommen sie zurück.',
   editRefused: 'Diese Änderung konnte nicht vorgenommen werden.',
   // chords
   chordAt: 'Akkord in Takt {bar}, Zählzeit {beat}',
@@ -495,6 +506,9 @@ export default {
   addSlur: 'Bogen hinzufügen',
   removeSlur: 'Bogen entfernen',
   slurNeedsTwo: 'Wählen Sie mindestens zwei Noten aus, um einen Bindebogen hinzuzufügen.',
+  lyrics: 'Liedtext',
+  lyricField: 'Liedtext, Strophe {verse}, Takt {bar}, Note {note}',
+  lyricsNoNotes: 'Keine Noten, unter die Text geschrieben werden kann.',
   marksNeedNote: 'Wählen Sie für dieses Zeichen eine Note statt einer Pause aus.',
   marksNeedText: 'Geben Sie den hinzuzufügenden Text ein.',
   dynamic: 'Dynamik',
@@ -557,5 +571,11 @@ export default {
   chordHasPitch: 'Der Akkord enthält diesen Ton bereits.',
   loopBand: 'Schleife: Takte {from} bis {to}',
   copyErrorDetails: 'Auf GitHub melden',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Verkleinern',
+  zoomIn: 'Vergrößern',
+  zoomLevel: 'Zoomstufe',
+  fitWidthHeight: 'An Breite und Höhe anpassen',
   partTooLarge: 'ein Teil ist größer als {limit} MB',
 } satisfies MusicStrings

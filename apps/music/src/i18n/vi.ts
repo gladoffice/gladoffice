@@ -23,9 +23,15 @@ export default {
   exportSvg: 'Ảnh bản nhạc (SVG)…',
   exportPng: 'Ảnh bản nhạc (PNG)…',
   exportAccompaniment: 'Bao gồm các rãnh đệm',
-  importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML hoặc MIDI khác.',
+  importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML, MIDI hoặc ABC khác.',
+  notGladmusic: 'đây không phải là tệp nhạc của GladOffice.',
+  nothingToPlay: 'Chưa có nốt nào để phát.',
   exportFailed: 'Không thể xuất bài hát này: {reason}. Hãy thử định dạng xuất khác.',
   exporting: 'Đang xuất {format}…',
+  exportEncoding: 'Đang mã hóa {format}…',
+  exportStill: 'Vẫn đang xuất {format}…',
+  closeStopsExport:
+    'Quá trình xuất {format} vẫn đang chạy. Đóng tab sẽ dừng quá trình này và không có tệp nào được lưu.',
   interchangeReport: 'Báo cáo chuyển đổi',
   reportDropped: 'Đã lược bỏ',
   reportApproximated: 'Đã chuyển đổi gần đúng',
@@ -105,7 +111,7 @@ export default {
   deleteBar: 'Xóa ô nhịp',
   addEditChord: 'Thêm/sửa hợp âm',
   keyboardShortcuts:
-    'A–G: viết nốt; 1–7: trường độ nốt; Lên/Xuống: di chuyển nốt; Trái/Phải: chọn nốt; T: dấu nối; R: chùm ba; K: ký hiệu hợp âm; Alt+Lên/Xuống: chuyển track; Dấu cách: phát hoặc dừng.',
+    'A–G: viết nốt; 1–7: trường độ nốt; Lên/Xuống: di chuyển nốt; Trái/Phải: chọn nốt; T: dấu nối; R: chùm ba; K: ký hiệu hợp âm; L: lời bài hát; Alt+Lên/Xuống: chuyển track; Dấu cách: phát hoặc dừng.',
   editChord: 'Chỉnh sửa hợp âm',
   hintSelect:
     'Chọn trường độ nốt, rồi nhấp vào khuông nhạc để viết nốt, hoặc gõ A–G. Kéo một nốt để đổi cao độ.',
@@ -127,6 +133,10 @@ export default {
   lastSection: 'Mỗi bài hát phải có ít nhất một đoạn.',
   formEmpty: 'Thứ tự phát sẽ trống.',
   pitchOutOfRange: 'Nốt đó sẽ nằm ngoài âm vực cho phép.',
+  tempoRange: 'Nhịp độ phải nằm trong khoảng từ {min} đến {max}.',
+  pasteCut: 'Thao tác dán đã dừng ở cuối đoạn; phần còn lại của nội dung đã sao chép bị bỏ qua.',
+  timeSigRemoved:
+    'Các nốt không còn vừa với số chỉ nhịp mới đã bị xóa: {count}. Hoàn tác sẽ khôi phục lại.',
   editRefused: 'Không thể thực hiện thay đổi đó.',
   // chords
   chordAt: 'Hợp âm ở ô nhịp {bar}, phách {beat}',
@@ -484,6 +494,9 @@ export default {
   addSlur: 'Thêm dấu luyến',
   removeSlur: 'Xóa dấu luyến',
   slurNeedsTwo: 'Chọn ít nhất hai nốt để thêm dấu luyến.',
+  lyrics: 'Lời bài hát',
+  lyricField: 'Lời bài hát, khổ {verse}, ô nhịp {bar}, nốt {note}',
+  lyricsNoNotes: 'Không có nốt nào để đặt lời bên dưới.',
   marksNeedNote: 'Chọn nốt nhạc, không phải dấu lặng, cho ký hiệu này.',
   marksNeedText: 'Nhập chữ cần thêm.',
   dynamic: 'Cường độ',
@@ -544,5 +557,11 @@ export default {
   chordHasPitch: 'Hợp âm đã có nốt đó.',
   loopBand: 'Lặp: ô nhịp {from} đến {to}',
   copyErrorDetails: 'Báo lỗi trên GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Thu phóng',
+  zoomOut: 'Thu nhỏ',
+  zoomIn: 'Phóng to',
+  zoomLevel: 'Mức thu phóng',
+  fitWidthHeight: 'Vừa chiều rộng và chiều cao',
   partTooLarge: 'một phần của tệp vượt quá {limit} MB',
 } satisfies MusicStrings

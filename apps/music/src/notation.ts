@@ -130,8 +130,9 @@ export interface StaffSpec {
 export interface SystemSpec {
   width: number
   /**
-   * Print layout only (score-export.ts): each staff's top line and the system's height,
-   * in place of the editor's fixed STAVE_Y and STAFF_GAP
+   * Each stave's y and the system's height: the layout's spacing from the content
+   * (layout.ts, staffSpacing) or print spacing (score-export.ts); without them, the fixed
+   * STAVE_Y and STAFF_GAP
    */
   staffTops?: number[]
   height?: number
@@ -149,6 +150,8 @@ export interface DrawnEvent {
   ticks: number
   /** notehead x and the box of the drawn note */
   x: number
+  /** the notehead's centre x, where a syllable is centred (Lyrics entry) */
+  mid: number
   box: { x: number; y: number; w: number; h: number }
   rest: boolean
   /** y of each notehead (a rest's glyph), in the order of the event's ascending pitches */
@@ -165,6 +168,8 @@ export interface DrawnStaff {
   top: number
   bottom: number
   events: DrawnEvent[]
+  /** where `drawLyrics` puts this staff's words: verse lines from `base`, the verses drawn */
+  lyrics?: { base: number; line: number; size: number; verses: number[] }
 }
 export interface DrawnBar {
   section: string
@@ -664,6 +669,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
                 start: p.start,
                 ticks: p.ticks,
                 x: p.note.getAbsoluteX(),
+                mid: (p.note.getNoteHeadBeginX() + p.note.getNoteHeadEndX()) / 2,
                 box: { x: box.getX(), y: box.getY(), w: box.getW(), h: box.getH() },
                 rest: isRest(p.event),
                 heads: p.note.getYs(),
@@ -1074,7 +1080,6 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
    */
   const drawLyrics = (s: number, ordered: Placed[]) => {
     const sung = ordered.filter((p) => p.event.lyric?.length && !isRest(p.event) && !p.event.grace)
-    if (!sung.length) return
     let base = bottomLine(s) + LYRIC_GAP
     for (const p of ordered) {
       const box = p.note.getBoundingBox()
@@ -1087,6 +1092,10 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     const verses = [...new Set(sung.flatMap((p) => p.event.lyric!.map((l) => l.verse ?? 1)))].sort(
       (a, b) => a - b,
     )
+    // the lyrics field writes at the line its verse is drawn on (Lyrics entry)
+    for (const bar of drawn)
+      if (bar.staves[s]) bar.staves[s].lyrics = { base, line: LYRIC_LINE, size: LYRIC_SIZE, verses }
+    if (!sung.length) return
     const notes = ordered.filter((p) => !isRest(p.event) && !p.event.grace)
     const headEnd = (p: Placed) => p.note.getNoteHeadEndX()
     group('music-lyrics', () => {

@@ -37,7 +37,6 @@ export default {
     'Bulatkan bahagian yang perlu dibuang, atau gunakan pilihan, kemudian seret ke kawasan yang hendak disalin',
   contentAwareFill: 'Isian sedar kandungan',
   patching: 'Mengisi…',
-  patchingStep: 'Mengisi… {n} daripada {total}',
   patchFailed: 'Kawasan tidak dapat diisi.',
   selectAll: 'Pilih semua',
   deselect: 'Nyahpilih',
@@ -48,6 +47,8 @@ export default {
   flipV: 'Balik secara menegak',
   rotateLeft: 'Putar 90° ke kiri',
   rotateRight: 'Putar 90° ke kanan',
+  rotate180: 'Putar 180°',
+  fitCanvas: 'Suaikan kanvas dengan kandungan',
   transformHint:
     'Seret sudut untuk memesongkan, Shift+seret untuk menskala, seret di dalam untuk mengalihkan',
   layers: 'Lapisan',
@@ -135,8 +136,6 @@ export default {
   swapSides: 'Tukar lebar dan tinggi',
   straighten: 'Luruskan',
   height: 'Tinggi',
-  applyCropQuestion: 'Gunakan pangkasan?',
-  dontCrop: 'Jangan pangkas',
   // paint
   bucket: 'Baldi cat',
   gradient: 'Kecerunan',
@@ -367,4 +366,8 @@ export default {
   batchUnreadable: 'Fail ini tidak boleh dibaca sebagai imej.',
   batchCanceled: 'Dibatalkan',
   batchFailed: 'Imej tidak dapat dieksport: {error}',
+  discardTitle: 'Buang perubahan anda?',
+  discardChanges: 'Buang perubahan',
+  keepEditing: 'Teruskan menyunting',
+  patchingShare: 'Mengisi… {percent}',
 } satisfies Record<keyof typeof en, string>

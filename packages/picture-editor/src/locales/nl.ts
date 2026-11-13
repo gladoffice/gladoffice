@@ -37,7 +37,6 @@ export default {
     'Omcirkel wat weg moet, of gebruik de selectie, en sleep die naar het gebied om van te kopiëren',
   contentAwareFill: 'Inhoudsbewust vullen',
   patching: 'Opvullen…',
-  patchingStep: 'Opvullen… {n} van {total}',
   patchFailed: 'Het gebied kon niet worden opgevuld.',
   selectAll: 'Alles selecteren',
   deselect: 'Deselecteren',
@@ -48,6 +47,8 @@ export default {
   flipV: 'Verticaal spiegelen',
   rotateLeft: '90° naar links draaien',
   rotateRight: '90° naar rechts draaien',
+  rotate180: '180° draaien',
+  fitCanvas: 'Canvas aanpassen aan inhoud',
   transformHint:
     'Sleep een hoek om te vervormen, Shift+slepen om te schalen, sleep binnenin om te verplaatsen',
   layers: 'Lagen',
@@ -136,8 +137,6 @@ export default {
   swapSides: 'Breedte en hoogte wisselen',
   straighten: 'Rechtzetten',
   height: 'Hoogte',
-  applyCropQuestion: 'Bijsnijden toepassen?',
-  dontCrop: 'Niet bijsnijden',
   // paint
   bucket: 'Verfemmer',
   gradient: 'Verloop',
@@ -370,4 +369,8 @@ export default {
   batchUnreadable: 'Dit bestand kan niet als afbeelding worden gelezen.',
   batchCanceled: 'Geannuleerd',
   batchFailed: 'De afbeeldingen konden niet worden geëxporteerd: {error}',
+  discardTitle: 'Wijzigingen verwerpen?',
+  discardChanges: 'Wijzigingen verwerpen',
+  keepEditing: 'Doorgaan met bewerken',
+  patchingShare: 'Opvullen… {percent}',
 } satisfies Record<keyof typeof en, string>

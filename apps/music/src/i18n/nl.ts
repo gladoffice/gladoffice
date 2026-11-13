@@ -26,9 +26,15 @@ export default {
   exportPng: 'Partituurafbeelding (PNG)…',
   exportAccompaniment: 'Begeleidingssporen opnemen',
   importFailed:
-    'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML- of MIDI-bestand.',
+    'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML-, MIDI- of ABC-bestand.',
+  notGladmusic: 'het is geen GladOffice-muziekbestand.',
+  nothingToPlay: 'Er zijn nog geen noten om af te spelen.',
   exportFailed: 'Kan dit nummer niet exporteren: {reason}. Probeer een ander exportformaat.',
   exporting: '{format} exporteren…',
+  exportEncoding: '{format} coderen…',
+  exportStill: '{format} wordt nog geëxporteerd…',
+  closeStopsExport:
+    'De {format}-export is nog bezig. Het tabblad sluiten stopt de export en er wordt geen bestand opgeslagen.',
   interchangeReport: 'Conversierapport',
   reportDropped: 'Weggelaten',
   reportApproximated: 'Benaderd',
@@ -111,7 +117,7 @@ export default {
   deleteBar: 'Maat verwijderen',
   addEditChord: 'Akkoord toevoegen/bewerken',
   keyboardShortcuts:
-    'A–G: noot schrijven; 1–7: nootlengte; Omhoog/Omlaag: noot verplaatsen; Links/Rechts: noten selecteren; T: bindboog; R: triool; K: akkoordsymbool; Alt+Omhoog/Omlaag: van spoor wisselen; Spatie: afspelen of stoppen.',
+    'A–G: noot schrijven; 1–7: nootlengte; Omhoog/Omlaag: noot verplaatsen; Links/Rechts: noten selecteren; T: bindboog; R: triool; K: akkoordsymbool; L: songtekst; Alt+Omhoog/Omlaag: van spoor wisselen; Spatie: afspelen of stoppen.',
   editChord: 'Akkoord bewerken',
   hintSelect:
     'Kies een nootlengte en klik op de notenbalk om noten te schrijven, of typ A–G. Sleep een noot om de toonhoogte te wijzigen.',
@@ -133,6 +139,10 @@ export default {
   lastSection: 'Een nummer moet minstens één sectie bevatten.',
   formEmpty: 'De afspeelvolgorde zou leeg zijn.',
   pitchOutOfRange: 'Die noot zou buiten het speelbare bereik vallen.',
+  tempoRange: 'Het tempo moet tussen {min} en {max} liggen.',
+  pasteCut: 'Het plakken stopte aan het einde van de sectie; de rest van de clip is weggelaten.',
+  timeSigRemoved:
+    'Noten die niet meer in de nieuwe maatsoort passen, zijn verwijderd: {count}. Met Ongedaan maken komen ze terug.',
   editRefused: 'Die wijziging kan niet worden uitgevoerd.',
   // chords
   chordAt: 'Akkoord in maat {bar}, tel {beat}',
@@ -493,6 +503,9 @@ export default {
   addSlur: 'Legatoboog toevoegen',
   removeSlur: 'Legatoboog verwijderen',
   slurNeedsTwo: 'Selecteer twee of meer noten om een legatoboog toe te voegen.',
+  lyrics: 'Songtekst',
+  lyricField: 'Songtekst, couplet {verse}, maat {bar}, noot {note}',
+  lyricsNoNotes: 'Geen noten om tekst onder te zetten.',
   marksNeedNote: 'Selecteer voor dit teken een noot, geen rust.',
   marksNeedText: 'Typ de tekst die je wilt toevoegen.',
   dynamic: 'Dynamisch teken',
@@ -555,5 +568,11 @@ export default {
   chordHasPitch: 'Het akkoord bevat die noot al.',
   loopBand: 'Herhalen: maten {from} t/m {to}',
   copyErrorDetails: 'Melden op GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Uitzoomen',
+  zoomIn: 'Inzoomen',
+  zoomLevel: 'Zoomniveau',
+  fitWidthHeight: 'Aanpassen aan breedte en hoogte',
   partTooLarge: 'een onderdeel is groter dan {limit} MB',
 } satisfies MusicStrings

@@ -1,16 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // Polygonal lasso (docs/spec/picture-editor.md, Selection tools): each click adds a corner and
-// a line follows the pointer (Shift: multiples of 45°); Backspace removes the last corner; a
-// double-click, Enter or a click on the first corner closes the outline; Escape drops it.
+// a line follows the pointer (Shift: multiples of 45°); Backspace or Ctrl/⌘+Z removes the last
+// corner (Ctrl/⌘+Shift+Z puts it back: the outline is pending); a double-click, Enter or a
+// click on the first corner closes the outline; Escape drops it.
+import type { Pending } from '../pending'
 import { lassoMask, type SelectMode } from '../selection'
 import type { Point } from '../transform'
 import type { ToolFactory, ToolHandler, ToolPointer } from './context'
 import Hint from './select/Hint.svelte'
 import { markAnchors, modeOf, near, snap45, strokeOutline } from './select/outline'
-import { isUndoKey } from '../keys'
 
 export const polygonLasso: ToolFactory = (ctx) => {
   let outline: { mode: SelectMode; corners: Point[]; pointer: Point } | null = null
+  /** the corners removed, last first: Ctrl/⌘+Shift+Z puts them back */
+  let removed: Point[] = []
+  /** removes the last corner, and with it the outline when none is left */
+  function back() {
+    if (!outline) return
+    removed.push(outline.corners.pop()!)
+    if (!outline.corners.length) outline = null
+    ctx.draw()
+  }
   const at = (p: ToolPointer): Point => {
     const last = outline!.corners.at(-1)!
     return p.shift ? snap45(last, [p.x, p.y]) : [p.x, p.y]
@@ -29,6 +39,7 @@ export const polygonLasso: ToolFactory = (ctx) => {
     options: Hint,
     cursor: 'crosshair',
     down(p) {
+      removed = []
       if (!outline) {
         outline = { mode: modeOf(p), corners: [[p.x, p.y]], pointer: [p.x, p.y] }
         return ctx.draw()
@@ -45,11 +56,21 @@ export const polygonLasso: ToolFactory = (ctx) => {
     },
     up() {},
     key(e) {
-      if (!outline || (e.key !== 'Backspace' && !isUndoKey(e))) return false
-      outline.corners.pop()
-      if (!outline.corners.length) outline = null
-      ctx.draw()
+      if (!outline || e.key !== 'Backspace') return false
+      back()
       return true
+    },
+    pending(): Pending | null {
+      if (!outline) return null
+      return {
+        undo: back,
+        redo() {
+          const corner = removed.pop()
+          if (corner && outline) outline.corners.push(corner)
+          ctx.draw()
+        },
+        canRedo: removed.length > 0,
+      }
     },
     commit: close,
     cancel() {

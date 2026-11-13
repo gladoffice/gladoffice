@@ -45,6 +45,8 @@ interface Track {
   filled: [number, number][]
   /** every sample is there, exactly */
   complete: boolean
+  /** sample ranges that hold the exact render, sorted and merged (an export's progress) */
+  exact: [number, number][]
 }
 
 /** What is playing: nodes scheduled back to back from `track`. */
@@ -87,7 +89,11 @@ export class Player {
   private requested = 0
   private playRequest = 0
   private failure: Error | null = null
-  private waiters: { resolve: () => void; reject: (error: Error) => void }[] = []
+  private waiters: {
+    resolve: () => void
+    reject: (error: Error) => void
+    progress?: (share: number) => void
+  }[] = []
   private starters: { request: number; resolve: () => void; reject: (error: Error) => void }[] = []
   private preloaded = ''
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -182,12 +188,32 @@ export class Player {
     }, delay)
   }
 
-  /** The stereo samples of the latest render of the current score, once complete. */
-  async current(): Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }> {
+  /**
+   * The stereo samples of the latest render of the current score, once complete;
+   * `progress` hears the share rendered exactly while it waits (an export's status).
+   * Aborting `signal` stops the wait with the signal's reason; the render itself goes on,
+   * for playback (docs/spec/music.md, Interchange).
+   */
+  async current(
+    progress?: (share: number) => void,
+    signal?: AbortSignal,
+  ): Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }> {
     if (this.disposed) throw new Error('The music player is closed.')
     if (this.failure) throw this.failure
+    signal?.throwIfAborted()
     if (!this.track?.complete || this.track.id !== this.requested)
-      await new Promise<void>((resolve, reject) => this.waiters.push({ resolve, reject }))
+      await new Promise<void>((resolve, reject) => {
+        const waiter = { resolve, reject, ...(progress ? { progress } : {}) }
+        this.waiters.push(waiter)
+        signal?.addEventListener(
+          'abort',
+          () => {
+            this.waiters = this.waiters.filter((other) => other !== waiter)
+            reject(signal.reason)
+          },
+          { once: true },
+        )
+      })
     const { left, right, sampleRate } = this.track!
     return { left, right, sampleRate }
   }
@@ -235,6 +261,7 @@ export class Player {
         sampleRate: reply.sampleRate,
         filled: [],
         complete: false,
+        exact: [],
       }
       this.duration = reply.length / reply.sampleRate
     } else if (reply.kind === 'chunk') {
@@ -243,6 +270,12 @@ export class Player {
       track.left.set(reply.left, reply.from)
       track.right.set(reply.right, reply.from)
       track.filled = fill(track.filled, reply.from, reply.from + reply.left.length)
+      if (reply.exact) {
+        track.exact = fill(track.exact, reply.from, reply.from + reply.left.length)
+        const done = track.exact.reduce((sum, [a, b]) => sum + b - a, 0)
+        const share = Math.min(1, done / Math.max(1, track.left.length))
+        this.waiters.forEach((waiter) => waiter.progress?.(share))
+      }
     } else if (reply.kind === 'done') {
       const track = this.track
       if (!track || track.id !== reply.id) return
@@ -257,6 +290,7 @@ export class Player {
         sampleRate: reply.sampleRate,
         filled: [[0, reply.left.length]],
         complete: true,
+        exact: [[0, reply.left.length]],
       }
       this.duration = reply.left.length / reply.sampleRate
       this.finished({ ms: reply.ms, rendered: reply.rendered, full: reply.full })

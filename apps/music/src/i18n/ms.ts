@@ -25,9 +25,15 @@ export default {
   exportPng: 'Imej skor (PNG)…',
   exportAccompaniment: 'Sertakan trek iringan',
   importFailed:
-    'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML atau MIDI yang lain.',
+    'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML, MIDI atau ABC yang lain.',
+  notGladmusic: 'ia bukan fail muzik GladOffice.',
+  nothingToPlay: 'Belum ada not untuk dimainkan.',
   exportFailed: 'Tidak dapat mengeksport lagu ini: {reason}. Cuba format eksport yang lain.',
   exporting: 'Mengeksport {format}…',
+  exportEncoding: 'Mengekod {format}…',
+  exportStill: 'Masih mengeksport {format}…',
+  closeStopsExport:
+    'Eksport {format} masih berjalan. Menutup tab akan menghentikannya dan tiada fail akan disimpan.',
   interchangeReport: 'Laporan penukaran',
   reportDropped: 'Digugurkan',
   reportApproximated: 'Dihampirkan',
@@ -107,7 +113,7 @@ export default {
   deleteBar: 'Padam bar',
   addEditChord: 'Tambah/sunting kord',
   keyboardShortcuts:
-    'A–G: tulis nota; 1–7: panjang nota; Atas/Bawah: alih nota; Kiri/Kanan: pilih nota; T: garis ikat; R: triplet; K: simbol kord; Alt+Atas/Bawah: tukar trek; Space: main atau henti.',
+    'A–G: tulis nota; 1–7: panjang nota; Atas/Bawah: alih nota; Kiri/Kanan: pilih nota; T: garis ikat; R: triplet; K: simbol kord; L: lirik; Alt+Atas/Bawah: tukar trek; Space: main atau henti.',
   editChord: 'Sunting kord',
   hintSelect:
     'Pilih panjang nota, kemudian klik pada palang nota untuk menulis nota, atau taip A–G. Seret nota untuk menukar nadanya.',
@@ -129,6 +135,10 @@ export default {
   lastSection: 'Lagu mesti mempunyai sekurang-kurangnya satu bahagian.',
   formEmpty: 'Urutan main akan menjadi kosong.',
   pitchOutOfRange: 'Not itu di luar julat yang boleh dimainkan.',
+  tempoRange: 'Tempo mestilah antara {min} dan {max}.',
+  pasteCut: 'Operasi tampal berhenti di hujung bahagian; baki klip tidak disertakan.',
+  timeSigRemoved:
+    'Not yang tidak lagi muat dalam tanda masa baharu telah dialih keluar: {count}. Buat asal akan memulihkannya.',
   editRefused: 'Perubahan itu tidak dapat dibuat.',
   // chords
   chordAt: 'Kord pada bar {bar}, detik {beat}',
@@ -487,6 +497,9 @@ export default {
   addSlur: 'Tambah slur',
   removeSlur: 'Buang slur',
   slurNeedsTwo: 'Pilih sekurang-kurangnya dua not untuk menambah slur.',
+  lyrics: 'Lirik',
+  lyricField: 'Lirik, rangkap {verse}, bar {bar}, not {note}',
+  lyricsNoNotes: 'Tiada not untuk menulis lirik di bawahnya.',
   marksNeedNote: 'Pilih not, bukan tanda rehat, untuk tanda ini.',
   marksNeedText: 'Taip teks yang ingin ditambah.',
   dynamic: 'Dinamik',
@@ -548,5 +561,11 @@ export default {
   chordHasPitch: 'Kord sudah mempunyai not itu.',
   loopBand: 'Gelung: bar {from} hingga {to}',
   copyErrorDetails: 'Laporkan di GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zum',
+  zoomOut: 'Zum keluar',
+  zoomIn: 'Zum masuk',
+  zoomLevel: 'Tahap zum',
+  fitWidthHeight: 'Muat pada lebar dan ketinggian',
   partTooLarge: 'salah satu bahagiannya melebihi {limit} MB',
 } satisfies MusicStrings

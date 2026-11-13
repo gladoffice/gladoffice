@@ -69,4 +69,29 @@ describe('ICO export', () => {
     expect([again.name, again.mimeType]).toEqual(['Untitled.png', 'image/png'])
     handle.dispose()
   })
+
+  it('Save As in another format writes a copy and the picture keeps its name and format', async () => {
+    stubBrowser()
+    fakeCanvas()
+    Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+    const container = document.createElement('div')
+    document.body.append(container)
+    const onTitle = vi.fn()
+    const context = { platform: {} as Platform, lang: 'en', onDirty: vi.fn(), onTitle, exportFile: async () => {} } as unknown as EditorContext
+    const handle = await mountEditor(container, context)
+    await press('i', { ctrlKey: true })
+
+    const copy = await handle.save({ format: 'bmp' })
+    expect([copy.name, copy.mimeType]).toEqual(['Untitled.bmp', 'image/bmp'])
+    expect(onTitle).not.toHaveBeenCalledWith('Untitled.bmp')
+    // the shell wrote a copy and never called saved: the next Save is the picture's own
+    const again = await handle.save()
+    expect([again.name, again.mimeType]).toEqual(['Untitled.png', 'image/png'])
+    // a file the shell adopts (a never-saved picture) names the picture from then on
+    const adopted = await handle.save({ format: 'bmp' })
+    handle.saved!(adopted)
+    const next = await handle.save()
+    expect([next.name, next.mimeType]).toEqual(['Untitled.bmp', 'image/bmp'])
+    handle.dispose()
+  })
 })

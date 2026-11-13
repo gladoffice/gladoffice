@@ -25,10 +25,17 @@ export default {
   exportSvg: 'Imagen de la partitura (SVG)…',
   exportPng: 'Imagen de la partitura (PNG)…',
   exportAccompaniment: 'Incluir pistas de acompañamiento',
-  importFailed: 'No se pudo importar «{name}»: {reason}. Pruebe con otro archivo MusicXML o MIDI.',
+  importFailed:
+    'No se pudo importar «{name}»: {reason}. Pruebe con otro archivo MusicXML, MIDI o ABC.',
+  notGladmusic: 'no es un archivo de música de GladOffice.',
+  nothingToPlay: 'Todavía no hay notas para reproducir.',
   exportFailed:
     'No se pudo exportar esta canción: {reason}. Pruebe con otro formato de exportación.',
   exporting: 'Exportando {format}…',
+  exportEncoding: 'Codificando {format}…',
+  exportStill: 'Todavía se está exportando {format}…',
+  closeStopsExport:
+    'La exportación a {format} sigue en curso. Cerrar la pestaña la detiene y no se guarda ningún archivo.',
   interchangeReport: 'Informe de conversión',
   reportDropped: 'Omitido',
   reportApproximated: 'Aproximado',
@@ -111,7 +118,7 @@ export default {
   deleteBar: 'Eliminar el compás',
   addEditChord: 'Añadir/editar acorde',
   keyboardShortcuts:
-    'A–G: escribir una nota; 1–7: duración de la nota; Arriba/Abajo: mover la nota; Izquierda/Derecha: seleccionar notas; T: ligadura; R: tresillo; K: cifrado de acorde; Alt+Arriba/Abajo: cambiar de pista; Espacio: reproducir o detener.',
+    'A–G: escribir una nota; 1–7: duración de la nota; Arriba/Abajo: mover la nota; Izquierda/Derecha: seleccionar notas; T: ligadura; R: tresillo; K: cifrado de acorde; L: letra; Alt+Arriba/Abajo: cambiar de pista; Espacio: reproducir o detener.',
   editChord: 'Editar el acorde',
   hintSelect:
     'Elige una duración de nota y haz clic en el pentagrama para escribir notas, o escribe A–G. Arrastra una nota para cambiar su altura.',
@@ -134,6 +141,10 @@ export default {
   lastSection: 'Cada canción debe tener al menos una sección.',
   formEmpty: 'El orden de reproducción quedaría vacío.',
   pitchOutOfRange: 'Esa nota quedaría fuera del rango reproducible.',
+  tempoRange: 'El tempo debe estar entre {min} y {max}.',
+  pasteCut: 'El pegado se detuvo al final de la sección; el resto del fragmento se dejó fuera.',
+  timeSigRemoved:
+    'Se eliminaron las notas que ya no caben en el nuevo compás: {count}. Deshacer las recupera.',
   editRefused: 'No se pudo realizar ese cambio.',
   // chords
   chordAt: 'Acorde en el compás {bar}, tiempo {beat}',
@@ -494,6 +505,9 @@ export default {
   addSlur: 'Añadir ligadura',
   removeSlur: 'Quitar ligadura',
   slurNeedsTwo: 'Selecciona dos o más notas para añadir una ligadura de expresión.',
+  lyrics: 'Letra',
+  lyricField: 'Letra, estrofa {verse}, compás {bar}, nota {note}',
+  lyricsNoNotes: 'No hay notas bajo las que escribir la letra.',
   marksNeedNote: 'Selecciona una nota, no un silencio, para este signo.',
   marksNeedText: 'Escribe el texto que quieres añadir.',
   dynamic: 'Dinámica',
@@ -556,5 +570,11 @@ export default {
   chordHasPitch: 'El acorde ya contiene esa nota.',
   loopBand: 'Bucle: compases {from} a {to}',
   copyErrorDetails: 'Informar en GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Alejar',
+  zoomIn: 'Acercar',
+  zoomLevel: 'Nivel de zoom',
+  fitWidthHeight: 'Ajustar al ancho y al alto',
   partTooLarge: 'una de sus partes supera los {limit} MB',
 } satisfies MusicStrings

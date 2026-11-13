@@ -308,13 +308,13 @@ a book opens. foliate-js hands a book's stylesheets to its pages as blob URLs, s
 CSP's `style-src` allows `blob:` (only the app's own scripts make one).
 
 - A zip book (EPUB, CBZ) passes the zip-bomb gate (`@gladoffice/zip-gate`'s metered
-  inflate: 10,000 parts, 512 MiB a part, 1.5 GiB in all, a lying size caught) before
+  inflate: 10,000 parts, 256 MiB a part, 512 MiB in all, a lying size caught) before
   foliate-js reads it, since its zip reader inflates an entry whole; a book that fails it
   "could not be read" (security review 2026-11-13; acceptance `a CBZ or EPUB whose entries
-  inflate past what they declare is refused before it is read`). A MOBI's font records
+inflate past what they declare is refused before it is read`). A MOBI's font records
   inflate with our own capped zlib (`src/unzlib.ts`, at most 32 MB a font; foliate-js
   used fflate's `unzlibSync`, which grows without end; acceptance `a MOBI font record
-  inflates to at most 32 MB, a real font in full`).
+inflates to at most 32 MB, a real font in full`).
 - File types are told by extension in any case (`BOOK.CBZ`, `Tale.FB2`). A CBZ's pages
   are its pictures by extension in any case (`PAGE01.JPG`, `.Png`), in natural order
   (`page2` before `page10`).
@@ -424,7 +424,7 @@ with a plain reason.
   grow it. A `.tar.gz` past 500 MB unpacked is refused as too large: its whole tar is
   held while it is listed (2 GB, held twice while joined, took a tab past its memory from
   a 3 MB file; security review 2026-11-13; acceptance `a .tar.gz that unpacks past 500 MB
-  is refused as too large, from a small file`). A 7z's solid folder is decoded whole to
+is refused as too large, from a small file`). A 7z's solid folder is decoded whole to
   read any file in it, so a folder past 500 MB declared is listed but not opened
   (acceptance `a 7z folder is unpacked whole only up to one entry limit (500 MB)`).
 

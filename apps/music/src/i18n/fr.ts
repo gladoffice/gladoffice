@@ -26,10 +26,16 @@ export default {
   exportPng: 'Image de la partition (PNG)…',
   exportAccompaniment: 'Inclure les pistes d’accompagnement',
   importFailed:
-    'Impossible d’importer « {name} » : {reason}. Essayez un autre fichier MusicXML ou MIDI.',
+    'Impossible d’importer « {name} » : {reason}. Essayez un autre fichier MusicXML, MIDI ou ABC.',
+  notGladmusic: 'ce n’est pas un fichier de musique GladOffice.',
+  nothingToPlay: 'Il n’y a encore aucune note à jouer.',
   exportFailed:
     'Impossible d’exporter ce morceau : {reason}. Essayez un autre format d’exportation.',
   exporting: 'Export {format} en cours…',
+  exportEncoding: 'Encodage {format} en cours…',
+  exportStill: 'Export {format} toujours en cours…',
+  closeStopsExport:
+    'L’export {format} est toujours en cours. Fermer l’onglet l’arrête et aucun fichier n’est enregistré.',
   interchangeReport: 'Rapport de conversion',
   reportDropped: 'Omis',
   reportApproximated: 'Approximé',
@@ -112,7 +118,7 @@ export default {
   deleteBar: 'Supprimer la mesure',
   addEditChord: 'Ajouter/modifier un accord',
   keyboardShortcuts:
-    'A–G : écrire une note ; 1–7 : durée de la note ; Haut/Bas : déplacer la note ; Gauche/Droite : sélectionner des notes ; T : liaison ; R : triolet ; K : symbole d’accord ; Alt+Haut/Bas : changer de piste ; Espace : lecture ou arrêt.',
+    'A–G : écrire une note ; 1–7 : durée de la note ; Haut/Bas : déplacer la note ; Gauche/Droite : sélectionner des notes ; T : liaison ; R : triolet ; K : symbole d’accord ; L : paroles ; Alt+Haut/Bas : changer de piste ; Espace : lecture ou arrêt.',
   editChord: 'Modifier l’accord',
   hintSelect:
     'Choisissez une durée de note, puis cliquez sur la portée pour écrire des notes, ou tapez A–G. Faites glisser une note pour changer sa hauteur.',
@@ -135,6 +141,10 @@ export default {
   lastSection: 'Un morceau doit contenir au moins une section.',
   formEmpty: 'L’ordre de lecture serait vide.',
   pitchOutOfRange: 'Cette note serait hors de la tessiture jouable.',
+  tempoRange: 'Le tempo doit être compris entre {min} et {max}.',
+  pasteCut: 'Le collage s’est arrêté à la fin de la section ; le reste de l’extrait a été ignoré.',
+  timeSigRemoved:
+    'Les notes qui ne tiennent plus dans le nouveau chiffrage de mesure ont été supprimées : {count}. Annuler les rétablit.',
   editRefused: 'Impossible d’effectuer cette modification.',
   // chords
   chordAt: 'Accord à la mesure {bar}, temps {beat}',
@@ -495,6 +505,9 @@ export default {
   addSlur: 'Ajouter une liaison',
   removeSlur: 'Supprimer la liaison',
   slurNeedsTwo: 'Sélectionnez au moins deux notes pour ajouter une liaison.',
+  lyrics: 'Paroles',
+  lyricField: 'Paroles, couplet {verse}, mesure {bar}, note {note}',
+  lyricsNoNotes: 'Aucune note sous laquelle écrire les paroles.',
   marksNeedNote: 'Sélectionnez une note, et non un silence, pour ce signe.',
   marksNeedText: 'Saisissez le texte à ajouter.',
   dynamic: 'Nuance',
@@ -557,5 +570,11 @@ export default {
   chordHasPitch: 'L’accord contient déjà cette note.',
   loopBand: 'Boucle : mesures {from} à {to}',
   copyErrorDetails: 'Signaler sur GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Zoom arrière',
+  zoomIn: 'Zoom avant',
+  zoomLevel: 'Niveau de zoom',
+  fitWidthHeight: 'Ajuster à la largeur et à la hauteur',
   partTooLarge: 'une de ses parties dépasse {limit} Mo',
 } satisfies MusicStrings

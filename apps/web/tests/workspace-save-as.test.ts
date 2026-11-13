@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type {
   EditorCapture,
   EditorContext,
+  EditorKind,
   EditorHandle,
   EditorSaveOptions,
   OfficeFile,
@@ -77,8 +78,8 @@ function loader() {
     },
   })
 }
-async function mounted(file = source) {
-  const tab = workspace.createTab('docs', file)
+async function mounted(file: OfficeFile | null = source, kind: EditorKind = 'docs') {
+  const tab = workspace.createTab(kind, file ?? undefined)
   await workspace.mountInPage(tab, document.createElement('div'), loader())
   expect(tab.mounted).toBe(true)
   return tab
@@ -182,6 +183,45 @@ it('a Save As in an export format writes the file and leaves the tab as it was',
   expect(tab.file?.name).toBe('Report.docx')
   expect(tab.title).toBe('Report.docx')
   expect(tab.dirty).toBe(true)
+})
+
+it.each(['picture', 'audio', 'music'] as const)(
+  'an Image, Audio or Music Save As in another format writes a copy and the tab keeps its document (%s)',
+  async (kind) => {
+    const tab = await mounted(source, kind)
+    tab.dirty = true
+    f.askSaveFormat.mockResolvedValueOnce(formats[1])
+    expect(await workspace.saveTab(tab, true)).toBe(true)
+    expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: 'Report.md' }),
+      { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
+    )
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    // not reopened: the same mounted editor, its file, name and unsaved state
+    expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+    expect(tab.mounted).toBe(true)
+    expect(tab.file?.name).toBe('Report.docx')
+    expect(tab.title).toBe('Report.docx')
+    expect(tab.dirty).toBe(true)
+  },
+)
+
+it('a never-saved picture’s Save As in another format names the tab without reopening it', async () => {
+  const tab = await mounted(null, 'picture')
+  const sent: unknown[] = []
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    sent.push(message)
+    send(message)
+  }
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.mounted).toBe(true)
+  expect(tab.file?.name).toBe('Report.md')
+  expect(tab.title).toBe('Report.md')
+  expect(sent).toContainEqual(expect.objectContaining({ type: 'saved' }))
 })
 
 it('a same-format Save As keeps the mounted editor', async () => {

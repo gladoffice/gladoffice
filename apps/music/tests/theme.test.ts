@@ -32,3 +32,47 @@ it('music feedback overlays use shared light and dark tokens while paper stays f
   expect(css).toContain('--music-ink: #000000')
   expect(css).toContain('--music-paper-edge: rgb(0 0 0 / 12%)')
 })
+
+/** The declarations of the first rule whose selector list is exactly `selector`. */
+function rule(selector: string, source = css): string {
+  const at = source.indexOf(`\n${selector} {`)
+  const start = at < 0 ? source.indexOf(`${selector} {`) : at
+  expect(start, selector).toBeGreaterThanOrEqual(0)
+  return source.slice(start, source.indexOf('}', start))
+}
+
+it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', () => {
+  const desktop: [string, RegExp][] = [
+    ['.music-bar-number', /height: 24px[\s\S]*font: 11px/],
+    ['.music-chord', /min-width: 24px[\s\S]*min-height: 24px/],
+    ['.music-track-name', /min-height: 24px/],
+    ['.music-toggle', /width: 28px[\s\S]*height: 28px/],
+    ['.music-step', /height: 24px/],
+    ['.music-chip-button', /min-height: 28px/],
+    ['.music-chip button', /min-width: 24px[\s\S]*min-height: 24px/],
+    ['.music-check', /min-height: 28px/],
+    ['.music-disclosure', /min-height: 28px/],
+    [".music-field input[type='range']", /height: 24px/],
+    ['.music-scrubber', /height: 24px/],
+    ['.music-cursor-handle', /width: 24px/],
+  ]
+  for (const [selector, size] of desktop) expect(rule(selector), selector).toMatch(size)
+  // the Transpose popover's select takes the panel's select style
+  expect(css).toMatch(/\.music-popover select,?\s[^{]*\{\s*height: var\(--control-height\)/)
+  // touch: one block at the end of the file
+  const coarse = css.slice(css.lastIndexOf('@media (pointer: coarse)'))
+  expect(css.indexOf('@media (pointer: coarse)')).toBe(css.lastIndexOf('@media (pointer: coarse)'))
+  expect(coarse.trim().endsWith('}')).toBe(true)
+  for (const selector of [
+    '.music-tool',
+    '.music-toggle',
+    '.music-tab',
+    '.music-chip-button',
+    '.music-step',
+    '.music-menu button',
+    '.music-panel select',
+    '.music-bar-number',
+  ])
+    expect(coarse, selector).toContain(selector)
+  expect(coarse).toContain('min-height: 44px')
+})

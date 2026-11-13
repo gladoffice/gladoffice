@@ -9,8 +9,10 @@
     PRESET_GROUPS,
     REVERB_RANGES,
     effectiveParams,
+    notesTracks,
     paramSpecs,
     type DrumPattern,
+    type MusicDoc,
     type Track,
   } from '@gladoffice/music-core'
   import type { MusicController } from './controller.svelte'
@@ -19,6 +21,7 @@
     TIME_SIGNATURES,
     groupLabel,
     keyLabel,
+    noteName,
     paramLabel,
     presetLabel,
     roleLabel,
@@ -41,6 +44,7 @@
     showTempo = false,
     onShowTempo = () => {},
     say = () => {},
+    onLyrics = () => {},
   }: {
     controller: MusicController
     strings: MusicStrings
@@ -58,6 +62,8 @@
     onShowTempo?: (show: boolean) => void
     /** a message in the status bar */
     say?: (message: MusicMessage) => void
+    /** the Marks tab's Lyrics button: the lyrics field (Lyrics entry) */
+    onLyrics?: () => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -87,17 +93,32 @@
   ] as const
   let newKind = $state('notes')
   let newPreset = $state('')
+  /** A new notes track's name: "Melody", then "Melody 2", "Melody 3"… (shown translated). */
+  function nextMelodyName(): string {
+    const names = new Set(doc.tracks.map((t) => t.name))
+    if (!names.has('Melody')) return 'Melody'
+    let n = 2
+    while (names.has(`Melody ${n}`)) n++
+    return `Melody ${n}`
+  }
   function addTrack(): void {
     const drum = ['kick', 'snare', 'hat'].includes(newKind)
-    apply([
+    const before = new Set(doc.tracks.map((t) => t.id))
+    const added = apply([
       {
         op: 'add_track',
         ...(newKind === 'notes'
-          ? { kind: 'notes' }
+          ? { kind: 'notes', name: nextMelodyName() }
           : { kind: 'auto', role: drum ? 'drums' : newKind, ...(drum ? { drum: newKind } : {}) }),
         ...(newPreset ? { preset: newPreset } : {}),
       },
     ])
+    // a new notes track is the edited one, its first event selected (the score shows it)
+    const track = added ? controller.doc.tracks.find((t) => !before.has(t.id)) : undefined
+    if (track?.kind !== 'notes') return
+    controller.track = track.id
+    const start = controller.addresses(1)[0]
+    if (start) controller.select(start)
   }
   function deleteTrack(track: Track): void {
     if (apply([{ op: 'delete_track', track: track.id }]))
@@ -136,7 +157,26 @@
   )
   const setBar = (fields: Record<string, unknown>) =>
     changeBar &&
-    apply([{ op: 'set_bar', section: changeBar.section, bar: changeBar.bar, ...fields }])
+    (fields.timeSig === undefined ? apply : changeTime)([
+      { op: 'set_bar', section: changeBar.section, bar: changeBar.bar, ...fields },
+    ])
+  /** The notes (pitched events) of every notes track. */
+  function noteCount(score: MusicDoc): number {
+    const ids = notesTracks(score).map((t) => t.id)
+    let count = 0
+    for (const section of score.sections)
+      for (const bar of section.bars)
+        for (const id of ids) for (const e of bar.notes[id] ?? []) if (e.pitch !== null) count++
+    return count
+  }
+  /** A time signature change; notes it removed are counted in the status line. */
+  function changeTime(ops: unknown[]): boolean {
+    const before = noteCount(controller.doc)
+    if (!apply(ops)) return false
+    const removed = before - noteCount(controller.doc)
+    if (removed > 0) say({ key: 'timeSigRemoved', params: { count: removed } })
+    return true
+  }
 </script>
 
 <aside class="music-panel" class:sheet-open={sheet} aria-label={t('panel')}>
@@ -240,6 +280,7 @@
               type="button"
               class="music-toggle"
               aria-pressed={track.mix.mute}
+              aria-label={t('mute')}
               title={t('mute')}
               onclick={() =>
                 apply([{ op: 'set_track_mix', track: track.id, mute: !track.mix.mute }])}
@@ -249,6 +290,7 @@
               type="button"
               class="music-toggle"
               aria-pressed={track.mix.solo}
+              aria-label={t('solo')}
               title={t('solo')}
               onclick={() =>
                 apply([{ op: 'set_track_mix', track: track.id, solo: !track.mix.solo }])}
@@ -391,7 +433,7 @@
           {/if}
           {#if track.pattern && track.pattern.role !== 'drums'}
             {@const pattern = track.pattern}
-            <label class="music-field">
+            <label class="music-field with-note">
               <span title={t('register')}>{t('register')}</span>
               <input
                 type="number"
@@ -407,6 +449,7 @@
                     },
                   ])}
               />
+              <output>{noteName(pattern.low)}</output>
             </label>
           {/if}
           <button
@@ -556,7 +599,7 @@
       {/if}
     </div>
   {:else if tab === 'marks'}
-    <MarksPanel {strings} target={markTarget} run={runMarks} />
+    <MarksPanel {strings} target={markTarget} run={runMarks} {onLyrics} />
   {:else}
     <div class="music-panel-body" role="tabpanel">
       <label class="music-field wide">
@@ -602,7 +645,7 @@
         <select
           value={doc.global.timeSig.join('/')}
           onchange={(event) =>
-            apply([
+            changeTime([
               {
                 op: 'set_global',
                 timeSig: (event.currentTarget as HTMLSelectElement).value.split('/').map(Number),

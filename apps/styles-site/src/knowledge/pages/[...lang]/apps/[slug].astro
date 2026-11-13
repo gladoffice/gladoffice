@@ -11,7 +11,7 @@ import type { AppSlug } from '../../../lib/apps'
 import { LANGS, languagesOf, pageIn, type KnowledgeLang, type PageEntry } from '../../../lib/content'
 import { appTileUse, formatIconUse, glyphUse } from '../../../lib/format-icon'
 import { faqPage, softwareApplication } from '../../../lib/jsonld'
-import { conversionRow, faqItems, glanceValue, relatedCard, shortChips } from '../../../lib/parts'
+import { conversionRow, faqItems, glanceValue, shortChips } from '../../../lib/parts'
 import { APPS, MODEL, absolute, html, langParam, pathOf } from '../../../lib/site'
 import { plainText } from '../../../lib/text'
 import { appTheme } from '../../../lib/theme'
@@ -55,7 +55,6 @@ const fan = data.fan
   .join('')
 const conversions = MODEL.conversionsBy(slug)
 const faq = faqItems(data.faq, lang, from)
-const related = data.related.map((id) => relatedCard(id, lang, from))
 const category =
   slug === 'image' || slug === 'audio' || slug === 'music' || slug === 'video'
     ? 'MultimediaApplication'
@@ -156,9 +155,6 @@ const category =
   }
 
   {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
-  <Related
-    heading={data.related.every((id) => id.startsWith('apps/')) ? s.relatedApps : s.related}
-    cards={related}
-  />
+  <Related ids={data.related} lang={lang} from={from} />
   <EndCall art={appTileUse({ kind: slug, size: 64 })} heading={s.endApp} text={s.endAppText} button={button} />
 </KnowledgePage>

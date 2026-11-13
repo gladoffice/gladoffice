@@ -26,9 +26,15 @@ export default {
   exportPng: 'Obraz partytury (PNG)…',
   exportAccompaniment: 'Uwzględnij ścieżki akompaniamentu',
   importFailed:
-    'Nie udało się zaimportować pliku „{name}”: {reason}. Wypróbuj inny plik MusicXML lub MIDI.',
+    'Nie udało się zaimportować pliku „{name}”: {reason}. Wypróbuj inny plik MusicXML, MIDI lub ABC.',
+  notGladmusic: 'to nie jest plik muzyczny GladOffice.',
+  nothingToPlay: 'Nie ma jeszcze żadnych nut do odtworzenia.',
   exportFailed: 'Nie udało się wyeksportować tego utworu: {reason}. Wypróbuj inny format eksportu.',
   exporting: 'Eksportowanie do {format}…',
+  exportEncoding: 'Kodowanie do {format}…',
+  exportStill: 'Eksport do {format} nadal trwa…',
+  closeStopsExport:
+    'Eksport do {format} nadal trwa. Zamknięcie karty zatrzyma go i żaden plik nie zostanie zapisany.',
   interchangeReport: 'Raport konwersji',
   reportDropped: 'Pominięte',
   reportApproximated: 'Przybliżone',
@@ -110,7 +116,7 @@ export default {
   deleteBar: 'Usuń takt',
   addEditChord: 'Dodaj/edytuj akord',
   keyboardShortcuts:
-    'A–G: wpisz nutę; 1–7: wartość nuty; Góra/Dół: przesuń nutę; Lewo/Prawo: zaznacz nuty; T: łuk; R: triola; K: symbol akordu; Alt+Góra/Dół: przełącz ścieżkę; Spacja: odtwórz lub zatrzymaj.',
+    'A–G: wpisz nutę; 1–7: wartość nuty; Góra/Dół: przesuń nutę; Lewo/Prawo: zaznacz nuty; T: łuk; R: triola; K: symbol akordu; L: tekst piosenki; Alt+Góra/Dół: przełącz ścieżkę; Spacja: odtwórz lub zatrzymaj.',
   editChord: 'Edytuj akord',
   hintSelect:
     'Wybierz wartość nuty, a następnie kliknij pięciolinię, aby wpisać nuty, lub wpisz A–G. Przeciągnij nutę, aby zmienić jej wysokość.',
@@ -134,6 +140,11 @@ export default {
   lastSection: 'Utwór musi zawierać co najmniej jedną sekcję.',
   formEmpty: 'Kolejność odtwarzania byłaby pusta.',
   pitchOutOfRange: 'Ta nuta wykraczałaby poza dostępny zakres dźwięków.',
+  tempoRange: 'Tempo musi mieścić się w zakresie od {min} do {max}.',
+  pasteCut:
+    'Wklejanie zatrzymało się na końcu sekcji; reszta skopiowanego fragmentu została pominięta.',
+  timeSigRemoved:
+    'Usunięto nuty, które nie mieszczą się już w nowym metrum: {count}. Cofnięcie przywraca je.',
   editRefused: 'Nie udało się wprowadzić tej zmiany.',
   // chords
   chordAt: 'Akord: takt {bar}, miara {beat}',
@@ -492,6 +503,9 @@ export default {
   addSlur: 'Dodaj łuk',
   removeSlur: 'Usuń łuk',
   slurNeedsTwo: 'Zaznacz co najmniej dwie nuty, aby dodać łuk.',
+  lyrics: 'Tekst piosenki',
+  lyricField: 'Tekst piosenki, zwrotka {verse}, takt {bar}, nuta {note}',
+  lyricsNoNotes: 'Brak nut, pod którymi można wpisać tekst.',
   marksNeedNote: 'Dla tego oznaczenia zaznacz nutę, a nie pauzę.',
   marksNeedText: 'Wpisz tekst do dodania.',
   dynamic: 'Dynamika',
@@ -553,5 +567,11 @@ export default {
   chordHasPitch: 'Akord zawiera już tę nutę.',
   loopBand: 'Pętla: takty od {from} do {to}',
   copyErrorDetails: 'Zgłoś na GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Powiększenie',
+  zoomOut: 'Pomniejsz',
+  zoomIn: 'Powiększ',
+  zoomLevel: 'Poziom powiększenia',
+  fitWidthHeight: 'Dopasuj do szerokości i wysokości',
   partTooLarge: 'jedna z jego części przekracza {limit} MB',
 } satisfies MusicStrings

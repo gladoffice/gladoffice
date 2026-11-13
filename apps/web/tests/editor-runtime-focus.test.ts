@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The shell's focus request that reaches an island while its editor loads is kept: the
-// editor takes the focus as it mounts, before it reports mounted (docs/spec/video.md, 2,
-// First key).
+// editor takes the focus as it mounts, before it reports mounted (docs/spec/shell.md,
+// Focus).
 import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
 

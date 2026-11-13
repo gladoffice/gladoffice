@@ -46,6 +46,12 @@ export class PictureDoc {
   private savedAt = 0
   private stepCount = 0
   onChange: () => void = () => {}
+  /**
+   * Applies what the editor has pending (a free transform, a crop) before another step
+   * starts, so that step never lands under it (docs/spec/picture-editor.md, Pending
+   * operations). The editor sets it; it must not start a step that calls it again.
+   */
+  settle: () => void = () => {}
 
   /** the layer model, once `src/layers/` is loaded (see FullModel) */
   full: FullModel | null = null
@@ -124,6 +130,7 @@ export class PictureDoc {
    */
   async group(label: Key, change: () => void | Promise<void>, prefix?: string): Promise<Step | null> {
     if (this.grouped) throw new Error('one group at a time')
+    this.settle()
     const steps: Step[] = (this.grouped = [])
     const before = { selection: this.selection, active: this.active, target: this.target }
     try {
@@ -155,6 +162,7 @@ export class PictureDoc {
 
   /** starts a pixel edit named `label` on a layer (the active one by default) */
   begin(label: Key, layer: Layer = this.layer): TileEdit {
+    this.settle()
     return new TileEdit(() => layer.pixels, label, this.changed)
   }
   /** the edit as one undo step, named as `begin` named it */
@@ -200,6 +208,7 @@ export class PictureDoc {
 
   /** a structural change as one step: `apply` does it, `revert` undoes it */
   private structural(label: Key, apply: () => void, revert: () => void, bytes = 0): void {
+    this.settle()
     apply()
     this.record({
       label,
@@ -313,9 +322,18 @@ export class PictureDoc {
    * A new picture size as one step named `label` (Crop): `pixels` holds every layer's new
    * pixels, bottom first, each `width` × `height` (a group's or adjustment layer's entry is
    * not used), or is a function that makes the new pixels of every layer and every mask.
-   * The selection is dropped; undo brings back the size and every layer's pixels.
+   * The selection is dropped, or with `selection` given becomes it (one of the new size, or
+   * null: Rotate and flip, Fit canvas) and comes back on undo; undo brings back the size and
+   * every layer's pixels.
    */
-  resize(width: number, height: number, pixels: readonly Pixels[] | ((p: Pixels) => Pixels), label: Key): void {
+  resize(
+    width: number,
+    height: number,
+    pixels: readonly Pixels[] | ((p: Pixels) => Pixels),
+    label: Key,
+    selection?: Uint8Array | null,
+  ): void {
+    this.settle()
     // every buffer of the picture's size: the pixel layers and the masks
     const layers = this.layers.flatMap((l) => [...(l.kind ? [] : [l]), ...(l.mask ? [l.mask] : [])])
     let next: Pixels[]
@@ -327,17 +345,18 @@ export class PictureDoc {
     }
     if (next.some((p) => p.width !== width || p.height !== height))
       throw new Error('resize needs one picture of the new size for every layer')
-    const before = { width: this.width, height: this.height, pixels: layers.map((l) => l.pixels) }
-    const set = (w: number, h: number, list: readonly Pixels[]) => {
+    if (selection && selection.length !== width * height) throw new Error('the selection must be of the new size')
+    const before = { width: this.width, height: this.height, pixels: layers.map((l) => l.pixels), selection: this.selection }
+    const set = (w: number, h: number, list: readonly Pixels[], mask: Uint8Array | null) => {
       this.width = w
       this.height = h
       layers.forEach((layer, i) => (layer.pixels = list[i]!))
-      this.selection = null
+      this.selection = mask
     }
     this.structural(
       label,
-      () => set(width, height, next),
-      () => set(before.width, before.height, before.pixels),
+      () => set(width, height, next, selection ?? null),
+      () => set(before.width, before.height, before.pixels, selection !== undefined ? before.selection : null),
       [...before.pixels, ...next].reduce((sum, p) => sum + p.data.byteLength, 0),
     )
   }

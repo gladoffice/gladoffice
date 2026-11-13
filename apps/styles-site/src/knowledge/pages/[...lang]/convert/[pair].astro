@@ -136,9 +136,10 @@ const siblings = MODEL.conversionsFrom(a).filter((p) => p.id !== page.id)
     </ol>
   </section>
 
-  <section aria-labelledby="keep-h" class="sec sec-split">
-    <div class="sec-h"><h2 id="keep-h">{s.keptAndChanges}</h2></div>
-    <div class="sec-b kc">
+  {/* a two-column grid: its heading full width (Page templates › Section headings) */}
+  <section aria-labelledby="keep-h" class="sec">
+    <h2 id="keep-h">{s.keptAndChanges}</h2>
+    <div class="kc">
       <div>
         <h3>{s.kept}</h3>
         <ul class="marks">

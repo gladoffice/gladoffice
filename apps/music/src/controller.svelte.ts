@@ -36,6 +36,12 @@ interface Step {
   after: MusicDoc
 }
 
+/** A batch kept as one history step. */
+interface Applied {
+  step: number
+  summary: string[]
+}
+
 export const sameAddress = (a: Address, b: Address) =>
   a.section === b.section &&
   a.bar === b.bar &&
@@ -62,10 +68,22 @@ export class MusicController {
     this.track = notesTracks(doc)[0]?.id ?? ''
   }
 
-  /** Apply a batch as one history step: the step id, or the failure. */
-  apply(ops: unknown[]): { step: number; summary: string[] } | { failure: OpFailure } {
+  /**
+   * Apply a batch as one history step: the step id, or the failure. `accept` may refuse
+   * the result before it is kept (`{ refused: true }`, nothing changes).
+   */
+  apply(ops: unknown[]): Applied | { failure: OpFailure }
+  apply(
+    ops: unknown[],
+    accept?: (before: MusicDoc, after: MusicDoc) => boolean,
+  ): Applied | { failure: OpFailure } | { refused: true }
+  apply(
+    ops: unknown[],
+    accept?: (before: MusicDoc, after: MusicDoc) => boolean,
+  ): Applied | { failure: OpFailure } | { refused: true } {
     const result = applyMusicOps(this.doc, ops)
     if ('failure' in result) return result
+    if (accept && !accept(this.doc, result.doc)) return { refused: true }
     const step: Step = { id: this.nextStep++, before: this.doc, after: result.doc }
     this.undoStack.push(step)
     if (this.undoStack.length > 200) this.undoStack.shift()

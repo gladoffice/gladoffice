@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'Mikrofon tidak tersedia.',
   aiEdited: 'Audio diedit (operasi: {count})',
   aiEditRejected: 'Pengeditan audio ditolak',
+  saving: 'Menyimpan…',
   transport: 'Pemutaran',
   microphoneBlocked:
     'Browser memblokir mikrofon. Izinkan mikrofon untuk situs ini di bilah alamat, lalu tekan Rekam lagi.',

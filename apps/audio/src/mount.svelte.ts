@@ -20,6 +20,8 @@ import {
   type FormatId,
 } from './formats'
 import { stringsFor, text, uiLang } from './i18n'
+import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 
 function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {
@@ -70,6 +72,7 @@ export async function mountEditor(
   const writes = WRITES[format]
   let foreign = codec && writes && codec !== writes.codec ? format : undefined
   const untitledId = crypto.randomUUID()
+  let savingFormat = format
 
   const props = $state({
     controller: undefined as unknown as AudioController,
@@ -116,6 +119,31 @@ export async function mountEditor(
       )
     : undefined
 
+  /**
+   * The mix encoded for a save, with "Saving…" and the share encoded in the toolbar and a
+   * Cancel that rejects with an AbortError (docs/spec/audio.md, Save).
+   */
+  async function encodeForSave(id: FormatId): Promise<Uint8Array> {
+    const abort = new AbortController()
+    controller.saving = {}
+    controller.cancelSave = () => abort.abort()
+    try {
+      // "Saving…" paints before the mix and the encoder hold the page
+      await nextPaint()
+      abort.signal.throwIfAborted()
+      const progress = wholePercents((share) => {
+        if (controller.saving) controller.saving = { progress: share }
+      })
+      return await untilAborted(
+        encode(id, mix(doc), doc.sampleRate, { signal: abort.signal, progress }),
+        abort.signal,
+      )
+    } finally {
+      controller.saving = null
+      controller.cancelSave = null
+    }
+  }
+
   /** the mix in a Save As format, for the agent's export (written nowhere) */
   async function exportAs(id: string): Promise<OfficeFile> {
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
@@ -140,22 +168,27 @@ export async function mountEditor(
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save as another codec', 'AbortError')
       }
-      if (chosen) {
-        format = chosen.id
-        if (!chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
-          name = `${base(name)}.${chosen.extensions[0]}`
-      }
+      // the editor takes the chosen format and name only in `saved`, which a copy in another
+      // format never calls (shell.md, Save as type); a cancelled save changes nothing
+      savingFormat = chosen?.id ?? format
+      const fileName =
+        chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
+          ? `${base(name)}.${chosen.extensions[0]}`
+          : name
       if (original && !doc.dirty && !converted && !chosen) return original
-      const bytes = await encode(format, mix(doc), doc.sampleRate)
-      const mimeType = FORMATS.find((f) => f.id === format)!.mimeType
+      // a recovery copy is written quietly, with no status
+      const bytes = options?.background
+        ? await encode(savingFormat, mix(doc), doc.sampleRate)
+        : await encodeForSave(savingFormat)
+      const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
-        name,
+        name: fileName,
         bytes,
         mimeType,
         lastModified: Date.now(),
       }
-      if (!chosen || format !== foreign) return file
+      if (!chosen || savingFormat !== foreign) return file
       const notice = controller.t('cannotWrite', {
         codec: `${writes!.container}${codec!}`,
         format: writes!.as,
@@ -172,6 +205,13 @@ export async function mountEditor(
     saved(file: OfficeFile) {
       original = file
       name = file.name
+      // the format of the save the shell adopted (wav and wav24 share a type, so the last
+      // save's own id when it matches)
+      const type = (id: string) => FORMATS.find((f) => f.id === id)?.mimeType
+      format =
+        type(savingFormat) === file.mimeType
+          ? savingFormat
+          : ((formats.find((f) => f.mimeType === file.mimeType)?.id as FormatId | undefined) ?? format)
       converted = false
       foreign = undefined
       doc.markSaved()

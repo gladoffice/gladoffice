@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -5,6 +7,7 @@ import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { PackageArchive, PPTX_ZIP_LIMITS, assertZipWithinLimits } from '../src/index'
 import { resolveTarget } from '../src/zip'
+import { DEFAULT_ZIP_LIMITS } from '@gladoffice/zip-gate'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -76,4 +79,10 @@ describe('pptx zip limits', () => {
     ).toThrow(/total uncompressed/)
     expect(() => assertZipWithinLimits(fakeZip([{ name: 'a.xml', size: 10 }]))).not.toThrow()
   })
+})
+
+it('the pptx engine keeps the same zip limits as zip-gate (256 MiB a part, 512 MiB in all)', () => {
+  expect(PPTX_ZIP_LIMITS).toEqual(DEFAULT_ZIP_LIMITS)
+  expect(PPTX_ZIP_LIMITS.maxPartBytes).toBe(256 * 1024 * 1024)
+  expect(PPTX_ZIP_LIMITS.maxTotalBytes).toBe(512 * 1024 * 1024)
 })

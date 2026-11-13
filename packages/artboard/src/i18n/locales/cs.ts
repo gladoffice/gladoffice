@@ -2527,7 +2527,7 @@ export default {
   'Replaced an image': 'Obrázek nahrazen',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Klikněte v obrázku na hlavní motiv nebo přesuňte bod šipkami a stiskněte Enter',
-  'Copy error details': 'Nahlásit na GitHubu',
+  'Report on GitHub': 'Nahlásit na GitHubu',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Soubor nelze otevřít: jedna z jeho částí je větší než {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

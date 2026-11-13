@@ -41,6 +41,10 @@ body,
   --k-fill: var(--kf-l);
   --k-ink: var(--ki-l);
   --k-on: var(--on-fill-light);
+  /* the button: the kind's solid fill with white text in both themes (Page templates) */
+  --btn-fill: var(--kf-l);
+  --btn-on: var(--on-fill-light);
+  --btn-hover: var(--ink);
 }
 /* dark: the theme switch sets data-theme; the media query is the fallback without scripts */
 [data-theme='dark'] {
@@ -53,6 +57,7 @@ body,
   --k-fill: var(--kf-d);
   --k-ink: var(--kf-d);
   --k-on: var(--on-fill-dark);
+  --btn-hover: var(--on-fill-dark);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
@@ -65,6 +70,7 @@ body,
     --k-fill: var(--kf-d);
     --k-ink: var(--kf-d);
     --k-on: var(--on-fill-dark);
+    --btn-hover: var(--on-fill-dark);
   }
 }
 
@@ -172,6 +178,7 @@ code {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 .crumbs li + li::before {
@@ -193,8 +200,8 @@ code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--k-fill);
-  color: var(--k-on);
+  background: var(--btn-fill);
+  color: var(--btn-on);
   text-decoration: none;
   font-weight: 700;
   font-size: 18px;
@@ -204,10 +211,10 @@ code {
   transition: background-color 0.15s ease;
 }
 main a.btn {
-  color: var(--k-on);
+  color: var(--btn-on);
 }
 .btn:hover {
-  background: color-mix(in srgb, var(--k-fill) 86%, var(--ink));
+  background: color-mix(in srgb, var(--btn-fill) 86%, var(--btn-hover));
 }
 
 /* --- hero: the thesis and its picture ------------------------------------------------- */
@@ -226,8 +233,33 @@ main a.btn {
   max-width: 46em;
 }
 .t-format h1 {
-  font-size: clamp(64px, 9vw, 128px);
+  font-size: clamp(64px, 7vw, 104px);
   font-stretch: 85%;
+}
+/* a format's hero: both columns from the top, the whole hero in a 1440 x 900 screen */
+.t-format .hero {
+  align-items: start;
+}
+.t-format .art-format {
+  min-height: 208px;
+  padding: 8px 24px;
+}
+/* the hub: the three ways in beside the h1 */
+.hero-ways {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+}
+main .ways-in h2 {
+  font-family: var(--font-ui);
+  font-stretch: normal;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+.ways-in .rel {
+  grid-template-columns: minmax(0, 1fr);
 }
 .lead {
   font-size: clamp(18px, 1.6vw, 22px);
@@ -382,6 +414,12 @@ main a.btn {
   border-left: 12px solid var(--k-ink);
   border-block: 8px solid transparent;
 }
+/* one side only: the box as wide as its icons */
+.cdia-one .cdia-box {
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: 100%;
+}
 @media (max-width: 760px) {
   .cdia {
     flex-direction: column;
@@ -433,7 +471,7 @@ main a.btn {
   overflow: visible;
   pointer-events: none;
 }
-/* the arrows run under the boxes, so the opaque chips cover them and every label stays clear */
+/* the arrows run under the boxes, so the opaque chips and headings cover them */
 .cmap-box {
   position: relative;
 }
@@ -455,7 +493,19 @@ main a.btn {
   font-weight: 700;
   letter-spacing: 0;
   color: var(--k-ink);
-  margin: 0 0 10px;
+  /* the page's ground behind the label, so an arrow never strikes through it */
+  position: relative;
+  width: fit-content;
+  margin: 0 -4px 10px;
+  padding: 0 4px;
+  background: var(--bg);
+}
+main .cmap-box h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+main .cmap-box h3 a:hover {
+  text-decoration: underline;
 }
 .cmap-box ul {
   list-style: none;
@@ -467,7 +517,6 @@ main a.btn {
 }
 .cmap-node {
   position: relative;
-  transition: opacity 0.2s ease;
 }
 .cmap-node > button,
 .cmap-node > span {
@@ -496,21 +545,23 @@ main a.btn {
   width: 24px;
   height: 24px;
 }
-.cmap[data-sel] .cmap-node {
-  opacity: 0.28;
+/* dimmed: the chip stays opaque, its text, icon and border fade */
+.cmap[data-sel] .cmap-node:not(.is-src, .is-to) > :first-child {
+  color: color-mix(in srgb, var(--ink) 30%, var(--bg));
+  border-color: color-mix(in srgb, var(--line) 50%, var(--bg));
 }
-.cmap[data-sel] .cmap-node.is-src,
-.cmap[data-sel] .cmap-node.is-to {
-  opacity: 1;
+.cmap[data-sel] .cmap-node:not(.is-src, .is-to) .ficon {
+  opacity: 0.3;
 }
 .cmap-node.is-src > button {
   background: var(--k-ink);
   border-color: var(--k-ink);
   color: var(--bg);
 }
+/* a target: a strong ring, which is all a neighbour in the same box gets */
 .cmap-node.is-to > :first-child {
   border-color: var(--k-ink);
-  box-shadow: inset 0 0 0 1px var(--k-ink);
+  box-shadow: 0 0 0 2px var(--k-ink);
 }
 .cmap-go {
   position: absolute;
@@ -518,13 +569,69 @@ main a.btn {
   border-radius: 999px;
 }
 .cmap-go:hover {
-  box-shadow: 0 0 0 2px var(--k-ink);
+  background: color-mix(in srgb, var(--k-ink) 14%, transparent);
+}
+/* the chosen format's conversions under its box: on narrow screens, where no arrows are drawn */
+.cmap-list {
+  display: none;
 }
 .cmap-live {
   min-height: 1.5em;
   margin: 16px 0 0;
   font-size: 15px;
   color: var(--muted);
+}
+@media (max-width: 760px) {
+  /* two boxes to a row, a box of more than four formats the whole row; small boxes fill the
+     gaps beside a half one (dense), and the list after the chosen box still follows it */
+  .cmap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 12px;
+  }
+  .cmap-wide,
+  .cmap-list {
+    grid-column: 1 / -1;
+  }
+  .cmap-arrows {
+    display: none;
+  }
+  .cmap-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 12px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--k) var(--wash), var(--bg));
+  }
+  main .cmap-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 14px 4px 6px;
+    border: 1px solid var(--k-ink);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .cmap-list .ficon {
+    width: 24px;
+    height: 24px;
+  }
+}
+/* touch: every chip and link of the map is 44 px tall */
+@media (pointer: coarse) {
+  .cmap-node > button,
+  .cmap-node > span,
+  main .cmap-list a {
+    min-height: 44px;
+  }
 }
 
 /* app: a hand of formats over the app's tile */
@@ -648,8 +755,37 @@ main a.btn {
 .t-app .glance {
   padding: 16px 24px 24px;
 }
+/* the rows share out the panel's height, so a short box leaves no empty band */
+.t-app .panel,
+.t-app .glance {
+  display: flex;
+  flex-direction: column;
+}
+.t-app .glance {
+  flex: 1 1 auto;
+}
 .t-app .glance dl {
+  flex: 1 1 auto;
   grid-template-columns: max-content minmax(0, 1fr);
+}
+/* a conversion's hero: the glance box's top level with the pair under the h1 */
+@media (min-width: 901px) {
+  .t-convert .hero {
+    grid-template-rows: auto auto auto auto auto 1fr;
+    align-items: start;
+    row-gap: 0;
+  }
+  .t-convert .hero-text {
+    display: contents;
+  }
+  .t-convert .hero-text > * {
+    grid-column: 1;
+  }
+  .t-convert .hero .panel {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    margin-top: 24px;
+  }
 }
 /* "+N more": the last chip of a long row; opened, its chips take a line of their own */
 .more-chips summary {
@@ -706,30 +842,34 @@ main .chips a:hover {
   border-color: var(--ink);
 }
 
-/* the GladOffice intro: a lead and the suite's four promises as cards (owner, 2026-11-13) */
+/* the GladOffice intro (owner, 2026-11-13): wide, one compact row under the hero, each card's
+   line on hover or focus; at 760 px and narrower it moves to the end of the page (below) */
 .glad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
   border-top: 1px solid var(--line);
-  padding: 48px 0;
+  padding: 24px 0;
 }
 .glad-line {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
   margin: 0;
-  max-width: 34em;
   font-family: var(--display);
   font-stretch: 92%;
-  font-size: clamp(23px, 2.4vw, 30px);
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 .glad-line b {
   font-weight: 800;
 }
 .glad-line .mark {
-  width: 1.25em;
-  height: 1.25em;
+  width: 1.4em;
+  height: 1.4em;
 }
 .mark .ring {
   stroke: var(--brand-ring);
@@ -739,31 +879,67 @@ main .chips a:hover {
 }
 .glad-cards {
   list-style: none;
-  margin: 24px 0 0;
+  margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .glad-cards li {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px;
+  border-radius: 999px;
   font-size: 15px;
   line-height: 1.45;
   color: var(--muted);
 }
+.glad-cards li:hover {
+  border-color: var(--k-ink);
+}
 .glad-cards .gl {
-  display: block;
-  margin-bottom: 8px;
   color: var(--k-ink);
 }
 .glad-cards b {
-  display: block;
   color: var(--ink);
-  font-size: 17px;
-  line-height: 1.3;
-  margin-bottom: 4px;
+  font-weight: 650;
+}
+@media (min-width: 761px) {
+  /* the line: in the accessibility tree always, on screen while hovered or focused */
+  .glad-cards span {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 5;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .glad-cards li:nth-child(n + 3) span {
+    left: auto;
+    right: 0;
+  }
+  .glad-cards li:hover span,
+  .glad-cards li:focus span {
+    width: 320px;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-menu);
+  }
+  main .glad-cards li:focus-visible {
+    border-radius: 999px;
+  }
 }
 
 /* --- sections ------------------------------------------------------------------------ */
@@ -1231,9 +1407,122 @@ main .endcta .btn:hover {
   margin-top: 24px;
   color: var(--muted);
 }
-/* a format's conversions in two single columns */
+/* a format's conversions in two single columns; a long one's rest behind "All N conversions" */
 .conv-1 {
   grid-template-columns: minmax(0, 1fr);
+}
+.conv-more summary {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 650;
+  color: var(--k-ink);
+}
+.conv-more summary:hover {
+  text-decoration: underline;
+}
+/* jump links: a format page's "On this page" and the categories of /convert */
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+main .toc h2 {
+  font-family: var(--font-ui);
+  font-stretch: normal;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: var(--muted);
+  margin: 0;
+}
+.toc ul,
+.jumps ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.jumps ul {
+  margin-top: 24px;
+}
+/* a phone: the categories in one row that scrolls sideways on its own */
+@media (max-width: 760px) {
+  .jumps ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0 var(--gutter) 8px;
+    scrollbar-width: thin;
+  }
+  .jumps li {
+    flex: none;
+  }
+}
+main .toc a,
+main .jumps a {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+main .jumps a {
+  border-color: color-mix(in srgb, var(--k-ink) 45%, var(--line));
+  background: color-mix(in srgb, var(--k) var(--wash), var(--bg));
+  color: var(--k-ink);
+}
+main .toc a:hover,
+main .jumps a:hover {
+  border-color: var(--k-ink);
+}
+/* /convert: each category's list folds under its heading */
+.cgroup > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  list-style: none;
+}
+.cgroup > summary::-webkit-details-marker {
+  display: none;
+}
+main .cgroup > summary h2 {
+  margin: 0;
+}
+.cgroup[open] > summary {
+  margin-bottom: 24px;
+}
+.cgroup > summary::after {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 8px 6px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  rotate: 45deg;
+  transition: rotate 0.2s ease;
+}
+.cgroup[open] > summary::after {
+  margin-bottom: -6px;
+  rotate: -135deg;
+}
+/* related, grouped by kind */
+.rel-groups h3 {
+  font-size: 19px;
+  margin: 0 0 8px;
+}
+.rel-groups .rel + h3 {
+  margin-top: 32px;
 }
 .grid2 > div > h3 {
   margin-bottom: 16px;
@@ -1264,11 +1553,11 @@ main .endcta .btn:hover {
 /* --- narrower screens ------------------------------------------------------------------- */
 @media (max-width: 900px) {
   .hero,
-  .t-app .hero {
+  .t-app .hero,
+  .hero-ways {
     grid-template-columns: minmax(0, 1fr);
   }
-  .grid3,
-  .glad-cards {
+  .grid3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sec-split {
@@ -1293,8 +1582,7 @@ main .endcta .btn:hover {
     width: 100%;
   }
   .grid2,
-  .grid3,
-  .glad-cards {
+  .grid3 {
     grid-template-columns: minmax(0, 1fr);
   }
   .grid2 > p {
@@ -1323,9 +1611,6 @@ main .endcta .btn:hover {
   }
   .glance {
     padding: 24px 16px;
-  }
-  .glad {
-    padding: 32px 0;
   }
   .steps li {
     display: grid;
@@ -1369,13 +1654,50 @@ main .endcta .btn:hover {
     padding-right: 0;
   }
 }
+/* a phone: the intro moves to the end of the page, before the end call, its lines shown */
+@media (max-width: 760px) {
+  main {
+    display: flex;
+    flex-direction: column;
+  }
+  .glad {
+    order: 1;
+    display: block;
+    padding: 32px 0;
+  }
+  .endcta {
+    order: 2;
+  }
+  .glad-line {
+    align-items: flex-start;
+  }
+  .glad-cards {
+    display: block;
+    margin-top: 16px;
+  }
+  .glad-cards li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 12px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .glad-cards .gl {
+    grid-row: 1 / 3;
+    margin-top: 2px;
+  }
+}
 /* touch: links that stand alone are 44 px tall */
 @media (pointer: coarse) {
   main .chips a {
     min-height: 44px;
     padding: 4px 16px 4px 12px;
   }
-  .crumbs a {
+  .crumbs a,
+  main .toc a,
+  main .jumps a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

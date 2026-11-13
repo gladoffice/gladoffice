@@ -4,12 +4,17 @@ import { remap, resample, type Channels } from '@gladoffice/audio-core'
 import { aacConfig, AAC_BITRATE } from '../formats'
 import { aacConfigBytes, muxM4a } from './mp4-mux'
 
-export async function encodeM4a(channels: Channels, rate: number): Promise<Uint8Array> {
+/** `progress` hears the share encoded as the frames go in */
+export async function encodeM4a(
+  channels: Channels,
+  rate: number,
+  progress?: (share: number) => void,
+): Promise<Uint8Array> {
   const config = aacConfig(rate, channels.length)
   const pcm = resample(remap(channels, config.numberOfChannels), rate, config.sampleRate)
   const frames = pcm[0]?.length ?? 0
   const { runEncoder } = await import('./webcodecs')
-  const { packets, description } = await runEncoder(config, pcm, 1024, 0)
+  const { packets, description } = await runEncoder(config, pcm, 1024, 0, progress)
   // an encoder that stamps its priming before zero says how much to skip; else none
   const priming = Math.max(0, Math.round((-packets[0]!.timestamp * config.sampleRate) / 1e6))
   // keep only the packets the heard frames need

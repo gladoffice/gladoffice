@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Ellipse select, the polygonal and magnetic lassos and crop (docs/spec/picture-editor.md,
 // Selection tools), driven through their handlers with a small context.
-import { fireEvent, waitFor } from '@testing-library/svelte'
+import { waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { select } from '../src/packs/select'
@@ -23,6 +23,8 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 10, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    cancellable: () => new AbortController().signal,
+    percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => {
       const next = combine(doc.selection, m, mode)
       doc.selection = bounds(next, doc.width, doc.height) ? next : null
@@ -148,25 +150,57 @@ describe('selection tools', () => {
   })
 
   it('Ctrl+Z while drawing an outline removes its last corner, like Backspace', () => {
-    const undo = (mod: 'ctrlKey' | 'metaKey' = 'ctrlKey') => ({ key: 'z', [mod]: true }) as unknown as KeyboardEvent
+    // Ctrl/⌘+Z reaches the tool as the editor's undo of its pending outline
     const doc = new PictureDoc(40, 30)
     const lasso = polygonLasso(context(doc))
     // nothing under way: Ctrl+Z is the editor's undo
-    expect(lasso.key!(undo())).toBe(false)
+    expect(lasso.pending!()).toBeNull()
     click(lasso, 5, 5)
     click(lasso, 30, 5)
     click(lasso, 30, 25)
-    expect(lasso.key!(undo())).toBe(true)
-    expect(lasso.key!(undo('metaKey'))).toBe(true)
+    lasso.pending!()!.undo()
+    lasso.pending!()!.undo()
     // one corner is left; the next Ctrl+Z removes it and the outline with it
-    expect(lasso.key!(undo())).toBe(true)
+    lasso.pending!()!.undo()
+    expect(lasso.pending!()).toBeNull()
     expect(lasso.cancel!()).toBe(false)
     expect(doc.selection).toBeNull()
     const tool = magnetic(context(new PictureDoc(40, 30))) as MagneticHandler
-    expect(tool.key!(undo())).toBe(false)
+    expect(tool.pending!()).toBeNull()
     click(tool, 5, 5)
-    expect(tool.key!(undo())).toBe(true)
+    tool.pending!()!.undo()
+    expect(tool.pending!()).toBeNull()
     expect(tool.cancel!()).toBe(false)
+  })
+
+  it('Ctrl+Shift+Z puts back an outline\'s last corner', () => {
+    const doc = new PictureDoc(40, 30)
+    const lasso = polygonLasso(context(doc))
+    click(lasso, 5, 5)
+    click(lasso, 30, 5)
+    click(lasso, 30, 25)
+    lasso.pending!()!.undo()
+    expect(lasso.pending!()!.canRedo).toBe(true)
+    lasso.pending!()!.redo()
+    expect(lasso.pending!()!.canRedo).toBe(false)
+    // the three corners close into a triangle
+    expect(lasso.commit!()).toBe(true)
+    expect(doc.selection![10 * 40 + 25]).toBe(255)
+    // a new corner drops the ones stepped back
+    click(lasso, 5, 5)
+    click(lasso, 30, 5)
+    lasso.pending!()!.undo()
+    click(lasso, 20, 20)
+    expect(lasso.pending!()!.canRedo).toBe(false)
+    // the magnetic lasso puts back an anchor with its part of the outline
+    const tool = magnetic(context(new PictureDoc(40, 30))) as MagneticHandler
+    click(tool, 5, 5)
+    click(tool, 30, 5)
+    const before = tool.outline().length
+    tool.pending!()!.undo()
+    expect(tool.outline().length).toBeLessThan(before)
+    tool.pending!()!.redo()
+    expect(tool.outline().length).toBe(before)
   })
 
   it('magnetic lasso follows an edge between two anchors', () => {
@@ -343,73 +377,6 @@ describe('leaving crop', () => {
   })
   const pressed = (root: HTMLElement) =>
     root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
-  /** the 40 × 30 picture sits at (180, 135): a drag in picture pixels on the canvas */
-  async function dragOn(canvas: HTMLElement, from: [number, number], to: [number, number]) {
-    await fireEvent.pointerDown(canvas, { clientX: 180 + from[0], clientY: 135 + from[1], button: 0, buttons: 1, pointerId: 1 })
-    await fireEvent.pointerMove(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], buttons: 1, pointerId: 1 })
-    await fireEvent.pointerUp(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], button: 0, pointerId: 1 })
-  }
-
-  it('switching tools with a changed crop frame asks, and each answer does what it says', async () => {
-    const { doc, root, $ } = mountEditor({ packs: [select] })
-    const canvas = $('[data-pe-canvas]')!
-    const question = () => $('[data-pe-dialog]')
-    await press('c')
-    expect(pressed(root)).toBe('crop')
-    // Crop loads when first chosen
-    await waitFor(() => expect($('[data-pe-crop-aspect]')).not.toBeNull())
-    await dragOn(canvas, [40, 30], [30, 20])
-    // Cancel (Escape): stays in Crop with the frame as it is
-    await press('b')
-    await waitFor(() => expect(question()?.textContent).toContain('Apply the crop?'))
-    // a second switch while the question is open does nothing
-    await fireEvent.click($('[data-pe-group="brush"]')!)
-    expect(root.querySelectorAll('[data-pe-dialog]').length).toBe(1)
-    await press('Escape')
-    await waitFor(() => expect(question()).toBeNull())
-    expect(pressed(root)).toBe('crop')
-    expect([doc.width, doc.height, doc.history.steps.length]).toEqual([40, 30, 0])
-    // Don't crop: drops the frame and switches
-    await press('b')
-    await waitFor(() => expect(question()).not.toBeNull())
-    await fireEvent.click($('[data-pe-crop-answer="dontCrop"]')!)
-    await waitFor(() => expect(pressed(root)).toBe('brush'))
-    expect(question()).toBeNull()
-    expect([doc.width, doc.height, doc.history.steps.length]).toEqual([40, 30, 0])
-    // and Crop is untouched again: back to it and away switches silently
-    await press('c')
-    await press('b')
-    await waitFor(() => expect(pressed(root)).toBe('brush'))
-    expect(question()).toBeNull()
-    // Crop (Enter, the default): applies the crop and switches
-    await press('c')
-    await dragOn(canvas, [40, 30], [30, 20])
-    await fireEvent.click($('[data-pe-group="brush"]')!)
-    await waitFor(() => expect(question()).not.toBeNull())
-    expect($('[data-pe-crop-answer="crop"]')).toBe(document.activeElement)
-    await press('Enter')
-    await waitFor(() => expect(pressed(root)).toBe('brush'))
-    expect(question()).toBeNull()
-    expect([doc.width, doc.height]).toEqual([30, 20])
-    expect(doc.history.steps.map((s) => s.label)).toEqual(['crop'])
-    // the Crop button does the same; Enter in Crop still applies without asking
-    doc.undo()
-    await press('c')
-    await dragOn(canvas, [40, 30], [30, 20])
-    await press('b')
-    await waitFor(() => expect(question()).not.toBeNull())
-    await fireEvent.click($('[data-pe-crop-answer="crop"]')!)
-    await waitFor(() => expect(pressed(root)).toBe('brush'))
-    expect([doc.width, doc.height]).toEqual([30, 20])
-    doc.undo()
-    await press('c')
-    await dragOn(canvas, [40, 30], [30, 20])
-    await press('Enter')
-    expect([doc.width, doc.height]).toEqual([30, 20])
-    expect(question()).toBeNull()
-    expect(pressed(root)).toBe('crop')
-  })
-
   it('an untouched crop frame switches tools silently', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const { root, $ } = mountEditor({ doc, packs: [select] })

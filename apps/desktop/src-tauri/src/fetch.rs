@@ -2,7 +2,8 @@
 //! The webview's outgoing requests (docs/spec/desktop-network.md): AI providers and
 //! decisions, and PDF timestamps, go out from here, so neither browser CORS nor the
 //! webview's CSP (which allows no other host) applies. Only what those requests need:
-//! POST with a body to an HTTPS URL (HTTP only on localhost), no cookies, no redirects,
+//! POST with a body to an HTTPS URL (HTTP only on localhost and to the well-known timestamp
+//! servers), no cookies, no redirects,
 //! the response streamed back in pieces the page reads one at a time.
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -36,14 +37,33 @@ pub struct Head {
     pub headers: Vec<(String, String)>,
 }
 
+/// The well-known timestamp servers a PDF signature may reach over HTTP (owner decision,
+/// 2026-11-13; docs/spec/architecture.md, Connections narrowed at startup): exact addresses,
+/// no other path, port or query. The PDF editor's `DESKTOP_HTTP_TIMESTAMP_SERVERS`
+/// (apps/pdf/src/engine/sign/pki.ts) is the same list; its test compares them.
+const HTTP_TIMESTAMP_SERVERS: [&str; 4] = [
+    "http://timestamp.digicert.com/",
+    "http://timestamp.globalsign.com/tsa/r45standard",
+    "http://timestamp.sectigo.com/",
+    "http://freetsa.org/tsr",
+];
+
 /// Where a request may go: HTTPS anywhere (the user's provider or custom endpoint), HTTP
-/// only on localhost or 127.0.0.1; no credentials in the URL.
+/// only on localhost or 127.0.0.1 or to a well-known timestamp server; no credentials in the URL.
 pub fn check_url(text: &str) -> Result<reqwest::Url, String> {
     let url = reqwest::Url::parse(text).map_err(|_| "The request URL is not valid.".to_string())?;
     let loopback = matches!(url.host_str(), Some("localhost") | Some("127.0.0.1"));
+    let timestamp = || {
+        url.port().is_none()
+            && url.query().is_none()
+            && url.fragment().is_none()
+            && url.host_str().is_some_and(|host| {
+                HTTP_TIMESTAMP_SERVERS.contains(&format!("http://{host}{}", url.path()).as_str())
+            })
+    };
     let allowed = match url.scheme() {
         "https" => true,
-        "http" => loopback,
+        "http" => loopback || timestamp(),
         _ => false,
     };
     if !allowed || url.host_str().is_none() {
@@ -236,6 +256,30 @@ mod tests {
             "https://user:pass@example.com/v1",
             "tauri://localhost/",
             "not a url",
+        ] {
+            assert!(check_url(refused).is_err(), "{refused}");
+        }
+    }
+
+    #[test]
+    fn http_goes_only_to_the_well_known_timestamp_servers() {
+        for allowed in [
+            "http://timestamp.digicert.com",
+            "http://timestamp.digicert.com/",
+            "http://timestamp.globalsign.com/tsa/r45standard",
+            "http://timestamp.sectigo.com",
+            "http://freetsa.org/tsr",
+            "https://freetsa.org/tsr",
+        ] {
+            assert!(check_url(allowed).is_ok(), "{allowed}");
+        }
+        for refused in [
+            "http://timestamp.globalsign.com/tsa/r6advanced1",
+            "http://freetsa.org/",
+            "http://timestamp.digicert.com/other",
+            "http://timestamp.digicert.com/?x=1",
+            "http://timestamp.digicert.com:8080/",
+            "http://timestamp.sectigo.com.evil.example/",
         ] {
             assert!(check_url(refused).is_err(), "{refused}");
         }

@@ -22,6 +22,18 @@ export function starterScore(title: string): MusicDoc {
 }
 
 /** Whether no notes track has a single note: the melody is still to write. */
+/**
+ * The score makes no sound: no note in any notes track, no drum track and no chord
+ * symbol for the accompaniment (docs/spec/music.md, Transport).
+ */
+export const isSilent = (doc: MusicDoc): boolean =>
+  melodyIsEmpty(doc) &&
+  !doc.tracks.some(
+    (t) =>
+      t.kind === 'auto' &&
+      (t.role === 'drums' || doc.sections.some((s) => s.bars.some((b) => b.chords?.length))),
+  )
+
 export const melodyIsEmpty = (doc: MusicDoc) =>
   !doc.sections.some((s) =>
     s.bars.some((b) =>

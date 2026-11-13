@@ -7,6 +7,7 @@
  */
 import type { SaveFormat } from '@gladoffice/platform'
 import type { Channels } from '@gladoffice/audio-core'
+import { runWorkerTask } from '@gladoffice/platform/worker-task'
 
 export type FormatId = 'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg'
 
@@ -92,25 +93,36 @@ export const WRITES: Partial<Record<FormatId, { codec: string; container: string
   m4a: { codec: 'AAC', container: '', as: 'AAC' },
 }
 
-/** the file's bytes in a format; CPU-bound ones in a Worker where there is one */
-export async function encode(id: FormatId, channels: Channels, rate: number): Promise<Uint8Array> {
-  if (id === 'm4a') return (await import('./encode/m4a')).encodeM4a(channels, rate)
+/**
+ * The file's bytes in a format; CPU-bound ones in a Worker where there is one. `progress`
+ * hears the share encoded where the encoder counts it; aborting `signal` terminates the
+ * Worker, or stops the page's encoders at their next chunk (docs/spec/audio.md, Save).
+ */
+export async function encode(
+  id: FormatId,
+  channels: Channels,
+  rate: number,
+  { signal, progress }: { signal?: AbortSignal; progress?: (share: number) => void } = {},
+): Promise<Uint8Array> {
+  signal?.throwIfAborted()
+  // on the page the encoders stop at the next chunk they report
+  const chunk = (share: number) => {
+    signal?.throwIfAborted()
+    progress?.(share)
+  }
+  if (id === 'm4a') return (await import('./encode/m4a')).encodeM4a(channels, rate, chunk)
   if (id === 'ogg') {
     const { stereo } = await import('./encode/stereo')
     const { encodeOpus } = await import('@gladoffice/audio-core/encoders/opus')
-    return encodeOpus(stereo(channels, rate, [48000]))
+    return encodeOpus(stereo(channels, rate, [48000]), chunk)
   }
   if (typeof Worker === 'undefined')
-    return (await import('./encode/pcm')).encodePcm(id, channels, rate)
+    return (await import('./encode/pcm')).encodePcm(id, channels, rate, chunk)
   const worker = new Worker(new URL('./encode/worker.ts', import.meta.url), { type: 'module' })
-  try {
-    return await new Promise<Uint8Array>((resolve, reject) => {
-      worker.onmessage = (event: MessageEvent<{ bytes?: Uint8Array; error?: string }>) =>
-        event.data.bytes ? resolve(event.data.bytes) : reject(new Error(event.data.error))
-      worker.onerror = (event) => reject(new Error(event.message))
-      worker.postMessage({ id, channels, rate })
-    })
-  } finally {
-    worker.terminate()
-  }
+  const { bytes } = await runWorkerTask<{ bytes: Uint8Array }>(
+    worker,
+    { id, channels, rate },
+    { ...(signal ? { signal } : {}), ...(progress ? { progress } : {}) },
+  )
+  return bytes
 }

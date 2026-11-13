@@ -2514,7 +2514,7 @@ export default {
   'Replaced an image': 'Đã thay một ảnh',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Nhấp vào chủ thể trong ảnh, hoặc di chuyển điểm bằng các phím mũi tên rồi nhấn Enter',
-  'Copy error details': 'Báo lỗi trên GitHub',
+  'Report on GitHub': 'Báo lỗi trên GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Không thể mở tệp: một phần của tệp vượt quá {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

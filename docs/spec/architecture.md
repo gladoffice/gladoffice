@@ -685,6 +685,65 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     ([editors.md](editors.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
     besides the user's AI provider these are the only third-party requests, and only
     after the user presses Preview; nothing in the editor loads them by default.
+  - **Connections narrowed at startup** (owner decision, 2026-11-13; security review).
+    `_headers` keeps a broad `connect-src` (`'self' blob: https:` and local http): a static
+    file cannot know the hosts a user adds. Every page of the app on the web (the shell,
+    each editor frame and the HTML-to-Word frame; not the present and embed frames, which
+    have their own policy) inserts, right after the Trusted Types default policy and before
+    any request,
+    `<meta http-equiv="Content-Security-Policy" content="connect-src …">`
+    (`apps/web/src/connect-meta.ts`). A second policy can only narrow, so the page may
+    then connect only to:
+    - `'self'` and `blob:` (the header has no `data:` either);
+    - our own sites the build names: the font, template, picture and music sites
+      (`GLADOFFICE_FONTS_URL`, `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`,
+      `GLADOFFICE_MUSIC_URL`), the same variables that add them to `_headers`;
+    - the AI providers' API hosts, never their web apps or user-content hosts: Anthropic,
+      OpenAI, Google Gemini, DeepSeek, OpenRouter, and the Chinese providers' OpenAI-compatible
+      APIs (Alibaba Model Studio/Qwen: the DashScope hosts of Beijing, Singapore and Hong Kong
+      and the workspace hosts of every region, `https://*.maas.aliyuncs.com`, a CSP wildcard
+      of one or more leading labels that `connectAllows` matches the same way;
+      Moonshot/Kimi, Zhipu/GLM, SiliconFlow; hosts checked against the providers' docs on
+      2026-11-13), in
+      `packages/ai-web/src/connect-hosts.ts`, the one list; a test reads every provider
+      address of the AI settings and its client from the source and fails when one is
+      missing (`every provider address the app knows is on the list`);
+    - `http://localhost:*` and `http://127.0.0.1:*` (a local model server). `http://[::1]`
+      is not on it: a CSP source cannot name an IPv6 address, which is also why the AI
+      settings refuse `[::1]`;
+    - the hosts the user added: the AI settings dialog has one field, "Other hosts the app
+      may connect to", one per line, saved in this browser (`localStorage`
+      `gladoffice-connect-hosts`, read synchronously at startup; HTTPS origins and local
+      http only, at most 20). Because a policy cannot be widened, an added host works after
+      a reload, which the field says in one line. A custom AI endpoint whose host the page
+      does not allow is answered in the dialog, on Save and on Test connection, with "add
+      the host, then reload", not left to fail as an unreachable provider.
+    - Not inserted: in the desktop and mobile apps (Tauri: their own CSP, and a meta
+      policy would block their IPC; requests go through the app) and on the dev server
+      (Vite's own connections).
+    - Limits, stated plainly: the meta covers documents only. A same-origin worker or the
+      service worker fetches under the policy of its own response, the broad header (none
+      of them fetches an address from a document). An allowed API host can still carry
+      data out with an attacker's own key, so this is one layer against a document
+      fetching a third party, not a guarantee.
+    - RFC 3161 timestamp servers are not on the list (owner decision, 2026-11-13; no
+      third-party relay as a preset). The common public ones are http only (DigiCert,
+      GlobalSign) or send no CORS headers (FreeTSA, Sectigo; probed 2026-11-13), so a page
+      cannot use them whatever its policy. On the web a timestamp server must be https and
+      send CORS headers, and the user adds its host under "Other hosts"; an http address is
+      refused before any request with "The timestamp server must use HTTPS". The desktop app
+      sends the request itself (no CORS, no page policy): any https server works there, and
+      over http exactly the well-known ones, DigiCert, GlobalSign (`/tsa/r45standard`),
+      Sectigo and FreeTSA (`/tsr`), never http in general (owner decision, 2026-11-13;
+      [desktop-network.md](desktop-network.md#requests-sent-by-the-app)).
+    - Acceptance: `apps/web/tests/connect-meta.test.ts` (`narrows connect-src to our sites,
+the providers, local http and the added hosts`, `every source
+the meta allows is allowed by _headers`, `inserts nothing in the desktop app or on the
+dev server`, `every page entry imports it first, after the Trusted Types default policy`), `packages/ai-web/tests/connect-hosts.test.ts`
+      (`every provider address the app knows is on the list`, `reads and keeps only valid
+added hosts`, `tells whether an address is allowed by a list of sources`), `packages/ai-web/tests/panel-hosts.test.ts` (`a custom endpoint on a host the
+page does not allow says to add it and reload`), Chromium `e2e/web/connect-meta.spec.ts`
+      (`the page refuses an unlisted host and still reaches the provider`).
   - **Trusted Types** (2026-11-12; Modern Web Guidance scan, TODO.md › Alpha). The plan has
     four steps: (1) report, (2) collect, (3) one policy and fixed sinks, (4) enforce.
     Steps 1 to 3 are done; step 4 waits for the collected runs.

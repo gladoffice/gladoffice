@@ -9,8 +9,10 @@
   import { onDestroy, untrack } from 'svelte'
   import {
     BPM_RANGE,
+    PRESETS,
     TICKS_PER_WHOLE,
     barEvents,
+    deleteSelectionOp,
     durationTicks,
     notesTracks,
     parseKey,
@@ -20,6 +22,7 @@
     voiceEvents,
     type Duration,
     type MusicClip,
+    type MusicDoc,
     type VoiceNo,
   } from '@gladoffice/music-core'
   import {
@@ -46,10 +49,13 @@
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
+  /** the shared zoom group, loaded after the editor's first open (quality.md, Budgets) */
+  const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
+  import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomKey, zoomStep, zoomTo } from './zoom'
   import Transpose from './Transpose.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
-  import { melodyIsEmpty } from './starter'
+  import { isSilent, melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
   import { fitOverlay } from './overlay'
   import {
@@ -60,7 +66,9 @@
     type BarRange,
     type BarSelection,
   } from './loop'
-  import type { Address, MusicController } from './controller.svelte'
+  import { sameAddress, type Address, type MusicController } from './controller.svelte'
+  import { lyricStart, sungNotes, type LyricField } from './lyrics'
+  import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
@@ -76,6 +84,7 @@
     onSaveAs,
     unsaved = false,
     onExport,
+    onCancelExport,
     onImport,
     audioFormats,
     onOpenExample,
@@ -99,6 +108,8 @@
     /** a score no save holds yet: quick access's Save is enabled (docs/spec/shell.md) */
     unsaved?: boolean
     onExport: (format: string, bits?: 16 | 24) => Promise<void>
+    /** stops the running export: no file, no error (docs/spec/music.md, Interchange) */
+    onCancelExport?: () => void
     onImport: () => Promise<void>
     audioFormats: AudioFormat[]
     onOpenExample: () => Promise<void>
@@ -133,6 +144,9 @@
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   const shortcut = (keys: string) => platformShortcuts(keys, normalizeLang(lang))
+  /** a share done as a percentage in the UI language ("40%", "40 %") */
+  const percent = (share: number) =>
+    new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).format(share)
   /** a library link: the shell opens a plain click; any other click is the browser's */
   function openMusicLibrary(event: MouseEvent): void {
     if (!musicLibrary || !plainClick(event)) return
@@ -175,16 +189,23 @@
     return { key: 'editRefused' }
   }
 
-  function apply(ops: unknown[]): boolean {
-    const result = controller.apply(ops)
+  function apply(ops: unknown[], accept?: (before: MusicDoc, after: MusicDoc) => boolean): boolean {
+    const result = controller.apply(ops, accept)
+    if ('refused' in result) {
+      message = { key: 'pitchOutOfRange' }
+      return false
+    }
     if ('failure' in result) {
       message = explain(result.failure)
       return false
     }
     message = null
     hint = null
+    summary = result.summary
     return true
   }
+  /** what the last applied batch did, as the core describes it */
+  let summary: string[] = []
 
   const selected = $derived.by(() => {
     void controller.revision
@@ -249,14 +270,34 @@
     if (playOnEntry && pitches?.length) preview.play(controller.doc, controller.track, pitches)
   }
 
+  /**
+   * Whether a move keeps the moved notes playable: a note inside its instrument's range
+   * may not leave it (one already outside may move, so it can come back).
+   */
+  const staysInRange =
+    (addresses: Address[]) =>
+    (before: MusicDoc, after: MusicDoc): boolean => {
+      const preset = after.tracks.find((t) => t.id === track())?.instrument.preset
+      const range = preset && PRESETS[preset]?.range
+      if (!range) return true
+      const pitches = (doc: MusicDoc, a: Address) => {
+        const event = voiceView(doc, track(), a.section, a.bar, a.voice ?? 1)?.events[a.note - 1]
+        return event && event.pitch !== null ? [event.pitch, ...(event.chord ?? [])] : []
+      }
+      const outside = (pitch: number) => pitch < range[0] || pitch > range[1]
+      return !addresses.some(
+        (a) => !pitches(before, a).some(outside) && pitches(after, a).some(outside),
+      )
+    }
+
   /** An entry edit as one history step, then its selection and sound. */
-  function run(edit: EditResult): boolean {
+  function run(edit: EditResult, moved?: Address[]): boolean {
     if (!edit) return false
     if ('failure' in edit) {
       message = explain(edit.failure)
       return false
     }
-    if (!apply(edit.ops)) return false
+    if (!apply(edit.ops, moved && staysInRange(moved))) return false
     if (edit.select) {
       controller.select(edit.select, false, edit.chordNote)
       if (edit.range) controller.select(edit.range, true)
@@ -281,7 +322,7 @@
   function transposeBy(by: { steps?: number; semitones?: number }): void {
     if (!selected.length) return
     if (chordPitch !== undefined && first) {
-      run(moveChordNote(controller.doc, track(), first, chordPitch, by))
+      run(moveChordNote(controller.doc, track(), first, chordPitch, by), [first])
       return
     }
     const ops: Record<string, unknown>[] = []
@@ -301,7 +342,7 @@
         ...by,
       })
     }
-    if (!apply(ops)) return
+    if (!apply(ops, staysInRange(selected))) return
     const moved = selected.map((a) => controller.event(a)).find((e) => e && e.pitch !== null)
     if (moved) sound([moved.pitch!, ...(moved.chord ?? [])])
   }
@@ -321,8 +362,16 @@
     }
     pickValue(base.dots ? { base: base.base } : { base: base.base, dots: 1 })
   }
-  /** The selected notes become rests of the same length; a selected chord note goes alone. */
+  /**
+   * The selected notes become rests of the same length; a selected chord note goes alone.
+   * Selected bars are cleared as a cut clears them, without copying.
+   */
   function rest(): void {
+    if (!selected.length && barSelection) {
+      const spans = selectedSpans() ?? []
+      apply(spans.map((span) => deleteSelectionOp({ kind: 'bars', ...span })))
+      return
+    }
     if (chordPitch !== undefined && first) {
       apply([{ op: 'delete_note', ...first, track: track(), pitch: chordPitch }])
       return
@@ -351,6 +400,17 @@
       ),
     )
   }
+  /**
+   * Where a track's first letter lands: the bass clef's or the treble's middle, or the
+   * middle of a low instrument's range (its centre below middle C: a cello, a bass).
+   */
+  function startPitch(): number {
+    const preset = controller.doc.tracks.find((t) => t.id === track())?.instrument.preset
+    const range = preset && PRESETS[preset]?.range
+    const centre = range ? Math.round((range[0] + range[1]) / 2) : 71
+    if (centre < 60) return centre
+    return clefFor(controller.doc, track()) === 'bass' ? 50 : 71
+  }
   /** A–G: the letter in the key, in the octave nearest the previous note. */
   function letter(index: number, chord: boolean): void {
     const at = cursor()
@@ -364,10 +424,7 @@
       run(addChordNote(controller.doc, track(), at, letterPitch(index, top + 4, view.key)))
       return
     }
-    const near =
-      previousPitch(controller.doc, track(), at) ??
-      event.pitch ??
-      (clefFor(controller.doc, track()) === 'bass' ? 50 : 71)
+    const near = previousPitch(controller.doc, track(), at) ?? event.pitch ?? startPitch()
     write(at, letterPitch(index, near, view.key))
   }
   /** The voice toggle: the selection moves to the same time in the other voice. */
@@ -417,7 +474,16 @@
       const at = first ?? (currentBar && { ...currentBar, note: 1 })
       if (!clip || !at) return
       event.preventDefault()
-      apply([pasteOp(clip, track(), at)])
+      const section = controller.doc.sections.find((s) => s.id === at.section)
+      const room = (section?.bars.length ?? 0) - at.bar + 1
+      if (!apply([pasteOp(clip, track(), at)])) return
+      // what ran past the section's end was left out: say so (Clipboard)
+      if (
+        clip.kind === 'bars'
+          ? clip.bars.length > room
+          : /cut at the section's end/.test(summary.join())
+      )
+        message = { key: 'pasteCut' }
       return
     }
     const selection = clipSelection(track(), selected, selected.length ? null : barRange())
@@ -465,6 +531,14 @@
     if (!target.closest('.music-score') && !target.matches('.gladoffice-music, .music-body')) return
     const mod = event.ctrlKey || event.metaKey
     const key = event.key
+    // Select all: every bar, never the page's text
+    if (mod && !event.altKey && !event.shiftKey && key.toLowerCase() === 'a') {
+      event.preventDefault()
+      const last = displayBars(controller.doc).length - 1
+      selectBars(0, false, false)
+      selectBars(last, true, false)
+      return
+    }
     // Firefox and WebKit need an editable target to dispatch native clipboard events.
     if (editable && currentBar && mod && ['c', 'x', 'v'].includes(key.toLowerCase())) {
       clipboardTarget.value = ' '
@@ -516,6 +590,9 @@
         case 'chordSymbol':
           openSelectedChord()
           break
+        case 'lyrics':
+          openLyrics()
+          break
         case 'chordWalk': {
           const event = first && controller.event(first)
           const to = event ? walkChord(event, chordPitch, action.by) : undefined
@@ -536,21 +613,43 @@
     if (handled) event.preventDefault()
   }
 
-  /** input types without text of their own to undo */
-  const NON_TEXT_INPUTS = new Set([
-    'button',
-    'checkbox',
-    'color',
-    'file',
-    'image',
-    'radio',
-    'range',
-    'reset',
-    'submit',
-  ])
-  function isTextField(el: HTMLElement): boolean {
-    if (el.isContentEditable || el instanceof HTMLTextAreaElement) return true
-    return el instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(el.type)
+  /**
+   * A pointer click on a toolbar or palette button gives focus back to the score, so the
+   * note keys and Space work at once; a keyboard press (detail 0) keeps focus on the
+   * button, and a button that moved focus itself (a menu, a popover) keeps that.
+   */
+  function backToScore(event: MouseEvent): void {
+    if (event.detail === 0) return
+    const button = (event.target as Element).closest('button')
+    if (!button?.closest('.music-toolbar, .music-palette')) return
+    // a menu's own buttons place focus themselves
+    if (button.matches('[aria-haspopup], [role="menuitem"], [role="menuitemcheckbox"]')) return
+    queueMicrotask(() => {
+      const now = document.activeElement
+      if (now === button || now === document.body || now === null)
+        editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+    })
+  }
+
+  /** the score's zoom and whether Fit width & height holds (docs/spec/music.md, Zoom) */
+  let zoom = $state(1)
+  let fitted = $state(true)
+  const zoomBy = (next: number) => {
+    fitted = false
+    zoom = next
+  }
+  /** The zoom keys wherever focus is in the editor; never the browser's page zoom. */
+  function zoomKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || !editor?.isConnected || editor.checkVisibility?.() === false)
+      return
+    const target = event.target
+    if (target instanceof Node && target !== document.body && !editor.contains(target)) return
+    if (target instanceof HTMLElement && target.closest('[aria-modal="true"]')) return
+    const action = zoomKey(event)
+    if (!action) return
+    event.preventDefault()
+    if (action === 'fit') fitted = true
+    else zoomBy(action === 'actual' ? 1 : zoomStep(zoom, action === 'in' ? 1 : -1))
   }
 
   /**
@@ -627,6 +726,7 @@
 
   function togglePlay(): void {
     if (player.playing) player.pause()
+    else if (isSilent(controller.doc)) message = { key: 'nothingToPlay' }
     else
       void player.play().catch((error) => {
         if (!player.error)
@@ -704,6 +804,37 @@
     })
   })
 
+  /** The lyrics field on the score (docs/spec/music.md, Lyrics entry), and its last verse. */
+  let lyrics = $state<LyricField | null>(null)
+  let lyricVerse = 1
+  /** L or the Marks tab's Lyrics: the field at the selected note, or the next sung one. */
+  function openLyrics(): void {
+    const from = first ?? (currentBar ? { ...currentBar, note: 1 } : undefined)
+    const at = lyricStart(controller.doc, track(), from?.voice ?? inputVoice, from)
+    if (!at) message = { key: 'lyricsNoNotes' }
+    else moveLyrics({ at, verse: lyricVerse })
+  }
+  function moveLyrics(next: LyricField | null): void {
+    lyrics = next
+    if (next) {
+      lyricVerse = next.verse
+      controller.select(next.at)
+    } else editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+  }
+  // a note selected with the mouse or a tap moves the open field there; anything else closes it
+  $effect(() => {
+    const focus = controller.selection?.focus
+    untrack(() => {
+      if (!lyrics || (focus && sameAddress(focus, lyrics.at))) return
+      const sung =
+        focus &&
+        sungNotes(controller.doc, track(), focus.voice ?? 1).some((a) => sameAddress(a, focus))
+      lyrics = sung ? { at: focus, verse: lyrics.verse } : null
+    })
+  })
+  const lyricLabel = (field: LyricField) =>
+    t('lyricField', { verse: field.verse, bar: field.at.bar, note: field.at.note })
+
   /** The explicitly selected bar, shared by the score and the toolbar. */
   const currentBar = $derived.by(() => {
     const address = first ?? pickedBar
@@ -713,14 +844,34 @@
       : null
   })
 
+  /**
+   * Add bar, Duplicate and Delete on the selected bars (the whole range, one step), then
+   * select the new bars, or the bar that took the deleted ones' place.
+   */
   function editBar(op: 'add_bar' | 'duplicate_bar' | 'delete_bar'): void {
-    if (!currentBar) return
-    const { section, bar } = currentBar
-    if (apply([op === 'add_bar' ? { op, section, at: bar + 1 } : { op, section, bar }])) {
-      controller.select(null)
-      barSelection = null
-      pickedBar = null
-    }
+    const spans: BarSpan[] | null = barSelection
+      ? selectedSpans()
+      : currentBar && [{ ...currentBar, toBar: currentBar.bar }]
+    if (!spans?.length) return
+    const head = spans[0]!
+    const start = displayBars(controller.doc).findIndex(
+      (b) => b.section === head.section && b.bar === head.bar,
+    )
+    // the last span first, so the bars of the earlier ones keep their numbers
+    const ops = [...spans].reverse().flatMap(({ section, bar, toBar }): object[] => {
+      const count = toBar - bar + 1
+      if (op === 'duplicate_bar') return [{ op, section, bar, ...(toBar > bar ? { toBar } : {}) }]
+      return Array.from({ length: count }, (_, i) =>
+        op === 'add_bar' ? { op, section, at: toBar + 1 } : { op, section, bar: toBar - i },
+      )
+    })
+    if (!apply(ops)) return
+    const count = head.toBar - head.bar + 1
+    const last = displayBars(controller.doc).length - 1
+    const from = op === 'delete_bar' ? Math.min(start, last) : start + count
+    controller.select(null)
+    barSelection = { anchor: from, focus: op === 'delete_bar' ? from : from + count - 1 }
+    pickedBar = displayBars(controller.doc)[from] ?? null
   }
 
   function switchTrack(by: -1 | 1): void {
@@ -791,6 +942,8 @@
     return () => clearInterval(timer)
   })
 
+  /** a prefix for the ids this editor's elements refer to */
+  const uid = $props.id()
   const issueText = $derived(
     controller.issues.map((i) => formatIssue(i, controller.doc, strings)).join('\n'),
   )
@@ -804,6 +957,52 @@
     controller.doc.sections
       .find((s) => s.id === section)
       ?.bars[bar - 1]?.chords?.find((c) => c.beat === beat)?.symbol ?? ''
+
+  // the bar menu focuses its first item as it opens
+  $effect(() => {
+    if (!menu) return
+    editor.querySelector<HTMLElement>('.music-menu [role="menuitem"]')?.focus()
+  })
+  /** ↑/↓ (wrapping), Home and End move through the bar menu; Escape closes it. */
+  function menuKeydown(event: KeyboardEvent): void {
+    const items = [...editor.querySelectorAll<HTMLElement>('.music-menu [role="menuitem"]')]
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    const to = (
+      {
+        ArrowDown: (at + 1) % items.length,
+        ArrowUp: (at - 1 + items.length) % items.length,
+        Home: 0,
+        End: items.length - 1,
+      } as Record<string, number>
+    )[event.key]
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      menu = null
+      editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+    } else if (to !== undefined) {
+      event.preventDefault()
+      items[to]?.focus()
+    }
+  }
+  // "Shorter notes" closes on Escape and on a press outside it
+  $effect(() => {
+    if (!moreValues) return
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      moreValues = false
+    }
+    const press = (event: Event) => {
+      if (!(event.target as Element).closest('.music-more')) moreValues = false
+    }
+    window.addEventListener('keydown', key, true)
+    window.addEventListener('pointerdown', press, true)
+    return () => {
+      window.removeEventListener('keydown', key, true)
+      window.removeEventListener('pointerdown', press, true)
+    }
+  })
 
   // a press outside the context menu closes it
   $effect(() => {
@@ -841,6 +1040,17 @@
     metronome = next
     writeMetronome(next)
     player.setMetronome(next)
+  }
+
+  /** The transport's tempo: a value out of range is refused and the field shows the tempo. */
+  function setTempo(field: HTMLInputElement): void {
+    const bpm = field.value.trim() === '' ? NaN : Number(field.value)
+    if (!(bpm >= BPM_RANGE.min && bpm <= BPM_RANGE.max)) {
+      field.value = String(controller.doc.global.bpm)
+      message = { key: 'tempoRange', params: { min: BPM_RANGE.min, max: BPM_RANGE.max } }
+      return
+    }
+    if (!apply([{ op: 'set_global', bpm }])) field.value = String(controller.doc.global.bpm)
   }
 
   /** The selected bars as spans per section: bars clicked, else the bars of the selected notes. */
@@ -937,13 +1147,19 @@
   </svg>
 {/snippet}
 
-<svelte:window onkeydown={historyKeydown} />
+<svelte:window
+  onkeydown={(event) => {
+    historyKeydown(event)
+    zoomKeydown(event)
+  }}
+/>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
   class="gladoffice-music"
   bind:this={editor}
   onkeydown={keydown}
+  onclick={backToScore}
   oncopy={clipboardEvent}
   oncut={clipboardEvent}
   onpaste={clipboardEvent}
@@ -1145,10 +1361,7 @@
           max={BPM_RANGE.max}
           aria-label={t('tempo')}
           value={controller.doc.global.bpm}
-          onchange={(event) =>
-            apply([
-              { op: 'set_global', bpm: Number((event.currentTarget as HTMLInputElement).value) },
-            ])}
+          onchange={(event) => setTempo(event.currentTarget as HTMLInputElement)}
         />
       </label>
     </div>
@@ -1471,55 +1684,80 @@
     </div>
   </div>
 
-  {#if notesTracks(controller.doc).length && melodyIsEmpty(controller.doc)}
-    <div class="music-banner" role="status">
-      <span>{t('emptyMelody')}</span>
-      <button type="button" class="music-tool" onclick={() => void onOpenExample()}
-        >{t('openExample')}</button
-      >
-      {#if musicLibrary}
-        <a class="music-tool" href={musicLibrary.href} onclick={openMusicLibrary}
-          >{t('musicLibrary')}</a
-        >
-      {/if}
-    </div>
-  {/if}
-  {#if suggestion}
-    <div class="music-banner music-suggestion" role="status">
-      <span>{t('suggestPreview')}</span>
-      <button type="button" class="music-primary" onclick={acceptSuggestion}>{t('accept')}</button>
-      <button type="button" class="music-tool" onclick={() => (suggestion = null)}
-        >{t('cancel')}</button
-      >
-    </div>
-  {/if}
   <div class="music-body">
-    <ScoreView
-      {controller}
-      {player}
-      {strings}
-      onChord={(section, bar, beat, at) => (chord = { section, bar, beat, at })}
-      onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
-      onWrite={(address, pitch) => write(address, pitch)}
-      onChordNote={(address, pitch) => run(addChordNote(controller.doc, track(), address, pitch))}
-      onMove={(address, steps, pitch) =>
-        run(movePitch(controller.doc, track(), address, steps, pitch))}
-      voice={inputVoice}
-      onVoice={(v) => (inputVoice = v)}
-      {inputDur}
-      onFailure={(key) => (message = { key })}
-      {accompaniment}
-      {showTempo}
-      previewChords={suggestion?.chords ?? null}
-      bars={barsOf(barSelection)}
-      {loopBars}
-      onBar={selectBars}
-      onClear={clearSelection}
-      onAccompaniment={(track) => {
-        message = null
-        hint = { track }
-      }}
-    />
+    <!-- the banners lie over the score's top edge: the staff never moves (Editor, New song) -->
+    <div class="music-score-area">
+      <div class="music-banners">
+        {#if notesTracks(controller.doc).length && melodyIsEmpty(controller.doc)}
+          <div class="music-banner" role="status">
+            <span>{t('emptyMelody')}</span>
+            <button type="button" class="music-tool" onclick={() => void onOpenExample()}
+              >{t('openExample')}</button
+            >
+            {#if musicLibrary}
+              <a class="music-tool" href={musicLibrary.href} onclick={openMusicLibrary}
+                >{t('musicLibrary')}</a
+              >
+            {/if}
+          </div>
+        {/if}
+        {#if suggestion}
+          <div class="music-banner music-suggestion" role="status">
+            <span>{t('suggestPreview')}</span>
+            <button type="button" class="music-primary" onclick={acceptSuggestion}
+              >{t('accept')}</button
+            >
+            <button type="button" class="music-tool" onclick={() => (suggestion = null)}
+              >{t('cancel')}</button
+            >
+          </div>
+        {/if}
+      </div>
+      <ScoreView
+        {controller}
+        {player}
+        {strings}
+        onChord={(section, bar, beat, at) => (chord = { section, bar, beat, at })}
+        onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
+        onWrite={(address, pitch) => write(address, pitch)}
+        onChordNote={(address, pitch) => run(addChordNote(controller.doc, track(), address, pitch))}
+        onMove={(address, steps, pitch) =>
+          run(movePitch(controller.doc, track(), address, steps, pitch), [address])}
+        voice={inputVoice}
+        onVoice={(v) => (inputVoice = v)}
+        {inputDur}
+        onFailure={(key) => (message = { key })}
+        {accompaniment}
+        {showTempo}
+        previewChords={suggestion?.chords ?? null}
+        bars={barsOf(barSelection)}
+        {loopBars}
+        onBar={selectBars}
+        onClear={clearSelection}
+        bind:zoom
+        bind:fitted
+        onAccompaniment={(track) => {
+          message = null
+          hint = { track }
+        }}
+        lyricField={lyrics}
+      >
+        {#snippet lyricInput(spot: { x: number; y: number; size: number })}
+          {#if lyrics}
+            <LyricsField
+              {controller}
+              field={lyrics}
+              label={lyricLabel(lyrics)}
+              x={spot.x}
+              y={spot.y}
+              size={spot.size}
+              {apply}
+              onMove={moveLyrics}
+            />
+          {/if}
+        {/snippet}
+      </ScoreView>
+    </div>
     <Panel
       {controller}
       {strings}
@@ -1532,6 +1770,7 @@
       {showTempo}
       {onShowTempo}
       say={(next) => (message = next)}
+      onLyrics={openLyrics}
     />
   </div>
   {#if piano}
@@ -1545,38 +1784,54 @@
 
   <div class="music-status">
     <span
-      >{first
-        ? `${trackName(
-            controller.doc.tracks.find((t) => t.id === controller.track)!,
-            strings,
-          )}: ${describe(first)}`
-        : t('hintSelect')}</span
+      >{lyrics
+        ? lyricLabel(lyrics)
+        : first
+          ? `${trackName(
+              controller.doc.tracks.find((t) => t.id === controller.track)!,
+              strings,
+            )}: ${describe(first)}`
+          : t('hintSelect')}</span
     >
-    {#if statusMessage}<span class="music-message" role="status"
-        >{t(
-          statusMessage.key,
-          statusMessage.params,
-        )}{#if statusMessage.error !== undefined && canCopyEditorError()}
-          {@const failed = statusMessage}<button
-            type="button"
-            class="music-tool"
-            onclick={() => copyEditorError(failed.error, 'music')}>{t('copyErrorDetails')}</button
-          >{/if}</span
-      >
-    {:else if hint}
-      {@const h = hint}
-      <span class="music-hint" role="status"
-        >{hintText}
-        <button type="button" class="music-tool" onclick={() => freeze(h.track)}
-          >{t('convertToNotes')}</button
+    <!-- the live region is there before its first message (shell.md, Long actions) -->
+    <span class="music-live" role="status">
+      {#if statusMessage}<span class="music-message" class:music-busy={statusMessage === busy}
+          >{t(
+            statusMessage.key,
+            statusMessage.params,
+          )}{#if statusMessage.progress !== undefined}{' '}{percent(
+              statusMessage.progress,
+            )}{/if}{#if statusMessage.error !== undefined && canCopyEditorError()}
+            {@const failed = statusMessage}<button
+              type="button"
+              class="music-tool"
+              onclick={() => copyEditorError(failed.error, 'music')}>{t('copyErrorDetails')}</button
+            >{/if}</span
         >
-      </span>
+      {:else if hint}
+        {@const h = hint}
+        <span class="music-hint"
+          >{hintText}
+          <button type="button" class="music-tool" onclick={() => freeze(h.track)}
+            >{t('convertToNotes')}</button
+          >
+        </span>
+      {/if}
+    </span>
+    {#if busy && onCancelExport}
+      <!-- beside the live region, so the progress it reads is the status alone -->
+      <button type="button" class="music-tool music-cancel" onclick={onCancelExport}
+        >{t('cancel')}</button
+      >
     {/if}
     <span class="music-status-end">
       {#if controller.issues.length}
-        <span class="music-issues" title={issueText}
+        <!-- a tab stop: keyboard and screen-reader users reach the list (Check) -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <span class="music-issues" tabindex="0" title={issueText} aria-describedby="{uid}-issues"
           >{t('issueCount', { count: controller.issues.length })}</span
         >
+        <span id="{uid}-issues" hidden>{issueText}</span>
       {/if}
       <span
         >{t(controller.doc.global.key.endsWith('minor') ? 'keyMinor' : 'keyMajor', {
@@ -1584,6 +1839,32 @@
         })}</span
       >
       <span>{controller.doc.global.timeSig.join('/')}</span>
+      {#await zoomGroup then { default: ZoomGroup }}
+        <ZoomGroup
+          {zoom}
+          min={ZOOM_MIN}
+          max={ZOOM_MAX}
+          labels={{
+            zoom: t('zoomSlider'),
+            zoomOut: t('zoomOut'),
+            zoomIn: t('zoomIn'),
+            zoomLevel: t('zoomLevel'),
+            fitPage: t('fitWidthHeight'),
+          }}
+          tip={(label, keys) => ({ title: keys ? `${label} (${shortcut(keys)})` : label })}
+          onZoomTo={(next) => zoomBy(zoomTo(next))}
+          onZoomOut={() => zoomBy(zoomStep(zoom, -1))}
+          onZoomIn={() => zoomBy(zoomStep(zoom, 1))}
+          onFitPage={() => (fitted = true)}
+          fit={fitted ? 'page' : null}
+          class="music-zoom"
+          buttonClass="music-zoom-button"
+          pressedClass="pressed"
+          sliderClass="music-zoom-slider"
+          percentClass="music-zoom-percent"
+          fieldClass="music-zoom-percent music-zoom-field"
+        />
+      {/await}
     </span>
   </div>
 
@@ -1618,7 +1899,7 @@
 
   {#if menu}
     {@const m = menu}
-    <div class="music-menu" role="menu" use:fitOverlay={m.at}>
+    <div class="music-menu" role="menu" tabindex="-1" use:fitOverlay={m.at} onkeydown={menuKeydown}>
       {#each [['addBarBefore', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar }] )], ['addBarAfter', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar + 1 }] )], ['duplicateBar', () => apply( [{ op: 'duplicate_bar', section: m.section, bar: m.bar }] )], ['deleteBar', () => apply( [{ op: 'delete_bar', section: m.section, bar: m.bar }] )], ['editChord', () => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at })]] as const as [key, run] (key)}
         <button
           type="button"

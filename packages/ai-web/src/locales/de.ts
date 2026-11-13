@@ -9,6 +9,10 @@ export default {
   provider: 'Anbieter',
   customProvider: 'Benutzerdefiniert, OpenAI-kompatibel',
   customBaseUrl: 'Basis-URL der benutzerdefinierten API',
+  hostsLabel: 'Weitere Hosts, mit denen sich die App verbinden darf (einer pro Zeile)',
+  hostsNote: 'Hinzugefügte Hosts gelten, nachdem Sie die Seite neu geladen haben.',
+  hostNotAllowed:
+    'Diese Seite darf sich nicht mit {host} verbinden. Fügen Sie ihn unter “Weitere Hosts, mit denen sich die App verbinden darf” hinzu und laden Sie die Seite dann neu.',
   modelId: 'Modell-ID',
   modelPlaceholder: 'Eine Modell-ID Ihres Anbieters verwenden',
   apiKey: 'API-Schlüssel',

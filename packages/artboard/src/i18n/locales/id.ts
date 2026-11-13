@@ -2545,7 +2545,7 @@ export default {
   'Replaced an image': 'Satu gambar telah diganti',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Klik bagian gambar yang berisi subjek utamanya, atau geser titik dengan tombol panah lalu tekan Enter',
-  'Copy error details': 'Laporkan di GitHub',
+  'Report on GitHub': 'Laporkan di GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'File tidak dapat dibuka: salah satu bagiannya melebihi {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

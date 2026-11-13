@@ -37,7 +37,6 @@ export default {
     'Zakreśl to, co ma zniknąć, lub użyj zaznaczenia, a następnie przeciągnij je na obszar, z którego kopiować',
   contentAwareFill: 'Wypełnienie z uwzględnieniem zawartości',
   patching: 'Wypełnianie…',
-  patchingStep: 'Wypełnianie… {n} z {total}',
   patchFailed: 'Nie udało się wypełnić obszaru.',
   selectAll: 'Zaznacz wszystko',
   deselect: 'Odznacz',
@@ -48,6 +47,8 @@ export default {
   flipV: 'Odbij w pionie',
   rotateLeft: 'Obróć o 90° w lewo',
   rotateRight: 'Obróć o 90° w prawo',
+  rotate180: 'Obróć o 180°',
+  fitCanvas: 'Dopasuj kanwę do zawartości',
   transformHint:
     'Przeciągnij róg, aby zniekształcić, Shift+przeciąganie, aby skalować, przeciągnij wewnątrz, aby przesunąć',
   layers: 'Warstwy',
@@ -136,8 +137,6 @@ export default {
   swapSides: 'Zamień szerokość i wysokość',
   straighten: 'Wyprostuj',
   height: 'Wysokość',
-  applyCropQuestion: 'Zastosować przycięcie?',
-  dontCrop: 'Nie przycinaj',
   // paint
   bucket: 'Wiadro z farbą',
   gradient: 'Gradient',
@@ -369,4 +368,8 @@ export default {
   batchUnreadable: 'Tego pliku nie można odczytać jako obrazu.',
   batchCanceled: 'Anulowano',
   batchFailed: 'Nie udało się wyeksportować obrazów: {error}',
+  discardTitle: 'Odrzucić zmiany?',
+  discardChanges: 'Odrzuć zmiany',
+  keepEditing: 'Kontynuuj edycję',
+  patchingShare: 'Wypełnianie… {percent}',
 } satisfies Record<keyof typeof en, string>
