@@ -89,8 +89,8 @@ describe('package limits', () => {
       count: 2,
       entries: [{ name: 'word/document.xml', compressed: 10, uncompressed: 100 }],
     }
-    expect(readZipDirectory(file('a.docx', rawZip(entries)))).toEqual(expected)
-    expect(readZipDirectory(file('b.docx', rawZip(entries, true)))).toEqual(expected)
+    expect(readZipDirectory(file('a.docx', rawZip(entries)))).toMatchObject(expected)
+    expect(readZipDirectory(file('b.docx', rawZip(entries, true)))).toMatchObject(expected)
     expect(readZipDirectory(file('c.docx', Buffer.from('not a zip')))).toBeNull()
   })
 
@@ -154,7 +154,7 @@ describe('package limits', () => {
     loc.writeUInt32LE(1, 16)
     const crafted = Buffer.concat([body, innocentCd, rec, loc, bomb.subarray(-22)])
     const path = file('decoy64.docx', crafted)
-    expect(readZipDirectory(path)!.entries).toEqual([
+    expect(readZipDirectory(path)!.entries).toMatchObject([
       { name: 'word/document.xml', compressed: 1024, uncompressed: 200 * MB },
     ])
     const r = (await run(['docs', 'read', path, '--json'])).json()
@@ -220,6 +220,35 @@ describe('package limits', () => {
   it('still lets a macro-enabled slideshow through when it is not a bomb', () => {
     const ok = rawZip([{ name: 'ppt/slides/slide1.xml', compressed: 64, uncompressed: 4096 }])
     expect(() => assertPackageWithinLimits(file('ok.ppsm', ok), 'ppsm')).not.toThrow()
+  })
+
+  it('refuses a part that inflates past the size it declares (a lying header)', async () => {
+    // 64 MB of spaces in about 64 KB, declaring 1,000 bytes: every declared check passes
+    const { deflateRawSync } = await import('node:zlib')
+    const body = deflateRawSync(Buffer.alloc(64 * MB, 0x20), { level: 9 })
+    const name = Buffer.from('word/document.xml')
+    const local = Buffer.alloc(30)
+    local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(8, 8)
+    local.writeUInt32LE(body.length, 18)
+    local.writeUInt32LE(1000, 22)
+    local.writeUInt16LE(name.length, 26)
+    const central = Buffer.alloc(46)
+    central.writeUInt32LE(0x02014b50, 0)
+    central.writeUInt16LE(8, 10)
+    central.writeUInt32LE(body.length, 20)
+    central.writeUInt32LE(1000, 24)
+    central.writeUInt16LE(name.length, 28)
+    const eocd = Buffer.alloc(22)
+    eocd.writeUInt32LE(0x06054b50, 0)
+    eocd.writeUInt16LE(1, 8)
+    eocd.writeUInt16LE(1, 10)
+    eocd.writeUInt32LE(46 + name.length, 12)
+    eocd.writeUInt32LE(30 + name.length + body.length, 16)
+    const path = file('liar.docx', Buffer.concat([local, name, body, central, name, eocd]))
+    expect(() => assertPackageWithinLimits(path, 'docx')).toThrow(/inflates past the 1000 bytes/)
+    const r = (await run(['docs', 'read', path, '--json'])).json()
+    expect(r).toMatchObject({ error: 'resource_limit' })
   })
 
   it('lets a real document through untouched', async () => {

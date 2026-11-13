@@ -141,7 +141,11 @@ the shell page, so a parse on any of their page threads freezes the whole window
 | .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page                                                                                                       | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                                                                                                                                                                                   |
 
 The CLI and MCP server use the same engines behind their own zip directory check
-(`packages/cli/src/limits.ts`) and upload caps.
+(`packages/cli/src/limits.ts`) and upload caps. Besides the declared sizes it inflates
+every deflated part of a docx, xlsx or pptx family file, stopping one byte past its
+declared size, so a lying header is refused as zip-gate refuses it in the app (security
+review 2026-11-13; acceptance `refuses a part that inflates past the size it declares (a
+lying header)`).
 
 **Fuzz smoke run.** `node tools/fuzz-smoke.mjs` mutates small fixtures from the repository
 (byte flips, truncation, an empty file, a zeroed block, a garbage tail; for zips a
