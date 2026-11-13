@@ -188,6 +188,14 @@ opens as a heading. To leave the title out, the model combines the nodeType with
 out (`nodeType docParagraph targets body paragraphs and the title, not headings or list
 items`, `the ops guide steers all body text to nodeType docParagraph`).
 
+A heading the AI makes (an `<h1>`–`<h6>` in inserted or replacing HTML, the streamed
+draft, or `setHeadingLevel`) takes the open document's own style for its level at once,
+the one the save writes (the first style with that heading level), so it shows the
+document's heading look before a save; a document without a style for that level
+leaves it unstyled, as before (2026-11-13; an evaluation's AI-added Heading 1 showed the
+default look until reopened) (`an AI-inserted heading gets the document style for its
+level`, `setHeadingLevel gives the heading the document style for its new level`).
+
 Block indexes are tool vocabulary: the prompt tells the model never to write them to
 the user ("block 126") and to name a place by its heading or a short quote instead
 (`the Docs prompt keeps block numbers out of replies to the user`).
