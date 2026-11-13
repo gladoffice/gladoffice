@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     '편집기를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요. 오프라인에서 열려면 먼저 온라인에서 편집기를 한 번 불러와야 합니다.',
   couldNotOpenTitle: '{name}을(를) 열 수 없습니다',
+  browserCannotOpenTitle: '이 브라우저에서는 {name}을(를) 열 수 없습니다',
   tryAgain: '다시 시도',
   copyErrorDetails: '오류 세부 정보 복사',
   errorReportWhere: '복사한 세부 정보를 보낼 곳',

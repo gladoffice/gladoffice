@@ -182,6 +182,7 @@ export default {
   editorLoadFailed:
     'L’éditeur n’a pas pu se charger. Vérifiez votre connexion et réessayez. Un éditeur doit avoir été chargé une fois en ligne avant de pouvoir s’ouvrir hors ligne.',
   couldNotOpenTitle: 'Impossible d’ouvrir {name}',
+  browserCannotOpenTitle: 'Ce navigateur ne peut pas ouvrir {name}',
   tryAgain: 'Réessayer',
   copyErrorDetails: 'Copier les détails de l’erreur',
   errorReportWhere: 'Envoyer les détails copiés à',

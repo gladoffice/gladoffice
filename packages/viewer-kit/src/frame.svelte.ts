@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The viewer's tab as an editor of the shell (docs/spec/viewers.md, The viewer frame). */
 import { mount, unmount } from 'svelte'
+import { isBrowserLimit } from '@gladoffice/platform'
 import type {
   AgentErrorCode,
   AgentSurface,
@@ -88,7 +89,10 @@ export async function mountViewer(
     viewer = await open(original, context)
   } catch (error) {
     // the tab's failure panel; with no viewer to hand back, the mount rejects as well
-    context.onOpenFailed?.(error instanceof Error ? error.message : String(error))
+    context.onOpenFailed?.(
+      error instanceof Error ? error.message : String(error),
+      isBrowserLimit(error),
+    )
     throw error
   }
   const props = $state({

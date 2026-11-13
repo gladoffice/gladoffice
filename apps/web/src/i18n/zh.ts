@@ -172,6 +172,7 @@ export default {
   editorLoadFailed:
     '编辑器无法加载。请检查网络连接后重试。编辑器需要先在联网时加载过一次，才能离线打开。',
   couldNotOpenTitle: '无法打开{name}',
+  browserCannotOpenTitle: '此浏览器无法打开{name}',
   tryAgain: '重试',
   copyErrorDetails: '复制错误详情',
   errorReportWhere: '将复制的详情发送至',

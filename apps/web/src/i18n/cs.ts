@@ -178,6 +178,7 @@ export default {
   editorLoadFailed:
     'Editor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu. Editor musí být jednou načten online, než ho lze otevřít offline.',
   couldNotOpenTitle: 'Nelze otevřít {name}',
+  browserCannotOpenTitle: 'Tento prohlížeč nemůže otevřít {name}',
   tryAgain: 'Zkusit znovu',
   copyErrorDetails: 'Kopírovat podrobnosti chyby',
   errorReportWhere: 'Zkopírované podrobnosti poslat na',

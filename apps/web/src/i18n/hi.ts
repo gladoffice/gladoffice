@@ -176,6 +176,7 @@ export default {
   editorLoadFailed:
     'एडिटर लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें। ऑफ़लाइन खोलने से पहले एडिटर को एक बार ऑनलाइन लोड करना ज़रूरी है।',
   couldNotOpenTitle: '{name} नहीं खुल सका',
+  browserCannotOpenTitle: '{name} इस ब्राउज़र में नहीं खुल सकता',
   tryAgain: 'फिर कोशिश करें',
   copyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
   errorReportWhere: 'कॉपी किया गया विवरण यहाँ भेजें',

@@ -180,6 +180,7 @@ export default {
   editorLoadFailed:
     'No se pudo cargar el editor. Revisa tu conexión e inténtalo de nuevo. Un editor debe cargarse una vez con conexión antes de poder abrirse sin conexión.',
   couldNotOpenTitle: 'No se pudo abrir {name}',
+  browserCannotOpenTitle: 'Este navegador no puede abrir {name}',
   tryAgain: 'Reintentar',
   copyErrorDetails: 'Copiar detalles del error',
   errorReportWhere: 'Enviar los detalles copiados a',

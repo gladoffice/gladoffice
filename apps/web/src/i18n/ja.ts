@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'エディターを読み込めませんでした。接続を確認してもう一度お試しください。オフラインで開くには、一度オンラインでエディターを読み込む必要があります。',
   couldNotOpenTitle: '{name}を開けませんでした',
+  browserCannotOpenTitle: 'このブラウザーでは{name}を開けません',
   tryAgain: '再試行',
   copyErrorDetails: 'エラーの詳細をコピー',
   errorReportWhere: 'コピーした詳細の送信先',

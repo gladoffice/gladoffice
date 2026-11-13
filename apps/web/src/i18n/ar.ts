@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',
   couldNotOpenTitle: 'تعذّر فتح {name}',
+  browserCannotOpenTitle: 'لا يمكن لهذا المتصفح فتح {name}',
   tryAgain: 'إعادة المحاولة',
   copyErrorDetails: 'نسخ تفاصيل الخطأ',
   errorReportWhere: 'أرسل التفاصيل المنسوخة إلى',

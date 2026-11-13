@@ -1657,6 +1657,16 @@ document from the template`, `an unknown template opens Home with a notice`, `/n
   `EditorContext.onOpenFailed(message)`, sent as `failed` without a request: the tab
   shows the failure panel with that message and Try again, and is no longer mounted
   (no save, capture or recovery copy; a late `mounted` does not clear the panel).
+  A known browser limit is not a fault (owner decision, 2026-11-13): an editor that
+  cannot open a file because this browser lacks what the format needs (HEIC without an
+  HEVC decoder, JPEG XL without its decoder: picture-editor.md, Formats) throws
+  `BrowserLimitError` from `@gladoffice/platform` with its message, which says what to
+  use instead; it crosses to the shell as `failed` with `limit: true`. The panel then
+  states the limit plainly in its heading ("This browser can't open {name}"), shows the
+  message, and offers neither Try again nor the bug-report links. Tests: `a known
+  browser limit shows the plain heading and no Try again or bug report`, `a page
+  editor's browser limit reaches the panel as a limit`, `a HEIC this browser cannot
+  decode fails as a browser limit`.
   Tests: `an editor that loads after the 15 s limit clears its failure panel`, `a
 capture before the editor has loaded fails as not ready, without English text`, `an
 editor whose file fails to open after mounting shows the failure panel and never

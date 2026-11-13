@@ -34,6 +34,23 @@ export class PlatformCancelledError extends PlatformError {
   }
 }
 
+/**
+ * A file this browser cannot open because it lacks what the format needs (HEIC without an
+ * HEVC decoder): a known limit, not a fault. The message says what to use instead, in the
+ * UI language (docs/spec/shell.md, Opening).
+ */
+export class BrowserLimitError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = 'BrowserLimitError'
+  }
+}
+
+/** By name, so an error from another realm (an editor frame) is recognized too. */
+export function isBrowserLimit(error: unknown): boolean {
+  return errorName(error) === 'BrowserLimitError'
+}
+
 export class UnsupportedCapabilityError extends PlatformError {
   constructor(capability: string) {
     super(`${capability} is not available in this browser.`, 'unsupported', capability)

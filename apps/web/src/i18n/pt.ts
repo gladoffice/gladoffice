@@ -179,6 +179,7 @@ export default {
   editorLoadFailed:
     'Não foi possível carregar o editor. Verifique sua conexão e tente novamente. Um editor precisa ser carregado uma vez on-line antes de poder abrir off-line.',
   couldNotOpenTitle: 'Não foi possível abrir {name}',
+  browserCannotOpenTitle: 'Este navegador não consegue abrir {name}',
   tryAgain: 'Tentar novamente',
   copyErrorDetails: 'Copiar detalhes do erro',
   errorReportWhere: 'Enviar os detalhes copiados para',

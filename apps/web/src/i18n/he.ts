@@ -175,6 +175,7 @@ export default {
   editorLoadFailed:
     'לא ניתן לטעון את העורך. יש לבדוק את החיבור ולנסות שוב. צריך לטעון עורך פעם אחת במצב מקוון לפני שאפשר לפתוח אותו במצב לא מקוון.',
   couldNotOpenTitle: 'לא ניתן לפתוח את {name}',
+  browserCannotOpenTitle: 'לא ניתן לפתוח את {name} בדפדפן זה',
   tryAgain: 'ניסיון חוזר',
   copyErrorDetails: 'העתקת פרטי השגיאה',
   errorReportWhere: 'שליחת הפרטים שהועתקו אל',

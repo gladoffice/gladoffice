@@ -4,6 +4,7 @@
 import {
   platform,
   copyOfficeFile,
+  isBrowserLimit,
   isPlatformCancellation,
   SavePersistenceError,
   type DesignBlank,
@@ -156,6 +157,8 @@ export class Tab {
   failure = $state<string | true | undefined>()
   /** the stack of the error behind `failure`, for Copy error details (docs/spec/quality.md) */
   failureStack?: string | undefined
+  /** the failure is a known browser limit: no Try again or bug report (shell.md, Opening) */
+  failureLimit = $state(false)
   /** Mount identity is never saved or restored with a tab. */
   agentSessionId = crypto.randomUUID()
   agentSession = $state<AgentSession | undefined>()
@@ -1054,6 +1057,7 @@ function armLoading(tab: Tab): void {
   tab.loadingTimer = window.setTimeout(() => {
     if (tab.closed) return
     tab.failure = true
+    tab.failureLimit = false
     tab.failureStack = undefined
   }, 15_000)
 }
@@ -1183,6 +1187,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       // Code that did not arrive gets the panel's own connection text, not the browser's.
       tab.failure = isStaleChunkError(data.message) ? true : data.message
       tab.failureStack = data.stack
+      tab.failureLimit = data.limit === true
       tab.mounted = false
       clearTimeout(tab.autosaveTimer)
     }
@@ -1412,7 +1417,8 @@ export async function mountInPage(
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
       onPlaying: (playing) => receiveMounted({ type: 'playing', playing }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
-      onOpenFailed: (message) => receiveMounted({ type: 'failed', message }),
+      onOpenFailed: (message, limit) =>
+        receiveMounted({ type: 'failed', message, ...(limit ? { limit } : {}) }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       request: (command) => receiveMounted({ type: 'command', command }),
       // a derived or example document opens in its own tab, as from an island
@@ -1440,7 +1446,12 @@ export async function mountInPage(
   } catch (error) {
     if (isStaleChunkError(error)) receiveMounted({ type: 'stale-build' })
     const { stack } = errorDetails(error)
-    receiveMounted({ type: 'failed', message: messageForError(error), ...(stack ? { stack } : {}) })
+    receiveMounted({
+      type: 'failed',
+      message: messageForError(error),
+      ...(stack ? { stack } : {}),
+      ...(isBrowserLimit(error) ? { limit: true } : {}),
+    })
   }
 }
 

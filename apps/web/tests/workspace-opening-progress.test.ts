@@ -185,6 +185,26 @@ it('a late mounted report never clears an editor failure message', async () => {
   expect(tab.mounted).toBe(false)
 })
 
+it("a page editor's browser limit reaches the panel as a limit", async () => {
+  const { BrowserLimitError } = await import('@gladoffice/platform')
+  const tab = workspace.createTab('picture', { ...file, name: 'shelf.heic' })
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => {
+      throw new BrowserLimitError('This browser cannot open HEIC images.')
+    },
+  }))
+  expect(tab.failure).toBe('This browser cannot open HEIC images.')
+  expect(tab.failureLimit).toBe(true)
+  // an editor's own failure stays a fault, with Try again and the report
+  const other = workspace.createTab('docs', file)
+  await workspace.mountInPage(other, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => {
+      throw new Error('broken')
+    },
+  }))
+  expect(other.failureLimit).toBe(false)
+})
+
 /** The next tab's download, reported and finished by the test. */
 function controlledDownload() {
   let report!: (share: number) => void

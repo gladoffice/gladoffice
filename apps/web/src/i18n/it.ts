@@ -178,6 +178,7 @@ export default {
   editorLoadFailed:
     'Impossibile caricare l’editor. Controlla la connessione e riprova. Un editor deve essere caricato una volta online prima di poter essere aperto offline.',
   couldNotOpenTitle: 'Impossibile aprire {name}',
+  browserCannotOpenTitle: 'Questo browser non può aprire {name}',
   tryAgain: 'Riprova',
   copyErrorDetails: 'Copia dettagli dell’errore',
   errorReportWhere: 'Invia i dettagli copiati a',

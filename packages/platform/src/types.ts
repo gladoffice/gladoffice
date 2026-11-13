@@ -137,7 +137,8 @@ export interface EditorContext {
    * open: the shell shows the tab's failure panel with this message, already in the
    * user's language. The editor has released itself and saves nothing.
    */
-  onOpenFailed?(message: string): void
+  /** `limit`: a known browser limit, not a fault (`BrowserLimitError`; shell.md, Opening) */
+  onOpenFailed?(message: string, limit?: boolean): void
 }
 
 /** A `.pptx` import's findings (codes from docs/spec/pptx-mapping.md). */

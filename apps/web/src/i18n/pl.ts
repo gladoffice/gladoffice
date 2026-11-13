@@ -178,6 +178,7 @@ export default {
   editorLoadFailed:
     'Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie. Edytor musi zostać raz wczytany online, zanim będzie można go otworzyć offline.',
   couldNotOpenTitle: 'Nie można otworzyć: {name}',
+  browserCannotOpenTitle: 'Ta przeglądarka nie może otworzyć: {name}',
   tryAgain: 'Spróbuj ponownie',
   copyErrorDetails: 'Kopiuj szczegóły błędu',
   errorReportWhere: 'Wyślij skopiowane szczegóły do',

@@ -181,6 +181,7 @@ export default {
   editorLoadFailed:
     'Der Editor konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ein Editor muss einmal online geladen worden sein, bevor er offline geöffnet werden kann.',
   couldNotOpenTitle: '{name} konnte nicht geöffnet werden',
+  browserCannotOpenTitle: '{name} lässt sich in diesem Browser nicht öffnen',
   tryAgain: 'Erneut versuchen',
   copyErrorDetails: 'Fehlerdetails kopieren',
   errorReportWhere: 'Kopierte Details senden an',

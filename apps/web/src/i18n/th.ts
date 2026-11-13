@@ -176,6 +176,7 @@ export default {
   editorLoadFailed:
     'โหลดตัวแก้ไขไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง ต้องโหลดตัวแก้ไขขณะออนไลน์อย่างน้อยหนึ่งครั้งก่อนจึงจะเปิดแบบออฟไลน์ได้',
   couldNotOpenTitle: 'เปิด {name} ไม่ได้',
+  browserCannotOpenTitle: 'เบราว์เซอร์นี้เปิด {name} ไม่ได้',
   tryAgain: 'ลองอีกครั้ง',
   copyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
   errorReportWhere: 'ส่งรายละเอียดที่คัดลอกไปที่',

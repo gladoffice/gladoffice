@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
+  browserCannotOpenTitle: 'Pelayar ini tidak dapat membuka {name}',
   tryAgain: 'Cuba lagi',
   copyErrorDetails: 'Salin butiran ralat',
   errorReportWhere: 'Hantar butiran yang disalin ke',

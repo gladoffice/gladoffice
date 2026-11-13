@@ -177,6 +177,7 @@ export default {
   editorLoadFailed:
     'Không tải được trình chỉnh sửa. Hãy kiểm tra kết nối và thử lại. Trình chỉnh sửa cần được tải trực tuyến một lần trước khi có thể mở ngoại tuyến.',
   couldNotOpenTitle: 'Không mở được {name}',
+  browserCannotOpenTitle: 'Trình duyệt này không mở được {name}',
   tryAgain: 'Thử lại',
   copyErrorDetails: 'Sao chép chi tiết lỗi',
   errorReportWhere: 'Gửi chi tiết đã sao chép đến',

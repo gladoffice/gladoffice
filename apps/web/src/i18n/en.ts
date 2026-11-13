@@ -192,6 +192,7 @@ export const en = {
   editorLoadFailed:
     'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',
   couldNotOpenTitle: 'Could not open {name}',
+  browserCannotOpenTitle: 'This browser can’t open {name}',
   tryAgain: 'Try again',
   copyErrorDetails: 'Copy error details',
   errorReportWhere: 'Send the copied details to',
