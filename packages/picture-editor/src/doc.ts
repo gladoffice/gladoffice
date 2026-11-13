@@ -313,9 +313,17 @@ export class PictureDoc {
    * A new picture size as one step named `label` (Crop): `pixels` holds every layer's new
    * pixels, bottom first, each `width` × `height` (a group's or adjustment layer's entry is
    * not used), or is a function that makes the new pixels of every layer and every mask.
-   * The selection is dropped; undo brings back the size and every layer's pixels.
+   * The selection is dropped, or with `selection` given becomes it (one of the new size, or
+   * null: Rotate and flip, Fit canvas) and comes back on undo; undo brings back the size and
+   * every layer's pixels.
    */
-  resize(width: number, height: number, pixels: readonly Pixels[] | ((p: Pixels) => Pixels), label: Key): void {
+  resize(
+    width: number,
+    height: number,
+    pixels: readonly Pixels[] | ((p: Pixels) => Pixels),
+    label: Key,
+    selection?: Uint8Array | null,
+  ): void {
     // every buffer of the picture's size: the pixel layers and the masks
     const layers = this.layers.flatMap((l) => [...(l.kind ? [] : [l]), ...(l.mask ? [l.mask] : [])])
     let next: Pixels[]
@@ -327,17 +335,18 @@ export class PictureDoc {
     }
     if (next.some((p) => p.width !== width || p.height !== height))
       throw new Error('resize needs one picture of the new size for every layer')
-    const before = { width: this.width, height: this.height, pixels: layers.map((l) => l.pixels) }
-    const set = (w: number, h: number, list: readonly Pixels[]) => {
+    if (selection && selection.length !== width * height) throw new Error('the selection must be of the new size')
+    const before = { width: this.width, height: this.height, pixels: layers.map((l) => l.pixels), selection: this.selection }
+    const set = (w: number, h: number, list: readonly Pixels[], mask: Uint8Array | null) => {
       this.width = w
       this.height = h
       layers.forEach((layer, i) => (layer.pixels = list[i]!))
-      this.selection = null
+      this.selection = mask
     }
     this.structural(
       label,
-      () => set(width, height, next),
-      () => set(before.width, before.height, before.pixels),
+      () => set(width, height, next, selection ?? null),
+      () => set(before.width, before.height, before.pixels, selection !== undefined ? before.selection : null),
       [...before.pixels, ...next].reduce((sum, p) => sum + p.data.byteLength, 0),
     )
   }

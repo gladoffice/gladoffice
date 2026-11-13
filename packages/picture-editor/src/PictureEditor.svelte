@@ -35,6 +35,7 @@
   import { Smoother, Stroke } from './paint'
   import { BLEND_MODES, blank, fitInto, type BlendMode, type Pixels } from './pixels'
   import type { TextBox } from './text/commit'
+  import type { Turn } from './size/turn'
   import {
     bounds,
     clearSelected,
@@ -195,7 +196,7 @@
       composite.height = doc.height
       if (vw && vh) view = fit(doc.width, doc.height, vw, vh)
       rebuildAnts()
-    }
+    } else if (doc.selection !== antsOf) rebuildAnts() // a step that turned the selection, or its undo
     recomposite()
     onChange()
   }
@@ -221,9 +222,12 @@
 
   // ---- drawing ----
   let ants: Path2D | null = null
+  /** the selection `ants` outlines */
+  let antsOf: Uint8Array | null = null
   let antsOffset = 0
   function rebuildAnts() {
     selectionVersion++
+    antsOf = doc.selection
     if (!doc.selection) return void (ants = null)
     const path = new Path2D()
     for (const line of outlinePaths(doc.selection, doc.width, doc.height)) {
@@ -1104,6 +1108,32 @@
     doc.redo()
   }
 
+  /** Rotate and flip the image (Image menu): what is under way is applied first, as Enter would */
+  async function turnImage(turn: Turn) {
+    if (text) await commitText()
+    finishPending()
+    busy = true
+    try {
+      await nextPaint()
+      ;(await import('./size/turn')).turnImage(doc, turn)
+    } finally {
+      busy = false
+    }
+  }
+
+  /** Fit canvas to content (Image menu), after what is under way is applied */
+  async function fitCanvas() {
+    if (text) await commitText()
+    finishPending()
+    busy = true
+    try {
+      await nextPaint()
+      ;(await import('./size/fit')).fitCanvas(doc)
+    } finally {
+      busy = false
+    }
+  }
+
   /** the cut-out dialog on the active layer; the notice shows (painted) while the layer is
    * prepared and while the result is applied, the dialog its own progress in between */
   async function removeBackground() {
@@ -1949,6 +1979,12 @@
         )}
       {/each}
       {#if menu.id === 'image'}
+        {@render row(t('rotateLeft'), '', () => void turnImage('left'), busy, 'data-pe-rotate-left')}
+        {@render row(t('rotateRight'), '', () => void turnImage('right'), busy, 'data-pe-rotate-right')}
+        {@render row(t('rotate180'), '', () => void turnImage('half'), busy, 'data-pe-rotate-180')}
+        {@render row(t('flipH'), '', () => void turnImage('flipH'), busy, 'data-pe-flip-image-h')}
+        {@render row(t('flipV'), '', () => void turnImage('flipV'), busy, 'data-pe-flip-image-v')}
+        {@render row(t('fitCanvas'), '', () => void fitCanvas(), busy, 'data-pe-fit-canvas')}
         {@render row(`${t('removeBackground')}…`, '', () => void removeBackground(), busy, 'data-pe-remove-background')}
       {/if}
       {#if menu.id === 'adjustment'}
