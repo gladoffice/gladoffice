@@ -428,6 +428,26 @@ describe('leaving crop', () => {
   })
 })
 
+describe('handle hit areas', () => {
+  it('crop handles answer within 12 px, and within 22 px on a touch screen', () => {
+    const grabbed = (offset: number) => {
+      const tool = crop(context(new PictureDoc(100, 80, ramp(100, 80)))) as CropHandler
+      tool.activate!()
+      // a drag that starts `offset` px left of the bottom-right handle
+      drag(tool, [100 - offset, 80], [70, 60])
+      return tool.state.frame[2] !== 100 || tool.state.frame[0] !== 0
+    }
+    expect(grabbed(11)).toBe(true)
+    expect(grabbed(14)).toBe(false)
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }))
+    try {
+      expect(grabbed(21)).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
 describe('marching ants', () => {
   it('the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge', () => {
     // a staircase triangle: every row one pixel longer than the one above

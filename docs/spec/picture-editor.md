@@ -842,7 +842,15 @@ in a one-row bar above the canvas (ending in the Select and Image menus), the la
 under them the history on the inline-end side, the canvas on a checkerboard, the status
 bar below. The notice line over the canvas is a standing `role="status"` live region,
 hidden while empty (shell.md, a live region that exists before its first message). Buttons,
-flyout rows and menu rows show a pointer cursor. Colours from the
+flyout rows and menu rows show a pointer cursor, and so does a check box's label.
+**Hit sizes** (usability review, 2026-11-13): on a desktop nothing is under 24 px (buttons,
+selects and number fields 28 px, sliders and colour swatches 24 px, the flyout arrow
+16 px with its 5 px glyph, Swap and Default colours 20 px, a check box's row 28 px, the
+Levels markers strip 20 px); a frame's handles (crop, Move) take the pointer within 12 px.
+On a touch screen (`pointer: coarse`) buttons, menu rows, selects, number fields and
+sliders are 44 px, the options bar grows to fit, and the handles take a finger within
+22 px; on a frame smaller than three times that on screen, within a third of its shorter
+side, so it can still be dragged from inside. Colours from the
 theme tokens only; the picture itself never uses chrome tokens. The modal's head has
 the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quick access.
 Strings live in the package's own dictionaries (21 languages, English source,
@@ -992,6 +1000,8 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the menus and a pending Apply stay in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
 - `a second finger cancels the stroke under way and pinches to zoom` (`tests/paint-tools.test.ts`)
 - `the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge` (`tests/select-tools.test.ts`)
+- `every control of the editor is at least 24 px on a desktop`, `on a touch screen the buttons, rows and fields are 44 px` (`tests/hit-sizes.test.ts`)
+- `crop handles answer within 12 px, and within 22 px on a touch screen` (`tests/select-tools.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)

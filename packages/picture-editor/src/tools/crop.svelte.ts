@@ -6,6 +6,7 @@
 // (`doc.resize`); Escape or Cancel puts the frame back on the whole picture. Choosing another
 // tool after the user changed the frame asks "Apply the crop?" first (`canLeave`).
 import { bounds } from '../selection'
+import { handleReach } from '../view'
 import type { ToolContext, ToolFactory, ToolHandler, ToolPointer } from './context'
 import ApplyCrop from './select/ApplyCrop.svelte'
 import CropOptions from './select/CropOptions.svelte'
@@ -100,11 +101,11 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     if (state.size[0] !== doc.width || state.size[1] !== doc.height) reset()
   }
 
-  /** the handle under a picture point (8 screen px), -2 inside the frame, -1 outside */
+  /** the handle under a picture point (within `handleReach`), -2 inside the frame, -1 outside */
   function hit(x: number, y: number): number {
     const [x0, y0, x1, y1] = state.frame
     let best = -1
-    let distance = 8
+    let distance = handleReach(Math.min(x1 - x0, y1 - y0) * ctx.view.zoom)
     HANDLES.forEach(([hx, hy], i) => {
       const d = Math.hypot(x - [x0, (x0 + x1) / 2, x1][hx + 1]!, y - [y0, (y0 + y1) / 2, y1][hy + 1]!) * ctx.view.zoom
       if (d <= distance) [best, distance] = [i, d]

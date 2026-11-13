@@ -77,7 +77,7 @@
     type Point,
     type Quad,
   } from './transform'
-  import { fit, pinch, step, toPicture, zoomAbout, type Fingers, type View } from './view'
+  import { fit, handleReach, pinch, step, toPicture, zoomAbout, type Fingers, type View } from './view'
 
   /**
    * The picture editor (docs/spec/picture-editor.md): a grouped tool rail with the colours,
@@ -694,13 +694,21 @@
     if (tool === 'move') {
       if (!moving) startTransform()
       if (!moving) return
-      const corner = moving.quad.findIndex(
-        ([qx, qy]) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < 10,
-      )
-      const near = ([qx, qy]: Point) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < 10
-      const edge = corner < 0 ? edgeHandles(moving.quad).findIndex(near) : -1
+      const { corner, edge } = moveHit(px, py)
       grab = { corner, edge, from: [px, py], quad: moving.quad.map((c) => [...c]) as Quad, shift: e.shiftKey }
     }
+  }
+
+  /** the Move frame's corner or edge handle near a picture point (within `handleReach`), -1 for none */
+  function moveHit(px: number, py: number): { corner: number; edge: number } {
+    if (!moving) return { corner: -1, edge: -1 }
+    const xs = moving.quad.map(([x]) => x)
+    const ys = moving.quad.map(([, y]) => y)
+    const side = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * view.zoom
+    const reach = handleReach(side)
+    const near = ([qx, qy]: Point) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < reach
+    const corner = moving.quad.findIndex(near)
+    return { corner, edge: corner < 0 ? edgeHandles(moving.quad).findIndex(near) : -1 }
   }
 
   function insideSelection(px: number, py: number) {
@@ -2003,11 +2011,25 @@
     gap: 6px;
     white-space: nowrap;
   }
+  /* hit sizes (usability review, 2026-11-13): a check box's whole row takes the click, selects
+     and number fields as high as the buttons, sliders 24 px */
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label:has(input[type='checkbox'])) {
+    min-height: 28px;
+    cursor: pointer;
+  }
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) select) {
+    box-sizing: border-box;
+    height: 28px;
+    cursor: pointer;
+  }
   .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
     width: 96px;
+    height: 24px;
   }
   .pe-root :global(.pe-number) {
+    box-sizing: border-box;
     width: 4.5em;
+    height: 28px;
   }
   .pe-root :global(.pe-num) {
     min-width: 2.5em;
@@ -2095,8 +2117,8 @@
     inset-inline-end: 0;
     bottom: 0;
     min-width: 0;
-    width: 12px;
-    height: 12px;
+    width: 16px;
+    height: 16px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -2116,18 +2138,18 @@
     background: none;
     color: var(--color-text-primary);
   }
-  /* foreground over background, swap and reset */
+  /* foreground over background, and under them reset and swap */
   .pe-colors {
     position: relative;
     flex: none;
     width: 36px;
-    height: 44px;
+    height: 58px;
     margin-top: 8px;
   }
   .pe-swatch {
     position: absolute;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     border: 1px solid var(--border-strong);
     border-radius: 3px;
     cursor: pointer;
@@ -2141,27 +2163,26 @@
     cursor: pointer;
   }
   .pe-swatch-fg {
-    top: 4px;
-    inset-inline-start: 2px;
+    top: 0;
+    inset-inline-start: 0;
   }
   .pe-swatch-bg {
-    top: 16px;
-    inset-inline-start: 14px;
+    top: 12px;
+    inset-inline-start: 12px;
   }
   .pe-rail .pe-swap,
   .pe-rail .pe-reset {
     position: absolute;
+    bottom: 0;
     min-width: 0;
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
     padding: 0;
   }
   .pe-rail .pe-swap {
-    top: 0;
     inset-inline-end: 0;
   }
   .pe-rail .pe-reset {
-    bottom: 0;
     inset-inline-start: 0;
   }
   .pe-popup {
@@ -2312,6 +2333,38 @@
   @media (max-width: 640px) {
     .pe-layers {
       display: none;
+    }
+  }
+  /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */
+  @media (pointer: coarse) {
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+      min-width: 44px;
+      height: 44px;
+    }
+    .pe-rail .pe-group > button:first-child {
+      width: 44px;
+      height: 44px;
+    }
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) select) {
+      height: 44px;
+    }
+    .pe-root :global(.pe-number) {
+      height: 44px;
+    }
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
+      height: 44px;
+    }
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label:has(input[type='checkbox'])) {
+      min-height: 44px;
+    }
+    .pe-popup button {
+      height: 44px;
+    }
+    .pe-options {
+      height: 56px;
+    }
+    .pe-colors {
+      width: 44px;
     }
   }
 </style>

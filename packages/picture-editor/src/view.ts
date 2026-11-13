@@ -39,6 +39,16 @@ export function pinch(start: View, from: Fingers, to: Fingers): View {
   return { ...v, x: v.x + to.x - from.x, y: v.y + to.y - from.y }
 }
 
+/**
+ * how near (screen px) a pointer must come to a frame's handle to take it: 12, or 22 on a
+ * touch screen (`pointer: coarse`), so a finger finds it (usability review, 2026-11-13); at
+ * most a third of the frame's shorter side on screen (`side`), so a small frame can still
+ * be dragged from inside
+ */
+export function handleReach(side = Infinity): number {
+  return Math.min(side / 3, globalThis.matchMedia?.('(pointer: coarse)').matches ? 22 : 12)
+}
+
 /** the picture point under a viewport point */
 export function toPicture(view: View, px: number, py: number): [number, number] {
   return [(px - view.x) / view.zoom, (py - view.y) / view.zoom]
