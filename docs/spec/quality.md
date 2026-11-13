@@ -1028,10 +1028,14 @@ reduced motion` (`packages/ui/tests/scroll-into-view.test.ts`).
   `@supports (top: anchor(bottom))`. Outside it they stay `position: fixed`, and the ribbon
   layout places every open menu (`data-rb-panel`) under its trigger and inside the window by
   script (`positionPanels`, `apps/docs/src/web-svelte/ribbon-layout.svelte.ts`), as it does
-  in a folded group; the colour palette is such a panel itself. Acceptance: `the Docs ribbon
+  in a folded group; the colour palette is such a panel itself. A panel's trigger is the first
+  button or input beside it and never one inside it, so a palette in a Page or Table menu's
+  `display: contents` panel opens under that menu's trigger. Acceptance: `the Docs ribbon
 menus use anchor positioning only inside @supports and stay fixed outside it`, `the ribbon
 colour palette is itself a ribbon panel, so the ribbon layout places it`
-  (`apps/docs/tests/ribbon-anchor-css.test.ts`), `Docs ribbon menus open under their
+  (`apps/docs/tests/ribbon-anchor-css.test.ts`), `a palette in a Page ribbon menu anchors to
+the menu's trigger button`, `a palette in a Table ribbon menu anchors to the menu's trigger
+button` (`apps/docs/tests/ribbon-palette-anchor.test.ts`), `Docs ribbon menus open under their
 trigger without anchor positioning` (`e2e/web/docs-ribbon-menus.spec.ts`).
 - **Long tasks yield** between chunks (a page, a batch of rows, a frame) with `yieldToMain`
   (`@gladoffice/platform/yield-to-main`): `scheduler.yield()` where the browser has it, else
