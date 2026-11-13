@@ -2,7 +2,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { closeActive, editor, fallbackFileApis, dropFile, repoRoot } from './helpers'
+import { closeActive, dropFile, editor, fallbackFileApis, feature3d, repoRoot } from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
 
 test.beforeEach(async ({ page }) => {
@@ -17,11 +17,14 @@ test('each create card names its file types in two bubbles, and the template edi
     page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
   const bubble = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
     slot(id).locator(`.card-formats[data-formats="${which}"]`)
-  // every editor card; Other viewers has no bubbles
-  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(13)
+  // every editor card; Other viewers has no bubbles; no 3D card with 3D off (scene3d.md)
+  const cards3d = feature3d ? 1 : 0
+  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(
+    12 + cards3d,
+  )
   await expect(slot('viewers').locator('.card-formats')).toHaveCount(0)
   // Picture and Audio export nothing they do not open: only the start bubble
-  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(11)
+  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(10 + cards3d)
   for (const id of ['picture', 'audio']) await expect(bubble(id, 'exportsOnly')).toHaveCount(0)
   await expect(bubble('svg', 'opensAndSaves')).toHaveAttribute('aria-label', /\.svg/)
   await expect(bubble('svg', 'exportsOnly')).toHaveAttribute(
@@ -33,7 +36,12 @@ test('each create card names its file types in two bubbles, and the template edi
     'aria-label',
     /\.mp4 \.webm \.gif \.html/,
   )
-  await expect(bubble('scene3d', 'exportsOnly')).toHaveAttribute('aria-label', /\.obj \.stl \.png/)
+  if (feature3d)
+    await expect(bubble('scene3d', 'exportsOnly')).toHaveAttribute(
+      'aria-label',
+      /\.obj \.stl \.png/,
+    )
+  else await expect(slot('scene3d')).toHaveCount(0)
   expect(
     await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
   ).toBe('pointer')
@@ -42,11 +50,11 @@ test('each create card names its file types in two bubbles, and the template edi
       /^[\d,]+ templates$/,
     )
   // the SVG and 3D cards count their samples (svg-editor.md, Samples; scene3d.md)
-  for (const id of ['svg', 'scene3d'])
+  for (const id of feature3d ? ['svg', 'scene3d'] : ['svg'])
     await expect(slot(id).locator('.card-templates')).toHaveCount(1)
   await expect(
     page.locator('.create-slot:not(:has(.create-card.music)) .card-templates'),
-  ).toHaveCount(6)
+  ).toHaveCount(5 + cards3d)
 })
 
 /** Layout problems of every Home format bubble (docs/spec/shell.md, Format bubbles). */

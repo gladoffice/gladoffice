@@ -26,6 +26,14 @@ const f = vi.hoisted(() => ({
   askClose: vi.fn(async (): Promise<string> => 'discard'),
   askConfirm: vi.fn(async () => false),
   notify: vi.fn(),
+  // the 3D switch, read when a link opens (scene3d.md, Feature switch); on unless a test
+  // turns it off
+  feature3d: true,
+}))
+vi.mock('@gladoffice/platform/features', () => ({
+  get FEATURE_3D() {
+    return f.feature3d
+  },
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
@@ -251,6 +259,28 @@ it('a linked 3D model opens in the 3D editor, not the viewer, and its notices na
   editor.context.onDirty(true)
   expect(await workspace.saveTab(tab)).toBe(false)
   expect(f.notify.mock.calls.some((c) => noticeText(c).startsWith('linkedModelGone'))).toBe(true)
+})
+
+it('with 3D off a linked 3D model opens no tab (scene3d.md, Feature switch)', async () => {
+  const host = workspace.createTab('design', { ...docx, id: 'poster', name: 'Poster.glad' })
+  const { context } = await mount(host, () => docx)
+  f.feature3d = false
+  try {
+    context.openLinked!(
+      {
+        id: 'model-copy',
+        name: 'Teapot.glb',
+        bytes: new Uint8Array([1]),
+        mimeType: 'model/gltf-binary',
+        lastModified: 3,
+      },
+      { label: 'Teapot.glb', save: async () => 'saved' },
+    )
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(workspace.workspace.tabs).toHaveLength(1)
+  } finally {
+    f.feature3d = true
+  }
 })
 
 it("a linked Audio tab's notices name the sound", async () => {

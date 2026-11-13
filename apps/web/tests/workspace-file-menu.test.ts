@@ -27,6 +27,8 @@ const f = vi.hoisted(() => ({
   askClose: vi.fn(async (): Promise<string> => 'discard'),
   notify: vi.fn(),
 }))
+// with 3D on, as the 3D tab's File menu needs it (scene3d.md, Feature switch)
+vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
   platform: { settings: f.settings, autosave: f.autosave, files: f.files },

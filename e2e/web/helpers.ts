@@ -39,6 +39,14 @@ const pageKinds: Kind[] = [
 ] as PageKind[]
 export const repoRoot = resolve(__dirname, '../..')
 
+/**
+ * Whether the build under test has the 3D editor (docs/spec/architecture.md, Feature
+ * switches): set GLADOFFICE_FEATURE_3D=on for the test run as for the build. Specs that make
+ * or edit 3D content start with `test.skip(!feature3d, feature3dOff)`.
+ */
+export const feature3d = process.env.GLADOFFICE_FEATURE_3D === 'on'
+export const feature3dOff = '3D is off (FEATURE_3D)'
+
 /** Firefox exposes native clipboard reads through its testing preference. */
 export const clipboardTestOptions = {
   launchOptions: { firefoxUserPrefs: { 'dom.events.testing.asyncClipboard': true } },
