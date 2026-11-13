@@ -8,6 +8,7 @@ import { isEastAsianFontName } from '../font-list'
 import { t } from '../i18n/locale'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
+import { headingStyleIdFor } from './heading-style'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
 import { linkRangeAt, safeLinkHref } from '../editor/link-actions'
@@ -782,8 +783,10 @@ function runSetHeadingLevel(op: Op, env: RunEnv): OpResult {
     if (level === 0 && b.node.type.name === 'docParagraph') continue
     if (level > 0 && isHeading && Number(b.node.attrs.level) === level) continue
     const type = level === 0 ? schema.nodes.docParagraph : schema.nodes.docHeading
-    // styleId is tied to the old block role; generate.ts picks heading styles by level
-    const attrs: Record<string, unknown> = { ...b.node.attrs, styleId: null }
+    // styleId is tied to the old block role: a heading takes the document's style for
+    // its new level (the one the save writes), a body paragraph none
+    const styleId = level > 0 ? headingStyleIdFor(env.editor, level) : null
+    const attrs: Record<string, unknown> = { ...b.node.attrs, styleId }
     if (level > 0) attrs.level = level
     tr.setNodeMarkup(b.pos, type, changedAttrs(ctx, attrs))
     changed++

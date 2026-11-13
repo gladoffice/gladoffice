@@ -15,6 +15,7 @@ import { pmTableToModel, tableModelToPmNode, type PmMark, type PmNode } from '..
 import { equationBlockJson, inlineEquationNodeJson } from '../editor/equation'
 import { safeLinkHref } from '../editor/link-actions'
 import { inheritFrom, inheritTableFormatting, sameBlockRole } from './inherit-formatting'
+import { withHeadingStyles } from './heading-style'
 import { TRACK_IGNORE, type RevisionRange } from '../editor/revisions'
 import { countWords } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
@@ -1274,7 +1275,10 @@ export function replaceBlockRange(
   if (parsed.length === 0) return false
   // a tracked rewrite keeps the old blocks (struck through) next to the new
   // ones, so the anchors stay with the old blocks until the user accepts
-  const nodes = inheritBlockFormatting(editor, startIndex, endIndex, parsed, !track)
+  const nodes = withHeadingStyles(
+    editor,
+    inheritBlockFormatting(editor, startIndex, endIndex, parsed, !track),
+  )
   const { from, to } = blockRangePositions(editor, startIndex, endIndex)
   const pmNodes = nodes.map((n) => editor.schema.nodeFromJSON(n))
 
@@ -1387,7 +1391,7 @@ export function insertBlocksAfter(
 ): boolean {
   if (nodes.length === 0) return false
   const { to } = blockRangePositions(editor, index, index)
-  const pmNodes = nodes.map((n) =>
+  const pmNodes = withHeadingStyles(editor, nodes).map((n) =>
     editor.schema.nodeFromJSON(track ? { ...n, attrs: { ...n.attrs, aiChanged: false } } : n),
   )
   const tr = editor.state.tr.insert(to, pmNodes)
