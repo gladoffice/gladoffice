@@ -368,4 +368,7 @@ export default {
   batchUnreadable: 'इस फ़ाइल को इमेज के रूप में पढ़ा नहीं जा सकता।',
   batchCanceled: 'रद्द किया गया',
   batchFailed: 'इमेज निर्यात नहीं की जा सकीं: {error}',
+  discardTitle: 'अपने बदलाव छोड़ें?',
+  discardChanges: 'बदलाव छोड़ें',
+  keepEditing: 'संपादन जारी रखें',
 } satisfies Record<keyof typeof en, string>

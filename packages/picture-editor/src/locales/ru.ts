@@ -369,4 +369,7 @@ export default {
   batchUnreadable: 'Этот файл нельзя прочитать как изображение.',
   batchCanceled: 'Отменено',
   batchFailed: 'Не удалось экспортировать изображения: {error}',
+  discardTitle: 'Отменить изменения?',
+  discardChanges: 'Отменить изменения',
+  keepEditing: 'Продолжить редактирование',
 } satisfies Record<keyof typeof en, string>

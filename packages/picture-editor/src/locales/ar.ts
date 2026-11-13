@@ -366,4 +366,7 @@ export default {
   batchUnreadable: 'لا يمكن قراءة هذا الملف كصورة.',
   batchCanceled: 'تم الإلغاء',
   batchFailed: 'تعذّر تصدير الصور: {error}',
+  discardTitle: 'هل تريد تجاهل التغييرات؟',
+  discardChanges: 'تجاهل التغييرات',
+  keepEditing: 'متابعة التحرير',
 } satisfies Record<keyof typeof en, string>

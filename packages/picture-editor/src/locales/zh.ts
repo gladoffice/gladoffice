@@ -365,4 +365,7 @@ export default {
   batchUnreadable: '无法将此文件作为图片读取。',
   batchCanceled: '已取消',
   batchFailed: '无法导出图片：{error}',
+  discardTitle: '放弃更改吗？',
+  discardChanges: '放弃更改',
+  keepEditing: '继续编辑',
 } satisfies Record<keyof typeof en, string>

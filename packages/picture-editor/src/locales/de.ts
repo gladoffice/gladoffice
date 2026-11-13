@@ -371,4 +371,7 @@ export default {
   batchUnreadable: 'Diese Datei kann nicht als Bild gelesen werden.',
   batchCanceled: 'Abgebrochen',
   batchFailed: 'Die Bilder konnten nicht exportiert werden: {error}',
+  discardTitle: 'Änderungen verwerfen?',
+  discardChanges: 'Änderungen verwerfen',
+  keepEditing: 'Weiter bearbeiten',
 } satisfies Record<keyof typeof en, string>

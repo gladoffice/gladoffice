@@ -365,4 +365,7 @@ export default {
   batchUnreadable: 'ไม่สามารถอ่านไฟล์นี้เป็นรูปภาพได้',
   batchCanceled: 'ยกเลิกแล้ว',
   batchFailed: 'ส่งออกรูปภาพไม่ได้: {error}',
+  discardTitle: 'ละทิ้งการเปลี่ยนแปลงหรือไม่?',
+  discardChanges: 'ละทิ้งการเปลี่ยนแปลง',
+  keepEditing: 'แก้ไขต่อ',
 } satisfies Record<keyof typeof en, string>

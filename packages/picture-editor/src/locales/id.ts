@@ -367,4 +367,7 @@ export default {
   batchUnreadable: 'File ini tidak dapat dibaca sebagai gambar.',
   batchCanceled: 'Dibatalkan',
   batchFailed: 'Gambar tidak dapat diekspor: {error}',
+  discardTitle: 'Buang perubahan?',
+  discardChanges: 'Buang perubahan',
+  keepEditing: 'Lanjutkan mengedit',
 } satisfies Record<keyof typeof en, string>

@@ -366,4 +366,7 @@ export default {
   batchUnreadable: '이 파일은 이미지로 읽을 수 없습니다.',
   batchCanceled: '취소됨',
   batchFailed: '이미지를 내보내지 못했습니다: {error}',
+  discardTitle: '변경 내용을 버릴까요?',
+  discardChanges: '변경 내용 버리기',
+  keepEditing: '계속 편집',
 } satisfies Record<keyof typeof en, string>

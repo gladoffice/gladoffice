@@ -369,4 +369,7 @@ export default {
   batchUnreadable: 'Tego pliku nie można odczytać jako obrazu.',
   batchCanceled: 'Anulowano',
   batchFailed: 'Nie udało się wyeksportować obrazów: {error}',
+  discardTitle: 'Odrzucić zmiany?',
+  discardChanges: 'Odrzuć zmiany',
+  keepEditing: 'Kontynuuj edycję',
 } satisfies Record<keyof typeof en, string>
