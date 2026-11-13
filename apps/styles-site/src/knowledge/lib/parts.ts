@@ -94,12 +94,34 @@ export function conversionRow(
   page: PageEntry<'convert'>,
   lang: KnowledgeLang,
   current?: string,
+  /** false on a format page, whose diagram draws the icons already (Conversion diagrams) */
+  icons = true,
 ): string {
   const { from, to } = conversionFormats(page.key)
   const name = escapeHtml(conversionName(page.key, lang))
   const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
   const link = page.id === current ? `<b>${name}</b>` : `<a href="${href}">${name}</a>`
-  return `<li>${pair(from, to, 40)}<span class="what">${link}<span class="how">${escapeHtml(lineOf(page, lang))}</span></span></li>`
+  return `<li>${icons ? pair(from, to, 40) : ''}<span class="what">${link}<span class="how">${escapeHtml(lineOf(page, lang))}</span></span></li>`
+}
+
+/**
+ * Conversion pages as format icons that link to them (Conversion diagrams): each shows the
+ * format on the given side of the pair, and its name is the conversion's ("PNG to JPG").
+ */
+export function iconLinks(
+  pages: readonly PageEntry<'convert'>[],
+  side: 'from' | 'to',
+  lang: KnowledgeLang,
+): string {
+  return `<ul class="ilinks">${pages
+    .map((page) => {
+      const ext = conversionFormats(page.key)[side]
+      const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
+      const name = escapeHtml(conversionName(page.key, lang))
+      // the lists' own icon symbol (ki-fs-…), so a page draws each format once
+      return `<li><a href="${href}" aria-label="${name}">${formatIconUse({ ext, size: 32 })}.${escapeHtml(ext)}</a></li>`
+    })
+    .join('')}</ul>`
 }
 
 /**

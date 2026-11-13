@@ -327,6 +327,34 @@ page's `fan` formats first, then the formats that have a page, each group in fil
 order. The rest sit behind a last chip "+N more", a `<details>` that opens in place without
 script; a row of seven shows all seven.
 
+### Conversion diagrams
+
+Owner decision, 2026-11-13: conversions are also drawn, with the site's own format icons,
+arrows and dashed boxes per kind, in the kind colours and the theme tokens. Everything is
+generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
+`conversionsTo`); there is no hand list.
+
+- **The conversion map** on `/convert`, between the GladOffice intro and the lists: every
+  format that a conversion page starts or ends at, in one dashed box per kind (the icon
+  module's categories, in their order), each box tinted with its kind's colour. A format that
+  converts to something is a button (`aria-pressed`); choosing it (click, tap, Enter or Space)
+  highlights the formats it converts to, draws an arrow from it to each of them (an SVG over
+  the map), dims the rest, and turns each highlighted format into a link to that conversion's
+  page. Choosing it again or pressing Escape clears the choice. A polite live region says what
+  was chosen ("PNG converts to 8 formats: …") and when it is cleared. The map's script is
+  small, inline and on this page only; its data is a JSON block in the page. Without script
+  the map stays hidden and the page is the lists, which are always there, as before.
+- **A format page** draws its conversions without script: a dashed box of the formats that
+  convert to it on the left, the format's own icon in the middle, a dashed box of the formats
+  it converts to on the right, joined by a line with an arrowhead each way; each icon links to
+  its conversion page. A side with no conversions is left out. On narrow screens the three
+  parts stack, joined by downward arrows. The lists with each conversion's line follow it,
+  as text: the diagram has drawn the icons.
+- **A conversion page** shows the pair large under the h1, the source's icon, a thick arrow,
+  the result's icon (`role="img"`, named "HEIC to JPG"); the hero's right column is then the
+  "At a glance" box alone. Under the button a row "The same file can also become:" links to
+  the other conversions from the same source, as icons; it is left out when there are none.
+
 ### Icons
 
 `src/knowledge/lib/format-icon.ts` is the samples' `format-icon.mjs` as a build module (pure
@@ -460,6 +488,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `a format page's apps are the editors that open its extension`
 - `a format page lists the conversions that have a page`
 - `an app's Opens row shows six common formats and the rest behind +N more`
+- `the conversion map lists every format of every conversion page once, in its kind's box`
 - `every format with a page has an icon category`
 - `every glyph a page names is in the icon data`
 - `a conversion page names two formats and an app that exist`
@@ -484,6 +513,9 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `the Open button goes to the app's new link`
 - `a format page links to its apps and conversions`
 - `a conversion page shows steps, kept and changes`
+- `the conversion map highlights a format's targets as links and clears with Escape`
+- `without script the conversion map is hidden and the lists remain`
+- `a format page draws its conversions as linked icons`
 - `the knowledge pages follow the theme switch`
 - `no knowledge page scrolls sideways at 390 px`
 - `the language menu opens the same page in another language`

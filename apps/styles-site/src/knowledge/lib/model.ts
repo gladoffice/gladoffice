@@ -35,7 +35,10 @@ export function makeModel(content: Content, apps: Apps) {
     /** the format pages by category, in the icon module's category order */
     formatsByCategory: () =>
       Object.keys(CATEGORIES)
-        .map((category) => ({ category, pages: formats.filter((p) => categoryOf(p.key) === category) }))
+        .map((category) => ({
+          category,
+          pages: formats.filter((p) => categoryOf(p.key) === category),
+        }))
         .filter((g) => g.pages.length),
     /** the conversion pages by the source format's category */
     conversionsByCategory: () =>
@@ -45,6 +48,27 @@ export function makeModel(content: Content, apps: Apps) {
           pages: conversions.filter((p) => categoryOf(pair(p).from) === category),
         }))
         .filter((g) => g.pages.length),
+    /**
+     * The conversion map (Conversion diagrams): every format a conversion page starts or ends
+     * at, once, in its category's group (the icon module's order), each with the conversions
+     * that start at it.
+     */
+    conversionMap: () => {
+      const exts = [...new Set(conversions.flatMap((p) => [pair(p).from, pair(p).to]))].sort()
+      return Object.keys(CATEGORIES)
+        .map((category) => ({
+          category,
+          formats: exts
+            .filter((ext) => categoryOf(ext) === category)
+            .map((ext) => ({
+              ext,
+              targets: conversions
+                .filter((p) => pair(p).from === ext)
+                .map((p) => ({ to: pair(p).to, id: p.id })),
+            })),
+        }))
+        .filter((g) => g.formats.length)
+    },
     /** a card's one line: the page's description cut to its first sentence */
     lineOf: (page: PageEntry) => firstSentence(page.en.description),
   }
