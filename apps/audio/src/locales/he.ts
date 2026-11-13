@@ -75,6 +75,9 @@ export default {
   aiEdited: 'הצליל נערך (פעולות: {count})',
   aiEditRejected: 'עריכת הצליל נדחתה',
   saving: 'בשמירה…',
+  applyingEffect: 'Applying {effect}…',
+  decoding: 'Decoding…',
+  openCancelled: 'Opening {name} was cancelled.',
   transport: 'ניגון',
   microphoneBlocked:
     'הדפדפן חסם את המיקרופון. יש לאפשר אותו לאתר הזה בשורת הכתובת, ואז ללחוץ שוב על “הקלטה”.',

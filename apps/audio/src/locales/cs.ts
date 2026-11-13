@@ -75,6 +75,9 @@ export default {
   aiEdited: 'Zvuk byl upraven (operací: {count})',
   aiEditRejected: 'Úprava zvuku byla zamítnuta',
   saving: 'Ukládání…',
+  applyingEffect: 'Applying {effect}…',
+  decoding: 'Decoding…',
+  openCancelled: 'Opening {name} was cancelled.',
   transport: 'Přehrávání',
   microphoneBlocked:
     'Prohlížeč zablokoval mikrofon. Povolte ho pro tento web v adresním řádku a poté znovu stiskněte Nahrávat.',

@@ -75,6 +75,9 @@ export default {
   aiEdited: 'ध्वनि संपादित की गई (क्रियाएँ: {count})',
   aiEditRejected: 'ध्वनि संपादन अस्वीकृत',
   saving: 'सहेजा जा रहा है…',
+  applyingEffect: 'Applying {effect}…',
+  decoding: 'Decoding…',
+  openCancelled: 'Opening {name} was cancelled.',
   transport: 'प्लेबैक',
   microphoneBlocked:
     'ब्राउज़र ने माइक्रोफ़ोन को ब्लॉक कर दिया। एड्रेस बार में इस साइट के लिए उसे अनुमति दें, फिर दोबारा “रिकॉर्ड करें” दबाएँ।',

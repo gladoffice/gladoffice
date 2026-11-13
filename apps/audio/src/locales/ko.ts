@@ -75,6 +75,9 @@ export default {
   aiEdited: '오디오를 편집했습니다(작업 {count}개)',
   aiEditRejected: '오디오 편집이 거부되었습니다',
   saving: '저장하는 중…',
+  applyingEffect: 'Applying {effect}…',
+  decoding: 'Decoding…',
+  openCancelled: 'Opening {name} was cancelled.',
   transport: '재생',
   microphoneBlocked:
     '브라우저가 마이크를 차단했습니다. 주소 표시줄에서 이 사이트의 마이크를 허용한 다음 녹음을 다시 누르세요.',

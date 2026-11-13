@@ -36,8 +36,6 @@
 
   const c = $derived(controller)
   const t: AudioController['t'] = (key, params) => c.t(key, params)
-  const percent = (share: number) =>
-    new Intl.NumberFormat(c.lang, { style: 'percent', maximumFractionDigits: 0 }).format(share)
   let width = $state(0)
   let root: HTMLDivElement
   let ruler: HTMLCanvasElement
@@ -339,14 +337,13 @@
     <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>
     <!-- the live region is there before its first message (shell.md, Long actions) -->
     <span class="au-live" role="status"
-      >{#if c.saving}<span class="au-status"
-          >{t('saving')}{#if c.saving.progress !== undefined}{' '}{percent(
-              c.saving.progress,
-            )}{/if}</span
-        >{:else if c.busy}<span class="au-status">{t('working')}</span>{/if}</span
+      >{#if c.task}<span class="au-status">{c.taskText}</span>{:else if c.busy}<span
+          class="au-status">{t('working')}</span
+        >{/if}</span
     >
-    {#if c.saving}
-      <button type="button" class="au-button" onclick={() => c.cancelSave?.()}>{t('cancel')}</button
+    {#if c.task?.cancel}
+      <button type="button" class="au-button" onclick={() => c.task?.cancel?.()}
+        >{t('cancel')}</button
       >
     {/if}
     <!-- an effect's dialog says its own -->

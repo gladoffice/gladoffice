@@ -331,7 +331,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `Preview runs the effect on the selected part, wherever it starts`
 - `focus returns to the editor when a command disables the focused button`
 - `Space presses a focused button and Play/Pause keeps the focus`
-- `an effect shows Working… before its work starts`
+- `an effect shows its step before its work starts`
 - `Play mixes several tracks after showing Working…, one plain track at once`
 - `a save shows Saving… with the share encoded before the file is written`
 - `Cancel during an audio save rejects as a cancellation and leaves the sound unsaved`
@@ -364,7 +364,8 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`. E2E (`e2e/web/audio-long-actions.spec.ts`, Chromium
 with the CPU slowed): `an audio effect shows its share done and Cancel leaves the sound and
-undo unchanged`, `Import shows Decoding… and Cancel adds no track`.
+undo unchanged`, `Import shows Decoding… and Cancel adds no track`, `opening a FLAC shows
+Decoding… and Cancel leaves the panel with Try again`.
 
 `packages/audio-core/tests/effects.test.ts`: `noise reduction, tempo and pitch report their
 share done up to 1`.

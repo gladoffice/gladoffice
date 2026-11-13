@@ -75,6 +75,9 @@ export default {
   aiEdited: 'Áudio editado (operações: {count})',
   aiEditRejected: 'Edição de áudio rejeitada',
   saving: 'Salvando…',
+  applyingEffect: 'Applying {effect}…',
+  decoding: 'Decoding…',
+  openCancelled: 'Opening {name} was cancelled.',
   transport: 'Reprodução',
   microphoneBlocked:
     'O navegador bloqueou o microfone. Permita o microfone para este site na barra de endereços e pressione Gravar novamente.',

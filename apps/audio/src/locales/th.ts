@@ -75,6 +75,9 @@ export default {
   aiEdited: 'แก้ไขเสียงแล้ว (จำนวนการดำเนินการ: {count})',
   aiEditRejected: 'การแก้ไขเสียงถูกปฏิเสธ',
   saving: 'กำลังบันทึก…',
+  applyingEffect: 'Applying {effect}…',
+  decoding: 'Decoding…',
+  openCancelled: 'Opening {name} was cancelled.',
   transport: 'การเล่น',
   microphoneBlocked:
     'เบราว์เซอร์บล็อกไมโครโฟนไว้ ให้อนุญาตไมโครโฟนสำหรับไซต์นี้ในแถบที่อยู่ แล้วกด “บันทึกเสียง” อีกครั้ง',

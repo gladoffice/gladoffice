@@ -75,6 +75,9 @@ export default {
   aiEdited: 'Audio bewerkt (bewerkingen: {count})',
   aiEditRejected: 'Audiobewerking afgewezen',
   saving: 'Opslaan…',
+  applyingEffect: 'Applying {effect}…',
+  decoding: 'Decoding…',
+  openCancelled: 'Opening {name} was cancelled.',
   transport: 'Afspelen',
   microphoneBlocked:
     'De browser heeft de microfoon geblokkeerd. Sta de microfoon voor deze site toe in de adresbalk en druk dan opnieuw op Opnemen.',
