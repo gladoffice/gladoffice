@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import UTIF from 'utif2'
 import { tiffDimsOk, tiffToDataUrl } from '../src/tiff'
@@ -98,6 +100,32 @@ describe('tiffToDataUrl dimension guard', () => {
     const bytes = new Uint8Array(UTIF.encodeImage(rgba, 4, 3))
     expect(tiffToDataUrl(bytes)).toBe('data:image/png;base64,AAAA')
     expect(maxCanvasDim).toBe(4)
+  })
+
+  it('a TIFF whose directories loop or claim huge counts is refused before UTIF reads it', () => {
+    stubDom()
+    const rgba = new Uint8Array(4 * 3 * 4).fill(128)
+    const good = new Uint8Array(UTIF.encodeImage(rgba, 4, 3))
+    const view = new DataView(good.buffer)
+    const le = good[0] === 0x49
+    const ifd = view.getUint32(4, le)
+    const tags = view.getUint16(ifd, le)
+    const hostile = (change: (v: DataView) => void) => {
+      const copy = good.slice()
+      change(new DataView(copy.buffer))
+      return copy
+    }
+    // the chain points back at itself (UTIF loops forever)
+    expect(tiffToDataUrl(hostile((v) => v.setUint32(ifd + 2 + tags * 12, ifd, le)))).toBeNull()
+    // every tag claims a billion values (UTIF reads them all)
+    expect(
+      tiffToDataUrl(
+        hostile((v) => {
+          for (let i = 0; i < tags; i++) v.setUint32(ifd + 2 + i * 12 + 4, 0x3fffffff, le)
+        }),
+      ),
+    ).toBeNull()
+    expect(tiffToDataUrl(good)).toBe('data:image/png;base64,AAAA')
   })
 
   it('rejects giant IFD dims without allocating canvas pixels', () => {
