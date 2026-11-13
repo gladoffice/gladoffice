@@ -2559,6 +2559,18 @@ one left).
 - **Touch**: tap to write or select, drag a note to move it (the page does not scroll
   while a note is dragged), long press for a chord note. The palette wraps on narrow
   screens and its buttons keep at least the control height.
+- **Hit areas**: on a desktop pointer every control is at least 24 px in its smaller
+  dimension and the standard ones 28 px: the bar-number strip 24 px high with 11 px
+  numbers, chord symbols at least 24 × 24, track names, the play-order chips' remove
+  buttons, sliders and the scrubber 24 px, Mute and Solo 28 × 28, the drum steps 24 px
+  high, chord and expression chips, the Sound disclosure and checkbox and radio rows
+  28 px, the playback cursor's handle 24 px wide. Every select in the editor, the
+  Transpose popover's Interval included, has the panel's select style (28 px). On a
+  coarse pointer (`@media (pointer: coarse)`, one block at the end of `music.css`)
+  the toolbar and palette tools, panel tabs, toggles, chips, steps, selects, fields,
+  menu rows and the bar-number strip grow to 44 px. Test
+  (`apps/music/tests/theme.test.ts`): `music controls meet the desktop hit-area sizes
+  and grow to 44 px on touch`.
 
 Tests (`apps/music/tests/entry.test.ts`): `splits a rest into rests of the picked value
 by the meter's beat groups`, `a value as long as the rest leaves it`, `writes a note
