@@ -49,7 +49,23 @@ function read(bytes: Uint8Array) {
     name: a.name ?? '',
     duration: Math.max(...a.samplers.map((s) => json.accessors[s.input]!.max?.[0] ?? 0)),
   }))
-  return { extras: json.scenes?.[0]?.extras?.gladoffice, animations }
+  // each node's ancestors' ids, as the viewer finds them in the loaded scene
+  const nodes =
+    (json as { nodes?: { children?: number[]; extras?: { gladoffice?: { id?: string } } }[] })
+      .nodes ?? []
+  const parentOf = new Map<number, number>()
+  nodes.forEach((n, i) => n.children?.forEach((c) => parentOf.set(c, i)))
+  const ancestors = (id: string) => {
+    const out: string[] = []
+    let at = nodes.findIndex((n) => n.extras?.gladoffice?.id === id)
+    while (parentOf.has(at)) {
+      at = parentOf.get(at)!
+      const own = nodes[at]?.extras?.gladoffice?.id
+      if (own) out.push(own)
+    }
+    return out
+  }
+  return { extras: json.scenes?.[0]?.extras?.gladoffice, animations, ancestors }
 }
 
 /** core's loop for the file (openModelClip on a stage that draws nothing) */
@@ -136,9 +152,22 @@ describe("a 3D clip's plan in an exported video", () => {
     }
     // core draws a keyed active camera; the plan names it, else none
     const keyed = read(await dolly(true))
-    expect(clipPlan(keyed.extras, keyed.animations).camera).toBe('c')
+    expect(clipPlan(keyed.extras, keyed.animations, keyed.ancestors).camera).toBe('c')
     const still = read(await dolly(false))
-    expect(clipPlan(still.extras, still.animations).camera).toBeUndefined()
+    expect(clipPlan(still.extras, still.animations, still.ancestors).camera).toBeUndefined()
+    // a camera on a keyed dolly (its ancestor) is the scene's, in core and in the plan
+    const rigged = SceneDoc.create()
+    await rigged.apply([
+      { op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } },
+      { op: 'add', id: 'rig', node: { kind: 'group' } },
+      { op: 'add', id: 'c', parent: 'rig', node: { kind: 'camera', camera: 'perspective' } },
+      { op: 'scene', activeCamera: 'c' },
+      { op: 'duration', seconds: 8 },
+      { op: 'key', id: 'rig', property: 'position', time: 0, value: [-4, 1, 5] },
+      { op: 'key', id: 'rig', property: 'position', time: 8, value: [4, 1, 5] },
+    ] as never)
+    const r = read(await rigged.save())
+    expect(clipPlan(r.extras, r.animations, r.ancestors).camera).toBe('c')
     // keys on another node do not make the camera the scene's
     expect(
       clipPlan(

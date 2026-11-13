@@ -198,7 +198,22 @@ function playClip(
   canvas.style.pointerEvents = 'none'
   canvas.style.touchAction = 'auto'
   canvas.style.visibility = 'hidden'
-  const plan = clipPlan(gltf.scene.userData.gladoffice, gltf.animations)
+  // a node's ancestors' gladoffice ids, for a camera on a keyed dolly
+  const idOf = (o: import('three').Object3D) =>
+    (o.userData?.gladoffice as { id?: unknown } | undefined)?.id
+  const ancestors = (id: string) => {
+    let node: import('three').Object3D | undefined
+    gltf.scene.traverse((o) => {
+      if (!node && idOf(o) === id) node = o
+    })
+    const out: string[] = []
+    for (let p = node?.parent; p; p = p.parent) {
+      const own = idOf(p)
+      if (typeof own === 'string') out.push(own)
+    }
+    return out
+  }
+  const plan = clipPlan(gltf.scene.userData.gladoffice, gltf.animations, ancestors)
   // lit as the video's preview and MP4: the GLB's lights or core's rig, soft shadows
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap

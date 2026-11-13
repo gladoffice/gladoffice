@@ -20,7 +20,7 @@ import { writeGlb } from '../src/io/save'
 import { modelMoves, orbitEye, turnedCamera, type Model3dCamera } from '../src/embed'
 import { openModelClip, type ClipOptions } from '../src/embed/clip'
 import type { Stage, StageOptions } from '../src/render/stage'
-import { animatedModel, cameraDolly } from './anim-helpers'
+import { animatedModel, cameraDolly, cameraOnDolly } from './anim-helpers'
 
 const roll = (o: Object3D) => MathUtils.radToDeg(new Euler().setFromQuaternion(o.quaternion).z)
 const CAMERA: Model3dCamera = {
@@ -210,6 +210,17 @@ describe('3D clip', () => {
     expect(camera.aspect).toBe(2)
     clip.frame(4)
     expect(stage.drawn[0]!.camera.toArray()).toEqual([0, 1, 5].map((v) => expect.closeTo(v, 5)))
+    clip.dispose()
+  })
+
+  it('a 3D clip whose active camera rides a keyed ancestor is drawn from that camera', async () => {
+    // the common camera rig: the camera parented to an animated dolly
+    const clip = await open(await cameraOnDolly(), { turn: 90 })
+    const eye = (s: number) => clip.pose(s).camera.position.toArray()
+    expect(eye(0)).toEqual([-4, 1, 5].map((v) => expect.closeTo(v, 5)))
+    expect(eye(4)).toEqual([0, 1, 5].map((v) => expect.closeTo(v, 5)))
+    // one camera for the clip, reused frame after frame (no new camera per frame)
+    expect(clip.pose(1).camera).toBe(clip.pose(2).camera)
     clip.dispose()
   })
 
