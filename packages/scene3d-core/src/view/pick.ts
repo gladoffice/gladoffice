@@ -3,7 +3,16 @@
  * Picking and selection for the view (docs/spec/scene3d.md, The view), without a renderer:
  * a ray through a canvas point against the document's objects gives a node id.
  */
-import { Raycaster, Vector2, Vector3, type Camera, type Intersection, type Object3D } from 'three'
+import {
+  Box3,
+  MathUtils,
+  Raycaster,
+  Vector2,
+  Vector3,
+  type Camera,
+  type Intersection,
+  type Object3D,
+} from 'three'
 
 /** the node `object` belongs to: the nearest ancestor (or itself) with our data */
 export function nodeIdOf(object: Object3D | null): string | null {
@@ -98,4 +107,32 @@ export function groundCenterOf(camera: Camera, fallback?: Vector3): [number, num
   }
   const under = fallback ?? origin
   return [under.x, 0, under.z]
+}
+
+/**
+ * The box a view frames for `objects`: their own boxes; an object with none (a light, a
+ * camera) by its place, so Frame selection and Add bring it into view. `model`, the whole
+ * scene, never counts by its place: a scene of lights alone stays empty.
+ */
+export function frameBox(objects: readonly Object3D[], model: Object3D): Box3 {
+  const box = new Box3()
+  for (const o of objects) {
+    const own = new Box3().expandByObject(o)
+    if (own.isEmpty() && o !== model) own.expandByPoint(o.getWorldPosition(new Vector3()))
+    box.union(own)
+  }
+  return box
+}
+
+/** room around a framed object: its sphere fills about three quarters of the shorter side */
+const FRAME_MARGIN = 1.3
+
+/**
+ * How far the editor's camera stands from a framed sphere of `radius`: the sphere fits the
+ * narrower field of view (`fov` vertical, in degrees, at `aspect`) with room to spare.
+ */
+export function frameDistance(radius: number, fov: number, aspect: number): number {
+  const vertical = MathUtils.degToRad(fov)
+  const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * (aspect > 0 ? aspect : 1))
+  return (radius / Math.sin(Math.min(vertical, horizontal) / 2)) * FRAME_MARGIN
 }

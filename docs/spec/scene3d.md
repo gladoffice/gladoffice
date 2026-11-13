@@ -108,7 +108,13 @@ The API: `new SceneView(root, { lights?, helpers?, ground?, accent?, keys?, onTr
 editor; `accent`: the colour token of the selection outline, read with the theme, by
 default `--accent`, the editor's `--kind-scene3d-accent`; `keys: false` leaves the arrow
 keys to the editor, which nudges with them; the viewer passes no options), `attach(host)`, `resetView()`, `setView('front' | 'right' |
-'top')`, `frame(ids?)` (the selection, or the whole scene), `setWireframe`,
+'top')`, `frame(ids?)` (the selection, or the whole scene; a light or a camera, which
+has no box, is framed at its place, so Add and Frame selection bring it into view; with
+`ground` the framed sphere fits the canvas's shorter side with room around it, about 3.4
+radii away on a wide canvas, so a new object never touches the edge: `frameBox` and
+`frameDistance`, `src/view/pick.ts`; the viewer keeps its closer view), `setBackground(colour |
+null)` (the scene's background colour, or null for the theme's canvas colour),
+`currentCamera()` (the camera the view draws from now), `setWireframe`,
 `setShading('solid' | 'wireframe' | 'rendered')` (Rendered: PCF soft shadows from the
 key light and the scene's own shadow-casting lights, every mesh casting and receiving, a
 shadow catcher on the ground; the rig and shadow settings are `src/view/rig.ts`, which the
@@ -121,7 +127,9 @@ document change: outlines, helpers and the gizmo follow), `render()`, `focus()`,
 reports each change; at its end the node is put back where the drag started and
 `onTransform(…, true)` reports the end, so that the editor's `transform` operation
 records the start for undo. The parts without a renderer (`pickAt`, `pickId`, `nodeIdOf`,
-`findNode`, `selectionChange`) are exported and tested in Node.
+`findNode`, `selectionChange`, `frameBox`, `frameDistance`) are exported and tested in Node
+(`a light or a camera is framed at its place`, `a framed object keeps room to the canvas
+edge`).
 
 ## The document (`./doc`)
 

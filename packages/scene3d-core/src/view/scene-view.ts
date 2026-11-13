@@ -47,6 +47,8 @@ import type { EditOverlay } from './edit-overlay'
 import type { Gizmo, GizmoMode, OnTransform } from './gizmo'
 import {
   findNode,
+  frameBox,
+  frameDistance,
   groundCenterOf,
   lightAndCameraNodes,
   pickAt,
@@ -183,10 +185,9 @@ export class SceneView {
     this.resetView()
   }
 
-  /** the centre, size and floor of the shown objects (or of `objects`) */
+  /** the centre, size and floor of the shown objects (or of `objects`; a light or camera by its place) */
   private measure(objects: Object3D[] = [this.model]) {
-    const box = new Box3()
-    for (const o of objects) box.expandByObject(o)
+    const box = frameBox(objects, this.model)
     if (box.isEmpty()) {
       this.center.set(0, 0, 0)
       this.radius = this.options.ground ? 3 : 1
@@ -284,7 +285,11 @@ export class SceneView {
     const r = this.radius
     this.camera.near = r / 100
     this.camera.far = Math.max(r * 100, this.options.ground ? 1000 : 0)
-    this.camera.position.copy(this.center).add(direction.clone().multiplyScalar(r * 2.6))
+    // the editor fits the shorter side with room around; the viewer keeps its close view
+    const distance = this.options.ground
+      ? frameDistance(r, this.camera.fov, this.camera.aspect)
+      : r * 2.6
+    this.camera.position.copy(this.center).add(direction.clone().multiplyScalar(distance))
     this.camera.updateProjectionMatrix()
     this.controls.target.copy(this.center)
     this.controls.update()
