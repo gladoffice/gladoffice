@@ -167,7 +167,8 @@ export function sampleTimeline(
   const started = new Set([...runs.map((r) => r.s), ...(timeline.scroll ?? [])])
   for (const s of all) if (!started.has(s)) parts(s, -1)
   for (const { s, at } of runs) {
-    if (s.kind === 'media') continue
+    // a video's element times: the element is left out below, outside its time (`win`)
+    if (s.kind === 'media' || s.win) continue
     const local = t - at
     const st = state(s)
     // an entrance shows its element once it starts, never its first frame while it waits
