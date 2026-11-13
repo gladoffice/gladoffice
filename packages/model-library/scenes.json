@@ -103,8 +103,8 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-reading-corner.glb",
-      "bytes": 199836,
-      "triangles": 2728,
+      "bytes": 202860,
+      "triangles": 2752,
       "animated": false,
       "sources": [],
       "thumb": "scene-thumbs/scene-reading-corner.webp"
@@ -181,11 +181,12 @@
       "author": "Claude Opus 5.5",
       "licence": "CC0-1.0",
       "file": "scenes/scene-windmill-hill.glb",
-      "bytes": 199996,
+      "bytes": 198836,
       "triangles": 3998,
       "animated": true,
       "sources": [],
-      "thumb": "scene-thumbs/scene-windmill-hill.webp"
+      "thumb": "scene-thumbs/scene-windmill-hill.webp",
+      "thumbTime": 1
     },
     {
       "id": "scene-rocket-pad",
