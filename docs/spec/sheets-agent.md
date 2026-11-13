@@ -85,6 +85,14 @@ whole fill at about 20 seconds with the page responsive
 - `read_range` over cells past the sheet's data extent answers with the part inside
   the extent and says the rest is empty; a range wholly outside the extent, or an
   empty sheet, answers that every cell is empty. Neither is an error.
+- A number stored as text reads with a leading `'` (`'210`) in `read_range`,
+  `read_cells`, `find_cells` and plan summaries, where a real number reads `210`: a
+  SUMIF or SUM skips such a cell, and the plain grid hid it (a real-model evaluation,
+  2026-11-13, totalled Meals as 142 instead of 352). The `read_range` and `read_cells`
+  descriptions say what the `'` means and that it is not part of the text. Only a value
+  cell whose model value is text that parses as a number is marked (digits with an
+  optional sign, thousands commas, decimals, exponent or `%`); a formula's result is not
+  (`read_range marks a number stored as text with a leading apostrophe`).
 - Undo: Univer's history has no public way to merge entries, so each tool call is
   one undo step and a run is that run's steps. "Undo run" replays the editor's
   native undo for them while they are still the newest entries of the workbook's
