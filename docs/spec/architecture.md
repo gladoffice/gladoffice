@@ -1421,7 +1421,7 @@ except the 3D editor. A part that is built but not released hides behind one bui
 switch, so the code stays on the branch, stays lazy, and turning it on is one flag.
 
 - **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`, read
-  from `import.meta.env.GLADOFFICE_FEATURE_3D`. The web build
+  from the bare identifier `__GLADOFFICE_FEATURE_3D__`. The web build
   (`apps/web/vite.config.ts`) and the CLI build (`packages/cli/build.mjs`) define it from
   the environment variable of the same name: `GLADOFFICE_FEATURE_3D=on bun run build:web`
   turns 3D on; anything else, or nothing, leaves it off. Vitest and the dev servers see no
