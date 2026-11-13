@@ -38,7 +38,7 @@ const WORKFLOW = [
 
 /** the in-app agent's design rules (docs/spec/ai.md, Design rules) and the style step */
 const DESIGN = [
-  'A new design or deck in a named style (a style id is its page name on gladoffice.com/styles, such as risograph): read style_prompt for it first (design_create takes style and returns it), write deck_start\'s style sheet from it, and follow it.',
+  "A new design or deck in a named style (a style id is its page name on gladoffice.com/styles, such as risograph): read style_prompt for it first (design_create takes style and returns it), write deck_start's style sheet from it, and follow it.",
   'Before a new design, page or deck, read the full design guide: guide("design", "design").',
   DESIGN_RULES,
 ]
@@ -67,12 +67,13 @@ function missingLibraries(libraries: Libraries): string[] {
     ...(libraries.templates
       ? []
       : [
-          'This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file\'s own design.',
+          "This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file's own design.",
         ]),
     ...(libraries.pictures
       ? []
       : [
-          "This installation has no picture library: there is no picture_search; pictures come from the user's own files.",
+          // the tool is not named: the app's own assistant has one of that name
+          "This installation has no picture library: pictures come from the user's own files.",
         ]),
     ...(libraries.music
       ? []
