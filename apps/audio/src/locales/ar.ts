@@ -75,9 +75,9 @@ export default {
   aiEdited: 'تم تعديل الصوت ({count} عمليات)',
   aiEditRejected: 'تم رفض تعديل الصوت',
   saving: 'جارٍ الحفظ…',
-  applyingEffect: 'Applying {effect}…',
-  decoding: 'Decoding…',
-  openCancelled: 'Opening {name} was cancelled.',
+  applyingEffect: 'جارٍ تطبيق {effect}…',
+  decoding: 'جارٍ فك الترميز…',
+  openCancelled: 'تم إلغاء فتح {name}.',
   transport: 'التشغيل',
   microphoneBlocked:
     'حظر المتصفح الميكروفون. اسمح به لهذا الموقع في شريط العنوان، ثم اضغط على «تسجيل» مرة أخرى.',

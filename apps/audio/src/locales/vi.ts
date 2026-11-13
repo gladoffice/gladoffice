@@ -75,9 +75,9 @@ export default {
   aiEdited: 'Đã chỉnh sửa âm thanh (số thao tác: {count})',
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
   saving: 'Đang lưu…',
-  applyingEffect: 'Applying {effect}…',
-  decoding: 'Decoding…',
-  openCancelled: 'Opening {name} was cancelled.',
+  applyingEffect: 'Đang áp dụng {effect}…',
+  decoding: 'Đang giải mã…',
+  openCancelled: 'Đã hủy mở {name}.',
   transport: 'Phát lại',
   microphoneBlocked:
     'Trình duyệt đã chặn micrô. Hãy cho phép trang web này dùng micrô trong thanh địa chỉ, rồi nhấn Ghi âm một lần nữa.',

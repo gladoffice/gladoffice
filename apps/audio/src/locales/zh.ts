@@ -75,9 +75,9 @@ export default {
   aiEdited: '已编辑声音（操作数：{count}）',
   aiEditRejected: '声音编辑已被拒绝',
   saving: '正在保存…',
-  applyingEffect: 'Applying {effect}…',
-  decoding: 'Decoding…',
-  openCancelled: 'Opening {name} was cancelled.',
+  applyingEffect: '正在应用{effect}…',
+  decoding: '正在解码…',
+  openCancelled: '已取消打开{name}。',
   transport: '播放',
   microphoneBlocked:
     '浏览器已阻止使用麦克风。请在地址栏中为此网站允许使用麦克风，然后再次点击“录音”。',
