@@ -96,7 +96,11 @@ on import.
   the microphone only on Record; a level meter while recording).
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
-- Keys: Space plays and pauses; Home and End; the usual cut, copy, paste, undo and redo.
+- Keys: Space plays and pauses (on a focused button Space presses that button; Play and
+  Pause are one button that keeps the focus); Home and End; the usual cut, copy, paste,
+  undo and redo. A command that disables or removes the button it ran from (Cut with the
+  selection gone, Remove track, an effect's Apply) puts the focus back on the editor, so
+  its keys keep working.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.
 
 ## AI (owner-delegated decision, 2026-11-12)
@@ -233,6 +237,8 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 
 - `Paste is enabled after Cut and after Copy`
 - `Preview runs the effect on the selected part, wherever it starts`
+- `focus returns to the editor when a command disables the focused button`
+- `Space presses a focused button and Play/Pause keeps the focus`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

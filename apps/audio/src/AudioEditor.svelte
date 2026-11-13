@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick } from 'svelte'
   import { Pause, Play, Repeat, Square } from 'lucide'
   import { IS_MAC } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
@@ -32,6 +33,7 @@
   const c = $derived(controller)
   const t: AudioController['t'] = (key, params) => c.t(key, params)
   let width = $state(0)
+  let root: HTMLDivElement
   let ruler: HTMLCanvasElement
   let scrollbar: HTMLDivElement
   let effectsOpen = $state(false)
@@ -114,6 +116,8 @@
   function keydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement
     if (target.closest('input, select, textarea, [role="dialog"], [role="menu"]')) return
+    // Space on a focused button presses it (the browser's own click)
+    if (event.key === ' ' && target.closest('button')) return
     const mod = IS_MAC ? event.metaKey : event.ctrlKey
     const key = event.key.toLowerCase()
     const run = (fn: () => void) => {
@@ -133,6 +137,26 @@
     else if (key === 'z') run(() => c.undo())
     else if (key === 'y') run(() => c.redo())
   }
+
+  /**
+   * A command that disables or removes the button it was run from (Cut with the selection
+   * gone, Remove track, Apply in a dialog) would drop the focus to the page and with it the
+   * editor's keys: it comes back to the editor.
+   */
+  async function keepFocus(event: MouseEvent) {
+    const button = (event.target as HTMLElement).closest('button')
+    if (!button) return
+    await tick()
+    if (button.disabled || !button.isConnected) root?.focus()
+  }
+
+  // a long command (an effect, Join, Import) ends with the focus on the page: back in here
+  let wasBusy = false
+  $effect(() => {
+    const busy = c.busy
+    if (wasBusy && !busy && document.activeElement === document.body) root?.focus()
+    wasBusy = busy
+  })
 
   $effect(() => {
     if (!effectsOpen) return
@@ -156,8 +180,15 @@
   ] as const)
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-<div class="au-editor" tabindex="0" role="application" onkeydown={keydown}>
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
+<div
+  class="au-editor"
+  tabindex="0"
+  role="application"
+  bind:this={root}
+  onkeydown={keydown}
+  onclick={keepFocus}
+>
   <div class="gladoffice-file-row au-file-row">
     <FileMenu lang={c.lang} {onOpen} {onSave} {onSaveAs} />
     <QuickAccess
@@ -251,23 +282,14 @@
     </div>
   </div>
   <div class="au-transport">
-    {#if c.playing}
-      <button
-        type="button"
-        class="au-icon"
-        aria-label={t('pause')}
-        title={t('pause')}
-        onclick={() => c.pause()}><Icon icon={Pause} size={16} /></button
-      >
-    {:else}
-      <button
-        type="button"
-        class="au-icon"
-        aria-label={t('play')}
-        title={t('play')}
-        onclick={() => c.play()}><Icon icon={Play} size={16} /></button
-      >
-    {/if}
+    <!-- one button, so the focus stays on it from Play to Pause -->
+    <button
+      type="button"
+      class="au-icon"
+      aria-label={c.playing ? t('pause') : t('play')}
+      title={c.playing ? t('pause') : t('play')}
+      onclick={() => c.togglePlay()}><Icon icon={c.playing ? Pause : Play} size={16} /></button
+    >
     <button
       type="button"
       class="au-icon"
