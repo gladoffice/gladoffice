@@ -4944,7 +4944,9 @@ round-trip through PowerPoint`.
   preprocessing); the first output is stretched to 0–1, scaled back to the picture with
   bilinear sampling, feathered by a pixel per 640 px of the longer side, snapped below 2 %
   and above 98 %, and multiplies the picture's alpha. A device where it cannot run says
-  so and points to By color.
+  so and points to By color. `findSubject(pixels, progress, signal)` (`@gladoffice/cutout/subject`)
+  takes an optional signal: aborting it rejects as a cancellation and terminates the
+  worker when no other request waits (the next request starts a new one).
 - **By color:** the colour to remove (the corners' to start with; a click on either
   picture picks another), a tolerance, and Only Where It Touches The Edges (on: a subject
   in the background colour keeps its inside). Pixels just past the tolerance beside
@@ -4962,7 +4964,7 @@ again on the next request`, `downloads a file in pieces and joins them, counting
   `never takes the host fallback page or an error for a file`, `a picture that loads after
 the dialog closed is not read`, `one-click remove is the default and starts at once, then
 Apply hands back the cut-out`, `By color removes the corner colour without the model, and
-Cancel gives nothing`, `says so when one-click remove cannot run`;
+Cancel gives nothing`, `says so when one-click remove cannot run`, `an aborted request terminates the worker and rejects as a cancellation`;
   (`packages/artboard`) `applies the cut-out picture as one undoable change`, `a cancelled
 dialog changes nothing, and one the editor closes is aborted`;
   (`apps/docs`) `Docs Picture tab removes the background through the shared dialog and undo restores the picture`,

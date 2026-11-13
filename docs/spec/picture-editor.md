@@ -133,15 +133,24 @@ draws, takes input and calls it.
   its result's alpha, scaled back up, limits the layer's alpha at the layer's full size, so the colours keep their resolution (one undo step).
   The notice says "Removing the background…" (painted first) while the layer is prepared
   for the dialog and again while the result is applied (usability review, 2026-11-13).
+  Beside it the notice's **Cancel**, and Escape, stop it (long actions, owner 2026-11-13):
+  the preparing is dropped (`untilAborted`) and no dialog opens; while the result is
+  applied it is dropped before the layer changes. The layer and the history stay as they
+  were. The dialog has its own Cancel in between.
 - **Patch** (owner, 2026-11-11, like Photoshop's Patch tool, Source mode): draw a freehand
   outline round what should go (or start from the current selection); then drag inside it
   to where the replacement should come from: while dragging, the outline follows the
   pointer and the area under it shows in place as a preview; on release the selected
   area takes the texture of the source area and is blended into its surroundings at the
   edge (the difference between source and destination along the outline is spread over
-  the inside by a membrane, i.e. a Poisson-style seamless clone solved on the page or in
-  the patch worker for large areas), so colour and light match. Shift/Alt while drawing
-  the outline add/subtract as for Lasso. One undo step; Escape while dragging cancels.
+  the inside by a membrane, i.e. a Poisson-style seamless clone), so colour and light
+  match. Shift/Alt while drawing the outline add/subtract as for Lasso. One undo step;
+  Escape while dragging cancels. The blend runs in a patch worker of its own (the
+  selection's box with a ring of one pixel and the source area it reads, cropped from the
+  layer), as Content-aware fill does, with the same notice, "Filling… 40%" (the share of
+  the membrane's sweeps done, each level weighed by its cells), and the same **Cancel**
+  and Escape: the worker is terminated and the layer and the history stay as they were
+  (long actions, owner 2026-11-13).
 - **Content-aware fill** (owner, 2026-11-11; the former paint-over patch): fills the
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
   to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
@@ -562,7 +571,11 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   threshold following the colours under the brush); Alt subtracts; **Sample all layers**.
 - **Select subject** (Select menu, and a button in the Select group's options): runs the
   Remove background model (the existing cut-out, loaded as it is today) on the visible
-  picture and makes its mask the selection. No picture changes.
+  picture and makes its mask the selection. No picture changes. The notice says "Finding
+  the subject…" (painted first), and "Loading the model… 40%" while the model and its
+  runtime download; beside it **Cancel**, and Escape, stop it (long actions, owner
+  2026-11-13): the cut-out's worker is terminated (`findSubject`'s signal), the notice
+  clears, and the selection and the history stay as they were.
 - **Pen** (a new group, P, after Text): clicks add corner points, click-drag adds smooth
   points with handles; Alt-drag breaks a handle; a click on the first point closes the
   path; Ctrl/⌘-drag moves a point or handle; Backspace or Ctrl/⌘+Z removes the last point (Ctrl/⌘+Shift+Z puts it back); Escape
@@ -1146,6 +1159,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its share done`, `Cancel stops a content-aware fill and leaves the layer and history unchanged`, `Escape stops a content-aware fill and records no step` (`tests/long-actions.test.ts`), `a cancelled spot heal records no step and leaves the layer` (`tests/retouch-tools.test.ts`)
 - `inpaint reports the share done after each pass, up to 1` (`tests/core.test.ts`), `cancelling a fill terminates its worker` (`tests/patch-cancel.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
+- Long actions, round 2 (owner, 2026-11-13): `the Patch tool shows its share done`, `Cancel stops a patch and leaves the layer and history unchanged`, `Escape stops a patch and records no step`, `Cancel stops remove background before its dialog and records no step` (`tests/long-actions.test.ts`); `Select subject shows the model's download share, then finds the subject`, `Cancel stops Select subject and leaves the selection and history unchanged` (`tests/select2.test.ts`); `the patch blend reports the share done after each sweep, up to 1`, `a patch of the cropped area matches the patch of the whole picture`, `cancelling a patch terminates its worker` (`tests/patch-cancel.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
 
 Pending operations, owner 2026-11-13 (`tests/pending.test.ts`):
@@ -1174,6 +1188,7 @@ E2E (`e2e/web/picture-editor-pending.spec.ts`, Chromium):
 - `content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and the fill is one step`
 - `move: a drag and a run of nudges are one undo step each`
 - `image content-aware fill shows a percentage and Cancel leaves the picture and its undo history unchanged`
+- `image Patch shows a percentage and Cancel leaves the picture and its undo history unchanged`, `image Select subject shows its step and Cancel leaves the selection and its undo history unchanged` (`e2e/web/picture-editor-long-actions.spec.ts`)
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
 
 
