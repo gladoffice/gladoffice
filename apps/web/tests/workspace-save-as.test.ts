@@ -334,6 +334,64 @@ it('a never-saved workbook saved as CSV stays an unsaved workbook', async () => 
   expect(sent).not.toContainEqual(expect.objectContaining({ type: 'saved' }))
 })
 
+/** Docs' text types and Code & Text's lossy conversions are export formats too
+ * (docs/spec/shell.md, A lossy Save As writes a copy) */
+for (const [name, kind, own, lossy, file] of [
+  [
+    'a Docs Save As in a text type writes a copy and the tab keeps its document',
+    'docs',
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { ...formats[1]!, export: true },
+    source,
+  ],
+  [
+    'a Code & Text lossy conversion writes a copy and the tab keeps its file',
+    'code',
+    { id: 'json', extensions: ['json'], mimeType: 'application/json' },
+    { id: 'csv', extensions: ['csv'], mimeType: 'text/csv', export: true },
+    { ...source, name: 'Report.json', mimeType: 'application/json' },
+  ],
+] as const satisfies [string, EditorKind, SaveFormat, SaveFormat, OfficeFile][])
+  it(name, async () => {
+    const tab = await mounted(file, kind)
+    tab.saveFormats = [own, lossy]
+    tab.dirty = true
+    // the tab's own capture (Save and recovery copies), or the lossy text
+    save.mockImplementation(async (options) =>
+      options?.format === lossy.id
+        ? { ...file, name: `Report.${lossy.id}`, mimeType: lossy.mimeType }
+        : file,
+    )
+    const sent: unknown[] = []
+    const send = tab.send.bind(tab)
+    tab.send = (message) => {
+      sent.push(message)
+      send(message)
+    }
+    f.askSaveFormat.mockResolvedValueOnce(lossy)
+    expect(await workspace.saveTab(tab, true)).toBe(true)
+    expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: `Report.${lossy.id}` }),
+      { ...phases, saveAs: true, extensions: [...lossy.extensions] },
+    )
+    // stored under its own id, never over the tab's file
+    expect(f.files.save.mock.calls[0]![0]).not.toHaveProperty('id', file.id)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+    expect(tab.mounted).toBe(true)
+    expect(tab.file?.name).toBe(file.name)
+    expect(tab.title).toBe(file.name)
+    expect(tab.dirty).toBe(true)
+    expect(sent).not.toContainEqual(expect.objectContaining({ type: 'saved' }))
+    // the next Save writes the tab's own format, in place
+    f.files.save.mockClear()
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: file.name }),
+      { ...phases, saveAs: false },
+    )
+  })
+
 it('a same-format Save As keeps the mounted editor', async () => {
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[0])

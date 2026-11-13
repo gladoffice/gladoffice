@@ -89,6 +89,7 @@ it('Docs save formats list OOXML, text and converter formats with their notices'
     extensions: ['md', 'markdown'],
     mimeType: 'text/markdown',
     notice: 'lossy',
+    export: true,
   })
   expect(plain.find((format) => format.id === 'html')?.extensions).toEqual(['html', 'htm'])
   const macros = docsSaveFormats('docm', { macros: true })
@@ -107,6 +108,20 @@ it('Docs save formats list OOXML, text and converter formats with their notices'
   expect(markdown.some((format) => format.id === 'doc' || format.id === 'rtf')).toBe(false)
   // an RTF session lists its own format even while the converter cannot write it
   expect(docsSaveFormats('rtf', { macros: false }).map((format) => format.id)).toContain('rtf')
+})
+
+it('the text types are copies unless they are the document’s own format', () => {
+  const copies = (source: Parameters<typeof docsSaveFormats>[0]) =>
+    docsSaveFormats(source, { macros: false, canExport: () => true })
+      .filter((format) => format.export)
+      .map((format) => format.id)
+  // a Word document keeps its tab: the text types are written as copies (shell.md)
+  expect(copies('docx')).toEqual(['txt', 'md', 'html'])
+  expect(copies('doc')).toEqual(['txt', 'md', 'html'])
+  // a file opened as text saves in place in its own format; the other text types are copies
+  expect(copies('md')).toEqual(['txt', 'html'])
+  expect(copies('txt')).toEqual(['md', 'html'])
+  expect(copies('html')).toEqual(['txt', 'md'])
 })
 
 it('Docs names a saved file after its format', () => {

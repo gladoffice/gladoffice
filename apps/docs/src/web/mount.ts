@@ -643,7 +643,8 @@ export async function mountEditor(
     /**
      * Save As in another format (docs/spec/docs-format-entry.md): the current document
      * encoded as `target`. Nothing is remembered for adoption: the shell reopens the
-     * saved file, and an acknowledgement in another format never relabels this session.
+     * saved file (or keeps this tab, for a text type written as a copy), and an
+     * acknowledgement in another format never relabels this session.
      */
     async function captureAs(
       target: NonNullable<ReturnType<typeof docsFormatForName>>,
@@ -684,7 +685,8 @@ export async function mountEditor(
       })
       if (disposed) throw closedError()
       reportFormat(encoded.diagnostics)
-      // the shell reopens the tab on the saved file: the notes travel with the capture
+      // the shell reopens the tab on the saved file or writes a copy: the notes travel
+      // with the capture and the shell shows them
       const notes = encoded.diagnostics.length
         ? [
             translate(currentLanguage, 'appDocsFormatWarning', {
