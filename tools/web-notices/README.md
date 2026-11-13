@@ -150,9 +150,11 @@ The first complete browser graph contained 281 npm packages. The following
 version-bound supplements cover npm packaging omissions without substituting
 license identifiers for text:
 
-- `@nodable/entities` 3.0.0: root MIT license from its declared upstream
-  `nodable/val-parsers`. The upstream `Entity/package.json` matches version 3.0.0
-  (Git blob `a45f577462532b13ce4362d33c71d88787bee872`).
+- `@nodable/entities` 3.1.0: root MIT license from its declared upstream
+  `nodable/val-parsers`. Reviewed 2026-11-13 for the 3.0.0 → 3.1.0 bump: the package
+  still declares MIT and the same repository, and still ships no license file of its
+  own; 3.0.0 had been checked against the upstream `Entity/package.json` (Git blob
+  `a45f577462532b13ce4362d33c71d88787bee872`).
 - `@univerjs/protocol` 0.25.1: original Apache license at upstream tag `v0.25.1`,
   plus the original DreamNum copyright header from the installed ES module.
 - `franc-min` 6.2.0: complete upstream MIT license at tag `6.2.0`, including all
