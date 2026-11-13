@@ -172,6 +172,9 @@ describe('edit mode', () => {
     expect(status()).toContain('Vertices 0/8 · Edges 0/12 · Faces 0/6')
     expect(button('Edit mesh')!.getAttribute('aria-pressed')).toBe('true')
     expect(host.querySelector('[role="toolbar"][aria-label="Mesh tools"]')).not.toBeNull()
+    // tips name the platform's own modifier, as the shell does
+    expect(button('Bevel')!.title).toBe(IS_MAC ? 'Bevel (⌘B)' : 'Bevel (Ctrl+B)')
+    expect(button('Loop cut')!.title).toBe(IS_MAC ? 'Loop cut (⌘R)' : 'Loop cut (Ctrl+R)')
     // entering changes nothing yet: the cube is still a shape
     expect(kindOf('c')).toBe('primitive')
     key('3')

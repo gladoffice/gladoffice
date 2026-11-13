@@ -20,7 +20,8 @@
   } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import NumberField from '../NumberField.svelte'
-  import type { Key } from '../i18n'
+  import { platformShortcuts } from '@gladoffice/i18n'
+  import { uiLang, type Key } from '../i18n'
   import type { SelectMode } from './core'
   import { TOOLS, type EditSession, type Param, type ToolId } from './session.svelte'
 
@@ -38,7 +39,8 @@
     { id: 'edge', key: 'editEdge', shortcut: '2', icon: Slash },
     { id: 'face', key: 'editFace', shortcut: '3', icon: SquareDot },
   ]
-  const mod = (k: string) => `Ctrl/⌘+${k}`
+  // Mac notation; tips show the platform's own modifier (Ctrl+B elsewhere), as the shell does
+  const mod = (k: string) => `⌘${k}`
   const tools: { id: ToolId; shortcut?: string; icon: typeof Square }[] = [
     { id: 'extrude', shortcut: 'E', icon: ArrowUpFromLine },
     { id: 'inset', shortcut: 'I', icon: SquareDashed },
@@ -53,7 +55,8 @@
     { id: 'flat', icon: Square },
   ]
   const deletes: ToolId[] = ['deleteVertex', 'deleteEdge', 'deleteFace', 'dissolve']
-  const tip = (key: Key, shortcut?: string) => (shortcut ? `${c.t(key)} (${shortcut})` : c.t(key))
+  const tip = (key: Key, shortcut?: string) =>
+    shortcut ? `${c.t(key)} (${platformShortcuts(shortcut, uiLang(c.lang))})` : c.t(key)
   const isNumber = (p: Param): p is Extract<Param, { step: number }> => 'step' in p
   const isChoice = (p: Param): p is Extract<Param, { options: unknown }> => 'options' in p
 

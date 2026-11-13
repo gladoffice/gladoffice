@@ -1592,7 +1592,8 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   distance (`distance`). Undo and redo while a panel is open cancel it first.
 - **Key map in edit mode** (it replaces the object-mode keys that clash; the others keep
   working: Q, W and R choose Select, Move and Scale, undo and redo; Rotate, whose `E` is
-  Extrude here, is `T`):
+  Extrude here, is `T`; the tool tips write the platform's own modifier through
+  `platformShortcuts`, `⌘B` on a Mac and `Ctrl+B` elsewhere, as the shell does):
 
   | Key                    | Edit mode                                                   | Object mode       |
   | ---------------------- | ----------------------------------------------------------- | ----------------- |
