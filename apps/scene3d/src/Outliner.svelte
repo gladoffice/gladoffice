@@ -14,6 +14,7 @@
   } from 'lucide'
   import { IS_MAC } from '@gladoffice/i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import type { DropPlace, SceneController } from './controller.svelte'
   import type { NodeKind, SceneNode } from './core'
   import Menu, { type MenuEntry } from './Menu.svelte'
@@ -42,6 +43,13 @@
   let dragging: string | null = null
   let over = $state<{ id: string; place: DropPlace } | null>(null)
   let menuAt = $state<{ x: number; y: number } | null>(null)
+
+  // the last selected row is shown, also a new duplicate at the end of a long list
+  $effect(() => {
+    const id = c.selection.at(-1)
+    const rows = tree?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? []
+    if (id) scrollIntoViewGently([...rows].find((r) => r.dataset.id === id), { block: 'nearest' })
+  })
 
   function toggle(id: string) {
     const next = new Set(collapsed)

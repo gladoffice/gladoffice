@@ -322,4 +322,22 @@ describe('3D editor usability', () => {
     click('c', { shiftKey: true })
     expect(FakeView.last!.selected).toEqual(['a', 'b', 'c'])
   })
+
+  it('the selected row scrolls into view in the outliner', async () => {
+    await open(three())
+    const scrolled: Element[] = []
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this)
+    }
+    try {
+      row('a').click()
+      key('d', { mod: true })
+      await settle()
+      const copy = FakeView.last!.selected[0]!
+      expect(copy).not.toBe('a')
+      expect(scrolled.at(-1)).toBe(row(copy))
+    } finally {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
+    }
+  })
 })

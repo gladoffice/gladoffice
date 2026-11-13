@@ -625,7 +625,7 @@ two panels become drawers opened from the toolbar.
   dropped on the viewport is added to the scene. A gizmo drag is one undo step.
 - **Outliner:** the tree with an icon per kind; click selects, Shift+click selects the
   rows from the last clicked one to this one, `Ctrl/⌘`+click adds or removes one row;
-  double click renames; the
+  the last selected row scrolls into view; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename, opened by a right click, Shift+F10 or the Menu key, or a touch
   held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`).
@@ -678,6 +678,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `Save As OBJ or STL writes a copy and the tab keeps its GLB scene`
 - `a long touch press on an outliner row opens its menu`
 - `Shift+click selects a range of outliner rows and Ctrl or Cmd+click toggles one`
+- `the selected row scrolls into view in the outliner`
 - `the outliner menu opens at the pointer inside a page that starts 64 px down`,
   `a context menu near the bottom or the right edge flips or moves inside the window`
 - `every string has a key in every language`
