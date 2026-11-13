@@ -31,6 +31,7 @@ import {
   type Bitmap,
 } from '../tests/pictures'
 import { fixtureText } from '../tests/text'
+import { readIff } from '../src/iff'
 import { encodeJb2, type Jb2Record } from './jb2-encoder'
 
 const root = process.env.DJVULIBRE
@@ -100,6 +101,31 @@ tool('c44', [w('colour.ppm'), w('colour.djvu')])
 tool('ddjvu', ['-format=ppm', w('colour.djvu'), w('colour.ref.ppm')])
 keep('colour.djvu')
 keepPacked('colour.ref.ppm', 'colour.ppm.bzz')
+
+// Legacy standalone IW44 picture files (FORM:PM44 colour, FORM:BM44 grey): the grey and colour
+// pictures' BG44 chunks rewrapped, as older encoders wrote them. ddjvu opens each as one page
+// and draws exactly the picture above, so the tests reuse those references (checked here).
+for (const [from, kind, ext] of [
+  ['colour', 'PM44', 'ppm'],
+  ['grey', 'BM44', 'pgm'],
+] as const) {
+  const page = readFileSync(w(`${from}.djvu`))
+  const iw = readIff(page).children!.filter((c) => c.id === 'BG44')
+  const name = `${from}-${kind.toLowerCase()}.djvu`
+  put(
+    name,
+    withMagic(
+      form(
+        kind,
+        iw.map((c) => chunk(kind, page.subarray(c.start, c.end))),
+      ),
+    ),
+  )
+  tool('ddjvu', [`-format=${ext}`, w(name), w(`${name}.ref.${ext}`)])
+  if (!readFileSync(w(`${name}.ref.${ext}`)).equals(readFileSync(w(`${from}.ref.${ext}`))))
+    throw new Error(`${name} does not render as ${from}.djvu`)
+  keep(name)
+}
 
 // IW44 pictures of sizes that are not multiples of 32, with detail up to the right and bottom
 // edges: the partial blocks and the transform's ends (grey keeps only the red channel).

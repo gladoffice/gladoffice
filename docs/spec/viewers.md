@@ -632,7 +632,9 @@ DjVu.js) and the rule is no new WASM.
   no thumbnails, no search, no text selection, no rotation.
 - **DjVu** (`packages/djvu`, Apache-2.0, DOM-free, our own decoder written from the public DjVu 3
   specification; never from GPL source): single-page files (`FORM:DJVU`) and bundled
-  multi-page files (`FORM:DJVM` with `DIRM`), shared `INCL` chunks (`Djbz` dictionaries);
+  multi-page files (`FORM:DJVM` with `DIRM`), legacy IW44 picture files (`FORM:PM44` colour,
+  `FORM:BM44` grey: one page, its `PM44`/`BM44` chunks the background at full size, no
+  mask; the page size from the first chunk, 100 dpi), shared `INCL` chunks (`Djbz` dictionaries);
   the ZP coder, BZZ, JB2 masks (`Sjbz`), IW44 backgrounds and foregrounds (`BG44`, `FG44`,
   colour and grey, progressive chunks), `FGbz` palettes, and the composition of mask,
   foreground and background at the page's size (`INFO`: size, dpi, rotation); the hidden text
@@ -718,7 +720,8 @@ back the text it packed`, `a JB2 mask decodes to the reference bitmap`, `a JB2 p
 a shared dictionary`, `an IW44 picture decodes within one level of the reference per
 channel`, `an IW44 picture whose size is not a multiple of 32 matches the reference up to its
 edges`, `a compound page composes mask, foreground and background`, `a bundled
-document lists its pages and reads each`, `an indirect document says its pages are in
+document lists its pages and reads each`, `a standalone IW44 picture file opens as one
+page`, `an indirect document says its pages are in
 other files`, `hidden text reads per page`, `a damaged chunk fails that page, not the
 document`. Fixtures are tiny files we made ourselves with DjVuLibre's encoders from our
   own pictures (a build tool, not shipped; `ASSET-MODIFICATIONS.md`), with reference

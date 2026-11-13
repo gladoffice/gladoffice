@@ -35,6 +35,20 @@ describe('DjVu documents', () => {
     expect(compare(crop(small, 1, 0), reference('bundle-2-sub4.ppm.bzz')).mean).toBeLessThan(2)
   })
 
+  it('a standalone IW44 picture file opens as one page', () => {
+    // FORM:PM44 (colour) and FORM:BM44 (grey): the chunks of colour.djvu and grey.djvu.
+    for (const [file, ref, width, height] of [
+      ['colour-pm44.djvu', 'colour.ppm.bzz', 77, 45],
+      ['grey-bm44.djvu', 'grey.pgm.bzz', 64, 48],
+    ] as const) {
+      const doc = openDjvu(fixture(file))
+      expect(doc.pageCount).toBe(1)
+      expect(doc.page(0)).toEqual({ width, height, dpi: 100, rotation: 0 })
+      expect(compare(doc.render(0), reference(ref)).max).toBe(0)
+      expect(doc.text(0)).toBe('')
+    }
+  })
+
   it('an indirect document says its pages are in other files', () => {
     expect(() => openDjvu(fixture('indirect.djvu'))).toThrow(DjvuIndirectError)
     expect(() => openDjvu(new TextEncoder().encode('not a djvu file at all'))).toThrow(
