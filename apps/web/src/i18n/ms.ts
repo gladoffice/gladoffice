@@ -301,6 +301,7 @@ export default {
   close: 'Tutup',
   importStripLabel: 'Tentang fail PowerPoint ini',
   importImported: 'Diimport daripada PowerPoint. Sesetengah perkara kelihatan sedikit berbeza.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Butiran',
   importHideDetails: 'Sembunyikan butiran',
   editorChoiceLabel: 'Editor untuk fail ini',

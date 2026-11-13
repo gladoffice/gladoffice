@@ -301,6 +301,7 @@ export default {
   close: 'Zavřít',
   importStripLabel: 'O tomto souboru PowerPoint',
   importImported: 'Importováno z PowerPointu. Některé prvky vypadají trochu jinak.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Podrobnosti',
   importHideDetails: 'Skrýt podrobnosti',
   editorChoiceLabel: 'Editor pro tento soubor',

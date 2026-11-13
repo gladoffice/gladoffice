@@ -292,6 +292,7 @@ export default {
   close: 'סגור',
   importStripLabel: 'על קובץ PowerPoint זה',
   importImported: 'יובא מ-PowerPoint. חלק מהדברים נראים מעט שונה.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'פרטים',
   importHideDetails: 'הסתר פרטים',
   editorChoiceLabel: 'עורך עבור קובץ זה',

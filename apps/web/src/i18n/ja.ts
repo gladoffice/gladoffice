@@ -301,6 +301,7 @@ export default {
   close: '閉じる',
   importStripLabel: 'このPowerPointファイルについて',
   importImported: 'PowerPointから読み込みました。一部の表示が少し異なる場合があります。',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: '詳細',
   importHideDetails: '詳細を非表示',
   editorChoiceLabel: 'このファイルのエディター',

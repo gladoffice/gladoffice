@@ -300,6 +300,7 @@ export default {
   close: 'Tutup',
   importStripLabel: 'Tentang file PowerPoint ini',
   importImported: 'Diimpor dari PowerPoint. Beberapa hal terlihat sedikit berbeda.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Detail',
   importHideDetails: 'Sembunyikan detail',
   editorChoiceLabel: 'Editor untuk file ini',

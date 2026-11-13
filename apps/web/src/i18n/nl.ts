@@ -306,6 +306,7 @@ export default {
   close: 'Sluiten',
   importStripLabel: 'Over dit PowerPoint-bestand',
   importImported: 'Geïmporteerd uit PowerPoint. Sommige dingen zien er iets anders uit.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Details',
   importHideDetails: 'Details verbergen',
   editorChoiceLabel: 'Editor voor dit bestand',

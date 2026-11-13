@@ -295,6 +295,7 @@ export default {
   close: 'إغلاق',
   importStripLabel: 'حول ملف PowerPoint هذا',
   importImported: 'تم الاستيراد من PowerPoint. تبدو بعض العناصر مختلفة قليلًا.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'التفاصيل',
   importHideDetails: 'إخفاء التفاصيل',
   editorChoiceLabel: 'محرر هذا الملف',

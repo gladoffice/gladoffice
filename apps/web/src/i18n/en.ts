@@ -322,6 +322,7 @@ export const en = {
   close: 'Close',
   importStripLabel: 'About this PowerPoint file',
   importImported: 'Imported from PowerPoint. Some things look a little different.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Details',
   importHideDetails: 'Hide details',
   editorChoiceLabel: 'Editor for this file',

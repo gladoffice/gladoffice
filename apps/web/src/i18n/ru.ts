@@ -302,6 +302,7 @@ export default {
   close: 'Закрыть',
   importStripLabel: 'Об этом файле PowerPoint',
   importImported: 'Импортировано из PowerPoint. Некоторые элементы выглядят немного иначе.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Подробности',
   importHideDetails: 'Скрыть подробности',
   editorChoiceLabel: 'Редактор для этого файла',

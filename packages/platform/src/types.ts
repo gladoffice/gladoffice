@@ -159,6 +159,8 @@ export interface ImportSummary {
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
   /** fonts the app cannot draw, shown in a similar font */
   fonts?: string[]
+  /** the product a converted file came from; absent for PowerPoint (and .odp) files */
+  source?: 'Keynote' | 'Visio' | 'Publisher'
 }
 
 /** One thing a HyperFrames import left out (the artboard's `ImportNote`). */

@@ -1382,8 +1382,18 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     deck uses that the app has no face for ("Fonts shown in a similar font":
     PowerPoint's missing-font notice); Office fonts with a metric-compatible face
     (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
-    not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
-lacks are named` (e2e/web/slides-import.spec.ts).
+    not listed. A file the office converter turned into a presentation from another
+    product's format names that product instead: "Imported from Keynote." (a `.key` in
+    Slides), "Imported from Visio." (a `.vsdx` or `.vsd`) and "Imported from Publisher."
+    (a `.pub`), the last two above the new design in Design ([viewers.md](viewers.md),
+    More formats), each followed by the same second sentence; the product name is not
+    translated. A `.ppt` or `.odp` keeps the PowerPoint wording. Acceptance: `Office fonts
+draw in metric-compatible faces; fonts the app lacks are named`
+    (e2e/web/slides-import.spec.ts), `the strip names the product a converted file came
+from` (`apps/web/tests/import-report.test.ts`), `a Keynote, Visio or Publisher import
+reports the product it came from` (`packages/artboard/src/mount.test.ts`), `a design
+converted from Visio sends its import report to the shell`
+    (`apps/web/tests/editor-runtime-import-report.test.ts`).
   - Opening a deck requests nothing from another origin (checked 2026-10-15 on the dev
     server, without the app's headers): linked pictures (`r:link`, or `r:embed` on an
     external relationship), linked video and audio, and an SVG picture whose own

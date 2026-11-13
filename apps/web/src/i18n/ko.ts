@@ -298,6 +298,7 @@ export default {
   close: '닫기',
   importStripLabel: '이 PowerPoint 파일 정보',
   importImported: 'PowerPoint에서 가져왔습니다. 일부 항목이 조금 다르게 보일 수 있습니다.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: '세부 정보',
   importHideDetails: '세부 정보 숨기기',
   editorChoiceLabel: '이 파일의 편집기',

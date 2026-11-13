@@ -295,6 +295,7 @@ export default {
   close: 'ปิด',
   importStripLabel: 'เกี่ยวกับไฟล์ PowerPoint นี้',
   importImported: 'นำเข้าจาก PowerPoint แล้ว บางส่วนอาจดูแตกต่างไปเล็กน้อย',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'รายละเอียด',
   importHideDetails: 'ซ่อนรายละเอียด',
   editorChoiceLabel: 'ตัวแก้ไขสำหรับไฟล์นี้',

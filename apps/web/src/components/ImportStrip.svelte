@@ -18,7 +18,7 @@
   <div class="import-strip" role="region" aria-label={t('importStripLabel')} data-import-strip>
     <div class="import-strip-row">
       <span class="import-strip-icon" aria-hidden="true">{@html trustedHtml(icon('info'))}</span>
-      <p>{t('importImported')}</p>
+      <p>{t(strip.headline.key, strip.headline.values)}</p>
       <button class="quiet-button" aria-expanded={open} onclick={() => (open = !open)}
         >{open ? t('importHideDetails') : t('importDetails')}</button
       >

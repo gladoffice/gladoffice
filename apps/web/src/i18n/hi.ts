@@ -297,6 +297,7 @@ export default {
   close: 'बंद करें',
   importStripLabel: 'इस PowerPoint फ़ाइल के बारे में',
   importImported: 'PowerPoint से इंपोर्ट किया गया। कुछ चीज़ें थोड़ी अलग दिख सकती हैं।',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'विवरण',
   importHideDetails: 'विवरण छिपाएँ',
   editorChoiceLabel: 'इस फ़ाइल का संपादक',

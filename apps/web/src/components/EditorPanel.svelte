@@ -74,7 +74,7 @@
       {/if}
     </div>
   {/if}
-  {#if tab.kind === 'slides'}
+  {#if tab.kind === 'slides' || tab.kind === 'design'}
     <ImportStrip {tab} />
   {/if}
   <EditorChoiceStrip {tab} />

@@ -298,6 +298,7 @@ export default {
   close: 'Đóng',
   importStripLabel: 'Giới thiệu về tệp PowerPoint này',
   importImported: 'Đã nhập từ PowerPoint. Một số thứ trông hơi khác.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Chi tiết',
   importHideDetails: 'Ẩn chi tiết',
   editorChoiceLabel: 'Trình chỉnh sửa cho tệp này',

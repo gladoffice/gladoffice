@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the strip above a Slides tab says about an opened .pptx (docs/spec/editors.md,
-// Opening PowerPoint files). Codes come from docs/spec/pptx-mapping.md.
+// What the strip above a Slides tab (or a design converted from Visio or Publisher) says
+// about an opened .pptx (docs/spec/editors.md, Opening PowerPoint files). Codes come from docs/spec/pptx-mapping.md.
 import type { ImportSummary } from '@gladoffice/platform'
 import type { ShellKey } from './i18n/en'
 
@@ -23,6 +23,8 @@ const DETAIL_KEYS: Record<string, ShellKey> = {
 }
 
 interface ImportStrip {
+  /** the first line: PowerPoint, or the product a converted file came from */
+  headline: { key: ShellKey; values?: { format: string } }
   /** what looks different, with 1-based slide numbers */
   details: Array<{ key: ShellKey; slides: number[] }>
   /** fonts the app cannot draw, shown in a similar font (PowerPoint's missing-font notice) */
@@ -51,7 +53,10 @@ export function importStrip(summary: ImportSummary | undefined): ImportStrip | n
     slides: [...slides].sort((a, b) => a - b),
   }))
   const fonts = summary.fonts ?? []
-  return details.length || fonts.length ? { details, fonts } : null
+  const headline = summary.source
+    ? { key: 'importImportedFrom' as const, values: { format: summary.source } }
+    : { key: 'importImported' as const }
+  return details.length || fonts.length ? { headline, details, fonts } : null
 }
 
 /**

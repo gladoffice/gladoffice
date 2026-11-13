@@ -309,6 +309,7 @@ export default {
   close: 'Fermer',
   importStripLabel: 'À propos de ce fichier PowerPoint',
   importImported: 'Importé depuis PowerPoint. Certains éléments sont un peu différents.',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Détails',
   importHideDetails: 'Masquer les détails',
   editorChoiceLabel: 'Éditeur de ce fichier',

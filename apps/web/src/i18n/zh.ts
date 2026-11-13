@@ -284,6 +284,7 @@ export default {
   close: '关闭',
   importStripLabel: '关于此PowerPoint文件',
   importImported: '已从PowerPoint导入。部分内容看起来会略有不同。',
+  importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: '详细信息',
   importHideDetails: '隐藏详细信息',
   editorChoiceLabel: '此文件的编辑器',
