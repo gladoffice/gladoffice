@@ -462,9 +462,16 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
 
 - `dist-knowledge/` is laid out like the main site's `dist/` (`knowledge.html`, `apps.html`,
   `apps/pdf.html`, `de/apps/pdf.html`, `_knowledge/…`, `sitemap-knowledge-en.xml`, `_headers`,
-  `_redirects` lines for the alias spellings). A deploy merges it into the one static-assets
-  project (`docs/spec/architecture.md` › Hosting decision); the merge into `dist/` is part of
-  the deploy tool when that project exists and is not built now.
+  `_redirects` lines for the alias spellings). It deploys as it is, as a static-assets Worker
+  of its own, `gladoffice-knowledge` (`wrangler.knowledge.toml`; owner decision, 2026-11-13;
+  `docs/spec/architecture.md` › Build and hosting › Hosting): routes `/knowledge`, `/apps`,
+  `/apps/*`, `/formats`, `/formats/*`, `/convert` and `/convert/*` at the root and under each
+  other language's code, `/_knowledge/*` and `/sitemap-knowledge-*`, beside the app's and the
+  style site's Workers on gladoffice.com. The app keeps its converter files under `/convert/`
+  (`convert/manifest.json`, `convert/<module>.<hash>/`) by more specific routes, which no conversion
+  slug (`<a>-to-<b>`) can match; the deploy check fails a file another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
+  sitemaps (`tools/sitemap-index.mjs`). It has no `404.html` yet: a missing page gets the
+  host's plain 404.
 - **File count.** One HTML file per page and language, one stylesheet, no per-page assets:
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
@@ -479,12 +486,17 @@ budget` checks the built site when it is there. The target for the whole site is
   site's 6,000 files, so the site reaches 250 MB only once that chrome is lighter (for example
   its scripts as cached files and the logo drawn once); that chrome is shared with the style
   site and changes there.
-- **Headers.** The same security headers and content security policy scheme as the styles
-  site (inline scripts allowed by hash), for `/knowledge`, `/apps*`, `/formats*`, `/convert*`
-  and their language paths; `_knowledge/*` is immutable.
+- **Headers.** Its own Worker serves only the Knowledge pages, so `_headers` has one
+  site-wide `/*` rule: the app's site-wide security headers and the site's own content
+  security policy (inline scripts allowed by hash), built as the style site's
+  (`apps/styles-site/scripts/site-headers.mjs`; styles-site.md, Header rules), and
+  `_knowledge/*` immutable. (Per-path rules for 21 languages would pass the host's 100
+  rules.)
 - Local review: `node apps/styles-site/scripts/build-knowledge.mjs --local-assets` (the fonts
-  from the repository on the site's own origin) and
-  `node tools/serve-static.mjs dist-knowledge <port> --pages`; end-to-end tests:
+  from the repository on the site's own origin), then the app's dev server or `vite preview`,
+  which answer the Knowledge paths from `dist-knowledge/` (architecture.md, Build and hosting,
+  Local review), or `node tools/serve-static.mjs dist-knowledge <port> --pages` alone;
+  `tools/check-deploy.mjs` refuses a `--local-assets` build. End-to-end tests:
   `e2e/styles-site/knowledge.config.ts` (port 4900).
 - **Links to pages that do not exist** fail the build. `GLADOFFICE_KNOWLEDGE_ALLOW_MISSING=1`
   shows such a link as its plain label and lists them at the end of the build (while content

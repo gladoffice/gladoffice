@@ -9,8 +9,8 @@ each a link that opens the template in the app. It is built from the repository'
 
 Owner decision, 2026-10-31: the site moves from `styles.gladoffice.com` to
 `https://gladoffice.com/styles/` and is deployed **with the main site**, in the same
-origin (architecture.md, Build and hosting), in the main site's one static-assets project
-(Hosting, below). The thumbnails stay on their
+origin (architecture.md, Build and hosting), as a static-assets Worker of its own on the
+`/styles` routes of that domain (owner decision, 2026-11-13; Hosting, below). The thumbnails stay on their
 own site (`thumb0`) and the live previews on theirs (`preview0`). Pages wear the main site's
 top bar (Pages, below), and the theme choice is shared with the app, being one origin now.
 
@@ -33,42 +33,46 @@ Skill that carries the guide for any harness is the GladOffice design skill
   `http://127.0.0.1:<port>/styles/`. Every page is plain HTML that reads without JavaScript;
   the only islands are the header's search box and the home page's browser (Svelte 5 with
   runes), which enhance pages that already list everything.
-- **Deploying with the main site.** A deploy runs `bun run build:web`, then `bun run
-build:styles-site`, then `node tools/add-styles-site.mjs`, then `node
-tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-styles-site`
-  copies all of `dist-styles/`, every language, into `dist/`, which deploys as the main
-  site's one static-assets project (architecture.md, Build and hosting, Hosting; owner
-  decision, 2026-11-11). Shared assets, `404.html` and every language's pages sit under the
-  same `styles/` paths as before. `dist/_headers` gets the app's rules followed by the style
-  site's `/styles/*` rules.
-  Every `sitemap-styles-<lang>.xml` goes to the root of `dist/`; `dist/sitemap.xml`
-  lists them beside the app's sitemap. `build:web` alone stays as fast as before and never
-  builds the style site; the style site's build reads nothing of `dist/`. Decided this way so
-  the long style-site build (renders and all language pages) never slows the app's everyday
-  builds and tests. `add-styles-site` refuses a `dist-styles/` that cannot be deployed: one
-  built with `--local-assets` (`styles/_img`, `styles/_font`), and one built without
+- **Deploying beside the app.** `bun run build:site` runs `bun run build:web`, `bun run
+build:styles-site`, `bun run build:knowledge-site` and `node tools/sitemap-index.mjs`, which
+  lists every `sitemap-styles-<lang>.xml` in `dist/sitemap.xml` beside the app's sitemap.
+  `dist-styles/` deploys as it is, every language, as the static-assets Worker
+  `gladoffice-styles` (`wrangler.styles.toml`, routes `gladoffice.com/styles`,
+  `gladoffice.com/styles/*` and `gladoffice.com/sitemap-styles-*`; architecture.md, Build and
+  hosting, Hosting; owner decision, 2026-11-13, replacing the one project of 2026-11-11, which
+  the 100,000 files of a Worker version could not hold). A route does not strip its path, so
+  the pages stay at `dist-styles/styles/…` and the sitemaps at the folder's root. `build:web`
+  alone stays as fast as before and never builds the style site; the style site's build reads
+  nothing of `dist/`. Decided this way so the long style-site build (renders and all language
+  pages) never slows the app's everyday builds and tests. The deploy guard
+  (`tools/check-deploy.mjs`) refuses a `dist-styles/` that cannot be deployed: one built with
+  `--local-assets` (`styles/_img`, `styles/_font`), and one built without
   `GLADOFFICE_STYLES_THUMBS_URL` or `GLADOFFICE_STYLES_PREVIEWS_URL`, which still holds
-  `styles/thumb/` or `styles/preview/` and would put about 18,000 more files in the main
-  project (`a style site without its thumbnail or preview site is refused`). Local review never
+  `styles/thumb/` or `styles/preview/` and would put about 18,000 more files in the style
+  Worker (`a style site without its thumbnail or preview site is refused`). Local review never
   merges: the app's own servers answer `/styles/` from `dist-styles/` (Local review, below).
-  - _Header rules._ The host (Cloudflare static assets, as Pages before) reads one `_headers`
-    file and joins the values of every rule that matches a path. The style site's rules are all under `/styles/*`: they detach
-    the app's `Content-Security-Policy` and `Cross-Origin-Embedder-Policy` (`! …`) and set the
-    style site's own policy (our picture, font and thumbnail sites, `frame-src` the preview
-    site, the inline scripts by hash). `require-corp` would refuse the preview site's frames,
-    which are documents without CORP headers; the app's own paths keep every header they had.
-    `/styles/_astro/*` detaches the site-wide `no-cache` for a year's `immutable`. The app's
-    `X-Content-Type-Options`, `Referrer-Policy` (`no-referrer`), `Permissions-Policy` and
-    `Cross-Origin-Opener-Policy` apply to the style pages unchanged. The production preview
-    and `tools/serve-static.mjs` read `! Name` the same way: a rule first takes the header
-    away from the rules matched before it (`apps/web/config/static-headers.ts`;
-    `a rule detaches what other matching rules set, as Cloudflare Pages does`).
-  - _File count._ `check-web-build` counts the style site with the app against the main
-    site's 99,000 files and 25 MiB a file; a local `dist-styles/` not yet added to `dist/`
-    is counted with the app all the same. The prompt data buckets (`styles/prompt/<lang>/`,
-    Style page, Prompt) are 21 × 32 = 672 files since every language has its own data
-    (2026-11-08). By the local build of 2026-11-08 the style site held about 27,900 files
-    (its shared files and every language), the app about 1,770. A style site built without the thumbnail or preview site (Addresses, below)
+  - _Header rules._ The host (Cloudflare static assets, as Pages before) reads the `_headers`
+    file of the Worker's own folder and joins the values of every rule that matches a path;
+    the app's rules never reach the style pages. So `dist-styles/_headers` carries the whole
+    set: a `/*` rule with the app's site-wide headers (`X-Content-Type-Options`,
+    `Referrer-Policy` `no-referrer`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`,
+    `Strict-Transport-Security`, `Cache-Control: no-cache`, `Vary`), taken at build time from
+    the app's `/*` rule in `apps/web/public/_headers`, without the app's
+    `Content-Security-Policy`, its Trusted Types report and its `Cross-Origin-Embedder-Policy:
+require-corp` (which would refuse the preview site's frames, documents without CORP
+    headers), then the style site's own policy (our picture, font and thumbnail sites,
+    `frame-src` the preview site, the inline scripts by hash;
+    `apps/styles-site/scripts/site-headers.mjs`, `each site's own Worker sends the app's
+site-wide headers with the site's own policy`). `/styles/_astro/*` and `/styles/t/*`
+    detach the site-wide `no-cache` for a year's `immutable`. The production preview and
+    `tools/serve-static.mjs` read `! Name` the same way: a rule first takes the header away
+    from the rules matched before it (`apps/web/config/static-headers.ts`; `a rule detaches
+what other matching rules set, as Cloudflare Pages does`).
+  - _File count._ `check-web-build` counts `dist-styles/` on its own against its Worker's
+    99,000 files and 25 MiB a file, never with the app's. The prompt data buckets
+    (`styles/prompt/<lang>/`, Style page, Prompt) are 21 × 32 = 672 files since every
+    language has its own data (2026-11-08). On 2026-11-13 `dist-styles/` held 48,766 files.
+    A style site built without the thumbnail or preview site (Addresses, below)
     keeps them in `styles/thumb/` and `styles/preview/`; the check counts each of these
     folders as the site it stands for, as it counts a local build's `templates/` and `fonts/`
     (architecture.md, Host limits), and counts `dist-styles-thumb/` and
@@ -129,11 +133,13 @@ cross-origin`, `Cache-Control: no-cache`), a Pages project like the picture site
   SHA-256 hashes.
 
 - **Local review.** The app's own local servers, the dev server and `vite preview`, answer
-  `/styles/…` and the style sitemaps from `dist-styles/` when it exists, with its header
-  rules and the same page lookup as the host (`apps/web/config/local-style-site.ts`), so one
-  port shows the app and the style site together, as after a deploy. Nothing is copied; a
-  `--local-assets` build serves there too. Test: `the local servers answer /styles/ and the
-style sitemaps from dist-styles`.
+  every path the style Worker's routes take (`/styles`, `/styles/…`, the style sitemaps) from
+  `dist-styles/` when it exists, and the Knowledge Worker's from `dist-knowledge/`, with that
+  folder's header rules and the same page lookup as the host (`apps/web/config/local-sites.ts`,
+  the routes read from the wrangler files), so one port shows the app and both sites
+  together, as after a deploy. Nothing is copied; a `--local-assets` build serves there too.
+  Test: `the local servers answer the style and Knowledge paths from dist-styles and
+dist-knowledge`.
 
 ## Languages
 
@@ -168,8 +174,9 @@ Live template previews use the page's language when available, then English, the
 template's original language. Share pictures have no text, so one picture serves every
 site language (Search engines, Share pictures).
 
-Hosting (owner decision, 2026-11-11): the 21-language site (26,145 pages, more files with
-assets) deploys whole with the app as one Cloudflare static-assets Workers project, at
+Hosting (owner decisions, 2026-11-11 and 2026-11-13): the 21-language site (26,145 pages,
+more files with assets) deploys whole as a Cloudflare static-assets Worker of its own on the
+`/styles` routes of gladoffice.com, beside the app's and the Knowledge site's Workers, at
 unchanged URLs (architecture.md, Build and hosting, Hosting). The two-project split by
 language and its router Worker (owner decision, 2026-11-04) are gone. Cloudflare setup and
 actual deployment remain with the owner; repository work does not deploy them.
@@ -1218,11 +1225,14 @@ above the value when their column is narrow (a container query).
 
 ## Acceptance (test names)
 
-Hosting unit tests (`tools/tests/add-styles-site.test.mjs`, synthetic files only):
+Hosting unit tests (synthetic files only):
 
-- `the header rules keep the app's policy and give /styles/ its own, once`
-- `the style site is merged into dist, every language, with its sitemaps in the index`
+- `each site's own Worker sends the app's site-wide headers with the site's own policy`
+  (`apps/styles-site/tests/site-headers.test.ts`)
+- `the sitemap index lists the sitemaps of the style and Knowledge folders`
+  (`tools/tests/sitemap-index.test.mjs`)
 - `a style site without its thumbnail or preview site is refused`
+  (`tools/tests/check-deploy.test.mjs`)
 
 Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 
@@ -1245,7 +1255,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `every page has its sharing data and JSON-LD`
 - `every page names its share picture, 1200 × 630 JPEG, at an absolute address beside the previews`
 - `a style page offers a blank in its style in every format, ordered by its uses, under In GladOffice`
-- `the header rules keep the app's policy and give /styles/ its own`
+- `the header rules give the style Worker the site-wide headers and its own policy`
 - `the prompt data buckets hold every style's prompt data in every site language`
 - `a style page's prompt box ends with the note in its language`
 

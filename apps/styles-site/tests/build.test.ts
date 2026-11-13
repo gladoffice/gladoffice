@@ -148,7 +148,12 @@ describe.skipIf(!full)('the built style site', () => {
   it('pages load nothing from third-party origins and external links open in a new tab', () => {
     const own = /^https:\/\/(?:[a-z0-9-]+\.)?gladoffice\.com(?:\/|$)/
     for (const file of files) {
-      if (!/\.(?:html|css|js|json)$/.test(file) || file.startsWith('search-') || file.startsWith('synonyms-')) continue
+      if (
+        !/\.(?:html|css|js|json)$/.test(file) ||
+        file.startsWith('search-') ||
+        file.startsWith('synonyms-')
+      )
+        continue
       const text = read(file)
       // every URL a page or style sheet loads: our own sites, or the SVG namespace (a page's
       // text, a template's own text included, may name other sites; it never loads them)
@@ -415,10 +420,17 @@ describe.skipIf(!full)('the built style site', () => {
 
   it("a style page's prompt box ends with the note in its language", async () => {
     const escape = (t: string) =>
-      t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;').replace(/"/g, '&#34;')
+      t
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/'/g, '&#39;')
+        .replace(/"/g, '&#34;')
     const style = sample()[0]!.id
     for (const lang of SITE_LANGS) {
-      const { promptNote } = (await import(`../src/i18n/${lang}.ts`)).default as { promptNote: string }
+      const { promptNote } = (await import(`../src/i18n/${lang}.ts`)).default as {
+        promptNote: string
+      }
       const html = read(pageFile(lang, style))
       const box = html.slice(html.indexOf('<section class="prompt"'))
       const section = box.slice(0, box.indexOf('</section>'))
@@ -567,15 +579,14 @@ describe.skipIf(!full)('the built style site', () => {
     expect(meta(read(pageFile('fr')), 'og:image')).toBe(meta(read(pageFile('ko')), 'og:image'))
   })
 
-  it("the header rules keep the app's policy and give /styles/ its own", () => {
+  it('the header rules give the style Worker the site-wide headers and its own policy', () => {
     const headers = readFileSync(join(ROOT, '_headers'), 'utf8')
     const paths = [...headers.matchAll(/^(\/\S*)$/gm)].map((m) => m[1]!)
-    expect(paths.length).toBeGreaterThan(1)
-    for (const path of paths) expect(path).toMatch(/^\/styles\//)
-    expect(headers).toContain(
-      '/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n',
-    )
-    expect(headers).not.toMatch(/Referrer-Policy|X-Content-Type-Options/)
+    expect(paths[0]).toBe('/*')
+    for (const path of paths.slice(1)) expect(path).toMatch(/^\/styles\//)
+    expect(headers).toMatch(/^\/\*\n {2}X-Content-Type-Options: nosniff\n/m)
+    expect(headers).toContain('  Referrer-Policy: no-referrer\n')
+    expect(headers).not.toContain('Cross-Origin-Embedder-Policy')
   })
 
   it('the CSP allows the inline scripts by hash', () => {
@@ -713,7 +724,8 @@ describe.skipIf(!built)("today's style in the build", () => {
     // a style page carries none of it
     const style = files.find(
       (f) =>
-        /^[a-z0-9-]+\.html$/.test(f) && !['index.html', 'calendar.html', 'favourites.html', '404.html'].includes(f),
+        /^[a-z0-9-]+\.html$/.test(f) &&
+        !['index.html', 'calendar.html', 'favourites.html', '404.html'].includes(f),
     )
     if (style) expect(read(style)).not.toContain('/styles/t/')
   })

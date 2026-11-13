@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The style site on the app's own local servers (docs/spec/styles-site.md, Local review): the
- * dev server and `vite preview` answer `/styles/…` and the style sitemaps from `dist-styles/`,
- * as the host answers them after a deploy, so one port shows both sites. Nothing is copied;
- * without a style-site build the paths stay the app's.
+ * The style site and the Knowledge site on the app's own local servers (docs/spec/styles-site.md,
+ * Local review; architecture.md, Build and hosting): the dev server and `vite preview` answer
+ * each path that a deploy routes to the style or Knowledge Worker (`site-workers.ts`, from the
+ * wrangler files) from `dist-styles/` or `dist-knowledge/`, with that folder's header rules and
+ * the host's page lookup, so one port shows all three sites as after a deploy. Nothing is
+ * copied; without a site's build its paths stay the app's.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
 import type { Connect, Plugin } from 'vite'
+import { readSiteWorkers, workerFor } from './site-workers'
 import { headersForPath, staticHeadersFile } from './static-headers'
 
 const TYPES: Record<string, string> = {
@@ -28,20 +31,11 @@ const TYPES: Record<string, string> = {
 
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile()
 
-/** whether a path belongs to the style site: `/styles`, `/styles/…` or a style sitemap */
-export function isStyleSitePath(pathname: string): boolean {
-  return (
-    pathname === '/styles' ||
-    pathname.startsWith('/styles/') ||
-    /^\/sitemap-styles-[^/]+\.xml$/.test(pathname)
-  )
-}
-
 /**
- * The file a style-site path is served from, as Cloudflare Pages finds it: the file itself,
- * `<path>.html`, `<path>/index.html`, else the nearest `404.html` up the path.
+ * The file a path of a site's folder `root` is served from, as the host finds it: the file
+ * itself, `<path>.html`, `<path>/index.html`, else the nearest `404.html` up the path.
  */
-export function stylePageFile(
+export function sitePageFile(
   root: string,
   pathname: string,
 ): { file: string; status: number } | undefined {
@@ -57,13 +51,31 @@ export function stylePageFile(
   return undefined
 }
 
-function styleSiteMiddleware(root: string): Connect.NextHandleFunction {
-  const rules = staticHeadersFile(resolve(root, '_headers'))
+/**
+ * The folder that answers `pathname` locally: the style or Knowledge site's when a deploy
+ * routes the path to its Worker and its build is there, else undefined (the app's).
+ */
+export function localSiteFolder(
+  repoRoot: string,
+  pathname: string,
+  workers = readSiteWorkers(repoRoot),
+): string | undefined {
+  const worker = workerFor(pathname, workers)
+  if (!worker || worker.site === 'app') return undefined
+  const root = resolve(repoRoot, worker.directory)
+  return existsSync(resolve(root, '_headers')) ? root : undefined
+}
+
+function sitesMiddleware(repoRoot: string): Connect.NextHandleFunction {
+  const workers = readSiteWorkers(repoRoot)
+  const rules = new Map<string, ReturnType<typeof staticHeadersFile>>()
   return (request: IncomingMessage, response: ServerResponse, next: Connect.NextFunction) => {
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)
-    if (!isStyleSitePath(pathname) || !existsSync(resolve(root, 'styles'))) return next()
-    const found = stylePageFile(root, pathname)
-    for (const [name, value] of Object.entries(headersForPath(rules(), pathname)))
+    const root = localSiteFolder(repoRoot, pathname, workers)
+    if (!root) return next()
+    if (!rules.has(root)) rules.set(root, staticHeadersFile(resolve(root, '_headers')))
+    const found = sitePageFile(root, pathname)
+    for (const [name, value] of Object.entries(headersForPath(rules.get(root)!(), pathname)))
       response.setHeader(name, value)
     if (!found) {
       response.statusCode = 404
@@ -85,15 +97,15 @@ function styleSiteMiddleware(root: string): Connect.NextHandleFunction {
   }
 }
 
-/** Serves `dist-styles/` (`root`) under `/styles/` on the dev server and in `vite preview`. */
-export function localStyleSite(root: string): Plugin {
+/** Serves `dist-styles/` and `dist-knowledge/` (beside `repoRoot`'s dist/) on their paths. */
+export function localSites(repoRoot: string): Plugin {
   return {
-    name: 'gladoffice-local-style-site',
+    name: 'gladoffice-local-sites',
     configureServer(server) {
-      server.middlewares.use(styleSiteMiddleware(root))
+      server.middlewares.use(sitesMiddleware(repoRoot))
     },
     configurePreviewServer(server) {
-      server.middlewares.use(styleSiteMiddleware(root))
+      server.middlewares.use(sitesMiddleware(repoRoot))
     },
   }
 }

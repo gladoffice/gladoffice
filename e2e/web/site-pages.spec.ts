@@ -845,14 +845,11 @@ test("the GitHub link is in the top bar from 640 px and in the site links' menu 
 })
 
 // The style site under /styles/ wears this top bar (docs/spec/styles-site.md, Top bar); a
-// preview without the style site merged in (tools/add-styles-site.mjs) skips this: there the
-// address is missing, or `vite preview` answers it with the app's own page.
+// preview without a style-site build beside the app (dist-styles/, served on /styles/ by the
+// local servers) skips this: there the address is missing, or answered with the app's page.
 test('the style site wears the static top bar and shares the theme choice', async ({ page }) => {
   const home = await page.request.get('/styles/zh/')
-  test.skip(
-    !home.ok() || (await home.text()).includes('id="app"'),
-    'the style site is not merged in',
-  )
+  test.skip(!home.ok() || (await home.text()).includes('id="app"'), 'no style site beside the app')
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
   const bar = async (path: string) => {
