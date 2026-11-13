@@ -262,7 +262,9 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   template's photos that do not match the topic through `picture_search`; on a website,
   describes a one-page site (a landing page with several sections) with `write_design`,
   since `write_content` makes one page per entry (it made a six-page site of section
-  bands, 2026-11-05). One template per request was already a rule (`the prompt cites
+  bands, 2026-11-05); on a website or an app, links a new page from the navigation (and the
+  footer nav when there is one) in the batch that adds it (`unlinked-page`, above;
+  `the site prompt links a new page from the navigation`). One template per request was already a rule (`the prompt cites
   pages by their name, bounds checks and flags invented facts`).
 - `write_content`, `apply_template` and `design_check` name the template's sample
   content left: `sampleText` (texts), `templateContacts` (its e-mail and web addresses
@@ -931,6 +933,16 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     picture frames, owner decision 2026-11-09). The fix: a real picture, or remove the frame
     and carry the page with type, colour or pattern; keep it only where the user asked for a
     frame. A warning, not an error, because a template's frames wait for the user's pictures.
+  - `unlinked-page`: a page of a website or an app (kind `site` or `app`) that no link on
+    another page points to (an element's `link {page}`, in groups too, or a text run's
+    `page:` link), so the exported site cannot reach it (warn, boxed as the whole page; the
+    first page, the home page, is exempt; a link from the page to itself does not count). The
+    fix: link it from the navigation (copy a nav link with `addElement` and give it `setLink
+    {"link": {"page": <its id>}}`, and from the footer nav when there is one), in the same
+    batch that adds the page. Pages left out by `page` are still read for their links. Real-model
+    evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
+    model added a page in the site's style that no nav, footer or button linked to, and its own
+    reviews found no defects. Designs, decks and videos are never checked.
 - **One page.** With `page`, only that page's findings are listed (the validator's
   findings of other pages too stay out) and the overlay is that page, drawn even when it
   has no findings (`design check with a page keeps to that page and draws its overlay`).
@@ -986,6 +998,8 @@ fixture per check):
 - `fonts and colors flag a page with too many of each`
 - `stretched and upscaled read the picture header`
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
+- `unlinked-page flags a site page no other page links to and passes one the nav links to`
+- `unlinked-page never flags a deck or a design`
 - `findings are numbered by severity with page boxes and fixes`
 - `design_check returns findings and an overlay picture`
   (`packages/artboard/src/agent/render.test.ts`)
