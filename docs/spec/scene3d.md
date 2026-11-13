@@ -80,7 +80,9 @@ what it needs:
   each loaded on use) and Image (Render below). Save As offers GLB, OBJ and STL; OBJ and
   STL are exports (`export: true`, [shell.md](shell.md), Save as type): the shell writes a
   copy and the tab keeps its scene, name, format and undo history (usability review,
-  2026-11-13: a Save As to OBJ used to replace the scene with the flattened file).
+  2026-11-13: a Save As to OBJ used to replace the scene with the flattened file). The
+  Save As note for them says that only the shapes are kept ([shell.md](shell.md), Save as
+  type, `model/*`).
 
 ## The view (`./view`)
 

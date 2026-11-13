@@ -1781,8 +1781,9 @@ never shows a download bar`.
   an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
   converted). A lossy type's caution names what it loses by the type's MIME family: a
   picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
-  (`video/*`), else a document's formatting. Acceptance: `a lossy type's notice names what
-it loses: text, picture, sound or video`. The chosen format travels in the capture
+  (`video/*`), a 3D scene's materials, lights, cameras, sliders and animation (`model/*`:
+  OBJ and STL from the 3D editor), else a document's formatting. Acceptance: `a lossy
+  type's notice names what it loses: text, picture, sound, video or 3D scene`. The chosen format travels in the capture
   request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). A save in another format
