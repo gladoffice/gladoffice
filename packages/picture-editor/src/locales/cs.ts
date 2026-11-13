@@ -343,6 +343,8 @@ export default {
   pageOf: 'z {count}',
   jxlUnsupported: 'Tento prohlížeč neumí otevřít obrázky JPEG XL. Otevřete obrázek v Safari.',
   rawPreview: 'Toto je náhledový obrázek z fotoaparátu, nikoli úplná data RAW.',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'Tento soubor RAW z fotoaparátu neobsahuje náhledový obrázek k otevření.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Hromadný převod',

@@ -342,6 +342,8 @@ export default {
   pageOf: 'จาก {count}',
   jxlUnsupported: 'เบราว์เซอร์นี้ไม่สามารถเปิดรูปภาพ JPEG XL ได้ ให้เปิดรูปภาพใน Safari',
   rawPreview: 'นี่คือรูปภาพตัวอย่างจากกล้อง ไม่ใช่ข้อมูล RAW ทั้งหมด',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'ไฟล์ RAW จากกล้องนี้ไม่มีรูปภาพตัวอย่างให้เปิด',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'แปลงเป็นชุด',

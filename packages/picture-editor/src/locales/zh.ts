@@ -342,6 +342,8 @@ export default {
   pageOf: '共{count}页',
   jxlUnsupported: '此浏览器无法打开JPEG XL图片。请在Safari中打开该图片。',
   rawPreview: '这是相机的预览图片，不是完整的RAW数据。',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: '这个相机RAW文件没有可打开的预览图片。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '批量转换',

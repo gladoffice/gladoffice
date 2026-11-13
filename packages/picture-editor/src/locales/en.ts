@@ -343,6 +343,9 @@ export const en = {
   pageOf: 'of {count}',
   jxlUnsupported: 'This browser cannot open JPEG XL images. Open the image in Safari.',
   rawPreview: "This is the camera's preview image, not the full RAW data.",
+  scaledDown:
+    'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'This camera RAW file has no preview image to open.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Batch convert',

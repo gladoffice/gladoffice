@@ -345,6 +345,8 @@ export default {
   pageOf: '{count} में से',
   jxlUnsupported: 'यह ब्राउज़र JPEG XL इमेज नहीं खोल सकता। इमेज को Safari में खोलें।',
   rawPreview: 'यह कैमरे की पूर्वावलोकन इमेज है, पूरा RAW डेटा नहीं।',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'कैमरे की इस RAW फ़ाइल में खोलने के लिए कोई पूर्वावलोकन इमेज नहीं है।',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'बैच रूपांतरण',

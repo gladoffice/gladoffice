@@ -344,6 +344,8 @@ export default {
   pageOf: 'daripada {count}',
   jxlUnsupported: 'Pelayar ini tidak boleh membuka imej JPEG XL. Buka imej dalam Safari.',
   rawPreview: 'Ini ialah imej pratonton kamera, bukan data RAW penuh.',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'Fail RAW kamera ini tidak mempunyai imej pratonton untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Tukar kelompok',

@@ -52,7 +52,14 @@ draws, takes input and calls it.
   and opacity (0–100 %). Opening a file makes one layer; **Add picture as layer** adds
   another, centred and scaled down to fit. The layer list adds, duplicates, deletes,
   reorders, hides and merges down; one layer is active and the tools change it.
-- Pictures larger than 4096 px on the longer side are scaled down when they open.
+- Pictures larger than 4096 px on the longer side are scaled down when they open. The Image
+  tab says so once in its notice, with both sizes, and the tab counts as unsaved from the
+  start (as a converted file does), so a Save writes the smaller image only as a change the
+  tab shows (usability review, 2026-11-13).
+- A file the browser cannot decode as an image fails with the editor's own message ("This
+  image cannot be opened here.", in the UI language), not the browser's English; a PNG
+  without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
+  the notice says once that the file is damaged.
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
@@ -949,6 +956,12 @@ Standalone (`apps/web`, E2E Chromium `e2e/web/picture-editor.spec.ts`):
 - `picture-editor-retouch.spec.ts`: `the clone stamp copies from the Alt-clicked source`
 - `picture-editor-adjust.spec.ts`: `curves previews live, OK applies, and the history panel jumps back`
 - `picture-editor-library.spec.ts`: `a library picture is found by a query and a kind and inserted as a layer`
+
+Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
+
+- `an image larger than 4096 px opens scaled down, says so and counts as unsaved`
+- `a file that is not an image fails with the translated cannot-open message`
+- `a PNG cut short opens and says the file is damaged`
 
 `tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out

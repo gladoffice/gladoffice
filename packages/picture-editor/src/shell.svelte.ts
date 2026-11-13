@@ -26,7 +26,8 @@ import {
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
-import { en, stringsFor, text, uiLang, type Strings } from './i18n'
+import type { Params } from '@gladoffice/i18n'
+import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import PictureTab from './PictureTab.svelte'
 import type { ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
@@ -66,18 +67,24 @@ const MESSAGES = {
   RawNoPreview: 'rawNoPreview',
 } as const
 
-/** a picture file, decoded; a format that cannot open here says why in the UI language */
+/**
+ * a picture file, decoded; a format that cannot open here says why in the UI language, and
+ * any other file the browser cannot decode says it cannot be opened (not the browser's own
+ * English)
+ */
 async function open(blob: Blob, lang: string, options?: DecodeOptions): Promise<Decoded> {
   try {
     return await decode(blob, options)
   } catch (error) {
-    const key = MESSAGES[(error as Error)?.name as keyof typeof MESSAGES]
-    if (!key) throw error
+    const name = (error as Error)?.name
+    // no page chosen in a PDF: the open was cancelled, not failed
+    if (name === 'AbortError') throw error
+    const key: Key = (MESSAGES as Partial<Record<string, Key>>)[name] ?? 'cannotOpen'
     const code = uiLang(lang)
     const message = text(await stringsFor(code), code, key)
     // a decoder this browser lacks is a known limit (shell.md, Opening); a RAW file without
-    // a preview is the file's own
-    if (key === 'rawNoPreview') throw new Error(message, { cause: error })
+    // a preview, or a file no decoder reads, is the file's own
+    if (key === 'rawNoPreview' || key === 'cannotOpen') throw new Error(message, { cause: error })
     throw new BrowserLimitError(message, { cause: error })
   }
 }
@@ -145,8 +152,9 @@ export async function mountEditor(
       )
     : null
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
-  // a file that only opens here is unsaved until it is saved as PNG
-  let converted = Boolean(original && !saves(original.name))
+  // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
+  // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
+  let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
   const props = $state({
     doc,
     lang: context.lang,
@@ -262,12 +270,22 @@ export async function mountEditor(
   if (agent) void loadStrings(context.lang)
   context.onTitle(name)
   if (converted) context.onDirty(true)
-  // a camera RAW opens as its preview: said once (docs/spec/picture-editor.md)
-  if (decoded?.rawPreview) void sayRawPreview()
-  async function sayRawPreview() {
+  // a camera RAW opened as its preview, an image scaled down and a file cut short: said once
+  // (docs/spec/picture-editor.md, Document and Formats)
+  const notes: [Key, Params?][] = []
+  if (decoded?.rawPreview) notes.push(['rawPreview'])
+  if (decoded?.scaled)
+    notes.push([
+      'scaledDown',
+      { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
+    ])
+  if (decoded?.truncated) notes.push(['truncated'])
+  if (notes.length) void sayOnce()
+  async function sayOnce() {
     await new Promise((resolve) => setTimeout(resolve, 0))
     const code = uiLang(props.lang)
-    const message = text(await stringsFor(code), code, 'rawPreview')
+    const strings = await stringsFor(code)
+    const message = notes.map(([key, params]) => text(strings, code, key, params)).join(' ')
     const { default: Notice } = await import('./formats/Notice.svelte')
     props.editor?.openDialog(Notice, { message })
   }

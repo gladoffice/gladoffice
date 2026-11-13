@@ -342,6 +342,8 @@ export default {
   pageOf: 'trên {count}',
   jxlUnsupported: 'Trình duyệt này không thể mở hình ảnh JPEG XL. Hãy mở hình ảnh trong Safari.',
   rawPreview: 'Đây là ảnh xem trước của máy ảnh, không phải dữ liệu RAW đầy đủ.',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'Tệp RAW của máy ảnh này không có ảnh xem trước để mở.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Chuyển đổi hàng loạt',

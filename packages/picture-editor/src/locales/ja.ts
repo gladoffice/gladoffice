@@ -343,6 +343,8 @@ export default {
   pageOf: '/{count}',
   jxlUnsupported: 'このブラウザーではJPEG XL画像を開けません。Safariで画像を開いてください。',
   rawPreview: 'これはカメラのプレビュー画像で、完全なRAWデータではありません。',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'このカメラRAWファイルには、開けるプレビュー画像がありません。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '一括変換',

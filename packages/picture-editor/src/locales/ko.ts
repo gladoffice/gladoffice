@@ -343,6 +343,8 @@ export default {
   jxlUnsupported:
     '이 브라우저에서는 JPEG XL 이미지를 열 수 없습니다. Safari에서 이미지를 열어 주세요.',
   rawPreview: '카메라의 미리 보기 이미지이며, 전체 RAW 데이터가 아닙니다.',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: '이 카메라 RAW 파일에는 열 수 있는 미리 보기 이미지가 없습니다.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '일괄 변환',

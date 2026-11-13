@@ -346,6 +346,8 @@ export default {
   jxlUnsupported:
     'Deze browser kan JPEG XL-afbeeldingen niet openen. Open de afbeelding in Safari.',
   rawPreview: 'Dit is de voorbeeldafbeelding van de camera, niet de volledige RAW-gegevens.',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'Dit RAW-bestand van de camera bevat geen voorbeeldafbeelding om te openen.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Bulkconversie',

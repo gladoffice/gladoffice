@@ -342,6 +342,8 @@ export default {
   pageOf: 'מתוך {count}',
   jxlUnsupported: 'הדפדפן הזה לא יכול לפתוח תמונות JPEG XL. פתחו את התמונה ב-Safari.',
   rawPreview: 'זוהי תמונת התצוגה המקדימה של המצלמה, לא נתוני ה-RAW המלאים.',
+  scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
+  truncated: 'This file is damaged: part of the image is missing.',
   rawNoPreview: 'בקובץ ה-RAW הזה מהמצלמה אין תמונת תצוגה מקדימה לפתיחה.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'המרה בכמות',
