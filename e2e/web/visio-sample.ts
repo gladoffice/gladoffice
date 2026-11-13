@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // A minimal Visio drawing (.vsdx), authored here so the converter tests need no downloaded
 // file: one 8.5 × 11 inch page with a rectangle and an ellipse, each holding a line of text.
-// A .vsdx is an OPC zip of XML parts (document, pages, page).
+// A .vsdx is an OPC zip of XML parts (document, pages, page). With `caught`, each shape's line
+// colour is a colour-table index ("4") instead of "#rrggbb": libvisio first tries it as a colour,
+// throws, catches its own exception and reads an index, so the drawing converts only when the
+// import library was built with exception handling (tools/lo-wasm/README.md, 2026-11-13).
 import { strToU8, zipSync } from 'fflate'
 
 const MAIN = 'http://schemas.microsoft.com/office/visio/2012/main'
@@ -29,8 +32,9 @@ const shape = (
   h: number,
   geometry: string,
   text: string,
+  caught: boolean,
 ) =>
-  `<Shape ID="${id}" Type="Shape">${cells({
+  `<Shape ID="${id}" Type="Shape">${caught ? '<Cell N="LineColor" V="4"/>' : ''}${cells({
     PinX: x,
     PinY: y,
     Width: w,
@@ -54,8 +58,8 @@ const rectangle = (w: number, h: number) =>
 const ellipse = (w: number, h: number) =>
   `<Row T="Ellipse" IX="1">${cells({ X: w / 2, Y: h / 2, A: w, B: h / 2, C: w / 2, D: h })}</Row>`
 
-/** The bytes of the drawing. */
-export function visioSample(): Uint8Array {
+/** The bytes of the drawing; `caught` makes libvisio throw and catch while reading it. */
+export function visioSample({ caught = false } = {}): Uint8Array {
   const page = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <PageContents xmlns="${MAIN}" xmlns:r="${R}"><Shapes>${shape(
     1,
@@ -65,7 +69,8 @@ export function visioSample(): Uint8Array {
     1.5,
     rectangle(4, 1.5),
     VISIO_TEXTS[0],
-  )}${shape(2, 4.25, 4, 3, 2, ellipse(3, 2), VISIO_TEXTS[1])}</Shapes></PageContents>`
+    caught,
+  )}${shape(2, 4.25, 4, 3, 2, ellipse(3, 2), VISIO_TEXTS[1], caught)}</Shapes></PageContents>`
   const files: Record<string, string> = {
     '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">

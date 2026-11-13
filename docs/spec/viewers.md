@@ -929,6 +929,20 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   authored in `e2e/web/visio-sample.ts` (two shapes with text, which arrive in Design); no
   Publisher file was available, so `.pub` is checked only as far as its filter is in the wasm
   and registered.
+  As built (2026-11-13, converter): checked on 47 real files from the import libraries' and
+  Apache POI's test suites, the 2026-11-12 package failed most Numbers and Visio files: the
+  import libraries were compiled without WebAssembly exceptions, so their own catch blocks were
+  missing, and 8-bit Visio and Publisher text was dropped (ICU's code-page tables were trimmed,
+  and with static ICU data the alias table was rejected). `external-exceptions.patch` builds
+  libetonyek, libvisio, libmspub, librevenge and libodfgen with LibreOffice's exception flags;
+  `trim-icu.sh` keeps the Windows code-page tables in Impress; `icu-alias-length.patch` fixes
+  ICU's alias table under static data. Calc and Impress were rebuilt, Writer was not (its Pages
+  files opened; its package folder is unchanged). Package `convert-release-2026-11-13`: Numbers
+  3 of 3, vsdx 7 of 8, vsd 10 of 11, pub 12 of 12, Pages 5 of 5 and Keynote 8 of 8 open, with
+  desktop LibreOffice's text and shape counts; one vsd fails in desktop LibreOffice too, one
+  vsdx fails only here (cause not found). Impress +259 KB, Calc +28 KB (brotli). New E2E guard
+  `a Visio drawing whose reading throws and catches inside libvisio opens in Design`
+  (`e2e/web/convert-rare.spec.ts`, authored file); details in `tools/lo-wasm/README.md`.
 - **Code & Text** also opens `tex`, `sql`, `srt`, `vtt`, `c`, `cpp`, `cc`, `h`, `hpp`,
   `java`, `kt`, `go`, `rs`, `rb`, `php`, `swift`, `cs`, `lua`, `r`, `pl`, `bat`, `ps1`,
   and the files named `Dockerfile` and `Makefile` (by name, any case); syntax

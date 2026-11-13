@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# LibreOffice builds ICU with static data packaging, where udata_getLength() is -1 (unknown).
+# ICU 78's alias-table loader (common/ucnv_io.cpp, initAliasData) takes that for a missing table
+# of contents and rejects cnvalias.icu, so ucnv_open() by any alias ("windows-1252") fails and
+# libvisio and libmspub drop 8-bit text. The added ICU patch reads a length below 0 as unknown.
+# Upstream file changes remain under MPL-2.0 (LibreOffice) and the ICU licence (ICU).
+diff --git a/external/icu/UnpackedTarball_icu.mk b/external/icu/UnpackedTarball_icu.mk
+index 92777dd33..d4b9cfabe 100644
+--- a/external/icu/UnpackedTarball_icu.mk
++++ b/external/icu/UnpackedTarball_icu.mk
+@@ -40,6 +40,7 @@ $(eval $(call gb_UnpackedTarball_add_patches,icu,\
+ 	external/icu/icu4c-$(if $(filter ANDROID,$(OS)),android,rpath).patch.1 \
+ 	$(if $(filter-out ANDROID,$(OS)),external/icu/icu4c-icudata-stdlibs.patch.1) \
+ 	external/icu/no-python.patch \
++	external/icu/gladoffice-alias-length.patch.1 \
+ ))
+ 
+ $(eval $(call gb_UnpackedTarball_add_file,icu,source/data/brkitr/khmerdict.dict,external/icu/khmerdict.dict))
+diff --git a/external/icu/gladoffice-alias-length.patch.1 b/external/icu/gladoffice-alias-length.patch.1
+new file mode 100644
+index 000000000..1adb2fa6c
+--- /dev/null
++++ b/external/icu/gladoffice-alias-length.patch.1
+@@ -0,0 +1,13 @@
++--- a/source/common/ucnv_io.cpp
+++++ b/source/common/ucnv_io.cpp
++@@ -249,6 +249,10 @@
++ 
++     sectionSizes = static_cast<const uint32_t*>(udata_getMemory(data));
++     int32_t dataLength = udata_getLength(data); // This is the length minus the UDataInfo size
+++    // GladOffice: with static data packaging the length is unknown (-1), not a missing TOC
+++    if (dataLength < 0) {
+++        dataLength = INT32_MAX;
+++    }
++     if (dataLength <= int32_t(sizeof(sectionSizes[0]))) {
++         // We don't even have a TOC!
++         goto invalidFormat;
