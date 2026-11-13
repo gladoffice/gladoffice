@@ -580,7 +580,11 @@ such a file is first opened or saved; the first bytes decide, not the name.
   decision, 2026-11-12): the file is written and the tab keeps the original picture, its
   name and its format; it is not reopened on the icon (which is at most 256 px). The same
   holds for any Save As target that cannot hold the picture at its size; Export frames is
-  an export already. Acceptance: `Save As ICO writes the icon and leaves the picture and
+  an export already. Since 2026-11-13 every Save As in another format than the picture's
+  own is written as a copy (owner decision; shell.md, Save as type): the tab keeps its
+  layers, undo history, name and format (a never-saved picture takes the file's name).
+  Acceptance: `Save As in another format writes a copy and the picture keeps its name and
+format`. Acceptance: `Save As ICO writes the icon and leaves the picture and
 its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
   or ICO file now saves in its own format.

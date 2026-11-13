@@ -528,6 +528,9 @@ export async function removeOwnRecovery(tab: Tab): Promise<void> {
   }
 }
 
+/** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
+const KEEPS_DOCUMENT = new Set<EditorKind>(['picture', 'audio', 'music'])
+
 /** The tab's Save As format now: its file's, else the editor's first (default) one. */
 export function currentTabFormat(tab: Tab): SaveFormat | undefined {
   // an unsaved document is in the editor's first (default) format; an editor that
@@ -590,6 +593,9 @@ export async function saveTab(
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
       : format
     const changedFormat = target && current && target.id !== current.id
+    // Image, Audio and Music keep their document: another format is written as a copy,
+    // unless the tab has no file of its own yet (docs/spec/shell.md, Save as type)
+    const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
     const saved = await saveWithUserGesture(
       // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names)
       tab.renamed ? { ...file, name: fileNameFor(tab.title, file.name, tab.named) } : file,
@@ -601,10 +607,10 @@ export async function saveTab(
       },
       options.signal,
     )
-    if (viewer || target?.export) {
+    if (viewer || target?.export || (keeps && tab.file)) {
       // the converted file is written like a cross-format Save As, and the tab stays on
       // the file it opened (a viewer's; an export format's, such as an icon too small to
-      // hold the picture: docs/spec/picture-editor.md, ICO out)
+      // hold the picture: docs/spec/picture-editor.md, ICO out; a media editor's copy)
       const result = platform.files.lastSaveResult(saved.id)
       notify(savedNotice(result, saved.name))
       for (const notice of notices) notify(notice)
@@ -617,7 +623,7 @@ export async function saveTab(
     // `finally`. A copy another window wrote since is newer work and stays.
     if (tab.generation === generation) await removeOwnRecovery(tab)
     // another format: the tab now edits the saved file, reopened in its place
-    if (changedFormat) {
+    if (changedFormat && !keeps) {
       if (tab.generation === generation) reopen = saved
       else tab.saveAsFirst = true
     }
