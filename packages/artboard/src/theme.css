@@ -37,6 +37,10 @@
 
   /* panels, popovers and inputs */
   --color-surface: #ffffff;
+  /* the chosen option of a segmented control: its fill and its border, 3:1 or more on
+     the control's ink-100 track (docs/spec/shell.md, Segmented choices) */
+  --color-segment-on: #ffffff;
+  --color-segment-edge: #7a8396;
   /* dark veil behind dialogs and under badges and toasts, in both themes */
   --color-scrim: #1f232d;
   /* text and icons on the scrim, in both themes */
@@ -111,6 +115,8 @@
   --color-ink-950: #f3f4f7;
 
   --color-surface: #202227;
+  --color-segment-on: #3e424d;
+  --color-segment-edge: #8a93a5;
   --color-scrim: #000000;
   /* the dark theme's accents are light: dark text on them */
   --color-on-brand: #18191d;

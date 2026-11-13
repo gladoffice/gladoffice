@@ -2634,4 +2634,9 @@ export default {
   '{name} (edited)': '{name} (נערך)',
   'Edit in the Audio editor': 'עריכה בעורך האודיו',
   'Edit in SVG editor': 'עריכה בעורך SVG',
+  'The scene ends here: make the scene longer to show more of this clip':
+    'הסצנה מסתיימת כאן: הארך את הסצנה כדי להציג יותר מהקליפ הזה',
+  'Scene length is now {seconds} s': 'אורך הסצנה הוא עכשיו {seconds} שנ׳',
+  'Video length is now {seconds} s': 'אורך הסרטון הוא עכשיו {seconds} שנ׳',
+  'Rendering… {percent}': 'מעבד… {percent}',
 } satisfies Record<MessageKey, string>

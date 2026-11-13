@@ -69,6 +69,8 @@
     --color-ink-900: #303644;
     --color-ink-950: #1f232d;
     --color-surface: #ffffff;
+    --color-segment-on: #ffffff;
+    --color-segment-edge: #7a8396;
     --color-scrim: #1f232d;
     --color-on-scrim: #ffffff;
     --color-on-brand: #ffffff;
@@ -1331,8 +1333,14 @@
 .gladoffice-artboard .border-ink-800 {
     border-color: var(--color-ink-800);
   }
+.gladoffice-artboard .border-segment-edge {
+    border-color: var(--color-segment-edge);
+  }
 .gladoffice-artboard .border-surface {
     border-color: var(--color-surface);
+  }
+.gladoffice-artboard .border-transparent {
+    border-color: transparent;
   }
 .gladoffice-artboard .border-t-brand-600 {
     border-top-color: var(--color-brand-600);
@@ -1471,6 +1479,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-scrim) 95%, transparent);
     }
+  }
+.gladoffice-artboard .bg-segment-on {
+    background-color: var(--color-segment-on);
   }
 .gladoffice-artboard .bg-show {
     background-color: var(--color-show);
@@ -2639,6 +2650,8 @@
   --color-ink-900: #e4e7ec;
   --color-ink-950: #f3f4f7;
   --color-surface: #202227;
+  --color-segment-on: #3e424d;
+  --color-segment-edge: #8a93a5;
   --color-scrim: #000000;
   --color-on-brand: #18191d;
   --color-danger: #f0585d;

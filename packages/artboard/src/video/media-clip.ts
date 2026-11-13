@@ -48,6 +48,18 @@ export function playable(el: Pick<MediaElement, 'clip' | 'loop' | 'duration'>): 
 }
 
 /**
+ * whether the scene's end cuts a clip shown `time` on a scene `scene` ms long: its end edge
+ * stops there while its source (looped or of unknown length: always) goes on
+ */
+export function sceneCutsClip(
+  el: Pick<MediaElement, 'clip' | 'loop' | 'duration'>,
+  time: { start: number; end: number },
+  scene: number,
+): boolean {
+  return time.end >= scene && time.start + playable(el) > scene
+}
+
+/**
  * Where a clip's whole source lies on the scene's clock when the clip starts at `start`
  * (the timeline's lighter extent): null for a looped clip or one of unknown length
  */

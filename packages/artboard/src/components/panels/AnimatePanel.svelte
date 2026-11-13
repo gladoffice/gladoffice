@@ -5,7 +5,7 @@
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { autoAnimate, modeForKind } from '../../animation/auto'
   import { resolveKind } from '../../export/html/kind'
-  import { isVideo } from '../../video/model'
+  import { isVideo, sceneLength, videoLength } from '../../video/model'
   import {
     CATEGORY_TRIGGERS,
     cameraRow,
@@ -52,6 +52,8 @@
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
+  import { toast } from '../overlays.svelte'
   import type {
     AnimationEffect,
     CanvasElement,
@@ -322,7 +324,25 @@
   /** move a step, with the steps it plays with, one place in the play order */
   const move = (i: number, dir: -1 | 1) => editPage((p) => moveStep(p, i, dir))
 
-  const animateAll = (all: boolean) =>
+  /** the length auto-animate may change: the scene's, or the whole video's */
+  const lengthOf = (all: boolean) =>
+    !isVideo(editor.doc) ? 0 : all ? videoLength(editor.doc) : sceneLength(editor.page)
+  /** Auto-animate; in a video it may time the scene, and says so (docs/spec/video.md, 2). */
+  function animateAll(all: boolean) {
+    const before = lengthOf(all)
+    autoAnimateDoc(all)
+    const after = lengthOf(all)
+    if (after === before) return
+    const seconds = new Intl.NumberFormat(locale.current, { maximumFractionDigits: 1 }).format(
+      after / 1000,
+    )
+    toast(
+      all
+        ? t('Video length is now {seconds} s', { seconds })
+        : t('Scene length is now {seconds} s', { seconds }),
+    )
+  }
+  const autoAnimateDoc = (all: boolean) =>
     editor.mapDocument((d) => {
       d.pages = d.pages.map((p, i) =>
         all || i === editor.pageIndex

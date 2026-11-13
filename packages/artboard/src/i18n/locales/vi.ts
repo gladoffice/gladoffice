@@ -2693,4 +2693,9 @@ export default {
   '{name} (edited)': '{name} (đã chỉnh sửa)',
   'Edit in the Audio editor': 'Chỉnh sửa trong trình chỉnh sửa âm thanh',
   'Edit in SVG editor': 'Chỉnh sửa trong trình chỉnh sửa SVG',
+  'The scene ends here: make the scene longer to show more of this clip':
+    'Cảnh kết thúc tại đây: hãy kéo dài cảnh để hiển thị thêm đoạn này',
+  'Scene length is now {seconds} s': 'Độ dài cảnh hiện là {seconds} s',
+  'Video length is now {seconds} s': 'Độ dài video hiện là {seconds} s',
+  'Rendering… {percent}': 'Đang kết xuất… {percent}',
 } satisfies Record<MessageKey, string>

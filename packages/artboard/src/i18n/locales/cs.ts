@@ -2706,4 +2706,9 @@ export default {
   '{name} (edited)': '{name} (upraveno)',
   'Edit in the Audio editor': 'Upravit v editoru zvuku',
   'Edit in SVG editor': 'Upravit v editoru SVG',
+  'The scene ends here: make the scene longer to show more of this clip':
+    'Scéna tady končí: prodloužením scény zobrazíte víc z tohoto klipu',
+  'Scene length is now {seconds} s': 'Délka scény je nyní {seconds} s',
+  'Video length is now {seconds} s': 'Délka videa je nyní {seconds} s',
+  'Rendering… {percent}': 'Generování zvuku… {percent}',
 } satisfies Record<MessageKey, string>

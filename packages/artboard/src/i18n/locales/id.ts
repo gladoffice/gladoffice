@@ -2726,4 +2726,9 @@ export default {
   '{name} (edited)': '{name} (diedit)',
   'Edit in the Audio editor': 'Edit di editor audio',
   'Edit in SVG editor': 'Edit di editor SVG',
+  'The scene ends here: make the scene longer to show more of this clip':
+    'Adegan berakhir di sini: perpanjang adegan untuk menampilkan lebih banyak dari klip ini',
+  'Scene length is now {seconds} s': 'Durasi adegan sekarang {seconds} s',
+  'Video length is now {seconds} s': 'Durasi video sekarang {seconds} s',
+  'Rendering… {percent}': 'Merender… {percent}',
 } satisfies Record<MessageKey, string>

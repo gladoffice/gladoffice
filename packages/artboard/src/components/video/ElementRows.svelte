@@ -5,7 +5,7 @@
   import type { ElementTime } from '../../types'
   import { TIME_MIN } from '../../video/model'
   import { retimeStep, setElementTimes, splitMedia, trimMedia } from '../../video/ops'
-  import { sourceSpan } from '../../video/media-clip'
+  import { sceneCutsClip, sourceSpan } from '../../video/media-clip'
   import { snapBar, snapTime } from '../../video/retime'
   import { sceneEdges, segmentSpan, type EffectSegment, type ElementRow } from '../../video/rows'
   import { Ellipsis } from 'lucide'
@@ -303,6 +303,9 @@
           class="edge absolute top-0 bottom-0"
           data-trim="end"
           aria-hidden="true"
+          title={row.el.type === 'media' && sceneCutsClip(row.el, row, scene)
+            ? t('The scene ends here: make the scene longer to show more of this clip')
+            : undefined}
           onpointerdown={(e) => onTrimDown(e, row, 'end')}
         ></div>
       </div>

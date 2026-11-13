@@ -198,6 +198,14 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   apart from the pages bar of the other kinds, which keep theirs as before
   (`components/uiState.test.ts` `a video starts with its pages bar folded, a design and a
   deck do not`).
+- **Auto-animate says the new length** (UX review V-P6). Auto-animate times a scene that
+  has no length of its own (`advanceAfter`; Auto-animate, editors.md) and gives it a
+  transition, so the length in the Scene length field changes. When it does, the Animate
+  panel shows a toast: "Scene length is now {seconds} s" after "Auto-animate this scene",
+  "Video length is now {seconds} s" after "Auto-animate all scenes" (the seconds with one
+  decimal, in the interface language's digits). A run that leaves the length as it was
+  shows no toast. Acceptance (`components/panels/AnimatePanel.test.ts`): `auto-animate in
+a video says the scene's new length`, `auto-animate that keeps the length says nothing`.
 - **Slide-show controls are left out** in a video document: the Animate panel's "Advance
   after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
   "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in
@@ -934,7 +942,10 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
   at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and
   `offset` together (a trim, as video editors do); the right edge trims the end; with Alt
-  the left edge moves the start only (a slip). **Split** (S, or the bar's menu) at the
+  the left edge moves the start only (a slip). When the right edge stops at the scene's
+  end while the source goes on (or loops), its hover title says "The scene ends here: make
+  the scene longer to show more of this clip" (`video/media-clip.test.ts` `a clip whose end
+  edge stops at the scene end while its source goes on is cut by the scene`). **Split** (S, or the bar's menu) at the
   playhead makes two elements, the second starting where the first stops. The bar's menu
   and the Format panel have Speed (0.25×, 0.5×, 1×, 1.5×, 2×, 4×, or a number), Mute,
   Volume, Fade in, Fade out, Loop. Every change is one undo step.

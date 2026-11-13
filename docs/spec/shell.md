@@ -300,6 +300,15 @@ entries look disabled` (the tab menu; Code & Text has no control that can be una
   — a disabled control is painted at no more than half an enabled one's opacity, its
   cursor is not-allowed, and hovering it does not change its background.
 
+- **Segmented choices** (UX review V-P9, 2026-11-13). In the editors' segmented control
+  (the artboard `Segmented`: the Export dialog's format, size and frame-rate rows, and
+  every other user) the chosen option stands out in both themes, not by its text alone:
+  it takes its own fill (`--color-segment-on`) and a border (`--color-segment-edge`), tokens
+  of `packages/artboard/src/theme.css`, and the border reaches 3:1 against the control's
+  track (`--color-ink-100`), as WCAG asks of a control's state. Test: `the chosen segment's
+border reaches 3:1 against the track in both themes`
+  (`packages/artboard/src/components/ui/Segmented.test.ts`).
+
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status and the kind (Page title and
   tooltip, below). Middle-click or Delete closes the
