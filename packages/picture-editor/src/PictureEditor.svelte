@@ -933,7 +933,7 @@
     const drag = patchDrag
     const mask = doc.selection
     patchDrag = null
-    if (!drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw()
+    if (busy || !drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw()
     const box = bounds(mask, doc.width, doc.height)
     if (!box) return draw()
     busy = true
@@ -962,6 +962,8 @@
 
   /** Content-aware fill: the selection (or `mask`) filled from the rest of the picture (PatchMatch) */
   async function contentAwareFill(mask = doc.selection) {
+    // one long action at a time: the keys that would start another do nothing
+    if (busy) return
     const box = mask && bounds(mask, doc.width, doc.height)
     if (!mask || !box) return
     busy = true
@@ -983,7 +985,7 @@
       notice = isPlatformCancellation(error) ? '' : t('patchFailed')
     } finally {
       busy = false
-      longJob = null
+      if (longJob?.signal === signal) longJob = null
       draw()
     }
   }
@@ -1505,6 +1507,8 @@
 
   /** Enter: what is under way is finished */
   function commitKey(): boolean {
+    // a long action is under way: Enter waits for it (Escape stops it)
+    if (busy) return true
     if (mode) {
       mode.handler.commit?.()
       exitMode()
@@ -1573,7 +1577,8 @@
     stepBackward: undo,
     repeatFilter: () => {
       if (!lastFilter) return false
-      void lastFilter(ctx)
+      // a long action is under way: the filter waits (the key is still used)
+      if (!busy) void lastFilter(ctx)
     },
   }
 

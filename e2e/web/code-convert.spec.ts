@@ -42,3 +42,27 @@ test('an SRT file saves as VTT', async ({ page }, info) => {
     'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<i>Hello</i>\n',
   )
 })
+
+test('a JSON file saved as CSV writes a copy and the tab keeps its JSON', async ({
+  page,
+}, info) => {
+  await dropFile(
+    page,
+    'people.json',
+    Buffer.from('[{"name": "Ada", "age": 36}, {"name": "Alan", "age": 41}]\n'),
+    'application/json',
+  )
+  const code = await editor(page, 'code')
+  await expect(code.locator('.cm-content')).toContainText('Ada')
+  const saved = await saveDownload(page, info, 'people.csv', 'csv')
+  expect(saved.download.suggestedFilename()).toBe('people.csv')
+  expect(saved.bytes.toString('utf8')).toBe('name,age\nAda,36\nAlan,41\n')
+  // CSV drops the value types: the copy is written and the tab stays on the JSON file
+  // (docs/spec/conversions.md, 5)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('people.json')
+  const kept = await editor(page, 'code')
+  await expect(kept.locator('.cm-content')).toContainText('"age": 36')
+  const again = await saveDownload(page, info, 'people-again.json')
+  expect(again.download.suggestedFilename()).toBe('people.json')
+  expect(again.bytes.toString('utf8')).toContain('"name": "Ada"')
+})

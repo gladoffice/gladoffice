@@ -19,7 +19,9 @@ vi.mock('@gladoffice/cutout', () => ({
 // content-aware fill and the Patch tool: 40 % done, then held until the test lets it go or it
 // is cancelled; only a fill that finishes writes the layer
 let release = () => {}
+let fills = 0
 async function held(p: { data: Uint8ClampedArray }, onProgress?: (share: number) => void, signal?: AbortSignal) {
+  fills++
   onProgress?.(0.4)
   await new Promise<void>((resolve, reject) => {
     release = resolve
@@ -224,5 +226,24 @@ describe('long actions', () => {
     release()
     await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['brush', 'contentAwareFill']))
     expect(doc.history.position).toBe(2)
+  })
+
+  it('Enter while a content-aware fill runs starts no second fill', async () => {
+    const { doc, $ } = mountEditor({ packs: [] })
+    doc.edit('brush', (p) => p.data.fill(9, 0, 4))
+    await press('J', { shiftKey: true })
+    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    fills = 0
+    await press('Enter')
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
+    await press('Enter')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(fills).toBe(1)
+    expect($('[data-pe-long-cancel]')).not.toBeNull()
+    await press('Escape')
+    await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
+    expect($('[data-pe-long-cancel]')).toBeNull()
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['brush'])
+    expect(doc.layer.pixels.data[0]).toBe(9)
   })
 })

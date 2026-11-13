@@ -163,7 +163,8 @@ draws, takes input and calls it.
   terminated (each fill runs in a worker of its own, `@gladoffice/platform/worker-task`),
   the notice clears and shows no error, and the layer and the history are as they were
   before the fill (no step is recorded). The spot healing brush shows the same notice and
-  Cancel.
+  Cancel. One long action runs at a time: while one runs, the keys that would start
+  another (Enter, Ctrl/⌘+Alt+F) do nothing, so its Cancel and Escape stay with it.
   Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
   `packages/picture-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
   first colours from the coarser level's matches scaled up, copied from its own pixels
@@ -1156,7 +1157,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
 - `the Move tool shows move inside its frame and resize cursors over its handles` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
-- `the notice is a live region that is there before its first message`, `content-aware fill shows its share done`, `Cancel stops a content-aware fill and leaves the layer and history unchanged`, `Escape stops a content-aware fill and records no step` (`tests/long-actions.test.ts`), `a cancelled spot heal records no step and leaves the layer` (`tests/retouch-tools.test.ts`)
+- `the notice is a live region that is there before its first message`, `content-aware fill shows its share done`, `Cancel stops a content-aware fill and leaves the layer and history unchanged`, `Escape stops a content-aware fill and records no step`, `Enter while a content-aware fill runs starts no second fill` (`tests/long-actions.test.ts`), `a cancelled spot heal records no step and leaves the layer` (`tests/retouch-tools.test.ts`)
 - `inpaint reports the share done after each pass, up to 1` (`tests/core.test.ts`), `cancelling a fill terminates its worker` (`tests/patch-cancel.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - Long actions, round 2 (owner, 2026-11-13): `the Patch tool shows its share done`, `Cancel stops a patch and leaves the layer and history unchanged`, `Escape stops a patch and records no step`, `Cancel stops remove background before its dialog and records no step` (`tests/long-actions.test.ts`); `Select subject shows the model's download share, then finds the subject`, `Cancel stops Select subject and leaves the selection and history unchanged` (`tests/select2.test.ts`); `the patch blend reports the share done after each sweep, up to 1`, `a patch of the cropped area matches the patch of the whole picture`, `cancelling a patch terminates its worker` (`tests/patch-cancel.test.ts`)

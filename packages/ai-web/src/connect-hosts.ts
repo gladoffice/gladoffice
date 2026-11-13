@@ -40,6 +40,7 @@ export const APPLIED_SOURCES_KEY = '__gladofficeConnectSources'
 const MAX_ADDED = 20
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1'])
+const HOST_SOURCE = /^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)*$/
 
 /** an HTTPS origin or a local http one, from a host or an address; null for anything else */
 function originOf(text: string): string | null {
@@ -52,6 +53,9 @@ function originOf(text: string): string | null {
     return null
   }
   if (url.username || url.password) return null
+  // a CSP host source: never a bare `*`, nor a character (such as a decoded `;`) that would
+  // widen the list or end the directive
+  if (!HOST_SOURCE.test(url.hostname)) return null
   if (url.protocol === 'https:' || (url.protocol === 'http:' && LOOPBACK.has(url.hostname)))
     return url.origin
   return null

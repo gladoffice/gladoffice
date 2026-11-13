@@ -108,3 +108,86 @@ test('CSV Save can switch to xlsx and remember keeping CSV', async ({ page }, in
   await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
   await expect(warning).toHaveCount(0)
 })
+
+/** a minimal workbook with two sheets, A1 holding each sheet's name */
+async function twoSheets(info: TestInfo) {
+  const zip = new JSZip()
+  zip.file(
+    '[Content_Types].xml',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '</Types>',
+  )
+  zip.file(
+    '_rels/.rels',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>',
+  )
+  zip.file(
+    'xl/workbook.xml',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="First" sheetId="1" r:id="rId1"/><sheet name="Second" sheetId="2" r:id="rId2"/></sheets>' +
+      '</workbook>',
+  )
+  zip.file(
+    'xl/_rels/workbook.xml.rels',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' +
+      '</Relationships>',
+  )
+  for (const [index, name] of ['First', 'Second'].entries())
+    zip.file(
+      `xl/worksheets/sheet${index + 1}.xml`,
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        `<sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>${name}</t></is></c></row></sheetData>` +
+        '</worksheet>',
+    )
+  const path = info.outputPath('Two sheets.xlsx')
+  await writeFile(path, await zip.generateAsync({ type: 'nodebuffer' }))
+  return path
+}
+
+// docs/spec/shell.md, Save as type › A workbook keeps its sheets (owner decision, 2026-11-13)
+test('a Save As CSV writes a copy and the tab keeps both sheets and its xlsx', async ({
+  page,
+}, info) => {
+  const frame = await openSheet(page, await twoSheets(info))
+  const tab = page.locator('.tab[aria-selected="true"]')
+  await expect(tab).toContainText('Two sheets.xlsx')
+  await expect(frame.getByRole('tab', { name: 'Second', exact: true })).toBeVisible()
+  await fileMenuItem(page, /^Save As…/)
+  const chooser = page.locator('#save-format-dialog')
+  await chooser.locator('select').selectOption('csv')
+  await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  // two sheets: the loss warning asks first
+  const warning = frame.getByRole('dialog', { name: 'Save as CSV?' })
+  const copy = await downloadBytes(page, info, () =>
+    warning.getByRole('button', { name: 'Save as CSV', exact: true }).click(),
+  )
+  expect(copy.name).toBe('Two sheets.csv')
+  expect(copy.bytes.toString('utf8')).toBe('﻿First\r\n')
+  // the same tab: still the xlsx with both sheets
+  await page.waitForTimeout(500)
+  await expect(tab).toContainText('Two sheets.xlsx')
+  await expect(tab).not.toContainText('.csv')
+  await expect(frame.getByRole('tab', { name: 'First', exact: true })).toBeVisible()
+  await expect(frame.getByRole('tab', { name: 'Second', exact: true })).toBeVisible()
+  // and a later Save writes the workbook as xlsx
+  await editA1(page, frame, 'edited')
+  const saved = await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
+  expect(saved.name).toBe('Two sheets.xlsx')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  expect(zip.file('xl/worksheets/sheet2.xml')).not.toBeNull()
+  await expect(tab).toContainText('Two sheets.xlsx')
+})

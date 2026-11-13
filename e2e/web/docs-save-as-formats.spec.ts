@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save As › Save as type in Docs, and doc/odt/rtf without the converter
 // (docs/spec/docs-format-entry.md). With the converter, docs-converter.spec.ts covers them.
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
-import { converterAvailable, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import {
+  converterAvailable,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  fileMenuItem,
+  saveDownload,
+} from './helpers'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const PROBE = 'GladOffice Save As probe'
@@ -36,21 +45,84 @@ for (const [format, check] of [
     },
   ],
 ] as const)
-  test(`docx saves as ${format} with the right content and reopens`, async ({ page }, info) => {
+  test(`docx saves as ${format} with the right content and keeps its tab`, async ({
+    page,
+  }, info) => {
     await typedDocument(page)
     const saved = await saveDownload(page, info, `Formats.${format}`, format)
     expect(saved.download.suggestedFilename()).toBe(`Formats.${format}`)
     check(new TextDecoder().decode(saved.bytes))
-    // the tab now edits the saved file, still in Docs
+    // a text type is written as a copy: the tab keeps the docx (docs/spec/shell.md)
     const tab = page.locator('.tab[aria-selected="true"]')
-    await expect(tab).toContainText(`Formats.${format}`)
-    const reopened = await editor(page, 'docs')
-    await expect(reopened.locator('.editor-scroll .tiptap').first()).toContainText(PROBE)
-    // and a later Save writes that format again
-    const again = await saveDownload(page, info, `Formats-again.${format}`)
-    expect(again.download.suggestedFilename()).toBe(`Formats.${format}`)
-    expect(new TextDecoder().decode(again.bytes)).toContain(PROBE)
+    await expect(tab).toContainText('Formats.docx')
+    const kept = await editor(page, 'docs')
+    await expect(kept.locator('.editor-scroll .tiptap').first()).toContainText(PROBE)
+    // and a later Save As offers the docx again and writes it
+    const again = await saveDownload(page, info, 'Formats-again.docx')
+    expect(again.download.suggestedFilename()).toBe('Formats.docx')
+    const zip = await JSZip.loadAsync(again.bytes)
+    expect(await zip.file('word/document.xml')!.async('string')).toContain(PROBE)
   })
+
+test('a docx with a header and a comment saved as Markdown keeps its tab, header and comment', async ({
+  page,
+}, info) => {
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+  const bytes = await buildDocx({
+    bodyXml:
+      '<w:p><w:commentRangeStart w:id="0"/><w:r><w:t>Reviewed body text</w:t></w:r>' +
+      '<w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r></w:p>',
+    extraRels:
+      '<Relationship Id="rIdHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
+      '<Relationship Id="rIdComments" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>',
+    sectPrExtra: '<w:headerReference w:type="default" r:id="rIdHeader"/>',
+    extraParts: [
+      {
+        path: 'word/header1.xml',
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+        xml: `<w:hdr xmlns:w="${W}"><w:p><w:r><w:t>Kept header</w:t></w:r></w:p></w:hdr>`,
+      },
+      {
+        path: 'word/comments.xml',
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml',
+        xml: `<w:comments xmlns:w="${W}"><w:comment w:id="0" w:author="Ada" w:date="2026-01-01T00:00:00Z"><w:p><w:r><w:t>Kept comment</w:t></w:r></w:p></w:comment></w:comments>`,
+      },
+    ],
+  })
+  await dropFile(page, 'Reviewed.docx', Buffer.from(bytes), DOCX)
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(content).toContainText('Reviewed body text')
+  const header = frame.locator('.page-wrap .page-hf-header').first()
+  await expect(header).toContainText('Kept header')
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await frame.getByRole('button', { name: 'Show Comments', exact: true }).click()
+  await expect(frame.locator('.comment-text')).toHaveText(['Kept comment'])
+
+  const saved = await saveDownload(page, info, 'Reviewed.md', 'md')
+  expect(saved.download.suggestedFilename()).toBe('Reviewed.md')
+  expect(saved.bytes.toString('utf8')).toContain('Reviewed body text')
+  // the copy holds neither; the tab keeps its file, header and comment
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Reviewed.docx')
+  const kept = await editor(page, 'docs')
+  await expect(kept.locator('.editor-scroll .tiptap').first()).toContainText('Reviewed body text')
+  await expect(kept.locator('.page-wrap .page-hf-header').first()).toContainText('Kept header')
+  await expect(kept.locator('.comment-text')).toHaveText(['Kept comment'])
+
+  // a later Save writes the docx, with both
+  const download = page.waitForEvent('download')
+  await fileMenuItem(page, /^Save(?! As)/)
+  const docx = await download
+  expect(docx.suggestedFilename()).toBe('Reviewed.docx')
+  const path = info.outputPath('Reviewed-saved.docx')
+  await docx.saveAs(path)
+  const zip = await JSZip.loadAsync(await readFile(path))
+  const files = Object.keys(zip.files)
+  const header1 = files.find((name) => /^word\/header\d*\.xml$/.test(name))
+  expect(header1).toBeDefined()
+  expect(await zip.file(header1!)!.async('string')).toContain('Kept header')
+  expect(await zip.file('word/comments.xml')!.async('string')).toContain('Kept comment')
+})
 
 test('docx saves as dotx with the template content type and reopens', async ({ page }, info) => {
   await typedDocument(page)

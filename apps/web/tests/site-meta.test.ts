@@ -108,25 +108,27 @@ describe('sitemap', () => {
     expect(Buffer.byteLength(xml)).toBeLessThan(50 * 1024 * 1024)
   })
 
-  it("the sitemap index lists the app's sitemap and the style sitemaps present", () => {
+  it("the sitemap index lists the app's sitemap and the style and Knowledge sitemaps present", () => {
     const sitemaps = (xml: string) =>
       [...xml.matchAll(/<sitemap><loc>([^<]+)<\/loc><\/sitemap>/g)].map((m) => m[1])
     expect(siteMetaFiles(SITE)['sitemap.xml']).toMatch(/^<\?xml[^]*<sitemapindex /)
     // the build alone: the app's sitemap
     expect(sitemaps(siteMetaFiles(SITE)['sitemap.xml']!)).toEqual([`${SITE}sitemap-app.xml`])
-    // with the style site merged (tools/add-styles-site.mjs): one per style-site language
+    // with the style and Knowledge sites (tools/sitemap-index.mjs): one per language of each
     expect(
       sitemaps(
         sitemapIndexXml(SITE, [
           'sitemap-styles-zh-TW.xml',
           'sitemap-app.xml',
           'sitemap-styles-en.xml',
+          'sitemap-knowledge-en.xml',
           'sitemap.xml',
           'robots.txt',
         ]),
       ),
     ).toEqual([
       `${SITE}sitemap-app.xml`,
+      `${SITE}sitemap-knowledge-en.xml`,
       `${SITE}sitemap-styles-en.xml`,
       `${SITE}sitemap-styles-zh-TW.xml`,
     ])
@@ -292,49 +294,53 @@ describe('.glad JSON Schema', () => {
       expect(pattern.test(src), src).toBe(GLAD_MEDIA_SRC.test(src))
   })
 
-  withTemplates('the schema and the reader agree on damaged templates', () => {
-    // a seeded walk: each case damages one value of a real template's file
-    let seed = 7
-    const random = (n: number) => {
-      seed = (seed * 1103515245 + 12345) % 2 ** 31
-      return seed % n
-    }
-    const damage = [undefined, null, 'x', [], {}, 0, -1, 1.5, true]
-    const disagreements: string[] = []
-    const verdicts = { opens: 0, refused: 0 }
-    for (const name of sample.slice(0, 20)) {
-      const file = templateFile(name)
-      const paths: (string | number)[][] = []
-      const walk = (value: unknown, path: (string | number)[]) => {
-        if (!value || typeof value !== 'object' || path.length > 7) return
-        for (const [key, child] of Object.entries(value)) {
-          const at = [...path, Array.isArray(value) ? Number(key) : key]
-          paths.push(at)
-          walk(child, at)
+  withTemplates(
+    'the schema and the reader agree on damaged templates',
+    () => {
+      // a seeded walk: each case damages one value of a real template's file
+      let seed = 7
+      const random = (n: number) => {
+        seed = (seed * 1103515245 + 12345) % 2 ** 31
+        return seed % n
+      }
+      const damage = [undefined, null, 'x', [], {}, 0, -1, 1.5, true]
+      const disagreements: string[] = []
+      const verdicts = { opens: 0, refused: 0 }
+      for (const name of sample.slice(0, 20)) {
+        const file = templateFile(name)
+        const paths: (string | number)[][] = []
+        const walk = (value: unknown, path: (string | number)[]) => {
+          if (!value || typeof value !== 'object' || path.length > 7) return
+          for (const [key, child] of Object.entries(value)) {
+            const at = [...path, Array.isArray(value) ? Number(key) : key]
+            paths.push(at)
+            walk(child, at)
+          }
+        }
+        walk(file, [])
+        for (let n = 0; n < 40; n++) {
+          const path = paths[random(paths.length)]!
+          const copy = structuredClone(file) as Record<string | number, unknown>
+          let parent = copy as Record<string | number, unknown>
+          for (const key of path.slice(0, -1))
+            parent = parent[key] as Record<string | number, unknown>
+          const last = path.at(-1)!
+          const value = damage[random(damage.length)]
+          if (value === undefined && !Array.isArray(parent)) delete parent[last]
+          else parent[last] = value === undefined ? null : value
+          const valid = validate(JSON.parse(JSON.stringify(copy)))
+          verdicts[valid ? 'opens' : 'refused']++
+          if (valid !== opens(copy))
+            disagreements.push(`${name} ${path.join('.')} = ${JSON.stringify(value)}`)
         }
       }
-      walk(file, [])
-      for (let n = 0; n < 40; n++) {
-        const path = paths[random(paths.length)]!
-        const copy = structuredClone(file) as Record<string | number, unknown>
-        let parent = copy as Record<string | number, unknown>
-        for (const key of path.slice(0, -1))
-          parent = parent[key] as Record<string | number, unknown>
-        const last = path.at(-1)!
-        const value = damage[random(damage.length)]
-        if (value === undefined && !Array.isArray(parent)) delete parent[last]
-        else parent[last] = value === undefined ? null : value
-        const valid = validate(JSON.parse(JSON.stringify(copy)))
-        verdicts[valid ? 'opens' : 'refused']++
-        if (valid !== opens(copy))
-          disagreements.push(`${name} ${path.join('.')} = ${JSON.stringify(value)}`)
-      }
-    }
-    expect(disagreements).toEqual([])
-    // both answers come up, so the walk reaches the gate and the values past it
-    expect(verdicts.refused).toBeGreaterThan(50)
-    expect(verdicts.opens).toBeGreaterThan(50)
-  }, 60_000)
+      expect(disagreements).toEqual([])
+      // both answers come up, so the walk reaches the gate and the values past it
+      expect(verdicts.refused).toBeGreaterThan(50)
+      expect(verdicts.opens).toBeGreaterThan(50)
+    },
+    60_000,
+  )
 })
 
 describe('agents.md', () => {

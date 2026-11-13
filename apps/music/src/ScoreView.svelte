@@ -615,6 +615,9 @@
     chord?: { beat: number; at: { x: number; y: number } }
     mode: 'click' | 'drag' | 'band' | 'done'
     timer?: ReturnType<typeof setTimeout>
+    /** the pointer that pressed, and the element that captured it */
+    pointer: number
+    captured: Element
   }
   let press: Press | null = null
 
@@ -698,6 +701,8 @@
 
   function pointerDown(event: PointerEvent, index: number) {
     if (event.button !== 0) return
+    // a finger landing while two pinch writes, adds and drags nothing (Zoom: Wheel and pinch)
+    if (pinch && event.pointerType === 'touch') return
     const hit = locate(event, index)
     if (!hit) {
       // beside the bars: an empty part of the page
@@ -721,6 +726,8 @@
         shift: event.shiftKey,
         chord: { beat, at: { x: event.clientX, y: event.clientY } },
         mode: 'click',
+        pointer: event.pointerId,
+        captured: event.currentTarget as Element,
       }
       ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
       return
@@ -757,6 +764,8 @@
           (staff.track === controller.track && wholeSelected(head.address))),
       slot: head ? undefined : slotAt(bar, staff, x),
       mode: 'click',
+      pointer: event.pointerId,
+      captured: event.currentTarget as Element,
     }
     if (head) event.preventDefault()
     ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
@@ -768,7 +777,7 @@
 
   /** Touch: a long press at a note's column adds a chord note at that pitch. */
   function longPress(p: Press) {
-    if (press !== p || p.mode !== 'click') return
+    if (pinch || press !== p || p.mode !== 'click') return
     const slot = p.slot ?? (p.head && { address: p.head.address, rest: false })
     if (!slot || slot.rest) return
     p.mode = 'done'
@@ -783,7 +792,8 @@
       return
     }
     const p = press
-    if (p.mode === 'done') return
+    // another finger (the second of a pinch) moves no note
+    if (p.pointer !== event.pointerId || p.mode === 'done') return
     const target = targets[p.index]
     if (!target) return
     const { x, y } = local(event, target)
@@ -852,8 +862,8 @@
 
   function pointerUp(event: PointerEvent) {
     const p = press
+    if (!p || p.pointer !== event.pointerId) return
     press = null
-    if (!p) return
     clearTimeout(p.timer)
     if (p.mode === 'done') return
     if (p.mode === 'band') {
@@ -921,7 +931,11 @@
   }
 
   function pointerCancel() {
-    if (press) clearTimeout(press.timer)
+    if (press) {
+      clearTimeout(press.timer)
+      const { captured, pointer } = press
+      if (captured.hasPointerCapture?.(pointer)) captured.releasePointerCapture(pointer)
+    }
     press = null
     band = null
     ghost = null
