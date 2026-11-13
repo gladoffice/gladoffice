@@ -392,6 +392,17 @@
       ),
     )
   }
+  /**
+   * Where a track's first letter lands: the bass clef's or the treble's middle, or the
+   * middle of a low instrument's range (its centre below middle C: a cello, a bass).
+   */
+  function startPitch(): number {
+    const preset = controller.doc.tracks.find((t) => t.id === track())?.instrument.preset
+    const range = preset && PRESETS[preset]?.range
+    const centre = range ? Math.round((range[0] + range[1]) / 2) : 71
+    if (centre < 60) return centre
+    return clefFor(controller.doc, track()) === 'bass' ? 50 : 71
+  }
   /** A–G: the letter in the key, in the octave nearest the previous note. */
   function letter(index: number, chord: boolean): void {
     const at = cursor()
@@ -405,10 +416,7 @@
       run(addChordNote(controller.doc, track(), at, letterPitch(index, top + 4, view.key)))
       return
     }
-    const near =
-      previousPitch(controller.doc, track(), at) ??
-      event.pitch ??
-      (clefFor(controller.doc, track()) === 'bass' ? 50 : 71)
+    const near = previousPitch(controller.doc, track(), at) ?? event.pitch ?? startPitch()
     write(at, letterPitch(index, near, view.key))
   }
   /** The voice toggle: the selection moves to the same time in the other voice. */

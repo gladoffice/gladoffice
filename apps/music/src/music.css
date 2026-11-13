@@ -355,6 +355,10 @@
 .music-staff-name.editing {
   font-weight: 700;
 }
+/* a muted track's name is dimmed */
+.music-staff-name.muted {
+  opacity: 0.45;
+}
 .music-chord {
   position: absolute;
   min-width: 24px;
@@ -603,6 +607,9 @@
 .music-field input[type='text'] {
   grid-column: span 2;
   min-width: 0;
+}
+.music-field.with-note input[type='number'] {
+  grid-column: auto;
 }
 .music-field.wide {
   grid-template-columns: 1fr;

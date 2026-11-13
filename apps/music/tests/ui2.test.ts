@@ -155,6 +155,56 @@ describe('music tracks in the panel', () => {
   })
 })
 
+describe('music new notes tracks', () => {
+  it("a new notes track gets a numbered name, is selected and starts in its instrument's octave", async () => {
+    const ui = await open(starterScore('Song'))
+    const form = ui.host.querySelector<HTMLFormElement>('.music-add-track')!
+    const [kind, preset] = [...form.querySelectorAll('select')]
+    ui.choose(kind!, 'notes')
+    ui.choose(preset!, '')
+    flushSync(() => form.requestSubmit())
+    ui.choose(preset!, 'cello')
+    flushSync(() => form.requestSubmit())
+    const doc = await ui.saved()
+    const notes = doc.tracks.filter((t) => t.kind === 'notes')
+    expect(notes.map((t) => t.name)).toEqual(['Melody', 'Melody 2', 'Melody 3'])
+    // the new track is the edited one, its first event selected
+    expect(ui.host.querySelector('.music-status')?.textContent).toContain('Melody 3')
+    const score = ui.host.querySelector<HTMLElement>('.music-score')!
+    flushSync(() => score.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true })))
+    const written = (await ui.saved()).sections[0]!.bars[0]!.notes[notes[2]!.id]![0]!.pitch!
+    // the cello's octave: C4 at most, not the treble default C5
+    expect(written).toBeLessThanOrEqual(60)
+    ui.handle.dispose()
+  })
+})
+
+describe('music track names and mix', () => {
+  it('mute and solo are named in full, a muted staff is dimmed and the lowest note shows its name', async () => {
+    const ui = await open(twinkle())
+    await ui.barNumbers()
+    const melody = ui.host.querySelector('.music-track[data-track="melody"]')!
+    const mute = melody.querySelector<HTMLButtonElement>(`button[aria-label="${en.mute}"]`)!
+    expect(mute.textContent?.trim()).toBe(en.muteShort)
+    expect(melody.querySelector(`button[aria-label="${en.solo}"]`)).not.toBeNull()
+    flushSync(() => mute.click())
+    await vi.waitFor(() =>
+      expect(
+        [...ui.host.querySelectorAll('.music-staff-name.muted')].map((n) => n.textContent),
+      ).toEqual([en.track_melody]),
+    )
+    const register = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')].find(
+      (l) => l.querySelector('span')?.textContent === en.register,
+    )!
+    const low = Number(register.querySelector('input')!.value)
+    const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+    expect(register.querySelector('output')?.textContent).toBe(
+      `${names[low % 12]}${Math.floor(low / 12) - 1}`,
+    )
+    ui.handle.dispose()
+  })
+})
+
 describe('music chords suggested from the melody', () => {
   it('music suggest chords previews in colour and accepts as one undo step', async () => {
     const ui = await open(twinkle())

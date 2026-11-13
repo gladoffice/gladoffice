@@ -21,6 +21,7 @@
     TIME_SIGNATURES,
     groupLabel,
     keyLabel,
+    noteName,
     paramLabel,
     presetLabel,
     roleLabel,
@@ -89,17 +90,32 @@
   ] as const
   let newKind = $state('notes')
   let newPreset = $state('')
+  /** A new notes track's name: "Melody", then "Melody 2", "Melody 3"… (shown translated). */
+  function nextMelodyName(): string {
+    const names = new Set(doc.tracks.map((t) => t.name))
+    if (!names.has('Melody')) return 'Melody'
+    let n = 2
+    while (names.has(`Melody ${n}`)) n++
+    return `Melody ${n}`
+  }
   function addTrack(): void {
     const drum = ['kick', 'snare', 'hat'].includes(newKind)
-    apply([
+    const before = new Set(doc.tracks.map((t) => t.id))
+    const added = apply([
       {
         op: 'add_track',
         ...(newKind === 'notes'
-          ? { kind: 'notes' }
+          ? { kind: 'notes', name: nextMelodyName() }
           : { kind: 'auto', role: drum ? 'drums' : newKind, ...(drum ? { drum: newKind } : {}) }),
         ...(newPreset ? { preset: newPreset } : {}),
       },
     ])
+    // a new notes track is the edited one, its first event selected (the score shows it)
+    const track = added ? controller.doc.tracks.find((t) => !before.has(t.id)) : undefined
+    if (track?.kind !== 'notes') return
+    controller.track = track.id
+    const start = controller.addresses(1)[0]
+    if (start) controller.select(start)
   }
   function deleteTrack(track: Track): void {
     if (apply([{ op: 'delete_track', track: track.id }]))
@@ -261,6 +277,7 @@
               type="button"
               class="music-toggle"
               aria-pressed={track.mix.mute}
+              aria-label={t('mute')}
               title={t('mute')}
               onclick={() =>
                 apply([{ op: 'set_track_mix', track: track.id, mute: !track.mix.mute }])}
@@ -270,6 +287,7 @@
               type="button"
               class="music-toggle"
               aria-pressed={track.mix.solo}
+              aria-label={t('solo')}
               title={t('solo')}
               onclick={() =>
                 apply([{ op: 'set_track_mix', track: track.id, solo: !track.mix.solo }])}
@@ -412,7 +430,7 @@
           {/if}
           {#if track.pattern && track.pattern.role !== 'drums'}
             {@const pattern = track.pattern}
-            <label class="music-field">
+            <label class="music-field with-note">
               <span title={t('register')}>{t('register')}</span>
               <input
                 type="number"
@@ -428,6 +446,7 @@
                     },
                   ])}
               />
+              <output>{noteName(pattern.low)}</output>
             </label>
           {/if}
           <button

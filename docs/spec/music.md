@@ -2680,12 +2680,24 @@ step (owner, 2026-10-25):
 
 - **Add**: under the tracks, "New track" (Notes, or an accompaniment role: Pad,
   Arpeggio, Bass line, Kick, Snare, Hi-hat) and "Instrument" (Default instrument, or any
-  preset) and **Add track** run `add_track` (`kind`, `role`, `drum`, `preset`).
+  preset) and **Add track** run `add_track` (`kind`, `role`, `drum`, `preset`). A new
+  Notes track gets the next free numbered name ("Melody 2", "Melody 3": the stored
+  English name, shown translated with its number), becomes the edited track with its
+  first event selected, so the score scrolls to its staff. Typing a letter on a track
+  whose instrument's range centres below middle C (cello, bass instruments) starts near
+  that centre rather than in the treble octave. Test (`apps/music/tests/ui2.test.ts`):
+  `a new notes track gets a numbered name, is selected and starts in its instrument's
+  octave`.
 - **Delete**, **Duplicate**, **Move up** and **Move down** buttons on every track run
   `delete_track` (refused for the last track; the status bar says that undo brings it
   back), `duplicate_track` and `move_track`. A grip (⠿) drags a track onto another
   one's header to put it there; the buttons are the keyboard way.
 - **Convert to notes** (`freeze_track`) stays on the accompaniment hint (One score).
+- **Mute and Solo** show M and S but are named Mute and Solo for assistive technology
+  (`aria-label`); a muted track's name on the score is dimmed (opacity, no colour of
+  its own). An accompaniment track's **Lowest note** shows the note's name ("A3")
+  beside its number. Test (`apps/music/tests/ui2.test.ts`): `mute and solo are named in
+  full, a muted staff is dimmed and the lowest note shows its name`.
 - **Rename** (owner, 2026-11-02): double-clicking a track's name in its header, or
   pressing Enter or F2 on the focused name, turns it into a text field holding the name
   as shown; the track's settings also have a **Name** field under its buttons. Enter or

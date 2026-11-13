@@ -953,6 +953,7 @@
                   <span
                     class="music-staff-name"
                     class:editing={staff.track === controller.track}
+                    class:muted={!!track?.mix.mute}
                     style:left="{bar.x + 10}px"
                     style:top="{staff.top - 28}px"
                     >{track ? trackName(track, strings) : t('role_drums')}</span
