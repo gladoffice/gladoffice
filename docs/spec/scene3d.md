@@ -20,6 +20,31 @@ shell's initial JavaScript or in another editor's first open; no GPL, LGPL, AGPL
 dependency; no CC-BY asset; theme tokens only; a pointer cursor on every control; no
 third-party request at runtime.
 
+## Feature switch: hidden in Alpha
+
+Owner decision, 2026-11-13: Alpha ships without the 3D editor. Everything in this spec
+sits behind `FEATURE_3D` (`docs/spec/architecture.md`, Feature switches), off unless the
+build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
+
+- Home has no 3D card and no 3D template or sample counts; File › New has no 3D; the
+  `#/new/3d` route and the 3D sample scene list fall back like an unknown route; the
+  samples gallery has no 3D category.
+- No file opens in the 3D editor: `.glb`, `.gltf`, `.obj` and `.stl` open in the 3D model
+  viewer, which stays (it is on `next`), and neither the viewer nor any other tab offers
+  Open with › 3D or Edit in 3D editor. The installed app's and the desktop app's file
+  handlers for these formats stay, since they open the viewer.
+- Insert › 3D model is gone from Slides, Design and Docs; Video offers no 3D clip; the
+  model library offers no insert.
+- The in-app agent has no 3D tools or ops, and the MCP tool list has no `model3d_*` tools
+  (which frees about 6 KB of the tool-list budget).
+- Documents that already contain 3D elements or 3D clips open, render and export as
+  before: posters, the live view in exported sites and 3D clips in exported videos. The
+  element can be moved, resized, turned and deleted as before; only the controls that
+  make or edit 3D content are hidden (Edit in 3D editor, replacing the model from a file
+  or the library).
+- No `import()` of `apps/scene3d`, the model library or the 3D agent is reachable from
+  the first open; the scene3d-core modules that render existing content load as before.
+
 ## Packages
 
 | Path                     | Package                     | What                                                                                                      |

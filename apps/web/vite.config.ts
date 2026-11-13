@@ -1087,6 +1087,10 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_FONTS_URL': JSON.stringify(
       fontsUrl ?? (command === 'build' ? ownFonts : ''),
     ),
+    // the 3D editor's switch (docs/spec/architecture.md, Feature switches): off unless set to on
+    'import.meta.env.GLADOFFICE_FEATURE_3D': JSON.stringify(
+      process.env.GLADOFFICE_FEATURE_3D === 'on' ? 'on' : 'off',
+    ),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
     'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),
