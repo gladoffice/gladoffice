@@ -1230,8 +1230,12 @@ encoder is one call and shows the step alone). A song already rendered goes stra
 that step. While an export runs, a **Cancel** button (`cancel`) sits beside the status: it
 stops the export at once, writes no file, hands nothing to the shell and clears the
 status; it shows no error. Cancel terminates the encoder Worker and stops waiting for the
-render (the render itself is the player's and stays for playback); a score export (PDF,
-SVG, PNG) still finishing its layout is dropped when it ends. A second export chosen
+render (the render itself is the player's and stays for playback). A score export (PDF,
+SVG, PNG) counts the systems it draws: the status adds the share drawn ("Exporting PDF…
+40%", the last share kept for writing the file), and the export gives the main thread
+back between systems (a frame at most every 50 ms), so the percentage paints and Cancel
+is heard; Cancel stops it before the next system and anything still finishing (the font,
+the PDF writer) is dropped when it ends. A second export chosen
 while one runs joins it: it starts nothing, and the status turns to "Still exporting
 MP3…" (`exportStill`) with the same progress until the running export ends. The status
 line's message sits in a live region (`role="status"`) that is there before its first
@@ -1247,12 +1251,16 @@ export. Acceptance (unit, `apps/music/tests/import-export.test.ts`):
 `a second music export joins the running one and says so`,
 `a music export shows its percentage and Cancel stops it without writing`,
 `Cancel during a music encode terminates the encoder and writes nothing`,
-`the music status live region is there before its first message`; (unit,
+`the music status live region is there before its first message`,
+`a music score export shows its percentage and Cancel stops it without writing`; (unit,
+`apps/music/tests/score-export.test.ts`)
+`music score export reports the share of systems drawn and stops when cancelled`; (unit,
 `apps/music/tests/player-progressive.test.ts`)
 `music player reports the share of the song rendered exactly while an export waits`,
 `music player stops waiting for an export's render when it is cancelled`; (E2E,
 `e2e/web/long-actions-cancel.spec.ts`) `a music export shows a percentage and Cancel
-stops it without a download`.
+stops it without a download`; (E2E, `e2e/web/music-long-actions.spec.ts`) `a music score
+export shows a percentage and Cancel stops it without a download`.
 
 ### Classical and public-domain imports
 
@@ -2153,6 +2161,17 @@ score and score images`, checks each of the four downloads is non-empty and of i
 - Import uses `platform.files.open` with MusicXML, XML, MXL, MID, MIDI and ABC filters,
   without recording the source in recents. `context.openNew` receives a new unsaved
   `.gladmusic` file; without it, the converted score replaces the current score.
+  Once a file is chosen, "Importing “tune.mid”…" (`importing`, a named step: the
+  converters do not count their measures) shows in the status line's live region at once
+  and paints before the conversion, which runs in a short-lived module Worker
+  (`import-worker.ts`, the same converters; on the main thread where there is no Worker),
+  with **Cancel** beside it as for an export (shell.md, Long actions). Cancel terminates
+  the Worker and clears the status: no new tab opens, the current score and its undo
+  history stay as they were, and no report or error shows. While an import or an export
+  runs, another Import… or export starts nothing. Acceptance
+  (`apps/music/tests/import-export.test.ts`): `a music import shows its step and Cancel
+  leaves the score and its history unchanged`; (E2E, `e2e/web/music-long-actions.spec.ts`)
+  `a music import shows its step and Cancel leaves the score unchanged`.
   Direct MusicXML/MXL/MIDI/ABC opens also convert on mount (an ABC file's first tune). Conversions use a fresh
   file id and the source basename with `.gladmusic`, so saving cannot overwrite
   the source's platform handle. Generic `.xml` stays Code & Text in the shell.

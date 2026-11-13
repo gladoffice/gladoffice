@@ -12,6 +12,7 @@ import { layoutScore } from './full-score'
 import { cursorX, PRINT_FILL_LAST, type LaidSystem } from './layout'
 import { trackName } from './names'
 import { paperFor, scorePdf } from './score-pdf'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { DrawnBar } from './notation'
 import { translate, type MusicStrings } from './strings'
 
@@ -33,7 +34,20 @@ interface ScoreExportOptions {
    */
   musicFont?: () => Promise<Uint8Array>
   standardText?: boolean
+  /** hears the share of the systems drawn after each one, short of the whole */
+  progress?: (share: number) => void
+  /** aborting it stops the export before the next system or step */
+  signal?: AbortSignal
 }
+
+/** How the editor follows a drawing: its progress and its Cancel (Interchange). */
+interface DrawWatch {
+  progress?: (share: number) => void
+  signal?: AbortSignal
+}
+
+/** The main thread back at most this often while systems are drawn, in ms. */
+const SLICE = 50
 
 /** The width the image's systems are laid out at, in CSS pixels. */
 const LAYOUT_WIDTH = 900
@@ -76,17 +90,20 @@ export async function exportScore(
     format === 'pdf'
       ? printWidth(writtenSystems(doc, accompaniment)[0]?.spec.staves.length ?? 1)
       : LAYOUT_WIDTH
+  const { progress, signal } = options
   const systems = await drawScore(
     doc,
     accompaniment,
     options.strings,
     width,
     options.tempo === true,
+    { ...(progress ? { progress } : {}), ...(signal ? { signal } : {}) },
   )
   await outlineMusicGlyphs(
     systems.map((s) => s.svg),
     options.musicFont,
   )
+  signal?.throwIfAborted()
   const meta = { title: doc.meta.title, composer: doc.meta.composer ?? '' }
   if (format === 'pdf')
     return scorePdf(
@@ -114,16 +131,24 @@ export function writtenSystems(
   return layoutScore(doc, width, accompaniment, tempo, PRINT_FILL_LAST)
 }
 
-/** Draws every system off screen, with the staff names, section names and chord symbols. */
+/**
+ * Draws every system off screen, with the staff names, section names and chord symbols.
+ * Watched (the editor's export), it reports the share drawn after each system, short of
+ * the whole, which writing the file takes, and gives the main thread back between
+ * systems so the share paints and a Cancel is heard.
+ */
 export async function drawScore(
   doc: MusicDoc,
   accompaniment: boolean,
   strings: MusicStrings,
   width = LAYOUT_WIDTH,
   tempo = false,
+  watch: DrawWatch = {},
 ): Promise<PrintedSystem[]> {
+  const { progress, signal } = watch
   const notation = await import('./notation')
   await notation.loadNotationFont()
+  signal?.throwIfAborted()
   const host = document.createElement('div')
   // measured (getBBox) but never seen
   host.style.cssText = `position:fixed;left:-${width * 4}px;top:0;width:${width}px;visibility:hidden;pointer-events:none`
@@ -131,7 +156,20 @@ export async function drawScore(
   try {
     // labels drawn wider stay as large on paper as the editor's are on screen, up to 1.6x
     const labelScale = Math.min(1.6, width / LAYOUT_WIDTH)
-    return writtenSystems(doc, accompaniment, width, tempo).map((system) => {
+    const laid = writtenSystems(doc, accompaniment, width, tempo)
+    const printed: PrintedSystem[] = []
+    let slice = performance.now()
+    for (const system of laid) {
+      if ((progress || signal) && performance.now() - slice > SLICE) {
+        await nextPaint()
+        slice = performance.now()
+      }
+      signal?.throwIfAborted()
+      printed.push(drawSystem(system))
+      progress?.(printed.length / (laid.length + 1))
+    }
+    return printed
+    function drawSystem(system: LaidSystem): PrintedSystem {
       const target = host.appendChild(document.createElement('div'))
       // drawn once with the editor's estimated spacing, then again with measured print spacing
       const first = notation.drawSystem(target, system.spec)
@@ -152,7 +190,7 @@ export async function drawScore(
         height = Math.min(full, Math.ceil(box.y + box.height + TRIM_PAD)) - top
       }
       return { svg, width: spec.width, top, height }
-    })
+    }
   } finally {
     host.remove()
   }
