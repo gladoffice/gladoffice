@@ -145,6 +145,18 @@
     return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
   }
   const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
+  /** Space on a button, or on a block or edge reached with the keyboard, is its own; a block
+   *  focused by a press (drag.ts) leaves Space to Play */
+  const activates = (target: EventTarget | null) => {
+    const el = target as Element | null
+    if (el?.closest?.('button')) return true
+    if (!el?.closest?.('[role="button"],[role="slider"]')) return false
+    try {
+      return el.matches(':focus-visible')
+    } catch {
+      return true
+    }
+  }
 
   // a video or audio element added to the scene takes its time from the playhead (video.md, 11)
   $effect(() => {
@@ -175,7 +187,7 @@
       if (
         e.code === 'Space' &&
         !e.repeat &&
-        !(e.target as Element | null)?.closest?.('button,[role="button"],[role="slider"]')
+        !activates(e.target)
       ) {
         e.preventDefault()
         e.stopPropagation()
