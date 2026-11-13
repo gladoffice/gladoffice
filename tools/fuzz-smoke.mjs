@@ -62,6 +62,33 @@ const SEEDS = {
     'packages/music-core/tests/fixtures/musicxml/openscore/lc6019054.mxl',
   ],
   midi: ['@generated/seed.mid'],
+  abc: ['e2e/fixtures/conversion-matrix/matrix.abc'],
+  // the viewers (docs/spec/viewers.md)
+  archive: [
+    '@generated/seed.zip',
+    'e2e/fixtures/conversion-matrix/matrix.tar',
+    'e2e/fixtures/conversion-matrix/matrix.tgz',
+    'e2e/fixtures/conversion-matrix/matrix.txt.gz',
+    'packages/viewer-archive/tests/fixtures/lzma2.7z',
+  ],
+  epub: ['e2e/fixtures/conversion-matrix/matrix.epub'],
+  fbz: ['e2e/fixtures/conversion-matrix/viewers/tale.fbz'],
+  font: [
+    'e2e/fixtures/conversion-matrix/viewers/matrix.otf',
+    'apps/pdf/tests/fixtures/fonts/RareHan-Test.ttf',
+    'apps/docs/src/renderer/fonts/GladOfficePUABlank.woff2',
+  ],
+  eml: ['e2e/fixtures/conversion-matrix/viewers/mail.eml'],
+  msg: ['e2e/fixtures/conversion-matrix/matrix.msg'],
+  ics: ['e2e/fixtures/conversion-matrix/matrix.ics'],
+  vcf: ['e2e/fixtures/conversion-matrix/matrix.vcf'],
+  ipynb: ['e2e/fixtures/conversion-matrix/matrix.ipynb'],
+  // the Image editor's decoders
+  psd: ['packages/picture-editor/tests/fixtures/layers.psd'],
+  tiff: ['packages/picture-editor/tests/fixtures/tiny-lzw.tif'],
+  heic: ['packages/picture-editor/tests/fixtures/tiny.heic'],
+  tga: ['@generated/seed.tga'],
+  raw: ['packages/picture-editor/tests/fixtures/tiny-lzw.tif'],
 }
 /** The part of each zip format that its parser reads first and most. */
 const MAIN_PART = {
@@ -69,6 +96,7 @@ const MAIN_PART = {
   xlsx: /^xl\/worksheets\/sheet1\.xml$/,
   pptx: /^ppt\/slides\/slide1\.xml$/,
   musicxml: /^(?!META-INF\/).*\.(xml|musicxml)$/,
+  epub: /\.opf$/,
 }
 
 let harness = ''
@@ -185,6 +213,16 @@ async function makeGeneratedSeeds() {
   for (let i = 1; i <= 40; i++)
     rows.push(`Item ${i},${i * 3.5},2026-01-${(i % 28) + 1},"say ""hi"", ok"`)
   writeFileSync(join(WORK, 'seed.csv'), `${rows.join('\r\n')}\r\n`)
+  // a small zip of a few files for the archive viewer
+  writeFileSync(
+    join(WORK, 'seed.zip'),
+    zipSync({ 'a.txt': strToU8('hello'), 'dir/b.csv': strToU8(rows.join('\n')) }),
+  )
+  // an uncompressed 4 x 2 TGA (the repository has none)
+  const tga = new Uint8Array(18 + 4 * 2 * 3)
+  tga.set([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 2, 0, 24, 0])
+  for (let i = 18; i < tga.length; i++) tga[i] = (i * 37) & 255
+  writeFileSync(join(WORK, 'seed.tga'), tga)
   const music = join(REPO, SEEDS.music[0])
   for (const [kind, ...rest] of [
     ['seed-glad', join(WORK, 'seed.glad')],
@@ -250,6 +288,18 @@ async function mutations(kind, bytes, ext) {
   else if (kind === 'glad' || kind === 'music') out.push(...jsonMutations(kind, bytes))
   else if (kind === 'musicxml' && ext !== '.mxl') out.push(...xmlTextMutations())
   else if (kind === 'midi') out.push(...midiMutations(bytes))
+  else if (kind === 'abc') out.push(...abcMutations())
+  else if (kind === 'archive') out.push(...(await archiveMutations(ext)))
+  else if (kind === 'font') out.push(...fontMutations(bytes))
+  else if (kind === 'eml') out.push(...emlMutations())
+  else if (kind === 'ics') out.push(...icsMutations())
+  else if (kind === 'vcf') out.push(...vcfMutations())
+  else if (kind === 'ipynb') out.push(...jsonDeep(kind), ...notebookMutations())
+  else if (kind === 'psd') out.push(...psdMutations(bytes))
+  else if (kind === 'tiff' || kind === 'raw') out.push(...tiffMutations(bytes))
+  else if (kind === 'heic') out.push(...heicMutations(bytes))
+  else if (kind === 'tga') out.push(...tgaMutations(bytes))
+  if (isZip(bytes) && kind === 'archive') out.push(...(await archiveZipBombs()))
   return out
 }
 
@@ -406,6 +456,12 @@ const DEEP = {
     '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="2" name="g"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>',
     '</p:grpSp>',
     '</p:spTree></p:cSld></p:sld>',
+  ],
+  epub: [
+    '<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata/><manifest>',
+    '<item id="x" href="x.xhtml" media-type="application/xhtml+xml">',
+    '</item>',
+    '</manifest><spine/></package>',
   ],
   musicxml: [
     '<score-partwise version="4.0"><part-list/>',
@@ -737,6 +793,356 @@ function midiMutations(bytes) {
     ),
   ])
   return out
+}
+
+function jsonDeep(kind) {
+  return [[`${kind}-deep-arrays`, text(`${'['.repeat(1000000)}${']'.repeat(1000000)}`)]]
+}
+
+function abcMutations() {
+  const head = 'X:1\nT:t\nM:4/4\nL:1/8\nK:C\n'
+  return [
+    ['abc-long-tune', text(`${head}${'CDEF GABc | '.repeat(500000)}\n`)],
+    ['abc-many-tunes', text('X:1\nK:C\nC\n\n'.repeat(200000))],
+    [
+      'abc-many-voices',
+      text(`X:1\nK:C\n${Array.from({ length: 5000 }, (_, i) => `V:${i}\nC|`).join('\n')}`),
+    ],
+    ['abc-huge-lengths', text(`${head}C99999999 D/99999999 E${'/'.repeat(100000)}\n`)],
+    ['abc-deep-brackets', text(`${head}${'['.repeat(100000)}C${']'.repeat(100000)}\n`)],
+    ['abc-repeat-storm', text(`${head}${'|: C :|'.repeat(200000)}\n`)],
+    ['abc-tuplets', text(`${head}${'(9'.repeat(100000)}C\n`)],
+  ]
+}
+
+/** a ustar header for `name` declaring `size` bytes */
+function tarHeader(name, size, type = '0') {
+  const h = new Uint8Array(512)
+  h.set(text(name.slice(0, 100)), 0)
+  h.set(text('0000644\0'), 100)
+  h.set(text(`${size.toString(8).padStart(11, '0')}\0`), 124)
+  h.set(text('00000000000\0'), 136)
+  h[156] = type.charCodeAt(0)
+  h.set(text('ustar\x0000'), 257)
+  h.fill(32, 148, 156)
+  let sum = 0
+  for (const b of h) sum += b
+  h.set(text(`${sum.toString(8).padStart(6, '0')}\0 `), 148)
+  return h
+}
+
+let gzBomb
+async function archiveMutations(ext) {
+  const out = []
+  const end = new Uint8Array(1024)
+  if (ext === '.tar') {
+    out.push([
+      'tar-declares-huge',
+      concat(tarHeader('big.bin', 0o77777777777), new Uint8Array(512), end),
+    ])
+    const many = []
+    for (let i = 0; i < 60000; i++) many.push(tarHeader(`f${i}`, 0))
+    out.push(['tar-60000-entries', concat(...many, end)])
+    out.push([
+      'tar-traversal',
+      concat(tarHeader('../../../../etc/x', 4), text('abcd'), new Uint8Array(508), end),
+    ])
+    out.push(['tar-deep-path', concat(tarHeader(`${'a/'.repeat(49)}x`, 0), end)])
+    out.push([
+      'tar-long-name-loop',
+      concat(...Array.from({ length: 20000 }, () => tarHeader('././@LongLink', 512, 'L')), end),
+    ])
+  }
+  if (ext === '.gz' || ext === '.tgz') {
+    // an honest 3 GB gzip (about 3 MB) and the same claiming 16 bytes in its trailer
+    gzBomb ??= deflatedRepeat(Buffer.alloc(0), '\0', 3 * 1024 * 1024 * 1024 - 1024, Buffer.alloc(0))
+    const bomb = await gzBomb
+    const gz = (isize) => {
+      const tail = new Uint8Array(8)
+      new DataView(tail.buffer).setUint32(4, isize >>> 0, true)
+      return concat(new Uint8Array([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3]), bomb.bytes, tail)
+    }
+    out.push(['gz-bomb-3gb', gz(bomb.length)])
+    out.push(['gz-bomb-liar', gz(16)])
+  }
+  return out
+}
+
+/** zip bombs for the archive viewer: over its entry limit, honest and lying */
+async function archiveZipBombs() {
+  const big = await deflatedRepeat(Buffer.alloc(0), '\0', 600 * 1024 * 1024, Buffer.alloc(0))
+  return [
+    ['zip-entry-600mb', zipWithDeflated({}, 'big.bin', big.bytes, big.length)],
+    ['zip-entry-600mb-liar', zipWithDeflated({}, 'big.bin', big.bytes, 4096)],
+    [
+      'zip-many-small-bombs',
+      zipWithDeflated(
+        Object.fromEntries(Array.from({ length: 4 }, (_, i) => [`f${i}.txt`, text('x')])),
+        'b.bin',
+        big.bytes,
+        64,
+      ),
+    ],
+  ]
+}
+
+function fontMutations(bytes) {
+  const out = []
+  const copy = (fn) => {
+    const c = bytes.slice()
+    fn(new DataView(c.buffer))
+    return c
+  }
+  const woff2 = bytes[0] === 0x77 && bytes[1] === 0x4f && bytes[2] === 0x46 && bytes[3] === 0x32
+  if (woff2) {
+    out.push(['woff2-huge-total', copy((v) => v.setUint32(16, 0xfffffff0))])
+    out.push(['woff2-many-tables', copy((v) => v.setUint16(12, 0xffff))])
+  } else {
+    out.push(['sfnt-many-tables', copy((v) => v.setUint16(4, 0xffff))])
+    // every table record: an offset and a length past the end
+    out.push([
+      'sfnt-tables-past-end',
+      copy((v) => {
+        const n = v.getUint16(4)
+        for (let i = 0; i < n; i++) {
+          v.setUint32(12 + i * 16 + 8, 0xfffffff0)
+          v.setUint32(12 + i * 16 + 12, 0xfffffff0)
+        }
+      }),
+    ])
+    out.push([
+      'sfnt-tables-overlap',
+      copy((v) => {
+        const n = v.getUint16(4)
+        for (let i = 0; i < n; i++) v.setUint32(12 + i * 16 + 8, 12)
+      }),
+    ])
+  }
+  return out
+}
+
+function emlMutations() {
+  const head = 'From: a@b.c\r\nTo: d@e.f\r\nSubject: s\r\nMIME-Version: 1.0\r\n'
+  const depth = 20000
+  const open = []
+  for (let i = 0; i < depth; i++)
+    open.push(`Content-Type: multipart/mixed; boundary="b${i}"\r\n\r\n--b${i}\r\n`)
+  const close = []
+  for (let i = depth - 1; i >= 0; i--) close.push(`\r\n--b${i}--\r\n`)
+  const nested = head + open.join('') + 'Content-Type: text/plain\r\n\r\nx' + close.join('')
+  const parts = Array.from(
+    { length: 50000 },
+    () =>
+      '--z\r\nContent-Type: application/octet-stream; name="a.bin"\r\nContent-Transfer-Encoding: base64\r\n\r\nQUJD\r\n',
+  )
+  return [
+    ['eml-deep-multipart', text(nested)],
+    [
+      'eml-50000-parts',
+      text(`${head}Content-Type: multipart/mixed; boundary="z"\r\n\r\n${parts.join('')}--z--\r\n`),
+    ],
+    ['eml-huge-header', text(`${head}X-Long: ${'a'.repeat(32 * 1024 * 1024)}\r\n\r\nx`)],
+    ['eml-folded-storm', text(`${head}Subject: s${'\r\n '.repeat(2000000)}\r\n\r\nx`)],
+    ['eml-encoded-words', text(`${head}X-W: ${'=?utf-8?B?QUJD?= '.repeat(500000)}\r\n\r\nx`)],
+    [
+      'eml-qp-soft-breaks',
+      text(`${head}Content-Transfer-Encoding: quoted-printable\r\n\r\n${'=\r\n'.repeat(3000000)}`),
+    ],
+    ['eml-html-deep', text(`${head}Content-Type: text/html\r\n\r\n${'<div>'.repeat(200000)}x`)],
+  ]
+}
+
+function icsMutations() {
+  const cal = (body) => text(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${body}END:VCALENDAR\r\n`)
+  const event = (extra) =>
+    `BEGIN:VEVENT\r\nUID:x\r\nDTSTART:20260101T000000Z\r\nDTEND:20260101T000001Z\r\nSUMMARY:x\r\n${extra}END:VEVENT\r\n`
+  return [
+    ['ics-secondly-forever', cal(event('RRULE:FREQ=SECONDLY\r\n'))],
+    ['ics-secondly-count', cal(event('RRULE:FREQ=SECONDLY;COUNT=2000000000\r\n'))],
+    [
+      'ics-byday-storm',
+      cal(event('RRULE:FREQ=MINUTELY;BYSECOND=0,1,2,3,4,5,6,7,8,9;BYMINUTE=0,1,2,3,4,5\r\n')),
+    ],
+    ['ics-interval-zero', cal(event('RRULE:FREQ=DAILY;INTERVAL=0\r\n'))],
+    ['ics-yearly-far', cal(event('RRULE:FREQ=YEARLY;BYMONTH=13;BYMONTHDAY=40\r\n'))],
+    ['ics-100000-events', cal(Array.from({ length: 100000 }, () => event('')).join(''))],
+    [
+      'ics-many-exdates',
+      cal(
+        event(
+          `RRULE:FREQ=DAILY\r\nEXDATE:${Array.from({ length: 100000 }, (_, i) => `2026${String((i % 12) + 1).padStart(2, '0')}01T000000Z`).join(',')}\r\n`,
+        ),
+      ),
+    ],
+    [
+      'ics-deep-components',
+      cal(`${'BEGIN:VEVENT\r\n'.repeat(100000)}${'END:VEVENT\r\n'.repeat(100000)}`),
+    ],
+    ['ics-long-folded', cal(event(`DESCRIPTION:${'a\r\n '.repeat(2000000)}\r\n`))],
+    [
+      'ics-bad-dates',
+      cal(event('RRULE:FREQ=WEEKLY;UNTIL=99999999T999999Z\r\nDTSTART:99999999T999999Z\r\n')),
+    ],
+  ]
+}
+
+function vcfMutations() {
+  const card = 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:x\r\nTEL:1\r\nEND:VCARD\r\n'
+  return [
+    ['vcf-200000-cards', text(card.repeat(200000))],
+    ['vcf-long-line', text(`BEGIN:VCARD\r\nFN:${'a'.repeat(32 * 1024 * 1024)}\r\nEND:VCARD\r\n`)],
+    ['vcf-unclosed', text('BEGIN:VCARD\r\n'.repeat(200000))],
+    [
+      'vcf-photo-huge',
+      text(
+        `BEGIN:VCARD\r\nFN:x\r\nPHOTO;ENCODING=b:${'QUJD'.repeat(8 * 1024 * 1024)}\r\nEND:VCARD\r\n`,
+      ),
+    ],
+  ]
+}
+
+function notebookMutations() {
+  const cell = { cell_type: 'code', source: 'x', metadata: {}, outputs: [], execution_count: 1 }
+  const nb = (cells) =>
+    text(JSON.stringify({ nbformat: 4, nbformat_minor: 5, metadata: {}, cells }))
+  return [
+    ['ipynb-200000-cells', nb(Array.from({ length: 200000 }, () => cell))],
+    ['ipynb-wrong-types', nb([{ cell_type: 'code', source: 5, outputs: 'x' }, null, 'x'])],
+    [
+      'ipynb-huge-output',
+      nb([
+        {
+          ...cell,
+          outputs: [{ output_type: 'stream', name: 'stdout', text: 'a\n'.repeat(8 * 1024 * 1024) }],
+        },
+      ]),
+    ],
+    [
+      'ipynb-ansi-storm',
+      nb([
+        {
+          ...cell,
+          outputs: [{ output_type: 'stream', name: 'stdout', text: '\u001b[1;'.repeat(2000000) }],
+        },
+      ]),
+    ],
+    [
+      'ipynb-huge-image',
+      nb([
+        {
+          ...cell,
+          outputs: [
+            {
+              output_type: 'display_data',
+              data: { 'image/png': 'A'.repeat(64 * 1024 * 1024) },
+              metadata: {},
+            },
+          ],
+        },
+      ]),
+    ],
+  ]
+}
+
+function psdMutations(bytes) {
+  const copy = (fn) => {
+    const c = bytes.slice()
+    fn(new DataView(c.buffer))
+    return c
+  }
+  return [
+    // 30,000 x 30,000 (the PSD maximum) with the same tiny data
+    ['psd-huge-size', copy((v) => (v.setUint32(14, 30000), v.setUint32(18, 30000)))],
+    ['psd-many-channels', copy((v) => v.setUint16(12, 56))],
+    ['psd-depth-32', copy((v) => v.setUint16(22, 32))],
+    ['psd-bad-mode', copy((v) => v.setUint16(24, 0xffff))],
+    ['psd-section-lengths', copy((v) => v.setUint32(26, 0xfffffff0))],
+  ]
+}
+
+function tiffMutations(bytes) {
+  const le = bytes[0] === 0x49
+  const copy = (fn) => {
+    const c = bytes.slice()
+    fn(new DataView(c.buffer))
+    return c
+  }
+  const ifd = new DataView(bytes.buffer, bytes.byteOffset).getUint32(4, le)
+  const tags = (v, fn) => {
+    const n = v.getUint16(ifd, le)
+    for (let i = 0; i < n; i++) fn(ifd + 2 + i * 12)
+  }
+  return [
+    [
+      'tiff-huge-size',
+      copy((v) =>
+        tags(v, (at) => {
+          const tag = v.getUint16(at, le)
+          if (tag === 256 || tag === 257) {
+            v.setUint16(at + 2, 4, le)
+            v.setUint32(at + 8, 100000, le)
+          }
+        }),
+      ),
+    ],
+    // the IFD's next pointer points at itself
+    ['tiff-ifd-loop', copy((v) => v.setUint32(ifd + 2 + v.getUint16(ifd, le) * 12, ifd, le))],
+    ['tiff-many-tags', copy((v) => v.setUint16(ifd, 0xffff, le))],
+    ['tiff-huge-counts', copy((v) => tags(v, (at) => v.setUint32(at + 4, 0x3fffffff, le)))],
+  ]
+}
+
+function heicMutations(bytes) {
+  const out = []
+  // every box size field doubled, and one box claiming the whole 4 GB
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  {
+    const c = bytes.slice()
+    new DataView(c.buffer).setUint32(0, 0xffffffff)
+    out.push(['heic-box-huge', c])
+  }
+  // `ispe` (image size) of 1,000,000 x 1,000,000
+  {
+    const c = bytes.slice()
+    const at = Buffer.from(c).indexOf('ispe')
+    if (at > 0) {
+      const v = new DataView(c.buffer)
+      v.setUint32(at + 8, 1000000)
+      v.setUint32(at + 12, 1000000)
+      out.push(['heic-ispe-huge', c])
+    }
+  }
+  // boxes nested 100,000 deep (meta inside meta)
+  {
+    const depth = 100000
+    const deep = new Uint8Array(depth * 12)
+    const v = new DataView(deep.buffer)
+    for (let i = 0; i < depth; i++) {
+      v.setUint32(i * 12, (depth - i) * 12)
+      deep.set(text('meta'), i * 12 + 4)
+    }
+    out.push(['heic-deep-meta', concat(bytes.subarray(0, view.getUint32(0)), deep)])
+  }
+  return out
+}
+
+function tgaMutations(bytes) {
+  const copy = (fn) => {
+    const c = bytes.slice()
+    fn(new DataView(c.buffer))
+    return c
+  }
+  return [
+    ['tga-huge-size', copy((v) => (v.setUint16(12, 65535, true), v.setUint16(14, 65535, true)))],
+    [
+      'tga-rle-huge',
+      copy((v) => (v.setUint8(2, 10), v.setUint16(12, 65535, true), v.setUint16(14, 65535, true))),
+    ],
+    [
+      'tga-colormap',
+      copy((v) => (v.setUint8(1, 1), v.setUint16(5, 65535, true), v.setUint8(7, 32))),
+    ],
+  ]
 }
 
 // --- running ----------------------------------------------------------------------------

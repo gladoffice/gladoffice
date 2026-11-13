@@ -6,7 +6,8 @@
  * once per case in a child process with a time and memory limit.
  *
  *   node open.mjs <kind> <file>      kind: docx xlsx csv pptx pdf md html glad music
- *                                         musicxml midi
+ *                                         musicxml midi abc archive epub fbz font eml msg
+ *                                         ics vcf ipynb psd tiff heic tga raw
  *   node open.mjs seed-glad <out>    writes a small .glad seed (the repo has none)
  *   node open.mjs seed-midi <in.gladmusic> <out>
  *
@@ -146,6 +147,99 @@ const OPENERS = {
     const { importMidi } = await import('@gladoffice/music-core')
     const { doc } = importMidi(bytes)
     return `${doc.tracks?.length ?? 0} tracks`
+  },
+  async abc(bytes) {
+    const { importAbc } = await import('@gladoffice/music-core')
+    const { doc } = importAbc(new TextDecoder().decode(bytes))
+    return `${doc.tracks?.length ?? 0} tracks`
+  },
+  // the viewers (docs/spec/viewers.md): the packages' own readers, as the viewer and the CLI
+  async archive(bytes, name) {
+    const { readArchive } = await import('@gladoffice/viewer-archive/archive')
+    const archive = await readArchive(name, bytes)
+    // what the viewer unpacks: an entry the user opens (the first few here)
+    let unpacked = 0
+    for (const entry of archive.entries.filter((e) => !e.dir && !e.blocked).slice(0, 8))
+      unpacked += (await entry.read()).length
+    return `${archive.entries.length} entries, ${unpacked} bytes unpacked`
+  },
+  async epub(bytes) {
+    const { openEpub } = await import('../../packages/cli/src/formats/epub')
+    const book = await openEpub(bytes)
+    return `${book.chapters.length} chapters`
+  },
+  async fbz(bytes) {
+    const { unpackFbz } = await import('@gladoffice/ebook/fbz')
+    const { openFb2 } = await import('../../packages/cli/src/formats/epub')
+    const book = openFb2(new TextDecoder().decode(unpackFbz(bytes)))
+    return `${book.chapters.length} chapters`
+  },
+  async font(bytes) {
+    const { fontFile } = await import('@gladoffice/viewer-font/load')
+    const { readFont } = await import('@gladoffice/viewer-font/sfnt')
+    const { groupByBlock } = await import('@gladoffice/viewer-font/blocks')
+    const font = readFont((await fontFile(bytes)).sfnt)
+    return `${groupByBlock(font.chars ?? []).length} blocks`
+  },
+  async eml(bytes) {
+    const { parseEml } = await import('@gladoffice/viewer-email/mime')
+    const message = parseEml(bytes)
+    return `${message.attachments?.length ?? 0} attachments`
+  },
+  async msg(bytes) {
+    const { parseMsg } = await import('@gladoffice/viewer-email/msg')
+    const message = await parseMsg(bytes)
+    return `${message.attachments?.length ?? 0} attachments`
+  },
+  async ics(bytes) {
+    const { fileText } = await import('@gladoffice/viewer-calendar/lines')
+    const { parseIcs, expand } = await import('@gladoffice/viewer-calendar/ics')
+    const { events } = parseIcs(fileText(bytes))
+    // the month the viewer shows first, around the first event, and a year of months
+    const start = events[0]?.start ?? new Date(Date.UTC(2026, 0, 1))
+    let shown = 0
+    for (let m = 0; m < 12; m++) {
+      const from = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + m, -7))
+      shown += expand(events, from, new Date(from.getTime() + 45 * 86400000)).length
+    }
+    return `${events.length} events, ${shown} shown`
+  },
+  async vcf(bytes) {
+    const { fileText } = await import('@gladoffice/viewer-calendar/lines')
+    const { parseVcf } = await import('@gladoffice/viewer-calendar/vcard')
+    return `${parseVcf(fileText(bytes)).length} contacts`
+  },
+  async ipynb(bytes) {
+    const { parseNotebook } = await import('@gladoffice/viewer-notebook/nbformat')
+    const notebook = parseNotebook(new TextDecoder().decode(bytes))
+    return `${notebook.cells?.length ?? 0} cells`
+  },
+  // the Image editor's decoders (picture-editor formats.worker.ts and the open path)
+  async psd(bytes) {
+    const { decodePsd } = await import('../../packages/picture-editor/src/formats/psd')
+    const { width, height, layers } = decodePsd(bytes)
+    return `${width}x${height}, ${layers.length} layers`
+  },
+  async tiff(bytes) {
+    const { decodeTiff } = await import('../../packages/picture-editor/src/formats/tiff')
+    const p = decodeTiff(bytes)
+    return `${p.width}x${p.height}`
+  },
+  async heic(bytes) {
+    // the container parse (the decode itself needs a canvas)
+    const { readHeif } = await import('../../packages/picture-editor/src/formats/heic')
+    const image = readHeif(bytes)
+    return `${image.width ?? '?'}x${image.height ?? '?'}`
+  },
+  async tga(bytes) {
+    const { decodeTga } = await import('../../packages/picture-editor/src/formats/tga')
+    const p = decodeTga(bytes)
+    return `${p.width}x${p.height}`
+  },
+  async raw(bytes) {
+    const { rawPreview } = await import('../../packages/picture-editor/src/formats/raw-preview')
+    const preview = rawPreview(bytes)
+    return preview ? `${preview.jpeg.length} bytes preview` : 'no preview'
   },
 }
 
