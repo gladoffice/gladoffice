@@ -1311,6 +1311,13 @@ finds pictures for a topic in another language`).
     and reads it only inside `GLADOFFICE_ALLOWED_ROOTS`. A `src` that is neither a data URL,
     empty, a file nor a library picture is refused with the op's index (`a library picture
 path goes into a deck with addPicture and into a design as an image src`).
+  - **Without the picture library** (the npm package, a sparse checkout, a checkout before
+    `bun run assets:fetch`; `pictureLibrary()` is null) nothing names it: there is no MCP
+    `picture_search`, the server's instructions say only that pictures come from the
+    user's own files, the design guide's `src` line names only a local image file path,
+    and the image guide leaves out `insertPicture` (a library picture by name). With the
+    library the guides name `design pictures` (`picture_search` over MCP) as above (test
+    `the design and image guides name the picture library only where there is one`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,

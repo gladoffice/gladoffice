@@ -23,7 +23,7 @@ import { loadCatalog, validateDocument } from '../../../templates/scripts/valida
 import { SCRIPTS } from '../../../fonts/src/scripts.mjs'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
-import { templatesDir } from '../resources'
+import { pictureLibrary, templatesDir } from '../resources'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 
@@ -312,8 +312,12 @@ export function designOpCatalog(): OpCatalog {
   return designCatalogCache
 }
 
-/** The guide prints each op's typed fields: the MCP tools advertise the ops by name only. */
-export function designGuideText(group?: string): string {
+/**
+ * The guide prints each op's typed fields: the MCP tools advertise the ops by name only.
+ * `pictures`: whether the picture library is here (docs/spec/ai.md, Without the picture
+ * library); without it the src line names only a local file.
+ */
+export function designGuideText(group?: string, pictures = pictureLibrary() !== null): string {
   const catalog = designOpCatalog()
   const typed = {
     ...catalog,
@@ -327,7 +331,7 @@ export function designGuideText(group?: string): string {
     ...renderGroups(typed, group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
-    "  src (an image's, a picture fill's, a page background's) also takes a local image file path or a picture id from `gladoffice design pictures`: the file is embedded as a data URL.",
+    `  src (an image's, a picture fill's, a page background's) also takes a local image file path${pictures ? ' or a picture id from `gladoffice design pictures`' : ''}: the file is embedded as a data URL.`,
     '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning) and lists layout and type issues with page px and a fix; run it before calling a page done (`gladoffice guide design check`).',
     ...(group
       ? []
