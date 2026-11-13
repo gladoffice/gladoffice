@@ -1199,6 +1199,19 @@ the way any file is read:
   or audio from outside the file refuses the file (`packages/artboard/src/export/html/
 untrusted.test.ts`: `an exported website from someone else’s document carries no script,
 handler, javascript: URL or remote load from its content`).
+- Docs HTML and Markdown exports and Markdown to .docx: a link is written only when its
+  target is http, https, mailto or a bookmark, and a target cannot close its attribute;
+  any other link stays its text (`packages/docs-core/tests/link-scheme-allowlist.test.ts`:
+  `the HTML export of an opened .docx carries only safe link targets, quoted`;
+  `packages/markdown-docx/tests/markdown-docx.test.ts`: `a .docx made from Markdown links
+only to http, https, mailto and bookmarks`).
+
+One deliberate exception: Markdown to HTML keeps a remote picture (`![…](https://…)`), as
+its author wrote it, the way an exported site loads the embeds its user added (owner rule
+in AGENTS.md; lead decision, 2026-11-13). Nothing else from the Markdown runs or loads
+(`markdown-docx.test.ts`: `Markdown to HTML keeps a remote picture as its author wrote it
+(a deliberate exception), and nothing that runs`). Changing either side is a decision,
+not a fix.
 
 ## Data safety
 
