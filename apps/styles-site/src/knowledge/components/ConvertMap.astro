@@ -17,6 +17,8 @@ interface Props {
 const { lang } = Astro.props
 const s = knowledgeStrings(lang)
 const groups = MODEL.conversionMap()
+/** the categories with a list on the page, which a box heading links to */
+const listed = new Set(MODEL.conversionsByCategory().map((g) => g.category))
 const prefix = lang === 'en' ? '' : `/${lang}`
 const data = {
   t: { chosen: s.mapChosen, cleared: s.mapCleared },
@@ -45,8 +47,19 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c')
     </svg>
     {
       groups.map((g) => (
-        <div class="cmap-box kind" role="group" aria-labelledby={`map-${g.category}`} style={categoryTheme(g.category)}>
-          <h3 id={`map-${g.category}`}>{s[`cat_${g.category}` as KnowledgeKey] ?? g.category}</h3>
+        <div
+          class={g.formats.length > 4 ? 'cmap-box kind cmap-wide' : 'cmap-box kind'}
+          role="group"
+          aria-labelledby={`map-${g.category}`}
+          style={categoryTheme(g.category)}
+        >
+          <h3 id={`map-${g.category}`}>
+            {listed.has(g.category) ? (
+              <a href={`#c-${g.category}`}>{s[`cat_${g.category}` as KnowledgeKey] ?? g.category}</a>
+            ) : (
+              (s[`cat_${g.category}` as KnowledgeKey] ?? g.category)
+            )}
+          </h3>
           <ul>
             {g.formats.map((f) => (
               <li class="cmap-node" data-ext={f.ext}>

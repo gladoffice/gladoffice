@@ -111,9 +111,12 @@ test("the conversion map highlights a format's targets as links and clears with 
   const link = map.locator('.cmap-node[data-ext="jpg"] a.cmap-go')
   await expect(link).toHaveAttribute('href', '/convert/png-to-jpg')
   await expect(link).toHaveAttribute('aria-label', 'PNG to JPG')
+  // an arrow to each target in another box; a target beside it in its own box has its ring only
   const arrows = await map.locator('.cmap-arrows path.a').count()
-  expect(arrows).toBe(await map.locator('a.cmap-go').count())
-  expect(arrows).toBeGreaterThan(1)
+  const own = await map.locator('.cmap-box:has(button[data-ext="png"]) a.cmap-go').count()
+  expect(own).toBeGreaterThan(0)
+  expect(arrows).toBe((await map.locator('a.cmap-go').count()) - own)
+  expect(arrows).toBeGreaterThan(0)
   // a format it does not convert to is dimmed and not a link
   await expect(map.locator('.cmap-node[data-ext="mp3"] a')).toHaveCount(0)
   await page.keyboard.press('Escape')
@@ -129,6 +132,190 @@ test("the conversion map highlights a format's targets as links and clears with 
   )
   await map.locator('button[data-ext="docx"]').click()
   await expect(map.locator('a.cmap-go')).toHaveCount(0)
+})
+
+test('the conversion map keeps dimmed chips opaque and draws no arrow inside a box', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/convert')
+  const map = page.locator('[data-cmap]')
+  await map.locator('button[data-ext="docx"]').click()
+  const look = await page.evaluate(() => {
+    const css = (s: string) => getComputedStyle(document.querySelector(s)!)
+    const alpha = (c: string) => (c.startsWith('rgba') ? Number(c.slice(5, -1).split(',')[3]) : 1)
+    return {
+      dimOpacity: css('.cmap-node[data-ext="mp3"]').opacity,
+      dimChip: alpha(css('.cmap-node[data-ext="mp3"] > :first-child').backgroundColor),
+      heading: alpha(css('.cmap-box h3').backgroundColor),
+      ring: css('.cmap-node[data-ext="pdf"] > :first-child').boxShadow,
+    }
+  })
+  expect(look.dimOpacity).toBe('1')
+  expect(look.dimChip).toBe(1)
+  expect(look.heading).toBe(1)
+  expect(look.ring).toContain('2px')
+  // DOC, ODT and RTF sit in DOCX's own box: rings, no arrows
+  const targets = await map.locator('a.cmap-go').count()
+  const own = await map.locator('.cmap-box:has(button[data-ext="docx"]) a.cmap-go').count()
+  expect(own).toBe(3)
+  await expect(map.locator('.cmap-arrows path.a')).toHaveCount(targets - own)
+})
+
+test('on a phone the conversion map lists the targets under the chosen box and draws no arrows', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const page = await context.newPage()
+  await page.goto('/convert')
+  const map = page.locator('[data-cmap]')
+  const docx = map.locator('button[data-ext="docx"]')
+  await docx.tap()
+  await expect(docx).toHaveAttribute('aria-pressed', 'true')
+  await expect(map.locator('.cmap-arrows path.a')).toHaveCount(0)
+  // the list follows the chosen box, its links are the conversion pages
+  const list = map.locator('.cmap-list')
+  await expect(list).toBeVisible()
+  await expect(list.locator('a[href="/convert/docx-to-pdf"]')).toBeVisible()
+  expect(
+    await list.evaluate((l) =>
+      l.previousElementSibling?.contains(document.querySelector('button[data-ext="docx"]')),
+    ),
+  ).toBe(true)
+  // touch targets: 44 px at least
+  for (const h of await map
+    .locator('.cmap-node > button, .cmap-node > span, .cmap-list a')
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height)))
+    expect(h).toBeGreaterThanOrEqual(44)
+  // boxes of few formats share a row
+  const tops = await map
+    .locator('.cmap-box')
+    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
+  expect(new Set(tops).size).toBeLessThan(tops.length)
+  await docx.tap()
+  await expect(map.locator('.cmap-list')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await context.close()
+})
+
+test('the GladOffice intro is compact under the hero on a desktop and at the end on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  for (const path of ['/knowledge', '/apps', '/convert', '/formats/pdf']) {
+    await page.goto(path)
+    const glad = page.locator('.glad')
+    const box = (await glad.boundingBox())!
+    expect(box.height, path).toBeLessThanOrEqual(160)
+    // right under the hero
+    expect(
+      await glad.evaluate((g) => g.previousElementSibling?.classList.contains('hero')),
+      path,
+    ).toBe(true)
+  }
+  // the hub opens on its three ways in, beside the h1
+  await page.goto('/knowledge')
+  await expect(page.locator('.hero .ways a')).toHaveCount(3)
+  expect((await page.locator('#common-h').boundingBox())!.y).toBeLessThan(900)
+  // a card's line on hover, word for word
+  const first = page.locator('.glad-cards li').first()
+  const line = first.locator('span')
+  await expect(line).toHaveText(
+    'Frontend-only, just static files: the whole app runs on your device, so no server ever sees your documents. Everything is local and not uploaded.',
+  )
+  expect((await line.boundingBox())?.height ?? 0).toBeLessThanOrEqual(1)
+  await first.hover()
+  expect((await line.boundingBox())!.height).toBeGreaterThan(20)
+  await page.mouse.move(0, 0)
+  await first.focus()
+  expect((await line.boundingBox())!.height).toBeGreaterThan(20)
+  // a phone: after the content, before the end call, with the lines shown
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const path of ['/convert/heic-to-jpg', '/apps/text', '/formats']) {
+    await page.goto(path)
+    const order = await page.evaluate(() => {
+      const top = (s: string) => document.querySelector(s)?.getBoundingClientRect().top ?? 0
+      const blocks = [...document.querySelectorAll('main > .sec')]
+      return {
+        glad: top('.glad'),
+        lastSec: blocks.at(-1)!.getBoundingClientRect().top,
+        end: top('.endcta'),
+      }
+    })
+    expect(order.glad, path).toBeGreaterThan(order.lastSec)
+    if (order.end) expect(order.glad, path).toBeLessThan(order.end)
+    expect(
+      (await page.locator('.glad-cards li span').first().boundingBox())!.height,
+    ).toBeGreaterThan(20)
+  }
+})
+
+test("a format hero fits a 1440 x 900 screen and a conversion's glance lines up with its pair", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  for (const ext of ['pdf', 'yaml', 'heic', 'docx', 'epub']) {
+    await page.goto(`/formats/${ext}`)
+    const r = await page.evaluate(() => {
+      const b = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+      return { hero: b('.hero').bottom, text: b('.hero-text').top, panel: b('.hero .panel').top }
+    })
+    expect(r.hero, ext).toBeLessThanOrEqual(900)
+    expect(Math.abs(r.text - r.panel), ext).toBeLessThanOrEqual(4)
+  }
+  for (const pair of ['heic-to-jpg', 'md-to-docx', 'docx-to-pdf']) {
+    await page.goto(`/convert/${pair}`)
+    const r = await page.evaluate(() => {
+      const b = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+      return { pair: b('.big-pair').top, glance: b('.hero .panel').top }
+    })
+    expect(Math.abs(r.pair - r.glance), pair).toBeLessThanOrEqual(4)
+  }
+})
+
+test('long pages have jump links to their sections', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/convert')
+  const jumps = page.locator('.hero .jumps a')
+  expect(await jumps.count()).toBeGreaterThan(10)
+  for (const href of await jumps.evaluateAll((a) => a.map((x) => x.getAttribute('href')!)))
+    await expect(page.locator(href), href).toHaveCount(1)
+  // the map's box headings lead to the same lists
+  await expect(page.locator('.cmap-box h3 a[href="#c-picture"]')).toHaveCount(1)
+  // on a phone the lists fold, all but the first; a jump link opens its list
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/convert')
+  await expect(page.locator('details.cgroup[open]')).toHaveCount(1)
+  await page.locator('.hero .jumps a[href="#c-picture"]').click()
+  await expect(page.locator('details.cgroup:has(#c-picture)')).toHaveAttribute('open', '')
+  // a format page: its sections in order; a long list shows eight and the rest on demand
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/formats/pdf')
+  const toc = page.locator('nav.toc a')
+  expect(await toc.count()).toBeGreaterThan(3)
+  for (const href of await toc.evaluateAll((a) => a.map((x) => x.getAttribute('href')!)))
+    await expect(page.locator(href), href).toHaveCount(1)
+  const more = page.locator('.conv-more').first()
+  await expect(more.locator('summary')).toContainText(/All \d+ conversions/)
+  await expect(more.locator('a').first()).toBeHidden()
+  // the lists sit under their boxes: the conversions into PDF on the left
+  await expect(page.locator('.grid2 > div').first().locator('h3')).toHaveText(
+    'Other formats to PDF',
+  )
+  await expect(page.locator('.cdia-box h3').first()).toHaveText('These become PDF')
+  await expect(page.locator('.cdia-box h3').last()).toHaveText('PDF becomes')
+  // a one-sided diagram: the box is as wide as its icons
+  await page.goto('/formats/heic')
+  await expect(page.locator('.cdia.cdia-one')).toHaveCount(1)
+  const w = await page.locator('.cdia-box').evaluate((b) => b.getBoundingClientRect().width)
+  expect(w).toBeLessThan(500)
+  // related, grouped by kind
+  const heads = await page.locator('.rel-groups h3').allTextContents()
+  expect(heads).toEqual(['Related formats', 'Related conversions', 'Related apps'])
 })
 
 test('without script the conversion map is hidden and the lists remain', async ({ browser }) => {

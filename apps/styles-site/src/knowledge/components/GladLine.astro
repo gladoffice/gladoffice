@@ -1,8 +1,10 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// The GladOffice intro under every hero: one lead sentence and four cards with the suite's
-// promises (docs/spec/knowledge-site.md, Rules › The GladOffice intro; owner, 2026-11-13).
-// The words are the site-wide strings `introLead` and `intro<Card>`/`intro<Card>Text`.
+// The GladOffice intro: one lead sentence and four cards with the suite's promises
+// (docs/spec/knowledge-site.md, Rules › The GladOffice intro; owner, 2026-11-13). The words are
+// the site-wide strings `introLead` and `intro<Card>`/`intro<Card>Text`. Wide, it is a compact
+// row under the hero, each card's line shown on hover or focus; at 760 px and narrower CSS
+// moves it to the end of the page with the lines shown (knowledge.css, .glad).
 import type { KnowledgeLang } from '../lib/content'
 import { glyphUse } from '../lib/format-icon'
 import { renderText } from '../lib/text'
@@ -30,7 +32,7 @@ const CARDS: [glyph: string, title: KnowledgeKey, text: KnowledgeKey][] = [
   <ul class="glad-cards">
     {
       CARDS.map(([glyph, title, text]) => (
-        <li>
+        <li tabindex="0">
           <Fragment set:html={glyphUse(glyph, 22)} />
           <b>{s[title]}</b>
           <span>{s[text]}</span>

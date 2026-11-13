@@ -58,17 +58,18 @@ const COMMON = [
   bodyStyle={neutralTheme()}
   hub
 >
-  <div class="hero hero-hub">
+  <div class="hero hero-hub hero-ways">
     <div class="hero-text">
       <h1>{meta.h1}</h1>
       <p class="lead" set:html={html(meta.lead, lang, 'knowledge')} />
     </div>
+    {/* the three ways in beside the h1, the page's purpose in the first screen */}
+    <section aria-labelledby="ways-h" class="ways-in">
+      <h2 id="ways-h">{s.waysIn}</h2>
+      <ul class="rel ways" set:html={ways.join('')} />
+    </section>
   </div>
   <GladLine lang={lang} />
-  <section aria-labelledby="ways-h" class="sec">
-    <h2 id="ways-h">{s.waysIn}</h2>
-    <ul class="rel ways" set:html={ways.join('')} />
-  </section>
   <Related heading={s.common} id="common-h" cards={COMMON.map((id) => relatedCard(id, lang, 'knowledge'))} />
   <Sections sections={meta.sections} lang={lang} from="knowledge" prefix="hub" />
 </KnowledgePage>

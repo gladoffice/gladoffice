@@ -39,7 +39,7 @@ visual reference; this spec is what the built site must do.
   conversion in general); a format page says what the format is and what GladOffice does with
   it. Questions never make a page less thin and are never written to fill one (Questions). A
   conversion the app cannot do today has no page.
-- **The GladOffice intro** is on every page, under the hero (owner, 2026-11-13): one lead
+- **The GladOffice intro** is on every page (owner, 2026-11-13): one lead
   sentence, "GladOffice is a free and open-source office suite that runs in your browser.", and
   a row of four cards, each a Lucide glyph, a short title and one line:
   1. "Nothing leaves your device": "Frontend-only, just static files: the whole app runs on
@@ -54,8 +54,15 @@ visual reference; this spec is what the built site must do.
 
   The words are site-wide strings (`introLead`, `intro<Card>` and `intro<Card>Text` in
   `src/knowledge/i18n/en.ts`) and the glyphs one list in `components/GladLine.astro`; the
-  intro is the only place the suite's promises are stated. Four cards in a row on wide
-  screens, two by two on tablets, stacked on phones, by CSS alone, in the theme tokens. An app
+  intro is the only place the suite's promises are stated. Where it sits and how much it shows
+  (owner, 2026-11-13, after the design review): wider than 760 px it stays right under the
+  hero but compact, the lead sentence on one line and the four cards as small items in a row,
+  each its glyph and title only; a card's line shows in a small box under the item while the
+  pointer is over it or it has the focus (each item is focusable, and the line is always in
+  the accessibility tree), word for word as above. At 760 px and narrower it moves to the end
+  of the page, just before the end call, and shows the four cards with their lines in one
+  column. The page is rendered once; the move is CSS alone (`main` becomes a flex column and
+  the intro takes a later `order`), in the theme tokens. An app
   page has no promise badges and no privacy section of its own, and a conversion page no
   privacy block (owner, 2026-11-13); a privacy fact that holds
   only for one app (Code & Text's previews run no scripts and load nothing from other sites)
@@ -302,10 +309,11 @@ take the daily palette.
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
   with the full name, lead, button into the first app that opens it; facts box); the
-  GladOffice intro; sections; apps that open it (generated from `editors` and the File › Open with
+  GladOffice intro; "On this page", a row of jump links to the page's own sections in their
+  order (`onThisPage`); sections; apps that open it (generated from `editors` and the File › Open with
   choices, `editorChoiceFor`, the default app first; tiles with the page's line for
   each); conversions from and to it (generated from the conversion pages); comparison table;
-  questions (when there are any); related formats; end call.
+  questions (when there are any); related, grouped by kind; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
   (h1, the pair large under it, lead, button, the same source's other conversions; Conversion
   diagrams); the GladOffice intro;
@@ -315,10 +323,24 @@ take the daily palette.
 - **Index pages.** `/apps`: the ten editors, then the eight viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
   sentence). `/formats`: formats by category, each an icon and its name. `/convert`:
-  conversions by the source format's category, as icon pairs. `/knowledge`: the hub: a short
-  introduction, the three ways in (apps, formats, conversions) with their counts, and the
-  most common pages of each.
+  conversions by the source format's category, as icon pairs, after the conversion map; under
+  the h1 a row of jump links, one per category in the map's order and colours, each to its
+  "From <category>" heading, and each map box's heading links there too. Each category's list
+  is a `<details>` whose summary is its heading, open in the HTML (so the page is whole
+  without script); at 760 px and narrower the page's script closes all but the first, and
+  opens a closed one when a jump link leads into it. `/knowledge`: the hub: a short
+  introduction with the three ways in (apps, formats, conversions) and their counts in the
+  hero's right column, then the GladOffice intro, then the most common pages of each.
 - Every page ends with the styles site's footer.
+- **Section headings** (design review, 2026-11-13): a section whose content is a grid or a
+  diagram (features, steps, kept and changes, conversions, related) has its heading full width
+  above it; a section of prose or a table (free sections, why, apps that open it, comparison,
+  questions) has its heading in the left rail (`sec-split`).
+- **Related** is grouped by kind: formats, conversions, apps, each group under its own heading
+  ("Related formats", "Related conversions", "Related apps"); a list of one kind has that
+  kind's heading only (`relatedGroups`, `lib/parts.ts`).
+- **Buttons in the dark theme** are the kind's solid light-theme fill (`--kf-l`) with white
+  text, which reaches 4.5:1 by construction (`kindTheme`), not a pale tint with dark text.
 
 **App hero** (owner, 2026-11-13). The two columns end at the same height on a desktop
 screen (1280–1440 px), the picture band under the text taking up the difference, and the
@@ -326,7 +348,14 @@ whole hero fits a 1440 × 900 screen; on narrow screens they stack (text, pictur
 Opens and Saves rows show at most six formats as chips (`shortChips`, `lib/parts.ts`): the
 page's `fan` formats first, then the formats that have a page, each group in file-kind's
 order. The rest sit behind a last chip "+N more", a `<details>` that opens in place without
-script; a row of seven shows all seven.
+script; a row of seven shows all seven. The "At a glance" rows share out the box's height
+(the list fills the panel and its rows stretch), so a short box leaves no empty band.
+
+**Format hero** (design review, 2026-11-13): the two columns are aligned to the top, the h1
+is at most 104 px, and the whole hero fits a 1440 × 900 screen.
+
+**Conversion hero** (design review, 2026-11-13): the "At a glance" box's top lines up with the
+top of the pair under the h1, not with the h1.
 
 ### Conversion diagrams
 
@@ -339,18 +368,28 @@ generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
   format that a conversion page starts or ends at, in one dashed box per kind (the icon
   module's categories, in their order), each box tinted with its kind's colour. A format that
   converts to something is a button (`aria-pressed`); choosing it (click, tap, Enter or Space)
-  highlights the formats it converts to, draws an arrow from it to each of them (an SVG over
-  the map), dims the rest, and turns each highlighted format into a link to that conversion's
-  page. Choosing it again or pressing Escape clears the choice. A polite live region says what
-  was chosen ("PNG converts to 8 formats: …") and when it is cleared. The map's script is
-  small, inline and on this page only; its data is a JSON block in the page. Without script
-  the map stays hidden and the page is the lists, which are always there, as before.
+  highlights the formats it converts to with a 2 px ring, draws an arrow from it to each of
+  them in another box (an SVG under the boxes; a target in the same box has its ring and no
+  arrow), dims the rest, and turns each highlighted format into a link to that conversion's
+  page. A dimmed chip stays opaque (its text, icon and border fade, never the chip), and each
+  box heading has the page's background, so an arrow never shows through a chip or crosses a
+  label. At 760 px and narrower the map draws no arrows; the boxes sit two to a row (a box of
+  more than four formats takes the whole row), and the chosen format's conversions are listed
+  as links right under its box (`.cmap-list`). On a coarse pointer every chip and link of the
+  map is at least 44 px tall. Choosing it again or pressing Escape clears the choice. A polite
+  live region says what was chosen ("PNG converts to 8 formats: …") and when it is cleared.
+  The map's script is small, inline and on this page only; its data is a JSON block in the
+  page. Without script the map stays hidden and the page is the lists, which are always
+  there, as before.
 - **A format page** draws its conversions without script: a dashed box of the formats that
-  convert to it on the left, the format's own icon in the middle, a dashed box of the formats
-  it converts to on the right, joined by a line with an arrowhead each way; each icon links to
-  its conversion page. A side with no conversions is left out. On narrow screens the three
-  parts stack, joined by downward arrows. The lists with each conversion's line follow it,
-  as text: the diagram has drawn the icons.
+  convert to it on the left ("These become PDF", `diagramFrom`), the format's own icon in the
+  middle, a dashed box of the formats it converts to on the right ("PDF becomes",
+  `diagramTo`), joined by a line with an arrowhead each way; each icon links to its
+  conversion page. A side with no conversions is left out, and the one box left is as wide as
+  its icons (`cdia-one`). On narrow screens the three parts stack, joined by downward arrows.
+  The lists with each conversion's line follow it, as text, each under its own box (the
+  conversions to this format on the left); a list of more than eight shows the first eight
+  and the rest behind a `<details>` "All N conversions" (`allConversions`).
 - **A conversion page** shows the pair large under the h1, the source's icon, a thick arrow,
   the result's icon (`role="img"`, named "HEIC to JPG"); the hero's right column is then the
   "At a glance" box alone. Under the button a row "The same file can also become:" links to
@@ -505,6 +544,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `a knowledge page stays under its weight budget`
 - `each icon is drawn once per page and every reference has its symbol`
 - `the top bar and the site footer have a Knowledge link after Styles`
+- `related pages are grouped by kind`
 
 End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a port from
 4900 to 4929):
@@ -517,6 +557,11 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 - `the conversion map highlights a format's targets as links and clears with Escape`
 - `without script the conversion map is hidden and the lists remain`
 - `a format page draws its conversions as linked icons`
+- `the conversion map keeps dimmed chips opaque and draws no arrow inside a box`
+- `on a phone the conversion map lists the targets under the chosen box and draws no arrows`
+- `the GladOffice intro is compact under the hero on a desktop and at the end on a phone`
+- `a format hero fits a 1440 x 900 screen and a conversion's glance lines up with its pair`
+- `long pages have jump links to their sections`
 - `the knowledge pages follow the theme switch`
 - `no knowledge page scrolls sideways at 390 px`
 - `the language menu opens the same page in another language`
