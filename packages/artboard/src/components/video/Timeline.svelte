@@ -548,10 +548,10 @@
     [data-video-timeline] :global(:is([data-element-row], [data-caption-row], [data-audio-lane])) {
       height: 44px !important;
     }
-    /* scene blocks 44 px high in their 48 px strip */
+    /* scene blocks at least 44 px high in their 48 px strip (its border takes one) */
     [data-video-timeline] :global(.scene) {
-      top: 2px;
-      bottom: 2px;
+      top: 1px;
+      bottom: 1px;
     }
     [data-video-timeline]
       :global(
