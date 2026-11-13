@@ -418,7 +418,9 @@ with a plain reason.
   grow it. A `.tar.gz` past 500 MB unpacked is refused as too large: its whole tar is
   held while it is listed (2 GB, held twice while joined, took a tab past its memory from
   a 3 MB file; security review 2026-11-13; acceptance `a .tar.gz that unpacks past 500 MB
-  is refused as too large, from a small file`).
+  is refused as too large, from a small file`). A 7z's solid folder is decoded whole to
+  read any file in it, so a folder past 500 MB declared is listed but not opened
+  (acceptance `a 7z folder is unpacked whole only up to one entry limit (500 MB)`).
 
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
