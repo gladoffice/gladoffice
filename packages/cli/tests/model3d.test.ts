@@ -250,7 +250,14 @@ describe('scene command', () => {
       ids: ['box'],
     })
     expect(detail.counts).toEqual({ error: 0, warning: 2, info: 1 })
-    expect(detail.checks).toEqual(['below_ground', 'overlap', 'no_light', 'no_camera', 'triangles'])
+    expect(detail.checks).toEqual([
+      'below_ground',
+      'floating',
+      'overlap',
+      'no_light',
+      'no_camera',
+      'triangles',
+    ])
     writeFileSync(join(dir, 'broken.glb'), 'not a model')
     const broken = await cli(['model3d', 'check', 'broken.glb'], dir)
     expect(broken.json().detail.issues[0]).toMatchObject({ code: 'parse', level: 'error' })

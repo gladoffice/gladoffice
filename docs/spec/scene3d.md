@@ -578,7 +578,7 @@ through and an opaque pane casts`, 2026-11-13); a light casts them when its own 
   far darker, 2026-11-13); the ambient light is drawn once: the source's `ambient` is added
   only when the root shows no ambient light of its own (the editor's document holds it)
   (`stageLights`, `src/render/stage.ts`; test `a scene with only its ambient light gets the
-  viewport's rig, and the ambient once`).
+viewport's rig, and the ambient once`).
 - **Look:** Neutral tone mapping (Khronos PBR Neutral) and sRGB output. Neutral keeps base
   colours as the user picked them, so a product's colour matches its swatch, and only
   rolls off highlights; ACES shifts and darkens colours.
@@ -642,7 +642,7 @@ two panels become drawers opened from the toolbar.
   focused element goes away (a deleted row, timeline key or menu entry) the editor takes
   the focus back, so these keys keep working. A model file
   dropped on the viewport is added to the scene; when files cannot be added, each one's
-  message shows (joined with ` · `), naming the file once. A gizmo drag is one undo step;
+  message shows (joined with `·`), naming the file once. A gizmo drag is one undo step;
   with several objects selected the gizmo sits on the first and the others take the same
   change (moved by the same offset, turned by the same angles, scaled by the same
   factors) in the same step, as the arrow keys move them all. The background is the
@@ -1089,7 +1089,11 @@ to }` with `keys` the key count and `from` and `to` its first and last time. Wit
   (`OpFailure`); a rejected batch changes nothing.
 - **`checkScene(doc)`:** findings `{ code, level, message, id?, ids? }`, kept small:
   `below_ground` (warning: a visible primitive, recipe or model whose world bounds go
-  more than 1 cm below y = 0), `overlap` (warning: visible objects of the same kind,
+  more than 1 cm below y = 0), `floating` (warning: a visible primitive, recipe or model
+  whose world bottom is more than 1 cm above the ground and above every object under it,
+  with no object whose bounds reach its bottom within 1 cm; the message says the gap and
+  the height of what is under it: a model placed primitives by their centres; test
+  `model3d_check finds an object floating with nothing under it`), `overlap` (warning: visible objects of the same kind,
   shape or recipe, parameters and world transform to the millimetre: stacked copies),
   `no_light` (warning: an image is lit by the neutral rig), `no_camera` (info: an
   image is rendered from the current view), `triangles` (warning past 1,000,000, a
@@ -1148,7 +1152,12 @@ transparent?}` (only with `render`; 1920 × 1080 PNG by default, 16 to 8192 pixe
   object the user asks for ("a bookshelf, five shelves") is one `add` of a recipe node
   (a gallery id with the values asked, or a recipe written from the recipe guide) whose
   sliders the user then adjusts, a library model for a real-world object the user names
-  when the search tool is there, objects on the ground and apart, a light and a camera
+  when the search tool is there, objects on the ground and apart, a primitive's position
+  is the bottom centre of its shape (a sphere of radius r at y = h touches y = h; stack
+  the next one at the top of the one below; the guide's `ops` intro says the same), the
+  front faces +Z (the front view looks from +Z; faces and fronts go on +Z), saving and
+  exporting through the workspace tools (`SAVE_THROUGH_WORKSPACE`; test `the prompt and
+the guide say where a primitive stands and which way the front faces`), a light and a camera
   for an image, the render tool when the user asks for an image, and to animate: the
   animation guide first, then a key at the start and the end of each motion. Auto thinking is on for `scene3d` ([ai.md](ai.md), Thinking: recipes
   are expressions and geometry).
