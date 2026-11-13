@@ -23,7 +23,7 @@ import type { TextSpec } from '../text/commit'
 import type { ToolContext } from '../tools/context'
 import { applyImageOps, type ApplyEnv } from './apply'
 import { imageOpCatalogBody } from './catalog'
-import { readImage, READ_SECTIONS, type ReadSection } from './read'
+import { previewOf, readImage, READ_SECTIONS, type ReadSection } from './read'
 
 /** what the surface needs from the open Picture tab */
 export interface PictureAgentHost {
@@ -42,8 +42,6 @@ export interface PictureAgentHost {
   name?(key: Key): string
 }
 
-/** the longest side of the preview a model that reads pictures gets */
-const PREVIEW_SIDE = 1024
 /** the longest side the cut-out model is given, as Select subject does */
 const MODEL_SIDE = 2048
 
@@ -66,7 +64,7 @@ function pictureTools(): AgentToolCapability[] {
       tool: {
         name: 'image_read',
         description:
-          'The picture as text: size, layers top first (index, name, kind, visibility, opacity, blend mode, mask, the active one), the selection, the history and the colours. section "pixels" describes the main colours; "preview" shows the picture (models that read pictures only).',
+          'The picture as text: size, layers top first (index, name, kind, visibility, opacity, blend mode, mask, the active one), the selection, the history and the colours. section "pixels" describes the main colours; "preview" shows the picture over a light checkerboard where it is transparent (models that read pictures only).',
         inputSchema: {
           type: 'object',
           properties: { section: { enum: [...READ_SECTIONS, 'preview'] } },
@@ -129,14 +127,12 @@ async function subject(picture: Pixels): Promise<Uint8Array> {
   return Uint8Array.from({ length: width * height }, (_, q) => full.data[q * 4 + 3]!)
 }
 
-/** a picture's PNG for a model that reads pictures, at most PREVIEW_SIDE px on the longer side */
-async function preview(doc: PictureDoc): Promise<{ base64: string; mime: string; scale: number }> {
-  const flat = doc.flatten()
-  const k = Math.min(1, PREVIEW_SIDE / Math.max(doc.width, doc.height))
-  const shown = k < 1 ? fitInto(flat, Math.max(1, Math.round(doc.width * k)), Math.max(1, Math.round(doc.height * k))) : flat
+/** the preview's PNG for a model that reads pictures (read.ts, previewOf) */
+async function preview(doc: PictureDoc): Promise<{ base64: string; mime: string; text: string }> {
+  const shown = previewOf(doc)
   const { encode } = await import('../codec')
-  const bytes = new Uint8Array(await (await encode(shown)).arrayBuffer())
-  return { base64: toBase64(bytes), mime: 'image/png', scale: k }
+  const bytes = new Uint8Array(await (await encode(shown.pixels)).arrayBuffer())
+  return { base64: toBase64(bytes), mime: 'image/png', text: shown.text }
 }
 
 export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSurface<[number, number, number, number]> {
@@ -196,7 +192,7 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
         return { output: 'the model does not read pictures: use section "pixels"', isError: true, summary: 'Read failed' }
       const shown = await preview(doc)
       return {
-        output: `the picture, flattened${shown.scale < 1 ? `, at ${Math.round(shown.scale * 1000) / 10}% (multiply its coordinates by ${Math.round((1 / shown.scale) * 1000) / 1000} for picture pixels)` : ''}`,
+        output: shown.text,
         images: [{ base64: shown.base64, mime: shown.mime }],
         summary: 'Looked at the picture',
       }

@@ -656,7 +656,12 @@ CLI/MCP tool is first called.
   foreground and background colours. `section: "pixels"` adds a small description made by
   rules (the main colours of the picture and of the selection, the alpha share): no model is
   run to describe it. When the provider's model reads pictures, the surface also hands it a
-  preview of the flattened picture (at most 1024 px on the longer side) on request.
+  preview of the flattened picture (at most 1024 px on the longer side) on request. The
+  preview is composited over a light grey checkerboard, so transparency shows even to a
+  model whose provider drops the alpha channel (removing a background only lowers alpha:
+  the hidden pixels keep their colours), and its text line carries the transparent and
+  semi-transparent shares of the picture, as the pixels section does ("transparent 62%,
+  semi-transparent 3%", or "opaque").
 - **Apply** (`image_apply {ops}`): one batch, one undo step named after the batch's first
   op ("AI: Levels"); a rejected op names its index, reason and usage and nothing of the
   batch is applied. Ops, by group (the guide lists each group's fields):
@@ -674,9 +679,18 @@ CLI/MCP tool is first called.
   - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
     group, add a mask from the selection, merge down, set the active layer;
   - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
-    its options);
+    its options). Fill, gradient and shape paint the layer's pixels, never its mask; the
+    guide says so on each of them and on the group;
   - **picture:** remove background; insert a library picture as a layer (a name from the
-    existing `picture_search`).
+    existing `picture_search`). Remove background reports the layer's transparent share
+    afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
+    that reason instead of reporting a change.
+- **Masks:** a mask is made only by `addMask`, from the selection at that moment (white
+  where selected, black elsewhere; all white without a selection). No op paints or changes a
+  mask afterwards, and a layer with a mask rejects a second `addMask`: the guide says to
+  shape the selection first (select subject, by colour, rectangle, ellipse, feather,
+  invert), then add the mask. A mask-painting op is not added (a gap recorded here; the
+  user paints masks with the brush).
 - **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
   op definitions the validator uses (agent-editors.md, Guides and the token budget).
 - **In the app:** the assistant's dock lists the Image tab like the other editors; its
@@ -699,6 +713,9 @@ Acceptance (`packages/picture-editor/tests/agent.test.ts`, `packages/cli/tests`)
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
 - `a library picture is inserted as a layer by its name`
+- `the preview shows transparency over a checkerboard and says its transparent share`
+- `the guide says fill, gradient and shape paint pixels, never the mask`
+- `remove background that changes nothing is rejected with that reason`
 - `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,

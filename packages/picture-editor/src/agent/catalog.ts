@@ -57,7 +57,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
   size: 'crop, image size, flip, rotate',
   select: 'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
   layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active',
-  paint: 'fill, gradient, shape, text',
+  paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
   picture: 'remove background, insert a library picture',
 }
 
@@ -310,7 +310,7 @@ const OTHER: OpDef[] = [
     op: 'addMask',
     group: 'layer',
     name: 'addMask',
-    note: 'a mask from the selection (white without one); the layer keeps its pixels',
+    note: "a mask from the selection (white where selected, black hides; all white without a selection); the layer keeps its pixels. No op paints or changes a mask afterwards (fill, gradient and shape paint pixels): shape the selection first (selectSubject, selectColor, selectRect, feather, selectInvert), then addMask; a layer has one mask",
     fields: { layer: LAYER },
   },
   { op: 'mergeDown', group: 'layer', name: 'mergeDown', note: 'into the pixel layer below it', fields: { layer: LAYER } },
@@ -325,7 +325,7 @@ const OTHER: OpDef[] = [
     op: 'fill',
     group: 'paint',
     name: 'stepFill',
-    note: 'the selection (or the layer) with a colour',
+    note: "paints the pixels of the selection (or the whole layer) with a colour, never the layer's mask",
     fields: { color: req(COLOR()), layer: LAYER },
     examples: ['{"op":"fill","color":"#ffcc00"}'],
   },
@@ -333,7 +333,7 @@ const OTHER: OpDef[] = [
     op: 'gradient',
     group: 'paint',
     name: 'gradient',
-    note: 'from one point to another, inside the selection; colours default to foreground to background',
+    note: "paints the layer's pixels from one point to another, inside the selection, never the layer's mask; colours default to foreground to background",
     fields: {
       from: req(POINT),
       to: req(POINT),
@@ -346,7 +346,7 @@ const OTHER: OpDef[] = [
     op: 'shape',
     group: 'paint',
     name: 'shapes',
-    note: 'a filled rectangle or ellipse on the active layer',
+    note: "a filled rectangle or ellipse painted on the layer's pixels, never the layer's mask",
     fields: { shape: req({ type: 'enum', values: ['rectangle', 'ellipse'] }), ...BOX, color: COLOR('default foreground'), layer: LAYER },
   },
   {
@@ -373,7 +373,7 @@ const OTHER: OpDef[] = [
     op: 'removeBackground',
     group: 'picture',
     name: 'removeBackground',
-    note: 'the cut-out model makes the background of the layer transparent',
+    note: 'the cut-out model makes the background of the layer transparent (its colours are kept, alpha 0); the result says how much is now transparent, and the op is rejected when nothing changed',
     fields: { layer: LAYER },
     needs: 'model',
   },
