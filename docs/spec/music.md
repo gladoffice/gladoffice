@@ -2217,7 +2217,13 @@ score and score images`, checks each of the four downloads is non-empty and of i
   S, < and > add a slur or hairpin (Editing marks). Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y) undo and redo.
   The score is in the Tab order; Alt+↑/↓ switches notes tracks at the same musical
   position, and ←/→ starts or moves note selection across bars. Shortcuts run only on
-  the score surface or editor body; native controls keep Space and Enter activation.
+  the score surface or editor body; native controls keep Space and Enter activation. A
+  pointer click (mouse, pen or touch) on a toolbar or palette button gives focus back to
+  the score unless the button moved focus itself (a menu, a popover, the chord editor),
+  so the note keys and Space work right after picking a value with the mouse; a button
+  pressed with the keyboard keeps focus, so keyboard users tab on through the palette.
+  Test (`apps/music/tests/editor.test.ts`): `a pointer click on a palette button gives
+  focus back to the score, a keyboard press keeps it`.
 - **Insert**: clicking a rest on the staff writes a note of the palette's value at the
   clicked pitch (the key signature's accidental applies) and selects the next event
   (Note entry and editing). N, which inserted a copy of the selected note, is retired.
@@ -2490,6 +2496,7 @@ one left).
   | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y | undo, redo                                                                                                                                                                               |
   | Space                            | play / stop                                                                                                                                                                              |
   | Escape                           | clear the note and bar selection                                                                                                                                                         |
+  | Ctrl/⌘+A                         | select every bar (never the page's text)                                                                                                                                                 |
 
   The keys follow MuseScore's conventions without an input mode (owner, 2026-10-25);
   mouse and touch stay Flat-style and modeless. With nothing selected, → and A–G start
@@ -2503,7 +2510,8 @@ one left).
   Undo and redo (Ctrl/⌘+Z; Ctrl+Y, Ctrl/⌘+Shift+Z) work wherever focus is in the
   editor, not only on the score: after a toolbar or panel button, a menu or a click on
   an empty part of the page, as the Undo and Redo buttons do (owner report, 2026-11-11).
-  A text field (a track name, the chord symbol) keeps them for its own text.
+  A text field (a track name, the chord symbol) keeps them for its own text. Test for
+  Ctrl/⌘+A (`apps/music/tests/editor.test.ts`): `Ctrl or Command A selects every bar`.
   N (insert a copy) is retired: auto-advance and A–G cover it.
 
 - **Selection**: click a note, Shift-click to extend, or drag a box over the staff

@@ -317,6 +317,38 @@ describe('music editor interaction fixes', () => {
     expect(host.querySelectorAll('.music-bar-number[aria-pressed="true"]')).toHaveLength(2)
   })
 
+  it('a pointer click on a palette button gives focus back to the score, a keyboard press keeps it', async () => {
+    const { surface, host, controller, key } = await open()
+    const half = host.querySelector<HTMLButtonElement>(`button[aria-label="${en.durHalf}"]`)!
+    half.focus()
+    half.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+    flushSync()
+    await Promise.resolve()
+    expect(document.activeElement).toBe(surface)
+    // the note keys work at once: the first event becomes a G
+    key('g')
+    expect(controller.doc.sections[0]!.bars[0]!.notes.melody![0]!.pitch! % 12).toBe(7)
+    // a keyboard press (detail 0) keeps focus on the button
+    const quarter = host.querySelector<HTMLButtonElement>(`button[aria-label="${en.durQuarter}"]`)!
+    quarter.focus()
+    quarter.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }))
+    flushSync()
+    await Promise.resolve()
+    expect(document.activeElement).toBe(quarter)
+  })
+
+  it('Ctrl or Command A selects every bar', async () => {
+    const { key, host } = await open()
+    for (const options of [{ ctrlKey: true }, { metaKey: true }]) {
+      key('Escape')
+      const event = key('a', options)
+      expect(event.defaultPrevented).toBe(true)
+      expect(
+        [...host.querySelectorAll('.music-bar-number')].map((b) => b.getAttribute('aria-pressed')),
+      ).toEqual(['true', 'true', 'true'])
+    }
+  })
+
   it('toolbar buttons keep an icon and a name when narrow screens hide their labels', async () => {
     const { host } = await open()
     const buttons = [...host.querySelectorAll<HTMLButtonElement>('.music-toolbar button')]

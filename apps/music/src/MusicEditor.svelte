@@ -477,6 +477,14 @@
     if (!target.closest('.music-score') && !target.matches('.gladoffice-music, .music-body')) return
     const mod = event.ctrlKey || event.metaKey
     const key = event.key
+    // Select all: every bar, never the page's text
+    if (mod && !event.altKey && !event.shiftKey && key.toLowerCase() === 'a') {
+      event.preventDefault()
+      const last = displayBars(controller.doc).length - 1
+      selectBars(0, false, false)
+      selectBars(last, true, false)
+      return
+    }
     // Firefox and WebKit need an editable target to dispatch native clipboard events.
     if (editable && currentBar && mod && ['c', 'x', 'v'].includes(key.toLowerCase())) {
       clipboardTarget.value = ' '
@@ -546,6 +554,24 @@
     else if (key === 'Escape') clearSelection()
     else handled = false
     if (handled) event.preventDefault()
+  }
+
+  /**
+   * A pointer click on a toolbar or palette button gives focus back to the score, so the
+   * note keys and Space work at once; a keyboard press (detail 0) keeps focus on the
+   * button, and a button that moved focus itself (a menu, a popover) keeps that.
+   */
+  function backToScore(event: MouseEvent): void {
+    if (event.detail === 0) return
+    const button = (event.target as Element).closest('button')
+    if (!button?.closest('.music-toolbar, .music-palette')) return
+    // a menu's own buttons place focus themselves
+    if (button.matches('[aria-haspopup], [role="menuitem"], [role="menuitemcheckbox"]')) return
+    queueMicrotask(() => {
+      const now = document.activeElement
+      if (now === button || now === document.body || now === null)
+        editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+    })
   }
 
   /** input types without text of their own to undo */
@@ -968,11 +994,12 @@
 
 <svelte:window onkeydown={historyKeydown} />
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
   class="gladoffice-music"
   bind:this={editor}
   onkeydown={keydown}
+  onclick={backToScore}
   oncopy={clipboardEvent}
   oncut={clipboardEvent}
   onpaste={clipboardEvent}
