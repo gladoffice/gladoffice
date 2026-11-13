@@ -252,6 +252,24 @@ describe('music transpose, piano and song settings', () => {
     ui.handle.dispose()
   })
 
+  it('a time signature change that removes notes says how many', async () => {
+    const ui = await open(twinkle(), {})
+    ui.tab(en.song)
+    const select = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')]
+      .find((l) => l.querySelector('span')?.textContent === en.timeSignature)!
+      .querySelector('select')!
+    const message = () => ui.host.querySelector('.music-message')?.textContent ?? null
+    // 4/4 to 3/4: the fourth beat of every melody bar goes (bars 1 and 3 had a note there)
+    ui.choose(select, '3/4')
+    expect(message()).toBe(
+      'Notes that no longer fit the new time signature were removed: 2. Undo brings them back.',
+    )
+    // back to 4/4 removes nothing
+    ui.choose(select, '4/4')
+    expect(message()).toBeNull()
+    ui.handle.dispose()
+  })
+
   it('music song tab sets the pickup, changes at a bar and the tempo mark toggle', async () => {
     const ui = await open(twinkle(), {})
     ui.tab(en.song)

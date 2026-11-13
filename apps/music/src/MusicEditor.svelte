@@ -193,8 +193,11 @@
     }
     message = null
     hint = null
+    summary = result.summary
     return true
   }
+  /** what the last applied batch did, as the core describes it */
+  let summary: string[] = []
 
   const selected = $derived.by(() => {
     void controller.revision
@@ -455,7 +458,16 @@
       const at = first ?? (currentBar && { ...currentBar, note: 1 })
       if (!clip || !at) return
       event.preventDefault()
-      apply([pasteOp(clip, track(), at)])
+      const section = controller.doc.sections.find((s) => s.id === at.section)
+      const room = (section?.bars.length ?? 0) - at.bar + 1
+      if (!apply([pasteOp(clip, track(), at)])) return
+      // what ran past the section's end was left out: say so (Clipboard)
+      if (
+        clip.kind === 'bars'
+          ? clip.bars.length > room
+          : /cut at the section's end/.test(summary.join())
+      )
+        message = { key: 'pasteCut' }
       return
     }
     const selection = clipSelection(track(), selected, selected.length ? null : barRange())

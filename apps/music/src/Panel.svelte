@@ -9,8 +9,10 @@
     PRESET_GROUPS,
     REVERB_RANGES,
     effectiveParams,
+    notesTracks,
     paramSpecs,
     type DrumPattern,
+    type MusicDoc,
     type Track,
   } from '@gladoffice/music-core'
   import type { MusicController } from './controller.svelte'
@@ -136,7 +138,26 @@
   )
   const setBar = (fields: Record<string, unknown>) =>
     changeBar &&
-    apply([{ op: 'set_bar', section: changeBar.section, bar: changeBar.bar, ...fields }])
+    (fields.timeSig === undefined ? apply : changeTime)([
+      { op: 'set_bar', section: changeBar.section, bar: changeBar.bar, ...fields },
+    ])
+  /** The notes (pitched events) of every notes track. */
+  function noteCount(score: MusicDoc): number {
+    const ids = notesTracks(score).map((t) => t.id)
+    let count = 0
+    for (const section of score.sections)
+      for (const bar of section.bars)
+        for (const id of ids) for (const e of bar.notes[id] ?? []) if (e.pitch !== null) count++
+    return count
+  }
+  /** A time signature change; notes it removed are counted in the status line. */
+  function changeTime(ops: unknown[]): boolean {
+    const before = noteCount(controller.doc)
+    if (!apply(ops)) return false
+    const removed = before - noteCount(controller.doc)
+    if (removed > 0) say({ key: 'timeSigRemoved', params: { count: removed } })
+    return true
+  }
 </script>
 
 <aside class="music-panel" class:sheet-open={sheet} aria-label={t('panel')}>
@@ -602,7 +623,7 @@
         <select
           value={doc.global.timeSig.join('/')}
           onchange={(event) =>
-            apply([
+            changeTime([
               {
                 op: 'set_global',
                 timeSig: (event.currentTarget as HTMLSelectElement).value.split('/').map(Number),

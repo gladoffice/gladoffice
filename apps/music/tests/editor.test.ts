@@ -721,6 +721,49 @@ describe('music editor interaction fixes', () => {
     void host
   })
 
+  it('a paste cut at the end of the section says what was left out', async () => {
+    const { controller, host, surface, pick } = await open()
+    const section = controller.doc.sections[0]!.id
+    const store = new Map<string, string>()
+    const data = {
+      setData: (type: string, value: string) => void store.set(type, value),
+      getData: (type: string) => store.get(type) ?? '',
+    }
+    const fire = (type: 'copy' | 'paste') => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: data })
+      surface.dispatchEvent(event)
+      flushSync()
+    }
+    const message = () => host.querySelector('.music-message')?.textContent ?? null
+    // a bars clip of bars 1-2 pasted at bar 3 of 3: one bar fits
+    pick(0)
+    host
+      .querySelectorAll<HTMLButtonElement>('.music-bar-number')[1]!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
+    flushSync()
+    fire('copy')
+    pick(2)
+    fire('paste')
+    expect(controller.doc.sections[0]!.bars).toHaveLength(3)
+    expect(controller.doc.sections[0]!.bars[2]!.notes.melody![0]!.pitch).toBe(60)
+    expect(message()).toBe(en.pasteCut)
+    // a notes clip that runs past the last bar
+    controller.select({ section, bar: 1, note: 1 })
+    controller.select({ section, bar: 1, note: 4 }, true)
+    flushSync()
+    fire('copy')
+    controller.select({ section, bar: 3, note: 3 })
+    flushSync()
+    fire('paste')
+    expect(message()).toBe(en.pasteCut)
+    // one that fits says nothing
+    controller.select({ section, bar: 2, note: 1 })
+    flushSync()
+    fire('paste')
+    expect(message()).toBeNull()
+  })
+
   it('keyboard-only entry writes a melody end to end and every action is one undo step', async () => {
     const doc = newScore()
     doc.tracks = doc.tracks.filter((track) => track.kind === 'notes')

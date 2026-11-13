@@ -2527,7 +2527,11 @@ one left).
   cut is the copy and `delete_notes` in one step; a paste reads our JSON, else MusicXML
   from another application, else the editor's last copy, and runs `paste` at the
   selected event (a bars clip at its bar). Selected bars without notes copy as a bars
-  clip of every notes track. These shortcuts reach the native clipboard in Chromium,
+  clip of every notes track. A paste that runs past the end of the section keeps what
+  fits and says so in the status line: "The paste stopped at the end of the section;
+  the rest of the clip was left out." (`pasteCut`). Test
+  (`apps/music/tests/editor.test.ts`): `a paste cut at the end of the section says what
+  was left out`. These shortcuts reach the native clipboard in Chromium,
   Firefox and WebKit and return keyboard focus to the score after the operation.
 - **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
   bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
@@ -2746,7 +2750,12 @@ those bars of every notes track (chords and keys stay).
   (`localStorage['gladoffice-music-tempo-mark:<file id>']`) and the PDF and image
   exports follow it (`ScoreExportOptions.tempo`, default off; the CLI's `music render`
   too).
-- **Key and time signature** of the song stay in the Song tab (`set_global`).
+- **Key and time signature** of the song stay in the Song tab (`set_global`). A time
+  signature change (here or at a bar) that leaves fewer notes, because they no longer
+  fit the shorter bars (Bar integrity), says so in the status line: "Notes that no
+  longer fit the new time signature were removed: 6. Undo brings them back."
+  (`timeSigRemoved`). Test (`apps/music/tests/ui2.test.ts`): `a time signature change
+  that removes notes says how many`.
 - **Pickup (anacrusis)**: None, or 1 to n−1 beats of the time signature ("1/4", "2/4",
   …) for the first bar of the first played section (`set_bar {partial}`).
 - **Changes at bar N**: with a bar selected, its key change, time signature change
