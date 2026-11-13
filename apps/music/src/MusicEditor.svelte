@@ -884,6 +884,8 @@
     return () => clearInterval(timer)
   })
 
+  /** a prefix for the ids this editor's elements refer to */
+  const uid = $props.id()
   const issueText = $derived(
     controller.issues.map((i) => formatIssue(i, controller.doc, strings)).join('\n'),
   )
@@ -1688,9 +1690,12 @@
     </span>
     <span class="music-status-end">
       {#if controller.issues.length}
-        <span class="music-issues" title={issueText}
+        <!-- a tab stop: keyboard and screen-reader users reach the list (Check) -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <span class="music-issues" tabindex="0" title={issueText} aria-describedby="{uid}-issues"
           >{t('issueCount', { count: controller.issues.length })}</span
         >
+        <span id="{uid}-issues" hidden>{issueText}</span>
       {/if}
       <span
         >{t(controller.doc.global.key.endsWith('minor') ? 'keyMinor' : 'keyMajor', {

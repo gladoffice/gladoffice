@@ -2316,7 +2316,13 @@ second click on a selected bar clears it`.
   `keeps the cursor at the last bar during the sound tail`.
   Initial note-entry regression (`e2e/web/music-entry.spec.ts`): `writes a melody by
 clicking, drags a note, adds a chord note, deletes and undoes`.
-- **Check**: issues are listed under the score and their bars are marked.
+- **Check**: issues are listed under the score and their bars are marked. The status
+  line's issue count is a tab stop whose accessible description is the full list (the
+  same text as its tooltip), so keyboard and screen-reader users reach it; a pitch
+  outside an instrument's range is written as a note name ("Pitch E9 is outside
+  Electric piano’s range A0–C8."), sharps for black keys. Test
+  (`apps/music/tests/editor.test.ts`): `the issue count is a tab stop that describes
+  every issue, with note names`.
   Issues carry structured code parameters and keep English fallback text for agent
   callers; both issue tooltips use the current dictionary, including locations and
   numeric ranges. Existing warnings, chord errors and full-score hints also follow

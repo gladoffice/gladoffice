@@ -15,6 +15,11 @@ import type {
 import type { Params } from '@gladoffice/i18n'
 import { en, translate, type MusicKey, type MusicStrings } from './strings'
 
+const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+/** A MIDI pitch as a note name, sharps for the black keys: 124 is "E9", 21 is "A0". */
+export const noteName = (midi: number): string =>
+  `${SHARP_NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`
+
 /** Major keys around the circle of fifths, then minor keys. */
 const TONICS_MAJOR = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
 const TONICS_MINOR = ['A', 'E', 'B', 'F#', 'C#', 'G#', 'Eb', 'Bb', 'F', 'C', 'G', 'D']
@@ -223,9 +228,9 @@ export function formatIssue(issue: Issue, doc: MusicDoc, strings: MusicStrings):
       break
     case 'out-of-range':
       text = t('issuePitchRange', {
-        value: issue.value!,
-        min: issue.min!,
-        max: issue.max!,
+        value: noteName(Number(issue.value)),
+        min: noteName(issue.min!),
+        max: noteName(issue.max!),
         preset: presetLabel(issue.preset!, strings),
       })
       break

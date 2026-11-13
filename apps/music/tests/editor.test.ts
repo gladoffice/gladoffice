@@ -571,15 +571,29 @@ describe('music editor interaction fixes', () => {
       expect(text).toContain('[next] Melody')
       expect(text).toContain('4')
       expect(text).toContain('16')
-      expect(text).toContain('10')
-      expect(text).toContain('21')
-      expect(text).toContain('108')
+      expect(text).toContain('A#-1')
+      expect(text).toContain('A0')
+      expect(text).toContain('C8')
       expect(text).not.toMatch(/\{\w+\}/)
     }
     expect(all).toContain('[next] Brightness')
     expect(all).toContain('100')
     expect(all).toContain('0')
     expect(all).toContain('8')
+  })
+
+  it('the issue count is a tab stop that describes every issue, with note names', async () => {
+    const doc = score()
+    doc.sections[0]!.bars[0]!.notes.melody = [
+      { pitch: 124, dur: { base: 4 } },
+      ...doc.sections[0]!.bars[0]!.notes.melody!.slice(1),
+    ]
+    const { host } = await open(doc)
+    const count = host.querySelector<HTMLElement>('.music-issues')!
+    expect(count.tabIndex).toBe(0)
+    const described = document.getElementById(count.getAttribute('aria-describedby')!)!
+    expect(described.textContent).toContain('Pitch E9 is outside Electric piano’s range A0–C8.')
+    expect(described.textContent).toBe(count.title)
   })
 
   it('existing warnings, chord errors and accompaniment hints follow live language changes', async () => {
