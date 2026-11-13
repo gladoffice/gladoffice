@@ -316,6 +316,14 @@ fitted with the preview stage margin, so Play does not resize it`).
   after such a press (only a block reached with the keyboard takes Space itself).
 - **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
   pointer cursor on bars, clips and buttons, `ew-resize` on edges.
+- **Hit areas** (usability review, 2026-11-13): element rows 32 px with 24 px bars; trim
+  edges 10 px (an element bar's reach 4 px past it), an effect segment the bar's full
+  height and at least 12 px wide, its duration edge 8 px, the scene's length edge 10 px,
+  the transition wedge 16 px; in the clip popover, the clip fields and the 3D turn speed,
+  number fields and the speed menu 28 px high, sliders 24 px, a checkbox's row 28 px. On
+  touch (`pointer: coarse`, one block in `Timeline.svelte`): buttons and rows 44 px, edges
+  16 px; a video's empty scene leaves out its keyboard hints. Not done: an icon-only name
+  column on narrow screens (the column's width is the timeline's clock origin).
 
 - **As built** (`components/video/`, `video/retime.ts`, `rows.ts`, `ops.ts`,
   `preview-audio.ts`): the ruler is the video's clock; the selected scene's rows sit at

@@ -118,7 +118,7 @@
       <!-- a transition's wedge takes the left edge: the number starts after it -->
       <div
         class="pointer-events-none flex h-full items-center gap-1.5 {block.page.transition && k > 0
-          ? 'pr-1.5 pl-4'
+          ? 'after-wedge pr-1.5'
           : 'px-1.5'}"
       >
         <span class="text-[11px] font-semibold tabular-nums text-ink-500">{k + 1}</span>
@@ -141,7 +141,7 @@
       {#if block.page.transition && k > 0}
         <button
           type="button"
-          class="wedge absolute top-0 bottom-0 left-0 w-2.5"
+          class="wedge absolute top-0 bottom-0 left-0"
           title={t('Transition')}
           aria-label={t('Transition')}
           data-scene-transition
@@ -150,7 +150,7 @@
         ></button>
       {/if}
       <div
-        class="edge absolute top-0 right-0 bottom-0 w-2"
+        class="edge absolute top-0 right-0 bottom-0"
         role="slider"
         tabindex="0"
         aria-label={t('Scene length')}
@@ -189,15 +189,21 @@
     opacity: 0.85;
     cursor: grabbing;
   }
+  /* the length edge 10 px, the transition's wedge 16 px */
   .edge {
     cursor: ew-resize;
     touch-action: none;
+    width: 10px;
   }
   .edge:hover,
   .edge:focus-visible {
     background: color-mix(in srgb, var(--color-brand-500) 35%, transparent);
   }
+  .after-wedge {
+    padding-left: 20px;
+  }
   .wedge {
+    width: 16px;
     cursor: pointer;
     background: var(--color-brand-500);
     clip-path: polygon(0 0, 100% 50%, 0 100%);

@@ -1057,10 +1057,13 @@
           <p class="artboard-empty-title">
             {isVideo(editor.doc) ? t('Your scene is empty') : t('Your page is empty')}
           </p>
-          <p class="artboard-empty-sub">
+          <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
+          <p class="artboard-empty-sub" class:artboard-empty-keys={isVideo(editor.doc)}>
             {t('Press T for text, R for a rectangle — or drop an image here')}
           </p>
-          <p class="artboard-empty-sub">{t('Right-click or press Ctrl+K for every command')}</p>
+          <p class="artboard-empty-sub" class:artboard-empty-keys={isVideo(editor.doc)}>
+            {t('Right-click or press Ctrl+K for every command')}
+          </p>
         </div>
       </div>
     {/if}

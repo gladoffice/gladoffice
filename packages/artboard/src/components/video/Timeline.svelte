@@ -445,6 +445,28 @@
     background: var(--color-brand-500);
     clip-path: polygon(0 0, 100% 0, 50% 100%);
   }
+  /* touch (docs/spec/video.md, 3, hit areas): 44 px buttons and rows, 16 px edges */
+  @media (pointer: coarse) {
+    [data-transport] {
+      height: auto !important;
+      min-height: 48px;
+    }
+    [data-video-timeline]
+      :global(:is([data-transport], [data-caption-row], [data-audio-lane]) button),
+    [data-video-timeline] :global([data-element-row] > button) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    [data-video-timeline] :global(:is([data-element-row], [data-caption-row], [data-audio-lane])) {
+      height: 44px !important;
+    }
+    [data-video-timeline]
+      :global(
+        :is([data-trim], [data-clip-trim], [data-cue-trim], [data-scene-edge], [data-segment-edge])
+      ) {
+      width: 16px !important;
+    }
+  }
   .scene-span {
     background: color-mix(in srgb, var(--color-brand-500) 5%, transparent);
     border-left: 1px dashed color-mix(in srgb, var(--color-brand-500) 40%, transparent);

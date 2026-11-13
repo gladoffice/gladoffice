@@ -168,13 +168,13 @@
             {#if clip.loop}<Icon icon={Repeat} size={10} />{/if}{clip.name}
           </span>
           <div
-            class="edge absolute top-0 bottom-0 left-0 w-1.5"
+            class="edge absolute top-0 bottom-0 left-0"
             aria-hidden="true"
             data-clip-trim="start"
             onpointerdown={(e) => onTrimDown(e, clip, 'start')}
           ></div>
           <div
-            class="edge absolute top-0 right-0 bottom-0 w-1.5"
+            class="edge absolute top-0 right-0 bottom-0"
             aria-hidden="true"
             data-clip-trim="end"
             onpointerdown={(e) => onTrimDown(e, clip, 'end')}
@@ -230,7 +230,7 @@
                   })}
               />
             </label>
-            <label class="flex items-center gap-1">
+            <label class="check flex items-center gap-1">
               <input
                 type="checkbox"
                 checked={!!clip.loop}
@@ -281,9 +281,20 @@
   .edge {
     cursor: ew-resize;
     touch-action: none;
+    width: 10px;
   }
   .edge:hover {
     background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);
+  }
+  /* the popover's controls: fields 28 px, the slider 24 px, a checkbox's row 28 px */
+  .pop input[type='number'] {
+    height: 28px;
+  }
+  .pop input[type='range'] {
+    height: 24px;
+  }
+  .pop .check {
+    min-height: 28px;
   }
   .pop button,
   .pop input[type='checkbox'],

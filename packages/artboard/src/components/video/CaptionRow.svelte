@@ -391,13 +391,13 @@
             >{cue.text.replace(/\n/g, ' ')}</span
           >
           <div
-            class="edge absolute top-0 bottom-0 left-0 w-1.5"
+            class="edge absolute top-0 bottom-0 left-0"
             aria-hidden="true"
             data-cue-trim="start"
             onpointerdown={(e) => onTrimDown(e, cue, 'start')}
           ></div>
           <div
-            class="edge absolute top-0 right-0 bottom-0 w-1.5"
+            class="edge absolute top-0 right-0 bottom-0"
             aria-hidden="true"
             data-cue-trim="end"
             onpointerdown={(e) => onTrimDown(e, cue, 'end')}
@@ -430,6 +430,7 @@
   .edge {
     cursor: ew-resize;
     touch-action: none;
+    width: 10px;
   }
   .edge:hover {
     background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);

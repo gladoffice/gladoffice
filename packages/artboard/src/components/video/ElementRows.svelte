@@ -213,7 +213,7 @@
 
 {#each rows as row (row.id)}
   {@const on = selected.has(row.id)}
-  <div class="flex h-[30px]" data-element-row={row.id}>
+  <div class="row flex" data-element-row={row.id}>
     <button
       type="button"
       class="name sticky left-0 z-[3] flex shrink-0 items-center gap-1.5 border-r border-b border-ink-100 px-2 text-left text-xs {on
@@ -262,9 +262,9 @@
         {#each row.segments as s (segKey(s))}
           <!-- within the bar: a loop or a long effect does not stick out of it -->
           {@const span = segmentSpan(s, row)}
-          {@const width = Math.max(4, px(span.to - span.from))}
+          {@const width = Math.max(12, px(span.to - span.from))}
           <div
-            class="seg absolute top-[3px] bottom-[3px] rounded-sm {s.kind}"
+            class="seg absolute top-0 bottom-0 rounded-sm {s.kind}"
             style:left="{Math.max(
               0,
               Math.min(px(span.from - row.start), px(row.end - row.start) - width),
@@ -284,7 +284,7 @@
           >
             {#if s.retimable}
               <div
-                class="edge absolute top-0 right-0 bottom-0 w-1.5"
+                class="edge absolute top-0 right-0 bottom-0"
                 data-segment-edge
                 aria-hidden="true"
                 onpointerdown={(e) => onSegmentDown(e, row, s, true)}
@@ -293,13 +293,13 @@
           </div>
         {/each}
         <div
-          class="edge absolute top-0 bottom-0 left-0 w-1.5"
+          class="edge absolute top-0 bottom-0"
           data-trim="start"
           aria-hidden="true"
           onpointerdown={(e) => onTrimDown(e, row, 'start')}
         ></div>
         <div
-          class="edge absolute top-0 right-0 bottom-0 w-1.5"
+          class="edge absolute top-0 bottom-0"
           data-trim="end"
           aria-hidden="true"
           onpointerdown={(e) => onTrimDown(e, row, 'end')}
@@ -322,6 +322,10 @@
 {/if}
 
 <style>
+  /* a 24 px bar in a 32 px row (docs/spec/video.md, 3, hit areas) */
+  .row {
+    height: 32px;
+  }
   .name {
     cursor: pointer;
   }
@@ -376,6 +380,20 @@
   .edge {
     cursor: ew-resize;
     touch-action: none;
+  }
+  /* trim edges 10 px, reaching 4 px past the bar; an effect's duration edge 8 px */
+  [data-trim] {
+    z-index: 1;
+    width: 10px;
+  }
+  [data-trim='start'] {
+    left: -4px;
+  }
+  [data-trim='end'] {
+    right: -4px;
+  }
+  [data-segment-edge] {
+    width: 8px;
   }
   .edge:hover {
     background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);

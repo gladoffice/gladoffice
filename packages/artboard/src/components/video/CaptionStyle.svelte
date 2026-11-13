@@ -84,6 +84,10 @@
 </div>
 
 <style>
+  /* the size slider 24 px high */
+  input[type='range'] {
+    height: 24px;
+  }
   input[type='range'],
   input[type='color'] {
     cursor: pointer;
