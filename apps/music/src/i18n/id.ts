@@ -23,9 +23,15 @@ export default {
   exportSvg: 'Gambar partitur (SVG)…',
   exportPng: 'Gambar partitur (PNG)…',
   exportAccompaniment: 'Sertakan trek iringan',
-  importFailed: 'Gagal mengimpor “{name}”: {reason}. Coba file MusicXML atau MIDI lain.',
+  importFailed: 'Gagal mengimpor “{name}”: {reason}. Coba file MusicXML, MIDI, atau ABC lain.',
+  notGladmusic: 'ini bukan file musik GladOffice.',
+  nothingToPlay: 'Belum ada nada untuk diputar.',
   exportFailed: 'Gagal mengekspor lagu ini: {reason}. Coba format ekspor lain.',
   exporting: 'Mengekspor {format}…',
+  exportEncoding: 'Mengenkode {format}…',
+  exportStill: 'Masih mengekspor {format}…',
+  closeStopsExport:
+    'Ekspor {format} masih berjalan. Menutup tab akan menghentikannya, dan tidak ada file yang disimpan.',
   interchangeReport: 'Laporan konversi',
   reportDropped: 'Dihilangkan',
   reportApproximated: 'Diaproksimasi',
@@ -128,6 +134,10 @@ export default {
   lastSection: 'Lagu harus memiliki setidaknya satu bagian.',
   formEmpty: 'Urutan putar akan menjadi kosong.',
   pitchOutOfRange: 'Nada itu akan berada di luar rentang yang dapat dimainkan.',
+  tempoRange: 'Tempo harus antara {min} dan {max}.',
+  pasteCut: 'Penempelan berhenti di akhir bagian; sisa klip tidak ditempelkan.',
+  timeSigRemoved:
+    'Nada yang tidak lagi muat dalam tanda birama baru telah dihapus: {count}. Urungkan akan mengembalikannya.',
   editRefused: 'Perubahan itu tidak dapat dilakukan.',
   // chords
   chordAt: 'Akor pada birama {bar}, ketukan {beat}',

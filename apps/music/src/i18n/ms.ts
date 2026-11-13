@@ -25,9 +25,15 @@ export default {
   exportPng: 'Imej skor (PNG)…',
   exportAccompaniment: 'Sertakan trek iringan',
   importFailed:
-    'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML atau MIDI yang lain.',
+    'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML, MIDI atau ABC yang lain.',
+  notGladmusic: 'ia bukan fail muzik GladOffice.',
+  nothingToPlay: 'Belum ada not untuk dimainkan.',
   exportFailed: 'Tidak dapat mengeksport lagu ini: {reason}. Cuba format eksport yang lain.',
   exporting: 'Mengeksport {format}…',
+  exportEncoding: 'Mengekod {format}…',
+  exportStill: 'Masih mengeksport {format}…',
+  closeStopsExport:
+    'Eksport {format} masih berjalan. Menutup tab akan menghentikannya dan tiada fail akan disimpan.',
   interchangeReport: 'Laporan penukaran',
   reportDropped: 'Digugurkan',
   reportApproximated: 'Dihampirkan',
@@ -129,6 +135,10 @@ export default {
   lastSection: 'Lagu mesti mempunyai sekurang-kurangnya satu bahagian.',
   formEmpty: 'Urutan main akan menjadi kosong.',
   pitchOutOfRange: 'Not itu di luar julat yang boleh dimainkan.',
+  tempoRange: 'Tempo mestilah antara {min} dan {max}.',
+  pasteCut: 'Operasi tampal berhenti di hujung bahagian; baki klip tidak disertakan.',
+  timeSigRemoved:
+    'Not yang tidak lagi muat dalam tanda masa baharu telah dialih keluar: {count}. Buat asal akan memulihkannya.',
   editRefused: 'Perubahan itu tidak dapat dibuat.',
   // chords
   chordAt: 'Kord pada bar {bar}, detik {beat}',

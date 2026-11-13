@@ -26,9 +26,15 @@ export default {
   exportPng: '楽譜画像（PNG）…',
   exportAccompaniment: '伴奏トラックを含める',
   importFailed:
-    '「{name}」を読み込めませんでした：{reason}。別のMusicXMLまたはMIDIファイルを試してください。',
+    '「{name}」を読み込めませんでした：{reason}。別のMusicXML、MIDIまたはABCファイルを試してください。',
+  notGladmusic: 'GladOfficeの音楽ファイルではありません',
+  nothingToPlay: '再生できる音符がまだありません。',
   exportFailed: 'この曲を書き出せませんでした：{reason}。別の書き出し形式を試してください。',
   exporting: '{format}を書き出し中…',
+  exportEncoding: '{format}をエンコード中…',
+  exportStill: '{format}はまだ書き出し中です…',
+  closeStopsExport:
+    '{format}の書き出しは実行中です。タブを閉じると中止され、ファイルは保存されません。',
   interchangeReport: '変換レポート',
   reportDropped: '省略',
   reportApproximated: '近似変換',
@@ -131,6 +137,10 @@ export default {
   lastSection: '曲には最低1つのセクションが必要です。',
   formEmpty: '演奏順序が空になってしまいます。',
   pitchOutOfRange: 'その音は演奏できる音域の範囲外になります。',
+  tempoRange: 'テンポは{min}から{max}の間で指定してください。',
+  pasteCut: '貼り付けはセクションの末尾で止まり、クリップの残りは含まれませんでした。',
+  timeSigRemoved:
+    '新しい拍子記号に収まらなくなった音符を削除しました：{count}個。元に戻すと復元できます。',
   editRefused: '変更できませんでした。',
   // chords
   chordAt: '第{bar}小節の第{beat}拍のコード',

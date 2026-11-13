@@ -26,9 +26,15 @@ export default {
   exportPng: 'Obraz partytury (PNG)…',
   exportAccompaniment: 'Uwzględnij ścieżki akompaniamentu',
   importFailed:
-    'Nie udało się zaimportować pliku „{name}”: {reason}. Wypróbuj inny plik MusicXML lub MIDI.',
+    'Nie udało się zaimportować pliku „{name}”: {reason}. Wypróbuj inny plik MusicXML, MIDI lub ABC.',
+  notGladmusic: 'to nie jest plik muzyczny GladOffice.',
+  nothingToPlay: 'Nie ma jeszcze żadnych nut do odtworzenia.',
   exportFailed: 'Nie udało się wyeksportować tego utworu: {reason}. Wypróbuj inny format eksportu.',
   exporting: 'Eksportowanie do {format}…',
+  exportEncoding: 'Kodowanie do {format}…',
+  exportStill: 'Eksport do {format} nadal trwa…',
+  closeStopsExport:
+    'Eksport do {format} nadal trwa. Zamknięcie karty zatrzyma go i żaden plik nie zostanie zapisany.',
   interchangeReport: 'Raport konwersji',
   reportDropped: 'Pominięte',
   reportApproximated: 'Przybliżone',
@@ -134,6 +140,11 @@ export default {
   lastSection: 'Utwór musi zawierać co najmniej jedną sekcję.',
   formEmpty: 'Kolejność odtwarzania byłaby pusta.',
   pitchOutOfRange: 'Ta nuta wykraczałaby poza dostępny zakres dźwięków.',
+  tempoRange: 'Tempo musi mieścić się w zakresie od {min} do {max}.',
+  pasteCut:
+    'Wklejanie zatrzymało się na końcu sekcji; reszta skopiowanego fragmentu została pominięta.',
+  timeSigRemoved:
+    'Usunięto nuty, które nie mieszczą się już w nowym metrum: {count}. Cofnięcie przywraca je.',
   editRefused: 'Nie udało się wprowadzić tej zmiany.',
   // chords
   chordAt: 'Akord: takt {bar}, miara {beat}',

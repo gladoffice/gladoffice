@@ -25,9 +25,15 @@ export default {
   exportPng: 'स्वरलिपि छवि (PNG)…',
   exportAccompaniment: 'संगत ट्रैक शामिल करें',
   importFailed:
-    '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML या MIDI फ़ाइल आज़माएँ।',
+    '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML, MIDI या ABC फ़ाइल आज़माएँ।',
+  notGladmusic: 'यह GladOffice की संगीत फ़ाइल नहीं है',
+  nothingToPlay: 'अभी बजाने के लिए कोई नोट नहीं है।',
   exportFailed: 'यह गीत निर्यात नहीं किया जा सका: {reason}। कोई दूसरा निर्यात प्रारूप आज़माएँ।',
   exporting: '{format} निर्यात किया जा रहा है…',
+  exportEncoding: '{format} एन्कोड किया जा रहा है…',
+  exportStill: '{format} अभी भी निर्यात किया जा रहा है…',
+  closeStopsExport:
+    '{format} निर्यात अभी भी चल रहा है। टैब बंद करने पर यह रुक जाएगा और कोई फ़ाइल सहेजी नहीं जाएगी।',
   interchangeReport: 'रूपांतरण रिपोर्ट',
   reportDropped: 'छोड़ा गया',
   reportApproximated: 'सन्निकट किया गया',
@@ -128,6 +134,10 @@ export default {
   lastSection: 'गीत में कम से कम एक खंड होना चाहिए।',
   formEmpty: 'बजाने का क्रम खाली हो जाएगा।',
   pitchOutOfRange: 'यह नोट बजाने योग्य स्वर सीमा से बाहर होगा।',
+  tempoRange: 'लय {min} और {max} के बीच होनी चाहिए।',
+  pasteCut: 'चिपकाना खंड के अंत पर रुक गया; क्लिप का बाकी हिस्सा छोड़ दिया गया।',
+  timeSigRemoved:
+    'जो नोट नए ताल चिह्न में नहीं समाते, उन्हें हटा दिया गया: {count}। पूर्ववत करने पर वे वापस आ जाएँगे।',
   editRefused: 'यह बदलाव नहीं किया जा सका।',
   // chords
   chordAt: 'बार {bar}, बीट {beat} पर कॉर्ड',

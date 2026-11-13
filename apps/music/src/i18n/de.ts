@@ -26,10 +26,16 @@ export default {
   exportPng: 'Partiturbild (PNG)…',
   exportAccompaniment: 'Begleitspuren einbeziehen',
   importFailed:
-    '„{name}“ konnte nicht importiert werden: {reason}. Versuchen Sie eine andere MusicXML- oder MIDI-Datei.',
+    '„{name}“ konnte nicht importiert werden: {reason}. Versuchen Sie eine andere MusicXML-, MIDI- oder ABC-Datei.',
+  notGladmusic: 'es ist keine GladOffice-Musikdatei.',
+  nothingToPlay: 'Es gibt noch keine Noten zum Abspielen.',
   exportFailed:
     'Dieses Stück konnte nicht exportiert werden: {reason}. Versuchen Sie ein anderes Exportformat.',
   exporting: '{format} wird exportiert…',
+  exportEncoding: '{format} wird kodiert…',
+  exportStill: '{format} wird noch exportiert…',
+  closeStopsExport:
+    'Der {format}-Export läuft noch. Das Schließen des Tabs bricht ihn ab, und es wird keine Datei gespeichert.',
   interchangeReport: 'Konvertierungsbericht',
   reportDropped: 'Ausgelassen',
   reportApproximated: 'Angenähert',
@@ -135,6 +141,11 @@ export default {
   lastSection: 'Ein Song muss mindestens einen Abschnitt enthalten.',
   formEmpty: 'Die Wiedergabereihenfolge wäre leer.',
   pitchOutOfRange: 'Diese Note läge außerhalb des spielbaren Tonumfangs.',
+  tempoRange: 'Das Tempo muss zwischen {min} und {max} liegen.',
+  pasteCut:
+    'Das Einfügen wurde am Ende des Abschnitts beendet; der Rest des kopierten Inhalts wurde ausgelassen.',
+  timeSigRemoved:
+    'Noten, die nicht mehr zur neuen Taktart passen, wurden entfernt: {count}. Mit „Rückgängig“ kommen sie zurück.',
   editRefused: 'Diese Änderung konnte nicht vorgenommen werden.',
   // chords
   chordAt: 'Akkord in Takt {bar}, Zählzeit {beat}',

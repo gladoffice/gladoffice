@@ -26,10 +26,16 @@ export default {
   exportPng: 'Изображение партитуры (PNG)…',
   exportAccompaniment: 'Включить дорожки аккомпанемента',
   importFailed:
-    'Не удалось импортировать «{name}»: {reason}. Попробуйте другой файл MusicXML или MIDI.',
+    'Не удалось импортировать «{name}»: {reason}. Попробуйте другой файл MusicXML, MIDI или ABC.',
+  notGladmusic: 'это не музыкальный файл GladOffice.',
+  nothingToPlay: 'Пока нет нот для воспроизведения.',
   exportFailed:
     'Не удалось экспортировать эту композицию: {reason}. Попробуйте другой формат экспорта.',
   exporting: 'Экспорт в {format}…',
+  exportEncoding: 'Кодирование в {format}…',
+  exportStill: 'Экспорт в {format} ещё выполняется…',
+  closeStopsExport:
+    'Экспорт в {format} ещё выполняется. Если закрыть вкладку, он будет остановлен, и файл не сохранится.',
   interchangeReport: 'Отчёт о преобразовании',
   reportDropped: 'Пропущено',
   reportApproximated: 'Преобразовано приближённо',
@@ -134,6 +140,10 @@ export default {
   lastSection: 'В композиции должен остаться хотя бы один раздел.',
   formEmpty: 'Порядок воспроизведения не может быть пустым.',
   pitchOutOfRange: 'Эта нота выходит за допустимый диапазон.',
+  tempoRange: 'Темп должен быть от {min} до {max}.',
+  pasteCut: 'Вставка остановилась в конце раздела; остальная часть фрагмента не вставлена.',
+  timeSigRemoved:
+    'Ноты, которые больше не помещаются в новый размер, удалены: {count}. Отмена вернёт их.',
   editRefused: 'Не удалось внести это изменение.',
   // chords
   chordAt: 'Аккорд: такт {bar}, доля {beat}',

@@ -25,10 +25,17 @@ export default {
   exportSvg: 'Imagen de la partitura (SVG)…',
   exportPng: 'Imagen de la partitura (PNG)…',
   exportAccompaniment: 'Incluir pistas de acompañamiento',
-  importFailed: 'No se pudo importar «{name}»: {reason}. Pruebe con otro archivo MusicXML o MIDI.',
+  importFailed:
+    'No se pudo importar «{name}»: {reason}. Pruebe con otro archivo MusicXML, MIDI o ABC.',
+  notGladmusic: 'no es un archivo de música de GladOffice.',
+  nothingToPlay: 'Todavía no hay notas para reproducir.',
   exportFailed:
     'No se pudo exportar esta canción: {reason}. Pruebe con otro formato de exportación.',
   exporting: 'Exportando {format}…',
+  exportEncoding: 'Codificando {format}…',
+  exportStill: 'Todavía se está exportando {format}…',
+  closeStopsExport:
+    'La exportación a {format} sigue en curso. Cerrar la pestaña la detiene y no se guarda ningún archivo.',
   interchangeReport: 'Informe de conversión',
   reportDropped: 'Omitido',
   reportApproximated: 'Aproximado',
@@ -134,6 +141,10 @@ export default {
   lastSection: 'Cada canción debe tener al menos una sección.',
   formEmpty: 'El orden de reproducción quedaría vacío.',
   pitchOutOfRange: 'Esa nota quedaría fuera del rango reproducible.',
+  tempoRange: 'El tempo debe estar entre {min} y {max}.',
+  pasteCut: 'El pegado se detuvo al final de la sección; el resto del fragmento se dejó fuera.',
+  timeSigRemoved:
+    'Se eliminaron las notas que ya no caben en el nuevo compás: {count}. Deshacer las recupera.',
   editRefused: 'No se pudo realizar ese cambio.',
   // chords
   chordAt: 'Acorde en el compás {bar}, tiempo {beat}',

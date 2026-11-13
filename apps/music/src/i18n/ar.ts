@@ -23,9 +23,15 @@ export default {
   exportSvg: 'صورة المدونة (SVG)…',
   exportPng: 'صورة المدونة (PNG)…',
   exportAccompaniment: 'تضمين مسارات المرافقة',
-  importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI آخر.',
+  importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI أو ABC آخر.',
+  notGladmusic: 'الملف ليس ملف موسيقى من GladOffice.',
+  nothingToPlay: 'لا توجد نوتات للعزف بعد.',
   exportFailed: 'تعذر تصدير هذه الأغنية: {reason}. جرّب صيغة تصدير أخرى.',
   exporting: 'جارٍ تصدير {format}…',
+  exportEncoding: 'جارٍ ترميز {format}…',
+  exportStill: 'لا يزال تصدير {format} جاريًا…',
+  closeStopsExport:
+    'لا يزال تصدير {format} قيد التنفيذ. سيؤدي إغلاق علامة التبويب إلى إيقافه، ولن يُحفظ أي ملف.',
   interchangeReport: 'تقرير التحويل',
   reportDropped: 'تم الاستبعاد',
   reportApproximated: 'تم التقريب',
@@ -126,6 +132,10 @@ export default {
   lastSection: 'يجب أن تحتوي الأغنية على مقطع واحد على الأقل.',
   formEmpty: 'سيصبح ترتيب التشغيل فارغًا.',
   pitchOutOfRange: 'ستقع هذه النوتة خارج نطاق العزف.',
+  tempoRange: 'يجب أن تكون السرعة بين {min} و{max}.',
+  pasteCut: 'توقف اللصق عند نهاية المقطع، وتم تجاهل بقية المحتوى المنسوخ.',
+  timeSigRemoved:
+    'أُزيلت النوتات التي لم تعد تناسب الميزان الموسيقي الجديد: {count}. يعيدها التراجع.',
   editRefused: 'تعذر إجراء هذا التغيير.',
   // chords
   chordAt: 'التآلف في المازورة {bar}، النبضة {beat}',
