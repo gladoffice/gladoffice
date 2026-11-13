@@ -96,8 +96,8 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
     'social',
     'card',
     'video',
-    'designmd',
     'picture',
+    'designmd',
   ])
   expect(en.promptKindDesignMd).toBe('DESIGN.md')
   expect(await screen.findByRole('combobox', { name: en.promptFonts })).toBeTruthy()

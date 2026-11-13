@@ -473,8 +473,8 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
       language, initially the page's language. The box fetches the selected language's
       data bucket (`promptDataLang`: every site language has its own), each one once.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
-      (`PromptKind`: slide deck, website, poster, document, social media post, card, video,
-      DESIGN.md, picture, in that order after Any; video: stylepick.md 8.1, Video, owner
+      (`PromptKind`: presentation, website, poster, document, social media post, card, video,
+      picture, DESIGN.md, in that order after Any (DESIGN.md last: owner decision, 2026-11-13); video: stylepick.md 8.1, Video, owner
       decision 2026-11-13, its examples the templates of the video, mobile-video and
       social-story categories first, as a page kind's; DESIGN.md: stylepick.md 8.1, DESIGN.md, with a Download
       DESIGN.md button next to Copy prompt, owner decision 2026-11-11). A page kind
@@ -487,7 +487,7 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
       Language, Copy and Restore work as before. There are no picture examples or other
       new controls, text or styles. `promptKindPicture` is present in all 21 site
       dictionaries (Traditional Chinese generated). Acceptance (unit,
-      `tests/prompt-picture.test.ts`): `Picture is last and hides page controls while
+      `tests/prompt-picture.test.ts`): `Picture comes before DESIGN.md and hides page controls while
 composing, copying and restoring an image prompt`; `tests/i18n.test.ts`: `every site
 language names the Picture prompt choice`, `every site language names the Video prompt
 choice` (`promptKindVideo`, translated by Sonnet, Traditional Chinese generated);
@@ -589,7 +589,7 @@ the picker's and its similar styles the picker's` (with the default Fonts sectio
       factor for the prompt's language (scripts alone cannot tell that Polish or Czech words
       split into more pieces than English ones). The constants were fitted once, offline,
       against the `o200k_base` tokenizer on the site's own prompts (Any, with and without the
-      guide, slide deck and picture) in all 21 languages; on styles left out of the fit a
+      guide, presentation and picture) in all 21 languages; on styles left out of the fit a
       prompt with the guide is within ±5 % of it in every language and a picture prompt (a few
       hundred tokens) within ±12 %. Older tokenizers count Thai, Hindi, Arabic and Hebrew up
       to three times higher, hence the note. Acceptance (unit, `tests/prompt-size.test.ts`): `estimates tokens per
