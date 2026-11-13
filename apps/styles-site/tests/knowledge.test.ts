@@ -125,6 +125,25 @@ describe('knowledge site', () => {
     expect(shortChips(['png', 'jpg'], [], 'en')).not.toContain('<details>')
   })
 
+  it("the conversion map lists every format of every conversion page once, in its kind's box", () => {
+    const groups = MODEL.conversionMap()
+    const all = groups.flatMap((g) => g.formats.map((f) => f.ext))
+    expect(new Set(all).size).toBe(all.length)
+    const pairs = MODEL.conversions.map((p) => conversionFormats(p.key))
+    expect(new Set(all)).toEqual(new Set(pairs.flatMap((p) => [p.from, p.to])))
+    for (const g of groups)
+      for (const f of g.formats) expect(categoryOf(f.ext), f.ext).toBe(g.category)
+    // each format's targets are exactly the conversion pages that start at it
+    const targets = groups.flatMap((g) =>
+      g.formats.flatMap((f) => f.targets.map((t) => `${f.ext}>${t.to}>${t.id}`)),
+    )
+    expect(targets.sort()).toEqual(
+      MODEL.conversions
+        .map((p) => `${conversionFormats(p.key).from}>${conversionFormats(p.key).to}>${p.id}`)
+        .sort(),
+    )
+  })
+
   it("a format page's apps are the editors that open its extension", () => {
     const differ: string[] = []
     for (const page of MODEL.formats) {

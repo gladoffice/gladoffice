@@ -7,11 +7,11 @@ import type { AppPage, ConvertPage, Faq, FormatPage, Issue, PageKind } from './s
 import { linkTargets } from './text'
 
 /** questions a page has when it has any (Questions, rule 4) */
-export const FAQ_MIN = 2
-export const FAQ_MAX = 4
+const FAQ_MIN = 2
+const FAQ_MAX = 4
 
 /** suite-wide promises (Questions, rule 2): stated under the hero, never asked */
-export const SUITE_QUESTION =
+const SUITE_QUESTION =
   /\boffline\b|\binternet connection\b|\bupload|\baccount\b|\bsign(?:-| )?(?:up|in)\b|\blog ?in\b|\bfree\b|\bcosts?\b|\bpay\b|\bprices?\b|\bwatermark|\bopen[- ]source\b|\btracking\b|\banalytics\b|\bprivacy\b|\bprivate\b|\bservers?\b|\bleave my (?:computer|device)\b|\binstall (?:anything|gladoffice)\b/i
 
 /** questions that repeat a part every page of the kind has (Questions, rule 3) */

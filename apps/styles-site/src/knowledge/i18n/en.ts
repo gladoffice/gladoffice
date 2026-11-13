@@ -104,6 +104,15 @@ export default {
   waysIn: 'Three ways in',
   common: 'Common pages',
   convertFrom: 'From {category}',
+  // the conversion diagrams (Conversion diagrams); {list} is the formats' names, comma-separated
+  mapHeading: 'What converts to what',
+  mapHint:
+    'Choose a format to see what it can become. Each highlighted format opens its conversion page.',
+  mapChosen: '{format} converts to {count} formats: {list}. Press Escape to clear.',
+  mapCleared: 'No format chosen.',
+  diagramFrom: 'Converts from',
+  diagramTo: 'Converts to',
+  sameFile: 'The same file can also become:',
 
   // format categories (the formats and conversions index pages)
   cat_document: 'Documents',

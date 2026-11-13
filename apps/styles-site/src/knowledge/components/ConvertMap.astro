@@ -1,0 +1,72 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The conversion map on /convert (docs/spec/knowledge-site.md, Conversion diagrams): every
+// format of every conversion page in a dashed box per kind; the inline script makes a format
+// a choice that highlights and links what it converts to. Hidden until that script runs.
+import type { KnowledgeLang } from '../lib/content'
+import SCRIPT from '../lib/convert-map.client.js?raw'
+import { formatIconUse } from '../lib/format-icon'
+import { conversionName } from '../lib/parts'
+import { MODEL } from '../lib/site'
+import { categoryTheme } from '../lib/theme'
+import { knowledgeStrings, type KnowledgeKey } from '../i18n/strings'
+
+interface Props {
+  lang: KnowledgeLang
+}
+const { lang } = Astro.props
+const s = knowledgeStrings(lang)
+const groups = MODEL.conversionMap()
+const prefix = lang === 'en' ? '' : `/${lang}`
+const data = {
+  t: { chosen: s.mapChosen, cleared: s.mapCleared },
+  to: Object.fromEntries(
+    groups.flatMap((g) =>
+      g.formats
+        .filter((f) => f.targets.length)
+        .map((f) => [f.ext, f.targets.map((t) => [t.to, `${prefix}/${t.id}`, conversionName(t.id.slice(8), lang)])]),
+    ),
+  ),
+}
+// `</` cannot end the data block early
+const json = JSON.stringify(data).replace(/</g, '\\u003c')
+---
+
+<section aria-labelledby="map-h" class="sec cmap-sec" data-cmap hidden>
+  <h2 id="map-h">{s.mapHeading}</h2>
+  <p class="cmap-hint">{s.mapHint}</p>
+  <div class="cmap">
+    <svg class="cmap-arrows" aria-hidden="true" focusable="false">
+      <defs>
+        <marker id="cmap-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10z" fill="currentColor"></path>
+        </marker>
+      </defs>
+    </svg>
+    {
+      groups.map((g) => (
+        <div class="cmap-box kind" role="group" aria-labelledby={`map-${g.category}`} style={categoryTheme(g.category)}>
+          <h3 id={`map-${g.category}`}>{s[`cat_${g.category}` as KnowledgeKey] ?? g.category}</h3>
+          <ul>
+            {g.formats.map((f) => (
+              <li class="cmap-node" data-ext={f.ext}>
+                {f.targets.length ? (
+                  <button type="button" data-ext={f.ext} aria-pressed="false">
+                    <Fragment set:html={formatIconUse({ ext: f.ext, size: 28, label: false })} />.{f.ext}
+                  </button>
+                ) : (
+                  <span>
+                    <Fragment set:html={formatIconUse({ ext: f.ext, size: 28, label: false })} />.{f.ext}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <p class="cmap-live" role="status" aria-live="polite"></p>
+</section>
+<script type="application/json" id="cmap-data" set:html={json} />
+<script is:inline set:html={SCRIPT} />

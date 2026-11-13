@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // All conversions, `/convert` (docs/spec/knowledge-site.md, Page templates › Index pages): by
 // the source format's category, as icon pairs.
+import ConvertMap from '../../components/ConvertMap.astro'
 import GladLine from '../../components/GladLine.astro'
 import KnowledgePage from '../../layouts/KnowledgePage.astro'
 import { LANGS, indexIn, indexLanguages, type KnowledgeLang } from '../../lib/content'
@@ -49,6 +50,7 @@ const groups = MODEL.conversionsByCategory()
     </div>
   </div>
   <GladLine lang={lang} />
+  <ConvertMap lang={lang} />
   {
     groups.map((g) => (
       <section aria-labelledby={`c-${g.category}`} class="sec">
