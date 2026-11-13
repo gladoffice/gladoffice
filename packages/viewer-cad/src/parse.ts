@@ -745,7 +745,10 @@ class Reader {
     let horizontal = this.num(e, 72)
     let vertical = this.num(e, e.type === 'ATTRIB' ? 74 : 73)
     const text = plainText(String(this.get(e, 1, '')))
-    if (!text) return
+    if (!text.trim()) return
+    // a caret line break (^J) starts a new line, a line and two thirds of a height down
+    const lines = text.split('\n')
+    const spacing = lines.length > 1 ? 5 / 3 : 1
     // Aligned (3) and Fit (5) run from the first point to the second, on the baseline:
     // Aligned scales the height to that length, Fit keeps it; either is drawn to the length
     if ((horizontal === 3 || horizontal === 5) && this.has(e, 11)) {
@@ -755,7 +758,7 @@ class Reader {
       const dy = this.num(e, 21) - y
       const length = Math.hypot(dx, dy)
       if (length > 0) {
-        const fitted = horizontal === 3 ? length / advances(text) : height
+        const fitted = horizontal === 3 ? length / (Math.max(...lines.map(advances)) || 1) : height
         this.label(
           e,
           context,
@@ -763,9 +766,9 @@ class Reader {
           [x, y],
           Math.atan2(dy, dx),
           fitted,
-          [text],
+          lines,
           0,
-          fitted,
+          fitted * spacing,
           0,
           length,
         )
@@ -790,9 +793,9 @@ class Reader {
       at,
       this.num(e, 50) * DEG,
       height,
-      [text],
+      lines,
       Math.min(2, Math.max(0, horizontal)) as 0 | 1 | 2,
-      height,
+      height * spacing,
       rise * height,
     )
   }

@@ -293,6 +293,27 @@ describe('parse', () => {
     })
   })
 
+  it('caret codes in text are decoded, and only the documented ones', async () => {
+    // ^J line feed, ^I tab, ^M carriage return, "^ " a caret; other carets stay as written
+    expect(mtextLines('one^Jtwo^Ia^ b^M^Jthree^Mfour ^A^@')).toEqual([
+      'one',
+      'two\ta^b',
+      'three',
+      'four ^A^@',
+    ])
+    const drawing = await parseDxf(
+      entities([
+        [0, 'TEXT'],
+        [8, '0'],
+        [10, 0],
+        [20, 0],
+        [40, 1],
+        [1, 'up^Jdown 2^ 3'],
+      ]),
+    )
+    expect(drawing.labels[0]!.lines).toEqual(['up', 'down 2^3'])
+  })
+
   it('text in a legacy code page is read', async () => {
     const head = new TextEncoder().encode(
       '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n9\n$DWGCODEPAGE\n3\nANSI_936\n0\nENDSEC\n' +

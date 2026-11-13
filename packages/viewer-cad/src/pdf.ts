@@ -109,7 +109,9 @@ export async function drawingToPdf(
     const cos = Math.cos(label.rotation)
     const sin = Math.sin(label.rotation)
     const color = rgb(...channels(inkOn(label.color, options.ground)))
-    label.lines.forEach((line, index) => {
+    label.lines.forEach((text, index) => {
+      // a tab (^I) as a space: the PDF font has no tab
+      const line = text.replace(/\t/g, ' ')
       if (!line) return
       try {
         font.encodeText(line)

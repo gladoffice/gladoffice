@@ -800,7 +800,7 @@ Acceptance:
 binary files`, `layers carry colour and visibility`, `a polyline bulge becomes an arc`,
   `nested inserts place their blocks with scale and rotation`, `MTEXT codes are removed
 and line breaks kept`, `text in a legacy code page is read`, `aligned and fit text runs
-between its two points`, `centre, right and middle text sits at its second point`,
+between its two points`, `caret codes in text are decoded, and only the documented ones`, `centre, right and middle text sits at its second point`,
   `unsupported entities are counted, not drawn`, `a drawing over the limit is refused`.
 - `packages/viewer-cad/tests/render.test.ts`: `entities become SVG in the drawing's
 extent with Y up`, `colour comes from the entity, its layer or its block`, `colour 7
@@ -839,7 +839,10 @@ Aligned scales the height to that length (by the width estimate above), Fit keep
 both are drawn exactly to the length (SVG `textLength` with `lengthAdjust="spacingAndGlyphs"`,
 PDF horizontal scaling `Tz`, the extent the length); without a second point they start at the
 first. Centre, Right and Middle (72 = 1, 2, 4) and any vertical justification sit at the
-second point (2026-11-13). Parsing in a worker that does not finish within 60 s
+second point (2026-11-13). Caret codes in `TEXT`, `ATTRIB` and `MTEXT` are decoded, only the
+documented ones: `^J` (and `^M`, `^M^J`) a line break, `^I` a tab (a space in the PDF), `^ ` a
+caret; other carets stay as written; a `TEXT` with a line break is drawn as lines a height and
+two thirds apart (2026-11-13). Parsing in a worker that does not finish within 60 s
 counts as too large.
 
 As built (2026-11-12, CLI and MCP): `gladoffice paged read` / `paged_read` reads DjVu with
