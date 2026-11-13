@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { applyMusicOps, newScore } from '@gladoffice/music-core'
+import { applyMusicOps, musicOpCatalogBody, newScore } from '@gladoffice/music-core'
 import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { MUSIC_SYSTEM_PROMPT, scoreText, selectionLabel } from '../src/agent/surface'
 
@@ -44,6 +44,15 @@ describe('music agent prompt and labels', () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain('at most 4 bars per music_apply')
     expect(MUSIC_SYSTEM_PROMPT).toContain('set_global')
     expect(MUSIC_SYSTEM_PROMPT).toContain('never its name')
+  })
+
+  it('the prompt and the guide say the mix applies to the whole song', () => {
+    expect(MUSIC_SYSTEM_PROMPT).toContain(
+      'The mix (set_track_mix) applies to the whole song, in every section: when the user asks for one section only, say so and ask before changing the whole song.',
+    )
+    const note = musicOpCatalogBody().ops.find((o) => o.op === 'set_track_mix')?.note
+    expect(note).toContain('whole song')
+    expect(note).toContain('ask before')
   })
 
   it('a selection reads as track, section and bars, once', () => {
