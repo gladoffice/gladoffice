@@ -304,7 +304,7 @@ async function checkPending(
   ctx: McpContext,
 ): Promise<Outcome> {
   const file = pageFile(dir, index)
-  const pending = `${file}.pending`
+  const pending = assertAllowed(`${file}.pending`, ctx.env, 'write')
   writeFileSync(pending, JSON.stringify(page, null, 2))
   try {
     const check = await runJson(['slides', 'check', pending, '--page', String(index)], ctx)
@@ -323,9 +323,16 @@ function resolvePath(path: string, ctx: McpContext): string {
   return absolutePath(path, ctx)
 }
 
-/** The deck folder, inside GLADOFFICE_ALLOWED_ROOTS when that is set: everything the tools write lives under it. */
+/**
+ * The deck folder, inside GLADOFFICE_ALLOWED_ROOTS when that is set: everything the tools
+ * write lives under it. The files the tools write there are checked too, so a link in the
+ * folder cannot carry a write out of the roots (security review 2026-11-13).
+ */
 function deckDir(raw: unknown, ctx: McpContext): string {
-  return assertAllowed(resolvePath(String(raw), ctx), ctx.env, 'write')
+  const dir = assertAllowed(resolvePath(String(raw), ctx), ctx.env, 'write')
+  for (const name of ['style.md', 'outline.json', 'pages'])
+    assertAllowed(join(dir, name), ctx.env, 'write')
+  return dir
 }
 
 function pageFile(dir: string, index: number): string {
