@@ -329,6 +329,8 @@ form of the platform.
 | Ctrl+X, Ctrl+C, Ctrl+V                       | cut, copy; paste a picture as a new layer (Cut, copy and paste, below)                                                                    |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
+- **Nudges** (usability review, 2026-11-13): with the Move tool, arrow-key nudges less than
+  a second apart join into one undo step, so nudging 30 px is one Move in the history.
 - **Enter on a button** (usability review, 2026-11-13): a focused button takes its own
   Enter, except a button of the options bar that is neither a Cancel nor a menu (Flip,
   Rotate, Swap sides): there Enter applies what is under way (a transform, a crop, an
@@ -1002,6 +1004,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge` (`tests/select-tools.test.ts`)
 - `every control of the editor is at least 24 px on a desktop`, `on a touch screen the buttons, rows and fields are 44 px` (`tests/hit-sizes.test.ts`)
 - `crop handles answer within 12 px, and within 22 px on a touch screen` (`tests/select-tools.test.ts`)
+- `arrow-key nudges with the Move tool within a second are one undo step` (`tests/keys.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)

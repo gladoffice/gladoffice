@@ -27,7 +27,7 @@
   import Icon from './Icon.svelte'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import type { PictureDoc } from './doc'
-  import type { TileEdit } from './history'
+  import type { Step, TileEdit } from './history'
   import { en, stringsFor, text as phrase, uiLang, type Key, type Strings } from './i18n'
   import { eventKey, findRow, formatCombo, keyTable, type KeyRow } from './keys'
   import { PACKS } from './packs'
@@ -958,6 +958,8 @@
     recomposite()
   }
 
+  /** the last arrow-key nudge of the Move tool: when, and its undo step */
+  let nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
   /** the arrow keys: the selection's outline, or with the Move tool its pixels (or the layer's) */
   function nudge(e: KeyboardEvent, by: number): boolean {
     const d = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key]
@@ -967,7 +969,13 @@
       const framed = Boolean(moving)
       if (!moving) startTransform('move')
       transformBy((q) => q.map(([x, y]) => [x + dx, y + dy]) as Quad)
-      if (!framed) commitTransform()
+      if (!framed && moving) {
+        // nudges less than a second apart are one undo step
+        const now = performance.now()
+        const { edit } = moving
+        moving = null
+        nudged = { time: now, step: doc.commitInto(edit, now - nudged.time < 1000 ? nudged.step : null) }
+      }
       return true
     }
     if (!doc.selection) return false

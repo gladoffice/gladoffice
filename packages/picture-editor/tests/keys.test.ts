@@ -181,4 +181,32 @@ describe('keys after the usability review', () => {
     // flipped once, not twice
     expect(at(doc.layer.pixels, 39, 0)).toEqual([255, 0, 0, 255])
   })
+
+  it('arrow-key nudges with the Move tool within a second are one undo step', async () => {
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const picture = solid(40, 30, [0, 0, 0, 0])
+    picture.data.set([255, 0, 0, 255], (10 * 40 + 10) * 4)
+    const { doc } = mountEditor({ doc: new PictureDoc(40, 30, picture) })
+    await press('v')
+    await press('ArrowRight')
+    now += 400
+    await press('ArrowRight')
+    now += 400
+    await press('ArrowDown')
+    expect(doc.history.steps.length).toBe(1)
+    expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
+    // a second later a nudge is a step of its own
+    now += 1500
+    await press('ArrowRight')
+    expect(doc.history.steps.length).toBe(2)
+    doc.undo()
+    expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
+    doc.undo()
+    expect(at(doc.layer.pixels, 10, 10)).toEqual([255, 0, 0, 255])
+    expect(at(doc.layer.pixels, 12, 11)).toEqual([0, 0, 0, 0])
+    doc.redo()
+    expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
+  })
 })
+
