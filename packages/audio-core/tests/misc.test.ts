@@ -4,7 +4,7 @@ import { encodeFlacFile } from '../src/flac'
 import { peaks } from '../src/peaks'
 import { remap, resample } from '../src/resample'
 import { readFileSync } from 'node:fs'
-import { mp3Gapless, sniffBits, sniffCodec, sniffRate } from '../src/sniff'
+import { mp3Gapless, mp3Trim, sniffBits, sniffCodec, sniffRate } from '../src/sniff'
 import { writeWav } from '../src/wav'
 import { frequency, sine } from './helpers'
 
@@ -45,9 +45,25 @@ describe('peaks, resampling and the header sniffer', () => {
         new URL('../../../e2e/fixtures/conversion-matrix/viewers/tone.mp3', import.meta.url),
       ),
     )
-    expect(mp3Gapless(mp3)).toEqual({ total: 9216, skip: 576 + 529, keep: 8000, frameSamples: 576 })
+    expect(mp3Gapless(mp3)).toEqual({ total: 9216, skip: 576 + 529, keep: 8000 })
     expect(mp3Gapless(new Uint8Array(64))).toBeUndefined()
     expect(mp3Gapless(writeWav([new Float32Array(100)], 8000))).toBeUndefined()
+  })
+  it('an MP3 is trimmed only when the decoder kept every frame', () => {
+    // lengths measured in Chromium 151, Firefox 153 and WebKit 26.5 (1 s at 44.1 kHz, 40 frames)
+    const lame = { total: 46080, skip: 576 + 529, keep: 44100 } // libmp3lame: delay 576, padding 1404
+    const remux = { total: 46080, skip: 576 + 529, keep: 45504 } // ffmpeg -c copy out of MP4: Lavf, padding 0
+    // WebKit gives every frame: cut to the sound the tag names
+    expect(mp3Trim(46080, lame)).toEqual([1105, 1105 + 44100])
+    expect(mp3Trim(46080, remux)).toEqual([1105, 46080])
+    // Chromium already trimmed a LAME file
+    expect(mp3Trim(44100, lame)).toBeUndefined()
+    // Chromium trimmed the remux (delay and 529 at the start, 529 more at the end)
+    expect(mp3Trim(44975, remux)).toBeUndefined()
+    // Firefox trimmed only the decoder's 529 samples of the remux
+    expect(mp3Trim(45551, remux)).toBeUndefined()
+    // and does the same with a remux whose tag names more padding: still not to be cut again
+    expect(mp3Trim(46080 - 529, { total: 46080, skip: 1105, keep: 44100 })).toBeUndefined()
   })
   it('the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg and MP4', () => {
     const one = [new Float32Array(100)]
