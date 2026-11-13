@@ -259,7 +259,11 @@ back the SVG, not the PNG`.
   (`@gladoffice/docx-engine/tiff`; acceptance `a TIFF picture in a pptx shows in Slides`).
   The file keeps the original TIFF. Pictures on the slide master
   and its layouts (Slide Master view) are rasterised the same way; a miss there is
-  reported only on the slides that show the picture.
+  reported only on the slides that show the picture. A metafile or TIFF as a shape's picture
+  fill (`p:sp` with `a:blipFill`, how LibreOffice writes every graphic of a converted Visio or
+  Publisher drawing) is rasterised the same way into the shape's `fillImage`; without the
+  callback the fill is lost and reported (`fill.picture`). Acceptance (`fills.test.ts`):
+  `a metafile picture fill is rasterized`.
 - **Crop:** the artboard model is cover-fit (A/utils/crop.ts:6-20). With
   `srcRect = {l, t, r, b}`, `visW = 1 - l - r`, `visH = 1 - t - b` and
   `a = naturalAspect * visW / visH`, the crop is exact only when `a` is within 1 % of
