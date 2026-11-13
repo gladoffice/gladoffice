@@ -48,6 +48,8 @@ export default {
   flipV: 'Rifletti verticalmente',
   rotateLeft: 'Ruota di 90° a sinistra',
   rotateRight: 'Ruota di 90° a destra',
+  rotate180: 'Ruota di 180°',
+  fitCanvas: 'Adatta la tela al contenuto',
   transformHint:
     'Trascina un angolo per deformare, Maiusc+trascina per ridimensionare, trascina all’interno per spostare',
   layers: 'Livelli',

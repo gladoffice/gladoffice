@@ -47,6 +47,8 @@ export default {
   flipV: '上下反転',
   rotateLeft: '左に90°回転',
   rotateRight: '右に90°回転',
+  rotate180: '180°回転',
+  fitCanvas: 'カンバスをコンテンツに合わせる',
   transformHint: '角をドラッグして変形、Shift+ドラッグで拡大縮小、内側をドラッグで移動',
   layers: 'レイヤー',
   newLayer: '新規レイヤー',

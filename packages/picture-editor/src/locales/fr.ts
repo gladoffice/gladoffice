@@ -48,6 +48,8 @@ export default {
   flipV: 'Retourner verticalement',
   rotateLeft: 'Pivoter de 90° à gauche',
   rotateRight: 'Pivoter de 90° à droite',
+  rotate180: 'Pivoter de 180°',
+  fitCanvas: 'Ajuster la zone de travail au contenu',
   transformHint:
     'Faites glisser un coin pour déformer, Maj+glisser pour redimensionner, faites glisser à l’intérieur pour déplacer',
   layers: 'Calques',

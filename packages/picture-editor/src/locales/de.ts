@@ -48,6 +48,8 @@ export default {
   flipV: 'Vertikal spiegeln',
   rotateLeft: 'Um 90° nach links drehen',
   rotateRight: 'Um 90° nach rechts drehen',
+  rotate180: 'Um 180° drehen',
+  fitCanvas: 'Arbeitsfläche an Inhalt anpassen',
   transformHint:
     'Ecke ziehen zum Verzerren, Umschalt+Ziehen zum Skalieren, innen ziehen zum Verschieben',
   layers: 'Ebenen',
