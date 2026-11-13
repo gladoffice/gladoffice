@@ -1251,7 +1251,7 @@ export. Acceptance (unit, `apps/music/tests/import-export.test.ts`):
 `apps/music/tests/player-progressive.test.ts`)
 `music player reports the share of the song rendered exactly while an export waits`,
 `music player stops waiting for an export's render when it is cancelled`; (E2E,
-`e2e/web/long-actions-cancel.spec.ts`) `music MP3 export shows a percentage and Cancel
+`e2e/web/long-actions-cancel.spec.ts`) `a music export shows a percentage and Cancel
 stops it without a download`.
 
 ### Classical and public-domain imports

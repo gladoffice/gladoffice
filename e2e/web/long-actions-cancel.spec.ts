@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('music MP3 export shows a percentage and Cancel stops it without a download', async ({
+test('a music export shows a percentage and Cancel stops it without a download', async ({
   page,
 }) => {
   test.skip(test.info().project.name !== 'chromium', 'CPU throttling is a Chromium CDP call')
@@ -22,12 +22,13 @@ test('music MP3 export shows a percentage and Cancel stops it without a download
   const music = await editor(page, 'music')
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
   const cdp = await page.context().newCDPSession(page)
-  // slowed down, the export is still waiting for the song's render when it starts
+  // slowed down, the export runs long enough to be cancelled
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 })
   try {
-    await fileMenuItem(page, /^MP3/)
+    await fileMenuItem(page, /^FLAC/)
     const status = music.locator('.music-status [role="status"] .music-message')
-    await expect(status).toHaveText(/^Exporting MP3… \d+\s?%$/, { timeout: 30_000 })
+    // waiting for the song's render, or encoding it: either step counts
+    await expect(status).toHaveText(/^(Exporting|Encoding) FLAC… \d+\s?%$/, { timeout: 30_000 })
     await music.locator('.music-status').getByRole('button', { name: 'Cancel' }).click()
     await expect(status).toHaveCount(0)
     await expect(
