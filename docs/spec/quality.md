@@ -145,7 +145,10 @@ The CLI and MCP server use the same engines behind their own zip directory check
 every deflated part of a docx, xlsx or pptx family file, stopping one byte past its
 declared size, so a lying header is refused as zip-gate refuses it in the app (security
 review 2026-11-13; acceptance `refuses a part that inflates past the size it declares (a
-lying header)`).
+lying header)`). Its EPUB reader passes zip-gate first and reads XML (container, package
+document, chapters) only up to 16 MB a part (65 MB of XML took over 2 GB; acceptance `an
+EPUB whose package document is over 16 MB, or whose entries lie about their size, is
+refused`).
 
 **Fuzz smoke run.** `node tools/fuzz-smoke.mjs` mutates small fixtures from the repository
 (byte flips, truncation, an empty file, a zeroed block, a garbage tail; for zips a
