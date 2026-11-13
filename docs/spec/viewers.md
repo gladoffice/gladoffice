@@ -467,11 +467,14 @@ Outlook stores beside it shows).
   on Save As PDF: the subject, the headers, the attachments' names and the plain body (or
   the text of the HTML body), not a picture of the HTML layout.
 - Package entry `packages/viewer-email/src/index.ts`; Save As format ids `pdf`, `eml`.
+- Multiparts nested deeper than 32 levels are left out (security review 2026-11-13: each
+  level scans its body again, so a 1 MB message nested 20,000 deep took minutes).
 
 Acceptance (`packages/viewer-email/tests/`): `encoded headers and a quoted-printable body
 decode`, `a multipart message lists its attachments`, `HTML bodies lose scripts and
 remote pictures`, `a msg gives its headers, body and attachments`, `a msg saves as an eml
-that parses to the same message`.
+that parses to the same message`, `multiparts nested past 32 levels stop there and open
+fast`.
 
 ## Calendar and contacts (`calendar`)
 
