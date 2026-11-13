@@ -9,6 +9,8 @@
  *   3. `astro build --config astro.knowledge.config.mjs` into dist-knowledge/,
  *   4. `_redirects` (the format spellings) and `_headers` (the security headers and the content
  *      security policy with the inline scripts by hash), and prints the file count.
+ * dist-knowledge/ deploys as a static-assets Worker of its own on the Knowledge paths of
+ * gladoffice.com (wrangler.knowledge.toml).
  * It renders nothing with a browser and never needs the style site's renders.
  * GLADOFFICE_KNOWLEDGE_ALLOW_MISSING=1 shows a link to a page that does not exist yet as plain
  * text and lists those links, instead of failing (until all content is merged).
@@ -31,6 +33,7 @@ import {
 import { join, relative } from 'node:path'
 import { REPO, SITE_ROOT } from '../src/lib/paths.mjs'
 import { pageWeights } from './knowledge-weight.mjs'
+import { siteHeaderRule } from './site-headers.mjs'
 
 const args = process.argv.slice(2)
 if (args.includes('--local-assets')) process.env.GLADOFFICE_FONTS_URL = '/_knowledge/_font/'
@@ -115,33 +118,12 @@ const csp = [
   "form-action 'self'",
   "frame-ancestors 'none'",
 ].join('; ')
-// the Knowledge pages' paths in every language: /knowledge, /apps*, /formats*, /convert*
-const prefixes = ['knowledge', 'apps', 'formats', 'convert']
-const langs = [
-  ...new Set(
-    files
-      .map((f) => relative(OUT, f).split('/'))
-      .filter((p) => p.length > 1 && /^[a-z]{2}(?:-[A-Z]{2})?$/.test(p[0]))
-      .map((p) => p[0]),
-  ),
-].sort()
-const rule = (path) => [
-  path,
-  '  ! Content-Security-Policy',
-  '  ! Cross-Origin-Embedder-Policy',
-  '  ! Content-Security-Policy-Report-Only',
-  `  Content-Security-Policy: ${csp}`,
-]
+// its own Worker serves the Knowledge pages alone: one site-wide rule (site-headers.mjs)
 writeFileSync(
   join(OUT, '_headers'),
   [
     '# The Knowledge site (docs/spec/knowledge-site.md, Build and hosting): apps/styles-site/scripts/build-knowledge.mjs',
-    ...['', ...langs.map((l) => `/${l}`)].flatMap((root) =>
-      prefixes.flatMap((p) => [
-        ...rule(`${root}/${p}`),
-        ...(p === 'knowledge' ? [] : rule(`${root}/${p}/*`)),
-      ]),
-    ),
+    ...siteHeaderRule(csp),
     '/_knowledge/*',
     '  ! Cache-Control',
     '  Cache-Control: public, max-age=31536000, immutable',

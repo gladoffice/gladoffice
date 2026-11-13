@@ -37,7 +37,7 @@ import { buildVersion } from './config/build-version'
 import { converterFolders, writeConverterFiles } from './config/convert-files'
 import { writeOfflinePlan } from './config/offline-plan'
 import { newLinks } from './config/new-links'
-import { localStyleSite } from './config/local-style-site'
+import { localSites } from './config/local-sites'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { assertPackedFiles, sparseBuild } from './config/packed-files'
@@ -989,8 +989,9 @@ export default defineConfig(({ command }) => ({
           )
       },
     },
-    // /styles/ from dist-styles/ on the local servers (docs/spec/styles-site.md, Local review)
-    localStyleSite(resolve(repoRoot, 'dist-styles')),
+    // the style and Knowledge sites from dist-styles/ and dist-knowledge/ on the paths a deploy
+    // routes to their Workers (docs/spec/styles-site.md, Local review)
+    localSites(repoRoot),
     translationsPlugin(),
     svelte(),
     ...gladofficePdf(),

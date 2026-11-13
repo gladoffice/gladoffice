@@ -7,6 +7,7 @@ import { promisify } from 'node:util'
 import { categoryFileBudget } from '../packages/templates/scripts/catalog-files.mjs'
 import { pictureSite } from '../packages/templates/scripts/picture-sites.mjs'
 import { libraryBudget, musicLibraryErrors } from '../packages/music-library/scripts/budgets.mjs'
+import { misroutedFiles, readSiteWorkers } from '../apps/web/config/site-workers.ts'
 
 export { musicLibraryErrors }
 
@@ -67,10 +68,11 @@ const sheetsDeferred =
   /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
- * The main site (`dist`): one Cloudflare static-assets Workers project, 100,000 files a
- * version, checked against 99,000 (docs/spec/architecture.md, Build and hosting).
+ * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-knowledge`): Cloudflare
+ * allows 100,000 files a version, checked against 99,000 per folder, never combined
+ * (docs/spec/architecture.md, Build and hosting).
  */
-export const MAIN_SITE_FILES = 99_000
+export const WORKER_FILES = 99_000
 /** each asset site (templates, pictures, fonts, thumbnails, previews): a free Pages project */
 const HOST_FILES = 20_000
 /** both hosts serve at most 25 MiB a file */
@@ -744,6 +746,26 @@ export function headerFileErrors(source, site = 'dist') {
   return errors
 }
 
+/**
+ * A static-assets Worker's folder (`site`: `dist`, `dist-styles`, `dist-knowledge`; `files`:
+ * every path and size; `headers`: its `_headers`): at most 99,000 files and 25 MiB a file, its
+ * `ownSites` folders counted as the sites they deploy to (`siteLimitErrors`), the header
+ * file's limits, and no file at an address another Worker's route answers
+ * (`misrouted(paths)`, apps/web/config/site-workers.ts).
+ */
+export function workerSiteErrors(site, files, headers, ownSites = [], misrouted = () => []) {
+  const misplaced = misrouted(files.map(({ path }) => path))
+  return [
+    ...siteLimitErrors(files, ownSites, site),
+    ...headerFileErrors(headers, site),
+    ...(misplaced.length
+      ? [
+          `${site} holds ${misplaced.length} files at addresses another Worker's routes answer, e.g. ${misplaced.slice(0, 3).join(', ')}.`,
+        ]
+      : []),
+  ]
+}
+
 /** The most a packed converter piece may hold (apps/web/config/convert-files.ts). */
 export const CONVERTER_PIECE_BYTES = 20 * 1024 * 1024
 
@@ -774,30 +796,32 @@ export function converterErrors(files, parts) {
  * deploy splits them (docs/spec/architecture.md, Pictures site): `img<N>-` names and their
  * thumbnails on site N.
  */
-function siteOfFile(path, deepestFirst) {
+function siteOfFile(path, deepestFirst, base = 'dist') {
   const folder = deepestFirst.find((own) => path.startsWith(own))
-  if (!folder) return { site: 'dist', folder: '' }
-  const site = `dist/${folder.replace(/\/$/, '')}`
+  if (!folder) return { site: base, folder: '' }
+  const site = `${base}/${folder.replace(/\/$/, '')}`
   if (folder !== 'templates/img/') return { site, folder }
   return { site: `${site} (img${pictureSite(path.slice(path.lastIndexOf('/') + 1))})`, folder }
 }
 
 /**
- * The host's limits for `dist` (`files`: every path and size). `ownSites` are its folders
- * that a deploy serves from a site of their own (`templates/`, `templates/img/`, `fonts/`
- * in a build without that site): each is counted as that site (pictures as their picture
- * sites), a file for the deepest folder it is in, and `dist` without them as the main site.
+ * The host's limits for a Worker's folder `base` (`dist`, `dist-styles`; `files`: every path
+ * and size). `ownSites` are its folders that a deploy serves from a site of their own
+ * (`templates/`, `templates/img/`, `fonts/` in a build without that site; the style site's
+ * `styles/thumb/` and `styles/preview/`): each is counted as that site (pictures as their
+ * picture sites), a file for the deepest folder it is in, and the folder without them as the
+ * Worker, against 99,000 files.
  */
-export function siteLimitErrors(files, ownSites) {
+export function siteLimitErrors(files, ownSites, base = 'dist') {
   const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
-  const sites = new Map([['dist', []]])
+  const sites = new Map([[base, []]])
   for (const file of files) {
-    const { site, folder } = siteOfFile(file.path, deepestFirst)
+    const { site, folder } = siteOfFile(file.path, deepestFirst, base)
     if (!sites.has(site)) sites.set(site, [])
     sites.get(site).push({ ...file, path: file.path.slice(folder.length) })
   }
   return [...sites].flatMap(([site, list]) =>
-    hostLimitErrors(site, list, site === 'dist' ? MAIN_SITE_FILES : HOST_FILES),
+    hostLimitErrors(site, list, site === base ? WORKER_FILES : HOST_FILES),
   )
 }
 
@@ -808,42 +832,6 @@ export function siteLimitErrors(files, ownSites) {
  * (`dist-styles-thumb`, `dist-styles-preview`; docs/spec/styles-site.md, File count).
  */
 export const styleSiteOwnFolders = ['styles/thumb/', 'styles/preview/']
-
-/** A local build: count the style site still in dist-styles/ with the app, without its header file. */
-export function withStyleSite(files, styles) {
-  if (files.some(({ path }) => path.startsWith('styles/'))) return files
-  return [...files, ...styles.filter(({ path }) => path !== '_headers')]
-}
-
-const headerRule = (source, path) => {
-  const lines = source.split(/\r?\n/)
-  const start = lines.findIndex((line) => line.trim() === path)
-  if (start < 0) return undefined
-  const end = lines.findIndex((line, i) => i > start && line.startsWith('/'))
-  return lines.slice(start + 1, end < 0 ? undefined : end).join('\n')
-}
-
-/**
- * The main site's `_headers` with the style site merged (`merged`): a `/styles/*` rule that
- * detaches the app's policy and isolation and sets its own policy, and the app's own rule
- * still `require-corp` (docs/spec/styles-site.md, Header rules).
- */
-export function styleSiteHeaderErrors(source, merged) {
-  if (!merged) return []
-  const errors = []
-  const styles = headerRule(source, '/styles/*')
-  if (!styles) return ['dist/_headers has no /styles/* rule for the style site']
-  for (const line of [
-    '! Content-Security-Policy',
-    '! Cross-Origin-Embedder-Policy',
-    '! Content-Security-Policy-Report-Only',
-    'Content-Security-Policy:',
-  ])
-    if (!styles.includes(line)) errors.push(`dist/_headers: /styles/* lacks "${line}"`)
-  if (!headerRule(source, '/*')?.includes('Cross-Origin-Embedder-Policy: require-corp'))
-    errors.push("dist/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp")
-  return errors
-}
 
 /**
  * The template pictures a build must hold (`report`, its `gladoffice-build.json`;
@@ -1196,21 +1184,29 @@ async function main() {
     !report.templateSite && 'templates/',
     !report.templateSite && !pictureSites.length && 'templates/img/',
     !report.fontSite && 'fonts/',
-    ...styleSiteOwnFolders,
   ].filter(Boolean)
-  const styleSite = resolve(dist, '..', 'dist-styles')
-  const deployed = withStyleSite(
-    distFiles,
-    existsSync(resolve(dist, 'styles')) || !existsSync(resolve(styleSite, 'styles'))
-      ? []
-      : siteFiles(styleSite),
-  )
-  errors.push(...siteLimitErrors(deployed, ownSites))
-  const headers = readFileSync(resolve(dist, '_headers'), 'utf8')
-  errors.push(
-    ...headerFileErrors(headers),
-    ...styleSiteHeaderErrors(headers, existsSync(resolve(dist, 'styles'))),
-  )
+  // each Worker's folder on its own: the app's, and the style and Knowledge sites built beside it
+  const workers = readSiteWorkers(root)
+  const counts = {}
+  for (const host of workers) {
+    const name = host.directory
+    const folder = host.site === 'app' ? dist : resolve(dist, '..', name)
+    if (host.site !== 'app' && !existsSync(resolve(folder, '_headers'))) continue
+    const files = host.site === 'app' ? distFiles : siteFiles(folder)
+    const own = { app: ownSites, styles: styleSiteOwnFolders, knowledge: [] }[host.site]
+    const headers = readFileSync(resolve(folder, '_headers'), 'utf8')
+    errors.push(
+      ...workerSiteErrors(name, files, headers, own, (paths) =>
+        misroutedFiles(host, paths, workers),
+      ),
+    )
+    errors.push(...rasterFormatErrors(name, files))
+    const deepestFirst = [...own].sort((a, b) => b.length - a.length)
+    for (const file of files) {
+      const { site } = siteOfFile(file.path, deepestFirst, name)
+      counts[site] = (counts[site] ?? 0) + 1
+    }
+  }
   const converterLists = Object.fromEntries(
     distFiles
       .filter((file) => /^convert\/[^/]+\/parts\.json$/.test(file.path))
@@ -1221,20 +1217,7 @@ async function main() {
     console.log(
       `Converter: ${Object.keys(converterLists).length} modules, ${distFiles.filter((file) => file.path.startsWith('convert/')).length} files.`,
     )
-  // files per site, as a deploy would split them
-  const counts = { dist: 0 }
-  const deepestFirst = [...ownSites].sort((a, b) => b.length - a.length)
-  for (const file of deployed) {
-    const { site } = siteOfFile(file.path, deepestFirst)
-    counts[site] = (counts[site] ?? 0) + 1
-  }
-  // the style pages served with the app
-  counts['dist: of which the style site'] = deployed.filter(
-    ({ path }) =>
-      (path.startsWith('styles/') &&
-        !styleSiteOwnFolders.some((folder) => path.startsWith(folder))) ||
-      path.startsWith('sitemap-styles-'),
-  ).length
+  // files per site, as a deploy splits them (the Workers' folders counted above)
   for (const name of [
     'dist-tmpl',
     'dist-font',
@@ -1250,10 +1233,13 @@ async function main() {
     )
       counts[name] = siteFiles(site).length
   }
-  errors.push(...rasterFormatErrors('dist', deployed))
-  // the sites built beside dist (a site counted from dist's own files is in `deployed`)
+  // the asset sites built beside dist (the Workers' folders were checked above)
   for (const name of Object.keys(counts))
-    if (name.startsWith('dist-') && existsSync(resolve(dist, '..', name)))
+    if (
+      /^dist-[\w-]+$/.test(name) &&
+      !workers.some((host) => host.directory === name) &&
+      existsSync(resolve(dist, '..', name))
+    )
       errors.push(...rasterFormatErrors(name, siteFiles(resolve(dist, '..', name))))
   // the style site's thumbnail and preview sites, when it was built with them
   for (const name of ['dist-styles-thumb', 'dist-styles-preview']) {

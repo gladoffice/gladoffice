@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // The deploy guard (docs/deploy-cloudflare.md, step 8; docs/spec/architecture.md, Build and
-// hosting): `bun run deploy` deploys dist/ only after tools/check-deploy.mjs accepts it.
+// hosting): `bun run deploy` deploys the three Workers' folders only after
+// tools/check-deploy.mjs accepts them.
 // Nothing here runs wrangler or the real build check.
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
-import { deployRefusal } from '../check-deploy.mjs'
+import { readSiteWorkers } from '../../apps/web/config/site-workers.ts'
+import {
+  deployRefusal,
+  knowledgeSiteRefusal,
+  styleSiteRefusal,
+  workerRefusal,
+} from '../check-deploy.mjs'
 
 /** a dist/ with `record` as its gladoffice-build.json (none when undefined) */
 function withDist(record, run) {
@@ -59,15 +66,91 @@ test('a dist that fails the build check is never deployed', () => {
   assert.equal(given, refusal)
 })
 
+const workers = readSiteWorkers(new URL('../../', import.meta.url).pathname)
+const worker = (name) => workers.find((w) => w.site === name)
+
+/** a folder with `files` (path → text) in a new temporary root, as `dir` */
+function withSite(dir, files, run) {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-deploy-'))
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, dir, path)), { recursive: true })
+      writeFileSync(join(root, dir, path), text)
+    }
+    return run(root, join(root, dir))
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+const HEADERS = '/*\n  X-Content-Type-Options: nosniff\n'
+const STYLES = { _headers: HEADERS, 'styles/index.html': 'x', 'sitemap-styles-en.xml': 'x' }
+const KNOWLEDGE = { _headers: HEADERS, 'knowledge.html': 'x', 'de/apps/pdf.html': 'x' }
+
+test('a style site without its thumbnail or preview site is refused', () => {
+  withSite('dist-styles', STYLES, (_, dir) => assert.equal(styleSiteRefusal(dir), null))
+  for (const [folder, variable] of [
+    ['thumb', 'GLADOFFICE_STYLES_THUMBS_URL'],
+    ['preview', 'GLADOFFICE_STYLES_PREVIEWS_URL'],
+  ])
+    withSite('dist-styles', { ...STYLES, [`styles/${folder}/a.webp`]: 'x' }, (_, dir) =>
+      assert.match(styleSiteRefusal(dir), new RegExp(variable)),
+    )
+  // none built yet
+  withSite('dist-styles', { _headers: HEADERS }, (_, dir) =>
+    assert.match(styleSiteRefusal(dir), /build:site/),
+  )
+})
+
+test('a style or Knowledge site built for local review is never deployed', () => {
+  for (const name of ['_img', '_font'])
+    withSite('dist-styles', { ...STYLES, [`styles/${name}/a`]: 'x' }, (_, dir) =>
+      assert.match(styleSiteRefusal(dir), /--local-assets/),
+    )
+  withSite('dist-knowledge', KNOWLEDGE, (_, dir) => assert.equal(knowledgeSiteRefusal(dir), null))
+  withSite('dist-knowledge', { ...KNOWLEDGE, '_knowledge/_font/a.woff2': 'x' }, (_, dir) =>
+    assert.match(knowledgeSiteRefusal(dir), /--local-assets/),
+  )
+  withSite('dist-knowledge', { _headers: HEADERS }, (_, dir) =>
+    assert.match(knowledgeSiteRefusal(dir), /build:site/),
+  )
+})
+
+test("a file at another Worker's address is never deployed", () => {
+  withSite('dist-knowledge', KNOWLEDGE, (root) =>
+    assert.equal(workerRefusal(worker('knowledge'), workers, root), null),
+  )
+  withSite('dist-knowledge', { ...KNOWLEDGE, 'about.html': 'x' }, (root) =>
+    assert.match(workerRefusal(worker('knowledge'), workers, root), /another Worker's routes/),
+  )
+  withSite('dist-styles', STYLES, (root) =>
+    assert.equal(workerRefusal(worker('styles'), workers, root), null),
+  )
+  // the app's folder goes through deployRefusal and its build check
+  withSite('dist', { 'gladoffice-build.json': '{"sparse":true}' }, (root) =>
+    assert.match(workerRefusal(worker('app'), workers, root, passes), /sparse/),
+  )
+})
+
 test('the deploy script runs the check before wrangler', () => {
   const { scripts } = JSON.parse(
     readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
   )
-  const steps = scripts.deploy.split('&&').map((step) => step.trim())
-  assert.equal(steps.length, 2)
-  assert.equal(steps[0], 'node tools/check-deploy.mjs')
-  assert.match(steps[1], /^bunx wrangler deploy\b/)
-  // no other script deploys the main site
+  const steps = (script) => script.split('&&').map((step) => step.trim())
+  // all three Workers after one check of all three folders
+  const all = steps(scripts.deploy)
+  assert.equal(all[0], 'node tools/check-deploy.mjs')
+  assert.deepEqual(
+    all.slice(1).sort(),
+    workers.map(({ config }) => `bunx wrangler deploy -c ${config}`).sort(),
+  )
+  // one script per Worker, each checking its own folder first
+  for (const { site, config } of workers)
+    assert.deepEqual(steps(scripts[`deploy:${site}`]), [
+      `node tools/check-deploy.mjs ${site}`,
+      `bunx wrangler deploy -c ${config}`,
+    ])
+  // no other script deploys
   for (const [name, script] of Object.entries(scripts))
-    if (name !== 'deploy') assert.ok(!/wrangler\s+deploy/.test(script), name)
+    if (name !== 'deploy' && !name.startsWith('deploy:'))
+      assert.ok(!/wrangler\s+deploy/.test(script), name)
 })

@@ -15,7 +15,8 @@ import {
   rasterFormatErrors,
   headerFileErrors,
   hostLimitErrors,
-  MAIN_SITE_FILES,
+  WORKER_FILES,
+  workerSiteErrors,
   picturesInSiteErrors,
   pickerErrors,
   pictureIndexErrors,
@@ -45,8 +46,6 @@ import {
   siteLimitErrors,
   templatePictureErrors,
   styleSiteOwnFolders,
-  styleSiteHeaderErrors,
-  withStyleSite,
   templateDataErrors,
   templateDataSizes,
   musicLibraryErrors,
@@ -245,7 +244,10 @@ test('Docs first open holds none of the parts it loads on use', () => {
     'packages/pptx-engine/src/generate.ts',
     'packages/templates/scripts/detect-lang.mjs',
   ])
-    assert.match(checkModuleGraph(build(module)).join(), /Docs loads on use entered Docs first open/)
+    assert.match(
+      checkModuleGraph(build(module)).join(),
+      /Docs loads on use entered Docs first open/,
+    )
   for (const module of [
     'packages/docx-engine/src/image-decoders.ts',
     'apps/docs/src/web-svelte/Find.svelte',
@@ -272,11 +274,11 @@ test('Docs first open excludes the font subsetter and its WASM', () => {
 test("a site over the host's file limits fails the build check", () => {
   const files = (count, size = 10) =>
     Array.from({ length: count }, (_, i) => ({ path: `f${i}`, size }))
-  // the main site, one static-assets Workers project: 99,000 files (100,000 a version)
-  assert.equal(MAIN_SITE_FILES, 99_000)
-  assert.deepEqual(hostLimitErrors('dist', files(99_000), MAIN_SITE_FILES), [])
+  // each static-assets Worker's folder: 99,000 files (100,000 a version)
+  assert.equal(WORKER_FILES, 99_000)
+  assert.deepEqual(hostLimitErrors('dist', files(99_000), WORKER_FILES), [])
   assert.match(
-    hostLimitErrors('dist', files(99_001), MAIN_SITE_FILES).join(),
+    hostLimitErrors('dist', files(99_001), WORKER_FILES).join(),
     /dist has 99,001 files, over 99,000/,
   )
   // the asset sites, each a free Pages project: 20,000 files
@@ -292,12 +294,12 @@ test("a site over the host's file limits fails the build check", () => {
 })
 
 test("the main site's _headers stays within the static-assets limits", () => {
-  // the shipped file, and with the style site's rules and the deploy's origins it only grows
-  // by a few rules and a few hundred characters of policy (checked again on the build)
+  // the shipped file; the deploy's origins grow it by a few hundred characters of policy
+  // (checked again on the build)
   const shipped = readFileSync(new URL('../../apps/web/public/_headers', import.meta.url), 'utf8')
   assert.deepEqual(headerFileErrors(shipped), [])
   const rules = shipped.split('\n').filter((line) => line.startsWith('/'))
-  assert.ok(rules.length <= 80, `${rules.length} rules leave too little room for the style site's`)
+  assert.ok(rules.length <= 80, `${rules.length} rules leave too little room`)
   assert.ok(shipped.split('\n').every((line) => line.length <= 1_500))
   // at most 100 rules and 2,000 characters a line
   const rule = (n) => `/r${n}/*\n  ! Cache-Control\n  Cache-Control: no-cache\n`
@@ -921,71 +923,75 @@ test('the sizes of All are the sums of its categories', () => {
   assert.deepEqual(sizes.shards, { count: 1, brotli: 50, largest: 50 })
 })
 
-test("the style site counts toward the main site's files", () => {
+test("each Worker's folder is held to 99,000 files on its own, never combined", () => {
   const files = (prefix, count) =>
     Array.from({ length: count }, (_, i) => ({ path: `${prefix}f${i}`, size: 1 }))
-  const main = files('assets/', 1_600)
-  const styles = [...files('styles/', 11_500), ...files('sitemap-styles-', 10)]
-  // merged into dist/styles/ (a deploy), or still in dist-styles/ (a local build): the same
-  assert.deepEqual(siteLimitErrors(withStyleSite([...main, ...styles], []), []), [])
-  assert.equal(withStyleSite(main, styles).length, 13_110)
-  assert.equal(withStyleSite([...main, ...styles], styles).length, 13_110)
+  const headers = '/*\n  X-Content-Type-Options: nosniff\n'
+  // today's sizes (2026-11-13): together over 100,000, each well within its own Worker
+  const app = files('assets/', 72_408)
+  const styles = files('styles/', 48_766)
+  const knowledge = files('apps/', 6_220)
+  assert.deepEqual(workerSiteErrors('dist', app, headers), [])
+  assert.deepEqual(workerSiteErrors('dist-styles', styles, headers), [])
+  assert.deepEqual(workerSiteErrors('dist-knowledge', knowledge, headers), [])
   assert.match(
-    siteLimitErrors(withStyleSite(main, [...styles, ...files('styles/x', 85_891)]), []).join(),
-    /^dist has 99,001 files/,
+    workerSiteErrors('dist-styles', [...styles, ...files('styles/x', 50_235)], headers).join(),
+    /^dist-styles has 99,001 files, over 99,000/,
   )
-  // the style site's own header file is not deployed as a file of its own
-  assert.equal(withStyleSite(main, [{ path: '_headers', size: 1 }]).length, 1_600)
+  assert.match(
+    workerSiteErrors('dist-knowledge', files('apps/', 99_001), headers).join(),
+    /^dist-knowledge has 99,001 files/,
+  )
+  // each folder's own header file within the host's limits
+  const many = Array.from({ length: 101 }, (_, n) => `/r${n}\n  X-A: b\n`).join('')
+  assert.match(
+    workerSiteErrors('dist-knowledge', knowledge, many).join(),
+    /dist-knowledge\/_headers has 101 rules, over 100/,
+  )
+  // a file at an address another Worker answers
+  assert.match(
+    workerSiteErrors('dist', app, headers, [], (paths) => paths.slice(0, 2)).join(),
+    /^dist holds 2 files at addresses another Worker's routes answer, e\.g\. assets\/f0, assets\/f1\.$/,
+  )
 })
 
 test('a style site without its thumbnail and preview sites counts those folders as their own sites', () => {
   const files = (prefix, count) =>
     Array.from({ length: count }, (_, i) => ({ path: `${prefix}f${i}`, size: 1 }))
-  const main = files('assets/', 1_600)
   const pages = files('styles/', 12_000)
   const thumbs = files('styles/thumb/', 10_700)
   const previews = files('styles/preview/en/', 7_800)
-  const local = withStyleSite(main, [...pages, ...thumbs, ...previews])
-  assert.deepEqual(siteLimitErrors(local, styleSiteOwnFolders), [])
-  // without them, the main site would hold every thumbnail and preview
+  const local = [...pages, ...thumbs, ...previews]
+  assert.deepEqual(siteLimitErrors(local, styleSiteOwnFolders, 'dist-styles'), [])
+  // without them, the style Worker would hold every thumbnail and preview
   assert.match(
-    siteLimitErrors([...local, ...files('styles/y', 66_901)], []).join(),
-    /^dist has 99,001 files/,
+    siteLimitErrors([...local, ...files('styles/y', 68_501)], [], 'dist-styles').join(),
+    /^dist-styles has 99,001 files/,
   )
-  // each folder is still held to the host's limit, and so are the pages with the main site
+  // each folder is still held to the host's limit, and so are the pages in their Worker
   assert.match(
-    siteLimitErrors([...local, ...files('styles/thumb/x', 9_301)], styleSiteOwnFolders).join(),
-    /dist\/styles\/thumb has 20,001 files/,
-  )
-  assert.match(
-    siteLimitErrors([...local, ...files('styles/preview/x', 12_201)], styleSiteOwnFolders).join(),
-    /dist\/styles\/preview has 20,001 files/,
-  )
-  assert.match(
-    siteLimitErrors([...local, ...files('styles/x', 85_401)], styleSiteOwnFolders).join(),
-    /^dist has 99,001 files/,
-  )
-})
-
-test('the style site keeps the app policy and brings its own under /styles/', () => {
-  const app =
-    "/*\n  Content-Security-Policy: default-src 'self'\n  Cross-Origin-Embedder-Policy: require-corp\n"
-  assert.deepEqual(styleSiteHeaderErrors(app, false), [])
-  assert.match(styleSiteHeaderErrors(app, true).join(), /\/styles\/\*/)
-  const merged = `${app}/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  ! Content-Security-Policy-Report-Only\n  Content-Security-Policy: default-src 'self'; frame-src 'self'\n`
-  assert.deepEqual(styleSiteHeaderErrors(merged, true), [])
-  // never by weakening the app's own rule
-  assert.match(
-    styleSiteHeaderErrors(merged.replace('require-corp', 'unsafe-none'), true).join(),
-    /app/,
-  )
-  // the app's Trusted Types report is not the style site's (architecture.md, Trusted Types)
-  assert.match(
-    styleSiteHeaderErrors(
-      merged.replace('  ! Content-Security-Policy-Report-Only\n', ''),
-      true,
+    siteLimitErrors(
+      [...local, ...files('styles/thumb/x', 9_301)],
+      styleSiteOwnFolders,
+      'dist-styles',
     ).join(),
-    /Content-Security-Policy-Report-Only/,
+    /dist-styles\/styles\/thumb has 20,001 files/,
+  )
+  assert.match(
+    siteLimitErrors(
+      [...local, ...files('styles/preview/x', 12_201)],
+      styleSiteOwnFolders,
+      'dist-styles',
+    ).join(),
+    /dist-styles\/styles\/preview has 20,001 files/,
+  )
+  assert.match(
+    siteLimitErrors(
+      [...local, ...files('styles/x', 87_001)],
+      styleSiteOwnFolders,
+      'dist-styles',
+    ).join(),
+    /^dist-styles has 99,001 files/,
   )
 })
 

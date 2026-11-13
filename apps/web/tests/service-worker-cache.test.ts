@@ -516,6 +516,26 @@ describe('service worker across a release', () => {
       await expect(next.get(`${writer}soffice.js`)).rejects.toThrow('Failed to fetch')
     })
 
+    it("leaves the Knowledge site's conversion pages beside the converter to the network", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      for (const path of [
+        'convert',
+        'convert/docx-to-pdf',
+        'convert/7z-to-zip',
+        'de/convert/a-to-b',
+      ]) {
+        expect(await next.navigate(path), path).toBeUndefined()
+        expect(await next.respond(path), path).toBeUndefined()
+      }
+      expect(next.network).not.toHaveBeenCalled()
+      expect(stores.has('gladoffice-convert')).toBe(false)
+      // the converter's own files are still kept
+      expect(await next.get(`${writer}runner.html`)).toBe(`network ${SCOPE}${writer}runner.html`)
+      expect(stores.get('gladoffice-convert')?.entries.size).toBe(1)
+    })
+
     it("keeps OCR language files across releases and drops another release's OCR folder and converter modules", async () => {
       const stores = new Map<string, MemoryCache>()
       const next = release('v2', stores)
