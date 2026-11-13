@@ -21,6 +21,7 @@ vi.mock('../src/core', async (importOriginal) => {
 })
 
 const { mountEditor } = await import('../src/index')
+const { SceneController } = await import('../src/controller.svelte')
 type SceneNode = import('../src/core').SceneNode
 
 let handle: EditorHandle | undefined
@@ -225,5 +226,22 @@ describe('3D editor usability', () => {
     await settle()
     expect(doc.describe().map((n) => n.id)).toEqual(['b', 'c'])
     await vi.waitFor(() => expect(document.activeElement).toBe(editor()))
+  })
+
+  it('Tab enters edit mode only on a selected mesh node and otherwise moves the focus', async () => {
+    await open(three())
+    const toggle = vi.spyOn(SceneController.prototype, 'toggleEditMode').mockResolvedValue()
+    // nothing selected, or a light: Tab is the browser's
+    expect(key('Tab').defaultPrevented).toBe(false)
+    row('c').click()
+    flushSync()
+    expect(key('Tab').defaultPrevented).toBe(false)
+    expect(toggle).not.toHaveBeenCalled()
+    expect(host.querySelector('.s3-message')).toBeNull()
+    // one box selected: Tab enters edit mode
+    row('a').click()
+    flushSync()
+    expect(key('Tab').defaultPrevented).toBe(true)
+    expect(toggle).toHaveBeenCalledTimes(1)
   })
 })

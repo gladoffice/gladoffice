@@ -163,8 +163,10 @@ afterEach(() => {
 describe('edit mode', () => {
   it('tab enters and leaves edit mode', async () => {
     await open([['c', [0, 0, 0]]])
-    // nothing selected: a note, no edit mode
+    // nothing selected: Tab moves the focus, Edit mesh gives a note, no edit mode
     key('Tab')
+    expect(host.querySelector('.s3-message')).toBeNull()
+    button('Edit mesh')!.click()
     await until(() => host.textContent!.includes('Select one shape'))
     await enter('c')
     expect(status()).toContain('Vertices 0/8 · Edges 0/12 · Faces 0/6')

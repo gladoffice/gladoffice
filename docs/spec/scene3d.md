@@ -652,6 +652,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `Properties shows every X, Y and Z value whole`
 - `a typed number keeps its full precision within the limits`
 - `Ctrl+Z works after deleting the focused row`
+- `Tab enters edit mode only on a selected mesh node and otherwise moves the focus`
 - `adding an object frames it as Frame selection does, and undo leaves the view`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`
@@ -1542,7 +1543,8 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   first time edit mode is entered; nothing of it or of `./mesh` is in the editor's first
   open). **Edit mesh** in the toolbar (the `box` icon, pressed while edit mode is on) or
   `Tab` on the viewport or the editor enters it on the one selected primitive, recipe or
-  model; with another selection a note says what to select. On a primitive or a recipe a
+  model; with another selection Tab moves the focus as usual, so the panels stay reachable
+  by keyboard, and **Edit mesh** shows a note saying what to select. On a primitive or a recipe a
   notice says that it becomes a plain mesh and that undo turns it back (**Edit mesh**,
   Enter, or **Cancel**, Escape, Tab). A primitive becomes a plain mesh with its first edit,
   in that edit's undo step, since its geometry is already the mesh; a recipe becomes one
@@ -1574,7 +1576,7 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
 
   | Key                    | Edit mode                                                   | Object mode       |
   | ---------------------- | ----------------------------------------------------------- | ----------------- |
-  | `Tab`                  | leave (enter, from object mode)                             | enter edit mode   |
+  | `Tab`                  | leave (enter, from object mode)                             | enter edit mode (one mesh node selected; else the next control) |
   | Escape                 | cancel the panel, close the Delete menu, or leave           | close a drawer    |
   | Enter                  | apply the panel                                             |                   |
   | `1`, `2`, `3`          | vertex, edge, face mode                                     |                   |
