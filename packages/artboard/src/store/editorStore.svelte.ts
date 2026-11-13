@@ -120,6 +120,19 @@ function sameTree(a: unknown, b: unknown): boolean {
 }
 
 export const FIT_MARGIN = 56
+/** the margin a whole-page fit keeps along the axis that limits it (a third of the other) */
+export const FIT_TIGHT_MARGIN = Math.round(FIT_MARGIN / 3)
+
+/**
+ * The zoom that puts a whole `width` × `height` page in a `vw` × `vh` canvas: the axis that
+ * limits it (the page's height in a wide canvas, its width in a tall one) keeps the tight
+ * margin and the other the full one; of the two ways round, the larger page.
+ */
+export function fitAllZoom(vw: number, vh: number, width: number, height: number): number {
+  const z = (across: number, down: number) =>
+    Math.min((vw - across * 2) / width, (vh - down * 2) / height)
+  return Math.max(z(FIT_MARGIN, FIT_TIGHT_MARGIN), z(FIT_TIGHT_MARGIN, FIT_MARGIN))
+}
 /** the zoom range of the buttons, the slider, the wheel and the shortcuts (a fit may go below) */
 /** how a fit fills the canvas (`editor.fit`) */
 export type FitMode = 'auto' | 'page' | 'width'
@@ -1332,6 +1345,7 @@ class EditorStore {
   // ───────────────────────── viewport
 
   setViewport(zoom: number, pan: { x: number; y: number }) {
+    this.#pendingFit = null
     this.zoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM)
     this.pan = pan
   }
@@ -1339,23 +1353,28 @@ class EditorStore {
   /**
    * Fit the page to the viewport. 'auto' (a page or document coming up): all of it, but a
    * long web page fits its width, from the top; 'page' (Fit width & height): all of it;
-   * 'width': its width, from the top. `shown` is the size drawn on the canvas when it is not
-   * the stored page's (a preview width).
+   * 'width': its width, from the top. Slides come up as 'page'. `shown` is the size drawn on
+   * the canvas when it is not the stored page's (a preview width). A canvas with no size yet
+   * (a restored tab mounting hidden) keeps the fit pending: it counts as fitted, so the
+   * first resize that gives it a size fits it.
    */
   fit(
     mode: FitMode = 'auto',
     shown = { width: this.doc.width, height: pageHeight(this.doc, this.page) },
   ) {
+    if (mode === 'auto' && resolveKind(this.doc) === 'deck') mode = 'page'
     const { width: vw, height: vh } = this.viewportSize
-    if (!vw || !vh) return
+    if (!vw || !vh) {
+      this.#pendingFit = mode
+      return
+    }
+    this.#pendingFit = null
     const { width, height } = shown
     const long =
       mode === 'width' ||
       (mode === 'auto' && height / width > ((vh - FIT_MARGIN * 2) / (vw - FIT_MARGIN * 2)) * 1.6)
     const z = clamp(
-      long
-        ? (vw - FIT_MARGIN * 2) / width
-        : Math.min((vw - FIT_MARGIN * 2) / width, (vh - FIT_MARGIN * 2) / height),
+      long ? (vw - FIT_MARGIN * 2) / width : fitAllZoom(vw, vh, width, height),
       0.05,
       2,
     )
@@ -1367,13 +1386,35 @@ class EditorStore {
   /** the zoom and pan the last fit gave */
   #fitted: { zoom: number; x: number; y: number; mode: FitMode } | null = null
 
+  /**
+   * Another slide comes up (a deck keeps one view for all its slides, like PowerPoint): a
+   * fitted canvas fits it the same way; else the zoom stays and the slide is centred, or
+   * shown from its top left (less the fit margin) on an axis where it is larger than the
+   * canvas. No pan is remembered per slide.
+   */
+  showPage() {
+    if (this.isFitted()) return this.fit(this.fitMode)
+    const { width: vw, height: vh } = this.viewportSize
+    if (!vw || !vh) return
+    const place = (view: number, size: number) =>
+      size * this.zoom <= view - FIT_MARGIN * 2 ? (view - size * this.zoom) / 2 : FIT_MARGIN
+    this.pan = {
+      x: place(vw, this.doc.width),
+      y: place(vh, pageHeight(this.doc, this.page)),
+    }
+  }
+
+  /** a fit asked for while the canvas had no size, done when it gets one */
+  #pendingFit: FitMode | null = null
+
   /** the kind of the last fit, which a canvas that is still fitted keeps as it resizes */
   get fitMode(): FitMode {
-    return this.#fitted?.mode ?? 'auto'
+    return this.#pendingFit ?? this.#fitted?.mode ?? 'auto'
   }
 
   /** whether the canvas still shows the last fit: nothing has zoomed, scrolled or panned it */
   isFitted(): boolean {
+    if (this.#pendingFit) return true
     const f = this.#fitted
     const near = (a: number, b: number) => Math.abs(a - b) < 0.5
     return !!f && f.zoom === this.zoom && near(f.x, this.pan.x) && near(f.y, this.pan.y)

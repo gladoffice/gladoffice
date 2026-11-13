@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { editor, findElement } from './editorStore.svelte'
+import { editor, findElement, FIT_TIGHT_MARGIN } from './editorStore.svelte'
 import { createDocument, createShape, createText } from '../utils/factory'
 import type { GroupElement, ShapeElement, TextElement } from '../types'
 import { styleText } from '../components/toolbar/textStyle'
@@ -47,6 +47,90 @@ describe('fit', () => {
     expect(store().isFitted()).toBe(false)
   })
 
+  it('a fit asked before the canvas has a size waits for it', () => {
+    // a restored tab mounts hidden: the canvas measures 0 × 0
+    store().viewportSize = { width: 0, height: 0 }
+    store().fit('width')
+    expect(store().isFitted()).toBe(true)
+    expect(store().fitMode).toBe('width')
+    // the canvas shows: the resize fits with the pending kind of fit
+    store().viewportSize = { width: 1112, height: 600 }
+    if (store().isFitted()) store().fit(store().fitMode)
+    expect(store().zoom).toBeCloseTo(1)
+    expect(store().pan).toEqual({ x: 56, y: 56 })
+    expect(store().isFitted()).toBe(true)
+    // a zoom before the canvas has a size drops the pending fit
+    store().viewportSize = { width: 0, height: 0 }
+    store().fit()
+    store().zoomTo(2)
+    expect(store().isFitted()).toBe(false)
+  })
+
+  it('slides fit width & height; a design keeps the fit it comes up with', () => {
+    // a long slide in a wide, short canvas: Slides show all of it
+    const deck = createDocument({ width: 1000, height: 3000 })
+    deck.kind = 'deck'
+    store().loadDoc(deck)
+    store().viewportSize = { width: 1112, height: 600 }
+    store().fit()
+    expect(store().zoom).toBeCloseTo((600 - 2 * 19) / 3000)
+    expect(store().fitMode).toBe('page')
+    expect(store().pan.x).toBeCloseTo((1112 - 1000 * store().zoom) / 2)
+    expect(store().pan.y).toBeCloseTo(19)
+    // the same page as a design fits its width, from the top
+    store().loadDoc(createDocument({ width: 1000, height: 3000 }))
+    store().fit()
+    expect(store().zoom).toBeCloseTo(1)
+    expect(store().fitMode).toBe('auto')
+  })
+
+  it('fit width & height keeps a third of the margin along the limiting axis', () => {
+    // a wide canvas: the slide's height limits, so the top and bottom margin is tight
+    store().loadDoc(createDocument({ width: 1600, height: 900 }))
+    store().viewportSize = { width: 2000, height: 700 }
+    store().fit('page')
+    expect(FIT_TIGHT_MARGIN).toBe(19)
+    expect(store().pan.y).toBeCloseTo(19)
+    expect(store().pan.x).toBeGreaterThan(56)
+    // a tall canvas: the width limits, so the left and right margin is tight
+    store().viewportSize = { width: 700, height: 2000 }
+    store().fit('page')
+    expect(store().pan.x).toBeCloseTo(19)
+    expect(store().pan.y).toBeGreaterThan(56)
+    // a canvas of nearly the page's shape: the full margin across binds first
+    store().viewportSize = { width: 1712, height: 1000 }
+    store().fit('page')
+    expect(store().zoom).toBeCloseTo(1)
+    expect(store().pan).toEqual({ x: 56, y: 50 })
+  })
+
+  it('another slide keeps the deck zoom: a fit stays a fit, else centred or from the top left', () => {
+    const deck = createDocument({ width: 1600, height: 900 })
+    deck.kind = 'deck'
+    store().loadDoc(deck)
+    store().addPage()
+    store().viewportSize = { width: 1200, height: 800 }
+    store().fit()
+    const fitted = store().zoom
+    store().setPageIndex(0)
+    store().showPage()
+    expect(store().zoom).toBe(fitted)
+    expect(store().isFitted()).toBe(true)
+    // zoomed out and panned: the zoom stays, the next slide is centred (no pan memory)
+    store().zoomTo(0.4)
+    store().pan = { x: 3, y: 4 }
+    store().setPageIndex(1)
+    store().showPage()
+    expect(store().zoom).toBe(0.4)
+    expect(store().pan).toEqual({ x: (1200 - 640) / 2, y: (800 - 360) / 2 })
+    // zoomed in past the canvas: the next slide shows from its top left
+    store().zoomTo(2)
+    store().setPageIndex(0)
+    store().showPage()
+    expect(store().zoom).toBe(2)
+    expect(store().pan).toEqual({ x: 56, y: 56 })
+  })
+
   it('fit width fills the canvas width from the top of the page', () => {
     store().loadDoc(createDocument({ width: 1000, height: 3000 }))
     store().viewportSize = { width: 1112, height: 600 }
@@ -68,15 +152,16 @@ describe('fit', () => {
     store().loadDoc(createDocument({ width: 1000, height: 800 }))
     store().viewportSize = { width: 1712, height: 1112 }
     store().fit('page')
-    // the height binds: 1112 - 112 = 1000 for 800 px
-    expect(store().zoom).toBeCloseTo(1.25)
-    expect(store().pan).toEqual({ x: (1712 - 1250) / 2, y: 56 })
+    // the height binds and keeps the tight margin: 1112 - 2 × 19 = 1074 for 800 px
+    expect(store().zoom).toBeCloseTo(1074 / 800)
+    expect(store().pan.x).toBeCloseTo((1712 - 1000 * store().zoom) / 2)
+    expect(store().pan.y).toBeCloseTo(19)
     expect(store().isFitted()).toBe(true)
     // a long page: Fit width & height shows all of it; the fit a page comes up with fits
     // its width
     store().loadDoc(createDocument({ width: 1000, height: 4000 }))
     store().fit('page')
-    expect(store().zoom).toBeCloseTo(1000 / 4000)
+    expect(store().zoom).toBeCloseTo(1074 / 4000)
     store().fit()
     expect(store().zoom).toBeCloseTo(1.6)
     // the slider and the percentage zoom to a value, clamped to the editor's range
