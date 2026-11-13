@@ -372,4 +372,5 @@ export default {
   discardTitle: 'Wijzigingen verwerpen?',
   discardChanges: 'Wijzigingen verwerpen',
   keepEditing: 'Doorgaan met bewerken',
+  patchingShare: 'Opvullen… {percent}',
 } satisfies Record<keyof typeof en, string>

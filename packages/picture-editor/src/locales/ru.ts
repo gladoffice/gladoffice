@@ -371,4 +371,5 @@ export default {
   discardTitle: 'Отменить изменения?',
   discardChanges: 'Отменить изменения',
   keepEditing: 'Продолжить редактирование',
+  patchingShare: 'Заполнение… {percent}',
 } satisfies Record<keyof typeof en, string>

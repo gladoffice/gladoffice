@@ -367,4 +367,5 @@ export default {
   discardTitle: 'לבטל את השינויים?',
   discardChanges: 'ביטול השינויים',
   keepEditing: 'המשך עריכה',
+  patchingShare: 'ממלא… {percent}',
 } satisfies Record<keyof typeof en, string>

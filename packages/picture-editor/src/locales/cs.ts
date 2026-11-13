@@ -368,4 +368,5 @@ export default {
   discardTitle: 'Zahodit změny?',
   discardChanges: 'Zahodit změny',
   keepEditing: 'Pokračovat v úpravách',
+  patchingShare: 'Vyplňování… {percent}',
 } satisfies Record<keyof typeof en, string>

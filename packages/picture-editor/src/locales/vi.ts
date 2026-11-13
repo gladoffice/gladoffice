@@ -367,4 +367,5 @@ export default {
   discardTitle: 'Bỏ thay đổi?',
   discardChanges: 'Bỏ thay đổi',
   keepEditing: 'Tiếp tục chỉnh sửa',
+  patchingShare: 'Đang lấp đầy… {percent}',
 } satisfies Record<keyof typeof en, string>

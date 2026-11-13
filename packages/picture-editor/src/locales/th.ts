@@ -367,4 +367,5 @@ export default {
   discardTitle: 'ละทิ้งการเปลี่ยนแปลงหรือไม่?',
   discardChanges: 'ละทิ้งการเปลี่ยนแปลง',
   keepEditing: 'แก้ไขต่อ',
+  patchingShare: 'กำลังเติม… {percent}',
 } satisfies Record<keyof typeof en, string>

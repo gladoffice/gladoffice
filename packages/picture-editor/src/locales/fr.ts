@@ -371,4 +371,5 @@ export default {
   discardTitle: 'Ignorer vos modifications ?',
   discardChanges: 'Ignorer les modifications',
   keepEditing: 'Continuer à modifier',
+  patchingShare: 'Remplissage… {percent}',
 } satisfies Record<keyof typeof en, string>

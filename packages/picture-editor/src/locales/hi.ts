@@ -370,4 +370,5 @@ export default {
   discardTitle: 'अपने बदलाव छोड़ें?',
   discardChanges: 'बदलाव छोड़ें',
   keepEditing: 'संपादन जारी रखें',
+  patchingShare: 'भरा जा रहा है… {percent}',
 } satisfies Record<keyof typeof en, string>

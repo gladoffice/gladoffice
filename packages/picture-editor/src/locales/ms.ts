@@ -369,4 +369,5 @@ export default {
   discardTitle: 'Buang perubahan anda?',
   discardChanges: 'Buang perubahan',
   keepEditing: 'Teruskan menyunting',
+  patchingShare: 'Mengisi… {percent}',
 } satisfies Record<keyof typeof en, string>

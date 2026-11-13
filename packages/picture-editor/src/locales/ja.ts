@@ -368,4 +368,5 @@ export default {
   discardTitle: '変更を破棄しますか？',
   discardChanges: '変更を破棄',
   keepEditing: '編集を続ける',
+  patchingShare: '補完中… {percent}',
 } satisfies Record<keyof typeof en, string>

@@ -368,4 +368,5 @@ export default {
   discardTitle: 'هل تريد تجاهل التغييرات؟',
   discardChanges: 'تجاهل التغييرات',
   keepEditing: 'متابعة التحرير',
+  patchingShare: 'جارٍ الملء… {percent}',
 } satisfies Record<keyof typeof en, string>

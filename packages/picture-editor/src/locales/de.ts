@@ -373,4 +373,5 @@ export default {
   discardTitle: 'Änderungen verwerfen?',
   discardChanges: 'Änderungen verwerfen',
   keepEditing: 'Weiter bearbeiten',
+  patchingShare: 'Wird gefüllt… {percent}',
 } satisfies Record<keyof typeof en, string>

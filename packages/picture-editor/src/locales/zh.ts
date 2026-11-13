@@ -367,4 +367,5 @@ export default {
   discardTitle: '放弃更改吗？',
   discardChanges: '放弃更改',
   keepEditing: '继续编辑',
+  patchingShare: '正在填充… {percent}',
 } satisfies Record<keyof typeof en, string>

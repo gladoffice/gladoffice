@@ -368,4 +368,5 @@ export default {
   discardTitle: '변경 내용을 버릴까요?',
   discardChanges: '변경 내용 버리기',
   keepEditing: '계속 편집',
+  patchingShare: '채우는 중… {percent}',
 } satisfies Record<keyof typeof en, string>
