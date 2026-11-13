@@ -75,6 +75,9 @@ export default {
   aiEdited: 'Audio disunting (operasi: {count})',
   aiEditRejected: 'Suntingan audio ditolak',
   saving: 'Menyimpan…',
+  applyingEffect: 'Menggunakan kesan {effect}…',
+  decoding: 'Menyahkod…',
+  openCancelled: 'Pembukaan {name} dibatalkan.',
   transport: 'Main balik',
   microphoneBlocked:
     'Pelayar telah menyekat mikrofon. Benarkan mikrofon untuk laman web ini dalam bar alamat, kemudian tekan Rakam sekali lagi.',

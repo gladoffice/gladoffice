@@ -7,6 +7,7 @@ import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { AudioDoc, mix } from '@gladoffice/audio-core'
 import AudioEditor from './AudioEditor.svelte'
+import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
 import { decodeAudio, decodeFailure } from './decode'
@@ -20,7 +21,6 @@ import {
   type FormatId,
 } from './formats'
 import { stringsFor, text, uiLang } from './i18n'
-import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 
 function pickFile(): Promise<File | null> {
@@ -36,6 +36,18 @@ function pickFile(): Promise<File | null> {
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
 
+/**
+ * "Decoding…" with Cancel while an opening file decodes, before the editor mounts
+ * (docs/spec/audio.md, Long actions › Opening). The live region is in the page before its
+ * message.
+ */
+function showOpening(container: HTMLElement, label: string, cancel: string, onCancel: () => void) {
+  const props = $state({ label: '', cancel, onCancel })
+  const view = mount(Opening, { target: container, props })
+  props.label = label
+  return () => void unmount(view)
+}
+
 export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
@@ -47,13 +59,41 @@ export async function mountEditor(
   let bits: 16 | 24 = 16
   let codec: string | undefined
   if (original) {
+    const file = original
+    const abort = new AbortController()
+    let closeOpening: (() => void) | undefined
     let decoded
     try {
-      decoded = await decodeAudio(original.bytes)
+      decoded = await decodeAudio(file.bytes, {
+        signal: abort.signal,
+        // the browser's decoder is about to start: its step and Cancel, in front of the
+        // shell's loading screen
+        decoding: async () => {
+          closeOpening = showOpening(
+            container,
+            text(strings, lang, 'decoding'),
+            text(strings, lang, 'cancel'),
+            () => abort.abort(),
+          )
+          context.onOpeningProgress?.(true)
+          await nextPaint()
+        },
+      })
     } catch (error) {
-      throw new Error(text(strings, lang, decodeFailure(original.bytes), { name: original.name }), {
+      // the tab's failure panel says so, with Try again (shell.md, Opening)
+      if (abort.signal.aborted)
+        throw new DOMException(
+          text(strings, lang, 'openCancelled', { name: file.name }),
+          'AbortError',
+        )
+      throw new Error(text(strings, lang, decodeFailure(file.bytes), { name: file.name }), {
         cause: error,
       })
+    } finally {
+      if (closeOpening) {
+        closeOpening()
+        context.onOpeningProgress?.(false)
+      }
     }
     bits = decoded.bits
     codec = decoded.codec
@@ -121,28 +161,14 @@ export async function mountEditor(
 
   /**
    * The mix encoded for a save, with "Saving…" and the share encoded in the toolbar and a
-   * Cancel that rejects with an AbortError (docs/spec/audio.md, Save).
+   * Cancel that rejects with an AbortError (docs/spec/audio.md, Long actions). "Saving…"
+   * paints before the mix and the encoder hold the page.
    */
-  async function encodeForSave(id: FormatId): Promise<Uint8Array> {
-    const abort = new AbortController()
-    controller.saving = {}
-    controller.cancelSave = () => abort.abort()
-    try {
-      // "Saving…" paints before the mix and the encoder hold the page
-      await nextPaint()
-      abort.signal.throwIfAborted()
-      const progress = wholePercents((share) => {
-        if (controller.saving) controller.saving = { progress: share }
-      })
-      return await untilAborted(
-        encode(id, mix(doc), doc.sampleRate, { signal: abort.signal, progress }),
-        abort.signal,
-      )
-    } finally {
-      controller.saving = null
-      controller.cancelSave = null
-    }
-  }
+  const encodeForSave = (id: FormatId): Promise<Uint8Array> =>
+    controller.runTask(
+      () => controller.t('saving'),
+      (signal, progress) => encode(id, mix(doc), doc.sampleRate, { signal, progress }),
+    )
 
   /** the mix in a Save As format, for the agent's export (written nowhere) */
   async function exportAs(id: string): Promise<OfficeFile> {
@@ -211,7 +237,8 @@ export async function mountEditor(
       format =
         type(savingFormat) === file.mimeType
           ? savingFormat
-          : ((formats.find((f) => f.mimeType === file.mimeType)?.id as FormatId | undefined) ?? format)
+          : ((formats.find((f) => f.mimeType === file.mimeType)?.id as FormatId | undefined) ??
+            format)
       converted = false
       foreign = undefined
       doc.markSaved()

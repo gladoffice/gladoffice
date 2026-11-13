@@ -14,6 +14,7 @@ import {
   sniffRate,
   type Channels,
 } from '@gladoffice/audio-core'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 
 interface Decoded {
   channels: Channels
@@ -54,7 +55,15 @@ export function decodeFailure(bytes: Uint8Array): 'cannotDecode' | 'damaged' {
   return sniffCodec(bytes) ? 'cannotDecode' : 'damaged'
 }
 
-export async function decodeAudio(bytes: Uint8Array): Promise<Decoded> {
+/**
+ * The file's samples. The browser's decoder cannot be stopped: an aborted `signal` drops
+ * its answer (docs/spec/audio.md, Long actions). `decoding` runs just before that decoder
+ * starts, to show the step; a WAV our reader takes never calls it.
+ */
+export async function decodeAudio(
+  bytes: Uint8Array,
+  { signal, decoding }: { signal?: AbortSignal; decoding?: () => Promise<void> } = {},
+): Promise<Decoded> {
   if (isWav(bytes)) {
     try {
       const wav = readWav(bytes)
@@ -63,9 +72,11 @@ export async function decodeAudio(bytes: Uint8Array): Promise<Decoded> {
       // an encoding our reader does not know (ADPCM, µ-law): the browser may
     }
   }
+  await decoding?.()
+  signal?.throwIfAborted()
   const sampleRate = sniffRate(bytes) ?? 48000
   const context = new OfflineAudioContext({ numberOfChannels: 1, length: 1, sampleRate })
-  const buffer = await context.decodeAudioData(bytes.slice().buffer)
+  const buffer = await untilAborted(context.decodeAudioData(bytes.slice().buffer), signal)
   let channels = Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c))
   // an MP3 decoder that keeps the encoder's delay and padding (WebKit's) gives every frame:
   // cut to the sound the LAME tag names, as Chromium's and Firefox's decoders do

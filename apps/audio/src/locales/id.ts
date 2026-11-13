@@ -75,6 +75,9 @@ export default {
   aiEdited: 'Audio diedit (operasi: {count})',
   aiEditRejected: 'Pengeditan audio ditolak',
   saving: 'Menyimpan…',
+  applyingEffect: 'Menerapkan {effect}…',
+  decoding: 'Mendekode…',
+  openCancelled: 'Pembukaan {name} dibatalkan.',
   transport: 'Pemutaran',
   microphoneBlocked:
     'Browser memblokir mikrofon. Izinkan mikrofon untuk situs ini di bilah alamat, lalu tekan Rekam lagi.',

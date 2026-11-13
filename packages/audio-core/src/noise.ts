@@ -18,7 +18,12 @@ const WINDOW = Float64Array.from(
 const GAIN = 1 / 1.5
 
 /** each frame's spectrum, handed to `fn` to change in place, then overlap-added */
-function stft(x: Float32Array, fn: (re: Float64Array, im: Float64Array) => void): Float32Array {
+function stft(
+  x: Float32Array,
+  fn: (re: Float64Array, im: Float64Array) => void,
+  /** hears the share of the frames done */
+  done?: (share: number) => void,
+): Float32Array {
   const out = new Float64Array(x.length + 2 * SIZE)
   const re = new Float64Array(SIZE)
   const im = new Float64Array(SIZE)
@@ -32,6 +37,7 @@ function stft(x: Float32Array, fn: (re: Float64Array, im: Float64Array) => void)
     fn(re, im)
     fft(re, im, true)
     for (let i = 0; i < SIZE; i++) out[start + SIZE + i]! += re[i]! * WINDOW[i]! * GAIN
+    done?.(Math.min(1, (start + SIZE + HOP) / (x.length + SIZE)))
   }
   return Float32Array.from(out.subarray(SIZE, SIZE + x.length))
 }
@@ -55,22 +61,30 @@ function profileOf(x: Float32Array): Float64Array {
   return mean
 }
 
+/** `progress` hears the share done, 0–1, frame by frame */
 export function reduceNoise(
   channels: Channels,
   _rate: number,
   profile: Channels,
   reduction = 24,
+  progress?: (share: number) => void,
 ): Channels {
   const floor = 10 ** (-reduction / 20)
-  return channels.map((x, c) => {
+  const out = channels.map((x, c) => {
     const noise = profileOf(profile[Math.min(c, profile.length - 1)]!)
-    return stft(x, (re, im) => {
-      for (let i = 0; i < SIZE; i++) {
-        const magnitude = Math.hypot(re[i]!, im[i]!)
-        const g = magnitude ? Math.max(floor, 1 - (OVER * noise[i]!) / magnitude) : floor
-        re[i]! *= g
-        im[i]! *= g
-      }
-    })
+    return stft(
+      x,
+      (re, im) => {
+        for (let i = 0; i < SIZE; i++) {
+          const magnitude = Math.hypot(re[i]!, im[i]!)
+          const g = magnitude ? Math.max(floor, 1 - (OVER * noise[i]!) / magnitude) : floor
+          re[i]! *= g
+          im[i]! *= g
+        }
+      },
+      progress && ((share) => progress((c + share) / channels.length)),
+    )
   })
+  progress?.(1)
+  return out
 }

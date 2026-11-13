@@ -75,6 +75,9 @@ export default {
   aiEdited: 'Edytowano dźwięk (operacji: {count})',
   aiEditRejected: 'Odrzucono edycję dźwięku',
   saving: 'Zapisywanie…',
+  applyingEffect: 'Stosowanie efektu {effect}…',
+  decoding: 'Dekodowanie…',
+  openCancelled: 'Otwieranie pliku {name} zostało anulowane.',
   transport: 'Odtwarzanie',
   microphoneBlocked:
     'Przeglądarka zablokowała mikrofon. Zezwól na niego dla tej witryny na pasku adresu, a następnie ponownie naciśnij Nagrywaj.',
