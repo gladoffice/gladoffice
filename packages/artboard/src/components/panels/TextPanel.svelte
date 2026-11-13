@@ -5,7 +5,7 @@
   import { t } from '../../i18n'
   import { createText } from '../../utils/factory'
   import { ensurePreviewFont } from '@gladoffice/fonts'
-  import { designScale, insertElements, textSize, visibleCenter } from '../actions'
+  import { designScale, insertElements, textBoxWidth, textSize, visibleCenter } from '../actions'
   import { dragPayload } from './dragData'
   import { slideNumberBox } from '../../footer/footer'
   import { isVideo } from '../../video/model'
@@ -69,7 +69,7 @@
   const presetProps = (preset: TextPreset) => {
     const { doc } = editor
     const fontSize = textSize(preset.fontSize, preset.videoSize)
-    const width = Math.round(Math.min(600 * designScale(), doc.width * 0.7))
+    const width = textBoxWidth(600)
     const height = Math.round(fontSize * 1.25)
     return {
       text: t(preset.text),
@@ -84,7 +84,7 @@
 
   const addCombo = (combo: FontCombo) => {
     const k = designScale()
-    const width = Math.round(Math.min(600 * k, editor.doc.width * 0.7))
+    const width = textBoxWidth(600)
     const headingSize = textSize(48, 192)
     const bodySize = textSize(20, 96)
     const headingH = Math.round(headingSize * 1.15)

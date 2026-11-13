@@ -36,7 +36,7 @@ const keyOn = (target: Element, key: string, init: KeyboardEventInit = {}) => {
 }
 
 describe('quick insert', () => {
-  it('T makes text at 5 % of the short side in a video, and as before in a design', () => {
+  it('T makes 96 px text at a 1080 px short side in a video, and as before in a design', () => {
     const sizes: number[] = []
     for (const [kind, width, height] of [
       ['video', 1920, 1080],

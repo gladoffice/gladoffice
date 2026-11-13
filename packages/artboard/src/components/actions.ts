@@ -34,6 +34,16 @@ export function textSize(design: number, video: number): number {
   return Math.round((isVideo(editor.doc) ? video : design) * designScale())
 }
 
+/**
+ * A new text box's width: `design` px on a 1080 px page, never past 0.7 of the page; in a
+ * video 0.8 of the frame, so its larger text keeps whole words (docs/spec/video.md, 1, Text sizes).
+ */
+export function textBoxWidth(design: number): number {
+  const { doc } = editor
+  if (isVideo(doc)) return Math.round(doc.width * 0.8)
+  return Math.round(Math.min(design * designScale(), doc.width * 0.7))
+}
+
 /** A new shape's side: a third of a 1080 px page's height, never past the page. */
 export function shapeSize(): number {
   const { doc } = editor
