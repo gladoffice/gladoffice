@@ -543,6 +543,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'האקורד כבר מכיל את התו הזה.',
   loopBand: 'לולאה: תיבות {from} עד {to}',
-  copyErrorDetails: 'העתקת פרטי השגיאה',
+  copyErrorDetails: 'דיווח ב-GitHub',
   partTooLarge: 'אחד מחלקיו גדול מ-{limit} MB',
 } satisfies MusicStrings

@@ -115,31 +115,6 @@
         "packages/docs-core/src/i18n/app/en.ts appExportHtmlSingle, appExportHtmlFolder",
         "apps/docs/src/renderer/html-export.ts htmlExportFiles"
       ]
-    },
-    {
-      "q": "Does the HTML file load anything from the internet?",
-      "a": "No. Images and fonts are in the file or in its folder, so the page works offline.",
-      "src": [
-        "apps/docs/src/renderer/html-export.ts htmlExportFiles",
-        "apps/docs/src/renderer/file-actions.ts exportHtml"
-      ]
-    },
-    {
-      "q": "Why are my headers and footers missing?",
-      "a": "A web page has no printed pages, so the export leaves page headers, footers and page breaks out.",
-      "src": [
-        "apps/docs/src/renderer/html-export.ts SKIP_CLASSES"
-      ]
-    },
-    {
-      "q": "Can I turn the HTML back into a Word document?",
-      "a": "Yes; see [HTML to DOCX](convert/html-to-docx). The page then becomes a new document, not the original file.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › HTML to Word"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

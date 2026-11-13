@@ -83,13 +83,6 @@
   ],
   "faq": [
     {
-      "q": "How do I open a .log file?",
-      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text as text.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
-    },
-    {
       "q": "How do I find all errors in a log?",
       "a": "Open Find, type `ERROR`, and turn on Match case if the log writes levels in capitals. With Regular expression on, a pattern such as `ERROR|WARN` finds both.",
       "src": [
@@ -111,9 +104,6 @@
         "docs/spec/shell.md › Saving lets plain text take another extension",
         "apps/code/src/preview.ts previewKindFor table"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

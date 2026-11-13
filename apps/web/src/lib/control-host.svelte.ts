@@ -13,6 +13,7 @@ import {
   type WorkspaceControl,
   type WorkspaceControlHost,
 } from '../control'
+import { newDocumentTitle } from '../doc-name'
 import { homeCategories } from '../file-kind'
 import { routeFile } from '../route-file'
 import { libraryPieceFile } from './music-library.svelte'
@@ -29,6 +30,7 @@ import {
   openFile,
   recent,
   refreshRecent,
+  renameTab,
   saveTab,
   workspace,
   type Tab,
@@ -96,7 +98,18 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       await closeTab(tabOf(tabId), { discard })
       return !findTab(tabId)
     },
-    async create({ kind, template, width, height, activate }) {
+    async create({ kind, template, width, height, name, activate }) {
+      const title = name === undefined ? undefined : newDocumentTitle(kind, name)
+      if (name !== undefined && title === undefined)
+        throw new ControlError(
+          'invalid',
+          `Another editor opens ${name}; give the extension of a file this kind opens, or none.`,
+        )
+      // named as a rename of the tab names it (docs/spec/shell.md, Header › Tabs › Names)
+      const named = async (tab: Tab) => {
+        if (title !== undefined) await renameTab(tab, title)
+        return tab.id
+      }
       if (template !== undefined) {
         const { templateLibrary } = await import('@gladoffice/templates')
         if (!templateLibrary.index.some((meta) => meta.id === template))
@@ -104,7 +117,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
             'invalid',
             'There is no template with this id; see templates_search.',
           )
-        return createTab('design', undefined, undefined, activate, template).id
+        return named(createTab('design', undefined, undefined, activate, template))
       }
       const category = homeCategories.find((entry) => entry.id === kind)!
       // as Home's cards and design sizes name a new blank (docs/spec/shell.md, Create)
@@ -114,7 +127,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       }
       if (width !== undefined && height !== undefined)
         blank = { ...blank, width, height, name: t(`untitled_${category.id}`) }
-      return createTab(category.kind, undefined, undefined, activate, undefined, blank).id
+      return named(createTab(category.kind, undefined, undefined, activate, undefined, blank))
     },
     async open(recentId, show) {
       const file = await platform.files.get(recentId)

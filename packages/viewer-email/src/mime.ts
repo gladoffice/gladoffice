@@ -33,7 +33,7 @@ export function parseEml(bytes: Uint8Array): Message {
   }
   const sent = message.date ? new Date(message.date) : undefined
   if (sent && !Number.isNaN(sent.getTime())) message.sent = sent
-  walk(root, message)
+  walk(root, message, 0)
   return message
 }
 
@@ -201,12 +201,17 @@ const EXTENSIONS: Record<string, string> = {
   'application/pdf': 'pdf',
 }
 
-function walk(part: Part, message: Message): void {
+/** multiparts nested deeper are left out: real mail nests a few levels, and each level
+ * scans its whole body again (a crafted message nested 20,000 deep took minutes) */
+const MAX_DEPTH = 32
+
+function walk(part: Part, message: Message, depth: number): void {
   const type = parseParams(part.headers.get('content-type') ?? 'text/plain')
   const disposition = parseParams(part.headers.get('content-disposition') ?? '')
   if (type.value.startsWith('multipart/')) {
     const boundary = type.params.get('boundary')
-    if (boundary) for (const child of children(part, boundary)) walk(child, message)
+    if (boundary && depth < MAX_DEPTH)
+      for (const child of children(part, boundary)) walk(child, message, depth + 1)
     return
   }
   const name = disposition.params.get('filename') ?? type.params.get('name')

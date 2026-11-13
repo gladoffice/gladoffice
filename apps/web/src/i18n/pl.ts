@@ -125,7 +125,7 @@ export default {
   saveFormatNoticeLossySound: 'W tym formacie traci się część jakości dźwięku.',
   saveFormatNoticeLossyVideo: 'W tym formacie traci się część jakości obrazu i dźwięku.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Zachowane są tylko kształty. Materiały, światła, kamery, suwaki i animacja zostaną utracone.',
   saveFormat_docx: 'Dokument programu Word (.docx)',
   saveFormat_docm: 'Dokument programu Word z obsługą makr (.docm)',
   saveFormat_dotx: 'Szablon programu Word (.dotx)',
@@ -191,14 +191,15 @@ export default {
   editorLoadFailed:
     'Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie. Edytor musi zostać raz wczytany online, zanim będzie można go otworzyć offline.',
   couldNotOpenTitle: 'Nie można otworzyć: {name}',
+  browserCannotOpenTitle: 'Ta przeglądarka nie może otworzyć: {name}',
   tryAgain: 'Spróbuj ponownie',
-  copyErrorDetails: 'Kopiuj szczegóły błędu',
+  copyErrorDetails: 'Zgłoś na GitHub',
   errorReportWhere: 'Wyślij skopiowane szczegóły do',
   githubIssues: 'Zgłoszenia GitHub',
   errorDetailsCopied:
-    'Skopiowano szczegóły błędu. Wklej je do nowego zgłoszenia GitHub lub e-maila na adres {email}.',
+    'W nowej karcie otworzyło się zgłoszenie GitHub ze szczegółami błędu: opisz wykonane czynności i wyślij je. Szczegóły skopiowano też na potrzeby e-maila na adres {email}.',
   errorDetailsCopyFailed:
-    'Nie udało się skopiować szczegółów błędu. Zgłoś problem na GitHub lub pod adresem {email}.',
+    'W nowej karcie otworzyło się zgłoszenie GitHub ze szczegółami błędu: opisz wykonane czynności i wyślij je. Nie udało się skopiować szczegółów na potrzeby e-maila na adres {email}.',
   openIssues: 'Otwórz zgłoszenia GitHub',
   crashTitle: 'Ta część GladOffice przestała działać',
   crashBody:
@@ -211,6 +212,8 @@ export default {
     'Lokalne odzyskiwanie „{name}” nie powiodło się: {error}. Zapisz kopię, aby zachować swoją pracę.',
   downloadStartedFor:
     'Rozpoczęto pobieranie „{name}”. Sprawdź pobrane pliki w przeglądarce, aby zachować plik.',
+  pickerFailedDownload:
+    'Okno zapisu w przeglądarce nie otworzyło się, więc plik „{name}” jest pobierany zamiast tego. Sprawdź pobrane pliki w przeglądarce.',
   savedName: 'Zapisano „{name}”.',
   downloadedButNoRecovery:
     'Pobieranie rozpoczęło się, ale nie udało się zaktualizować kopii odzyskiwania w przeglądarce: {error}',

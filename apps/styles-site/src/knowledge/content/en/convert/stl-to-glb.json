@@ -105,23 +105,14 @@
       ]
     }
   ],
+  "related": [
+    "convert/glb-to-stl",
+    "convert/obj-to-glb",
+    "convert/stl-to-obj",
+    "formats/stl",
+    "formats/glb"
+  ],
   "faq": [
-    {
-      "q": "Why is my GLB so huge in the AR viewer?",
-      "a": "STL numbers are usually millimetres and glTF counts in metres. The app keeps the numbers, so the model is 1,000 times too large. Scale it by 0.001 where you use it.",
-      "src": [
-        "packages/viewer-model/src/save.ts saveModel (no scaling)",
-        "general: glTF 2.0 specification, units in metres"
-      ]
-    },
-    {
-      "q": "Can I add colours or textures during the conversion?",
-      "a": "No. The 3D Model app does not edit materials. The GLB gets a plain grey material, or the vertex colours a binary STL already has.",
-      "src": [
-        "packages/viewer-model/src/load.ts plain, vertexColors",
-        "docs/spec/viewers.md › 3D model"
-      ]
-    },
     {
       "q": "Is the GLB smaller than the STL?",
       "a": "Compared with a text STL, yes: GLB stores numbers in binary. Compared with a binary STL, it is somewhat larger, because it stores a normal for each corner of a triangle where STL stores one per triangle.",
@@ -130,27 +121,6 @@
         "node_modules/three/examples/jsm/loaders/STLLoader.js normal per vertex",
         "node_modules/three/examples/jsm/exporters/GLTFExporter.js NORMAL accessor"
       ]
-    },
-    {
-      "q": "Can I convert the GLB back to STL later?",
-      "a": "Yes. Open the GLB and save it as STL. The triangles stay the same. See [GLB to STL](convert/glb-to-stl).",
-      "src": [
-        "packages/viewer-model/src/save.ts STLExporter",
-        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
-  ],
-  "related": [
-    "convert/glb-to-stl",
-    "convert/obj-to-glb",
-    "convert/stl-to-obj",
-    "formats/stl",
-    "formats/glb"
   ]
 }

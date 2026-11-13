@@ -179,6 +179,10 @@ describe('agent catalog parity', () => {
     const md = (design.content as { type: string; text?: string }[]).find((c) => c.type === 'text')
     expect(md?.text).toContain('# Linocut and woodcut — design system')
     expect(md?.text).toContain('--color-primary')
+    const listed = (await client.listTools()).tools.find((t) => t.name === 'style_prompt')!
+    const kinds = (listed.inputSchema as unknown as { properties: { kind: { enum: string[] } } })
+      .properties
+    expect(kinds.kind.enum).toContain('video')
     const missing = await client.callTool({ name: 'style_prompt', arguments: { style: 'missing' } })
     expect(missing.isError).toBe(true)
     expect(JSON.stringify(missing.content)).toContain('GLADOFFICE_STYLEPICK_DATA')

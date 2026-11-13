@@ -1116,10 +1116,13 @@ async function loadImage(
         : Promise.reject(err),
     )
   } else {
+    // without a path context there are no roots to keep to: refused, never read
+    if (!ctx) fail(`a local image needs a path context: ${source}`)
     const expanded = source.startsWith('~/') ? resolve(homedir(), source.slice(2)) : source
-    const path = isAbsolute(expanded) ? expanded : resolve(ctx?.cwd ?? process.cwd(), expanded)
+    const path = isAbsolute(expanded) ? expanded : resolve(ctx!.cwd, expanded)
+    // the roots first: nothing outside them is probed
+    assertAllowed(path, ctx!.env, 'read')
     if (!existsSync(path) || !statSync(path).isFile()) fail(`image not found: ${source}`)
-    if (ctx) assertAllowed(path, ctx.env, 'read')
     if (statSync(path).size > MAX_IMAGE_BYTES) fail(`image larger than 20 MB: ${source}`)
     bytes = new Uint8Array(readFileSync(path))
   }

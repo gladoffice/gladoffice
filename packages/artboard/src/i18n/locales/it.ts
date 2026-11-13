@@ -2562,7 +2562,7 @@ export default {
   'Replaced an image': 'Un’immagine sostituita',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Fai clic sull’immagine nel punto in cui si trova il soggetto, oppure sposta il punto con i tasti freccia e premi Invio',
-  'Copy error details': 'Copia dettagli dell’errore',
+  'Copy error details': 'Segnala su GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Impossibile aprire questo file: una delle sue parti supera {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2648,6 +2648,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Un video contiene al massimo 64 clip audio.',
   'Add scene': 'Aggiungi scena',
+  'Zoom timeline in': 'Ingrandisci timeline',
+  'Zoom timeline out': 'Riduci timeline',
+  'Export cancelled': 'Esportazione annullata',
+  'Show scenes': 'Mostra scene',
+  'Hide scenes': 'Nascondi scene',
+  'Scene {n} / {total}': 'Scena {n} / {total}',
+  'Scene deleted': 'Scena eliminata',
+  'Auto-animate this scene': 'Anima automaticamente questa scena',
+  'Auto-animate all scenes': 'Anima automaticamente tutte le scene',
+  'In this scene': 'In questa scena',
+  'Preview scene': 'Anteprima della scena',
+  'Scene transition': 'Transizione di scena',
+  'Apply to all scenes': 'Applica a tutte le scene',
+  'Current scene': 'Scena corrente',
+  'Resize video': 'Ridimensiona video',
+  'Export video': 'Esporta video',
+  'Duplicate scene': 'Duplica scena',
+  'Delete scene': 'Elimina scena',
+  'Scene {n}': 'Scena {n}',
+  'Your scene is empty': 'La tua scena è vuota',
+  'A video is at most 30 minutes long.': 'Un video dura al massimo 30 minuti.',
   'Add to {lane}': 'Aggiungi a {lane}',
   'An audio clip can be at most 50 MB.': 'Una clip audio può pesare al massimo 50 MB.',
   'Back to start': 'Torna all’inizio',
@@ -2696,7 +2717,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'Sostituire i sottotitoli di questo video con quelli di {name}?',
   'Subtitle file (.srt)': 'File di sottotitoli (.srt)',
-  'Text colour': 'Colore del testo',
   'There is no room for a caption at the playhead.':
     'Non c’è spazio per un sottotitolo all’indicatore di riproduzione.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

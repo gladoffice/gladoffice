@@ -265,4 +265,65 @@ export const PROMPT_ES: PromptStrings = {
     `Diseña ${kind === 'deck' || kind === 'social' || kind === 'card' ? 'una' : 'un'} ${KIND_ES[kind]} con el estilo ${name}.`,
   subject:
     'Redacta cada indicación para imágenes siguiendo esta plantilla y sustituye `{subject}` por una frase sencilla que enumere todos los elementos que deben aparecer, por ejemplo: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No incluyas texto, logotipos ni rostros en las imágenes.',
+  video: {
+    intro: 'Crea un vídeo con el estilo {name}.',
+    motion: 'Animación',
+    rules: 'Vídeo',
+    personalities: {
+      calm: 'Tranquilo: sin prisa y suave; nada rebota. Suavizado: ease-out.',
+      smooth:
+        'Fluido: los elementos se deslizan unos 12 px hasta su posición y se asientan sin sobrepasarla. Suavizado: cubic-bezier(0.22, 1, 0.36, 1), un ease-out marcado.',
+      spring:
+        'Elástico: los elementos crecen desde el 96 % con un ligero rebasamiento y luego se asientan. Suavizado: de muelle.',
+      'stop-motion':
+        'Stop motion: cada movimiento en 4 pasos visibles, como si se rodara fotograma a fotograma; cada elemento se posa con una inclinación aleatoria de hasta 1°.',
+      showcase:
+        'Exhibición: un movimiento distintivo lleva toda la energía; todo lo demás se mantiene sereno. Suavizado: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Títulos y cifras',
+      text: 'Texto y botones',
+      picture: 'Imágenes',
+      other: 'Iconos, gráficos y formas',
+    },
+    entrance: '{part}: {effect}, {ms} ms ({frames} fotogramas)',
+    stagger:
+      'Uno tras otro en el orden de lectura, con {ms} ms ({frames} fotogramas) de separación.',
+    emphasis: 'Énfasis: {effect}, una sola vez, en la cifra clave o en la llamada a la acción.',
+    noEmphasis: 'Énfasis por tamaño y color, no por movimiento.',
+    transition: 'Entre escenas: {effect}, {ms} ms ({frames} fotogramas).',
+    effects: {
+      fade: 'fundido',
+      'fly-up': 'ascenso hasta su sitio desde abajo',
+      'fly-left': 'deslizamiento desde la izquierda',
+      zoom: 'crecimiento desde algo más pequeño',
+      wipe: 'barrido',
+      typewriter: 'escritura letra a letra',
+      pulse: 'un pulso',
+      grow: 'ligero crecimiento y asentamiento',
+      teeter: 'un pequeño balanceo de un lado a otro',
+      spin: 'un giro completo',
+    },
+    transitions: {
+      fade: 'fundido cruzado',
+      dissolve: 'disolvencia',
+      push: 'la escena nueva empuja a la anterior',
+      wipe: 'barrido',
+      zoom: 'zoom hacia la escena siguiente',
+      cover: 'la escena nueva se desliza sobre la anterior',
+      uncover: 'la escena anterior se desliza y deja ver la nueva',
+      split: 'apertura en dos desde el centro',
+      morph: 'transformación, con los elementos compartidos moviéndose a su nuevo lugar',
+      circle: 'un círculo que se abre desde el centro',
+    },
+    frame:
+      'Formato: 16:9 (1920 × 1080) o 9:16 (1080 × 1920), 30 fps. Mantén el texto y los rostros dentro de la zona segura, a un 5 % de distancia de cada borde; en 9:16 deja libre además el 15 % superior y el 20 % inferior, donde las aplicaciones colocan sus botones.',
+    scenes:
+      'Una idea por escena, de {min}–{max} s cada una; alterna de una escena a otra las composiciones anteriores.',
+    read: 'Deja cada texto en pantalla el tiempo suficiente para leerlo dos veces: al menos 2 s, más 1 s por cada 15 caracteres (por cada 6 en chino, japonés o coreano).',
+    captions:
+      'Subtítulos: abajo en el centro, dentro de la zona segura, con dos líneas como máximo y a un ritmo nunca superior a 25 caracteres por segundo; sobre una imagen recargada, sobre un fondo oscuro translúcido. Colócalos arriba solo cuando la parte inferior deba quedar libre.',
+    beat: 'Con música, corta al ritmo y haz que las entradas clave coincidan con él; sin música, corta cuando se haya leído el último texto.',
+    loop: 'Un clip de menos de 15 s para un feed social se reproduce en bucle: su último fotograma enlaza con el primero. Un vídeo más largo termina en un fotograma final que se mantiene al menos 2 s.',
+  },
 }

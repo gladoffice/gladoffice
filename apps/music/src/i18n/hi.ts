@@ -545,6 +545,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'कॉर्ड में यह नोट पहले से है।',
   loopBand: 'लूप: बार {from} से {to}',
-  copyErrorDetails: 'त्रुटि का विवरण कॉपी करें',
+  copyErrorDetails: 'GitHub पर रिपोर्ट करें',
   partTooLarge: 'इसका एक हिस्सा {limit} MB से बड़ा है',
 } satisfies MusicStrings

@@ -639,4 +639,10 @@ export default {
   'shortcuts.duplicateDrag': 'Duplikat pilihan dan pindahkan salinannya',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + seret',
   'shortcuts.suspendSnap': 'Pindahkan tanpa snap',
+
+  'agent.edited': 'Gambar diedit ({count} operasi)',
+  'agent.rejected': 'Pengeditan gambar ditolak',
+  'agent.unchanged': 'Tidak ada yang berubah pada gambar',
+  'agent.read': 'Gambar dibaca',
+  'agent.readGuide': 'Panduan dibaca',
 } satisfies Record<EnglishKey, string>

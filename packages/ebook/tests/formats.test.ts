@@ -80,3 +80,22 @@ describe('FBZ', () => {
     expect(new TextDecoder().decode(files['OEBPS/content.opf']!)).toContain('A Short Tale')
   })
 })
+
+describe('zip bombs', () => {
+  it('a CBZ or EPUB whose entries inflate past what they declare is refused before it is read', async () => {
+    // a page of 16 MB of zeros (16 KB packed) whose headers declare 64 bytes
+    const bytes = zipSync({ 'page1.png': PNG, 'page2.png': new Uint8Array(16 * 1024 * 1024) })
+    const view = new DataView(bytes.buffer)
+    for (let at = 0; at + 4 <= bytes.length; at++) {
+      const sig = view.getUint32(at, true)
+      const name = (offset: number) =>
+        new TextDecoder().decode(bytes.subarray(offset, offset + 9)) === 'page2.png'
+      if (sig === 0x04034b50 && name(at + 30)) view.setUint32(at + 22, 64, true)
+      if (sig === 0x02014b50 && name(at + 46)) view.setUint32(at + 24, 64, true)
+    }
+    for (const name of ['bomb.cbz', 'bomb.epub'])
+      await expect(openEbook(officeFile(name, bytes), context(name, bytes))).rejects.toThrow(
+        /could not be read|cannot be read|unreadable/i,
+      )
+  })
+})

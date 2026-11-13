@@ -14,8 +14,9 @@ export const TIMELINE: PaneSize = {
   step: 16,
 }
 
-/** px a second of the video takes: the zoom's range and default */
-const ZOOM_MIN = 8
+/** px a second of the video takes: the zoom's range and default (half a pixel a second
+ *  shows a 30-minute video in 900 px) */
+const ZOOM_MIN = 0.5
 const ZOOM_MAX = 640
 const ZOOM_DEFAULT = 80
 
@@ -39,6 +40,24 @@ function write(key: string, value: string): void {
 
 const clampZoom = (z: number) =>
   Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) : ZOOM_DEFAULT
+
+/** the least the canvas keeps above the timeline, px: a frame still worth editing */
+export const VIDEO_CANVAS_MIN = 240
+
+/** the most the timeline panel (now `panel` px high) may grow above a canvas `canvas` px
+ *  high; no limit before both are measured */
+export const timelineRoom = (canvas: number, panel: number): number =>
+  canvas && panel ? canvas + panel - VIDEO_CANVAS_MIN : Infinity
+
+/** a ruler tick's label: tenths with steps under a second, seconds under a minute, `m:ss`
+ *  from a minute on */
+export function rulerLabel(ms: number, major: number): string {
+  if (ms >= 60_000) {
+    const s = Math.round(ms / 1000)
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  }
+  return major < 1000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms / 1000)}s`
+}
 
 /** `m:ss.d`, the transport bar's clock */
 export function clock(ms: number): string {
@@ -71,7 +90,7 @@ class TimelineState {
 
   setZoom(z: number) {
     this.zoom = clampZoom(z)
-    write(ZOOM_KEY, String(Math.round(this.zoom)))
+    write(ZOOM_KEY, String(Math.round(this.zoom * 10) / 10))
   }
   toggleCollapsed() {
     this.collapsed = !this.collapsed

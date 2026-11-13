@@ -119,23 +119,6 @@
       "src": [
         "packages/artboard/src/mount.ts saveFormats"
       ]
-    },
-    {
-      "q": "Can I play the PPSX in GladOffice?",
-      "a": "Yes. Press Present for the full-screen show, or open the presenter view with your notes.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Slides layout"
-      ]
-    },
-    {
-      "q": "Are the speaker notes kept?",
-      "a": "Yes. The notes are written into the PPTX.",
-      "src": [
-        "docs/spec/editors.md › Presentation › PPTX export"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

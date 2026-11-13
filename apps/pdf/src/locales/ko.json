@@ -245,9 +245,9 @@
       "unsupportedSecurity": "\"{{name}}\"은(는) 지원되지 않는 보안 처리기를 사용합니다.",
       "outOfMemory": "\"{{name}}\" 파일이 너무 커서 사용 가능한 메모리로는 열 수 없습니다. 다른 탭을 닫고 다시 시도하세요.",
       "unexpected": "작업을 완료할 수 없습니다. 다시 시도하세요.",
-      "copyDetails": "오류 세부 정보 복사",
-      "copied": "오류 세부 정보를 복사했습니다.",
-      "copyFailed": "오류 세부 정보를 복사하지 못했습니다.",
+      "copyDetails": "GitHub에 문제 보고",
+      "copied": "오류 세부 정보가 담긴 GitHub 이슈가 새 탭에서 열렸습니다. 세부 정보는 이메일용으로도 복사했습니다.",
+      "copyFailed": "오류 세부 정보가 담긴 GitHub 이슈가 새 탭에서 열렸습니다. 세부 정보를 복사하지 못했습니다.",
       "reportWhere": "복사한 세부 정보를 보낼 곳",
       "githubIssues": "GitHub 이슈"
     },

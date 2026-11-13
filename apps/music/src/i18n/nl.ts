@@ -554,6 +554,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'Het akkoord bevat die noot al.',
   loopBand: 'Herhalen: maten {from} t/m {to}',
-  copyErrorDetails: 'Foutdetails kopiëren',
+  copyErrorDetails: 'Melden op GitHub',
   partTooLarge: 'een onderdeel is groter dan {limit} MB',
 } satisfies MusicStrings

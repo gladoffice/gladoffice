@@ -601,4 +601,10 @@ export default {
   'shortcuts.duplicateDrag': '复制所选内容并移动副本',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd+拖动',
   'shortcuts.suspendSnap': '移动时不吸附',
+
+  'agent.edited': '已编辑绘图（{count}项操作）',
+  'agent.rejected': '绘图编辑被拒绝',
+  'agent.unchanged': '绘图没有任何更改',
+  'agent.read': '已查看绘图',
+  'agent.readGuide': '已阅读指南',
 } satisfies Record<EnglishKey, string>

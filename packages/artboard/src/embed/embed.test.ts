@@ -161,7 +161,8 @@ describe('embeds in files and exports', () => {
     const el = createEmbed(ok(TWEET), { width: 550, height: 600 })
     const html = embedExportHtml(el)
     const frame = new DOMParser().parseFromString(html, 'text/html').querySelector('iframe')!
-    expect(frame.getAttribute('sandbox')).toBe('allow-scripts allow-popups allow-same-origin')
+    // an opaque origin: the snippet never reaches the exported page or its site
+    expect(frame.getAttribute('sandbox')).toBe('allow-scripts allow-popups')
     expect(frame.getAttribute('srcdoc')).toContain(TWEET)
     expect(frame.getAttribute('srcdoc')).toContain('<base target="_blank">')
     expect(frame.hasAttribute('src')).toBe(false)

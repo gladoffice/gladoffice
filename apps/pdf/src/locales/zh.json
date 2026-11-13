@@ -245,9 +245,9 @@
       "unsupportedSecurity": "“{{name}}”使用了不受支持的安全处理程序。",
       "outOfMemory": "“{{name}}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。",
       "unexpected": "无法完成此操作，请重试。",
-      "copyDetails": "复制错误详情",
-      "copied": "错误详情已复制。",
-      "copyFailed": "无法复制错误详情。",
+      "copyDetails": "在GitHub上报告",
+      "copied": "包含错误详情的GitHub问题已在新标签页中打开。详情也已复制，可用于邮件。",
+      "copyFailed": "包含错误详情的GitHub问题已在新标签页中打开。无法复制详情。",
       "reportWhere": "将复制的详情发送至",
       "githubIssues": "GitHub问题"
     },

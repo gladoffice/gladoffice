@@ -103,6 +103,7 @@ export default {
   promptKindSocial: '社交媒体帖子',
   promptKindPicture: '图片',
   promptKindCard: '卡片',
+  promptKindVideo: '视频',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: '下载DESIGN.md',
   promptExamples: '附上示例链接供AI参考',

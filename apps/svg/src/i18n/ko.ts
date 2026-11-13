@@ -632,4 +632,10 @@ export default {
   'shortcuts.duplicateDrag': '선택 항목을 복제하고 복사본을 이동',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + 드래그',
   'shortcuts.suspendSnap': '스냅 없이 이동',
+
+  'agent.edited': '그림을 편집했습니다 (작업 {count}개)',
+  'agent.rejected': '그림 편집이 거부되었습니다',
+  'agent.unchanged': '그림에서 변경된 내용이 없습니다',
+  'agent.read': '그림을 읽었습니다',
+  'agent.readGuide': '가이드를 읽었습니다',
 } satisfies Record<EnglishKey, string>

@@ -92,36 +92,13 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Private by design",
-    "text": "Your library is your business. Books open from your own files and are read on your device; nothing is uploaded and there is no account to link them to. Your reading position, bookmarks and notes are stored in your browser only. The reader never fetches remote images or trackers that a book may point to.",
-    "src": [
-      "docs/spec/viewers.md › Rules",
-      "docs/spec/viewers.md › E-book"
-    ]
-  },
   "faq": [
-    {
-      "q": "Which e-book formats does it open?",
-      "a": "EPUB (versions 2 and 3), MOBI, AZW3 (Kindle KF8), FB2 and CBZ comic archives. It does not open KFX (Amazon's newest Kindle format), CBR or any book protected by DRM.",
-      "src": [
-        "docs/spec/viewers.md › Kinds, E-book"
-      ]
-    },
     {
       "q": "Why will my store-bought book not open?",
       "a": "Most books bought from Kindle, Apple Books, Kobo or Google Play are protected by DRM, which locks them to that store's apps. GladOffice does not open or remove DRM. It tells you the book is protected instead of showing a broken page. DRM-free books (many publishers, Project Gutenberg, Standard Ebooks, your own files) open normally.",
       "src": [
         "packages/ebook/src/locales/en.ts This book is protected (DRM) and cannot be opened",
         "general: DRM on store-bought e-books, the stores' own help pages"
-      ]
-    },
-    {
-      "q": "How do I put a book on my Kindle with a USB cable?",
-      "a": "Open the book, choose **File › Save As › AZW3**, connect the Kindle by cable and copy the file into its `documents` folder. Kindle devices do not read EPUB files copied over a cable, which is why AZW3 is offered. (Amazon's Send to Kindle service accepts EPUB, but that uploads the book to Amazon.)",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "general: Send to Kindle, Amazon's help pages"
       ]
     },
     {
@@ -132,26 +109,12 @@
       ]
     },
     {
-      "q": "Can I edit a book?",
-      "a": "Choose **Edit as a document**. The book is converted to a Word document and opens in the Document app, where you can change anything. From there you can export it as EPUB again.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "packages/ebook/src/locales/en.ts editAsDocument"
-      ]
-    },
-    {
       "q": "Is it safe to open books from unknown sources?",
       "a": "Book chapters are shown in a sandbox where scripts cannot run, and the reader never loads images or other content from the internet that a book points to. Links in a book open only when you click them, in a new tab.",
       "src": [
         "docs/spec/viewers.md › Rules",
         "docs/spec/viewers.md › E-book"
       ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

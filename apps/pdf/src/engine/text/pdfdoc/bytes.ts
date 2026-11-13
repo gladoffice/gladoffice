@@ -119,17 +119,47 @@ async function throughStream(
   return new Uint8Array(buf);
 }
 
+/** Bytes a stream may inflate to, as form content's (security review 2026-11-13). */
+export const INFLATE_LIMIT = 64 * 1024 * 1024;
+
+/** Inflated bytes, read as they arrive; null once they pass `limit` (never held past it). */
+async function inflateCapped(
+  data: Uint8Array,
+  format: CompressionFormat,
+  limit: number,
+): Promise<Uint8Array | null> {
+  const reader = new Blob([data as BlobPart])
+    .stream()
+    .pipeThrough(new DecompressionStream(format))
+    .getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return concatBytes(chunks);
+}
+
 /**
  * Inflate a `/FlateDecode` stream. PDF's Flate is zlib-wrapped, but real
  * files in the wild ship raw deflate often enough that the fallback earns
  * its keep - a single malformed stream must not fail a whole document.
+ * A stream past `INFLATE_LIMIT` inflated is unreadable (null), as a filter
+ * we cannot read is: a 300 KB stream could otherwise take 300 MB.
  */
 export async function inflate(data: Uint8Array): Promise<Uint8Array | null> {
   try {
-    return await throughStream(data, 'deflate', 'inflate');
+    return await inflateCapped(data, 'deflate', INFLATE_LIMIT);
   } catch {
     try {
-      return await throughStream(data, 'deflate-raw', 'inflate');
+      return await inflateCapped(data, 'deflate-raw', INFLATE_LIMIT);
     } catch {
       return null;
     }

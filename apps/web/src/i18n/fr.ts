@@ -130,7 +130,7 @@ export default {
   saveFormatNoticeLossyVideo:
     'Une partie de la qualité de l’image et du son est perdue dans ce format.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Seules les formes sont conservées. Les matériaux, les lumières, les caméras, les curseurs et l’animation sont perdus.',
   saveFormat_docx: 'Document Word (.docx)',
   saveFormat_docm: 'Document Word prenant en charge les macros (.docm)',
   saveFormat_dotx: 'Modèle Word (.dotx)',
@@ -196,14 +196,15 @@ export default {
   editorLoadFailed:
     'L’éditeur n’a pas pu se charger. Vérifiez votre connexion et réessayez. Un éditeur doit avoir été chargé une fois en ligne avant de pouvoir s’ouvrir hors ligne.',
   couldNotOpenTitle: 'Impossible d’ouvrir {name}',
+  browserCannotOpenTitle: 'Ce navigateur ne peut pas ouvrir {name}',
   tryAgain: 'Réessayer',
-  copyErrorDetails: 'Copier les détails de l’erreur',
+  copyErrorDetails: 'Signaler sur GitHub',
   errorReportWhere: 'Envoyer les détails copiés à',
   githubIssues: 'Tickets GitHub',
   errorDetailsCopied:
-    'Détails de l’erreur copiés. Collez-les dans un nouveau ticket GitHub ou un e-mail à {email}.',
+    'Un ticket GitHub contenant les détails de l’erreur s’est ouvert dans un nouvel onglet : décrivez ce que vous avez fait, puis envoyez-le. Les détails ont aussi été copiés, pour un e-mail à {email}.',
   errorDetailsCopyFailed:
-    'Impossible de copier les détails de l’erreur. Signalez le problème sur GitHub ou à {email}.',
+    'Un ticket GitHub contenant les détails de l’erreur s’est ouvert dans un nouvel onglet : décrivez ce que vous avez fait, puis envoyez-le. Les détails n’ont pas pu être copiés pour un e-mail à {email}.',
   openIssues: 'Ouvrir les tickets GitHub',
   crashTitle: 'Cette partie de GladOffice ne répond plus',
   crashBody:
@@ -217,6 +218,8 @@ export default {
     'La récupération locale de « {name} » a échoué : {error}. Enregistrez une copie pour conserver votre travail.',
   downloadStartedFor:
     'Téléchargement de « {name} » lancé. Consultez les téléchargements de votre navigateur pour conserver le fichier.',
+  pickerFailedDownload:
+    'La boîte de dialogue d’enregistrement du navigateur ne s’est pas ouverte, donc « {name} » est téléchargé à la place. Consultez les téléchargements de votre navigateur.',
   savedName: '« {name} » enregistré.',
   downloadedButNoRecovery:
     'Le téléchargement a commencé, mais la copie de récupération du navigateur n’a pas pu être mise à jour : {error}',

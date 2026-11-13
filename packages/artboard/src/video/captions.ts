@@ -63,18 +63,24 @@ const cuesOf = (doc: Pick<ArtboardDocument, 'captions'>): CaptionCue[] => doc.ca
 /**
  * Where a new cue at `at` goes (ms): inside a cue it starts at that cue's end; it lasts `ms`
  * and is cut at the next cue. A refusal when the video holds 2000 cues, `at` is past the
- * 30-minute end, or less than 200 ms is free there.
+ * 30-minute end, or less than 200 ms is free there. `onward` (the timeline's `+`): instead of
+ * that last refusal, the first later gap of at least 200 ms.
  */
 export function cueSlot(
   doc: Pick<ArtboardDocument, 'captions'>,
   at: number,
   ms = CUE_DEFAULT,
+  onward = false,
 ): { start: number; end: number } | CueRefusal {
   const cues = cuesOf(doc)
   if (cues.length >= MAX_CUES) return 'too-many'
   let start = Math.round(Math.max(0, at))
   const inside = cues.find((c) => c.start <= start && start < c.end)
   if (inside) start = inside.end
+  // the cues are sorted and never overlap: walk past each that leaves under 200 ms
+  if (onward)
+    for (const c of cues)
+      if (c.end > start && c.start - start < CUE_MIN) start = Math.max(start, c.end)
   if (start > VIDEO_MAX - CUE_MIN) return 'past-end'
   const next = cues.find((c) => c.start >= start)
   const end = Math.min(start + Math.max(CUE_MIN, ms), next?.start ?? VIDEO_MAX, VIDEO_MAX)

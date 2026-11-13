@@ -128,7 +128,7 @@ export default {
   saveFormatNoticeLossyVideo:
     'In deze indeling gaat een deel van de beeld- en geluidskwaliteit verloren.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Alleen de vormen blijven behouden. Materialen, lichten, camera’s, schuifregelaars en animatie gaan verloren.',
   saveFormat_docx: 'Word-document (.docx)',
   saveFormat_docm: 'Word-document met macro’s (.docm)',
   saveFormat_dotx: 'Word-sjabloon (.dotx)',
@@ -194,14 +194,15 @@ export default {
   editorLoadFailed:
     'De editor kon niet worden geladen. Controleer je verbinding en probeer het opnieuw. Een editor moet één keer online zijn geladen voordat hij offline kan openen.',
   couldNotOpenTitle: '{name} kan niet worden geopend',
+  browserCannotOpenTitle: '{name} kan niet worden geopend in deze browser',
   tryAgain: 'Opnieuw proberen',
-  copyErrorDetails: 'Foutdetails kopiëren',
+  copyErrorDetails: 'Melden op GitHub',
   errorReportWhere: 'Gekopieerde details versturen naar',
   githubIssues: 'GitHub-meldingen',
   errorDetailsCopied:
-    'Foutdetails gekopieerd. Plak ze in een nieuwe GitHub-melding of een e-mail aan {email}.',
+    'Er is in een nieuw tabblad een GitHub-melding met de foutdetails geopend: vermeld wat je hebt gedaan en verstuur de melding. De details zijn ook gekopieerd, voor een e-mail aan {email}.',
   errorDetailsCopyFailed:
-    'De foutdetails konden niet worden gekopieerd. Meld het probleem op GitHub of via {email}.',
+    'Er is in een nieuw tabblad een GitHub-melding met de foutdetails geopend: vermeld wat je hebt gedaan en verstuur de melding. De details konden niet worden gekopieerd voor een e-mail aan {email}.',
   openIssues: 'GitHub-meldingen openen',
   crashTitle: 'Dit deel van GladOffice werkt niet meer',
   crashBody:
@@ -214,6 +215,8 @@ export default {
     'Lokaal herstel voor ‘{name}’ is mislukt: {error}. Sla een kopie op om je werk te bewaren.',
   downloadStartedFor:
     'Download van ‘{name}’ gestart. Controleer de downloads van je browser om het bestand te bewaren.',
+  pickerFailedDownload:
+    'Het opslagvenster van de browser is niet geopend, dus ‘{name}’ wordt in plaats daarvan gedownload. Controleer de downloads van je browser.',
   savedName: '‘{name}’ opgeslagen.',
   downloadedButNoRecovery:
     'De download is gestart, maar de herstelkopie in de browser kon niet worden bijgewerkt: {error}',

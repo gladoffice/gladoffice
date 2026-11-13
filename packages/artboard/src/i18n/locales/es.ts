@@ -2563,7 +2563,7 @@ export default {
   'Replaced an image': 'Una imagen reemplazada',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Haz clic en el motivo principal de la imagen, o mueve el punto con las teclas de dirección y pulsa Entrar',
-  'Copy error details': 'Copiar detalles del error',
+  'Copy error details': 'Informar en GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'No se puede abrir este archivo: una de sus partes supera los {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2649,6 +2649,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Un vídeo admite como máximo 64 clips de audio.',
   'Add scene': 'Añadir escena',
+  'Zoom timeline in': 'Acercar la línea de tiempo',
+  'Zoom timeline out': 'Alejar la línea de tiempo',
+  'Export cancelled': 'Exportación cancelada',
+  'Show scenes': 'Mostrar escenas',
+  'Hide scenes': 'Ocultar escenas',
+  'Scene {n} / {total}': 'Escena {n} / {total}',
+  'Scene deleted': 'Escena eliminada',
+  'Auto-animate this scene': 'Animar esta escena automáticamente',
+  'Auto-animate all scenes': 'Animar todas las escenas automáticamente',
+  'In this scene': 'En esta escena',
+  'Preview scene': 'Vista previa de la escena',
+  'Scene transition': 'Transición de escena',
+  'Apply to all scenes': 'Aplicar a todas las escenas',
+  'Current scene': 'Escena actual',
+  'Resize video': 'Cambiar tamaño del vídeo',
+  'Export video': 'Exportar vídeo',
+  'Duplicate scene': 'Duplicar escena',
+  'Delete scene': 'Eliminar escena',
+  'Scene {n}': 'Escena {n}',
+  'Your scene is empty': 'Tu escena está vacía',
+  'A video is at most 30 minutes long.': 'Un vídeo dura como máximo 30 minutos.',
   'Add to {lane}': 'Añadir a {lane}',
   'An audio clip can be at most 50 MB.': 'Un clip de audio puede pesar como máximo 50 MB.',
   'Back to start': 'Volver al inicio',
@@ -2697,7 +2718,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     '¿Reemplazar los subtítulos de este vídeo por los de {name}?',
   'Subtitle file (.srt)': 'Archivo de subtítulos (.srt)',
-  'Text colour': 'Color del texto',
   'There is no room for a caption at the playhead.':
     'No hay espacio para un subtítulo en el cabezal de reproducción.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

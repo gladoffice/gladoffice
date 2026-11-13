@@ -178,6 +178,21 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   (`action_movie`), description "Animated videos with a timeline and sound"
   (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
   holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
+- **Words.** A video's pages are its scenes, and the editor says so where a design says
+  page: the status bar ("Scene 1 / 3", "Hide scenes" / "Show scenes"), the page toolbar
+  and the pages bar ("Add scene", "Duplicate scene", "Delete scene", "Scene 2"), the
+  canvas menu, the toast "Scene deleted", the empty scene ("Your scene is empty"), the
+  Animate panel ("Auto-animate this scene", "Auto-animate all scenes", "In this scene",
+  "Preview scene", "Scene transition", "Apply to all scenes"), the Export dialog
+  ("Scenes": "Current scene" or All) and "Export video", "Resize video" (File menu, top
+  bar, canvas menu, the Resize dialog's title). Other kinds keep their words
+  (`components/video/wording.test.ts` `a video says scene where a design says page`).
+- **Slide-show controls are left out** in a video document: the Animate panel's "Advance
+  after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
+  "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in
+  a show" (a clip plays by itself while it shows, section 11)
+  (`components/video/wording.test.ts` `a video leaves out Advance after, Slide number,
+  Header & Footer and the show autoplay`).
 - **Kind colour** (owner decision, 2026-11-12, Beta palette; recorded in shell.md, Kind
   colours): indigo, the saturated sibling of the viewers' soft indigo video tile
   (`#BCBDF3`). Base `#4F52E5`, light accent `#4347D9` (white text 6.68:1; as text on
@@ -201,15 +216,36 @@ document`, `a video tab takes the video tile and colour`, `/new/video opens a ne
 A panel under the canvas (`components/video/Timeline.svelte`, loaded on use), shown in
 video documents; its height is dragged and remembered (`localStorage`), it collapses to
 its transport bar. A video opens with its whole frame visible above the timeline (the
-canvas's long-page width fit, editors.md, never applies to a video).
+canvas's long-page width fit, editors.md, never applies to a video), fitted with the
+preview stage's 24 px margin (`VIDEO_FIT_MARGIN`, other kinds keep 56 px), so the frame
+keeps its size when Play shows the preview (`store/editorStore.test.ts` `a video frame is
+fitted with the preview stage margin, so Play does not resize it`).
 
 - **Transport bar:** Play/Pause (Space when the canvas has no text caret), back to start,
-  the time `0:03.2 / 0:24.0`, zoom (px per second, Ctrl+wheel), snapping on/off, the
-  scene's length field.
+  the time `0:03.2 / 0:24.0`, zoom ("Zoom timeline in" / "Zoom timeline out", named apart
+  from the canvas's zoom: `Timeline.test.ts` `the timeline zoom buttons are named apart from
+  the canvas zoom`; px per second, Ctrl+wheel; 0.5 to 640 px a second, so
+  a 30-minute video fits in 900 px), snapping on/off, the scene's length field (Enter
+  keeps the length and leaves the field, so the next Ctrl+Z undoes the edit:
+  `components/video/Timeline.test.ts` `Enter in the Scene length field leaves it, so
+  Ctrl+Z undoes the edit`). The
+  ruler's labels read `1.5s` and `45s` under a minute and `m:ss` from a minute on. The
+  panel's height leaves the canvas at least 240 px (`components/video/state.test.ts`:
+  `the timeline zooms out to half a pixel a second`, `ruler labels read m:ss from a minute
+  on`, `the timeline leaves the canvas at least 240 px`).
 - **Scene strip:** the scenes in order as blocks, each as wide as its length, with its
   number and thumbnail; a click selects the scene (the canvas shows it); dragging a
-  block's right edge sets its length; dragging a block reorders; `+` adds a scene after
-  the selected one; a transition shows as a wedge on the block's left edge (click opens
+  block's right edge sets its length (the length field and the edge's arrows too; each
+  element's time is fitted to the new length in the same undo step, from the times the
+  drag started with, so an element past a shortened scene's end still shows in its last
+  100 ms: `video/ops.test.ts` `shortening a scene fits each element's time to it in the
+  same undo step`); dragging a block reorders; Delete or Backspace on a focused block
+  deletes that scene, with Undo in the toast, as the pages bar does (never the last one:
+  `components/video/SceneStrip.test.ts` `Delete on a focused scene block deletes the
+  scene, with Undo`); `+` adds a scene after
+  the selected one (it and the pages bar's Add refuse, with a plain toast "A video is at
+  most 30 minutes long.", once the shown scenes reach 30 minutes: `components/
+  actions.test.ts` `a video 30 minutes long takes no more scenes, with a plain toast`); a transition shows as a wedge on the block's left edge (click opens
   the Animate panel's transition).
 - **Element rows** of the selected scene, one row per element (groups as one row), top
   row the front element, each with its name and type icon:
@@ -218,12 +254,17 @@ canvas's long-page width fit, editors.md, never applies to a video).
   - on it, a **segment per effect** (entrance, emphasis, exit, loop) from its start to its
     end; drag a segment to move its start (`delay`), drag its edge to change its
     `duration`; a click selects the element and opens the effect in the Animate panel;
-    loops show hatched to the scene's end.
+    loops show hatched to the scene's end. Segments are drawn within the element's bar
+    (a loop, or an effect longer than the element, is cut at the bar's edges: what lies
+    outside never shows).
   - Clicking a row selects the element on the canvas and the reverse; multi-selection
     moves the selected bars together.
 - **Audio rows:** Music, Sound effects, Voice. Each clip is a block with its name and
   waveform (`@gladoffice/audio-core` `peaks`); drag to move, an edge to trim (a looped clip
-  to lengthen), Delete removes; the selected clip's volume, fades and loop are in a small
+  to lengthen), Delete removes; clips that overlap on a lane are drawn the longer below,
+  so a short clip that starts with a long one stays in sight, each with a solid edge
+  (`video/rows.test.ts` `clips that overlap on a lane: the shorter one is drawn on top,
+  both marked`); the selected clip's volume, fades and loop are in a small
   popover. `+` on a lane: Music opens the background music picker (the library or an
   upload; it adds a clip instead of a page element), Sound effects lists the built-in
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
@@ -267,16 +308,29 @@ canvas's long-page width fit, editors.md, never applies to a video).
   absolute start. Snapping (on by default): to the playhead, to other bars' edges, to
   scene ends, to 100 ms. Every drag is one undo step.
 - **Keyboard:** rows and clips are focusable; arrow keys move the selected bar by 100 ms
-  (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels.
+  (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. The
+  ruler is a focusable slider (a press on it focuses it): arrows move the playhead 100 ms
+  (Shift 1 s), Home and End to the start and the end. A
+  bar, clip, caption or scene pressed with the pointer (or its edge) takes the focus, so
+  Delete and the arrow keys act on it and not on the canvas selection; Space still plays
+  after such a press (only a block reached with the keyboard takes Space itself).
 - **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
   pointer cursor on bars, clips and buttons, `ew-resize` on edges.
+- **Hit areas** (usability review, 2026-11-13): element rows 32 px with 24 px bars; trim
+  edges 10 px (an element bar's reach 4 px past it), an effect segment the bar's full
+  height and at least 12 px wide, its duration edge 8 px, the scene's length edge 10 px,
+  the transition wedge 16 px; in the clip popover, the clip fields and the 3D turn speed,
+  number fields and the speed menu 28 px high, sliders 24 px, a checkbox's row 28 px. On
+  touch (`pointer: coarse`, one block in `Timeline.svelte`): buttons and rows 44 px, edges
+  16 px; a video's empty scene leaves out its keyboard hints. Not done: an icon-only name
+  column on narrow screens (the column's width is the timeline's clock origin).
 
 - **As built** (`components/video/`, `video/retime.ts`, `rows.ts`, `ops.ts`,
   `preview-audio.ts`): the ruler is the video's clock; the selected scene's rows sit at
   its start on it, and while previewing the canvas follows the scene under the playhead.
   The strip shows the scenes that play (hidden ones are not on the clock; the pages bar
-  under the timeline still holds every scene and its menu). Loops are not dragged (a
-  click opens them). A segment's right edge sets its duration. Edits go through
+  under the timeline still holds every scene and its menu). Loops are not retimed: a
+  drag on a loop's segment moves the bar it covers, a click opens it. A segment's right edge sets its duration. Edits go through
   `editor.mapDocument`, a drag between `beginGesture`/`endGesture`. Until the lanes'
   pickers arrive, `+` on any lane uploads an audio file (`onAddClip`, one hook). The
   preview plays the plan's timelines (`planVideo`, `videoAt`), the clips from the
@@ -284,7 +338,9 @@ canvas's long-page width fit, editors.md, never applies to a video).
   sound player.
 
 Acceptance (`video/retime.test.ts`, `video/rows.test.ts`, E2E `e2e/web/video-timeline.spec.ts`):
-`retiming one step keeps every other step's start`, `a step dragged past another swaps
+`retiming one step keeps every other step's start`, `an effect segment is drawn within its
+element's bar`, `a loop's segment sits in the bar and drags the bar`
+(`components/video/ElementRows.test.ts`), `a step dragged past another swaps
 their order`, `a bar snaps to the playhead, to edges and to 100 ms`, `rows list the scene's
 elements front first with their effects' times`, `dragging a time bar's edge trims the
 element` (E2E), `dragging a scene's edge sets its length` (E2E), `the playhead shows the
@@ -299,6 +355,9 @@ loop; a looped piece fills the video`, `a built-in sound added on the Sound effe
 a clip at the playhead` (unit and E2E), `the Music lane opens the music picker with nothing
 selected` (unit), `an uploaded file becomes a Music clip` (E2E),
 `Record asks for the microphone only when pressed` (unit and E2E).
+Keyboard (`components/video/drag.test.ts`, `Timeline.test.ts`): `a pressed clip or caption
+takes the keyboard focus, from its block or its edge`, `the ruler takes the focus on a press
+and moves the playhead with arrows, Home and End`.
 
 ## 4. Sound in the preview and in the export
 
@@ -332,7 +391,21 @@ sounds.ts`), a video element's own sound staying on its clip.
 - **Pages:** choosing Video or GIF in a video document's Export dialog picks all its scenes
   (All); Current page then exports only the scene on screen
   (`components/dialogs/ExportDialog.test.ts`).
+- **The Export dialog in a video document** opens on Video with all its scenes chosen (a
+  format the user picks stays theirs for the dialog's life). It has no "Seconds per page"
+  (each scene has its own length). In every kind, the progress row, the Export button and
+  a failure line sit in the dialog's fixed footer under the options, so they stay in view
+  however many options a format shows.
+- **Closing does not cancel an export** (shell.md, Closing never cancels silently):
+  while a video or GIF is being made, Escape, ✕ and a click beside the dialog are
+  ignored; the progress row's Cancel is the one way to stop it, and a toast then says
+  "Export cancelled".
 - A sound that cannot be decoded is skipped and named in the notice.
+
+Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
+Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
+offered for a design but not in a video document`, `the Export button sits in the dialog
+fixed footer`, `closing the dialog while a video exports does not cancel it`.
 
 Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.test.ts`, E2E
 `e2e/web/video-export.spec.ts`): `the audio plan lists effect, transition, music, media and
@@ -433,7 +506,10 @@ export is described (no licence text needed for a format).
     the last scene, fitted to the document's size, its sounds moved to the scene's start.
     The shell's File › Open and drop (`openFile`) route a composition to a new video
     document: `apps/web/src/hyperframes.ts` sniffs without loading editor code (an
-    `.html`/`.htm` file's first 256 KiB for a `data-composition-id` root; for a `.zip`,
+    `.html`/`.htm` file's first 256 KiB for a `data-composition-id` root (a `.zip` is read
+    through `@gladoffice/platform/unzip-capped`: at most 256 MB an entry, 512 MB in all,
+    2,000 entries declared; acceptance `a composition zip whose entries declare more than the
+    caps is refused before it is unpacked`, security review 2026-11-13); for a `.zip`,
     its central directory for `index.html` at the top or one folder down, and only that
     entry's first 256 KiB, inflated with the browser's `DecompressionStream`), then opens it
     in the design editor as a new, unnamed `.glad` video named after the file (the tab a
@@ -582,6 +658,13 @@ initial JS or another kind's first open.
   section 1, or a video template, whose sound, captions and rendered library music come
   with it: section 1, Templates with sound and captions); the system prompt of a video document tells the agent
   it edits a video: scenes, lengths, element times, With the page and Loop triggers only.
+  `write_design` writes a video's scenes too: the template validator (`validate-rules.mjs`)
+  takes kind `video` as it takes the other kinds, where it answered `unknown kind "video"`
+  to every `write_design` and `design_check` in a video (real-model evaluation,
+  2026-11-13) (`write_design writes a video's scenes and design_check accepts its kind`).
+  The video's size is the design op `resizeDocument {width, height}` (Resize this design,
+  agent-editors.md, Design and Slides; from `next`): asked for a vertical 1080 × 1920
+  video the model had said its tools could not change the size.
 - **Guide.** `guide("design", "video")` describes the read shape and the ops;
   `guide animation` already lists effects and sounds.
 - **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
@@ -631,7 +714,7 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
 Acceptance (`agent/video-ops.test.ts`, `agent/lazy.test.ts`,
 `packages/cli/tests/design-video.test.ts`): `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
-clips without bytes`, `an op with an unknown sound id is rejected with the list`, `a time
+clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the list`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
 for a video document`, `the agent's export asks before it starts`, `design_create makes a
 video document from a size preset`, `the CLI writes a HyperFrames composition and a frame
@@ -746,8 +829,16 @@ background?, position? }`: the font family (absent: the document's body font), t
     the captions' export and AI modules) loads with the timeline or on use, never in
     Design's or Slides' first open (2, Budgets).
   - Timeline: a new cue is added at the playhead, or right after the cue the playhead is
-    in, and opens its text; Enter keeps it (Shift+Enter a new line), Esc leaves it, a cue
-    left without text is removed. A move or a trim stops at the neighbouring cues (never
+    in; where that place has under 200 ms free, in the next later gap of at least 200 ms
+    (`cueSlot` `onward`; the AI's `addCaption` is still refused there). It opens its text;
+    Enter keeps it (Shift+Enter a new line) and moves the playhead into the cue's last
+    100 ms, so the preview shows it and the next `+` follows it; Esc leaves it, a cue
+    left without text is removed. A cue that starts at or after the video's end never
+    shows: it is drawn muted (half opacity, dashed). A refused cue (2000 cues, past the
+    30-minute end) and a subtitle file without cues say so in a plain toast, without
+    "Copy error details": they are refusals, not errors (`components/video/
+    CaptionRow.test.ts` `a refused caption and a file without captions say so in a plain
+    toast`). A move or a trim stops at the neighbouring cues (never
     over another cue). Arrow keys move by 100 ms (Shift 1 s), Alt+arrows trim the end.
     The style popover opens from the row's menu and moves the preview to a cue showing at
     the playhead, else the first cue, after each change. Import asks before it replaces
@@ -772,7 +863,10 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
 Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/captions.test.ts`,
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
 CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
-`e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue is laid out
+`e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue added at a
+taken playhead goes to the next gap of at least 200 ms`, `+ at a taken playhead adds the cue
+in the next gap, and a kept cue is shown`, `a cue starting at or after the video end is drawn
+muted`, `a cue is laid out
 centred within the safe margin and wraps`, `a caption keeps the measurer's lines in the
 browser`, `SRT and VTT read and write the same cues`, `a
 subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time
@@ -805,7 +899,12 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   the source's length (cut at the scene's end; when the scene is shorter than a video
   dropped on an empty scene, the scene takes the video's length, up to the limit). An
   audio file dropped on the timeline's audio rows is an audio clip (section 3), on the
-  canvas an audio element.
+  canvas an audio element. A video file the browser cannot read is refused with "Could
+  not import {name}" (in every kind: it would only be a grey box), and so is a file of a
+  kind Uploads does not take (an `.avi`, a document), instead of being skipped silently
+  (`media/import.test.ts` `a video file that cannot be decoded is not a video`,
+  `components/panels/UploadsPanel.test.ts` `an unsupported file says it could not be
+  imported`).
 - **Timeline.** A media element's time bar shows the source's length as a lighter
   extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
   at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and

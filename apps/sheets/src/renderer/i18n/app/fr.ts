@@ -1317,7 +1317,7 @@ export const fr = {
   appIconColorDarkRed: 'Rouge foncé',
   appDefaultSheet: 'Feuil{n}',
   appSheetTabs: 'Onglets de feuille',
-  appCopyErrorDetails: 'Copier les détails de l’erreur',
+  appCopyErrorDetails: 'Signaler sur GitHub',
   appRemotePictureNotLoaded: 'Image distante non chargée',
   appEditPictureInTab: 'Modifier l’image dans un nouvel onglet',
   appOpenInNewTab: 'Ouvrir dans un nouvel onglet',

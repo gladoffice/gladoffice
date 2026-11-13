@@ -643,4 +643,10 @@ export default {
   'shortcuts.duplicateDrag': 'Дублировать выделенное и переместить копии',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + перетаскивание',
   'shortcuts.suspendSnap': 'Перемещать без привязки',
+
+  'agent.edited': 'Рисунок изменён (операций: {count})',
+  'agent.rejected': 'Изменение рисунка отклонено',
+  'agent.unchanged': 'В рисунке ничего не изменилось',
+  'agent.read': 'Рисунок прочитан',
+  'agent.readGuide': 'Руководство прочитано',
 } satisfies Record<EnglishKey, string>

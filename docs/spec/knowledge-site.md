@@ -34,13 +34,33 @@ visual reference; this spec is what the built site must do.
   a planned thing works. Facts about the outside world (a format's history, who uses it) are
   marked `general:` and kept to what is not in dispute.
 - **No thin pages.** A page exists only when it has something of its own to say: a conversion
-  page has real steps, what is kept and what changes for that pair, and at least four
-  questions; a format page says what the format is and what GladOffice does with it. A
+  page has real steps with that pair's own menu words and options, and says what is kept and
+  what changes for that pair (at least one of each, about that pair's formats, not about
+  conversion in general); a format page says what the format is and what GladOffice does with
+  it. Questions never make a page less thin and are never written to fill one (Questions). A
   conversion the app cannot do today has no page.
-- **The GladOffice line** is on every page, under the hero: "GladOffice is a free office suite
-  that runs in your browser. No account, no tracking, and AI only if you add your own key."
-  App pages add the four promises: works offline, your files stay on your device, no account,
-  free and open source.
+- **The GladOffice intro** is on every page, under the hero (owner, 2026-11-13): one lead
+  sentence, "GladOffice is a free and open-source office suite that runs in your browser.", and
+  a row of four cards, each a Lucide glyph, a short title and one line:
+  1. "Nothing leaves your device": "Frontend-only, just static files: the whole app runs on
+     your device, so no server ever sees your documents. Everything is local and not
+     uploaded."
+  2. "No account, no tracking": "Open it and start. There's no sign-up, and nothing counts what
+     you do."
+  3. "Works offline": "Install it from your browser or as a desktop app, then use it without a
+     connection."
+  4. "AI only with your key": "AI stays off until you add your own provider's key, and then it
+     talks only to that provider."
+
+  The words are site-wide strings (`introLead`, `intro<Card>` and `intro<Card>Text` in
+  `src/knowledge/i18n/en.ts`) and the glyphs one list in `components/GladLine.astro`; the
+  intro is the only place the suite's promises are stated. Four cards in a row on wide
+  screens, two by two on tablets, stacked on phones, by CSS alone, in the theme tokens. An app
+  page has no promise badges and no privacy section of its own, and a conversion page no
+  privacy block (owner, 2026-11-13); a privacy fact that holds
+  only for one app (Code & Text's previews run no scripts and load nothing from other sites)
+  is one plain item in that app's `features`.
+
 - **No third-party requests.** Fonts, scripts, styles and pictures come from our own origins,
   like the styles site. Links to other sites open in a new tab with
   `rel="noopener noreferrer"`.
@@ -52,15 +72,15 @@ visual reference; this spec is what the built site must do.
 
 ## URLs
 
-| Page                 | English                      | Other languages                    |
-| -------------------- | ---------------------------- | ---------------------------------- |
-| Hub                  | `/knowledge`                 | `/<lang>/knowledge`                |
-| All apps             | `/apps`                      | `/<lang>/apps`                     |
-| An app               | `/apps/<slug>`               | `/<lang>/apps/<slug>`              |
-| All formats          | `/formats`                   | `/<lang>/formats`                  |
-| A format             | `/formats/<ext>`             | `/<lang>/formats/<ext>`            |
-| All conversions      | `/convert`                   | `/<lang>/convert`                  |
-| A conversion         | `/convert/<from>-to-<to>`    | `/<lang>/convert/<from>-to-<to>`   |
+| Page            | English                   | Other languages                  |
+| --------------- | ------------------------- | -------------------------------- |
+| Hub             | `/knowledge`              | `/<lang>/knowledge`              |
+| All apps        | `/apps`                   | `/<lang>/apps`                   |
+| An app          | `/apps/<slug>`            | `/<lang>/apps/<slug>`            |
+| All formats     | `/formats`                | `/<lang>/formats`                |
+| A format        | `/formats/<ext>`          | `/<lang>/formats/<ext>`          |
+| All conversions | `/convert`                | `/<lang>/convert`                |
+| A conversion    | `/convert/<from>-to-<to>` | `/<lang>/convert/<from>-to-<to>` |
 
 - The language segment is the main site's (`/<lang>/about`), not the styles site's.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
@@ -93,7 +113,7 @@ apps/styles-site/src/knowledge/content/<lang>/pages.json       hub and the three
 A page exists when its English file exists. Pages written ahead of the feature they describe wait in
 `apps/styles-site/src/knowledge/content-held/` (same layout); the build and the tests never read
 that folder, and a page moves to `content/` when its feature is merged. The shared words of the templates (section
-headings, the GladOffice line, the promises, the shared answers) are the site's own strings,
+headings, the GladOffice intro) are the site's own strings,
 `src/knowledge/i18n/<lang>.ts`, English the source.
 
 ### Text
@@ -135,11 +155,23 @@ interface Meta {
   /** one or two sentences under the h1 */
   lead: T
 }
-interface Fact { text: T; src: string[]; coming?: boolean }
-interface Faq { q: string; a: T; src: string[] }
-/** a shared answer by its id instead of q and a: "offline", "free", "uploaded", "account" */
-type FaqItem = Faq | { shared: string }
-interface Section { h2: string; paragraphs?: T[]; list?: Fact[]; src?: string[] }
+interface Fact {
+  text: T
+  src: string[]
+  coming?: boolean
+}
+/** a question with an answer of this page's own (Questions) */
+interface Faq {
+  q: string
+  a: T
+  src: string[]
+}
+interface Section {
+  h2: string
+  paragraphs?: T[]
+  list?: Fact[]
+  src?: string[]
+}
 
 interface AppPage extends Meta {
   /** three to five format ids for the hero's fan of pages, the best known in the middle */
@@ -152,9 +184,8 @@ interface AppPage extends Meta {
   sections?: Section[]
   /** conversions planned but not built; the built ones are listed from the conversion pages */
   comingConversions?: Fact[]
-  privacy: { h2: string; text: T; src: string[] }
-  /** 5–9 */
-  faq: FaqItem[]
+  /** the page's own questions, or left out (Questions) */
+  faq?: Faq[]
   /** 3–6 page ids */
   related: string[]
 }
@@ -171,8 +202,8 @@ interface FormatPage extends Meta {
   apps: { app: string; text: T; src: string[] }[]
   /** a comparison with the formats people confuse it with */
   compare?: { columns: string[]; rows: { label: string; cells: string[] }[]; src: string[] }
-  /** 4–7 */
-  faq: FaqItem[]
+  /** the page's own questions, or left out (Questions) */
+  faq?: Faq[]
   /** 3–6 format ids or page ids */
   related: string[]
 }
@@ -189,8 +220,8 @@ interface ConvertPage extends Meta {
   changes: Fact[]
   /** free sections (browser support, options, other ways to do it) */
   sections?: Section[]
-  /** 4–8 */
-  faq: FaqItem[]
+  /** the page's own questions, or left out (Questions) */
+  faq?: Faq[]
   /** 3–6 page ids, mostly neighbouring conversions */
   related: string[]
 }
@@ -224,6 +255,38 @@ run it on every content file.
   shape but each says what is particular to its source format (transparency, animation,
   metadata, colour depth).
 
+### Questions
+
+Owner decision, 2026-11-13: a page's questions answer only what that page alone can answer.
+The site says everything else once, in its own place.
+
+1. **No question duplicates a conversion page.** "How do I turn a Markdown file into a Word
+   document?" belongs to `convert/md-to-docx`, not to the Code & Text page; an app or format
+   page lists its conversions already (generated), and a conversion page's questions are about
+   its own pair. An answer never sends the reader to another conversion page as its point.
+2. **No question about the suite's promises.** Offline use, uploads, privacy, accounts, price,
+   open source and the like hold for all of GladOffice and are stated under the hero (the
+   GladOffice intro). They are never asked on any page, and there are no
+   shared answers.
+3. **No question repeats the page itself.** Not the hero (the lead, the "Open" button), the "At
+   a glance" box, the facts box, the steps, or the generated lists: "Which files can Code &
+   Text open?" repeats the Opens row; "How do I convert HEIC to JPG?" repeats the steps; "What
+   is an EPUB file?" repeats the lead.
+4. **As many as are the page's own, or none.** There is no count (owner, 2026-11-13, replacing
+   the first "two to four"): a page has every question whose answer is specific to that page
+   (its format's quirks, the pair's options and pitfalls, the app's limits), one or many, and
+   no other. A page with none leaves out `faq`; its questions section and its `FAQPage` data
+   are then not shown. Questions are never written to fill a page.
+
+The validator checks what can be checked mechanically: an empty `faq` list (leave the field
+out instead); no question matches the suite-wide patterns (`SUITE_QUESTION` in `lib/questions.ts`: offline,
+upload, account or sign-up, free or price, open source, tracking, privacy); an app or format
+page's answer links to no conversion page, and its question does not ask to turn one format
+into another when a conversion page exists for that pair; a conversion page's answer links to
+no other conversion page; no app page asks which files it opens, no format page asks what the
+format is, no conversion page asks how to convert; and no answer is mostly the words of the
+page's lead, a glance row or a facts row.
+
 ## Page templates
 
 The four templates follow the samples section by section. All take their accent from the
@@ -231,21 +294,23 @@ page's kind or category colour (`kindTheme`), in light and dark; the bar and the
 take the daily palette.
 
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
-  button, fan of three to five format icons around the app tile; "At a glance" box with the generated
-  Opens and Saves rows and the page's own rows); the GladOffice line and the four promises;
+  button, and under them a fan of three to five format icons around the app tile; beside them
+  the "At a glance" box with the generated Opens and Saves rows and the page's own rows); the GladOffice intro;
   features grid; free sections; conversions (generated: every conversion page whose `app` is
-  this app, as icon pairs; then the coming ones as text); privacy block; FAQ; related; end
+  this app, as icon pairs; then the coming ones as text); questions (left out
+  when the page has none, Questions); related; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
   with the full name, lead, button into the first app that opens it; facts box); the
-  GladOffice line; sections; apps that open it (generated from `editors` and the File › Open with
+  GladOffice intro; sections; apps that open it (generated from `editors` and the File › Open with
   choices, `editorChoiceFor`, the default app first; tiles with the page's line for
   each); conversions from and to it (generated from the conversion pages); comparison table;
-  FAQ; related formats; end call.
+  questions (when there are any); related formats; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
-  (the two format icons with the flow between them, h1, lead, button); the GladOffice line;
-  why; numbered steps; kept and changes side by side; free sections; privacy block (shared
-  text); FAQ; related conversions; links to both format pages and the app page (generated);
+  (h1, the pair large under it, lead, button, the same source's other conversions; Conversion
+  diagrams); the GladOffice intro;
+  why; numbered steps; kept and changes side by side; free sections; questions (when there are any); related conversions; links to both format pages and
+  the app page (generated);
   end call.
 - **Index pages.** `/apps`: the ten editors, then the eight viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
@@ -254,6 +319,42 @@ take the daily palette.
   introduction, the three ways in (apps, formats, conversions) with their counts, and the
   most common pages of each.
 - Every page ends with the styles site's footer.
+
+**App hero** (owner, 2026-11-13). The two columns end at the same height on a desktop
+screen (1280–1440 px), the picture band under the text taking up the difference, and the
+whole hero fits a 1440 × 900 screen; on narrow screens they stack (text, picture, facts). The
+Opens and Saves rows show at most six formats as chips (`shortChips`, `lib/parts.ts`): the
+page's `fan` formats first, then the formats that have a page, each group in file-kind's
+order. The rest sit behind a last chip "+N more", a `<details>` that opens in place without
+script; a row of seven shows all seven.
+
+### Conversion diagrams
+
+Owner decision, 2026-11-13: conversions are also drawn, with the site's own format icons,
+arrows and dashed boxes per kind, in the kind colours and the theme tokens. Everything is
+generated from the conversion pages (`MODEL.conversionMap`, `conversionsFrom`,
+`conversionsTo`); there is no hand list.
+
+- **The conversion map** on `/convert`, between the GladOffice intro and the lists: every
+  format that a conversion page starts or ends at, in one dashed box per kind (the icon
+  module's categories, in their order), each box tinted with its kind's colour. A format that
+  converts to something is a button (`aria-pressed`); choosing it (click, tap, Enter or Space)
+  highlights the formats it converts to, draws an arrow from it to each of them (an SVG over
+  the map), dims the rest, and turns each highlighted format into a link to that conversion's
+  page. Choosing it again or pressing Escape clears the choice. A polite live region says what
+  was chosen ("PNG converts to 8 formats: …") and when it is cleared. The map's script is
+  small, inline and on this page only; its data is a JSON block in the page. Without script
+  the map stays hidden and the page is the lists, which are always there, as before.
+- **A format page** draws its conversions without script: a dashed box of the formats that
+  convert to it on the left, the format's own icon in the middle, a dashed box of the formats
+  it converts to on the right, joined by a line with an arrowhead each way; each icon links to
+  its conversion page. A side with no conversions is left out. On narrow screens the three
+  parts stack, joined by downward arrows. The lists with each conversion's line follow it,
+  as text: the diagram has drawn the icons.
+- **A conversion page** shows the pair large under the h1, the source's icon, a thick arrow,
+  the result's icon (`role="img"`, named "HEIC to JPG"); the hero's right column is then the
+  "At a glance" box alone. Under the button a row "The same file can also become:" links to
+  the other conversions from the same source, as icons; it is left out when there are none.
 
 ### Icons
 
@@ -289,7 +390,7 @@ language is built from `content/<lang>/…` when that file exists, else from the
   listed in `hreflang` and in its language's sitemap.
 - A **fallback** page (no file in its language) shows the bar, footer and template words in
   its language where translated and the English body in an element with `lang="en"
-  dir="ltr"`; its canonical address is the English page; it has no `hreflang` lines of its
+dir="ltr"`; its canonical address is the English page; it has no `hreflang` lines of its
   own and is in no sitemap.
 - `hreflang` on any page lists English, `x-default` (English) and exactly the languages that
   have a translated file for that page.
@@ -310,7 +411,8 @@ language is built from `content/<lang>/…` when that file exists, else from the
   `SoftwareApplication` (`applicationCategory`, `operatingSystem` "Web browser", `offers`
   price 0, `isAccessibleForFree`, `featureList` from the features' titles) and `FAQPage`.
   Format: `TechArticle` (`about` the format with its name, extension and media type) and
-  `FAQPage`. Conversion: `HowTo` (the steps) and `FAQPage`. Index pages and the hub:
+  `FAQPage`. Conversion: `HowTo` (the steps) and `FAQPage`. `FAQPage` only when the page has
+  questions. Index pages and the hub:
   `CollectionPage` with an `ItemList`.
 - **Sitemaps.** `sitemap-knowledge-<lang>.xml` at the site root for each language that has at
   least one translated page (English always), each URL with its `hreflang` alternates;
@@ -332,7 +434,7 @@ language is built from `content/<lang>/…` when that file exists, else from the
   PDF, lists dozens of conversions), the conversions index (`/convert`)
   under 400 KB, and `dist-knowledge/` under 400 MB. The build prints the sizes and the largest
   pages and fails over these numbers; the test `a knowledge page stays under its weight
-  budget` checks the built site when it is there. The target for the whole site is 250 MB:
+budget` checks the built site when it is there. The target for the whole site is 250 MB:
   the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
   the theme and page scripts inline) is about 38 KB of every page, about 230 MB over the
   site's 6,000 files, so the site reaches 250 MB only once that chrome is lighter (for example
@@ -377,11 +479,17 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 
 - `every knowledge content file matches its schema`
 - `every English fact names a source`
+- `a page has any number of its own questions, or none`
+- `no question asks about a promise of the whole suite`
+- `no question duplicates a conversion page`
+- `no question repeats the page's hero, glance or facts`
 - `every knowledge link names a page that exists`
 - `every app slug maps to an editor kind and a new link`
 - `an app page lists the extensions file-kind gives its editor`
 - `a format page's apps are the editors that open its extension`
 - `a format page lists the conversions that have a page`
+- `an app's Opens row shows six common formats and the rest behind +N more`
+- `the conversion map lists every format of every conversion page once, in its kind's box`
 - `every format with a page has an icon category`
 - `every glyph a page names is in the icon data`
 - `a conversion page names two formats and an app that exist`
@@ -402,9 +510,13 @@ End to end (`e2e/styles-site/knowledge.spec.ts`, against `dist-knowledge` on a p
 4900 to 4929):
 
 - `an app page shows its hero, features, conversions and FAQ`
+- `an app page's hero fits a 1440 x 900 screen with both columns ending together`
 - `the Open button goes to the app's new link`
 - `a format page links to its apps and conversions`
 - `a conversion page shows steps, kept and changes`
+- `the conversion map highlights a format's targets as links and clears with Escape`
+- `without script the conversion map is hidden and the lists remain`
+- `a format page draws its conversions as linked icons`
 - `the knowledge pages follow the theme switch`
 - `no knowledge page scrolls sideways at 390 px`
 - `the language menu opens the same page in another language`

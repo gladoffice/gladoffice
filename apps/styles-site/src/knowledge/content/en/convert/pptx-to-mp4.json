@@ -114,21 +114,6 @@
   ],
   "faq": [
     {
-      "q": "Does the video include my narration or the deck's music?",
-      "a": "Not yet. The export writes image only, with no audio track.",
-      "src": [
-        "docs/spec/editors.md › Video and animated GIF export (No sound in this step)"
-      ]
-    },
-    {
-      "q": "How long will the video be?",
-      "a": "The dialog shows the length before you export. It adds up each slide's own timing, or the seconds per slide you chose, plus the time its animations take.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte summary",
-        "docs/spec/editors.md › Video and animated GIF export"
-      ]
-    },
-    {
       "q": "MP4 or WebM?",
       "a": "MP4 with H.264 plays almost everywhere, including phones and video sites. WebM is an open format that browsers play well. MP4 is selected first.",
       "src": [
@@ -137,21 +122,11 @@
       ]
     },
     {
-      "q": "Can I stop an export that takes too long?",
-      "a": "Yes. Press Cancel under the progress bar. Nothing is saved.",
-      "src": [
-        "docs/spec/editors.md › Video and animated GIF export (Cancel stops the export and saves nothing)"
-      ]
-    },
-    {
       "q": "Does reduced motion change the video?",
       "a": "No. The video always has the full motion, whatever your motion setting, because the viewer's player is in charge of it.",
       "src": [
         "docs/spec/editors.md › Video and animated GIF export (Reduced motion does not apply)"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

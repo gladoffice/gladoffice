@@ -2535,7 +2535,7 @@ export const en = {
   'Replaced an image': 'Replaced an image',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Click the image where its subject is, or move the point with the arrow keys and press Enter',
-  'Copy error details': 'Copy error details',
+  'Copy error details': 'Report on GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'This file cannot be opened: one of its parts is larger than {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2622,6 +2622,27 @@ export const en = {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'A video holds at most 64 audio clips.',
   'Add scene': 'Add scene',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
+  'Export cancelled': 'Export cancelled',
+  'Show scenes': 'Show scenes',
+  'Hide scenes': 'Hide scenes',
+  'Scene {n} / {total}': 'Scene {n} / {total}',
+  'Scene deleted': 'Scene deleted',
+  'Auto-animate this scene': 'Auto-animate this scene',
+  'Auto-animate all scenes': 'Auto-animate all scenes',
+  'In this scene': 'In this scene',
+  'Preview scene': 'Preview scene',
+  'Scene transition': 'Scene transition',
+  'Apply to all scenes': 'Apply to all scenes',
+  'Current scene': 'Current scene',
+  'Resize video': 'Resize video',
+  'Export video': 'Export video',
+  'Duplicate scene': 'Duplicate scene',
+  'Delete scene': 'Delete scene',
+  'Scene {n}': 'Scene {n}',
+  'Your scene is empty': 'Your scene is empty',
+  'A video is at most 30 minutes long.': 'A video is at most 30 minutes long.',
   'Add to {lane}': 'Add to {lane}',
   'An audio clip can be at most 50 MB.': 'An audio clip can be at most 50 MB.',
   'Back to start': 'Back to start',
@@ -2670,7 +2691,6 @@ export const en = {
   'Replace the captions of this video with those in {name}?':
     'Replace the captions of this video with those in {name}?',
   'Subtitle file (.srt)': 'Subtitle file (.srt)',
-  'Text colour': 'Text colour',
   'There is no room for a caption at the playhead.':
     'There is no room for a caption at the playhead.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

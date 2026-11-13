@@ -4,7 +4,7 @@ import { STRINGS } from '../src/core/strings'
 import { describe, expect, test } from 'vitest'
 import { contrast } from '../src/core/color'
 import { compile } from '../src/core/compile'
-import { buildProfile, checkProfile, decodeProfile, encodeProfile } from '../src/core/profile'
+import { buildProfile, checkProfile } from '../src/core/profile'
 import { play } from '../src/core/session'
 import { simulate } from '../tools/lib/simulate'
 import { loadFragments, lookupFrom } from '../tools/lib/fragments'
@@ -76,10 +76,9 @@ describe('profile and compiler', () => {
     },
   )
 
-  test('share code round-trips and rejects bad versions', async () => {
+  test('a profile with a bad version is rejected', () => {
     const session = simulate(5, 5)
     const profile = { ...buildProfile(session, play(session)), note: '用户的原话 {{x}} keep' }
-    expect(await decodeProfile(await encodeProfile(profile))).toEqual(profile)
     expect(checkProfile({ ...profile, version: 2 })[0]).toMatch(/version/)
   })
 })

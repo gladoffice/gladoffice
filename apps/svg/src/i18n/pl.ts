@@ -655,4 +655,10 @@ export default {
   'shortcuts.duplicateDrag': 'Zduplikuj zaznaczenie i przesuń kopie',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + przeciągnięcie',
   'shortcuts.suspendSnap': 'Przesuń bez przyciągania',
+
+  'agent.edited': 'Zmieniono rysunek (liczba operacji: {count})',
+  'agent.rejected': 'Odrzucono zmianę rysunku',
+  'agent.unchanged': 'Nic się nie zmieniło w rysunku',
+  'agent.read': 'Przeczytano rysunek',
+  'agent.readGuide': 'Przeczytano przewodnik',
 } satisfies Record<EnglishKey, string>

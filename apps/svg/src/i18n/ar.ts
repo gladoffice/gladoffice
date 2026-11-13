@@ -624,4 +624,10 @@ export default {
   'shortcuts.duplicateDrag': 'تكرار التحديد وتحريك النسخ',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + سحب',
   'shortcuts.suspendSnap': 'التحريك دون التصاق',
+
+  'agent.edited': 'تم تعديل الرسم (عدد العمليات: {count})',
+  'agent.rejected': 'تم رفض تعديل الرسم',
+  'agent.unchanged': 'لم يتغير شيء في الرسم',
+  'agent.read': 'تمت قراءة الرسم',
+  'agent.readGuide': 'تمت قراءة الدليل',
 } satisfies Record<EnglishKey, string>

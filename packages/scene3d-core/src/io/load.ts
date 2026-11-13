@@ -60,6 +60,7 @@ export async function loadModel(
   options: LoadOptions = {},
 ): Promise<LoadedModel> {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase()
+  if (!withinLimits(bytes, ext)) throw new ModelError('unreadable')
   const buffer = bytes.slice().buffer
   try {
     if (ext === 'stl') {
@@ -83,6 +84,47 @@ export async function loadModel(
   }
   return loadGltf(bytes, buffer, options)
 }
+
+/** triangles a text model (OBJ, ASCII STL) may have: three's readers hold them as plain
+ * numbers first, and 3 million took over 2 GB (security review 2026-11-13) */
+const MAX_TEXT_TRIANGLES = 1_000_000
+/** nodes a glTF may have: the scene document's own limit (LIMITS.nodes) */
+const MAX_MODEL_NODES = 10_000
+
+/**
+ * Whether a model file is small enough to hand to three.js, judged without reading it: an
+ * OBJ's faces and an ASCII STL's facets counted, a glTF's nodes counted from its JSON.
+ */
+function withinLimits(bytes: Uint8Array, ext: string | undefined): boolean {
+  if (ext === 'obj' || (ext === 'stl' && !binaryStl(bytes))) {
+    const text = new TextDecoder().decode(bytes)
+    let triangles = 0
+    if (ext === 'obj') {
+      for (const m of text.matchAll(/^[ \t]*f[ \t]+(.*)$/gm)) {
+        triangles += Math.max(1, m[1]!.trim().split(/\s+/).length - 2)
+        if (triangles > MAX_TEXT_TRIANGLES) return false
+      }
+    } else {
+      for (const _ of text.matchAll(/\bfacet\b/g))
+        if (++triangles > MAX_TEXT_TRIANGLES) return false
+    }
+    return true
+  }
+  if (ext === 'stl') return true
+  try {
+    const nodes = (gltfJson(bytes) as { nodes?: unknown }).nodes
+    return !Array.isArray(nodes) || nodes.length <= MAX_MODEL_NODES
+  } catch {
+    // three's reader says why it cannot read it
+    return true
+  }
+}
+
+/** a binary STL: its triangle count matches its length */
+const binaryStl = (bytes: Uint8Array) =>
+  bytes.length >= 84 &&
+  84 + 50 * new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(80, true) ===
+    bytes.length
 
 /**
  * in place of three's KTX2 reader where nothing transcodes: each KTX2 texture blank, its

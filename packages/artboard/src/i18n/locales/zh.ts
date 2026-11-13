@@ -2420,7 +2420,7 @@ export default {
   'Replaced an image': '已替换一张图片',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     '点击图片中主体所在的位置，或用方向键移动焦点后按Enter键',
-  'Copy error details': '复制错误详情',
+  'Copy error details': '在GitHub上报告',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     '无法打开此文件：其中一个部分超过{limit}MB。',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2505,6 +2505,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': '一个视频最多包含 64 个音频片段。',
   'Add scene': '添加场景',
+  'Zoom timeline in': '放大时间轴',
+  'Zoom timeline out': '缩小时间轴',
+  'Export cancelled': '已取消导出',
+  'Show scenes': '显示场景栏',
+  'Hide scenes': '隐藏场景栏',
+  'Scene {n} / {total}': '场景{n} / {total}',
+  'Scene deleted': '已删除场景',
+  'Auto-animate this scene': '一键为本场景加动画',
+  'Auto-animate all scenes': '一键为所有场景加动画',
+  'In this scene': '本场景动画',
+  'Preview scene': '预览本场景',
+  'Scene transition': '场景转场',
+  'Apply to all scenes': '应用到所有场景',
+  'Current scene': '当前场景',
+  'Resize video': '调整视频尺寸',
+  'Export video': '导出视频',
+  'Duplicate scene': '复制场景',
+  'Delete scene': '删除场景',
+  'Scene {n}': '场景{n}',
+  'Your scene is empty': '这个场景还是空的',
+  'A video is at most 30 minutes long.': '视频最长30分钟。',
   'Add to {lane}': '添加到{lane}',
   'An audio clip can be at most 50 MB.': '音频片段最大 50 MB。',
   'Back to start': '回到开头',
@@ -2552,7 +2573,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     '用 {name} 中的字幕替换此视频的字幕？',
   'Subtitle file (.srt)': '字幕文件 (.srt)',
-  'Text colour': '文字颜色',
   'There is no room for a caption at the playhead.': '播放头处没有放置字幕的空间。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {已导入 # 条字幕}}',

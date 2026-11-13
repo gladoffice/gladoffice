@@ -126,13 +126,6 @@
   },
   "faq": [
     {
-      "q": "How do I open an EML file without a mail program?",
-      "a": "Open it in the [Email app](apps/email). It shows the headers, the body and the attachments in your browser.",
-      "src": [
-        "docs/spec/viewers.md › Email"
-      ]
-    },
-    {
       "q": "Can I open an EML file in a text editor?",
       "a": "Yes, it is plain text, but HTML bodies and attachments appear as encoded blocks that are hard to read. The Email app decodes them.",
       "src": [
@@ -147,25 +140,6 @@
         "packages/viewer-email/src/EmailView.svelte",
         "docs/spec/viewers.md › Email"
       ]
-    },
-    {
-      "q": "Does opening an EML file load its remote images?",
-      "a": "Not in GladOffice. Images the message links from the internet are left out; images carried inside the message are shown.",
-      "src": [
-        "docs/spec/viewers.md › Rules for every viewer",
-        "packages/viewer-email/tests/email.test.ts HTML bodies lose scripts and remote pictures"
-      ]
-    },
-    {
-      "q": "How do I turn an EML into a PDF?",
-      "a": "Open it in the Email app and choose File › Save As › PDF Document (.pdf). See [EML to PDF](convert/eml-to-pdf).",
-      "src": [
-        "docs/spec/viewers.md › Email",
-        "apps/web/src/i18n/en.ts saveFormat_pdf"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

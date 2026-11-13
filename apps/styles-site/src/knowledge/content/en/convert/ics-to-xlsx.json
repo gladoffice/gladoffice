@@ -102,36 +102,6 @@
         "packages/viewer-calendar/src/table.ts isoDateTime",
         "packages/viewer-calendar/src/xlsx.ts inlineStr"
       ]
-    },
-    {
-      "q": "Does the workbook open in other spreadsheet programs?",
-      "a": "It is a standard XLSX file. GladOffice's [Spreadsheet app](apps/sheet) opens it too.",
-      "src": [
-        "packages/viewer-calendar/tests/calendar.test.ts contacts save as an XLSX that opens with the same rows",
-        "apps/web/src/file-kind.ts sheets"
-      ]
-    },
-    {
-      "q": "Why is a whole series of meetings in one row?",
-      "a": "A repeating event is exported once, with its rule in the Repeats column, such as \"Every week on Tuesday\".",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts",
-        "packages/viewer-calendar/src/rule-text.ts describeRule"
-      ]
-    },
-    {
-      "q": "Can I edit the events and save them back to ICS?",
-      "a": "No. The Calendar & Contacts app does not write ICS. Edit the workbook in a spreadsheet program; the calendar file stays as it was.",
-      "src": [
-        "docs/spec/viewers.md › Kinds",
-        "packages/viewer-calendar/src/viewer.svelte.ts converters"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

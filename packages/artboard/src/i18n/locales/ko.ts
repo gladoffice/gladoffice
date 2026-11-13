@@ -2510,7 +2510,7 @@ export default {
   'Replaced an image': '이미지를 교체했습니다',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     '이미지에서 피사체가 있는 곳을 클릭하거나 방향키로 점을 이동한 뒤 Enter 키를 누르세요',
-  'Copy error details': '오류 세부 정보 복사',
+  'Copy error details': 'GitHub에 문제 보고',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     '파일을 열 수 없습니다. 파일의 일부가 {limit}MB를 초과합니다.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2597,6 +2597,27 @@ export default {
   'A video holds at most 64 audio clips.':
     '비디오에는 오디오 클립을 최대 64개까지 넣을 수 있습니다.',
   'Add scene': '장면 추가',
+  'Zoom timeline in': '타임라인 확대',
+  'Zoom timeline out': '타임라인 축소',
+  'Export cancelled': '내보내기를 취소했습니다',
+  'Show scenes': '장면 표시',
+  'Hide scenes': '장면 숨기기',
+  'Scene {n} / {total}': '장면 {n} / {total}',
+  'Scene deleted': '장면을 삭제했습니다',
+  'Auto-animate this scene': '이 장면 자동 애니메이션',
+  'Auto-animate all scenes': '모든 장면 자동 애니메이션',
+  'In this scene': '이 장면',
+  'Preview scene': '장면 미리 보기',
+  'Scene transition': '장면 전환',
+  'Apply to all scenes': '모든 장면에 적용',
+  'Current scene': '현재 장면',
+  'Resize video': '비디오 크기 조정',
+  'Export video': '비디오 내보내기',
+  'Duplicate scene': '장면 복제',
+  'Delete scene': '장면 삭제',
+  'Scene {n}': '장면 {n}',
+  'Your scene is empty': '장면이 비어 있습니다',
+  'A video is at most 30 minutes long.': '비디오는 최대 30분입니다.',
   'Add to {lane}': '{lane}에 추가',
   'An audio clip can be at most 50 MB.': '오디오 클립은 최대 50MB입니다.',
   'Back to start': '처음으로',
@@ -2645,7 +2666,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     '이 비디오의 자막을 {name}의 자막으로 바꾸시겠습니까?',
   'Subtitle file (.srt)': '자막 파일 (.srt)',
-  'Text colour': '텍스트 색상',
   'There is no room for a caption at the playhead.':
     '재생 헤드 위치에 자막을 넣을 공간이 없습니다.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

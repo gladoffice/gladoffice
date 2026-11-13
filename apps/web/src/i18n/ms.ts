@@ -124,7 +124,7 @@ export default {
   saveFormatNoticeLossySound: 'Sebahagian kualiti audio hilang dalam format ini.',
   saveFormatNoticeLossyVideo: 'Sebahagian kualiti imej dan audio hilang dalam format ini.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Hanya bentuk yang dikekalkan. Bahan, lampu, kamera, peluncur dan animasi akan hilang.',
   saveFormat_docx: 'Dokumen Word (.docx)',
   saveFormat_docm: 'Dokumen Word Didayakan Makro (.docm)',
   saveFormat_dotx: 'Templat Word (.dotx)',
@@ -190,14 +190,15 @@ export default {
   editorLoadFailed:
     'Editor tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi. Editor mesti dimuatkan sekali dalam talian sebelum boleh dibuka di luar talian.',
   couldNotOpenTitle: 'Tidak dapat membuka {name}',
+  browserCannotOpenTitle: 'Pelayar ini tidak dapat membuka {name}',
   tryAgain: 'Cuba lagi',
-  copyErrorDetails: 'Salin butiran ralat',
+  copyErrorDetails: 'Laporkan di GitHub',
   errorReportWhere: 'Hantar butiran yang disalin ke',
   githubIssues: 'Isu GitHub',
   errorDetailsCopied:
-    'Butiran ralat disalin. Tampalkannya dalam isu GitHub baharu atau e-mel kepada {email}.',
+    'Isu GitHub dengan butiran ralat telah dibuka dalam tab baharu: nyatakan apa yang anda lakukan, kemudian hantarkannya. Butiran juga disalin, untuk e-mel kepada {email}.',
   errorDetailsCopyFailed:
-    'Butiran ralat tidak dapat disalin. Laporkan masalah di GitHub atau kepada {email}.',
+    'Isu GitHub dengan butiran ralat telah dibuka dalam tab baharu: nyatakan apa yang anda lakukan, kemudian hantarkannya. Butiran tidak dapat disalin untuk e-mel kepada {email}.',
   openIssues: 'Buka isu GitHub',
   crashTitle: 'Bahagian GladOffice ini berhenti berfungsi',
   crashBody:
@@ -210,6 +211,8 @@ export default {
     'Pemulihan setempat untuk “{name}” gagal: {error}. Simpan salinan untuk mengekalkan kerja anda.',
   downloadStartedFor:
     'Muat turun “{name}” telah bermula. Semak muat turun pelayar anda untuk menyimpan fail.',
+  pickerFailedDownload:
+    'Dialog simpan pelayar tidak dibuka, jadi “{name}” dimuat turun sebagai gantinya. Semak muat turun pelayar anda.',
   savedName: '“{name}” disimpan.',
   downloadedButNoRecovery:
     'Muat turun telah bermula, tetapi salinan pemulihan pelayar tidak dapat dikemas kini: {error}',

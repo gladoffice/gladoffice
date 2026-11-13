@@ -616,4 +616,10 @@ export default {
   'shortcuts.duplicateDrag': 'ทำสำเนาส่วนที่เลือกและย้ายสำเนา',
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + ลาก',
   'shortcuts.suspendSnap': 'ย้ายโดยไม่ยึดติด',
+
+  'agent.edited': 'แก้ไขภาพวาดแล้ว ({count} การดำเนินการ)',
+  'agent.rejected': 'ปฏิเสธการแก้ไขภาพวาด',
+  'agent.unchanged': 'ไม่มีอะไรเปลี่ยนแปลงในภาพวาด',
+  'agent.read': 'อ่านภาพวาดแล้ว',
+  'agent.readGuide': 'อ่านคู่มือแล้ว',
 } satisfies Record<EnglishKey, string>

@@ -104,40 +104,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I need PowerPoint to convert PPT to PPTX?",
-      "a": "No. GladOffice reads the PPT with its own converter in your browser.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
-    },
-    {
-      "q": "Is the PPT uploaded?",
-      "a": "No. The converter runs on your computer. It is downloaded once from GladOffice's own site and then kept in the browser's cache.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use",
-        "AGENTS.md › No third-party requests at runtime"
-      ]
-    },
-    {
-      "q": "Can I convert a PPTX back to PPT?",
-      "a": "Yes, when the converter can write PPT here: File › Save As then lists `.ppt`.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Save as type"
-      ]
-    },
-    {
-      "q": "What about PPS files?",
-      "a": "GladOffice does not open the old `.pps` slide show format. It opens `.ppt`, and the newer `.ppsx`.",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides extensions"
-      ]
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/ppt-to-pdf",
     "convert/odp-to-pptx",

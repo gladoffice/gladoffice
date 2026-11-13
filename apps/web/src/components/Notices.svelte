@@ -4,7 +4,7 @@
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { notices, dismiss, noticeText } from '../lib/notices.svelte'
-  import { copyErrorDetails } from '../lib/bug-report'
+  import { reportError } from '../lib/bug-report'
   import { activeTab } from '../lib/workspace.svelte'
 </script>
 
@@ -36,7 +36,7 @@
         <button
           class="quiet-button"
           onclick={() =>
-            void copyErrorDetails({
+            void reportError({
               editor: activeTab()?.kind,
               message: noticeText(notice.message),
             })}>{t('copyErrorDetails')}</button

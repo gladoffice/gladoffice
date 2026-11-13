@@ -26,7 +26,7 @@ import {
 } from '@gladoffice/pptx-engine'
 import { HeuristicMetrics } from '@gladoffice/pptx-render'
 import { extract } from '@gladoffice/pdf2docx'
-import { assertAllowed, type PathContext } from '../fs'
+import { assertAllowed, isAllowed, type PathContext } from '../fs'
 import { CliError, EXIT, type ErrorHints } from '../result'
 
 const INVALID: ErrorHints = { reason: 'invalid_argument' }
@@ -138,7 +138,10 @@ interface StageFiles {
 
 export function findStageFiles(dir: string, ctx: PathContext): StageFiles {
   const find = (name: string) =>
-    [join(dir, name), join(dir, '..', name)].find((p) => existsSync(p) && statSync(p).isFile())
+    // only places inside the roots are looked at
+    [join(dir, name), join(dir, '..', name)].find(
+      (p) => isAllowed(p, ctx.env) && existsSync(p) && statSync(p).isFile(),
+    )
   const out: StageFiles = {}
   const outline = find('outline.json')
   if (outline) out.outline = assertAllowed(resolve(outline), ctx.env, 'read')

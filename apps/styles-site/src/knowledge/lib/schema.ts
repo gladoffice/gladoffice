@@ -19,16 +19,12 @@ export interface Fact {
   src: string[]
   coming?: boolean
 }
+/** a question with an answer of this page's own (Questions, lib/questions.ts) */
 export interface Faq {
   q: string
   a: T
   src: string[]
 }
-/** the shared answers (src/knowledge/i18n/en.ts) */
-const SHARED_ANSWERS = ['offline', 'free', 'uploaded', 'account'] as const
-export type SharedAnswer = (typeof SHARED_ANSWERS)[number]
-/** a shared answer by its id instead of q and a */
-export type FaqItem = Faq | { shared: SharedAnswer }
 export interface Section {
   h2: string
   paragraphs?: T[]
@@ -46,9 +42,8 @@ export interface AppPage extends Meta {
   sections?: Section[]
   /** conversions planned but not built; the built ones are listed from the conversion pages */
   comingConversions?: Fact[]
-  privacy: { h2: string; text: T; src: string[] }
-  /** 5–9 */
-  faq: FaqItem[]
+  /** the page's own questions, or left out (Questions) */
+  faq?: Faq[]
   /** 3–6 page ids */
   related: string[]
 }
@@ -62,8 +57,8 @@ export interface FormatPage extends Meta {
   /** one line per app that opens it; the list itself is generated from file-kind.ts */
   apps: { app: string; text: T; src: string[] }[]
   compare?: { columns: string[]; rows: { label: string; cells: string[] }[]; src: string[] }
-  /** 4–7 */
-  faq: FaqItem[]
+  /** the page's own questions, or left out (Questions) */
+  faq?: Faq[]
   /** 3–6 format ids or page ids */
   related: string[]
 }
@@ -77,8 +72,8 @@ export interface ConvertPage extends Meta {
   kept: Fact[]
   changes: Fact[]
   sections?: Section[]
-  /** 4–8 */
-  faq: FaqItem[]
+  /** the page's own questions, or left out (Questions) */
+  faq?: Faq[]
   /** 3–6 page ids */
   related: string[]
 }
@@ -104,9 +99,6 @@ export const formatIssue = (i: Issue) => `${i.file}: ${i.field || '(file)'}: ${i
 
 // --- the validator --------------------------------------------------------------------------
 
-/** Spec minimums (No thin pages; the writer brief): own questions before the shared ones. */
-const MIN_OWN_FAQ: Record<PageKind, number> = { apps: 5, formats: 4, convert: 4 }
-
 type Check = (value: unknown, path: string) => void
 
 interface Ctx {
@@ -131,8 +123,7 @@ function textProblem(text: string): string | undefined {
 }
 
 function validator(ctx: Ctx) {
-  const fail = (field: string, reason: string) =>
-    ctx.issues.push({ file: ctx.file, field, reason })
+  const fail = (field: string, reason: string) => ctx.issues.push({ file: ctx.file, field, reason })
 
   const str =
     (opts: { text?: boolean } = {}): Check =>
@@ -162,7 +153,10 @@ function validator(ctx: Ctx) {
    * a translation; other fields are refused.
    */
   const obj =
-    (fields: Record<string, Check>, after?: (o: Record<string, unknown>, path: string) => void): Check =>
+    (
+      fields: Record<string, Check>,
+      after?: (o: Record<string, unknown>, path: string) => void,
+    ): Check =>
     (v, path) => {
       if (!isObject(v)) return fail(path, 'must be an object')
       const known = new Set<string>()
@@ -173,7 +167,10 @@ function validator(ctx: Ctx) {
         const at = path ? `${path}.${name}` : name
         if (v[name] === undefined) {
           if (!optional)
-            fail(at, name === 'src' ? 'is missing: every English fact names a source' : 'is missing')
+            fail(
+              at,
+              name === 'src' ? 'is missing: every English fact names a source' : 'is missing',
+            )
           continue
         }
         check(v[name], at)
@@ -191,26 +188,8 @@ function validator(ctx: Ctx) {
     }
   }
   const fact = obj({ text, src, 'coming?': bool }, comingSaysSo)
-  const faqItem: Check = (v, path) => {
-    if (isObject(v) && 'shared' in v) {
-      if (Object.keys(v).length !== 1) fail(path, 'a shared answer has only `shared`')
-      if (!(SHARED_ANSWERS as readonly string[]).includes(v.shared as string))
-        fail(`${path}.shared`, `must be one of ${SHARED_ANSWERS.join(', ')}`)
-      return
-    }
-    obj({ q: plain, a: text, src })(v, path)
-  }
-  const faq =
-    (kind: PageKind): Check =>
-    (v, path) => {
-      list(faqItem)(v, path)
-      if (!Array.isArray(v) || !ctx.english) return
-      const own = v.filter((x) => !(isObject(x) && 'shared' in x)).length
-      if (own < MIN_OWN_FAQ[kind])
-        fail(path, `needs at least ${MIN_OWN_FAQ[kind]} own questions (shared answers do not count)`)
-      const shared = v.filter((x) => isObject(x) && 'shared' in x).map((x) => (x as { shared: string }).shared)
-      if (new Set(shared).size !== shared.length) fail(path, 'names a shared answer twice')
-    }
+  /** the count and the other question rules are lib/questions.ts */
+  const faq = list(obj({ q: plain, a: text, src }), 1)
   const section = obj(
     { h2: plain, 'paragraphs?': list(text, 1), 'list?': list(fact, 1), 'src?': src },
     (o, path) => {
@@ -226,20 +205,27 @@ function validator(ctx: Ctx) {
   }
   const relatedId: Check = (v, path) => {
     // a format page's related list may name bare format ids
-    if (typeof v === 'string' && /^[a-z0-9]+$/.test(v) && !['knowledge', 'apps', 'formats', 'convert'].includes(v)) return
+    if (
+      typeof v === 'string' &&
+      /^[a-z0-9]+$/.test(v) &&
+      !['knowledge', 'apps', 'formats', 'convert'].includes(v)
+    )
+      return
     pageId(v, path)
   }
   const meta = {
     title: (v: unknown, path: string) => {
       plain(v, path)
-      if (typeof v === 'string' && !v.endsWith(' | GladOffice')) fail(path, 'must end with " | GladOffice"')
+      if (typeof v === 'string' && !v.endsWith(' | GladOffice'))
+        fail(path, 'must end with " | GladOffice"')
     },
     description: plain,
     h1: plain,
     lead: text,
   }
   const formatId: Check = (v, path) => {
-    if (typeof v !== 'string' || !/^[a-z0-9]+$/.test(v)) fail(path, 'must be a format id (a lower-case extension without the dot)')
+    if (typeof v !== 'string' || !/^[a-z0-9]+$/.test(v))
+      fail(path, 'must be a format id (a lower-case extension without the dot)')
   }
   const slug: Check = (v, path) => {
     if (typeof v !== 'string' || !/^[a-z]+$/.test(v)) fail(path, 'must be an app slug')
@@ -271,8 +257,7 @@ function validator(ctx: Ctx) {
       ),
       'sections?': list(section),
       'comingConversions?': list(fact),
-      privacy: obj({ h2: plain, text, src }),
-      faq: faq('apps'),
+      'faq?': faq,
       related: list(pageId),
     }),
     formats: obj({
@@ -292,11 +277,14 @@ function validator(ctx: Ctx) {
           if (Array.isArray(o.rows))
             o.rows.forEach((r, i) => {
               if (isObject(r) && Array.isArray(r.cells) && r.cells.length !== n)
-                fail(`${path}.rows[${i}].cells`, `must have ${n} cells (columns[0] heads the row labels)`)
+                fail(
+                  `${path}.rows[${i}].cells`,
+                  `must have ${n} cells (columns[0] heads the row labels)`,
+                )
             })
         },
       ),
-      faq: faq('formats'),
+      'faq?': faq,
       related: list(relatedId),
     }),
     convert: obj({
@@ -307,7 +295,7 @@ function validator(ctx: Ctx) {
       kept: list(fact, ctx.english ? 1 : 0),
       changes: list(fact, ctx.english ? 1 : 0),
       'sections?': list(section),
-      faq: faq('convert'),
+      'faq?': faq,
       related: list(pageId),
     }),
     index: obj({
@@ -343,6 +331,10 @@ export function lengthNotes(data: Meta, file: string): Issue[] {
   if (data.title.length < 40 || data.title.length > 70)
     notes.push({ file, field: 'title', reason: `${data.title.length} characters (guide 50–65)` })
   if (data.description.length < 100 || data.description.length > 170)
-    notes.push({ file, field: 'description', reason: `${data.description.length} characters (guide 120–160)` })
+    notes.push({
+      file,
+      field: 'description',
+      reason: `${data.description.length} characters (guide 120–160)`,
+    })
   return notes
 }

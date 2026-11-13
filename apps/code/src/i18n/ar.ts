@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'لا يتم تحميل محتوى من مواقع أخرى في هذه المعاينة.',
   editorLabel: 'نص {name}',
   notText: '«{name}» ليس ملفًا نصيًا، لذا لا يمكن تحريره هنا.',
-  copyErrorDetails: 'نسخ تفاصيل الخطأ',
+  copyErrorDetails: 'الإبلاغ على GitHub',
   previewTooLarge: 'الملف أكبر من حد المعاينة ({limit} م.ب).',
   previewTooComplex: 'الملف معقّد جدًا للمعاينة: تداخل عميق جدًا أو قراءة تستغرق وقتًا طويلًا.',
   searchFind: 'بحث',

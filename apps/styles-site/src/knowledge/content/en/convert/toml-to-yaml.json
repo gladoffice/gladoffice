@@ -115,50 +115,20 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I convert pyproject.toml to YAML?",
-      "a": "Yes. Any valid TOML file converts, whatever its name. The YAML holds the same data, but the tool that reads `pyproject.toml` still needs the TOML file.",
-      "src": [
-        "apps/code/src/save-formats.ts targets toml",
-        "apps/code/src/convert/data.ts convertText"
-      ]
-    },
-    {
-      "q": "Can I keep my comments?",
-      "a": "Not through the conversion. Copy the ones you need and add them back as `#` comments in the YAML, which uses the same comment sign.",
-      "src": [
-        "apps/code/src/convert/data.ts read toml",
-        "general: TOML and YAML both use # for comments, toml.io and yaml.org"
-      ]
-    },
-    {
-      "q": "Can I convert the YAML back to TOML?",
-      "a": "Yes. Open the `.yaml` file and save it as TOML. The data comes back, but not the comments or the hexadecimal spelling of numbers.",
-      "src": [
-        "apps/code/src/save-formats.ts targets yaml",
-        "apps/code/tests/convert.test.ts JSON, YAML and TOML convert into each other and back"
-      ]
-    },
-    {
-      "q": "Does the YAML use two-space indentation?",
-      "a": "Yes. Each level is indented by two spaces, and list items start with `- `.",
-      "src": [
-        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/toml-to-json",
     "convert/yaml-to-toml",
     "convert/json-to-yaml",
     "formats/toml",
     "formats/yaml"
+  ],
+  "faq": [
+    {
+      "q": "Does the YAML use two-space indentation?",
+      "a": "Yes. Each level is indented by two spaces, and list items start with `- `.",
+      "src": [
+        "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
+      ]
+    }
   ]
 }

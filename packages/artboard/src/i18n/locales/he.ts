@@ -2455,7 +2455,7 @@ export default {
   'Replaced an image': 'תמונה הוחלפה',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'לחצו בתמונה על הנושא המרכזי שלה, או הזיזו את הנקודה במקשי החצים ולחצו על Enter',
-  'Copy error details': 'העתקת פרטי השגיאה',
+  'Copy error details': 'דיווח ב-GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'לא ניתן לפתוח את הקובץ: אחד מחלקיו גדול מ-{limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2541,6 +2541,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'סרטון יכול להכיל עד 64 קליפי אודיו.',
   'Add scene': 'הוספת סצנה',
+  'Zoom timeline in': 'הגדלה בציר הזמן',
+  'Zoom timeline out': 'הקטנה בציר הזמן',
+  'Export cancelled': 'הייצוא בוטל',
+  'Show scenes': 'הצגת סצנות',
+  'Hide scenes': 'הסתרת סצנות',
+  'Scene {n} / {total}': 'סצנה {n} / {total}',
+  'Scene deleted': 'הסצנה נמחקה',
+  'Auto-animate this scene': 'הנפשה אוטומטית של סצנה זו',
+  'Auto-animate all scenes': 'הנפשה אוטומטית של כל הסצנות',
+  'In this scene': 'בסצנה זו',
+  'Preview scene': 'תצוגה מקדימה של הסצנה',
+  'Scene transition': 'מעבר בין סצנות',
+  'Apply to all scenes': 'החל על כל הסצנות',
+  'Current scene': 'הסצנה הנוכחית',
+  'Resize video': 'שינוי גודל הסרטון',
+  'Export video': 'ייצוא הסרטון',
+  'Duplicate scene': 'שכפול סצנה',
+  'Delete scene': 'מחיקת סצנה',
+  'Scene {n}': 'סצנה {n}',
+  'Your scene is empty': 'הסצנה שלך ריקה',
+  'A video is at most 30 minutes long.': 'אורך סרטון הוא 30 דקות לכל היותר.',
   'Add to {lane}': 'הוספה אל {lane}',
   'An audio clip can be at most 50 MB.': 'קליפ אודיו יכול להיות עד 50 MB.',
   'Back to start': 'חזרה להתחלה',
@@ -2588,7 +2609,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'להחליף את הכתוביות של הסרטון הזה בכתוביות מ-{name}?',
   'Subtitle file (.srt)': 'קובץ כתוביות (.srt)',
-  'Text colour': 'צבע הטקסט',
   'There is no room for a caption at the playhead.': 'אין מקום לכתובית בראש ההשמעה.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {יובאה כתובית אחת} two {יובאו שתי כתוביות} other {יובאו # כתוביות}}',

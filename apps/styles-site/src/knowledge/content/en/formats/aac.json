@@ -140,23 +140,8 @@
   },
   "faq": [
     {
-      "q": "What is the difference between AAC and M4A?",
-      "a": "AAC is the codec. M4A is a container that usually holds AAC, with room for tags and a cover. A `.aac` file is the AAC stream without that container.",
-      "src": [
-        "general: ISO/IEC 14496-3 and ISO/IEC 14496-14"
-      ]
-    },
-    {
-      "q": "Why does my edited AAC file save as WAV?",
-      "a": "The Audio app writes AAC only inside M4A files. Saving an edited `.aac` file therefore writes a WAV of the same name. Choose File › Save As to pick M4A or MP3 instead.",
-      "src": [
-        "apps/audio/src/mount.svelte.ts converted",
-        "apps/audio/src/formats.ts FORMATS"
-      ]
-    },
-    {
       "q": "Is AAC better than MP3?",
-      "a": "At the same bit rate AAC usually sounds better, especially at 128 kbit/s and below. MP3 plays on more old devices. See [AAC to MP3](convert/aac-to-mp3).",
+      "a": "At the same bit rate AAC usually sounds better, especially at 128 kbit/s and below. MP3 plays on more old devices.",
       "src": [
         "general: AAC and MP3 listening tests, codec comparisons"
       ]
@@ -168,9 +153,6 @@
         "apps/audio/src/mount.svelte.ts save",
         "apps/audio/src/encode/m4a.ts encodeM4a"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

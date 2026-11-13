@@ -132,40 +132,6 @@
       "general: tar, gzip and ZIP format documentation"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open a TAR file on Windows?",
-      "a": "Open it in the [Archive app](apps/archive) in your browser. It lists the files and extracts the ones you choose, with no program to install.",
-      "src": [
-        "docs/spec/viewers.md › Archive"
-      ]
-    },
-    {
-      "q": "Can I convert a TAR to ZIP?",
-      "a": "Yes. Open the TAR and choose File › Save As › ZIP Archive (.zip). The files, folders and dates are kept; see [TAR to ZIP](convert/tar-to-zip).",
-      "src": [
-        "packages/viewer-archive/src/extract.ts saveAsZip, zipOf"
-      ]
-    },
-    {
-      "q": "Why are some files missing from the list?",
-      "a": "The Archive app lists files and folders only. Symbolic links, hard links and device entries in a TAR are left out.",
-      "src": [
-        "packages/viewer-archive/src/tar.ts readTar"
-      ]
-    },
-    {
-      "q": "What is the difference between TAR and TAR.GZ?",
-      "a": "A `.tar` holds the files uncompressed. A `.tar.gz` is the same TAR compressed with gzip, so it is smaller. GladOffice opens both; see [GZ](formats/gz).",
-      "src": [
-        "general: tar and gzip documentation",
-        "packages/viewer-archive/src/gzip.ts readGzip"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/gz",
     "formats/zip",

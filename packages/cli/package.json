@@ -67,6 +67,7 @@
     "@gladoffice/viewer-notebook": "*",
     "@gladoffice/viewer-paged": "*",
     "@gladoffice/xlsx-gateway": "*",
+    "@gladoffice/zip-gate": "*",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@tiptap/core": "3.31.0",
     "@types/node": "^24.10.1",

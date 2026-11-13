@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { createPage, createShape } from '../utils/factory'
 import type { AudioClip, CanvasElement, ElementAnimation } from '../types'
-import { audioLanes, sceneBlocks, sceneEdges, sceneRows } from './rows'
+import { audioLanes, clipStack, sceneBlocks, sceneEdges, sceneRows, segmentSpan } from './rows'
 
 const fx = (over: Partial<ElementAnimation>): ElementAnimation => ({
   effect: 'fade',
@@ -87,4 +87,42 @@ describe('timeline rows', () => {
       ['voice', ['v']],
     ])
   })
+})
+
+it("an effect segment is drawn within its element's bar", () => {
+  const row = { start: 1000, end: 3000 }
+  // a loop runs from the scene's start to its end: cut to the bar
+  expect(segmentSpan({ start: 0, end: 6000 }, row)).toEqual({ from: 1000, to: 3000 })
+  // an entrance longer than the element stops at the bar's end
+  expect(segmentSpan({ start: 2500, end: 4000 }, row)).toEqual({ from: 2500, to: 3000 })
+  // one wholly after the bar sits at its end, with no length
+  expect(segmentSpan({ start: 3500, end: 4000 }, row)).toEqual({ from: 3000, to: 3000 })
+  expect(segmentSpan({ start: 1200, end: 1600 }, row)).toEqual({ from: 1200, to: 1600 })
+})
+
+it('clips that overlap on a lane: the shorter one is drawn on top, both marked', () => {
+  const clip = (id: string, start: number, duration: number): AudioClip => ({
+    id,
+    track: 'sfx',
+    src: 'click',
+    name: id,
+    start,
+    duration,
+  })
+  const stack = clipStack([
+    clip('applause', 0, 3000),
+    clip('click', 0, 100),
+    clip('alone', 5000, 500),
+  ])
+  // drawn in this order: the last on top
+  expect(stack.map((s) => [s.clip.id, s.overlaps])).toEqual([
+    ['applause', true],
+    ['alone', false],
+    ['click', true],
+  ])
+  // clips that only touch do not overlap
+  expect(clipStack([clip('a', 0, 1000), clip('b', 1000, 1000)]).map((s) => s.overlaps)).toEqual([
+    false,
+    false,
+  ])
 })

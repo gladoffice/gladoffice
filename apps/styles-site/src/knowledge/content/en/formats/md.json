@@ -196,53 +196,6 @@
       "general: Markdown, HTML and Office Open XML format descriptions"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open an MD file?",
-      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text with the rendered page beside the source. To see only the formatted text, choose File › Open with › Document.",
-      "src": [
-        "apps/web/src/file-kind.ts markdownEditors",
-        "docs/spec/shell.md › New and Open with"
-      ]
-    },
-    {
-      "q": "How do I convert Markdown to Word?",
-      "a": "Choose File › Export as Word… in Code & Text. Formulas become Word equations and diagrams become images. See [Markdown to Word](convert/md-to-docx).",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
-    },
-    {
-      "q": "How do I convert Markdown to PDF?",
-      "a": "Choose File › Open with › Document, then File › Export PDF in the Document app; the PDF has real, selectable text. In Code & Text, File › Print also prints the rendered page, and your browser can save it as PDF. See [Markdown to PDF](convert/md-to-pdf).",
-      "src": [
-        "apps/web/src/file-kind.ts markdownEditors",
-        "packages/docs-core/src/i18n/app/en.ts appExportPdf",
-        "docs/spec/editors.md › Code & Text › Print",
-        "docs/spec/editors.md › PDF ribbon and adding pages",
-        "apps/pdf/src/app/add-files/model.ts markdown"
-      ]
-    },
-    {
-      "q": "Can I make an e-book from Markdown?",
-      "a": "Yes. File › Export as EPUB… writes the rendered Markdown as an EPUB. See [Markdown to EPUB](convert/md-to-epub).",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as EPUB",
-        "docs/spec/viewers.md › E-book"
-      ]
-    },
-    {
-      "q": "Are .md and .markdown the same?",
-      "a": "Yes. Both are Markdown and open the same way. `.md` is the more common extension.",
-      "src": [
-        "apps/web/src/file-kind.ts isMarkdown",
-        "general: RFC 7763 file extensions"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/html",
     "formats/txt",
@@ -250,5 +203,15 @@
     "formats/epub",
     "apps/text",
     "convert/md-to-html"
+  ],
+  "faq": [
+    {
+      "q": "Are .md and .markdown the same?",
+      "a": "Yes. Both are Markdown and open the same way. `.md` is the more common extension.",
+      "src": [
+        "apps/web/src/file-kind.ts isMarkdown",
+        "general: RFC 7763 file extensions"
+      ]
+    }
   ]
 }

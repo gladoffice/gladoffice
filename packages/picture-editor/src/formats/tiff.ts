@@ -3,12 +3,20 @@
 // (docs/spec/picture-editor.md, Formats).
 import UTIF from 'utif2'
 import type { Pixels } from '../pixels'
+import { tiffWithinLimits } from './ifd'
 import { orient } from './orient'
 
 /** the largest page of a TIFF as RGBA, turned as its Orientation tag says */
 export function decodeTiff(bytes: Uint8Array): Pixels {
+  // a hostile file never reaches UTIF.js (loops, huge counts, huge pages)
+  if (!tiffWithinLimits(bytes)) throw new Error('not a TIFF picture, or too large')
   const buffer = new Uint8Array(bytes).buffer
-  const pages = UTIF.decode(buffer)
+  // maker notes are camera data we never show (and a nested TIFF of their own)
+  const decode = UTIF.decode as (
+    buffer: ArrayBuffer,
+    options: object,
+  ) => ReturnType<typeof UTIF.decode>
+  const pages = decode(buffer, { parseMN: false, debug: false })
   const size = (page: (typeof pages)[number]) =>
     Number((page.t256 as number[] | undefined)?.[0] ?? 0) *
     Number((page.t257 as number[] | undefined)?.[0] ?? 0)
@@ -30,5 +38,11 @@ export function decodeTiff(bytes: Uint8Array): Pixels {
 
 /** an uncompressed RGBA TIFF */
 export function encodeTiff(p: Pixels): Uint8Array {
-  return new Uint8Array(UTIF.encodeImage(new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.length), p.width, p.height))
+  return new Uint8Array(
+    UTIF.encodeImage(
+      new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.length),
+      p.width,
+      p.height,
+    ),
+  )
 }

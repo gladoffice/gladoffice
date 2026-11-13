@@ -104,44 +104,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How do I convert only one page of a PDF to JPG?",
-      "a": "In the Convert to images dialog, choose **Current page** under Pages, or type its number under Range. One page is saved as one JPG file, not a ZIP.",
-      "src": [
-        "apps/pdf/src/locales/en.json dialogs.scope.current, dialogs.scope.range",
-        "apps/pdf/src/app/convert/convertActions.ts toImages"
-      ]
-    },
-    {
-      "q": "Why did I get a ZIP file?",
-      "a": "When you export more than one page, the JPG files are packed into one ZIP named `<name>-images.zip`, so your browser saves one file instead of many. Most systems open ZIP files on their own.",
-      "src": [
-        "apps/pdf/src/app/convert/convertActions.ts toImages (zipSync, -images.zip)"
-      ]
-    },
-    {
-      "q": "Can I change the JPG quality?",
-      "a": "No. The quality is fixed at 90. For no loss at all, choose PNG in the same dialog; see [PDF to PNG](convert/pdf-to-png).",
-      "src": [
-        "apps/pdf/src/app/convert/convertActions.ts toImages (quality ?? 90)",
-        "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte"
-      ]
-    },
-    {
-      "q": "Are comments and form entries in the image?",
-      "a": "Yes. The page is drawn with its comments, stamps and filled form fields, as it would print.",
-      "src": [
-        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms, printing)"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/pdf-to-png",
     "convert/jpg-to-pdf",

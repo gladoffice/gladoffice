@@ -245,9 +245,9 @@
       "unsupportedSecurity": "\"{{name}}\" usa un controlador de seguridad que no es compatible.",
       "outOfMemory": "\"{{name}}\" es demasiado grande para abrirse con la memoria disponible. Cierra otras pestañas e inténtalo de nuevo.",
       "unexpected": "No se pudo completar la operación. Inténtalo de nuevo.",
-      "copyDetails": "Copiar detalles del error",
-      "copied": "Detalles del error copiados.",
-      "copyFailed": "No se pudieron copiar los detalles del error.",
+      "copyDetails": "Informar en GitHub",
+      "copied": "Se abrió en una pestaña nueva una incidencia de GitHub con los detalles del error. Los detalles también se copiaron, para un correo.",
+      "copyFailed": "Se abrió en una pestaña nueva una incidencia de GitHub con los detalles del error. No se pudieron copiar los detalles.",
       "reportWhere": "Enviar los detalles copiados a",
       "githubIssues": "Incidencias de GitHub"
     },

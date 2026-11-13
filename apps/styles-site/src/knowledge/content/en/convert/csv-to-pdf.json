@@ -90,30 +90,6 @@
   ],
   "faq": [
     {
-      "q": "Why does the app say the print range is too large?",
-      "a": "Print and Export PDF take at most 50,000 cells, for example 5,000 rows of 10 columns. Select part of the table, choose Page Layout › Print Area › Set Print Area, export, and repeat for the next part.",
-      "src": [
-        "apps/sheets/src/renderer/print-html.ts MAX_PRINT_CELLS",
-        "apps/sheets/src/renderer/i18n/app/en.ts appPrintTooLarge appSetPrintArea"
-      ]
-    },
-    {
-      "q": "Why does my PDF have no lines between the cells?",
-      "a": "Gridlines do not print unless you ask for them, as in Excel. Tick Page Layout › Sheet Options › Gridlines › Print before you export.",
-      "src": [
-        "apps/sheets/src/renderer/print-settings.ts printGridlines false",
-        "apps/sheets/src/chrome/commands.ts appGroupSheetOptions"
-      ]
-    },
-    {
-      "q": "How do I repeat the header row on every page?",
-      "a": "Choose Page Layout › Print Titles › Repeat Row 1. The first row then prints at the top of every page.",
-      "src": [
-        "apps/sheets/src/renderer/i18n/app/en.ts appRepeatRow1 appRow1Repeats",
-        "apps/sheets/tests/print-pages.test.ts print pages repeat the title rows on every page"
-      ]
-    },
-    {
       "q": "Can I make the PDF from only part of the CSV?",
       "a": "Yes. Select the cells and choose Page Layout › Print Area › Set Print Area. Only that range goes into the PDF.",
       "src": [
@@ -127,9 +103,6 @@
       "src": [
         "docs/spec/editors.md › PDF ribbon › Add files dialog"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

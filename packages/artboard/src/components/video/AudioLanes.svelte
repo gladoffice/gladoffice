@@ -5,7 +5,7 @@
   import type { AudioClip } from '../../types'
   import { removeAudioClip, setAudioClip } from '../../video/ops'
   import { snapBar, snapTime } from '../../video/retime'
-  import type { AudioLane } from '../../video/rows'
+  import { clipStack, type AudioLane } from '../../video/rows'
   import Icon from '../ui/Icon.svelte'
   import ClipWave from './ClipWave.svelte'
   import { drag } from './drag'
@@ -136,11 +136,14 @@
       </button>
     </div>
     <div class="relative flex-1 border-b border-ink-100">
-      {#each lane.clips as clip (clip.id)}
+      <!-- the longer clips first: a short clip that starts with a long one stays on top -->
+      {#each clipStack(lane.clips) as { clip, overlaps } (clip.id)}
         {@const on = timeline.clip === clip.id}
         {@const w = Math.max(6, px(clip.duration))}
         <div
           class="clip absolute top-1 bottom-1 overflow-hidden rounded {on ? 'on' : ''}"
+          class:overlaps
+          data-clip-overlaps={overlaps || undefined}
           style:left="{px(clip.start)}px"
           style:width="{w}px"
           role="button"
@@ -165,13 +168,13 @@
             {#if clip.loop}<Icon icon={Repeat} size={10} />{/if}{clip.name}
           </span>
           <div
-            class="edge absolute top-0 bottom-0 left-0 w-1.5"
+            class="edge absolute top-0 bottom-0 left-0"
             aria-hidden="true"
             data-clip-trim="start"
             onpointerdown={(e) => onTrimDown(e, clip, 'start')}
           ></div>
           <div
-            class="edge absolute top-0 right-0 bottom-0 w-1.5"
+            class="edge absolute top-0 right-0 bottom-0"
             aria-hidden="true"
             data-clip-trim="end"
             onpointerdown={(e) => onTrimDown(e, clip, 'end')}
@@ -227,7 +230,7 @@
                   })}
               />
             </label>
-            <label class="flex items-center gap-1">
+            <label class="check flex items-center gap-1">
               <input
                 type="checkbox"
                 checked={!!clip.loop}
@@ -262,6 +265,11 @@
     background: color-mix(in srgb, var(--color-brand-500) 14%, var(--color-surface));
     border: 1px solid color-mix(in srgb, var(--color-brand-500) 40%, transparent);
   }
+  /* a clip over or under another: a solid edge in the surface colour keeps them apart */
+  .clip.overlaps {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 1px var(--color-surface);
+  }
   .clip.on {
     border-color: var(--color-brand-500);
     box-shadow: 0 0 0 1px var(--color-brand-500);
@@ -273,9 +281,20 @@
   .edge {
     cursor: ew-resize;
     touch-action: none;
+    width: 10px;
   }
   .edge:hover {
     background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);
+  }
+  /* the popover's controls: fields 28 px, the slider 24 px, a checkbox's row 28 px */
+  .pop input[type='number'] {
+    height: 28px;
+  }
+  .pop input[type='range'] {
+    height: 24px;
+  }
+  .pop .check {
+    min-height: 28px;
   }
   .pop button,
   .pop input[type='checkbox'],

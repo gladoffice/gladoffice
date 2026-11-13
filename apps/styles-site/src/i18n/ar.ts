@@ -103,6 +103,7 @@ export default {
   promptKindSocial: 'منشور للتواصل الاجتماعي',
   promptKindPicture: 'صورة',
   promptKindCard: 'بطاقة',
+  promptKindVideo: 'فيديو',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'تنزيل DESIGN.md',
   promptExamples: 'تضمين روابط أمثلة ليدرسها الذكاء الاصطناعي',

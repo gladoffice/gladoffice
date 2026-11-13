@@ -109,8 +109,9 @@ export type EditorToShell =
   | { type: 'capture-deferred'; requestId: string }
   | { type: 'capture-progress'; requestId: string }
   | { type: 'capture-ready' }
-  /** the editor's Copy error details copied a report (or could not): the shell says so */
-  | { type: 'error-details-copied'; copied: boolean }
+  /** an editor's Report on GitHub opened `url` and copied the report (or could not): the
+   * shell says so (docs/spec/quality.md, Bug reports) */
+  | { type: 'error-details-copied'; copied: boolean; url: string }
   | { type: 'dirty'; dirty: boolean }
   | { type: 'title'; title: string }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */
@@ -131,6 +132,8 @@ export type EditorToShell =
       notReady?: boolean
       /** an open failure's stack, for Copy error details (docs/spec/quality.md, Bug reports) */
       stack?: string
+      /** a known browser limit, not a fault: no Try again or bug report (shell.md, Opening) */
+      limit?: boolean
     }
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */

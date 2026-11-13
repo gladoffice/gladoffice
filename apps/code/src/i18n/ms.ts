@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'Kandungan daripada laman web lain tidak dimuatkan dalam pratonton ini.',
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan fail teks, jadi tidak boleh diedit di sini.',
-  copyErrorDetails: 'Salin butiran ralat',
+  copyErrorDetails: 'Laporkan di GitHub',
   previewTooLarge: 'Fail terlalu besar untuk pratonton (had {limit} MB).',
   previewTooComplex:
     'Fail terlalu rumit untuk pratonton: sarang terlalu dalam atau bacaan terlalu lama.',

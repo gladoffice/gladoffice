@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The PDF error dialog's Copy error details (docs/spec/quality.md, Bug reports).
+// The PDF error dialog's Report on GitHub (docs/spec/quality.md, Bug reports).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
@@ -26,7 +26,12 @@ afterEach(async () => {
   uiStore.setState({ errorDialog: null });
 });
 
-it('the PDF error dialog copies an error report', async () => {
+it('the PDF error dialog opens the issue page and copies an error report without the file name', async () => {
+  const opened: { url: string; features: string; copiedBefore: number }[] = [];
+  vi.spyOn(window, 'open').mockImplementation((url, _target, features) => {
+    opened.push({ url: String(url), features: features ?? '', copiedBefore: clipboard.length });
+    return null;
+  });
   uiStore.getState().showError('Something went wrong', '"scan.pdf" is not a valid PDF file.');
   component = mount(ErrorDialog, { target: document.body });
   flushSync();
@@ -35,15 +40,27 @@ it('the PDF error dialog copies an error report', async () => {
     dialog.querySelector('a[href="https://github.com/gladoffice/gladoffice/issues"]'),
   ).not.toBeNull();
   expect(dialog.querySelector('a[href="mailto:contact@gladoffice.com"]')).not.toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Copy error details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Report on GitHub' }));
+  // the tab opens in the click, before the copy
+  expect(opened).toHaveLength(1);
+  expect(opened[0]).toMatchObject({ features: 'noopener,noreferrer', copiedBefore: 0 });
+  const issue = new URL(opened[0]!.url);
+  expect(`${issue.origin}${issue.pathname}`).toBe(
+    'https://github.com/gladoffice/gladoffice/issues/new',
+  );
+  expect(issue.searchParams.get('title')).toBe(
+    '[pdf] Something went wrong: "<file>" is not a valid PDF file.',
+  );
+  expect(opened[0]!.url).not.toContain('scan');
   await waitFor(() => expect(clipboard).toHaveLength(1));
   expect(clipboard[0]).toContain('Editor: pdf');
   expect(clipboard[0]).toContain('Language: en');
   expect(clipboard[0]).toContain(
-    'Error: Something went wrong: "scan.pdf" is not a valid PDF file.',
+    'Error: Something went wrong: "<file>" is not a valid PDF file.',
   );
+  expect(clipboard[0]).not.toContain('scan');
   await waitFor(() =>
-    expect(screen.getByRole('status')).toHaveTextContent('Error details copied.'),
+    expect(screen.getByRole('status')).toHaveTextContent('A GitHub issue with the error details opened in a new tab.'),
   );
   // the dialog still closes with OK
   fireEvent.click(screen.getByRole('button', { name: 'OK' }));

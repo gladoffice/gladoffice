@@ -2555,7 +2555,7 @@ export default {
   'Replaced an image': 'Uma imagem substituída',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Clique na imagem onde está o elemento principal ou mova o ponto com as teclas de seta e pressione Enter',
-  'Copy error details': 'Copiar detalhes do erro',
+  'Copy error details': 'Relatar no GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Não é possível abrir este arquivo: uma das suas partes excede {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2641,6 +2641,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Um vídeo comporta no máximo 64 clipes de áudio.',
   'Add scene': 'Adicionar cena',
+  'Zoom timeline in': 'Aumentar zoom da linha do tempo',
+  'Zoom timeline out': 'Diminuir zoom da linha do tempo',
+  'Export cancelled': 'Exportação cancelada',
+  'Show scenes': 'Mostrar cenas',
+  'Hide scenes': 'Ocultar cenas',
+  'Scene {n} / {total}': 'Cena {n} / {total}',
+  'Scene deleted': 'Cena excluída',
+  'Auto-animate this scene': 'Animar esta cena automaticamente',
+  'Auto-animate all scenes': 'Animar todas as cenas automaticamente',
+  'In this scene': 'Nesta cena',
+  'Preview scene': 'Visualizar cena',
+  'Scene transition': 'Transição de cena',
+  'Apply to all scenes': 'Aplicar a todas as cenas',
+  'Current scene': 'Cena atual',
+  'Resize video': 'Redimensionar vídeo',
+  'Export video': 'Exportar vídeo',
+  'Duplicate scene': 'Duplicar cena',
+  'Delete scene': 'Excluir cena',
+  'Scene {n}': 'Cena {n}',
+  'Your scene is empty': 'Sua cena está vazia',
+  'A video is at most 30 minutes long.': 'Um vídeo tem no máximo 30 minutos.',
   'Add to {lane}': 'Adicionar a {lane}',
   'An audio clip can be at most 50 MB.': 'Um clipe de áudio pode ter no máximo 50 MB.',
   'Back to start': 'Voltar ao início',
@@ -2689,7 +2710,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'Substituir as legendas deste vídeo pelas de {name}?',
   'Subtitle file (.srt)': 'Arquivo de legendas (.srt)',
-  'Text colour': 'Cor do texto',
   'There is no room for a caption at the playhead.':
     'Não há espaço para uma legenda no cursor de reprodução.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

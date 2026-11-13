@@ -128,10 +128,34 @@ export function sceneRows(page: Page, scene = sceneLength(page)): ElementRow[] {
     .reverse()
 }
 
+/**
+ * Where a segment is drawn on its row's bar, ms on the scene's clock: within the bar (a loop
+ * runs to the scene's end and an effect may outlast its element, but neither shows there).
+ */
+export function segmentSpan(
+  s: Pick<EffectSegment, 'start' | 'end'>,
+  row: Pick<ElementRow, 'start' | 'end'>,
+): { from: number; to: number } {
+  const from = Math.min(Math.max(s.start, row.start), row.end)
+  return { from, to: Math.max(from, Math.min(s.end, row.end)) }
+}
+
 /** an audio lane and its clips in order of start */
 export interface AudioLane {
   track: AudioClip['track']
   clips: AudioClip[]
+}
+
+/**
+ * A lane's clips in the order they are drawn: the longer below, so a short clip that starts
+ * with a long one stays in sight; `overlaps` marks a clip another one covers in part.
+ */
+export function clipStack(clips: AudioClip[]): { clip: AudioClip; overlaps: boolean }[] {
+  const meets = (a: AudioClip, b: AudioClip) =>
+    a.start < b.start + b.duration && b.start < a.start + a.duration
+  return clips
+    .map((clip) => ({ clip, overlaps: clips.some((o) => o !== clip && meets(clip, o)) }))
+    .sort((a, b) => b.clip.duration - a.clip.duration)
 }
 
 /** the document's three audio lanes: Music, Sound effects, Voice (fixed, docs/spec/video.md, 1) */

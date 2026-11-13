@@ -142,44 +142,6 @@
       "general: RFC 7845; RFC 3533; ISO/IEC 14496-14; ISO/IEC 11172-3"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I play an .opus voice message on a computer?",
-      "a": "Most current browsers play Opus. Open it in the Audio app to listen, cut it or save it as MP3, which every player takes. See [OPUS to MP3](convert/opus-to-mp3).",
-      "src": [
-        "general: Opus playback in current browsers, MDN media codec guide",
-        "apps/audio/src/decode.ts decodeAudio",
-        "apps/audio/src/formats.ts FORMATS mp3"
-      ]
-    },
-    {
-      "q": "Is an .opus file the same as an .ogg file?",
-      "a": "Both are Ogg files. An `.opus` file always holds Opus, while an `.ogg` file may hold Vorbis or Opus. You can rename an `.opus` file to `.ogg` without changing the sound.",
-      "src": [
-        "general: RFC 7845 file extension recommendation"
-      ]
-    },
-    {
-      "q": "Why is the saved file 48 kHz?",
-      "a": "Opus always works at 48 kHz, so the Audio app resamples the sound to 48 kHz before it encodes Opus. Players play it at the right speed.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts resampleStereo 48000",
-        "general: RFC 7845 output sample rate"
-      ]
-    },
-    {
-      "q": "Does a mono voice message stay mono?",
-      "a": "No. The Audio app writes Ogg Opus in stereo, with the same sound in both channels. Save as WAV or FLAC to keep one channel.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG numberOfChannels: 2",
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/ogg",
     "formats/mp3",

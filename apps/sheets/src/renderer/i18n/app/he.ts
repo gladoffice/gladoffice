@@ -1196,7 +1196,7 @@ export const he = {
   appIconColorDarkRed: 'אדום כהה',
   appDefaultSheet: 'גיליון{n}',
   appSheetTabs: 'לשוניות גיליונות',
-  appCopyErrorDetails: 'העתקת פרטי השגיאה',
+  appCopyErrorDetails: 'דיווח ב-GitHub',
   appRemotePictureNotLoaded: 'תמונה מרוחקת לא נטענה',
   appEditPictureInTab: 'עריכת תמונה בכרטיסייה חדשה',
   appOpenInNewTab: 'פתיחה בכרטיסייה חדשה',

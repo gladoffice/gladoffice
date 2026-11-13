@@ -12,14 +12,14 @@
   import NumberField from '../ui/NumberField.svelte'
   import Icon from '../ui/Icon.svelte'
   import Splitter from '../panels/Splitter.svelte'
-  import { CANVAS_MIN_HEIGHT, shownSize } from '../panels/paneSize'
+  import { shownSize } from '../panels/paneSize'
   import AudioLanes from './AudioLanes.svelte'
   import CaptionRow from './CaptionRow.svelte'
   import ElementRows from './ElementRows.svelte'
   import SceneStrip from './SceneStrip.svelte'
   import { addClipMenu } from './addClip'
   import { drag } from './drag'
-  import { clock, timeline, TIMELINE } from './state.svelte'
+  import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
 
   /**
    * The timeline under the canvas of a video document (docs/spec/video.md, 3): the
@@ -31,7 +31,7 @@
     canvasHeight = 0,
     onAddClip = addClipMenu,
   }: {
-    /** the canvas's height, px: the panel takes no more than leaves it CANVAS_MIN_HEIGHT */
+    /** the canvas's height, px: the panel takes no more than leaves it VIDEO_CANVAS_MIN */
     canvasHeight?: number
     /** `+` on an audio lane (the lanes' pickers come later; for now an upload) */
     onAddClip?: (track: AudioClip['track'], anchor?: HTMLElement) => void
@@ -73,12 +73,7 @@
       out.push({ at, major: Math.abs(at / major - Math.round(at / major)) < 1e-6 })
     return out
   })
-  const tickLabel = (ms: number) =>
-    major < 1000
-      ? `${(ms / 1000).toFixed(1)}s`
-      : ms % 60_000
-        ? `${Math.round(ms / 1000)}s`
-        : `${ms / 60_000}:00`
+  const tickLabel = (ms: number) => rulerLabel(ms, major)
 
   let scroller = $state<HTMLElement>()
 
@@ -88,10 +83,19 @@
     return ((clientX - box.left + scroller!.scrollLeft - LABEL) * 1000) / timeline.zoom
   }
 
+  /** a press moves the playhead and focuses the ruler (drag.ts), which then takes the keys */
   function onRulerDown(e: PointerEvent) {
     if (e.button !== 0) return
     timeline.seek(timeAt(e.clientX))
     drag(e, { edits: false, threshold: 0, move: (_, ev) => timeline.seek(timeAt(ev.clientX)) })
+  }
+  /** arrows move the playhead 100 ms (Shift: 1 s); Home and End are the panel's */
+  function onRulerKey(e: KeyboardEvent) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    e.stopPropagation()
+    const by = (e.shiftKey ? 1000 : 100) * (e.key === 'ArrowLeft' ? -1 : 1)
+    timeline.seek(timeline.playhead + by)
   }
 
   // ── zoom: Ctrl/⌘+wheel about the pointer, or the buttons about the playhead
@@ -145,6 +149,18 @@
     return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
   }
   const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
+  /** Space on a button, or on a block or edge reached with the keyboard, is its own; a block
+   *  focused by a press (drag.ts) leaves Space to Play */
+  const activates = (target: EventTarget | null) => {
+    const el = target as Element | null
+    if (el?.closest?.('button')) return true
+    if (!el?.closest?.('[role="button"],[role="slider"]')) return false
+    try {
+      return el.matches(':focus-visible')
+    } catch {
+      return true
+    }
+  }
 
   // a video or audio element added to the scene takes its time from the playhead (video.md, 11)
   $effect(() => {
@@ -172,11 +188,7 @@
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || typing(e.target) || editor.editingTextId) return
-      if (
-        e.code === 'Space' &&
-        !e.repeat &&
-        !(e.target as Element | null)?.closest?.('button,[role="button"],[role="slider"]')
-      ) {
+      if (e.code === 'Space' && !e.repeat && !activates(e.target)) {
         e.preventDefault()
         e.stopPropagation()
         toggle()
@@ -216,9 +228,7 @@
 
   /** the panel's measured height, and the most the window leaves it */
   let measured = $state(0)
-  const room = $derived(
-    canvasHeight && measured ? canvasHeight + measured - CANVAS_MIN_HEIGHT : Infinity,
-  )
+  const room = $derived(timelineRoom(canvasHeight, measured))
   const shownHeight = $derived(shownSize(TIMELINE, timeline.height, room))
   const buttonClass =
     'flex h-7 w-7 items-center justify-center rounded-md text-ink-500 hover:bg-ink-50 hover:text-ink-800'
@@ -271,8 +281,8 @@
     <button
       type="button"
       class={buttonClass}
-      title={t('Zoom out')}
-      aria-label={t('Zoom out')}
+      title={t('Zoom timeline out')}
+      aria-label={t('Zoom timeline out')}
       onclick={() => zoomTo(timeline.zoom / 1.5)}
     >
       <Icon icon={ZoomOut} size={15} />
@@ -280,8 +290,8 @@
     <button
       type="button"
       class={buttonClass}
-      title={t('Zoom in')}
-      aria-label={t('Zoom in')}
+      title={t('Zoom timeline in')}
+      aria-label={t('Zoom timeline in')}
       onclick={() => zoomTo(timeline.zoom * 1.5)}
     >
       <Icon icon={ZoomIn} size={15} />
@@ -306,6 +316,7 @@
         max={SCENE_MAX / 1000}
         step={0.1}
         width={48}
+        blurOnEnter
         onCommit={(s) => setSceneLength(editor.pageIndex, s * 1000)}
       />
       <button
@@ -342,13 +353,14 @@
           <div
             class="ruler relative flex-1 border-b border-ink-100"
             role="slider"
-            tabindex="-1"
+            tabindex="0"
             aria-label={t('Playhead')}
             aria-valuemin={0}
             aria-valuemax={length / 1000}
             aria-valuenow={Math.round(timeline.playhead / 100) / 10}
             data-ruler
             onpointerdown={onRulerDown}
+            onkeydown={onRulerKey}
           >
             {#each ticks as tk (tk.at)}
               <div
@@ -416,6 +428,10 @@
     cursor: pointer;
     touch-action: none;
   }
+  .ruler:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: -2px;
+  }
   .playhead {
     background: var(--color-brand-500);
   }
@@ -428,6 +444,28 @@
     height: 9px;
     background: var(--color-brand-500);
     clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  /* touch (docs/spec/video.md, 3, hit areas): 44 px buttons and rows, 16 px edges */
+  @media (pointer: coarse) {
+    [data-transport] {
+      height: auto !important;
+      min-height: 48px;
+    }
+    [data-video-timeline]
+      :global(:is([data-transport], [data-caption-row], [data-audio-lane]) button),
+    [data-video-timeline] :global([data-element-row] > button) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    [data-video-timeline] :global(:is([data-element-row], [data-caption-row], [data-audio-lane])) {
+      height: 44px !important;
+    }
+    [data-video-timeline]
+      :global(
+        :is([data-trim], [data-clip-trim], [data-cue-trim], [data-scene-edge], [data-segment-edge])
+      ) {
+      width: 16px !important;
+    }
   }
   .scene-span {
     background: color-mix(in srgb, var(--color-brand-500) 5%, transparent);

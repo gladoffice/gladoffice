@@ -45,9 +45,12 @@
 <IconBtn label={t('Loop')} active={!!el.loop} onclick={toggleLoop}>
   <Icon icon={Repeat} size={15} />
 </IconBtn>
-<IconBtn label={t('Start automatically in a show')} active={autoplay} onclick={toggleAutoplay}>
-  <Icon icon={Zap} size={15} />
-</IconBtn>
+<!-- a video's clip plays by itself while it shows (docs/spec/video.md, 11) -->
+{#if !isVideo(editor.doc)}
+  <IconBtn label={t('Start automatically in a show')} active={autoplay} onclick={toggleAutoplay}>
+    <Icon icon={Zap} size={15} />
+  </IconBtn>
+{/if}
 <span class="flex items-center gap-1 text-ink-500" title={t('Volume')}>
   <Icon icon={Volume2} size={15} />
   <NumberField

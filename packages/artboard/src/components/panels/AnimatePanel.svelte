@@ -5,6 +5,7 @@
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { autoAnimate, modeForKind } from '../../animation/auto'
   import { resolveKind } from '../../export/html/kind'
+  import { isVideo } from '../../video/model'
   import {
     CATEGORY_TRIGGERS,
     cameraRow,
@@ -577,20 +578,22 @@
         class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 font-semibold text-on-brand hover:bg-brand-700"
       >
         <Icon icon={AnimateIcon} size={14} />
-        {t('Auto-animate this page')}
+        {isVideo(editor.doc) ? t('Auto-animate this scene') : t('Auto-animate this page')}
       </button>
       <button
         type="button"
         onclick={() => animateAll(true)}
         class="w-full rounded-lg bg-ink-100 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-200"
       >
-        {t('Auto-animate all pages')}
+        {isVideo(editor.doc) ? t('Auto-animate all scenes') : t('Auto-animate all pages')}
       </button>
     </div>
 
     <div class="space-y-2">
       <div class="flex items-center justify-between">
-        <span class="font-semibold text-ink-500">{t('On this page')}</span>
+        <span class="font-semibold text-ink-500"
+          >{isVideo(editor.doc) ? t('In this scene') : t('On this page')}</span
+        >
         {#if steps.length > 0}
           <button
             type="button"
@@ -598,7 +601,7 @@
             class="flex items-center gap-1 rounded-md px-2 py-1 font-semibold text-brand-600 hover:bg-brand-50"
           >
             <Icon icon={Play} size={12} />
-            {t('Preview page')}
+            {isVideo(editor.doc) ? t('Preview scene') : t('Preview page')}
           </button>
         {/if}
       </div>
@@ -648,7 +651,9 @@
     </div>
 
     <div class="space-y-2">
-      <span class="block font-semibold text-ink-500">{t('Page transition')}</span>
+      <span class="block font-semibold text-ink-500"
+        >{isVideo(editor.doc) ? t('Scene transition') : t('Page transition')}</span
+      >
       {#if category === 'print' && !transition}
         {@render printNote()}
       {:else}
@@ -695,30 +700,33 @@
         <!-- PowerPoint's transition sound: also without a transition -->
         <SoundPicker value={page.transitionSound} onChange={setTransitionSound} />
       {/if}
-      <!-- Advance Slide: on a click, and after a time (seconds) when one is set -->
-      <label class="flex items-center justify-between gap-2" data-advance-after>
-        <span class="text-ink-600">{t('Advance after (seconds)')}</span>
-        <input
-          type="number"
-          min="0"
-          step="0.5"
-          class="h-7 w-20 rounded-md border border-ink-200 bg-surface px-1.5 text-right tabular-nums"
-          value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
-          onchange={(e) => {
-            const v = e.currentTarget.value.trim()
-            editPage((p) => {
-              if (v === '' || !Number.isFinite(Number(v))) delete p.advanceAfter
-              else p.advanceAfter = Math.max(0, Math.round(Number(v) * 1000))
-            })
-          }}
-        />
-      </label>
+      <!-- Advance Slide: on a click, and after a time (seconds) when one is set; a video's
+           scene length is the timeline's (docs/spec/video.md, 1) -->
+      {#if !isVideo(editor.doc)}
+        <label class="flex items-center justify-between gap-2" data-advance-after>
+          <span class="text-ink-600">{t('Advance after (seconds)')}</span>
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            class="h-7 w-20 rounded-md border border-ink-200 bg-surface px-1.5 text-right tabular-nums"
+            value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
+            onchange={(e) => {
+              const v = e.currentTarget.value.trim()
+              editPage((p) => {
+                if (v === '' || !Number.isFinite(Number(v))) delete p.advanceAfter
+                else p.advanceAfter = Math.max(0, Math.round(Number(v) * 1000))
+              })
+            }}
+          />
+        </label>
+      {/if}
       <button
         type="button"
         data-transition-all
         class="w-full rounded-lg border border-ink-200 py-1.5 font-medium text-ink-700 hover:border-ink-300 hover:bg-ink-50"
         onclick={() => editor.mapDocument((d) => transitionToAll(d, d.pages[editor.pageIndex]!))}
-        >{t('Apply to all pages')}</button
+        >{isVideo(editor.doc) ? t('Apply to all scenes') : t('Apply to all pages')}</button
       >
       <button
         type="button"

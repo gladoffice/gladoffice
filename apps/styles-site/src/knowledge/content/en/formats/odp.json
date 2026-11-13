@@ -130,45 +130,19 @@
       "general: presentation file formats, OASIS, ECMA and Apple documentation"
     ]
   },
+  "related": [
+    "formats/pptx",
+    "formats/ppt",
+    "formats/key",
+    "apps/slides"
+  ],
   "faq": [
-    {
-      "q": "How do I open an ODP file without LibreOffice?",
-      "a": "Open it in the [Presentation app](apps/slides). It converts the file in your browser with a copy of LibreOffice's converter and lets you edit it.",
-      "src": [
-        "docs/spec/editors.md › Presentation › .ppt and .odp",
-        "docs/spec/architecture.md › The converter"
-      ]
-    },
-    {
-      "q": "How do I convert ODP to PPTX?",
-      "a": "Open the ODP, choose File › Save As and pick `.pptx`. See [ODP to PPTX](convert/odp-to-pptx).",
-      "src": [
-        "packages/artboard/src/mount.ts saveFormats",
-        "docs/spec/editors.md › Presentation › Save as type"
-      ]
-    },
-    {
-      "q": "Can I save a PowerPoint deck as ODP?",
-      "a": "Yes, when the converter can write ODP on your device: File › Save As lists `.odp` then. See [PPTX to ODP](convert/pptx-to-odp).",
-      "src": [
-        "docs/spec/editors.md › Presentation › Save as type"
-      ]
-    },
     {
       "q": "Does an ODP keep everything when I edit it in GladOffice?",
       "a": "Not always. The converter turns it into PowerPoint XML for editing and back on save, and it does not yet report what did not carry over. Keep the original if the deck matters.",
       "src": [
         "docs/spec/architecture.md › The converter (its result has no warnings)"
       ]
-    },
-    {
-      "shared": "offline"
     }
-  ],
-  "related": [
-    "formats/pptx",
-    "formats/ppt",
-    "formats/key",
-    "apps/slides"
   ]
 }

@@ -568,7 +568,7 @@ export const ja = {
   appDocsConversionFailed: 'ドキュメントを変換できませんでした。詳細：{details}',
   appDocsConverterBadOutput:
     'ドキュメントコンバーターが使用可能な{format}ファイルを返しませんでした。',
-  appCopyErrorDetails: 'エラーの詳細をコピー',
+  appCopyErrorDetails: 'GitHubで報告',
   appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
   appDocsFileTooLarge: 'ファイルが大きすぎて開けません（上限{limit}MB）。',
   appDocsFileTooComplex:

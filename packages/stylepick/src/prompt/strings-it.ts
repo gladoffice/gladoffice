@@ -267,4 +267,65 @@ export const PROMPT_IT: PromptStrings = {
     `Progetta ${kind === 'deck' ? 'una' : 'un'} ${KIND_IT[kind]} nello stile ${name}.`,
   subject:
     'Scrivi ogni prompt per immagini secondo questo modello, sostituendo `{subject}` con una frase semplice che nomini tutti gli elementi da mostrare, per esempio: «Soggetto: una natura morta su un tavolo: una teiera rotonda di ceramica, due tazzine e un libro chiuso.» Niente testo, loghi o volti nelle immagini.',
+  video: {
+    intro: 'Crea un video nello stile {name}.',
+    motion: 'Movimento',
+    rules: 'Video',
+    personalities: {
+      calm: 'Calmo: senza fretta e morbido; niente rimbalza. Curva di accelerazione: ease-out.',
+      smooth:
+        'Fluido: gli elementi scivolano per circa 12 px fino alla loro posizione e si fermano senza oltrepassarla. Curva di accelerazione: cubic-bezier(0.22, 1, 0.36, 1), un ease-out deciso.',
+      spring:
+        'Elastico: gli elementi crescono dal 96 % oltrepassando appena la misura finale, poi si assestano. Curva di accelerazione: di tipo molla.',
+      'stop-motion':
+        'Stop motion: ogni movimento in 4 passi visibili, come ripreso fotogramma per fotogramma; ogni elemento si posa con un’inclinazione casuale fino a 1°.',
+      showcase:
+        'Spettacolare: un solo gesto distintivo porta l’energia; tutto il resto resta sobrio. Curva di accelerazione: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Titoli e numeri',
+      text: 'Testo e pulsanti',
+      picture: 'Immagini',
+      other: 'Icone, grafici e forme',
+    },
+    entrance: '{part}: {effect}, {ms} ms ({frames} fotogrammi)',
+    stagger:
+      'Uno dopo l’altro nell’ordine di lettura, a distanza di {ms} ms ({frames} fotogrammi).',
+    emphasis: 'Enfasi: {effect}, una sola volta, sul numero chiave o sull’invito all’azione.',
+    noEmphasis: 'Enfasi data da dimensione e colore, non dal movimento.',
+    transition: 'Tra una scena e l’altra: {effect}, {ms} ms ({frames} fotogrammi).',
+    effects: {
+      fade: 'dissolvenza',
+      'fly-up': 'salita in posizione dal basso',
+      'fly-left': 'scorrimento da sinistra',
+      zoom: 'crescita da una dimensione appena minore',
+      wipe: 'a tendina',
+      typewriter: 'scrittura lettera per lettera',
+      pulse: 'una pulsazione',
+      grow: 'lieve crescita e assestamento',
+      teeter: 'un piccolo dondolio da un lato all’altro',
+      spin: 'un giro completo',
+    },
+    transitions: {
+      fade: 'dissolvenza incrociata',
+      dissolve: 'dissolvenza',
+      push: 'la nuova scena spinge fuori la precedente',
+      wipe: 'tendina',
+      zoom: 'zoom verso la scena successiva',
+      cover: 'la nuova scena scivola sopra la precedente',
+      uncover: 'la scena precedente scivola via e rivela la nuova',
+      split: 'apertura in due dal centro',
+      morph: 'trasformazione, con gli elementi in comune che passano alle nuove posizioni',
+      circle: 'un cerchio che si apre dal centro',
+    },
+    frame:
+      'Formato: 16:9 (1920 × 1080) o 9:16 (1080 × 1920), 30 fps. Tieni testo e volti nell’area di sicurezza, a una distanza del 5 % da ogni bordo; in 9:16 lascia libero anche il 15 % in alto e il 20 % in basso, dove le app mettono i loro pulsanti.',
+    scenes:
+      'Un’idea per scena, di {min}–{max} s ciascuna; alterna da una scena all’altra le impaginazioni indicate sopra.',
+    read: 'Lascia ogni testo sullo schermo abbastanza a lungo da poterlo leggere due volte: almeno 2 s, più 1 s ogni 15 caratteri (ogni 6 in cinese, giapponese o coreano).',
+    captions:
+      'Sottotitoli: in basso al centro, nell’area di sicurezza, al massimo due righe e mai più veloci di 25 caratteri al secondo; su un’immagine movimentata, su una base scura traslucida. Spostali in alto solo quando la parte bassa deve restare libera.',
+    beat: 'Con la musica, taglia a tempo e fai cadere sul beat le entrate chiave; senza musica, taglia quando l’ultimo testo è stato letto.',
+    loop: 'Una clip di meno di 15 s per un feed social va in loop: il suo ultimo fotogramma riporta al primo. Un video più lungo termina con un fotogramma finale tenuto per almeno 2 s.',
+  },
 }

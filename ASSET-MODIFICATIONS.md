@@ -702,9 +702,10 @@ The e-book viewer reads books with foliate-js (MIT), copied from
 `78914aef4466eb960965702401634c2cb348e9b1` (2026-05-01): `view.js`, `epub.js`,
 `epubcfi.js`, `mobi.js`, `fb2.js`, `comic-book.js`, `paginator.js`, `fixed-layout.js`,
 `overlayer.js`, `progress.js`, `text-walker.js` and `LICENSE`, and from its `vendor/` folder
-the bundled `zip.js` (@zip.js/zip.js 2.8.22, BSD-3-Clause) and `fflate.js` (fflate 0.8.2,
-MIT), whose licence files (`vendor/LICENSE-zipjs`, `vendor/LICENSE-fflate`) are copied from
-those npm packages. The PDF reader (PDF.js), search, read aloud, dictionaries, OPDS and the
+the bundled `zip.js` (@zip.js/zip.js 2.8.22, BSD-3-Clause), whose licence file
+(`vendor/LICENSE-zipjs`) is copied from that npm package (its bundled `fflate.js` was
+dropped on 2026-11-13: MOBI font records now inflate with our own capped zlib,
+`packages/ebook/src/unzlib.ts`, over the repository's fflate). The PDF reader (PDF.js), search, read aloud, dictionaries, OPDS and the
 demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()` and
 `initTTS()` reject instead of loading the modules left out; `paginator.js` and
 `fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts

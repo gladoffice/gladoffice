@@ -53,6 +53,10 @@ export function videoLength(doc: Pick<ArtboardDocument, 'pages'>): number {
   return Math.min(VIDEO_MAX, total)
 }
 
+/** a video already 30 minutes long: a scene added would never play */
+export const videoFull = (doc: Pick<ArtboardDocument, 'kind' | 'pages'>): boolean =>
+  isVideo(doc) && videoLength(doc) >= VIDEO_MAX
+
 /** where an element shows on its scene's clock: from `start` until `end` (absent: the scene's end) */
 export function elementWindow(
   el: Pick<CanvasElement, 'time'>,

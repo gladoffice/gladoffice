@@ -64,6 +64,18 @@ describe('fit', () => {
     expect(store().zoom).toBeCloseTo(2)
   })
 
+  it('a video frame is fitted with the preview stage margin, so Play does not resize it', () => {
+    store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+    store().viewportSize = { width: 1072, height: 308 }
+    store().fit()
+    // 24 px on each side, as the preview stage draws it: (308 - 48) / 1080
+    expect(store().zoom).toBeCloseTo(260 / 1080)
+    // a design keeps its 56 px
+    store().loadDoc(createDocument({ width: 1920, height: 1080 }))
+    store().fit('page')
+    expect(store().zoom).toBeCloseTo(196 / 1080)
+  })
+
   it('fit page keeps the whole page in view', () => {
     store().loadDoc(createDocument({ width: 1000, height: 800 }))
     store().viewportSize = { width: 1712, height: 1112 }
@@ -83,7 +95,8 @@ describe('fit', () => {
     store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
     store().viewportSize = { width: 1072, height: 352 }
     store().fit()
-    expect(store().zoom).toBeCloseTo((352 - 112) / 1080)
+    // with the preview stage's 24 px margin
+    expect(store().zoom).toBeCloseTo((352 - 48) / 1080)
     // every other kind keeps the long-page rule there: a landscape design, a deck and a
     // website page fit their width, from the top
     for (const kind of [undefined, 'design', 'deck', 'site'] as const) {

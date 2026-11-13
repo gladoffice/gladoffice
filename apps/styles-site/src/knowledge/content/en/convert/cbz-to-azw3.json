@@ -87,13 +87,6 @@
   ],
   "faq": [
     {
-      "q": "Is the AZW3 a fixed-layout comic?",
-      "a": "No. Each image is a page of its own, but GladOffice writes the file as a regular book, without fixed-layout settings.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts writeKf8"
-      ]
-    },
-    {
       "q": "Why are some pages missing?",
       "a": "Only images with a lower-case extension are used. A page named `PAGE01.JPG` is skipped.",
       "src": [
@@ -106,16 +99,6 @@
       "src": [
         "docs/spec/viewers.md › Kinds"
       ]
-    },
-    {
-      "q": "Are the images recompressed?",
-      "a": "JPEG, PNG and GIF pages go into the AZW3 unchanged, so they keep their quality. Only WebP, AVIF and BMP pages are redrawn, as lossless PNG.",
-      "src": [
-        "packages/ebook/src/convert/azw3.ts toAzw3, asPng"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

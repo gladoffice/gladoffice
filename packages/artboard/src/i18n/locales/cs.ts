@@ -2527,7 +2527,7 @@ export default {
   'Replaced an image': 'Obrázek nahrazen',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Klikněte v obrázku na hlavní motiv nebo přesuňte bod šipkami a stiskněte Enter',
-  'Copy error details': 'Kopírovat podrobnosti chyby',
+  'Copy error details': 'Nahlásit na GitHubu',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Soubor nelze otevřít: jedna z jeho částí je větší než {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
@@ -2613,6 +2613,27 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Video může obsahovat nejvýše 64 zvukových klipů.',
   'Add scene': 'Přidat scénu',
+  'Zoom timeline in': 'Přiblížit časovou osu',
+  'Zoom timeline out': 'Oddálit časovou osu',
+  'Export cancelled': 'Export zrušen',
+  'Show scenes': 'Zobrazit scény',
+  'Hide scenes': 'Skrýt scény',
+  'Scene {n} / {total}': 'Scéna {n} / {total}',
+  'Scene deleted': 'Scéna odstraněna',
+  'Auto-animate this scene': 'Automaticky animovat tuto scénu',
+  'Auto-animate all scenes': 'Automaticky animovat všechny scény',
+  'In this scene': 'V této scéně',
+  'Preview scene': 'Náhled scény',
+  'Scene transition': 'Přechod scény',
+  'Apply to all scenes': 'Použít na všechny scény',
+  'Current scene': 'Aktuální scéna',
+  'Resize video': 'Změnit velikost videa',
+  'Export video': 'Exportovat video',
+  'Duplicate scene': 'Duplikovat scénu',
+  'Delete scene': 'Odstranit scénu',
+  'Scene {n}': 'Scéna {n}',
+  'Your scene is empty': 'Vaše scéna je prázdná',
+  'A video is at most 30 minutes long.': 'Video je dlouhé nejvýše 30 minut.',
   'Add to {lane}': 'Přidat do {lane}',
   'An audio clip can be at most 50 MB.': 'Zvukový klip může mít nejvýše 50 MB.',
   'Back to start': 'Zpět na začátek',
@@ -2660,7 +2681,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'Nahradit titulky tohoto videa titulky ze souboru {name}?',
   'Subtitle file (.srt)': 'Soubor titulků (.srt)',
-  'Text colour': 'Barva textu',
   'There is no room for a caption at the playhead.': 'U přehrávací hlavy není místo pro titulek.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {Importován # titulek} few {Importovány # titulky} many {Importováno # titulku} other {Importováno # titulků}}',
