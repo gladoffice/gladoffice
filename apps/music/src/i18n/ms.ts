@@ -558,5 +558,11 @@ export default {
   chordHasPitch: 'Kord sudah mempunyai not itu.',
   loopBand: 'Gelung: bar {from} hingga {to}',
   copyErrorDetails: 'Laporkan di GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zum',
+  zoomOut: 'Zum keluar',
+  zoomIn: 'Zum masuk',
+  zoomLevel: 'Tahap zum',
+  fitWidthHeight: 'Muat pada lebar dan ketinggian',
   partTooLarge: 'salah satu bahagiannya melebihi {limit} MB',
 } satisfies MusicStrings

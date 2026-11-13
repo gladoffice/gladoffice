@@ -548,5 +548,11 @@ export default {
   chordHasPitch: '和弦已包含此音符。',
   loopBand: '循环：第{from}至{to}小节',
   copyErrorDetails: '在GitHub上报告',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: '缩放',
+  zoomOut: '缩小',
+  zoomIn: '放大',
+  zoomLevel: '缩放级别',
+  fitWidthHeight: '适应宽高',
   partTooLarge: '其中一个部分超过{limit}MB',
 } satisfies MusicStrings

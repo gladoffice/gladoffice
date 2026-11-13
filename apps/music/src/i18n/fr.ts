@@ -567,5 +567,11 @@ export default {
   chordHasPitch: 'L’accord contient déjà cette note.',
   loopBand: 'Boucle : mesures {from} à {to}',
   copyErrorDetails: 'Signaler sur GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Zoom arrière',
+  zoomIn: 'Zoom avant',
+  zoomLevel: 'Niveau de zoom',
+  fitWidthHeight: 'Ajuster à la largeur et à la hauteur',
   partTooLarge: 'une de ses parties dépasse {limit} Mo',
 } satisfies MusicStrings

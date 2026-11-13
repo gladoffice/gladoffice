@@ -561,5 +561,11 @@ export default {
   chordHasPitch: 'Akord už tuto notu obsahuje.',
   loopBand: 'Smyčka: takty {from} až {to}',
   copyErrorDetails: 'Nahlásit na GitHubu',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Přiblížení',
+  zoomOut: 'Oddálit',
+  zoomIn: 'Přiblížit',
+  zoomLevel: 'Úroveň přiblížení',
+  fitWidthHeight: 'Přizpůsobit šířce a výšce',
   partTooLarge: 'jedna z jeho částí je větší než {limit} MB',
 } satisfies MusicStrings

@@ -552,5 +552,11 @@ export default {
   chordHasPitch: 'האקורד כבר מכיל את התו הזה.',
   loopBand: 'לולאה: תיבות {from} עד {to}',
   copyErrorDetails: 'דיווח ב-GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'זום',
+  zoomOut: 'הקטנה',
+  zoomIn: 'הגדלה',
+  zoomLevel: 'רמת זום',
+  fitWidthHeight: 'התאמה לרוחב ולגובה',
   partTooLarge: 'אחד מחלקיו גדול מ-{limit} MB',
 } satisfies MusicStrings

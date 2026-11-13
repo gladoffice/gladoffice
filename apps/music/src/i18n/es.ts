@@ -567,5 +567,11 @@ export default {
   chordHasPitch: 'El acorde ya contiene esa nota.',
   loopBand: 'Bucle: compases {from} a {to}',
   copyErrorDetails: 'Informar en GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Alejar',
+  zoomIn: 'Acercar',
+  zoomLevel: 'Nivel de zoom',
+  fitWidthHeight: 'Ajustar al ancho y al alto',
   partTooLarge: 'una de sus partes supera los {limit} MB',
 } satisfies MusicStrings

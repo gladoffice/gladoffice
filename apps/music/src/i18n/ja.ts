@@ -558,5 +558,11 @@ export default {
   chordHasPitch: 'コードにはすでにその音符があります。',
   loopBand: 'ループ：{from}〜{to}小節',
   copyErrorDetails: 'GitHubで報告',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'ズーム',
+  zoomOut: '縮小',
+  zoomIn: '拡大',
+  zoomLevel: 'ズームレベル',
+  fitWidthHeight: '幅と高さに合わせる',
   partTooLarge: '一部が{limit}MBを超えています',
 } satisfies MusicStrings

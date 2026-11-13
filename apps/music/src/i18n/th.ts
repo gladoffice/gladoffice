@@ -552,5 +552,11 @@ export default {
   chordHasPitch: 'คอร์ดมีโน้ตนี้อยู่แล้ว',
   loopBand: 'วนซ้ำ: ห้อง {from} ถึง {to}',
   copyErrorDetails: 'รายงานบน GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'ซูม',
+  zoomOut: 'ซูมออก',
+  zoomIn: 'ซูมเข้า',
+  zoomLevel: 'ระดับการซูม',
+  fitWidthHeight: 'พอดีความกว้างและความสูง',
   partTooLarge: 'มีส่วนหนึ่งใหญ่กว่า {limit} MB',
 } satisfies MusicStrings
