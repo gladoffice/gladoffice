@@ -28,9 +28,11 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   chosen through the editor's Import (those extensions route to the Video viewer), as far
   as the browser decodes them; a file it cannot decode says so. An MP3 opens at its real
   length in every browser: WebKit's decoder keeps the encoder's delay and padding that
-  Chromium's and Firefox's trim, so when the decoded sound is as long as all the frames,
-  the editor cuts it to what the Xing/Info and LAME tags name (`mp3Gapless` in
-  audio-core's sniffer; the samples FFmpeg keeps).
+  Chromium's and Firefox's trim, so when the decoded sound is exactly as long as all the
+  frames, the editor cuts it to what the Xing/Info and LAME tags name (`mp3Gapless` and
+  `mp3Trim` in audio-core's sniffer; the samples FFmpeg keeps). Any other length means the
+  decoder trimmed it, fully or in part (an MP3 stream-copied out of an MP4, whose Lavf tag
+  Firefox trims only by the decoder's 529 samples), and it is never cut again.
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
   formats it only opens. It keeps the file's bit depth: 16 or 24 bits (more than 16
@@ -199,7 +201,7 @@ tracks while the voice sounds`
 decodes to the same samples`
 - `misc.test.ts`: `the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg
 and MP4`, `the sniffer reads an MP3's encoder delay and padding from its LAME
-tag`
+tag`, `an MP3 is trimmed only when the decoder kept every frame`
 - `opus-empty.test.ts`: `an empty recording saves as a valid Ogg Opus of zero length`
 
 `apps/audio/tests/`: `an MP3 the decoder gives with its encoder delay and padding is

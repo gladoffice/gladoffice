@@ -100,15 +100,19 @@ export function sniffCodec(b: Uint8Array): string | undefined {
   return undefined
 }
 
+interface MP3Gapless {
+  total: number
+  skip: number
+  keep: number
+}
+
 /**
  * An MP3's gapless information from its Xing/Info and LAME tags: `total` samples in its
  * frames, of which the `keep` from `skip` on are the sound (the encoder's delay plus the
  * decoder's 529 samples before, the padding after, as FFmpeg reads them). Chromium's and
  * Firefox's decoders trim these; WebKit's gives every frame (docs/spec/audio.md, Formats).
  */
-export function mp3Gapless(
-  b: Uint8Array,
-): { total: number; skip: number; keep: number; frameSamples: number } | undefined {
+export function mp3Gapless(b: Uint8Array): MP3Gapless | undefined {
   let at = 0
   if (text(b, 0, 3) === 'ID3') at = 10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!)
   if (at + 4 > b.length || b[at] !== 0xff || (b[at + 1]! & 0xe0) !== 0xe0) return undefined
@@ -129,5 +133,17 @@ export function mp3Gapless(
   const frameSamples = version === 3 ? 1152 : 576
   const total = frames * frameSamples
   const keep = total - delay - padding
-  return keep > 0 ? { total, skip: delay + 529, keep, frameSamples } : undefined
+  return keep > 0 ? { total, skip: delay + 529, keep } : undefined
+}
+
+/**
+ * The samples to keep, `[start, end)`, of an MP3 the browser decoded to `length` samples, or
+ * undefined when the decoder trimmed it itself. Only a buffer of exactly every frame is
+ * untrimmed (WebKit's): Chromium and Firefox give `keep` for a LAME file, but for a remux
+ * out of MP4 (Lavf tag, padding 0) Chromium gives `keep - 529` and Firefox `total - 529`,
+ * and any nearness rule would cut those twice and lose real sound at the start.
+ */
+export function mp3Trim(length: number, gapless: MP3Gapless): [number, number] | undefined {
+  if (length !== gapless.total) return undefined
+  return [gapless.skip, Math.min(length, gapless.skip + gapless.keep)]
 }
