@@ -371,4 +371,5 @@ export default {
   discardChanges: 'बदलाव छोड़ें',
   keepEditing: 'संपादन जारी रखें',
   patchingShare: 'भरा जा रहा है… {percent}',
+  selectSubjectLoading: 'Loading the model… {percent}',
 } satisfies Record<keyof typeof en, string>

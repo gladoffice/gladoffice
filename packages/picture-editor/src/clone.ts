@@ -12,7 +12,14 @@ import { bounds } from './selection'
  * other cells holding the boundary values; cells off the grid are left out (no flow).
  * Coarse to fine: each level starts from the solution of the level half its size.
  */
-function harmonic(u: Float32Array, unknown: Uint8Array, w: number, h: number, sweeps = 12): void {
+function harmonic(
+  u: Float32Array,
+  unknown: Uint8Array,
+  w: number,
+  h: number,
+  sweeps = 12,
+  swept?: (cells: number) => void,
+): void {
   if (w * h > 256) {
     const cw = (w + 1) >> 1
     const ch = (h + 1) >> 1
@@ -31,7 +38,7 @@ function harmonic(u: Float32Array, unknown: Uint8Array, w: number, h: number, sw
       if (!known[c]) cun[c] = 1
       else for (let k = 0; k < 3; k++) cu[c * 3 + k]! /= known[c]!
     }
-    harmonic(cu, cun, cw, ch, sweeps)
+    harmonic(cu, cun, cw, ch, sweeps, swept)
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const q = y * w + x
@@ -41,7 +48,7 @@ function harmonic(u: Float32Array, unknown: Uint8Array, w: number, h: number, sw
       }
   } else sweeps = 4 * (w + h)
   // successive over-relaxation
-  for (let it = 0; it < sweeps; it++)
+  for (let it = 0; it < sweeps; it++) {
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const q = y * w + x
@@ -57,19 +64,28 @@ function harmonic(u: Float32Array, unknown: Uint8Array, w: number, h: number, sw
           u[q * 3 + k]! += 1.6 * (sum / n - u[q * 3 + k]!)
         }
       }
+    swept?.(w * h)
+  }
+}
+
+/** the cells `harmonic` visits in all: its sweeps over each level's grid */
+function harmonicWork(w: number, h: number, sweeps = 12): number {
+  return w * h > 256 ? harmonicWork((w + 1) >> 1, (h + 1) >> 1, sweeps) + sweeps * w * h : 4 * (w + h) * w * h
 }
 
 /**
  * Patches the selected pixels of `p` (in place) with the texture (dx, dy) away, blended
- * at the edge; a soft mask mixes the result in by its value. The changed box, or null.
+ * at the edge; a soft mask mixes the result in by its value. `progress` hears the share of
+ * the blend done (0–1) after each sweep. The changed box, or null.
  */
 export function patchFrom(
   p: Pixels,
   mask: Uint8Array,
   dx: number,
   dy: number,
+  progress?: (share: number) => void,
 ): [number, number, number, number] | null {
-  return cloneFrom(p, mask, p, dx, dy)
+  return cloneFrom(p, mask, p, dx, dy, progress)
 }
 
 /**
@@ -82,6 +98,7 @@ export function cloneFrom(
   src: Pixels,
   dx: number,
   dy: number,
+  progress?: (share: number) => void,
 ): [number, number, number, number] | null {
   const { width: W, height: H, data } = p
   const box = bounds(mask, W, H)
@@ -108,7 +125,9 @@ export function cloneFrom(
       if (mask[(y0 + y) * W + x0 + x]) unknown[q] = 1
       else for (let k = 0; k < 3; k++) u[q * 3 + k] = data[to + k]! - src.data[from + k]!
     }
-  harmonic(u, unknown, w, h)
+  let swept = 0
+  const total = harmonicWork(w, h)
+  harmonic(u, unknown, w, h, 12, progress && ((cells) => progress(Math.min(1, (swept += cells) / total))))
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const q = y * w + x

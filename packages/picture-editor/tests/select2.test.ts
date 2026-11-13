@@ -9,17 +9,22 @@ import type { Pixels } from '../src/pixels'
 import { bounds, combine } from '../src/selection'
 import type { ToolContext, ToolPointer } from '../src/tools/context'
 import { quickSelect, type QuickSelectHandler } from '../src/tools/quick-select'
+import { boxMask } from './harness'
 
 /** the stub model: what it was given, and its answer */
-const model = { sent: [] as Pixels[], answer: async (_: Pixels) => new Uint8ClampedArray(0) }
+type Progress = (loaded: number, total: number) => void
+const model = {
+  sent: [] as Pixels[],
+  answer: async (_: Pixels, _progress?: Progress, _signal?: AbortSignal) => new Uint8ClampedArray(0),
+}
 vi.mock('@gladoffice/cutout/subject', () => ({
-  findSubject: (p: Pixels) => {
+  findSubject: (p: Pixels, progress?: Progress, signal?: AbortSignal) => {
     model.sent.push(p)
-    return model.answer(p)
+    return model.answer(p, progress, signal)
   },
 }))
 
-function context(doc: PictureDoc, notices: string[] = []): ToolContext {
+function context(doc: PictureDoc, notices: string[] = [], job = new AbortController()): ToolContext {
   return {
     doc,
     view: { zoom: 1, x: 0, y: 0 },
@@ -27,7 +32,7 @@ function context(doc: PictureDoc, notices: string[] = []): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
-    cancellable: () => new AbortController().signal,
+    cancellable: () => job.signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => {
       const next = combine(doc.selection, m, mode)
@@ -37,7 +42,7 @@ function context(doc: PictureDoc, notices: string[] = []): ToolContext {
     recomposite() {},
     draw() {},
     notice: (message) => notices.push(message),
-    t: (k) => k,
+    t: (k, params) => (params?.percent ? `${k} ${params.percent}` : k),
     snapshot: () => doc.flatten(),
     rgb: () => [255, 0, 0],
     dialog() {},
@@ -164,6 +169,53 @@ describe('select subject', () => {
     expect(ctx.busy).toBe(false)
     expect(doc.selection).toBeNull()
     expect(notices.at(-1)).toBe('selectSubjectFailed')
+  })
+
+  it("Select subject shows the model's download share, then finds the subject", async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    const notices: string[] = []
+    model.answer = async (q, progress) => {
+      progress?.(1, 4)
+      progress?.(2, 4)
+      progress?.(4, 4)
+      return new Uint8ClampedArray(q.width * q.height).fill(255)
+    }
+    await select2.commands.find((c) => c.id === 'selectSubject')!.run(context(doc, notices))
+    expect(notices).toEqual([
+      'selectSubjectBusy',
+      'selectSubjectLoading 25%',
+      'selectSubjectLoading 50%',
+      'selectSubjectBusy',
+      '',
+    ])
+  })
+
+  it('Cancel stops Select subject and leaves the selection and history unchanged', async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    const before = boxMask(40, 30, [2, 2, 8, 8])
+    doc.selection = before
+    const notices: string[] = []
+    const job = new AbortController()
+    const ctx = context(doc, notices, job)
+    let heard: AbortSignal | undefined
+    model.answer = (q, _progress, signal) => {
+      heard = signal
+      // the cut-out rejects as a cancellation once its signal aborts
+      return new Promise((resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(signal.reason))
+        setTimeout(() => resolve(new Uint8ClampedArray(q.width * q.height).fill(255)), 50)
+      })
+    }
+    const run = select2.commands.find((c) => c.id === 'selectSubject')!.run(ctx)
+    await vi.waitFor(() => expect(heard).toBeDefined())
+    job.abort()
+    await run
+    expect(heard!.aborted).toBe(true)
+    expect(doc.selection).toEqual(before)
+    expect(doc.history.steps).toHaveLength(0)
+    expect(ctx.busy).toBe(false)
+    expect(notices.at(-1)).toBe('')
+    expect(notices).not.toContain('selectSubjectFailed')
   })
 
   it('scales a large picture down for the model and its mask back up', async () => {

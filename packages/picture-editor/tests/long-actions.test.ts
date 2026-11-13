@@ -4,19 +4,31 @@
 // the message shows and paints before the heavy work, and stays until it is done.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { boxMask, mountEditor, stubBrowser } from './harness'
+import { boxMask, mountEditor, press, stubBrowser } from './harness'
 
 const seen: Record<string, string> = {}
 let notice = () => ''
 
+const dialogs = { opened: 0 }
 vi.mock('@gladoffice/cutout', () => ({
   openRemoveBackground: async () => {
+    dialogs.opened++
     return { pixels: { width: 40, height: 30, data: new Uint8ClampedArray(40 * 30 * 4) } }
   },
 }))
-// content-aware fill: 40 % done, then held until the test lets it go or it is cancelled;
-// only a fill that finishes writes the layer
+// content-aware fill and the Patch tool: 40 % done, then held until the test lets it go or it
+// is cancelled; only a fill that finishes writes the layer
 let release = () => {}
+async function held(p: { data: Uint8ClampedArray }, onProgress?: (share: number) => void, signal?: AbortSignal) {
+  onProgress?.(0.4)
+  await new Promise<void>((resolve, reject) => {
+    release = resolve
+    signal?.addEventListener('abort', () => reject(signal.reason))
+  })
+  onProgress?.(1)
+  p.data[0] = 77
+  return true
+}
 vi.mock('../src/patch', () => ({
   fillSelection: async (
     p: { data: Uint8ClampedArray },
@@ -25,17 +37,32 @@ vi.mock('../src/patch', () => ({
     _margin: unknown,
     onProgress?: (share: number) => void,
     signal?: AbortSignal,
-  ) => {
-    onProgress?.(0.4)
-    await new Promise<void>((resolve, reject) => {
-      release = resolve
-      signal?.addEventListener('abort', () => reject(signal.reason))
-    })
-    onProgress?.(1)
-    p.data[0] = 77
-    return true
-  },
+  ) => held(p, onProgress, signal),
+  patchSelection: async (
+    p: { data: Uint8ClampedArray },
+    _mask: unknown,
+    _dx: number,
+    _dy: number,
+    _blend: unknown,
+    onProgress?: (share: number) => void,
+    signal?: AbortSignal,
+  ) => held(p, onProgress, signal),
 }))
+
+/** the 40 × 30 picture sits at (180, 135) at 100 %: a drag in picture pixels on the canvas */
+async function dragOn(canvas: HTMLElement, from: [number, number], to: [number, number]) {
+  await fireEvent.pointerDown(canvas, { clientX: 180 + from[0], clientY: 135 + from[1], button: 0, buttons: 1, pointerId: 1 })
+  await fireEvent.pointerMove(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], buttons: 1, pointerId: 1 })
+  await fireEvent.pointerUp(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], button: 0, pointerId: 1 })
+}
+
+/** the Patch tool with a selection, dragged to a source 10 px below it */
+async function startPatch($: (selector: string) => HTMLElement | null, doc: { selection: Uint8Array | null }) {
+  doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+  await press('j')
+  expect($('[data-pe-group][aria-pressed="true"]')!.dataset.peTool).toBe('patch')
+  await dragOn($('[data-pe-canvas]')!, [10, 10], [10, 20])
+}
 vi.mock('../src/cutout', () => ({
   applyAlpha: () => {
     seen.apply = notice()
@@ -118,6 +145,67 @@ describe('long actions', () => {
     expect(doc.history.steps).toEqual([])
     // the selection stays: Escape stopped the fill only
     expect(doc.selection).not.toBeNull()
+  })
+
+  it('the Patch tool shows its share done', async () => {
+    const { doc, $ } = mountEditor()
+    await startPatch($, doc)
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
+    expect($('[data-pe-long-cancel]')).not.toBeNull()
+    release()
+    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['patch']))
+    expect(doc.layer.pixels.data[0]).toBe(77)
+    await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
+  })
+
+  it('Cancel stops a patch and leaves the layer and history unchanged', async () => {
+    const { doc, $ } = mountEditor()
+    doc.edit('brush', (p) => p.data.fill(9, 0, 4))
+    const before = new Uint8ClampedArray(doc.layer.pixels.data)
+    await startPatch($, doc)
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
+    await fireEvent.click($('[data-pe-long-cancel]')!)
+    await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
+    expect($('[data-pe-long-cancel]')).toBeNull()
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['brush'])
+    expect(doc.history.position).toBe(1)
+    expect(doc.layer.pixels.data).toEqual(before)
+  })
+
+  it('Escape stops a patch and records no step', async () => {
+    const { doc, $ } = mountEditor()
+    await startPatch($, doc)
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
+    await fireEvent.keyDown(document.body, { key: 'Escape', bubbles: true })
+    await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
+    expect(doc.history.steps).toEqual([])
+    expect(doc.selection).not.toBeNull()
+  })
+
+  it('Cancel stops remove background before its dialog and records no step', async () => {
+    const { doc, $ } = mountEditor()
+    const before = new Uint8ClampedArray(doc.layer.pixels.data)
+    // the layer's encoding for the dialog is held until the test lets it go
+    let encoded = () => {}
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (done: BlobCallback) {
+      encoded = () => done(new Blob([new Uint8Array([1])], { type: 'image/png' }))
+    })
+    dialogs.opened = 0
+    await fireEvent.click($('[data-pe-image-menu]')!)
+    await fireEvent.click($('[data-pe-remove-background]')!)
+    await waitFor(() => expect($('[data-pe-long-cancel]')).not.toBeNull())
+    expect($('.pe-notice')!.textContent).toBe('Removing the background…')
+    await fireEvent.click($('[data-pe-long-cancel]')!)
+    await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
+    expect($('[data-pe-long-cancel]')).toBeNull()
+    encoded()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(dialogs.opened).toBe(0)
+    expect(doc.history.steps).toEqual([])
+    expect(doc.layer.pixels.data).toEqual(before)
+    // the editor takes input again
+    await fireEvent.click($('[data-pe-image-menu]')!)
+    expect($<HTMLButtonElement>('[data-pe-remove-background]')!.hasAttribute('disabled')).toBe(false)
   })
 
   it('Undo does nothing while a content-aware fill runs', async () => {

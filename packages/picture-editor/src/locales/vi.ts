@@ -368,4 +368,5 @@ export default {
   discardChanges: 'Bỏ thay đổi',
   keepEditing: 'Tiếp tục chỉnh sửa',
   patchingShare: 'Đang lấp đầy… {percent}',
+  selectSubjectLoading: 'Loading the model… {percent}',
 } satisfies Record<keyof typeof en, string>

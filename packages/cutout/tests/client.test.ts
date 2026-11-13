@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The page's side of the one-click cut-out (docs/spec/editors.md, Remove Background): an
+// aborted request stops the model at once.
+import { afterEach, expect, it, vi } from 'vitest'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.resetModules()
+})
+
+it('an aborted request terminates the worker and rejects as a cancellation', async () => {
+  const workers: FakeWorker[] = []
+  class FakeWorker {
+    onmessage: ((event: { data: unknown }) => void) | null = null
+    onerror = null
+    terminate = vi.fn()
+    postMessage = vi.fn()
+    constructor() {
+      workers.push(this)
+    }
+  }
+  vi.stubGlobal('Worker', FakeWorker)
+  const { findSubject } = await import('../src/client')
+  const pixels = { width: 2, height: 1, data: new Uint8ClampedArray(8) }
+  const abort = new AbortController()
+  const job = findSubject(pixels, undefined, abort.signal)
+  expect(workers).toHaveLength(1)
+  expect(workers[0]!.postMessage).toHaveBeenCalledOnce()
+  abort.abort()
+  await expect(job).rejects.toMatchObject({ name: 'AbortError' })
+  expect(workers[0]!.terminate).toHaveBeenCalledOnce()
+  // a late answer of the stopped worker is dropped; the next request starts a new worker
+  workers[0]!.onmessage?.({ data: { type: 'mask', id: 1, mask: new Uint8ClampedArray(2), backend: 'wasm' } })
+  void findSubject(pixels)
+  expect(workers).toHaveLength(2)
+  // a request whose signal is already aborted sends nothing
+  const done = new AbortController()
+  done.abort()
+  await expect(findSubject(pixels, undefined, done.signal)).rejects.toMatchObject({ name: 'AbortError' })
+  expect(workers[1]!.postMessage).toHaveBeenCalledOnce()
+})

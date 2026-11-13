@@ -368,4 +368,5 @@ export default {
   discardChanges: 'ละทิ้งการเปลี่ยนแปลง',
   keepEditing: 'แก้ไขต่อ',
   patchingShare: 'กำลังเติม… {percent}',
+  selectSubjectLoading: 'Loading the model… {percent}',
 } satisfies Record<keyof typeof en, string>

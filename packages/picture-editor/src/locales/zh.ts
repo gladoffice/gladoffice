@@ -368,4 +368,5 @@ export default {
   discardChanges: '放弃更改',
   keepEditing: '继续编辑',
   patchingShare: '正在填充… {percent}',
+  selectSubjectLoading: 'Loading the model… {percent}',
 } satisfies Record<keyof typeof en, string>

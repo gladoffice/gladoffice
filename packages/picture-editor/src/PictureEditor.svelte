@@ -3,6 +3,7 @@
   import { untrack, type Component, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import { untilAborted } from '@gladoffice/platform/worker-task'
   import { isPlatformCancellation } from '@gladoffice/platform'
   import {
     ArrowDown,
@@ -936,14 +937,25 @@
     const box = bounds(mask, doc.width, doc.height)
     if (!box) return draw()
     busy = true
+    notice = t('patching')
+    const signal = cancellable()
     try {
-      const { patchFrom } = await import('./clone')
+      // the notice paints before the blend's module loads and the work starts
+      const [{ patchSelection }] = await Promise.all([import('./patch'), nextPaint()])
+      signal.throwIfAborted()
       const edit = doc.begin('patch')
       edit.touch(...box)
-      patchFrom(doc.layer.pixels, mask, drag.d[0], drag.d[1])
+      await patchSelection(doc.layer.pixels, mask, drag.d[0], drag.d[1], undefined, (share) => {
+        notice = t('patchingShare', { percent: percent(share) })
+      }, signal)
+      // a cancelled patch records no step and leaves the layer as it was
       doc.commit(edit)
+      notice = ''
+    } catch (error) {
+      notice = isPlatformCancellation(error) ? '' : t('patchFailed')
     } finally {
       busy = false
+      longJob = null
       draw()
     }
   }
@@ -1333,25 +1345,35 @@
   async function removeBackground() {
     busy = true
     notice = t('removingBackground')
+    // the notice's Cancel and Escape: nothing opens or changes after it
+    let signal = cancellable()
     try {
       await nextPaint()
+      signal.throwIfAborted()
       const layer = doc.layer
       const c = document.createElement('canvas')
       c.width = doc.width
       c.height = doc.height
       c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(layer.pixels.data), doc.width, doc.height), 0, 0)
-      const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png'))
+      // the encoding cannot be stopped: its answer is dropped
+      const blob = await untilAborted(new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png')), signal)
       if (!blob) return
-      const { openRemoveBackground } = await import('@gladoffice/cutout')
+      const { openRemoveBackground } = await untilAborted(import('@gladoffice/cutout'), signal)
+      // the dialog has its own Cancel
       notice = ''
+      longJob = null
       const result = await openRemoveBackground({ src: blob, lang })
       if (!result) return
       notice = t('removingBackground')
-      const [{ applyAlpha }] = await Promise.all([import('./cutout'), nextPaint()])
+      signal = cancellable()
+      const [{ applyAlpha }] = await untilAborted(Promise.all([import('./cutout'), nextPaint()]), signal)
       doc.edit('removeBackground', (p) => applyAlpha(p, result.pixels), layer)
+    } catch (error) {
+      if (!isPlatformCancellation(error)) throw error
     } finally {
       notice = ''
       busy = false
+      longJob = null
     }
   }
 
