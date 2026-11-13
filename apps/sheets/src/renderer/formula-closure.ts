@@ -330,3 +330,16 @@ export function shiftPinnedCells<T>(
   }
   return shifted
 }
+
+/// Functions whose result is minted in the author's locale — NUMBERSTRING's
+/// numeral script (ko/ja files cache hangul/kanji numerals, the engine emits
+/// zh), DOLLAR's currency symbol (₩/¥ vs the engine's $). Re-evaluation is
+/// always wrong for a file authored elsewhere, so the cached value stays.
+const LOCALE_DEPENDENT_FUNCTION = /(?:^|[^A-Z0-9_.])(?:NUMBERSTRING|DOLLAR)\s*\(/
+export function usesLocaleDependentFunction(formula: string): boolean {
+  const segments = formula.split('"')
+  for (let index = 0; index < segments.length; index += 2) {
+    if (LOCALE_DEPENDENT_FUNCTION.test((segments[index] ?? '').toUpperCase())) return true
+  }
+  return false
+}
