@@ -4,7 +4,7 @@
 // the message shows and paints before the heavy work, and stays until it is done.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mountEditor, stubBrowser } from './harness'
+import { boxMask, mountEditor, stubBrowser } from './harness'
 
 const seen: Record<string, string> = {}
 let notice = () => ''
@@ -12,6 +12,17 @@ let notice = () => ''
 vi.mock('@gladoffice/cutout', () => ({
   openRemoveBackground: async () => {
     return { pixels: { width: 40, height: 30, data: new Uint8ClampedArray(40 * 30 * 4) } }
+  },
+}))
+// content-aware fill: three pyramid levels, the second one held until the test lets it go
+let release = () => {}
+vi.mock('../src/patch', () => ({
+  fillSelection: async (_p: unknown, _mask: unknown, _fill: unknown, _margin: unknown, onProgress?: (n: number, total: number) => void) => {
+    onProgress?.(1, 3)
+    onProgress?.(2, 3)
+    await new Promise<void>((resolve) => (release = resolve))
+    onProgress?.(3, 3)
+    return true
   },
 }))
 vi.mock('../src/cutout', () => ({
@@ -41,5 +52,24 @@ describe('long actions', () => {
     expect(seen.encode).toBe('Removing the background…')
     expect(seen.apply).toBe('Removing the background…')
     await waitFor(() => expect(notice()).toBe(''))
+  })
+
+  it('the notice is a live region that is there before its first message', () => {
+    const { $ } = mountEditor()
+    const status = $('.pe-notice')!
+    expect(status.getAttribute('role')).toBe('status')
+    expect(status.hidden).toBe(true)
+  })
+
+  it('content-aware fill shows its step', async () => {
+    const { doc, $ } = mountEditor()
+    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    await fireEvent.click($('[data-pe-select-menu]')!)
+    await fireEvent.click($('[data-pe-menu-fill]')!)
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 2 of 3'))
+    expect($('.pe-notice')!.hidden).toBe(false)
+    release()
+    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['contentAwareFill']))
+    await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
   })
 })

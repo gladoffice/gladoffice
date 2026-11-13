@@ -37,6 +37,7 @@ export default {
     'Kreise ein, was entfernt werden soll, oder nutze die Auswahl, und ziehe sie dann auf den Bereich, der kopiert werden soll',
   contentAwareFill: 'Inhaltsbasiert füllen',
   patching: 'Wird gefüllt…',
+  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'Der Bereich konnte nicht gefüllt werden.',
   selectAll: 'Alles auswählen',
   deselect: 'Auswahl aufheben',

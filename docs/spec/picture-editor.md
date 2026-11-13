@@ -124,7 +124,9 @@ draws, takes input and calls it.
 - **Content-aware fill** (owner, 2026-11-11; the former paint-over patch): fills the
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
   to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
-  next to Feather; disabled without a selection. One undo step.
+  next to Feather; disabled without a selection. One undo step. While it runs the notice
+  says which step it is on, "Filling… 3 of 6" (a step is a level of the pyramid, coarse to
+  fine; usability review, 2026-11-13).
   Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
   `packages/picture-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
   first colours from the coarser level's matches scaled up, copied from its own pixels
@@ -838,7 +840,9 @@ Full screen (the modal covers the window; the tab fills the editor area). A grou
 rail on the inline-start side with the two colour swatches under it, the tool's options
 in a one-row bar above the canvas (ending in the Select and Image menus), the layers and
 under them the history on the inline-end side, the canvas on a checkerboard, the status
-bar below. Buttons, flyout rows and menu rows show a pointer cursor. Colours from the
+bar below. The notice line over the canvas is a standing `role="status"` live region,
+hidden while empty (shell.md, a live region that exists before its first message). Buttons,
+flyout rows and menu rows show a pointer cursor. Colours from the
 theme tokens only; the picture itself never uses chrome tokens. The modal's head has
 the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quick access.
 Strings live in the package's own dictionaries (21 languages, English source,
@@ -989,6 +993,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `a second finger cancels the stroke under way and pinches to zoom` (`tests/paint-tools.test.ts`)
 - `the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge` (`tests/select-tools.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
+- `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)

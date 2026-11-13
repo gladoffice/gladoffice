@@ -861,7 +861,9 @@
       const { fillSelection } = await import('./patch')
       const edit = doc.begin('contentAwareFill')
       edit.touch(...box)
-      await fillSelection(doc.layer.pixels, mask)
+      await fillSelection(doc.layer.pixels, mask, undefined, undefined, (n, total) => {
+        notice = t('patchingStep', { n, total })
+      })
       doc.commit(edit)
       notice = ''
     } catch {
@@ -1761,7 +1763,8 @@
           <Dialog bind:this={dialogApi} {...dialog.props} {ctx} close={() => (dialog = null)} />
         </div>
       {/if}
-      {#if notice}<p class="pe-notice" aria-live="polite">{notice}</p>{/if}
+      <!-- a standing live region, so a screen reader hears its first message too -->
+      <p class="pe-notice" role="status" hidden={!notice}>{notice}</p>
     </div>
     <aside class="pe-layers" aria-label={t('layers')}>
       <h3>{t('layers')}</h3>
@@ -2234,6 +2237,9 @@
     border-radius: var(--radius-8, 8px);
     background: var(--surface);
     box-shadow: var(--shadow-menu);
+  }
+  .pe-notice[hidden] {
+    display: none;
   }
   .pe-notice {
     position: absolute;

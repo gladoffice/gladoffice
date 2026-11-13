@@ -37,6 +37,7 @@ export default {
     'Lingkari bagian yang akan dihapus, atau gunakan pilihan, lalu seret ke area yang akan disalin',
   contentAwareFill: 'Isi sadar konten',
   patching: 'Mengisi…',
+  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'Area tidak dapat diisi.',
   selectAll: 'Pilih semua',
   deselect: 'Batalkan pilihan',

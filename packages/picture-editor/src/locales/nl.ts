@@ -37,6 +37,7 @@ export default {
     'Omcirkel wat weg moet, of gebruik de selectie, en sleep die naar het gebied om van te kopiëren',
   contentAwareFill: 'Inhoudsbewust vullen',
   patching: 'Opvullen…',
+  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'Het gebied kon niet worden opgevuld.',
   selectAll: 'Alles selecteren',
   deselect: 'Deselecteren',

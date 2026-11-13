@@ -36,6 +36,7 @@ export default {
   patchSourceHint: 'วาดล้อมสิ่งที่ต้องการลบ หรือใช้ส่วนที่เลือก แล้วลากไปยังบริเวณที่จะคัดลอก',
   contentAwareFill: 'เติมตามเนื้อหา',
   patching: 'กำลังเติม…',
+  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'ไม่สามารถเติมพื้นที่ได้',
   selectAll: 'เลือกทั้งหมด',
   deselect: 'ยกเลิกการเลือก',

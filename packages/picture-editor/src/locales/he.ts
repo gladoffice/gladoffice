@@ -36,6 +36,7 @@ export default {
   patchSourceHint: 'הקף את מה שיש להסיר, או השתמש בבחירה, ואז גרור אותה אל האזור שממנו יועתק',
   contentAwareFill: 'מילוי מודע לתוכן',
   patching: 'ממלא…',
+  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'לא ניתן היה למלא את האזור.',
   selectAll: 'בחירת הכול',
   deselect: 'ביטול בחירה',

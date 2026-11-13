@@ -306,7 +306,11 @@ describe('patch', () => {
       hole[y * w + x] = 1
       p.data.set([128, 0, 128, 255], (y * w + x) * 4)
     }
-    inpaint(p, hole)
+    // each pyramid level is told as it starts, coarse to fine
+    const steps: string[] = []
+    inpaint(p, hole, 1, (n, total) => steps.push(`${n}/${total}`))
+    expect(steps.length).toBeGreaterThan(0)
+    expect(steps).toEqual(steps.map((_, i) => `${i + 1}/${steps.length}`))
     let err = 0
     for (let y = 18; y < 30; y++)
       for (let x = 18; x < 30; x++) err += Math.abs(p.data[(y * w + x) * 4 + 1]! - want[(y * w + x) * 4 + 1]!)

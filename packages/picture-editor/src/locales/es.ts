@@ -37,6 +37,7 @@ export default {
     'Rodea lo que debe desaparecer, o usa la selección, y arrástrala al área desde la que copiar',
   contentAwareFill: 'Relleno según el contenido',
   patching: 'Rellenando…',
+  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'No se pudo rellenar el área.',
   selectAll: 'Seleccionar todo',
   deselect: 'Deseleccionar',

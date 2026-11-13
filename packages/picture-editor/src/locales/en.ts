@@ -37,6 +37,7 @@ export const en = {
     'Draw round what should go, or use the selection, then drag it onto the area to copy from',
   contentAwareFill: 'Content-aware fill',
   patching: 'Filling…',
+  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'The area could not be filled.',
   selectAll: 'Select all',
   deselect: 'Deselect',
