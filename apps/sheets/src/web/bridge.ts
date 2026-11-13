@@ -287,6 +287,10 @@ export async function createSheetsBridge(
   let saveReject: ((error: Error) => void) | undefined
   /** A step of the running save finished: the shell's capture timeout restarts. */
   let saveProgress = () => {}
+  /** The running capture is a background (recovery) one. */
+  let backgroundCapture = false
+  /** The bytes a split save started from, until its last phase. */
+  let splitSaveOriginal: Uint8Array | undefined
   const open = async ({ file, csv }: Source, isNew = false): Promise<Session> => {
     let raw: Record<string, unknown>
     if (csv) {
@@ -365,8 +369,24 @@ export async function createSheetsBridge(
     const { planWorkbookChanges } = await import('./save-plan')
     const plan = await planWorkbookChanges(source, sourceSession, request)
     saveProgress()
-    const bytes = await applyBrowserPlan(client, sourceSession.file.bytes, plan)
+    let bytes = await applyBrowserPlan(client, sourceSession.file.bytes, plan)
     saveProgress()
+    // The last phase of a user save writes every formula's result into the file
+    // (editors.md, Formula results in the saved file); a recovery capture skips it.
+    // The first phase of a split save starts from the live session's bytes.
+    if (request.reopen) splitSaveOriginal = sourceSession.file.bytes
+    else {
+      if (!backgroundCapture) {
+        const { cacheFormulaResults } = await import('./formula-cache')
+        bytes = await cacheFormulaResults(client, bytes, {
+          name: sourceSession.file.name,
+          date1904: sourceSession.metadata.date1904,
+          original: splitSaveOriginal ?? sourceSession.file.bytes,
+          progress: saveProgress,
+        })
+      }
+      splitSaveOriginal = undefined
+    }
     serializedFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
     if (!request.reopen) return {}
     const next = await open({ file: serializedFile })
@@ -583,6 +603,7 @@ export async function createSheetsBridge(
     if (queued) return { ...current.file, bytes: current.file.bytes.slice() }
     exporting = true
     useOriginal = false
+    backgroundCapture = options?.background === true
     savePromise = new Promise<OfficeFile>((resolve, reject) => {
       saveResolve = resolve
       saveReject = reject
@@ -605,6 +626,7 @@ export async function createSheetsBridge(
     } finally {
       clearTimeout(timer)
       saveProgress = () => {}
+      backgroundCapture = false
       exporting = false
       savePromise = undefined
       saveResolve = undefined
