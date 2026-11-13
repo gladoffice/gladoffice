@@ -48,6 +48,8 @@ export default {
   flipV: 'Voltear verticalmente',
   rotateLeft: 'Girar 90° a la izquierda',
   rotateRight: 'Girar 90° a la derecha',
+  rotate180: 'Girar 180°',
+  fitCanvas: 'Ajustar el lienzo al contenido',
   transformHint:
     'Arrastra una esquina para deformar, Mayús+arrastrar para escalar, arrastra dentro para mover',
   layers: 'Capas',

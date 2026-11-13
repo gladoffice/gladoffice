@@ -48,6 +48,8 @@ export default {
   flipV: 'Balik secara vertikal',
   rotateLeft: 'Putar 90° ke kiri',
   rotateRight: 'Putar 90° ke kanan',
+  rotate180: 'Putar 180°',
+  fitCanvas: 'Sesuaikan kanvas dengan konten',
   transformHint:
     'Seret sudut untuk mendistorsi, Shift+seret untuk mengubah skala, seret di dalam untuk memindahkan',
   layers: 'Lapisan',

@@ -47,6 +47,8 @@ export default {
   flipV: 'היפוך אנכי',
   rotateLeft: 'סיבוב 90° שמאלה',
   rotateRight: 'סיבוב 90° ימינה',
+  rotate180: 'סיבוב 180°',
+  fitCanvas: 'התאמת הקנבס לתוכן',
   transformHint: 'גרור פינה לעיוות, Shift+גרירה לשינוי קנה מידה, גרור פנימה להזזה',
   layers: 'שכבות',
   newLayer: 'שכבה חדשה',

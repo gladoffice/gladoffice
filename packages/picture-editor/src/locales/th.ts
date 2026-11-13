@@ -47,6 +47,8 @@ export default {
   flipV: 'พลิกแนวตั้ง',
   rotateLeft: 'หมุนซ้าย 90°',
   rotateRight: 'หมุนขวา 90°',
+  rotate180: 'หมุน 180°',
+  fitCanvas: 'ปรับผืนผ้าใบให้พอดีกับเนื้อหา',
   transformHint: 'ลากมุมเพื่อบิดภาพ กด Shift แล้วลากเพื่อปรับขนาด ลากด้านในเพื่อย้าย',
   layers: 'เลเยอร์',
   newLayer: 'เลเยอร์ใหม่',

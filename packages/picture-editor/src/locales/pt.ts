@@ -48,6 +48,8 @@ export default {
   flipV: 'Inverter verticalmente',
   rotateLeft: 'Girar 90° para a esquerda',
   rotateRight: 'Girar 90° para a direita',
+  rotate180: 'Girar 180°',
+  fitCanvas: 'Ajustar a tela ao conteúdo',
   transformHint:
     'Arraste um canto para distorcer, Shift+arrastar para dimensionar, arraste dentro para mover',
   layers: 'Camadas',
