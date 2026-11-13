@@ -95,6 +95,15 @@ on import.
   selection), Remove silence (threshold and minimum length), Tempo without pitch (WSOLA),
   Pitch (tempo change then resampling), EQ (low shelf, three peaks, high shelf:
   biquads), Reverse.
+  The Effects menu takes the keyboard when it opens (the first effect focused, Up and Down
+  go round, Home and End, Escape closes it and gives the focus back to Effects). An
+  effect's dialog says "Applies to the selection, or to the whole track when nothing is
+  selected", takes the focus (its first field, else Apply), keeps Tab inside, applies on
+  Enter in a field and cancels on Escape, giving the focus back to Effects; the editor's
+  keys do not act behind it, and a message in the toolbar goes when it opens. A value
+  outside its field's range is brought to the nearest end, an empty field takes its
+  default; an effect that still fails keeps the dialog open with its settings and says
+  why there.
 - **Record** from the microphone into a new track at the cursor (asks the browser for
   the microphone only on Record; a level meter while recording).
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
@@ -251,6 +260,9 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `an effect shows Working… before its work starts`
 - `Play mixes several tracks after showing Working…, one plain track at once`
 - `a surround file plays mixed down to stereo`
+- `the effect dialog takes the keyboard: focus, Tab, Enter and Escape`
+- `the Effects menu takes the keyboard: arrows, Home, End and Escape`
+- `effect values out of range are clamped and an empty one takes its default`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

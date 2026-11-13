@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import type { AudioController } from './controller.svelte'
   import type { Effect } from './effects'
 
@@ -11,17 +11,61 @@
     onClose,
   }: { controller: AudioController; effect: Effect; onClose: () => void } = $props()
 
-  let values = $state(untrack(() => effect.params.map((p) => p.value)))
+  let values = $state<(number | null)[]>(untrack(() => effect.params.map((p) => p.value)))
   const needsProfile = $derived(effect.id === 'noise' && !controller.noiseProfile)
+  let box: HTMLDivElement
+
+  // the keyboard comes in: the first field, else Apply
+  // (`$effect` would read the `effect` prop as a store)
+  onMount(() => {
+    const first = box.querySelector<HTMLElement>('input') ?? box.querySelector('.au-primary')
+    first?.focus()
+  })
 
   function close() {
     controller.stop()
+    controller.message = ''
     onClose()
   }
 
+  /** each value within its field's range; an empty field takes the default */
+  function settled(): number[] {
+    values = effect.params.map((param, i) => {
+      const value = values[i]
+      return typeof value === 'number' && Number.isFinite(value)
+        ? Math.min(param.max, Math.max(param.min, value))
+        : param.value
+    })
+    return values as number[]
+  }
+
+  function preview() {
+    void controller.preview(effect, settled())
+  }
+
   async function apply() {
-    await controller.applyEffect(effect, $state.snapshot(values))
-    onClose()
+    if (controller.busy || needsProfile) return
+    // the dialog stays open, its settings kept and the reason shown, when the effect fails
+    if (await controller.applyEffect(effect, settled())) onClose()
+  }
+
+  function keydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+      close()
+    } else if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') {
+      event.preventDefault()
+      void apply()
+    } else if (event.key === 'Tab') {
+      // Tab goes round the dialog's own controls
+      const controls = [...box.querySelectorAll<HTMLElement>('input, button:not(:disabled)')]
+      const at = controls.indexOf(document.activeElement as HTMLElement)
+      const next = event.shiftKey ? at - 1 : at + 1
+      if (at < 0 || next < 0 || next >= controls.length) {
+        event.preventDefault()
+        controls.at(event.shiftKey ? -1 : 0)?.focus()
+      }
+    }
   }
 </script>
 
@@ -32,14 +76,11 @@
     aria-modal="true"
     aria-labelledby="au-effect-title"
     tabindex="-1"
-    onkeydown={(e) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        close()
-      }
-    }}
+    bind:this={box}
+    onkeydown={keydown}
   >
     <h2 id="au-effect-title">{controller.t(effect.id)}</h2>
+    <p class="au-note">{controller.t('noSettings')}</p>
     {#if effect.params.length}
       {#each effect.params as param, i (param.key)}
         <label class="au-field"
@@ -53,8 +94,6 @@
           /></label
         >
       {/each}
-    {:else}
-      <p class="au-note">{controller.t('noSettings')}</p>
     {/if}
     {#if effect.id === 'noise'}
       <button
@@ -65,12 +104,15 @@
       >
       <p class="au-note">{controller.t(controller.noiseProfile ? 'profileTaken' : 'noProfile')}</p>
     {/if}
+    {#if controller.message}
+      <p class="au-note au-error" role="alert">{controller.message}</p>
+    {/if}
     <div class="au-actions">
       <button
         type="button"
         class="au-button"
         disabled={controller.busy || needsProfile}
-        onclick={() => controller.preview(effect, $state.snapshot(values))}
+        onclick={preview}
         >{controller.t('preview')}</button
       >
       <span class="au-spacer"></span>
@@ -123,6 +165,9 @@
     margin: 0;
     font-size: var(--text-sm);
     color: var(--text-secondary);
+  }
+  .au-error {
+    color: var(--danger);
   }
   .au-actions {
     display: flex;

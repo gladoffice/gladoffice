@@ -37,6 +37,8 @@
   let ruler: HTMLCanvasElement
   let scrollbar: HTMLDivElement
   let effectsOpen = $state(false)
+  let effectsButton: HTMLButtonElement
+  let menu = $state<HTMLDivElement>()
   let dialog = $state<Effect>()
   let fitted = false
 
@@ -115,6 +117,8 @@
 
   function keydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement
+    // nothing acts behind an effect's dialog
+    if (dialog) return
     if (target.closest('input, select, textarea, [role="dialog"], [role="menu"]')) return
     // Space on a focused button presses it (the browser's own click)
     if (event.key === ' ' && target.closest('button')) return
@@ -147,7 +151,46 @@
     const button = (event.target as HTMLElement).closest('button')
     if (!button) return
     await tick()
-    if (button.disabled || !button.isConnected) root?.focus()
+    const active = document.activeElement
+    const lost = active === button || active === document.body || !active
+    if ((button.disabled || !button.isConnected) && lost) root?.focus()
+  }
+
+  function openEffect(entry: Effect) {
+    effectsOpen = false
+    c.message = ''
+    dialog = entry
+  }
+
+  /** the dialog closed: the keyboard goes back to Effects */
+  async function backToEffects() {
+    dialog = undefined
+    await tick()
+    effectsButton?.focus()
+  }
+
+  // the menu takes the keyboard when it opens (WAI-ARIA menu button)
+  $effect(() => {
+    menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+  })
+
+  function menuKey(event: KeyboardEvent) {
+    const items = [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    const to = (index: number) => {
+      event.preventDefault()
+      items.at(index % items.length)?.focus()
+    }
+    if (event.key === 'ArrowDown') to(at + 1)
+    else if (event.key === 'ArrowUp') to(at - 1)
+    else if (event.key === 'Home') to(0)
+    else if (event.key === 'End') to(-1)
+    else if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      effectsOpen = false
+      effectsButton.focus()
+    } else if (event.key === 'Tab') effectsOpen = false
   }
 
   // a long command (an effect, Join, Import) ends with the focus on the page: back in here
@@ -219,18 +262,21 @@
         aria-haspopup="menu"
         aria-expanded={effectsOpen}
         disabled={c.busy}
+        bind:this={effectsButton}
         onclick={() => (effectsOpen = !effectsOpen)}>{t('effects')}</button
       >
       {#if effectsOpen}
-        <div class="au-menu" role="menu" tabindex="-1" onpointerdown={(e) => e.stopPropagation()}>
+        <div
+          class="au-menu"
+          role="menu"
+          tabindex="-1"
+          bind:this={menu}
+          onkeydown={menuKey}
+          onpointerdown={(e) => e.stopPropagation()}
+        >
           {#each EFFECTS as entry (entry.id)}
-            <button
-              type="button"
-              role="menuitem"
-              onclick={() => {
-                effectsOpen = false
-                dialog = entry
-              }}>{t(entry.id)}</button
+            <button type="button" role="menuitem" tabindex="-1" onclick={() => openEffect(entry)}
+              >{t(entry.id)}</button
             >
           {/each}
         </div>
@@ -255,7 +301,8 @@
     <button type="button" class="au-button" onclick={() => zoomBy(2)}>{t('zoomOut')}</button>
     <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>
     {#if c.busy}<span class="au-status">{t('working')}</span>{/if}
-    {#if c.message}<span class="au-status au-error" role="alert">{c.message}</span>{/if}
+    <!-- an effect's dialog says its own -->
+    {#if c.message && !dialog}<span class="au-status au-error" role="alert">{c.message}</span>{/if}
   </div>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="au-main" onwheel={wheel}>
@@ -308,7 +355,7 @@
     <output class="au-time" aria-label={t('time')}>{clock(c.playhead)}</output>
   </div>
   {#if dialog}
-    <EffectDialog controller={c} effect={dialog} onClose={() => (dialog = undefined)} />
+    <EffectDialog controller={c} effect={dialog} onClose={() => void backToEffects()} />
   {/if}
 </div>
 

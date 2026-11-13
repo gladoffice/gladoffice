@@ -300,10 +300,10 @@ export class AudioController {
     if (playing) void this.play()
   }
 
-  /** an effect on the selection (or the whole track), one undo step */
-  async applyEffect(effect: Effect, values: number[]): Promise<void> {
-    if (this.range()[1] > this.range()[0])
-      await this.apply([{ ...effectOp(effect, values), ...this.#range() }])
+  /** an effect on the selection (or the whole track), one undo step; false when it failed */
+  async applyEffect(effect: Effect, values: number[]): Promise<boolean> {
+    if (this.range()[1] <= this.range()[0]) return true
+    return !('failure' in (await this.apply([{ ...effectOp(effect, values), ...this.#range() }])))
   }
 
   /** up to ten seconds of the selection with the effect, played once */

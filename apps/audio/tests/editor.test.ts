@@ -538,4 +538,84 @@ describe('audio editor usability', () => {
     button('Play').click()
     await vi.waitFor(() => expect(buffers).toEqual([2]))
   })
+
+  it('the effect dialog takes the keyboard: focus, Tab, Enter and Escape', async () => {
+    const ctx = await open(wavFile())
+    let dialog = openEffect('Gain')
+    const field = dialog.querySelector('input')!
+    expect(document.activeElement).toBe(field)
+    // the editor's keys do not act behind it
+    expect(press(' ', {}, field).defaultPrevented).toBe(false)
+    expect(press('a', { ctrlKey: true }, field).defaultPrevented).toBe(false)
+    expect(ctx.onPlaying).not.toHaveBeenCalled()
+    // Tab stays inside: from the last button to the first field and back
+    const cancel = button('Cancel')
+    cancel.focus()
+    expect(press('Tab', {}, cancel).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(field)
+    expect(press('Tab', { shiftKey: true }, field).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(cancel)
+    // Escape cancels and gives the focus back to Effects
+    press('Escape', {}, cancel)
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(document.activeElement).toBe(button('Effects'))
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    // Enter in a field applies
+    dialog = openEffect('Gain')
+    press('Enter', {}, dialog.querySelector('input')!)
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+  })
+
+  it('the Effects menu takes the keyboard: arrows, Home, End and Escape', async () => {
+    await open(wavFile())
+    const effects = button('Effects')
+    effects.focus()
+    effects.click()
+    flushSync()
+    const focused = () => document.activeElement?.textContent
+    expect(focused()).toBe('Gain')
+    const menu = host.querySelector<HTMLElement>('[role="menu"]')!
+    press('ArrowDown', {}, menu)
+    expect(focused()).toBe('Normalize')
+    press('ArrowUp', {}, menu)
+    press('ArrowUp', {}, menu)
+    expect(focused()).toBe('Reverse')
+    press('Home', {}, menu)
+    expect(focused()).toBe('Gain')
+    press('End', {}, menu)
+    expect(focused()).toBe('Reverse')
+    press('Escape', {}, menu)
+    expect(host.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(effects)
+  })
+
+  it('effect values out of range are clamped and an empty one takes its default', async () => {
+    const ctx = await open(wavFile())
+    // a stale message goes when a dialog opens
+    button('Record').click()
+    await vi.waitFor(() => expect(host.querySelector('[role="alert"]')).not.toBeNull())
+    const dialog = openEffect('Gain')
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    // every dialog says what it applies to
+    expect(dialog.textContent).toContain('Applies to the selection')
+    const field = dialog.querySelector('input')!
+    field.value = '999'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    button('Apply').click()
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    const again = openEffect('Normalize')
+    const peak = again.querySelector('input')!
+    peak.value = ''
+    peak.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    button('Apply').click()
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    expect(handle!.undo!()).toBe(true)
+  })
 })
