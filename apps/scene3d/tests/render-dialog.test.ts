@@ -3,12 +3,18 @@ import { flushSync, tick } from 'svelte'
 import { Group } from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Picture, RenderOptions, RenderSource } from '@gladoffice/scene3d-core/render'
-import { openRenderDialog } from '../src/render/dialog'
+import { openRenderDialog, type RenderSettings } from '../src/render/dialog'
+
+// the busy state paints first (shell.md, Long actions); no frames here
+vi.mock('@gladoffice/platform/yield-to-main', () => ({ nextPaint: async () => {} }))
 import { renderStrings } from '../src/render/strings.en'
 
 const source: RenderSource = { root: new Group() }
 
-function setup(render: (source: RenderSource, options: RenderOptions) => Promise<Picture>) {
+function setup(
+  render: (source: RenderSource, options: RenderOptions) => Promise<Picture>,
+  settings?: RenderSettings,
+) {
   const target = document.createElement('div')
   document.body.append(target)
   const onPicture = vi.fn()
@@ -20,6 +26,7 @@ function setup(render: (source: RenderSource, options: RenderOptions) => Promise
     onPicture,
     onClose,
     render,
+    ...(settings ? { settings } : {}),
   })
   flushSync()
   const el = <T extends HTMLElement>(id: string) =>
@@ -127,11 +134,60 @@ describe('Render image dialog', () => {
     flushSync()
     expect(el<HTMLButtonElement>('render-start').textContent).toBe('Rendering…')
     expect(el<HTMLButtonElement>('render-start').disabled).toBe(true)
+    await settle()
     finish(picture({ width: 16, height: 16, format: 'png' }))
     await settle()
     expect(onClose).toHaveBeenCalledTimes(1)
     dialog.close()
     expect(onClose).toHaveBeenCalledTimes(1)
     expect(target.childElementCount).toBe(0)
+  })
+
+  it('Cancel stays enabled while rendering and drops the picture', async () => {
+    let finish!: (p: Picture) => void
+    const { target, el, onPicture, onClose, settle } = setup(
+      () => new Promise<Picture>((resolve) => (finish = resolve)),
+    )
+    const status = target.querySelector('[role="status"]')!
+    expect(status.textContent).toBe('')
+    el<HTMLButtonElement>('render-start').click()
+    flushSync()
+    // at once: the live region and the busy dialog
+    expect(status.textContent).toBe('Rendering…')
+    expect(target.querySelector('[role="dialog"]')!.getAttribute('aria-busy')).toBe('true')
+    const cancel = [...target.querySelectorAll('button')].find((b) => b.textContent === 'Cancel')!
+    expect(cancel.disabled).toBe(false)
+    // the render has started
+    await settle()
+    cancel.click()
+    flushSync()
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(target.querySelector('[role="dialog"]')).toBeNull()
+    finish(picture({ width: 16, height: 16, format: 'png' }))
+    await settle()
+    expect(onPicture).not.toHaveBeenCalled()
+  })
+
+  it('the dialog remembers its last settings and gives the focus back', async () => {
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    // the editor keeps one settings object for its session
+    const settings: RenderSettings = {}
+    const first = setup(async (_s, o) => picture(o), settings)
+    expect(document.activeElement).not.toBe(opener)
+    first.choose('render-preset', 'portrait')
+    first.choose('render-format', 'webp')
+    first.el<HTMLInputElement>('render-ground').click()
+    flushSync()
+    first.target.querySelector<HTMLElement>('[role="dialog"]')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+    flushSync()
+    expect(document.activeElement).toBe(opener)
+    const again = setup(async (_s, o) => picture(o), settings)
+    expect(again.el<HTMLSelectElement>('render-preset').value).toBe('portrait')
+    expect(again.el<HTMLInputElement>('render-height').value).toBe('1920')
+    expect(again.el<HTMLSelectElement>('render-format').value).toBe('webp')
+    expect(again.el<HTMLInputElement>('render-ground').checked).toBe(true)
   })
 })

@@ -581,10 +581,17 @@ loaded on use; size presets 1920 × 1080, 1080 × 1080, 1080 × 1920, 3840 × 21
 custom; format; transparent background, off and disabled for JPEG; shadow on the ground;
 Render shows "Rendering…" and a failure's reason) and exports the picture through the
 shell (`exportFile`). `openRenderDialog({ target, strings, source, onPicture(bytes,
-mimeType, extension), onClose })` mounts it.
+mimeType, extension), onClose, settings })` mounts it. During a render the dialog is
+`aria-busy` and its `role="status"` line says "Rendering…", painted before the render
+starts ([shell.md](shell.md), Long actions); **Cancel** and Escape stay available and
+close the dialog, and the render's picture is then dropped. The dialog opens again with
+the editor session's last settings (`settings`, kept by the toolbar) and gives the focus
+back to where it was (the Render image button).
 
 Acceptance: `the render size is checked against the limits`, `a transparent JPEG is
-refused` (unit); `a render of the default scene is a PNG of the asked size with the cube
+refused` (unit); `Cancel stays enabled while rendering and drops the picture`, `the dialog
+remembers its last settings and gives the focus back`
+(`apps/scene3d/tests/render-dialog.test.ts`); `a render of the default scene is a PNG of the asked size with the cube
 in the middle` (E2E; `packages/scene3d-core/dev/render.html` renders a cube with
 `renderPicture` without the app build).
 

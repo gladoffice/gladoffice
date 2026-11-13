@@ -83,6 +83,8 @@
     openLibrary(c, { at: () => c.view?.groundCenter() ?? [0, 0, 0] })
   }
 
+  /** the Render image dialog's last settings, for this editor's session */
+  const renderSettings = {}
   /** Render image: the dialog over the editor, its picture exported through the shell */
   async function renderPicture(event: MouseEvent) {
     const target = (event.currentTarget as HTMLElement).closest<HTMLElement>('.s3-editor')
@@ -93,6 +95,7 @@
       target,
       strings: c.strings,
       source: () => c.renderSource(),
+      settings: renderSettings,
       onPicture: async (bytes, mimeType, extension) => {
         await c.exportPicture(bytes, mimeType, extension)
       },
