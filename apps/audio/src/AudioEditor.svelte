@@ -15,6 +15,7 @@
   /** The Audio editor (docs/spec/audio.md, Editor): File row, toolbar, tracks, transport. */
   let {
     controller,
+    title,
     unsaved,
     canUndo,
     canRedo,
@@ -23,6 +24,8 @@
     onSaveAs,
   }: {
     controller: AudioController
+    /** the file's name: the editor's accessible name */
+    title: string
     unsaved: boolean
     canUndo: boolean
     canRedo: boolean
@@ -250,6 +253,7 @@
   class="au-editor"
   tabindex="0"
   role="application"
+  aria-label={title}
   bind:this={root}
   onkeydown={keydown}
   onclick={keepFocus}
@@ -334,7 +338,9 @@
     <div class="au-ruler-row">
       <div class="au-corner"></div>
       <div class="au-ruler" bind:clientWidth={width}>
-        <canvas bind:this={ruler} aria-label={t('ruler')}></canvas>
+        <!-- a canvas has no role of its own (HTML-AAM): its picture is named as an image -->
+        <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+        <canvas bind:this={ruler} role="img" aria-label={t('ruler')}></canvas>
       </div>
     </div>
     <div class="au-tracks" role="group" aria-label={t('tracks')}>
@@ -346,6 +352,7 @@
       <div class="au-corner"></div>
       <div
         class="au-hscroll"
+        tabindex="-1"
         bind:this={scrollbar}
         onscroll={() => (c.scroll = scrollbar.scrollLeft * c.zoom)}
       >
@@ -353,7 +360,7 @@
       </div>
     </div>
   </div>
-  <div class="au-transport">
+  <div class="au-transport" role="toolbar" aria-label={t('transport')}>
     <!-- one button, so the focus stays on it from Play to Pause -->
     <button
       type="button"

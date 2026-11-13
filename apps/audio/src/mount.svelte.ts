@@ -72,6 +72,7 @@ export async function mountEditor(
 
   const props = $state({
     controller: undefined as unknown as AudioController,
+    title: name,
     unsaved: converted,
     canUndo: false,
     canRedo: false,
@@ -166,6 +167,7 @@ export async function mountEditor(
       foreign = undefined
       doc.markSaved()
       props.unsaved = false
+      props.title = name
       context.onTitle(name)
     },
     focus: () => container.querySelector<HTMLElement>('.au-editor')?.focus(),

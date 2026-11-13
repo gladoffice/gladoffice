@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'De microfoon is niet beschikbaar.',
   aiEdited: 'Audio bewerkt (bewerkingen: {count})',
   aiEditRejected: 'Audiobewerking afgewezen',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

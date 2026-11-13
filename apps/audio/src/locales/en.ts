@@ -19,6 +19,7 @@ export const en = {
   importAudio: 'Import audio',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
+  transport: 'Playback',
   play: 'Play',
   pause: 'Pause',
   stop: 'Stop',

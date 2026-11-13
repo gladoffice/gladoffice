@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'Mikrofon není k dispozici.',
   aiEdited: 'Zvuk byl upraven (operací: {count})',
   aiEditRejected: 'Úprava zvuku byla zamítnuta',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

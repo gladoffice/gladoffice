@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'الميكروفون غير متاح.',
   aiEdited: 'تم تعديل الصوت ({count} عمليات)',
   aiEditRejected: 'تم رفض تعديل الصوت',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

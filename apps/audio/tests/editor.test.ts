@@ -814,4 +814,18 @@ describe('audio editor usability', () => {
     flushSync()
     expect(save().disabled).toBe(true)
   })
+
+  it('the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop', async () => {
+    await open(wavFile())
+    const root = host.querySelector('.au-editor')!
+    expect(root.getAttribute('aria-label')).toBe('voice.wav')
+    const transport = host.querySelector('.au-transport')!
+    expect(transport.getAttribute('role')).toBe('toolbar')
+    expect(transport.getAttribute('aria-label')).toBe('Playback')
+    for (const canvas of host.querySelectorAll('canvas')) {
+      expect(canvas.getAttribute('role')).toBe('img')
+      expect(canvas.getAttribute('aria-label')).toBeTruthy()
+    }
+    expect(host.querySelector('.au-hscroll')!.getAttribute('tabindex')).toBe('-1')
+  })
 })

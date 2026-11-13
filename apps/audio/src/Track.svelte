@@ -169,9 +169,12 @@
       </div>
     {/if}
   </div>
+  <!-- a canvas has no role of its own (HTML-AAM): its picture is named as an image -->
+  <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
   <canvas
     bind:this={canvas}
     class="au-wave"
+    role="img"
     aria-label={controller.t('waveform', { name: track.name })}
     onpointerdown={down}
     onpointermove={move}

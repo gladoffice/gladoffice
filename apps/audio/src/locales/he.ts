@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'המיקרופון אינו זמין.',
   aiEdited: 'הצליל נערך (פעולות: {count})',
   aiEditRejected: 'עריכת הצליל נדחתה',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

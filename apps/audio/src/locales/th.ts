@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'ไม่สามารถใช้ไมโครโฟนได้',
   aiEdited: 'แก้ไขเสียงแล้ว (จำนวนการดำเนินการ: {count})',
   aiEditRejected: 'การแก้ไขเสียงถูกปฏิเสธ',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

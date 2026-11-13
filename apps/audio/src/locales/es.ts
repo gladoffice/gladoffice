@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'El micrófono no está disponible.',
   aiEdited: 'Audio editado (operaciones: {count})',
   aiEditRejected: 'Edición de audio rechazada',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

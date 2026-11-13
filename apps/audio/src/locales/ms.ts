@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'Mikrofon tidak tersedia.',
   aiEdited: 'Audio disunting (operasi: {count})',
   aiEditRejected: 'Suntingan audio ditolak',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

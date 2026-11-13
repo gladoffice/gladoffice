@@ -127,6 +127,9 @@ on import.
   cursor, and after an undo the selection is kept within the track's sound. A command that disables or removes the button it ran from (Cut with the
   selection gone, Remove track, an effect's Apply) puts the focus back on the editor, so
   its keys keep working.
+- Names: the editor is named after its file, the transport is a toolbar "Playback", the
+  ruler and the waveforms are images with their names ("Time ruler", "Waveform of …");
+  the horizontal scrollbar is not a tab stop (the keys scroll the view).
 - Sizes: buttons and track icons at least 28 px (the volume slider gives way, not the
   icons), number fields 24 px high; on touch (`pointer: coarse`) every button, icon, menu
   entry and number field 44 px. Under 600 px wide a track's header sits above its
@@ -292,6 +295,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `controls are at least 28 px, 44 px on touch, and a phone gives the waveform the width`
 - `the first recording takes the empty track as Recording 1; Stop ends it; the time runs`
 - `Save stays enabled after undoing every edit until the file is saved, as the tab says`
+- `the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

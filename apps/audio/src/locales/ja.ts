@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'マイクを利用できません。',
   aiEdited: '音声を編集しました（操作：{count}件）',
   aiEditRejected: '音声の編集が拒否されました',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

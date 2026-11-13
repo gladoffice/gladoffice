@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'माइक्रोफ़ोन उपलब्ध नहीं है।',
   aiEdited: 'ध्वनि संपादित की गई (क्रियाएँ: {count})',
   aiEditRejected: 'ध्वनि संपादन अस्वीकृत',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

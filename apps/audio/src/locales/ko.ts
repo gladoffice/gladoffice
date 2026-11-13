@@ -74,4 +74,5 @@ export default {
   noMicrophone: '마이크를 사용할 수 없습니다.',
   aiEdited: '오디오를 편집했습니다(작업 {count}개)',
   aiEditRejected: '오디오 편집이 거부되었습니다',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

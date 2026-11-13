@@ -74,4 +74,5 @@ export default {
   noMicrophone: '麦克风不可用。',
   aiEdited: '已编辑声音（操作数：{count}）',
   aiEditRejected: '声音编辑已被拒绝',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>

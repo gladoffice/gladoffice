@@ -74,4 +74,5 @@ export default {
   noMicrophone: 'Không có micrô.',
   aiEdited: 'Đã chỉnh sửa âm thanh (số thao tác: {count})',
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
+  transport: 'Playback',
 } satisfies Record<keyof typeof en, string>
