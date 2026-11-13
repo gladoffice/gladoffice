@@ -558,9 +558,14 @@ function frameHeader(
 
 /**
  * Integer PCM in, a complete .flac file out. `channels` (1-8, equal lengths) hold signed
- * samples within `bits`.
+ * samples within `bits`. `progress` hears the share encoded after each block.
  */
-export function encodeFlac(channels: Int32Array[], sampleRate: number, bits: 16 | 24): Uint8Array {
+export function encodeFlac(
+  channels: Int32Array[],
+  sampleRate: number,
+  bits: 16 | 24,
+  progress?: (share: number) => void,
+): Uint8Array {
   const count = channels.length
   const total = channels[0]?.length ?? 0
   if (count < 1 || count > 8) throw new RangeError('FLAC supports 1 to 8 channels.')
@@ -638,6 +643,7 @@ export function encodeFlac(channels: Int32Array[], sampleRate: number, bits: 16 
     const size = out.pos - begin
     minFrame = Math.min(minFrame, size)
     maxFrame = Math.max(maxFrame, size)
+    progress?.((start + n) / total)
   }
 
   const head = new BitWriter(42)
@@ -674,6 +680,10 @@ export function quantize(buffer: StereoBuffer, bits: 16 | 24): Int32Array[] {
   })
 }
 
-export function encodeFlacAudio(buffer: StereoBuffer, bits: 16 | 24 = 24): Uint8Array {
-  return encodeFlac(quantize(buffer, bits), buffer.sampleRate, bits)
+export function encodeFlacAudio(
+  buffer: StereoBuffer,
+  bits: 16 | 24 = 24,
+  progress?: (share: number) => void,
+): Uint8Array {
+  return encodeFlac(quantize(buffer, bits), buffer.sampleRate, bits, progress)
 }

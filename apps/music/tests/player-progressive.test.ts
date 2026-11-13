@@ -485,4 +485,20 @@ describe('music player progressive playback', () => {
     expect((await done).left.length).toBe(10 * SR)
     expect(shares).toEqual([0.4, 1])
   })
+
+  it("music player stops waiting for an export's render when it is cancelled", async () => {
+    const subject = player()
+    const id = await begin(subject, 10)
+    const shares: number[] = []
+    const abort = new AbortController()
+    const done = subject.current((share) => shares.push(share), abort.signal)
+    ScriptedWorker.latest.reply(chunk(id, 0, 4))
+    abort.abort()
+    await expect(done).rejects.toMatchObject({ name: 'AbortError' })
+    // the render goes on for playback; the cancelled export hears no more of it
+    ScriptedWorker.latest.reply(chunk(id, 4, 6))
+    ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+    expect(shares).toEqual([0.4])
+    expect((await subject.current()).left.length).toBe(10 * SR)
+  })
 })

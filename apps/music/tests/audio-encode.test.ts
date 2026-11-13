@@ -57,7 +57,7 @@ it('music compressed export runs in a worker without detaching playback', async 
   }
   vi.stubGlobal('Worker', FakeWorker)
   expect(await encodeAudio(pcm, 'mp3')).toEqual(new Uint8Array([1, 2]))
-  expect(workers[0]!.postMessage).toHaveBeenCalledWith({ buffer: pcm, format: 'mp3' })
+  expect(workers[0]!.postMessage).toHaveBeenCalledWith({ buffer: pcm, format: 'mp3' }, [])
   expect(pcm.left.byteLength).toBe(4000)
   expect(workers[0]!.terminate).toHaveBeenCalledOnce()
 })

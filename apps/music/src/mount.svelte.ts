@@ -27,6 +27,7 @@ import {
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
 import { createMusicAgentSurface } from './agent/surface'
@@ -141,6 +142,8 @@ export async function mountEditor(
     importedName ?? original?.name ?? nameFor(doc.meta.title, translate(strings, 'untitledTitle'))
   let untitledId: string = crypto.randomUUID()
   let edited = !!importedName
+  /** the running export's Cancel (docs/spec/music.md, Interchange) */
+  let exportAbort: AbortController | null = null
   const controller = new MusicController(doc)
   const player = new Player()
   let agent: ReturnType<typeof createMusicAgentSurface> | undefined
@@ -196,12 +199,14 @@ export async function mountEditor(
 
   /**
    * The export as a file. `step` hears an audio export's steps for the status line: the
-   * share rendered so far, then encoding (docs/spec/music.md, Interchange).
+   * share rendered so far, then encoding and the share encoded where the encoder counts it;
+   * aborting `signal` stops it (docs/spec/music.md, Interchange).
    */
   async function exportAs(
     format: string,
     bits: 16 | 24 = 16,
-    step?: (next: { progress: number } | 'encoding') => void,
+    step?: (next: { progress: number } | 'encoding' | { encoded: number }) => void,
+    signal?: AbortSignal,
   ): Promise<OfficeFile> {
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
@@ -220,27 +225,33 @@ export async function mountEditor(
       await showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
       const { exportScore } = await import('./score-export')
-      bytes = await exportScore($state.snapshot(controller.doc), format as 'pdf', {
-        lang: props.lang,
-        strings: props.strings,
-        // the export follows the score's Show accompaniment tracks and Show tempo
-        accompaniment: props.accompaniment,
-        tempo: props.showTempo,
-      })
+      bytes = await untilAborted(
+        exportScore($state.snapshot(controller.doc), format as 'pdf', {
+          lang: props.lang,
+          strings: props.strings,
+          // the export follows the score's Show accompaniment tracks and Show tempo
+          accompaniment: props.accompaniment,
+          tempo: props.showTempo,
+        }),
+        signal,
+      )
     } else {
-      let shown = -1
-      const buffer = await player.current((share) => {
-        // a new whole percent only
-        const percent = Math.floor(share * 100)
-        if (percent !== shown) step?.({ progress: (shown = percent) / 100 })
-      })
+      // a new whole percent only
+      const buffer = await player.current(
+        wholePercents((share) => step?.({ progress: share })),
+        signal,
+      )
       if (format === 'wav') bytes = encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       else {
         step?.('encoding')
         await nextPaint()
-        bytes = await encodeAudio(buffer, format as AudioFormat)
+        bytes = await encodeAudio(buffer, format as AudioFormat, {
+          ...(signal ? { signal } : {}),
+          progress: (share) => step?.({ encoded: share }),
+        })
       }
     }
+    signal?.throwIfAborted()
     return {
       id: crypto.randomUUID(),
       name: `${sourceBase(name)}.${format === 'mid' ? midiExtension : format}`,
@@ -366,16 +377,26 @@ export async function mountEditor(
       props.failure = null
       props.busy = { key: 'exporting', params: { format: name } }
       const still = () => props.busy?.key === 'exportStill'
+      // Cancel beside the status stops this export (Interchange)
+      const abort = (exportAbort = new AbortController())
       try {
         // the status paints before the score is rendered or encoded
         await nextPaint()
-        const file = await exportAs(format, bits, (next) => {
-          if (!props.busy) return
-          props.busy =
-            next === 'encoding'
-              ? { key: still() ? 'exportStill' : 'exportEncoding', params: { format: name } }
-              : { ...props.busy, progress: next.progress }
-        })
+        abort.signal.throwIfAborted()
+        const file = await exportAs(
+          format,
+          bits,
+          (next) => {
+            if (!props.busy) return
+            props.busy =
+              next === 'encoding'
+                ? { key: still() ? 'exportStill' : 'exportEncoding', params: { format: name } }
+                : 'encoded' in next
+                  ? { ...props.busy, progress: next.encoded }
+                  : { ...props.busy, progress: next.progress }
+          },
+          abort.signal,
+        )
         await context.exportFile(file)
       } catch (error) {
         if (!isPlatformCancellation(error))
@@ -386,8 +407,10 @@ export async function mountEditor(
           }
       } finally {
         props.busy = null
+        exportAbort = null
       }
     },
+    onCancelExport: () => exportAbort?.abort(),
     async onOpenExample() {
       let example: Awaited<ReturnType<typeof exampleScore>>
       try {

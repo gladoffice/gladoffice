@@ -1224,8 +1224,14 @@ clears; a failure replaces it with the usual "Could not export this song" messag
 audio export names its steps: while the render Worker still renders the song, the status
 adds the share it has rendered exactly ("Exporting MP3… 40%", the percentage in the UI
 language's number format, updated as chunks arrive); a compressed format then says
-"Encoding MP3…" (`exportEncoding`) until the file is handed over (the encoders report no
-progress). A song already rendered goes straight to that step. A second export chosen
+"Encoding FLAC…" (`exportEncoding`) until the file is handed over, with the share encoded
+where the encoder counts it (Ogg, M4A and FLAC encode in chunks and add "40%"; the MP3
+encoder is one call and shows the step alone). A song already rendered goes straight to
+that step. While an export runs, a **Cancel** button (`cancel`) sits beside the status: it
+stops the export at once, writes no file, hands nothing to the shell and clears the
+status; it shows no error. Cancel terminates the encoder Worker and stops waiting for the
+render (the render itself is the player's and stays for playback); a score export (PDF,
+SVG, PNG) still finishing its layout is dropped when it ends. A second export chosen
 while one runs joins it: it starts nothing, and the status turns to "Still exporting
 MP3…" (`exportStill`) with the same progress until the running export ends. The status
 line's message sits in a live region (`role="status"`) that is there before its first
@@ -1239,9 +1245,14 @@ export. Acceptance (unit, `apps/music/tests/import-export.test.ts`):
 `music export tells the shell closing would stop it, until it ends`,
 `music audio export shows the render's progress and then the encoding step`,
 `a second music export joins the running one and says so`,
+`a music export shows its percentage and Cancel stops it without writing`,
+`Cancel during a music encode terminates the encoder and writes nothing`,
 `the music status live region is there before its first message`; (unit,
 `apps/music/tests/player-progressive.test.ts`)
-`music player reports the share of the song rendered exactly while an export waits`.
+`music player reports the share of the song rendered exactly while an export waits`,
+`music player stops waiting for an export's render when it is cancelled`; (E2E,
+`e2e/web/long-actions-cancel.spec.ts`) `music MP3 export shows a percentage and Cancel
+stops it without a download`.
 
 ### Classical and public-domain imports
 
