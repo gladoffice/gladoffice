@@ -70,6 +70,7 @@ export async function mountEditor(
   const writes = WRITES[format]
   let foreign = codec && writes && codec !== writes.codec ? format : undefined
   const untitledId = crypto.randomUUID()
+  let savingFormat = format
 
   const props = $state({
     controller: undefined as unknown as AudioController,
@@ -140,22 +141,24 @@ export async function mountEditor(
         setTimeout(() => context.request?.('save-as'))
         throw new DOMException('Save as another codec', 'AbortError')
       }
-      if (chosen) {
-        format = chosen.id
-        if (!chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
-          name = `${base(name)}.${chosen.extensions[0]}`
-      }
+      // the editor takes the chosen format and name only in `saved`, which a copy in another
+      // format never calls (shell.md, Save as type)
+      savingFormat = chosen?.id ?? format
+      const fileName =
+        chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
+          ? `${base(name)}.${chosen.extensions[0]}`
+          : name
       if (original && !doc.dirty && !converted && !chosen) return original
-      const bytes = await encode(format, mix(doc), doc.sampleRate)
-      const mimeType = FORMATS.find((f) => f.id === format)!.mimeType
+      const bytes = await encode(savingFormat, mix(doc), doc.sampleRate)
+      const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
-        name,
+        name: fileName,
         bytes,
         mimeType,
         lastModified: Date.now(),
       }
-      if (!chosen || format !== foreign) return file
+      if (!chosen || savingFormat !== foreign) return file
       const notice = controller.t('cannotWrite', {
         codec: `${writes!.container}${codec!}`,
         format: writes!.as,
@@ -172,6 +175,13 @@ export async function mountEditor(
     saved(file: OfficeFile) {
       original = file
       name = file.name
+      // the format of the save the shell adopted (wav and wav24 share a type, so the last
+      // save's own id when it matches)
+      const type = (id: string) => FORMATS.find((f) => f.id === id)?.mimeType
+      format =
+        type(savingFormat) === file.mimeType
+          ? savingFormat
+          : ((formats.find((f) => f.mimeType === file.mimeType)?.id as FormatId | undefined) ?? format)
       converted = false
       foreign = undefined
       doc.markSaved()

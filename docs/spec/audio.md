@@ -71,6 +71,11 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   mixed down (audio-core `remap`): front left and right as they are, the centre and the
   surrounds at -3 dB, the LFE left out (ITU-R BS.775). Playback uses the same mix-down;
   WAV and FLAC keep every channel.
+- **Save As in another format writes a copy** (owner decision, 2026-11-13; shell.md,
+  Save as type): the tab keeps its sound, its undo history, its file, name and format, so
+  an MP3 handed out never replaces the lossless master; the next Save writes the tab's own
+  format. Acceptance: `Save As in another format leaves the editor's name and format for
+the next Save`.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV. An empty document saves in every format: Ogg Opus writes a valid
   file of zero length (its headers, one packet, the last granule at the pre-skip).

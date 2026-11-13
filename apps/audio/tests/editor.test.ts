@@ -426,6 +426,21 @@ describe('audio editor', () => {
     expect(encodeOpus).toHaveBeenCalledOnce()
     expect((await handle!.save({ format: 'ogg' })).name).toBe('talk.opus')
   })
+
+  it('Save As in another format leaves the editor\'s name and format for the next Save', async () => {
+    stubDecoder([new Float32Array(RATE).fill(0.25)])
+    await open({ id: 'w1', name: 'master.wav', bytes: new Uint8Array(8), mimeType: 'audio/wav', lastModified: 1 })
+    doubleByPaste()
+    const copy = await handle!.save({ format: 'flac' })
+    expect(copy).toMatchObject({ name: 'master.flac', mimeType: 'audio/flac' })
+    // the shell wrote a copy and never called saved: Save writes the WAV again
+    await expect(handle!.save()).resolves.toMatchObject({ name: 'master.wav', mimeType: 'audio/wav' })
+    // a file the shell adopts is the editor's format from then on
+    const adopted = await handle!.save({ format: 'flac' })
+    handle!.saved!(adopted)
+    doubleByPaste()
+    await expect(handle!.save()).resolves.toMatchObject({ name: 'master.flac', mimeType: 'audio/flac' })
+  })
 })
 
 /** a key pressed on the editor (or on `target`) */
