@@ -645,7 +645,8 @@ two panels become drawers opened from the toolbar.
   roughness, emissive colour and strength, opacity, double-sided, image); Light
   (colour, intensity, range, angle, softness; casts shadows); Camera (kind, field of view
   or size, near, far; **Look through**; **Use as render camera**). With nothing selected:
-  Scene (background colour, ambient light). A slider drag is one undo step.
+  Scene (background colour, ambient light; while the background follows the theme its
+  well shows the theme's canvas colour, as the viewport does). A slider drag is one undo step.
 - Every edit is one or more operations through `SceneDoc.apply`.
 - **A drag is one undo step** without a second kind of apply: each value of a slider or
   number drag undoes the drag's previous value and applies the new one, so the release
@@ -681,6 +682,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `a long touch press on an outliner row opens its menu`
 - `Shift+click selects a range of outliner rows and Ctrl or Cmd+click toggles one`
 - `the selected row scrolls into view in the outliner`
+- `the Background well shows the theme's canvas while it follows the theme`
 - `a toolbar menu shows under its button outside the scrolling toolbar`
 - `the outliner menu opens at the pointer inside a page that starts 64 px down`,
   `a context menu near the bottom or the right edge flips or moves inside the window`

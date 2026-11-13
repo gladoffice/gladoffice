@@ -359,7 +359,7 @@
       <ColorField
         controller={c}
         label={c.t('background')}
-        value={s.background ?? '#ffffff'}
+        value={s.background ?? ''}
         auto={c.t('themeBackground')}
         onPick={(background) => void c.setScene({ background })}
       />

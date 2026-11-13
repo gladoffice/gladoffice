@@ -359,4 +359,24 @@ describe('3D editor usability', () => {
     // fixed under the button, so the toolbar's horizontal scroll does not clip it
     expect([menu.style.left, menu.style.top]).toEqual(['50px', '28px'])
   })
+
+  it("the Background well shows the theme's canvas while it follows the theme", async () => {
+    await open()
+    const well = () => host.querySelector<HTMLButtonElement>('.s3-props .color-well')!
+    expect(well().style.background).toBe('rgb(32, 32, 32)')
+    well().click()
+    flushSync()
+    host.querySelector<HTMLButtonElement>('.gcp-auto')!.click()
+    await settle()
+    expect(doc.log.at(-1)!.ops).toEqual([
+      { op: 'scene', background: null },
+    ])
+    // not white: the well is painted with the viewport's own --canvas token
+    expect(well().style.background).toBe('')
+    expect(well().closest('.s3-color')!.classList.contains('s3-color-auto')).toBe(true)
+    well().click()
+    flushSync()
+    // the picker marks "Follow the theme", not a white swatch
+    expect(host.querySelector('.gcp-auto')!.getAttribute('aria-pressed')).toBe('true')
+  })
 })
