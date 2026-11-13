@@ -1377,17 +1377,13 @@ function lottieMutations(bytes) {
     ],
     [
       'lottie-deep-groups',
-      json({
-        ...doc,
-        layers: [
-          {
-            ...layer,
-            shapes: [
-              JSON.parse(`${'{"ty":"gr","it":['.repeat(5000)}{"ty":"rc"}${']}'.repeat(5000)}`),
-            ],
-          },
-        ],
-      }),
+      // written as text: JSON.stringify cannot recurse 5,000 deep
+      text(
+        JSON.stringify({ ...doc, layers: [{ ...layer, shapes: ['__DEEP__'] }] }).replace(
+          '"__DEEP__"',
+          `${'{"ty":"gr","it":['.repeat(5000)}{"ty":"rc"}${']}'.repeat(5000)}`,
+        ),
+      ),
     ],
     ['lottie-wrong-types', json({ ...doc, layers: 'x', w: -1, h: 'y' })],
     [
