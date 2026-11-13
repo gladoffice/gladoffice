@@ -308,7 +308,10 @@ CSP's `style-src` allows `blob:` (only the app's own scripts make one).
   inflate: 10,000 parts, 512 MiB a part, 1.5 GiB in all, a lying size caught) before
   foliate-js reads it, since its zip reader inflates an entry whole; a book that fails it
   "could not be read" (security review 2026-11-13; acceptance `a CBZ or EPUB whose entries
-  inflate past what they declare is refused before it is read`).
+  inflate past what they declare is refused before it is read`). A MOBI's font records
+  inflate with our own capped zlib (`src/unzlib.ts`, at most 32 MB a font; foliate-js
+  used fflate's `unzlibSync`, which grows without end; acceptance `a MOBI font record
+  inflates to at most 32 MB, a real font in full`).
 - File types are told by extension in any case (`BOOK.CBZ`, `Tale.FB2`). A CBZ's pages
   are its pictures by extension in any case (`PAGE01.JPG`, `.Png`), in natural order
   (`page2` before `page10`).
