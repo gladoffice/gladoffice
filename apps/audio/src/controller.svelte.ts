@@ -205,10 +205,16 @@ export class AudioController {
     if (this.hasRange) this.#run([{ op: 'trim', ...this.#range() }])
   }
 
-  split(): void {
+  /** the cursor is inside the selected track's sound */
+  get canSplit(): boolean {
+    void this.version
     const at = this.selection.start
-    if (at > 0 && at < this.#trackEnd(this.selection.track))
-      this.#run([{ op: 'split', track: this.selection.track, at: at / this.rate }])
+    return at > 0 && at < this.#trackEnd(this.selection.track)
+  }
+
+  split(): void {
+    if (this.canSplit)
+      this.#run([{ op: 'split', track: this.selection.track, at: this.selection.start / this.rate }])
   }
 
   silence(): void {

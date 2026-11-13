@@ -250,7 +250,10 @@
       <button
         type="button"
         class="au-button"
-        disabled={c.busy || (edit.range && !c.hasRange) || (edit.key === 'paste' && !c.clipboard)}
+        disabled={c.busy ||
+          (edit.range && !c.hasRange) ||
+          (edit.key === 'paste' && !c.clipboard) ||
+          (edit.key === 'split' && !c.canSplit)}
         onclick={edit.run}>{t(edit.key)}</button
       >
     {/each}

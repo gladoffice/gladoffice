@@ -7,6 +7,8 @@ import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
 import { decodeAudio } from '../src/decode'
+import { clipEdges } from '../src/view'
+import type { Track } from '@gladoffice/audio-core'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
@@ -659,5 +661,18 @@ describe('audio editor usability', () => {
     flushSync()
     expect(sources.at(-1)!.loop).toBe(false)
     expect(button('Pause')).toBeTruthy()
+  })
+
+  it('Split is enabled only inside the sound and marks where the clips meet', async () => {
+    await open(wavFile())
+    expect(button('Split').disabled).toBe(true)
+    selectFrames(RATE / 2, RATE / 2)
+    expect(button('Split').disabled).toBe(false)
+    press('End')
+    expect(button('Split').disabled).toBe(true)
+    const edges = (clips: { at: number }[]) =>
+      clipEdges({ clips } as unknown as Track, 100, 2, 1000)
+    // the first clip's start and those outside the view are not drawn
+    expect(edges([{ at: 100 }, { at: 600 }, { at: 3000 }])).toEqual([250])
   })
 })

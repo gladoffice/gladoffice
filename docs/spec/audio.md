@@ -91,7 +91,8 @@ on import.
   on or off while playing is heard at once.
 - **Edit**: Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the
   cursor, Join (import a file after the end), Silence (replace the selection). Paste is
-  enabled as soon as something is cut or copied.
+  enabled as soon as something is cut or copied; Split only with the cursor inside the
+  sound. A thin line in the waveform marks where clips meet (after Split, Cut or Paste).
 - **Effects** on the selection or everything, each one undo step, each with a preview:
   Gain, Normalize, Fade in, Fade out, Loudness match (to a target in LUFS, ITU-R BS.1770
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
@@ -269,6 +270,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `pressed and primary buttons keep their accent on hover`
 - `a click on the waveform while playing plays from there`
 - `Loop turned on or off while playing takes effect at once`
+- `Split is enabled only inside the sound and marks where the clips meet`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

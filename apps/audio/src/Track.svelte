@@ -4,6 +4,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { peaks, type Track } from '@gladoffice/audio-core'
   import type { AudioController } from './controller.svelte'
+  import { clipEdges } from './view'
 
   /** One track: its controls and its waveform (docs/spec/audio.md, Editor › Tracks). */
   let { controller, track, width }: { controller: AudioController; track: Track; width: number } =
@@ -37,6 +38,11 @@
       const bottom = middle - p[2 * x]! * middle
       ctx.fillRect(x, top, 1, Math.max(1, bottom - top))
     }
+    // where clips meet (after Split, Cut or Paste): a thin line
+    ctx.fillStyle = color('--au-tick')
+    ctx.globalAlpha = 0.6
+    for (const x of clipEdges(track, scroll, zoom, width)) ctx.fillRect(x, 0, 1, height)
+    ctx.globalAlpha = 1
     const toX = (frame: number) => (frame - scroll) / zoom
     if (selection.track === track.id) {
       ctx.fillStyle = color('--au-accent')
