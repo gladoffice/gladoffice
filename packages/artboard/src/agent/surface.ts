@@ -577,6 +577,18 @@ export function createArtboardAgentSurface(
     }
   }
   const json = (value: unknown) => JSON.stringify(value)
+  /** an edit's result lists the pages still empty (one-based), so a deck built page by
+   * page is seen as still building (docs/spec/ai.md, Run budget) */
+  const withEmptyPages = (output: unknown) => {
+    const empty = store.doc.pages.flatMap((page, i) =>
+      page.elements.every((el) => el.type === 'text' && el.placeholder && !el.text.trim())
+        ? [i + 1]
+        : [],
+    )
+    return empty.length && output && typeof output === 'object' && !Array.isArray(output)
+      ? { ...output, emptyPages: empty }
+      : output
+  }
   const rejected = (output: unknown, summary: string): ToolExecution => ({
     output: json(output),
     isError: true,
@@ -689,7 +701,7 @@ export function createArtboardAgentSurface(
     async execute(call, run) {
       const input = call.input
       const edited = (output: unknown, summary: string): ToolExecution => ({
-        output: json(output),
+        output: json(withEmptyPages(output)),
         summary,
         mutated: true,
       })

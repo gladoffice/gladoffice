@@ -4,7 +4,8 @@
  * user is asked to finish and ask whether to continue. The loop's turn limit stays the
  * hard bound; this only keeps vague requests from running unbounded. A run that builds a
  * document counts only after its first full build, so the build itself is never cut short;
- * a full build is judged by what the run added, not by the tool. A review round (Review
+ * a full build is judged by what the run added, not by the tool, and a document with empty
+ * pages left is still building: each edit starts the count again. A review round (Review
  * before finishing) starts the count again in build mode, except a budget-exempt last one.
  */
 import { REVIEW_PREFIX, type AgentMessage } from '@gladoffice/agent-core'
@@ -23,6 +24,9 @@ const BUILD = /^(write_\w+|apply_template|create_\w+|deck_build)$/
 /** Elements or slides created by the run's edits (design and slides ops) that make a full build. */
 const BUILD_CREATED = 8
 const CREATED = /"created"\s*:/g
+/** An edit's result, and whether it lists pages that are still empty (the design surface). */
+const APPLIED = /"applied"\s*:\s*true/
+const EMPTY = /"emptyPages"\s*:/
 
 const userSaid = (message: AgentMessage) =>
   message.role === 'user' && !message.text.startsWith(REVIEW_PREFIX)
@@ -41,6 +45,8 @@ export function withRunBudget(messages: AgentMessage[]): AgentMessage[] {
   let calls = 0
   let looks = 0
   let built = false
+  // a page-by-page build with empty pages left: each edit starts the count again
+  let filling = false
   let created = 0
   for (const message of messages.slice(start)) {
     if (message.role === 'user') {
@@ -53,20 +59,30 @@ export function withRunBudget(messages: AgentMessage[]): AgentMessage[] {
     }
     if (message.role === 'tool') {
       // edits that added enough content are the first full build, whatever the tool
-      if (built) continue
-      for (const result of message.results)
-        if (!result.isError) created += result.output.match(CREATED)?.length ?? 0
-      if (created >= BUILD_CREATED) {
+      if (built && !filling) continue
+      let edited = false
+      let empty = false
+      for (const result of message.results) {
+        if (result.isError) continue
+        created += result.output.match(CREATED)?.length ?? 0
+        if (APPLIED.test(result.output)) {
+          edited = true
+          empty = EMPTY.test(result.output)
+        }
+      }
+      if (edited && created >= BUILD_CREATED) {
         built = true
+        filling = empty
         calls = 0
         looks = 0
       }
       continue
     }
     if (message.role !== 'assistant' || !message.toolCalls?.length) continue
-    if (!built && message.toolCalls.some((call) => BUILD.test(call.name))) {
+    if ((!built || filling) && message.toolCalls.some((call) => BUILD.test(call.name))) {
       // the reads before the build and the build itself are free
       built = true
+      filling = false
       calls = 0
       looks = 0
       continue
