@@ -141,7 +141,35 @@ describe('convert', () => {
     expect(content).toMatch(/ c\n/) // the circle's Béziers
     expect(content).toContain('B*') // the filled SOLID
     expect(content).toContain('Tj') // text as text
+    expect(content).not.toContain(' Tz') // no text is fitted
     expect(textLeftOut).toBe(true)
+    // fitted text (Fit, 72 = 5) is squeezed to its length by horizontal scaling
+    const fitted = await parseDxf(
+      entities(line(0, 0, 100, 50), [
+        [0, 'TEXT'],
+        [8, '0'],
+        [10, 0],
+        [20, 0],
+        [11, 10],
+        [21, 0],
+        [40, 4],
+        [72, 5],
+        [1, 'Squeezed text'],
+      ]),
+    )
+    const squeezed = Buffer.from((await drawingToPdf(fitted, { ground: 'light' })).bytes)
+    let text = ''
+    for (const m of squeezed.toString('latin1').matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
+      try {
+        text += inflateSync(Buffer.from(m[1]!, 'latin1')).toString('latin1')
+      } catch {
+        text += m[1]
+      }
+    }
+    const tz = Number(/([\d.]+) Tz/.exec(text)?.[1])
+    // 'Squeezed text' at a capital height of 4 is about 37 units wide; 10 is about 27 %
+    expect(tz).toBeGreaterThan(15)
+    expect(tz).toBeLessThan(40)
   })
 
   it('Save As PNG is the extent at 4096 px', async () => {

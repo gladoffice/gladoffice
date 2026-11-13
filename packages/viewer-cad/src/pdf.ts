@@ -18,6 +18,7 @@ import {
   popGraphicsState,
   pushGraphicsState,
   rgb,
+  setCharacterSqueeze,
   setFillingRgbColor,
   setLineCap,
   setLineJoin,
@@ -121,6 +122,9 @@ export async function drawingToPdf(
       const down = index * label.spacing * k
       const x = px(label.x) + shift * cos + down * sin
       const y = py(label.y) + shift * sin - down * cos
+      // a fitted line (Aligned, Fit): horizontal scaling to its length
+      const squeeze = label.length === undefined || !width ? 0 : (label.length * k * 100) / width
+      if (squeeze) page.pushOperators(pushGraphicsState(), setCharacterSqueeze(squeeze))
       page.drawText(line, {
         x,
         y,
@@ -129,6 +133,7 @@ export async function drawingToPdf(
         color,
         rotate: degrees((label.rotation * 180) / Math.PI),
       })
+      if (squeeze) page.pushOperators(popGraphicsState())
     })
   }
   return { bytes: await pdf.save(), textLeftOut }

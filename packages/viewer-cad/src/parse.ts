@@ -67,6 +67,11 @@ export interface Label {
   lines: string[]
   /** between baselines */
   spacing: number
+  /**
+   * a TEXT fitted between two points (Aligned, Fit): the line's length from the anchor along
+   * its baseline; it is drawn squeezed or stretched to it
+   */
+  length?: number
   source: 'TEXT' | 'MTEXT' | 'ATTRIB'
 }
 
@@ -702,6 +707,8 @@ class Reader {
     spacing: number,
     /** the first baseline's offset from `at`, up along the text's own Y */
     rise: number,
+    /** a fitted line's length along its baseline (Aligned, Fit) */
+    length?: number,
   ) {
     this.count()
     const layer = this.layerFor(e, context)
@@ -717,6 +724,7 @@ class Reader {
     const vx = -a * sin + c * cos
     const vy = -b * sin + d * cos
     const up = Math.hypot(vx, vy) || 1
+    const along = Math.hypot(ux, uy) || 1
     this.labels.push({
       layer,
       color: this.colorFor(e, context, layer),
@@ -727,6 +735,7 @@ class Reader {
       align,
       lines,
       spacing: spacing * up,
+      ...(length === undefined ? {} : { length: length * along }),
       source: e.type as Label['source'],
     })
   }
@@ -735,7 +744,35 @@ class Reader {
     const height = this.num(e, 40, 1)
     let horizontal = this.num(e, 72)
     let vertical = this.num(e, e.type === 'ATTRIB' ? 74 : 73)
-    // aligned and fit run from the first point; middle centres on the second
+    const text = plainText(String(this.get(e, 1, '')))
+    if (!text) return
+    // Aligned (3) and Fit (5) run from the first point to the second, on the baseline:
+    // Aligned scales the height to that length, Fit keeps it; either is drawn to the length
+    if ((horizontal === 3 || horizontal === 5) && this.has(e, 11)) {
+      const x = this.num(e, 10)
+      const y = this.num(e, 20)
+      const dx = this.num(e, 11) - x
+      const dy = this.num(e, 21) - y
+      const length = Math.hypot(dx, dy)
+      if (length > 0) {
+        const fitted = horizontal === 3 ? length / advances(text) : height
+        this.label(
+          e,
+          context,
+          this.ocs(e, context),
+          [x, y],
+          Math.atan2(dy, dx),
+          fitted,
+          [text],
+          0,
+          fitted,
+          0,
+          length,
+        )
+        return
+      }
+    }
+    // without a second point they start at the first; middle centres on the second
     if (horizontal === 3 || horizontal === 5) horizontal = vertical = 0
     if (horizontal === 4) {
       horizontal = 1
@@ -746,8 +783,6 @@ class Reader {
       ? [this.num(e, 11), this.num(e, 21)]
       : [this.num(e, 10), this.num(e, 20)]
     const rise = [0, 0.3, -0.5, -1][vertical] ?? 0
-    const text = plainText(String(this.get(e, 1, '')))
-    if (!text) return
     this.label(
       e,
       context,
@@ -807,7 +842,7 @@ class Reader {
     for (const label of this.labels) {
       // a capital's advance in Helvetica is about 0.65 em, and the em is the height / 0.718;
       // a wide (CJK, full-width) character is about one em
-      const width = Math.max(...label.lines.map(advances)) * label.height
+      const width = label.length ?? Math.max(...label.lines.map(advances)) * label.height
       const cos = Math.cos(label.rotation)
       const sin = Math.sin(label.rotation)
       const start = -width * (label.align / 2)

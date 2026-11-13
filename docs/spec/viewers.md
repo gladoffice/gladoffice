@@ -799,12 +799,13 @@ Acceptance:
 - `packages/viewer-cad/tests/parse.test.ts`: `group codes and values pair up in ASCII and
 binary files`, `layers carry colour and visibility`, `a polyline bulge becomes an arc`,
   `nested inserts place their blocks with scale and rotation`, `MTEXT codes are removed
-and line breaks kept`, `text in a legacy code page is read`, `unsupported entities are
-counted, not drawn`, `a drawing over the limit is refused`.
+and line breaks kept`, `text in a legacy code page is read`, `aligned and fit text runs
+between its two points`, `centre, right and middle text sits at its second point`,
+  `unsupported entities are counted, not drawn`, `a drawing over the limit is refused`.
 - `packages/viewer-cad/tests/render.test.ts`: `entities become SVG in the drawing's
 extent with Y up`, `colour comes from the entity, its layer or its block`, `colour 7
 contrasts with the ground`, `a hidden layer draws nothing`, `an arc with a mirrored
-extrusion turns the other way`.
+extrusion turns the other way`, `fitted text is squeezed or stretched to its length`.
 - `packages/viewer-cad/tests/view.test.ts`: `the wheel zooms about the pointer`, `Fit
 shows the whole extent`, `unticking a layer hides its entities`.
 - `packages/viewer-cad/tests/convert.test.ts`: `Save As SVG holds the visible layers`,
@@ -832,7 +833,13 @@ one `<path>` per colour and hides an unticked layer in place; the ground button 
 PNG and PDF use the chosen ground and the visible layers like SVG; the PDF page's longer side
 is 1190.55 pt (A3), lines are PDF hairlines (width 0). Text Helvetica cannot write is left out
 of the PDF with the notice "Some text uses characters the PDF font cannot write and was left
-out" (no outlines from a page font). Parsing in a worker that does not finish within 60 s
+out" (no outlines from a page font). A `TEXT` with horizontal justification Aligned (72 = 3)
+or Fit (72 = 5) runs from its first point (10/20) to its second (11/21) along their direction:
+Aligned scales the height to that length (by the width estimate above), Fit keeps it, and
+both are drawn exactly to the length (SVG `textLength` with `lengthAdjust="spacingAndGlyphs"`,
+PDF horizontal scaling `Tz`, the extent the length); without a second point they start at the
+first. Centre, Right and Middle (72 = 1, 2, 4) and any vertical justification sit at the
+second point (2026-11-13). Parsing in a worker that does not finish within 60 s
 counts as too large.
 
 As built (2026-11-12, CLI and MCP): `gladoffice paged read` / `paged_read` reads DjVu with
