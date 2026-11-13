@@ -1384,7 +1384,8 @@ async function main() {
   )
   for (const kind of [
     ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg'],
-    ...['audio', 'scene3d'],
+    // the 3D editor only in a build with 3D on (architecture.md, Feature switches)
+    ...['audio', ...(report.feature3d === false ? [] : ['scene3d'])],
     ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
     ...['paged', 'cad'],
   ]) {
