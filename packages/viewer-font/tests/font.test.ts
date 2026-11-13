@@ -137,3 +137,41 @@ test('Save As WOFF2 decodes back to the same sfnt', async () => {
     expectSameTables(opened.sfnt, sfnt)
   }
 })
+
+test('a WOFF table that inflates past its stated length is refused without holding it', async () => {
+  // one table stating one byte more than its packed size, whose zlib data inflates to 512 MB
+  const { createDeflate } = await import('node:zlib')
+  const deflate = createDeflate({ level: 9 })
+  const parts: Buffer[] = []
+  deflate.on('data', (chunk: Buffer) => parts.push(chunk))
+  const done = new Promise((resolve) => deflate.on('end', resolve))
+  const block = Buffer.alloc(1 << 20)
+  for (let i = 0; i < 512; i++)
+    if (!deflate.write(block)) await new Promise((r) => deflate.once('drain', r))
+  deflate.end()
+  await done
+  const packed = Buffer.concat(parts)
+  const woff = new Uint8Array(44 + 20 + packed.length)
+  const view = new DataView(woff.buffer)
+  woff.set(new TextEncoder().encode('wOFF'), 0)
+  view.setUint32(4, 0x00010000)
+  view.setUint32(8, woff.length)
+  view.setUint16(12, 1)
+  woff.set(new TextEncoder().encode('glyf'), 44)
+  view.setUint32(48, 64)
+  view.setUint32(52, packed.length)
+  view.setUint32(56, packed.length + 1)
+  woff.set(packed, 64)
+  // the peak while it inflates (the stream yields, so a timer sees it)
+  const base = process.memoryUsage().rss
+  let peak = 0
+  const watch = setInterval(() => {
+    peak = Math.max(peak, process.memoryUsage().rss - base)
+  }, 2)
+  await expect(woffToSfnt(woff)).rejects.toThrow(/corrupt/)
+  clearInterval(watch)
+  expect(peak).toBeLessThan(64 * 1024 * 1024)
+  // and a font that states 4 GB of tables is refused before anything is inflated
+  view.setUint32(56, 0xffffffff)
+  await expect(woffToSfnt(woff)).rejects.toThrow(/corrupt/)
+}, 60_000)

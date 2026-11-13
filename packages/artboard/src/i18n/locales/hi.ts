@@ -2519,7 +2519,7 @@ export default {
   'Replaced an image': 'एक इमेज बदली गई',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'इमेज में मुख्य विषय वाली जगह पर क्लिक करें, या तीर कुंजियों से बिंदु खिसकाएँ और Enter दबाएँ',
-  'Copy error details': 'त्रुटि का विवरण कॉपी करें',
+  'Copy error details': 'GitHub पर रिपोर्ट करें',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'फ़ाइल नहीं खुल सकती: इसका एक हिस्सा {limit} MB से बड़ा है।',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

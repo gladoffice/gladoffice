@@ -9,7 +9,7 @@ afterEach(() => {
   overlays.toast = null
 })
 
-it("a failed action's toast offers Copy error details", () => {
+it("a failed action's toast offers Report on GitHub", () => {
   const handler = vi.fn()
   setEditorErrorHandler(handler)
   const error = Object.assign(new Error('Font table missing'), {
@@ -17,7 +17,7 @@ it("a failed action's toast offers Copy error details", () => {
   })
   errorToast('Could not print', error)
   expect(overlays.toast?.message).toBe('Could not print')
-  expect(overlays.toast?.action?.label).toBe('Copy error details')
+  expect(overlays.toast?.action?.label).toBe('Report on GitHub')
   overlays.toast!.action!.onClick()
   expect(handler).toHaveBeenCalledWith({
     message: 'Font table missing',

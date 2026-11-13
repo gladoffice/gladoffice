@@ -67,7 +67,7 @@ it('the count follows the text as it is edited', async () => {
     'fetch',
     vi.fn(async () => new Response(JSON.stringify({ memphis: data }))),
   )
-  const none = { any: [], deck: [], site: [], poster: [], doc: [], social: [], card: [] }
+  const none = { any: [], deck: [], site: [], poster: [], doc: [], social: [], card: [], video: [] }
   const { container } = render(StylePromptBox, {
     lang: 'en',
     id: 'memphis',
@@ -102,6 +102,7 @@ it('the count follows the text as it is edited', async () => {
         doc: en.promptKindDoc,
         social: en.promptKindSocial,
         card: en.promptKindCard,
+        video: en.promptKindVideo,
         designmd: en.promptKindDesignMd,
         picture: en.promptKindPicture,
       },

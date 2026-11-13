@@ -555,6 +555,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'El acorde ya contiene esa nota.',
   loopBand: 'Bucle: compases {from} a {to}',
-  copyErrorDetails: 'Copiar detalles del error',
+  copyErrorDetails: 'Informar en GitHub',
   partTooLarge: 'una de sus partes supera los {limit} MB',
 } satisfies MusicStrings

@@ -152,16 +152,6 @@
       "src": [
         "docs/spec/music.md › Score PDF and image"
       ]
-    },
-    {
-      "q": "Can I get an image of the score instead of a PDF?",
-      "a": "Yes. File › Export › Score image (SVG)… or Score image (PNG)… writes the whole tune as one tall image on white paper.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

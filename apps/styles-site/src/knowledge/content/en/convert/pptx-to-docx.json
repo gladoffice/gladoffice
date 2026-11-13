@@ -120,25 +120,10 @@
   ],
   "faq": [
     {
-      "q": "Can I edit the slide text in the Word file?",
-      "a": "No. Each slide is an image. You can edit the notes, the heading and the table itself, and add your own text.",
-      "src": [
-        "packages/artboard/src/export/handouts.ts exportHandouts slideCell notesCell"
-      ]
-    },
-    {
       "q": "What if a slide has no notes?",
       "a": "Its row still has the slide's image, and the notes cell stays empty, so there is room to write by hand on a printout.",
       "src": [
         "packages/artboard/src/export/handouts.ts exportHandouts notesCell"
-      ]
-    },
-    {
-      "q": "Can I make handouts from a .ppt or .odp file?",
-      "a": "Yes. Open the file in the Presentation app first; it is converted into a deck, and Handouts (Word) is offered for every deck.",
-      "src": [
-        "docs/spec/editors.md › Presentation › .ppt and .odp",
-        "docs/spec/conversions.md › 7. Slides and Design (As built: handouts)"
       ]
     },
     {
@@ -148,12 +133,6 @@
         "packages/artboard/src/components/overlays.svelte.ts confirmExportFonts",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

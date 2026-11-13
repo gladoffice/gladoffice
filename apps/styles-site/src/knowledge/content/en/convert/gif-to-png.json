@@ -113,49 +113,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How do I get every frame of an animated GIF as PNG?",
-      "a": "Open the GIF in the Image app and choose File › Export frames… in the File menu. You get one ZIP with a PNG for each layer, numbered from the first frame.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/frames.ts framesZip",
-        "packages/picture-editor/src/locales/en.ts exportFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP"
-      ]
-    },
-    {
-      "q": "Is the transparency of my GIF kept?",
-      "a": "Yes. Transparent pixels in the GIF stay transparent in the PNG.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Does converting GIF to PNG lose quality?",
-      "a": "No. PNG is lossless and can hold every colour of the GIF's palette.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
-        "general: PNG holds 8-bit indexed and true colour images"
-      ]
-    },
-    {
-      "q": "Can I save the image back as GIF?",
-      "a": "Yes. Choose **GIF Image, Layers as Frames (.gif)**. One visible layer makes a still GIF; several make an animation with 100 ms a frame, whatever the timing of the original. GIF holds at most 256 colours a frame.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_gif",
-        "packages/picture-editor/src/formats/gif.ts encodeGif",
-        "docs/spec/picture-editor.md › Formats (GIF out)",
-        "packages/picture-editor/src/formats/gif.ts FRAME_MS"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/png-to-jpg",
     "convert/webp-to-png",

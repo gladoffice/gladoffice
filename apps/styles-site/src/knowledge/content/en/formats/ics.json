@@ -128,21 +128,6 @@
   },
   "faq": [
     {
-      "q": "How do I open an ICS file without a calendar program?",
-      "a": "Open it in the [Calendar & Contacts app](apps/calendar). The events show as a list and in a month view, and you can click one to see its details.",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts"
-      ]
-    },
-    {
-      "q": "How do I convert an ICS file to Excel?",
-      "a": "Open it in the Calendar & Contacts app and choose File › Save As › Excel Workbook (.xlsx). Each event becomes one row. See [ICS to XLSX](convert/ics-to-xlsx).",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts",
-        "apps/web/src/i18n/en.ts saveFormat_xlsx"
-      ]
-    },
-    {
       "q": "Why does an event show at a different hour than in the invitation?",
       "a": "The Calendar & Contacts app shows times in your own time zone. An event set for 15:00 in London shows at 16:00 in Paris.",
       "src": [
@@ -164,9 +149,6 @@
         "packages/viewer-calendar/src/ics.ts parseRule",
         "docs/spec/viewers.md › Calendar and contacts"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

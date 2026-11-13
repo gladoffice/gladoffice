@@ -5,6 +5,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { TABLE_TRAILING_SKIP } from '../editor/extensions'
 import { TRACK_IGNORE } from '../editor/revisions'
+import { withHeadingStyles } from './heading-style'
 import { blockRangePositions, parseHtmlFragment, type NumIds } from './protocol'
 
 export {
@@ -123,7 +124,7 @@ export class DraftLanding {
     this.pending = null
     let next: ProseMirrorNode[]
     try {
-      next = parseHtmlFragment(html, this.numIds).map((n) =>
+      next = withHeadingStyles(this.editor, parseHtmlFragment(html, this.numIds)).map((n) =>
         this.editor.schema.nodeFromJSON({ ...n, attrs: { ...n.attrs, aiChanged: false } }),
       )
     } catch {

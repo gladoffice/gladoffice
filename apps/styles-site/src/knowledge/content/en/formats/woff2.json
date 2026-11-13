@@ -125,42 +125,6 @@
       "general: W3C WOFF 1.0 and WOFF 2.0 Recommendations"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I convert WOFF2 to TTF?",
-      "a": "Open the WOFF2 in the [Font app](apps/font), choose File › Save As and pick TrueType Font (.ttf). A font with CFF outlines is offered as OpenType Font (.otf) instead. See [WOFF2 to TTF](convert/woff2-to-ttf).",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts converters",
-        "apps/web/src/i18n/en.ts saveFormat_ttf saveFormat_otf"
-      ]
-    },
-    {
-      "q": "Can I install a WOFF2 font on Windows or macOS?",
-      "a": "Not directly. Operating systems install TTF and OTF files. Convert the WOFF2 to TTF or OTF first.",
-      "src": [
-        "general: operating system font support"
-      ]
-    },
-    {
-      "q": "Why does a WOFF2 file not open?",
-      "a": "It may use the optional `hmtx` transform, or hold several fonts in one collection; GladOffice's decoder reads neither. The app then says the font cannot be read.",
-      "src": [
-        "packages/fonts/src/woff2.ts",
-        "packages/viewer-font/src/locales/en.ts corrupt collection"
-      ]
-    },
-    {
-      "q": "Is the font I get from a WOFF2 the same as the original?",
-      "a": "It has the same glyphs and tables. When the outlines were transformed, the rebuilt `glyf` and `loca` tables may differ in bytes from the original file while drawing the same shapes.",
-      "src": [
-        "general: W3C WOFF File Format 2.0, section 5.1 glyf transform",
-        "packages/fonts/src/woff2.ts"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/woff",
     "formats/ttf",
@@ -168,5 +132,15 @@
     "convert/woff2-to-ttf",
     "convert/ttf-to-woff2",
     "apps/font"
+  ],
+  "faq": [
+    {
+      "q": "Is the font I get from a WOFF2 the same as the original?",
+      "a": "It has the same glyphs and tables. When the outlines were transformed, the rebuilt `glyf` and `loca` tables may differ in bytes from the original file while drawing the same shapes.",
+      "src": [
+        "general: W3C WOFF File Format 2.0, section 5.1 glyf transform",
+        "packages/fonts/src/woff2.ts"
+      ]
+    }
   ]
 }

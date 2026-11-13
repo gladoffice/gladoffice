@@ -77,6 +77,14 @@ describe('mcp http hardening', () => {
     }
   })
 
+  it('refuses to listen beyond loopback without a token', async () => {
+    const { startHttp } = await import('../src/mcp/http')
+    for (const host of ['0.0.0.0', '::', '192.168.1.10'])
+      await expect(
+        startHttp({ cwd: process.cwd(), env: {}, log: () => {}, port: 0, host }),
+      ).rejects.toThrow(/--token/)
+  })
+
   it('ignores poisoned forwarded host/proto by default', async () => {
     const res = await fetch(`${handle.url}/files/report.txt`, {
       method: 'PUT',

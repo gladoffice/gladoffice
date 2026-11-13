@@ -97,37 +97,11 @@
   ],
   "faq": [
     {
-      "q": "Can Word 2003 open the file?",
-      "a": "Yes. The file is in the Word 97-2003 binary format, which Word 97, 2000, XP and 2003 open, as do current Word versions.",
-      "src": [
-        "general: Word binary file format, Microsoft [MS-DOC]",
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
       "q": "Should I keep a DOCX copy?",
       "a": "Yes, if the document uses newer Word features. DOC cannot hold all of them, so the DOCX remains the complete version.",
       "src": [
         "general: features unavailable in the Word 97-2003 format"
       ]
-    },
-    {
-      "q": "Does editing a DOC file later keep it as DOC?",
-      "a": "Yes. Save writes DOC through the converter until you choose another format with File › Save As….",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "How do I convert DOC back to DOCX?",
-      "a": "See [DOC to DOCX](convert/doc-to-docx).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_docx"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

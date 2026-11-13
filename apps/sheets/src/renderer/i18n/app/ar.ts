@@ -1217,7 +1217,7 @@ export const ar = {
   appIconColorDarkRed: 'أحمر داكن',
   appDefaultSheet: 'ورقة{n}',
   appSheetTabs: 'علامات تبويب الأوراق',
-  appCopyErrorDetails: 'نسخ تفاصيل الخطأ',
+  appCopyErrorDetails: 'الإبلاغ على GitHub',
   appRemotePictureNotLoaded: 'صورة بعيدة غير محمّلة',
   appEditPictureInTab: 'تحرير الصورة في علامة تبويب جديدة',
   appOpenInNewTab: 'فتح في علامة تبويب جديدة',

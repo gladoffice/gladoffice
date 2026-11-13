@@ -123,46 +123,12 @@
   ],
   "faq": [
     {
-      "q": "Why does my MP3 sound different from the MIDI in my other player?",
-      "a": "A MIDI file carries no sound, only instrument numbers. Every player uses its own sounds, and GladOffice uses its own synthesizer voices. Choose another instrument for a track in **Song settings** if one does not fit.",
-      "src": [
-        "docs/spec/music.md › Synthesizer",
-        "docs/spec/music.md › Editor"
-      ]
-    },
-    {
-      "q": "Why are some drums missing?",
-      "a": "The importer keeps only kick, snare and hi-hat from the MIDI drum channel. Toms, cymbals and other percussion are not brought in yet.",
-      "src": [
-        "packages/music-core/src/interchange/midi.ts importMidi",
-        "docs/spec/music.md › MIDI"
-      ]
-    },
-    {
       "q": "Is MP3 export available in every browser?",
-      "a": "It works in current Chrome, Edge, Firefox and Safari: the encoder is WebAssembly that ships with GladOffice. WAV export is always there as a fallback; see [MIDI to WAV](convert/mid-to-wav).",
+      "a": "It works in current Chrome, Edge, Firefox and Safari: the encoder is WebAssembly that ships with GladOffice.",
       "src": [
         "docs/spec/music.md › Audio",
         "apps/music/src/audio-encode.ts audioExportFormats"
       ]
-    },
-    {
-      "q": "Can I choose the MP3 bitrate?",
-      "a": "No. The MP3 is always stereo at 192 kbit/s. For no loss at all, export FLAC (lossless)… or WAV instead.",
-      "src": [
-        "docs/spec/music.md › Audio",
-        "apps/music/src/strings.ts exportFlac"
-      ]
-    },
-    {
-      "q": "Will the timing of my recorded performance be kept?",
-      "a": "Not exactly. The importer moves each note start and end to the nearest 16th-note or 16th-triplet step, which tidies a played performance. The conversion report lists every note that moved.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

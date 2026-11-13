@@ -639,10 +639,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + ड्रैग',
   'shortcuts.suspendSnap': 'स्नैप किए बिना हिलाएँ',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'ड्रॉइंग में बदलाव किया गया ({count} ऑपरेशन)',
+  'agent.rejected': 'ड्रॉइंग में बदलाव अस्वीकार किया गया',
+  'agent.unchanged': 'ड्रॉइंग में कुछ नहीं बदला',
+  'agent.read': 'ड्रॉइंग पढ़ी गई',
+  'agent.readGuide': 'गाइड पढ़ी गई',
 } satisfies Record<EnglishKey, string>

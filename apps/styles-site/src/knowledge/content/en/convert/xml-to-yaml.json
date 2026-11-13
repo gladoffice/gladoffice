@@ -125,29 +125,11 @@
       ]
     },
     {
-      "q": "Can I convert the YAML back to XML?",
-      "a": "Yes. Open the `.yaml` file and save it as XML. Keys starting with `@` become attributes again and `#text` becomes the element's text; comments do not come back.",
-      "src": [
-        "apps/code/src/save-formats.ts targets yaml",
-        "apps/code/src/convert/xml.ts valueToXml element"
-      ]
-    },
-    {
       "q": "Are namespaces kept?",
       "a": "The prefix stays part of the name, so `<dc:title>` becomes the key `dc:title`. Namespace declarations such as `xmlns:dc` become `@` keys like other attributes.",
       "src": [
         "apps/code/src/convert/xml.ts elementValue (tagName, attributes)"
       ]
-    },
-    {
-      "q": "Can I convert XML to JSON instead?",
-      "a": "Yes, with the same mapping. Pick JSON in the Save as type list. See [XML to JSON](convert/xml-to-json).",
-      "src": [
-        "apps/code/src/save-formats.ts targets xml"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

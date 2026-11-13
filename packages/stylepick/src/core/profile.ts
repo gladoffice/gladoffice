@@ -5,7 +5,6 @@
  */
 import { hexToOklch } from './color'
 import { AXES, DATA, styleById, type Vector } from './data'
-import { decodeShare, encodeShare, PROFILE_PREFIX } from './share'
 import { isPromptLang, type PromptLang } from './i18n'
 import type { Format, Played, Session } from './session'
 import { dials, roundVector } from './temperament'
@@ -232,15 +231,6 @@ export function checkProfile(p: unknown): string[] {
   }
   if (typeof o.note !== 'string') errs.push('note must be text')
   return errs
-}
-
-export const encodeProfile = (p: Profile) => encodeShare(PROFILE_PREFIX, p)
-
-export async function decodeProfile(code: string): Promise<Profile> {
-  const value = await decodeShare<Profile>(PROFILE_PREFIX, code)
-  const errs = checkProfile(value)
-  if (errs.length) throw new Error(`this share link is not a valid profile: ${errs.join('; ')}`)
-  return value
 }
 
 /** Main colour of an image palette entry list: the most saturated one. */

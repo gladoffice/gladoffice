@@ -547,6 +547,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'コードにはすでにその音符があります。',
   loopBand: 'ループ：{from}〜{to}小節',
-  copyErrorDetails: 'エラーの詳細をコピー',
+  copyErrorDetails: 'GitHubで報告',
   partTooLarge: '一部が{limit}MBを超えています',
 } satisfies MusicStrings

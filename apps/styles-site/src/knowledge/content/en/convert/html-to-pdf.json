@@ -129,21 +129,6 @@
   ],
   "faq": [
     {
-      "q": "Is it safe to convert an HTML file I downloaded?",
-      "a": "Yes. Scripts are removed before the page is drawn, and a strict security policy blocks scripts and every request to the network. The page cannot run code or contact any site.",
-      "src": [
-        "apps/pdf/src/engine/convert/html/sanitize.ts sanitizeHtml, htmlDocument",
-        "docs/spec/editors.md › PDF Acceptance pdf HTML conversion paginates without executing scripts or requesting external resources"
-      ]
-    },
-    {
-      "q": "Why are the images missing?",
-      "a": "Images the HTML loads from a file path or a web address are not fetched. Only PNG and JPEG images embedded in the file itself appear.",
-      "src": [
-        "apps/pdf/src/engine/convert/html/sanitize.ts safeImage, htmlDocument (img-src data:)"
-      ]
-    },
-    {
       "q": "Can I convert a web page by its address?",
       "a": "No. Save the page as an `.html` file in your browser first, then convert the file. GladOffice does not download web pages.",
       "src": [
@@ -157,17 +142,6 @@
       "src": [
         "docs/spec/editors.md › PDF ribbon (Add files dialog)"
       ]
-    },
-    {
-      "q": "Why can't I select the text in the PDF?",
-      "a": "This conversion draws each page as an image. Run Convert › Recognize text on the PDF, or use the Print way described above for real text.",
-      "src": [
-        "apps/pdf/src/engine/convert/html/index.ts htmlToPdf",
-        "docs/spec/editors.md › Code & Text (Print)"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

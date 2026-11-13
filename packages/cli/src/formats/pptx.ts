@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { existsSync, readFileSync } from 'node:fs'
 import { extname } from 'node:path'
-import { assertAllowed, type PathContext } from '../fs'
+import { isAllowed, type PathContext } from '../fs'
 import { isAbsolute, resolve } from 'node:path'
 import {
   builtinTableStyleName,
@@ -132,8 +132,8 @@ export function inlineLocalFiles(ops: Op[], ctx: PathContext): Op[] {
       const value = getPath(next, field)
       if (typeof value !== 'string' || value.startsWith('data:')) continue
       const path = isAbsolute(value) ? value : resolve(ctx.cwd, value)
-      if (!existsSync(path)) continue
-      assertAllowed(path, ctx.env, 'read')
+      // outside the roots it is left as it is, like a missing file: nothing there is probed
+      if (!isAllowed(path, ctx.env) || !existsSync(path)) continue
       setPath(next, field, new Uint8Array(readFileSync(path)))
       // the op's sibling "ext" is implied by the file name
       const extField = field.replace(/bytes$/, 'ext')

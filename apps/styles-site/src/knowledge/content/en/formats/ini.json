@@ -84,13 +84,6 @@
   ],
   "faq": [
     {
-      "q": "How do I open an INI file?",
-      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text, where you can edit and save it.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
-    },
-    {
       "q": "Will saving change my INI file's encoding?",
       "a": "A UTF-16 or UTF-8 file with a byte-order mark keeps its encoding. A file in an older encoding is saved as UTF-8 unless you choose its encoding under Save with encoding, which matters for older programs that only read that encoding.",
       "src": [
@@ -104,16 +97,6 @@
         "apps/code/src/save-formats.ts targets",
         "docs/spec/conversions.md §5"
       ]
-    },
-    {
-      "q": "Is it safe to edit an INI file?",
-      "a": "Opening it changes nothing. Keep a copy before you change settings a program depends on, because a wrong value can stop it from starting.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Saving"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

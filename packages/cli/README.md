@@ -92,7 +92,7 @@ gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a libra
 gladoffice image read photo.png [--section layers|selection|history|pixels]   # the picture as the picture editor's AI reads it (PNG, PSD, TIFF, TGA)
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
-gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches (WAV or FLAC)
+gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV or FLAC)
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24]

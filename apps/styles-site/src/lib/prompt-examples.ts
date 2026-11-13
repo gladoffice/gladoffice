@@ -12,15 +12,16 @@ import type { Style, TemplateCard } from './types'
 type ExampleChoice = PromptKind | 'any'
 
 /** the template categories that show a prompt kind in use */
-const KIND_CATEGORIES: Record<PageKind, readonly string[]> = {
+const KIND_CATEGORIES: Record<PageKind | 'video', readonly string[]> = {
   deck: ['presentation'],
   site: ['website', 'mobile-app'],
   poster: ['poster', 'flyer', 'announcement', 'banner'],
   doc: ['doc', 'newsletter', 'resume', 'brochure', 'letterhead', 'menu', 'worksheet'],
   social: ['social-post', 'social-story', 'youtube-thumbnail', 'quote'],
   card: ['card', 'invitation', 'business-card', 'certificate'],
+  video: ['video', 'mobile-video', 'social-story'],
 }
-const KINDS = Object.keys(KIND_CATEGORIES) as PageKind[]
+const KINDS = Object.keys(KIND_CATEGORIES) as (PageKind | 'video')[]
 
 /** links in all: the section stays within eight lines with its intro */
 export const MAX_EXAMPLES = 7

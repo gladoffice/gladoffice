@@ -237,5 +237,7 @@ test('a file that is not a notebook reports the failure', async () => {
   await expect(mountEditor(document.createElement('div'), ctx)).rejects.toThrow()
   expect(ctx.onOpenFailed).toHaveBeenCalledWith(
     'This file is not a Jupyter notebook that can be read',
+    // not a browser limit (platform EditorContext.onOpenFailed)
+    false,
   )
 })

@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { loadFontkit } from '@gladoffice/pdf-text'
 import { decompress } from 'woff2-encoder'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { woff2ToSfnt } from '../src/woff2'
 import { tables } from './helpers'
 
@@ -152,5 +152,33 @@ describe('bundled WOFF2 faces', { timeout: 300_000 }, () => {
       expect(text, source).toMatch(/Carlito-Regular\.ttf\?url/)
       expect(text, source).not.toMatch(/\.woff2\?url/)
     }
+  })
+})
+
+describe('WOFF2 limits', () => {
+  it('a WOFF2 whose tables state more than 256 MB in all is refused before it is decompressed', async () => {
+    const { woff2ToSfntWith } = await import('../src/woff2')
+    const decompress = vi.fn()
+    const font = {
+      directory: {
+        flavor: 0x00010000,
+        tables: {
+          glyf: {
+            tag: 'glyf',
+            offset: 0,
+            length: 0xffffffff,
+            transformVersion: 0,
+            transformed: false,
+          },
+        },
+      },
+      stream: { buffer: new Uint8Array(0) },
+      _decompress: decompress,
+    }
+    // the brotli decoder allocates the stated total before it decodes a byte
+    expect(() =>
+      woff2ToSfntWith({ create: () => font }, new Uint8Array([0x77, 0x4f, 0x46, 0x32])),
+    ).toThrow(/too large/)
+    expect(decompress).not.toHaveBeenCalled()
   })
 })

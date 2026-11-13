@@ -1216,7 +1216,7 @@ export const th = {
   appIconColorDarkRed: 'สีแดงเข้ม',
   appDefaultSheet: 'แผ่นงาน{n}',
   appSheetTabs: 'แท็บแผ่นงาน',
-  appCopyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
+  appCopyErrorDetails: 'รายงานบน GitHub',
   appRemotePictureNotLoaded: 'รูปภาพระยะไกลไม่ได้โหลด',
   appEditPictureInTab: 'แก้ไขรูปภาพในแท็บใหม่',
   appOpenInNewTab: 'เปิดในแท็บใหม่',

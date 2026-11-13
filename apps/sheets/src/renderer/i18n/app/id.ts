@@ -1256,7 +1256,7 @@ export const id = {
   appIconColorDarkRed: 'Merah Tua',
   appDefaultSheet: 'Lembar{n}',
   appSheetTabs: 'Tab lembar',
-  appCopyErrorDetails: 'Salin detail kesalahan',
+  appCopyErrorDetails: 'Laporkan di GitHub',
   appRemotePictureNotLoaded: 'Gambar jarak jauh tidak dimuat',
   appEditPictureInTab: 'Edit gambar di tab baru',
   appOpenInNewTab: 'Buka di tab baru',

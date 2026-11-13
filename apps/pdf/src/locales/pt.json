@@ -245,9 +245,9 @@
       "unsupportedSecurity": "\"{{name}}\" usa um manipulador de segurança que não é compatível.",
       "outOfMemory": "\"{{name}}\" é grande demais para ser aberto com a memória disponível. Feche outras guias e tente novamente.",
       "unexpected": "Não foi possível concluir a operação. Tente novamente.",
-      "copyDetails": "Copiar detalhes do erro",
-      "copied": "Detalhes do erro copiados.",
-      "copyFailed": "Não foi possível copiar os detalhes do erro.",
+      "copyDetails": "Relatar no GitHub",
+      "copied": "Um problema do GitHub com os detalhes do erro foi aberto em uma nova guia. Os detalhes também foram copiados, para enviar por e-mail.",
+      "copyFailed": "Um problema do GitHub com os detalhes do erro foi aberto em uma nova guia. Não foi possível copiar os detalhes.",
       "reportWhere": "Enviar os detalhes copiados para",
       "githubIssues": "Problemas do GitHub"
     },

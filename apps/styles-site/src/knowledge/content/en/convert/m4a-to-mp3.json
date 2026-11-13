@@ -129,30 +129,11 @@
       ]
     },
     {
-      "q": "Can I convert iPhone Voice Memos to MP3?",
-      "a": "Yes. Voice Memos are M4A files. Copy one to your computer, open it in the Audio app and save it as MP3.",
-      "src": [
-        "general: Voice Memos save M4A, Apple documentation",
-        "apps/web/src/i18n/en.ts saveFormat_mp3"
-      ]
-    },
-    {
-      "q": "Does the MP3 keep the album cover?",
-      "a": "No. The Audio app writes MP3 without tags or cover images.",
-      "src": [
-        "tools/mp3-wasm/README.md rewrites no metadata",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
-    },
-    {
       "q": "What bit rate is the MP3?",
       "a": "192 kbit/s, constant, in stereo. That is higher than many voice memos, so the MP3 may be larger than the M4A.",
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

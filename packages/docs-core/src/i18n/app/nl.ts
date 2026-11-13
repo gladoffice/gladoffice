@@ -555,7 +555,7 @@ export const nl = {
   appDocsConversionFailed: 'Het document kon niet worden geconverteerd. Details: {details}',
   appDocsConverterBadOutput:
     'De documentconverter heeft geen bruikbaar {format}-bestand geretourneerd.',
-  appCopyErrorDetails: 'Foutdetails kopiëren',
+  appCopyErrorDetails: 'Melden op GitHub',
   appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
   appDocsFileTooLarge: 'Dit bestand is te groot om hier te openen (maximaal {limit} MB).',
   appDocsFileTooComplex:

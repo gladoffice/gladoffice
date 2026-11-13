@@ -173,6 +173,36 @@ blocks it changed or removed; the model still gets every op's result (`a large
 apply_ops step summary collapses to the paragraphs it changed`). The Render step reads
 "Rendered page 3" in the interface language.
 
+The `apply_ops` result for the model also names, per op with a `target`, the top-level
+blocks it changed, so a miscounted `blockIndexes` list shows (2026-11-13; a model
+listed `[2, 3, 4, 7, 8, 10]` for "all body text", restyled the Budget heading at 4,
+missed the paragraph at 5 and could not tell from "Updated text style on 6
+paragraph(s)"). One English line per such op follows the summary:
+`op #1 setFont changed blocks 2 (paragraph "Acme Corp completed…"), 4 (heading 1
+"Budget"), …`. Each block is its index, its kind (`paragraph`, `paragraph, style
+Title` for a paragraph style other than Normal, `heading N`, `list item`, `table`, a
+protected block's label) and the start of its text; an op lists at most 12 blocks, then
+"and N more". Ops that add, remove or move blocks are not listed. The dock receipt is
+unchanged (`apply_ops tells the model which blocks a targeted op changed`,
+`the changed-block list stops at 12 and counts the rest`).
+
+The ops guide steers "all body text" or "all paragraphs" to `target: {nodeType:
+"docParagraph"}` instead of a hand-made `blockIndexes` list, and says what that type
+covers: headings (`docHeading`) and list items (`docListItem`) are not docParagraph,
+and a Title-style paragraph is, since only a style with a heading or outline level
+opens as a heading. To leave the title out, the model combines the nodeType with
+`blockIndexes` that skip it; conditions are ANDed, so headings in that range stay
+out (`nodeType docParagraph targets body paragraphs and the title, not headings or list
+items`, `the ops guide steers all body text to nodeType docParagraph`).
+
+A heading the AI makes (an `<h1>`–`<h6>` in inserted or replacing HTML, the streamed
+draft, or `setHeadingLevel`) takes the open document's own style for its level at once,
+the one the save writes (the first style with that heading level), so it shows the
+document's heading look before a save; a document without a style for that level
+leaves it unstyled, as before (2026-11-13; an evaluation's AI-added Heading 1 showed the
+default look until reopened) (`an AI-inserted heading gets the document style for its
+level`, `setHeadingLevel gives the heading the document style for its new level`).
+
 Block indexes are tool vocabulary: the prompt tells the model never to write them to
 the user ("block 126") and to name a place by its heading or a short quote instead
 (`the Docs prompt keeps block numbers out of replies to the user`).

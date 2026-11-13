@@ -547,7 +547,7 @@ export const ms = {
   appDocsConversionFailed: 'Dokumen tidak dapat ditukar. Butiran: {details}',
   appDocsConverterBadOutput:
     'Penukar dokumen tidak memulangkan fail {format} yang boleh digunakan.',
-  appCopyErrorDetails: 'Salin butiran ralat',
+  appCopyErrorDetails: 'Laporkan di GitHub',
   appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
   appDocsFileTooLarge: 'Fail terlalu besar untuk dibuka di sini (had {limit} MB).',
   appDocsFileTooComplex:

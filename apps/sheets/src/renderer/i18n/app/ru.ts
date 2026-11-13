@@ -1273,7 +1273,7 @@ export const ru = {
   appIconColorDarkRed: 'Тёмно-красный',
   appDefaultSheet: 'Лист{n}',
   appSheetTabs: 'Ярлыки листов',
-  appCopyErrorDetails: 'Копировать сведения об ошибке',
+  appCopyErrorDetails: 'Сообщить в GitHub',
   appRemotePictureNotLoaded: 'Внешнее изображение не загружено',
   appEditPictureInTab: 'Редактировать изображение в новой вкладке',
   appOpenInNewTab: 'Открыть в новой вкладке',

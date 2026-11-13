@@ -37,7 +37,7 @@ export const mcpCommand: CommandDef = {
     {
       name: 'host',
       value: 'addr',
-      description: 'address to bind with --http (default: 127.0.0.1; 0.0.0.0 for other machines)',
+      description: 'address to bind with --http (default: 127.0.0.1; another address, e.g. 0.0.0.0, needs --token)',
     },
     {
       name: 'token',

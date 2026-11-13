@@ -543,6 +543,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'Hợp âm đã có nốt đó.',
   loopBand: 'Lặp: ô nhịp {from} đến {to}',
-  copyErrorDetails: 'Sao chép chi tiết lỗi',
+  copyErrorDetails: 'Báo lỗi trên GitHub',
   partTooLarge: 'một phần của tệp vượt quá {limit} MB',
 } satisfies MusicStrings

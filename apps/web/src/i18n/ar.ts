@@ -190,12 +190,15 @@ export default {
   editorLoadFailed:
     'تعذّر تحميل المحرر. تحقق من اتصالك وحاول مرة أخرى. يجب تحميل المحرر مرة واحدة أثناء الاتصال قبل أن يمكن فتحه دون اتصال.',
   couldNotOpenTitle: 'تعذّر فتح {name}',
+  browserCannotOpenTitle: 'لا يمكن لهذا المتصفح فتح {name}',
   tryAgain: 'إعادة المحاولة',
-  copyErrorDetails: 'نسخ تفاصيل الخطأ',
+  copyErrorDetails: 'الإبلاغ على GitHub',
   errorReportWhere: 'أرسل التفاصيل المنسوخة إلى',
   githubIssues: 'مشكلات GitHub',
-  errorDetailsCopied: 'تم نسخ تفاصيل الخطأ. الصقها في مشكلة جديدة على GitHub أو رسالة إلى {email}.',
-  errorDetailsCopyFailed: 'تعذّر نسخ تفاصيل الخطأ. أبلغ عن المشكلة على GitHub أو عبر {email}.',
+  errorDetailsCopied:
+    'فُتحت مشكلة على GitHub تتضمن تفاصيل الخطأ في علامة تبويب جديدة: اكتب ما فعلته ثم أرسلها. نُسخت التفاصيل أيضًا لاستخدامها في رسالة بريد إلكتروني إلى {email}.',
+  errorDetailsCopyFailed:
+    'فُتحت مشكلة على GitHub تتضمن تفاصيل الخطأ في علامة تبويب جديدة: اكتب ما فعلته ثم أرسلها. تعذّر نسخ التفاصيل لاستخدامها في رسالة بريد إلكتروني إلى {email}.',
   openIssues: 'فتح مشكلات GitHub',
   crashTitle: 'توقف هذا الجزء من GladOffice عن العمل',
   crashBody: 'لم تتأثر ملفاتك المفتوحة. حاول مجددًا، أو أعد تحميل الصفحة إذا تكرر الأمر.',
@@ -206,6 +209,8 @@ export default {
   rememberTabsFailed: 'تعذّر تذكّر علامات التبويب المفتوحة: {error}',
   recoveryFailed: 'فشل الاسترداد المحلي لـ «{name}»: {error}. احفظ نسخة للاحتفاظ بعملك.',
   downloadStartedFor: 'بدأ تنزيل «{name}». تحقق من تنزيلات المتصفح للاحتفاظ بالملف.',
+  pickerFailedDownload:
+    'تعذّر فتح مربع حوار الحفظ في المتصفح، لذلك يجري تنزيل «{name}» بدلاً من ذلك. تحقق من تنزيلات المتصفح.',
   savedName: 'تم حفظ «{name}».',
   downloadedButNoRecovery: 'بدأ التنزيل، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',
   savedButNoRecovery: 'تم حفظ الملف، لكن تعذّر تحديث نسخة الاسترداد في المتصفح: {error}',

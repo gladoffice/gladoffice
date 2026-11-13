@@ -138,14 +138,6 @@
   },
   "faq": [
     {
-      "q": "How do I put an EPUB on my Kindle by cable?",
-      "a": "Open the EPUB in the [E-book app](apps/ebook), choose File › Save As › Kindle E-book (.azw3), then copy the `.azw3` file to the Kindle by USB. See [EPUB to AZW3](convert/epub-to-azw3).",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As › AZW3",
-        "apps/web/src/i18n/en.ts saveFormat_azw3"
-      ]
-    },
-    {
       "q": "Why does my Kindle store book not open?",
       "a": "Store books carry DRM or come as KFX. GladOffice shows \"This book is protected (DRM) and cannot be opened\" or \"KFX books are not supported\" and does not remove DRM.",
       "src": [
@@ -155,26 +147,12 @@
       ]
     },
     {
-      "q": "What is the difference between AZW and AZW3?",
-      "a": "`.azw` is the older name of Kindle store books, MOBI or KF8 inside and usually with DRM. `.azw3` is KF8 and is what tools write for Kindles. GladOffice opens both when they have no DRM.",
-      "src": [
-        "general: AZW and AZW3 formats, MobileRead wiki",
-        "apps/web/src/file-kind.ts ebook"
-      ]
-    },
-    {
       "q": "Which Kindle format does GladOffice write?",
       "a": "AZW3, also called KF8, which Kindle devices read from a file copied by cable. GladOffice does not write the older MOBI format or KFX.",
       "src": [
         "packages/ebook/src/convert/index.ts bookConverters",
         "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

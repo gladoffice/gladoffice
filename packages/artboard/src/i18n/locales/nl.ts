@@ -2548,7 +2548,7 @@ export default {
   'Replaced an image': 'Een afbeelding vervangen',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Klik op het onderwerp in de afbeelding, of verplaats het punt met de pijltoetsen en druk op Enter',
-  'Copy error details': 'Foutdetails kopiëren',
+  'Copy error details': 'Melden op GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Dit bestand kan niet worden geopend: een onderdeel is groter dan {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

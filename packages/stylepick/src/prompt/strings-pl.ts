@@ -263,4 +263,63 @@ export const PROMPT_PL: PromptStrings = {
   forUserKind: (name, kind) => `Przygotuj projekt ${KIND_PL[kind]} w stylu ${name}.`,
   subject:
     'Napisz każde polecenie wygenerowania obrazu według tego wzorca, zastępując `{subject}` jednym prostym zdaniem, które wymienia wszystkie elementy mające się pojawić, na przykład: „Temat: martwa natura na blacie stołu: okrągły ceramiczny czajniczek, dwie małe filiżanki i zamknięta książka”. Bez tekstu, logo i twarzy na obrazach.',
+  video: {
+    intro: 'Przygotuj film w stylu {name}.',
+    motion: 'Ruch',
+    rules: 'Film',
+    personalities: {
+      calm: 'Spokojny: niespieszny i łagodny; nic się nie odbija. Krzywa ruchu: ease-out.',
+      smooth:
+        'Płynny: elementy suną na swoje miejsce z odległości około 12 px i zatrzymują się bez przeskoku. Krzywa ruchu: cubic-bezier(0.22, 1, 0.36, 1), mocne ease-out.',
+      spring:
+        'Sprężysty: elementy rosną od 96 % z lekkim przekroczeniem docelowego rozmiaru, po czym się ustalają. Krzywa ruchu: sprężyna.',
+      'stop-motion':
+        'Animacja poklatkowa: każdy ruch w 4 widocznych krokach, jakby został nagrany klatka po klatce; każdy element ląduje z losowym przechyłem do 1°.',
+      showcase:
+        'Efektowny: jeden charakterystyczny ruch niesie całą energię; wszystko inne pozostaje spokojne. Krzywa ruchu: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Tytuły i liczby',
+      text: 'Tekst i przyciski',
+      picture: 'Obrazy',
+      other: 'Ikony, wykresy i kształty',
+    },
+    entrance: '{part}: {effect}, {ms} ms (klatek: {frames})',
+    stagger: 'Kolejno, zgodnie z kierunkiem czytania, w odstępach {ms} ms (klatek: {frames}).',
+    emphasis: 'Wyróżnienie: {effect}, jednorazowo, na kluczowej liczbie lub wezwaniu do działania.',
+    noEmphasis: 'Wyróżnienie przez rozmiar i kolor, a nie przez ruch.',
+    transition: 'Między scenami: {effect}, {ms} ms (klatek: {frames}).',
+    effects: {
+      fade: 'wyłanianie się',
+      'fly-up': 'wjazd z dołu na miejsce',
+      'fly-left': 'wsunięcie się z lewej strony',
+      zoom: 'narastanie od nieco mniejszego rozmiaru',
+      wipe: 'odsłanianie',
+      typewriter: 'pisanie litera po literze',
+      pulse: 'jeden puls',
+      grow: 'lekki wzrost i ustalenie się',
+      teeter: 'małe kołysanie na boki',
+      spin: 'jeden pełny obrót',
+    },
+    transitions: {
+      fade: 'przenikanie',
+      dissolve: 'rozpuszczanie',
+      push: 'nowa scena wypycha starą',
+      wipe: 'wycieranie',
+      zoom: 'przybliżenie do następnej sceny',
+      cover: 'nowa scena wsuwa się na starą',
+      uncover: 'stara scena odsuwa się, odsłaniając nową',
+      split: 'rozsunięcie od środka',
+      morph: 'morfing, wspólne elementy przechodzą na nowe miejsca',
+      circle: 'koło otwierające się od środka',
+    },
+    frame:
+      'Kadr: 16:9 (1920 × 1080) lub 9:16 (1080 × 1920), 30 fps. Trzymaj tekst i twarze w bezpiecznym obszarze, 5 % od każdej krawędzi; w formacie 9:16 zostaw też wolne górne 15 % i dolne 20 %, gdzie aplikacje umieszczają swoje przyciski.',
+    scenes: 'Jeden pomysł na scenę, po {min}–{max} s; zmieniaj powyższe układy ze sceny na scenę.',
+    read: 'Zostaw każdy tekst na ekranie na tyle długo, by dało się go przeczytać dwa razy: co najmniej 2 s plus 1 s na każde 15 znaków (na każde 6 w przypadku chińskiego, japońskiego lub koreańskiego).',
+    captions:
+      'Napisy: na dole pośrodku, w bezpiecznym obszarze, najwyżej dwa wiersze, nigdy szybciej niż 25 znaków na sekundę; na tle ruchliwego obrazu umieść je na ciemnej, półprzezroczystej podkładce. Przenieś je na górę tylko wtedy, gdy dół musi zostać wolny.',
+    beat: 'Przy muzyce tnij w rytm i zgrywaj z rytmem kluczowe wejścia; bez muzyki tnij, gdy tylko ostatni tekst zostanie przeczytany.',
+    loop: 'Klip krótszy niż 15 s do feedu w mediach społecznościowych zapętla się: jego ostatnia klatka wraca płynnie do pierwszej. Dłuższy film kończy się klatką końcową utrzymaną co najmniej 2 s.',
+  },
 }

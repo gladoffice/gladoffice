@@ -101,5 +101,7 @@ test('a file that is neither reports the failure', async () => {
   await expect(mountEditor(host(), ctx)).rejects.toThrow()
   expect(ctx.onOpenFailed).toHaveBeenCalledWith(
     'This file is not a calendar or contacts file that can be read',
+    // not a browser limit (platform EditorContext.onOpenFailed)
+    false,
   )
 })

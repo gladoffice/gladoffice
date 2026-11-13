@@ -88,40 +88,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I edit the RTF file without converting it?",
-      "a": "Yes. Open it in the Document app and press Save: the file is written back as RTF through the converter.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "Why is my RTF file so large?",
-      "a": "RTF writes images as hexadecimal text, about twice the size of the image's bytes and without compression. In a DOCX the same images are stored as compressed image files.",
-      "src": [
-        "general: Rich Text Format \\pict hexadecimal image data"
-      ]
-    },
-    {
-      "q": "Is a .rtf file a Word file?",
-      "a": "Not quite. Microsoft made RTF, and Word opens it, but it is a separate, text-based format. See [RTF](formats/rtf).",
-      "src": [
-        "general: Rich Text Format, Microsoft RTF specification"
-      ]
-    },
-    {
-      "q": "Can I save a Word document as RTF?",
-      "a": "Yes; see [DOCX to RTF](convert/docx-to-rtf).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_rtf"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/docx-to-rtf",
     "convert/doc-to-docx",

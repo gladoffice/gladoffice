@@ -184,12 +184,15 @@ export default {
   editorLoadFailed:
     '编辑器无法加载。请检查网络连接后重试。编辑器需要先在联网时加载过一次，才能离线打开。',
   couldNotOpenTitle: '无法打开{name}',
+  browserCannotOpenTitle: '此浏览器无法打开{name}',
   tryAgain: '重试',
-  copyErrorDetails: '复制错误详情',
+  copyErrorDetails: '在GitHub上报告',
   errorReportWhere: '将复制的详情发送至',
   githubIssues: 'GitHub问题',
-  errorDetailsCopied: '错误详情已复制。请粘贴到新建的GitHub问题或发给{email}的邮件中。',
-  errorDetailsCopyFailed: '无法复制错误详情。请在GitHub问题中或向{email}报告问题。',
+  errorDetailsCopied:
+    '包含错误详情的GitHub问题已在新标签页中打开：请说明你的操作，然后提交。详情也已复制，可用于发给{email}的邮件。',
+  errorDetailsCopyFailed:
+    '包含错误详情的GitHub问题已在新标签页中打开：请说明你的操作，然后提交。无法复制详情用于发给{email}的邮件。',
   openIssues: '打开GitHub问题',
   crashTitle: 'GladOffice的此部分已停止工作',
   crashBody: '已打开的文件不受影响。请重试，若再次发生，请刷新页面。',
@@ -199,6 +202,8 @@ export default {
   rememberTabsFailed: '无法记住已打开的标签页：{error}',
   recoveryFailed: '“{name}”的本地恢复失败：{error}。请另存一份副本以保留你的工作。',
   downloadStartedFor: '已开始下载“{name}”。请在浏览器的下载列表中保留该文件。',
+  pickerFailedDownload:
+    '浏览器的保存对话框未能打开，因此改为下载“{name}”。请查看浏览器的下载列表。',
   savedName: '已保存“{name}”。',
   downloadedButNoRecovery: '下载已开始，但浏览器中的恢复副本无法更新：{error}',
   savedButNoRecovery: '文件已保存，但浏览器中的恢复副本无法更新：{error}',

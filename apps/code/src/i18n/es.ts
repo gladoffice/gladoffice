@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'En esta vista previa no se carga contenido de otros sitios web.',
   editorLabel: 'Texto de {name}',
   notText: '«{name}» no es un archivo de texto, por lo que no se puede editar aquí.',
-  copyErrorDetails: 'Copiar detalles del error',
+  copyErrorDetails: 'Informar en GitHub',
   previewTooLarge: 'El archivo es demasiado grande para la vista previa (límite: {limit} MB).',
   previewTooComplex:
     'El archivo es demasiado complejo para la vista previa: demasiada anidación o lectura demasiado lenta.',

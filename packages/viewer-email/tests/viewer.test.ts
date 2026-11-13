@@ -111,5 +111,7 @@ test('a file that is not a message reports the failure', async () => {
   await expect(mountEditor(container, ctx)).rejects.toThrow()
   expect(ctx.onOpenFailed).toHaveBeenCalledWith(
     'This file is not an email message that can be read',
+    // not a browser limit (platform EditorContext.onOpenFailed)
+    false,
   )
 })

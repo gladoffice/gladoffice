@@ -24,6 +24,20 @@ const PANELS = '[data-rb-panel], .gs-dd-pop'
 const FOCUSABLE =
   'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'
 
+/**
+ * The control a ribbon panel opens under: the first button or input beside it, never one inside
+ * it. A panel rendered in a menu's display: contents wrapper looks one level further out.
+ */
+export function panelAnchor(panel: HTMLElement): HTMLElement | null {
+  for (let node = panel.parentElement; node; node = node.parentElement) {
+    const anchor = [...node.querySelectorAll<HTMLElement>('button, input')].find(
+      (control) => !panel.contains(control),
+    )
+    if (anchor) return anchor
+  }
+  return panel.parentElement
+}
+
 /** Fold complete groups without cloning or moving a component's DOM. */
 export function createRibbonLayout(context: LayoutContext) {
   let folded = $state.raw<Group[]>([])
@@ -60,8 +74,7 @@ export function createRibbonLayout(context: LayoutContext) {
   }
   function positionPanels() {
     for (const panel of context.content().querySelectorAll<HTMLElement>(PANELS)) {
-      const anchor =
-        panel.parentElement?.querySelector<HTMLElement>('button, input') ?? panel.parentElement
+      const anchor = panelAnchor(panel)
       if (!anchor) continue
       panel.classList.add('docs-ribbon-panel')
       position(panel, anchor)

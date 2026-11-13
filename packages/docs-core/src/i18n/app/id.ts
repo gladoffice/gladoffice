@@ -544,7 +544,7 @@ export const id = {
   appDocsConversionFailed: 'Dokumen tidak dapat dikonversi. Detail: {details}',
   appDocsConverterBadOutput:
     'Konverter dokumen tidak mengembalikan file {format} yang dapat digunakan.',
-  appCopyErrorDetails: 'Salin detail kesalahan',
+  appCopyErrorDetails: 'Laporkan di GitHub',
   appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
   appDocsFileTooLarge: 'File terlalu besar untuk dibuka di sini (batas {limit} MB).',
   appDocsFileTooComplex:

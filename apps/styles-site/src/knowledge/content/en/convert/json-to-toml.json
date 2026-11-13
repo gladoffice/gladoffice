@@ -111,21 +111,6 @@
   ],
   "faq": [
     {
-      "q": "Why is a key missing from my TOML?",
-      "a": "Its value was `null`. TOML has no null value, so such keys are left out. Give the key a value in the JSON, or add it in the TOML afterwards.",
-      "src": [
-        "apps/code/src/convert/data.ts withoutNull"
-      ]
-    },
-    {
-      "q": "Why did my keys change order?",
-      "a": "In TOML, the plain keys of a table must come before its sub-tables, so the converter writes them first. The data is the same.",
-      "src": [
-        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)",
-        "general: TOML 1.0 table syntax, toml.io"
-      ]
-    },
-    {
       "q": "Can I add comments to the TOML?",
       "a": "Yes. After the conversion the tab shows the TOML file. Add `#` comments there and save.",
       "src": [
@@ -139,9 +124,6 @@
       "src": [
         "apps/code/src/strings.ts convertFailed"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

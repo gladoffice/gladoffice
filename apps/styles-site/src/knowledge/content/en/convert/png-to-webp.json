@@ -111,25 +111,6 @@
   ],
   "faq": [
     {
-      "q": "Does WebP keep the transparent background of my PNG?",
-      "a": "Yes. WebP has an alpha channel, and the Image app writes the transparent pixels as they are. Only JPEG puts them on white.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "general: WebP alpha channel"
-      ]
-    },
-    {
-      "q": "Is the WebP lossless?",
-      "a": "No. It is written lossy at the quality you choose, 90 to start. The difference is hard to see in photos and graphics, but pixel-exact copies need PNG.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
-      ]
-    },
-    {
       "q": "Why is my WebP bigger than the PNG?",
       "a": "That can happen with small, flat graphics such as icons with few colours, which PNG already stores well. Keep the PNG in that case.",
       "src": [
@@ -145,21 +126,6 @@
         "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions",
         "packages/picture-editor/src/locales/en.ts crop"
       ]
-    },
-    {
-      "q": "Can I convert to WebP in Safari?",
-      "a": "No. Safari cannot encode WebP, so the file it saves holds PNG data under the `.webp` name. Use Chrome, Edge or Firefox, or save as [AVIF](formats/avif), which GladOffice encodes itself in every browser.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode convertToBlob",
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

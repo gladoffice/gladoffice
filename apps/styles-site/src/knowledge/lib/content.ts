@@ -14,6 +14,7 @@ import {
   type PageData,
   type PageKind,
 } from './schema'
+import { questionIssues } from './questions'
 import { SITE_LANGS, type SiteLang } from '../../lib/types'
 
 export type KnowledgeLang = SiteLang
@@ -78,7 +79,11 @@ export function makeContent(files: Record<string, unknown>): Content {
     const kind = parts[1] as PageKind
     const m = /^([a-z0-9-]+)\.json$/.exec(parts[2] ?? '')
     if (parts.length !== 3 || !KINDS.includes(kind) || !m) {
-      issues.push({ file, field: '', reason: 'is not content/<lang>/{apps,formats,convert}/<id>.json or pages.json' })
+      issues.push({
+        file,
+        field: '',
+        reason: 'is not content/<lang>/{apps,formats,convert}/<id>.json or pages.json',
+      })
       continue
     }
     const key = m[1]!
@@ -120,6 +125,7 @@ export function makeContent(files: Record<string, unknown>): Content {
     index = EMPTY_INDEX
   }
   const sorted = [...pages.values()].sort((a, b) => (a.id < b.id ? -1 : 1))
+  issues.push(...questionIssues(sorted))
   for (const p of sorted) p.translated.sort((a, b) => LANGS.indexOf(a) - LANGS.indexOf(b))
   return {
     pages: sorted,
@@ -144,7 +150,9 @@ export function pageIn<K extends PageKind>(
   lang: KnowledgeLang,
 ): { data: PageEntry<K>['en']; translated: boolean } {
   const own = lang === 'en' ? page.en : page.byLang[lang]
-  return own ? { data: own as PageEntry<K>['en'], translated: true } : { data: page.en, translated: false }
+  return own
+    ? { data: own as PageEntry<K>['en'], translated: true }
+    : { data: page.en, translated: false }
 }
 
 /** The index pages in a language, with whether that language has its own `pages.json`. */

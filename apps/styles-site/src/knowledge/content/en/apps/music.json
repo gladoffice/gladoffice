@@ -192,46 +192,12 @@
       "coming": true
     }
   ],
-  "privacy": {
-    "h2": "Your music stays on your device",
-    "text": "Notation, playback and every export run in your browser. The synthesizer and the encoders run in workers on your device, and the music font, the instrument models and library pieces come from GladOffice's own site. Nothing you write is uploaded.",
-    "src": [
-      "AGENTS.md › No third-party requests at runtime",
-      "docs/spec/music.md › Audio",
-      "docs/spec/music.md › Editor Bravura",
-      "docs/spec/music.md › New song"
-    ]
-  },
   "faq": [
     {
       "q": "Can I open a MIDI file and see it as sheet music?",
-      "a": "Yes. The app reads standard MIDI files of type 0 and 1 and writes the notes on staves. It places notes on a 16th-note or triplet grid, so a recorded performance looks tidier than it sounded. See [MIDI to MusicXML](convert/mid-to-musicxml).",
+      "a": "Yes. The app reads standard MIDI files of type 0 and 1 and writes the notes on staves. It places notes on a 16th-note or triplet grid, so a recorded performance looks tidier than it sounded.",
       "src": [
         "docs/spec/music.md › MIDI"
-      ]
-    },
-    {
-      "q": "Which instruments does it play?",
-      "a": "It has 85 voices: keyboards and mallets, plucked and bowed strings, winds and brass, synthesizers, drums and percussion. All sound is made by the app's own synthesizer in your browser, not by a General MIDI sound bank.",
-      "src": [
-        "apps/music/src/strings.ts group_*",
-        "docs/spec/music.md › Synthesizer",
-        "docs/spec/music.md › Out of scope for phase 1"
-      ]
-    },
-    {
-      "q": "Can I export my song as MP3?",
-      "a": "Yes. Choose File › Export › MP3…. The file is stereo at 192 kbit/s. WAV and FLAC are there too if you want no loss; see [MIDI to MP3](convert/mid-to-mp3).",
-      "src": [
-        "docs/spec/music.md › Audio",
-        "apps/music/src/strings.ts exportMp3"
-      ]
-    },
-    {
-      "q": "Can I print the score?",
-      "a": "Yes. File › Export › PDF score… makes vector pages on A4, or Letter where your region uses it. Print that PDF.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
       ]
     },
     {
@@ -241,20 +207,6 @@
         "docs/spec/music.md › New song",
         "docs/spec/music.md › One score"
       ]
-    },
-    {
-      "q": "Can I open an MP3 or WAV file in it?",
-      "a": "No. The app writes and plays notation and opens no audio file. MP3, WAV and other audio files open in the [Audio app](apps/audio).",
-      "src": [
-        "docs/spec/music.md › Audio",
-        "apps/music/src/MusicEditor.svelte FileMenu extraItems"
-      ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

@@ -26,6 +26,17 @@ import type {
 } from '@gladoffice/docx-engine'
 import { isDiagramLang, type DiagramLang, type DiagramRenderer } from './diagrams-core'
 
+/**
+ * A link target the document may carry: http, https, mailto or a bookmark, as Docs takes
+ * them (security review 2026-11-13); any other link stays its text.
+ */
+function safeHref(href: unknown): boolean {
+  if (typeof href !== 'string') return false
+  const text = href.trim()
+  if (text.startsWith('#')) return text.length > 1
+  return /^(?:https?:\/\/|mailto:)/i.test(text)
+}
+
 /** Resolve an authored image src to embeddable bytes; null → fall back to alt text */
 export type ImageLoader = (src: string) => Promise<NewImage | null>
 
@@ -79,8 +90,8 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       else if (mark.type === 'code') {
         run.font = CODE_FONT
         run.styleId = CODE_CHAR_STYLE
-      } else if (mark.type === 'link' && typeof mark.attrs?.href === 'string') {
-        run.link = { href: mark.attrs.href }
+      } else if (mark.type === 'link' && safeHref(mark.attrs?.href)) {
+        run.link = { href: mark.attrs!.href as string }
       }
     }
     runs.push(run)

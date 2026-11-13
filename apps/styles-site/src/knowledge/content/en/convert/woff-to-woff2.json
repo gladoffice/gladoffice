@@ -74,50 +74,20 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will the WOFF2 always be smaller than the WOFF?",
-      "a": "Not by a fixed amount. Brotli usually beats zlib, but GladOffice's compressor is simpler than Google's and stores the outlines without the WOFF2 glyph transform. Compare the two file sizes before you replace the WOFF.",
-      "src": [
-        "packages/viewer-font/src/brotli.ts",
-        "packages/viewer-font/src/woff2-write.ts"
-      ]
-    },
-    {
-      "q": "Should I keep the WOFF on my site?",
-      "a": "Only for very old browsers. List the WOFF2 first in `@font-face`; browsers that read it never download the WOFF.",
-      "src": [
-        "general: CSS Fonts Module @font-face src fallback order"
-      ]
-    },
-    {
-      "q": "Does the font change?",
-      "a": "No. Glyphs, spacing, kerning and features are the same tables in a new wrapper.",
-      "src": [
-        "packages/viewer-font/tests/font.test.ts a WOFF unwraps to the same tables",
-        "packages/viewer-font/tests/font.test.ts Save As WOFF2 decodes back to the same sfnt"
-      ]
-    },
-    {
-      "q": "Can I also get a TTF from the WOFF?",
-      "a": "Yes. Use File › Save As › TrueType Font (.ttf) in the same app, or OpenType Font (.otf) for a font with CFF outlines. See [WOFF to TTF](convert/woff-to-ttf).",
-      "src": [
-        "packages/viewer-font/src/viewer.svelte.ts converters info.cff",
-        "apps/web/src/i18n/en.ts saveFormat_ttf saveFormat_otf"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/ttf-to-woff2",
     "convert/otf-to-woff2",
     "convert/woff-to-ttf",
     "formats/woff",
     "formats/woff2"
+  ],
+  "faq": [
+    {
+      "q": "Should I keep the WOFF on my site?",
+      "a": "Only for very old browsers. List the WOFF2 first in `@font-face`; browsers that read it never download the WOFF.",
+      "src": [
+        "general: CSS Fonts Module @font-face src fallback order"
+      ]
+    }
   ]
 }

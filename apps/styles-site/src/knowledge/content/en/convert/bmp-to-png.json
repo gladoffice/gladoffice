@@ -95,45 +95,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is BMP to PNG lossless?",
-      "a": "Yes. PNG stores every pixel exactly, so the image is identical. Only the file is smaller.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
-        "general: PNG lossless compression"
-      ]
-    },
-    {
-      "q": "Can I save the image back as BMP?",
-      "a": "Yes. File › Save of a BMP writes a BMP, and Save As offers **BMP Image (.bmp)** for any image. The Image app writes 32-bit uncompressed BMP, so the file is as large as before or larger.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts FORMATS SAVES",
-        "apps/web/src/i18n/en.ts saveFormat_bmp",
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp"
-      ]
-    },
-    {
-      "q": "How much smaller will the PNG be?",
-      "a": "It depends on the image. Screenshots and graphics with large flat areas shrink the most; photos shrink less.",
-      "src": [
-        "general: PNG compression of flat and photographic content"
-      ]
-    },
-    {
-      "q": "Can I convert BMP to JPG instead?",
-      "a": "Yes, with File › Save As… and **JPEG Image (.jpg)**. See [BMP to JPG](convert/bmp-to-jpg).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_jpeg"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/bmp-to-jpg",
     "convert/ico-to-png",

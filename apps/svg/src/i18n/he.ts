@@ -617,10 +617,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + גרירה',
   'shortcuts.suspendSnap': 'הזז ללא הצמדה',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'הציור נערך (מספר הפעולות: {count})',
+  'agent.rejected': 'עריכת הציור נדחתה',
+  'agent.unchanged': 'דבר לא השתנה בציור',
+  'agent.read': 'הציור נקרא',
+  'agent.readGuide': 'המדריך נקרא',
 } satisfies Record<EnglishKey, string>

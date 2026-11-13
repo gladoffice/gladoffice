@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'In dit voorbeeld wordt inhoud van andere websites niet geladen.',
   editorLabel: 'Tekst van {name}',
   notText: '“{name}” is geen tekstbestand en kan hier niet worden bewerkt.',
-  copyErrorDetails: 'Foutdetails kopiëren',
+  copyErrorDetails: 'Melden op GitHub',
   previewTooLarge: 'Dit bestand is te groot voor een voorbeeld (maximaal {limit} MB).',
   previewTooComplex:
     'Dit bestand is te complex voor een voorbeeld: te diep genest of te lange leestijd.',

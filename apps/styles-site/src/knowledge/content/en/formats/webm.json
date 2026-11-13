@@ -153,44 +153,6 @@
       "general: WebM container guidelines; Matroska specification; ISO/IEC 14496-14"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I convert WebM to MP4?",
-      "a": "Open the WebM in the Video app, choose File › Save As and pick **MP4 Video**. MP4 is listed only when your browser can encode H.264. See [WebM to MP4](convert/webm-to-mp4).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_mp4",
-        "packages/viewer-video/src/formats.ts videoFormats"
-      ]
-    },
-    {
-      "q": "Why does my screen recording show no length?",
-      "a": "Browser recorders write WebM files as they record and often leave the length out of the header. The Video app works out the length when it opens the file.",
-      "src": [
-        "packages/viewer-video/src/viewer.svelte.ts loaded"
-      ]
-    },
-    {
-      "q": "Can I make a GIF from a WebM?",
-      "a": "Yes. Choose File › Save As and pick **Animated GIF**. It is at most 480 px wide and 15 frames a second. See [WebM to GIF](convert/webm-to-gif).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_video_gif",
-        "packages/viewer-video/src/gif.ts GIF_MAX_FPS, GIF_MAX_WIDTH"
-      ]
-    },
-    {
-      "q": "Is WebM better than MP4?",
-      "a": "Neither is better in general. WebM uses only royalty-free codecs and plays in browsers. MP4 with H.264 plays on more devices and in more editing programs.",
-      "src": [
-        "general: WebM container guidelines; H.264 device support"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "formats/mp4",
     "formats/gif",

@@ -30,13 +30,7 @@ import {
   type Template,
   type TemplateMeta,
 } from '../types'
-import {
-  categoryOfKind,
-  docKindFor,
-  forEachElement,
-  kindFamily,
-  pageHeight,
-} from '../utils/pages'
+import { categoryOfKind, docKindFor, forEachElement, kindFamily, pageHeight } from '../utils/pages'
 import { uid } from '../utils/id'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
@@ -219,6 +213,9 @@ const TEMPLATE_PROMPT = [
 ]
 const DECK_PROMPT =
   'This document is a presentation: pages are slides. add_slide adds a slide from a layout; set_slide_notes writes speaker notes; placeholder boxes take text with setText. design_apply also sets transitions, animations, layouts, slide order, hidden slides, backgrounds, the theme, Header and Footer and sections. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'
+
+const SITE_PROMPT =
+  'A new page of a website or app is reached from its navigation: link it from the nav (and the footer nav when there is one) with setLink in the same batch that adds the page.'
 
 /** Up to 8 style ids whose id, names or keywords hold a word of `query`. */
 async function matchingStyles(service: StylePickerService, query: string): Promise<string[]> {
@@ -504,6 +501,7 @@ export function createArtboardAgentSurface(
 
   const deck = () => store.documentNow.kind === 'deck'
   const video = () => store.documentNow.kind === 'video'
+  const site = () => store.documentNow.kind === 'site' || store.documentNow.kind === 'app'
   const tools = () => artboardTools()
   const pictureLibrary = library?.pictures
   /** One decision call for every open question; null when there is none or it fails. */
@@ -631,6 +629,7 @@ export function createArtboardAgentSurface(
             ]
           : []),
         ...(deck() ? [DECK_PROMPT] : []),
+        ...(site() ? [SITE_PROMPT] : []),
         ...loadedGroups(store.documentNow).flatMap((g) => (g.prompt ? [g.prompt] : [])),
         DESIGN_RULES,
         `## Full design guide\n\n${DESIGN_GUIDE}`,
@@ -969,12 +968,19 @@ export function createArtboardAgentSurface(
                 rejected(
                   {
                     applied: false,
-                    failure: { index: request.index, op: 'addAudioClip', error, reason: 'target_not_found' },
+                    failure: {
+                      index: request.index,
+                      op: 'addAudioClip',
+                      error,
+                      reason: 'target_not_found',
+                    },
                   },
                   'Design edit rejected',
                 )
               if (request.file !== undefined)
-                return failure('a file path is read by the CLI only: in the app give sound or piece')
+                return failure(
+                  'a file path is read by the CLI only: in the app give sound or piece',
+                )
               if (audio.has(request.key)) continue
               try {
                 audio.set(request.key, await piece(request.piece!))
@@ -982,7 +988,10 @@ export function createArtboardAgentSurface(
                 return failure(error instanceof Error ? error.message : String(error))
               }
               if (run.signal.aborted)
-                return rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
+                return rejected(
+                  { applied: false, error: 'the run was stopped: nothing changed' },
+                  'Stopped',
+                )
             }
           }
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }

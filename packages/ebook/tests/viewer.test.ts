@@ -19,6 +19,10 @@ test('a protected book reports its reason to the shell', async () => {
     onOpenFailed,
   } as unknown as EditorContext
   await expect(mountEditor(document.createElement('div'), context)).rejects.toThrow()
-  expect(onOpenFailed).toHaveBeenCalledWith('This book is protected (DRM) and cannot be opened')
+  expect(onOpenFailed).toHaveBeenCalledWith(
+    'This book is protected (DRM) and cannot be opened',
+    // not a browser limit (platform EditorContext.onOpenFailed)
+    false,
+  )
   expect(context.onDirty).not.toHaveBeenCalled()
 })

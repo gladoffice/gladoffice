@@ -2537,7 +2537,7 @@ export default {
   'Replaced an image': 'Изображение заменено',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Щёлкните по главному объекту на изображении или переместите точку клавишами со стрелками и нажмите Ввод',
-  'Copy error details': 'Копировать сведения об ошибке',
+  'Copy error details': 'Сообщить в GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'Не удаётся открыть файл: одна из его частей больше {limit} МБ.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':

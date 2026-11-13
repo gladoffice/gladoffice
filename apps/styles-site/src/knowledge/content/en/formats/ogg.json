@@ -147,30 +147,14 @@
       "general: codec comparison; Vorbis I specification; RFC 6716; ISO/IEC 14496-3"
     ]
   },
+  "related": [
+    "formats/opus",
+    "formats/mp3",
+    "convert/ogg-to-mp3",
+    "convert/ogg-to-wav",
+    "apps/audio"
+  ],
   "faq": [
-    {
-      "q": "Is OGG the same as Opus?",
-      "a": "No. Ogg is the container; Opus and Vorbis are codecs that can be inside it. A `.opus` file is an Ogg file that holds Opus. See [OPUS](formats/opus).",
-      "src": [
-        "general: RFC 3533; RFC 7845"
-      ]
-    },
-    {
-      "q": "Can GladOffice write Ogg Vorbis?",
-      "a": "No. The Audio app writes Ogg files with Opus inside. Most players that play current `.ogg` files play Ogg Opus too.",
-      "src": [
-        "apps/audio/src/formats.ts FORMATS ogg",
-        "apps/web/src/i18n/en.ts saveFormat_ogg"
-      ]
-    },
-    {
-      "q": "Why is Ogg Opus missing from Save As?",
-      "a": "Your browser has no Opus encoder that a web page can use. The Audio app then leaves the format out of the list; WAV, FLAC and MP3 stay available.",
-      "src": [
-        "apps/audio/src/formats.ts availableFormats",
-        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
-      ]
-    },
     {
       "q": "Are the tags kept?",
       "a": "Not after an edit. The Ogg Opus file the Audio app writes names only the encoder, GladOffice, in its tags. A file saved without changes is written back untouched.",
@@ -178,16 +162,6 @@
         "packages/audio-core/src/encoders/ogg-mux.ts OpusTags vendor",
         "apps/audio/src/mount.svelte.ts save returns original"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
-  ],
-  "related": [
-    "formats/opus",
-    "formats/mp3",
-    "convert/ogg-to-mp3",
-    "convert/ogg-to-wav",
-    "apps/audio"
   ]
 }

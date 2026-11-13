@@ -1259,7 +1259,7 @@ export const cs = {
   appIconColorDarkRed: 'Tmavě červená',
   appDefaultSheet: 'List{n}',
   appSheetTabs: 'Karty listů',
-  appCopyErrorDetails: 'Kopírovat podrobnosti chyby',
+  appCopyErrorDetails: 'Nahlásit na GitHubu',
   appRemotePictureNotLoaded: 'Vzdálený obrázek nenačten',
   appEditPictureInTab: 'Upravit obrázek na nové kartě',
   appOpenInNewTab: 'Otevřít na nové kartě',

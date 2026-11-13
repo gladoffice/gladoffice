@@ -92,42 +92,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How do I make a new document from a DOTX template?",
-      "a": "Open the template in the [Document app](apps/doc), choose File › Save As… and pick Word Document (.docx). Edit the new file; the template stays as it was.",
-      "src": [
-        "apps/docs/src/web/save-as.ts repackage",
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "Why does GladOffice open the template itself and not a new document?",
-      "a": "The Document app keeps a template's identity when it opens and saves it, so you can change the template. Save As DOCX gives you the new document.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "How do I save my document as a Word template?",
-      "a": "Choose File › Save As… and pick Word Template (.dotx). The file gets the template content type, so Word treats it as a template.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_dotx",
-        "e2e/web/docs-save-as-formats.spec.ts"
-      ]
-    },
-    {
-      "q": "What is the difference between DOTX and DOTM?",
-      "a": "A DOTM template can hold macros and a DOTX cannot. Saving a DOTM as DOTX removes the macros, and the Save As dialog warns you first.",
-      "src": [
-        "apps/docs/src/web/save-as.ts macroFormats",
-        "apps/web/src/i18n/en.ts saveFormatNoticeMacros"
-      ]
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "formats/docx",
     "formats/docm",

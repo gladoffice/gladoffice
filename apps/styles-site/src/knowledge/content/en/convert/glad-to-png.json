@@ -109,37 +109,12 @@
   ],
   "faq": [
     {
-      "q": "How do I make a logo with a transparent background?",
-      "a": "Leave the page's background out with **Transparent background** when you export PNG. Only your shapes, text and images are drawn.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Transparent background"
-      ]
-    },
-    {
-      "q": "What size should I choose for print?",
-      "a": "Choose 3x for the sharpest image, or export a PDF, which keeps text as text. See [design to PDF](convert/glad-to-pdf).",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
-        "packages/artboard/src/export/pdf.ts"
-      ]
-    },
-    {
       "q": "Can I export a different size than the design?",
       "a": "Resize the design first with File › Resize design, then export. Quality only multiplies the size.",
       "src": [
         "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
       ]
-    },
-    {
-      "q": "PNG or JPG?",
-      "a": "PNG for graphics, text and transparency. JPG for photos when the file should be small; see [design to JPG](convert/glad-to-jpg).",
-      "src": [
-        "general: PNG and JPEG compression, W3C PNG and ITU T.81"
-      ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [
