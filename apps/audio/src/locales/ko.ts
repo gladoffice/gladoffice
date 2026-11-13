@@ -76,4 +76,5 @@ export default {
   aiEditRejected: '오디오 편집이 거부되었습니다',
   transport: 'Playback',
   microphoneBlocked: 'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
+  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
 } satisfies Record<keyof typeof en, string>

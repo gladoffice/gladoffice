@@ -855,4 +855,24 @@ describe('audio editor usability', () => {
       ),
     )
   })
+
+  it('a file this browser cannot save opens with a note that it saves as WAV', async () => {
+    stubDecoder([new Float32Array(RATE).fill(0.25)])
+    const ctx = await open({
+      id: 'm1',
+      name: 'speech.m4a',
+      bytes: Uint8Array.of(0, 0, 0, 0),
+      mimeType: 'audio/mp4',
+      lastModified: 1,
+    })
+    expect(ctx.onTitle).toHaveBeenCalledWith('speech.wav')
+    const note = host.querySelector('[role="status"]')
+    expect(note?.textContent).toBe(
+      'This browser cannot save M4A files; the sound will be saved as speech.wav.',
+    )
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    button('Zoom in').click()
+    flushSync()
+    expect(host.querySelector('[role="status"]')).toBeNull()
+  })
 })

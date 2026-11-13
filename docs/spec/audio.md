@@ -37,7 +37,9 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   Firefox trims only by the decoder's 529 samples), and it is never cut again.
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
-  formats it only opens. It keeps the file's bit depth: 16 or 24 bits (more than 16
+  formats it only opens; a note in the toolbar's line says so when it opens ("This
+  browser cannot save M4A files; the sound will be saved as speech.wav."), cleared by the
+  next command. It keeps the file's bit depth: 16 or 24 bits (more than 16
   saves as 24), read from the file's own header (FLAC STREAMINFO, the WAV `fmt `
   chunk), since the browser's decoder gives floats whatever the depth; WAV and FLAC are
   written at that depth. A `.opus` file saves back in place as `.opus` (Ogg Opus, its
@@ -300,6 +302,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `Save stays enabled after undoing every edit until the file is saved, as the tab says`
 - `the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop`
 - `a blocked microphone says how to allow it, and the message goes with the next command`
+- `a file this browser cannot save opens with a note that it saves as WAV`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

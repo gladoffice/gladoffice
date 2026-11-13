@@ -59,7 +59,9 @@ export class AudioController {
   elapsed = $state(0)
   level = $state(0)
   busy = $state(false)
-  message = $state('')
+  #message = $state('')
+  /** the message is a note, not an error */
+  note = $state(false)
   noiseProfile = $state.raw<Channels | undefined>(undefined)
   clipboard = $state.raw<Clipboard | undefined>(undefined)
   player = new Player()
@@ -80,6 +82,22 @@ export class AudioController {
     this.doc = doc
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
     this.player.onEnded = () => this.#stopped()
+  }
+
+  /** the toolbar's line: what went wrong with the last command */
+  get message(): string {
+    return this.#message
+  }
+
+  set message(text: string) {
+    this.#message = text
+    this.note = false
+  }
+
+  /** a note in the toolbar's line, cleared like a message */
+  inform(text: string): void {
+    this.#message = text
+    this.note = true
   }
 
   t(key: Key, params?: Record<string, string | number>): string {

@@ -64,6 +64,7 @@ export async function mountEditor(
   let name = original?.name ?? 'Untitled.wav'
   let format: FormatId = formatOf(name, formats, bits) ?? 'wav'
   let converted = Boolean(original && !formatOf(name, formats, bits))
+  const openedAs = name
   if (converted) name = `${base(name)}.wav`
   // a codec this format's encoder does not write (Ogg Vorbis): Save is Save As
   const writes = WRITES[format]
@@ -96,6 +97,14 @@ export async function mountEditor(
   controller.strings = strings
   controller.lang = context.lang
   props.controller = controller
+  // why the tab is named .wav and unsaved before any edit
+  if (converted)
+    controller.inform(
+      text(strings, lang, 'savedAsWav', {
+        format: /\.([^.]+)$/.exec(openedAs)?.[1]?.toUpperCase() ?? '',
+        name,
+      }),
+    )
   const app = mount(AudioEditor, { target: container, props })
   context.onTitle(name)
   if (converted) context.onDirty(true)

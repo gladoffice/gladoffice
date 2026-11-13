@@ -335,7 +335,11 @@
     <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>
     {#if c.busy}<span class="au-status">{t('working')}</span>{/if}
     <!-- an effect's dialog says its own -->
-    {#if c.message && !dialog}<span class="au-status au-error" role="alert">{c.message}</span>{/if}
+    {#if c.message && !dialog}
+      <span class="au-status" class:au-error={!c.note} role={c.note ? 'status' : 'alert'}
+        >{c.message}</span
+      >
+    {/if}
   </div>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="au-main" onwheel={wheel}>

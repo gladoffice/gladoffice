@@ -76,4 +76,5 @@ export default {
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
   transport: 'Playback',
   microphoneBlocked: 'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
+  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
 } satisfies Record<keyof typeof en, string>

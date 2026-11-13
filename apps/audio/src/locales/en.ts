@@ -72,6 +72,7 @@ export const en = {
   working: 'Working…',
   cannotDecode: 'This browser cannot decode {name}.',
   cannotWrite: '{codec} cannot be written; the file is saved as {format}.',
+  savedAsWav: 'This browser cannot save {format} files; the sound will be saved as {name}.',
   noMicrophone: 'The microphone is not available.',
   microphoneBlocked:
     'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
