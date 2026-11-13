@@ -1767,11 +1767,18 @@ it loses: text, picture, sound or video`. The chosen format travels in the captu
   a copy, as an export format does (`SaveFormat.export`): the tab is not reopened and keeps
   its layers, its lossless sound, its undo history, its file, name, format and saved
   state, and the editor keeps its own name and format for the next Save (it takes a new
-  name only in `saved`, which a copy never calls). A tab with no file yet (never saved)
-  has nothing to keep: it takes the written file as its own, still without reopening.
+  name only in `saved`, which a copy never calls). A copy (this one, an export format's,
+  a viewer's converted file) is stored under its own new id, never under the tab's file,
+  so recent files keep both and the tab's next Save still writes its own file. A tab with
+  no file yet (never saved) has nothing to keep: it takes the written file as its own,
+  still without reopening; so does a tab seeded with a file it never saved (a music-library
+  piece, a template, a `/new/` link, a Duplicate: `saveAsFirst`).
   Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
-tab keeps its document`, `a never-saved picture's Save As in another format names the tab
-without reopening it`. In the other editors a save in another format
+tab keeps its document`, `an Image, Audio or Music Save As in another format writes its
+copy under a new id, so the tab's next Save writes its own file`, `a never-saved picture's
+Save As in another format names the tab without reopening it`, `a music-library piece's
+first Save As in another format takes the written file as the tab's own`, `a duplicated
+picture's first Save As in another format takes the written file as the tab's own`. In the other editors a save in another format
   than the tab's reopens the tab on the saved file in the same place
   (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in
