@@ -107,7 +107,7 @@ gladoffice guide 3d animation                                     # keys of the 
 gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG editor
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
 gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG editor (`gladoffice guide svg bones`); a plain SVG is imported
-gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none]   # a frame (local Chrome) or the animation
+gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
