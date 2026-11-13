@@ -102,6 +102,11 @@ on import.
   selection gone, Remove track, an effect's Apply) puts the focus back on the editor, so
   its keys keep working.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.
+- Long work (an effect and its preview, Join, Import, the mix before Play) shows
+  "Working…" in the toolbar and waits for that frame to paint before it starts (shell.md,
+  Long actions). The mix is made again only after an edit; a single track at volume 1 with
+  one clip from the start plays its own samples, with no mix. A Stop while the mix is made
+  wins.
 
 ## AI (owner-delegated decision, 2026-11-12)
 
@@ -239,6 +244,8 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `Preview runs the effect on the selected part, wherever it starts`
 - `focus returns to the editor when a command disables the focused button`
 - `Space presses a focused button and Play/Pause keeps the focus`
+- `an effect shows Working… before its work starts`
+- `Play mixes several tracks after showing Working…, one plain track at once`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

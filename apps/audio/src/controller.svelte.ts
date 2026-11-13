@@ -21,6 +21,7 @@ import {
   type AudioOpModules,
   type AudioOpsResult,
 } from '@gladoffice/audio-core/ops'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { decodeAudio } from './decode'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
@@ -63,6 +64,8 @@ export class AudioController {
   #recording: Recording | undefined
   #frame = 0
   #mixed: { tracks: unknown; channels: Channels } | undefined
+  /** counts Play and Stop: a Play still mixing gives way to a later one */
+  #request = 0
 
   constructor(
     doc: AudioDoc,
@@ -145,6 +148,8 @@ export class AudioController {
     this.busy = true
     this.message = ''
     try {
+      // "Working…" shows before the work holds the page (docs/spec/shell.md, Long actions)
+      await nextPaint()
       return this.#took(await applyAudioOps(this.doc, ops, this.#env(load)))
     } finally {
       this.busy = false
@@ -221,6 +226,7 @@ export class AudioController {
     this.busy = true
     this.message = ''
     try {
+      await nextPaint()
       const decoded = await decodeAudio(new Uint8Array(await file.arrayBuffer()))
       return remap(resample(decoded.channels, decoded.sampleRate, this.rate), this.doc.channelCount)
     } catch {
@@ -291,7 +297,7 @@ export class AudioController {
         this.#env(),
       ),
     )
-    if (playing) this.play()
+    if (playing) void this.play()
   }
 
   /** an effect on the selection (or the whole track), one undo step */
@@ -307,6 +313,7 @@ export class AudioController {
     this.stop()
     this.busy = true
     try {
+      await nextPaint()
       const part = this.doc.renderTrack(
         this.selection.track,
         a,
@@ -332,10 +339,35 @@ export class AudioController {
       this.noiseProfile = this.doc.renderTrack(this.selection.track, ...this.range())
   }
 
+  /**
+   * The mix when it needs no work: the one made since the last edit, or a single track at
+   * volume 1 with one clip from 0, whose own samples play (no copy of a long file).
+   */
+  #ready(): Channels | undefined {
+    const tracks = this.doc.tracks
+    if (this.#mixed?.tracks === tracks) return this.#mixed.channels
+    const [track] = tracks
+    const clip = track?.clips[0]
+    if (
+      tracks.length !== 1 ||
+      !track ||
+      !clip ||
+      track.clips.length !== 1 ||
+      track.mute ||
+      track.volume !== 1 ||
+      track.ducking ||
+      clip.at !== 0 ||
+      clip.source.length !== this.doc.channelCount
+    )
+      return undefined
+    return clip.source.map((c) => c.subarray(clip.offset, clip.offset + clip.length))
+  }
+
   /** the mix, made again only after an edit */
   #mix(): Channels {
-    if (this.#mixed?.tracks !== this.doc.tracks)
-      this.#mixed = { tracks: this.doc.tracks, channels: mix(this.doc) }
+    const ready = this.#ready()
+    if (ready) return ready
+    this.#mixed = { tracks: this.doc.tracks, channels: mix(this.doc) }
     return this.#mixed.channels
   }
 
@@ -351,15 +383,31 @@ export class AudioController {
     tick()
   }
 
-  /** from the playhead; round and round the selection with Loop */
-  play(): void {
+  /**
+   * From the playhead; round and round the selection with Loop. A mix that needs work
+   * shows "Working…" first; a Stop meanwhile wins.
+   */
+  async play(): Promise<void> {
     const loop = this.loop && this.hasRange ? this.range() : undefined
     const from = this.playing ? this.player.position() : this.playhead
     this.player.stop()
+    const request = ++this.#request
+    if (!this.#ready()) {
+      this.busy = true
+      try {
+        await nextPaint()
+        if (request !== this.#request) return
+        this.#mix()
+      } finally {
+        this.busy = false
+      }
+      if (request !== this.#request) return
+    }
     this.#play(this.#mix(), loop ? loop[0] : from >= this.doc.length ? 0 : from, loop)
   }
 
   pause(): void {
+    this.#request++
     if (!this.playing) return
     this.playhead = this.player.position()
     this.player.stop()
@@ -368,11 +416,12 @@ export class AudioController {
 
   togglePlay(): void {
     if (this.playing) this.pause()
-    else this.play()
+    else void this.play()
   }
 
   /** stop and go back to the cursor */
   stop(): void {
+    this.#request++
     this.player.stop()
     this.#stopped()
     this.playhead = this.selection.start
