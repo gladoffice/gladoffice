@@ -26,6 +26,19 @@ export function zoomAbout(view: View, zoom: number, px: number, py: number): Vie
   return { zoom: z, x: px - ((px - view.x) / view.zoom) * z, y: py - ((py - view.y) / view.zoom) * z }
 }
 
+/** two fingers: their middle and their distance, in viewport pixels */
+export interface Fingers {
+  x: number
+  y: number
+  d: number
+}
+
+/** the view of a pinch that started at `start` with the fingers at `from` and now has them at `to` */
+export function pinch(start: View, from: Fingers, to: Fingers): View {
+  const v = zoomAbout(start, start.zoom * (to.d / Math.max(1, from.d)), from.x, from.y)
+  return { ...v, x: v.x + to.x - from.x, y: v.y + to.y - from.y }
+}
+
 /** the picture point under a viewport point */
 export function toPicture(view: View, px: number, py: number): [number, number] {
   return [(px - view.x) / view.zoom, (py - view.y) / view.zoom]

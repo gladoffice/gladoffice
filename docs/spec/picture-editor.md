@@ -68,6 +68,9 @@ draws, takes input and calls it.
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
   zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
   drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
+  On touch (usability review, 2026-11-13) a second finger drops what the first one started
+  (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
+  middle and pan; nothing is drawn until every finger has lifted.
 - **Selection:** a soft mask (0–255 a pixel) or none (everything). Brush, eraser, smudge,
   Delete and the transforms keep to it. Select all (Ctrl/⌘+A), Deselect (Ctrl/⌘+D),
   Invert (Ctrl/⌘+Shift+I) and Feather (a radius, three box blurs) act on it; marching ants
@@ -982,6 +985,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
 - `the tool rail wraps into a second column when the window is short`, `a flyout near the bottom of the window opens inside it` (`tests/toolbar.test.ts`)
 - `the menus and a pending Apply stay in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
+- `a second finger cancels the stroke under way and pinches to zoom` (`tests/paint-tools.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)

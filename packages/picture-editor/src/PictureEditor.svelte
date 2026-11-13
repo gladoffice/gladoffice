@@ -77,7 +77,7 @@
     type Point,
     type Quad,
   } from './transform'
-  import { fit, step, toPicture, zoomAbout, type View } from './view'
+  import { fit, pinch, step, toPicture, zoomAbout, type Fingers, type View } from './view'
 
   /**
    * The picture editor (docs/spec/picture-editor.md): a grouped tool rail with the colours,
@@ -517,6 +517,36 @@
   /** the handler that got the pointer down, which gets its move and up */
   let pointerTool: ToolHandler | null = null
   let lastDown = { time: 0, x: 0, y: 0, clicks: 0 }
+  /** the touch points down on the canvas, in viewport pixels */
+  const touches = new Map<number, [number, number]>()
+  /** a two-finger pinch under way (its start), or 'ending' until the last finger lifts */
+  let pinching: (Fingers & { view: View }) | 'ending' | null = null
+  function fingers(): Fingers {
+    const [[ax, ay], [bx, by]] = [...touches.values()] as [[number, number], [number, number]]
+    return { x: (ax + bx) / 2, y: (ay + by) / 2, d: Math.hypot(bx - ax, by - ay) }
+  }
+  /** a second finger: what the first one started (a stroke, an outline, a drag) is dropped */
+  function dropGesture() {
+    if (stroke) {
+      stroke.edit.finish()?.undo()
+      stroke = null
+      recomposite()
+    }
+    if (pointerTool) {
+      pointerTool.cancel?.()
+      pointerTool = null
+    }
+    if (grab && moving) {
+      moving = { ...moving, quad: grab.quad }
+      renderTransform()
+    }
+    grab = null
+    marquee = null
+    lasso = null
+    patchDrag = null
+    pan = null
+    draw()
+  }
 
   function local(e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
     const r = canvas!.getBoundingClientRect()
@@ -586,6 +616,16 @@
     }
     closePopups()
     const [sx, sy] = local(e)
+    // touch: a second finger pinches and pans (docs/spec/picture-editor.md, Zoom and pan)
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, [sx, sy])
+      if (pinching) return
+      if (touches.size === 2) {
+        dropGesture()
+        pinching = { ...fingers(), view }
+        return
+      }
+    }
     const [px, py] = toPicture(view, sx, sy)
     const now = performance.now()
     const clicks =
@@ -673,6 +713,14 @@
   function onPointerMove(e: PointerEvent) {
     if (!canvas) return
     const [sx, sy] = local(e)
+    if (touches.has(e.pointerId)) {
+      touches.set(e.pointerId, [sx, sy])
+      if (pinching === 'ending') return
+      if (pinching) {
+        view = pinch(pinching.view, pinching, fingers())
+        return
+      }
+    }
     const [px, py] = toPicture(view, sx, sy)
     pointer = [px, py]
     if (altDown !== e.altKey) altDown = e.altKey
@@ -736,6 +784,10 @@
   }
 
   async function onPointerUp(e: PointerEvent) {
+    if (touches.delete(e.pointerId) && pinching) {
+      pinching = touches.size ? 'ending' : null
+      return
+    }
     if (pan) {
       pan = null
       refreshCursor()
