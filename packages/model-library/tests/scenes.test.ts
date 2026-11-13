@@ -49,6 +49,12 @@ function problems(list: SceneList, models = new Set(catalogue.models.map((m) => 
     )
       wrong(`triangles ${entry.triangles}`)
     if (typeof entry.animated !== 'boolean') wrong('animated is not a boolean')
+    if (entry.thumbTime !== undefined) {
+      const t = entry.thumbTime
+      if (typeof t !== 'number' || !Number.isFinite(t) || t < 0 || t > 600)
+        wrong(`thumbTime ${String(t)} is not 0 to 600 seconds`)
+      else if (!entry.animated) wrong('thumbTime on a scene that does not move')
+    }
     if (!Array.isArray(entry.sources)) wrong('no sources')
     for (const source of entry.sources ?? []) {
       if (source.licence !== 'CC0-1.0') wrong(`embeds a model under ${source.licence}`)
@@ -97,6 +103,8 @@ describe('sample scenes', () => {
         list(scene('scene-desk-lamp', { sources: [{ model: library, licence: 'CC0-1.0' }] })),
       ),
     ).toEqual([])
+    // a walking character's thumbnail mid-stride
+    expect(problems(list(scene('scene-walk', { animated: true, thumbTime: 1.25 })))).toEqual([])
     expect(
       problems(
         list(
@@ -110,6 +118,8 @@ describe('sample scenes', () => {
           scene('scene-c', { file: 'scenes/other.glb', thumb: 'thumbs/scene-c.webp' }),
           scene('scene-d', { category: 'furniture' as 'product' }),
           scene('Scene E'),
+          scene('scene-f', { thumbTime: 2 }),
+          scene('scene-g', { animated: true, thumbTime: -1 }),
         ),
       ),
     ).toEqual([
@@ -120,6 +130,8 @@ describe('sample scenes', () => {
       'scene-c: thumb thumbs/scene-c.webp',
       'scene-d: category furniture',
       'Scene E: id is not scene-<kebab-case>',
+      'scene-f: thumbTime on a scene that does not move',
+      'scene-g: thumbTime -1 is not 0 to 600 seconds',
     ])
   })
 

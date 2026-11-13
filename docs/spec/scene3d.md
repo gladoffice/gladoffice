@@ -826,7 +826,10 @@ thumbnails, packs, translations and a browser; the artboard template gallery is 
   (`scenes/<id>.glb`), `bytes`, `triangles`, `animated` (it has scene keys or a playing
   clip), `sources` (every model it embeds that the scene did not make itself: `{ model:
   "<model library id>", licence: "CC0-1.0" }` or `{ url: "https://…", licence:
-  "CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`). Categories, in display order: `product`,
+  "CC0-1.0" }`; empty when it embeds none), `thumb` (`scene-thumbs/<id>.webp`), and
+  `thumbTime` (optional, an animated scene only: the moment of its animation the
+  thumbnail shows, in seconds from 0 to 600, as the timeline counts; without it the saved
+  pose, so a skinned character shows its walk, not its rest pose). Categories, in display order: `product`,
   `interior`, `outdoor`, `characters`, `vehicles`, `education`, `abstract`. Thumbnail:
   **480 × 270 WebP** (16:9, quality 82, about 40 KB at most), drawn by core's
   `renderPicture` (Render image's look: the scene's render camera, else framed; the
@@ -854,7 +857,9 @@ recipe/gallery/<id>.json`, listed in `gallery.ts`, its name a `recipe…` key of
 - **(f) Headless render.** Nothing renders 3D in Node (the CLI reads and writes scenes
   only). The thumbnails and a contact sheet are drawn in headless Chromium as the model
   library's are: `node tools/model-library/import.mjs scene-thumbs [--only <id,…>]
-[--force] [--port 4890] [--max-load 30]` writes the missing 480 × 270 WebPs, and
+[--force] [--port 4890] [--max-load 30]` writes the missing 480 × 270 WebPs (an entry
+  with `thumbTime` posed there first, by core's `Player`: the scene clip and the models'
+  playing clips), and
   `node tools/model-library/import.mjs scene-sheet <out.webp>` writes all thumbnails in
   one grid with their ids (both waiting while the 1-minute load is over 30).
 - **(g) Limits and hosting.** A sample GLB is at most 3,000,000 bytes (it may embed
