@@ -1421,33 +1421,54 @@ dependencies the bundle leaves external`).
 
 ### Feature switches
 
-Owner decision, 2026-11-13 (`TODO.md`, Alpha scope): Alpha ships everything on `beta`
-except the 3D editor. A part that is built but not released hides behind one build-time
-switch, so the code stays on the branch, stays lazy, and turning it on is one flag.
+Owner decisions, 2026-11-13 (`TODO.md`, Alpha scope) and 2026-11-14: there is no `beta`
+branch any more. Beta work lands on `next` behind a build-time switch, so the code stays on
+the branch, stays lazy, and turning a part on is one flag. A part not yet released is off by
+default until it is released. Three switches:
 
-- **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`, read
-  from the bare identifier `__GLADOFFICE_FEATURE_3D__`. The web build
-  (`apps/web/vite.config.ts`) and the CLI build (`packages/cli/build.mjs`) define it from
-  the environment variable of the same name: `GLADOFFICE_FEATURE_3D=on bun run build:web`
-  turns 3D on; anything else, or nothing, leaves it off. Vitest and the dev servers see no
-  value, so the default is off everywhere.
+| Switch          | Environment variable       | Default                | Part                                                            |
+| --------------- | -------------------------- | ---------------------- | --------------------------------------------------------------- |
+| `FEATURE_3D`    | `GLADOFFICE_FEATURE_3D`    | off; `on` turns it on  | the 3D editor ([scene3d.md](scene3d.md), Feature switch)        |
+| `FEATURE_SVG`   | `GLADOFFICE_FEATURE_SVG`   | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch) |
+| `FEATURE_VIDEO` | `GLADOFFICE_FEATURE_VIDEO` | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)      |
+
+- **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on as a preview. The dev
+  preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG
+  and Video on by default).
+- **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`,
+  `FEATURE_SVG` and `FEATURE_VIDEO`, each read from a bare identifier
+  (`__GLADOFFICE_FEATURE_3D__`, …). The web build (`apps/web/vite.config.ts`) and the CLI
+  build (`packages/cli/build.mjs`) define them from the environment variables of the same
+  names. Vitest and the dev servers see no value, so each takes its default: 3D off, SVG
+  and Video on.
 - **Off means invisible and unreachable.** Every entry point checks the constant: Home
   cards, File › New, Open with, Insert menus, linked-tab actions, gallery categories,
   routes, the in-app agent's tools and the MCP tool list. A route or link to a hidden part
   falls back as an unknown one does. Documents that already hold the part's content still
-  open, render and export (a 3D element's poster and live view, a 3D clip in a video).
-- **Off means not referenced.** Each `import()` of the part sits behind `if (FEATURE_3D)`,
+  open, render and export (a 3D element's poster and live view, a 3D clip in a video, SVG
+  artwork in a design, an existing video document).
+- **Off means not referenced.** Each `import()` of the part sits behind `if (FEATURE_…)`,
   which the build folds to `false`, so the part's chunks are not reachable from the first
-  open (`node tools/check-web-build.mjs` checks the off build). Shared code that renders
-  existing content (the 3D model viewer, posters, the export viewer) is not behind the
-  switch.
-- **Lists take the switch as a parameter.** Pure entry lists (`editorKinds`, Home's cards,
-  the agent's tool list, the MCP tool list) are built by functions with a `with3d`
-  argument that defaults to `FEATURE_3D`, so unit tests check both states.
-- **E2E.** Specs for a hidden part run only when `GLADOFFICE_FEATURE_3D=on` is set for the
-  test run as for the build; `e2e/web/feature-3d-off.spec.ts` checks the off build.
-- The `beta` preview and any Beta build set `GLADOFFICE_FEATURE_3D=on`; Alpha (`next`,
-  `main`, the deploy) leaves it unset.
+  open. `node tools/check-web-build.mjs` proves it on the off build: the build report says
+  `feature3d` and `featureSvg`, and the check refuses any chunk that holds the 3D editor or
+  model library (3D off) or the SVG editor's entry, components or samples (SVG off).
+  Shared code that renders existing content (the 3D model viewer, posters, the export
+  viewer, the SVG artwork reader `@gladoffice/svg/artwork`) is not behind the switch.
+  Video is the design editor on a video document, so its code is shared and nothing is
+  left out of an off build; only its entry points go.
+- **Preview label.** A part that is released but not finished shows a small **Preview**
+  label (shell key `featurePreview`) after its name wherever the editors are listed (Home's
+  card): Video, while `FEATURE_VIDEO` is on (`HomeCategory.preview`). SVG has no label. The
+  label uses theme tokens only and is not a control.
+- **Lists take the switches as parameters.** Pure entry lists (`listEditorKinds`,
+  `listHomeCategories`, `listHomeCards`, `newRoute`, `editorChoiceFor`, `kindForFile`,
+  `linkedKindFor`, the agent's tool lists, `resolveTools` and `defaultRegistry` of the CLI,
+  `newKinds` of the workspace control, `designKinds` of the CLI) take `with3d`, `withSvg`
+  and `withVideo` arguments, in that order, that default to the constants, so unit tests
+  check both states.
+- **E2E.** Specs for a hidden part run only when its switch is on for the test run as for
+  the build (`e2e/web/helpers.ts`: `feature3d`, `featureSvg`, `featureVideo`);
+  `e2e/web/feature-3d-off.spec.ts` and `e2e/web/feature-off.spec.ts` check the off builds.
 
 ## Releases and version numbers
 
