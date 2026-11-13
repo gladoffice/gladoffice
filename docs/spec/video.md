@@ -271,7 +271,9 @@ canvas's long-page width fit, editors.md, never applies to a video).
   absolute start. Snapping (on by default): to the playhead, to other bars' edges, to
   scene ends, to 100 ms. Every drag is one undo step.
 - **Keyboard:** rows and clips are focusable; arrow keys move the selected bar by 100 ms
-  (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. A
+  (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. The
+  ruler is a focusable slider (a press on it focuses it): arrows move the playhead 100 ms
+  (Shift 1 s), Home and End to the start and the end. A
   bar, clip, caption or scene pressed with the pointer (or its edge) takes the focus, so
   Delete and the arrow keys act on it and not on the canvas selection; Space still plays
   after such a press (only a block reached with the keyboard takes Space itself).
@@ -308,8 +310,9 @@ loop; a looped piece fills the video`, `a built-in sound added on the Sound effe
 a clip at the playhead` (unit and E2E), `the Music lane opens the music picker with nothing
 selected` (unit), `an uploaded file becomes a Music clip` (E2E),
 `Record asks for the microphone only when pressed` (unit and E2E).
-Keyboard (`components/video/drag.test.ts`): `a pressed clip or caption takes the keyboard
-focus, from its block or its edge`.
+Keyboard (`components/video/drag.test.ts`, `Timeline.test.ts`): `a pressed clip or caption
+takes the keyboard focus, from its block or its edge`, `the ruler takes the focus on a press
+and moves the playhead with arrows, Home and End`.
 
 ## 4. Sound in the preview and in the export
 

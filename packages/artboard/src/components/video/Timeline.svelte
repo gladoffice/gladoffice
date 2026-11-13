@@ -88,10 +88,19 @@
     return ((clientX - box.left + scroller!.scrollLeft - LABEL) * 1000) / timeline.zoom
   }
 
+  /** a press moves the playhead and focuses the ruler (drag.ts), which then takes the keys */
   function onRulerDown(e: PointerEvent) {
     if (e.button !== 0) return
     timeline.seek(timeAt(e.clientX))
     drag(e, { edits: false, threshold: 0, move: (_, ev) => timeline.seek(timeAt(ev.clientX)) })
+  }
+  /** arrows move the playhead 100 ms (Shift: 1 s); Home and End are the panel's */
+  function onRulerKey(e: KeyboardEvent) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    e.stopPropagation()
+    const by = (e.shiftKey ? 1000 : 100) * (e.key === 'ArrowLeft' ? -1 : 1)
+    timeline.seek(timeline.playhead + by)
   }
 
   // ── zoom: Ctrl/⌘+wheel about the pointer, or the buttons about the playhead
@@ -350,13 +359,14 @@
           <div
             class="ruler relative flex-1 border-b border-ink-100"
             role="slider"
-            tabindex="-1"
+            tabindex="0"
             aria-label={t('Playhead')}
             aria-valuemin={0}
             aria-valuemax={length / 1000}
             aria-valuenow={Math.round(timeline.playhead / 100) / 10}
             data-ruler
             onpointerdown={onRulerDown}
+            onkeydown={onRulerKey}
           >
             {#each ticks as tk (tk.at)}
               <div
@@ -423,6 +433,10 @@
   .ruler {
     cursor: pointer;
     touch-action: none;
+  }
+  .ruler:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: -2px;
   }
   .playhead {
     background: var(--color-brand-500);
