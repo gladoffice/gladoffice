@@ -1716,7 +1716,7 @@ export function validateDocument(doc, cat) {
     doc.height < 1
   )
     errors.push('bad dimensions')
-  if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design'].includes(doc.kind))
+  if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design', 'video'].includes(doc.kind))
     errors.push(`unknown kind "${doc.kind}"`)
   // the design items the user chose (template-semantics.md, Visual styles); an old
   // whole-style `style` becomes `design` when the file loads
