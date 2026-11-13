@@ -728,4 +728,98 @@ describe('importLottie', () => {
       importLottie({ v: '5.7.0', fr: 0, ip: 0, op: 1, w: 10, h: 10, layers: [] }),
     ).toThrowError('Unable to import Lottie: lottie.fr must be greater than zero.')
   })
+
+  it("a Lottie group's first item imports on top", () => {
+    const fill = (r: number) => ({ ty: 'fl', c: { a: 0, k: [r, 0, 0, 1] }, o: { a: 0, k: 100 } })
+    const rect = (name: string, r: number) => ({
+      ty: 'gr',
+      nm: name,
+      it: [
+        { ty: 'rc', p: { a: 0, k: [5, 5] }, s: { a: 0, k: [10, 10] }, r: { a: 0, k: 0 } },
+        fill(r),
+        { ty: 'tr' },
+      ],
+    })
+    const imported = importLottie({
+      v: '5.7.0',
+      fr: 30,
+      ip: 0,
+      op: 30,
+      w: 100,
+      h: 100,
+      layers: [
+        {
+          ind: 1,
+          ty: 4,
+          nm: 'Stack',
+          ks: {},
+          shapes: [
+            {
+              ty: 'rc',
+              nm: 'Front',
+              p: { a: 0, k: [5, 5] },
+              s: { a: 0, k: [4, 4] },
+              r: { a: 0, k: 0 },
+            },
+            { ty: 'gr', nm: 'Pair', it: [rect('Top', 1), rect('Bottom', 0.5), { ty: 'tr' }] },
+            rect('Back', 0.2),
+            fill(0.8),
+          ],
+        },
+      ],
+    }).project
+    const names = (ids: string[]) => ids.map((id) => imported.nodes[id].name)
+    const layer = imported.nodes[imported.rootIds[0]]
+    expect(layer.type).toBe('group')
+    if (layer.type !== 'group') return
+    expect(names(layer.children)).toEqual(['Back', 'Pair', 'Front'])
+    const pair = imported.nodes[layer.children[1]]
+    if (pair.type !== 'group') throw new Error('Pair is not a group')
+    expect(names(pair.children)).toEqual(['Bottom', 'Top'])
+  })
+
+  it('export then import keeps the draw order and the stroke over the fill', () => {
+    const stroke = {
+      paint: { kind: 'solid' as const, color: '#000000' },
+      width: 2,
+      cap: 'butt' as const,
+      join: 'miter' as const,
+      dash: [],
+      dashOffset: 0,
+    }
+    const a = createRect({ id: 'a', name: 'A', fill: { kind: 'solid', color: '#ff0000' }, stroke })
+    const b = createEllipse({
+      id: 'b',
+      name: 'B',
+      rx: 5,
+      ry: 5,
+      fill: { kind: 'solid', color: '#00ff00' },
+    })
+    const c = createRect({ id: 'c', name: 'C', fill: { kind: 'solid', color: '#0000ff' } })
+    const inner = createGroup({ id: 'inner', name: 'Inner', children: [b.id, c.id] })
+    const outer = createGroup({ id: 'outer', name: 'Outer', children: [a.id, inner.id] })
+    const top = createRect({ id: 'top', name: 'Top', fill: { kind: 'solid', color: '#ffffff' } })
+    const nodes: SceneNode[] = [outer, inner, a, b, c, top]
+    const source: Project = {
+      version: 1,
+      id: 'order',
+      name: 'Order',
+      width: 100,
+      height: 100,
+      background: '#ffffff',
+      fps: 30,
+      duration: 1000,
+      nodes: Object.fromEntries(nodes.map((node) => [node.id, node])),
+      rootIds: [outer.id, top.id],
+      tracks: [],
+    }
+    const imported = importLottie(exportLottie(source).lottie).project
+    expect(imported.rootIds).toEqual(source.rootIds)
+    for (const group of [outer, inner]) {
+      const node = imported.nodes[group.id]
+      expect(node.type === 'group' && node.children).toEqual(group.children)
+    }
+    expect(imported.nodes.a.fill).toEqual({ kind: 'solid', color: '#ff0000' })
+    expect(imported.nodes.a.stroke).toMatchObject({ width: 2, paint: stroke.paint })
+  })
 })

@@ -219,7 +219,8 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
   with position and rotation from the bone's tracks (IK baked per frame as above). Each
   attached part's layer is parented to a null layer that holds `W(setup)⁻¹` and is
   parented to the bone's layer, so the part's own transform and tracks are written
-  unchanged. Layer order (draw order) is the artwork's. A group that contains attached
+  unchanged. Layer order (draw order) is the artwork's; inside a layer the shape items follow
+  the Lottie conventions (svg-editor.md, Export: top item first, stroke before fill). A group that contains attached
   parts is written as a null layer and its children as separate layers (the group's
   opacity is multiplied into them, since Lottie parenting does not pass opacity down); a
   group that is itself attached is one layer, and attachments of parts inside it are
