@@ -146,6 +146,18 @@ export interface AudioLane {
   clips: AudioClip[]
 }
 
+/**
+ * A lane's clips in the order they are drawn: the longer below, so a short clip that starts
+ * with a long one stays in sight; `overlaps` marks a clip another one covers in part.
+ */
+export function clipStack(clips: AudioClip[]): { clip: AudioClip; overlaps: boolean }[] {
+  const meets = (a: AudioClip, b: AudioClip) =>
+    a.start < b.start + b.duration && b.start < a.start + a.duration
+  return clips
+    .map((clip) => ({ clip, overlaps: clips.some((o) => o !== clip && meets(clip, o)) }))
+    .sort((a, b) => b.clip.duration - a.clip.duration)
+}
+
 /** the document's three audio lanes: Music, Sound effects, Voice (fixed, docs/spec/video.md, 1) */
 export function audioLanes(doc: Pick<ArtboardDocument, 'audio'>): AudioLane[] {
   return AUDIO_TRACKS.map((track) => ({

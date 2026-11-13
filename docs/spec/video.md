@@ -253,7 +253,10 @@ fitted with the preview stage margin, so Play does not resize it`).
     moves the selected bars together.
 - **Audio rows:** Music, Sound effects, Voice. Each clip is a block with its name and
   waveform (`@gladoffice/audio-core` `peaks`); drag to move, an edge to trim (a looped clip
-  to lengthen), Delete removes; the selected clip's volume, fades and loop are in a small
+  to lengthen), Delete removes; clips that overlap on a lane are drawn the longer below,
+  so a short clip that starts with a long one stays in sight, each with a solid edge
+  (`video/rows.test.ts` `clips that overlap on a lane: the shorter one is drawn on top,
+  both marked`); the selected clip's volume, fades and loop are in a small
   popover. `+` on a lane: Music opens the background music picker (the library or an
   upload; it adds a clip instead of a page element), Sound effects lists the built-in
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
