@@ -742,4 +742,22 @@ describe('audio editor usability', () => {
     press('z', { ctrlKey: true })
     expect(time()).toBe('0:02.000')
   })
+
+  it('controls are at least 28 px, 44 px on touch, and a phone gives the waveform the width', async () => {
+    const editor = (await import('../src/AudioEditor.svelte?raw')).default
+    const track = (await import('../src/Track.svelte?raw')).default
+    const dialog = (await import('../src/EffectDialog.svelte?raw')).default
+    const rule = (css: string, selector: string) =>
+      css.slice(css.indexOf(selector)).slice(0, css.slice(css.indexOf(selector)).indexOf('}'))
+    expect(rule(editor, ':global(.au-button) {')).toContain('min-height: 28px')
+    expect(rule(editor, ':global(.au-icon) {')).toMatch(/flex: none/)
+    expect(rule(dialog, '.au-field input {')).toContain('min-height: 24px')
+    expect(rule(track, '.au-ducking input {')).toContain('min-height: 24px')
+    const touch = editor.slice(editor.indexOf('@media (pointer: coarse)'))
+    expect(touch).toMatch(/min-height: 44px/)
+    expect(touch).toMatch(/min-width: 44px/)
+    const narrow = track.slice(track.indexOf('@media (max-width: 600px)'))
+    expect(narrow).toMatch(/flex-direction: column/)
+    expect(editor.slice(editor.indexOf('@media (max-width: 600px)'))).toMatch(/\.au-corner/)
+  })
 })

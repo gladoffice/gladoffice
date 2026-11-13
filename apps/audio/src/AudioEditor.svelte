@@ -516,6 +516,7 @@
     font-size: var(--text-sm);
   }
   .au-editor :global(.au-button) {
+    min-height: 28px;
     padding: 4px 10px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -541,8 +542,10 @@
   }
   .au-editor :global(.au-icon) {
     display: inline-grid;
+    flex: none;
     place-items: center;
     width: 28px;
+    min-width: 28px;
     height: 28px;
     padding: 0;
     border: 1px solid transparent;
@@ -560,5 +563,24 @@
   }
   .au-editor :global(button:disabled) {
     opacity: var(--disabled-opacity);
+  }
+  /* touch: every control 44 px (docs/spec/audio.md, Sizes) */
+  @media (pointer: coarse) {
+    .au-editor :global(.au-button),
+    .au-menu button,
+    .au-editor :global(input[type='number']) {
+      min-height: 44px;
+    }
+    .au-editor :global(.au-icon) {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+    }
+  }
+  /* a phone: the track headers sit above their waveforms (Track.svelte) */
+  @media (max-width: 600px) {
+    .au-corner {
+      display: none;
+    }
   }
 </style>

@@ -160,6 +160,7 @@
   }
   .au-field input {
     width: 88px;
+    min-height: 24px;
   }
   .au-note {
     margin: 0;

@@ -122,6 +122,10 @@ on import.
   cursor, and after an undo the selection is kept within the track's sound. A command that disables or removes the button it ran from (Cut with the
   selection gone, Remove track, an effect's Apply) puts the focus back on the editor, so
   its keys keep working.
+- Sizes: buttons and track icons at least 28 px (the volume slider gives way, not the
+  icons), number fields 24 px high; on touch (`pointer: coarse`) every button, icon, menu
+  entry and number field 44 px. Under 600 px wide a track's header sits above its
+  waveform, which takes the whole width.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.
 - Long work (an effect and its preview, Join, Import, the mix before Play) shows
   "Working…" in the toolbar and waits for that frame to paint before it starts (shell.md,
@@ -280,6 +284,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `zooming out stops where the whole sound fits`
 - `arrows move the cursor and Shift with arrows, Home and End extends the selection`
 - `after undo the cursor stays within the sound`
+- `controls are at least 28 px, 44 px on touch, and a phone gives the waveform the width`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

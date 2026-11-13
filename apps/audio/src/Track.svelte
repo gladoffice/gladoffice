@@ -212,7 +212,9 @@
     gap: 2px;
   }
   .au-head-row input {
-    width: 72px;
+    flex: 1;
+    width: auto;
+    min-width: 40px;
     cursor: pointer;
   }
   .au-ducking {
@@ -228,6 +230,7 @@
   }
   .au-ducking input {
     width: 56px;
+    min-height: 24px;
   }
   .au-wave {
     flex: 1;
@@ -236,5 +239,20 @@
     align-self: center;
     cursor: text;
     touch-action: none;
+  }
+  /* a phone: the header above the waveform, which takes the whole width */
+  @media (max-width: 600px) {
+    .au-track {
+      flex-direction: column;
+    }
+    .au-head {
+      width: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .au-wave {
+      flex: none;
+      width: 100%;
+    }
   }
 </style>
