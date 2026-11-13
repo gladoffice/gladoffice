@@ -2502,7 +2502,7 @@ export const en = {
   'Replaced an image': 'Replaced an image',
   'Click the image where its subject is, or move the point with the arrow keys and press Enter':
     'Click the image where its subject is, or move the point with the arrow keys and press Enter',
-  'Copy error details': 'Report on GitHub',
+  'Report on GitHub': 'Report on GitHub',
   'This file cannot be opened: one of its parts is larger than {limit} MB.':
     'This file cannot be opened: one of its parts is larger than {limit} MB.',
   'Some fonts could not be downloaded: {fonts}. Check your connection and try again, or export with fallback fonts.':
