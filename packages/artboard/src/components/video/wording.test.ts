@@ -128,7 +128,8 @@ describe('scene wording in a video', () => {
   it('a video says scene where a design says page', async () => {
     expect(await words('video')).toEqual([
       'Scene 1 / 2',
-      'Hide scenes',
+      // a video's pages bar starts folded (docs/spec/video.md, 2)
+      'Show scenes',
       'In this scene',
       'Scene transition',
       'Apply to all scenes',

@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The timeline panel (docs/spec/video.md, 3).
 import { fireEvent, render } from '@testing-library/svelte'
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument } from '../../utils/factory'
@@ -113,4 +113,36 @@ it("a selected clip's ⋯ opens its menu, and the transport's Split splits it at
     { start: 3000, end: 6000 },
   ])
   view.unmount()
+})
+
+it('Fit timeline shows the whole video, and a scene added past the window fits it once', async () => {
+  loadVideo()
+  // the tracks are 1000 px wide here
+  const width = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')!
+  Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, get: () => 1000 })
+  try {
+    const view = render(Timeline)
+    flushSync()
+    /** px the video's end and the Add scene button after it reach, with the name column */
+    const reach = (seconds: number) => 168 + timeline.zoom * seconds + 48
+    timeline.setZoom(400)
+    await fireEvent.click(view.getByRole('button', { name: 'Fit timeline' }))
+    expect(reach(10)).toBeLessThanOrEqual(1000)
+    expect(reach(10)).toBeGreaterThan(950)
+    // a scene that still fits leaves the zoom alone
+    timeline.setZoom(20)
+    editor.addPage(0)
+    flushSync()
+    expect(timeline.zoom).toBe(20)
+    // one past the window fits the timeline once
+    timeline.setZoom(60)
+    editor.addPage(1)
+    flushSync()
+    await tick()
+    expect(reach(20)).toBeLessThanOrEqual(1000)
+    expect(reach(20)).toBeGreaterThan(950)
+    view.unmount()
+  } finally {
+    Object.defineProperty(Element.prototype, 'clientWidth', width)
+  }
 })

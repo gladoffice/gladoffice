@@ -2566,6 +2566,7 @@ export default {
   'Add scene': 'เพิ่มฉาก',
   'Zoom timeline in': 'ซูมเข้าไทม์ไลน์',
   'Zoom timeline out': 'ซูมออกไทม์ไลน์',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'ยกเลิกการส่งออกแล้ว',
   'Show scenes': 'แสดงฉาก',
   'Hide scenes': 'ซ่อนฉาก',

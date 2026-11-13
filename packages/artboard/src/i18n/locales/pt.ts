@@ -2643,6 +2643,7 @@ export default {
   'Add scene': 'Adicionar cena',
   'Zoom timeline in': 'Aumentar zoom da linha do tempo',
   'Zoom timeline out': 'Diminuir zoom da linha do tempo',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Exportação cancelada',
   'Show scenes': 'Mostrar cenas',
   'Hide scenes': 'Ocultar cenas',

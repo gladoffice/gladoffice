@@ -2624,6 +2624,7 @@ export const en = {
   'Add scene': 'Add scene',
   'Zoom timeline in': 'Zoom timeline in',
   'Zoom timeline out': 'Zoom timeline out',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',

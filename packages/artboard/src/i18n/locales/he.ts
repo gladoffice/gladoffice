@@ -2543,6 +2543,7 @@ export default {
   'Add scene': 'הוספת סצנה',
   'Zoom timeline in': 'הגדלה בציר הזמן',
   'Zoom timeline out': 'הקטנה בציר הזמן',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'הייצוא בוטל',
   'Show scenes': 'הצגת סצנות',
   'Hide scenes': 'הסתרת סצנות',

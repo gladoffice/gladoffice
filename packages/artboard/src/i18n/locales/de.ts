@@ -2651,6 +2651,7 @@ export default {
   'Add scene': 'Szene hinzufügen',
   'Zoom timeline in': 'Zeitleiste vergrößern',
   'Zoom timeline out': 'Zeitleiste verkleinern',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Export abgebrochen',
   'Show scenes': 'Szenen anzeigen',
   'Hide scenes': 'Szenen ausblenden',

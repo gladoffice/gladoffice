@@ -2650,6 +2650,7 @@ export default {
   'Add scene': 'Aggiungi scena',
   'Zoom timeline in': 'Ingrandisci timeline',
   'Zoom timeline out': 'Riduci timeline',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Esportazione annullata',
   'Show scenes': 'Mostra scene',
   'Hide scenes': 'Nascondi scene',

@@ -2599,6 +2599,7 @@ export default {
   'Add scene': '장면 추가',
   'Zoom timeline in': '타임라인 확대',
   'Zoom timeline out': '타임라인 축소',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': '내보내기를 취소했습니다',
   'Show scenes': '장면 표시',
   'Hide scenes': '장면 숨기기',

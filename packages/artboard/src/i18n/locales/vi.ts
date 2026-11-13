@@ -2602,6 +2602,7 @@ export default {
   'Add scene': 'Thêm cảnh',
   'Zoom timeline in': 'Phóng to dòng thời gian',
   'Zoom timeline out': 'Thu nhỏ dòng thời gian',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Đã hủy xuất',
   'Show scenes': 'Hiện các cảnh',
   'Hide scenes': 'Ẩn các cảnh',

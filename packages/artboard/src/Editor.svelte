@@ -183,7 +183,7 @@
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
           {#if !editor.masterView}<NotesPane {kind} />{/if}
-        {:else if !ui.pagesCollapsed}<PagesBar />{/if}
+        {:else if !ui.pagesFolded(kind === 'video')}<PagesBar />{/if}
         <StatusBar />
       </div>
       {#if narrow.current}<PanelSheet />{/if}

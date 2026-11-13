@@ -2559,6 +2559,7 @@ export default {
   'Add scene': 'إضافة مشهد',
   'Zoom timeline in': 'تكبير الخط الزمني',
   'Zoom timeline out': 'تصغير الخط الزمني',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'تم إلغاء التصدير',
   'Show scenes': 'إظهار المشاهد',
   'Hide scenes': 'إخفاء المشاهد',

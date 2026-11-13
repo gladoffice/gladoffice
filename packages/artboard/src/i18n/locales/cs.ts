@@ -2615,6 +2615,7 @@ export default {
   'Add scene': 'Přidat scénu',
   'Zoom timeline in': 'Přiblížit časovou osu',
   'Zoom timeline out': 'Oddálit časovou osu',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Export zrušen',
   'Show scenes': 'Zobrazit scény',
   'Hide scenes': 'Skrýt scény',

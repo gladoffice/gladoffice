@@ -2639,6 +2639,7 @@ export default {
   'Add scene': 'Dodaj scenę',
   'Zoom timeline in': 'Powiększ oś czasu',
   'Zoom timeline out': 'Pomniejsz oś czasu',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Anulowano eksport',
   'Show scenes': 'Pokaż sceny',
   'Hide scenes': 'Ukryj sceny',

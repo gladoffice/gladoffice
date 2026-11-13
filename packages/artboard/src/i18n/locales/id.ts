@@ -2633,6 +2633,7 @@ export default {
   'Add scene': 'Tambah adegan',
   'Zoom timeline in': 'Perbesar linimasa',
   'Zoom timeline out': 'Perkecil linimasa',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Ekspor dibatalkan',
   'Show scenes': 'Tampilkan adegan',
   'Hide scenes': 'Sembunyikan adegan',

@@ -2601,6 +2601,7 @@ export default {
   'Add scene': 'シーンを追加',
   'Zoom timeline in': 'タイムラインを拡大',
   'Zoom timeline out': 'タイムラインを縮小',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'エクスポートをキャンセルしました',
   'Show scenes': 'シーン一覧を表示',
   'Hide scenes': 'シーン一覧を隠す',

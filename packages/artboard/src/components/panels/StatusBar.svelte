@@ -38,7 +38,7 @@
   }
   /** a deck on a wide window folds its slide rail; elsewhere the page strip */
   const railed = $derived(resolveKind(editor.doc) === 'deck' && !narrow.current)
-  const folded = $derived(railed ? ui.railCollapsed : ui.pagesCollapsed)
+  const folded = $derived(railed ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
 
   /** IconBtn's look at the status bar's size (docs/spec/editors.md, Status bar zoom group) */
   const BUTTON =
@@ -57,7 +57,7 @@
 >
   <button
     type="button"
-    onclick={() => (railed ? ui.toggleRail() : ui.togglePages())}
+    onclick={() => (railed ? ui.toggleRail() : ui.togglePages(scenes))}
     aria-pressed={!folded}
     title={scenes
       ? folded

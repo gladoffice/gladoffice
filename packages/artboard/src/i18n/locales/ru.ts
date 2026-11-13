@@ -2626,6 +2626,7 @@ export default {
   'Add scene': 'Добавить сцену',
   'Zoom timeline in': 'Увеличить временную шкалу',
   'Zoom timeline out': 'Уменьшить временную шкалу',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Экспорт отменён',
   'Show scenes': 'Показать сцены',
   'Hide scenes': 'Скрыть сцены',

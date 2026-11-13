@@ -2507,6 +2507,7 @@ export default {
   'Add scene': '添加场景',
   'Zoom timeline in': '放大时间轴',
   'Zoom timeline out': '缩小时间轴',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': '已取消导出',
   'Show scenes': '显示场景栏',
   'Hide scenes': '隐藏场景栏',

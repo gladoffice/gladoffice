@@ -2637,6 +2637,7 @@ export default {
   'Add scene': 'Scène toevoegen',
   'Zoom timeline in': 'Inzoomen op tijdlijn',
   'Zoom timeline out': 'Uitzoomen op tijdlijn',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'Exporteren geannuleerd',
   'Show scenes': 'Scènes tonen',
   'Hide scenes': 'Scènes verbergen',

@@ -2607,6 +2607,7 @@ export default {
   'Add scene': 'दृश्य जोड़ें',
   'Zoom timeline in': 'टाइमलाइन में ज़ूम इन',
   'Zoom timeline out': 'टाइमलाइन में ज़ूम आउट',
+  'Fit timeline': 'Fit timeline',
   'Export cancelled': 'निर्यात रद्द किया गया',
   'Show scenes': 'दृश्य दिखाएँ',
   'Hide scenes': 'दृश्य छिपाएँ',
