@@ -75,4 +75,5 @@ export default {
   aiEdited: 'Đã chỉnh sửa âm thanh (số thao tác: {count})',
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
   transport: 'Playback',
+  microphoneBlocked: 'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
 } satisfies Record<keyof typeof en, string>

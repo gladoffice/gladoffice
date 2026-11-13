@@ -256,6 +256,10 @@
   aria-label={title}
   bind:this={root}
   onkeydown={keydown}
+  onclickcapture={(event) => {
+    // a message is about the last command: the next one clears it
+    if ((event.target as HTMLElement).closest('button')) c.message = ''
+  }}
   onclick={keepFocus}
 >
   <div class="gladoffice-file-row au-file-row">

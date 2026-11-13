@@ -513,8 +513,10 @@ export class AudioController {
       const started = performance.now()
       this.elapsed = 0
       this.#clock = setInterval(() => (this.elapsed = (performance.now() - started) / 1000), 100)
-    } catch {
-      this.message = this.t('noMicrophone')
+    } catch (error) {
+      // the user or the page's settings said no: say where to allow it
+      const blocked = error instanceof DOMException && error.name === 'NotAllowedError'
+      this.message = this.t(blocked ? 'microphoneBlocked' : 'noMicrophone')
     }
   }
 

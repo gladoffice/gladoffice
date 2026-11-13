@@ -116,7 +116,10 @@ on import.
   the microphone only on Record; a level meter while recording, and the time shows how
   long it has recorded). The track is "Recording n", the first free number; in a
   document of one empty track (a new one) the recording takes that track's place, in the
-  same undo step. Stop recording, or the transport's Stop, ends it.
+  same undo step. Stop recording, or the transport's Stop, ends it. A microphone the
+  browser blocked (`NotAllowedError`) says so and where to allow it; any other failure
+  says the microphone is not available. A message in the toolbar is about the last
+  command: the next click on a button clears it.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
 - Keys: Space plays and pauses (on a focused button Space presses that button; Play and
@@ -296,6 +299,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `the first recording takes the empty track as Recording 1; Stop ends it; the time runs`
 - `Save stays enabled after undoing every edit until the file is saved, as the tab says`
 - `the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop`
+- `a blocked microphone says how to allow it, and the message goes with the next command`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

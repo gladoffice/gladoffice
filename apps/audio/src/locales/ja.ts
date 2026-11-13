@@ -75,4 +75,5 @@ export default {
   aiEdited: '音声を編集しました（操作：{count}件）',
   aiEditRejected: '音声の編集が拒否されました',
   transport: 'Playback',
+  microphoneBlocked: 'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
 } satisfies Record<keyof typeof en, string>

@@ -75,4 +75,5 @@ export default {
   aiEdited: '已编辑声音（操作数：{count}）',
   aiEditRejected: '声音编辑已被拒绝',
   transport: 'Playback',
+  microphoneBlocked: 'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
 } satisfies Record<keyof typeof en, string>

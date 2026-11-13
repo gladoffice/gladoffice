@@ -828,4 +828,31 @@ describe('audio editor usability', () => {
     }
     expect(host.querySelector('.au-hscroll')!.getAttribute('tabindex')).toBe('-1')
   })
+
+  it('a blocked microphone says how to allow it, and the message goes with the next command', async () => {
+    const getUserMedia = vi.fn(async () => {
+      throw new DOMException('denied', 'NotAllowedError')
+    })
+    vi.stubGlobal('navigator', { ...navigator, mediaDevices: { getUserMedia } })
+    await open(wavFile())
+    button('Record').click()
+    await vi.waitFor(() =>
+      expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+        'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
+      ),
+    )
+    button('Zoom in').click()
+    flushSync()
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+    // no microphone at all
+    getUserMedia.mockImplementation(async () => {
+      throw new DOMException('none', 'NotFoundError')
+    })
+    button('Record').click()
+    await vi.waitFor(() =>
+      expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+        'The microphone is not available.',
+      ),
+    )
+  })
 })

@@ -75,4 +75,5 @@ export default {
   aiEdited: 'Audio bewerkt (bewerkingen: {count})',
   aiEditRejected: 'Audiobewerking afgewezen',
   transport: 'Playback',
+  microphoneBlocked: 'The browser blocked the microphone. Allow it for this site in the address bar, then press Record again.',
 } satisfies Record<keyof typeof en, string>
