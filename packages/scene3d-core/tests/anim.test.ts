@@ -315,7 +315,9 @@ describe('animation', () => {
       { autoKey: 2 },
     )
     const tracks = doc.describeAnimation().tracks
-    expect(tracks.map((t) => [t.id, t.property, t.keys])).toEqual([
+    // each new track also starts at 0 s with the value from before the edit
+    expect(tracks.every((t) => t.keys.length === 2 && t.keys[0]!.time === 0)).toBe(true)
+    expect(tracks.map((t) => [t.id, t.property, t.keys.slice(1)])).toEqual([
       ['b', 'position', [{ time: 2, value: [1, 0, 0], ease: 'linear' }]],
       ['b', 'rotation', [{ time: 2, value: [0, 30, 0], ease: 'linear' }]],
       ['b', 'color', [{ time: 2, value: '#00ff00', ease: 'linear' }]],
@@ -332,6 +334,43 @@ describe('animation', () => {
       .catch((e: unknown) => e)
     expect(error).toBeInstanceOf(SceneOpError)
     expect(doc.node('b')!.position.toArray()).toEqual([1, 0, 0])
+  })
+
+  test('auto key starting a track after 0 s also keys the old value at 0 s', async () => {
+    const doc = await boxDoc()
+    const keys = () =>
+      doc.describeAnimation().tracks.map((t) => [t.property, t.keys.map((k) => [k.time, k.value])])
+    await doc.apply([{ op: 'transform', id: 'b', position: [4, 0, 0] }], 'move', { autoKey: 3 })
+    expect(keys()).toEqual([
+      [
+        'position',
+        [
+          [0, [0, 0, 0]],
+          [3, [4, 0, 0]],
+        ],
+      ],
+    ])
+    // the track has keys: a later change keys only its own time
+    await doc.apply([{ op: 'transform', id: 'b', position: [5, 0, 0] }], 'move', { autoKey: 1.5 })
+    expect(keys()[0]![1]).toEqual([
+      [0, [0, 0, 0]],
+      [1.5, [5, 0, 0]],
+      [3, [4, 0, 0]],
+    ])
+    // both keys of the first change are one undo step with it
+    expect(doc.undo()).toBe(true)
+    expect(doc.undo()).toBe(true)
+    expect(keys()).toEqual([])
+    expect(doc.node('b')!.position.toArray()).toEqual([0, 0, 0])
+    expect(doc.redo()).toBe(true)
+    expect(keys()[0]![1]).toEqual([
+      [0, [0, 0, 0]],
+      [3, [4, 0, 0]],
+    ])
+    // at 0 s there is one key
+    const other = await boxDoc()
+    await other.apply([{ op: 'transform', id: 'b', position: [1, 0, 0] }], 'move', { autoKey: 0 })
+    expect(other.describeAnimation().tracks[0]!.keys).toHaveLength(1)
   })
 
   test('animation operations undo and redo, and a bad one names its usage', async () => {

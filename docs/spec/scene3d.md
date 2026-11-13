@@ -1282,8 +1282,10 @@ ease }[] }`, keys in time order). The change event of an edit that touched anima
   keyable property (`transform`'s position, rotation and scale; `visible`; a primitive's
   `material` colour, opacity and emissive strength; a light's colour and intensity and a
   camera's field of view through `set`) also sets a key of each such property at `time`,
-  with the new value, in the same undo step. The timeline passes the playhead when Auto
-  key is on.
+  with the new value, in the same undo step. A track it starts after 0 s also gets a key
+  at 0 s with the value from before the edit, so the first change already animates
+  (test `auto key starting a track after 0 s also keys the old value at 0 s`). The
+  timeline passes the playhead when Auto key is on.
 - **Timeline** (a panel under the viewport, closed until opened): play, pause, loop, the
   playhead, a row per animated node with its tracks, keys as diamonds that drag in time,
   copy and paste of keys, the clip list of each model with play toggles, zoom of the time

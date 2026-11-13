@@ -56,7 +56,15 @@ describe('timeline state', () => {
     tl.autoKey = true
     await doc.apply([{ op: 'transform', id: 'b', position: [1, 0, 0] }], 'move', tl.applyOptions())
     expect(doc.describeAnimation().tracks).toEqual([
-      { id: 'b', property: 'position', keys: [{ time: 2, value: [1, 0, 0], ease: 'linear' }] },
+      {
+        id: 'b',
+        property: 'position',
+        // the new track starts at 0 s with the value from before the edit
+        keys: [
+          { time: 0, value: [0, 0, 0], ease: 'linear' },
+          { time: 2, value: [1, 0, 0], ease: 'linear' },
+        ],
+      },
     ])
     doc.undo()
     expect(doc.describeAnimation().tracks).toEqual([])
