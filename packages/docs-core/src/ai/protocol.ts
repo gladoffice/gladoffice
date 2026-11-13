@@ -67,6 +67,7 @@ export const OPS_GUIDE = [
   '',
   'Common recipes:',
   '- "Make all headings red" → ops: [{"op":"setFont","target":{"nodeType":"docHeading"},"color":"#FF0000"}]',
+  '- "Set all body text to Georgia 11 pt" (or "all paragraphs") → ops: [{"op":"setFont","target":{"nodeType":"docParagraph"},"fontFamily":"Georgia","fontSize":11}] — never a hand-made blockIndexes list; add scope:"selection" when the request is about the selection. nodeType docParagraph covers body paragraphs only: a heading is not a docParagraph (docHeading), nor is a list item (docListItem). The title is a paragraph too (a Title-style "p" in the block list); to leave it out, add blockIndexes covering the blocks after it — conditions are ANDed, so headings in that range stay out',
   '- "1.5 line spacing for the whole document" → one setParagraphFormat each for docParagraph / docHeading / docListItem with "lineSpacing":1.5',
   '- "Demote the \'Risk Notice\' level-2 heading to level 3" → ops: [{"op":"setHeadingLevel","target":{"nodeType":"docHeading","headingLevel":2,"containsText":"Risk Notice"},"level":3}]',
   '- "Delete blocks 3 to 5" → ops: [{"op":"deleteBlocks","target":{"blockIndexes":[3,4,5]}}]',
