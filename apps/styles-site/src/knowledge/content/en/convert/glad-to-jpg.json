@@ -88,14 +88,6 @@
   ],
   "faq": [
     {
-      "q": "Why is my transparent background white in the JPG?",
-      "a": "JPG cannot store transparency, so see-through parts are filled with white. Export PNG with **Transparent background** instead.",
-      "src": [
-        "packages/artboard/src/export/rasterize.ts encode",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Transparent background"
-      ]
-    },
-    {
       "q": "Can I set the JPG compression?",
       "a": "Not yet. The quality is fixed at 0.92; the Quality buttons choose the image size.",
       "src": [
@@ -110,16 +102,6 @@
         "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
         "packages/artboard/src/components/toolbar/TopBar.svelte 'Resize design'"
       ]
-    },
-    {
-      "q": "Can I copy the design as an image?",
-      "a": "Yes. With JPG or PNG selected, press **Copy this page as an image**. The clipboard gets a PNG.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"
-      ]
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

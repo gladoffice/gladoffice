@@ -22,6 +22,7 @@ import { headersForPath, missingFile, staticHeadersFile } from './config/static-
 import { ttReportCollector } from './config/tt-report'
 import { musicLibraryOut, writeMusicLibrary, writeSvgSamples } from './config/music-library'
 import {
+  allowSiteFetch,
   allowTemplateImages,
   templateSiteBase,
   writeTemplateFiles,
@@ -742,7 +743,10 @@ function staticOutput(): Plugin {
         // the template site's pictures (when no picture site serves them), the model
         // library's and the SVG samples' thumbnails, and the samples themselves
         const headers = resolve(outDir, '_headers')
-        writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
+        let main = allowSiteFetch(readFileSync(headers, 'utf8'), templatesUrl)
+        if (musicUrl) main = allowSiteFetch(main, musicUrl)
+        main = allowTemplateImages(main, templatesUrl)
+        writeFileSync(headers, main)
         const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
           pictures: !imagesUrls && !sparse,
         })

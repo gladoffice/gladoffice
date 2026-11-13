@@ -558,8 +558,12 @@ those of a killed app.
   0700 and owned by the user, the socket lives inside it (the desktop app's as well). On Windows, Node creates pipes
   with the default security descriptor, which gives other users read but not write
   access; the relay answers only requests it read on the same connection, so a reader
-  that cannot write gets nothing. Anything running as the user could also drive the
-  browser itself, so no token is added.
+  that cannot write gets nothing. Node also cannot set `PIPE_REJECT_REMOTE_CLIENTS`
+  (the desktop app's Rust endpoint does, `reject_remote_clients`), so the CLI relay's
+  pipe can be opened over the network by a client that authenticates to the machine
+  over SMB; such a client is already a user of the machine and gets nothing it could
+  not read as that user (security review 2026-11-13, accepted; known limit). Anything
+  running as the user could also drive the browser itself, so no token is added.
 - **Who decides.** The user approves each client name on each page load and can
   disconnect at any time; the indicator shows while any client is connected.
 - **The page boundary.** The content script runs only on GladOffice's origin; envelopes

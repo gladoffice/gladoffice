@@ -108,40 +108,6 @@
       "docs/spec/music.md › Beta release"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open an MXL file?",
-      "a": "Open the Music & Scores app and choose File › Open…, then pick the `.mxl` file. The score opens as a new song you can play, edit and export.",
-      "src": [
-        "apps/web/src/file-kind.ts music",
-        "docs/spec/music.md › Editor wiring"
-      ]
-    },
-    {
-      "q": "How do I turn MXL into an uncompressed MusicXML file?",
-      "a": "Open the `.mxl` file and choose File › Export › MusicXML…. See [MXL to MusicXML](convert/mxl-to-musicxml) for what changes on the way.",
-      "src": [
-        "apps/music/src/strings.ts exportMusicXml"
-      ]
-    },
-    {
-      "q": "Can I rename .mxl to .zip and look inside?",
-      "a": "Yes. It is an ordinary ZIP archive. You will find `META-INF/container.xml` and the score as a `.musicxml` or `.xml` file.",
-      "src": [
-        "general: MusicXML 4.0 specification, compressed file format"
-      ]
-    },
-    {
-      "q": "Is MXL the same as a MuseScore file?",
-      "a": "No. MuseScore's own `.mscz` is a different ZIP format. MuseScore exports `.mxl`, which GladOffice opens; opening `.mscz` directly is coming.",
-      "src": [
-        "docs/spec/music.md › Beta release"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "formats/musicxml",
     "formats/mid",

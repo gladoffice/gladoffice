@@ -66,9 +66,12 @@ function makeSkill(execute?: (call: AgentToolCall) => ToolExecution): AgentSkill
 const flush = () => new Promise((r) => setTimeout(r, 0))
 
 describe('runtimePreamble', () => {
-  it('formats the local calendar date', () => {
+  it('names the weekday and the local calendar date', () => {
     expect(runtimePreamble(new Date(2026, 8, 3, 23, 30))).toBe(
-      "Today's date is 2026-09-03; the current year is 2026.\n\n",
+      'Today is Thursday, 2026-09-03; the current year is 2026.\n\n',
+    )
+    expect(runtimePreamble(new Date(2026, 10, 13, 9))).toBe(
+      'Today is Friday, 2026-11-13; the current year is 2026.\n\n',
     )
   })
 })

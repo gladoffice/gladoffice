@@ -132,51 +132,12 @@
   ],
   "faq": [
     {
-      "q": "Is HEIC to PNG better than HEIC to JPG?",
-      "a": "PNG loses nothing more but makes a much larger file. JPG is small and lossy at the quality you choose (90 to start). For sharing, use [HEIC to JPG](convert/heic-to-jpg); for editing, use PNG.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "general: PNG lossless, JPEG lossy"
-      ]
-    },
-    {
-      "q": "Is the location removed from my photo?",
-      "a": "The PNG has no location, date or camera details: GladOffice writes it from the pixels and copies none of the photo's metadata. Your HEIC file keeps its own.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Why does my HEIC photo not open in Firefox?",
-      "a": "Firefox has no HEVC decoder, and GladOffice does not ship one. Open the photo in Safari, or in Chrome or Edge on Windows or macOS.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats (HEIC in)",
-        "packages/picture-editor/src/locales/en.ts heicUnsupported"
-      ]
-    },
-    {
-      "q": "Can I convert many HEIC photos at once?",
-      "a": "Not yet. You convert one photo at a time today. Batch convert, which turns many images into one ZIP, is coming.",
-      "src": [
-        "docs/spec/conversions.md §4"
-      ]
-    },
-    {
       "q": "Does a transparent PNG come out of an iPhone photo?",
       "a": "No. A camera photo has no transparent areas, so the PNG is fully opaque. You can erase parts with the Image app's tools before saving.",
       "src": [
         "packages/picture-editor/src/formats/heic.ts readHeif (hvc1 picture only)",
         "docs/spec/picture-editor.md › Tools"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

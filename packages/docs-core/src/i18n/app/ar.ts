@@ -531,7 +531,7 @@ export const ar = {
   appDocsInvalidPackage: 'ملف Word هذا تالف أو ليس ملف Word.',
   appDocsConversionFailed: 'تعذّر تحويل المستند. التفاصيل: {details}',
   appDocsConverterBadOutput: 'لم يُرجع محوّل المستندات ملف {format} قابلًا للاستخدام.',
-  appCopyErrorDetails: 'نسخ تفاصيل الخطأ',
+  appCopyErrorDetails: 'الإبلاغ على GitHub',
   appExportNoPages: 'لا توجد صفحات في معاينة الصفحات لتصديرها.',
   appDocsFileTooLarge: 'الملف أكبر من حد الفتح هنا ({limit} م.ب).',
   appDocsFileTooComplex:

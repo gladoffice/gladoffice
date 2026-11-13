@@ -105,6 +105,7 @@ export default {
   promptKindSocial: 'Příspěvek na sociální sítě',
   promptKindPicture: 'Obrázek',
   promptKindCard: 'Přání',
+  promptKindVideo: 'Video',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'Stáhnout DESIGN.md',
   promptExamples: 'Zahrnout odkazy na příklady, které si AI může prostudovat',

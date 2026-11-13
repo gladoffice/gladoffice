@@ -126,25 +126,10 @@
   ],
   "faq": [
     {
-      "q": "Do I need Jupyter or Python to convert a notebook to HTML?",
-      "a": "No. The Notebook app reads the `.ipynb` file in your browser and writes the page from the outputs already saved in it.",
-      "src": [
-        "docs/spec/viewers.md › Notebook",
-        "packages/viewer-notebook/src/render.ts notebookPage"
-      ]
-    },
-    {
       "q": "Will the HTML show the outputs if the notebook was never run?",
       "a": "No. The converter does not run code, so a cell without saved outputs has none in the page. Run the notebook and save it in Jupyter first if you need the results.",
       "src": [
         "docs/spec/viewers.md › Notebook \"Read only\""
-      ]
-    },
-    {
-      "q": "Are the charts kept?",
-      "a": "Yes. PNG, JPEG, GIF and SVG outputs are stored inside the page. Interactive charts that need JavaScript show only their text form.",
-      "src": [
-        "packages/viewer-notebook/src/render.ts dataHtml"
       ]
     },
     {
@@ -153,12 +138,6 @@
       "src": [
         "packages/viewer-notebook/src/render.ts cellHtml"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

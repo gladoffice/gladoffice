@@ -122,18 +122,10 @@
   "faq": [
     {
       "q": "How large will the WAV file be?",
-      "a": "About 10.6 MB a minute at 16 bits and about 16 MB a minute at 24 bits, because WAV is uncompressed stereo at 44,100 Hz. An MP3 of the same song is far smaller; see [MIDI to MP3](convert/mid-to-mp3).",
+      "a": "About 10.6 MB a minute at 16 bits and about 16 MB a minute at 24 bits, because WAV is uncompressed stereo at 44,100 Hz.",
       "src": [
         "general: PCM size = sample rate × channels × bytes per sample",
         "packages/music-core/src/synth/render.ts SAMPLE_RATE"
-      ]
-    },
-    {
-      "q": "Can I get a WAV at 48,000 Hz?",
-      "a": "No. The synthesizer renders at 44,100 Hz, and the WAV is written at that rate.",
-      "src": [
-        "packages/music-core/src/synth/render.ts SAMPLE_RATE",
-        "apps/music/src/mount.svelte.ts exportAs"
       ]
     },
     {
@@ -150,12 +142,6 @@
       "src": [
         "docs/spec/music.md › Synthesizer"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

@@ -106,6 +106,7 @@ export default {
   promptKindSocial: 'Postingan media sosial',
   promptKindPicture: 'Gambar',
   promptKindCard: 'Kartu',
+  promptKindVideo: 'Video',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'Unduh DESIGN.md',
   promptExamples: 'Sertakan tautan contoh untuk dipelajari AI',

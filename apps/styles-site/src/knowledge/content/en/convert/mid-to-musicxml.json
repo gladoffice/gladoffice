@@ -125,30 +125,6 @@
   ],
   "faq": [
     {
-      "q": "Why are all the accidentals sharps?",
-      "a": "MIDI has no note spelling, only key numbers, and the MusicXML export writes black keys as sharps. In the app, notes are spelled from the key: set the right key in **Song settings** to see them so on screen and in the PDF score.",
-      "src": [
-        "packages/music-core/src/interchange/musicxml-export.ts pitchXml",
-        "packages/music-core/src/theory.ts spell"
-      ]
-    },
-    {
-      "q": "Can I open the result in MuseScore?",
-      "a": "Yes. MuseScore, Finale, Sibelius and Dorico all import MusicXML. The app writes MusicXML 4.0.",
-      "src": [
-        "general: MusicXML support in notation programs",
-        "docs/spec/music.md › MusicXML"
-      ]
-    },
-    {
-      "q": "Will the score have the right key signature?",
-      "a": "Only if the MIDI file has a key signature event. Many files have none, and then the score is in C major. Change the key in **Song settings** before you export.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "docs/spec/music.md › Song settings: key, time, pickup and tempo"
-      ]
-    },
-    {
       "q": "Why does my left-hand part show several voices?",
       "a": "Notes that overlap without starting and ending together cannot share a stem, so they go into separate voices. Legato playing often makes such overlaps.",
       "src": [
@@ -162,9 +138,6 @@
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › MusicXML"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

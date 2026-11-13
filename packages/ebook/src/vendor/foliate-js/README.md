@@ -10,8 +10,9 @@ and CBZ, and the paginated or scrolled view with its overlays.
 - Files copied: `LICENSE`, `view.js`, `epub.js`, `epubcfi.js`, `mobi.js`, `fb2.js`,
   `comic-book.js`, `paginator.js`, `fixed-layout.js`, `overlayer.js`, `progress.js`,
   `text-walker.js`, and from its `vendor/` folder `zip.js` (a build of @zip.js/zip.js
-  2.8.22, BSD-3-Clause, `vendor/LICENSE-zipjs`) and `fflate.js` (a build of fflate 0.8.2,
-  MIT, `vendor/LICENSE-fflate`). The two licence files are the packages' own, from npm.
+  2.8.22, BSD-3-Clause, `vendor/LICENSE-zipjs`; the licence file is the package's own,
+  from npm). Its `fflate.js` was dropped on 2026-11-13: `view.js` now inflates with our
+  own capped zlib over the repository's fflate (below).
 - Left out: the PDF reader (`pdf.js` and PDF.js), search, read aloud, dictionaries, OPDS,
   footnotes, quote images, the demo reader and its UI.
 
@@ -22,5 +23,8 @@ Modifications (GladOffice, 2026-11-11):
 - `paginator.js`, `fixed-layout.js`: the book's frames are sandboxed without
   `allow-scripts`, so a book's scripts never run (docs/spec/viewers.md, Untrusted
   content). Upstream adds `allow-scripts` only for a WebKit event bug (WebKit bug 218086).
+- `view.js` (2026-11-13): a MOBI's font records inflate with our capped zlib
+  (`src/unzlib.ts`, at most 32 MB) instead of fflate's `unzlibSync`, which grows without
+  end (security review).
 - `comic-book.js` (2026-11-12): a comic's pages are told by their extension in any case
   (`PAGE01.JPG`, `.Png`); upstream compares lower-case extensions only.

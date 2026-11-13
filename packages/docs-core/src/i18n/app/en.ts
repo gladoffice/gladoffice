@@ -534,7 +534,7 @@ export const en = {
   appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
   appDocsConversionFailed: 'The document could not be converted. Details: {details}',
   appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
-  appCopyErrorDetails: 'Copy error details',
+  appCopyErrorDetails: 'Report on GitHub',
   appExportNoPages: 'The page preview has no pages to export.',
   appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
   appDocsFileTooComplex:

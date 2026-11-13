@@ -543,6 +543,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'يحتوي التآلف على هذه النغمة بالفعل.',
   loopBand: 'تكرار: الموازير من {from} إلى {to}',
-  copyErrorDetails: 'نسخ تفاصيل الخطأ',
+  copyErrorDetails: 'الإبلاغ على GitHub',
   partTooLarge: 'أحد أجزائه أكبر من {limit} م.ب',
 } satisfies MusicStrings

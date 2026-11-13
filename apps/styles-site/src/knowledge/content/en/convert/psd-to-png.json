@@ -118,46 +118,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I convert PSD to PNG without Photoshop?",
-      "a": "Yes. The Image app reads the PSD itself, in your browser, and saves the visible image as PNG.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats (PSD)",
-        "packages/picture-editor/src/formats/psd.ts decodePsd"
-      ]
-    },
-    {
-      "q": "Why does the PNG look different from Photoshop?",
-      "a": "Layer effects such as drop shadows and strokes are not kept, and a layer that depends on one looks plainer. Blend modes, masks and adjustment layers are applied.",
-      "src": [
-        "packages/picture-editor/src/formats/psd.ts (effects are not kept)",
-        "packages/picture-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"
-      ]
-    },
-    {
-      "q": "Can I export a single layer?",
-      "a": "Yes, by hiding all the other layers before you save. Only visible layers go into the PNG.",
-      "src": [
-        "packages/picture-editor/src/pixels.ts flatten (visible layers only)"
-      ]
-    },
-    {
-      "q": "Can I edit the PSD and save it as PSD again?",
-      "a": "Yes. Choose **Photoshop Image with Layers (.psd)** under **Save as type**. Layer names, visibility, opacity, blend modes, masks and groups are written back.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_psd",
-        "packages/picture-editor/src/formats/psd.ts encodePsd",
-        "e2e/web/picture-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
-    }
-  ],
   "related": [
     "convert/psd-to-jpg",
     "convert/png-to-psd",

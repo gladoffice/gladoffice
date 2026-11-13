@@ -25,6 +25,13 @@ interface ReadmeInput {
   assets: string[]
 }
 
+/**
+ * Text from the document, written into Markdown: its markup characters as entities, so a
+ * name or text holding HTML stays text where the README is shown as Markdown (a code host
+ * passes HTML in Markdown through)
+ */
+const md = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
 function texts(els: CanvasElement[], out: string[] = []): string[] {
   for (const el of els) {
     if (el.type === 'text' && el.text.trim()) out.push(el.text.replace(/\s+/g, ' ').trim())
@@ -53,7 +60,7 @@ export function buildReadme({
 }: ReadmeInput): string {
   const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
   const lines: string[] = []
-  lines.push(`# ${doc.name}`, '')
+  lines.push(`# ${md(doc.name)}`, '')
   lines.push(
     `Exported from GladOffice as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`,
     '',
@@ -69,7 +76,7 @@ export function buildReadme({
     if (kind === 'app') lines.push('| `index.html` | overview of every screen |')
     for (const [i, p] of doc.pages.entries())
       lines.push(
-        `| \`${pageFiles[i]}\` | ${kind === 'app' ? 'screen' : 'page'} ${i + 1}${p.name ? ` · ${p.name}` : ''} |`,
+        `| \`${pageFiles[i]}\` | ${kind === 'app' ? 'screen' : 'page'} ${i + 1}${p.name ? ` · ${md(p.name)}` : ''} |`,
       )
   }
   lines.push('| `tokens.css` | colors and fonts as CSS custom properties |')
@@ -85,12 +92,12 @@ export function buildReadme({
       if (el.link && 'page' in el.link) {
         const f = fileOf.get(el.link.page)
         if (f) links.add(kind === 'deck' ? `slide ${pageFiles.indexOf(f) + 1}` : `\`${f}\``)
-      } else if (el.link && 'url' in el.link) links.add(el.link.url)
+      } else if (el.link && 'url' in el.link) links.add(md(el.link.url))
       for (const a of effectsOf(el))
         animated.push(`${a.effect}${a.trigger === 'click' ? ' (on click)' : ''}`)
     })
     const words = texts(p.elements)
-    lines.push(`### Page ${i + 1}${p.name ? ` · ${p.name}` : ''}`, '')
+    lines.push(`### Page ${i + 1}${p.name ? ` · ${md(p.name)}` : ''}`, '')
     lines.push(`- Size: ${doc.width} × ${pageHeight(doc, p)} px`)
     if (kind !== 'deck') lines.push(`- File: \`${pageFiles[i]}\``)
     if (links.size) lines.push(`- Links to: ${[...links].join(', ')}`)
@@ -106,7 +113,7 @@ export function buildReadme({
       lines.push(
         `- Text: ${words
           .slice(0, 6)
-          .map((w) => `“${w.slice(0, 80)}”`)
+          .map((w) => `“${md(w.slice(0, 80))}”`)
           .join(' · ')}${words.length > 6 ? ' …' : ''}`,
       )
     lines.push('')
@@ -118,7 +125,7 @@ export function buildReadme({
   const missing = new Set(missingFonts)
   for (const [i, f] of fonts.entries())
     lines.push(
-      `- ${f.family} — weights ${f.weights.join(', ')} — \`var(--font-${i + 1})\`${missing.has(f.family) ? ' — not in this export: install it, or another font shows' : ''}`,
+      `- ${md(f.family)} — weights ${f.weights.join(', ')} — \`var(--font-${i + 1})\`${missing.has(f.family) ? ' — not in this export: install it, or another font shows' : ''}`,
     )
   lines.push('')
 

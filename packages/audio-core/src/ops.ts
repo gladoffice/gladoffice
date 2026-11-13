@@ -86,7 +86,7 @@ const OPS = {
   },
   delete: {
     group: 'edit',
-    note: 'Remove the range; what follows moves up.',
+    note: "Remove the range; what follows moves up. Find the part (a tone, the clicks between two others) in audio_read's sections.",
     fields: RANGE,
     example: '{"op":"delete","from":0,"to":1.25}',
   },
@@ -108,12 +108,12 @@ const OPS = {
   },
   silence: {
     group: 'edit',
-    note: 'Make the range silent; the length stays.',
+    note: "Make the range silent; the length stays. audio_read's sections show where each part is; clicks: true marks a burst of clicks.",
     fields: RANGE,
   },
   gain: {
     group: 'level',
-    note: 'Raise or lower the range by `db`.',
+    note: "Raise or lower the range by `db`. To even out parts, take each part's from, to and rmsDb from audio_read's sections and gain each by the difference.",
     fields: { ...RANGE, db: num('dB', -24, 24) },
     required: ['db'],
   },
@@ -132,12 +132,12 @@ const OPS = {
   fadeOut: { group: 'level', note: 'Fade the range out to silence.', fields: RANGE },
   loudnessMatch: {
     group: 'level',
-    note: 'One gain so the integrated loudness of the range reaches `lufs` (default -16, the usual podcast level; music -14).',
+    note: "One gain so the integrated loudness of the range reaches `lufs` (default -16, the usual podcast level; music -14). For one part only, take its range from audio_read's sections.",
     fields: { ...RANGE, lufs: num('LUFS', -36, -6) },
   },
   noiseReduction: {
     group: 'repair',
-    note: 'Lower the noise of the range by `reductionDb` (default 24), learned from a stretch of only noise on the same track (profileFrom to profileTo, seconds).',
+    note: 'Lower the noise of the range by `reductionDb` (default 24), learned from a stretch of only noise on the same track (profileFrom to profileTo, seconds). It does not remove clicks: a section with clicks: true in audio_read is cut with delete (or made silent).',
     fields: {
       ...RANGE,
       reductionDb: num('dB', 6, 48),

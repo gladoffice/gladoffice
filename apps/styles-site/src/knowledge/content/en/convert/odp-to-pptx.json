@@ -85,41 +85,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I need LibreOffice or PowerPoint?",
-      "a": "No. Both reading the ODP and writing the PPTX happen in your browser.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/editors.md › Presentation › Saving"
-      ]
-    },
-    {
-      "q": "Can I convert a PPTX to ODP too?",
-      "a": "Yes, when the converter can write ODP here. See [PPTX to ODP](convert/pptx-to-odp).",
-      "src": [
-        "docs/spec/editors.md › Presentation › Save as type"
-      ]
-    },
-    {
-      "q": "Will the deck look the same in PowerPoint?",
-      "a": "Mostly, but compare the two before you send it. Layout features that only Impress has may be changed by the conversion.",
-      "src": [
-        "docs/spec/architecture.md › The converter (no warnings)",
-        "general: OpenDocument and Office Open XML differences"
-      ]
-    },
-    {
-      "q": "Can I make a PDF instead?",
-      "a": "Yes. Choose File › Export design › PDF. See [ODP to PDF](convert/odp-to-pdf).",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/pptx-to-odp",
     "convert/odp-to-pdf",

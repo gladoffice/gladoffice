@@ -118,15 +118,6 @@
   },
   "faq": [
     {
-      "q": "How do I check the size of an STL before printing?",
-      "a": "Open it in the 3D Model app. The size line under the model shows the width, height and depth in the file's own numbers, which slicers usually read as millimetres.",
-      "src": [
-        "packages/viewer-model/src/stats.ts modelStats",
-        "packages/viewer-model/src/locales/en.ts size",
-        "general: STL has no units; slicers assume millimetres"
-      ]
-    },
-    {
       "q": "Does the app repair a broken STL?",
       "a": "No. It shows and converts the mesh as it is. It does not close holes or fix flipped triangles.",
       "src": [
@@ -136,24 +127,11 @@
     },
     {
       "q": "Why is my STL huge when I open it as GLB elsewhere?",
-      "a": "STL numbers are usually millimetres, and glTF reads numbers as metres. The app does not rescale, so a 100 mm part becomes 100 m. Scale it by 0.001 in the other program. See [STL to GLB](convert/stl-to-glb).",
+      "a": "STL numbers are usually millimetres, and glTF reads numbers as metres. The app does not rescale, so a 100 mm part becomes 100 m. Scale it by 0.001 in the other program.",
       "src": [
         "packages/viewer-model/src/save.ts saveModel (no scaling)",
         "general: glTF 2.0 specification, units in metres"
       ]
-    },
-    {
-      "q": "Can I see the triangles of an STL?",
-      "a": "Yes. Press **Wireframe** in the File row to show the edges of every triangle. The triangle count is under the model.",
-      "src": [
-        "packages/viewer-model/src/locales/en.ts wireframe, triangles"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

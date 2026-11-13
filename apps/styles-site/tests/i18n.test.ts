@@ -24,6 +24,17 @@ it('every site language names the Picture prompt choice', async () => {
   }
 })
 
+it('every site language names the Video prompt choice', async () => {
+  expect(en.promptKindVideo).toBe('Video')
+  for (const lang of LANGS) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect(dictionary.promptKindVideo?.trim(), lang).toBeTruthy()
+    // a translation, not an English copy (a few languages write the loanword "Video" too)
+    if (lang === 'zh') expect(dictionary.promptKindVideo).toBe('视频')
+    if (lang === 'zh-TW') expect(dictionary.promptKindVideo).toBe('影片')
+  }
+})
+
 it('the site supports all 21 interface languages in menu order', () => {
   expect(SITE_LANGS).toEqual(LANGS)
 })

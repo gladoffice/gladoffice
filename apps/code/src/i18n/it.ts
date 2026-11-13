@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'In questa anteprima non vengono caricati contenuti da altri siti.',
   editorLabel: 'Testo di {name}',
   notText: '“{name}” non è un file di testo, quindi non può essere modificato qui.',
-  copyErrorDetails: 'Copia dettagli dell’errore',
+  copyErrorDetails: 'Segnala su GitHub',
   previewTooLarge: 'Il file è troppo grande per l’anteprima (limite: {limit} MB).',
   previewTooComplex:
     'Il file è troppo complesso per l’anteprima: troppi livelli di annidamento o lettura troppo lenta.',

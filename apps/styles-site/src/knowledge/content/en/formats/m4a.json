@@ -147,22 +147,6 @@
   },
   "faq": [
     {
-      "q": "What is the difference between M4A and MP4?",
-      "a": "They use the same container. An M4A holds only sound; an MP4 usually holds video too. To take the sound out of an MP4, see [MP4 to MP3](convert/mp4-to-mp3).",
-      "src": [
-        "general: ISO/IEC 14496-14",
-        "apps/web/src/file-kind.ts editorChoices video"
-      ]
-    },
-    {
-      "q": "Why can I not save as M4A in Firefox?",
-      "a": "Firefox has no AAC encoder that a web page can use, so the Audio app leaves M4A out of the Save As list there. MP3, WAV and FLAC work in every browser.",
-      "src": [
-        "docs/spec/music.md › M4A (AAC)",
-        "apps/audio/src/formats.ts availableFormats"
-      ]
-    },
-    {
       "q": "What happens to an Apple Lossless M4A when I save it?",
       "a": "Where your browser opens it and encodes AAC, Save writes it back as AAC, which is lossy; where it cannot encode AAC, Save makes a WAV of the same name. Choose File › Save As and FLAC or WAV to keep it lossless.",
       "src": [
@@ -178,9 +162,6 @@
         "apps/audio/src/encode/mp4-mux.ts",
         "apps/audio/src/mount.svelte.ts save returns original"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

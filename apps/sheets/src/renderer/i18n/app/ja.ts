@@ -1296,7 +1296,7 @@ export const ja = {
   appIconColorDarkRed: '濃い赤',
   appDefaultSheet: 'シート{n}',
   appSheetTabs: 'シート見出し',
-  appCopyErrorDetails: 'エラーの詳細をコピー',
+  appCopyErrorDetails: 'GitHubで報告',
   appRemotePictureNotLoaded: 'リモート画像未読み込み',
   appEditPictureInTab: '画像を新しいタブで編集',
   appOpenInNewTab: '新しいタブで開く',

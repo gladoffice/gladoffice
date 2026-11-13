@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
+import { inflateRawSync } from 'node:zlib'
 import { CliError, EXIT } from './result'
 
 interface ZipDirectoryEntry {
   name: string
   compressed: number
   uncompressed: number
+  /** the compression method (8: deflate) and where the local header is */
+  method: number
+  local: number
 }
 
 interface PackageLimits {
@@ -133,6 +137,8 @@ export function readZipDirectory(path: string, maxEntries = Infinity): ZipDirect
       if (cd.readUInt32LE(p) !== CENTRAL_SIG) break
       let compressed = cd.readUInt32LE(p + 20)
       let uncompressed = cd.readUInt32LE(p + 24)
+      const method = cd.readUInt16LE(p + 10)
+      let local = cd.readUInt32LE(p + 42)
       const nameLen = cd.readUInt16LE(p + 28)
       const extraLen = cd.readUInt16LE(p + 30)
       const commentLen = cd.readUInt16LE(p + 32)
@@ -148,11 +154,15 @@ export function readZipDirectory(path: string, maxEntries = Infinity): ZipDirect
             uncompressed = u64(cd, r)
             r += 8
           }
-          if (compressed === 0xffffffff && r + 8 <= extraEnd) compressed = u64(cd, r)
+          if (compressed === 0xffffffff && r + 8 <= extraEnd) {
+            compressed = u64(cd, r)
+            r += 8
+          }
+          if (local === 0xffffffff && r + 8 <= extraEnd) local = u64(cd, r)
         }
         q += 4 + len
       }
-      if (!name.endsWith('/')) entries.push({ name, compressed, uncompressed })
+      if (!name.endsWith('/')) entries.push({ name, compressed, uncompressed, method, local })
       p += 46 + nameLen + extraLen + commentLen
     }
     return { count, entries }
@@ -247,5 +257,42 @@ export function assertPackageWithinLimits(path: string, ext: string): void {
       { compressed: totalCompressed, bytes: total, limit: MAX_COMPRESSION_RATIO },
       'this looks like a decompression bomb; open the file in Office to verify it before retrying',
     )
+  }
+  assertPartsInflateAsDeclared(path, entries)
+}
+
+/**
+ * The declared sizes are only what the archive says: inflate every deflated part, stopping
+ * one byte past its declared size, so a lying header (64 MB stated as 1 KB) is refused as
+ * zip-gate refuses it in the app (security review 2026-11-13). Stored parts take their
+ * size from the file itself.
+ */
+function assertPartsInflateAsDeclared(path: string, entries: ZipDirectoryEntry[]): void {
+  const fd = openSync(path, 'r')
+  try {
+    for (const e of entries) {
+      if (e.method !== 8) continue
+      const head = readAt(fd, e.local, 30)
+      if (head.length < 30 || head.readUInt32LE(0) !== 0x04034b50) continue
+      const start = e.local + 30 + head.readUInt16LE(26) + head.readUInt16LE(28)
+      let size: number
+      try {
+        size = inflateRawSync(readAt(fd, start, e.compressed), {
+          maxOutputLength: e.uncompressed + 1,
+        }).length
+      } catch (error) {
+        // a broken stream is the engine's to report; only a stream past its size is ours
+        if ((error as NodeJS.ErrnoException).code !== 'ERR_BUFFER_TOO_LARGE') continue
+        size = e.uncompressed + 1
+      }
+      if (size > e.uncompressed)
+        throw refuse(
+          `${path}: part ${e.name} inflates past the ${e.uncompressed} bytes it declares`,
+          { entry: e.name, declared: e.uncompressed },
+          'this looks like a decompression bomb with a forged size; open the file in Office to verify it before retrying',
+        )
+    }
+  } finally {
+    closeSync(fd)
   }
 }

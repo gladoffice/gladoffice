@@ -1283,7 +1283,7 @@ export const pl = {
   appIconColorDarkRed: 'Ciemnoczerwony',
   appDefaultSheet: 'Arkusz{n}',
   appSheetTabs: 'Karty arkuszy',
-  appCopyErrorDetails: 'Kopiuj szczegóły błędu',
+  appCopyErrorDetails: 'Zgłoś na GitHub',
   appRemotePictureNotLoaded: 'Obraz zdalny niezaładowany',
   appEditPictureInTab: 'Edytuj obraz w nowej karcie',
   appOpenInNewTab: 'Otwórz w nowej karcie',

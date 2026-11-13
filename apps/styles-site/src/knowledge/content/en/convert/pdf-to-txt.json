@@ -99,46 +99,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why is my text file empty?",
-      "a": "The PDF is most likely a scan, so its pages are images with no text. Choose Convert › Recognize text first, then convert again.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
-        "apps/pdf/src/locales/en.json ocrBar.text, ribbon.convert.ocr"
-      ]
-    },
-    {
-      "q": "Can I copy the text of one page?",
-      "a": "Yes. Choose Convert › Extract text, pick Current page or a Range, press Extract and then Copy.",
-      "src": [
-        "apps/pdf/src/app/components/dialogs/ExtractTextDialog.svelte",
-        "apps/pdf/src/locales/en.json dialogs.scope.current, dialogs.extractText.copy"
-      ]
-    },
-    {
-      "q": "Which languages can Recognize text read?",
-      "a": "English is included, and the other interface languages download from GladOffice's own site the first time you use them.",
-      "src": [
-        "docs/spec/editors.md › PDF OCR",
-        "apps/pdf/src/locales/en.json dialogs.ocr.downloadHint"
-      ]
-    },
-    {
-      "q": "I want to keep the formatting. What should I use?",
-      "a": "Convert to Word instead. It keeps paragraphs, tables, lists and images; see [PDF to Word](convert/pdf-to-docx).",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.convert.toWord",
-        "packages/pdf2docx/src/index.ts"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
-    }
-  ],
   "related": [
     "convert/pdf-to-docx",
     "convert/pdf-to-xlsx",
@@ -146,5 +106,15 @@
     "formats/txt",
     "formats/pdf",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "Which languages can Recognize text read?",
+      "a": "English is included, and the other interface languages download from GladOffice's own site the first time you use them.",
+      "src": [
+        "docs/spec/editors.md › PDF OCR",
+        "apps/pdf/src/locales/en.json dialogs.ocr.downloadHint"
+      ]
+    }
   ]
 }

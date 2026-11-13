@@ -13,6 +13,7 @@ import {
   type PromptFont,
   type PromptFontRole,
   type PromptLayout,
+  type PromptMotion,
   type StylePromptData,
 } from '../../src/prompt/style-prompt'
 import { faceKey } from '../../../fonts/src/face-rule'
@@ -57,6 +58,49 @@ const poles = () =>
         'data/temperament.json',
       ).axes,
   )
+
+const personalities = () =>
+  once(
+    'personalities',
+    () =>
+      new Map(
+        readJson<{ personalities: { id: string; energy: number }[] }>(
+          'data/motion.json',
+        ).personalities.map((p) => [p.id, p.energy]),
+      ),
+  )
+/** the motion options whose id does not start with their personality */
+const PERSONALITY: Record<string, PromptMotion['personality']> = {
+  editorial: 'smooth',
+  cinematic: 'calm',
+}
+type MotionValues = Omit<PromptMotion, 'personality' | 'energy' | 'emphasis' | 'transition'> & {
+  emphasis: PromptMotion['emphasis'] | null
+  transition: PromptMotion['transition'] | null
+}
+
+/**
+ * A style's motion for a video (8.1, Video): its default motion option, or the first of its
+ * alternatives that moves when the default is `none`.
+ */
+export function promptMotion(ids: readonly string[]): PromptMotion {
+  const id = ids.find((m) => m !== 'none')
+  if (!id) throw new Error('no motion option that moves')
+  const v = options('motion').get(id)!.values as MotionValues
+  const personality =
+    PERSONALITY[id] ??
+    (['calm', 'smooth', 'spring', 'stop-motion', 'showcase'] as const).find((p) => id.startsWith(p))
+  if (!personality || !v.transition) throw new Error(`motion option ${id} has no personality`)
+  return {
+    personality,
+    energy: personalities().get(personality)!,
+    entrance: v.entrance,
+    duration: v.duration,
+    stagger: v.stagger,
+    ...(v.emphasis ? { emphasis: v.emphasis } : {}),
+    transition: v.transition,
+  }
+}
 
 /** The layout archetype (ai/prompts/<lang>/layout) each layout option leans to. */
 const ARCHETYPE: Record<string, string> = {
@@ -317,5 +361,6 @@ export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptDat
     },
     layouts,
     design: designFacts(d, fonts, density, nameOf),
+    motion: promptMotion(d.motion),
   }
 }

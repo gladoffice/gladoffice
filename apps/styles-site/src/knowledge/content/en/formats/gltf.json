@@ -133,6 +133,13 @@
       "packages/viewer-model/src/load.ts loadGltf"
     ]
   },
+  "related": [
+    "formats/glb",
+    "formats/obj",
+    "formats/stl",
+    "convert/glb-to-obj",
+    "apps/model"
+  ],
   "faq": [
     {
       "q": "Why does my .gltf file not open?",
@@ -141,43 +148,6 @@
         "packages/viewer-model/src/load.ts loadGltf outside",
         "packages/viewer-model/src/locales/en.ts errorOutside"
       ]
-    },
-    {
-      "q": "Can I convert glTF to GLB?",
-      "a": "Yes, for a self-contained `.gltf`: open it and choose File › Save As, then pick **glTF Binary 3D Model**. A `.gltf` that needs a `.bin` file cannot be converted in GladOffice today.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_glb",
-        "packages/viewer-model/src/save.ts GLTFExporter",
-        "packages/viewer-model/src/load.ts loadGltf outside"
-      ]
-    },
-    {
-      "q": "Why are some textures missing?",
-      "a": "They are images outside the `.gltf` file. The app does not load them, shows the model without them, and lists their names under the model.",
-      "src": [
-        "packages/viewer-model/src/load.ts setURLModifier",
-        "packages/viewer-model/src/locales/en.ts missing"
-      ]
-    },
-    {
-      "q": "Is glTF the same as GLB?",
-      "a": "The model is the same; the packaging differs. `.gltf` is readable JSON with data inside or beside it, `.glb` is one binary file. See [GLB](formats/glb).",
-      "src": [
-        "general: glTF 2.0 specification, Khronos Group"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
-  ],
-  "related": [
-    "formats/glb",
-    "formats/obj",
-    "formats/stl",
-    "convert/glb-to-obj",
-    "apps/model"
   ]
 }

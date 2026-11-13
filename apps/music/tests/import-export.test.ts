@@ -272,7 +272,7 @@ it('music import cancellation and failure preserve the current score', async () 
   expect((await app.handle.save()).bytes).toEqual(before.bytes)
 })
 
-it('a failed import shows its error in the status line with Copy error details', async () => {
+it('a failed import shows its error in the status line with Report on GitHub', async () => {
   const handler = vi.fn()
   setEditorErrorHandler(handler)
   try {
@@ -288,7 +288,7 @@ it('a failed import shows its error in the status line with Copy error details',
     const copy = await vi.waitFor(() => {
       const button = [
         ...app.host.querySelectorAll<HTMLButtonElement>('.music-message button'),
-      ].find((candidate) => candidate.textContent === 'Copy error details')
+      ].find((candidate) => candidate.textContent === 'Report on GitHub')
       expect(button).toBeDefined()
       return button!
     })

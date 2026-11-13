@@ -114,20 +114,6 @@
   ],
   "faq": [
     {
-      "q": "Does converting MP3 to WAV improve the quality?",
-      "a": "No. The WAV holds the MP3's sound without further loss, but the detail the MP3 left out is gone.",
-      "src": [
-        "general: lossy compression is not reversible"
-      ]
-    },
-    {
-      "q": "Why is the WAV so much bigger?",
-      "a": "A WAV stores every sample uncompressed. A minute of stereo sound at 44.1 kHz and 16 bits is about 10 MB, against about 1.4 MB for a 192 kbit/s MP3.",
-      "src": [
-        "general: PCM data rate"
-      ]
-    },
-    {
       "q": "Can I make a WAV for an audio CD?",
       "a": "Yes. Audio CDs use 16-bit stereo at 44.1 kHz. Most MP3 files from music are at 44.1 kHz, and the Audio app keeps that rate, so pick **WAV Audio, 16-bit**.",
       "src": [
@@ -143,9 +129,6 @@
         "apps/audio/src/decode.ts decodeAudio",
         "apps/audio/src/locales/en.ts cannotDecode"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

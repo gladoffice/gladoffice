@@ -97,21 +97,14 @@
       ]
     }
   ],
+  "related": [
+    "convert/xlsx-to-ods",
+    "convert/ods-to-csv",
+    "convert/xls-to-xlsx",
+    "formats/ods",
+    "formats/xlsx"
+  ],
   "faq": [
-    {
-      "q": "Do I need LibreOffice installed to convert ODS?",
-      "a": "No. GladOffice runs its own copy of the LibreOffice converter in your browser. Nothing is installed on your computer.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
-    },
-    {
-      "q": "Can Excel not open ODS directly?",
-      "a": "Current Excel versions can, but some formatting may change. Converting to `.xlsx` first lets you check the result.",
-      "src": [
-        "general: OpenDocument support in Excel, Microsoft documentation"
-      ]
-    },
     {
       "q": "Will my formulas still calculate in Excel?",
       "a": "The converter writes the formulas into the `.xlsx`, and the Spreadsheet app recalculates them. Formulas that use functions only LibreOffice has may show an error in Excel.",
@@ -119,24 +112,6 @@
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
         "general: LibreOffice Calc functions without an Excel equivalent"
       ]
-    },
-    {
-      "q": "Can I go back from XLSX to ODS?",
-      "a": "Yes. Choose File › Save As… and pick OpenDocument Spreadsheet (.ods). See [XLSX to ODS](convert/xlsx-to-ods).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_ods",
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
-      ]
-    },
-    {
-      "shared": "offline"
     }
-  ],
-  "related": [
-    "convert/xlsx-to-ods",
-    "convert/ods-to-csv",
-    "convert/xls-to-xlsx",
-    "formats/ods",
-    "formats/xlsx"
   ]
 }

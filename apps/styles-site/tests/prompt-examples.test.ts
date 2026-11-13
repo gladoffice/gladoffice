@@ -20,6 +20,7 @@ const cards = [
   card('presentation-b', 'presentation', 3),
   card('poster-a', 'poster', 4),
   card('invitation-a', 'invitation', 5),
+  card('video-a', 'video', 6),
 ]
 const templates = new Map(cards.map((c) => [c.id, c]))
 const style = {
@@ -46,6 +47,7 @@ it("lists a style's live web page, pictures and previews, the chosen kind's firs
   ])
   expect(ex.deck.some((e) => e.kind === 'page')).toBe(true)
   expect(ex.card[0]!.url).toBe(urls.preview('invitation-a'))
+  expect(ex.video[0]!.url).toBe(urls.preview('video-a'))
   expect(ex.picture).toEqual([])
   expect(ex.any.slice(0, 3).map((e) => e.kind)).toEqual(['picture', 'picture', 'page'])
   // a mix: one of each category before a second of any

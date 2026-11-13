@@ -205,14 +205,15 @@ export const en = {
   editorLoadFailed:
     'The editor could not load. Check your connection and try again. An editor must be loaded once online before it can open offline.',
   couldNotOpenTitle: 'Could not open {name}',
+  browserCannotOpenTitle: 'This browser can’t open {name}',
   tryAgain: 'Try again',
-  copyErrorDetails: 'Copy error details',
+  copyErrorDetails: 'Report on GitHub',
   errorReportWhere: 'Send the copied details to',
   githubIssues: 'GitHub Issues',
   errorDetailsCopied:
-    'Error details copied. Paste them into a new GitHub issue or an email to {email}.',
+    'A GitHub issue with the error details opened in a new tab: say what you did, then submit it. The details are also copied, for an email to {email}.',
   errorDetailsCopyFailed:
-    'The error details could not be copied. Report the problem on GitHub Issues or to {email}.',
+    'A GitHub issue with the error details opened in a new tab: say what you did, then submit it. The details could not be copied for an email to {email}.',
   openIssues: 'Open GitHub Issues',
   crashTitle: 'This part of GladOffice stopped working',
   crashBody: 'Your open files are not affected. Try again, or reload if it happens again.',
@@ -223,6 +224,8 @@ export const en = {
   recoveryFailed: 'Local recovery for “{name}” failed: {error}. Save a copy to keep your work.',
   downloadStartedFor:
     'Download started for “{name}”. Check your browser’s downloads to keep the file.',
+  pickerFailedDownload:
+    'The browser’s save dialog did not open, so “{name}” is being downloaded instead. Check your browser’s downloads.',
   savedName: 'Saved “{name}”.',
   downloadedButNoRecovery:
     'The download started, but the browser recovery copy could not be updated: {error}',

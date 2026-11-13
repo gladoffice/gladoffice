@@ -5,6 +5,8 @@
     BUG_REPORT_ISSUES,
     copyText,
     formatErrorReport,
+    issueUrl,
+    type ErrorReport,
   } from '@gladoffice/platform/error-report';
   import { lang, t, watch } from '@/web-svelte/reactive';
   import { uiStore } from '@/app/stores/uiStore';
@@ -13,22 +15,23 @@
   const ui = watch(uiStore);
   const error = $derived(ui.current.errorDialog);
   const clear = () => uiStore.getState().clearError();
-  // docs/spec/quality.md, Bug reports: the report goes to the clipboard only
+  // docs/spec/quality.md, Bug reports: Report on GitHub opens a prefilled issue page, in
+  // the click before anything awaits, and copies the same report for an email
   let copied = $state<boolean>();
   $effect(() => {
     if (!error) copied = undefined;
   });
-  async function copy() {
+  async function report() {
     if (!error) return;
-    copied = await copyText(
-      formatErrorReport({
-        version: import.meta.env.GLADOFFICE_VERSION ?? '',
-        userAgent: navigator.userAgent,
-        language: lang(),
-        editor: 'pdf',
-        message: `${error.title}: ${error.message}`,
-      }),
-    );
+    const details: ErrorReport = {
+      version: import.meta.env.GLADOFFICE_VERSION ?? '',
+      userAgent: navigator.userAgent,
+      language: lang(),
+      editor: 'pdf',
+      message: `${error.title}: ${error.message}`,
+    };
+    window.open(issueUrl(details), '_blank', 'noopener,noreferrer');
+    copied = await copyText(formatErrorReport(details));
   }
 </script>
 
@@ -49,7 +52,7 @@
       </p>
     {/if}
     <div class="mt-4 flex flex-wrap justify-end gap-2">
-      <Button onclick={() => void copy()} testId="error-dialog-copy"
+      <Button onclick={() => void report()} testId="error-dialog-copy"
         >{t('dialogs.error.copyDetails')}</Button
       >
       <Button variant="primary" onclick={clear}>{t('common.ok')}</Button>

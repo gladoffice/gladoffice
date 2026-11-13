@@ -7,7 +7,7 @@
 import { bounds } from '../selection'
 import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
-import type { Layer, Pixels } from '../pixels'
+import { fitInto, type Layer, type Pixels } from '../pixels'
 
 export const READ_SECTIONS = ['layers', 'selection', 'history', 'pixels'] as const
 export type ReadSection = (typeof READ_SECTIONS)[number]
@@ -90,8 +90,56 @@ function colours(p: Pixels, mask: Uint8Array | null): string {
     .slice(0, 6)
     .filter(([, n]) => n / seen >= 0.01)
     .map(([key, n]) => `${hex(key)} ${pct(n / seen)}`)
-  const alpha = clear || partial ? `; transparent ${pct(clear / seen)}, semi-transparent ${pct(partial / seen)}` : '; opaque'
-  return `${top.join(', ') || 'many colours'}${alpha}`
+  return `${top.join(', ') || 'many colours'}; ${alphaText(clear, partial, seen)}`
+}
+
+const alphaText = (clear: number, partial: number, seen: number) =>
+  clear || partial ? `transparent ${pct(clear / seen)}, semi-transparent ${pct(partial / seen)}` : 'opaque'
+
+/** the transparent and semi-transparent shares of a picture, as words */
+function alphaShare(p: Pixels): string {
+  const total = p.width * p.height
+  const stride = Math.max(1, Math.floor(total / 65536))
+  let seen = 0
+  let clear = 0
+  let partial = 0
+  for (let q = 0; q < total; q += stride) {
+    seen++
+    const a = p.data[q * 4 + 3]!
+    if (a === 0) clear++
+    else if (a < 255) partial++
+  }
+  return alphaText(clear, partial, seen)
+}
+
+/** the longest side of the preview a model that reads pictures gets */
+const PREVIEW_SIDE = 1024
+/** the checkerboard's squares (preview pixels) and greys behind transparency */
+const SQUARE = 8
+const CHECKER = [255, 204]
+
+/**
+ * The flattened picture as a model that reads pictures sees it (at most PREVIEW_SIDE px),
+ * opaque, over a light checkerboard: a provider that drops the alpha channel still sees
+ * what is transparent, since removing a background keeps the hidden pixels' colours.
+ */
+export function previewOf(doc: PictureDoc): { pixels: Pixels; scale: number; text: string } {
+  const flat = doc.flatten()
+  const k = Math.min(1, PREVIEW_SIDE / Math.max(doc.width, doc.height))
+  const shown = k < 1 ? fitInto(flat, Math.max(1, Math.round(doc.width * k)), Math.max(1, Math.round(doc.height * k))) : flat
+  const out: Pixels = { width: shown.width, height: shown.height, data: new Uint8ClampedArray(shown.data.length) }
+  for (let y = 0; y < shown.height; y++)
+    for (let x = 0; x < shown.width; x++) {
+      const i = (y * shown.width + x) * 4
+      const a = shown.data[i + 3]! / 255
+      const back = CHECKER[(Math.floor(x / SQUARE) + Math.floor(y / SQUARE)) % 2]!
+      for (let c = 0; c < 3; c++) out.data[i + c] = shown.data[i + c]! * a + back * (1 - a)
+      out.data[i + 3] = 255
+    }
+  const scaled = k < 1 ? `, at ${Math.round(k * 1000) / 10}% (multiply its coordinates by ${Math.round((1 / k) * 1000) / 1000} for picture pixels)` : ''
+  const alpha = alphaShare(flat)
+  const behind = alpha === 'opaque' ? '' : ' (transparency shown as a light grey checkerboard)'
+  return { pixels: out, scale: k, text: `the picture, flattened${scaled}; ${alpha}${behind}` }
 }
 
 function pixelsText(doc: PictureDoc): string {

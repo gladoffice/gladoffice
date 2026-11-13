@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Copy error details in Sheets' own error toasts (docs/spec/quality.md, Bug reports).
+// Report on GitHub in Sheets' own error toasts (docs/spec/quality.md, Bug reports).
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
@@ -16,9 +16,9 @@ afterEach(async () => {
 })
 
 const button = () =>
-  [...document.querySelectorAll('button')].find((b) => b.textContent === 'Copy error details')
+  [...document.querySelectorAll('button')].find((b) => b.textContent === 'Report on GitHub')
 
-it('a Sheets error toast offers Copy error details', () => {
+it('a Sheets error toast offers Report on GitHub', () => {
   const handler = vi.fn()
   setEditorErrorHandler(handler)
   host = mount(Toast, { target: document.body })

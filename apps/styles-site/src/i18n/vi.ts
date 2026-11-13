@@ -105,6 +105,7 @@ export default {
   promptKindSocial: 'Bài đăng mạng xã hội',
   promptKindPicture: 'Hình ảnh',
   promptKindCard: 'Thiệp',
+  promptKindVideo: 'Video',
   promptKindDesignMd: 'DESIGN.md',
   promptDownloadDesignMd: 'Tải DESIGN.md',
   promptExamples: 'Thêm liên kết ví dụ để AI nghiên cứu',

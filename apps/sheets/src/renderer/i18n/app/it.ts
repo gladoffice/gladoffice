@@ -1296,7 +1296,7 @@ export const it = {
   appIconColorDarkRed: 'Rosso scuro',
   appDefaultSheet: 'Foglio{n}',
   appSheetTabs: 'Schede dei fogli',
-  appCopyErrorDetails: 'Copia dettagli dell’errore',
+  appCopyErrorDetails: 'Segnala su GitHub',
   appRemotePictureNotLoaded: 'Immagine remota non caricata',
   appEditPictureInTab: 'Modifica immagine in una nuova scheda',
   appOpenInNewTab: 'Apri in una nuova scheda',

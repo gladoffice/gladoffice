@@ -19,7 +19,7 @@ export default {
   remoteNotLoaded: 'ในการแสดงตัวอย่างนี้จะไม่โหลดเนื้อหาจากเว็บไซต์อื่น',
   editorLabel: 'ข้อความของ {name}',
   notText: '“{name}” ไม่ใช่ไฟล์ข้อความ จึงแก้ไขที่นี่ไม่ได้',
-  copyErrorDetails: 'คัดลอกรายละเอียดข้อผิดพลาด',
+  copyErrorDetails: 'รายงานบน GitHub',
   previewTooLarge: 'ไฟล์นี้ใหญ่เกินกว่าจะแสดงตัวอย่าง (จำกัด {limit} MB)',
   previewTooComplex:
     'ไฟล์นี้ซับซ้อนเกินกว่าจะแสดงตัวอย่าง: ซ้อนกันลึกเกินไปหรือใช้เวลาอ่านนานเกินไป',

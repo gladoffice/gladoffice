@@ -1294,7 +1294,7 @@ export const es = {
   appIconColorDarkRed: 'Rojo oscuro',
   appDefaultSheet: 'Hoja{n}',
   appSheetTabs: 'Pestañas de hoja',
-  appCopyErrorDetails: 'Copiar detalles del error',
+  appCopyErrorDetails: 'Informar en GitHub',
   appRemotePictureNotLoaded: 'Imagen remota no cargada',
   appEditPictureInTab: 'Editar imagen en una pestaña nueva',
   appOpenInNewTab: 'Abrir en una pestaña nueva',

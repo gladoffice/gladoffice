@@ -112,41 +112,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why did `yes` not become true?",
-      "a": "GladOffice reads YAML by version 1.2, where only `true` and `false` are booleans. Older YAML 1.1 readers also treat `yes`, `no`, `on` and `off` as booleans. If you meant a boolean, write `true` or `false`.",
-      "src": [
-        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)",
-        "general: YAML 1.1 and 1.2 boolean types, yaml.org"
-      ]
-    },
-    {
-      "q": "What happens to anchors and aliases?",
-      "a": "Each alias is written out in full where it was used, because JSON has no references. The JSON can therefore be longer than the YAML.",
-      "src": [
-        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"
-      ]
-    },
-    {
-      "q": "What happens if my YAML has an error?",
-      "a": "Nothing is written. The status line reads `Not saved as JSON:` with the parser's message and the line where it stopped.",
-      "src": [
-        "apps/code/src/strings.ts convertFailed",
-        "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"
-      ]
-    },
-    {
-      "q": "Can I convert YAML to TOML or XML too?",
-      "a": "Yes. The same Save As list offers TOML, XML and CSV. See [YAML to TOML](convert/yaml-to-toml).",
-      "src": [
-        "apps/code/src/save-formats.ts targets yaml"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    }
-  ],
   "related": [
     "convert/json-to-yaml",
     "convert/yaml-to-toml",
@@ -154,5 +119,15 @@
     "formats/yaml",
     "formats/json",
     "apps/text"
+  ],
+  "faq": [
+    {
+      "q": "What happens if my YAML has an error?",
+      "a": "Nothing is written. The status line reads `Not saved as JSON:` with the parser's message and the line where it stopped.",
+      "src": [
+        "apps/code/src/strings.ts convertFailed",
+        "apps/code/tests/convert.test.ts data that does not fit CSV or TOML is refused with a reason"
+      ]
+    }
   ]
 }

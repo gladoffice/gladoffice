@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { musicLibraryOut, writeMusicLibrary, writeSvgSamples } from '../config/music-library'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
+  allowSiteFetch,
   allowTemplateImages,
   templateSiteBase,
   writeTemplateFiles,
@@ -96,6 +97,19 @@ describe('template site build', () => {
     expect(() =>
       allowTemplateImages("default-src 'self'", 'https://tmpl0.gladoffice.com/'),
     ).toThrow()
+  })
+
+  // security review 2026-11-13: connect-src lists every site the app fetches from, so it
+  // can drop https: (docs/spec/architecture.md, Build and hosting)
+  it('lets the main site fetch from the template and music origins', () => {
+    const csp = "default-src 'self'; connect-src 'self' blob:; img-src 'self'"
+    const once = allowSiteFetch(csp, 'https://tmpl0.gladoffice.com/')
+    expect(once).toBe(
+      "default-src 'self'; connect-src 'self' blob: https://tmpl0.gladoffice.com; img-src 'self'",
+    )
+    // the music library beside the templates adds nothing twice
+    expect(allowSiteFetch(once, 'https://tmpl0.gladoffice.com/music/')).toBe(once)
+    expect(() => allowSiteFetch("default-src 'self'", 'https://tmpl0.gladoffice.com/')).toThrow()
   })
 
   it('writes every template, every picture and public headers', () => {

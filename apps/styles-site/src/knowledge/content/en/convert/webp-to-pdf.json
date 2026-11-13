@@ -108,27 +108,6 @@
       "src": [
         "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
       ]
-    },
-    {
-      "q": "What happens to an animated WebP?",
-      "a": "It becomes one still page. To use another frame, save that frame as an image in another program first.",
-      "src": [
-        "general: HTML Standard, drawImage uses the first frame of an animated image"
-      ]
-    },
-    {
-      "q": "Is the WebP compressed again?",
-      "a": "No. The decoded image is stored without JPEG compression. Use Home › Compress afterwards if you need a smaller file.",
-      "src": [
-        "apps/pdf/src/engine/pdfium/objects.ts createImageObject",
-        "apps/pdf/src/locales/en.json ribbon.hints.compress"
-      ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

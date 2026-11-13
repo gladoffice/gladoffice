@@ -99,25 +99,10 @@
   ],
   "faq": [
     {
-      "q": "Can I edit the SVG afterwards?",
-      "a": "Yes. Shapes are paths and text is text, so vector editors can change them. You can also edit the SVG code in the [Code & Text app](apps/text).",
-      "src": [
-        "packages/artboard/src/export/svg.ts",
-        "apps/web/src/file-kind.ts editorChoices svg"
-      ]
-    },
-    {
       "q": "Why is my SVG file large?",
       "a": "It carries the font files its text needs and its images, so it stands alone. A design with photos is better as PNG or JPG.",
       "src": [
         "packages/artboard/src/export/svg.ts exportSvg (fonts embedded as data URLs)"
-      ]
-    },
-    {
-      "q": "Can I export a whole website or deck as SVG?",
-      "a": "Yes. Set Pages to **All** and you get a ZIP with one SVG per page.",
-      "src": [
-        "packages/artboard/src/export/svg.ts exportSvg"
       ]
     },
     {
@@ -127,9 +112,6 @@
         "docs/spec/editors.md › Design › Storage (The SVG export writes weights and filters as numbers)",
         "packages/artboard/src/export/svg.ts imageSvg"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

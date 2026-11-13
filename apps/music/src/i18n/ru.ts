@@ -552,6 +552,6 @@ export default {
   // single chord notes and the loop band (docs/spec/music.md, Note entry and editing; Loop)
   chordHasPitch: 'В аккорде уже есть эта нота.',
   loopBand: 'Цикл: такты с {from} по {to}',
-  copyErrorDetails: 'Копировать сведения об ошибке',
+  copyErrorDetails: 'Сообщить в GitHub',
   partTooLarge: 'одна из его частей больше {limit} МБ',
 } satisfies MusicStrings

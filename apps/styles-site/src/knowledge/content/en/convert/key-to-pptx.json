@@ -111,37 +111,11 @@
   ],
   "faq": [
     {
-      "q": "Can I open a Keynote file on Windows?",
-      "a": "Yes, in your browser with the Presentation app. It converts the deck to PowerPoint on your computer.",
-      "src": [
-        "docs/spec/viewers.md › More formats › Apple Keynote"
-      ]
-    },
-    {
-      "q": "Is the Keynote file uploaded?",
-      "a": "No. The converter runs in your browser and is downloaded from GladOffice's own site, once, about 35 MB.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/architecture.md › Heavy files on use"
-      ]
-    },
-    {
-      "q": "Why does the deck open as a PPTX and not as a KEY?",
-      "a": "GladOffice reads Keynote files but cannot write them, so it always opens a PowerPoint copy and leaves your `.key` alone.",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides openOnly",
-        "docs/spec/editors.md › Presentation › .ppt and .odp"
-      ]
-    },
-    {
       "q": "What if the file does not open?",
       "a": "If the converter is not available here, or cannot read that file, the app says so. Exporting from Keynote on a Mac is then the way.",
       "src": [
         "docs/spec/viewers.md › More formats › Apple Keynote (ConverterUnavailableError)"
       ]
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [
