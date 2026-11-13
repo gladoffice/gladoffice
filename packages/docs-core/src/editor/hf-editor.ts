@@ -284,6 +284,8 @@ export function mountHfEditor(
   },
 ): HfEditorHandle {
   const editor: Editor = new Editor({
+    // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
+    injectCSS: false,
     element: host,
     extensions: hfSubExtensions,
     content: hfDocJson(opts.value),

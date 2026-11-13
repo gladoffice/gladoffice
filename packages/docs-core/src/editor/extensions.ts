@@ -5776,6 +5776,8 @@ function mountTextboxEditors(
     if (box.readOnly) return
     el.replaceChildren() // the static spec children are replaced by the live editor
     const sub: Editor = new Editor({
+      // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
+      injectCSS: false,
       element: el,
       extensions: textboxSubExtensions,
       content: textboxDocJson(box),

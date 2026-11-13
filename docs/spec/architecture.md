@@ -688,14 +688,14 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     four steps: (1) report, (2) collect, (3) one policy and fixed sinks, (4) enforce.
     Steps 1 to 3 are done; step 4 waits for the collected runs.
     - _Header (step 1)._ The `/*` rule of `_headers` sends
-      `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard`,
+      `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default`,
       with no report endpoint: violations show in the console. The names are the policies
       the pages create, each once per document: `svelte-html` (ours, below),
       `svelte-trusted-html` (Svelte 5.57's own, for its compiled templates:
       `node_modules/svelte/src/internal/client/dom/reconciler.js`), `dompurify` (the shared
       default DOMPurify instance of the Code & Text preview and of Mermaid) and
-      `ProseMirrorClipboard` (prosemirror-view's clipboard parser, Docs). No `default`
-      policy and no `'allow-duplicates'`. The enforced CSP does not carry the directive yet.
+      `ProseMirrorClipboard` (prosemirror-view's clipboard parser, Docs) and `default`
+      (step 4, below). No `'allow-duplicates'`. The enforced CSP does not carry the directive yet.
       The present and embed frames (their own CSP) and the style and Knowledge sites (their
       own plan: the style site still writes today's stylesheet with `document.write`,
       styles-site.md) detach it with `! Content-Security-Policy-Report-Only`;
@@ -779,10 +779,24 @@ cannot add markup to the chart SVG`, `packages/pptx-artboard/tests/chart.test.ts
       reports are only the known ones listed here, then E2E consoles clean in all three
       browsers. Known remaining: Vite's worker constructors pass a URL, which the bundler
       writes (wrapping the `new URL(…)` stops Vite from bundling the worker), and the
-      libraries in group (c). The honest answer for them is a narrowly scoped `default`
-      policy with `createScriptURL` only (same origin and `blob:`, as `trustedScriptUrl`)
-      and no `createHTML`, so every HTML sink still needs a named policy; to be decided
-      with the collected list, not built now. Then the directive moves into the enforced
+      libraries in group (c). For their script URLs there is a narrowly scoped `default`
+      policy (security review 2026-11-13): `createScriptURL` only, same origin and `blob:`
+      as `trustedScriptUrl`, anything else refused; no `createHTML` and no `createScript`,
+      so every HTML sink still needs a named policy and no script text is made trusted.
+      `installDefaultPolicy` (`@gladoffice/platform/trusted-types`) creates it once per
+      document or worker; `@gladoffice/platform/trusted-types-default` is the first import
+      of each page entry (`main.ts`, `editor-runtime.ts`, `html2docx-host.ts`) and of the
+      PDF office converter's worker, which starts OCR and raster workers of its own, before
+      any module can start a worker. Acceptance: `the default policy takes script URLs from the page
+origin or blob: only, and no HTML or script` (`packages/platform/tests/trusted-types.test.ts`),
+      `each page entry installs the default Trusted Types policy before anything else runs`
+      (`apps/web/tests/static-headers.test.ts`). A worker whose code is not ours
+      has no default policy: tesseract.js's `importScripts` in its blob worker reports under
+      that worker's own copy of the header. tiptap's
+      `injectCSS` would write its stylesheet with `innerHTML`: every editor sets
+      `injectCSS: false` and Docs loads the same rules as `apps/docs/src/renderer/tiptap.css`
+      (`no tiptap editor writes its own stylesheet; Docs ships it as a file`,
+      `packages/platform/tests/trusted-sinks.test.ts`). Then the directive moves into the enforced
       CSP (the test above changes visibly) and into the desktop app's CSP; the style site
       and the present and embed frames get their own plans.
 
