@@ -95,6 +95,8 @@ export class Iw44Decoder {
   height = 0
   grey = false
   private delay = 0
+  /** chroma at half resolution (the delay byte's top bit clear; see `render`) */
+  private halfChroma = false
   private serial = 0
   private comps: Component[] = []
   private blocksWide = 0
@@ -115,6 +117,7 @@ export class Iw44Decoder {
       this.width = (data[at + 2]! << 8) | data[at + 3]!
       this.height = (data[at + 4]! << 8) | data[at + 5]!
       this.delay = data[at + 6]! & 0x7f
+      this.halfChroma = (data[at + 6]! & 0x80) === 0
       at += 7
       if (this.width === 0 || this.height === 0) throw new Iw44Error('IW44 image is empty')
       this.blocksWide = (this.width + 31) >> 5
@@ -267,7 +270,14 @@ export class Iw44Decoder {
     const h = this.height
     const ow = Math.ceil(w / sub)
     const oh = Math.ceil(h / sub)
-    const planes = this.comps.map((c) => this.reconstruct(c, sub))
+    // As built (found by experiment; the specification says the delay byte's top bit is
+    // ignored): with the top bit clear, as c44 -crcbhalf writes it, DjVuLibre's decoder
+    // stops the chroma transform at scale 2 and repeats each sample over 2 x 2 pixels.
+    const planes = this.comps.map((c, k) =>
+      k > 0 && this.halfChroma && sub === 1
+        ? this.doubled(this.reconstruct(c, 2))
+        : this.reconstruct(c, sub),
+    )
     const rgba = new Uint8Array(ow * oh * 4)
     const y = planes[0]!
     for (let r = 0; r < oh; r++) {
@@ -294,6 +304,17 @@ export class Iw44Decoder {
       }
     }
     return { width: ow, height: oh, rgba }
+  }
+
+  /** A plane reconstructed at half resolution, each sample repeated over 2 x 2 pixels. */
+  private doubled(half: Int32Array): Int32Array {
+    const w = this.width
+    const h = this.height
+    const hw = Math.ceil(w / 2)
+    const out = new Int32Array(w * h)
+    for (let r = 0; r < h; r++)
+      for (let c = 0; c < w; c++) out[r * w + c] = half[(r >> 1) * hw + (c >> 1)]!
+    return out
   }
 
   /** Places the coefficients and runs the inverse transform; returns the plane at `sub`. */

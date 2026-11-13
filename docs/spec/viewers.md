@@ -656,7 +656,9 @@ DjVu.js) and the rule is no new WASM.
   inverse transform a row of 4 to 7 samples at its scale (kmax 3 to 6) gives the missing odd
   neighbours past its end, up to c7, the value of its last odd sample (other rows and all
   columns use 0, as printed), and a coefficient activated but not yet refined is drawn at
-  1.5 − 1/8 of its activation step (its coding state keeps 1.5). JB2 masks (all record types,
+  1.5 − 1/8 of its activation step (its coding state keeps 1.5); with the top bit of the IW44
+  header's delay byte clear (c44 `-crcbhalf`; the specification says that bit is ignored) the
+  chroma is reconstructed at half resolution and each sample repeated over 2 × 2 pixels. JB2 masks (all record types,
   refinement, shared dictionaries, numcoder resets) and IW44 pictures of any size, edges
   included, decode bit-exact on the fixtures (2026-11-13; before, pictures whose size is not a
   multiple of 32 were up to 86 levels off in the right and top blocks). `page(i)` also returns `rotation` (clockwise degrees; width and height are
@@ -719,7 +721,7 @@ Acceptance:
 back the text it packed`, `a JB2 mask decodes to the reference bitmap`, `a JB2 page uses
 a shared dictionary`, `an IW44 picture decodes within one level of the reference per
 channel`, `an IW44 picture whose size is not a multiple of 32 matches the reference up to its
-edges`, `a compound page composes mask, foreground and background`, `a bundled
+edges`, `an IW44 picture with half-resolution chroma matches the reference`, `a compound page composes mask, foreground and background`, `a bundled
 document lists its pages and reads each`, `a standalone IW44 picture file opens as one
 page`, `an indirect document says its pages are in
 other files`, `hidden text reads per page`, `a damaged chunk fails that page, not the

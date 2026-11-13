@@ -744,5 +744,7 @@ encoded them (`c44`, `cjb2`, `djvumake`, `djvused`, `djvm`, `djvmcvt`, `bzz`) an
 reference bitmaps (`ddjvu`; the larger ones BZZ-packed with `bzz`). The shared-dictionary
 document is encoded by our own fixture encoder (`packages/djvu/tools/jb2-encoder.ts`) and
 rendered by `ddjvu` like the others. The `edge-*` IW44 pictures (odd sizes, detail up to the
-right and top edges) were added the same way on 2026-11-13. No third-party content is in the
+right and top edges), `half-47x61c` (half-resolution chroma) and the `colour-pm44`/`grey-bm44`
+files (the colour and grey pictures' chunks rewrapped as legacy FORM:PM44/BM44 files) were
+added the same way on 2026-11-13. No third-party content is in the
 files.

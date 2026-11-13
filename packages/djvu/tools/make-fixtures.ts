@@ -102,6 +102,13 @@ tool('ddjvu', ['-format=ppm', w('colour.djvu'), w('colour.ref.ppm')])
 keep('colour.djvu')
 keepPacked('colour.ref.ppm', 'colour.ppm.bzz')
 
+// Half-resolution chroma (c44 -crcbhalf: the delay byte's top bit clear), an odd size.
+put('half-47x61c.ppm', toPpm(edgePicture(47, 61)))
+tool('c44', ['-crcbhalf', w('half-47x61c.ppm'), w('half-47x61c.djvu')])
+tool('ddjvu', ['-format=ppm', w('half-47x61c.djvu'), w('half-47x61c.ref.ppm')])
+keep('half-47x61c.djvu')
+keepPacked('half-47x61c.ref.ppm', 'half-47x61c.ppm.bzz')
+
 // Legacy standalone IW44 picture files (FORM:PM44 colour, FORM:BM44 grey): the grey and colour
 // pictures' BG44 chunks rewrapped, as older encoders wrote them. ddjvu opens each as one page
 // and draws exactly the picture above, so the tests reuse those references (checked here).

@@ -41,6 +41,12 @@ describe('IW44', () => {
     }
   })
 
+  it('an IW44 picture with half-resolution chroma matches the reference', () => {
+    // c44 -crcbhalf: the top bit of the header's delay byte is clear.
+    const result = compare(decode('half-47x61c.djvu').render(), reference('half-47x61c.ppm.bzz'))
+    expect([result.max, result.mean]).toEqual([0, 0])
+  })
+
   it('reads the progressive chunks in order and refuses them out of order', () => {
     const bytes = fixture('grey.djvu')
     const chunks = readIff(bytes).children!.filter((c) => c.id === 'BG44')
