@@ -135,18 +135,24 @@
     if (opening) return
     failure = ''
     opening = { entry, progress: 0 }
-    aborter = new AbortController()
+    // the chosen tile stays enabled and keeps (or takes) the focus, so Escape still reaches
+    // the dialog and cancels the download; the other tiles wait
+    const index = results.indexOf(entry)
+    if (index >= 0 && !dialog?.contains(document.activeElement)) focusTile(index)
+    const signal = (aborter = new AbortController()).signal
     try {
       const bytes = await fetchModel(
         entry,
         (progress) => opening && (opening = { entry, progress }),
         fetcher,
-        aborter.signal,
+        signal,
       )
+      // cancelled meanwhile: a late answer opens nothing
+      if (signal.aborted) return
       onPick(entry, bytes)
       onClose()
     } catch {
-      if (aborter?.signal.aborted) return
+      if (signal.aborted) return
       failure = t('scenesOpenFailed', { name: entry.name })
       opening = null
     }
@@ -229,7 +235,8 @@
             aria-selected={index === active}
             tabindex={index === active ? 0 : -1}
             title={entry.name}
-            disabled={!!opening}
+            disabled={!!opening && opening.entry.id !== entry.id}
+            aria-busy={opening?.entry.id === entry.id ? 'true' : undefined}
             onfocus={() => (active = index)}
             onclick={() => void pick(entry)}
             data-scene-item={entry.id}

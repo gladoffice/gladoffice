@@ -99,3 +99,35 @@ export function sniffCodec(b: Uint8Array): string | undefined {
   }
   return undefined
 }
+
+/**
+ * An MP3's gapless information from its Xing/Info and LAME tags: `total` samples in its
+ * frames, of which the `keep` from `skip` on are the sound (the encoder's delay plus the
+ * decoder's 529 samples before, the padding after, as FFmpeg reads them). Chromium's and
+ * Firefox's decoders trim these; WebKit's gives every frame (docs/spec/audio.md, Formats).
+ */
+export function mp3Gapless(
+  b: Uint8Array,
+): { total: number; skip: number; keep: number; frameSamples: number } | undefined {
+  let at = 0
+  if (text(b, 0, 3) === 'ID3') at = 10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!)
+  if (at + 4 > b.length || b[at] !== 0xff || (b[at + 1]! & 0xe0) !== 0xe0) return undefined
+  const version = (b[at + 1]! >> 3) & 3 // 3 MPEG 1, 2 MPEG 2, 0 MPEG 2.5
+  if (((b[at + 1]! >> 1) & 3) !== 1 || version === 1) return undefined // Layer III only
+  const mono = b[at + 3]! >> 6 === 3
+  const side = version === 3 ? (mono ? 17 : 32) : mono ? 9 : 17
+  const tag = at + 4 + side
+  if (!['Xing', 'Info'].includes(text(b, tag, 4))) return undefined
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  const flags = view.getUint32(tag + 4)
+  if (!(flags & 1)) return undefined
+  const frames = view.getUint32(tag + 8)
+  const lame = tag + 8 + 4 * [1, 2, 8].filter((f) => flags & f).length + (flags & 4 ? 100 : 0)
+  if (lame + 24 > b.length || !/^(LAME|Lavc|Lavf)/.test(text(b, lame, 4))) return undefined
+  const delay = (b[lame + 21]! << 4) | (b[lame + 22]! >> 4)
+  const padding = ((b[lame + 22]! & 0x0f) << 8) | b[lame + 23]!
+  const frameSamples = version === 3 ? 1152 : 576
+  const total = frames * frameSamples
+  const keep = total - delay - padding
+  return keep > 0 ? { total, skip: delay + 529, keep, frameSamples } : undefined
+}

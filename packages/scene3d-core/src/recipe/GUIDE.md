@@ -48,6 +48,12 @@ is run as code. Add it to a scene as one node: `{ "kind": "recipe", "recipe": {â
   close it.
 
 - **Groups:** `{ "group": [parts] }` moves, turns and colours its parts together.
+- **Spinning groups:** a group in the recipe's top-level `parts` may take
+  `"spin": { "axis": "x" | "y" | "z", "rpm": expression }`: it turns about that axis of
+  its own (through its `position`, after its `rotation`) while the scene plays, with no
+  keys. Use it for sails, wheels, fans and propellers, and give the speed a parameter.
+  The scene's loop takes whole turns: the speed is rounded to the nearest whole number of
+  turns per loop (at least one when it is not 0); a negative speed turns the other way.
 - **Repeats:** `{ "repeat": count, "as": "i", "part": part }`; the index runs from 0 to
   count âˆ’ 1 and is a name in the expressions inside. Nested repeats need different names.
 - **Conditions:** `{ "if": expression, "part": part }` keeps the part when the value is

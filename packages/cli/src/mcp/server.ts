@@ -74,7 +74,8 @@ function missingLibraries(libraries: Libraries): string[] {
     ...(libraries.pictures
       ? []
       : [
-          "This installation has no picture library: there is no picture_search; pictures come from the user's own files.",
+          // the tool is not named: the app's own assistant has one of that name
+          "This installation has no picture library: pictures come from the user's own files.",
         ]),
     ...(libraries.music
       ? []

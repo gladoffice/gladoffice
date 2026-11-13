@@ -31,6 +31,12 @@ import type { MatrixCase } from './case'
 import { readFileSync } from 'node:fs'
 import { dropFile } from '../helpers'
 
+/**
+ * Playwright's Linux WebKit has no MediaRecorder, and its VideoEncoder says no codec is
+ * supported until a media element has loaded; Export then says it cannot export video
+ */
+const NO_VIDEO_ENCODER = 'WebKit in Playwright cannot export video (no encoder it reports)'
+
 const DOCX_HEADINGS = repo('fixtures/docs/01-styles-headings.docx')
 const DOCX_TABLES = repo('fixtures/docs/03-tables-basic.docx')
 const DOCX_PICTURES = repo('fixtures/docs/06-images-inline.docx')
@@ -307,6 +313,9 @@ export const office: MatrixCase[] = [
   {
     name: 'Slides: pptx → MP4 video',
     slow: true,
+    // its Export dialog says "This browser cannot export video" there (editors.md, Video
+    // export › Browsers), as e2e/web/video-export.spec.ts skips it
+    skipIn: { webkit: NO_VIDEO_ENCODER },
     run: async (page, info) => exportDialog(page, info, await open(page, DECK, 'slides'), 'Video'),
     expect: { format: 'mp4' },
   },

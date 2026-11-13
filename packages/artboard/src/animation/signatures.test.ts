@@ -16,14 +16,9 @@ import {
   maskSource,
   signatureMask,
 } from './material-sig'
-import { HOOKS_SOURCE } from './hooks'
-import { PIECES_SOURCE, piecesNeeded } from './pieces'
-import { PLAYER_SOURCE } from './player'
+import { piecesNeeded } from './pieces'
 import { reduceTimeline } from './reduce'
 import { samplePage, type ElementState } from './sample'
-import { SCROLL_SOURCE } from './scroll'
-import { SEGMENT_SOURCE } from './segment'
-import { REDUCE_SOURCE } from './reduce'
 import { buildTimeline, compileEffect, type Step } from './timeline'
 import { stitchGrid, stitchPolygon } from './effects/stitch'
 import { WARP, weavePolygon } from './effects/weave'
@@ -31,6 +26,7 @@ import { pixelBlocks } from './effects/pixel-resolve'
 import { ringsOf } from './effects/pattern-grow'
 import { isoOrder } from './effects/iso-build'
 import { GLITCH } from './effects/glitch-in'
+import { RUNTIME_BUDGET, runtimeSize } from './runtime-size'
 
 const SIZE = { width: 1920, height: 1080 }
 const CTX = { ...SIZE, seed: 'signatures' }
@@ -386,17 +382,9 @@ describe('the signature masks', () => {
     expect(piecesNeeded(steps).masks).toEqual(['spray-in'])
   })
 
-  it('the runtime fits the 14 KB budget; the signature masks have their own', () => {
-    const all = gzipSync(
-      PLAYER_SOURCE +
-        REDUCE_SOURCE +
-        HOOKS_SOURCE +
-        PIECES_SOURCE +
-        MATERIAL_SOURCE +
-        SEGMENT_SOURCE +
-        SCROLL_SOURCE,
-    ).length
-    expect(all).toBeLessThan(14 * 1024)
+  it('the runtime fits the 14 KB budget; the signature masks have their own', async () => {
+    // as it ships: minified, then gzipped (runtime-size.ts)
+    expect((await runtimeSize()).minified).toBeLessThan(RUNTIME_BUDGET)
     expect(gzipSync(SIGNATURE_MASK_SOURCE).length).toBeLessThan(2 * 1024)
   })
 })

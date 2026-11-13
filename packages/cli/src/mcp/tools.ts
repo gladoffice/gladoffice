@@ -93,8 +93,7 @@ const NUMBER_OPTIONS = new Set(['scale', 'time'])
 
 const OPS_JSON = 'inline-json' as const
 
-const READ_THEN_APPLY =
-  'Read the file with the matching *_read tool first: ops target the ids and indexes it lists. '
+const READ_THEN_APPLY = 'Ops target the ids and indexes the matching *_read tool lists. '
 
 export const TOOLS: ToolSpec[] = [
   {
@@ -110,7 +109,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert a document to another format with the GladOffice engines (pdf, docx, xlsx, pptx, md, html, csv, a .glad video to a HyperFrames composition zip; the `to` description lists the routes). PDF output is not available outside the GladOffice app. Output defaults to the input name with the new extension.',
+      'Convert a document to another format with the GladOffice engines (pdf, docx, xlsx, pptx, md, html, csv, a .glad video to a HyperFrames zip; the `to` description lists the routes). PDF output is not available outside the GladOffice app. Output defaults to the input name with the new extension.',
     positionals: [{ key: 'file', description: 'path of the source document' }],
     options: ['to', 'out', 'force', 'password', 'sheet'],
   },
@@ -140,7 +139,7 @@ export const TOOLS: ToolSpec[] = [
         kind: 'inline-md',
         stem: 'DESIGN',
         description:
-          "a project's DESIGN.md text: its colours, fonts and corners (docx: heading sizes) become the theme; only its tokens are read",
+          "a project's DESIGN.md text: its tokens (colours, fonts, corners, heading sizes) become the theme",
       },
       { key: 'out', description: 'output .docx path (required)', required: true },
       'force',
@@ -201,7 +200,7 @@ export const TOOLS: ToolSpec[] = [
         kind: 'inline-md',
         stem: 'DESIGN',
         description:
-          "a project's DESIGN.md text: its colours, fonts and corners (docx: heading sizes) become the theme; only its tokens are read",
+          "a project's DESIGN.md text: its tokens (colours, fonts, corners) become the theme",
       },
       'outline',
       { key: 'out', description: 'output .pptx path (required)', required: true },
@@ -240,9 +239,9 @@ export const TOOLS: ToolSpec[] = [
     command: 'docs',
     verb: 'apply',
     description:
-      'Edit a .docx with a batch of ops; ops are advertised by name: read guide("docs", <group>) for their fields before the first use. ' +
+      'Edit a .docx with a batch of ops, listed by name: read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: one rejected op leaves the file untouched and comes back with its index and reason; fix that op and resend the whole batch. dry_run validates without writing.',
+      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: a rejected op writes nothing. dry_run validates without writing.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       {
@@ -315,7 +314,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'sheet',
     verb: 'apply',
     description:
-      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), advertised by name: read guide("sheets", <group>) for their fields before the first use. Give exactly one of cells or ops. ' +
+      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed by name: read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
       READ_THEN_APPLY +
       'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
@@ -365,7 +364,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'slides',
     verb: 'apply',
     description:
-      'Edit a .pptx with a batch of ops, advertised by name: read guide("slides", <group>) for their fields before the first use. ' +
+      'Edit a .pptx with a batch of ops, listed by name: read guide("slides", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
@@ -433,12 +432,16 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page; time renders a .glad's frame at that moment (a video's clock); grid adds a contact sheet of every page.",
+      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
     positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',
-      'time',
+      {
+        key: 'time',
+        kind: 'number',
+        description: ".glad: the frame at this ms (a video's clock, or with page that page's)",
+      },
       'scale',
       {
         key: 'rulers',
@@ -472,9 +475,9 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply',
     description:
-      'Edit a .glad design with a batch of ops (elements, arrange, effects, tables and charts, animations, pages and slides, theme, sections, template fields; a video\'s scene lengths, element times and audio clips: guide("design", "video")), advertised by name: read guide("design", <group>) for their fields before the first use. ' +
+      'Edit a .glad design with a batch of ops (elements, arrange, effects, tables and charts, animations, pages and slides, theme, sections, template fields; video timing and audio: guide("design", "video")), listed by name: read guide("design", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: one rejected op leaves the file untouched and comes back with its index and reason. The result reports the template validator verdict under detail.check; ops that add validator errors are refused and nothing is written. dry_run validates without writing.',
+      'Atomic: a rejected op writes nothing. The result reports the template validator verdict under detail.check; ops that add validator errors are refused and nothing is written. dry_run validates without writing.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       {
@@ -513,7 +516,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size (kind video: 16:9 unless blank gives 9:16, 1:1, 4:5, 4:3, 21:9 or WxH). With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
+      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
@@ -525,7 +528,7 @@ export const TOOLS: ToolSpec[] = [
         kind: 'inline-md',
         stem: 'DESIGN',
         description:
-          "a project's DESIGN.md text: its colours, fonts and corners (docx: heading sizes) become the theme; only its tokens are read",
+          "a project's DESIGN.md text: its tokens (colours, fonts, corners) become the theme",
       },
       'style',
       { key: 'out', description: 'output .glad path (required)', required: true },
@@ -679,9 +682,9 @@ export const TOOLS: ToolSpec[] = [
     command: 'music',
     verb: 'apply',
     description:
-      'Edit a .gladmusic score with a batch of ops, advertised by name: read guide("music", <group>) for their fields before the first use. ' +
+      'Edit a .gladmusic score with a batch of ops, listed by name: read guide("music", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. detail.check counts the checker findings.',
+      'Atomic: a rejected op writes nothing. detail.check counts the checker findings.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
@@ -711,7 +714,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, advertised by name: read guide("image", <group>) for their fields first. Atomic: a rejected op comes back with its index, reason and usage. Ops needing a browser or a model are refused here.',
+      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Ops needing a browser or a model are refused here.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [
       {
@@ -855,25 +858,29 @@ export const TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      "A 3D scene (.glb; also reads .gltf, .obj, .stl): scene settings, node count and triangles, then the node tree with id, kind, name, transform (metres, degrees; left out at defaults), shape or recipe and params, material, light or camera; then the animation, if any (duration, fps, model clips, tracks with key counts; keys: one node's keys in full). model3d_apply targets its ids.",
+      'A 3D scene (.glb; also reads .gltf, .obj, .stl): settings, node count and triangles, the node tree (id, kind, name, transform in metres and degrees unless default, shape or recipe and params, material, light or camera) and any animation (duration, fps, model clips, tracks with key counts). model3d_apply targets its ids.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
-    options: ['node', 'keys', 'limit'],
+    options: [
+      'node',
+      { key: 'keys', description: "one node's animation keys in full" },
+      { key: 'limit', description: 'list at most this many nodes, the rest counted (default 200)' },
+    ],
   },
   {
     name: 'model3d_apply',
     command: 'model3d',
     verb: 'apply',
     description:
-      'Edit a 3D scene (.glb) with a batch of operations, advertised by name: read guide("3d", <group>) for their fields before the first use; guide("3d", "gallery") and guide("3d", "recipe") for parametric objects, guide("3d", "animation") for keys and clips. ' +
+      'Edit a 3D scene (.glb) with a batch of ops, listed by name: read guide("3d", <group>) for their fields first (gallery, recipe: parametric objects; animation: keys and clips). ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. Writes GLB; detail.check counts the checker findings.',
+      'Atomic: a rejected op writes nothing. Writes GLB; detail.check counts checker findings.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
     options: [
       {
         key: 'ops',
         kind: OPS_JSON,
         typed: 'model3d-ops',
-        description: 'JSON array of scene operations, every entry with "op"',
+        description: 'JSON array of ops, each with "op"',
         required: true,
       },
       'dry-run',
@@ -887,7 +894,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a 3D scene: objects below the ground, identical objects stacked in one place, no light, no camera, a scene heavy for the editor; each finding with its node ids.',
+      'Check a 3D scene: objects below the ground, identical objects stacked, no light or camera, a scene too heavy for the editor; findings name their node ids.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
   },
   {
@@ -896,7 +903,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the CC0 model library (furniture, buildings, vehicles, plants, props…): ids, names, categories, sizes in metres and triangles. Add a result with {"op":"add","node":{"kind":"model","library":"<id>"}} in model3d_apply. Says so when the library is not installed.',
+      'Search the CC0 model library: ids, names, categories, sizes in metres and triangles. Add a result with {"op":"add","node":{"kind":"model","library":"<id>"}} in model3d_apply. Says so when the library is not installed.',
     positionals: [
       { key: 'query', description: 'words of the name or tags, such as "office chair"' },
     ],
@@ -914,14 +921,14 @@ export const TOOLS: ToolSpec[] = [
     command: 'model3d',
     verb: 'create',
     description:
-      'Create a 3D scene (.glb), empty or with a first batch of operations (the same as model3d_apply takes); a rejected op writes nothing.',
+      'Create a 3D scene (.glb), empty or with a first batch of model3d_apply ops; a rejected op writes nothing.',
     options: [
       { key: 'out', description: 'output .glb path (required)', required: true },
       {
         key: 'ops',
         kind: OPS_JSON,
         typed: 'model3d-ops',
-        description: 'JSON array of scene operations, every entry with "op"',
+        description: 'JSON array of ops, each with "op"',
       },
       'force',
     ],
@@ -932,15 +939,15 @@ export const TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'An SVG drawing (.svg) as compact JSON: artboard, layer tree (geometry, style, transform, bone), bones, IK and tracks (keys as [time, value, easing]); long path data is cut unless asked for in ids. A plain SVG is imported as the SVG editor imports it. svg_apply targets its ids.',
+      'An SVG drawing (.svg) as JSON: artboard, layer tree (geometry, style, transform, bone), bones, IK and tracks (keys [time, value, easing]); long path data is cut unless in ids. svg_apply targets its ids.',
     positionals: [{ key: 'file', description: 'path of the .svg' }],
     options: [
       {
         key: 'ids',
         kind: 'list',
-        description: 'only these layers, with their path data in full',
+        description: 'only these layers, path data in full',
       },
-      { key: 'time', kind: 'number', description: 'the values at this time (ms)' },
+      { key: 'time', kind: 'number', description: 'values at this ms' },
     ],
   },
   {
@@ -948,16 +955,16 @@ export const TOOLS: ToolSpec[] = [
     command: 'svg',
     verb: 'apply',
     description:
-      'Edit an SVG drawing (.svg) with a batch of ops, advertised by name: read guide("svg", <group>) for their fields before the first use. ' +
+      'Edit an SVG drawing (.svg) with a batch of ops, listed by name: read guide("svg", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      "Atomic: a rejected op comes back with its index, reason and usage; fix it and resend the whole batch. Writes an SVG any browser shows and plays, with the editor's model inside.",
+      "Atomic: a rejected op writes nothing. Writes an SVG any browser plays, the editor's model inside.",
     positionals: [{ key: 'file', description: 'path of the .svg' }],
     options: [
       {
         key: 'ops',
         kind: OPS_JSON,
         typed: 'svg-ops',
-        description: 'JSON array of svg ops, every entry with "op"',
+        description: 'JSON array of ops, each with "op"',
         required: true,
       },
       'dry-run',
@@ -969,7 +976,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'svg_create',
     command: 'svg',
     verb: 'create',
-    description: 'Create an empty SVG drawing (.svg); then svg_apply to draw, animate and rig it.',
+    description: 'Create an empty SVG drawing (.svg) to fill with svg_apply.',
     options: [
       { key: 'out', description: 'output .svg path (required)', required: true },
       { key: 'width', kind: 'number', description: 'px', required: true },
@@ -992,9 +999,9 @@ export const TOOLS: ToolSpec[] = [
     command: 'audio',
     verb: 'apply',
     description:
-      'Edit a WAV or FLAC file with a batch of ops (seconds), advertised by name: read guide("audio", <group>) for their fields before the first use. ' +
+      'Edit a WAV or FLAC file with a batch of ops (seconds), listed by name: read guide("audio", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op comes back with its index, reason and usage. Saves the mix.',
+      'Atomic: a rejected op writes nothing. Saves the mix.',
     positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
     options: [
       {
@@ -1041,7 +1048,7 @@ export const TOOLS: ToolSpec[] = [
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: the *_apply tools list their ops by name only, so read the group of an op (its fields, notes and examples) before its first use. guide("docs"), guide("sheets"), guide("slides"), guide("design"), guide("text"), guide("music"), guide("3d"), guide("svg"), guide("audio") or guide("image") list the groups and ops, guide("viewers") the read tools for e-books, email, notebooks, calendars, archives and fonts; topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck; guide("3d", "recipe") and guide("3d", "gallery") are the 3D parametric objects. Also gladoffice://guide/* resources.',
+      'The op reference: read the group of an op (its fields, notes and examples) before its first use. guide(domain) lists its groups and ops (guide("viewers"): the read tools for e-books, email, notebooks, calendars, archives and fonts); topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
     positionals: [
       {
         key: 'domain',

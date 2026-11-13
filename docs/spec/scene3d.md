@@ -419,6 +419,28 @@ JavaScript: nothing a model or a file provides is ever executed.
   group, repeat, if or csg take the material of the part around them unless they set
   their own; a csg result takes the csg part's material. `as` defaults to `i`.
 
+- **Spinning groups** (2026-11-13, for the windmill): a top-level group part may take
+  `spin: { axis: 'x' | 'y' | 'z', rpm: <number or expression> }`. The build keeps it as
+  an object of its own (a `Group` named after the part, `"Spin"` without a name, holding
+  one mesh per material, its pivot at the part's `position`), not merged with the rest,
+  and records `{ axis, rpm }` and its rest rotation in its `userData.gdSpin`. Core's
+  `Player` poses it from the timeline time, with no keys, the same at every seek: the
+  angle at `t` is `360° × turns × t / duration`, where `turns` is `rpm × duration / 60`
+  rounded to a whole number (at least 1 when `rpm` is not 0, negative turning the other
+  way), so the scene's loop has no jump; at time 0 it is at rest. It turns wherever the
+  Player plays the scene: the editor's timeline, Export video and a 3D clip in the Video
+  editor and its MP4 (a GLB with a spinning group that turns counts as moving,
+  `modelMoves`, and loops over the scene clip's length: the saved group's `extras.gdSpin`
+  carries the speed worked out, and at 0 rpm it is still, so a video shows the poster;
+  test `a spinning group moves only when its speed is not 0`). A GLB on its own does not carry
+  it: an exported website's 3D element (and a video's HTML and HyperFrames exports), a
+  PowerPoint 3D model and other glTF viewers show the group at rest. The
+  check refuses `spin` on any part that is not a top-level group, an axis that is not
+  `x`, `y` or `z`, and an `rpm` that is not a number or an expression (tests `a spin is
+  checked: a top-level group, an axis and an rpm`, `a spinning group is built as its own
+  object at its pivot`, `the Player turns a spinning group by the timeline time`, `the
+  windmill is one node whose rotor follows the hub height and turns`, `a video counts a
+  spinning windmill as moving and loops it over the scene`).
 - **Expressions:** every number may be a number or a string expression over the
   parameters and the enclosing repeat indices: `+ - * / %`, brackets, unary minus,
   comparisons (`< <= > >= == !=`, giving 1 or 0), and the functions `min max abs sign
@@ -467,8 +489,9 @@ module as the document` (`packages/cli/tests/model3d-bundle.test.ts`). Every CSG
   primitives, three to five materials) and each has one or two sliders that change its
   character, not only its size (leaf count and pot taper, arms, sail count, stages and
   fins, stripes, blade count, seats, drawers, belly and spout, frame size and step-through).
-  The windmill's sails are one group named `Rotor` around the hub, so a scene can lift it
-  into a recipe node of its own and turn it. Each has a name key
+  The windmill's sails are one spinning group named `Rotor` at the hub (`spin` about z,
+  its speed the Sails speed slider, −30 to 30 rpm, negative turning the other way), so one windmill node turns its sails and they
+  follow the hub height. Each has a name key
   for translation (`recipeDoorFrame` for `door-frame`). `galleryList()` lists ids and name
   keys without loading a recipe; `loadGalleryRecipe(id)` imports one file.
 - **Authoring guide** for the AI and the CLI: `packages/scene3d-core/src/recipe/GUIDE.md`
@@ -517,7 +540,11 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   value (default 4, at most 16) turns it on and the browser picks the count.
 - **Shadows** are on for the render and for the editor's "Rendered" shading: PCF shadow
   maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
-  receives shadows during the render; a light casts them when its own `castShadow` is on
+  receives shadows during the render, except see-through glass: a mesh whose every
+  material is transparent with an opacity under 0.5, or has transmission, casts none, so
+  a window lets the sun through (`castsMeshShadow`, `src/view/rig.ts`; the same in the
+  view, Render image and an exported website's 3D clip; test `a glass pane lets the sun
+  through and an opaque pane casts`, 2026-11-13); a light casts them when its own `castShadow` is on
   (the Light panel's "Casts shadows"). Every casting light is fitted to the scene for
   the render and the Rendered shading alike (`shadowFit`, `src/view/rig.ts`, shared by the
   view and the render): a directional light's box camera around the scene; a spot light's

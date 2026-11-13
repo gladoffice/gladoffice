@@ -2,7 +2,6 @@
 // Gaps the flagship designers found (docs/spec/motion.md, 9.20): unregistered catalogue
 // ids, the sheen on text, the press of a whole button, the link's own arrival and the
 // transition options of the Animate panel.
-import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../types'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
@@ -12,16 +11,11 @@ import { setTransition, transitionToAll } from './effects'
 import { EFFECTS } from './effects/index'
 import { TRANSITIONS } from './effects/transitions'
 import { frameAt, withEnds } from './frame'
-import { HOOKS_SOURCE } from './hooks'
-import { MATERIAL_SOURCE } from './material'
-import { PIECES_SOURCE } from './pieces'
-import { PLAYER_SOURCE } from './player'
-import { REDUCE_SOURCE, reduceTimeline } from './reduce'
+import { reduceTimeline } from './reduce'
 import { samplePage } from './sample'
-import { SCROLL_SOURCE } from './scroll'
-import { SEGMENT_SOURCE } from './segment'
 import { buildTimeline } from './timeline'
 import effectsData from './data/motion-effects.json'
+import { RUNTIME_BUDGET, runtimeSize } from './runtime-size'
 
 const SIZE = { width: 1920, height: 1080 }
 const CTX = { ...SIZE, seed: 'gaps3' }
@@ -297,16 +291,8 @@ describe('transition options in the Animate panel', () => {
 })
 
 describe('runtime', () => {
-  it('the runtime fits the 14 KB budget', () => {
-    const all = gzipSync(
-      PLAYER_SOURCE +
-        REDUCE_SOURCE +
-        HOOKS_SOURCE +
-        PIECES_SOURCE +
-        MATERIAL_SOURCE +
-        SEGMENT_SOURCE +
-        SCROLL_SOURCE,
-    ).length
-    expect(all).toBeLessThan(14 * 1024)
+  it('the runtime fits the 14 KB budget', async () => {
+    // as it ships: minified, then gzipped (runtime-size.ts)
+    expect((await runtimeSize()).minified).toBeLessThan(RUNTIME_BUDGET)
   })
 })

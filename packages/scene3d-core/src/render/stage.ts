@@ -29,6 +29,7 @@ import {
 import { RenderError, checkSize } from './options'
 import { RIG } from './rig'
 import {
+  castsMeshShadow,
   castsShadow,
   fitShadow,
   isHelper,
@@ -220,7 +221,7 @@ function draw(
         return
       }
       if ((node as Mesh).isMesh) {
-        set(undo, node, 'castShadow', true)
+        set(undo, node, 'castShadow', castsMeshShadow(node as Mesh))
         set(undo, node, 'receiveShadow', true)
       }
       const light = node as Light
