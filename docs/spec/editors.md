@@ -517,6 +517,13 @@ durations display negatives and rounded zero`.
     xls and ods where the converter writes them; Save as CSV/TSV/JSON asks first with the
     loss warning below. Acceptance (`apps/sheets/tests/web-bridge.test.ts`): `a workbook
 saves as CSV and TSV through Save As, asking first what the format loses`.
+    Save As CSV, TSV or JSON from a workbook in another format writes a copy, and the
+    tab keeps its workbook, its sheets, name, format, unsaved state and undo history
+    (owner decision, 2026-11-13; [shell.md](shell.md), Save as type › A workbook keeps
+    its sheets); a later Save writes the workbook's own format again. Acceptance:
+    `the text types are copies unless they are the workbook's own format`
+    (`apps/sheets/tests/web-bridge.test.ts`), `a Save As CSV writes a copy and the tab
+keeps both sheets and its xlsx` (`e2e/web/sheets-csv-save.spec.ts`).
   - Export CSV, TSV and PDF; Print with the Page Layout settings (print area, titles,
     scaling, headers and footers, gridlines, headings), built from the existing
     `print-html.ts` page.
