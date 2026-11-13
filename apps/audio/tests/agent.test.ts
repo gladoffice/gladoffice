@@ -5,6 +5,7 @@ import { flushSync } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { readWav, writeWav } from '@gladoffice/audio-core'
 import { mountEditor } from '../src/index'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 
 // counts the surfaces made, so a test sees when the module is first used
 const made = vi.hoisted(() => ({ count: 0 }))
@@ -102,6 +103,9 @@ describe('audio agent', () => {
     expect(context.ok).toBe(true)
     if (context.ok) {
       expect(context.value.manifest.domain).toBe('audio')
+      // the editor prompt sends saving and exporting to the workspace tools
+      expect(context.value.manifest.systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
+      expect(context.value.manifest.systemPrompt).not.toContain('Never save, export')
       expect(context.value.manifest.tools.map((t) => t.name)).toEqual(
         expect.arrayContaining(['audio_read', 'audio_apply', 'audio_check', 'guide']),
       )
