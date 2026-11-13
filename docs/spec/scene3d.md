@@ -601,7 +601,9 @@ in the middle` (E2E; `packages/scene3d-core/dev/render.html` renders a cube with
 
 One tab per scene, mounted in the shell page (`mountEditor`), with the shared File menu
 and Quick access like Audio. Layout: the File row with the toolbar; the outliner on the
-left; the viewport in the middle; the properties panel on the right. Under 900 px the
+left; the viewport in the middle; the properties panel on the right. A message (a failed
+import, a note) lies over the top edge of the viewport with a Dismiss button, so the
+layout does not move. Under 900 px the
 two panels become drawers opened from the toolbar.
 
 - **Toolbar:** Add (primitives; Light: directional, point, spot; Camera; Parametric
@@ -683,6 +685,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `Shift+click selects a range of outliner rows and Ctrl or Cmd+click toggles one`
 - `the selected row scrolls into view in the outliner`
 - `the Background well shows the theme's canvas while it follows the theme`
+- `the message bar lies over the top of the viewport`
 - `a toolbar menu shows under its button outside the scrolling toolbar`
 - `the outliner menu opens at the pointer inside a page that starts 64 px down`,
   `a context menu near the bottom or the right edge flips or moves inside the window`

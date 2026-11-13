@@ -379,4 +379,18 @@ describe('3D editor usability', () => {
     // the picker marks "Follow the theme", not a white swatch
     expect(host.querySelector('.gcp-auto')!.getAttribute('aria-pressed')).toBe('true')
   })
+
+  it('the message bar lies over the top of the viewport', async () => {
+    await open()
+    button('Views')!.click()
+    flushSync()
+    menuItem('Camera')!.click()
+    flushSync()
+    const bar = host.querySelector<HTMLElement>('[role="alert"]')!
+    // inside the viewport's column, not a row that pushes the editor down
+    expect(bar.parentElement!.classList.contains('s3-center')).toBe(true)
+    button('Dismiss')!.click()
+    flushSync()
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+  })
 })

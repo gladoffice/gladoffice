@@ -155,14 +155,6 @@
     />
     <Toolbar controller={c} {narrow} />
   </div>
-  {#if c.message}
-    <div class="s3-message" role="alert">
-      <span>{c.message}</span>
-      <button type="button" class="s3-link" onclick={() => (c.message = '')}
-        >{c.t('dismiss')}</button
-      >
-    </div>
-  {/if}
   <div class="s3-main">
     <aside
       class="s3-panel s3-left"
@@ -173,6 +165,15 @@
       <Outliner controller={c} />
     </aside>
     <div class="s3-center">
+      <!-- over the viewport's top edge, so the layout does not jump -->
+      {#if c.message}
+        <div class="s3-message" role="alert">
+          <span>{c.message}</span>
+          <button type="button" class="s3-link" onclick={() => (c.message = '')}
+            >{c.t('dismiss')}</button
+          >
+        </div>
+      {/if}
       <Viewport controller={c} />
       <TimelinePanel controller={c} limit={height} />
     </div>
@@ -210,14 +211,22 @@
     background: var(--chrome-bg);
   }
   .s3-message {
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    z-index: 3;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 8px;
+    padding: 0 8px;
     border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
     color: var(--danger);
   }
   .s3-link {
+    min-height: 28px;
+    padding: 0 8px;
     border: 0;
     background: none;
     color: var(--accent);
@@ -232,6 +241,7 @@
     display: flex;
   }
   .s3-center {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
