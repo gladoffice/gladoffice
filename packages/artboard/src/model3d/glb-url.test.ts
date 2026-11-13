@@ -41,15 +41,24 @@ function glbUrl(json: string): string {
   return `data:model/gltf-binary;base64,${btoa(String.fromCharCode(...bytes))}`
 }
 
+const SPIN_12 = glbUrl('{"nodes":[{"extras":{"gdSpin":{"axis":"z","rpm":12,"rest":[0,0,0,1]}}}]}')
+const SPIN_0 = glbUrl('{"nodes":[{"extras":{"gdSpin":{"axis":"z","rpm":0,"rest":[0,0,0,1]}}}]}')
+
+it('a spinning group moves only when its speed is not 0', () => {
+  expect(modelMoves(glbBytes(SPIN_12)!)).toBe(true)
+  expect(modelMoves(glbBytes(SPIN_0)!)).toBe(false)
+  expect(modelMoves(glbBytes(SPIN_0)!, 30)).toBe(true)
+})
+
 it("a video's at-rest test whether a 3D model moves is the core's", () => {
   for (const src of [
     glbUrl('{"asset":{"version":"2.0"}}'),
     glbUrl('{"asset":{"version":"2.0"},"animations":[{"channels":[]}]}'),
     glbUrl('{"animations":[]}'),
-    // a recipe node with a spinning group moves; one without does not (scene3d.md, Spinning groups)
-    glbUrl(
-      '{"nodes":[{"extras":{"gladoffice":{"kind":"recipe","recipe":{"parts":[{"group":[],"spin":{"axis":"z","rpm":"speed"}}]}}}}]}',
-    ),
+    // a spinning group moves at a speed other than 0 (scene3d.md, Spinning groups)
+    SPIN_12,
+    SPIN_0,
+    glbUrl('{"nodes":[{"extras":{"gdSpin":{"axis":"z"}}}]}'),
     glbUrl(
       '{"nodes":[{"extras":{"gladoffice":{"kind":"recipe","recipe":{"parts":[{"group":[]}]}}}}]}',
     ),

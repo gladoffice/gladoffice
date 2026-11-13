@@ -429,8 +429,10 @@ JavaScript: nothing a model or a file provides is ever executed.
   rounded to a whole number (at least 1 when `rpm` is not 0, negative turning the other
   way), so the scene's loop has no jump; at time 0 it is at rest. It turns wherever the
   Player plays the scene: the editor's timeline, Export video and a 3D clip in the Video
-  editor and its MP4 (a GLB whose recipe node has a spinning group counts as moving,
-  `modelMoves`, and loops over the scene clip's length). A GLB on its own does not carry
+  editor and its MP4 (a GLB with a spinning group that turns counts as moving,
+  `modelMoves`, and loops over the scene clip's length: the saved group's `extras.gdSpin`
+  carries the speed worked out, and at 0 rpm it is still, so a video shows the poster;
+  test `a spinning group moves only when its speed is not 0`). A GLB on its own does not carry
   it: an exported website's 3D element (and a video's HTML and HyperFrames exports), a
   PowerPoint 3D model and other glTF viewers show the group at rest. The
   check refuses `spin` on any part that is not a top-level group, an axis that is not

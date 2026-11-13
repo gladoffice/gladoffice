@@ -178,6 +178,66 @@ describe('New from template', () => {
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Untitled.glb')
   })
 
+  it('Escape during a download cancels it from the keyboard and opens no scene', async () => {
+    // a download that never answers until the test says so, and ignores its abort signal,
+    // so a late answer is tried too
+    let answer!: () => void
+    let signal: AbortSignal | undefined
+    fetcher.mockImplementation(async (_url, init) => {
+      if (init?.method === 'HEAD') return new Response(null, { status: 200 })
+      signal = init?.signal ?? undefined
+      await new Promise<void>((done) => (answer = done))
+      return new Response(glb.slice(), { status: 200 })
+    })
+    try {
+      const host = document.body.appendChild(document.createElement('div'))
+      const ctx = context('scenes')
+      const mounting = mountEditor(host, ctx).then((handle) => (handles.push(handle), handle))
+      await vi.waitFor(() => expect(host.querySelectorAll('[data-scene-item]')).toHaveLength(2), {
+        timeout: 10_000,
+      })
+      const dialog = host.querySelector<HTMLElement>('[data-scenes]')!
+      const tile = host.querySelector<HTMLButtonElement>('[data-scene-item="scene-desk-lamp"]')!
+      tile.focus()
+      tile.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      await settle()
+      expect(host.querySelector('[data-scenes-status]')!.textContent).toContain('Opening Desk lamp')
+      // focus stays in the dialog on an element a browser keeps focused (a disabled button
+      // loses focus to the body), so Escape still reaches it
+      expect(dialog.contains(document.activeElement)).toBe(true)
+      expect(document.activeElement).toBe(tile)
+      expect(tile.disabled).toBe(false)
+      expect(tile.getAttribute('aria-busy')).toBe('true')
+      // the other tiles wait; a second press of the same tile starts nothing new
+      expect(
+        host.querySelector<HTMLButtonElement>('[data-scene-item="scene-reading-corner"]')!.disabled,
+      ).toBe(true)
+      const downloads = () =>
+        fetcher.mock.calls.filter(([, init]) => init?.method !== 'HEAD').length
+      const before = downloads()
+      tile.click()
+      await settle()
+      expect(downloads()).toBe(before)
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      )
+      expect(signal?.aborted).toBe(true)
+      // the late answer opens nothing: the tab is an empty scene
+      answer()
+      await mounting
+      await settle()
+      expect(host.querySelector('[data-scenes]')).toBeNull()
+      expect(ctx.onTitle).toHaveBeenLastCalledWith('Untitled.glb')
+      expect(ctx.onTitle).not.toHaveBeenCalledWith('Desk lamp.glb')
+    } finally {
+      fetcher.mockImplementation(async (_url, init) =>
+        init?.method === 'HEAD'
+          ? new Response(null, { status: 200 })
+          : new Response(glb.slice(), { status: 200 }),
+      )
+    }
+  })
+
   it('without the files the list says it is not available', async () => {
     fetcher.mockImplementation(async () => new Response(null, { status: 404 }))
     try {
