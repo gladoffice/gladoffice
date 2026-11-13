@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis } from './helpers'
-import { homeCards } from '../../apps/web/src/home-layout'
+import { dropFile, editor, fallbackFileApis, feature3d } from './helpers'
+import { listHomeCards } from '../../apps/web/src/home-layout'
 import { balancedColumns } from '../../apps/web/src/home-rows'
 
 test.beforeEach(async ({ page }) => {
@@ -10,6 +10,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 const hiddenKey = 'gladoffice-home-layout'
+/** the build's create cards: the 3D card only with 3D on (scene3d.md, Feature switch) */
+const homeCards = listHomeCards(feature3d)
+const without3d = (ids: string[]) => (feature3d ? ids : ids.filter((id) => id !== 'scene3d'))
 
 test('hidden Home items open and restore from one persistent dropdown', async ({ page }) => {
   const menu = page.locator('#home-hidden-items')
@@ -452,33 +455,14 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
   await page.locator('.create-card.music').hover()
   await page.getByRole('button', { name: 'Move Music & Scores left' }).click()
   await page.reload()
-  expect(await order()).toEqual([
-    'docs',
-    'sheets',
-    'slides',
-    'design',
-    'web',
-    'movie',
-    'music',
-    'pdf',
-    'picture',
-    'svg',
-    'audio',
-    'scene3d',
-    'viewers',
-  ])
-  await page.getByRole('button', { name: 'Hidden (1)' }).hover()
-  await page.getByRole('button', { name: 'Restore', exact: true }).click()
-  await expect
-    .poll(order)
-    .toEqual([
+  expect(await order()).toEqual(
+    without3d([
       'docs',
       'sheets',
       'slides',
       'design',
       'web',
       'movie',
-      'code',
       'music',
       'pdf',
       'picture',
@@ -486,7 +470,30 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
       'audio',
       'scene3d',
       'viewers',
-    ])
+    ]),
+  )
+  await page.getByRole('button', { name: 'Hidden (1)' }).hover()
+  await page.getByRole('button', { name: 'Restore', exact: true }).click()
+  await expect
+    .poll(order)
+    .toEqual(
+      without3d([
+        'docs',
+        'sheets',
+        'slides',
+        'design',
+        'web',
+        'movie',
+        'code',
+        'music',
+        'pdf',
+        'picture',
+        'svg',
+        'audio',
+        'scene3d',
+        'viewers',
+      ]),
+    )
   const left = page.getByRole('button', { name: 'Move Spreadsheet left' })
   await left.focus()
   await page.keyboard.press('Enter')
@@ -635,8 +642,18 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
   // tablet (4) and phone (1) widths: at most seven a row (docs/spec/shell.md, Balanced
   // create rows)
   const widths = [1920, 1366, 1100, 900, 390]
+  // with 3D off Code & Text stands in for the 3D card, and the case of fourteen goes
+  const hide = (ids: string[]) =>
+    feature3d ? ids : ids.map((id) => (id === 'scene3d' ? 'code' : id))
   const expected: [string[], number[][]][] = [
-    [[], [[7, 7], [5, 5, 4], [3, 3, 3, 3, 2], [3, 3, 3, 3, 2], Array(14).fill(1)]],
+    ...(feature3d
+      ? [
+          [[], [[7, 7], [5, 5, 4], [3, 3, 3, 3, 2], [3, 3, 3, 3, 2], Array(14).fill(1)]] as [
+            string[],
+            number[][],
+          ],
+        ]
+      : []),
     [
       ['scene3d', 'movie', 'viewers'],
       [[6, 5], [6, 5], [4, 4, 3], [4, 4, 3], Array(11).fill(1)],
@@ -650,7 +667,8 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
       [[7], [4, 3], [4, 3], [4, 3], Array(7).fill(1)],
     ],
   ]
-  for (const [hidden, rowsByWidth] of expected) {
+  for (const [cards, rowsByWidth] of expected) {
+    const hidden = hide(cards)
     await page.evaluate(
       ([key, hidden, cards]) =>
         localStorage.setItem(
@@ -685,9 +703,11 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
       expect(columns, label).toBe(balancedColumns(shown, room))
     }
   }
-  // room 2: seven rows of two for fourteen
+  // room 2: seven rows of two for fourteen (thirteen with 3D off: the last row one)
   await page.evaluate((key) => localStorage.removeItem(key), hiddenKey)
   await page.reload()
   await page.setViewportSize({ width: 600, height: 900 })
-  await expect.poll(() => createRows(page)).toEqual(Array(7).fill(2))
+  await expect
+    .poll(() => createRows(page))
+    .toEqual(feature3d ? Array(7).fill(2) : [...Array(6).fill(2), 1])
 })

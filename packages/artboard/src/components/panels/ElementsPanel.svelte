@@ -21,7 +21,7 @@
   import { dragPayload } from './dragData'
   import { AppWindow, Film, ListMusic, MonitorUp, Music, Table } from 'lucide'
   import EmbedDialog from './EmbedDialog.svelte'
-  import InsertModel3d from '../../model3d/InsertModel3d.svelte'
+  import { FEATURE_3D } from '@gladoffice/platform/features'
   import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
   import { insertSummaryZoom } from '../dialogs/zoom'
@@ -234,8 +234,13 @@
       }}
     />
   </div>
-  {@render sectionLabel(t('3D models'))}
-  <InsertModel3d />
+  {#if FEATURE_3D}
+    <!-- Insert › 3D model only with the 3D switch on (docs/spec/scene3d.md, Feature switch) -->
+    {#await import('../../model3d/InsertModel3d.svelte') then insert}
+      {@render sectionLabel(t('3D models'))}
+      <insert.default />
+    {/await}
+  {/if}
   {@render sectionLabel(t('SmartArt'))}
   <div class="grid grid-cols-2 gap-2 px-3" data-insert-smartart>
     {#each SMARTART_LAYOUTS as layout (layout.id)}
