@@ -280,7 +280,7 @@ describe('3D editor usability', () => {
     await open([
       node('cam', 'camera', {
         name: 'Cam',
-        camera: { camera: 'perspective', fov: 50, near: 0.1, far: 100 },
+        camera: { camera: 'perspective', fov: 50, size: 5, near: 0.1, far: 100 },
       }),
     ])
     row('cam').click()
