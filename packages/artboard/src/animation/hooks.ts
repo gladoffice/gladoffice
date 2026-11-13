@@ -7,7 +7,6 @@ import type { LensRuntime } from './lens'
 import type { artboardTrail } from './trail'
 import type { Player } from './player'
 import type { Timeline } from './timeline'
-import { fnSource } from './source'
 
 /** exported HTML defines this when a page has an axis lens (shells.ts) */
 declare const motionLens: LensRuntime | undefined
@@ -243,4 +242,4 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
 }
 
 /** the hooks' source, embedded in exported HTML */
-export const HOOKS_SOURCE = fnSource(artboardHooks)
+export const HOOKS_SOURCE = artboardHooks.toString()

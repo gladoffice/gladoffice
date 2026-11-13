@@ -4,7 +4,6 @@
 // viewport (`scrollMath`), which the sampler shares; `artboardScroll` puts them on the page.
 import type { Player } from './player'
 import type { Step, Timeline } from './timeline'
-import { fnSource } from './source'
 
 /** a pinned section: where it is (page px) and how long it stays, `d + dv·vh` page px */
 export interface Pin {
@@ -224,8 +223,8 @@ export function artboardScroll(
 }
 
 /** the scroll module's source, embedded in exported HTML when a page uses it */
-export const SCROLL_SOURCE = `var scrollMath = ${fnSource(scrollMath)};
-var artboardScroll = ${fnSource(artboardScroll)};`
+export const SCROLL_SOURCE = `var scrollMath = ${scrollMath.toString()};
+var artboardScroll = ${artboardScroll.toString()};`
 
 /** does a page's (reduced) timeline need the scroll module */
 export const scrollNeeded = (t: Pick<Timeline, 'scrub' | 'pins'>) =>

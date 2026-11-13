@@ -9,7 +9,6 @@ import { materialMask } from './material'
 import { anyMask } from './material-sig'
 import { segmentText } from './segment'
 import { artboardShader, type ShaderPlan, type ShaderRuntime } from './shader'
-import { fnSource } from './source'
 
 /** one segment's own keyframes over the whole effect, and a character strip over it */
 export interface SegmentCell {
@@ -549,7 +548,7 @@ export function artboardPieces(
 }
 
 /** the pieces' source, embedded in exported HTML */
-export const PIECES_SOURCE = fnSource(artboardPieces)
+export const PIECES_SOURCE = artboardPieces.toString()
 
 /** the pieces the app's players use (present mode, the Animate panel's preview) */
 export const livePieces = (host: PiecesHost): Pieces =>

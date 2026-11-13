@@ -2,7 +2,6 @@
 // Text segmentation for the text effects (docs/spec/motion.md, 1.9 and 9.9): words and
 // graphemes through Intl.Segmenter; scripts that shape across letters are never split
 // inside a word; punctuation stays with the word before it.
-import { fnSource } from './source'
 
 /** a piece of the text: `w` is the word it belongs to, −1 for spaces between words */
 interface TextSegment {
@@ -71,4 +70,4 @@ export const animatedSegments = (text: string, by: string): TextSegment[] =>
   segmentText(text, by).filter((s) => s.w >= 0)
 
 /** the segmenter's source, embedded in exported HTML with the runtime pieces */
-export const SEGMENT_SOURCE = fnSource(segmentText)
+export const SEGMENT_SOURCE = segmentText.toString()

@@ -3,7 +3,6 @@
 // less motion, or none.
 import type { MotionPolicy } from '../types'
 import type { Step, Timeline } from './timeline'
-import { fnSource } from './source'
 
 /** how much motion plays: everything, reduced (short fades), or none (final states) */
 export type MotionLevel = 'full' | 'reduced' | 'off'
@@ -62,7 +61,7 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
 }
 
 /** the reduction's source, embedded in exported HTML */
-export const REDUCE_SOURCE = fnSource(reduceTimeline)
+export const REDUCE_SOURCE = reduceTimeline.toString()
 
 /** where the app keeps the viewer's Motion setting (docs/spec/motion.md, 1.5) */
 const MOTION_SETTING_KEY = 'gladoffice-motion'
