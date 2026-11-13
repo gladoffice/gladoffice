@@ -3,16 +3,18 @@
  * A 3D clip's frames (docs/spec/scene3d.md, Phase 2: 3D in the other editors › Video): a
  * 3D model element on a video's scene, its GLB opened as the 3D editor opens it and played
  * by its `Player`, drawn on one stage of `../render` from the element's orbit camera turned
- * by `turn`. Loaded only when a video draws a moving 3D model.
+ * by `turn`, or from the scene's own camera when it is keyed. Loaded only when a video
+ * draws a moving 3D model.
  */
 import type { Camera, Object3D } from 'three'
 import { Player } from '../anim'
 import { SceneDoc } from '../doc'
 import { disposeObject } from '../io'
 import { DEFAULT_SAMPLES, MAX_SIZE, MIN_SIZE } from '../render/options'
-import { openStage, type Stage, type StageOptions } from '../render/stage'
+import { openStage, renderCamera, type Stage, type StageOptions } from '../render/stage'
 import { turnedCamera, type Model3dCamera } from './camera'
 import { threeCamera } from './draw'
+import { sceneSphere } from '../view/rig'
 
 /** what a 3D clip is drawn from: the element's model, camera and turn, and the frame's pixels */
 export interface ClipRequest {
@@ -125,10 +127,21 @@ export async function openModelClip(
   }
   const ctx = target.getContext('2d') as CanvasRenderingContext2D | null
 
+  // the scene's own camera when it is keyed: the clip plays its move, `turn` ignored
+  // (scene3d.md, Phase 2 › Video, The scene's camera)
+  const active = doc.scene.activeCamera
+  const sceneCamera =
+    active && info.tracks.some((t) => t.id === active && t.keys.length)
+      ? ((doc.node(active) as Camera | undefined) ?? null)
+      : null
+  const sphere = sceneCamera ? sceneSphere(doc.root) : null
+
   const pose = (seconds: number): ClipPose => {
     const s = Number.isFinite(seconds) ? Math.max(0, seconds) : 0
     player.seek(loop > 0 ? s % loop : 0)
-    const camera = threeCamera(turnedCamera(request.camera, request.turn, s), width / height)
+    const camera = sceneCamera
+      ? renderCamera(sceneCamera, sphere!, width / height)
+      : threeCamera(turnedCamera(request.camera, request.turn, s), width / height)
     return { root: doc.root, camera }
   }
 
