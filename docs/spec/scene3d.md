@@ -517,7 +517,11 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   value (default 4, at most 16) turns it on and the browser picks the count.
 - **Shadows** are on for the render and for the editor's "Rendered" shading: PCF shadow
   maps with a blur radius (three.js 0.187 removed `PCFSoftShadowMap`). Every mesh casts and
-  receives shadows during the render; a light casts them when its own `castShadow` is on
+  receives shadows during the render, except see-through glass: a mesh whose every
+  material is transparent with an opacity under 0.5, or has transmission, casts none, so
+  a window lets the sun through (`castsMeshShadow`, `src/view/rig.ts`; the same in the
+  view, Render image and an exported website's 3D clip; test `a glass pane lets the sun
+  through and an opaque pane casts`, 2026-11-13); a light casts them when its own `castShadow` is on
   (the Light panel's "Casts shadows"). Every casting light is fitted to the scene for
   the render and the Rendered shading alike (`shadowFit`, `src/view/rig.ts`, shared by the
   view and the render): a directional light's box camera around the scene; a spot light's
