@@ -21,10 +21,10 @@
       aria-pressed={value === o.value}
       {disabled}
       onclick={() => onChange(o.value)}
-      class="flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-xs font-medium transition-colors {value ===
+      class="flex h-7 min-w-7 items-center justify-center rounded-md border px-1.5 text-xs font-medium transition-colors {value ===
       o.value
-        ? 'bg-surface text-ink-900 shadow-sm'
-        : 'text-ink-500 hover:text-ink-800'}"
+        ? 'border-segment-edge bg-segment-on text-ink-900 shadow-sm'
+        : 'border-transparent text-ink-500 hover:text-ink-800'}"
     >
       {o.label}
     </button>
