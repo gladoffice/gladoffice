@@ -130,8 +130,9 @@ export interface StaffSpec {
 export interface SystemSpec {
   width: number
   /**
-   * Print layout only (score-export.ts): each staff's top line and the system's height,
-   * in place of the editor's fixed STAVE_Y and STAFF_GAP
+   * Each stave's y and the system's height: the layout's spacing from the content
+   * (layout.ts, staffSpacing) or print spacing (score-export.ts); without them, the fixed
+   * STAVE_Y and STAFF_GAP
    */
   staffTops?: number[]
   height?: number

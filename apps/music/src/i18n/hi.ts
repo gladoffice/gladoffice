@@ -556,5 +556,11 @@ export default {
   chordHasPitch: 'कॉर्ड में यह नोट पहले से है।',
   loopBand: 'लूप: बार {from} से {to}',
   copyErrorDetails: 'GitHub पर रिपोर्ट करें',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'ज़ूम',
+  zoomOut: 'ज़ूम आउट',
+  zoomIn: 'ज़ूम इन',
+  zoomLevel: 'ज़ूम स्तर',
+  fitWidthHeight: 'चौड़ाई और ऊँचाई में फ़िट करें',
   partTooLarge: 'इसका एक हिस्सा {limit} MB से बड़ा है',
 } satisfies MusicStrings

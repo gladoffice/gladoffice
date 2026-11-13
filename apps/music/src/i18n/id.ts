@@ -558,5 +558,11 @@ export default {
   chordHasPitch: 'Akor sudah memiliki not itu.',
   loopBand: 'Ulang: birama {from} sampai {to}',
   copyErrorDetails: 'Laporkan di GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Perkecil',
+  zoomIn: 'Perbesar',
+  zoomLevel: 'Tingkat zoom',
+  fitWidthHeight: 'Sesuaikan lebar dan tinggi',
   partTooLarge: 'salah satu bagiannya melebihi {limit} MB',
 } satisfies MusicStrings

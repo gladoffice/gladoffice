@@ -250,6 +250,8 @@
   padding: var(--space-5);
   background: var(--canvas);
   outline: none;
+  /* two fingers zoom the score, not the page (Zoom and system spacing) */
+  touch-action: pan-x pan-y;
 }
 .music-clipboard {
   position: fixed;
@@ -800,6 +802,62 @@
 }
 .music-issues {
   color: var(--danger);
+}
+/* The status bar's zoom group (docs/spec/music.md, Zoom and system spacing). */
+.music-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.music-zoom-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.music-zoom-button:hover,
+.music-zoom-percent:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.music-zoom-button.pressed {
+  background: var(--music-selection);
+  color: var(--accent-dark);
+}
+.music-zoom-slider {
+  display: flex;
+}
+.music-zoom-percent {
+  width: 48px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+.music-zoom-field {
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  cursor: text;
+  outline: none;
+}
+/* as in the other editors, a phone-width bar has no slider */
+@media (max-width: 639px) {
+  .music-zoom-slider {
+    display: none;
+  }
 }
 
 .music-popover,

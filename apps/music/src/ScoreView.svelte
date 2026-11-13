@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte'
+  import { tick, untrack, type Snippet } from 'svelte'
   import {
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
@@ -20,7 +20,7 @@
   import { voiceView } from './entry'
   import { drumPitch } from './staff-events'
   import { layoutScore } from './full-score'
-  import { cursorX, tickAtX, type LaidSystem } from './layout'
+  import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
   import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
   import { formatIssue, trackName } from './names'
@@ -30,6 +30,7 @@
   import { lyricFieldAt, type LyricField } from './lyrics'
   import type { Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
+  import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
 
   let {
     controller,
@@ -54,6 +55,8 @@
     onClear,
     lyricField = null,
     lyricInput,
+    zoom = $bindable(1),
+    fitted = $bindable(true),
   }: {
     controller: MusicController
     player: Player
@@ -91,16 +94,35 @@
     /** the open lyrics field, drawn by `lyricInput` under its note (Lyrics entry) */
     lyricField?: LyricField | null
     lyricInput?: Snippet<[{ x: number; y: number; size: number }]>
+    /** the score's zoom (docs/spec/music.md, Zoom and system spacing): view state only */
+    zoom?: number
+    /** Fit width & height holds: the zoom follows the tallest system and the view */
+    fitted?: boolean
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
 
-  let width = $state(0)
+  /** the score area's content box, unzoomed */
+  let area = $state({ width: 0, height: 0 })
   let host: HTMLDivElement
-  /** the page: systems are laid out in its content box, so none runs past its edge */
-  let paper: HTMLDivElement
+  /** the page: systems are laid out for its width divided by the zoom, so none runs past it */
+  const width = $derived(area.width > 0 ? layoutWidth(area.width, zoom) : 0)
+  /** a touch screen: the bar-number strip is taller (music.css, pointer: coarse) */
+  let coarse = $state(false)
+  $effect(() => {
+    if (typeof matchMedia !== 'function') return
+    const query = matchMedia('(pointer: coarse)')
+    const update = () => (coarse = query.matches)
+    update()
+    query.addEventListener?.('change', update)
+    return () => query.removeEventListener?.('change', update)
+  })
   const systems = $derived<LaidSystem[]>(
-    width <= 0 ? [] : layoutScore(controller.doc, width, accompaniment, showTempo),
+    width <= 0
+      ? []
+      : layoutScore(controller.doc, width, accompaniment, showTempo).map((system) =>
+          lowerStaves(system, coarse ? COARSE_HEADER : 0),
+        ),
   )
   /** whether a staff belongs to a notes track (the others are accompaniment) */
   const isNotes = (track: string) =>
@@ -127,16 +149,185 @@
 
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') {
-      width = paper.clientWidth || 960
+      area = { width: host.clientWidth || 960, height: host.clientHeight }
       return
     }
     const observer = new ResizeObserver(([entry]) => {
       // whole pixels, so a sub-pixel change does not lay the score out again
-      width = Math.floor(entry!.contentRect.width)
+      area = {
+        width: Math.floor(entry!.contentRect.width),
+        height: Math.floor(entry!.contentRect.height || 0),
+      }
     })
-    observer.observe(paper)
+    observer.observe(host)
     return () => observer.disconnect()
   })
+
+  /**
+   * Fit width & height holds while the view resizes and the score changes. Within one
+   * state of the score and the view the fit only shrinks, so a relayout at the new zoom
+   * cannot swing it back and forth.
+   */
+  const tallest = $derived(Math.max(0, ...systems.map((s) => s.spec.height ?? 0)))
+  let fitFor = ''
+  $effect(() => {
+    if (!fitted) {
+      fitFor = ''
+      return
+    }
+    const target = fitZoom(tallest, area.height)
+    const state = `${controller.revision}:${area.width}x${area.height}:${accompaniment}:${showTempo}`
+    untrack(() => {
+      if (state !== fitFor) {
+        fitFor = state
+        if (target !== zoom) setZoom(target, true)
+      } else if (target < zoom) setZoom(target, true)
+    })
+  })
+
+  /** where a zoom by wheel or pinch is centred, in client coordinates */
+  let zoomOrigin: { x: number; y: number } | null = null
+  function setZoom(next: number, fit = false, origin: typeof zoomOrigin = null): void {
+    if (!fit) fitted = false
+    if (next === zoom) return
+    zoomOrigin = origin
+    zoom = next
+  }
+  /** A point in a drawn system's own coordinates: the page is zoomed (CSS `zoom`). */
+  function local(event: { clientX: number; clientY: number }, element: Element) {
+    const rect = element.getBoundingClientRect()
+    return { x: (event.clientX - rect.left) / zoom, y: (event.clientY - rect.top) / zoom }
+  }
+
+  /**
+   * A zoom keeps the place (docs/spec/music.md, Zoom and system spacing): the selected
+   * note, else the point under the pointer or between the fingers, else the top of the
+   * view. Before the page changes, the bar there and the point's share of its system's
+   * height are noted; once laid out again, the score scrolls them back under the point.
+   */
+  let shownZoom = untrack(() => zoom)
+  $effect.pre(() => {
+    const next = zoom
+    untrack(() => {
+      if (next === shownZoom || !host) return
+      shownZoom = next
+      const place = placeAt()
+      zoomOrigin = null
+      if (place) void tick().then(() => keepPlace(place))
+    })
+  })
+  function placeAt() {
+    const view = host.getBoundingClientRect()
+    const focus = host.querySelector('.music-selected.focus')?.getBoundingClientRect()
+    const point =
+      focus && focus.bottom > view.top && focus.top < view.bottom
+        ? { x: focus.left + focus.width / 2, y: focus.top + focus.height / 2 }
+        : zoomOrigin
+    if (!point && host.scrollTop <= 0) return null
+    const at = point ?? { x: view.left, y: view.top }
+    const system = [...host.querySelectorAll<HTMLElement>('.music-system')].find(
+      (el) => el.getBoundingClientRect().bottom >= at.y,
+    )
+    if (!system) return null
+    const rect = system.getBoundingClientRect()
+    const numbers = [...system.querySelectorAll<HTMLElement>('.music-bar-number')]
+    const bar =
+      numbers.find((b) => b.getBoundingClientRect().right > at.x) ?? numbers.at(-1) ?? null
+    const first = offsets[Number(system.dataset.system)] ?? 0
+    return {
+      bar: bar ? Number(bar.dataset.key) : first,
+      share: rect.height ? (at.y - rect.top) / rect.height : 0,
+      y: at.y,
+    }
+  }
+  function keepPlace(place: { bar: number; share: number; y: number }): void {
+    const index = offsets.filter((first) => first <= place.bar).length - 1
+    const system = host.querySelector(`.music-system[data-system="${Math.max(0, index)}"]`)
+    if (!system) return
+    const rect = system.getBoundingClientRect()
+    host.scrollTop += rect.top + place.share * rect.height - place.y
+  }
+
+  // Ctrl/⌘+wheel zooms in steps, a trackpad pinch smoothly; two fingers pinch on touch
+  $effect(() => {
+    // the shared wheel classifier loads on the first Ctrl+wheel, not with the editor
+    let wheel: { feed: (event: WheelEvent, now: number) => string | null } | undefined
+    let loading = false
+    /** a trackpad pinch's zoom before rounding, so small steps add up */
+    let exact = untrack(() => zoom)
+    const onWheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return
+      event.preventDefault()
+      if (!wheel && !loading) {
+        loading = true
+        void import('@gladoffice/ui/wheel-zoom').then(
+          (m) => (wheel = m.createZoomWheelClassifier()),
+        )
+      }
+      // until it is there, a wheel event is one step
+      const intent = wheel
+        ? wheel.feed(event, event.timeStamp)
+        : event.deltaY < 0
+          ? 'zoom-in'
+          : 'zoom-out'
+      if (!intent) return
+      const at = { x: event.clientX, y: event.clientY }
+      if (intent === 'pinch') {
+        if (Math.abs(exact - zoom) >= 0.01) exact = zoom
+        exact = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, exact * Math.exp(-event.deltaY * 0.01)))
+        setZoom(zoomTo(exact), false, at)
+      } else setZoom(zoomStep(zoom, intent === 'zoom-in' ? 1 : -1), false, at)
+    }
+    const touches = new Map<number, { x: number; y: number }>()
+    const spread = () => {
+      const [a, b] = [...touches.values()]
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
+    }
+    const down = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return
+      touches.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      if (touches.size === 2) {
+        // a second finger: no note is written or dragged, the score zooms
+        pointerCancel()
+        pinch = { spread: spread(), zoom }
+      }
+    }
+    const move = (event: PointerEvent) => {
+      if (!touches.has(event.pointerId)) return
+      touches.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      if (!pinch || touches.size < 2 || !pinch.spread) return
+      const [a, b] = [...touches.values()]
+      setZoom(zoomTo((pinch.zoom * spread()) / pinch.spread), false, {
+        x: (a!.x + b!.x) / 2,
+        y: (a!.y + b!.y) / 2,
+      })
+    }
+    const up = (event: PointerEvent) => {
+      touches.delete(event.pointerId)
+      if (touches.size < 2) pinch = null
+    }
+    // a zoom draws the systems again, so a finger's own target may leave the page: its
+    // moves are followed on the window, and the page does not scroll while two pinch
+    const hold = (event: TouchEvent) => {
+      if (pinch) event.preventDefault()
+    }
+    host.addEventListener('wheel', onWheel, { passive: false })
+    host.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    window.addEventListener('touchmove', hold, { passive: false })
+    return () => {
+      host.removeEventListener('wheel', onWheel)
+      host.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      window.removeEventListener('touchmove', hold)
+    }
+  })
+  /** two fingers on the score: their spread and the zoom when they landed */
+  let pinch: { spread: number; zoom: number } | null = null
 
   $effect(() => {
     let cancelled = false
@@ -389,9 +580,7 @@
     const bars = drawn[index]
     const target = targets[index]
     if (!bars || !target) return null
-    const rect = target.getBoundingClientRect()
-    const x = event.clientX - rect.left
-    const y = event.clientY - rect.top
+    const { x, y } = local(event, target)
     const bar = bars.find((b) => x >= b.x && x < b.x + b.width)
     return bar ? { bar, x, y } : null
   }
@@ -597,9 +786,7 @@
     if (p.mode === 'done') return
     const target = targets[p.index]
     if (!target) return
-    const rect = target.getBoundingClientRect()
-    const x = event.clientX - rect.left
-    const y = event.clientY - rect.top
+    const { x, y } = local(event, target)
     const dx = x - p.x0
     const dy = y - p.y0
     if (p.head && (p.mode === 'drag' || Math.abs(dy) > 4)) {
@@ -679,8 +866,7 @@
       return
     }
     const target = targets[p.index]
-    const rect = target?.getBoundingClientRect()
-    const y = rect ? event.clientY - rect.top : p.y0
+    const y = target ? local(event, target).y : p.y0
     if (p.mode === 'drag' && p.head) {
       ghost = null
       const steps = -Math.round((y - p.y0) / halfSpace(p.staff))
@@ -860,10 +1046,10 @@
     event.stopPropagation()
     const handle = event.currentTarget as HTMLElement
     handle.setPointerCapture?.(event.pointerId)
-    const left = handle.closest('.music-system')!.getBoundingClientRect().left
-    grab = { system, x: event.clientX - left, pointer: { x: event.clientX, y: event.clientY } }
+    const row = handle.closest('.music-system')!
+    grab = { system, x: local(event, row).x, pointer: { x: event.clientX, y: event.clientY } }
     const move = (e: PointerEvent) => {
-      if (grab) grab = { system, x: e.clientX - left, pointer: { x: e.clientX, y: e.clientY } }
+      if (grab) grab = { system, x: local(e, row).x, pointer: { x: e.clientX, y: e.clientY } }
     }
     const release = () => {
       handle.removeEventListener('pointermove', move)
@@ -935,7 +1121,7 @@
 >
   <!-- the key summary is the score's description, not a tooltip over the staff -->
   <span id="{uid}-keys" hidden>{t('keyboardShortcuts')}</span>
-  <div class="music-paper" bind:this={paper}>
+  <div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
     <h1 class="music-title">{controller.doc.meta.title}</h1>
     {#if controller.doc.meta.composer}
       <p class="music-composer">{controller.doc.meta.composer}</p>
@@ -946,6 +1132,7 @@
         <div
           class="music-system-svg"
           class:over-head={hoverHead}
+          style:height="{system.spec.height}px"
           bind:this={targets[index]}
           onpointerdown={(event) => pointerDown(event, index)}
           onpointermove={(event) => pointerMove(event, index)}

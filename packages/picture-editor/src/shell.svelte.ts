@@ -174,9 +174,11 @@ export async function mountEditor(
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
+    onHistory(can: { undo: boolean; redo: boolean }) {
+      props.canUndo = can.undo
+      props.canRedo = can.redo
+    },
     onChange() {
-      props.canUndo = doc.history.canUndo
-      props.canRedo = doc.history.canRedo
       props.unsaved = doc.dirty || converted
       context.onDirty(props.unsaved)
     },
@@ -295,6 +297,9 @@ export async function mountEditor(
   // the quality chosen last on Save As, kept for Save (docs/spec/picture-editor.md, Full
   // picture editor → Formats)
   let quality: number | undefined
+  // the quality of the save under way: the picture keeps it only once the shell adopts the
+  // file (`saved`); a copy in another format leaves it as it was
+  let saving: number | undefined
   /** Save As JPEG, WebP or AVIF: the quality, asked with the file size it makes; null on Cancel */
   async function askQuality(type: SaveType, onProgress?: () => void): Promise<number | null> {
     const editor = props.editor
@@ -323,7 +328,7 @@ export async function mountEditor(
     }
   }
 
-  async function capture(type: SaveType, fileName = name): Promise<OfficeFile> {
+  async function capture(type: SaveType, fileName = name, q = quality): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
     const blob = await encodeLayers(
@@ -331,7 +336,7 @@ export async function mountEditor(
       doc.width,
       doc.height,
       type,
-      QUALITY_START[type] ? quality : undefined,
+      QUALITY_START[type] ? q : undefined,
     )
     return {
       id: original?.id ?? untitledId,
@@ -363,6 +368,7 @@ export async function mountEditor(
         throw new EditorNotReadyError()
       }
       const format = formats.find((f) => f.id === options?.format)
+      saving = quality
       if (
         format &&
         !options?.background &&
@@ -370,22 +376,22 @@ export async function mountEditor(
       ) {
         const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
         if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
-        quality = chosen
+        saving = chosen
       }
       const named = (file: string) =>
         format && !format.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`))
           ? `${file.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
           : file
-      // an export is written under its own name; the picture's file and name stay
-      if (format?.export) return capture(format.mimeType as SaveType, named(name))
-      name = named(name)
+      // written under the format's name; the picture takes it only in `saved`, which a copy
+      // in another format (an export, shell.md › Save as type) never calls
       if (original && !doc.dirty && !converted && !format) return original
-      return capture(format ? (format.mimeType as SaveType) : typeFor(name))
+      return capture(format ? (format.mimeType as SaveType) : typeFor(name), named(name), saving)
     },
     saveFormats: () => formats,
     saved(file) {
       original = file
       name = file.name
+      quality = saving
       converted = false
       doc.markSaved()
       props.unsaved = false
@@ -398,12 +404,12 @@ export async function mountEditor(
     },
     focus: () => container.querySelector<HTMLElement>('[data-pe-canvas]')?.focus(),
     undo() {
-      if (!doc.history.canUndo) return false
+      if (!props.canUndo) return false
       props.editor?.undo()
       return true
     },
     redo() {
-      if (!doc.history.canRedo) return false
+      if (!props.canRedo) return false
       props.editor?.redo()
       return true
     },

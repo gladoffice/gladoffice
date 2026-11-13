@@ -9,6 +9,10 @@ export default {
   provider: 'Poskytovatel',
   customProvider: 'Vlastní (kompatibilní s OpenAI)',
   customBaseUrl: 'Základní URL vlastního API',
+  hostsLabel: 'Další hostitelé, ke kterým se aplikace může připojit (jeden na řádek)',
+  hostsNote: 'Přidaní hostitelé se uplatní po opětovném načtení stránky.',
+  hostNotAllowed:
+    'Tato stránka se nesmí připojit k {host}. Přidejte jej v poli “Další hostitelé, ke kterým se aplikace může připojit” a stránku znovu načtěte.',
   modelId: 'ID modelu',
   modelPlaceholder: 'Použijte ID modelu od svého poskytovatele',
   apiKey: 'Klíč API',

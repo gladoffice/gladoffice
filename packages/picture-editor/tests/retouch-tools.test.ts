@@ -25,6 +25,8 @@ function context(doc: PictureDoc, size = 6) {
     brush: { size, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    cancellable: () => new AbortController().signal,
+    percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m: Uint8Array, mode: 'replace' | 'add' | 'subtract') => (doc.selection = combine(doc.selection, m, mode)),
     setSelection: (m: Uint8Array | null) => (doc.selection = m),
     recomposite() {},
@@ -193,6 +195,28 @@ describe('retouch tools', () => {
     expect(seen[1]).toBeLessThan(h)
     expect(at(doc.layer.pixels, 5, 5)).toEqual(stripe(5))
     expect(doc.history.steps.map((s) => s.label)).toEqual(['spotHeal'])
+    expect(ctx.busy).toBe(false)
+  })
+
+  it('a cancelled spot heal records no step and leaves the layer', async () => {
+    const px = blank(48, 48)
+    px.data.fill(90)
+    const doc = new PictureDoc(48, 48, px)
+    const { ctx, notice } = context(doc, 8)
+    const abort = new AbortController()
+    ctx.cancellable = () => abort.signal
+    const tool = spotHeal(ctx, (picture, _hole, onProgress, signal) => {
+      onProgress?.(0.4)
+      return new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
+    })
+    await drag(tool, [20, 20], [26, 20], true)
+    const done = tool.up(p(26, 20, { buttons: 0 }))
+    await vi.waitFor(() => expect(notice).toHaveBeenLastCalledWith('patchingShare'))
+    abort.abort()
+    await done
+    expect(notice).toHaveBeenLastCalledWith('')
+    expect(doc.history.size).toBe(0)
+    expect(at(doc.layer.pixels, 22, 20)).toEqual([90, 90, 90, 90])
     expect(ctx.busy).toBe(false)
   })
 })

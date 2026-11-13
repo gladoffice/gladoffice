@@ -49,6 +49,9 @@
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
+  /** the shared zoom group, loaded after the editor's first open (quality.md, Budgets) */
+  const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
+  import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomKey, zoomStep, zoomTo } from './zoom'
   import Transpose from './Transpose.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
@@ -81,6 +84,7 @@
     onSaveAs,
     unsaved = false,
     onExport,
+    onCancelExport,
     onImport,
     audioFormats,
     onOpenExample,
@@ -104,6 +108,8 @@
     /** a score no save holds yet: quick access's Save is enabled (docs/spec/shell.md) */
     unsaved?: boolean
     onExport: (format: string, bits?: 16 | 24) => Promise<void>
+    /** stops the running export: no file, no error (docs/spec/music.md, Interchange) */
+    onCancelExport?: () => void
     onImport: () => Promise<void>
     audioFormats: AudioFormat[]
     onOpenExample: () => Promise<void>
@@ -625,21 +631,25 @@
     })
   }
 
-  /** input types without text of their own to undo */
-  const NON_TEXT_INPUTS = new Set([
-    'button',
-    'checkbox',
-    'color',
-    'file',
-    'image',
-    'radio',
-    'range',
-    'reset',
-    'submit',
-  ])
-  function isTextField(el: HTMLElement): boolean {
-    if (el.isContentEditable || el instanceof HTMLTextAreaElement) return true
-    return el instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(el.type)
+  /** the score's zoom and whether Fit width & height holds (docs/spec/music.md, Zoom) */
+  let zoom = $state(1)
+  let fitted = $state(true)
+  const zoomBy = (next: number) => {
+    fitted = false
+    zoom = next
+  }
+  /** The zoom keys wherever focus is in the editor; never the browser's page zoom. */
+  function zoomKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || !editor?.isConnected || editor.checkVisibility?.() === false)
+      return
+    const target = event.target
+    if (target instanceof Node && target !== document.body && !editor.contains(target)) return
+    if (target instanceof HTMLElement && target.closest('[aria-modal="true"]')) return
+    const action = zoomKey(event)
+    if (!action) return
+    event.preventDefault()
+    if (action === 'fit') fitted = true
+    else zoomBy(action === 'actual' ? 1 : zoomStep(zoom, action === 'in' ? 1 : -1))
   }
 
   /**
@@ -1134,7 +1144,12 @@
   </svg>
 {/snippet}
 
-<svelte:window onkeydown={historyKeydown} />
+<svelte:window
+  onkeydown={(event) => {
+    historyKeydown(event)
+    zoomKeydown(event)
+  }}
+/>
 
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
@@ -1716,6 +1731,8 @@
         {loopBars}
         onBar={selectBars}
         onClear={clearSelection}
+        bind:zoom
+        bind:fitted
         onAccompaniment={(track) => {
           message = null
           hint = { track }
@@ -1798,6 +1815,12 @@
         </span>
       {/if}
     </span>
+    {#if busy && onCancelExport}
+      <!-- beside the live region, so the progress it reads is the status alone -->
+      <button type="button" class="music-tool music-cancel" onclick={onCancelExport}
+        >{t('cancel')}</button
+      >
+    {/if}
     <span class="music-status-end">
       {#if controller.issues.length}
         <!-- a tab stop: keyboard and screen-reader users reach the list (Check) -->
@@ -1813,6 +1836,32 @@
         })}</span
       >
       <span>{controller.doc.global.timeSig.join('/')}</span>
+      {#await zoomGroup then { default: ZoomGroup }}
+        <ZoomGroup
+          {zoom}
+          min={ZOOM_MIN}
+          max={ZOOM_MAX}
+          labels={{
+            zoom: t('zoomSlider'),
+            zoomOut: t('zoomOut'),
+            zoomIn: t('zoomIn'),
+            zoomLevel: t('zoomLevel'),
+            fitPage: t('fitWidthHeight'),
+          }}
+          tip={(label, keys) => ({ title: keys ? `${label} (${shortcut(keys)})` : label })}
+          onZoomTo={(next) => zoomBy(zoomTo(next))}
+          onZoomOut={() => zoomBy(zoomStep(zoom, -1))}
+          onZoomIn={() => zoomBy(zoomStep(zoom, 1))}
+          onFitPage={() => (fitted = true)}
+          fit={fitted ? 'page' : null}
+          class="music-zoom"
+          buttonClass="music-zoom-button"
+          pressedClass="pressed"
+          sliderClass="music-zoom-slider"
+          percentClass="music-zoom-percent"
+          fieldClass="music-zoom-percent music-zoom-field"
+        />
+      {/await}
     </span>
   </div>
 

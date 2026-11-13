@@ -32,7 +32,11 @@ export async function supportsAac(sampleRate = 44100): Promise<boolean> {
   }
 }
 
-export async function encodeM4a(buffer: StereoBuffer): Promise<Uint8Array> {
+/** `progress` hears the share encoded as the frames go in */
+export async function encodeM4a(
+  buffer: StereoBuffer,
+  progress?: (share: number) => void,
+): Promise<Uint8Array> {
   if (!(await supportsAac(buffer.sampleRate)))
     throw new Error('This browser cannot encode M4A. Choose MP3 or WAV instead.')
   const pcm = resampleStereo(buffer, aacRate(buffer.sampleRate))
@@ -65,6 +69,7 @@ export async function encodeM4a(buffer: StereoBuffer): Promise<Uint8Array> {
     } finally {
       sample.close()
     }
+    progress?.((offset + n) / pcm.left.length)
   }
   await output.finalize()
   if (!target.buffer) throw new Error('The M4A writer returned no file. Choose WAV instead.')

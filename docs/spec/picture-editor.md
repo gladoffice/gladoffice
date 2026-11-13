@@ -14,7 +14,15 @@ internal rename in `TODO.md`; `#/new/picture` and `#/new/photo` stay as aliases.
    Docs, Sheets, Slides, Design, Website & App and PDF) opens the editor full screen as a
    modal, like Remove Background (editors.md, Remove Background). **Apply** replaces the
    picture in the host as one undo step; **Cancel**, Escape or the host's abort changes
-   nothing.
+   nothing. Escape first cancels what is under way in the editor (a menu, a dialog, an
+   outline, a text box, a transform). Otherwise, with unapplied edits (the picture has
+   undo steps, `doc.dirty`), it asks "Discard your changes?" in the editor's centred dialog,
+   with **Keep editing** (focused; Enter and Escape choose it) and **Discard changes**;
+   Discard closes like Cancel, Keep editing leaves the modal and its edits as they were,
+   focus back in the modal. Without edits Escape closes at once. Cancel and ✕ do not ask:
+   they are deliberate clicks on a control that says what it does, while Escape is also the
+   key that ends a lasso or a transform, so one press too many would lose the work
+   (usability review, 2026-11-13, finding 7.1).
 2. **Image** (kind id `picture`), a standalone editor kind on Home (shell.md, Home), opens and saves local
    image files in a normal tab, with the shared File menu and Quick access (shell.md,
    Shared editor File menu) like every other editor.
@@ -64,7 +72,9 @@ draws, takes input and calls it.
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
   256 MB. Ctrl/⌘+Z undoes, Ctrl+Y or ⇧⌘Z redoes. Every step has a name, and the History
-  panel lists them (History panel, below).
+  panel lists them (History panel, below). While an operation is pending (a free
+  transform, a crop frame, a warp, an outline), Ctrl/⌘+Z steps back inside it first and
+  never undoes a step before it (Pending operations, below).
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
   zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
   drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
@@ -102,14 +112,23 @@ draws, takes input and calls it.
 - **Select by colour:** a click selects the pixels within the tolerance (0–100 %, as
   Remove Background's By color) of the clicked colour, connected to it (Contiguous, the
   default) or everywhere; Shift adds to the selection, Alt subtracts.
+- **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
+  the pixels and is applied on release as one undo step named Move; a click without a drag
+  changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
-  vertically, Rotate 90° left and right, and a frame with four corner handles: dragging a
+  vertically, Rotate 90° left and right (the Move tool's options), or Ctrl/⌘+T, start a
+  pending free transform: a frame with four corner and four edge handles. Dragging a
   corner moves it alone (four-corner warp), Shift-dragging scales evenly about the
-  opposite corner, dragging inside moves; Enter or Apply commits, Escape cancels. The
-  cursor says what a drag does: a resize cursor over a handle (by the handle's side of the
-  frame), move elsewhere (usability review, 2026-11-13). Every
+  opposite corner, an edge handle scales one side, dragging inside moves; each drag, flip,
+  rotation or run of nudges is one adjustment of the pending transform (Pending
+  operations, below). Enter or Apply commits, Escape or Cancel cancels, a click outside
+  the frame commits. The cursor says what a drag does: a resize cursor over a handle (by
+  the handle's side of the frame), move inside (usability review, 2026-11-13). Every
   transform maps the selection's box onto a quadrilateral (a homography, sampled
-  bilinearly), so flip, rotate, scale and warp share one function.
+  bilinearly), so flip, rotate, scale and warp share one function. The pending transform
+  keeps the original pixels and the accumulated corners: each adjustment redraws from the
+  original, so the pixels are resampled once, from the original, however many adjustments
+  there were.
 - **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
   its result's alpha, scaled back up, limits the layer's alpha at the layer's full size, so the colours keep their resolution (one undo step).
   The notice says "Removing the background…" (painted first) while the layer is prepared
@@ -126,9 +145,16 @@ draws, takes input and calls it.
 - **Content-aware fill** (owner, 2026-11-11; the former paint-over patch): fills the
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
   to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
-  next to Feather; disabled without a selection. One undo step. While it runs the notice
-  says which step it is on, "Filling… 3 of 6" (a step is a level of the pyramid, coarse to
-  fine; usability review, 2026-11-13).
+  next to Feather; disabled without a selection. One undo step. While it runs, Undo and
+  Redo do nothing (they never undo the step before it). While it runs the notice
+  says how much of the fill is done, "Filling… 40%" (usability review, 2026-11-13; owner,
+  2026-11-13): the share of the patch searches done, each pyramid level weighed by the
+  pixels it fills times its passes, reported after each pass. Beside the notice a
+  **Cancel** button (`cancel`), and Escape, stop the fill at once: the patch worker is
+  terminated (each fill runs in a worker of its own, `@gladoffice/platform/worker-task`),
+  the notice clears and shows no error, and the layer and the history are as they were
+  before the fill (no step is recorded). The spot healing brush shows the same notice and
+  Cancel.
   Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
   `packages/picture-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
   first colours from the coarser level's matches scaled up, copied from its own pixels
@@ -207,13 +233,13 @@ last.
   keeps it a circle; a click without a drag deselects.
 - **Polygonal lasso:** each click adds a corner, a line follows the pointer; Shift keeps the
   segment to multiples of 45°; Backspace (or Ctrl/⌘+Z while the outline is drawn, instead
-  of an undo) removes the last corner; a double-click, Enter or
+  of an undo; Ctrl/⌘+Shift+Z puts it back) removes the last corner; a double-click, Enter or
   a click on the first corner closes the outline into the selection; Escape drops it.
 - **Magnetic lasso:** a click starts; as the pointer moves, the outline follows the
   strongest edge between the last anchor and the pointer (a shortest path over the
   flattened picture's gradient, searched within **Width** px of the pointer); anchors drop
   by themselves along the way (**Frequency**) and at a click; Backspace or Ctrl/⌘+Z removes the last
-  anchor; a double-click, Enter or a click on the first anchor closes; Escape drops it.
+  anchor (Ctrl/⌘+Shift+Z puts it back); a double-click, Enter or a click on the first anchor closes; Escape drops it.
   Options: Width 1–40 px (10), Contrast 1–100 % (10: edges weaker than this do not
   attract), Frequency 0–100 (57). Its module loads when the tool is first chosen.
 - **Crop:** a frame with eight handles starts on the whole picture (or the selection's
@@ -224,14 +250,13 @@ last.
   the frame shrinking as needed to stay inside the turned picture; Cancel and Apply.
   Enter or Apply turns every layer by the angle (bilinear), cuts all of them to the frame
   and makes the frame's size the picture's size; the selection is dropped. One undo step,
-  which brings back the size and every layer. Escape cancels. Choosing another tool while
-  the frame was changed asks first, as Photoshop does (owner, 2026-11-11): a small dialog
-  "Apply the crop?" with **Crop** (the default, Enter), **Don't crop** (drops the frame and
-  switches) and **Cancel** (Escape: stays in Crop with the frame). The frame counts as
-  changed only once it was moved or resized or the aspect or the angle was changed: a
-  frame that only started on the selection's box, or an untouched one, switches silently.
-  A handler says so through `canLeave()` (`boolean` or a promise of one), which the editor
-  awaits before any tool switch; Enter still calls `commit`.
+  which brings back the size and every layer. Escape cancels. The crop is pending once the
+  frame was moved or resized or the aspect or the angle was changed (each such change is
+  one adjustment; a run of Straighten changes less than a second apart is one); a frame
+  that only started on the selection's box, or an untouched one, is not pending. A pending
+  crop is applied without a question when another tool is chosen, another action starts,
+  or the picture is saved or exported (owner, 2026-11-13; it replaces the earlier "Apply
+  the crop?" question).
 
 ## Paint tools (owner, 2026-11-11)
 
@@ -273,7 +298,8 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   Hardness, Aligned, Sample. One undo step.
 - **Spot healing brush:** painting marks an area (shown as a tint); on release it is
   filled from the pixels round it by the content-aware fill (the patch worker), searching
-  only the area near the stroke. Option: Size. One undo step.
+  only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Option:
+  Size. One undo step.
 
 ## Adjustments (owner, 2026-11-11)
 
@@ -301,7 +327,33 @@ oldest first, each with its name (the tool or command: Brush, Crop, Curves, Merg
 the current state marked and the undone steps after it dimmed. A click on a row undoes or
 redoes up to that state; a new change after going back drops the dimmed steps. The list
 follows the history's limits (the last 100 steps) and scrolls to the current state. The rows are
-left-aligned, like the layer names.
+left-aligned, like the layer names. While an operation is pending its rows are disabled:
+the pending operation is applied or cancelled first (Pending operations).
+
+## Pending operations (owner, 2026-11-13)
+
+A pending operation is one that shows its result before it is applied: a free transform,
+a crop frame that was changed, Mesh warp and Liquify, and an outline being drawn
+(polygonal and magnetic lasso, pen). Everything else is applied at once, one undo step
+each (a Move drag, a run of nudges, a stroke, a fill, a content-aware fill).
+
+- **Ctrl/⌘+Z** first steps back the latest adjustment inside the operation (a drag of the
+  frame, a flip, an aspect, a warp point, a liquify stroke, an outline's last corner); when
+  none is left, it cancels the operation and the picture is as it was before it.
+- **Ctrl/⌘+Shift+Z** or **Ctrl+Y** redoes those adjustments; a new adjustment drops the
+  ones stepped back.
+- **Escape** (or Cancel) cancels the whole operation; **Enter** (or Apply) commits it as
+  one undo step. Apply and Cancel stay in the options bar, as a choice.
+- Choosing another tool, starting another action (a menu command, a layer change, a
+  selection command, a new step from any tool), saving or exporting commits it at once,
+  without a question. A click outside a free transform's frame commits it.
+- Ctrl/⌘+Z never skips past a pending operation to undo an earlier step; the Edit menu,
+  the QuickAccess (and modal) Undo and Redo buttons and the History panel follow the same
+  rule. While a long action runs (a content-aware fill, a patch), Undo and Redo do nothing.
+- A tool says it has an operation pending through its handler's `pending()`, which returns
+  its `undo`, `redo` and `canRedo` (`src/pending.ts`); a handler without one that has a
+  drag under way is cancelled by Ctrl/⌘+Z instead (`cancel`). The document applies a
+  pending operation before any other step starts (`PictureDoc.settle`).
 
 ## Keyboard (owner, 2026-11-11)
 
@@ -324,16 +376,18 @@ form of the platform.
 | Ctrl+E                                       | merge down                                                                                                                                |
 | Ctrl+Shift+N, Ctrl+Alt+Shift+N               | new layer                                                                                                                                 |
 | Ctrl+M, Ctrl+L; Ctrl+U; Ctrl+I; Ctrl+Shift+U | curves; hue/saturation; invert colours; desaturate                                                                                        |
-| Ctrl+Z; Ctrl+Y, Ctrl+Shift+Z; Ctrl+Alt+Z     | undo; redo (step forward); step backward                                                                                                  |
+| Ctrl+Z; Ctrl+Y, Ctrl+Shift+Z; Ctrl+Alt+Z     | undo (inside a pending operation: its last adjustment, then the operation); redo (step forward); step backward                           |
 | Ctrl+0; Ctrl+1, Ctrl+Alt+0; Ctrl+=, Ctrl+−   | fit; 100 %; zoom in, out (`+` and `−` alone too)                                                                                          |
 | Space (held); Ctrl+Space (held)              | the hand; the zoom tool                                                                                                                   |
-| Enter; Escape                                | commit (transform, crop, text with Ctrl, outlines, a dialog's OK); cancel                                                                 |
+| Enter; Escape                                | commit (transform, crop, warp, text with Ctrl, outlines, a dialog's OK); cancel the whole pending operation                              |
 | Ctrl+S, Ctrl+Shift+S                         | Save, Save As (Image tab only; the shared File menu's own keys)                                                                           |
 | Ctrl+X, Ctrl+C, Ctrl+V                       | cut, copy; paste a picture as a new layer (Cut, copy and paste, below)                                                                    |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
-- **Nudges** (usability review, 2026-11-13): with the Move tool, arrow-key nudges less than
-  a second apart join into one undo step, so nudging 30 px is one Move in the history.
+- **Nudges** (usability review, 2026-11-13; owner, 2026-11-13): with the Move tool, each
+  nudge is applied at once (no Apply), and nudges less than a second apart join into one
+  undo step, so nudging 30 px is one Move in the history. Inside a pending free transform
+  the nudges move its frame instead, a run of them as one adjustment.
 - **Enter on a button** (usability review, 2026-11-13): a focused button takes its own
   Enter, except a button of the options bar that is neither a Cancel nor a menu (Flip,
   Rotate, Swap sides): there Enter applies what is under way (a transform, a crop, an
@@ -380,7 +434,9 @@ Following the owner's decision on rich Photoshop-like shortcuts.
 - **Edit menu** (owner, 2026-11-12): in the options bar, before Select: Undo, Redo, Cut,
   Copy, Paste, each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
   every menu here). Undo and Redo run the editor's own undo and redo (the keys' and the
-  QuickAccess buttons') and are disabled when there is nothing to undo or redo. Cut and
+  QuickAccess buttons') and are disabled when there is nothing to undo or redo; while an
+  operation is pending, Undo is enabled (it steps back inside the operation) and Redo only
+  when the operation has an adjustment to redo (Pending operations). Cut and
   Copy write with `navigator.clipboard.write`; when the browser refuses, the status bar
   says to press the key.
 - **Edit › Paste:** reads the clipboard with `navigator.clipboard.read` (the image/* types). When
@@ -509,7 +565,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   picture and makes its mask the selection. No picture changes.
 - **Pen** (a new group, P, after Text): clicks add corner points, click-drag adds smooth
   points with handles; Alt-drag breaks a handle; a click on the first point closes the
-  path; Ctrl/⌘-drag moves a point or handle; Backspace or Ctrl/⌘+Z removes the last point; Escape
+  path; Ctrl/⌘-drag moves a point or handle; Backspace or Ctrl/⌘+Z removes the last point (Ctrl/⌘+Shift+Z puts it back); Escape
   ends the path open. Options: **Make selection** (Enter), **Fill path** (foreground),
   **Stroke path** (the brush's size and the foreground). One work path at a time; it is
   not saved with the file.
@@ -519,11 +575,13 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 - **Mesh warp** (Move tool options: Warp; Ctrl/⌘+Shift+R): a grid of 3 × 3 patches (4 × 4
   points; Grid: 2, 3, 4 or 6 patches a side) over the selection's box or the layer; dragging
   a point bends the picture (bicubic patches, sampled bilinearly); Enter applies, Escape
-  cancels.
+  cancels; Ctrl/⌘+Z steps back the last point drag, then cancels (a new Grid starts the
+  points, and their adjustments, again).
 - **Liquify** (Filter menu, Ctrl/⌘+Shift+X): a full-canvas mode on the active layer (or the
   selection) with tools Push, Twirl, Pucker, Bloat and Reconstruct, each with Size and
   Strength; it keeps a displacement field at a quarter of the resolution and redraws the
-  preview each frame; OK applies (bilinear), Cancel leaves the layer.
+  preview each frame; OK applies (bilinear), Cancel leaves the layer; Ctrl/⌘+Z steps back
+  the last stroke (the last 20 are kept), then cancels.
 - **Smudge feel:** the smudge samples its carried colour at sub-pixel positions, dabs at an
   eighth of the size, and has **Finger painting** (starts with the foreground colour); the
   four-corner warp keeps straight lines straight (it is a homography, as before) and gains
@@ -580,7 +638,11 @@ such a file is first opened or saved; the first bytes decide, not the name.
   decision, 2026-11-12): the file is written and the tab keeps the original picture, its
   name and its format; it is not reopened on the icon (which is at most 256 px). The same
   holds for any Save As target that cannot hold the picture at its size; Export frames is
-  an export already. Acceptance: `Save As ICO writes the icon and leaves the picture and
+  an export already. Since 2026-11-13 every Save As in another format than the picture's
+  own is written as a copy (owner decision; shell.md, Save as type): the tab keeps its
+  layers, undo history, name and format (a never-saved picture takes the file's name).
+  Acceptance: `Save As in another format writes a copy and the picture keeps its name and
+format`. Acceptance: `Save As ICO writes the icon and leaves the picture and
 its tab as they were`. **BMP out:** 32-bit BGRA
   (`BITMAPV4HEADER`), uncompressed. Our own code (`formats/ico.ts`, `formats/bmp.ts`); a BMP
   or ICO file now saves in its own format.
@@ -606,6 +668,40 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
   size. One undo step. The dialog loads on use.
+- **Rotate and flip the image** (Image menu, after Image size…; owner decision,
+  2026-11-13, usability review finding 1.3): five rows, **Rotate 90° left**, **Rotate 90°
+  right**, **Rotate 180°**, **Flip horizontally** and **Flip vertically** (the Move tool's
+  own words; in the Image menu they act on the image). Each
+  turns or mirrors the whole image: every pixel layer and every layer mask (a group or an
+  adjustment layer has no pixels and is left as it is), and a 90° turn swaps the canvas's
+  width and height. It is one undo step, named as its row, through the same step that
+  changes the picture's size (`doc.resize`, as Crop and Image size); undo and redo bring the
+  pixels and the size back exactly. The selection turns or mirrors with the image, so it
+  still covers the same pixels; undo brings back the selection the step started with. A
+  pending edit (a Move frame, a text box, a crop, a mode) is applied first, as Enter would.
+  The turn is lossless (whole pixels moved, no resampling) and loads on use
+  (`src/size/turn.ts`); the AI's `flip` and `rotate` ops use the same code. **No keyboard
+  shortcut:** Photoshop and Photopea have none for these, and the obvious ones are taken
+  (Ctrl+R by the browser's reload, Ctrl+L by Levels and the browser's address bar, R by
+  the Blur group).
+  Acceptance (`tests/turn.test.ts`): `rotating the image turns every layer and swaps the
+  canvas sides in one undo step`, `flipping the image mirrors every layer and the
+  selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
+  the image after applying a pending transform`; E2E (`e2e/web/picture-editor-rotate.spec.ts`):
+  `Image › Rotate 90° right makes a landscape image portrait and undo brings it back`.
+- **Fit canvas to content** (Image menu, after the five rows above; owner decision,
+  2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
+  (each pixel whose alpha is not 0, hidden layers included; masks, groups and adjustment
+  layers do not count). A layer holds exactly the canvas's size and keeps no pixels beyond
+  it (Document), so there is nothing outside to grow the canvas to: the command trims the
+  fully transparent edges. Content is never scaled. Every layer and mask is cut to the box
+  as Crop cuts them, one undo step named as the row; the selection is cut with it (dropped
+  when nothing of it is left), and undo brings it back. When no layer has content (a fully
+  transparent picture) or the content already reaches all four edges, nothing changes and
+  no step is recorded. A pending edit is applied first, as for Rotate. No keyboard
+  shortcut. Acceptance (`tests/turn.test.ts`): `fitting the canvas trims the transparent
+  edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
+  picture as it is`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
@@ -934,6 +1030,9 @@ open or the initial shell; the build prints each one's size.
 - `content-aware fill is deterministic`
 - `fit and zoom about a point keep the point still`
 - `the modal hands back the edited picture on Apply and nothing on Cancel`
+- `Escape with edits in the Edit image modal asks before discarding`
+- `Escape with no edits closes the Edit image modal at once`
+- `Escape in the discard question keeps editing`
 - `the cut-out limits the layer alpha at full size`
 - `every dictionary has every key`
 - `the first bytes tell TIFF, PSD and HEIC from the formats the browser opens`
@@ -968,7 +1067,6 @@ Selection and crop (`tests/select-tools.test.ts`):
 - `crop cuts every layer to the frame as one undo step`
 - `crop aspect presets keep the frame's ratio`
 - `straighten turns the picture and keeps the frame inside it`
-- `switching tools with a changed crop frame asks, and each answer does what it says`
 - `an untouched crop frame switches tools silently`
 
 Paint (`tests/paint-tools.test.ts`):
@@ -1045,10 +1143,39 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
 - `the Move tool shows move inside its frame and resize cursors over its handles` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
-- `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
+- `the notice is a live region that is there before its first message`, `content-aware fill shows its share done`, `Cancel stops a content-aware fill and leaves the layer and history unchanged`, `Escape stops a content-aware fill and records no step` (`tests/long-actions.test.ts`), `a cancelled spot heal records no step and leaves the layer` (`tests/retouch-tools.test.ts`)
+- `inpaint reports the share done after each pass, up to 1` (`tests/core.test.ts`), `cancelling a fill terminates its worker` (`tests/patch-cancel.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
+
+Pending operations, owner 2026-11-13 (`tests/pending.test.ts`):
+
+- `Ctrl+Z inside a free transform undoes its last adjustment, then cancels it`
+- `Ctrl+Shift+Z and Ctrl+Y redo a transform's adjustments`
+- `Escape cancels the whole free transform`
+- `Ctrl+Z never skips past a pending crop`
+- `switching tools commits a pending crop without asking`
+- `another action commits a pending transform first`
+- `a click outside the transform frame commits it`
+- `a Move drag and a run of nudges are one undo step each`
+- `a transform resamples once at commit`
+- `the Edit menu's Undo and Redo follow a pending operation`
+- `the History panel is disabled while an operation is pending`
+- `Ctrl+Z and Ctrl+Shift+Z step through a mesh warp's point drags, then cancel it`, `Ctrl+Z steps back a liquify stroke, then cancels liquify` (`tests/warp.test.ts`)
+- `Ctrl+Shift+Z puts back an outline's last corner` (`tests/select-tools.test.ts`)
+- `Undo does nothing while a content-aware fill runs` (`tests/long-actions.test.ts`)
+
+E2E (`e2e/web/picture-editor-pending.spec.ts`, Chromium):
+
+- `free transform: Ctrl+Z steps back, Ctrl+Shift+Z redoes, Escape cancels, a click outside commits`
+- `free transform: Enter commits, a tool switch commits without a question, and Ctrl+Z never undoes the step before`
+- `crop: Ctrl+Z steps back the frame, then cancels, and never undoes the step before`
+- `crop: Escape cancels, Enter commits, and a tool switch commits without a question`
+- `content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and the fill is one step`
+- `move: a drag and a run of nudges are one undo step each`
+- `image content-aware fill shows a percentage and Cancel leaves the picture and its undo history unchanged`
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
+
 
 `tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out

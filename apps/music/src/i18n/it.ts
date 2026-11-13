@@ -566,5 +566,11 @@ export default {
   chordHasPitch: 'L’accordo contiene già questa nota.',
   loopBand: 'Ripeti: battute da {from} a {to}',
   copyErrorDetails: 'Segnala su GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Riduci',
+  zoomIn: 'Ingrandisci',
+  zoomLevel: 'Livello di zoom',
+  fitWidthHeight: 'Adatta a larghezza e altezza',
   partTooLarge: 'una delle sue parti supera {limit} MB',
 } satisfies MusicStrings

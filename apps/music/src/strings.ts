@@ -565,6 +565,12 @@ export const en = {
   loopBand: 'Loop: bars {from} to {to}',
   // docs/spec/quality.md, Bug reports
   copyErrorDetails: 'Report on GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Zoom out',
+  zoomIn: 'Zoom in',
+  zoomLevel: 'Zoom level',
+  fitWidthHeight: 'Fit width & height',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */

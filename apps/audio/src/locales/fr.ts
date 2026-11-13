@@ -74,6 +74,7 @@ export default {
   noMicrophone: 'Le microphone n’est pas disponible.',
   aiEdited: 'Audio modifié (opérations : {count})',
   aiEditRejected: 'Modification audio refusée',
+  saving: 'Enregistrement…',
   transport: 'Lecture',
   microphoneBlocked:
     'Le navigateur a bloqué le microphone. Autorisez-le pour ce site dans la barre d’adresse, puis appuyez de nouveau sur Enregistrer.',

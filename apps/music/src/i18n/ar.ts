@@ -554,5 +554,11 @@ export default {
   chordHasPitch: 'يحتوي التآلف على هذه النغمة بالفعل.',
   loopBand: 'تكرار: الموازير من {from} إلى {to}',
   copyErrorDetails: 'الإبلاغ على GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'تكبير/تصغير',
+  zoomOut: 'تصغير',
+  zoomIn: 'تكبير',
+  zoomLevel: 'مستوى التكبير/التصغير',
+  fitWidthHeight: 'ملاءمة العرض والارتفاع',
   partTooLarge: 'أحد أجزائه أكبر من {limit} م.ب',
 } satisfies MusicStrings

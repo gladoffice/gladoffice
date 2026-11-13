@@ -565,5 +565,11 @@ export default {
   chordHasPitch: 'Het akkoord bevat die noot al.',
   loopBand: 'Herhalen: maten {from} t/m {to}',
   copyErrorDetails: 'Melden op GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Uitzoomen',
+  zoomIn: 'Inzoomen',
+  zoomLevel: 'Zoomniveau',
+  fitWidthHeight: 'Aanpassen aan breedte en hoogte',
   partTooLarge: 'een onderdeel is groter dan {limit} MB',
 } satisfies MusicStrings

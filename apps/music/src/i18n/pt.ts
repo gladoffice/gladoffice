@@ -568,5 +568,11 @@ export default {
   chordHasPitch: 'O acorde já contém essa nota.',
   loopBand: 'Repetir: compassos {from} a {to}',
   copyErrorDetails: 'Relatar no GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Diminuir zoom',
+  zoomIn: 'Aumentar zoom',
+  zoomLevel: 'Nível de zoom',
+  fitWidthHeight: 'Ajustar à largura e à altura',
   partTooLarge: 'uma das suas partes excede {limit} MB',
 } satisfies MusicStrings

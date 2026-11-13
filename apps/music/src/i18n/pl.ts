@@ -564,5 +564,11 @@ export default {
   chordHasPitch: 'Akord zawiera już tę nutę.',
   loopBand: 'Pętla: takty od {from} do {to}',
   copyErrorDetails: 'Zgłoś na GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Powiększenie',
+  zoomOut: 'Pomniejsz',
+  zoomIn: 'Powiększ',
+  zoomLevel: 'Poziom powiększenia',
+  fitWidthHeight: 'Dopasuj do szerokości i wysokości',
   partTooLarge: 'jedna z jego części przekracza {limit} MB',
 } satisfies MusicStrings

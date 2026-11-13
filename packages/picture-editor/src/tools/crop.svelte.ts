@@ -3,12 +3,13 @@
 // whole picture (or the selection's box); a handle resizes it, inside moves it, outside it
 // the picture is dimmed. Aspect presets with a swap, Straighten (−45°…45°) turning the
 // picture under the frame. Enter or Apply turns and cuts every layer as one undo step
-// (`doc.resize`); Escape or Cancel puts the frame back on the whole picture. Choosing another
-// tool after the user changed the frame asks "Apply the crop?" first (`canLeave`).
+// (`doc.resize`); Escape or Cancel puts the frame back on the whole picture. Once the user
+// changed the frame the crop is pending: Ctrl/⌘+Z steps back each change, and a tool switch,
+// another action or a save applies it without a question (Pending operations).
+import { Adjustments, type Pending } from '../pending'
 import { bounds } from '../selection'
 import { handleReach } from '../view'
 import type { ToolContext, ToolFactory, ToolHandler, ToolPointer } from './context'
-import ApplyCrop from './select/ApplyCrop.svelte'
 import CropOptions from './select/CropOptions.svelte'
 import { cropPixels, fitInside, reach, withRatio, type Frame } from './select/crop-frame'
 
@@ -33,6 +34,16 @@ class CropState {
     const [x0, y0, x1, y1] = this.frame
     return Boolean(this.angle || x0 || y0 || x1 !== this.size[0] || y1 !== this.size[1])
   }
+}
+
+/** what one adjustment of the crop leaves: the frame and the options */
+interface CropValues {
+  frame: Frame
+  angle: number
+  aspect: Aspect
+  customWidth: number
+  customHeight: number
+  swapped: boolean
 }
 
 export interface CropHandler extends ToolHandler {
@@ -61,9 +72,39 @@ const CURSORS = ['nwse-resize', 'ns-resize', 'nesw-resize', 'ew-resize']
 export const crop: ToolFactory = (ctx: ToolContext) => {
   const state = new CropState()
   const { doc } = ctx
-  let drag: { handle: number; from: [number, number]; frame: Frame } | null = null
+  let drag: { handle: number; from: [number, number]; frame: Frame; before: CropValues } | null = null
   let hover = 'default'
   let turned: { canvas: HTMLCanvasElement; version: number } | null = null
+  /** the user's changes since the frame started (null before the first) */
+  let steps: Adjustments<CropValues> | null = null
+  /** when Straighten last changed: a run of changes less than a second apart is one adjustment */
+  let angleAt = -Infinity
+
+  const values = (): CropValues => ({
+    frame: state.frame,
+    angle: state.angle,
+    aspect: state.aspect,
+    customWidth: state.customWidth,
+    customHeight: state.customHeight,
+    swapped: state.swapped,
+  })
+  function restore(v: CropValues) {
+    Object.assign(state, v)
+    ctx.draw()
+  }
+  /** a change by the user from `before`: one adjustment of the pending crop */
+  function record(before: CropValues, join = false) {
+    steps ??= new Adjustments(before)
+    steps.push(values(), join)
+    state.touched = true
+    if (!join) angleAt = -Infinity
+  }
+  /** `change` as one adjustment */
+  function adjust(change: () => void) {
+    const before = values()
+    change()
+    record(before)
+  }
 
   const fit = (f: Frame) => fitInside(f, doc.width, doc.height, state.angle)
   /** width ÷ height of the aspect, or null for Free */
@@ -89,6 +130,7 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     state.angle = 0
     state.frame = frame
     state.touched = false
+    steps = null
     drag = null
   }
   /** the frame for the drag so far, which counts as the user's change once it differs */
@@ -170,30 +212,32 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
       reset(box ?? undefined)
       applyRatio()
     },
-    canLeave() {
+    pending(): Pending | null {
       sync()
-      if (!state.touched || !state.changed) {
-        reset()
-        return true
+      if (!state.touched) return null
+      return {
+        undo() {
+          if (steps?.undo()) restore(steps.current)
+          else handler.cancel!()
+          ctx.draw()
+        },
+        redo() {
+          if (steps?.redo()) restore(steps.current)
+        },
+        get canRedo() {
+          return steps?.canRedo ?? false
+        },
       }
-      return new Promise<boolean>((resolve) =>
-        ctx.dialog(ApplyCrop, {
-          answer: (a: 'crop' | 'dontCrop' | 'cancel') => {
-            if (a === 'crop') handler.commit!()
-            if (a === 'dontCrop') reset()
-            ctx.draw()
-            resolve(a !== 'cancel')
-          },
-        }),
-      )
     },
     deactivate() {
       drag = null
+      // an untouched frame starts afresh next time
+      if (!state.touched) reset()
     },
     down(p) {
       sync()
       const handle = hit(p.x, p.y)
-      drag = handle === -1 ? null : { handle, from: [p.x, p.y], frame: state.frame }
+      drag = handle === -1 ? null : { handle, from: [p.x, p.y], frame: state.frame, before: values() }
     },
     move(p) {
       if (drag && p.buttons) dragTo(p)
@@ -203,49 +247,63 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
       }
     },
     up(p) {
-      if (drag) dragTo(p)
+      const d = drag
+      if (d) dragTo(p)
       drag = null
+      if (d && state.frame.some((v, i) => v !== d.frame[i])) record(d.before)
       ctx.draw()
     },
     setAspect(aspect) {
-      state.aspect = aspect
-      state.touched = true
-      applyRatio()
+      adjust(() => {
+        state.aspect = aspect
+        applyRatio()
+      })
     },
     setCustom(width, height) {
-      state.customWidth = Math.max(1, width || 1)
-      state.customHeight = Math.max(1, height || 1)
-      state.touched = true
-      applyRatio()
+      adjust(() => {
+        state.customWidth = Math.max(1, width || 1)
+        state.customHeight = Math.max(1, height || 1)
+        applyRatio()
+      })
     },
     swap() {
-      if (state.aspect === 'custom') [state.customWidth, state.customHeight] = [state.customHeight, state.customWidth]
-      else state.swapped = !state.swapped
-      state.touched = true
-      if (state.aspect === 'free') {
-        const [x0, y0, x1, y1] = state.frame
-        const cx = (x0 + x1) / 2
-        const cy = (y0 + y1) / 2
-        state.frame = fit([cx - (y1 - y0) / 2, cy - (x1 - x0) / 2, cx + (y1 - y0) / 2, cy + (x1 - x0) / 2])
-      }
-      applyRatio()
+      adjust(() => {
+        if (state.aspect === 'custom') [state.customWidth, state.customHeight] = [state.customHeight, state.customWidth]
+        else state.swapped = !state.swapped
+        if (state.aspect === 'free') {
+          const [x0, y0, x1, y1] = state.frame
+          const cx = (x0 + x1) / 2
+          const cy = (y0 + y1) / 2
+          state.frame = fit([cx - (y1 - y0) / 2, cy - (x1 - x0) / 2, cx + (y1 - y0) / 2, cy + (x1 - x0) / 2])
+        }
+        applyRatio()
+      })
     },
     setAngle(degrees) {
       sync()
+      const before = values()
       state.angle = Math.max(-45, Math.min(45, Number(degrees) || 0))
-      state.touched = true
       state.frame = fit(state.frame)
+      const now = performance.now()
+      const join = now - angleAt < 1000
+      record(before, join)
+      angleAt = now
       ctx.draw()
     },
     commit() {
       sync()
-      if (!state.changed) return false
+      if (!state.changed) {
+        if (state.touched) reset()
+        return false
+      }
       const [fx0, fy0, fx1, fy1] = state.frame
       const x0 = Math.max(0, Math.round(fx0))
       const y0 = Math.max(0, Math.round(fy0))
       const w = Math.max(1, Math.min(doc.width - x0, Math.round(fx1 - fx0)))
       const h = Math.max(1, Math.min(doc.height - y0, Math.round(fy1 - fy0)))
       const angle = state.angle
+      // no longer pending before the step: the document applies what is pending before a step
+      reset()
       // every layer and every mask
       doc.resize(w, h, (p) => cropPixels(p, x0, y0, w, h, angle), 'crop')
       reset()
@@ -254,7 +312,7 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     },
     cancel() {
       sync()
-      if (!state.changed && !drag) return false
+      if (!state.changed && !drag && !state.touched) return false
       reset()
       applyRatio()
       return true

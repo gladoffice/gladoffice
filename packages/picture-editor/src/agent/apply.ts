@@ -13,6 +13,7 @@ import { addAdjustmentLayer, addMask, groupLayer, install, setBlend } from '../l
 import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
 import { combine, ellipseMask, feather, fillSelected, invert, rectMask, selectByColor, type SelectMode } from '../selection'
 import { imageSize } from '../size/resize'
+import { turnImage } from '../size/turn'
 import type { TextSpec } from '../text/commit'
 import { cropPixels } from '../tools/select/crop-frame'
 import { OpError, type OpFailure } from '@gladoffice/platform/op-catalog'
@@ -141,27 +142,6 @@ function boxOf(doc: PictureDoc, def: OpDef, raw: Raw): [number, number, number, 
   return [x0, y0, x1, y1]
 }
 
-/** a picture turned by 90° (`left`: counter-clockwise) */
-function turned(p: Pixels, left: boolean): Pixels {
-  const out = blank(p.height, p.width)
-  for (let y = 0; y < p.height; y++)
-    for (let x = 0; x < p.width; x++) {
-      const [nx, ny] = left ? [y, p.width - 1 - x] : [p.height - 1 - y, x]
-      out.data.set(p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4), (ny * out.width + nx) * 4)
-    }
-  return out
-}
-
-function flipped(p: Pixels, vertical: boolean): Pixels {
-  const out = blank(p.width, p.height)
-  for (let y = 0; y < p.height; y++)
-    for (let x = 0; x < p.width; x++) {
-      const [sx, sy] = vertical ? [x, p.height - 1 - y] : [p.width - 1 - x, y]
-      out.data.set(p.data.subarray((sy * p.width + sx) * 4, (sy * p.width + sx) * 4 + 4), (y * p.width + x) * 4)
-    }
-  return out
-}
-
 /** the pixels within `tolerance` % of a colour (the largest distance as Select by colour has it) */
 function nearColor(p: Pixels, rgb: readonly number[], tolerance: number): Uint8Array {
   const max = (tolerance / 100) * 441.68
@@ -244,13 +224,11 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       return `resized to ${size()}`
     }
     case 'flip': {
-      const vertical = raw.direction === 'vertical'
-      doc.resize(doc.width, doc.height, (p) => flipped(p, vertical), vertical ? 'flipV' : 'flipH')
+      turnImage(doc, raw.direction === 'vertical' ? 'flipV' : 'flipH')
       return `flipped ${raw.direction}`
     }
     case 'rotate': {
-      const left = raw.direction === 'left'
-      doc.resize(doc.height, doc.width, (p) => turned(p, left), left ? 'rotateLeft' : 'rotateRight')
+      turnImage(doc, raw.direction === 'left' ? 'left' : 'right')
       return `rotated ${raw.direction}, now ${size()}`
     }
     case 'selectAll':
