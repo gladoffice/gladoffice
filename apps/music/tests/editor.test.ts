@@ -582,6 +582,39 @@ describe('music editor interaction fixes', () => {
     expect(all).toContain('8')
   })
 
+  it('chord symbols and bar numbers are one tab stop each and arrows move along them', async () => {
+    const doc = score()
+    doc.sections[0]!.bars.forEach(
+      (bar) =>
+        (bar.chords = [
+          { beat: 1, symbol: 'C' },
+          { beat: 3, symbol: 'G' },
+        ]),
+    )
+    const { host } = await open(doc)
+    for (const selector of ['.music-bar-number', '.music-chord']) {
+      const items = () => [...host.querySelectorAll<HTMLButtonElement>(selector)]
+      const stops = () => items().flatMap((b, i) => (b.tabIndex === 0 ? [i] : []))
+      await vi.waitFor(() => expect(stops()).toEqual([0]))
+      const press = (key: string) => {
+        ;(document.activeElement as HTMLElement).dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+        )
+        flushSync()
+      }
+      items()[0]!.focus()
+      press('ArrowRight')
+      expect(document.activeElement).toBe(items()[1])
+      expect(stops()).toEqual([1])
+      press('End')
+      expect(document.activeElement).toBe(items().at(-1))
+      press('Home')
+      press('ArrowLeft')
+      expect(document.activeElement).toBe(items()[0])
+      expect(stops()).toEqual([0])
+    }
+  })
+
   it('the issue count is a tab stop that describes every issue, with note names', async () => {
     const doc = score()
     doc.sections[0]!.bars[0]!.notes.melody = [

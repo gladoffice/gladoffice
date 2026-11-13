@@ -2215,7 +2215,13 @@ score and score images`, checks each of the four downloads is non-empty and of i
   `.` toggles one dot (including on 16ths and 32nds); a 64th refuses the dot and asks
   for a longer value. Imported double dots remain visible. `0` and Delete make a rest.
   S, < and > add a slur or hairpin (Editing marks). Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y) undo and redo.
-  The score is in the Tab order; Alt+↑/↓ switches notes tracks at the same musical
+  The score is in the Tab order, then the chord symbols as one tab stop and the bar
+  numbers as one tab stop (a roving tabindex: the stop is the last one focused, else the
+  first selected bar, else the first; ←/→ and ↑/↓ move along the group, Home and End
+  go to its ends, Enter or Space opens the chord or selects the bar), so a long score
+  does not put hundreds of stops before the panel. Test
+  (`apps/music/tests/editor.test.ts`): `chord symbols and bar numbers are one tab stop
+  each and arrows move along them`. Alt+↑/↓ switches notes tracks at the same musical
   position, and ←/→ starts or moves note selection across bars. Shortcuts run only on
   the score surface or editor body; native controls keep Space and Enter activation. A
   pointer click (mouse, pen or touch) on a toolbar or palette button gives focus back to
