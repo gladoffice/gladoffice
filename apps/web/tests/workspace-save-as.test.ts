@@ -206,6 +206,49 @@ it.each(['picture', 'audio', 'music'] as const)(
   },
 )
 
+it.each(['picture', 'audio', 'music'] as const)(
+  'an Image, Audio or Music Save As in another format writes its copy under a new id, so the tab’s next Save writes its own file (%s)',
+  async (kind) => {
+    const tab = await mounted(source, kind)
+    f.askSaveFormat.mockResolvedValueOnce(formats[1])
+    expect(await workspace.saveTab(tab, true)).toBe(true)
+    const [copy] = f.files.save.mock.calls[0] as [OfficeFile]
+    expect(copy.name).toBe('Report.md')
+    expect(copy.id).not.toBe(source.id)
+    // the tab's own file is untouched and its next Save writes it under its own id
+    expect(tab.file?.id).toBe(source.id)
+    expect(await workspace.saveTab(tab)).toBe(true)
+    const [own] = f.files.save.mock.calls[1] as [OfficeFile]
+    expect(own).toMatchObject({ id: source.id, name: 'Report.docx' })
+  },
+)
+
+it('a music-library piece’s first Save As in another format takes the written file as the tab’s own', async () => {
+  // a library piece opens on a seeded file that was never saved (music-library.svelte.ts)
+  const tab = await mounted(source, 'music')
+  tab.saveAsFirst = true
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.file?.name).toBe('Report.md')
+  expect(tab.title).toBe('Report.md')
+  expect(tab.saveAsFirst).toBe(false)
+})
+
+it('a duplicated picture’s first Save As in another format takes the written file as the tab’s own', async () => {
+  const tab = await mounted(source, 'picture')
+  const copy = (await workspace.duplicateTab(tab))!
+  await workspace.mountInPage(copy, document.createElement('div'), loader())
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(copy, true)).toBe(true)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  // the copy's own name ("… (copy)") in the written format
+  expect(copy.file?.name).toMatch(/\.md$/)
+  expect(copy.title).toBe(copy.file?.name)
+  expect(copy.dirty).toBe(false)
+})
+
 it('a never-saved picture’s Save As in another format names the tab without reopening it', async () => {
   const tab = await mounted(null, 'picture')
   const sent: unknown[] = []
