@@ -51,7 +51,7 @@ export function isTextField(el: HTMLElement): boolean {
   return el instanceof HTMLInputElement && !NON_TEXT_INPUTS.has(el.type)
 }
 
-export type ZoomKey = 'in' | 'out' | 'fit' | 'actual'
+type ZoomKey = 'in' | 'out' | 'fit' | 'actual'
 
 /**
  * Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− out, Ctrl/⌘+0 fits and Ctrl/⌘+Alt+1 is 100 %, by

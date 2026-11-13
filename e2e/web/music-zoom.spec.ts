@@ -188,7 +188,7 @@ test('music zoom: two-finger pinch zooms the score on touch', async ({ page }, t
   const cx = box.x + box.width / 2
   const cy = box.y + box.height / 2
   const cdp = await page.context().newCDPSession(page)
-  const touch = async (type: string, spread: number) =>
+  const touch = async (type: 'touchStart' | 'touchMove' | 'touchEnd', spread: number) =>
     cdp.send('Input.dispatchTouchEvent', {
       type,
       touchPoints:
