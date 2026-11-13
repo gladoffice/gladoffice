@@ -699,6 +699,21 @@ describe('music editor interaction fixes', () => {
     expect(described?.textContent).toBe(en.keyboardShortcuts)
   })
 
+  it('an empty score says so instead of playing silence', async () => {
+    const doc = score()
+    for (const bar of doc.sections[0]!.bars) bar.notes = {}
+    const { key, play, host } = await open(doc)
+    key(' ')
+    expect(play).not.toHaveBeenCalled()
+    expect(host.querySelector('.music-message')?.textContent).toBe(
+      'There are no notes to play yet.',
+    )
+    // with a note it plays
+    const filled = await open()
+    filled.key(' ')
+    expect(filled.play).toHaveBeenCalledOnce()
+  })
+
   it('the issue count is a tab stop that describes every issue, with note names', async () => {
     const doc = score()
     doc.sections[0]!.bars[0]!.notes.melody = [

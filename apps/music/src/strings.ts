@@ -27,6 +27,7 @@ export const en = {
   exportAccompaniment: 'Include accompaniment tracks',
   importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML, MIDI or ABC file.',
   notGladmusic: 'it is not a GladOffice music file.',
+  nothingToPlay: 'There are no notes to play yet.',
   exportFailed: 'Could not export this song: {reason}. Try another export format.',
   // the status while an export runs (docs/spec/music.md, Interchange); {format} is MP3, PDF…
   exporting: 'Exporting {format}…',
@@ -570,6 +571,7 @@ type PendingKey =
   | 'pasteCut'
   | 'timeSigRemoved'
   | 'notGladmusic'
+  | 'nothingToPlay'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {

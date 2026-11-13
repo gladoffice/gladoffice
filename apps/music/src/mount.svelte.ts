@@ -30,7 +30,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
 import { createMusicAgentSurface } from './agent/surface'
-import { starterScore } from './starter'
+import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
 import { loadStrings, translate, type MusicMessage } from './strings'
@@ -358,6 +358,11 @@ export async function mountEditor(
       // a second export while one runs joins it: it starts nothing and says so
       if (props.busy) {
         props.busy = { ...props.busy, key: 'exportStill' }
+        return
+      }
+      // an audio export of a score that makes no sound says so (Transport)
+      if ((format === 'wav' || AUDIO_EXPORTS.has(format)) && isSilent(controller.doc)) {
+        props.failure = { key: 'nothingToPlay' }
         return
       }
       const name = FORMAT_NAMES[format] ?? format.toUpperCase()

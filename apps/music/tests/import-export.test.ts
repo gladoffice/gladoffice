@@ -515,3 +515,28 @@ it('an import failure names every import format and has one full stop', async ()
     ),
   )
 })
+
+it('an empty score exports no silent audio', async () => {
+  const empty = score()
+  empty.tracks = empty.tracks.filter((t) => t.kind === 'notes')
+  for (const bar of empty.sections[0]!.bars) bar.notes = {}
+  const app = await editor({ ...file('empty.gladmusic'), bytes: serialize(empty) })
+  await app.click('WAV (16-bit)…')
+  await vi.waitFor(() =>
+    expect(app.host.querySelector('.music-message')?.textContent).toBe(
+      'There are no notes to play yet.',
+    ),
+  )
+  expect(app.context.exportFile).not.toHaveBeenCalled()
+  // a score export still works
+  const paint = holdFrames()
+  try {
+    await app.click('PDF score…')
+    await vi.waitFor(async () => {
+      await paint()
+      expect(app.context.exportFile).toHaveBeenCalledOnce()
+    })
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

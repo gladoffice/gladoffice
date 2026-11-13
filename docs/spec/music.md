@@ -2281,7 +2281,13 @@ score and score images`, checks each of the four downloads is non-empty and of i
   selected bar); the Marks tab (Editing marks). The Tracks tab adds, deletes, copies and
   reorders tracks (Tracks in the panel).
 - **Transport**: a Play/Pause toggle, a separate Stop button, loop, a position scrubber, the metronome and count-in
-  (Metronome in the transport), the tempo (a BPM field). Playback renders in a
+  (Metronome in the transport), the tempo (a BPM field). A score that makes no sound
+  (no note in any notes track, and no accompaniment: no drum track and no chord symbol)
+  neither plays nor exports audio: Play and the audio exports (WAV, MP3, Ogg, M4A, FLAC)
+  say "There are no notes to play yet." (`nothingToPlay`) in the status line instead of
+  running seconds of silence. Tests: `an empty score says so instead of playing silence`
+  (`apps/music/tests/editor.test.ts`), `an empty score exports no silent audio`
+  (`apps/music/tests/import-export.test.ts`). Playback renders in a
   module Worker (same origin, `worker-src 'self'`) and plays through
   `AudioBufferSourceNode`s (Progressive playback below). After an edit the next render
   replaces the audio; playing continues from the same place, in the loop too. Render and Worker failures stop playback, clear the busy state, reject pending

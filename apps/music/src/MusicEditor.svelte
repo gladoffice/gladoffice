@@ -52,7 +52,7 @@
   import Transpose from './Transpose.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
-  import { melodyIsEmpty } from './starter'
+  import { isSilent, melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
   import { fitOverlay } from './overlay'
   import {
@@ -711,6 +711,7 @@
 
   function togglePlay(): void {
     if (player.playing) player.pause()
+    else if (isSilent(controller.doc)) message = { key: 'nothingToPlay' }
     else
       void player.play().catch((error) => {
         if (!player.error)
