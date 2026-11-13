@@ -660,10 +660,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + glisser',
   'shortcuts.suspendSnap': 'Déplacer sans alignement magnétique',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'Dessin modifié (opérations : {count})',
+  'agent.rejected': 'Modification du dessin refusée',
+  'agent.unchanged': 'Rien n’a changé dans le dessin',
+  'agent.read': 'Dessin lu',
+  'agent.readGuide': 'Guide lu',
 } satisfies Record<EnglishKey, string>

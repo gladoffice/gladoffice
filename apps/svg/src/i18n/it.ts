@@ -657,10 +657,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + trascina',
   'shortcuts.suspendSnap': 'Sposta senza aggancio',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'Disegno modificato (operazioni: {count})',
+  'agent.rejected': 'Modifica del disegno rifiutata',
+  'agent.unchanged': 'Nel disegno non è cambiato nulla',
+  'agent.read': 'Disegno letto',
+  'agent.readGuide': 'Guida letta',
 } satisfies Record<EnglishKey, string>

@@ -646,10 +646,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + kéo',
   'shortcuts.suspendSnap': 'Di chuyển mà không căn khớp',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'Đã chỉnh sửa bản vẽ ({count} thao tác)',
+  'agent.rejected': 'Chỉnh sửa bản vẽ bị từ chối',
+  'agent.unchanged': 'Không có gì thay đổi trong bản vẽ',
+  'agent.read': 'Đã đọc bản vẽ',
+  'agent.readGuide': 'Đã đọc hướng dẫn',
 } satisfies Record<EnglishKey, string>

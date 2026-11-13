@@ -602,10 +602,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd+拖动',
   'shortcuts.suspendSnap': '移动时不吸附',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': '已编辑绘图（{count}项操作）',
+  'agent.rejected': '绘图编辑被拒绝',
+  'agent.unchanged': '绘图没有任何更改',
+  'agent.read': '已查看绘图',
+  'agent.readGuide': '已阅读指南',
 } satisfies Record<EnglishKey, string>

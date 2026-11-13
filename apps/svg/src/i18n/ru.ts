@@ -644,10 +644,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + перетаскивание',
   'shortcuts.suspendSnap': 'Перемещать без привязки',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'Рисунок изменён (операций: {count})',
+  'agent.rejected': 'Изменение рисунка отклонено',
+  'agent.unchanged': 'В рисунке ничего не изменилось',
+  'agent.read': 'Рисунок прочитан',
+  'agent.readGuide': 'Руководство прочитано',
 } satisfies Record<EnglishKey, string>

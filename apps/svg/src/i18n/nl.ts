@@ -652,10 +652,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + slepen',
   'shortcuts.suspendSnap': 'Verplaatsen zonder uitlijnen',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'Tekening bewerkt (bewerkingen: {count})',
+  'agent.rejected': 'Wijziging van de tekening geweigerd',
+  'agent.unchanged': 'Er is niets in de tekening gewijzigd',
+  'agent.read': 'Tekening gelezen',
+  'agent.readGuide': 'Handleiding gelezen',
 } satisfies Record<EnglishKey, string>

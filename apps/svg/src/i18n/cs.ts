@@ -646,10 +646,9 @@ export default {
   'shortcuts.keys.suspendSnap': 'Ctrl/Cmd + tažení',
   'shortcuts.suspendSnap': 'Přesouvat bez přichytávání',
 
-  // English until translated
-  'agent.edited': 'Edited the drawing ({count} operations)',
-  'agent.rejected': 'Drawing edit rejected',
-  'agent.unchanged': 'Nothing in the drawing changed',
-  'agent.read': 'Read the drawing',
-  'agent.readGuide': 'Read the guide',
+  'agent.edited': 'Kresba upravena (počet operací: {count})',
+  'agent.rejected': 'Úprava kresby zamítnuta',
+  'agent.unchanged': 'V kresbě se nic nezměnilo',
+  'agent.read': 'Kresba přečtena',
+  'agent.readGuide': 'Příručka přečtena',
 } satisfies Record<EnglishKey, string>
