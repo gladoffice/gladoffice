@@ -91,8 +91,7 @@ describe('Save As a model format', () => {
     await vi.waitFor(() => expect(tree(host).some((row) => row[2] === 'Cube')).toBe(true))
     // both are exports: the shell writes them and the tab stays on its scene
     expect(
-      handle
-        .saveFormats!()
+      handle.saveFormats!()
         .filter((f) => f.export)
         .map((f) => f.id),
     ).toEqual(['obj', 'stl'])

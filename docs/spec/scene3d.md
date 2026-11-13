@@ -442,10 +442,10 @@ JavaScript: nothing a model or a file provides is ever executed.
   PowerPoint 3D model and other glTF viewers show the group at rest. The
   check refuses `spin` on any part that is not a top-level group, an axis that is not
   `x`, `y` or `z`, and an `rpm` that is not a number or an expression (tests `a spin is
-  checked: a top-level group, an axis and an rpm`, `a spinning group is built as its own
-  object at its pivot`, `the Player turns a spinning group by the timeline time`, `the
-  windmill is one node whose rotor follows the hub height and turns`, `a video counts a
-  spinning windmill as moving and loops it over the scene`).
+checked: a top-level group, an axis and an rpm`, `a spinning group is built as its own
+object at its pivot`, `the Player turns a spinning group by the timeline time`, `the
+windmill is one node whose rotor follows the hub height and turns`, `a video counts a
+spinning windmill as moving and loops it over the scene`).
 - **Expressions:** every number may be a number or a string expression over the
   parameters and the enclosing repeat indices: `+ - * / %`, brackets, unary minus,
   comparisons (`< <= > >= == !=`, giving 1 or 0), and the functions `min max abs sign
@@ -549,7 +549,7 @@ Other codes: `transparent-jpeg`, `format` (unknown, or the browser cannot write 
   material is transparent with an opacity under 0.5, or has transmission, casts none, so
   a window lets the sun through (`castsMeshShadow`, `src/view/rig.ts`; the same in the
   view, Render image and an exported website's 3D clip; test `a glass pane lets the sun
-  through and an opaque pane casts`, 2026-11-13); a light casts them when its own `castShadow` is on
+through and an opaque pane casts`, 2026-11-13); a light casts them when its own `castShadow` is on
   (the Light panel's "Casts shadows"). Every casting light is fitted to the scene for
   the render and the Rendered shading alike (`shadowFit`, `src/view/rig.ts`, shared by the
   view and the render): a directional light's box camera around the scene; a spot light's
@@ -660,7 +660,15 @@ two panels become drawers opened from the toolbar.
   note, as a CSG build can take seconds.
 - **Look:** theme tokens only; the kind accent for the selected tool, the selection
   outline and primary buttons; every control has a pointer cursor and a label or a
-  screen tip; the panels are reachable by keyboard.
+  screen tip; the panels are reachable by keyboard. Targets (usability review,
+  2026-11-13): number and text fields, selects, colour wells, check rows, panel and
+  dialog buttons and the message bar's Dismiss 28 px high; the outliner's eye and
+  disclosure 24 × 24; sliders a 24 px high hit area; a timeline key a 24 × 24 button
+  around the same 10 px diamond; the timeline's height handle a 12 px hit area around its
+  6 px line. With a coarse pointer (`@media (pointer: coarse)`, one block in
+  `Scene3dEditor.svelte`) the toolbar, transport, icon and panel buttons, menu items,
+  dialog buttons, outliner rows, fields, selects, sliders, check rows and colour wells are
+  at least 44 px.
 - **Strings:** `apps/scene3d/src/locales/en.ts` is the source; the other 20 languages are
   delegated translations ([i18n.md](i18n.md)); zh-TW is generated.
 
@@ -1600,23 +1608,23 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   Extrude here, is `T`; the tool tips write the platform's own modifier through
   `platformShortcuts`, `⌘B` on a Mac and `Ctrl+B` elsewhere, as the shell does):
 
-  | Key                    | Edit mode                                                   | Object mode       |
-  | ---------------------- | ----------------------------------------------------------- | ----------------- |
-  | `Tab`                  | leave (enter, from object mode)                             | enter edit mode (one mesh node selected; else the next control) |
+  | Key                    | Edit mode                                                   | Object mode                                                          |
+  | ---------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------- |
+  | `Tab`                  | leave (enter, from object mode)                             | enter edit mode (one mesh node selected; else the next control)      |
   | Escape                 | cancel the panel, close the Delete menu, or leave           | close a drawer, else leave a camera's view, else clear the selection |
-  | Enter                  | apply the panel                                             |                   |
-  | `1`, `2`, `3`          | vertex, edge, face mode                                     |                   |
-  | `Ctrl/⌘+A`             | select all, or none when all is selected                    | select every node |
-  | `L`                    | select linked                                               |                   |
-  | `T`                    | the Rotate tool (the gizmo on the selection)                |                   |
-  | `E`                    | Extrude                                                     | Rotate            |
-  | `I`                    | Inset                                                       |                   |
-  | `Ctrl/⌘+B`             | Bevel                                                       |                   |
-  | `Ctrl/⌘+R`             | Loop cut                                                    |                   |
-  | `M`                    | Merge                                                       |                   |
-  | `F`                    | Fill                                                        | Frame selection   |
-  | `X`, Delete, Backspace | the Delete or dissolve menu                                 | delete the object |
-  | `Ctrl/⌘+D`, arrows     | nothing (no duplicating or nudging the object being edited) | duplicate, nudge  |
+  | Enter                  | apply the panel                                             |                                                                      |
+  | `1`, `2`, `3`          | vertex, edge, face mode                                     |                                                                      |
+  | `Ctrl/⌘+A`             | select all, or none when all is selected                    | select every node                                                    |
+  | `L`                    | select linked                                               |                                                                      |
+  | `T`                    | the Rotate tool (the gizmo on the selection)                |                                                                      |
+  | `E`                    | Extrude                                                     | Rotate                                                               |
+  | `I`                    | Inset                                                       |                                                                      |
+  | `Ctrl/⌘+B`             | Bevel                                                       |                                                                      |
+  | `Ctrl/⌘+R`             | Loop cut                                                    |                                                                      |
+  | `M`                    | Merge                                                       |                                                                      |
+  | `F`                    | Fill                                                        | Frame selection                                                      |
+  | `X`, Delete, Backspace | the Delete or dissolve menu                                 | delete the object                                                    |
+  | `Ctrl/⌘+D`, arrows     | nothing (no duplicating or nudging the object being edited) | duplicate, nudge                                                     |
 
 - **Boolean in the editor:** with exactly two mesh nodes selected (and not in edit mode)
   the toolbar's **Boolean** (the `blend` icon; always in its place, off with its tip

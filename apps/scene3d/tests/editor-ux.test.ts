@@ -368,9 +368,7 @@ describe('3D editor usability', () => {
     flushSync()
     host.querySelector<HTMLButtonElement>('.gcp-auto')!.click()
     await settle()
-    expect(doc.log.at(-1)!.ops).toEqual([
-      { op: 'scene', background: null },
-    ])
+    expect(doc.log.at(-1)!.ops).toEqual([{ op: 'scene', background: null }])
     // not white: the well is painted with the viewport's own --canvas token
     expect(well().style.background).toBe('')
     expect(well().closest('.s3-color')!.classList.contains('s3-color-auto')).toBe(true)

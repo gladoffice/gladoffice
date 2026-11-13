@@ -447,6 +447,8 @@
   .s3-select {
     flex: 1;
     min-width: 0;
+    box-sizing: border-box;
+    min-height: 28px;
     padding: 2px 4px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -461,6 +463,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    min-height: 28px;
     cursor: pointer;
   }
   .s3-check input {
@@ -474,6 +477,7 @@
     gap: 4px;
   }
   .s3-button {
+    min-height: 28px;
     padding: 3px 8px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);

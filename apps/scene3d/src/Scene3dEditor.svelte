@@ -275,6 +275,40 @@
   .s3-narrow .s3-right {
     inset-inline-end: 0;
   }
+  /* touch: 44 px targets for the editor's controls, menus and dialogs (one block) */
+  @media (pointer: coarse) {
+    .s3-editor
+      :global(
+        :is(
+          .s3-tool,
+          .tl-button,
+          .s3-icon-btn,
+          .s3-button,
+          .s3-link,
+          .r3-button,
+          [role='menuitem'],
+          [role='menuitemradio']
+        )
+      ) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .s3-editor
+      :global(
+        :is(
+          .s3-row,
+          .s3-input,
+          .s3-text-input,
+          .s3-select,
+          .s3-slider,
+          .s3-check,
+          .r3-check,
+          .color-well
+        )
+      ) {
+      min-height: 44px;
+    }
+  }
   .s3-editor :global(button:disabled) {
     opacity: var(--disabled-opacity);
   }

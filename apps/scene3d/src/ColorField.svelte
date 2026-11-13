@@ -58,7 +58,7 @@
   }
   .s3-color :global(.color-well) {
     width: 48px;
-    height: 22px;
+    height: 28px;
     padding: 0;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);

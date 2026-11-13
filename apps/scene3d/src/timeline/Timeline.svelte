@@ -556,38 +556,47 @@
     outline: 2px solid var(--tl-accent);
     outline-offset: 1px;
   }
+  .tl-key:focus-visible {
+    outline-offset: -4px;
+  }
   .tl-lane {
     position: relative;
     flex: none;
     height: 100%;
   }
+  /* a 24 px target around the 10 px diamond it draws */
   .tl-key {
     position: absolute;
     top: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .tl-key::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 7px;
     width: 10px;
     height: 10px;
-    margin: -5px 0 0 -5px;
-    padding: 0;
+    box-sizing: border-box;
     border: 1px solid var(--text-secondary);
     border-radius: 1px;
     background: var(--surface);
     transform: rotate(45deg);
-    cursor: pointer;
-    touch-action: none;
   }
-  .tl-key::after {
-    /* a larger target for touch */
-    content: '';
-    position: absolute;
-    inset: -6px;
-  }
-  .tl-summary {
+  .tl-summary::before {
     background: var(--text-muted);
   }
-  .tl-key:hover {
+  .tl-key:hover::before {
     border-color: var(--tl-accent);
   }
-  .tl-key.tl-selected {
+  .tl-key.tl-selected::before {
     border-color: var(--tl-accent);
     background: var(--tl-accent);
   }

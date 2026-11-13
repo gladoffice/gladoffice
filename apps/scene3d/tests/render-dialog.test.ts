@@ -179,9 +179,9 @@ describe('Render image dialog', () => {
     first.choose('render-format', 'webp')
     first.el<HTMLInputElement>('render-ground').click()
     flushSync()
-    first.target.querySelector<HTMLElement>('[role="dialog"]')!.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-    )
+    first.target
+      .querySelector<HTMLElement>('[role="dialog"]')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     flushSync()
     expect(document.activeElement).toBe(opener)
     const again = setup(async (_s, o) => picture(o), settings)

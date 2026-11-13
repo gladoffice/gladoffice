@@ -48,7 +48,11 @@
   $effect(() => {
     const id = c.selection.at(-1)
     const rows = tree?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? []
-    if (id) scrollIntoViewGently([...rows].find((r) => r.dataset.id === id), { block: 'nearest' })
+    if (id)
+      scrollIntoViewGently(
+        [...rows].find((r) => r.dataset.id === id),
+        { block: 'nearest' },
+      )
   })
 
   function toggle(id: string) {
@@ -363,7 +367,7 @@
     opacity: 0.5;
   }
   .s3-spacer {
-    width: 20px;
+    width: 24px;
     flex: none;
   }
   .s3-kind {
@@ -390,8 +394,8 @@
   .s3-icon-btn {
     display: inline-grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);

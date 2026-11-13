@@ -128,6 +128,9 @@
   .s3-slider {
     flex: 1;
     min-width: 60px;
+    /* the thumb is drawn as before; the hit area is 24 px high */
+    height: 24px;
+    margin: 0;
     accent-color: var(--accent);
     cursor: pointer;
   }
@@ -136,6 +139,8 @@
     width: 100%;
     min-width: 48px;
     max-width: 90px;
+    box-sizing: border-box;
+    min-height: 28px;
     padding: 2px 4px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);

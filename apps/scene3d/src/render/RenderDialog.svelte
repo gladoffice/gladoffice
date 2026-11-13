@@ -287,6 +287,8 @@
   }
   .r3-field select,
   .r3-field input {
+    box-sizing: border-box;
+    min-height: 28px;
     width: 180px;
     padding: 4px 6px;
     border: 1px solid var(--border);
@@ -307,6 +309,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    min-height: 28px;
     font-size: var(--text-sm);
   }
   .r3-failure {
@@ -328,6 +331,7 @@
     margin-top: 8px;
   }
   .r3-button {
+    min-height: 28px;
     padding: 4px 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);

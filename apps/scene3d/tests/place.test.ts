@@ -22,13 +22,14 @@ describe('context menu placement', () => {
     })
     expect(menuPlace({ x: 1400, y: 10 }, size, { x: 0, y: 0 }, view).left).toBe(1236)
     // taller than the room above and below: from the top margin
-    expect(menuPlace({ x: 0, y: 100 }, { width: 200, height: 950 }, { x: 0, y: 0 }, view).top).toBe(4)
+    expect(menuPlace({ x: 0, y: 100 }, { width: 200, height: 950 }, { x: 0, y: 0 }, view).top).toBe(
+      4,
+    )
   })
 
   it('placeMenu measures the containing block from the shown menu', () => {
     const panel = document.createElement('div')
-    panel.getBoundingClientRect = () =>
-      ({ left: 0, top: 64, width: 200, height: 100 }) as DOMRect
+    panel.getBoundingClientRect = () => ({ left: 0, top: 64, width: 200, height: 100 }) as DOMRect
     placeMenu(panel, { x: 30, y: 200 })
     expect([panel.style.left, panel.style.top]).toEqual(['30px', '136px'])
   })
