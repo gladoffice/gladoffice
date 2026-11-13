@@ -53,18 +53,29 @@ test('a Numbers file opens in Sheets', async ({ page }) => {
 })
 
 test('a Visio drawing opens in Design', async ({ page }) => {
-  const root = await openSample(
-    page,
-    'vsdx',
-    'application/vnd.ms-visio.drawing',
-    'design',
-    visioSample,
+  const root = await openSample(page, 'vsdx', 'application/vnd.ms-visio.drawing', 'design', () =>
+    visioSample(),
   )
   await expect(root.locator('[data-kind="design"]').first()).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('sample')
   // the authored drawing's two shapes keep their text
   if (!samples || !existsSync(join(samples, 'sample.vsdx')))
     for (const text of VISIO_TEXTS) await expect(root.getByText(text)).toBeVisible()
+})
+
+test('a Visio drawing whose reading throws and catches inside libvisio opens in Design', async ({
+  page,
+}) => {
+  // always the authored drawing: it guards the import libraries' exception handling
+  await page.goto('./')
+  const manifest = (await converterManifest(page)) as { reads?: string[] } | null
+  test.skip(!manifest?.reads?.includes('vsdx'), 'the converter does not read .vsdx')
+  test.skip(!(await page.evaluate(() => crossOriginIsolated)), 'the page is not isolated')
+  const bytes = Buffer.from(visioSample({ caught: true }))
+  await dropFile(page, 'caught.vsdx', bytes, 'application/vnd.ms-visio.drawing')
+  const root = await editor(page, 'design')
+  await expect(root.locator('[data-kind="design"]').first()).toBeVisible()
+  for (const text of VISIO_TEXTS) await expect(root.getByText(text)).toBeVisible()
 })
 
 test('a Publisher file opens in Design', async ({ page }) => {

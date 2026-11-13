@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+# Compiles the import libraries behind Pages, Numbers, Keynote, Visio and Publisher (and the
+# librevenge/libodfgen layers they write through) with WebAssembly exceptions, as LibreOffice's
+# own code is (gb_EMSCRIPTEN_EXCEPT): without -fwasm-exceptions their own catch blocks are
+# dropped, and an exception they would catch ends the conversion. Empty on other platforms;
+# upstream file changes remain under MPL-2.0.
+diff --git a/external/libetonyek/ExternalProject_libetonyek.mk b/external/libetonyek/ExternalProject_libetonyek.mk
+index e0f2f3e08..9f3022cdc 100644
+--- a/external/libetonyek/ExternalProject_libetonyek.mk
++++ b/external/libetonyek/ExternalProject_libetonyek.mk
+@@ -49,7 +49,7 @@ $(call gb_ExternalProject_get_state_target,libetonyek,build) :
+ 				'LDFLAGS=-Wl$(COMMA)-z$(COMMA)origin \
+ 					-Wl$(COMMA)-rpath$(COMMA)\$$$$ORIGIN') \
+ 			CPPFLAGS="$(CPPFLAGS) $(BOOST_CPPFLAGS)" \
+-			CXXFLAGS="$(gb_CXXFLAGS) $(call gb_ExternalProject_get_build_flags,libetonyek)" \
++			CXXFLAGS="$(gb_CXXFLAGS) $(gb_EMSCRIPTEN_EXCEPT) $(call gb_ExternalProject_get_build_flags,libetonyek)" \
+ 			LANGTAG_CFLAGS="$(LIBLANGTAG_CFLAGS)" \
+ 			LANGTAG_LIBS="$(LIBLANGTAG_LIBS)" \
+ 			XML_CFLAGS="$(LIBXML_CFLAGS)" \
+diff --git a/external/libmspub/ExternalProject_libmspub.mk b/external/libmspub/ExternalProject_libmspub.mk
+index b43fc8f19..e121b21e9 100644
+--- a/external/libmspub/ExternalProject_libmspub.mk
++++ b/external/libmspub/ExternalProject_libmspub.mk
+@@ -44,7 +44,7 @@ $(call gb_ExternalProject_get_state_target,libmspub,build) :
+ 			--disable-werror \
+ 			--disable-weffc \
+ 			$(if $(verbose),--disable-silent-rules,--enable-silent-rules) \
+-			CXXFLAGS="$(gb_CXXFLAGS) $(call gb_ExternalProject_get_build_flags,libmspub)" \
++			CXXFLAGS="$(gb_CXXFLAGS) $(gb_EMSCRIPTEN_EXCEPT) $(call gb_ExternalProject_get_build_flags,libmspub)" \
+ 			CPPFLAGS="$(libmspub_CPPFLAGS)" \
+ 			LDFLAGS="$(call gb_ExternalProject_get_link_flags,libmspub)" \
+ 			$(gb_CONFIGURE_PLATFORMS) \
+diff --git a/external/libodfgen/ExternalProject_libodfgen.mk b/external/libodfgen/ExternalProject_libodfgen.mk
+index c3df917c0..5dc5c8e17 100644
+--- a/external/libodfgen/ExternalProject_libodfgen.mk
++++ b/external/libodfgen/ExternalProject_libodfgen.mk
+@@ -36,7 +36,7 @@ $(call gb_ExternalProject_get_state_target,libodfgen,build) :
+ 			--disable-weffc \
+ 			--without-docs \
+ 			$(if $(verbose),--disable-silent-rules,--enable-silent-rules) \
+-			CXXFLAGS="$(gb_CXXFLAGS) $(call gb_ExternalProject_get_build_flags,libodfgen)" \
++			CXXFLAGS="$(gb_CXXFLAGS) $(gb_EMSCRIPTEN_EXCEPT) $(call gb_ExternalProject_get_build_flags,libodfgen)" \
+ 			CPPFLAGS="$(CPPFLAGS) $(if $(SYSTEM_REVENGE),,$(if $(filter-out MSC,$(COM)),-DLIBREVENGE_VISIBILITY))" \
+ 			XML_CFLAGS="$(LIBXML_CFLAGS)" \
+ 			XML_LIBS="$(LIBXML_LIBS)" \
+diff --git a/external/librevenge/ExternalProject_librevenge.mk b/external/librevenge/ExternalProject_librevenge.mk
+index 98a2236bb..7ed90833b 100644
+--- a/external/librevenge/ExternalProject_librevenge.mk
++++ b/external/librevenge/ExternalProject_librevenge.mk
+@@ -34,7 +34,7 @@ $(call gb_ExternalProject_get_state_target,librevenge,build) :
+ 			--disable-generators \
+ 			--without-docs \
+ 			$(if $(verbose),--disable-silent-rules,--enable-silent-rules) \
+-			CXXFLAGS="$(gb_CXXFLAGS) $(call gb_ExternalProject_get_build_flags,librevenge)" \
++			CXXFLAGS="$(gb_CXXFLAGS) $(gb_EMSCRIPTEN_EXCEPT) $(call gb_ExternalProject_get_build_flags,librevenge)" \
+ 			CPPFLAGS="$(CPPFLAGS) $(BOOST_CPPFLAGS)" \
+ 			$(gb_CONFIGURE_PLATFORMS) \
+ 			$(if $(filter MACOSX,$(OS)),--prefix=/@.__________________________________________________OOO) \
+diff --git a/external/libvisio/ExternalProject_libvisio.mk b/external/libvisio/ExternalProject_libvisio.mk
+index abf7cbd72..7c2f516ec 100644
+--- a/external/libvisio/ExternalProject_libvisio.mk
++++ b/external/libvisio/ExternalProject_libvisio.mk
+@@ -37,7 +37,7 @@ $(call gb_ExternalProject_get_state_target,libvisio,build) :
+ 			--disable-werror \
+ 			$(if $(verbose),--disable-silent-rules,--enable-silent-rules) \
+ 			$(if $(gb_FULLDEPS),,--disable-dependency-tracking) \
+-			CXXFLAGS="$(CXXFLAGS) $(gb_CXXFLAGS) $(call gb_ExternalProject_get_build_flags,libvisio)" \
++			CXXFLAGS="$(CXXFLAGS) $(gb_CXXFLAGS) $(gb_EMSCRIPTEN_EXCEPT) $(call gb_ExternalProject_get_build_flags,libvisio)" \
+ 			CPPFLAGS="$(CPPFLAGS) $(BOOST_CPPFLAGS)" \
+ 			LDFLAGS="$(call gb_ExternalProject_get_link_flags,libvisio)" \
+ 			$(gb_CONFIGURE_PLATFORMS) \
