@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The music editor UI, part 2 (docs/spec/music.md): tracks, chords, transpose, piano, song settings. */
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
@@ -385,5 +388,20 @@ describe('music view follows the selection', () => {
     } finally {
       Element.prototype.scrollIntoView = original
     }
+  })
+})
+
+describe('music banners', () => {
+  it('the melody and suggestion banners overlay the score instead of pushing it down', async () => {
+    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../src/music.css'), 'utf8')
+    const rule = /\.music-banners\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule).toMatch(/position:\s*absolute/)
+    expect(/\.music-score-area\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/position:\s*relative/)
+    const ui = await open(starterScore('Song'))
+    const area = ui.host.querySelector('.music-score-area')!
+    // the empty-melody banner sits in the overlay, beside the score, not above it
+    expect(area.querySelector('.music-banners .music-banner')?.textContent).toContain(en.emptyMelody)
+    expect(area.querySelector(':scope > .music-score')).not.toBeNull()
+    ui.handle.dispose()
   })
 })

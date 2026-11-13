@@ -205,6 +205,20 @@
   font-size: var(--text-sm);
 }
 
+/* the banners lie over the score's top edge, so the staff never moves under the pointer */
+.music-score-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.music-banners {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 3;
+}
 .music-banner {
   display: flex;
   flex-wrap: wrap;
@@ -213,6 +227,7 @@
   padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--border);
   background: var(--surface-subtle);
+  box-shadow: var(--shadow-menu);
   color: var(--text);
   font-size: var(--text-sm);
 }

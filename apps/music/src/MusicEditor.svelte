@@ -1471,55 +1471,62 @@
     </div>
   </div>
 
-  {#if notesTracks(controller.doc).length && melodyIsEmpty(controller.doc)}
-    <div class="music-banner" role="status">
-      <span>{t('emptyMelody')}</span>
-      <button type="button" class="music-tool" onclick={() => void onOpenExample()}
-        >{t('openExample')}</button
-      >
-      {#if musicLibrary}
-        <a class="music-tool" href={musicLibrary.href} onclick={openMusicLibrary}
-          >{t('musicLibrary')}</a
-        >
-      {/if}
-    </div>
-  {/if}
-  {#if suggestion}
-    <div class="music-banner music-suggestion" role="status">
-      <span>{t('suggestPreview')}</span>
-      <button type="button" class="music-primary" onclick={acceptSuggestion}>{t('accept')}</button>
-      <button type="button" class="music-tool" onclick={() => (suggestion = null)}
-        >{t('cancel')}</button
-      >
-    </div>
-  {/if}
   <div class="music-body">
-    <ScoreView
-      {controller}
-      {player}
-      {strings}
-      onChord={(section, bar, beat, at) => (chord = { section, bar, beat, at })}
-      onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
-      onWrite={(address, pitch) => write(address, pitch)}
-      onChordNote={(address, pitch) => run(addChordNote(controller.doc, track(), address, pitch))}
-      onMove={(address, steps, pitch) =>
-        run(movePitch(controller.doc, track(), address, steps, pitch))}
-      voice={inputVoice}
-      onVoice={(v) => (inputVoice = v)}
-      {inputDur}
-      onFailure={(key) => (message = { key })}
-      {accompaniment}
-      {showTempo}
-      previewChords={suggestion?.chords ?? null}
-      bars={barsOf(barSelection)}
-      {loopBars}
-      onBar={selectBars}
-      onClear={clearSelection}
-      onAccompaniment={(track) => {
-        message = null
-        hint = { track }
-      }}
-    />
+    <!-- the banners lie over the score's top edge: the staff never moves (Editor, New song) -->
+    <div class="music-score-area">
+      <div class="music-banners">
+        {#if notesTracks(controller.doc).length && melodyIsEmpty(controller.doc)}
+          <div class="music-banner" role="status">
+            <span>{t('emptyMelody')}</span>
+            <button type="button" class="music-tool" onclick={() => void onOpenExample()}
+              >{t('openExample')}</button
+            >
+            {#if musicLibrary}
+              <a class="music-tool" href={musicLibrary.href} onclick={openMusicLibrary}
+                >{t('musicLibrary')}</a
+              >
+            {/if}
+          </div>
+        {/if}
+        {#if suggestion}
+          <div class="music-banner music-suggestion" role="status">
+            <span>{t('suggestPreview')}</span>
+            <button type="button" class="music-primary" onclick={acceptSuggestion}
+              >{t('accept')}</button
+            >
+            <button type="button" class="music-tool" onclick={() => (suggestion = null)}
+              >{t('cancel')}</button
+            >
+          </div>
+        {/if}
+      </div>
+      <ScoreView
+        {controller}
+        {player}
+        {strings}
+        onChord={(section, bar, beat, at) => (chord = { section, bar, beat, at })}
+        onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
+        onWrite={(address, pitch) => write(address, pitch)}
+        onChordNote={(address, pitch) => run(addChordNote(controller.doc, track(), address, pitch))}
+        onMove={(address, steps, pitch) =>
+          run(movePitch(controller.doc, track(), address, steps, pitch))}
+        voice={inputVoice}
+        onVoice={(v) => (inputVoice = v)}
+        {inputDur}
+        onFailure={(key) => (message = { key })}
+        {accompaniment}
+        {showTempo}
+        previewChords={suggestion?.chords ?? null}
+        bars={barsOf(barSelection)}
+        {loopBars}
+        onBar={selectBars}
+        onClear={clearSelection}
+        onAccompaniment={(track) => {
+          message = null
+          hint = { track }
+        }}
+      />
+    </div>
     <Panel
       {controller}
       {strings}

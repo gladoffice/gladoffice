@@ -2588,9 +2588,13 @@ New Score opens a starter, not an empty page (owner, 2026-10-23): eight bars in 
 4/4, chords C – G – Am – F twice, the default pad, arpeggio, bass and drum tracks
 playing, and an empty melody track, so Play makes music at once and only the melody is
 left to write (`apps/music/src/starter.ts`). While no notes track has a note, a banner
-says so and offers **Open the example song** and **Music library…**. Test: `starts a
+says so and offers **Open the example song** and **Music library…**. This banner and
+the Suggest chords banner lie over the top edge of the score area instead of taking a
+row above it, so the staff never moves under the pointer when one appears or goes (the
+first note written removes the empty-melody banner). Tests: `starts a
 new song from a starter that plays: chords and accompaniment, no melody`
-(`apps/music/tests/mount.test.ts`).
+(`apps/music/tests/mount.test.ts`), `the melody and suggestion banners overlay the score
+instead of pushing it down` (`apps/music/tests/ui2.test.ts`).
 
 - **The example song** is Pachelbel's Canon from the music library (owner, 2026-10-25;
   `classical-pachelbel-canon`, fetched through `@gladoffice/music-library/files` from our
