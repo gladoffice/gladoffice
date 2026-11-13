@@ -559,6 +559,9 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
 | song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
+- `duplicate_bar {section, bar, toBar?}` copies the bar (or the run of bars up to
+  `toBar`, as one block) right after itself (after `toBar`). Test
+  (`packages/music-core/tests/ops.test.ts`): `duplicate_bar copies a run of bars as one block`.
 - `transpose {section, bar?, note?, toBar?, toNote?, steps? | semitones?}` moves a range:
   `steps` moves diatonically in the key (the letter moves, the key signature's accidental
   applies, a chromatic note keeps its offset from the key), `semitones` chromatically.
@@ -2224,7 +2227,17 @@ score and score images`, checks each of the four downloads is non-empty and of i
   for a bar selection); Escape closes the editor and returns focus to the score.
 - **Bars and sections**: add, duplicate and delete from the toolbar and the bar's context
   menu; add, rename and delete sections; edit the form.
-  Bar toolbar actions use the explicitly selected bar and are disabled without one.
+  Bar toolbar actions use the explicitly selected bars and are disabled without one;
+  with a range of bars selected each acts on the whole range, as one undo step: Add bar
+  adds as many empty bars after it, Duplicate copies it as a block after it
+  (`duplicate_bar` with `toBar`; a range across sections copies each section's part),
+  Delete removes every bar of it. The selection is kept: after Add bar or Duplicate it
+  is the new bars, after Delete the bar that took the range's place (the last bar when
+  the range ended the score). With bars selected, Delete, Backspace, 0 and the palette's
+  rest button clear them as Ctrl/⌘+X does (`clear_bars` with the chord symbols, every
+  notes track), without copying. Tests (`apps/music/tests/editor.test.ts`): `the toolbar's
+  bar commands act on the whole selected range and keep a selection`, `Delete clears the
+  selected bars as cut does, without copying`.
 - **Toolbar on narrow screens**: at 760 px and below the toolbar hides its text labels,
   so every toolbar button also carries an icon (16 px inline SVG, like the rest of the
   toolbar). A button whose label is hidden keeps its translated label as its accessible

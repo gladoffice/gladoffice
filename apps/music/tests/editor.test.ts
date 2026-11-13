@@ -244,6 +244,79 @@ describe('music editor interaction fixes', () => {
     }
   })
 
+  it("the toolbar's bar commands act on the whole selected range and keep a selection", async () => {
+    const { controller, pick, button, host } = await open()
+    const firsts = () =>
+      controller.doc.sections[0]!.bars.map((b) => b.notes.melody?.[0]?.pitch ?? null)
+    // the bar numbers as drawn: a new system draws on a later frame
+    const selectedBars = async () => {
+      await vi.waitFor(() =>
+        expect(host.querySelectorAll('.music-bar-number')).toHaveLength(firsts().length),
+      )
+      return [...host.querySelectorAll('.music-bar-number')].flatMap((b, i) =>
+        b.getAttribute('aria-pressed') === 'true' ? [i] : [],
+      )
+    }
+    const shiftPick = (index: number) => {
+      const number = host.querySelectorAll<HTMLButtonElement>('.music-bar-number')[index]!
+      number.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
+      flushSync()
+    }
+    const run = (label: string) => {
+      button(label).click()
+      flushSync()
+    }
+    pick(0)
+    shiftPick(1)
+    run(en.duplicateBar)
+    expect(firsts()).toEqual([60, 64, 60, 64, 67])
+    // the copies are selected
+    expect(await selectedBars()).toEqual([2, 3])
+    // one undo step
+    controller.undo()
+    expect(firsts()).toEqual([60, 64, 67])
+    controller.redo()
+    run(en.deleteBar)
+    expect(firsts()).toEqual([60, 64, 67])
+    // the bar that took the range's place
+    expect(await selectedBars()).toEqual([2])
+    pick(0)
+    shiftPick(1)
+    run(en.addBarAfter)
+    expect(firsts()).toEqual([60, 64, null, null, 67])
+    expect(await selectedBars()).toEqual([2, 3])
+    // deleting the end of the score keeps the last bar selected
+    pick(4)
+    run(en.deleteBar)
+    expect(firsts()).toEqual([60, 64, null, null])
+    expect(await selectedBars()).toEqual([3])
+  })
+
+  it('Delete clears the selected bars as cut does, without copying', async () => {
+    const { controller, pick, host, key } = await open()
+    const copied = vi.fn()
+    host.addEventListener('copy', copied)
+    pick(0)
+    host
+      .querySelectorAll<HTMLButtonElement>('.music-bar-number')[1]!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
+    flushSync()
+    for (const name of ['Delete', 'Backspace']) {
+      key(name)
+      const bars = controller.doc.sections[0]!.bars
+      expect(bars).toHaveLength(3)
+      expect(
+        bars.slice(0, 2).every((b) => (b.notes.melody ?? []).every((e) => e.pitch === null)),
+      ).toBe(true)
+      expect(bars[2]!.notes.melody?.[0]?.pitch).toBe(67)
+      controller.undo()
+      flushSync()
+    }
+    expect(copied).not.toHaveBeenCalled()
+    // the bars stay selected
+    expect(host.querySelectorAll('.music-bar-number[aria-pressed="true"]')).toHaveLength(2)
+  })
+
   it('toolbar buttons keep an icon and a name when narrow screens hide their labels', async () => {
     const { host } = await open()
     const buttons = [...host.querySelectorAll<HTMLButtonElement>('.music-toolbar button')]
@@ -275,7 +348,7 @@ describe('music editor interaction fixes', () => {
   })
 
   it('keyboard users switch tracks and add or edit a chord at the selected beat', async () => {
-    const { surface, key, controller, host, button, pick } = await open()
+    const { surface, key, controller, host, button } = await open()
     expect(surface.tabIndex).toBe(0)
     surface.focus()
     key('ArrowRight')
@@ -304,7 +377,8 @@ describe('music editor interaction fixes', () => {
     button(en.addBarAfter).click()
     flushSync()
     await vi.waitFor(() => expect(host.querySelectorAll('.music-bar-number')).toHaveLength(4))
-    pick(1)
+    // the new bar is selected
+    expect(host.querySelectorAll('.music-bar-number')[1]!.getAttribute('aria-pressed')).toBe('true')
     key('k')
     expect(host.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toContain(
       'bar 2, beat 1',

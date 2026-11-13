@@ -11,6 +11,7 @@
     BPM_RANGE,
     TICKS_PER_WHOLE,
     barEvents,
+    deleteSelectionOp,
     durationTicks,
     notesTracks,
     parseKey,
@@ -324,8 +325,16 @@
     }
     pickValue(base.dots ? { base: base.base } : { base: base.base, dots: 1 })
   }
-  /** The selected notes become rests of the same length; a selected chord note goes alone. */
+  /**
+   * The selected notes become rests of the same length; a selected chord note goes alone.
+   * Selected bars are cleared as a cut clears them, without copying.
+   */
   function rest(): void {
+    if (!selected.length && barSelection) {
+      const spans = selectedSpans() ?? []
+      apply(spans.map((span) => deleteSelectionOp({ kind: 'bars', ...span })))
+      return
+    }
     if (chordPitch !== undefined && first) {
       apply([{ op: 'delete_note', ...first, track: track(), pitch: chordPitch }])
       return
@@ -716,14 +725,34 @@
       : null
   })
 
+  /**
+   * Add bar, Duplicate and Delete on the selected bars (the whole range, one step), then
+   * select the new bars, or the bar that took the deleted ones' place.
+   */
   function editBar(op: 'add_bar' | 'duplicate_bar' | 'delete_bar'): void {
-    if (!currentBar) return
-    const { section, bar } = currentBar
-    if (apply([op === 'add_bar' ? { op, section, at: bar + 1 } : { op, section, bar }])) {
-      controller.select(null)
-      barSelection = null
-      pickedBar = null
-    }
+    const spans: BarSpan[] | null = barSelection
+      ? selectedSpans()
+      : currentBar && [{ ...currentBar, toBar: currentBar.bar }]
+    if (!spans?.length) return
+    const head = spans[0]!
+    const start = displayBars(controller.doc).findIndex(
+      (b) => b.section === head.section && b.bar === head.bar,
+    )
+    // the last span first, so the bars of the earlier ones keep their numbers
+    const ops = [...spans].reverse().flatMap(({ section, bar, toBar }) => {
+      const count = toBar - bar + 1
+      if (op === 'duplicate_bar') return [{ op, section, bar, ...(toBar > bar ? { toBar } : {}) }]
+      return Array.from({ length: count }, (_, i) =>
+        op === 'add_bar' ? { op, section, at: toBar + 1 } : { op, section, bar: toBar - i },
+      )
+    })
+    if (!apply(ops)) return
+    const count = head.toBar - head.bar + 1
+    const last = displayBars(controller.doc).length - 1
+    const from = op === 'delete_bar' ? Math.min(start, last) : start + count
+    controller.select(null)
+    barSelection = { anchor: from, focus: op === 'delete_bar' ? from : from + count - 1 }
+    pickedBar = displayBars(controller.doc)[from] ?? null
   }
 
   function switchTrack(by: -1 | 1): void {

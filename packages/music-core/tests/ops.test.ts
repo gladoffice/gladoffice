@@ -227,6 +227,18 @@ describe('music ops', () => {
     expect(parseMusicFile(serialize(doc))).toEqual(doc)
   })
 
+  it('duplicate_bar copies a run of bars as one block', () => {
+    const doc = newScore()
+    const bars = doc.sections[0]!.bars
+    bars.forEach((bar, i) => (bar.chords = [{ beat: 1, symbol: ['C', 'F', 'G', 'Am'][i % 4]! }]))
+    const symbols = (d: typeof doc) => d.sections[0]!.bars.map((b) => b.chords?.[0]?.symbol)
+    const before = symbols(doc)
+    const copied = ok(doc, [{ op: 'duplicate_bar', section: 'a', bar: 2, toBar: 3 }])
+    expect(symbols(copied)).toEqual([...before.slice(0, 3), 'F', 'G', ...before.slice(3)])
+    const wrong = applyMusicOps(doc, [{ op: 'duplicate_bar', section: 'a', bar: 3, toBar: 2 }])
+    expect('failure' in wrong && wrong.failure.reason).toBe('op_rejected')
+  })
+
   it('edits structure, sound and patterns', () => {
     const doc = ok(sample(), [
       { op: 'duplicate_bar', section: 'intro', bar: 2 },
