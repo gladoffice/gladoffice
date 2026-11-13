@@ -20,6 +20,7 @@ import { clampSceneLength, clampTime, sceneLength } from './model'
 import { retime, type StepRef } from './retime'
 import {
   addCue,
+  cueSlot,
   clearCaptions,
   removeCue,
   replaceCues,
@@ -113,9 +114,12 @@ function setCaptions(d: ArtboardDocument, next: Pick<ArtboardDocument, 'captions
   else delete d.captions
 }
 
-/** a cue at `at` (ms on the video's clock), two seconds or up to the next; its id, or why not */
+/** a cue at `at` (ms on the video's clock), two seconds or up to the next; where `at` is
+ *  taken, in the next gap of at least 200 ms (cueSlot `onward`); its id, or why not */
 export function addCaption(at: number, text = ''): { id: string } | { refusal: CueRefusal } {
-  const made = addCue(editor.doc, at, text)
+  const slot = cueSlot(editor.doc, at, undefined, true)
+  if (typeof slot === 'string') return { refusal: slot }
+  const made = addCue(editor.doc, slot.start, text)
   if ('refusal' in made) return made
   editor.mapDocument((d) => setCaptions(d, made.doc))
   return { id: made.id }

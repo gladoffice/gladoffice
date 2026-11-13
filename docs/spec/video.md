@@ -764,8 +764,12 @@ background?, position? }`: the font family (absent: the document's body font), t
     the captions' export and AI modules) loads with the timeline or on use, never in
     Design's or Slides' first open (2, Budgets).
   - Timeline: a new cue is added at the playhead, or right after the cue the playhead is
-    in, and opens its text; Enter keeps it (Shift+Enter a new line), Esc leaves it, a cue
-    left without text is removed. A move or a trim stops at the neighbouring cues (never
+    in; where that place has under 200 ms free, in the next later gap of at least 200 ms
+    (`cueSlot` `onward`; the AI's `addCaption` is still refused there). It opens its text;
+    Enter keeps it (Shift+Enter a new line) and moves the playhead into the cue's last
+    100 ms, so the preview shows it and the next `+` follows it; Esc leaves it, a cue
+    left without text is removed. A cue that starts at or after the video's end never
+    shows: it is drawn muted (half opacity, dashed). A move or a trim stops at the neighbouring cues (never
     over another cue). Arrow keys move by 100 ms (Shift 1 s), Alt+arrows trim the end.
     The style popover opens from the row's menu and moves the preview to a cue showing at
     the playhead, else the first cue, after each change. Import asks before it replaces
@@ -790,7 +794,10 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
 Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/captions.test.ts`,
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
 CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
-`e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue is laid out
+`e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue added at a
+taken playhead goes to the next gap of at least 200 ms`, `+ at a taken playhead adds the cue
+in the next gap, and a kept cue is shown`, `a cue starting at or after the video end is drawn
+muted`, `a cue is laid out
 centred within the safe margin and wraps`, `a caption keeps the measurer's lines in the
 browser`, `SRT and VTT read and write the same cues`, `a
 subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time

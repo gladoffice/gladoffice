@@ -183,3 +183,25 @@ describe('captions', () => {
     })
   })
 })
+
+it('a cue added at a taken playhead goes to the next gap of at least 200 ms', () => {
+  // three + at 0: 0–2 s, 2–4 s, then 4–6 s (it used to be refused)
+  let doc = video()
+  for (let i = 0; i < 3; i++) {
+    const slot = cueSlot(doc, 0, undefined, true)
+    if (typeof slot === 'string') throw new Error(slot)
+    const added = addCue(doc, slot.start, `#${i}`)
+    if (!('doc' in added)) throw new Error('refused')
+    doc = added.doc
+  }
+  expect(doc.captions!.cues.map((c) => [c.start, c.end])).toEqual([
+    [0, 2000],
+    [2000, 4000],
+    [4000, 6000],
+  ])
+  // a gap under 200 ms is passed over
+  const tight = video([cue('a', 0, 1000), cue('b', 1100, 2000), cue('c', 2500, 3000)])
+  expect(cueSlot(tight, 500, undefined, true)).toEqual({ start: 2000, end: 2500 })
+  // without walking on (the AI's addCaption), a taken place is still refused
+  expect(cueSlot(tight, 500)).toBe('no-room')
+})
