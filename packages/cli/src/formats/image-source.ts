@@ -8,7 +8,7 @@ import {
   fetchRemoteImage,
   readBodyCapped,
 } from '../remote-image'
-import { assertAllowed, type PathContext } from '../fs'
+import { assertAllowed, isAllowed, type PathContext } from '../fs'
 import { imageSize } from './image-size'
 import { officePicture } from './picture-convert'
 
@@ -57,9 +57,11 @@ export async function readImageSource(
   const candidates = isAbsolute(url)
     ? [url]
     : [resolve(ctx.cwd, url), ...(baseDir ? [resolve(baseDir, url)] : [])]
-  const path = candidates.find((p) => existsSync(p))
+  // only candidates inside the roots are looked at; with none, the first is refused
+  const allowed = candidates.filter((p) => isAllowed(p, ctx.env))
+  if (!allowed.length) assertAllowed(candidates[0]!, ctx.env, 'read')
+  const path = allowed.find((p) => existsSync(p))
   if (!path) return null
-  assertAllowed(path, ctx.env, 'read')
   const bytes = new Uint8Array(readFileSync(path))
   return withType(bytes, extname(path).slice(1).toLowerCase())
 }

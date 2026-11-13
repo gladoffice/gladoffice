@@ -1516,6 +1516,11 @@ file by its bytes when its extension says another kind`). The package limits are
   PDF rendering checks each page, ruled page and contact sheet output path before
   writing it with `writeOutput`; checking only the output directory is insufficient.
   An output symlink outside the allowed roots is refused without changing its target.
+  A path is checked against the roots before anything looks at it: a file outside them and
+  a missing one answer alike (refused, or for a slide picture and the `--brief` and deck
+  stage-file lookups left alone as if absent), and an image path reaching the sheet
+  writer without a path context is refused, never read (security review 2026-11-13;
+  `packages/cli/tests/roots-probe.test.ts`).
 - **Audit log.** Every command appends one JSON line to `cli-audit.jsonl` in gladoffice's
   config folder (`gladofficeConfigDir`; `GLADOFFICE_CONFIG_DIR` overrides it, as for the skill
   ledger). `GLADOFFICE_AUDIT_LOG` moves or disables it
