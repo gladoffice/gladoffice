@@ -433,7 +433,10 @@ export is described (no licence text needed for a format).
     the last scene, fitted to the document's size, its sounds moved to the scene's start.
     The shell's File › Open and drop (`openFile`) route a composition to a new video
     document: `apps/web/src/hyperframes.ts` sniffs without loading editor code (an
-    `.html`/`.htm` file's first 256 KiB for a `data-composition-id` root; for a `.zip`,
+    `.html`/`.htm` file's first 256 KiB for a `data-composition-id` root (a `.zip` is read
+    through `@gladoffice/platform/unzip-capped`: at most 256 MB an entry, 512 MB in all,
+    2,000 entries declared; acceptance `a composition zip whose entries declare more than the
+    caps is refused before it is unpacked`, security review 2026-11-13); for a `.zip`,
     its central directory for `index.html` at the top or one folder down, and only that
     entry's first 256 KiB, inflated with the browser's `DecompressionStream`), then opens it
     in the design editor as a new, unnamed `.glad` video named after the file (the tab a
