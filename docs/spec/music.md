@@ -1217,17 +1217,28 @@ Every File › Export item puts "Exporting MP3…" (the format's menu name: Musi
 ABC, WAV, MP3, Ogg, M4A, FLAC, PDF, SVG, PNG) in the status line at once and lets it
 paint before the score is rendered, encoded or laid out (shell.md, Long actions give
 immediate, visible progress). It stays until the file is handed to the shell, then
-clears; a failure replaces it with the usual "Could not export this song" message. A
-second export chosen while one runs starts nothing, and the running one's status stays
-in view. The audio render and encoders report no progress, so the status has no
-percentage. An export stops with its tab, so while one runs the editor reports it to
+clears; a failure replaces it with the usual "Could not export this song" message. An
+audio export names its steps: while the render Worker still renders the song, the status
+adds the share it has rendered exactly ("Exporting MP3… 40%", the percentage in the UI
+language's number format, updated as chunks arrive); a compressed format then says
+"Encoding MP3…" (`exportEncoding`) until the file is handed over (the encoders report no
+progress). A song already rendered goes straight to that step. A second export chosen
+while one runs joins it: it starts nothing, and the status turns to "Still exporting
+MP3…" (`exportStill`) with the same progress until the running export ends. The status
+line's message sits in a live region (`role="status"`) that is there before its first
+message. An export stops with its tab, so while one runs the editor reports it to
 the shell (`EditorContext.onBusy`: "The MP3 export is still running. Closing the tab
 stops it, and no file is saved.", `closeStopsExport`), and closing the tab asks first
 (shell.md, Long actions › Closing never cancels silently); Cancel keeps the tab and the
 export. Acceptance (unit, `apps/music/tests/import-export.test.ts`):
 `music export shows its status before the render and clears it after`,
 `music export failure replaces the busy status with the failure`,
-`music export tells the shell closing would stop it, until it ends`.
+`music export tells the shell closing would stop it, until it ends`,
+`music audio export shows the render's progress and then the encoding step`,
+`a second music export joins the running one and says so`,
+`the music status live region is there before its first message`; (unit,
+`apps/music/tests/player-progressive.test.ts`)
+`music player reports the share of the song rendered exactly while an export waits`.
 
 ### Classical and public-domain imports
 

@@ -29,6 +29,8 @@ export const en = {
   exportFailed: 'Could not export this song: {reason}. Try another export format.',
   // the status while an export runs (docs/spec/music.md, Interchange); {format} is MP3, PDF…
   exporting: 'Exporting {format}…',
+  exportEncoding: 'Encoding {format}…',
+  exportStill: 'Still exporting {format}…',
   closeStopsExport:
     'The {format} export is still running. Closing the tab stops it, and no file is saved.',
   interchangeReport: 'Conversion report',
@@ -555,7 +557,7 @@ export const en = {
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
-type PendingKey = 'closeStopsExport'
+type PendingKey = 'closeStopsExport' | 'exportEncoding' | 'exportStill'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {
@@ -563,6 +565,8 @@ export interface MusicMessage {
   params?: Params
   /** a failure's thrown error: the status line offers Copy error details for it */
   error?: unknown
+  /** a long action's share done (0 to 1): the status line adds it as a percentage */
+  progress?: number
 }
 
 const shards = import.meta.glob<{ default: MusicStrings }>('./i18n/*.ts')

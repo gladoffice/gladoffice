@@ -190,7 +190,15 @@ export async function mountEditor(
     )
   }
 
-  async function exportAs(format: string, bits: 16 | 24 = 16): Promise<OfficeFile> {
+  /**
+   * The export as a file. `step` hears an audio export's steps for the status line: the
+   * share rendered so far, then encoding (docs/spec/music.md, Interchange).
+   */
+  async function exportAs(
+    format: string,
+    bits: 16 | 24 = 16,
+    step?: (next: { progress: number } | 'encoding') => void,
+  ): Promise<OfficeFile> {
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
     let bytes: Uint8Array
@@ -216,11 +224,18 @@ export async function mountEditor(
         tempo: props.showTempo,
       })
     } else {
-      const buffer = await player.current()
-      bytes =
-        format === 'wav'
-          ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
-          : await encodeAudio(buffer, format as AudioFormat)
+      let shown = -1
+      const buffer = await player.current((share) => {
+        // a new whole percent only
+        const percent = Math.floor(share * 100)
+        if (percent !== shown) step?.({ progress: (shown = percent) / 100 })
+      })
+      if (format === 'wav') bytes = encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
+      else {
+        step?.('encoding')
+        await nextPaint()
+        bytes = await encodeAudio(buffer, format as AudioFormat)
+      }
     }
     return {
       id: crypto.randomUUID(),
@@ -331,15 +346,26 @@ export async function mountEditor(
       }
     },
     async onExport(format: string, bits?: 16 | 24) {
-      // a second export while one runs starts nothing: the running one's status shows
-      if (props.busy) return
+      // a second export while one runs joins it: it starts nothing and says so
+      if (props.busy) {
+        props.busy = { ...props.busy, key: 'exportStill' }
+        return
+      }
       const name = FORMAT_NAMES[format] ?? format.toUpperCase()
       props.failure = null
       props.busy = { key: 'exporting', params: { format: name } }
+      const still = () => props.busy?.key === 'exportStill'
       try {
         // the status paints before the score is rendered or encoded
         await nextPaint()
-        await context.exportFile(await exportAs(format, bits))
+        const file = await exportAs(format, bits, (next) => {
+          if (!props.busy) return
+          props.busy =
+            next === 'encoding'
+              ? { key: still() ? 'exportStill' : 'exportEncoding', params: { format: name } }
+              : { ...props.busy, progress: next.progress }
+        })
+        await context.exportFile(file)
       } catch (error) {
         if (!isPlatformCancellation(error))
           props.failure = {

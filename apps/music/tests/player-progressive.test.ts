@@ -471,4 +471,18 @@ describe('music player progressive playback', () => {
     await vi.runOnlyPendingTimersAsync()
     expect(ScriptedWorker.latest.renders.at(-1)).toMatchObject({ from: 12 })
   })
+
+  it('music player reports the share of the song rendered exactly while an export waits', async () => {
+    const subject = player()
+    const id = await begin(subject, 10)
+    const shares: number[] = []
+    const done = subject.current((share) => shares.push(share))
+    // a quick first pass is not the file's audio yet
+    ScriptedWorker.latest.reply(chunk(id, 0, 2, false))
+    ScriptedWorker.latest.reply(chunk(id, 0, 4))
+    ScriptedWorker.latest.reply(chunk(id, 4, 6))
+    ScriptedWorker.latest.reply({ id, kind: 'done', ms: 5, rendered: 5 })
+    expect((await done).left.length).toBe(10 * SR)
+    expect(shares).toEqual([0.4, 1])
+  })
 })

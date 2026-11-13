@@ -133,6 +133,9 @@
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
   const shortcut = (keys: string) => platformShortcuts(keys, normalizeLang(lang))
+  /** a share done as a percentage in the UI language ("40%", "40 %") */
+  const percent = (share: number) =>
+    new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).format(share)
   /** a library link: the shell opens a plain click; any other click is the browser's */
   function openMusicLibrary(event: MouseEvent): void {
     if (!musicLibrary || !plainClick(event)) return
@@ -1549,26 +1552,28 @@
           )}: ${describe(first)}`
         : t('hintSelect')}</span
     >
-    {#if statusMessage}<span class="music-message" role="status"
-        >{t(
-          statusMessage.key,
-          statusMessage.params,
-        )}{#if statusMessage.error !== undefined && canCopyEditorError()}
-          {@const failed = statusMessage}<button
-            type="button"
-            class="music-tool"
-            onclick={() => copyEditorError(failed.error, 'music')}>{t('copyErrorDetails')}</button
-          >{/if}</span
-      >
-    {:else if hint}
-      {@const h = hint}
-      <span class="music-hint" role="status"
-        >{hintText}
-        <button type="button" class="music-tool" onclick={() => freeze(h.track)}
-          >{t('convertToNotes')}</button
+    <!-- the live region is there before its first message (shell.md, Long actions) -->
+    <span class="music-live" role="status">
+      {#if statusMessage}<span class="music-message" class:music-busy={statusMessage === busy}
+          >{t(statusMessage.key, statusMessage.params)}{#if statusMessage.progress !== undefined}{' '}{percent(
+              statusMessage.progress,
+            )}{/if}{#if statusMessage.error !== undefined && canCopyEditorError()}
+            {@const failed = statusMessage}<button
+              type="button"
+              class="music-tool"
+              onclick={() => copyEditorError(failed.error, 'music')}>{t('copyErrorDetails')}</button
+            >{/if}</span
         >
-      </span>
-    {/if}
+      {:else if hint}
+        {@const h = hint}
+        <span class="music-hint"
+          >{hintText}
+          <button type="button" class="music-tool" onclick={() => freeze(h.track)}
+            >{t('convertToNotes')}</button
+          >
+        </span>
+      {/if}
+    </span>
     <span class="music-status-end">
       {#if controller.issues.length}
         <span class="music-issues" title={issueText}
