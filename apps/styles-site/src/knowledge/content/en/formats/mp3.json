@@ -163,30 +163,6 @@
       ]
     },
     {
-      "q": "What bit rate does GladOffice use for MP3?",
-      "a": "A constant 192 kbit/s in stereo. There is no setting for another bit rate.",
-      "src": [
-        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
-        "tools/mp3-wasm/README.md Only stereo CBR 192 kbit/s is exposed"
-      ]
-    },
-    {
-      "q": "Are the title, artist and cover image kept?",
-      "a": "No. When the Audio app writes an MP3, it writes no ID3 tag, so the title, artist, album and cover are not in the new file. Add them again in your music library app.",
-      "src": [
-        "tools/mp3-wasm/README.md rewrites no metadata",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
-    },
-    {
-      "q": "Can I turn an MP3 back into lossless audio?",
-      "a": "You can save it as WAV or FLAC, and the file will not lose any more. The detail the MP3 left out does not come back. See [MP3 to WAV](convert/mp3-to-wav).",
-      "src": [
-        "apps/audio/src/formats.ts FORMATS",
-        "general: lossy compression is not reversible"
-      ]
-    },
-    {
       "q": "Is MP3 still patented?",
       "a": "No. The licensing programme for the MP3 patents ended in 2017, and anyone may write an MP3 encoder or decoder.",
       "src": [

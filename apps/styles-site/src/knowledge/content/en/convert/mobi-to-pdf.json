@@ -112,21 +112,6 @@
         "packages/ebook/src/drm.ts refusal",
         "packages/ebook/src/locales/en.ts protectedBook"
       ]
-    },
-    {
-      "q": "Can I pick a larger page or font?",
-      "a": "Not for the PDF: it is always A5 with the same text size. The font size you choose for reading does not change it. For your own layout, convert the book to Word and format it there.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts PAGE_CSS",
-        "packages/ebook/src/convert/index.ts bookConverters docx"
-      ]
-    },
-    {
-      "q": "Is MOBI to EPUB better for reading on a phone?",
-      "a": "Yes. An EPUB reflows to fit a small screen, while a PDF keeps its A5 pages. See [MOBI to EPUB](convert/mobi-to-epub).",
-      "src": [
-        "general: reflowable EPUB versus fixed-page PDF"
-      ]
     }
   ],
   "related": [

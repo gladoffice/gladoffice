@@ -181,40 +181,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your archives stay on your device",
-    "text": "Online unzip tools upload your archive to a server. The Archive app reads it in your browser, and the files you open or extract never leave your computer. There is no account, no tracking and no analytics.",
-    "src": [
-      "README.md",
-      "AGENTS.md › No third-party requests at runtime",
-      "docs/spec/viewers.md › Rules for every viewer"
-    ]
-  },
   "faq": [
-    {
-      "q": "Can I open a RAR file?",
-      "a": "No. GladOffice does not read RAR archives or RAR comic books (`.cbr`). If you can, ask for the files as a ZIP or 7z.",
-      "src": [
-        "packages/viewer-archive/src/archive.ts readArchive",
-        "docs/spec/viewers.md › Kinds"
-      ]
-    },
-    {
-      "q": "Can I open a password-protected ZIP or 7z?",
-      "a": "No. The Archive app does not ask for passwords. An archive with encrypted files is refused with the message \"This archive is encrypted and cannot be opened.\"",
-      "src": [
-        "docs/spec/viewers.md › Archive",
-        "packages/viewer-archive/src/locales/en.ts encrypted"
-      ]
-    },
-    {
-      "q": "How big can an archive be?",
-      "a": "Each file inside may unpack to 500 MB and all of them together to 2 GB. Larger files are listed but not unpacked. The archive is read into memory, so very large archives also depend on your device.",
-      "src": [
-        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
-        "packages/viewer-archive/src/viewer.svelte.ts openArchive"
-      ]
-    },
     {
       "q": "Does extracting keep the folders?",
       "a": "Yes. When you extract into a folder, each file is written at its path inside the archive, with its subfolders. Several files downloaded together come as one ZIP that also keeps the paths.",

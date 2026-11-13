@@ -85,14 +85,6 @@
   ],
   "faq": [
     {
-      "q": "Why not replace the tabs with commas in a text editor?",
-      "a": "A field such as `Main Street 5, Berlin` would then split into two columns. The export puts such fields in quotes, which CSV readers understand.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts csvField",
-        "general: RFC 4180"
-      ]
-    },
-    {
       "q": "My file is a tab-separated .txt. How do I convert it?",
       "a": "Rename it to end in `.tsv`, then open it. A `.txt` file opens in [Code & Text](apps/text) as plain text, not as a table.",
       "src": [
@@ -105,13 +97,6 @@
       "src": [
         "apps/sheets/src/chrome/commands.ts DATA",
         "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
-      ]
-    },
-    {
-      "q": "Will Excel open the CSV correctly?",
-      "a": "Yes. The UTF-8 byte-order mark tells Excel the character set, so accented and non-Latin text shows correctly.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
       ]
     }
   ],

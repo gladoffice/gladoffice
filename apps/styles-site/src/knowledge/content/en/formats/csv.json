@@ -173,33 +173,10 @@
       ]
     },
     {
-      "q": "Why did the leading zeros of my codes disappear in another program?",
-      "a": "Many programs turn `007` into the number 7. GladOffice keeps a value with leading zeros as text, so it shows and saves as `007`.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
-      ]
-    },
-    {
       "q": "How do I open a CSV that is too big for my spreadsheet program?",
       "a": "The Spreadsheet app opens up to 1,048,576 rows per sheet. As a guide, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
-    },
-    {
-      "q": "Does a CSV keep my formulas and formatting?",
-      "a": "No. CSV holds values only. When you save a workbook as CSV, formulas become their results and formatting and other sheets are lost; the app warns you first. Save as `.xlsx` to keep them. See [CSV to XLSX](convert/csv-to-xlsx).",
-      "src": [
-        "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody",
-        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
-      ]
-    },
-    {
-      "q": "Can I edit a CSV as plain text?",
-      "a": "Yes. Choose File › Open with and pick [Code & Text](apps/text). The Spreadsheet app is the default for `.csv` files.",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices delimited",
-        "packages/ui/src/strings-file-menu.ts openWith"
       ]
     }
   ],

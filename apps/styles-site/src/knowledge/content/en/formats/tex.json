@@ -93,25 +93,10 @@
   ],
   "faq": [
     {
-      "q": "How do I open a .tex file?",
-      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text with LaTeX highlighting.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code",
-        "apps/code/src/languages.ts byExtension tex"
-      ]
-    },
-    {
       "q": "Can GladOffice turn a .tex file into a PDF?",
       "a": "No. That needs a TeX program such as pdfLaTeX. File › Print in Code & Text prints the source text, not the typeset document.",
       "src": [
         "apps/code/src/preview.ts printDocument, textPrintDocument"
-      ]
-    },
-    {
-      "q": "How do I write formulas that show rendered?",
-      "a": "Put them in a Markdown file between dollar signs. The Code & Text preview renders them, and they export to Word as equations.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Preview, Export as Word"
       ]
     },
     {

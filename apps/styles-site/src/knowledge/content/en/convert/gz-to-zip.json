@@ -118,14 +118,6 @@
   ],
   "faq": [
     {
-      "q": "What is the difference between .tar.gz and .tgz?",
-      "a": "None. `.tgz` is a short name for a TAR compressed with gzip. GladOffice opens both the same way.",
-      "src": [
-        "general: gzip and tar naming conventions",
-        "apps/web/src/file-kind.ts archive"
-      ]
-    },
-    {
       "q": "My .gz holds one file. Do I need a ZIP?",
       "a": "Often not. Open the `.gz` and press **Extract** to get the file itself, or double-click it to open it in its app.",
       "src": [
@@ -139,13 +131,6 @@
       "src": [
         "packages/viewer-archive/src/gzip.ts readGzip",
         "packages/viewer-archive/tests/archive.test.ts a tar and a tar.gz list their entries"
-      ]
-    },
-    {
-      "q": "Will executable files stay executable?",
-      "a": "No. ZIP files written by GladOffice do not keep Unix permissions. Keep the `.tar.gz` if they matter.",
-      "src": [
-        "packages/viewer-archive/src/extract.ts zipOf"
       ]
     }
   ],

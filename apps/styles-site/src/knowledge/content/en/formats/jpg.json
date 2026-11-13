@@ -181,19 +181,6 @@
       ]
     },
     {
-      "q": "Does editing a JPG lose quality?",
-      "a": "A little, every time it is saved as JPG again. Save As JPEG lets you pick the quality, 90 to start; a plain Save uses the quality you chose last, or 92. If you only open the file and save without changes, the original file is kept.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/codec.ts encode (quality ?? 92)",
-        "packages/picture-editor/src/shell.svelte.ts capture",
-        "packages/picture-editor/src/shell.svelte.ts save"
-      ]
-    },
-    {
       "q": "How do I remove the location from a photo?",
       "a": "Open the JPG in the Image app, make any change, and save it. The saved file holds the pixels only, without EXIF data such as the GPS location.",
       "src": [
@@ -202,23 +189,15 @@
       ]
     },
     {
-      "q": "Can a JPG have a transparent background?",
-      "a": "No. Save as PNG or WebP to keep transparency; see [JPG to PNG](convert/jpg-to-png).",
-      "src": [
-        "general: ISO/IEC 10918-1 has no alpha channel"
-      ]
-    },
-    {
       "q": "How do I make a JPG smaller?",
-      "a": "Save it again as JPEG at a lower quality: the Quality dialog shows the file size as you move the slider. Image › Image size… makes it smaller in pixels. WebP and AVIF are usually smaller at similar quality; see [JPG to WebP](convert/jpg-to-webp).",
+      "a": "Save it again as JPEG at a lower quality: the Quality dialog shows the file size as you move the slider. Image › Image size… makes it smaller in pixels.",
       "src": [
         "packages/picture-editor/src/formats/Quality.svelte",
         "packages/picture-editor/src/codec.ts QUALITY_START",
         "packages/picture-editor/src/shell.svelte.ts askQuality",
         "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
         "packages/picture-editor/src/packs/size.ts",
-        "packages/picture-editor/src/locales/en.ts imageSize",
-        "general: WebP and AVIF compression efficiency compared with JPEG"
+        "packages/picture-editor/src/locales/en.ts imageSize"
       ]
     }
   ],

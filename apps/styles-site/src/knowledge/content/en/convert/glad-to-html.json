@@ -124,13 +124,6 @@
   ],
   "faq": [
     {
-      "q": "Does the exported site need GladOffice to run?",
-      "a": "No. It is plain HTML, CSS and a small script, and runs on any static web host.",
-      "src": [
-        "docs/spec/editors.md › Design › HTML export formats"
-      ]
-    },
-    {
       "q": "Is JavaScript used for the layout?",
       "a": "No. The size and scale of each page are pure CSS from the first paint. The script only plays motion and reads the scale back.",
       "src": [

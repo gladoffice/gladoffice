@@ -137,34 +137,11 @@
       ]
     },
     {
-      "q": "Can I select and copy the text in the PDF?",
-      "a": "Yes. Cell text is real PDF text, placed where the sheet shows it. Only rotated text and text inside charts are part of the page image.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › File › Export PDF"
-      ]
-    },
-    {
-      "q": "Why does my sheet spread over many pages?",
-      "a": "Its columns are wider than the paper. Set Scale to Fit › Width to 1 page on the Page Layout tab, choose Landscape, or set a Print Area that covers only what you need.",
-      "src": [
-        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT fitSelect",
-        "docs/spec/editors.md › Spreadsheet › The print layout keeps Excel's cell geometry"
-      ]
-    },
-    {
       "q": "What paper size does the PDF use?",
       "a": "The one set in the workbook. A workbook without a paper size uses A4 portrait at 100 %. Change it with Page Layout › Size.",
       "src": [
         "apps/sheets/src/renderer/print-settings.ts paperSize 9",
         "apps/sheets/src/renderer/print-html.ts PAPER_SIZES"
-      ]
-    },
-    {
-      "q": "Can I print instead?",
-      "a": "Yes. File › Print… or Ctrl+P prints the same pages through your browser's print dialog.",
-      "src": [
-        "apps/sheets/src/renderer/i18n/app/en.ts appMenuPrint",
-        "docs/spec/editors.md › Spreadsheet › File › Print"
       ]
     }
   ],

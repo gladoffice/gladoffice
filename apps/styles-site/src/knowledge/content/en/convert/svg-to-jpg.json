@@ -123,22 +123,6 @@
         "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions",
         "packages/picture-editor/src/size/resize.ts"
       ]
-    },
-    {
-      "q": "Why are the edges of my logo fuzzy in the JPG?",
-      "a": "JPEG compression blurs sharp edges slightly, even at a high quality. A PNG of the same SVG keeps them crisp.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "general: JPEG artefacts around sharp edges"
-      ]
-    },
-    {
-      "q": "Why does Save make a PNG?",
-      "a": "The Image app does not write SVG, so a plain Save of an SVG writes a PNG. Use File › Save As… to choose JPEG.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts mountEditor",
-        "docs/spec/picture-editor.md › Package"
-      ]
     }
   ],
   "related": [

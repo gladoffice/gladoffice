@@ -125,14 +125,6 @@
   },
   "faq": [
     {
-      "q": "How do I convert a MOV from my iPhone to MP4?",
-      "a": "Open it in the Video app, choose File › Save As and pick **MP4 Video**. If the video plays and you save all of it, the image is copied as it is, so nothing is lost. See [MOV to MP4](convert/mov-to-mp4).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_mp4",
-        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0"
-      ]
-    },
-    {
       "q": "Why does my MOV not play?",
       "a": "The browser does not decode the MOV's codec. H.265 (HEVC) from an iPhone plays only where the browser and the device support it, and ProRes rarely plays in a browser. The Video app cannot convert a video it cannot play.",
       "src": [
@@ -146,14 +138,6 @@
       "a": "Not by itself. The size depends on the codec and its settings, not on the container. A MOV with H.264 and an MP4 with H.264 of the same video are about the same size.",
       "src": [
         "general: QuickTime and MP4 are containers; size is set by the codec"
-      ]
-    },
-    {
-      "q": "Can I make a GIF from a Mac screen recording?",
-      "a": "Yes. Open the `.mov`, mark the part with **Set start** and **Set end**, then choose File › Save As and pick **Animated GIF**. See [MOV to GIF](convert/mov-to-gif).",
-      "src": [
-        "packages/viewer-video/src/locales/en.ts markStart, markEnd",
-        "apps/web/src/i18n/en.ts saveFormat_video_gif"
       ]
     }
   ],

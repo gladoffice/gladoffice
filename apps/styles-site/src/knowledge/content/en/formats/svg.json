@@ -154,29 +154,6 @@
   },
   "faq": [
     {
-      "q": "How do I convert an SVG to PNG?",
-      "a": "Open the SVG, choose File › Open with › Image, then File › Save As and pick PNG. The image is drawn at the SVG's own size.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Editor choice",
-        "docs/spec/picture-editor.md › Formats"
-      ]
-    },
-    {
-      "q": "Is it safe to open an SVG file?",
-      "a": "An SVG can contain scripts. GladOffice sanitises the SVG before the preview shows it, runs the preview with scripts disabled, and requests nothing from another site.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Preview (SVG is sanitised before display)",
-        "general: SVG scripting, W3C SVG specification"
-      ]
-    },
-    {
-      "q": "Can I make an SVG from a design?",
-      "a": "Yes. In the Design app choose File › Export design › SVG. See [GLAD to SVG](convert/glad-to-svg).",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte svg"
-      ]
-    },
-    {
       "q": "Can I put an SVG into a design or a slide?",
       "a": "Yes. Upload it as an image. When the deck is exported to PowerPoint, the SVG goes with a PNG copy for programs that cannot draw SVG.",
       "src": [

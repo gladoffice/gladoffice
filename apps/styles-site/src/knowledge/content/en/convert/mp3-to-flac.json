@@ -105,37 +105,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is a FLAC made from an MP3 lossless?",
-      "a": "It is a lossless copy of the MP3's sound, not of the original recording. It sounds exactly like the MP3.",
-      "src": [
-        "general: lossy compression is not reversible"
-      ]
-    },
-    {
-      "q": "Why is the FLAC so much bigger?",
-      "a": "FLAC stores every decoded sample. An MP3 throws detail away to stay small.",
-      "src": [
-        "general: lossless versus lossy compression"
-      ]
-    },
-    {
-      "q": "Can a program tell that the FLAC came from an MP3?",
-      "a": "Often, yes. Spectrum views usually show the high frequencies the MP3 encoder cut off.",
-      "src": [
-        "general: spectral analysis of transcoded audio"
-      ]
-    },
-    {
-      "q": "What bit depth is the FLAC?",
-      "a": "16-bit, which is more than enough for sound decoded from an MP3.",
-      "src": [
-        "apps/audio/src/decode.ts decodeAudio bits",
-        "apps/audio/src/mount.svelte.ts save bits"
-      ]
-    }
-  ],
   "related": [
     "convert/mp3-to-wav",
     "convert/flac-to-mp3",

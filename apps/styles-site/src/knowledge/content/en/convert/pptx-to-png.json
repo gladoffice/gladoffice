@@ -101,40 +101,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How do I export all slides as PNG at once?",
-      "a": "Set Pages to **All** before you press Export. You get one ZIP with a numbered PNG per slide.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
-        "packages/artboard/src/export/images.ts (numbers padded to two digits)",
-        "docs/spec/conversions.md › 7. Slides and Design (As built: <name>-png.zip)"
-      ]
-    },
-    {
-      "q": "What resolution are the images?",
-      "a": "The slide size times the Quality setting. For a 16:9 deck that is 1920 × 1080 px at 1x, up to 5760 × 3240 px at 3x.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality",
-        "docs/spec/pptx-mapping.md › Decisions"
-      ]
-    },
-    {
-      "q": "PNG or JPG for slides?",
-      "a": "PNG for slides with text, diagrams and flat colours, or when you need transparency. JPG for photo-heavy slides when the file should be small; see [PowerPoint to JPG](convert/pptx-to-jpg).",
-      "src": [
-        "general: PNG and JPEG compression, W3C PNG and ITU T.81"
-      ]
-    },
-    {
-      "q": "Will my fonts look right in the image?",
-      "a": "Yes for fonts the app has: the export carries the font slices the slide needs into the image. Fonts the app lacks are drawn in a similar font, as in the editor.",
-      "src": [
-        "docs/spec/fonts.md › Exports (Page pictures)",
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
-      ]
-    }
-  ],
   "related": [
     "convert/pptx-to-jpg",
     "convert/pptx-to-pdf",

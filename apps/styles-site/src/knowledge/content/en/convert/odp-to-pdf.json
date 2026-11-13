@@ -98,24 +98,10 @@
   ],
   "faq": [
     {
-      "q": "Do I need LibreOffice installed?",
-      "a": "No. GladOffice brings its own converter, which runs inside your browser.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
-    },
-    {
       "q": "Can I edit the ODP before exporting?",
       "a": "Yes. It opens in the editor, and when the converter can write ODP on your device, Save keeps it as `.odp`.",
       "src": [
         "docs/spec/editors.md › Presentation › .ppt and .odp"
-      ]
-    },
-    {
-      "q": "Can I get images of the slides instead?",
-      "a": "Yes. In the Export dialog pick PNG or JPG instead of PDF.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS"
       ]
     },
     {

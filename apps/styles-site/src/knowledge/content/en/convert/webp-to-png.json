@@ -92,42 +92,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is the transparent background kept?",
-      "a": "Yes. PNG stores transparency, and the Image app writes the WebP's transparent and half-transparent pixels as they are.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Does converting WebP to PNG lose quality?",
-      "a": "No more than the WebP already lost. PNG is lossless, so the PNG shows exactly what the WebP shows.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
-        "general: PNG lossless compression"
-      ]
-    },
-    {
-      "q": "Can I convert an animated WebP to PNG frames?",
-      "a": "Not today: only the first frame of an animated WebP opens. An animated GIF does open with one layer per frame, and File › Export frames… saves those as numbered PNG files in a ZIP.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode createImageBitmap sniff",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/frames.ts framesZip",
-        "packages/picture-editor/src/locales/en.ts exportFrames"
-      ]
-    },
-    {
-      "q": "Why is the PNG bigger than the WebP?",
-      "a": "WebP compresses much better than PNG, especially photos. The PNG holds the same image in a format more programs read.",
-      "src": [
-        "general: WebP and PNG compression efficiency, Google WebP documentation"
-      ]
-    }
-  ],
   "related": [
     "convert/webp-to-jpg",
     "convert/png-to-webp",

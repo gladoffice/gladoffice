@@ -109,30 +109,6 @@
   ],
   "faq": [
     {
-      "q": "Does the PDF look like the email in my mail program?",
-      "a": "No. It is a clean text version: the subject, the headers and the message text on A4 pages. Colours, images and the HTML layout are left out.",
-      "src": [
-        "docs/spec/viewers.md › Email",
-        "packages/viewer-email/src/text-pdf.ts"
-      ]
-    },
-    {
-      "q": "Are the attachments included in the PDF?",
-      "a": "Their names are listed under the headers. Save the files themselves with the **Save** button beside each attachment.",
-      "src": [
-        "packages/viewer-email/src/email-pdf.ts messageBlocks",
-        "packages/viewer-email/src/EmailView.svelte"
-      ]
-    },
-    {
-      "q": "Can I search the text in the PDF?",
-      "a": "Yes. The text is written as real PDF text with embedded fonts, so you can search, select and copy it.",
-      "src": [
-        "packages/viewer-email/src/text-pdf.ts drawText",
-        "packages/viewer-email/tests/viewer.test.ts a message saves as a PDF with its headers and body"
-      ]
-    },
-    {
       "q": "Does it work for Chinese, Arabic or other scripts?",
       "a": "Yes. The PDF uses Noto Sans with fallback fonts for other scripts. A character no font can draw is left out.",
       "src": [

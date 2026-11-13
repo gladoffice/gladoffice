@@ -146,38 +146,6 @@
       "packages/ebook/src/drm.ts refusal kfx"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open a MOBI file on a computer?",
-      "a": "Open it in the [E-book app](apps/ebook) in your browser. You can turn pages, use the contents, and add bookmarks, highlights and notes.",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
-    },
-    {
-      "q": "Why does my MOBI book not open?",
-      "a": "Most likely it has DRM, which GladOffice does not remove. Books bought in a store usually have it. A damaged file shows \"This book could not be read\" instead.",
-      "src": [
-        "packages/ebook/src/drm.ts refusal",
-        "packages/ebook/src/locales/en.ts protectedBook, unreadableBook"
-      ]
-    },
-    {
-      "q": "Is MOBI or AZW3 better for a Kindle?",
-      "a": "AZW3. It is the newer Kindle format and keeps more styling, such as font sizes, tables and the placement of images. Both open on a Kindle when you copy them by cable.",
-      "src": [
-        "general: Kindle Format 8 features, Amazon Kindle Publishing Guidelines"
-      ]
-    },
-    {
-      "q": "Can I edit a MOBI book?",
-      "a": "Not as MOBI. In the E-book app press **Edit as a document**: the book becomes a Word document that opens in the [Document app](apps/doc).",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "packages/ebook/src/locales/en.ts editAsDocument"
-      ]
-    }
-  ],
   "related": [
     "formats/azw3",
     "formats/epub",

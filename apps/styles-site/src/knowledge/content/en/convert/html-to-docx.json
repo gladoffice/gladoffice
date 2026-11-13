@@ -102,37 +102,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does the Word file look like the web page?",
-      "a": "Close to it. Text, tables and lists become Word content, and parts Word cannot draw, such as gradients and icons, become images. Images and fonts from other sites are not loaded.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › HTML to Word"
-      ]
-    },
-    {
-      "q": "Is it safe to convert an HTML file from someone else?",
-      "a": "Yes. The page is made inert before the conversion: its scripts do not run and it cannot load anything.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › HTML to Word"
-      ]
-    },
-    {
-      "q": "How do I convert a web page from a website?",
-      "a": "Save the page from your browser as an HTML file first, then open that file in Code & Text. GladOffice does not fetch pages from the internet.",
-      "src": [
-        "AGENTS.md › No third-party requests at runtime",
-        "docs/spec/editors.md › Code & Text"
-      ]
-    },
-    {
-      "q": "Can I convert Markdown to Word the same way?",
-      "a": "Yes. File › Export as Word… also works for Markdown files; see [Markdown to DOCX](convert/md-to-docx).",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
-    }
-  ],
   "related": [
     "convert/docx-to-html",
     "convert/md-to-docx",

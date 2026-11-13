@@ -19,13 +19,23 @@ export default {
   openApp: 'Open {app}',
   openFormat: 'Open {format} files',
 
-  // the GladOffice line (owner, 2026-11-12): the one site-wide line under every hero, which
-  // states the suite's promises (owner, 2026-11-13)
-  // (README.md "No account, application server, advertising or analytics";
-  // docs/spec/shell.md install table; AGENTS.md "No third-party requests at runtime")
+  // the GladOffice intro under every hero (owner, 2026-11-13): a lead and four cards with the
+  // suite's promises (README.md "No account, application server, advertising or analytics";
+  // docs/spec/shell.md install table; AGENTS.md "No third-party requests at runtime";
+  // docs/spec/ai.md)
   aboutGladOffice: 'About GladOffice',
-  gladLine:
-    '**GladOffice** is a free office suite that runs in your browser. No account, no tracking, and AI only if you add your own key.',
+  introLead: '**GladOffice** is a free and open-source office suite that runs in your browser.',
+  introDevice: 'Nothing leaves your device',
+  introDeviceText:
+    "It's just static files: no server ever sees your documents. Nothing is uploaded.",
+  introAccount: 'No account, no tracking',
+  introAccountText: "Open it and start. There's no sign-up, and nothing counts what you do.",
+  introOffline: 'Works offline',
+  introOfflineText:
+    'Install it from your browser or as a desktop app, then use it without a connection.',
+  introAi: 'AI only with your key',
+  introAiText:
+    "AI stays off until you add your own provider's key, and then it talks only to that provider.",
 
   // headings of the templates
   atAGlance: 'At a glance',

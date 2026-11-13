@@ -119,13 +119,6 @@
       ]
     },
     {
-      "q": "Can I open the HTML file in the Spreadsheet app again?",
-      "a": "No. The Spreadsheet app does not open HTML, which is why this is an export and not a Save As type. Keep the `.xlsx` to go on editing.",
-      "src": [
-        "docs/spec/conversions.md › 6. Sheets: JSON and HTML"
-      ]
-    },
-    {
       "q": "Why is Export HTML not ready on a big workbook?",
       "a": "A large workbook loads its rows in the background. The export waits until the whole workbook is loaded and says so if you try earlier.",
       "src": [

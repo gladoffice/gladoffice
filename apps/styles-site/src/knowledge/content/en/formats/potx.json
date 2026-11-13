@@ -106,14 +106,6 @@
   },
   "faq": [
     {
-      "q": "Why does my POTX open as an untitled presentation?",
-      "a": "Because a template is a starting point. As in PowerPoint, opening it makes a new deck, and the first save asks where to put the `.pptx`.",
-      "src": [
-        "apps/web/src/templates.ts fromTemplate",
-        "docs/spec/shell.md › New links (the first Save asks where, as for a template)"
-      ]
-    },
-    {
       "q": "Can I edit the template itself?",
       "a": "Not as a `.potx`: GladOffice opens templates but does not write them. You can change the new deck's masters in View › Slide Master and save it as PPTX.",
       "src": [
@@ -127,13 +119,6 @@
       "src": [
         "docs/spec/editors.md › Presentation › Saving",
         "docs/spec/pptx-mapping.md › Saving onto the original"
-      ]
-    },
-    {
-      "q": "Where do I find more templates?",
-      "a": "The Presentation app has its own ready-made presentation templates in the Templates panel.",
-      "src": [
-        "docs/spec/editors.md › Design › Templates"
       ]
     }
   ],

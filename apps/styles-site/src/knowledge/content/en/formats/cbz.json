@@ -139,44 +139,6 @@
       "apps/web/src/file-kind.ts ebook, pdf"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I read a CBZ comic on a computer?",
-      "a": "Open it in the [E-book app](apps/ebook) in your browser. Turn pages with the buttons, the arrow keys or a swipe.",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
-    },
-    {
-      "q": "Can I open a CBR file?",
-      "a": "No. CBR comics are RAR archives, and GladOffice does not read RAR. Convert the CBR to CBZ with another tool first.",
-      "src": [
-        "docs/spec/viewers.md › Kinds"
-      ]
-    },
-    {
-      "q": "Why are some pages missing or in the wrong order?",
-      "a": "Pages are taken in the order of their file names, and only images whose extension is in lower case are used. Rename `PAGE01.JPG` to `page01.jpg`, for example.",
-      "src": [
-        "packages/ebook/src/vendor/foliate-js/comic-book.js exts, sort"
-      ]
-    },
-    {
-      "q": "How do I read a comic on a Kindle?",
-      "a": "Open the CBZ and choose File › Save As › Kindle E-book (.azw3), then copy the file to the Kindle by cable. Each image becomes one page.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As"
-      ]
-    },
-    {
-      "q": "How do I see the files inside a CBZ?",
-      "a": "A `.cbz` always opens in the E-book app. To look at its images as files, rename a copy to end in `.zip` and open it in the [Archive app](apps/archive).",
-      "src": [
-        "docs/spec/viewers.md › Kinds",
-        "apps/web/tests/file-kind.test.ts an OOXML, EPUB or CBZ file is never routed to the archive viewer"
-      ]
-    }
-  ],
   "related": [
     "formats/zip",
     "formats/epub",

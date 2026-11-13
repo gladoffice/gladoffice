@@ -111,21 +111,6 @@
       ]
     },
     {
-      "q": "Why is WebM not offered in Save As?",
-      "a": "Your browser could not encode VP9, VP8 or AV1 at this video's size. Try another browser, or mark a part and save it as an animated GIF.",
-      "src": [
-        "packages/viewer-video/src/formats.ts browserEnv, videoFormats"
-      ]
-    },
-    {
-      "q": "Does the WebM keep the sound?",
-      "a": "Yes, when your browser can encode Opus or Vorbis: the MP4's AAC sound is re-encoded. Otherwise the WebM has no sound.",
-      "src": [
-        "node_modules/mediabunny/src/output-format.ts WebMOutputFormat",
-        "node_modules/mediabunny/src/conversion.ts DiscardedTrack"
-      ]
-    },
-    {
       "q": "Can I pick the quality or the codec?",
       "a": "No. The Video app has no quality or codec setting. It uses the first codec your browser encodes, in the order VP9, AV1, VP8.",
       "src": [

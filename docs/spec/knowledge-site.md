@@ -39,13 +39,26 @@ visual reference; this spec is what the built site must do.
   conversion in general); a format page says what the format is and what GladOffice does with
   it. Questions never make a page less thin and are never written to fill one (Questions). A
   conversion the app cannot do today has no page.
-- **The GladOffice line** is on every page, under the hero: "GladOffice is a free office suite
-  that runs in your browser. No account, no tracking, and AI only if you add your own key."
-  It is one site-wide string (`gladLine`), the only place the suite's promises are stated; an
-  app page has no separate promise badges and no privacy section of its own (owner,
-  2026-11-13). A privacy fact that holds only for one app (Code & Text's previews run no
-  scripts and load nothing from other sites) is one plain item in that app's `features`. The
-  merged wording of the line is being confirmed with the owner.
+- **The GladOffice intro** is on every page, under the hero (owner, 2026-11-13): one lead
+  sentence, "GladOffice is a free and open-source office suite that runs in your browser.", and
+  a row of four cards, each a Lucide glyph, a short title and one line:
+  1. "Nothing leaves your device": "It's just static files: no server ever sees your
+     documents. Nothing is uploaded."
+  2. "No account, no tracking": "Open it and start. There's no sign-up, and nothing counts what
+     you do."
+  3. "Works offline": "Install it from your browser or as a desktop app, then use it without a
+     connection."
+  4. "AI only with your key": "AI stays off until you add your own provider's key, and then it
+     talks only to that provider."
+
+  The words are site-wide strings (`introLead`, `intro<Card>` and `intro<Card>Text` in
+  `src/knowledge/i18n/en.ts`) and the glyphs one list in `components/GladLine.astro`; the
+  intro is the only place the suite's promises are stated. Four cards in a row on wide
+  screens, two by two on tablets, stacked on phones, by CSS alone, in the theme tokens. An app
+  page has no promise badges and no privacy section of its own; a privacy fact that holds
+  only for one app (Code & Text's previews run no scripts and load nothing from other sites)
+  is one plain item in that app's `features`.
+
 - **No third-party requests.** Fonts, scripts, styles and pictures come from our own origins,
   like the styles site. Links to other sites open in a new tab with
   `rel="noopener noreferrer"`.
@@ -98,7 +111,7 @@ apps/styles-site/src/knowledge/content/<lang>/pages.json       hub and the three
 A page exists when its English file exists. Pages written ahead of the feature they describe wait in
 `apps/styles-site/src/knowledge/content-held/` (same layout); the build and the tests never read
 that folder, and a page moves to `content/` when its feature is merged. The shared words of the templates (section
-headings, the GladOffice line) are the site's own strings,
+headings, the GladOffice intro) are the site's own strings,
 `src/knowledge/i18n/<lang>.ts`, English the source.
 
 ### Text
@@ -251,7 +264,7 @@ The site says everything else once, in its own place.
    its own pair. An answer never sends the reader to another conversion page as its point.
 2. **No question about the suite's promises.** Offline use, uploads, privacy, accounts, price,
    open source and the like hold for all of GladOffice and are stated under the hero (the
-   GladOffice line). They are never asked on any page, and there are no
+   GladOffice intro). They are never asked on any page, and there are no
    shared answers.
 3. **No question repeats the page itself.** Not the hero (the lead, the "Open" button), the "At
    a glance" box, the facts box, the steps, or the generated lists: "Which files can Code &
@@ -280,19 +293,19 @@ take the daily palette.
 
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
   button, fan of three to five format icons around the app tile; "At a glance" box with the generated
-  Opens and Saves rows and the page's own rows); the GladOffice line;
+  Opens and Saves rows and the page's own rows); the GladOffice intro;
   features grid; free sections; conversions (generated: every conversion page whose `app` is
   this app, as icon pairs; then the coming ones as text); questions (left out
   when the page has none, Questions); related; end
   call with the button.
 - **Format** (`formats-epub.html`): breadcrumb; hero (icon pile, h1 the extension in capitals
   with the full name, lead, button into the first app that opens it; facts box); the
-  GladOffice line; sections; apps that open it (generated from `editors` and the File › Open with
+  GladOffice intro; sections; apps that open it (generated from `editors` and the File › Open with
   choices, `editorChoiceFor`, the default app first; tiles with the page's line for
   each); conversions from and to it (generated from the conversion pages); comparison table;
   questions (when there are any); related formats; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
-  (the two format icons with the flow between them, h1, lead, button); the GladOffice line;
+  (the two format icons with the flow between them, h1, lead, button); the GladOffice intro;
   why; numbered steps; kept and changes side by side; free sections; privacy block (shared
   text); questions (when there are any); related conversions; links to both format pages and
   the app page (generated);

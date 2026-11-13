@@ -156,35 +156,12 @@
   },
   "faq": [
     {
-      "q": "How do I open a 7z file without 7-Zip?",
-      "a": "Open it in the [Archive app](apps/archive) in your browser. It lists the files, opens a file in its app with a double click, and extracts the files you choose.",
-      "src": [
-        "docs/spec/viewers.md › Archive"
-      ]
-    },
-    {
-      "q": "Can I convert a 7z to ZIP?",
-      "a": "Yes. Open the 7z and choose File › Save As › ZIP Archive (.zip). See [7z to ZIP](convert/7z-to-zip) for what is kept.",
-      "src": [
-        "packages/viewer-archive/src/viewer.svelte.ts converters",
-        "packages/viewer-archive/tests/archive.test.ts Save As ZIP holds every entry"
-      ]
-    },
-    {
       "q": "Why does a file say it is compressed in a way GladOffice cannot unpack?",
       "a": "It was packed with a method the reader does not have, such as PPMd, BZip2 or BCJ2. The rest of the archive still opens. 7-Zip can repack it with LZMA2, which GladOffice reads.",
       "src": [
         "docs/spec/viewers.md › Archive",
         "packages/viewer-archive/src/sevenzip.ts runCoder",
         "general: 7-Zip compression methods, 7-zip.org"
-      ]
-    },
-    {
-      "q": "Can I open a password-protected 7z?",
-      "a": "No. GladOffice does not ask for passwords, and an encrypted 7z is refused with \"This archive is encrypted and cannot be opened.\"",
-      "src": [
-        "packages/viewer-archive/src/sevenzip.ts checkMethods",
-        "packages/viewer-archive/src/locales/en.ts encrypted"
       ]
     },
     {

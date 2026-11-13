@@ -93,21 +93,6 @@
   ],
   "faq": [
     {
-      "q": "My CSV comes from a European Excel and uses semicolons. Does that work?",
-      "a": "Yes. The app detects the semicolon from the first 20 lines, or from a `sep=;` first line, and the TSV gets tabs.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs",
-        "packages/xlsx-gateway/src/gateway/csv-import.ts"
-      ]
-    },
-    {
-      "q": "Is TSV better than CSV?",
-      "a": "Neither is better in general. TSV is simpler when your data has commas; CSV is the format more programs ask for. See [TSV](formats/tsv).",
-      "src": [
-        "general: RFC 4180; IANA text/tab-separated-values"
-      ]
-    },
-    {
       "q": "Can I keep working on the TSV afterwards?",
       "a": "Yes. Open the `.tsv` file; its Save writes TSV again.",
       "src": [

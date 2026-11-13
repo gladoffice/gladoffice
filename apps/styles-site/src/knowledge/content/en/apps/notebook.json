@@ -176,52 +176,13 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your notebooks stay on your device",
-    "text": "The notebook is read and converted in your browser. Its code, data and outputs are not sent anywhere, and the viewer never fetches anything the notebook names.",
-    "src": [
-      "docs/spec/viewers.md › Rules for every viewer",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
   "faq": [
-    {
-      "q": "How do I open an IPYNB file without Jupyter?",
-      "a": "Open it in the Notebook app: drop the file on the GladOffice window or choose File › Open. You see the cells and the outputs that were saved in the file. You do not need Python.",
-      "src": [
-        "docs/spec/viewers.md › Notebook",
-        "docs/spec/viewers.md › Shell"
-      ]
-    },
-    {
-      "q": "Can I run the code in a notebook here?",
-      "a": "No. The Notebook app is a viewer. It shows the outputs from the last time someone ran the notebook and never runs code.",
-      "src": [
-        "docs/spec/viewers.md › Notebook \"Read only\""
-      ]
-    },
     {
       "q": "Why are some outputs missing?",
       "a": "The viewer shows only what is saved in the file. If the notebook was saved without outputs, there are none to show. Widgets and JavaScript outputs show only their plain-text form, if they have one.",
       "src": [
         "packages/viewer-notebook/src/render.ts dataHtml",
         "docs/spec/viewers.md › Notebook"
-      ]
-    },
-    {
-      "q": "Can I convert a notebook to PDF?",
-      "a": "Yes. Choose File › Save As and pick PDF. The cells become text on A4 pages, with PNG and JPEG charts. See [IPYNB to PDF](convert/ipynb-to-pdf).",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts",
-        "docs/spec/viewers.md › Notebook"
-      ]
-    },
-    {
-      "q": "Can I get the code out of a notebook as a .py file?",
-      "a": "Yes. Choose File › Save As and pick Python Script. Each cell starts with a `# %%` line, which editors such as VS Code and Spyder treat as a cell. See [IPYNB to PY](convert/ipynb-to-py).",
-      "src": [
-        "packages/viewer-notebook/src/py.ts",
-        "general: the percent cell format, Jupytext documentation"
       ]
     },
     {

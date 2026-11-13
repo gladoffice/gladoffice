@@ -120,25 +120,6 @@
       ]
     },
     {
-      "q": "Why does Save turn my AAC file into a WAV?",
-      "a": "The Audio app writes AAC only inside M4A files, so Save writes a WAV of the same name. Use File › Save As to choose MP3 or M4A.",
-      "src": [
-        "apps/audio/src/mount.svelte.ts converted",
-        "apps/audio/src/formats.ts FORMATS"
-      ]
-    },
-    {
-      "q": "Should I convert to M4A instead?",
-      "a": "If the device takes M4A, yes: the sound stays AAC, though it is still encoded again at 192 kbit/s. Firefox cannot write M4A. See [M4A](formats/m4a).",
-      "src": [
-        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
-        "apps/audio/src/encode/m4a.ts encodeM4a",
-        "apps/audio/src/formats.ts availableFormats",
-        "docs/spec/music.md › M4A (AAC)",
-        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
-      ]
-    },
-    {
       "q": "Are tags kept?",
       "a": "No. The MP3 the Audio app writes has no tags.",
       "src": [

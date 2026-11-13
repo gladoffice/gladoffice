@@ -129,21 +129,6 @@
       ]
     },
     {
-      "q": "Are the subtitle times changed?",
-      "a": "No. Only the separator before the milliseconds changes from a comma to a dot.",
-      "src": [
-        "apps/code/src/convert/subtitles.ts time"
-      ]
-    },
-    {
-      "q": "Why did my subtitle colours disappear?",
-      "a": "SRT colours are `<font color>` tags, which WebVTT does not have. Only `<i>`, `<b>` and `<u>` are kept. WebVTT colours are set with CSS classes instead.",
-      "src": [
-        "apps/code/src/convert/subtitles.ts basicTags",
-        "general: WebVTT styling with ::cue, W3C WebVTT specification"
-      ]
-    },
-    {
       "q": "What if my SRT file has a broken cue?",
       "a": "A block without a valid time line is skipped. The other cues are converted.",
       "src": [

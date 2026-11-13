@@ -143,39 +143,6 @@
       "general: Wavefront OBJ and MTL; STL, 3D Systems; glTF 2.0, Khronos Group"
     ]
   },
-  "faq": [
-    {
-      "q": "Why does my OBJ look grey or white?",
-      "a": "The colours and textures of an OBJ are in its `.mtl` file and the images it names. The 3D Model app opens only the `.obj`, so it shows the shapes in a plain material.",
-      "src": [
-        "packages/viewer-model/src/load.ts mtllib",
-        "node_modules/three/examples/jsm/loaders/OBJLoader.js MeshPhongMaterial"
-      ]
-    },
-    {
-      "q": "How do I convert OBJ to STL for 3D printing?",
-      "a": "Open the OBJ, choose File › Save As and pick **STL 3D Model**. All parts are merged into one binary STL. See [OBJ to STL](convert/obj-to-stl).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_stl",
-        "packages/viewer-model/src/save.ts STLExporter binary"
-      ]
-    },
-    {
-      "q": "Can an OBJ file hold an animation?",
-      "a": "No. OBJ holds one still shape. Use glTF or GLB for animated models.",
-      "src": [
-        "general: Wavefront OBJ file format"
-      ]
-    },
-    {
-      "q": "What units does an OBJ use?",
-      "a": "None. The numbers are whatever the program that wrote them meant, often metres or centimetres. The 3D Model app shows the size in the file's own numbers and never rescales.",
-      "src": [
-        "general: Wavefront OBJ file format",
-        "packages/viewer-model/src/stats.ts size in the model's units"
-      ]
-    }
-  ],
   "related": [
     "formats/stl",
     "formats/glb",

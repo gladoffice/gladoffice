@@ -123,49 +123,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "What quality is the MP3?",
-      "a": "Stereo at a constant 192 kbit/s, at 32, 44.1 or 48 kHz. Other sample rates are resampled to 48 kHz. There is no bit rate setting.",
-      "src": [
-        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
-        "apps/audio/src/encode/pcm.ts mp3 rates"
-      ]
-    },
-    {
-      "q": "Can I save the sound without any loss?",
-      "a": "Yes. Choose WAV or FLAC in Save As instead of MP3. They add no second compression to the decoded sound, but the files are much larger.",
-      "src": [
-        "apps/audio/src/formats.ts FORMATS wav, flac",
-        "docs/spec/audio.md › Formats"
-      ]
-    },
-    {
-      "q": "Can I get the sound of a WebM or MOV file?",
-      "a": "Yes. Import audio also takes `.webm`. For `.mov` and `.m4v`, open the video and choose File › Open with › Audio. Either way, your browser must be able to decode the sound.",
-      "src": [
-        "apps/audio/src/formats.ts ACCEPT",
-        "apps/web/src/file-kind.ts editorChoices video",
-        "docs/spec/audio.md › Formats"
-      ]
-    },
-    {
-      "q": "Does this download a video from a website?",
-      "a": "No. It works only on video files already on your device. GladOffice makes no requests to other sites.",
-      "src": [
-        "AGENTS.md › No third-party requests at runtime",
-        "apps/audio/src/controller.svelte.ts pickFile"
-      ]
-    },
-    {
-      "q": "Can I cut out a song from the middle of a video?",
-      "a": "Yes. After the import, select that stretch on the waveform, press **Trim**, then save as MP3. Only the selection is kept.",
-      "src": [
-        "apps/audio/src/locales/en.ts trim",
-        "packages/audio-core/tests/edit.test.ts trim"
-      ]
-    }
-  ],
   "related": [
     "convert/wav-to-mp3",
     "convert/mov-to-mp4",

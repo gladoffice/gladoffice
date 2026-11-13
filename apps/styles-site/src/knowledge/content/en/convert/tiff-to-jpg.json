@@ -129,39 +129,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why won't my browser show TIFF files?",
-      "a": "Only a few browsers display TIFF on their own. The Image app does not depend on that: it reads the TIFF with its own module, in every browser.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats (TIFF with UTIF.js)",
-        "general: TIFF support in browsers"
-      ]
-    },
-    {
-      "q": "My TIFF has several pages. Which one do I get?",
-      "a": "The largest page, by width times height. The other pages are not opened.",
-      "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff"
-      ]
-    },
-    {
-      "q": "Is the dpi of my scan kept?",
-      "a": "No. The JPG is written from the pixels only, so the resolution tag of the TIFF is not copied. The pixel size is kept up to 4096 pixels.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
-      ]
-    },
-    {
-      "q": "Should I choose JPG or PNG?",
-      "a": "JPG for photos and colour scans, where it is much smaller. PNG for line art, text scans and images with transparency: see [TIFF to PNG](convert/tiff-to-png).",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "general: choosing between JPEG and PNG"
-      ]
-    }
-  ],
   "related": [
     "convert/tiff-to-png",
     "convert/png-to-tiff",

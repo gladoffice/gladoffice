@@ -97,13 +97,6 @@
   ],
   "faq": [
     {
-      "q": "How do I open a CSS file?",
-      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text as highlighted text that you can edit and save.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
-    },
-    {
       "q": "Can I see how the styles look?",
       "a": "Put the CSS in a `<style>` element of an HTML file, or open the HTML page that uses it: Code & Text shows HTML with its inline styles in the preview. A separate `.css` file named by a `<link>` is not loaded.",
       "src": [

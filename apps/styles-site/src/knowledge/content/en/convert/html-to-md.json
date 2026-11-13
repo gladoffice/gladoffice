@@ -113,14 +113,6 @@
   ],
   "faq": [
     {
-      "q": "Does the converter load the page's images and styles from the web?",
-      "a": "No. The page is read without running scripts or fetching anything. Images from other files or sites become their alt text.",
-      "src": [
-        "apps/docs/src/renderer/html-import.ts importHtml",
-        "AGENTS.md › No third-party requests at runtime"
-      ]
-    },
-    {
       "q": "Can I convert a web page by its address?",
       "a": "No. Save the page as an `.html` file in your browser first, then open that file.",
       "src": [
@@ -133,13 +125,6 @@
       "a": "The most common reason is a table with merged cells, which Markdown cannot hold. A very large or very deeply nested page is also refused.",
       "src": [
         "apps/docs/src/renderer/html-import.ts importHtml FILE_TOO_LARGE FILE_TOO_COMPLEX html-merged-table"
-      ]
-    },
-    {
-      "q": "Can I turn the Markdown back into HTML?",
-      "a": "Yes, see [Markdown to HTML](convert/md-to-html). The page you get is plain, without the original design.",
-      "src": [
-        "apps/docs/src/web/save-as.ts encodeDocsAs html"
       ]
     }
   ],

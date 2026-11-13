@@ -113,13 +113,6 @@
         "packages/ebook/src/convert/pdf.ts PAGE_PT",
         "packages/pdf-text/src/picture.ts pagePicture"
       ]
-    },
-    {
-      "q": "Can I read the comic on a Kindle instead?",
-      "a": "Yes. Save it as AZW3 and copy the file to the Kindle by cable; see [CBZ to AZW3](convert/cbz-to-azw3).",
-      "src": [
-        "packages/ebook/src/convert/index.ts bookConverters"
-      ]
     }
   ],
   "related": [

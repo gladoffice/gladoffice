@@ -113,21 +113,6 @@
   ],
   "faq": [
     {
-      "q": "Why do Excel and other programs drop the leading zeros of my codes?",
-      "a": "They turn anything that looks like a number into a number, and `007` becomes 7. GladOffice keeps such values as text, so the workbook still shows `007`.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value"
-      ]
-    },
-    {
-      "q": "My CSV uses semicolons. Will it open in columns?",
-      "a": "Yes. The app looks at the first 20 lines and picks the comma, the semicolon or the tab. A first line `sep=;` decides it outright.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs",
-        "packages/xlsx-gateway/src/gateway/csv-import.ts DELIMITERS SEP_DECLARATION"
-      ]
-    },
-    {
       "q": "How large a CSV can I convert?",
       "a": "Up to 1,048,576 rows per sheet. As a guide, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome, and it saved and reopened.",
       "src": [

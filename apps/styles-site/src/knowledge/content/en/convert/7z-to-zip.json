@@ -106,39 +106,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I need 7-Zip to convert a 7z?",
-      "a": "No. GladOffice reads 7z with its own code in the browser, so there is nothing to install.",
-      "src": [
-        "docs/spec/viewers.md › Archive"
-      ]
-    },
-    {
-      "q": "Can I convert a password-protected 7z?",
-      "a": "No. Encrypted 7z archives are refused with \"This archive is encrypted and cannot be opened.\"",
-      "src": [
-        "packages/viewer-archive/src/locales/en.ts encrypted",
-        "packages/viewer-archive/tests/archive.test.ts an encrypted archive is refused"
-      ]
-    },
-    {
-      "q": "Why is the ZIP bigger than the 7z?",
-      "a": "7z usually compresses many files together with LZMA2, which finds more repetition. ZIP compresses each file on its own with Deflate. The files inside are the same.",
-      "src": [
-        "general: 7z and ZIP compression methods",
-        "packages/viewer-archive/src/extract.ts zipOf"
-      ]
-    },
-    {
-      "q": "The conversion failed. Why?",
-      "a": "Every file must be unpacked to build the ZIP. A file packed with a method GladOffice does not have (PPMd, BZip2, BCJ2) or marked **Too large to unpack** stops it. You can still extract the other files.",
-      "src": [
-        "packages/viewer-archive/src/extract.ts zipOf, extractable",
-        "packages/viewer-archive/src/locales/en.ts method, tooLarge"
-      ]
-    }
-  ],
   "related": [
     "convert/tar-to-zip",
     "convert/gz-to-zip",

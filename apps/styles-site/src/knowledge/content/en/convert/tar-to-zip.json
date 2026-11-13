@@ -93,38 +93,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will my scripts still be executable after unzipping?",
-      "a": "No. The ZIP does not keep Unix permissions, so you need to mark them as executable again, for example with `chmod +x`. Keep the TAR if permissions matter.",
-      "src": [
-        "packages/viewer-archive/src/extract.ts zipOf",
-        "general: Unix file permissions, chmod"
-      ]
-    },
-    {
-      "q": "Can I convert .tar.gz or .tgz to ZIP?",
-      "a": "Yes, the same way. See [GZ to ZIP](convert/gz-to-zip).",
-      "src": [
-        "packages/viewer-archive/src/gzip.ts readGzip"
-      ]
-    },
-    {
-      "q": "What about .tar.bz2 or .tar.xz?",
-      "a": "They do not open in GladOffice, so they cannot be converted here.",
-      "src": [
-        "apps/web/src/file-kind.ts binaryExtensions"
-      ]
-    },
-    {
-      "q": "Is there a size limit?",
-      "a": "Yes. One file may unpack to 500 MB and all files together to 2 GB. A file over the limit is listed but cannot be unpacked, and then the ZIP cannot be written.",
-      "src": [
-        "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
-        "packages/viewer-archive/src/extract.ts zipOf"
-      ]
-    }
-  ],
   "related": [
     "convert/gz-to-zip",
     "convert/7z-to-zip",

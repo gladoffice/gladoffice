@@ -117,39 +117,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why is the MP3 bigger than the voice message?",
-      "a": "Opus is very efficient for speech, and voice messages use low bit rates. The Audio app writes MP3 at a fixed 192 kbit/s in stereo.",
-      "src": [
-        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
-        "general: Opus speech bit rates, RFC 6716"
-      ]
-    },
-    {
-      "q": "Does the MP3 sound better than the Opus file?",
-      "a": "No. It sounds the same or very slightly worse, because the sound is encoded a second time.",
-      "src": [
-        "general: generation loss in lossy codecs"
-      ]
-    },
-    {
-      "q": "Can I convert several voice messages into one MP3?",
-      "a": "Yes. Open the first one, press Join to add each next one after the end, then save as MP3.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/controller.svelte.ts join"
-      ]
-    },
-    {
-      "q": "Is the message sent anywhere?",
-      "a": "No. The Audio app decodes and encodes it in your browser, and the MP3 encoder itself comes from GladOffice's own site.",
-      "src": [
-        "AGENTS.md › No third-party requests at runtime",
-        "packages/audio-core/src/encoders/mp3.ts encodeMp3"
-      ]
-    }
-  ],
   "related": [
     "convert/ogg-to-mp3",
     "convert/m4a-to-mp3",

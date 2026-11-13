@@ -108,21 +108,6 @@
   ],
   "faq": [
     {
-      "q": "Can I choose the page size?",
-      "a": "No. The PDF always has A5 pages, a common size for printed books. To lay the book out yourself, save it as Word instead; see [EPUB to DOCX](convert/epub-to-docx).",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts PAGE_PT"
-      ]
-    },
-    {
-      "q": "Can I select and search the text in the PDF?",
-      "a": "Yes. Each page has the words as real text in Carlito over the page image, so you can select, copy and search them.",
-      "src": [
-        "packages/ebook/src/convert/pdf.ts toPdf",
-        "packages/pdf-text/src/picture.ts"
-      ]
-    },
-    {
       "q": "Why is the PDF bigger than the EPUB?",
       "a": "Each page is also stored as an image so it looks exactly as laid out. The [PDF app](apps/pdf) can make the file smaller with Compress.",
       "src": [
@@ -136,13 +121,6 @@
       "src": [
         "packages/ebook/src/drm.ts refusal",
         "packages/ebook/src/locales/en.ts protectedBook"
-      ]
-    },
-    {
-      "q": "Can I convert MOBI, AZW3 or FB2 to PDF too?",
-      "a": "Yes, the same way. See [MOBI to PDF](convert/mobi-to-pdf), [AZW3 to PDF](convert/azw3-to-pdf) and [FB2 to PDF](convert/fb2-to-pdf).",
-      "src": [
-        "packages/ebook/src/convert/index.ts bookConverters"
       ]
     }
   ],

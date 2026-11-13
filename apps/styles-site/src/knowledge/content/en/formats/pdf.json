@@ -199,31 +199,6 @@
   },
   "faq": [
     {
-      "q": "How do I edit the text in a PDF?",
-      "a": "Open the PDF in the PDF app and choose the Edit tab, then click the text. Your change keeps the embedded font when that font has the letters you type.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Edit tab)",
-        "docs/spec/editors.md › PDF Browser parity"
-      ]
-    },
-    {
-      "q": "Why can't I select or search the text in my PDF?",
-      "a": "The PDF is probably a scan: its pages are images. Choose Convert › Recognize text to add a searchable text layer.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
-        "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"
-      ]
-    },
-    {
-      "q": "Can I turn a PDF into a Word document?",
-      "a": "Yes. Choose Convert › To Word. The conversion runs in your browser and rebuilds paragraphs, tables, lists and images. See [PDF to Word](convert/pdf-to-docx).",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.convert.toWord",
-        "docs/spec/editors.md › PDF Conversion in the browser",
-        "packages/pdf2docx/src/index.ts"
-      ]
-    },
-    {
       "q": "Is a signature I draw the same as a digital signature?",
       "a": "No. A drawn signature is an image on the page. A digital signature is made with a certificate and shows whether the file changed after signing. The PDF app makes both.",
       "src": [

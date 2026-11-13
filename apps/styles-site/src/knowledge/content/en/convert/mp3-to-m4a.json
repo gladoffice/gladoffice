@@ -109,40 +109,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does M4A sound better than the MP3?",
-      "a": "No. The M4A is made from the MP3's sound, so it cannot sound better and loses a little in the second encoding.",
-      "src": [
-        "general: generation loss in lossy codecs"
-      ]
-    },
-    {
-      "q": "Why is M4A not in my Save As list?",
-      "a": "Your browser has no AAC encoder that a web page can use. Firefox has none.",
-      "src": [
-        "apps/audio/src/formats.ts availableFormats",
-        "docs/spec/music.md › M4A (AAC)",
-        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
-      ]
-    },
-    {
-      "q": "What bit rate is the M4A?",
-      "a": "AAC-LC at 192 kbit/s.",
-      "src": [
-        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
-        "apps/audio/src/encode/m4a.ts encodeM4a"
-      ]
-    },
-    {
-      "q": "Will the M4A play on an iPhone?",
-      "a": "Yes. AAC in an MP4 container is a standard format on Apple devices.",
-      "src": [
-        "general: AAC support on Apple devices",
-        "apps/audio/src/encode/mp4-mux.ts ftyp M4A"
-      ]
-    }
-  ],
   "related": [
     "convert/m4a-to-mp3",
     "convert/wav-to-m4a",

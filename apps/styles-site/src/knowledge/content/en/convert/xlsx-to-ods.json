@@ -96,36 +96,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will LibreOffice open the ODS without problems?",
-      "a": "Yes. The file is written by LibreOffice itself, through the same converter that reads `.ods` files in GladOffice.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
-    },
-    {
-      "q": "Can I keep editing the file as ODS afterwards?",
-      "a": "Yes. After the Save As, the tab is the `.ods`, and every later Save writes `.ods` again.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
-    },
-    {
-      "q": "What is the difference between ODS and XLSX?",
-      "a": "Both are ZIP archives of XML files and both are ISO standards. XLSX (ISO/IEC 29500) comes from Microsoft and is the default of Excel; ODS (ISO/IEC 26300) comes from OASIS and is the default of LibreOffice. See [ODS](formats/ods).",
-      "src": [
-        "general: OASIS OpenDocument Format, ISO/IEC 26300; Office Open XML, ISO/IEC 29500"
-      ]
-    },
-    {
-      "q": "Why is there a delay the first time?",
-      "a": "The converter is about 35 MB and downloads on first use. After that the browser keeps it, and it works offline.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use"
-      ]
-    }
-  ],
   "related": [
     "convert/ods-to-xlsx",
     "convert/xlsx-to-xls",

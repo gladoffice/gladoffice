@@ -126,8 +126,12 @@ export function questionIssues(pages: readonly QuestionPage[]): Issue[] {
       if (page.kind === 'formats') names.add(page.key)
       if (page.kind === 'convert') names.add(page.key.split('-to-')[0]!)
       const self = new Set(page.kind === 'convert' ? page.key.split('-to-') : [])
+      // a format page's question is about its own format: one side of the pair is it
+      const mine = (p: { from: string; to: string }) =>
+        page.kind !== 'formats' || p.from === page.key || p.to === page.key
       const dup = pairs.find(
-        (p) => !(self.has(p.from) && self.has(p.to)) && names.has(p.from) && names.has(p.to),
+        (p) =>
+          !(self.has(p.from) && self.has(p.to)) && mine(p) && names.has(p.from) && names.has(p.to),
       )
       if (dup) fail(`${at}.q`, `asks for ${dup.id}, which has its own page (Questions)`)
     })

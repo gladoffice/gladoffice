@@ -132,20 +132,6 @@
       "src": [
         "docs/spec/music.md › Tracks in the panel"
       ]
-    },
-    {
-      "q": "Will the ABC file sound right when played?",
-      "a": "Each voice has a `%%MIDI program` line, so ABC players that read it pick the right instrument. Note-by-note loudness is not part of ABC, so only the written dynamics remain.",
-      "src": [
-        "docs/spec/music.md › ABC"
-      ]
-    },
-    {
-      "q": "Can I convert the ABC back to MusicXML later?",
-      "a": "Yes, see [ABC to MusicXML](convert/abc-to-musicxml). The notes come back the same.",
-      "src": [
-        "docs/spec/music.md › ABC"
-      ]
     }
   ],
   "related": [

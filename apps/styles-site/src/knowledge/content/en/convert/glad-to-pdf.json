@@ -108,37 +108,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is the text in the PDF selectable?",
-      "a": "Yes, for fonts the PDF can embed: the GladOffice fonts, device fonts you allowed and common Office fonts. Other text is part of the page image.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts (GladOffice fonts and granted device fonts, metric-compatible faces of Office families)"
-      ]
-    },
-    {
-      "q": "Is the PDF ready for a print shop?",
-      "a": "It has the page at its exact size, but no bleed or crop marks and RGB colours. Ask your print shop whether that is enough, and choose Quality 3x.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts",
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Quality"
-      ]
-    },
-    {
-      "q": "Can I export a long web page as one PDF page?",
-      "a": "Yes. A tall page becomes one tall PDF page at its own height.",
-      "src": [
-        "docs/spec/editors.md › Design › Acceptance (sizes every PDF page to that page's own height)"
-      ]
-    },
-    {
-      "q": "How do I combine the PDF with other files?",
-      "a": "Open it in the [PDF app](apps/pdf) and use Combine files to add more PDFs, images or Office files.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
-      ]
-    }
-  ],
   "related": [
     "convert/glad-to-png",
     "convert/glad-to-svg",

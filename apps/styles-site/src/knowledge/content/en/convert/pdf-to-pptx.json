@@ -103,25 +103,10 @@
   ],
   "faq": [
     {
-      "q": "Can I edit the text on the slides?",
-      "a": "Yes. Each block of text is a text box in the right place, so you can change, move or restyle it in PowerPoint or in the [Presentation app](apps/slides).",
-      "src": [
-        "packages/pdf2docx/tests/rebuild-pptx.test.ts one text block = one textbox with merged runs at measured coordinates",
-        "apps/web/src/file-kind.ts slides pptx"
-      ]
-    },
-    {
       "q": "Does it work on a scanned PDF?",
       "a": "Yes. To PowerPoint runs OCR on a copy of the scanned pages and puts the text in editable text boxes. It reads English and the language of the interface; for another language, run Convert › Recognize text first.",
       "src": [
         "docs/spec/pdf-office-ocr.md"
-      ]
-    },
-    {
-      "q": "Why are some slides smaller, with bars at the sides?",
-      "a": "A deck has one slide size, taken from the PDF's first page. A page of another size is scaled to fit and centred.",
-      "src": [
-        "packages/pdf2docx/tests/rebuild-pptx.test.ts differently-sized page letterboxes uniformly onto the deck size"
       ]
     },
     {

@@ -114,42 +114,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How much smaller is the M4A?",
-      "a": "A 16-bit stereo WAV at 44.1 kHz needs 1,411 kbit/s; the M4A uses 192 kbit/s, about a seventh.",
-      "src": [
-        "general: PCM data rate",
-        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
-        "apps/audio/src/encode/m4a.ts encodeM4a"
-      ]
-    },
-    {
-      "q": "Should I choose M4A or MP3?",
-      "a": "M4A sounds a little better at the same bit rate and suits Apple devices. MP3 plays on more old devices and can be saved in every browser.",
-      "src": [
-        "general: AAC and MP3 codec comparisons",
-        "apps/audio/src/formats.ts availableFormats",
-        "docs/spec/music.md › M4A (AAC)",
-        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
-      ]
-    },
-    {
-      "q": "Why is M4A not offered in Firefox?",
-      "a": "Firefox has no AAC encoder that a web page can use.",
-      "src": [
-        "docs/spec/music.md › M4A (AAC)"
-      ]
-    },
-    {
-      "q": "Can I set the bit rate?",
-      "a": "No. The M4A is always AAC-LC at 192 kbit/s.",
-      "src": [
-        "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
-        "apps/audio/src/encode/m4a.ts encodeM4a"
-      ]
-    }
-  ],
   "related": [
     "convert/wav-to-mp3",
     "convert/mp3-to-m4a",

@@ -163,36 +163,6 @@
   },
   "faq": [
     {
-      "q": "Why can my computer not open HEIC photos?",
-      "a": "HEIC needs an HEVC decoder, which is covered by patents and not part of every system. Windows needs an extension for it, and Linux usually has none. Convert the photo to JPG to open it anywhere; see [HEIC to JPG](convert/heic-to-jpg).",
-      "src": [
-        "general: HEVC patent licensing and operating-system support for HEIF"
-      ]
-    },
-    {
-      "q": "Why does the Image app not open HEIC in Firefox?",
-      "a": "Firefox has no HEVC decoder, and GladOffice does not ship one because the available decoders are under the LGPL. Open the photo in Safari, or in Chrome or Edge on Windows or macOS.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats HEIC in",
-        "packages/picture-editor/src/locales/en.ts heicUnsupported"
-      ]
-    },
-    {
-      "q": "Should I convert HEIC to JPG or PNG?",
-      "a": "JPG for sharing photos: it is smaller and opens everywhere. PNG if you want no further loss, at the cost of a much larger file. See [HEIC to PNG](convert/heic-to-png).",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "general: lossy versus lossless compression of photographs"
-      ]
-    },
-    {
-      "q": "Does converting HEIC keep the photo's date and location?",
-      "a": "No. The new file holds the pixels only, so the date, camera and location data are removed.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
       "q": "How do I stop my iPhone from taking HEIC photos?",
       "a": "On the iPhone, open Settings › Camera › Formats and choose Most Compatible. New photos are then saved as JPG.",
       "src": [

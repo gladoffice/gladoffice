@@ -134,38 +134,6 @@
       "general: TOML v1.0.0; INI file conventions; YAML 1.2.2; RFC 8259"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I open a TOML file?",
-      "a": "Drop it on GladOffice or choose File › Open…. It opens in Code & Text, where you can edit and save it.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
-    },
-    {
-      "q": "How do I convert TOML to JSON?",
-      "a": "Open the file in Code & Text, choose File › Save As… and pick JSON. Dates become text in JSON. See [TOML to JSON](convert/toml-to-json).",
-      "src": [
-        "docs/spec/conversions.md §5",
-        "apps/code/src/convert/data.ts write json"
-      ]
-    },
-    {
-      "q": "Why can my JSON file not be saved as TOML?",
-      "a": "TOML needs an object at the top level. A JSON file that is a list, a string or a number cannot become TOML, and the status line says so.",
-      "src": [
-        "docs/spec/conversions.md §5 Value rules",
-        "apps/code/src/strings.ts convertTomlObject"
-      ]
-    },
-    {
-      "q": "Why are TOML files not coloured?",
-      "a": "Code & Text has no TOML highlighter yet, so TOML shows as plain text. Editing, search and conversion work as for other files.",
-      "src": [
-        "apps/code/src/languages.ts byExtension, syntaxNames"
-      ]
-    }
-  ],
   "related": [
     "formats/json",
     "formats/yaml",

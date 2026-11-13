@@ -127,22 +127,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Private by design",
-    "text": "Most online PDF tools upload your file to their server, process it there and send it back. GladOffice does not. The PDF app is a program your browser downloads once; after that, opening, editing, converting and recognizing text all happen on your computer or phone. Contracts, medical letters and tax forms never leave your device. There is no account, no tracking and no analytics.",
-    "src": [
-      "README.md No account, application server, advertising or analytics",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
   "faq": [
-    {
-      "q": "Can I edit the text that is already in a PDF?",
-      "a": "Yes. Choose **Edit**, click the text and type. GladOffice keeps the PDF's own embedded font when that font contains the letters you typed; otherwise it uses a matching font. Images on the page can be moved and resized in the same mode.",
-      "src": [
-        "docs/spec/editors.md › PDF Browser parity"
-      ]
-    },
     {
       "q": "Can it edit a scanned PDF?",
       "a": "A scan is an image of a page, so there is no text to edit at first. GladOffice notices scanned PDFs and offers **Recognize text**, which adds a searchable, copyable text layer. When you convert a scanned PDF to Word or PowerPoint, the text is recognized automatically.",
@@ -165,13 +150,6 @@
       "src": [
         "docs/spec/editors.md › PDF acceptance",
         "apps/pdf/src/locales/en.json ribbon.protect"
-      ]
-    },
-    {
-      "q": "How good is the conversion to Word?",
-      "a": "Good for most text documents: paragraphs, headings, tables and images come across as editable content. PDFs are not built for editing, so complex layouts (magazines, forms with many boxes) may need some tidying in Word. The converter assumes common Windows and macOS fonts, since a browser cannot read the fonts installed on your computer.",
-      "src": [
-        "docs/spec/editors.md › PDF Conversion in the browser"
       ]
     }
   ],

@@ -106,26 +106,11 @@
       ]
     },
     {
-      "q": "Why do several phone numbers share one cell?",
-      "a": "Each contact is one row, so all its phone numbers go in the Phones column, separated by semicolons. The same holds for emails and addresses.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts contactRows"
-      ]
-    },
-    {
       "q": "Which vCard versions can I convert?",
       "a": "vCard 2.1, 3.0 and 4.0, the versions phones and contact programs write.",
       "src": [
         "docs/spec/viewers.md › Calendar and contacts",
         "packages/viewer-calendar/tests/calendar.test.ts a vCard 3.0 and 4.0 give names, phones and emails"
-      ]
-    },
-    {
-      "q": "Why do leading zeros vanish when I open the CSV in Excel?",
-      "a": "The CSV holds the numbers as written, but Excel may read a column of digits as numbers. Save as XLSX instead: there every cell is text. See [VCF to XLSX](convert/vcf-to-xlsx).",
-      "src": [
-        "packages/viewer-calendar/src/xlsx.ts inlineStr",
-        "general: spreadsheet number detection when opening CSV"
       ]
     }
   ],

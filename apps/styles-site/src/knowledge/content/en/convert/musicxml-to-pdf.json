@@ -122,14 +122,6 @@
   ],
   "faq": [
     {
-      "q": "Will the PDF look like the original in MuseScore or Sibelius?",
-      "a": "The music will be the same, but not the layout. GladOffice ignores the file's page and system layout and lays the score out by the bars' natural widths.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "docs/spec/music.md › Score PDF and image"
-      ]
-    },
-    {
       "q": "Can I print a single part from a full score?",
       "a": "Delete the other tracks in the **Tracks** tab, export the PDF, then undo to bring them back.",
       "src": [
@@ -139,13 +131,6 @@
     {
       "q": "Is the text in the PDF searchable?",
       "a": "The title, composer, staff names and other words are real text you can search and copy. The music symbols are drawn as vector shapes, so the PDF needs no music font.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
-      ]
-    },
-    {
-      "q": "Are repeats written out in the PDF?",
-      "a": "No. The PDF shows repeat signs and endings as written, as a player expects. Playback and audio exports play them out.",
       "src": [
         "docs/spec/music.md › Score PDF and image"
       ]

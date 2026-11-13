@@ -87,36 +87,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I need Excel to get CSV out of an XLS file?",
-      "a": "No. The Spreadsheet app reads `.xls` with its own copy of the LibreOffice converter, in your browser.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
-    },
-    {
-      "q": "How do I export all sheets?",
-      "a": "Click each sheet's tab in turn and choose File › Export CSV… for each one. Give every file its own name.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
-      ]
-    },
-    {
-      "q": "Why are my dates written differently in the CSV?",
-      "a": "The CSV holds what the cell shows. Change the date format of the column first, for example to `yyyy-mm-dd`, and the CSV follows it.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
-      ]
-    },
-    {
-      "q": "Should I convert to XLSX instead?",
-      "a": "Choose XLSX if you want to keep formatting and all sheets in one file. Choose CSV to load the data into another program. See [XLS to XLSX](convert/xls-to-xlsx).",
-      "src": [
-        "general: RFC 4180; ECMA-376"
-      ]
-    }
-  ],
   "related": [
     "convert/xls-to-xlsx",
     "convert/xlsx-to-csv",

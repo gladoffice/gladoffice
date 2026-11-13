@@ -92,37 +92,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How can I keep the GIF small?",
-      "a": "Use 360 or 480 and 10 fps, export only the slides you need, and keep the seconds per slide short.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte gif options"
-      ]
-    },
-    {
-      "q": "Should I make a video instead?",
-      "a": "For more than a few seconds, yes. A video is much smaller for the same length; see [PowerPoint to MP4](convert/pptx-to-mp4).",
-      "src": [
-        "packages/artboard/src/i18n/en.ts 'A video is much smaller.'"
-      ]
-    },
-    {
-      "q": "Can I make a GIF of one slide's animation?",
-      "a": "Yes. Go to the slide and set Pages to **Current page**.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Range current",
-        "docs/spec/editors.md › Video and animated GIF export (Pages)"
-      ]
-    },
-    {
-      "q": "Does the GIF loop?",
-      "a": "Yes, it loops forever.",
-      "src": [
-        "docs/spec/editors.md › Video and animated GIF export"
-      ]
-    }
-  ],
   "related": [
     "convert/pptx-to-mp4",
     "convert/pptx-to-png",

@@ -157,26 +157,10 @@
   },
   "faq": [
     {
-      "q": "How do I open an IPYNB file?",
-      "a": "In GladOffice, drop it on the window or choose File › Open, and it opens in the [Notebook app](apps/notebook). To run the code you need Jupyter, VS Code or another notebook program.",
-      "src": [
-        "docs/spec/viewers.md › Shell",
-        "docs/spec/viewers.md › Notebook \"Read only\""
-      ]
-    },
-    {
       "q": "Can I open an IPYNB file in a text editor?",
       "a": "Yes, it is plain JSON, but it is hard to read that way: the text is split into lines inside lists, and images are long base64 strings. A notebook viewer shows it as it was meant to look.",
       "src": [
         "general: nbformat specification, multiline strings and base64 images"
-      ]
-    },
-    {
-      "q": "How do I convert IPYNB to PDF?",
-      "a": "Open the notebook in the Notebook app and choose File › Save As, then PDF. Steps and what is kept are on [IPYNB to PDF](convert/ipynb-to-pdf).",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts",
-        "docs/spec/viewers.md › Notebook"
       ]
     },
     {

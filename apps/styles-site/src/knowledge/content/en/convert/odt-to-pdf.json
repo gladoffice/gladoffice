@@ -109,25 +109,10 @@
   ],
   "faq": [
     {
-      "q": "Can I make a PDF from an ODT without LibreOffice?",
-      "a": "Yes. GladOffice runs its own LibreOffice in your browser to read the ODT, then the Document app writes the PDF.",
-      "src": [
-        "docs/spec/architecture.md › The converter",
-        "docs/spec/docs-pdf-export.md"
-      ]
-    },
-    {
       "q": "Can I edit the document before exporting?",
       "a": "Yes. The ODT opens as an editable document. Save writes your changes back to the ODT, and Export PDF uses what you see.",
       "src": [
         "docs/spec/architecture.md › The converter",
-        "docs/spec/docs-pdf-export.md › Pages"
-      ]
-    },
-    {
-      "q": "Does the PDF keep my links?",
-      "a": "Web and email links (`http`, `https` and `mailto`) become clickable links in the PDF.",
-      "src": [
         "docs/spec/docs-pdf-export.md › Pages"
       ]
     },

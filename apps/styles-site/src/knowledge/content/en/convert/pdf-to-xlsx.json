@@ -116,37 +116,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why are my numbers stored as text?",
-      "a": "Values that look like codes, phone numbers or dates are kept as text on purpose, so leading zeros and the printed form are not lost. Plain numbers, percentages and currency amounts become numbers.",
-      "src": [
-        "packages/pdf2docx/tests/rebuild-xlsx.test.ts keeps leading zeros, phone-like and date-like strings as text, parses currency prefixes and suffixes"
-      ]
-    },
-    {
-      "q": "Can I convert a scanned bank statement to Excel?",
-      "a": "First choose Convert › Recognize text to add a text layer, then Convert › To Excel. To Excel does not run OCR on its own.",
-      "src": [
-        "docs/spec/pdf-office-ocr.md",
-        "apps/pdf/src/locales/en.json convert.scannedNotice, ribbon.convert.ocr"
-      ]
-    },
-    {
-      "q": "Why does each page become a separate sheet?",
-      "a": "The workbook follows the PDF's pages. Pages that continue one statement table with the same columns are joined on one sheet.",
-      "src": [
-        "packages/pdf2docx/tests/rebuild-xlsx.test.ts emits one worksheet per page named Page N, merges continuing statement pages into one sheet and drops the restated header"
-      ]
-    },
-    {
-      "q": "Can I open the result in the Spreadsheet app?",
-      "a": "Yes. The `.xlsx` file opens in the [Spreadsheet app](apps/sheet) and in Excel.",
-      "src": [
-        "apps/web/src/file-kind.ts sheets xlsx"
-      ]
-    }
-  ],
   "related": [
     "convert/pdf-to-docx",
     "convert/pdf-to-pptx",

@@ -96,36 +96,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can WordPad open the RTF file?",
-      "a": "Yes. WordPad, TextEdit, LibreOffice and Word all open RTF. Simple viewers show less of the formatting than Word does.",
-      "src": [
-        "general: RTF support in word processors"
-      ]
-    },
-    {
-      "q": "Why is the RTF file so much bigger than my DOCX?",
-      "a": "DOCX is a compressed ZIP and stores images as image files. RTF is uncompressed text and writes each image as hexadecimal digits.",
-      "src": [
-        "general: Office Open XML packaging and Rich Text Format \\pict"
-      ]
-    },
-    {
-      "q": "Does Save keep writing RTF after the conversion?",
-      "a": "Yes. After Save As the tab edits the RTF file, and each Save writes RTF again through the converter.",
-      "src": [
-        "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "Can I convert RTF back to DOCX?",
-      "a": "Yes; see [RTF to DOCX](convert/rtf-to-docx).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_docx"
-      ]
-    }
-  ],
   "related": [
     "convert/rtf-to-docx",
     "convert/docx-to-odt",

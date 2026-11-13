@@ -85,37 +85,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will the PDF be smaller than my BMP files?",
-      "a": "It depends on the image. If you need a smaller file, use Home › Compress after creating the PDF; it resamples images to 300, 150 or 96 dpi.",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.hints.compress, dialogs.compress.high, dialogs.compress.medium, dialogs.compress.low"
-      ]
-    },
-    {
-      "q": "Does converting BMP to PDF lose quality?",
-      "a": "No. The bitmap's pixels are stored without JPEG compression.",
-      "src": [
-        "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"
-      ]
-    },
-    {
-      "q": "What happens if one file cannot be read?",
-      "a": "Nothing is created. The dialog says which file failed and why, so you can remove it and try again.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (A file that fails stops the whole action and says which file and why; nothing is added)",
-        "apps/pdf/src/locales/en.json addFiles.error.file"
-      ]
-    },
-    {
-      "q": "Can I combine BMP files with photos and PDFs?",
-      "a": "Yes. The Combine files dialog takes PDFs, PNG, JPEG, GIF, BMP and WebP images, Office files, HTML and Markdown in one list.",
-      "src": [
-        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
-      ]
-    }
-  ],
   "related": [
     "convert/png-to-pdf",
     "convert/jpg-to-pdf",

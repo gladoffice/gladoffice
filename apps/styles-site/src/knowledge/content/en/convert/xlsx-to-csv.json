@@ -122,14 +122,6 @@
   ],
   "faq": [
     {
-      "q": "How do I export all sheets of a workbook to CSV?",
-      "a": "One at a time: click a sheet's tab, choose File › Export CSV…, and give each file its own name. A CSV file can hold only one sheet.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest",
-        "general: RFC 4180"
-      ]
-    },
-    {
       "q": "Can I get a CSV with semicolons instead of commas?",
       "a": "Export CSV always uses commas. Programs that expect semicolons can usually be told the delimiter when they import. If tabs are fine, use File › Export TSV… instead.",
       "src": [
@@ -142,14 +134,6 @@
       "a": "They should look as they do on screen, because the export writes the displayed text. A value shown as `1,234.50` is written as `\"1,234.50\"`. Set a plain number format first if the other program needs raw numbers.",
       "src": [
         "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv csvField"
-      ]
-    },
-    {
-      "q": "Will Excel open the CSV with the right characters?",
-      "a": "Yes. The file starts with a UTF-8 byte-order mark, which tells Excel the character set, so accents and non-Latin scripts show correctly.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts",
-        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
       ]
     },
     {

@@ -147,34 +147,10 @@
       ]
     },
     {
-      "q": "How do I convert AVIF to JPG?",
-      "a": "Open the AVIF in the Image app and choose File › Save As, then JPEG. Transparent areas become white. See [AVIF to JPG](convert/avif-to-jpg).",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
       "q": "Is AVIF better than WebP?",
       "a": "AVIF usually makes smaller files at the same quality, but it is slower to encode and fewer programs open it. WebP is accepted in more places.",
       "src": [
         "general: AVIF and WebP compression and encoding speed, published codec comparisons"
-      ]
-    },
-    {
-      "q": "Does the Image app keep HDR in AVIF files?",
-      "a": "No. The editor works at 8 bits a channel in standard colour, so an HDR image is saved as a standard one.",
-      "src": [
-        "packages/picture-editor/src/pixels.ts Pixels",
-        "packages/picture-editor/src/codec.ts decode"
-      ]
-    },
-    {
-      "q": "Why does saving as AVIF take longer than JPG?",
-      "a": "AVIF compression does much more work. The Image app runs it in the background so the page stays responsive, and loads the encoder only the first time you save an AVIF.",
-      "src": [
-        "packages/picture-editor/src/formats/formats.worker.ts",
-        "docs/spec/picture-editor.md › Formats"
       ]
     }
   ],

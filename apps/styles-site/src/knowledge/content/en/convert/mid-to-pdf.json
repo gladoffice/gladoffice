@@ -137,21 +137,6 @@
         "docs/spec/music.md › Score PDF and image",
         "docs/spec/music.md › Tracks in the panel"
       ]
-    },
-    {
-      "q": "Can I get the score as an image instead?",
-      "a": "Yes. File › Export › Score image (SVG)… or Score image (PNG)… writes the whole score as one tall image on white paper.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image",
-        "apps/music/src/strings.ts exportPng"
-      ]
-    },
-    {
-      "q": "Can I choose the paper size?",
-      "a": "Not directly. The app uses Letter where your browser's language region uses it and A4 everywhere else.",
-      "src": [
-        "docs/spec/music.md › Score PDF and image"
-      ]
     }
   ],
   "related": [

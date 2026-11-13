@@ -148,6 +148,14 @@
         "docs/spec/editors.md › Find and Replace",
         "packages/artboard/src/i18n/en.ts Find Replace"
       ]
+    },
+    {
+      "glyph": "image-off",
+      "title": "Linked pictures stay unloaded",
+      "text": "Opening a deck loads nothing from another site, not even pictures or videos it only links to.",
+      "src": [
+        "docs/spec/editors.md › Presentation › Opening PowerPoint files (an opened presentation requests nothing from another origin)"
+      ]
     }
   ],
   "sections": [
@@ -175,30 +183,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your presentations stay on your device",
-    "text": "Online converters upload your file to a server. GladOffice opens and saves your deck in your browser. Opening a deck requests nothing from another site, not even linked images or videos in it.",
-    "src": [
-      "docs/spec/editors.md › Presentation › Opening PowerPoint files (an opened presentation requests nothing from another origin)",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
   "faq": [
-    {
-      "q": "Can I open a PowerPoint file and save it as PowerPoint again?",
-      "a": "Yes. A `.pptx` saves as `.pptx`, and the first save asks where, so your original is only replaced if you choose it. Every slide you did not touch keeps its exact content.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Saving"
-      ]
-    },
-    {
-      "q": "Can I open Keynote files?",
-      "a": "Yes. A `.key` file opens through the office converter as a new PowerPoint copy, which you then save as `.pptx`. Keynote files cannot be saved back as `.key`. See [Keynote to PowerPoint](convert/key-to-pptx).",
-      "src": [
-        "docs/spec/viewers.md › More formats › Apple Keynote",
-        "apps/web/src/file-kind.ts editors.slides openOnly"
-      ]
-    },
     {
       "q": "Does the presenter view need two screens?",
       "a": "No, but it is made for them. The audience view opens in its own window, which you drag to the projector and press F there for full screen.",
@@ -207,25 +192,11 @@
       ]
     },
     {
-      "q": "Will my fonts look the same?",
-      "a": "Fonts the app has, and Office fonts with a metric-compatible face, look the same. Other fonts are drawn in a similar font, and the import details name them.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files (Fonts shown in a similar font)"
-      ]
-    },
-    {
       "q": "Does a video export have sound?",
       "a": "Not yet. Video export writes the image only, and the notice says so when the deck has clips.",
       "src": [
         "docs/spec/editors.md › Video and animated GIF export",
         "packages/artboard/src/i18n/en.ts 'The video has no sound: audio is not exported yet.'"
-      ]
-    },
-    {
-      "q": "Can I start from a template?",
-      "a": "Yes. The Templates panel offers ready-made presentation templates, and a template applied to a deck keeps your content.",
-      "src": [
-        "docs/spec/editors.md › Design › Templates"
       ]
     }
   ],

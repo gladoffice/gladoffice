@@ -168,22 +168,6 @@
       ]
     },
     {
-      "q": "How do I make a GIF from an MP4?",
-      "a": "Open the MP4 in the Video app, mark the part with **Set start** and **Set end**, then choose File › Save As and pick **Animated GIF**. See [MP4 to GIF](convert/mp4-to-gif).",
-      "src": [
-        "packages/viewer-video/src/locales/en.ts markStart, markEnd",
-        "apps/web/src/i18n/en.ts saveFormat_video_gif"
-      ]
-    },
-    {
-      "q": "Can I take the sound out of an MP4?",
-      "a": "Yes. Open the video, choose File › Open with › Audio, and save the sound as MP3 or another audio format. See [MP4 to MP3](convert/mp4-to-mp3).",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices video",
-        "apps/audio/src/formats.ts FORMATS"
-      ]
-    },
-    {
       "q": "Is MP4 the same as MPEG-4?",
       "a": "Not quite. MPEG-4 is a family of standards for video, sound and files. MP4 is its file format, Part 14. An MP4 file can hold MPEG-4 video, but today it usually holds H.264, which is MPEG-4 Part 10.",
       "src": [

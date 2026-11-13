@@ -102,41 +102,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does AVIF keep the transparent background?",
-      "a": "Yes. AVIF has an alpha channel, and the Image app passes the transparency to the encoder.",
-      "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
-        "general: AVIF alpha channel"
-      ]
-    },
-    {
-      "q": "Is the AVIF lossless?",
-      "a": "No. It is written lossy at the quality you choose. Keep the PNG if you need an exact copy.",
-      "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
-      ]
-    },
-    {
-      "q": "Do I need a special browser to make AVIF files?",
-      "a": "No. GladOffice brings its own AVIF encoder, so saving works in every browser that runs the app.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats (AVIF out with jSquash's encoder)"
-      ]
-    },
-    {
-      "q": "Can I convert many PNG files to AVIF at once?",
-      "a": "Not yet. Batch convert, with a format, quality and size for many files at once, is coming.",
-      "src": [
-        "docs/spec/conversions.md §4"
-      ]
-    }
-  ],
   "related": [
     "convert/jpg-to-avif",
     "convert/png-to-webp",

@@ -89,40 +89,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Which size of the icon do I get?",
-      "a": "The one your browser decodes from the ICO. The Image app opens a single image and does not let you pick among the sizes inside.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode",
-        "docs/spec/picture-editor.md › Formats (In: ICO)"
-      ]
-    },
-    {
-      "q": "Is the transparent background kept?",
-      "a": "Yes. PNG keeps transparency, so the icon stays on a clear background.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Can I make an ICO or a favicon from a PNG?",
-      "a": "Yes. Open the PNG and choose File › Save As… with **Windows Icon (.ico)**. The icon holds the image at 16, 32, 48 and 256 px. See [PNG to ICO](convert/png-to-ico).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_ico",
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
-        "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
-      ]
-    },
-    {
-      "q": "Why does File › Save not write a PNG?",
-      "a": "Save writes the file in its own format, so a plain Save of an icon writes an ICO again. Use File › Save As… and pick PNG.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
-        "packages/picture-editor/src/codec.ts typeFor (ico)"
-      ]
-    }
-  ],
   "related": [
     "convert/bmp-to-png",
     "convert/svg-to-png",

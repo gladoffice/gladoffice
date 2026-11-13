@@ -111,16 +111,6 @@
   ],
   "faq": [
     {
-      "q": "Does converting OGG to MP3 lose quality?",
-      "a": "A little. Both are lossy, so the sound is encoded a second time. At 192 kbit/s the loss is small for most material.",
-      "src": [
-        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
-        "apps/audio/src/encode/pcm.ts mp3 rates",
-        "apps/audio/src/encode/stereo.ts stereo",
-        "general: generation loss in lossy codecs"
-      ]
-    },
-    {
       "q": "My OGG file does not open. Why?",
       "a": "The Audio app decodes Ogg with your browser. If the browser cannot decode it, the tab says \"This browser cannot decode\" with the file name. Try another current browser.",
       "src": [
@@ -134,14 +124,6 @@
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
         "general: typical Vorbis and Opus bit rates"
-      ]
-    },
-    {
-      "q": "Can I go the other way, MP3 to OGG?",
-      "a": "Yes, where your browser has an Opus encoder. See [MP3 to OGG](convert/mp3-to-ogg).",
-      "src": [
-        "apps/audio/src/formats.ts availableFormats, opusConfig",
-        "packages/audio-core/src/encoders/opus.ts supportsOpus"
       ]
     }
   ],

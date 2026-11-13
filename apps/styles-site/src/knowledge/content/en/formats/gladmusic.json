@@ -177,14 +177,6 @@
       ]
     },
     {
-      "q": "How do I share a song with someone who does not use GladOffice?",
-      "a": "Export it. Use [MusicXML](formats/musicxml) for notation programs, MIDI for sequencers, a PDF score for players, and MP3 or WAV for listeners. Accompaniment tracks are written out as notes.",
-      "src": [
-        "apps/music/src/MusicEditor.svelte FileMenu extraItems",
-        "docs/spec/music.md › Interchange"
-      ]
-    },
-    {
       "q": "Can I edit a .gladmusic file in a text editor?",
       "a": "Yes, it is JSON. The app checks the file strictly when it opens it and names the place of any error, so keep to the published schema.",
       "src": [

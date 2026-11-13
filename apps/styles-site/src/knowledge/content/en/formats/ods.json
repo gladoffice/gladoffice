@@ -113,38 +113,6 @@
       "general: OASIS OpenDocument Format; ECMA-376; RFC 4180"
     ]
   },
-  "faq": [
-    {
-      "q": "Can Excel open ODS files?",
-      "a": "Yes, current Excel versions open and save ODS, though some formatting can change. If the other person uses Excel, sending an `.xlsx` is safer. See [ODS to XLSX](convert/ods-to-xlsx).",
-      "src": [
-        "general: OpenDocument support in Excel, Microsoft documentation"
-      ]
-    },
-    {
-      "q": "Do I need LibreOffice to open an ODS file?",
-      "a": "No. The Spreadsheet app opens it in your browser through its own copy of the LibreOffice converter, with nothing to install.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter",
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
-    },
-    {
-      "q": "Will my ODS file still be an ODS after I edit it?",
-      "a": "Yes. Save writes `.ods` again. Use File › Save As… when you want `.xlsx` instead.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
-    },
-    {
-      "q": "Can I save an Excel workbook as ODS?",
-      "a": "Yes. Choose File › Save As… and pick OpenDocument Spreadsheet (.ods). See [XLSX to ODS](convert/xlsx-to-ods).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_ods",
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
-      ]
-    }
-  ],
   "related": [
     "formats/xlsx",
     "formats/odt",

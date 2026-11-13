@@ -129,37 +129,6 @@
       "general: presentation file formats, Microsoft documentation and OASIS OpenDocument"
     ]
   },
-  "faq": [
-    {
-      "q": "Can I edit a PPT file without converting it?",
-      "a": "Yes, when the converter can write PPT on your device. The deck keeps its name and Save writes a `.ppt`. For editing, the converter turns it into PPTX, and back into PPT when you save.",
-      "src": [
-        "docs/spec/editors.md › Presentation › .ppt and .odp"
-      ]
-    },
-    {
-      "q": "How do I convert PPT to PPTX?",
-      "a": "Open the PPT in the Presentation app, choose File › Save As and pick `.pptx`. See [PPT to PPTX](convert/ppt-to-pptx).",
-      "src": [
-        "packages/artboard/src/mount.ts saveFormats",
-        "docs/spec/editors.md › Presentation › Save as type"
-      ]
-    },
-    {
-      "q": "Why does opening a PPT take longer the first time?",
-      "a": "The office converter, about 35 MB, downloads on first use. It is kept in the browser's cache afterwards and also works offline.",
-      "src": [
-        "docs/spec/architecture.md › Heavy files on use"
-      ]
-    },
-    {
-      "q": "Can I make a PDF from a PPT?",
-      "a": "Yes. Open it and choose File › Export design › PDF. See [PPT to PDF](convert/ppt-to-pdf).",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
-      ]
-    }
-  ],
   "related": [
     "formats/pptx",
     "formats/odp",

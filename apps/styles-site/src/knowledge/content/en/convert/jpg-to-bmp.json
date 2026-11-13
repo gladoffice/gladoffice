@@ -89,38 +89,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does converting JPG to BMP improve the quality?",
-      "a": "No. The BMP holds exactly what the JPG shows, compression marks included. It only stops further loss, because BMP is not compressed.",
-      "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-        "general: decoding a JPEG cannot restore data lost in compression"
-      ]
-    },
-    {
-      "q": "Why is the BMP so large?",
-      "a": "A BMP stores every pixel without compression, 4 bytes each. A JPG compresses a photo to a small part of that. Make the image smaller first with Image › Image size… if the file is too large.",
-      "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-        "packages/picture-editor/src/packs/size.ts"
-      ]
-    },
-    {
-      "q": "My device needs a 24-bit BMP. Will this work?",
-      "a": "The Image app writes 32-bit BMP only. Many programs read it, but a device that accepts only 24-bit BMP may refuse it.",
-      "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp"
-      ]
-    },
-    {
-      "q": "Is the date and location of my photo kept?",
-      "a": "No. The BMP is written from the pixels only. Your JPG keeps its EXIF data.",
-      "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp (pixels only)"
-      ]
-    }
-  ],
   "related": [
     "convert/bmp-to-jpg",
     "convert/png-to-bmp",

@@ -135,45 +135,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "What bit rate does the MP3 have?",
-      "a": "A constant 192 kbit/s in stereo. There is no setting for a different bit rate.",
-      "src": [
-        "tools/mp3-wasm/README.md Only stereo CBR 192 kbit/s is exposed"
-      ]
-    },
-    {
-      "q": "How much smaller is the MP3?",
-      "a": "A 16-bit stereo WAV at 44.1 kHz needs 1,411 kbit/s, so the MP3 is about a seventh of its size. From a 24-bit WAV it is about an eleventh.",
-      "src": [
-        "general: PCM data rate; 1,411 / 192 and 2,117 / 192"
-      ]
-    },
-    {
-      "q": "Can I convert several WAV files at once?",
-      "a": "No. The Audio app converts one file at a time: open each file and save it as MP3.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/mount.svelte.ts mountEditor"
-      ]
-    },
-    {
-      "q": "Can I join several WAV files into one MP3?",
-      "a": "Yes. Open the first file, press Join to add each next file after the end, then save as MP3.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/controller.svelte.ts join"
-      ]
-    },
-    {
-      "q": "Is my WAV file changed?",
-      "a": "No. Save As writes a new `.mp3` file, and the WAV stays as it was.",
-      "src": [
-        "apps/audio/src/mount.svelte.ts save name"
-      ]
-    }
-  ],
   "related": [
     "convert/mp3-to-wav",
     "convert/wav-to-flac",

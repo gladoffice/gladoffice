@@ -147,26 +147,11 @@
       ]
     },
     {
-      "q": "How do I make sheet music from ABC?",
-      "a": "Open the `.abc` file in the Music & Scores app and choose File › Export › PDF score…. See [ABC to PDF](convert/abc-to-pdf).",
-      "src": [
-        "apps/music/src/strings.ts exportPdf"
-      ]
-    },
-    {
       "q": "Does GladOffice play the chord symbols in an ABC tune?",
       "a": "It shows them above the staff, but they do not sound on their own. Add an accompaniment track in the **Tracks** tab, such as a pad or a bass line, and it plays from those chords.",
       "src": [
         "docs/spec/music.md › ABC",
         "docs/spec/music.md › Tracks in the panel"
-      ]
-    },
-    {
-      "q": "Can I export my song as ABC?",
-      "a": "Yes. File › Export › ABC… writes one tune with a voice per track. See [MusicXML to ABC](convert/musicxml-to-abc) for what ABC keeps and loses.",
-      "src": [
-        "apps/music/src/strings.ts exportAbc",
-        "docs/spec/music.md › ABC"
       ]
     }
   ],

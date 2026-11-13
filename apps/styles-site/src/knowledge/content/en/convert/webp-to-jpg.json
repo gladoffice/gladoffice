@@ -115,41 +115,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why does my saved image from a website end in .webp?",
-      "a": "The website served it as WebP to make the page load faster. The image is the same; only the file format differs.",
-      "src": [
-        "general: WebP use on websites, Google WebP documentation"
-      ]
-    },
-    {
-      "q": "Is the JPG worse than the WebP?",
-      "a": "Very slightly. At the starting quality of 90 the difference is hard to see, but each lossy save loses a little detail. Use PNG if you need no further loss.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
-      ]
-    },
-    {
-      "q": "What happens to an animated WebP?",
-      "a": "Only its first frame opens, and that frame becomes the JPG. The motion is not kept.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
-        "general: createImageBitmap first frame, HTML Standard"
-      ]
-    },
-    {
-      "q": "Does it work in Safari and Firefox?",
-      "a": "Yes. Current versions of Chrome, Edge, Firefox and Safari decode WebP, and every browser writes JPEG.",
-      "src": [
-        "general: WebP decoding support in current browsers",
-        "packages/picture-editor/src/codec.ts encode (convertToBlob)"
-      ]
-    }
-  ],
   "related": [
     "convert/webp-to-png",
     "convert/png-to-jpg",

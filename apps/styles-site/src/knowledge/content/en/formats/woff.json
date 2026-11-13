@@ -112,38 +112,6 @@
       "general: W3C WOFF 1.0 and WOFF 2.0 Recommendations"
     ]
   },
-  "faq": [
-    {
-      "q": "How do I install a WOFF font on my computer?",
-      "a": "Operating systems do not install WOFF files. Open the WOFF in the [Font app](apps/font) and save it as TTF or OTF, then install that file. See [WOFF to TTF](convert/woff-to-ttf).",
-      "src": [
-        "general: operating system font support",
-        "packages/viewer-font/src/viewer.svelte.ts converters"
-      ]
-    },
-    {
-      "q": "Is the font changed when GladOffice unpacks a WOFF?",
-      "a": "No. Each table is inflated back to its original bytes and the font is rebuilt from them.",
-      "src": [
-        "packages/viewer-font/src/woff.ts woffToSfnt",
-        "packages/viewer-font/tests/font.test.ts a WOFF unwraps to the same tables"
-      ]
-    },
-    {
-      "q": "What happens to the WOFF metadata block?",
-      "a": "It is not kept. The Font app reads only the font tables, so the TTF, OTF or WOFF2 it saves has no WOFF metadata or private data.",
-      "src": [
-        "packages/viewer-font/src/woff.ts woffToSfnt"
-      ]
-    },
-    {
-      "q": "Should I still use WOFF on a website?",
-      "a": "Most sites now serve only WOFF2. Keep a WOFF only if you must support very old browsers.",
-      "src": [
-        "general: browser support of WOFF2"
-      ]
-    }
-  ],
   "related": [
     "formats/woff2",
     "formats/ttf",

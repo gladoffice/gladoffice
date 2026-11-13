@@ -117,29 +117,10 @@
   ],
   "faq": [
     {
-      "q": "Why is my transparent background white in the JPG?",
-      "a": "JPEG cannot store transparency, so the Image app puts the image on white before it writes the JPG. Save as PNG or WebP to keep the transparency.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "docs/spec/picture-editor.md › Formats (Out)"
-      ]
-    },
-    {
       "q": "Can I rename the file from .png to .jpg instead?",
       "a": "Renaming does not convert the image. GladOffice will not save an image under another format's extension; choose the format under **Save as type** instead.",
       "src": [
         "docs/spec/shell.md › Files, Saving (renaming is not converting)"
-      ]
-    },
-    {
-      "q": "What quality does the JPG have?",
-      "a": "You choose it. The Quality dialog starts at 90 and shows the file size as you move the slider. A lower quality makes a smaller file with more visible compression marks.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/tests/quality.test.ts the quality slider changes the encoded size"
       ]
     },
     {
@@ -150,13 +131,6 @@
         "packages/picture-editor/src/size/ImageSize.svelte",
         "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions",
         "packages/picture-editor/src/locales/en.ts crop"
-      ]
-    },
-    {
-      "q": "Can I convert a folder of PNG files at once?",
-      "a": "Not yet: one image at a time. Batch convert into one ZIP is coming.",
-      "src": [
-        "docs/spec/conversions.md §4"
       ]
     }
   ],

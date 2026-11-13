@@ -158,20 +158,6 @@
       ]
     },
     {
-      "q": "How do I open a multi-page TIFF?",
-      "a": "The Image app opens only the largest page of a TIFF. Other pages, such as fax pages or thumbnails, are not opened.",
-      "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff"
-      ]
-    },
-    {
-      "q": "Why is the TIFF I saved so large?",
-      "a": "The Image app writes TIFF without compression. Save as PNG for a lossless file that is much smaller, or as JPG for a photo; see [TIFF to JPG](convert/tiff-to-jpg).",
-      "src": [
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff"
-      ]
-    },
-    {
       "q": "Does the Image app keep 16-bit or CMYK TIFFs?",
       "a": "No. It works in RGB at 8 bits a channel, so a 16-bit or CMYK TIFF is converted when it opens and saved as 8-bit RGB.",
       "src": [

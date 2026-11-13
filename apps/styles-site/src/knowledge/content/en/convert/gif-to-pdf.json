@@ -87,13 +87,6 @@
   ],
   "faq": [
     {
-      "q": "Can I keep the animation in a PDF?",
-      "a": "No. A PDF page is still, so an animated GIF becomes one page with a single frame.",
-      "src": [
-        "apps/pdf/src/app/add-files/model.ts addFiles (pageCount 1 for a picture)"
-      ]
-    },
-    {
       "q": "Can I put every frame of a GIF on its own page?",
       "a": "Not in one step: only the first frame goes into the PDF. The [Image app](apps/image) opens every frame of an animated GIF as a layer, and File › Export frames… saves them as PNG files in a ZIP. Unpack the ZIP and add those PNG files to a PDF.",
       "src": [
@@ -104,13 +97,6 @@
         "packages/picture-editor/src/shell.svelte.ts exportFrames",
         "packages/picture-editor/src/formats/frames.ts framesZip",
         "packages/picture-editor/src/locales/en.ts exportFrames"
-      ]
-    },
-    {
-      "q": "Why does my GIF look blocky on A4?",
-      "a": "GIFs are often small. Scaled up to fill a paper page, each pixel gets bigger. Fit the image keeps the GIF at its own size.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor, imagesToPdf"
       ]
     },
     {

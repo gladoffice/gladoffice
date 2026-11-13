@@ -119,46 +119,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Does the JSON keep my leading zeros?",
-      "a": "Yes. A cell such as `007` or `+86` stays text when the CSV opens, so the JSON has `\"007\"`, not `7`.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs numeric_value",
-        "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
-      ]
-    },
-    {
-      "q": "My CSV uses semicolons. Will it convert?",
-      "a": "Yes, in the Spreadsheet app. It detects commas, semicolons and tabs when it opens the file, so the columns come out right before you save as JSON.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/csv_import.rs sniff_delimiter",
-        "packages/xlsx-gateway/src/gateway/csv-import.ts DELIMITERS"
-      ]
-    },
-    {
-      "q": "What does the JSON look like?",
-      "a": "An array of objects: `[{ \"name\": \"Ada\", \"born\": 1815 }, …]`. Each object is one row, and its keys are the texts of the header row.",
-      "src": [
-        "apps/sheets/src/shared/json-table.ts sheetRecordsJson"
-      ]
-    },
-    {
-      "q": "Can I convert a TSV file to JSON the same way?",
-      "a": "Yes. A `.tsv` file also opens in the Spreadsheet app, and its Save As list offers JSON too.",
-      "src": [
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
-        "apps/web/src/file-kind.ts editorChoices delimited"
-      ]
-    },
-    {
-      "q": "Can I turn the JSON back into CSV?",
-      "a": "Yes. Open the `.json` file in Code & Text and save it as CSV. See [JSON to CSV](convert/json-to-csv).",
-      "src": [
-        "apps/code/src/save-formats.ts targets"
-      ]
-    }
-  ],
   "related": [
     "convert/json-to-csv",
     "convert/csv-to-xlsx",

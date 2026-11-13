@@ -115,47 +115,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I import this CSV into Google Calendar or Outlook?",
-      "a": "The columns are not the import layout those programs ask for. To move events between calendar programs, import the ICS file itself, which they all read.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts eventRows",
-        "general: calendar program import of ICS and CSV"
-      ]
-    },
-    {
-      "q": "Which time zone are the times in?",
-      "a": "Your device's time zone. Each event is read in its own zone and converted, so an event set at 09:00 in New York is written as 15:00 on a device in Berlin for most of the year.",
-      "src": [
-        "packages/viewer-calendar/src/table.ts isoDateTime",
-        "packages/viewer-calendar/tests/calendar.test.ts a time zone gives the right instant"
-      ]
-    },
-    {
-      "q": "Why does a weekly meeting appear only once?",
-      "a": "A repeating event is written as one row, with its rule in the Repeats column. The CSV does not list each date.",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts"
-      ]
-    },
-    {
-      "q": "Are the column headings always in English?",
-      "a": "No. They follow the interface language you use in GladOffice.",
-      "src": [
-        "docs/spec/viewers.md › Calendar and contacts",
-        "packages/viewer-calendar/src/viewer.svelte.ts rows state.strings"
-      ]
-    },
-    {
-      "q": "Is CSV or XLSX better for my calendar?",
-      "a": "Both hold the same rows. CSV suits scripts and any program; XLSX opens with bold headings and fitted columns. See [ICS to XLSX](convert/ics-to-xlsx).",
-      "src": [
-        "packages/viewer-calendar/src/xlsx.ts writeXlsx",
-        "packages/viewer-calendar/src/table.ts writeCsv"
-      ]
-    }
-  ],
   "related": [
     "convert/ics-to-xlsx",
     "convert/vcf-to-csv",

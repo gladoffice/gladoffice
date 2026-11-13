@@ -156,48 +156,6 @@
       "general: WebP, JPEG, PNG and AVIF feature comparison, format specifications"
     ]
   },
-  "faq": [
-    {
-      "q": "Why do images I save from websites end up as WebP?",
-      "a": "Many sites send images as WebP because the files are smaller and load faster. Your browser saves what the site sent. Convert it to JPG or PNG if a program does not accept it; see [WebP to JPG](convert/webp-to-jpg).",
-      "src": [
-        "general: WebP use on websites for smaller downloads"
-      ]
-    },
-    {
-      "q": "Does converting WebP to PNG keep transparency?",
-      "a": "Yes. PNG keeps the alpha channel. JPG does not: transparent areas become white. See [WebP to PNG](convert/webp-to-png).",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Can I edit an animated WebP?",
-      "a": "Only its first frame. The Image app opens an animated WebP as one image. To make an animation, save the layers as a GIF.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode",
-        "packages/picture-editor/src/formats/gif.ts encodeGif"
-      ]
-    },
-    {
-      "q": "Is WebP lossy or lossless when the Image app saves it?",
-      "a": "Lossy, at the quality you choose (90 to start), in browsers that can encode WebP (Chrome, Edge and Firefox). For a lossless copy, save as PNG.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS lossy",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data",
-        "packages/picture-editor/src/codec.ts QUALITY_START"
-      ]
-    },
-    {
-      "q": "Can I turn my photos into WebP to save space?",
-      "a": "Yes, in Chrome, Edge or Firefox. Open a JPG or PNG and save it as WebP. Safari cannot write WebP. See [JPG to WebP](convert/jpg-to-webp) and [PNG to WebP](convert/png-to-webp).",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
-      ]
-    }
-  ],
   "related": [
     "formats/jpg",
     "formats/png",

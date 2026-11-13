@@ -87,24 +87,10 @@
   ],
   "faq": [
     {
-      "q": "Are the images made smaller?",
-      "a": "No. Each image goes into the EPUB as the same file it was in the CBZ, so the EPUB is about the size of the CBZ.",
-      "src": [
-        "packages/ebook/src/convert/model.ts fileFor"
-      ]
-    },
-    {
       "q": "Why are some pages missing?",
       "a": "Only images whose extension is in lower case are used: `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg` and `.avif`. A page named `PAGE01.JPG` is skipped.",
       "src": [
         "packages/ebook/src/vendor/foliate-js/comic-book.js exts"
-      ]
-    },
-    {
-      "q": "Can I convert the comic for a Kindle?",
-      "a": "Yes, but choose AZW3 rather than EPUB, because Kindles do not read EPUB copied by cable. See [CBZ to AZW3](convert/cbz-to-azw3).",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]
     },
     {

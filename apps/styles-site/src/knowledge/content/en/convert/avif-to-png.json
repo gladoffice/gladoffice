@@ -100,41 +100,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is the transparent background kept?",
-      "a": "Yes. PNG stores transparency, and the Image app writes the AVIF's transparent pixels as they are.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Is converting AVIF to PNG lossless?",
-      "a": "The PNG step is lossless: it shows exactly what your browser decodes from the AVIF. Only colour depth above 8 bits is reduced.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
-        "packages/picture-editor/src/codec.ts decode (getImageData)"
-      ]
-    },
-    {
-      "q": "Why is the PNG so large?",
-      "a": "AVIF is one of the most compact image formats, and PNG stores every pixel without loss. A photo can become many times larger.",
-      "src": [
-        "general: AVIF and PNG compression efficiency"
-      ]
-    },
-    {
-      "q": "Can I turn the PNG back into AVIF later?",
-      "a": "Yes. Open the PNG and save it as AVIF; that writes a new lossy file at the quality you choose, 60 to start. See [PNG to AVIF](convert/png-to-avif).",
-      "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
-      ]
-    }
-  ],
   "related": [
     "convert/avif-to-jpg",
     "convert/png-to-avif",

@@ -150,6 +150,14 @@
         "apps/sheets/src/renderer/i18n/ai/en.ts aiCheckBtn aiAnalyzeBtn",
         "AGENTS.md › UI rules › AI"
       ]
+    },
+    {
+      "glyph": "image-off",
+      "title": "Pictures from other sites",
+      "text": "An `IMAGE()` formula that points to another website shows a placeholder. A workbook never makes the app load anything from another site.",
+      "src": [
+        "docs/spec/editors.md › Spreadsheet › Pictures from other sites"
+      ]
     }
   ],
   "sections": [
@@ -206,24 +214,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your spreadsheets stay on your device",
-    "text": "Online spreadsheet tools upload your file to their servers. GladOffice opens and saves the workbook in your browser, with no account and no analytics. A workbook never makes the app load anything from another site: an `IMAGE()` image from another website shows a placeholder instead.",
-    "src": [
-      "README.md",
-      "AGENTS.md › No third-party requests at runtime",
-      "docs/spec/editors.md › Spreadsheet › Pictures from other sites"
-    ]
-  },
   "faq": [
-    {
-      "q": "Can I open and save Excel files without Excel?",
-      "a": "Yes. `.xlsx` and `.xlsm` files open and save in their own format, and `.xls` files open and save as `.xls` through the document converter. See [XLSX](formats/xlsx).",
-      "src": [
-        "apps/web/src/file-kind.ts sheets",
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
-    },
     {
       "q": "Will my formulas still work in Excel after saving?",
       "a": "Yes. Formulas are stored the way Excel writes them, and dynamic-array formulas are marked so that Excel spills them. Saving also runs a compatibility repair for anything Excel would refuse.",
@@ -234,25 +225,11 @@
       ]
     },
     {
-      "q": "How large a CSV file can I open?",
-      "a": "The app opens up to 1,048,576 rows and 16,384 columns per sheet, as Excel does. Rows past that are not opened, and the app tells you so. As a guide, a 45 MB CSV with a million rows showed its first cells after 6 to 8 seconds in Chrome.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Large CSVs"
-      ]
-    },
-    {
       "q": "Can I export every sheet to one PDF?",
       "a": "Export PDF… writes the active sheet. To put several sheets in one PDF, export each one and join the files with Combine files in the [PDF app](apps/pdf).",
       "src": [
         "apps/sheets/src/renderer/page-layout-actions.ts activeSheetPdfRequest",
         "docs/spec/editors.md › PDF ribbon › Add files dialog"
-      ]
-    },
-    {
-      "q": "Do macros run?",
-      "a": "No. Macros in an `.xlsm` file are kept unchanged when you save, but the app never runs them.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Formats and output"
       ]
     },
     {

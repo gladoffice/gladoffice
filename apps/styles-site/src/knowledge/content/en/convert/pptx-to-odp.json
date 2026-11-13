@@ -85,36 +85,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why is .odp missing from Save As?",
-      "a": "The converter could not be reached or cannot write ODP in this browser. Without it, the deck can still be saved as PowerPoint.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Save as type"
-      ]
-    },
-    {
-      "q": "Can I convert ODP back to PPTX?",
-      "a": "Yes. See [ODP to PPTX](convert/odp-to-pptx).",
-      "src": [
-        "packages/artboard/src/mount.ts saveFormats"
-      ]
-    },
-    {
-      "q": "Can I save as the old PPT format too?",
-      "a": "Yes, in the same way: File › Save As lists `.ppt` when the converter can write it.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Save as type"
-      ]
-    },
-    {
-      "q": "Do I need LibreOffice to make an ODP?",
-      "a": "No. The converter is LibreOffice built for the browser and runs inside GladOffice.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
-    }
-  ],
   "related": [
     "convert/odp-to-pptx",
     "convert/pptx-to-pdf",

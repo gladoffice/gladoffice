@@ -119,26 +119,6 @@
   ],
   "faq": [
     {
-      "q": "Which sizes does the ICO contain?",
-      "a": "16, 32, 48 and 256 px. Windows and browsers pick the one that fits where the icon is shown.",
-      "src": [
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
-        "packages/picture-editor/src/formats/ico.ts encodeIco",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (ICO out)",
-        "general: icon size selection in Windows and browsers"
-      ]
-    },
-    {
-      "q": "Is the transparent background kept?",
-      "a": "Yes. Every size inside the ICO is a PNG, so the clear parts around the icon stay clear, soft edges included.",
-      "src": [
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
-        "packages/picture-editor/src/formats/ico.ts encodeIco",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (ICO out)",
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
       "q": "Does the ICO work on older Windows versions?",
       "a": "The images are stored as PNG inside the ICO, which Windows Vista and later read. Windows XP and older programs that read only bitmap icons may not show it.",
       "src": [
@@ -154,15 +134,6 @@
       "src": [
         "packages/picture-editor/src/codec.ts decode createImageBitmap",
         "apps/web/src/file-kind.ts picture (ico)"
-      ]
-    },
-    {
-      "q": "Can I make an ICO from a JPG or an SVG?",
-      "a": "Yes. Open the JPG or SVG in the Image app and save it as **Windows Icon (.ico)** the same way. A JPG has no transparency, so the image itself has no clear parts.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "apps/web/src/file-kind.ts picture",
-        "general: JPEG has no alpha channel, ITU-T T.81"
       ]
     }
   ],

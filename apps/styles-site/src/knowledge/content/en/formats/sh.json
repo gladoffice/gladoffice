@@ -82,39 +82,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is it safe to open a .sh file in GladOffice?",
-      "a": "Yes. Code & Text shows the script as text and never runs it, so you can read what it would do.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Editor",
-        "apps/code/src/CodeEditor.svelte"
-      ]
-    },
-    {
-      "q": "Why does my script fail with \\r: command not found?",
-      "a": "It has Windows line endings. Open it in Code & Text, click CRLF in the status bar, choose LF and save.",
-      "src": [
-        "docs/spec/conversions.md §1",
-        "general: Bash behaviour with CRLF line endings"
-      ]
-    },
-    {
-      "q": "Can I run the script from Code & Text?",
-      "a": "No. Code & Text is an editor and has no terminal. Save the file and run it in a terminal with `bash script.sh`.",
-      "src": [
-        "apps/code/src/CodeEditor.svelte",
-        "general: Bash reference manual"
-      ]
-    },
-    {
-      "q": "Why is my script not coloured?",
-      "a": "Code & Text has no highlighter for shell scripts yet, so `.sh` files show as plain text. Editing and search work as for any file.",
-      "src": [
-        "apps/code/src/languages.ts byExtension, syntaxNames"
-      ]
-    }
-  ],
   "related": [
     "formats/py",
     "formats/txt",

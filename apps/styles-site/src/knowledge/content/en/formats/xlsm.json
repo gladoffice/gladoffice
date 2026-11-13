@@ -127,39 +127,6 @@
       "general: Excel file formats, Microsoft documentation"
     ]
   },
-  "faq": [
-    {
-      "q": "Are XLSM files dangerous?",
-      "a": "They can be: a macro is a program, and a macro from an unknown sender can harm your computer. GladOffice never runs macros, so opening an `.xlsm` here does not run its code.",
-      "src": [
-        "general: Office macro security, Microsoft documentation",
-        "docs/spec/editors.md › Spreadsheet › Formats and output"
-      ]
-    },
-    {
-      "q": "Will my macros still be there after I edit the file?",
-      "a": "Yes. The macro project is kept as it is when you save, and Excel can run the macros again.",
-      "src": [
-        "e2e/web/sheets-formats.spec.ts xlsm opens and keeps its macros on save",
-        "docs/spec/editors.md › Spreadsheet › Formats and output"
-      ]
-    },
-    {
-      "q": "Can I run or edit the VBA code in GladOffice?",
-      "a": "No. The Spreadsheet app has no macro editor and never runs macros. Use Excel for that.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Formats and output"
-      ]
-    },
-    {
-      "q": "Can I save an XLSM file as XLSX without the macros?",
-      "a": "Not today. File › Save As… offers `.xlsm`, JSON, `.xls` and `.ods`. You can export the values of a sheet with File › Export CSV….",
-      "src": [
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
-        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv"
-      ]
-    }
-  ],
   "related": [
     "formats/xlsx",
     "formats/xlsb",

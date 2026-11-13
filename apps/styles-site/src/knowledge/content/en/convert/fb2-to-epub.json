@@ -117,21 +117,6 @@
         "docs/spec/viewers.md › Archive",
         "docs/spec/viewers.md › Shell Routing"
       ]
-    },
-    {
-      "q": "Can I put an FB2 book on a Kindle?",
-      "a": "Yes. Save it as AZW3 instead of EPUB and copy the file to the Kindle by cable.",
-      "src": [
-        "packages/ebook/src/convert/index.ts bookConverters",
-        "docs/spec/viewers.md › E-book › Save As › AZW3"
-      ]
-    },
-    {
-      "q": "Can GladOffice convert EPUB to FB2?",
-      "a": "No. GladOffice reads FB2 but does not write it.",
-      "src": [
-        "docs/spec/viewers.md › Kinds"
-      ]
     }
   ],
   "related": [

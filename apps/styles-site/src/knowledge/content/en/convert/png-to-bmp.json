@@ -105,40 +105,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is PNG to BMP lossless?",
-      "a": "Yes for 8-bit PNGs. Every pixel is written unchanged, and the BMP reads back with the same pixels.",
-      "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-        "packages/picture-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"
-      ]
-    },
-    {
-      "q": "Why is the BMP so much bigger than the PNG?",
-      "a": "The BMP stores 4 bytes for every pixel without compression. PNG compresses the same pixels without loss.",
-      "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-        "general: PNG lossless compression, W3C PNG specification"
-      ]
-    },
-    {
-      "q": "Can I choose 24-bit or 8-bit BMP?",
-      "a": "No. The Image app always writes 32-bit BMP with an alpha channel. A program that needs another kind of BMP has to convert it.",
-      "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp"
-      ]
-    },
-    {
-      "q": "Can I turn the BMP back into a PNG?",
-      "a": "Yes. Open the BMP in the Image app and save it as PNG. See [BMP to PNG](convert/bmp-to-png).",
-      "src": [
-        "apps/web/src/file-kind.ts picture (bmp)",
-        "apps/web/src/i18n/en.ts saveFormat_png"
-      ]
-    }
-  ],
   "related": [
     "convert/bmp-to-png",
     "convert/jpg-to-bmp",

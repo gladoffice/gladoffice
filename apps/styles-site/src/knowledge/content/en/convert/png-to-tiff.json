@@ -98,38 +98,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why is the TIFF so much bigger than the PNG?",
-      "a": "The Image app writes uncompressed TIFF, 4 bytes for every pixel. PNG compresses without loss. Both hold exactly the same image.",
-      "src": [
-        "docs/spec/picture-editor.md › Formats (TIFF uncompressed RGBA)",
-        "general: PNG lossless compression"
-      ]
-    },
-    {
-      "q": "Is PNG to TIFF lossless?",
-      "a": "Yes for 8-bit PNGs. The pixels are written unchanged.",
-      "src": [
-        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels"
-      ]
-    },
-    {
-      "q": "Can I choose LZW compression or CMYK?",
-      "a": "No. The Image app writes one kind of TIFF: uncompressed RGB with transparency.",
-      "src": [
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff"
-      ]
-    },
-    {
-      "q": "Will other programs open this TIFF?",
-      "a": "It is a plain uncompressed TIFF, the simplest kind, which image, print and layout programs read.",
-      "src": [
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff",
-        "general: baseline TIFF readers, TIFF 6.0 specification"
-      ]
-    }
-  ],
   "related": [
     "convert/tiff-to-png",
     "convert/tiff-to-jpg",

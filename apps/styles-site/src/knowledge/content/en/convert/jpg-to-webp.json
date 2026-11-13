@@ -106,53 +106,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How much smaller is the WebP than the JPG?",
-      "a": "It depends on the photo and the quality. The Quality dialog shows the size of the WebP before you save, so you can compare it with the JPG. A JPG that was already strongly compressed may not shrink much.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "general: WebP and JPEG compression efficiency"
-      ]
-    },
-    {
-      "q": "Can I choose the WebP quality?",
-      "a": "Yes. Save As WebP opens a Quality dialog with a slider from 1 to 100 that starts at 90 and shows the file size.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/tests/quality.test.ts the quality slider changes the encoded size"
-      ]
-    },
-    {
-      "q": "Can I convert all the photos of my website at once?",
-      "a": "Not yet. Batch convert, with a target format, quality and size for many images at once, is coming.",
-      "src": [
-        "docs/spec/conversions.md §4"
-      ]
-    },
-    {
-      "q": "Is my camera and location data removed?",
-      "a": "Yes for the WebP. The Image app writes it from the pixels only and copies none of the photo's EXIF data.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    },
-    {
-      "q": "Can I convert to WebP in Safari?",
-      "a": "No. Safari cannot encode WebP, so the file it saves holds PNG data under the `.webp` name. Use Chrome, Edge or Firefox, or save as [AVIF](formats/avif), which GladOffice encodes itself in every browser.",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode convertToBlob",
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
-        "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
-      ]
-    }
-  ],
   "related": [
     "convert/png-to-webp",
     "convert/jpg-to-avif",

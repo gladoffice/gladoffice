@@ -176,33 +176,11 @@
   },
   "faq": [
     {
-      "q": "How do I open a DOCX file without Word?",
-      "a": "Open it in the [Document app](apps/doc) in your browser. Drop the file on the GladOffice window or choose File › Open…. Nothing is uploaded.",
-      "src": [
-        "apps/web/src/file-kind.ts editors.docs",
-        "packages/ui/src/strings-file-menu.ts open"
-      ]
-    },
-    {
-      "q": "What is the difference between DOC and DOCX?",
-      "a": "DOC is the binary format of Word 97 to 2003. DOCX is a ZIP of XML parts used since Word 2007; it is smaller, easier for other programs to read, and is the default today. See [DOC to DOCX](convert/doc-to-docx).",
-      "src": [
-        "general: Office Open XML history, ECMA-376"
-      ]
-    },
-    {
       "q": "Can a DOCX file have macros?",
       "a": "No. Word saves a document with macros as DOCM, and does not run macros from a file with the DOCX extension. GladOffice never runs macros in any Word file, and saving a DOCM as DOCX removes them.",
       "src": [
         "general: Office Open XML macro-enabled content types, ECMA-376",
         "docs/spec/docs-format-entry.md"
-      ]
-    },
-    {
-      "q": "How do I convert a DOCX to PDF?",
-      "a": "Open it in the Document app and choose File › Export PDF. See [Word to PDF](convert/docx-to-pdf).",
-      "src": [
-        "docs/spec/docs-pdf-export.md"
       ]
     },
     {

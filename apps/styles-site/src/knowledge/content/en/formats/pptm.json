@@ -124,21 +124,6 @@
         "general: Office macro security, Microsoft documentation",
         "apps/web/src/file-kind.ts editors.slides"
       ]
-    },
-    {
-      "q": "How do I turn a PPTM into a PPTX?",
-      "a": "In GladOffice, open it in the Presentation app and choose File › Export design › PowerPoint. The export writes a new `.pptx` from the slides, without the macros.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte pptx",
-        "docs/spec/pptx-mapping.md › Export"
-      ]
-    },
-    {
-      "q": "Why does PowerPoint ask me to save as PPTM?",
-      "a": "Because the deck contains macros and a PPTX cannot hold them. If you save as PPTX anyway, PowerPoint removes the macros.",
-      "src": [
-        "general: macro-enabled Office formats, Microsoft documentation"
-      ]
     }
   ],
   "related": [

@@ -129,21 +129,6 @@
       "src": [
         "apps/docs/src/renderer/markdown-files.ts exportBlock"
       ]
-    },
-    {
-      "q": "Can I convert DOCX to Markdown for an AI tool?",
-      "a": "Yes. Markdown keeps headings, lists and tables as plain text, which language models read well. The conversion runs on your device.",
-      "src": [
-        "apps/docs/src/renderer/markdown-files.ts exportMarkdownFile",
-        "general: Markdown as input for language models"
-      ]
-    },
-    {
-      "q": "Can I turn the Markdown back into Word?",
-      "a": "Yes; see [Markdown to DOCX](convert/md-to-docx).",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
     }
   ],
   "related": [

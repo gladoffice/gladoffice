@@ -118,39 +118,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Is the OGG file Vorbis or Opus?",
-      "a": "Opus. The Audio app has no Vorbis encoder. Ogg Opus plays in most current browsers and in most players that play Ogg.",
-      "src": [
-        "apps/audio/src/formats.ts FORMATS ogg",
-        "general: Opus player support"
-      ]
-    },
-    {
-      "q": "What bit rate is the Ogg Opus file?",
-      "a": "160 kbit/s in stereo at 48 kHz.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
-      ]
-    },
-    {
-      "q": "Why is Ogg Opus missing from Save As?",
-      "a": "Your browser has no Opus encoder that a web page can use. Save as MP3, WAV or FLAC instead.",
-      "src": [
-        "apps/audio/src/formats.ts availableFormats, opusConfig",
-        "packages/audio-core/src/encoders/opus.ts supportsOpus"
-      ]
-    },
-    {
-      "q": "Will the OGG be smaller than the MP3?",
-      "a": "A little, if the MP3 is 192 kbit/s; larger, if the MP3 has a lower bit rate.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
-        "general: file size follows bit rate"
-      ]
-    }
-  ],
   "related": [
     "convert/ogg-to-mp3",
     "convert/wav-to-ogg",

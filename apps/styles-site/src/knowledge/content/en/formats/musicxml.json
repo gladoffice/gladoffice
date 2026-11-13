@@ -147,14 +147,6 @@
   },
   "faq": [
     {
-      "q": "What is the difference between MusicXML and MIDI?",
-      "a": "MusicXML describes the written page: spelled notes, clefs, slurs, lyrics and layout. MIDI describes a performance: which key is pressed, when and how hard. Convert with [MusicXML to MIDI](convert/musicxml-to-mid) or [MIDI to MusicXML](convert/mid-to-musicxml).",
-      "src": [
-        "general: MusicXML and Standard MIDI File specifications",
-        "docs/spec/music.md › Interchange"
-      ]
-    },
-    {
       "q": "My MusicXML file ends in .xml. How do I open it?",
       "a": "From Home a plain `.xml` file opens in the Code & Text app. In the Music & Scores app choose File › Import… and pick the file; the import accepts `.xml`.",
       "src": [
@@ -168,15 +160,6 @@
       "src": [
         "docs/spec/music.md › MusicXML",
         "packages/music-core/src/theory.ts spell"
-      ]
-    },
-    {
-      "q": "How do I export MusicXML from GladOffice?",
-      "a": "Choose File › Export › MusicXML…. The app writes MusicXML 4.0 with one part per track, and accompaniment tracks become plain notes. Black-key notes are written as sharps, so a B flat arrives as A sharp in the other program.",
-      "src": [
-        "docs/spec/music.md › MusicXML",
-        "apps/music/src/strings.ts exportMusicXml",
-        "packages/music-core/src/interchange/musicxml-export.ts pitchXml"
       ]
     },
     {

@@ -120,6 +120,10 @@ describe('knowledge content', () => {
     expect(withFaq('formats/heic', [q('Can I turn it into a JPG?'), ...own(1)]).join()).toContain(
       'asks for convert/heic-to-jpg',
     )
+    // on a format page, a pair without the page's format is not its concern
+    expect(
+      withFaq('formats/ini', [q('Can I convert an INI file to JSON or YAML?'), ...own(1)]),
+    ).toEqual([])
     // an answer that sends the reader to a conversion page
     expect(
       withFaq('apps/image', [

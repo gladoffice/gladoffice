@@ -153,23 +153,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your designs stay on your device",
-    "text": "Designs are files on your computer, saved as `.glad`. Templates, images and fonts come from GladOffice's own sites, and an image in a design file is never loaded from another site.",
-    "src": [
-      "docs/spec/editors.md › Design › Storage",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
   "faq": [
-    {
-      "q": "Can I export with a transparent background?",
-      "a": "Yes. Choose PNG in the Export dialog and tick **Transparent background**. JPG has no transparency, so see-through parts become white.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Transparent background",
-        "packages/artboard/src/export/rasterize.ts encode"
-      ]
-    },
     {
       "q": "Can I use the templates for commercial work?",
       "a": "Yes. Works made from GladOffice templates, images and icons need no attribution, including commercial use.",
@@ -179,25 +163,10 @@
       ]
     },
     {
-      "q": "How do I make the same card for many people?",
-      "a": "Put fields such as `{{Name}}` in the text and choose File › Bulk create. Paste or load a CSV, and you get one page per row.",
-      "src": [
-        "packages/artboard/src/components/dialogs/BulkCreateDialog.svelte",
-        "docs/spec/editors.md › Design › Bulk create"
-      ]
-    },
-    {
       "q": "Can I copy a design as an image?",
       "a": "Yes. The Export dialog has **Copy this page as an image** for PNG and JPG, so you can paste the page into another app.",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"
-      ]
-    },
-    {
-      "q": "What is a .glad file?",
-      "a": "It is the GladOffice design format, a JSON file that keeps every page, element and animation. See [GLAD](formats/glad).",
-      "src": [
-        "docs/spec/editors.md › Design › Storage"
       ]
     },
     {

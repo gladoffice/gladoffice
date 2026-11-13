@@ -129,40 +129,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why does my JSON not convert to CSV?",
-      "a": "CSV holds one table, so the JSON must be a list of records. A single object, a list of plain values, or an object with several lists cannot become one table, and nothing is written.",
-      "src": [
-        "apps/code/src/convert/csv.ts recordsOf",
-        "apps/code/src/strings.ts convertCsvRecords"
-      ]
-    },
-    {
-      "q": "What happens to nested objects?",
-      "a": "They stay in one cell as JSON text. They are not spread over several columns.",
-      "src": [
-        "apps/code/src/convert/csv.ts csvCell"
-      ]
-    },
-    {
-      "q": "Will Excel open the CSV with the right characters?",
-      "a": "Plain English text, yes. Excel can misread accents and other scripts in a UTF-8 file without a byte-order mark. For such data, export the CSV from the Spreadsheet app instead, as described above.",
-      "src": [
-        "docs/spec/conversions.md › 5. Data and subtitle conversions (Code & Text Save As)",
-        "general: Excel detects UTF-8 in CSV files by the byte-order mark, Microsoft support documentation",
-        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
-      ]
-    },
-    {
-      "q": "Can I get an Excel file instead of CSV?",
-      "a": "Yes. Open the JSON in the Spreadsheet app with File › Open with › Spreadsheet and save it as `.xlsx`. See [JSON to XLSX](convert/json-to-xlsx).",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices json",
-        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
-      ]
-    }
-  ],
   "related": [
     "convert/csv-to-json",
     "convert/json-to-xlsx",

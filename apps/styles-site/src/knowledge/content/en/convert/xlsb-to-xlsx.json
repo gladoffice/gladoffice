@@ -98,25 +98,11 @@
   ],
   "faq": [
     {
-      "q": "Why does the workbook look plain after conversion?",
-      "a": "The XLSB reader brings over data, not formatting: values, formulas and dates. Colours, fonts, borders and column widths stay only in the original `.xlsb`.",
-      "src": [
-        "apps/sheets/native/xlsx-engine/src/convert.rs"
-      ]
-    },
-    {
       "q": "Do I need the document converter download for XLSB?",
       "a": "No. The XLSB reader is part of the Spreadsheet app's engine, so nothing extra downloads.",
       "src": [
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
         "docs/spec/architecture.md › File formats"
-      ]
-    },
-    {
-      "q": "Can I save back to XLSB?",
-      "a": "No. GladOffice opens `.xlsb` files but cannot write them. Save gives you an `.xlsx`.",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets openOnly"
       ]
     },
     {

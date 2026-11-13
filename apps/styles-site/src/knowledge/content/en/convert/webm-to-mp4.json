@@ -111,40 +111,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will the MP4 play on an iPhone or in Windows?",
-      "a": "It depends on the codec inside. The whole video keeps the WebM's VP9, VP8 or AV1 image, and not every player plays those in an MP4. A player that needs H.264 may refuse it.",
-      "src": [
-        "node_modules/mediabunny/src/conversion.ts needsTranscode",
-        "general: VP9 and AV1 support varies by device"
-      ]
-    },
-    {
-      "q": "Is the sound kept?",
-      "a": "Yes. When you save the whole video, the Opus or Vorbis sound of the WebM is copied into the MP4. A part is re-encoded where it has to be.",
-      "src": [
-        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat NON_PCM_AUDIO_CODECS",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode audio",
-        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0"
-      ]
-    },
-    {
-      "q": "Why is MP4 missing from Save As?",
-      "a": "Your browser has no H.264 encoder that GladOffice can use. Save as GIF for a short silent clip, or try another browser.",
-      "src": [
-        "packages/viewer-video/src/formats.ts CONTAINERS mp4 avc, videoFormats"
-      ]
-    },
-    {
-      "q": "My recording shows no length. Can I still convert it?",
-      "a": "Yes. Browser recorders often leave the length out of a WebM. The Video app works it out when it opens the file, and the MP4 it writes has a length.",
-      "src": [
-        "packages/viewer-video/src/viewer.svelte.ts loaded",
-        "general: ISO/IEC 14496-12, mvhd duration"
-      ]
-    }
-  ],
   "related": [
     "convert/mp4-to-webm",
     "convert/webm-to-gif",

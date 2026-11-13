@@ -120,40 +120,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will I hear a difference between the FLAC and the MP3?",
-      "a": "At 192 kbit/s most people hear little or no difference on most music. The difference is real, though, so keep the FLAC as your master copy.",
-      "src": [
-        "general: listening tests of MP3 at 192 kbit/s",
-        "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192"
-      ]
-    },
-    {
-      "q": "Are the album tags and cover kept?",
-      "a": "No. The MP3 the Audio app writes has no ID3 tag, so add them again in your music library app.",
-      "src": [
-        "tools/mp3-wasm/README.md rewrites no metadata",
-        "apps/audio/src/decode.ts decodeAudio"
-      ]
-    },
-    {
-      "q": "Can I convert a whole album at once?",
-      "a": "No. The Audio app converts one file at a time.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/mount.svelte.ts mountEditor"
-      ]
-    },
-    {
-      "q": "Why is my 96 kHz FLAC now 48 kHz?",
-      "a": "The MP3 encoder takes 32, 44.1 or 48 kHz, so the Audio app resamples other rates to 48 kHz first. That is more than people hear.",
-      "src": [
-        "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
-        "apps/audio/src/encode/stereo.ts stereo"
-      ]
-    }
-  ],
   "related": [
     "convert/flac-to-wav",
     "convert/wav-to-mp3",

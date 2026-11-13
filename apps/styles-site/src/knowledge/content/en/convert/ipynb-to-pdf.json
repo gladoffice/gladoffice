@@ -122,37 +122,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Do I need LaTeX to convert a notebook to PDF?",
-      "a": "No. The Notebook app writes the PDF itself in your browser.",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts",
-        "packages/viewer-email/src/text-pdf.ts"
-      ]
-    },
-    {
-      "q": "Why are my tables plain text in the PDF?",
-      "a": "Tables such as pandas DataFrames are HTML outputs. The PDF writer lays out text and images only, so it keeps the table's text. Save as [HTML](convert/ipynb-to-html) to keep the table.",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts htmlText"
-      ]
-    },
-    {
-      "q": "Why is a chart missing from the PDF?",
-      "a": "Only PNG and JPEG images go into the PDF. A chart saved as SVG, or an interactive chart, has no PNG or JPEG form to use.",
-      "src": [
-        "packages/viewer-notebook/src/pdf.ts notebookBlocks picture"
-      ]
-    },
-    {
-      "q": "Is the text in the PDF searchable?",
-      "a": "Yes. The text is written as real text, not as an image, so you can search and copy it.",
-      "src": [
-        "packages/viewer-email/src/text-pdf.ts drawText"
-      ]
-    }
-  ],
   "related": [
     "convert/ipynb-to-html",
     "convert/ipynb-to-py",

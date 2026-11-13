@@ -98,36 +98,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Will my screenshots look blurry in the PDF?",
-      "a": "No. PNG images are stored without JPEG compression, so text in a screenshot stays as sharp as in the PNG file.",
-      "src": [
-        "apps/pdf/src/engine/pdfium/objects.ts createImageObject (bitmap path for non-JPEG pictures)"
-      ]
-    },
-    {
-      "q": "Can I make a scanned PNG searchable?",
-      "a": "Yes. After you create the PDF, choose Convert › Recognize text. It adds an invisible text layer, so you can search and copy the words.",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr.body"
-      ]
-    },
-    {
-      "q": "Can I add PNG pages to an existing PDF?",
-      "a": "Yes. Open the PDF, choose Pages › Insert, add the PNG files and choose where they go. You can also press the + between two page thumbnails.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon (Insert mode, + between page thumbnails)"
-      ]
-    },
-    {
-      "q": "Why is the PDF page so large?",
-      "a": "Fit the image makes the page the image's size at 96 pixels per inch, so a large screenshot gives a large page. Choose A4 or Letter for paper-sized pages.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
-      ]
-    }
-  ],
   "related": [
     "convert/jpg-to-pdf",
     "convert/pdf-to-png",

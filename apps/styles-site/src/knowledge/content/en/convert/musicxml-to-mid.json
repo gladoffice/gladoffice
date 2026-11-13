@@ -120,20 +120,6 @@
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › Tracks in the panel"
       ]
-    },
-    {
-      "q": "Are the repeats played in the MIDI file?",
-      "a": "Yes. Repeats, first and second endings and jumps such as D.S. al Coda are written out in play order, so the MIDI file is as long as a performance.",
-      "src": [
-        "docs/spec/music.md › MIDI"
-      ]
-    },
-    {
-      "q": "Can I get the lyrics into the MIDI file?",
-      "a": "No, the MIDI export leaves lyrics out. Export MusicXML or ABC to keep them.",
-      "src": [
-        "packages/music-core/src/interchange/midi.ts exportMidi"
-      ]
     }
   ],
   "related": [

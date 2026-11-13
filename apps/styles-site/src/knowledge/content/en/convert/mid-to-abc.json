@@ -128,22 +128,6 @@
         "docs/spec/music.md › MIDI",
         "docs/spec/music.md › Editor"
       ]
-    },
-    {
-      "q": "Will the ABC have the right key signature?",
-      "a": "Only if the MIDI file has a key signature event. Many files have none, and then the tune is written in C major. Change the key in **Song settings** before you export.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "docs/spec/music.md › Song settings: key, time, pickup and tempo"
-      ]
-    },
-    {
-      "q": "Do the instruments come across?",
-      "a": "Each track keeps its name and its first instrument, written as a `%%MIDI program` line for its voice. Later program changes are dropped.",
-      "src": [
-        "docs/spec/music.md › MIDI",
-        "docs/spec/music.md › ABC"
-      ]
     }
   ],
   "related": [

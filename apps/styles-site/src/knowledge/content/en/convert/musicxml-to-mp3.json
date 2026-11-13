@@ -115,21 +115,6 @@
         "docs/spec/music.md › Editor",
         "docs/spec/music.md › Song settings: key, time, pickup and tempo"
       ]
-    },
-    {
-      "q": "Will the voices sing the lyrics?",
-      "a": "Not yet. Lyrics are kept and printed, but a singing voice is still to come. Choose an instrument for the vocal lines instead.",
-      "src": [
-        "docs/spec/music.md › Beta release"
-      ]
-    },
-    {
-      "q": "Which other audio formats can I export?",
-      "a": "WAV at 16 or 24 bits, FLAC (lossless), and Ogg (Opus) or M4A (AAC) where the browser can encode them. See [MusicXML to WAV](convert/musicxml-to-wav).",
-      "src": [
-        "apps/music/src/MusicEditor.svelte FileMenu extraItems",
-        "apps/music/src/audio-encode.ts audioExportFormats"
-      ]
     }
   ],
   "related": [

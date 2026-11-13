@@ -117,37 +117,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "How do I make chapters in the EPUB?",
-      "a": "Use the Heading 1 style for each chapter title. Every Heading 1 starts a new chapter file, and Heading 2 entries appear under it in the table of contents.",
-      "src": [
-        "docs/spec/viewers.md › Docs and Markdown export to EPUB"
-      ]
-    },
-    {
-      "q": "How do I add a cover?",
-      "a": "Put the cover image at the very start of the document, before any text. The export takes it as the cover.",
-      "src": [
-        "docs/spec/viewers.md › Docs and Markdown export to EPUB"
-      ]
-    },
-    {
-      "q": "Can I make a Kindle book from Word?",
-      "a": "Yes, in two steps: export the EPUB, then open it in the E-book app and choose File › Save As… › Kindle E-book (.azw3).",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As",
-        "apps/web/src/i18n/en.ts saveFormat_azw3"
-      ]
-    },
-    {
-      "q": "Will the EPUB pass store checks?",
-      "a": "The writer follows the EPUB structure rules: the `mimetype` entry, the container, package metadata, a manifest and spine that agree, and the navigation. Stores may ask for more, such as an author.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As"
-      ]
-    }
-  ],
   "related": [
     "convert/epub-to-pdf",
     "convert/docx-to-pdf",

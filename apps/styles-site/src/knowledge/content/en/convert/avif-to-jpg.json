@@ -117,39 +117,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why can't I open AVIF files on my computer?",
-      "a": "AVIF is newer than JPG and PNG, and some programs and older systems do not read it yet. Current browsers do, so the Image app can open the file and save it as JPG.",
-      "src": [
-        "general: AVIF support in programs and browsers",
-        "packages/picture-editor/src/codec.ts decode"
-      ]
-    },
-    {
-      "q": "My AVIF does not open. What can I do?",
-      "a": "Your browser cannot decode AVIF, and the Image app uses the browser's decoder. Open the file in a current version of Chrome, Edge, Firefox or Safari.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode (createImageBitmap, image element)",
-        "general: AVIF decoding support in current browsers"
-      ]
-    },
-    {
-      "q": "What happens to an HDR AVIF photo?",
-      "a": "It is saved as an ordinary 8-bit JPG. Bright highlights beyond the normal range are not kept.",
-      "src": [
-        "packages/picture-editor/src/codec.ts decode (getImageData)",
-        "general: JPEG holds 8-bit standard-range images"
-      ]
-    },
-    {
-      "q": "Should I choose JPG or PNG?",
-      "a": "JPG for photos you want to share, PNG for graphics or anything transparent. See [AVIF to PNG](convert/avif-to-png).",
-      "src": [
-        "packages/picture-editor/src/codec.ts encode"
-      ]
-    }
-  ],
   "related": [
     "convert/avif-to-png",
     "convert/jpg-to-avif",

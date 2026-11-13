@@ -187,48 +187,6 @@
       "general: PSD, TIFF and PNG feature comparison, format specifications"
     ]
   },
-  "faq": [
-    {
-      "q": "How can I open a PSD file without Photoshop?",
-      "a": "Open it in the Image app in any current browser. The layers appear in the Layers panel, where you can show, hide, edit and reorder them.",
-      "src": [
-        "packages/picture-editor/src/formats/psd.ts decodePsd",
-        "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF"
-      ]
-    },
-    {
-      "q": "Can I save my changes back to PSD?",
-      "a": "Yes. Save writes a PSD with every layer, group, mask and blend mode, plus the flattened image. Effects and editable text from the original are not written back.",
-      "src": [
-        "packages/picture-editor/src/formats/psd.ts encodePsd",
-        "e2e/web/picture-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"
-      ]
-    },
-    {
-      "q": "Can I edit the text in a PSD?",
-      "a": "No. Text layers open as pixels. You can paint over them, or add new text with the Text tool.",
-      "src": [
-        "packages/picture-editor/src/formats/psd.ts decodePsd",
-        "docs/spec/picture-editor.md › Tools Text"
-      ]
-    },
-    {
-      "q": "How do I convert PSD to PNG?",
-      "a": "Open the PSD and choose File › Save As, then PNG. The visible layers are flattened into one image with transparency. See [PSD to PNG](convert/psd-to-png).",
-      "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS"
-      ]
-    },
-    {
-      "q": "Can I save my own layered image as PSD?",
-      "a": "Yes. Any image with layers can be saved as **Photoshop Image with Layers (.psd)**, so it opens in Photoshop with its layers.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "apps/web/src/i18n/en.ts saveFormat_psd"
-      ]
-    }
-  ],
   "related": [
     "formats/tiff",
     "formats/png",

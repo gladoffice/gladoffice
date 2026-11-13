@@ -112,42 +112,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Why does File › Save not make a JPG?",
-      "a": "Save writes the file in its own format, so a plain Save of a BMP writes a BMP again. Use File › Save As… to pick JPEG.",
-      "src": [
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
-        "packages/picture-editor/src/codec.ts typeFor (bmp)"
-      ]
-    },
-    {
-      "q": "What quality does the JPG have?",
-      "a": "The quality you pick in the Quality dialog, from 1 to 100. It starts at 90, and the dialog shows the file size before you save.",
-      "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
-      ]
-    },
-    {
-      "q": "Can I convert many BMP files at once?",
-      "a": "Not yet: one at a time. Batch convert into one ZIP is coming.",
-      "src": [
-        "docs/spec/conversions.md §4"
-      ]
-    },
-    {
-      "q": "Can I turn a JPG back into BMP?",
-      "a": "Yes. Open the JPG and choose File › Save As… with **BMP Image (.bmp)**. The BMP is 32-bit and uncompressed, so it is much larger than the JPG. See [JPG to BMP](convert/jpg-to-bmp).",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_bmp",
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-        "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
-      ]
-    }
-  ],
   "related": [
     "convert/bmp-to-png",
     "convert/png-to-jpg",

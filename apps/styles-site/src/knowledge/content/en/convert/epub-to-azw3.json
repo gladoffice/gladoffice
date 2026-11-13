@@ -120,38 +120,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Can I convert an EPUB I bought in a store?",
-      "a": "Not when it has DRM. GladOffice refuses protected books with \"This book is protected (DRM) and cannot be opened\". An EPUB whose only protection is font obfuscation opens normally.",
-      "src": [
-        "packages/ebook/src/drm.ts refusal",
-        "packages/ebook/tests/drm.test.ts an EPUB with only obfuscated fonts opens"
-      ]
-    },
-    {
-      "q": "What does the AZW3 carry besides the text?",
-      "a": "Its headers carry the title, authors, publisher, description, date, language and the cover, and mark the file as a book with the document type `EBOK`.",
-      "src": [
-        "packages/ebook/src/kf8-write.ts exthRecords"
-      ]
-    },
-    {
-      "q": "Are my highlights and notes in the AZW3?",
-      "a": "No. Bookmarks, highlights and notes you make in the E-book app are kept in your browser, not in the book file, so they are not part of any converted file.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "docs/spec/viewers.md › E-book"
-      ]
-    },
-    {
-      "q": "Can I convert MOBI or FB2 to AZW3 the same way?",
-      "a": "Yes. Any book the E-book app opens can be saved as AZW3; see [MOBI to AZW3](convert/mobi-to-azw3) and [CBZ to AZW3](convert/cbz-to-azw3).",
-      "src": [
-        "packages/ebook/src/convert/index.ts bookConverters"
-      ]
-    }
-  ],
   "related": [
     "convert/mobi-to-azw3",
     "convert/azw3-to-epub",

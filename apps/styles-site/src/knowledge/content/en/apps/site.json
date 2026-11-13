@@ -139,31 +139,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your site stays on your device until you publish it",
-    "text": "The editor and the export run in your browser. Embedded content from other sites loads only after you press Preview. With your own AI key, **Generate semantic code** sends the design's description to your AI provider, and only when you press it.",
-    "src": [
-      "AGENTS.md › No third-party requests at runtime",
-      "docs/spec/editors.md › Embeds",
-      "docs/spec/editors.md › Website & App design › Export (Generate semantic code)"
-    ]
-  },
   "faq": [
-    {
-      "q": "Can I put the exported site on my own web host?",
-      "a": "Yes. Choose **Website folder (.zip)**, extract it, and upload the files. The references between files are relative, so the site works from any folder.",
-      "src": [
-        "docs/spec/editors.md › Design › HTML export formats"
-      ]
-    },
-    {
-      "q": "Is the exported website responsive?",
-      "a": "Pages with auto layout export with flexbox and media queries and reflow on phones. Other pages scale to the window width with CSS. **Make page responsive** converts a page to auto layout.",
-      "src": [
-        "docs/spec/editors.md › Website & App design › Export",
-        "docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"
-      ]
-    },
     {
       "q": "Do the forms send data anywhere?",
       "a": "No. Form controls export as real inputs that a visitor can fill in, but GladOffice adds no submission, validation or form script. You or a developer connect them later.",

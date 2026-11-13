@@ -106,45 +106,6 @@
       ]
     }
   ],
-  "faq": [
-    {
-      "q": "Are the attachments kept when I convert MSG to EML?",
-      "a": "Yes. Every attachment is written into the EML with its name and type.",
-      "src": [
-        "packages/viewer-email/tests/email.test.ts a msg saves as an eml that parses to the same message"
-      ]
-    },
-    {
-      "q": "Which programs open the EML?",
-      "a": "Most mail programs, including Thunderbird, Apple Mail and Outlook, and GladOffice's own [Email app](apps/email).",
-      "src": [
-        "general: mail program support for message/rfc822 files",
-        "apps/web/src/file-kind.ts email"
-      ]
-    },
-    {
-      "q": "Can I convert many MSG files at once?",
-      "a": "No. Open and save each message on its own.",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame"
-      ]
-    },
-    {
-      "q": "Can I convert EML back to MSG?",
-      "a": "No. The Email app writes EML and PDF only.",
-      "src": [
-        "docs/spec/viewers.md › Kinds",
-        "packages/viewer-email/src/viewer.svelte.ts converters"
-      ]
-    },
-    {
-      "q": "Why is the body empty in my EML?",
-      "a": "The Outlook message kept its text only as compressed RTF, which GladOffice does not read. Most messages also store a plain-text or HTML body.",
-      "src": [
-        "docs/spec/viewers.md › Email"
-      ]
-    }
-  ],
   "related": [
     "convert/msg-to-pdf",
     "convert/eml-to-pdf",

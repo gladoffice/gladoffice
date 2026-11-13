@@ -182,48 +182,7 @@
       ]
     }
   ],
-  "privacy": {
-    "h2": "Your models stay on your device",
-    "text": "Online 3D converters upload your model to a server. The 3D Model app reads it and writes the new file in your browser, and it never fetches anything the model names outside itself.",
-    "src": [
-      "docs/spec/viewers.md › Rules for every viewer, 3D model",
-      "packages/viewer-model/tests/model.test.ts a glTF naming outside files reports them and fetches nothing",
-      "AGENTS.md › No third-party requests at runtime"
-    ]
-  },
   "faq": [
-    {
-      "q": "Why does my glTF file not open?",
-      "a": "Its geometry is in a separate `.bin` file, and the viewer opens only one file. It names the missing files. Open the `.glb` version of the model if you have one, or a `.gltf` with its data embedded.",
-      "src": [
-        "packages/viewer-model/src/load.ts loadGltf outside",
-        "packages/viewer-model/src/locales/en.ts errorOutside"
-      ]
-    },
-    {
-      "q": "What does \"needs a decoder that is not included\" mean?",
-      "a": "The model is compressed with Draco, KTX2 textures or meshopt. The 3D Model app has none of these decoders, so it cannot read the file.",
-      "src": [
-        "packages/viewer-model/src/gltf.ts DECODERS",
-        "packages/viewer-model/tests/model.test.ts a model needing a decoder that is not included says so"
-      ]
-    },
-    {
-      "q": "Why is my OBJ shown without colours?",
-      "a": "An OBJ keeps its colours and textures in a separate `.mtl` file. The viewer does not read other files, so it shows the shapes in a plain material and names the `.mtl` file under the model.",
-      "src": [
-        "packages/viewer-model/src/load.ts mtllib",
-        "packages/viewer-model/tests/model.test.ts an STL and an OBJ give their triangle counts"
-      ]
-    },
-    {
-      "q": "Can I prepare a model for 3D printing?",
-      "a": "You can save any GLB, glTF or OBJ as an STL, which slicers read. The app does not repair, scale or slice the mesh. See [GLB to STL](convert/glb-to-stl) and [OBJ to STL](convert/obj-to-stl).",
-      "src": [
-        "packages/viewer-model/src/save.ts STLExporter",
-        "docs/spec/viewers.md › 3D model"
-      ]
-    },
     {
       "q": "Does the viewer play animations?",
       "a": "No. An animated model is shown still, in the pose stored in the file, and animations are not saved when you convert it.",

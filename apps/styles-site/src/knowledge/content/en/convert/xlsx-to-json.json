@@ -113,23 +113,6 @@
   ],
   "faq": [
     {
-      "q": "How do I export all sheets to JSON?",
-      "a": "One at a time. Click a sheet tab, save as JSON, then open the workbook again for the next sheet. The JSON file holds the active sheet only.",
-      "src": [
-        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest",
-        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)"
-      ]
-    },
-    {
-      "q": "Why are my dates numbers in the JSON?",
-      "a": "Spreadsheets store a date as a day count, and Save As JSON writes numbers as their value. If you need the dates as they look on screen, use File › Export CSV…, which writes every value as shown.",
-      "src": [
-        "apps/sheets/src/shared/json-table.ts sheetRecordsJson",
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues",
-        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv"
-      ]
-    },
-    {
       "q": "Why is Save As JSON not ready on a big workbook?",
       "a": "A large workbook loads its rows in the background. Saving as JSON waits until the whole workbook is loaded and says so if you try earlier.",
       "src": [

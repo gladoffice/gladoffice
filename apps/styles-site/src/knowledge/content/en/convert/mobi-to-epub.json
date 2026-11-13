@@ -121,22 +121,6 @@
       ]
     },
     {
-      "q": "Can GladOffice convert EPUB back to MOBI?",
-      "a": "No, it does not write MOBI. For a Kindle it writes AZW3, the newer Kindle format; see [EPUB to AZW3](convert/epub-to-azw3).",
-      "src": [
-        "docs/spec/viewers.md › Kinds"
-      ]
-    },
-    {
-      "q": "Is the EPUB a standard EPUB file?",
-      "a": "Yes. It is EPUB 3, with the EPUB 2 contents file `toc.ncx` for older readers and the cover declared for both. EPUB is the format most e-readers and reading apps other than Kindle devices open.",
-      "src": [
-        "docs/spec/viewers.md › E-book › Save As › EPUB",
-        "packages/ebook/tests/epub-write.test.ts the cover is declared for EPUB 2 and 3 readers",
-        "general: EPUB support in e-readers, W3C EPUB 3"
-      ]
-    },
-    {
       "q": "Are images from the internet kept?",
       "a": "No. GladOffice never fetches anything a book points to on the web. Images inside the MOBI are kept; images it links to online are left out.",
       "src": [

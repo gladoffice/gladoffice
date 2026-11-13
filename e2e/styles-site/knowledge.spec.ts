@@ -17,9 +17,12 @@ async function guard(page: Page): Promise<string[]> {
 test('an app page shows its hero, features, conversions and FAQ', async ({ page }) => {
   await page.goto('/apps/pdf')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Edit, sign and convert PDFs')
-  await expect(page.locator('.glad-line')).toContainText('GladOffice is a free office suite')
-  // the suite's promises are in the GladOffice line, not separate badges (owner, 2026-11-13)
-  await expect(page.locator('.promise')).toHaveCount(0)
+  // the GladOffice intro: a lead and four cards, no privacy section of its own (owner, 2026-11-13)
+  await expect(page.locator('.glad-line')).toContainText(
+    'GladOffice is a free and open-source office suite that runs in your browser.',
+  )
+  await expect(page.locator('.glad-cards li')).toHaveCount(4)
+  await expect(page.locator('.glad-cards li').first()).toContainText('Nothing leaves your device')
   await expect(page.locator('.sec-privacy')).toHaveCount(0)
   await expect(page.locator('.feat')).toHaveCount(12)
   await expect(page.locator('.conv li').first()).toBeVisible()
@@ -47,7 +50,9 @@ test('a format page links to its apps and conversions', async ({ page }) => {
   const apps = page.locator('#apps-h').locator('xpath=ancestor::section')
   await expect(apps.getByRole('link', { name: 'E-book' })).toHaveAttribute('href', '/apps/ebook')
   // every conversion row links to its page
-  for (const href of await page.locator('.conv a').evaluateAll((a) => a.map((x) => x.getAttribute('href'))))
+  for (const href of await page
+    .locator('.conv a')
+    .evaluateAll((a) => a.map((x) => x.getAttribute('href'))))
     expect(href).toMatch(/^\/convert\/[a-z0-9]+-to-[a-z0-9]+$/)
 })
 
@@ -57,6 +62,8 @@ test('a conversion page shows steps, kept and changes', async ({ page }) => {
   await expect(page.locator('.kc .yes-row').first()).toBeVisible()
   await expect(page.locator('.kc .change-row').first()).toBeVisible()
   await expect(page.locator('.art-convert')).toHaveAttribute('aria-label', 'HEIC to JPG')
+  // the same intro cards under every hero
+  await expect(page.locator('.glad-cards li')).toHaveCount(4)
 })
 
 test('the knowledge pages follow the theme switch', async ({ page }) => {
