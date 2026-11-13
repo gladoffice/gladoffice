@@ -23,6 +23,7 @@ import {
   transposition,
   type AbcKey,
 } from './abc-keys'
+import { MAX_BARS } from '../file'
 
 type ReportFn = (kind: 'dropped' | 'approximated', what: string, voice?: Voice) => void
 
@@ -255,6 +256,9 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
       v.group = undefined
     }
     if (!hasContent(v.cur)) return false
+    // a score holds 4,096 bars a section: refused as it reads, before notating the rest
+    if (v.bars.length >= MAX_BARS)
+      throw new Error('ABC has more than 4,096 bars; split the tune before importing.')
     v.bars.push(v.cur)
     v.cur = newBar(v)
     if (v.ending) v.cur.fields.ending = [...v.ending]

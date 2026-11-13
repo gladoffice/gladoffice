@@ -1689,9 +1689,10 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   So is a file with more than 200,000 notes, before they are notated: a few megabytes of
   MIDI can carry millions of notes at about 1.2 KB of memory each (acceptance:
   `music MIDI refuses more than 200,000 notes before notating them`). ABC import has the
-  same limit, counted as it reads (a 6 MB tune of 4 million notes took over 2 GB;
-  security review 2026-11-13; acceptance `music ABC refuses more than 200,000 notes
-  before notating them`).
+  same limit, counted as it reads, and refuses a voice's 4,097th bar as it reads it (a 6
+  MB tune of 4 million notes took over 2 GB, 200,000 one-note bars 9 s before the score
+  check refused them; security review 2026-11-13; acceptance `music ABC refuses more than
+  200,000 notes before notating them`).
 - Export is type 1, PPQ 480: a conductor track with title, the arranger's tempo map
   (including ramp steps and fermatas), meter and key events, then one track per score
   track. Notes, velocities, repeated passages and expanded auto patterns come from

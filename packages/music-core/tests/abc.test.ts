@@ -54,12 +54,19 @@ const notesOf = (doc: MusicDoc) =>
 
 describe('music ABC import', () => {
   it('music ABC refuses more than 200,000 notes before notating them', () => {
-    // 200,008 notes in 1.4 MB: about 1.2 KB of memory each once notated (as MIDI's limit)
-    const tune = `X:1\nT:t\nM:4/4\nL:1/8\nK:C\n${'CDEF GABc | '.repeat(25001)}\n`
+    // 202,000 notes in 2,000 bars (400 KB): about 1.2 KB of memory each once notated
+    const tune = `X:1\nT:t\nL:1/32\nK:C\n${`${'C'.repeat(101)} | `.repeat(2000)}\n`
     const started = process.cpuUsage()
     expect(() => importAbc(tune)).toThrow(/more than 200,000 notes.*split/i)
     const used = process.cpuUsage(started)
     expect((used.user + used.system) / 1000).toBeLessThan(3000)
+    // 200,000 one-note bars: refused at the bar limit as it reads, not after notating them
+    const bars = process.cpuUsage()
+    expect(() => importAbc(`X:1\nK:C\n${'|: C :|'.repeat(200000)}\n`)).toThrow(
+      /more than 4,096 bars.*split/i,
+    )
+    const spent = process.cpuUsage(bars)
+    expect((spent.user + spent.system) / 1000).toBeLessThan(2000)
     // one bar fewer than the bar limit still reads
     expect(importAbc(`X:1\nK:C\n${'C | '.repeat(100)}\n`).doc.sections[0]!.bars).toHaveLength(100)
   })
