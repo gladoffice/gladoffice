@@ -111,7 +111,10 @@ on import.
   default; an effect that still fails keeps the dialog open with its settings and says
   why there.
 - **Record** from the microphone into a new track at the cursor (asks the browser for
-  the microphone only on Record; a level meter while recording).
+  the microphone only on Record; a level meter while recording, and the time shows how
+  long it has recorded). The track is "Recording n", the first free number; in a
+  document of one empty track (a new one) the recording takes that track's place, in the
+  same undo step. Stop recording, or the transport's Stop, ends it.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
 - Keys: Space plays and pauses (on a focused button Space presses that button; Play and
@@ -285,6 +288,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `arrows move the cursor and Shift with arrows, Home and End extends the selection`
 - `after undo the cursor stays within the sound`
 - `controls are at least 28 px, 44 px on touch, and a phone gives the waveform the width`
+- `the first recording takes the empty track as Recording 1; Stop ends it; the time runs`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

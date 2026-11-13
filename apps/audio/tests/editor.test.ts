@@ -252,28 +252,35 @@ describe('audio editor', () => {
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
   })
 
+/** a microphone and a recorder that records a second of sound; the tracks' stop */
+function stubMicrophone() {
+  const stopTrack = vi.fn()
+  const recorded = writeWav([new Float32Array(RATE).fill(0.25)], RATE)
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    mediaDevices: {
+      getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop: stopTrack }] })),
+    },
+  })
+  vi.stubGlobal(
+    'MediaRecorder',
+    class {
+      mimeType = 'audio/wav'
+      ondataavailable: ((e: { data: Blob }) => void) | null = null
+      onstop: (() => void) | null = null
+      start() {}
+      stop() {
+        this.ondataavailable?.({ data: new Blob([recorded.slice()]) })
+        this.onstop?.()
+      }
+    },
+  )
+  return stopTrack
+}
+
+describe('recording', () => {
   it('record adds a track', async () => {
-    const stopTrack = vi.fn()
-    const recorded = writeWav([new Float32Array(RATE).fill(0.25)], RATE)
-    vi.stubGlobal('navigator', {
-      ...navigator,
-      mediaDevices: {
-        getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop: stopTrack }] })),
-      },
-    })
-    vi.stubGlobal(
-      'MediaRecorder',
-      class {
-        mimeType = 'audio/wav'
-        ondataavailable: ((e: { data: Blob }) => void) | null = null
-        onstop: (() => void) | null = null
-        start() {}
-        stop() {
-          this.ondataavailable?.({ data: new Blob([recorded.slice()]) })
-          this.onstop?.()
-        }
-      },
-    )
+    const stopTrack = stubMicrophone()
     const ctx = await open(wavFile())
     expect(host.querySelectorAll('.au-track')).toHaveLength(1)
     expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled()
@@ -283,12 +290,45 @@ describe('audio editor', () => {
     button('Stop recording').click()
     await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
     expect(stopTrack).toHaveBeenCalled()
-    expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 2')
+    expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 1')
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     expect(await handle!.undo!()).toBe(true)
     flushSync()
     expect(host.querySelectorAll('.au-track')).toHaveLength(1)
   })
+
+  it('the first recording takes the empty track as Recording 1; Stop ends it; the time runs', async () => {
+    stubMicrophone()
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000)
+    await open()
+    button('Record').click()
+    await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+    now.mockReturnValue(2500)
+    await vi.waitFor(() =>
+      expect(host.querySelector('.au-time')!.textContent).toBe('0:01.500'),
+    )
+    // the transport's Stop stops the recording
+    button('Stop').click()
+    await vi.waitFor(() => expect(host.querySelector('meter')).toBeNull())
+    await vi.waitFor(() =>
+      expect(host.querySelector('.au-track')!.textContent).toContain('Recording 1'),
+    )
+    expect(host.querySelectorAll('.au-track')).toHaveLength(1)
+    // a second one goes to a new track, the next number
+    button('Record').click()
+    await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+    button('Stop recording').click()
+    await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
+    expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 2')
+    // one undo step each: the empty track comes back
+    expect(handle!.undo!()).toBe(true)
+    expect(handle!.undo!()).toBe(true)
+    flushSync()
+    expect(host.querySelector('.au-track')!.textContent).toContain('Track 1')
+    now.mockRestore()
+  })
+})
+
   it('an MP3 the decoder gives with its encoder delay and padding is trimmed to its length', async () => {
     // the head of a 1 s MP3 at 8 kHz from ffmpeg's LAME: an MPEG 2.5 Layer III mono frame
     // whose Info tag counts 16 frames, and a LAME tag of 576 samples' delay and 640 padding

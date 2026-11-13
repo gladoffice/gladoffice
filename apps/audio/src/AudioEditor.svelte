@@ -367,7 +367,8 @@
       class="au-icon"
       aria-label={t('stop')}
       title={t('stop')}
-      onclick={() => c.stop()}><Icon icon={Square} size={16} /></button
+      onclick={() => (c.recording ? void c.toggleRecord() : c.stop())}
+      ><Icon icon={Square} size={16} /></button
     >
     <button
       type="button"
@@ -377,7 +378,7 @@
       aria-pressed={c.loop}
       onclick={() => c.toggleLoop()}><Icon icon={Repeat} size={16} /></button
     >
-    <output class="au-time" aria-label={t('time')}>{clock(c.playhead / c.rate)}</output>
+    <output class="au-time" aria-label={t('time')}>{clock(c.recording ? c.elapsed : c.playhead / c.rate)}</output>
   </div>
   {#if dialog}
     <EffectDialog controller={c} effect={dialog} onClose={() => void backToEffects()} />

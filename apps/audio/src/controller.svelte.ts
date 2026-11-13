@@ -55,6 +55,8 @@ export class AudioController {
   /** the UI theme: the waveforms redraw in its colours */
   theme = $state('light')
   recording = $state(false)
+  /** seconds recorded so far, shown as the time while recording */
+  elapsed = $state(0)
   level = $state(0)
   busy = $state(false)
   message = $state('')
@@ -62,6 +64,7 @@ export class AudioController {
   clipboard = $state.raw<Clipboard | undefined>(undefined)
   player = new Player()
   #recording: Recording | undefined
+  #clock: ReturnType<typeof setInterval> | undefined
   #frame = 0
   #mixed: { tracks: unknown; channels: Channels } | undefined
   /** counts Play and Stop: a Play still mixing gives way to a later one */
@@ -465,18 +468,40 @@ export class AudioController {
     }
   }
 
+  /**
+   * The recording as a track at the cursor, one undo step: "Recording n", the first free
+   * number; a document of one empty track (a new one) records into it.
+   */
+  #recorded(channels: Channels): void {
+    const names = new Set(this.doc.tracks.map((t) => t.name))
+    let n = 1
+    while (names.has(this.t('recordingName', { n }))) n++
+    const name = this.t('recordingName', { n })
+    const [only] = this.doc.tracks
+    const empty = this.doc.tracks.length === 1 && only && !only.clips.length
+    this.stop()
+    this.message = ''
+    this.#took(
+      applyAudioOpsSync(
+        this.doc,
+        [
+          ...(empty ? [{ op: 'removeTrack', track: only.id }] : []),
+          { op: 'addTrack', name, file: name, at: this.selection.start / this.rate },
+        ],
+        this.#env(),
+        { files: new Map([[name, channels]]) },
+      ),
+    )
+  }
+
   async toggleRecord(): Promise<void> {
     if (this.#recording) {
       const recording = this.#recording
       this.#recording = undefined
       this.recording = false
+      clearInterval(this.#clock)
       const channels = await this.#load(await recording.stop())
-      if (channels)
-        this.#newTrack(
-          this.t('recordingName', { n: this.doc.tracks.length + 1 }),
-          channels,
-          this.selection.start,
-        )
+      if (channels) this.#recorded(channels)
       return
     }
     this.stop()
@@ -485,12 +510,16 @@ export class AudioController {
       const { startRecording } = await import('./recorder')
       this.#recording = await startRecording((level) => (this.level = level))
       this.recording = true
+      const started = performance.now()
+      this.elapsed = 0
+      this.#clock = setInterval(() => (this.elapsed = (performance.now() - started) / 1000), 100)
     } catch {
       this.message = this.t('noMicrophone')
     }
   }
 
   dispose(): void {
+    clearInterval(this.#clock)
     this.stop()
     void this.#recording?.stop()
     this.player.dispose()
