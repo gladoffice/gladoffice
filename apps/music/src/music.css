@@ -382,6 +382,22 @@
   background: var(--music-select);
   pointer-events: none;
 }
+/* The lyrics field (Lyrics entry): on the paper, at the lyric line, in the score's serif. */
+.music-system input.music-lyric-field {
+  position: absolute;
+  z-index: 2;
+  height: auto;
+  min-width: 4ch;
+  padding: 1px 2px;
+  border: 1px solid var(--music-select-edge);
+  border-radius: 3px;
+  background: var(--music-paper);
+  color: var(--music-ink);
+  font-family: serif;
+  line-height: 1.2;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
 .music-bar-number {
   position: absolute;
   top: 22px;

@@ -797,6 +797,7 @@ type EntryAction =
   | { kind: 'triplet' }
   | { kind: 'voice' }
   | { kind: 'chordSymbol' }
+  | { kind: 'lyrics' }
   | { kind: 'accidental'; semitones: 1 | -1 }
   | { kind: 'pitch'; steps?: number; semitones?: number }
   | { kind: 'move'; by: -1 | 1; extend: boolean }
@@ -841,5 +842,6 @@ export function entryAction(event: KeyLike): EntryAction | undefined {
   if (lower === 'r') return { kind: 'triplet' }
   if (lower === 'v') return { kind: 'voice' }
   if (lower === 'k') return { kind: 'chordSymbol' }
+  if (lower === 'l' && !event.shiftKey) return { kind: 'lyrics' }
   return undefined
 }

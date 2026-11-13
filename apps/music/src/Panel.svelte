@@ -44,6 +44,7 @@
     showTempo = false,
     onShowTempo = () => {},
     say = () => {},
+    onLyrics = () => {},
   }: {
     controller: MusicController
     strings: MusicStrings
@@ -61,6 +62,8 @@
     onShowTempo?: (show: boolean) => void
     /** a message in the status bar */
     say?: (message: MusicMessage) => void
+    /** the Marks tab's Lyrics button: the lyrics field (Lyrics entry) */
+    onLyrics?: () => void
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
@@ -596,7 +599,7 @@
       {/if}
     </div>
   {:else if tab === 'marks'}
-    <MarksPanel {strings} target={markTarget} run={runMarks} />
+    <MarksPanel {strings} target={markTarget} run={runMarks} {onLyrics} />
   {:else}
     <div class="music-panel-body" role="tabpanel">
       <label class="music-field wide">

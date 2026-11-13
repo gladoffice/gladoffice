@@ -1138,3 +1138,137 @@ describe('music single chord notes and the loop range', () => {
     expect(looped()).toEqual(['1', '2', '3'])
   })
 })
+
+describe('music lyrics entry', () => {
+  const lyrics = (controller: MusicController, bar: number) =>
+    (controller.doc.sections[0]!.bars[bar - 1]!.notes.melody ?? []).map((e) =>
+      (e.lyric ?? [])
+        .map((l) => `${l.verse ?? 1}:${l.text}${l.syllabic ? `(${l.syllabic})` : ''}`)
+        .join(' '),
+    )
+  async function field(host: HTMLElement) {
+    await vi.waitFor(() => expect(host.querySelector('.music-lyric-field')).not.toBeNull())
+    return host.querySelector<HTMLInputElement>('.music-lyric-field')!
+  }
+  const label = (verse: number, bar: number, note: number) =>
+    en.lyricField
+      .replace('{verse}', String(verse))
+      .replace('{bar}', String(bar))
+      .replace('{note}', String(note))
+
+  it('L opens the lyrics field at the selected note and every syllable is one undo step', async () => {
+    const { host, controller, key, surface } = await open()
+    surface.focus()
+    key('ArrowRight')
+    key('l')
+    let input = await field(host)
+    expect(document.activeElement).toBe(input)
+    expect(input.getAttribute('inputmode')).toBe('text')
+    expect(input.getAttribute('enterkeyhint')).toBe('next')
+    input.value = 'Hel'
+    key('-', {}, input)
+    input = await field(host)
+    expect(input.value).toBe('')
+    input.value = 'lo'
+    key(' ', {}, input)
+    input = await field(host)
+    input.value = 'world'
+    key('Enter', {}, input)
+    expect(host.querySelector('.music-lyric-field')).toBeNull()
+    expect(lyrics(controller, 1)).toEqual(['1:Hel(begin)', '1:lo(end)', '1:world', ''])
+    // the selection stays on the last note written, and each syllable undoes alone
+    expect(controller.selection?.focus).toEqual({ section: 'a', bar: 1, note: 3 })
+    key('z', { ctrlKey: true })
+    expect(lyrics(controller, 1)).toEqual(['1:Hel(begin)', '1:lo(end)', '', ''])
+    key('z', { ctrlKey: true })
+    key('z', { ctrlKey: true })
+    expect(lyrics(controller, 1)).toEqual(['', '', '', ''])
+    // the Marks tab's Lyrics button opens it too, with the current syllable selected
+    key('y', { ctrlKey: true })
+    controller.select({ section: 'a', bar: 1, note: 1 })
+    flushSync()
+    const tab = [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
+      (b) => b.textContent?.trim() === en.marks,
+    )!
+    tab.click()
+    flushSync()
+    const button = [...host.querySelectorAll<HTMLButtonElement>('.music-marks button')].find(
+      (b) => b.textContent?.trim() === en.lyrics,
+    )!
+    button.click()
+    flushSync()
+    input = await field(host)
+    expect(input.value).toBe('Hel')
+    expect(document.activeElement).toBe(input)
+  })
+
+  it('the lyrics field is named by its verse, bar and note and Escape returns focus to the score', async () => {
+    const { host, controller, key, surface } = await open()
+    surface.focus()
+    // a track without notes says so
+    controller.track = 'low'
+    controller.select(null)
+    flushSync()
+    controller.doc.sections[0]!.bars.forEach((bar) => {
+      bar.notes.low = [{ pitch: null, dur: { base: 1 } }]
+    })
+    key('l')
+    expect(host.querySelector('.music-lyric-field')).toBeNull()
+    expect(host.querySelector('.music-status')!.textContent).toContain(en.lyricsNoNotes)
+    controller.track = 'melody'
+    flushSync()
+    key('l')
+    let input = await field(host)
+    expect(input.getAttribute('aria-label')).toBe(label(1, 1, 1))
+    expect(host.querySelector('.music-status')!.textContent).toContain(label(1, 1, 1))
+    input.value = 'a'
+    key(' ', {}, input)
+    input = await field(host)
+    expect(input.getAttribute('aria-label')).toBe(label(1, 1, 2))
+    expect(controller.selection?.focus).toEqual({ section: 'a', bar: 1, note: 2 })
+    key('ArrowDown', {}, input)
+    input = await field(host)
+    expect(input.getAttribute('aria-label')).toBe(label(2, 1, 2))
+    key('Tab', {}, input)
+    input = await field(host)
+    expect(input.getAttribute('aria-label')).toBe(label(2, 2, 1))
+    key('Escape', {}, input)
+    expect(host.querySelector('.music-lyric-field')).toBeNull()
+    expect(document.activeElement).toBe(surface)
+    expect(controller.selection?.focus).toEqual({ section: 'a', bar: 2, note: 1 })
+    // the next L opens in the verse last edited
+    key('l')
+    input = await field(host)
+    expect(input.getAttribute('aria-label')).toBe(label(2, 2, 1))
+  })
+
+  it('the lyrics field acts on input events without key codes (on-screen keyboards)', async () => {
+    const { host, controller, key, surface } = await open()
+    surface.focus()
+    key('ArrowRight')
+    key('l')
+    let input = await field(host)
+    const type = (value: string) => {
+      input.value = value
+      input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+      flushSync()
+    }
+    type('Twin-')
+    input = await field(host)
+    expect(input.getAttribute('aria-label')).toBe(label(1, 1, 2))
+    expect(input.value).toBe('')
+    type('kle twin-kle')
+    input = await field(host)
+    expect(lyrics(controller, 1)).toEqual([
+      '1:Twin(begin)',
+      '1:kle(end)',
+      '1:twin(begin)',
+      '1:kle(end)',
+    ])
+    expect(input.getAttribute('aria-label')).toBe(label(1, 2, 1))
+    // the phrase was one step
+    key('Escape', {}, input)
+    key('z', { ctrlKey: true })
+    expect(lyrics(controller, 1)).toEqual(['1:Twin(begin)', '', '', ''])
+  })
+})
