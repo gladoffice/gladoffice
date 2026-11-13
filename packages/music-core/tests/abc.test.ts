@@ -53,6 +53,17 @@ const notesOf = (doc: MusicDoc) =>
   })
 
 describe('music ABC import', () => {
+  it('music ABC refuses more than 200,000 notes before notating them', () => {
+    // 200,008 notes in 1.4 MB: about 1.2 KB of memory each once notated (as MIDI's limit)
+    const tune = `X:1\nT:t\nM:4/4\nL:1/8\nK:C\n${'CDEF GABc | '.repeat(25001)}\n`
+    const started = process.cpuUsage()
+    expect(() => importAbc(tune)).toThrow(/more than 200,000 notes.*split/i)
+    const used = process.cpuUsage(started)
+    expect((used.user + used.system) / 1000).toBeLessThan(3000)
+    // one bar fewer than the bar limit still reads
+    expect(importAbc(`X:1\nK:C\n${'C | '.repeat(100)}\n`).doc.sections[0]!.bars).toHaveLength(100)
+  })
+
   it('music ABC reads header fields, keys with modes and explicit accidentals', () => {
     expect(parseAbcKey('D')!.key).toBe('D major')
     expect(parseAbcKey('Bm')!.key).toBe('B minor')
