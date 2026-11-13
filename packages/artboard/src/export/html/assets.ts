@@ -58,6 +58,9 @@ export function extractAssets(doc: ArtboardDocument): {
     if (!path) {
       const data = decodeDataUrl(url)
       if (!data) return url
+      // an SVG stays a data URL in its <img>, where it runs no script: as a file of the
+      // site, opened by its address, it would run its own script in the site's origin
+      if (data.mime.toLowerCase() === 'image/svg+xml') return url
       path = `assets/${byUrl.size + 1}.${EXT[data.mime.toLowerCase()] ?? 'bin'}`
       byUrl.set(url, path)
       files.set(path, data.bytes)
