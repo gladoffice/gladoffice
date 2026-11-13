@@ -284,9 +284,9 @@
     cursor: pointer;
   }
   .pe-library .pe-library-swatch {
-    width: 22px;
-    min-width: 22px;
-    height: 22px;
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
     padding: 0;
     border: 1px solid var(--border-strong);
     border-radius: 50%;
@@ -299,10 +299,10 @@
     gap: 6px;
   }
   .pe-library .pe-library-chip {
-    height: 24px;
+    height: 28px;
     padding: 0 10px;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px;
     font-size: 12px;
   }
   .pe-library-grid {

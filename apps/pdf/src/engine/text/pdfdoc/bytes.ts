@@ -120,7 +120,7 @@ async function throughStream(
 }
 
 /** Bytes a stream may inflate to, as form content's (security review 2026-11-13). */
-export const INFLATE_LIMIT = 64 * 1024 * 1024;
+const INFLATE_LIMIT = 64 * 1024 * 1024;
 
 /** Inflated bytes, read as they arrive; null once they pass `limit` (never held past it). */
 async function inflateCapped(

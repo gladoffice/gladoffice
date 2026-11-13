@@ -4,6 +4,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { peaks, type Track } from '@gladoffice/audio-core'
   import type { AudioController } from './controller.svelte'
+  import { clipEdges } from './view'
 
   /** One track: its controls and its waveform (docs/spec/audio.md, Editor › Tracks). */
   let { controller, track, width }: { controller: AudioController; track: Track; width: number } =
@@ -37,6 +38,11 @@
       const bottom = middle - p[2 * x]! * middle
       ctx.fillRect(x, top, 1, Math.max(1, bottom - top))
     }
+    // where clips meet (after Split, Cut or Paste): a thin line
+    ctx.fillStyle = color('--au-tick')
+    ctx.globalAlpha = 0.6
+    for (const x of clipEdges(track, scroll, zoom, width)) ctx.fillRect(x, 0, 1, height)
+    ctx.globalAlpha = 1
     const toX = (frame: number) => (frame - scroll) / zoom
     if (selection.track === track.id) {
       ctx.fillStyle = color('--au-accent')
@@ -67,17 +73,21 @@
     else anchor = frame
     dragging = true
     canvas.setPointerCapture?.(event.pointerId)
-    move(event)
+    // a click while playing plays from there
+    move(event, true)
   }
 
-  function move(event: PointerEvent) {
+  function move(event: PointerEvent, seek = false) {
     if (!dragging) return
     const frame = frameAt(event.offsetX)
-    controller.select({
-      track: track.id,
-      start: Math.min(anchor, frame),
-      end: Math.max(anchor, frame),
-    })
+    controller.select(
+      {
+        track: track.id,
+        start: Math.min(anchor, frame),
+        end: Math.max(anchor, frame),
+      },
+      seek,
+    )
   }
 
   function up() {
@@ -159,9 +169,12 @@
       </div>
     {/if}
   </div>
+  <!-- a canvas has no role of its own (HTML-AAM): its picture is named as an image -->
+  <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
   <canvas
     bind:this={canvas}
     class="au-wave"
+    role="img"
     aria-label={controller.t('waveform', { name: track.name })}
     onpointerdown={down}
     onpointermove={move}
@@ -202,7 +215,9 @@
     gap: 2px;
   }
   .au-head-row input {
-    width: 72px;
+    flex: 1;
+    width: auto;
+    min-width: 40px;
     cursor: pointer;
   }
   .au-ducking {
@@ -218,6 +233,7 @@
   }
   .au-ducking input {
     width: 56px;
+    min-height: 24px;
   }
   .au-wave {
     flex: 1;
@@ -226,5 +242,20 @@
     align-self: center;
     cursor: text;
     touch-action: none;
+  }
+  /* a phone: the header above the waveform, which takes the whole width */
+  @media (max-width: 600px) {
+    .au-track {
+      flex-direction: column;
+    }
+    .au-head {
+      width: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .au-wave {
+      flex: none;
+      width: 100%;
+    }
   }
 </style>

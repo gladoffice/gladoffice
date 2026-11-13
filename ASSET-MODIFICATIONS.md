@@ -750,3 +750,10 @@ files (the colour and grey pictures' chunks rewrapped as legacy FORM:PM44/BM44 f
 `many.djvu` (24 pages bundled from the fixtures' own pages) were added the same way on
 2026-11-13. No third-party content is in the
 files.
+
+## tiptap stylesheet
+
+`apps/docs/src/renderer/tiptap.css` is the built-in stylesheet of `@tiptap/core` 3.31.0
+(MIT, Tiptap GmbH), copied so that no editor writes it with `innerHTML` (Trusted Types,
+`docs/spec/architecture.md`). One change: the gap cursor's border is `currentColor`
+instead of `black`, as the UI rules allow no raw colours.

@@ -266,6 +266,46 @@ export function outline(mask: Uint8Array, width: number, height: number): number
 }
 
 /**
+ * The selection's outline as closed polylines, [x0, y0, x1, y1, …] each, ending where it
+ * starts: the edges of `outline` joined end to end, so a dash pattern runs along a slanted
+ * or curved edge instead of starting again at every pixel step (the marching ants)
+ */
+export function outlinePaths(mask: Uint8Array, width: number, height: number): number[][] {
+  const edges = outline(mask, width, height)
+  const count = edges.length / 4
+  const key = (x: number, y: number) => y * (width + 1) + x
+  // the edges at each corner point
+  const at = new Map<number, number[]>()
+  for (let i = 0; i < count; i++)
+    for (const end of [0, 2]) {
+      const k = key(edges[i * 4 + end]!, edges[i * 4 + end + 1]!)
+      const list = at.get(k)
+      if (list) list.push(i)
+      else at.set(k, [i])
+    }
+  const used = new Uint8Array(count)
+  const paths: number[][] = []
+  for (let first = 0; first < count; first++) {
+    if (used[first]) continue
+    used[first] = 1
+    const path = [edges[first * 4]!, edges[first * 4 + 1]!, edges[first * 4 + 2]!, edges[first * 4 + 3]!]
+    for (;;) {
+      const x = path[path.length - 2]!
+      const y = path[path.length - 1]!
+      const next = at.get(key(x, y))?.find((i) => !used[i])
+      if (next === undefined) break
+      used[next] = 1
+      const e = next * 4
+      // the edge's other end
+      const far = edges[e] === x && edges[e + 1] === y ? 2 : 0
+      path.push(edges[e + far]!, edges[e + far + 1]!)
+    }
+    paths.push(path)
+  }
+  return paths
+}
+
+/**
  * The ellipse in the box between two corners, in any order (Ellipse select): the outline as
  * a fine polygon through `lassoMask`, so its edge is antialiased the same way.
  */

@@ -13,6 +13,7 @@ import { flattenPath, mirror, moveAnchor, moveHandle, type Anchor } from './pen/
 import PenOptions from './pen/PenOptions.svelte'
 import { PenState } from './pen/state.svelte'
 import { markAnchors, near } from './select/outline'
+import { isUndoKey } from '../keys'
 
 export interface PenHandler extends ToolHandler {
   state: PenState
@@ -122,7 +123,8 @@ export const pen: ToolFactory = (ctx) => {
         handler.makeSelection(e.shiftKey ? 'add' : e.altKey ? 'subtract' : 'replace')
         return true
       }
-      if (e.key !== 'Backspace' || e.ctrlKey || e.metaKey || e.altKey || !drawing || !state.path) return false
+      const back = (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) || isUndoKey(e)
+      if (!back || !drawing || !state.path) return false
       state.path.anchors.pop()
       if (!state.path.anchors.length) {
         state.path = null

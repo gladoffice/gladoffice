@@ -9,7 +9,7 @@ import { AudioDoc, mix } from '@gladoffice/audio-core'
 import AudioEditor from './AudioEditor.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio } from './decode'
+import { decodeAudio, decodeFailure } from './decode'
 import {
   ACCEPT,
   availableFormats,
@@ -49,7 +49,7 @@ export async function mountEditor(
     try {
       decoded = await decodeAudio(original.bytes)
     } catch (error) {
-      throw new Error(text(strings, lang, 'cannotDecode', { name: original.name }), {
+      throw new Error(text(strings, lang, decodeFailure(original.bytes), { name: original.name }), {
         cause: error,
       })
     }
@@ -64,6 +64,7 @@ export async function mountEditor(
   let name = original?.name ?? 'Untitled.wav'
   let format: FormatId = formatOf(name, formats, bits) ?? 'wav'
   let converted = Boolean(original && !formatOf(name, formats, bits))
+  const openedAs = name
   if (converted) name = `${base(name)}.wav`
   // a codec this format's encoder does not write (Ogg Vorbis): Save is Save As
   const writes = WRITES[format]
@@ -72,6 +73,7 @@ export async function mountEditor(
 
   const props = $state({
     controller: undefined as unknown as AudioController,
+    title: name,
     unsaved: converted,
     canUndo: false,
     canRedo: false,
@@ -84,7 +86,9 @@ export async function mountEditor(
     () => {
       props.canUndo = doc.canUndo
       props.canRedo = doc.canRedo
-      props.unsaved = doc.dirty || converted
+      // the tab stays unsaved until a save, even when undo comes back to the saved sound
+      // (the shell keeps a tab dirty once told), so Save says the same
+      props.unsaved ||= doc.dirty || converted
       context.onDirty(props.unsaved)
     },
     (playing) => context.onPlaying?.(playing),
@@ -93,6 +97,14 @@ export async function mountEditor(
   controller.strings = strings
   controller.lang = context.lang
   props.controller = controller
+  // why the tab is named .wav and unsaved before any edit
+  if (converted)
+    controller.inform(
+      text(strings, lang, 'savedAsWav', {
+        format: /\.([^.]+)$/.exec(openedAs)?.[1]?.toUpperCase() ?? '',
+        name,
+      }),
+    )
   const app = mount(AudioEditor, { target: container, props })
   context.onTitle(name)
   if (converted) context.onDirty(true)
@@ -164,6 +176,7 @@ export async function mountEditor(
       foreign = undefined
       doc.markSaved()
       props.unsaved = false
+      props.title = name
       context.onTitle(name)
     },
     focus: () => container.querySelector<HTMLElement>('.au-editor')?.focus(),

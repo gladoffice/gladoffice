@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { select } from '../src/packs/select'
 import { blank, type Pixels } from '../src/pixels'
-import { bounds, combine } from '../src/selection'
+import { bounds, combine, outline, outlinePaths } from '../src/selection'
 import type { ToolContext, ToolHandler, ToolPointer } from '../src/tools/context'
 import { crop, type CropHandler } from '../src/tools/crop.svelte'
 import { ellipse } from '../src/tools/ellipse'
@@ -145,6 +145,28 @@ describe('selection tools', () => {
     expect(tool.commit!()).toBe(true)
     expect(m(doc, 5, 3)).toBe(0)
     expect(m(doc, 8, 5)).toBe(255)
+  })
+
+  it('Ctrl+Z while drawing an outline removes its last corner, like Backspace', () => {
+    const undo = (mod: 'ctrlKey' | 'metaKey' = 'ctrlKey') => ({ key: 'z', [mod]: true }) as unknown as KeyboardEvent
+    const doc = new PictureDoc(40, 30)
+    const lasso = polygonLasso(context(doc))
+    // nothing under way: Ctrl+Z is the editor's undo
+    expect(lasso.key!(undo())).toBe(false)
+    click(lasso, 5, 5)
+    click(lasso, 30, 5)
+    click(lasso, 30, 25)
+    expect(lasso.key!(undo())).toBe(true)
+    expect(lasso.key!(undo('metaKey'))).toBe(true)
+    // one corner is left; the next Ctrl+Z removes it and the outline with it
+    expect(lasso.key!(undo())).toBe(true)
+    expect(lasso.cancel!()).toBe(false)
+    expect(doc.selection).toBeNull()
+    const tool = magnetic(context(new PictureDoc(40, 30))) as MagneticHandler
+    expect(tool.key!(undo())).toBe(false)
+    click(tool, 5, 5)
+    expect(tool.key!(undo())).toBe(true)
+    expect(tool.cancel!()).toBe(false)
   })
 
   it('magnetic lasso follows an edge between two anchors', () => {
@@ -403,5 +425,50 @@ describe('leaving crop', () => {
     await waitFor(() => expect(pressed(root)).toBe('brush'))
     expect($('[data-pe-dialog]')).toBeNull()
     expect([doc.width, doc.height, doc.history.steps.length]).toEqual([40, 30, 0])
+  })
+})
+
+describe('handle hit areas', () => {
+  it('crop handles answer within 12 px, and within 22 px on a touch screen', () => {
+    const grabbed = (offset: number) => {
+      const tool = crop(context(new PictureDoc(100, 80, ramp(100, 80)))) as CropHandler
+      tool.activate!()
+      // a drag that starts `offset` px left of the bottom-right handle
+      drag(tool, [100 - offset, 80], [70, 60])
+      return tool.state.frame[2] !== 100 || tool.state.frame[0] !== 0
+    }
+    expect(grabbed(11)).toBe(true)
+    expect(grabbed(14)).toBe(false)
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: coarse)' }))
+    try {
+      expect(grabbed(21)).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+describe('marching ants', () => {
+  it('the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge', () => {
+    // a staircase triangle: every row one pixel longer than the one above
+    const width = 12
+    const height = 10
+    const mask = new Uint8Array(width * height)
+    for (let y = 1; y < 9; y++) mask.fill(255, y * width + 1, y * width + 1 + y)
+    // and a separate square
+    for (let y = 2; y < 4; y++) mask.fill(255, y * width + 9, y * width + 11)
+    const paths = outlinePaths(mask, width, height)
+    expect(paths).toHaveLength(2)
+    const length = (p: number[]) => {
+      let sum = 0
+      for (let i = 2; i < p.length; i += 2) sum += Math.hypot(p[i]! - p[i - 2]!, p[i + 1]! - p[i - 1]!)
+      return sum
+    }
+    const edges = outline(mask, width, height)
+    let total = 0
+    for (let i = 0; i < edges.length; i += 4) total += Math.hypot(edges[i + 2]! - edges[i]!, edges[i + 3]! - edges[i + 1]!)
+    expect(paths.reduce((sum, p) => sum + length(p), 0)).toBe(total)
+    // each closes where it starts
+    for (const p of paths) expect(p.slice(-2)).toEqual(p.slice(0, 2))
   })
 })

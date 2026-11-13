@@ -136,6 +136,23 @@ export function resizePageContent(
 }
 
 /**
+ * The document's page size, in place; with `scaleContent` every page's content is
+ * re-laid-out for it (uniform scale and edge anchoring, never stretched). Resize this
+ * design and the AI's `resizeDocument`.
+ */
+export function resizeDocument(
+  doc: ArtboardDocument,
+  width: number,
+  height: number,
+  scaleContent: boolean,
+) {
+  const from = { width: doc.width, height: doc.height }
+  doc.width = width
+  doc.height = height
+  if (scaleContent) for (const p of doc.pages) resizePageContent(p, from, { width, height })
+}
+
+/**
  * Deep copy of a page with fresh ids for the page and every element; connectors stay
  * glued to the copies of their elements.
  */
@@ -144,7 +161,7 @@ export function clonePageWithNewIds(page: Page): Page {
 }
 
 /** `clonePageWithNewIds`, filling `ids` with each old element id's new one */
-function clonePageMappingIds(page: Page, ids: Map<string, string>): Page {
+export function clonePageMappingIds(page: Page, ids: Map<string, string>): Page {
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = uid()
   const lines: LineElement[] = []

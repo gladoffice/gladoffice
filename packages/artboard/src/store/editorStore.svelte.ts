@@ -26,7 +26,7 @@ import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/la
 import { uid } from '../utils/id'
 import { clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
-import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
+import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
@@ -402,14 +402,7 @@ class EditorStore {
   }
 
   resizeDoc(width: number, height: number, scaleContent: boolean) {
-    this.#mutate((d) => {
-      const from = { width: d.width, height: d.height }
-      d.width = width
-      d.height = height
-      if (!scaleContent) return
-      // layout-aware: uniform scale + edge anchoring, never stretched
-      for (const p of d.pages) resizePageContent(p, from, { width, height })
-    })
+    this.#mutate((d) => resizeDocument(d, width, height, scaleContent))
   }
 
   markSaved() {

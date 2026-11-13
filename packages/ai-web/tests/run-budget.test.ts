@@ -107,6 +107,36 @@ describe('a long run is asked to finish and ask the user', () => {
     const edits: AgentMessage[] = [{ role: 'user', text: 'fix it' }, ...adding(1, 2), ...looks(3).flatMap((names, i) => turn(names, 10 + i))]
     expect(lastOutput(withRunBudget(edits))).toContain(RUN_BUDGET_NOTE)
   })
+  it('a deck with empty pages left is still building', () => {
+    const result = (n: number, empty: number[]) =>
+      JSON.stringify({
+        applied: true,
+        records: Array.from({ length: n }, (_, i) => ({ op: 'addElement', created: `e${i}` })),
+        ...(empty.length ? { emptyPages: empty } : {}),
+      })
+    const adding = (i: number, n: number, empty: number[]): AgentMessage[] => [
+      { role: 'assistant', text: '', toolCalls: [{ id: `a${i}`, name: 'design_apply', input: {} }] },
+      { role: 'tool', results: [{ id: `a${i}`, name: 'design_apply', output: result(n, empty) }] },
+    ]
+    const looks = (i: number, n: number) => Array.from({ length: n }, (_, j) => turn(['render'], i + j)).flat()
+    // five new pages and slide 1 (10 created), 5 looks; slide 2, 5 looks; ... each slide gets its own count
+    const deck: AgentMessage[] = [
+      { role: 'user', text: 'make a 5-slide deck' },
+      ...adding(1, 10, [2, 3, 4, 5]),
+      ...looks(10, 5),
+      ...adding(2, 6, [3, 4, 5]),
+      ...looks(20, 5),
+      ...adding(3, 6, [4, 5]),
+      ...looks(30, 5),
+    ]
+    expect(lastOutput(withRunBudget(deck))).toBe('ok')
+    // six looks without an edit while pages are empty: the build limit still holds
+    expect(lastOutput(withRunBudget([...deck, ...looks(40, 1)]))).toContain(RUN_BUDGET_NOTE)
+    // once no page is empty the count starts and is not restarted by later edits
+    const done = [...deck, ...adding(4, 12, []), ...looks(50, 5)]
+    expect(lastOutput(withRunBudget(done))).toBe('ok')
+    expect(lastOutput(withRunBudget([...done, ...adding(5, 3, []), ...looks(60, 1)]))).toContain(RUN_BUDGET_NOTE)
+  })
   it('a budget-exempt review round does not restart the count', () => {
     const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
     const over = run([['write_design'], ...fixes(6)])

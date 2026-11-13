@@ -324,9 +324,15 @@ function solve(
 
 /**
  * Fills the pixels of `picture` where `hole` is set from the rest of it, in place. Alpha
- * inside the hole becomes that of the surrounding pixels (opaque in a photo).
+ * inside the hole becomes that of the surrounding pixels (opaque in a photo). `onLevel` hears
+ * of each pyramid level as it starts, coarse to fine (1 of n … n of n).
  */
-export function inpaint(picture: Picture, hole: Uint8Array, seed = 1): void {
+export function inpaint(
+  picture: Picture,
+  hole: Uint8Array,
+  seed = 1,
+  onLevel?: (level: number, levels: number) => void,
+): void {
   const { width: w, height: h, data } = picture
   const random = rng(seed)
   const img = new Float32Array(w * h * 3)
@@ -342,6 +348,7 @@ export function inpaint(picture: Picture, hole: Uint8Array, seed = 1): void {
   let nnf: Int32Array | null = null
   for (let k = levels.length - 1; k >= 0; k--) {
     const l = levels[k]!
+    onLevel?.(levels.length - k, levels.length)
     if (k < levels.length - 1) {
       // start from the coarser fill and its matches, scaled up
       const c = levels[k + 1]!

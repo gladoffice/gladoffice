@@ -338,7 +338,7 @@ const targets: Record<string, Target> = {
       },
       'Rename…': { rename: true },
       'Open from image library': { dialog: /^Open from (image|picture) library/ },
-      'Export frames…': { download: true, name: 'Untitled-frames.zip', magic: zip, slow: true },
+      'Export layers as images…': { download: true, name: 'Untitled-frames.zip', magic: zip, slow: true },
       'Batch convert…': { dialog: /^Batch convert/ },
     },
   },
