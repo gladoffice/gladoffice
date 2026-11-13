@@ -2960,6 +2960,9 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
   in its first bar, stays on that note. Text longer than 40 characters is cut to 40 (the
   model's limit).
+  The keys that pick an input method candidate (Chinese, Japanese, Korean) only pick it:
+  while composing, and Safari's commit key after it (`isComposing` false, `keyCode` 229),
+  Enter and Space neither end the syllable nor move the field.
 - **Touch and the on-screen keyboard**: the field is a real `<input>` (`inputmode="text"`,
   `enterkeyhint="next"`, autocapitalise and autocorrect off), so a phone's keyboard opens
   for it and its Enter key leaves. On-screen keyboards often send no key codes for Space
@@ -2989,7 +2992,8 @@ holds the syllable over the next note`, `music lyrics entry: tab goes to the nex
 first sung note, shift+tab to the previous bar's`, `music lyrics entry: an empty field
 removes the syllable and an unchanged one writes nothing`, `music lyrics entry: a pasted
 phrase fills the following notes in one step`, `music lyrics entry: verses move with the
-arrow keys`; (`apps/music/tests/editor.test.ts`) `L opens the lyrics field at the
+arrow keys`, `music lyrics entry: the keys that pick an input method candidate neither end
+nor move`; (`apps/music/tests/editor.test.ts`) `L opens the lyrics field at the
 selected note and every syllable is one undo step`, `the lyrics field is named by its
 verse, bar and note and Escape returns focus to the score`, `the lyrics field acts on
 input events without key codes (on-screen keyboards)`; browser

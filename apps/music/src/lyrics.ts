@@ -121,9 +121,15 @@ interface KeyLike {
   ctrlKey?: boolean
   metaKey?: boolean
   altKey?: boolean
+  isComposing?: boolean
+  keyCode?: number
 }
-/** The end a key gives the syllable in the field, or undefined for a typed key. */
+/**
+ * The end a key gives the syllable in the field, or undefined for a typed key. A key of
+ * an input method (composing, or Safari's commit key: keyCode 229) never ends it.
+ */
 export function lyricKey(event: KeyLike): LyricEnd | undefined {
+  if (event.isComposing || event.keyCode === 229) return undefined
   if (event.ctrlKey || event.metaKey || event.altKey) return undefined
   switch (event.key) {
     case ' ':

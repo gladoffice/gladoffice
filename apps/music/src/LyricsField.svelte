@@ -75,7 +75,6 @@
   }
 
   function keydown(event: KeyboardEvent): void {
-    if (event.isComposing) return
     const end = lyricKey(event)
     if (!end) return
     event.preventDefault()

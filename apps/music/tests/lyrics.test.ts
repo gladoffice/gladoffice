@@ -202,6 +202,15 @@ describe('lyrics entry', () => {
     expect(long.next).toEqual(field(3, 1))
   })
 
+  it('music lyrics entry: the keys that pick an input method candidate neither end nor move', () => {
+    expect(lyricKey({ key: 'Enter', isComposing: true })).toBeUndefined()
+    expect(lyricKey({ key: ' ', isComposing: true })).toBeUndefined()
+    // Safari sends the commit key after compositionend: not composing, keyCode 229
+    expect(lyricKey({ key: 'Enter', isComposing: false, keyCode: 229 })).toBeUndefined()
+    expect(lyricKey({ key: ' ', isComposing: false, keyCode: 229 })).toBeUndefined()
+    expect(lyricKey({ key: 'Enter', keyCode: 13 })).toBe('leave')
+  })
+
   it('music lyrics entry: verses move with the arrow keys', () => {
     let doc = score()
     expect(lyricKey({ key: 'ArrowDown' })).toBe('verseDown')
