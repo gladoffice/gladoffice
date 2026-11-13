@@ -615,6 +615,90 @@ describe('music editor interaction fixes', () => {
     }
   })
 
+  it('the bar menu takes arrow keys, Home, End and Escape, and opens from the bar-number strip and a touch press', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const { host, surface } = await open()
+      const number = () => host.querySelectorAll<HTMLElement>('.music-bar-number')[1]!
+      const items = () => [
+        ...host.querySelectorAll<HTMLButtonElement>('.music-menu [role="menuitem"]'),
+      ]
+      const press = (key: string) => {
+        ;(document.activeElement as HTMLElement).dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+        )
+        flushSync()
+      }
+      const opened = new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 5,
+        clientY: 5,
+      })
+      number().dispatchEvent(opened)
+      flushSync()
+      expect(opened.defaultPrevented).toBe(true)
+      expect(items()).toHaveLength(5)
+      await vi.waitFor(() => expect(document.activeElement).toBe(items()[0]))
+      press('ArrowDown')
+      expect(document.activeElement).toBe(items()[1])
+      press('ArrowUp')
+      press('ArrowUp')
+      expect(document.activeElement).toBe(items().at(-1))
+      press('Home')
+      expect(document.activeElement).toBe(items()[0])
+      press('End')
+      expect(document.activeElement).toBe(items().at(-1))
+      press('Escape')
+      expect(items()).toHaveLength(0)
+      expect(document.activeElement).toBe(surface)
+      // a 500 ms touch press on the strip
+      const touch = (type: string) =>
+        number().dispatchEvent(
+          Object.assign(
+            new MouseEvent(type, { bubbles: true, button: 0, clientX: 5, clientY: 5 }),
+            {
+              pointerType: 'touch',
+              pointerId: 1,
+            },
+          ),
+        )
+      touch('pointerdown')
+      flushSync()
+      vi.advanceTimersByTime(499)
+      flushSync()
+      expect(items()).toHaveLength(0)
+      vi.advanceTimersByTime(1)
+      flushSync()
+      expect(items()).toHaveLength(5)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('Shorter notes closes on Escape and on a press outside', async () => {
+    const { host } = await open()
+    const more = host.querySelector<HTMLButtonElement>(`button[aria-label="${en.moreValues}"]`)!
+    const menu = () => host.querySelector('.music-more-menu')
+    for (const close of ['Escape', 'outside']) {
+      more.click()
+      flushSync()
+      expect(menu()).not.toBeNull()
+      if (close === 'Escape')
+        more.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      else document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+      flushSync()
+      expect(menu(), close).toBeNull()
+    }
+  })
+
+  it('the score has no tooltip and describes its keys to assistive technology', async () => {
+    const { surface } = await open()
+    expect(surface.hasAttribute('title')).toBe(false)
+    const described = document.getElementById(surface.getAttribute('aria-describedby')!)
+    expect(described?.textContent).toBe(en.keyboardShortcuts)
+  })
+
   it('the issue count is a tab stop that describes every issue, with note names', async () => {
     const doc = score()
     doc.sections[0]!.bars[0]!.notes.melody = [

@@ -2238,7 +2238,19 @@ score and score images`, checks each of the four downloads is non-empty and of i
   The toolbar's Add/Edit chord button and K open the selected bar and beat (beat 1
   for a bar selection); Escape closes the editor and returns focus to the score.
 - **Bars and sections**: add, duplicate and delete from the toolbar and the bar's context
-  menu; add, rename and delete sections; edit the form.
+  menu; add, rename and delete sections; edit the form. The bar menu opens from a
+  right-click on the staff or on the bar-number strip, and from a 500 ms touch press on
+  the strip; it focuses its first item, ↑/↓ move through the items (wrapping), Home and
+  End go to the first and last, Escape closes it and gives focus back to the score.
+  The palette's "Shorter notes" menu (•••) closes on Escape and on a press outside it.
+  Tests (`apps/music/tests/editor.test.ts`): `the bar menu takes arrow keys, Home, End
+  and Escape, and opens from the bar-number strip and a touch press`, `Shorter notes
+  closes on Escape and on a press outside`.
+- **No native tooltip on the score**: the score surface carries the keyboard summary
+  (`keyboardShortcuts`) as its accessible description (`aria-describedby`), not as a
+  `title`, so no tooltip covers the staff while notes are placed. Test
+  (`apps/music/tests/editor.test.ts`): `the score has no tooltip and describes its keys
+  to assistive technology`.
   Bar toolbar actions use the explicitly selected bars and are disabled without one;
   with a range of bars selected each acts on the whole range, as one undo step: Add bar
   adds as many empty bars after it, Duplicate copies it as a block after it

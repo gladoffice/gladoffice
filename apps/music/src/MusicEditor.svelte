@@ -900,6 +900,52 @@
       .find((s) => s.id === section)
       ?.bars[bar - 1]?.chords?.find((c) => c.beat === beat)?.symbol ?? ''
 
+  // the bar menu focuses its first item as it opens
+  $effect(() => {
+    if (!menu) return
+    editor.querySelector<HTMLElement>('.music-menu [role="menuitem"]')?.focus()
+  })
+  /** ↑/↓ (wrapping), Home and End move through the bar menu; Escape closes it. */
+  function menuKeydown(event: KeyboardEvent): void {
+    const items = [...editor.querySelectorAll<HTMLElement>('.music-menu [role="menuitem"]')]
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    const to = (
+      {
+        ArrowDown: (at + 1) % items.length,
+        ArrowUp: (at - 1 + items.length) % items.length,
+        Home: 0,
+        End: items.length - 1,
+      } as Record<string, number>
+    )[event.key]
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      menu = null
+      editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+    } else if (to !== undefined) {
+      event.preventDefault()
+      items[to]?.focus()
+    }
+  }
+  // "Shorter notes" closes on Escape and on a press outside it
+  $effect(() => {
+    if (!moreValues) return
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      moreValues = false
+    }
+    const press = (event: Event) => {
+      if (!(event.target as Element).closest('.music-more')) moreValues = false
+    }
+    window.addEventListener('keydown', key, true)
+    window.addEventListener('pointerdown', press, true)
+    return () => {
+      window.removeEventListener('keydown', key, true)
+      window.removeEventListener('pointerdown', press, true)
+    }
+  })
+
   // a press outside the context menu closes it
   $effect(() => {
     if (!menu) return
@@ -1737,7 +1783,7 @@
 
   {#if menu}
     {@const m = menu}
-    <div class="music-menu" role="menu" use:fitOverlay={m.at}>
+    <div class="music-menu" role="menu" tabindex="-1" use:fitOverlay={m.at} onkeydown={menuKeydown}>
       {#each [['addBarBefore', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar }] )], ['addBarAfter', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar + 1 }] )], ['duplicateBar', () => apply( [{ op: 'duplicate_bar', section: m.section, bar: m.bar }] )], ['deleteBar', () => apply( [{ op: 'delete_bar', section: m.section, bar: m.bar }] )], ['editChord', () => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at })]] as const as [key, run] (key)}
         <button
           type="button"

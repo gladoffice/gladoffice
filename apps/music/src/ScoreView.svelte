@@ -872,6 +872,10 @@
     handle.addEventListener('pointercancel', release)
   }
 
+  /** the bar-number strip's touch press that opens the bar menu */
+  let barPress: ReturnType<typeof setTimeout> | undefined
+  const uid = $props.id()
+
   /** Scroll the cursor's system into view while playing. */
   let shownSystem = -1
   $effect(() => {
@@ -901,7 +905,7 @@
   tabindex="0"
   role="application"
   aria-label={t('scoreLabel', { title: controller.doc.meta.title })}
-  title={t('keyboardShortcuts')}
+  aria-describedby="{uid}-keys"
   onpointerdown={(event) => {
     // the page around the systems (margins, title, the gaps between systems) is empty
     if (
@@ -913,6 +917,8 @@
       onClear()
   }}
 >
+  <!-- the key summary is the score's description, not a tooltip over the staff -->
+  <span id="{uid}-keys" hidden>{t('keyboardShortcuts')}</span>
   <div class="music-paper" bind:this={paper}>
     <h1 class="music-title">{controller.doc.meta.title}</h1>
     {#if controller.doc.meta.composer}
@@ -1037,6 +1043,19 @@
                 dragging = true
                 onBar(place, event.shiftKey)
                 host.focus()
+                // a touch press opens the bar menu (Bars and sections)
+                clearTimeout(barPress)
+                if (event.pointerType === 'touch') {
+                  const at = { x: event.clientX, y: event.clientY }
+                  barPress = setTimeout(() => onBarMenu(bar.section, bar.bar, at), 500)
+                }
+              }}
+              onpointerup={() => clearTimeout(barPress)}
+              onpointercancel={() => clearTimeout(barPress)}
+              oncontextmenu={(event) => {
+                event.preventDefault()
+                clearTimeout(barPress)
+                onBarMenu(bar.section, bar.bar, { x: event.clientX, y: event.clientY })
               }}
               onpointerenter={(event) => {
                 if (dragging && event.buttons & 1) onBar(place, true)
@@ -1162,4 +1181,9 @@
   >
 {/if}
 
-<svelte:window onpointerup={() => (dragging = false)} />
+<svelte:window
+  onpointerup={() => {
+    dragging = false
+    clearTimeout(barPress)
+  }}
+/>
