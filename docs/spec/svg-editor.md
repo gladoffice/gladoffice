@@ -396,6 +396,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   and the catalog are a lazy chunk loaded when the dock first asks; every AI control is
   hidden until a provider is configured (the shell's rule; the editor adds none of its
   own).
+  Each step's summary in the dock's change list is in the interface language from the
+  editor's dictionaries ("Edited the drawing (5 operations)", "Read the drawing"), never
+  the tool name ([ai.md](ai.md)); the prompt sends saving and exporting to the workspace
+  tools (`SAVE_THROUGH_WORKSPACE`).
 - **Outside agents** (`packages/cli`): MCP tools
   `svg_read {file, ids?, time?}`, `svg_apply {file, ops, dry_run?, out?, force?}` and
   `svg_create {out, width, height, background?, force?}` (`out`, as every create tool
@@ -411,6 +415,7 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - **Acceptance** (`apps/svg/src/agent/*.test.ts`, `packages/cli/tests/svg.test.ts`,
   `apps/web/tests`): `every svg op has a schema, a description and a guide group`,
   `svg_apply adds, styles, aligns and animates shapes in one undo step`,
+  `the change list names each step in the interface language, never by tool name`,
   `a rejected op names its index and usage and changes nothing`,
   `svg_apply rigs a two-bone leg with IK and keys it`,
   `a boolean union of two overlapping circles is one path`,

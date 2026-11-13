@@ -661,4 +661,11 @@ export default {
   'shortcuts.duplicateDrag': 'Auswahl duplizieren und die Kopien verschieben',
   'shortcuts.keys.suspendSnap': 'Strg/Cmd + Ziehen',
   'shortcuts.suspendSnap': 'Ohne Einrasten verschieben',
+
+  // English until translated
+  'agent.edited': 'Edited the drawing ({count} operations)',
+  'agent.rejected': 'Drawing edit rejected',
+  'agent.unchanged': 'Nothing in the drawing changed',
+  'agent.read': 'Read the drawing',
+  'agent.readGuide': 'Read the guide',
 } satisfies Record<EnglishKey, string>
