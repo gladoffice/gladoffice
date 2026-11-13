@@ -1,5 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The lyrics field on the score (docs/spec/music.md, Lyrics entry); the logic is lyrics.ts. -->
+<script lang="ts" module>
+  import type { LyricField as Field } from './lyrics'
+  /**
+   * The unwritten text of the open field, kept for the same place (the same field object)
+   * when a re-break of the systems mounts the field again in another system.
+   */
+  let draft: { field: Field; text: string; start: number; end: number } | null = null
+</script>
+
 <script lang="ts">
   import { untrack } from 'svelte'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
@@ -54,10 +63,14 @@
     const { at, verse } = field
     untrack(() => {
       shown = { at, verse }
-      input.value = lyricOf(controller.doc, controller.track, at, verse)?.text ?? ''
+      const kept = draft?.field === field ? draft : null
+      input.value = kept
+        ? kept.text
+        : (lyricOf(controller.doc, controller.track, at, verse)?.text ?? '')
       length = input.value.length
       input.focus({ preventScroll: true })
-      input.select()
+      if (kept) input.setSelectionRange(kept.start, kept.end)
+      else input.select()
     })
     // after the score's own scroll to the selected note, so the field ends up in view too
     const frame = requestAnimationFrame(() =>
@@ -86,6 +99,12 @@
   /** On-screen keyboards send no key codes for Space and hyphen: the text tells. */
   function typed(): void {
     length = input.value.length
+    draft = {
+      field,
+      text: input.value,
+      start: input.selectionStart ?? length,
+      end: input.selectionEnd ?? length,
+    }
     const parsed = lyricInput(input.value)
     if (!parsed) return
     if ('phrase' in parsed)

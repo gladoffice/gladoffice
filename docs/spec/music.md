@@ -2931,7 +2931,9 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   on is shown selected, and the score scrolls to keep it in view. Its accessible name says
   where it is: "Lyrics, verse 1, bar 3, note 2" (`lyricField`), so a screen reader
   announces each move; the status line shows the same place. Selecting a note with the
-  mouse or a tap while the field is open moves the field there.
+  mouse or a tap while the field is open moves the field there. When the systems break
+  again while it is open (a resize, a zoom, Fit width & height), the field follows its
+  note to its new system and keeps what was typed and the caret.
 - **Keys in the field**:
 
   | Key                | Action                                                                                                         |
@@ -3000,7 +3002,8 @@ nor move`; (`apps/music/tests/editor.test.ts`) `L opens the lyrics field at the
 selected note and every syllable is one undo step`, `the lyrics field is named by its
 verse, bar and note and Escape returns focus to the score`, `the lyrics field acts on
 input events without key codes (on-screen keyboards)`, `Enter, Escape and a press
-outside close the field when its note has become a rest`; browser
+outside close the field when its note has become a rest`, `typed letters survive a
+re-break of systems while the lyrics field is open`; browser
 (`e2e/web/music-lyrics.spec.ts`, Chromium): `music lyrics: type words under a melody
 with space, hyphen and tab, see them drawn, undo and redo`, `music lyrics: the Marks tab
 button opens the field on a phone-sized window`.

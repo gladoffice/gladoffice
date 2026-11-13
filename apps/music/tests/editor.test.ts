@@ -59,10 +59,13 @@ function score(): MusicDoc {
 }
 
 async function open(doc = score(), suppliedPlayer?: Player) {
+  const observers: ((entries: { contentRect: { width: number } }[]) => void)[] = []
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(private callback: (entries: { contentRect: { width: number } }[]) => void) {}
+      constructor(private callback: (entries: { contentRect: { width: number } }[]) => void) {
+        observers.push(callback)
+      }
       observe() {
         this.callback([{ contentRect: { width: 960 } }])
       }
@@ -128,10 +131,16 @@ async function open(doc = score(), suppliedPlayer?: Player) {
     host.querySelectorAll<HTMLButtonElement>('.music-bar-number')[index]!.click()
     flushSync()
   }
+  /** the score area takes a new width (a window resize) */
+  const resize = (width: number) => {
+    for (const callback of observers) callback([{ contentRect: { width } }])
+    flushSync()
+  }
   return {
     host,
     controller,
     play,
+    resize,
     update: component.$set.bind(component),
     surface,
     key,
@@ -1312,6 +1321,45 @@ describe('music lyrics entry', () => {
     key('l')
     input = await field(host)
     expect(input.getAttribute('aria-label')).toBe(label(2, 2, 1))
+  })
+
+  it('typed letters survive a re-break of systems while the lyrics field is open', async () => {
+    const doc = score()
+    doc.sections[0]!.bars = Array.from({ length: 16 }, (_, i) => ({
+      notes: {
+        melody: [0, 1, 2, 3].map((k) => ({ pitch: 60 + ((i + k) % 12), dur: { base: 4 } })),
+      },
+    }))
+    const { host, controller, key, surface, resize } = await open(doc)
+    const systemOf = (input: Element) => input.closest('.music-system')!.getAttribute('data-system')
+    controller.select({ section: 'a', bar: 12, note: 1 })
+    flushSync()
+    surface.focus()
+    key('l')
+    const input = await field(host)
+    const before = systemOf(input)
+    input.value = 'Hel'
+    input.setSelectionRange(3, 3)
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+    flushSync()
+    // a narrower window puts fewer bars on a line: the field's note moves to a later system
+    resize(420)
+    await vi.waitFor(() => {
+      const moved = host.querySelector('.music-lyric-field')
+      expect(moved).not.toBeNull()
+      expect(systemOf(moved!)).not.toBe(before)
+    })
+    const now = host.querySelector<HTMLInputElement>('.music-lyric-field')!
+    expect(now.value).toBe('Hel')
+    expect(document.activeElement).toBe(now)
+    // the caret stays after the typed letters, so the next letter adds to them
+    expect([now.selectionStart, now.selectionEnd]).toEqual([3, 3])
+    expect(controller.doc.sections[0]!.bars[11]!.notes.melody![0]!.lyric).toBeUndefined()
+    now.value = 'Hello'
+    key('Enter', {}, now)
+    expect(controller.doc.sections[0]!.bars[11]!.notes.melody![0]!.lyric).toEqual([
+      { text: 'Hello' },
+    ])
   })
 
   it('Enter, Escape and a press outside close the field when its note has become a rest', async () => {
