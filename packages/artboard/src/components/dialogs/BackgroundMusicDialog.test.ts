@@ -129,9 +129,10 @@ it('rendering library music shows its progress as a percentage', async () => {
   // a render that reports a quarter, then half, and finishes when the test says
   let report: (done: number) => void = () => {}
   let finish: () => void = () => {}
+  type Rendered = Awaited<ReturnType<typeof render>>
   render.mockImplementationOnce(
     (_doc: unknown, progress?: (done: number) => void) =>
-      new Promise<{ left: Float32Array; right: Float32Array; sampleRate: number }>((resolve) => {
+      new Promise<Rendered>((resolve) => {
         report = progress!
         finish = () =>
           resolve({
