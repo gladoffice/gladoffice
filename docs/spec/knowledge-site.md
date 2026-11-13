@@ -56,7 +56,8 @@ visual reference; this spec is what the built site must do.
   `src/knowledge/i18n/en.ts`) and the glyphs one list in `components/GladLine.astro`; the
   intro is the only place the suite's promises are stated. Four cards in a row on wide
   screens, two by two on tablets, stacked on phones, by CSS alone, in the theme tokens. An app
-  page has no promise badges and no privacy section of its own; a privacy fact that holds
+  page has no promise badges and no privacy section of its own, and a conversion page no
+  privacy block (owner, 2026-11-13); a privacy fact that holds
   only for one app (Code & Text's previews run no scripts and load nothing from other sites)
   is one plain item in that app's `features`.
 
@@ -306,9 +307,9 @@ take the daily palette.
   each); conversions from and to it (generated from the conversion pages); comparison table;
   questions (when there are any); related formats; end call.
 - **Conversion** (`convert-heic-to-jpg.html`, `convert-docx-to-pdf.html`): breadcrumb; hero
-  (the two format icons with the flow between them, h1, lead, button); the GladOffice intro;
-  why; numbered steps; kept and changes side by side; free sections; privacy block (shared
-  text); questions (when there are any); related conversions; links to both format pages and
+  (h1, the pair large under it, lead, button, the same source's other conversions; Conversion
+  diagrams); the GladOffice intro;
+  why; numbered steps; kept and changes side by side; free sections; questions (when there are any); related conversions; links to both format pages and
   the app page (generated);
   end call.
 - **Index pages.** `/apps`: the ten editors, then the eight viewers, each tile with its name

@@ -1020,38 +1020,6 @@ main .tbl tbody th a {
   margin: 0;
 }
 
-/* privacy: the page's one dark field (light in the dark theme) */
-.sec-privacy {
-  border-top: 0;
-  padding-top: 0;
-}
-.privacy {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: start;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: 24px;
-  padding: clamp(32px, 5vw, 64px);
-}
-.lock .gl {
-  display: block;
-  width: 64px;
-  height: 64px;
-  stroke-width: 1.4;
-}
-.privacy h2 {
-  margin-bottom: 16px;
-}
-.privacy p {
-  color: color-mix(in srgb, var(--bg) 84%, var(--ink));
-  font-size: 19px;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 40em;
-}
-
 /* questions */
 .faq details {
   border-top: 1px solid var(--line);
@@ -1393,16 +1361,6 @@ main .endcta .btn:hover {
   }
   .scroll .tbl {
     min-width: 560px;
-  }
-  .privacy {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lock .gl {
-    width: 48px;
-    height: 48px;
-  }
-  .privacy p {
-    font-size: 17px;
   }
   .faq summary {
     font-size: 17px;

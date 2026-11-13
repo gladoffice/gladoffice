@@ -84,11 +84,6 @@ export default {
   endConvert: 'Convert your file',
   endConvertText: 'It opens in your browser and the result is saved on your device.',
 
-  // the conversion page's privacy block (shared text, Page templates)
-  privacyConvert: 'Private by design',
-  privacyConvertText:
-    'Online converters upload your file to a server you know nothing about. GladOffice converts it inside your browser, on your own device; nothing is sent anywhere. There is no account, no tracking and no analytics.',
-
   // index pages and the hub
   editors: 'Editors',
   viewers: 'Viewers',
