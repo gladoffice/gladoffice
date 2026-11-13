@@ -37,7 +37,6 @@ export default {
     'Contorne o que deve sair, ou use a seleção, e arraste-a para a área de onde copiar',
   contentAwareFill: 'Preenchimento com reconhecimento de conteúdo',
   patching: 'Preenchendo…',
-  patchingStep: 'Preenchendo… {n} de {total}',
   patchFailed: 'Não foi possível preencher a área.',
   selectAll: 'Selecionar tudo',
   deselect: 'Cancelar seleção',

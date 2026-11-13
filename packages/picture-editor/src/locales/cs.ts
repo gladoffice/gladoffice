@@ -37,7 +37,6 @@ export default {
     'Obkreslete, co má zmizet, nebo použijte výběr a přetáhněte jej na oblast, ze které se má kopírovat',
   contentAwareFill: 'Výplň podle obsahu',
   patching: 'Vyplňování…',
-  patchingStep: 'Vyplňování… {n} z {total}',
   patchFailed: 'Oblast se nepodařilo vyplnit.',
   selectAll: 'Vybrat vše',
   deselect: 'Zrušit výběr',

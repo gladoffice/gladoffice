@@ -19,6 +19,8 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 10, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
+    cancellable: () => new AbortController().signal,
+    percent: (share: number) => `${Math.round(share * 100)}%`,
     select: (m, mode) => (doc.selection = combine(doc.selection, m, mode)),
     setSelection: (m) => (doc.selection = m),
     recomposite() {},

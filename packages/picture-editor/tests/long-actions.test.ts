@@ -14,14 +14,25 @@ vi.mock('@gladoffice/cutout', () => ({
     return { pixels: { width: 40, height: 30, data: new Uint8ClampedArray(40 * 30 * 4) } }
   },
 }))
-// content-aware fill: three pyramid levels, the second one held until the test lets it go
+// content-aware fill: 40 % done, then held until the test lets it go or it is cancelled;
+// only a fill that finishes writes the layer
 let release = () => {}
 vi.mock('../src/patch', () => ({
-  fillSelection: async (_p: unknown, _mask: unknown, _fill: unknown, _margin: unknown, onProgress?: (n: number, total: number) => void) => {
-    onProgress?.(1, 3)
-    onProgress?.(2, 3)
-    await new Promise<void>((resolve) => (release = resolve))
-    onProgress?.(3, 3)
+  fillSelection: async (
+    p: { data: Uint8ClampedArray },
+    _mask: unknown,
+    _fill: unknown,
+    _margin: unknown,
+    onProgress?: (share: number) => void,
+    signal?: AbortSignal,
+  ) => {
+    onProgress?.(0.4)
+    await new Promise<void>((resolve, reject) => {
+      release = resolve
+      signal?.addEventListener('abort', () => reject(signal.reason))
+    })
+    onProgress?.(1)
+    p.data[0] = 77
     return true
   },
 }))
@@ -63,16 +74,50 @@ describe('long actions', () => {
     expect(status.hidden).toBe(true)
   })
 
-  it('content-aware fill shows its step', async () => {
+  it('content-aware fill shows its share done', async () => {
     const { doc, $ } = mountEditor()
     doc.selection = boxMask(40, 30, [5, 5, 15, 15])
     await fireEvent.click($('[data-pe-select-menu]')!)
     await fireEvent.click($('[data-pe-menu-fill]')!)
-    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 2 of 3'))
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     expect($('.pe-notice')!.hidden).toBe(false)
     release()
     await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['contentAwareFill']))
     await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
+  })
+
+  it('Cancel stops a content-aware fill and leaves the layer and history unchanged', async () => {
+    const { doc, $ } = mountEditor()
+    doc.edit('brush', (p) => p.data.fill(9, 0, 4))
+    const before = new Uint8ClampedArray(doc.layer.pixels.data)
+    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    await fireEvent.click($('[data-pe-select-menu]')!)
+    await fireEvent.click($('[data-pe-menu-fill]')!)
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
+    const cancel = $('[data-pe-long-cancel]')!
+    expect(cancel.textContent?.trim()).toBe('Cancel')
+    await fireEvent.click(cancel)
+    await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
+    expect($('[data-pe-long-cancel]')).toBeNull()
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['brush'])
+    expect(doc.history.position).toBe(1)
+    expect(doc.layer.pixels.data).toEqual(before)
+    // the next Undo undoes the step before, as if no fill had run
+    await fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true, bubbles: true })
+    expect(doc.history.position).toBe(0)
+  })
+
+  it('Escape stops a content-aware fill and records no step', async () => {
+    const { doc, $ } = mountEditor()
+    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    await fireEvent.click($('[data-pe-select-menu]')!)
+    await fireEvent.click($('[data-pe-menu-fill]')!)
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
+    await fireEvent.keyDown(document.body, { key: 'Escape', bubbles: true })
+    await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
+    expect(doc.history.steps).toEqual([])
+    // the selection stays: Escape stopped the fill only
+    expect(doc.selection).not.toBeNull()
   })
 
   it('Undo does nothing while a content-aware fill runs', async () => {
@@ -81,7 +126,7 @@ describe('long actions', () => {
     doc.selection = boxMask(40, 30, [5, 5, 15, 15])
     await fireEvent.click($('[data-pe-select-menu]')!)
     await fireEvent.click($('[data-pe-menu-fill]')!)
-    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 2 of 3'))
+    await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     // neither the keys nor the Edit menu undo the step before the fill
     await fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true, bubbles: true })
     expect(doc.history.steps.map((s) => s.label)).toEqual(['brush'])

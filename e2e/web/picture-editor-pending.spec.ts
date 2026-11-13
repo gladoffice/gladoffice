@@ -268,6 +268,43 @@ test('content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and th
   await expect.poll(done).toEqual(['Open', 'Rectangle'])
 })
 
+test('image content-aware fill shows a percentage and Cancel leaves the picture and its undo history unchanged', async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== 'chromium', 'CPU throttling is a Chromium CDP call')
+  const { root, at, colour, done, choose } = await setup(page)
+  await choose('healing', 'contentAwareFill')
+  // a large outline round the rectangle, so the fill takes a while
+  const corners: [number, number][] = [
+    [-300, -200],
+    [60, -200],
+    [60, 120],
+    [-300, 120],
+    [-300, -195],
+  ]
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 })
+  try {
+    await page.mouse.move(...(await at(...corners[0]!)))
+    await page.mouse.down()
+    for (const corner of corners.slice(1)) await page.mouse.move(...(await at(...corner)), { steps: 6 })
+    await page.mouse.up()
+    const notice = root.locator('.pe-notice')
+    await expect(notice).toHaveText(/^Filling… \d+\s?%$/, { timeout: 30_000 })
+    await root.locator('[data-pe-long-cancel]').click()
+    await expect(notice).toBeHidden()
+    await expect(root.locator('[data-pe-long-cancel]')).toHaveCount(0)
+  } finally {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {})
+    await cdp.detach().catch(() => {})
+  }
+  // nothing filled, no step: the next Undo undoes the rectangle
+  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
+  await page.waitForTimeout(500)
+  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+})
+
 test('move: a drag and a run of nudges are one undo step each', async ({ page }) => {
   const { root, colour, drag, done, keys } = await setup(page)
   const { apply } = await moveTool(root)

@@ -92,6 +92,13 @@ export interface ToolContext {
   readonly version: number
   /** true while a long job runs; the canvas takes no input then */
   busy: boolean
+  /**
+   * makes the long job just started (`busy`) one that the notice's Cancel and Escape stop:
+   * the signal aborts then; it ends when `busy` turns false
+   */
+  cancellable(): AbortSignal
+  /** a share (0–1) as a percentage in the UI language's number format */
+  percent(share: number): string
   /** a new selection met with the current one: replaced, added (Shift) or taken away (Alt) */
   select(mask: Uint8Array, mode: SelectMode): void
   /** sets the selection (null: none) and redraws its marching ants */
