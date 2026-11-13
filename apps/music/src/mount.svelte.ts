@@ -26,7 +26,6 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
-import { importInWorker, importScore, sourceBase } from './import-score'
 import { createMusicAgentSurface } from './agent/surface'
 import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
@@ -54,6 +53,7 @@ const EXPORT_FORMATS: SaveFormat[] = [
 const AUDIO_EXPORTS = new Set(['mp3', 'ogg', 'm4a', 'flac'])
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc']
+const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
 /** The format as the export status names it: the menu's own name, not translated. */
 const FORMAT_NAMES: Record<string, string> = { musicxml: 'MusicXML', mid: 'MIDI', ogg: 'Ogg' }
 
@@ -98,6 +98,8 @@ export async function mountEditor(
   if (original) {
     try {
       if (/\.(musicxml|mxl|midi?|abc)$/i.test(original.name)) {
+        // the converters and File › Import's Worker load on use (quality.md, Budgets)
+        const { importScore } = await import('./import-score')
         const result = await importScore(original)
         doc = result.doc
         initialReport = result.report
@@ -332,6 +334,7 @@ export async function mountEditor(
         // the step paints before the conversion
         await nextPaint()
         abort.signal.throwIfAborted()
+        const { importInWorker } = await import('./import-score')
         const result = await importInWorker(source, abort.signal)
         abort.signal.throwIfAborted()
         props.busy = null

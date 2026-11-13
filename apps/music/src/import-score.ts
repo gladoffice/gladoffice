@@ -7,13 +7,11 @@
 import { importAbc, importMidi, importMusicXml, type ImportResult } from '@gladoffice/music-core'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 
-export const sourceBase = (name: string) => name.replace(/\.[^.]+$/, '')
-
 export async function importScore(file: {
   name: string
   bytes: Uint8Array
 }): Promise<ImportResult> {
-  const options = { title: sourceBase(file.name) }
+  const options = { title: file.name.replace(/\.[^.]+$/, '') }
   if (/\.abc$/i.test(file.name)) return importAbc(file.bytes, options)
   return /\.midi?$/i.test(file.name)
     ? importMidi(file.bytes, options)
