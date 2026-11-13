@@ -216,7 +216,10 @@ document`, `a video tab takes the video tile and colour`, `/new/video opens a ne
 A panel under the canvas (`components/video/Timeline.svelte`, loaded on use), shown in
 video documents; its height is dragged and remembered (`localStorage`), it collapses to
 its transport bar. A video opens with its whole frame visible above the timeline (the
-canvas's long-page width fit, editors.md, never applies to a video).
+canvas's long-page width fit, editors.md, never applies to a video), fitted with the
+preview stage's 24 px margin (`VIDEO_FIT_MARGIN`, other kinds keep 56 px), so the frame
+keeps its size when Play shows the preview (`store/editorStore.test.ts` `a video frame is
+fitted with the preview stage margin, so Play does not resize it`).
 
 - **Transport bar:** Play/Pause (Space when the canvas has no text caret), back to start,
   the time `0:03.2 / 0:24.0`, zoom (px per second, Ctrl+wheel), snapping on/off, the

@@ -8,7 +8,7 @@
   import { planVideo, videoAt } from '../../export/video/plan'
   import { createSoundPlayer } from '../../sound/player'
   import { documentSounds, nearSounds, stepSounds } from '../../sound/sounds'
-  import { editor } from '../../store/editorStore.svelte'
+  import { editor, VIDEO_FIT_MARGIN } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import { previewAudio } from '../../video/preview-audio'
@@ -29,7 +29,10 @@
   let box = $state({ width: 0, height: 0 })
   const scale = $derived(
     box.width && box.height
-      ? Math.min((box.width - 48) / doc.width, (box.height - 48) / doc.height)
+      ? Math.min(
+          (box.width - VIDEO_FIT_MARGIN * 2) / doc.width,
+          (box.height - VIDEO_FIT_MARGIN * 2) / doc.height,
+        )
       : 0,
   )
 
