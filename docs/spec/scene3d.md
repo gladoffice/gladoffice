@@ -256,7 +256,12 @@ doubleSided?, map? }`. It is a `MeshStandardMaterial` (glTF's metallic-roughness
 the base colour texture only.
 
 Limits: 10,000 nodes; 5,000,000 triangles in a document (the operation that would pass
-it is rejected); 100 undo steps.
+it is rejected); 100 undo steps. A model file is judged before three.js reads it
+(`loadModel`, security review 2026-11-13): a glTF with more than 10,000 nodes (200,000
+nodes drawing one mesh hung), and an OBJ or ASCII STL with more than 1,000,000 triangles
+(three's text readers hold them as plain numbers first: 3 million took over 2 GB), are
+unreadable (acceptance `a model past the node or triangle limit is refused before
+three.js reads it`).
 
 ### Saving and opening
 
