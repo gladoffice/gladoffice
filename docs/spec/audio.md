@@ -86,8 +86,9 @@ on import.
   toolbar, the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
   time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
   opens with the whole sound fitting the width; an empty document shows ten seconds.
-- **Selection**: drag on a track to select a time range; click to place the cursor;
-  Shift extends; Ctrl/⌘A selects all.
+- **Selection**: drag on a track to select a time range; click to place the cursor (while
+  playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
+  on or off while playing is heard at once.
 - **Edit**: Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the
   cursor, Join (import a file after the end), Silence (replace the selection). Paste is
   enabled as soon as something is cut or copied.
@@ -266,6 +267,8 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `the Effects menu takes the keyboard: arrows, Home, End and Escape`
 - `effect values out of range are clamped and an empty one takes its default`
 - `pressed and primary buttons keep their accent on hover`
+- `a click on the waveform while playing plays from there`
+- `Loop turned on or off while playing takes effect at once`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

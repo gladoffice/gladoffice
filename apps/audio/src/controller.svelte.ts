@@ -167,10 +167,14 @@ export class AudioController {
     }
   }
 
-  /** the selection; the playhead follows its start while stopped */
-  select(selection: Selection): void {
+  /**
+   * The selection; the playhead follows its start while stopped. With `seek` (the user
+   * placed the cursor: a click, Home, End, an arrow), playing goes on from the cursor.
+   */
+  select(selection: Selection, seek = false): void {
     this.selection = selection
     if (!this.playing) this.playhead = selection.start
+    else if (seek && selection.start === selection.end) void this.play(selection.start)
   }
 
   selectAll(): void {
@@ -178,7 +182,7 @@ export class AudioController {
   }
 
   cursorTo(frame: number): void {
-    this.select({ ...this.selection, start: frame, end: frame })
+    this.select({ ...this.selection, start: frame, end: frame }, true)
   }
 
   copy(): void {
@@ -394,9 +398,9 @@ export class AudioController {
    * From the playhead; round and round the selection with Loop. A mix that needs work
    * shows "Working…" first; a Stop meanwhile wins.
    */
-  async play(): Promise<void> {
+  async play(at?: number): Promise<void> {
     const loop = this.loop && this.hasRange ? this.range() : undefined
-    const from = this.playing ? this.player.position() : this.playhead
+    const from = at ?? (this.playing ? this.player.position() : this.playhead)
     this.player.stop()
     const request = ++this.#request
     if (!this.#ready()) {
@@ -419,6 +423,12 @@ export class AudioController {
     this.playhead = this.player.position()
     this.player.stop()
     this.#stopped()
+  }
+
+  /** Loop on or off, heard at once while playing */
+  toggleLoop(): void {
+    this.loop = !this.loop
+    if (this.playing) void this.play()
   }
 
   togglePlay(): void {

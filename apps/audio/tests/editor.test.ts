@@ -629,4 +629,35 @@ describe('audio editor usability', () => {
       /:global\(\.au-button\[aria-pressed='true'\]:hover:not\(:disabled\)\),\s*\.au-editor :global\(\.au-primary:hover:not\(:disabled\)\) \{\s*border-color: var\(--accent-dark\);\s*background: var\(--accent-dark\);/,
     )
   })
+
+  it('a click on the waveform while playing plays from there', async () => {
+    await open(wavFile())
+    button('Play').click()
+    flushSync()
+    selectFrames(RATE / 2, RATE / 2)
+    const source = sources.at(-1)!
+    expect((source.started as number[])[1]).toBeCloseTo(0.5, 6)
+    expect(button('Pause')).toBeTruthy()
+    // a track's setting goes on from where it plays, not from the cursor
+    const before = sources.length
+    button('Mute').click()
+    flushSync()
+    await vi.waitFor(() => expect(sources.length).toBe(before + 1))
+    expect(sources.length).toBe(before + 1)
+  })
+
+  it('Loop turned on or off while playing takes effect at once', async () => {
+    await open(wavFile())
+    selectFrames(RATE / 2, RATE)
+    button('Play').click()
+    flushSync()
+    expect(sources.at(-1)!.loop).toBe(false)
+    button('Loop the selection').click()
+    flushSync()
+    expect(sources.at(-1)!.loop).toBe(true)
+    button('Loop the selection').click()
+    flushSync()
+    expect(sources.at(-1)!.loop).toBe(false)
+    expect(button('Pause')).toBeTruthy()
+  })
 })

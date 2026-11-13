@@ -67,17 +67,21 @@
     else anchor = frame
     dragging = true
     canvas.setPointerCapture?.(event.pointerId)
-    move(event)
+    // a click while playing plays from there
+    move(event, true)
   }
 
-  function move(event: PointerEvent) {
+  function move(event: PointerEvent, seek = false) {
     if (!dragging) return
     const frame = frameAt(event.offsetX)
-    controller.select({
-      track: track.id,
-      start: Math.min(anchor, frame),
-      end: Math.max(anchor, frame),
-    })
+    controller.select(
+      {
+        track: track.id,
+        start: Math.min(anchor, frame),
+        end: Math.max(anchor, frame),
+      },
+      seek,
+    )
   }
 
   function up() {

@@ -350,7 +350,7 @@
       aria-label={t('loop')}
       title={t('loop')}
       aria-pressed={c.loop}
-      onclick={() => (c.loop = !c.loop)}><Icon icon={Repeat} size={16} /></button
+      onclick={() => c.toggleLoop()}><Icon icon={Repeat} size={16} /></button
     >
     <output class="au-time" aria-label={t('time')}>{clock(c.playhead)}</output>
   </div>
