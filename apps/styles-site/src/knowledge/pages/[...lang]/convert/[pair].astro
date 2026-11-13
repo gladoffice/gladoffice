@@ -163,16 +163,6 @@ const siblings = MODEL.conversionsFrom(a).filter((p) => p.id !== page.id)
 
   <Sections sections={data.sections ?? []} lang={lang} from={from} />
 
-  <section aria-labelledby="priv-h" class="sec sec-privacy">
-    <div class="privacy">
-      <span class="lock" set:html={glyphUse('lock-keyhole', 30)} />
-      <div>
-        <h2 id="priv-h">{s.privacyConvert}</h2>
-        <p>{s.privacyConvertText}</p>
-      </div>
-    </div>
-  </section>
-
   {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
   <Related heading={s.relatedConversions} cards={related} />
   <Related heading={s.seeAlso} cards={seeAlso} id="see-h" />

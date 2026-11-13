@@ -91,8 +91,9 @@ test('a conversion page shows steps, kept and changes', async ({ page }) => {
   // the other conversions from HEIC, as linked icons (Conversion diagrams)
   await expect(page.locator('.also a[href="/convert/heic-to-png"]')).toBeVisible()
   await expect(page.locator('.also a[href="/convert/heic-to-jpg"]')).toHaveCount(0)
-  // the same intro cards under every hero
+  // the same intro cards under every hero, and no privacy block of its own
   await expect(page.locator('.glad-cards li')).toHaveCount(4)
+  await expect(page.locator('.sec-privacy, .privacy')).toHaveCount(0)
 })
 
 test("the conversion map highlights a format's targets as links and clears with Escape", async ({
