@@ -2147,7 +2147,14 @@ score and score images`, checks each of the four downloads is non-empty and of i
   the source's platform handle. Generic `.xml` stays Code & Text in the shell.
 - Nonempty import or notation-export reports open a dismissible platform dialog:
   kind — part, measure: what, at most 50 entries plus the omitted count. Failures
-  explain that the user can try another file or export format.
+  explain that the user can try another file or export format: "Could not import
+  “tune.mid”: {reason}. Try another MusicXML, MIDI or ABC file." with the reason's own
+  closing full stop dropped, so the sentence never ends in "..". A `.gladmusic` file
+  whose `format` is not `gladmusic` is refused as "it is not a GladOffice music file."
+  (`notGladmusic`) rather than with the parser's field names. Tests
+  (`apps/music/tests/import-export.test.ts`): `an import failure names every import
+  format and has one full stop`; (`apps/music/tests/mount.test.ts`) `a file that is not
+  a GladOffice music file says so in plain words`.
 - Shell, Home, PWA and desktop register musicxml, mxl, mid, midi and abc as music.
   MIME mappings include notation formats (`text/vnd.abc` for ABC) and MP3/Ogg.
   MusicXML and ABC are protected from extension-only renaming by the platform's

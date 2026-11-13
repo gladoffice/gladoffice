@@ -13,6 +13,7 @@ import {
   type InterchangeNote,
   type MixNote,
   type ImportResult,
+  MusicFileError,
   parseMusicFile,
   serialize,
   type MusicDoc,
@@ -125,9 +126,12 @@ export async function mountEditor(
               ? translate(strings, 'partTooLarge', {
                   limit: (error as Error & { limit: number }).limit / 1024 / 1024,
                 })
-              : error instanceof Error
-                ? error.message
-                : String(error),
+              : // another file's JSON: plain words, not the parser's field names
+                error instanceof MusicFileError && error.path === 'format'
+                ? translate(strings, 'notGladmusic')
+                : error instanceof Error
+                  ? error.message
+                  : String(error),
         }),
         { cause: error },
       )
@@ -340,7 +344,11 @@ export async function mountEditor(
             key: 'importFailed',
             params: {
               name: source?.name ?? '',
-              reason: error instanceof Error ? error.message : String(error),
+              // the message adds its own full stop
+              reason: (error instanceof Error ? error.message : String(error)).replace(
+                /\.\s*$/,
+                '',
+              ),
             },
             error,
           }

@@ -25,7 +25,8 @@ export const en = {
   exportSvg: 'Score image (SVG)…',
   exportPng: 'Score image (PNG)…',
   exportAccompaniment: 'Include accompaniment tracks',
-  importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML or MIDI file.',
+  importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML, MIDI or ABC file.',
+  notGladmusic: 'it is not a GladOffice music file.',
   exportFailed: 'Could not export this song: {reason}. Try another export format.',
   // the status while an export runs (docs/spec/music.md, Interchange); {format} is MP3, PDF…
   exporting: 'Exporting {format}…',
@@ -568,6 +569,7 @@ type PendingKey =
   | 'tempoRange'
   | 'pasteCut'
   | 'timeSigRemoved'
+  | 'notGladmusic'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {

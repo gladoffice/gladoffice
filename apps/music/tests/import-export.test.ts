@@ -501,3 +501,17 @@ it('the music status live region is there before its first message', async () =>
   expect(live).toHaveLength(1)
   expect(live[0]!.textContent?.trim()).toBe('')
 })
+
+it('an import failure names every import format and has one full stop', async () => {
+  const app = await editor()
+  vi.mocked(app.context.platform.files.open).mockResolvedValue([file('corrupt.mid')])
+  converters.importMidi.mockImplementation(() => {
+    throw new Error('MIDI header MThd is missing; choose a Standard MIDI File.')
+  })
+  await app.click('Import…')
+  await vi.waitFor(() =>
+    expect(app.host.querySelector('.music-message')?.textContent).toContain(
+      'Could not import “corrupt.mid”: MIDI header MThd is missing; choose a Standard MIDI File. Try another MusicXML, MIDI or ABC file.',
+    ),
+  )
+})

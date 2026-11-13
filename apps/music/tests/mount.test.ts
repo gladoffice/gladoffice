@@ -261,6 +261,17 @@ describe('music editor', () => {
     ).rejects.toThrow(/could not be opened as a music score: schema: unsupported schema version 9/)
   })
 
+  it('a file that is not a GladOffice music file says so in plain words', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const opening = mountEditor(
+      host,
+      context(musicFile(new TextEncoder().encode('{"format":"other","schema":1}'))),
+    )
+    await expect(opening).rejects.toThrow(
+      '“song.gladmusic” could not be opened as a music score: it is not a GladOffice music file.',
+    )
+  })
+
   it('starts a new song from a starter that plays: chords and accompaniment, no melody', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, context())
