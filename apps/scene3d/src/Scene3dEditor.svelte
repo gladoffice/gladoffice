@@ -60,6 +60,17 @@
     }
   })
 
+  const everyNode = () => {
+    const ids: string[] = []
+    const walk = (list: typeof c.tree) => {
+      for (const node of list) {
+        ids.push(node.id)
+        walk(node.children)
+      }
+    }
+    walk(c.tree)
+    return ids
+  }
   const meshSelected = () => ['primitive', 'recipe', 'model'].includes(c.selected?.kind ?? '')
 
   /** the editor's keys (scene3d.md, Viewport); never while typing or in a menu */
@@ -83,6 +94,8 @@
       else if (key === 'z') run(() => c.undo())
       else if (key === 'y') run(() => c.redo())
       else if (key === 'd') run(() => c.duplicate())
+      // every node, not the page's text
+      else if (key === 'a') run(() => c.select(everyNode()))
       return
     }
     if (event.altKey) return
@@ -97,8 +110,12 @@
       arrowdown: [0, 1],
     }
     // arrows nudge the selection; in the outliner they move between rows
-    if (arrows[key] && c.selection.length && !target.closest('[role="tree"]'))
-      return run(() => c.nudge(...arrows[key]!))
+    // Shift: by 1 m, ten snap steps
+    if (arrows[key] && c.selection.length && !target.closest('[role="tree"]')) {
+      const [dx, dz] = arrows[key]!
+      const by = event.shiftKey ? 10 : 1
+      return run(() => c.nudge(dx * by, dz * by))
+    }
     if (key === 'delete' || key === 'backspace') {
       if (c.selection.length) run(() => c.remove())
     } else if (key === 'q') run(() => c.setTool('select'))
@@ -107,6 +124,7 @@
     else if (key === 'r') run(() => c.setTool('scale'))
     else if (key === 'f') run(() => c.frameSelection())
     else if (key === 'escape' && c.drawer) run(() => (c.drawer = null))
+    else if (key === 'escape' && c.selection.length) run(() => c.select([]))
   }
 </script>
 

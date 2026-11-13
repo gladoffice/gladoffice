@@ -244,4 +244,31 @@ describe('3D editor usability', () => {
     expect(key('Tab').defaultPrevented).toBe(true)
     expect(toggle).toHaveBeenCalledTimes(1)
   })
+
+  it('Ctrl+A selects every node, Escape clears the selection, Shift+arrow nudges 1 m', async () => {
+    await open([
+      node('a', 'primitive', { name: 'A', shape: 'box' }),
+      node('g', 'group', { name: 'G', children: [node('c', 'light', { name: 'C' })] }),
+    ])
+    const all = key('a', { mod: true })
+    expect(all.defaultPrevented).toBe(true)
+    flushSync()
+    expect(FakeView.last!.selected).toEqual(['a', 'g', 'c'])
+    // a group and its child move once
+    key('ArrowRight', { shift: true })
+    await settle()
+    expect(doc.describe()[0]!.position).toEqual([1, 0, 0])
+    expect(doc.describe()[1]!.position).toEqual([1, 0, 0])
+    expect(doc.describe()[1]!.children[0]!.position).toEqual([0, 0, 0])
+    key('ArrowUp')
+    await settle()
+    expect(doc.describe()[0]!.position).toEqual([1, 0, -0.1])
+    // Escape clears the selection when nothing else takes it
+    expect(key('Escape').defaultPrevented).toBe(true)
+    flushSync()
+    expect(FakeView.last!.selected).toEqual([])
+    expect(row('a').getAttribute('aria-selected')).toBe('false')
+    // with nothing selected Escape is not taken
+    expect(key('Escape').defaultPrevented).toBe(false)
+  })
 })

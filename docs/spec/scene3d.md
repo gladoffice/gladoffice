@@ -608,7 +608,9 @@ two panels become drawers opened from the toolbar.
 - **Viewport:** click selects, Shift+click adds to the selection, a click on nothing
   clears it; the gizmo follows the tool; orbit, pan and zoom as in the viewer; Delete
   removes; `Ctrl/⌘+D` duplicates; `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z` and `Ctrl/⌘+Y` undo and
-  redo; arrow keys nudge the selection by the snap step on the ground plane. When the
+  redo; arrow keys nudge the selection by the snap step on the ground plane, Shift+arrow
+  by 1 m; `Ctrl/⌘+A` selects every node (not the page's text); Escape closes a drawer,
+  or else clears the selection. When the
   focused element goes away (a deleted row, timeline key or menu entry) the editor takes
   the focus back, so these keys keep working. A model file
   dropped on the viewport is added to the scene. A gizmo drag is one undo step.
@@ -653,6 +655,7 @@ Acceptance (`apps/scene3d/tests/`):
 - `a typed number keeps its full precision within the limits`
 - `Ctrl+Z works after deleting the focused row`
 - `Tab enters edit mode only on a selected mesh node and otherwise moves the focus`
+- `Ctrl+A selects every node, Escape clears the selection, Shift+arrow nudges 1 m`
 - `adding an object frames it as Frame selection does, and undo leaves the view`
 - `the outliner lists the scene and renames, hides, reorders and reparents through operations`
 - `the properties panel edits transform, sizes and material as operations`
@@ -1577,10 +1580,10 @@ stop applying). Our own half-edge mesh, `packages/scene3d-core/src/mesh/` (subpa
   | Key                    | Edit mode                                                   | Object mode       |
   | ---------------------- | ----------------------------------------------------------- | ----------------- |
   | `Tab`                  | leave (enter, from object mode)                             | enter edit mode (one mesh node selected; else the next control) |
-  | Escape                 | cancel the panel, close the Delete menu, or leave           | close a drawer    |
+  | Escape                 | cancel the panel, close the Delete menu, or leave           | close a drawer, else clear the selection |
   | Enter                  | apply the panel                                             |                   |
   | `1`, `2`, `3`          | vertex, edge, face mode                                     |                   |
-  | `Ctrl/⌘+A`             | select all, or none when all is selected                    |                   |
+  | `Ctrl/⌘+A`             | select all, or none when all is selected                    | select every node |
   | `L`                    | select linked                                               |                   |
   | `T`                    | the Rotate tool (the gizmo on the selection)                |                   |
   | `E`                    | Extrude                                                     | Rotate            |
