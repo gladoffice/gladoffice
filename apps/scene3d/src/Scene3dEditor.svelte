@@ -124,6 +124,7 @@
     else if (key === 'r') run(() => c.setTool('scale'))
     else if (key === 'f') run(() => c.frameSelection())
     else if (key === 'escape' && c.drawer) run(() => (c.drawer = null))
+    else if (key === 'escape' && c.lookingThrough) run(() => c.lookThrough(null))
     else if (key === 'escape' && c.selection.length) run(() => c.select([]))
   }
 </script>

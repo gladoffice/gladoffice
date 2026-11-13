@@ -55,6 +55,10 @@ async function settle() {
 
 const editor = () => host.querySelector<HTMLElement>('.s3-editor')!
 const row = (id: string) => host.querySelector<HTMLElement>(`[role="treeitem"][data-id="${id}"]`)!
+const button = (name: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+    (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
+  )
 const menuItem = (name: string) =>
   [...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
     (b) => b.textContent?.trim() === name,
@@ -270,5 +274,26 @@ describe('3D editor usability', () => {
     expect(row('a').getAttribute('aria-selected')).toBe('false')
     // with nothing selected Escape is not taken
     expect(key('Escape').defaultPrevented).toBe(false)
+  })
+
+  it('Escape leaves the camera view before it clears the selection', async () => {
+    await open([
+      node('cam', 'camera', {
+        name: 'Cam',
+        camera: { camera: 'perspective', fov: 50, near: 0.1, far: 100 },
+      }),
+    ])
+    row('cam').click()
+    flushSync()
+    button('Look through')!.click()
+    flushSync()
+    expect(button('Look through')!.getAttribute('aria-pressed')).toBe('true')
+    expect(key('Escape').defaultPrevented).toBe(true)
+    flushSync()
+    expect(button('Look through')!.getAttribute('aria-pressed')).toBe('false')
+    expect(FakeView.last!.selected).toEqual(['cam'])
+    key('Escape')
+    flushSync()
+    expect(FakeView.last!.selected).toEqual([])
   })
 })
