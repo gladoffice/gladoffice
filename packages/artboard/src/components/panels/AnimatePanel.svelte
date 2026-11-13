@@ -5,6 +5,7 @@
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { autoAnimate, modeForKind } from '../../animation/auto'
   import { resolveKind } from '../../export/html/kind'
+  import { isVideo } from '../../video/model'
   import {
     CATEGORY_TRIGGERS,
     cameraRow,
@@ -695,24 +696,27 @@
         <!-- PowerPoint's transition sound: also without a transition -->
         <SoundPicker value={page.transitionSound} onChange={setTransitionSound} />
       {/if}
-      <!-- Advance Slide: on a click, and after a time (seconds) when one is set -->
-      <label class="flex items-center justify-between gap-2" data-advance-after>
-        <span class="text-ink-600">{t('Advance after (seconds)')}</span>
-        <input
-          type="number"
-          min="0"
-          step="0.5"
-          class="h-7 w-20 rounded-md border border-ink-200 bg-surface px-1.5 text-right tabular-nums"
-          value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
-          onchange={(e) => {
-            const v = e.currentTarget.value.trim()
-            editPage((p) => {
-              if (v === '' || !Number.isFinite(Number(v))) delete p.advanceAfter
-              else p.advanceAfter = Math.max(0, Math.round(Number(v) * 1000))
-            })
-          }}
-        />
-      </label>
+      <!-- Advance Slide: on a click, and after a time (seconds) when one is set; a video's
+           scene length is the timeline's (docs/spec/video.md, 1) -->
+      {#if !isVideo(editor.doc)}
+        <label class="flex items-center justify-between gap-2" data-advance-after>
+          <span class="text-ink-600">{t('Advance after (seconds)')}</span>
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            class="h-7 w-20 rounded-md border border-ink-200 bg-surface px-1.5 text-right tabular-nums"
+            value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
+            onchange={(e) => {
+              const v = e.currentTarget.value.trim()
+              editPage((p) => {
+                if (v === '' || !Number.isFinite(Number(v))) delete p.advanceAfter
+                else p.advanceAfter = Math.max(0, Math.round(Number(v) * 1000))
+              })
+            }}
+          />
+        </label>
+      {/if}
       <button
         type="button"
         data-transition-all

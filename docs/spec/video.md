@@ -178,6 +178,12 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   (`action_movie`), description "Animated videos with a timeline and sound"
   (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
   holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
+- **Slide-show controls are left out** in a video document: the Animate panel's "Advance
+  after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
+  "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in
+  a show" (a clip plays by itself while it shows, section 11)
+  (`components/video/wording.test.ts` `a video leaves out Advance after, Slide number,
+  Header & Footer and the show autoplay`).
 - **Kind colour** (owner decision, 2026-11-12, Beta palette; recorded in shell.md, Kind
   colours): indigo, the saturated sibling of the viewers' soft indigo video tile
   (`#BCBDF3`). Base `#4F52E5`, light accent `#4347D9` (white text 6.68:1; as text on
