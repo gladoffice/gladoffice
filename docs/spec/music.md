@@ -2901,15 +2901,18 @@ chords): every syllable is one `set_lyric` op through `controller.apply`, so it 
 undo step in the history the agent shares, it is saved, exported and drawn by the score
 exactly as the lyrics the AI writes or MusicXML brings. The pure logic (where the field
 goes next, which `syllabic` a syllable gets, the op) is in `apps/music/src/lyrics.ts`;
-the field is part of the score view.
+the field (`LyricsField.svelte`) is part of the score view, placed at the lyric line
+the drawn staff reports (`DrawnStaff.lyrics`).
 
 - **Starting**: with a note selected, **L** (no modifier) or **Lyrics** in the Marks tab
   (a button, under the marks "At the position") opens the lyrics field at that note, in
   verse 1 (or the verse last edited in this session). With a rest, a grace note or the
   continuation of a tie selected, or nothing selected, it opens at the next note that can
   take a syllable (a sung note: not a rest, not a grace note, not tied from the note
-  before) in the edited voice, from the selection or from the start of the track. A track
-  without such a note says so in the status bar ("No notes to put words under").
+  before) in the edited voice, from the selection (a selected bar: its first event) or
+  from the start of the track, and at the track's last sung note when none follows. A
+  track without such a note says so in the status bar ("No notes to put words under.",
+  `lyricsNoNotes`).
 - **The field** is a single-line text input on the score, centred under the note at its
   verse's lyric line (the line `drawLyrics` uses, so the typed word sits where it will be
   drawn), in the score's serif at the lyric size, scaled with the zoom. It shows the
@@ -2931,25 +2934,32 @@ the field is part of the score view.
   | Enter, Escape      | write the syllable and leave; the note stays selected and the score has focus again                            |
 
   "Write the syllable" means one `set_lyric {section, bar, note, track, voice, verse,
-  text, syllabic, extend}` when the text changed, and nothing when it did not. An empty
+  text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `extend`),
+  and nothing when it did not. An empty
   field removes the note's syllable of that verse (`text: null`). `syllabic` follows from
   how the user ends the syllable and from the syllable before it in the verse: a hyphen
   makes it `begin`, or `middle` when the previous sung note's syllable of the verse is
   `begin` or `middle`; Space, Tab, Enter or Escape make it `end` after a `begin` or
   `middle`, otherwise a whole word (no `syllabic`). A syllable written over one with a
-  hyphen keeps its hyphen when it is left with ↓ / ↑, Tab, Enter or Escape. Space,
+  hyphen keeps its hyphen (and a held one its `extend`) when it is left with ↓ / ↑, Tab,
+  Shift+Tab, Shift+Space, Enter or Escape. Space,
   hyphen or underscore at the very start of an empty field only moves on (a hyphen or
   underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, an
-  underscore sets its `extend`). Moving on past the last sung note of the track stays on
-  that note. Text longer than 40 characters is cut to 40 (the model's limit).
+  underscore sets its `extend`; "previous" is the nearest earlier sung note with a
+  syllable in the verse). Moving on past the last sung note of the track, or Shift+Tab
+  in its first bar, stays on that note. Text longer than 40 characters is cut to 40 (the
+  model's limit).
 - **Touch and the on-screen keyboard**: the field is a real `<input>` (`inputmode="text"`,
   `enterkeyhint="next"`, autocapitalise and autocorrect off), so a phone's keyboard opens
   for it and its Enter key leaves. On-screen keyboards often send no key codes for Space
   and hyphen (`key` "Unidentified"), so the field also acts on its `input` events: a
   space, hyphen or underscore typed or pasted into it ends the syllable as the key would,
   and a pasted phrase ("Twin-kle twin-kle") is written over the following notes as
-  `set_lyrics` does, in one undo step. Tapping a note while the field is open moves the
-  field there; tapping outside the score leaves.
+  `set_lyrics` does, in one undo step (its first syllable ends or continues an open word
+  before it; syllables past the track's last sung note are left out). Tapping a note
+  while the field is open moves the field there (writing what was typed); tapping a rest
+  or an empty part of the score, or pressing anywhere outside the score, writes the
+  syllable and leaves.
 - **Undo**: each written syllable is one undo step. Ctrl/⌘+Z inside the field undoes the
   field's own typing, as in every text field; once the field is closed it undoes the
   syllables, last first.
