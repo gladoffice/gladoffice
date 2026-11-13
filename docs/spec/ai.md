@@ -1231,7 +1231,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     `setup [--remove]` ([agent-connector.md](agent-connector.md#setup)).
     HTTP without `--token` refuses requests whose `Origin` is not a loopback host
     (`refuses a browser page from another origin, so a website cannot fill the disk`,
-    `still serves the MCP SDK client without a token`).
+    `still serves the MCP SDK client without a token`), and listens on loopback only:
+    `--host` with another address (`0.0.0.0`, a LAN address) needs `--token`
+    (`refuses to listen beyond loopback without a token`; security review 2026-11-13).
 - **Added:**
   - `design read|apply|check|create` for `.glad`. 47 ops in 8 groups (`guide design`
     lists them), among them `addElement`, `updateElement`, `removeElement`, `setText`,
