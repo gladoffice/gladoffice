@@ -731,9 +731,10 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
       cannot use them whatever its policy. On the web a timestamp server must be https and
       send CORS headers, and the user adds its host under "Other hosts"; an http address is
       refused before any request with "The timestamp server must use HTTPS". The desktop app
-      sends the request itself (no CORS, no page policy), still https only (`pki.ts`, and
-      the app's own request check): an https server without CORS works there, an
-      http-only one works nowhere today.
+      sends the request itself (no CORS, no page policy): any https server works there, and
+      over http exactly the well-known ones, DigiCert, GlobalSign (`/tsa/r45standard`),
+      Sectigo and FreeTSA (`/tsr`), never http in general (owner decision, 2026-11-13;
+      [desktop-network.md](desktop-network.md#requests-sent-by-the-app)).
     - Acceptance: `apps/web/tests/connect-meta.test.ts` (`narrows connect-src to our sites,
 the providers, local http and the added hosts`, `every source
 the meta allows is allowed by _headers`, `inserts nothing in the desktop app or on the
