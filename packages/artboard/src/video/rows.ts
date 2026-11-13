@@ -128,6 +128,18 @@ export function sceneRows(page: Page, scene = sceneLength(page)): ElementRow[] {
     .reverse()
 }
 
+/**
+ * Where a segment is drawn on its row's bar, ms on the scene's clock: within the bar (a loop
+ * runs to the scene's end and an effect may outlast its element, but neither shows there).
+ */
+export function segmentSpan(
+  s: Pick<EffectSegment, 'start' | 'end'>,
+  row: Pick<ElementRow, 'start' | 'end'>,
+): { from: number; to: number } {
+  const from = Math.min(Math.max(s.start, row.start), row.end)
+  return { from, to: Math.max(from, Math.min(s.end, row.end)) }
+}
+
 /** an audio lane and its clips in order of start */
 export interface AudioLane {
   track: AudioClip['track']
