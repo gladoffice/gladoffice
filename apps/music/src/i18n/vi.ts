@@ -554,5 +554,11 @@ export default {
   chordHasPitch: 'Hợp âm đã có nốt đó.',
   loopBand: 'Lặp: ô nhịp {from} đến {to}',
   copyErrorDetails: 'Báo lỗi trên GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Thu phóng',
+  zoomOut: 'Thu nhỏ',
+  zoomIn: 'Phóng to',
+  zoomLevel: 'Mức thu phóng',
+  fitWidthHeight: 'Vừa chiều rộng và chiều cao',
   partTooLarge: 'một phần của tệp vượt quá {limit} MB',
 } satisfies MusicStrings

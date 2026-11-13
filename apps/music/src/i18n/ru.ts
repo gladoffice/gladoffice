@@ -563,5 +563,11 @@ export default {
   chordHasPitch: 'В аккорде уже есть эта нота.',
   loopBand: 'Цикл: такты с {from} по {to}',
   copyErrorDetails: 'Сообщить в GitHub',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Масштаб',
+  zoomOut: 'Уменьшить',
+  zoomIn: 'Увеличить',
+  zoomLevel: 'Уровень масштаба',
+  fitWidthHeight: 'Вписать по ширине и высоте',
   partTooLarge: 'одна из его частей больше {limit} МБ',
 } satisfies MusicStrings

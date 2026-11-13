@@ -554,5 +554,11 @@ export default {
   chordHasPitch: '화음에 이미 해당 음표가 있습니다.',
   loopBand: '반복: {from}~{to}마디',
   copyErrorDetails: 'GitHub에 문제 보고',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: '확대/축소',
+  zoomOut: '축소',
+  zoomIn: '확대',
+  zoomLevel: '확대/축소 수준',
+  fitWidthHeight: '너비와 높이에 맞추기',
   partTooLarge: '파일의 일부가 {limit}MB를 초과합니다',
 } satisfies MusicStrings

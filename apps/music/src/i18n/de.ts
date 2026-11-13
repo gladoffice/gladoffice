@@ -568,5 +568,11 @@ export default {
   chordHasPitch: 'Der Akkord enthält diesen Ton bereits.',
   loopBand: 'Schleife: Takte {from} bis {to}',
   copyErrorDetails: 'Auf GitHub melden',
+  // the status bar's zoom group (docs/spec/music.md, Zoom and system spacing)
+  zoomSlider: 'Zoom',
+  zoomOut: 'Verkleinern',
+  zoomIn: 'Vergrößern',
+  zoomLevel: 'Zoomstufe',
+  fitWidthHeight: 'An Breite und Höhe anpassen',
   partTooLarge: 'ein Teil ist größer als {limit} MB',
 } satisfies MusicStrings

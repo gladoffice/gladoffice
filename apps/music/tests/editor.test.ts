@@ -386,6 +386,78 @@ describe('music editor interaction fixes', () => {
     }
   })
 
+  it('music status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height', async () => {
+    const { host, key } = await open()
+    // the zoom group loads after the editor's first open
+    await vi.waitFor(() =>
+      expect(host.querySelector('.music-status [data-zoom-group]')).not.toBeNull(),
+    )
+    const group = host.querySelector<HTMLElement>('.music-status [data-zoom-group]')!
+    const controls = [...group.querySelectorAll<HTMLElement>('button, [role="slider"]')]
+    expect(controls.map((c) => c.getAttribute('aria-label'))).toEqual([
+      'Zoom out',
+      'Zoom',
+      'Zoom in',
+      'Zoom level',
+      'Fit width & height',
+    ])
+    const percent = () => group.querySelector('[data-zoom-percent]')!.textContent!.trim()
+    const fit = controls[4]!
+    const paper = () => host.querySelector<HTMLElement>('.music-paper')!.style.zoom
+    // a score opens fitted; a melody fits at 100 %
+    expect(percent()).toBe('100%')
+    expect(fit.getAttribute('aria-pressed')).toBe('true')
+    expect(fit.title).toBe('Fit width & height (Ctrl+0)')
+    controls[2]!.click()
+    flushSync()
+    expect(percent()).toBe('110%')
+    expect(paper()).toBe('1.1')
+    expect(fit.getAttribute('aria-pressed')).toBe('false')
+    controls[0]!.click()
+    controls[0]!.click()
+    flushSync()
+    expect(percent()).toBe('90%')
+    fit.click()
+    flushSync()
+    expect(percent()).toBe('100%')
+    expect(fit.getAttribute('aria-pressed')).toBe('true')
+    // the keys, wherever focus is in the editor, and never the browser's own zoom
+    const zoomIn = key('=', { code: 'Equal', ctrlKey: true })
+    expect(zoomIn.defaultPrevented).toBe(true)
+    expect(percent()).toBe('110%')
+    key('1', { code: 'Digit1', ctrlKey: true, altKey: true }, controls[2]! as HTMLElement)
+    expect(percent()).toBe('100%')
+    key('-', { code: 'Minus', ctrlKey: true })
+    expect(percent()).toBe('90%')
+    key('0', { code: 'Digit0', ctrlKey: true })
+    expect(percent()).toBe('100%')
+    expect(fit.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('on a coarse pointer the chord symbols stay below the taller bar-number strip', async () => {
+    const chordTops = (host: HTMLElement) =>
+      [...host.querySelectorAll<HTMLElement>('.music-chord')].map((c) => parseFloat(c.style.top))
+    const chorded = () => {
+      const doc = score()
+      for (const bar of doc.sections[0]!.bars) bar.chords = [{ beat: 1, symbol: 'C' }]
+      return doc
+    }
+    const fine = await open(chorded())
+    await vi.waitFor(() => expect(fine.host.querySelector('.music-chord')).not.toBeNull())
+    expect(Math.min(...chordTops(fine.host))).toBeLessThan(66)
+    for (const component of mounted.splice(0)) component.$destroy()
+    document.body.replaceChildren()
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(pointer: coarse)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    const touch = await open(chorded())
+    await vi.waitFor(() => expect(touch.host.querySelector('.music-chord')).not.toBeNull())
+    // the strip runs from 22 px to 66 px on touch (music.css)
+    expect(Math.min(...chordTops(touch.host))).toBeGreaterThanOrEqual(66)
+  })
+
   it('toolbar buttons keep an icon and a name when narrow screens hide their labels', async () => {
     const { host } = await open()
     const buttons = [...host.querySelectorAll<HTMLButtonElement>('.music-toolbar button')]

@@ -2083,8 +2083,8 @@ section names and chord symbols. `apps/music/src/score-export.ts`, loaded only o
 exports, draws the systems off screen with the editor's layout, so system breaks follow
 the bars' natural widths as on screen.
 
-- **Print spacing** (owner, 2026-10-25), for the PDF and images only; the editor keeps
-  its roomy staves. Each system is drawn once with the editor's spacing, every mark is
+- **Print spacing** (owner, 2026-10-25), for the PDF and images only; the editor spaces
+  its staves from their content without measuring (Zoom and system spacing). Each system is drawn once with the editor's spacing, every mark is
   measured and given to its nearest staff, and the system is drawn again with each
   staff only as far from the next as their marks need (14 px clear, at least 36 px from
   bottom line to top line, room for the staff names), then trimmed to its marks. The
@@ -2547,9 +2547,11 @@ one left).
   | T                                | tie to the next note (a rest there takes the pitch; a different pitch is refused); again unties                                                                                          |
   | Ctrl/⌘+3, R                      | triplet from the selected event, as in MuseScore; inside a triplet, back to plain notes. Browsers may keep Ctrl+3 for their tabs, so R does the same                                     |
   | V                                | switch the voice (1 / 2)                                                                                                                                                                 |
+  | L                                | write lyrics from the selected note (Lyrics entry)                                                                                                                                       |
   | K                                | add or edit the chord symbol at the selected beat (MuseScore: Ctrl/⌘+K, which browsers keep; C, the app's old key, is now a note name)                                                   |
   | S, <, >                          | slur, crescendo, diminuendo (Editing marks)                                                                                                                                              |
   | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y | undo, redo                                                                                                                                                                               |
+  | Ctrl/⌘+=, Ctrl/⌘+−, Ctrl/⌘+0     | zoom in, zoom out, fit width & height; Ctrl/⌘+Alt+1 100 % (Zoom and system spacing)                                                                                                      |
   | Space                            | play / stop                                                                                                                                                                              |
   | Escape                           | clear the note and bar selection                                                                                                                                                         |
   | Ctrl/⌘+A                         | select every bar (never the page's text)                                                                                                                                                 |
@@ -2901,6 +2903,157 @@ crescendo spans the selection`, `music marks: expression words and rehearsal mar
 the first selected note`; `music marks tab edits the selection through undoable ops`
 (`apps/music/tests/editing.test.ts`); browser: `music marks: slur, trill and pizz. are
 saved and undone` (`e2e/web/music-marks.spec.ts`).
+
+### Lyrics entry
+
+Owner decision, 2026-11-13 (Alpha; report M-B2, M-N1): the user writes lyrics by hand,
+note by note, as in MuseScore. Lyrics already live in the model (Lyrics and blended
+chords): every syllable is one `set_lyric` op through `controller.apply`, so it is one
+undo step in the history the agent shares, it is saved, exported and drawn by the score
+exactly as the lyrics the AI writes or MusicXML brings. The pure logic (where the field
+goes next, which `syllabic` a syllable gets, the op) is in `apps/music/src/lyrics.ts`;
+the field is part of the score view.
+
+- **Starting**: with a note selected, **L** (no modifier) or **Lyrics** in the Marks tab
+  (a button, under the marks "At the position") opens the lyrics field at that note, in
+  verse 1 (or the verse last edited in this session). With a rest, a grace note or the
+  continuation of a tie selected, or nothing selected, it opens at the next note that can
+  take a syllable (a sung note: not a rest, not a grace note, not tied from the note
+  before) in the edited voice, from the selection or from the start of the track. A track
+  without such a note says so in the status bar ("No notes to put words under").
+- **The field** is a single-line text input on the score, centred under the note at its
+  verse's lyric line (the line `drawLyrics` uses, so the typed word sits where it will be
+  drawn), in the score's serif at the lyric size, scaled with the zoom. It shows the
+  note's current syllable of that verse, selected, so typing replaces it. The note it is
+  on is shown selected, and the score scrolls to keep it in view. Its accessible name says
+  where it is: "Lyrics, verse 1, bar 3, note 2" (`lyricField`), so a screen reader
+  announces each move; the status line shows the same place. Selecting a note with the
+  mouse or a tap while the field is open moves the field there.
+- **Keys in the field**:
+
+  | Key                | Action                                                                                                         |
+  | ------------------ | -------------------------------------------------------------------------------------------------------------- |
+  | Space              | write the syllable as the end of its word and go to the next sung note                                         |
+  | - (hyphen)         | write the syllable as a part of a word (a dashed link to the next syllable) and go to the next sung note       |
+  | _ (underscore)     | write the syllable holding over the next note (`extend`, a melisma line) and go to the note after that         |
+  | Tab / Shift+Tab    | write the syllable and go to the first sung note of the next / previous bar                                    |
+  | Shift+Space        | write the syllable and go back to the previous sung note                                                       |
+  | ↓ / ↑              | write the syllable and go to the next / previous verse of the same note (verses 1–8)                           |
+  | Enter, Escape      | write the syllable and leave; the note stays selected and the score has focus again                            |
+
+  "Write the syllable" means one `set_lyric {section, bar, note, track, voice, verse,
+  text, syllabic, extend}` when the text changed, and nothing when it did not. An empty
+  field removes the note's syllable of that verse (`text: null`). `syllabic` follows from
+  how the user ends the syllable and from the syllable before it in the verse: a hyphen
+  makes it `begin`, or `middle` when the previous sung note's syllable of the verse is
+  `begin` or `middle`; Space, Tab, Enter or Escape make it `end` after a `begin` or
+  `middle`, otherwise a whole word (no `syllabic`). A syllable written over one with a
+  hyphen keeps its hyphen when it is left with ↓ / ↑, Tab, Enter or Escape. Space,
+  hyphen or underscore at the very start of an empty field only moves on (a hyphen or
+  underscore marks the previous syllable: a hyphen makes it `begin`/`middle`, an
+  underscore sets its `extend`). Moving on past the last sung note of the track stays on
+  that note. Text longer than 40 characters is cut to 40 (the model's limit).
+- **Touch and the on-screen keyboard**: the field is a real `<input>` (`inputmode="text"`,
+  `enterkeyhint="next"`, autocapitalise and autocorrect off), so a phone's keyboard opens
+  for it and its Enter key leaves. On-screen keyboards often send no key codes for Space
+  and hyphen (`key` "Unidentified"), so the field also acts on its `input` events: a
+  space, hyphen or underscore typed or pasted into it ends the syllable as the key would,
+  and a pasted phrase ("Twin-kle twin-kle") is written over the following notes as
+  `set_lyrics` does, in one undo step. Tapping a note while the field is open moves the
+  field there; tapping outside the score leaves.
+- **Undo**: each written syllable is one undo step. Ctrl/⌘+Z inside the field undoes the
+  field's own typing, as in every text field; once the field is closed it undoes the
+  syllables, last first.
+- **Verses**: up to 8, as in the model; ↓ from a verse with no syllables after it on the
+  score opens the next verse anyway, and an empty new verse is not stored until a
+  syllable is written.
+- **Not in scope**: lyrics on rests or grace notes (the model refuses them), lyrics of
+  the auto tracks, and editing several syllables at once (a selection of many notes
+  starts at its first).
+
+Tests (`apps/music/tests/lyrics.test.ts`): `music lyrics entry: space ends a word and
+moves to the next sung note, skipping rests, grace notes and tied notes`, `music lyrics
+entry: hyphens make begin, middle and end syllables`, `music lyrics entry: underscore
+holds the syllable over the next note`, `music lyrics entry: tab goes to the next bar's
+first sung note, shift+tab to the previous bar's`, `music lyrics entry: an empty field
+removes the syllable and an unchanged one writes nothing`, `music lyrics entry: a pasted
+phrase fills the following notes in one step`, `music lyrics entry: verses move with the
+arrow keys`; (`apps/music/tests/editor.test.ts`) `L opens the lyrics field at the
+selected note and every syllable is one undo step`, `the lyrics field is named by its
+verse, bar and note and Escape returns focus to the score`, `the lyrics field acts on
+input events without key codes (on-screen keyboards)`; browser
+(`e2e/web/music-lyrics.spec.ts`, Chromium): `music lyrics: type words under a melody
+with space, hyphen and tab, see them drawn, undo and redo`, `music lyrics: the Marks tab
+button opens the field on a phone-sized window`.
+
+### Zoom and system spacing
+
+Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
+
+- **Spacing from the content**: the editor no longer puts every staff 152 px from the
+  next with 144 px above the first and 152 px below the last. The layout gives each
+  staff of a system the room its own content needs, from the data, before drawing (the
+  pure `staffSpacing` in `apps/music/src/layout.ts`, so it costs no second drawing):
+  - above a staff: its highest note, stem and the marks above it (articulations,
+    ornaments, words, tempo, 8va, voltas and rehearsal marks), plus the chord symbols and
+    a section's name over the first staff and the staff's name in a multi-staff system;
+  - below it: its lowest note and stem, its dynamics and hairpins, its pedal marks, and
+    one line per lyric verse (the lyric lines of Lyrics on the score);
+  - at least the room to write two ledger lines above and below the staff (where the
+    ghost note can go), and 14 px clear between one staff's lowest mark and the next
+    one's highest, as print spacing keeps.
+  A staff of notes inside the staff with no marks then takes about a third less height
+  than before, and a staff with high notes, several verses or many marks takes more, so
+  staves never overlap. The system's height follows (`SystemSpec.staffTops` and
+  `height`, which print spacing already uses). Print spacing (Score PDF and image) keeps
+  its measured second drawing; the editor's estimate is its first drawing.
+- **Zoom**: the score zooms from 50 % to 200 %. Zooming scales the drawn music (CSS
+  `zoom` on the page, so the notation, its overlays and the lyrics field scale together
+  and pointer positions are divided by the zoom) and lays the systems out again for the
+  page's width divided by the zoom, so at any zoom the systems fill the width and never
+  run past it: zooming in puts fewer bars on a line, zooming out more. The zoom is view
+  state: not saved in the file and not an undo step.
+- **Controls**: the status bar ends with the shared zoom group
+  (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in Docs, Sheets, PDF and the artboard
+  editors): Zoom out, the slider (50 % at the left end, 100 % at the centre tick, 200 %
+  at the right), Zoom in, the editable percentage (clamped to 50–200 %) and **Fit width &
+  height**, the one fit: since the systems always fill the width, there is no Fit width
+  button. Zoom out and Zoom in step ten points. Below 640 px the slider is hidden, as in
+  the other editors.
+- **Fit width & height** zooms so the score's tallest system fits the visible height of
+  the score area (never above 100 % and never below 50 %). It shows pressed while it
+  holds, and it holds while the window resizes and the score changes (an added track
+  shrinks the zoom); any other zoom releases it. A score opens fitted, so a melody opens
+  at 100 % as before and a twelve-track score opens small enough to show a whole system
+  where it can.
+- **Keys** (wherever focus is in the editor, except in a text field, which keeps them):
+  Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− zooms out, Ctrl/⌘+0 fits width & height, and
+  Ctrl/⌘+Alt+1 zooms to 100 % (by key code `Digit1`), as in the artboard and PDF editors.
+  They match the key codes too (`Equal`, `Minus`, `NumpadAdd`, `NumpadSubtract`,
+  `Digit0`, `Numpad0`), so they work on any layout, and they keep the browser from
+  zooming the whole page. Plain +, = and − stay the sharpen and flatten keys.
+- **Wheel and pinch**: Ctrl/⌘+wheel over the score zooms in steps (a mouse notch is one
+  step) and a trackpad pinch (Chromium's ctrl+wheel with small fractional deltas) zooms
+  smoothly, with the shared `createZoomWheelClassifier`. On touch, two fingers pinching on
+  the score zoom it (the browser's own page zoom is not used: `touch-action: pan-x pan-y`
+  on the score), around the point between the fingers. A one-finger drag still scrolls,
+  writes or drags notes as before.
+- **Keeping the place**: a zoom keeps the selected note in view, or else the point under
+  the pointer or between the fingers, or else the top of the view.
+
+Tests (`apps/music/tests/layout.test.ts`): `music spacing: a staff is as far from the
+next as its notes, lyrics and marks need`, `music spacing: high notes, verses and dynamics
+push the next staff down so nothing overlaps`, `music spacing: a twelve-staff system of
+plain notes is at least a third shorter than with fixed spacing`; (`apps/music/tests/zoom.test.ts`)
+`music zoom steps ten points within 50–200 %`, `music zoom lays systems out for the width
+divided by the zoom`, `music fit width & height fits the tallest system, at most 100 %`,
+`music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code, not in a text
+field, plain +/− still sharpen and flatten`; (`apps/music/tests/editor.test.ts`) `music
+status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height`;
+browser (`e2e/web/music-zoom.spec.ts`, Chromium): `music zoom: the status bar and
+Ctrl+wheel zoom the score, clicks still write at the right pitch`, `music zoom: a
+twelve-track score opens fitted with a whole system in view`, `music zoom: two-finger
+pinch zooms the score on touch`.
 
 ### Agent surface
 
