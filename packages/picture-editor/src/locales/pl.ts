@@ -138,8 +138,6 @@ export default {
   swapSides: 'Zamień szerokość i wysokość',
   straighten: 'Wyprostuj',
   height: 'Wysokość',
-  applyCropQuestion: 'Zastosować przycięcie?',
-  dontCrop: 'Nie przycinaj',
   // paint
   bucket: 'Wiadro z farbą',
   gradient: 'Gradient',

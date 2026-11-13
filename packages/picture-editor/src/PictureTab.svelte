@@ -18,6 +18,7 @@
     onSave,
     onSaveAs,
     onChange,
+    onHistory,
     openPicture,
     fileItems = [],
     editor = $bindable(),
@@ -31,6 +32,8 @@
     onSave: () => void
     onSaveAs: () => void
     onChange: () => void
+    /** whether Undo and Redo can run (they follow a pending operation) */
+    onHistory: (can: { undo: boolean; redo: boolean }) => void
     openPicture: () => Promise<Pixels | null>
     /** the File menu's own rows (Open from picture library) */
     fileItems?: FileMenuItem[]
@@ -61,7 +64,7 @@
 {/snippet}
 
 <div class="pe-tab">
-  <PictureEditor bind:this={editor} {doc} lang={() => lang} {head} {onChange} {openPicture} />
+  <PictureEditor bind:this={editor} {doc} lang={() => lang} {head} {onChange} {onHistory} {openPicture} />
 </div>
 
 <style>

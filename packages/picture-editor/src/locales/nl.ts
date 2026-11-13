@@ -138,8 +138,6 @@ export default {
   swapSides: 'Breedte en hoogte wisselen',
   straighten: 'Rechtzetten',
   height: 'Hoogte',
-  applyCropQuestion: 'Bijsnijden toepassen?',
-  dontCrop: 'Niet bijsnijden',
   // paint
   bucket: 'Verfemmer',
   gradient: 'Verloop',

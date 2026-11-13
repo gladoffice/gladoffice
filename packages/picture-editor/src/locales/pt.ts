@@ -139,8 +139,6 @@ export default {
   swapSides: 'Trocar largura e altura',
   straighten: 'Endireitar',
   height: 'Altura',
-  applyCropQuestion: 'Aplicar o corte?',
-  dontCrop: 'Não cortar',
   // paint
   bucket: 'Balde de tinta',
   gradient: 'Gradiente',

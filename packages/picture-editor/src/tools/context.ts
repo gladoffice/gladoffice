@@ -6,6 +6,7 @@ import type { Component } from 'svelte'
 import type { TextBox } from '../text/commit'
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
+import type { Pending } from '../pending'
 import type { Pixels } from '../pixels'
 import type { SelectMode } from '../selection'
 import type { Box } from '../transform'
@@ -108,8 +109,11 @@ export interface ToolContext {
   rgb(which: keyof Colors): [number, number, number]
   /** opens a dialog beside the canvas (one at a time); it gets `ctx`, `close` and `props` */
   dialog<P extends Record<string, unknown>>(component: Component<DialogProps & P, DialogExports>, props: P): void
+  /** the editor's undo and redo: inside a pending operation they step through its adjustments */
   undo(): void
   redo(): void
+  /** true while an operation is pending (docs/spec/picture-editor.md, Pending operations); the editor always gives it */
+  readonly pending?: boolean
   /** the interface language (an `@gladoffice/i18n` code); the editor always gives it */
   readonly lang?: string
   /** chooses a tool, as its rail button does (Insert from picture library chooses Move); the editor always gives it */
@@ -139,12 +143,15 @@ export interface ToolHandler {
   key?(e: KeyboardEvent): boolean
   /** Escape: drops what the tool has under way; true when there was something */
   cancel?(): boolean
+  /**
+   * the operation the tool has pending, whose adjustments Ctrl/⌘+Z steps back through before
+   * the history (src/pending.ts); null when there is none
+   */
+  pending?(): Pending | null
   /** Enter (and Apply, Save or a tool switch): finishes what the tool has under way; true when there was something */
   commit?(): boolean
   /** the tool was chosen */
   activate?(): void
-  /** before any tool switch (awaited): false keeps this tool; true means the tool applied or dropped its state (no `commit` follows) */
-  canLeave?(): boolean | Promise<boolean>
   /** another tool was chosen (after `commit`) */
   deactivate?(): void
   /** draws over the canvas after the picture, in viewport pixels (the device pixel ratio is applied) */

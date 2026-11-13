@@ -135,8 +135,6 @@ export default {
   swapSides: '互换宽度和高度',
   straighten: '拉直',
   height: '高度',
-  applyCropQuestion: '应用裁剪吗？',
-  dontCrop: '不裁剪',
   // paint
   bucket: '油漆桶',
   gradient: '渐变',

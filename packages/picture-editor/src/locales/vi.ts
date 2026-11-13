@@ -135,8 +135,6 @@ export default {
   swapSides: 'Hoán đổi chiều rộng và chiều cao',
   straighten: 'Làm thẳng',
   height: 'Chiều cao',
-  applyCropQuestion: 'Áp dụng phép cắt?',
-  dontCrop: 'Không cắt',
   // paint
   bucket: 'Thùng sơn',
   gradient: 'Chuyển màu',

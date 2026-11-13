@@ -46,6 +46,12 @@ export class PictureDoc {
   private savedAt = 0
   private stepCount = 0
   onChange: () => void = () => {}
+  /**
+   * Applies what the editor has pending (a free transform, a crop) before another step
+   * starts, so that step never lands under it (docs/spec/picture-editor.md, Pending
+   * operations). The editor sets it; it must not start a step that calls it again.
+   */
+  settle: () => void = () => {}
 
   /** the layer model, once `src/layers/` is loaded (see FullModel) */
   full: FullModel | null = null
@@ -124,6 +130,7 @@ export class PictureDoc {
    */
   async group(label: Key, change: () => void | Promise<void>, prefix?: string): Promise<Step | null> {
     if (this.grouped) throw new Error('one group at a time')
+    this.settle()
     const steps: Step[] = (this.grouped = [])
     const before = { selection: this.selection, active: this.active, target: this.target }
     try {
@@ -155,6 +162,7 @@ export class PictureDoc {
 
   /** starts a pixel edit named `label` on a layer (the active one by default) */
   begin(label: Key, layer: Layer = this.layer): TileEdit {
+    this.settle()
     return new TileEdit(() => layer.pixels, label, this.changed)
   }
   /** the edit as one undo step, named as `begin` named it */
@@ -200,6 +208,7 @@ export class PictureDoc {
 
   /** a structural change as one step: `apply` does it, `revert` undoes it */
   private structural(label: Key, apply: () => void, revert: () => void, bytes = 0): void {
+    this.settle()
     apply()
     this.record({
       label,
@@ -324,6 +333,7 @@ export class PictureDoc {
     label: Key,
     selection?: Uint8Array | null,
   ): void {
+    this.settle()
     // every buffer of the picture's size: the pixel layers and the masks
     const layers = this.layers.flatMap((l) => [...(l.kind ? [] : [l]), ...(l.mask ? [l.mask] : [])])
     let next: Pixels[]

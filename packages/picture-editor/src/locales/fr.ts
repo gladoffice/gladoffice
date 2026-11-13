@@ -137,8 +137,6 @@ export default {
   swapSides: 'Permuter largeur et hauteur',
   straighten: 'Redresser',
   height: 'Hauteur',
-  applyCropQuestion: 'Appliquer le recadrage ?',
-  dontCrop: 'Ne pas recadrer',
   // paint
   bucket: 'Pot de peinture',
   gradient: 'Dégradé',

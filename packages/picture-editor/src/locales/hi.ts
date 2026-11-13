@@ -137,8 +137,6 @@ export default {
   swapSides: 'चौड़ाई और ऊँचाई बदलें',
   straighten: 'सीधा करें',
   height: 'ऊँचाई',
-  applyCropQuestion: 'क्रॉप लागू करें?',
-  dontCrop: 'क्रॉप न करें',
   // paint
   bucket: 'पेंट बकेट',
   gradient: 'ग्रेडिएंट',

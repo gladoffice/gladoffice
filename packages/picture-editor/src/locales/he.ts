@@ -135,8 +135,6 @@ export default {
   swapSides: 'החלפת רוחב וגובה',
   straighten: 'יישור',
   height: 'גובה',
-  applyCropQuestion: 'להחיל את החיתוך?',
-  dontCrop: 'אל תחתוך',
   // paint
   bucket: 'דלי צבע',
   gradient: 'מעבר צבעים',

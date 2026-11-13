@@ -6,6 +6,7 @@
 // redrawn where the field changed, once a frame. OK applies as one undo step, Cancel leaves
 // the layer as it was.
 import type { TileEdit } from '../history'
+import { Adjustments, type Pending } from '../pending'
 import { sample, type Pixels } from '../pixels'
 import type { ToolContext, ToolHandler, ToolPointer } from '../tools/context'
 import type { Box } from '../transform'
@@ -40,6 +41,11 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
   let pointer: [number, number] | null = null
   let timer: ReturnType<typeof setInterval> | undefined
   let touched = false
+  /** the field after each stroke, the last 20 (Ctrl/⌘+Z steps back through them) */
+  let steps: Adjustments<{ dx: Float32Array; dy: Float32Array }> | null = null
+  /** the stroke under way dabbed */
+  let dabbed = false
+  const field = () => ({ dx: new Float32Array(session!.dx), dy: new Float32Array(session!.dy) })
 
   /** the displacement at picture point (x, y), bilinear between the nodes */
   function displacement(x: number, y: number, out: [number, number]) {
@@ -130,6 +136,7 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
         }
       }
     touched = true
+    dabbed = true
     const e = r + 2 * CELL
     schedule([Math.floor(cx - e), Math.floor(cy - e), Math.ceil(cx + e), Math.ceil(cy + e)])
   }
@@ -191,9 +198,34 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
         dy: new Float32Array(fw * fh),
       }
       touched = false
+      steps = new Adjustments(field(), 20)
+    },
+    pending(): Pending | null {
+      const s = session
+      const list = steps
+      if (!s || !list) return null
+      const show = () => {
+        stop()
+        s.dx.set(list.current.dx)
+        s.dy.set(list.current.dy)
+        touched = true
+        schedule([0, 0, s.base.width, s.base.height])
+      }
+      return {
+        undo() {
+          if (list.undo()) return show()
+          handler.cancel!()
+          ctx.exitMode?.()
+        },
+        redo() {
+          if (list.redo()) show()
+        },
+        canRedo: list.canRedo,
+      }
     },
     down(p) {
       if (!session) return
+      dabbed = false
       last = [p.x, p.y]
       pointer = [p.x, p.y]
       if (state.tool === 'push') return
@@ -208,10 +240,12 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
     },
     up() {
       stop()
+      if (session && dabbed) steps?.push(field())
+      dabbed = false
     },
     commit() {
       if (!session) return false
-      if (touched) {
+      if (touched && (session.dx.some(Boolean) || session.dy.some(Boolean))) {
         render([0, 0, session.base.width, session.base.height])
         doc.commit(session.edit)
       }

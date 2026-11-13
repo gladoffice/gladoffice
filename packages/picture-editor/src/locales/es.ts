@@ -137,8 +137,6 @@ export default {
   swapSides: 'Intercambiar ancho y alto',
   straighten: 'Enderezar',
   height: 'Alto',
-  applyCropQuestion: '¿Aplicar el recorte?',
-  dontCrop: 'No recortar',
   // paint
   bucket: 'Bote de pintura',
   gradient: 'Degradado',
