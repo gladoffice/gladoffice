@@ -800,4 +800,18 @@ describe('audio editor usability', () => {
     expect(narrow).toMatch(/flex-direction: column/)
     expect(editor.slice(editor.indexOf('@media (max-width: 600px)'))).toMatch(/\.au-corner/)
   })
+
+  it('Save stays enabled after undoing every edit until the file is saved, as the tab says', async () => {
+    await open(wavFile())
+    const save = () => host.querySelector<HTMLButtonElement>('.gladoffice-quick-access button')!
+    expect(save().disabled).toBe(true)
+    doubleByPaste()
+    expect(save().disabled).toBe(false)
+    press('z', { ctrlKey: true })
+    expect(save().disabled).toBe(false)
+    const file = await handle!.save()
+    handle!.saved!(file)
+    flushSync()
+    expect(save().disabled).toBe(true)
+  })
 })

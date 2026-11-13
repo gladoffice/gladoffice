@@ -84,7 +84,9 @@ export async function mountEditor(
     () => {
       props.canUndo = doc.canUndo
       props.canRedo = doc.canRedo
-      props.unsaved = doc.dirty || converted
+      // the tab stays unsaved until a save, even when undo comes back to the saved sound
+      // (the shell keeps a tab dirty once told), so Save says the same
+      props.unsaved ||= doc.dirty || converted
       context.onDirty(props.unsaved)
     },
     (playing) => context.onPlaying?.(playing),

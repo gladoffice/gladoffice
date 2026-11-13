@@ -82,7 +82,9 @@ on import.
 
 ## Editor
 
-- The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo), then a
+- The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo; Save is
+  enabled while the tab says it has unsaved changes, so from the first edit until a save,
+  also after undoing back to the saved sound), then a
   toolbar, the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
   time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
   opens with the whole sound fitting the width; an empty document shows ten seconds; Zoom
@@ -289,6 +291,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `after undo the cursor stays within the sound`
 - `controls are at least 28 px, 44 px on touch, and a phone gives the waveform the width`
 - `the first recording takes the empty track as Recording 1; Stop ends it; the time runs`
+- `Save stays enabled after undoing every edit until the file is saved, as the tab says`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.
