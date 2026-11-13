@@ -113,9 +113,6 @@
       "src": [
         "apps/code/src/languages.ts byExtension, syntaxNames"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

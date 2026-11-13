@@ -167,9 +167,6 @@
       "src": [
         "packages/viewer-email/src/msg.ts an attached message becomes an eml"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

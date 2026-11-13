@@ -223,12 +223,6 @@
       "src": [
         "packages/viewer-calendar/src/table.ts writeCsv"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

@@ -158,9 +158,6 @@
         "docs/spec/editors.md › Embeds",
         "AGENTS.md › No third-party requests at runtime"
       ]
-    },
-    {
-      "shared": "account"
     }
   ],
   "related": [

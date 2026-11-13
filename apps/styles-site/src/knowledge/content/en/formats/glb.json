@@ -187,12 +187,6 @@
         "packages/viewer-model/src/load.ts loadGltf GLTFLoader",
         "node_modules/three/examples/jsm/exporters/GLTFExporter.js processImage"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

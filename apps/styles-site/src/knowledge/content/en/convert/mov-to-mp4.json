@@ -149,12 +149,6 @@
         "packages/viewer-video/src/viewer.svelte.ts loaded",
         "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat getSupportedCodecs hevc"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

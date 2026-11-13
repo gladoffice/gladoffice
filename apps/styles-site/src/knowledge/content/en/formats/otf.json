@@ -141,9 +141,6 @@
         "packages/viewer-font/src/sfnt.ts axesOf",
         "packages/viewer-font/src/FontView.svelte vf-axis"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -250,12 +250,6 @@
         "apps/web/src/file-kind.ts editorChoices video",
         "apps/audio/src/formats.ts FORMATS mp3"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

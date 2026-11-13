@@ -172,9 +172,6 @@
         "apps/web/src/file-kind.ts editors code, music",
         "apps/code/src/preview.ts previewKindFor svg"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

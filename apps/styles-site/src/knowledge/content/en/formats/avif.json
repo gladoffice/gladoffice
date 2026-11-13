@@ -176,9 +176,6 @@
         "packages/picture-editor/src/formats/formats.worker.ts",
         "docs/spec/picture-editor.md › Formats"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

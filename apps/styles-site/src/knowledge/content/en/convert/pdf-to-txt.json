@@ -131,12 +131,6 @@
         "apps/pdf/src/locales/en.json ribbon.convert.toWord",
         "packages/pdf2docx/src/index.ts"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

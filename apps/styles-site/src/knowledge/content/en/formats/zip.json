@@ -217,9 +217,6 @@
       "src": [
         "general: lossless compression in the ZIP format, PKWARE APPNOTE.TXT"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

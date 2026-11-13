@@ -138,12 +138,6 @@
         "apps/pdf/src/locales/en.json ribbon.home.combine",
         "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS word"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

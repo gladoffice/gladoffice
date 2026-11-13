@@ -239,12 +239,6 @@
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/shell.md › Shared editor File menu (viewer)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

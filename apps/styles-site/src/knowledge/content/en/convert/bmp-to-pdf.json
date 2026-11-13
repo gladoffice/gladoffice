@@ -114,12 +114,6 @@
       "src": [
         "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

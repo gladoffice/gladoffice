@@ -166,9 +166,6 @@
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuPrint",
         "docs/spec/editors.md › Spreadsheet › File › Print"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

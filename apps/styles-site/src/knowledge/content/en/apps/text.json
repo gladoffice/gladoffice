@@ -272,12 +272,6 @@
         "apps/web/src/file-kind.ts editors code",
         "apps/web/src/file-kind.ts kindForFile"
       ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

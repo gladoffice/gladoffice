@@ -147,9 +147,6 @@
       "src": [
         "packages/viewer-archive/src/extract.ts zipOf"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

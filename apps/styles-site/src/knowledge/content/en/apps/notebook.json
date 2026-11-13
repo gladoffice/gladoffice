@@ -231,12 +231,6 @@
         "packages/viewer-notebook/src/highlight.ts parserFor",
         "packages/viewer-notebook/src/nbformat.ts parseNotebook"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

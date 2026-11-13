@@ -137,9 +137,6 @@
         "packages/viewer-archive/src/extract.ts zipOf, extractable",
         "packages/viewer-archive/src/locales/en.ts method, tooLarge"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

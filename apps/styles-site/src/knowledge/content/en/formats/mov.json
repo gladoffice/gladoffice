@@ -155,12 +155,6 @@
         "packages/viewer-video/src/locales/en.ts markStart, markEnd",
         "apps/web/src/i18n/en.ts saveFormat_video_gif"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

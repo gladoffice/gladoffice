@@ -126,12 +126,6 @@
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_jpeg"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

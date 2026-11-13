@@ -133,12 +133,6 @@
       "src": [
         "packages/viewer-video/src/formats.ts videoFormats gif always"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "account"
     }
   ],
   "related": [

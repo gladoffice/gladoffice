@@ -131,12 +131,6 @@
         "apps/pdf/src/app/convert/convertActions.ts toOffice",
         "apps/pdf/src/locales/en.json ribbon.hints.extract"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

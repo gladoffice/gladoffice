@@ -212,9 +212,6 @@
         "apps/web/src/file-kind.ts editorChoices html",
         "general: DOS 8.3 file names"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

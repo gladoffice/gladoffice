@@ -139,9 +139,6 @@
         "apps/code/src/save-formats.ts targets toml",
         "apps/code/src/convert/data.ts (checked)"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

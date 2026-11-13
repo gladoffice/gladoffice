@@ -151,12 +151,6 @@
       "src": [
         "packages/viewer-email/src/text-pdf.ts drawText"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

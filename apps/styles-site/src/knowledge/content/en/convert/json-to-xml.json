@@ -154,9 +154,6 @@
       "src": [
         "apps/code/src/convert/xml.ts valueToXml"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

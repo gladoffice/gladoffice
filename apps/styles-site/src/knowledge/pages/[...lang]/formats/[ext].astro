@@ -81,7 +81,7 @@ const rowLabel = (label: string) => {
       lang,
       format: { name: data.name, extension: ext, ...(mediaType ? { mediaType } : {}) },
     }),
-    faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) }))),
+    ...(faq.length ? [faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) })))] : []),
   ]}
   bodyClass="t-format"
   bodyStyle={formatTheme(ext)}
@@ -205,7 +205,7 @@ const rowLabel = (label: string) => {
     )
   }
 
-  <Faq heading={s.questions} items={faq} />
+  {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
   <Related heading={s.relatedFormats} cards={related} />
   {
     button && (

@@ -165,9 +165,6 @@
         "general: RFC 6350 section 3",
         "packages/viewer-calendar/src/vcard.ts parseVcf"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

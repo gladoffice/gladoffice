@@ -143,9 +143,6 @@
         "apps/audio/src/formats.ts availableFormats, opusConfig",
         "packages/audio-core/src/encoders/opus.ts supportsOpus"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

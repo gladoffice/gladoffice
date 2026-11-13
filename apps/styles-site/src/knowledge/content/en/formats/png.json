@@ -200,9 +200,6 @@
         "packages/picture-editor/src/codec.ts decode",
         "packages/picture-editor/src/formats/gif.ts encodeGif"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

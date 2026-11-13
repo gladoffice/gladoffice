@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { makeContent } from '../src/knowledge/lib/content'
 import { CONTENT } from '../src/knowledge/lib/content-files'
-import { formatIssue, validatePage } from '../src/knowledge/lib/schema'
+import { questionIssues } from '../src/knowledge/lib/questions'
+import { formatIssue, validatePage, type Faq } from '../src/knowledge/lib/schema'
 
 /** every object in a file, with its JSON path */
 function* objects(value: unknown, path = ''): Generator<[Record<string, unknown>, string]> {
@@ -26,11 +27,15 @@ describe('knowledge content', () => {
       for (const [o, path] of objects(page.en)) {
         // a fact: a text, an answer, a value or a section's paragraphs
         const states = ['text', 'a', 'value', 'paragraphs', 'cells', 'rows'].some((k) => k in o)
-        if (!states || 'shared' in o) continue
+        if (!states) continue
         // a comparison's rows share its sources
         if ('cells' in o) continue
         const src = o.src
-        if (!Array.isArray(src) || !src.length || src.some((s) => typeof s !== 'string' || !s.trim()))
+        if (
+          !Array.isArray(src) ||
+          !src.length ||
+          src.some((s) => typeof s !== 'string' || !s.trim())
+        )
           missing.push(`${page.id}: ${path || '(page)'}`)
       }
     expect(missing).toEqual([])
@@ -39,16 +44,113 @@ describe('knowledge content', () => {
   it('the validator names the file, the field and the reason', () => {
     const issues = validatePage(
       'convert',
-      { title: 'x', faq: [{ shared: 'nope' }], extra: 1 },
+      { title: 'x', faq: [{ shared: 'offline' }], extra: 1 },
       { file: 'content/en/convert/a-to-b.json', english: true },
     )
     const text = issues.map(formatIssue)
     expect(text).toContain('content/en/convert/a-to-b.json: title: must end with " | GladOffice"')
     expect(text).toContain('content/en/convert/a-to-b.json: extra: is not a field of this shape')
+    // there are no shared answers (Questions)
     expect(text).toContain(
-      'content/en/convert/a-to-b.json: faq[0].shared: must be one of offline, free, uploaded, account',
+      'content/en/convert/a-to-b.json: faq[0].shared: is not a field of this shape',
     )
     expect(text.some((t) => t.includes('steps: is missing'))).toBe(true)
+  })
+
+  /** the question findings of the site with one page's questions replaced */
+  const withFaq = (id: string, faq: Faq[] | undefined) => {
+    const pages = CONTENT.pages.map((p) => (p.id === id ? { ...p, en: { ...p.en, faq } } : p))
+    return questionIssues(pages)
+      .filter((i) => i.file === `content/en/${id}.json`)
+      .map((i) => `${i.field}: ${i.reason}`)
+  }
+  const q = (question: string, a = 'An answer about this page alone.'): Faq => ({
+    q: question,
+    a,
+    src: ['x'],
+  })
+  const own = (n: number) => Array.from({ length: n }, (_, i) => q(`Own question ${i}?`))
+  const reasons = (kind: string) =>
+    CONTENT.issues.filter((i) => i.field.startsWith('faq') && i.reason.includes(kind))
+
+  it('a page has two to four questions or none', () => {
+    expect(withFaq('apps/text', undefined)).toEqual([])
+    expect(withFaq('apps/text', own(2))).toEqual([])
+    expect(withFaq('apps/text', own(4))).toEqual([])
+    expect(withFaq('apps/text', own(1))[0]).toContain('has 1 questions')
+    expect(withFaq('formats/epub', own(5))[0]).toContain('has 5 questions')
+    // an empty list is refused by the schema: leave faq out
+    const empty = validatePage(
+      'apps',
+      { ...CONTENT.byId.get('apps/text')!.en, faq: [] },
+      { file: 'f', english: true },
+    )
+    expect(empty.map((i) => i.reason)).toContain('needs at least 1 item')
+    expect(CONTENT.issues.filter((i) => i.reason.includes('two to four'))).toEqual([])
+  })
+
+  it('no question asks about a promise of the whole suite', () => {
+    for (const ask of [
+      'Does it work offline?',
+      'Are my files uploaded anywhere?',
+      'Do I need an account?',
+      'Is it really free?',
+      'Is GladOffice open source?',
+      'Is my document private?',
+    ])
+      expect(withFaq('formats/epub', [q(ask), ...own(1)]).join(), ask).toContain(
+        'promise of the whole suite',
+      )
+    expect(withFaq('apps/doc', [q('Can I see tracked changes from Word?'), ...own(1)])).toEqual([])
+    expect(reasons('promise of the whole suite')).toEqual([])
+  })
+
+  it('no question duplicates a conversion page', () => {
+    // the owner's examples (2026-11-13)
+    expect(
+      withFaq('apps/text', [
+        q('How do I turn a Markdown file into a Word document?'),
+        ...own(1),
+      ]).join(),
+    ).toMatch(/asks for convert\/(?:md-to-docx|docx-to-md)/)
+    expect(
+      withFaq('apps/text', [q('Can I make a PDF from Markdown or HTML?'), ...own(1)]).join(),
+    ).toContain('asks for convert/')
+    // a format page's own format counts as named
+    expect(withFaq('formats/heic', [q('Can I turn it into a JPG?'), ...own(1)]).join()).toContain(
+      'asks for convert/heic-to-jpg',
+    )
+    // an answer that sends the reader to a conversion page
+    expect(
+      withFaq('apps/image', [
+        q('Can I share it?', 'See [HEIC to JPG](convert/heic-to-jpg).'),
+        ...own(1),
+      ]).join(),
+    ).toContain('links to convert/heic-to-jpg')
+    // a conversion page may talk about its own pair
+    expect(withFaq('convert/heic-to-jpg', [q('Can I change the JPG quality?'), ...own(1)])).toEqual(
+      [],
+    )
+    expect(reasons('conversion page')).toEqual([])
+    expect(reasons('which has its own page')).toEqual([])
+  })
+
+  it("no question repeats the page's hero, glance or facts", () => {
+    expect(
+      withFaq('apps/text', [q('Which files can Code & Text open?'), ...own(1)]).join(),
+    ).toContain('the Opens row')
+    expect(withFaq('formats/epub', [q('What is an EPUB file?'), ...own(1)]).join()).toContain(
+      'the lead',
+    )
+    expect(
+      withFaq('convert/heic-to-jpg', [q('How do I convert HEIC to JPG?'), ...own(1)]).join(),
+    ).toContain('the steps')
+    const glance = CONTENT.byId.get('apps/text')!.en as { glance: { text: string }[] }
+    expect(
+      withFaq('apps/text', [q('Which encodings?', glance.glance[3]!.text), ...own(1)]).join(),
+    ).toContain("restates the page's hero, glance or facts")
+    expect(reasons('repeats')).toEqual([])
+    expect(reasons('restates')).toEqual([])
   })
 
   it('a fact marked coming says so in words', () => {

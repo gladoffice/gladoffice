@@ -249,12 +249,6 @@
         "docs/spec/music.md › Audio",
         "apps/music/src/MusicEditor.svelte FileMenu extraItems"
       ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

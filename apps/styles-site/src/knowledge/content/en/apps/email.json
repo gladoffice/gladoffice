@@ -214,12 +214,6 @@
       "src": [
         "apps/web/src/file-kind.ts email"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

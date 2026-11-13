@@ -126,12 +126,6 @@
         "docs/spec/viewers.md › Kinds",
         "packages/viewer-calendar/src/viewer.svelte.ts converters"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

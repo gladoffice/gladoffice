@@ -150,9 +150,6 @@
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

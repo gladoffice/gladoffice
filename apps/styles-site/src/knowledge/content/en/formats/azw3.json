@@ -169,12 +169,6 @@
         "packages/ebook/src/convert/index.ts bookConverters",
         "docs/spec/viewers.md › E-book › Save As › AZW3"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

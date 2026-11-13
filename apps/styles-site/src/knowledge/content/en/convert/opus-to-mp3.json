@@ -148,9 +148,6 @@
         "AGENTS.md › No third-party requests at runtime",
         "packages/audio-core/src/encoders/mp3.ts encodeMp3"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

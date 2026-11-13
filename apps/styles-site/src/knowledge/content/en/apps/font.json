@@ -212,12 +212,6 @@
       "src": [
         "packages/viewer-font/src/viewer.svelte.ts info.cff"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

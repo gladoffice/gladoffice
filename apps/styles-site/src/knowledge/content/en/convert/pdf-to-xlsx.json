@@ -145,12 +145,6 @@
       "src": [
         "apps/web/src/file-kind.ts sheets xlsx"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

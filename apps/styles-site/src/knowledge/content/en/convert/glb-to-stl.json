@@ -141,12 +141,6 @@
         "packages/viewer-model/src/scene.ts (no animation mixer)",
         "packages/viewer-model/src/save.ts saveModel"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

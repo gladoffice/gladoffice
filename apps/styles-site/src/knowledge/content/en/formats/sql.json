@@ -110,9 +110,6 @@
         "apps/web/src/file-kind.ts editors sheets",
         "apps/code/src/save-formats.ts targets"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

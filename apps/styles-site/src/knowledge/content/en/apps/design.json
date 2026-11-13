@@ -207,12 +207,6 @@
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport zipPictures",
         "docs/spec/conversions.md › 7. Slides and Design (All pages as one ZIP)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

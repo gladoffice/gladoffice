@@ -220,9 +220,6 @@
         "packages/picture-editor/src/locales/en.ts imageSize",
         "general: WebP and AVIF compression efficiency compared with JPEG"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

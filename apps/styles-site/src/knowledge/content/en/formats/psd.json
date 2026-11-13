@@ -227,9 +227,6 @@
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
         "apps/web/src/i18n/en.ts saveFormat_psd"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -168,9 +168,6 @@
         "apps/audio/src/mount.svelte.ts save",
         "apps/audio/src/encode/m4a.ts encodeM4a"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

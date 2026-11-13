@@ -123,12 +123,6 @@
         "apps/pdf/src/engine/pdfium/objects.ts createImageObject",
         "apps/pdf/src/locales/en.json ribbon.hints.compress"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

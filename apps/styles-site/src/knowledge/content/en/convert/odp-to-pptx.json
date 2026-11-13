@@ -115,9 +115,6 @@
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

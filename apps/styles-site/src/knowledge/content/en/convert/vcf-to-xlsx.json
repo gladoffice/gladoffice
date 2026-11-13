@@ -118,12 +118,6 @@
         "packages/viewer-calendar/src/vcard.ts parseVcf",
         "packages/viewer-calendar/src/table.ts contactRows"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

@@ -121,9 +121,6 @@
         "docs/spec/editors.md › Spreadsheet › Large CSVs",
         "apps/sheets/src/shared/ipc-channels.ts MAX_CSV_EXPORT_CHARS"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

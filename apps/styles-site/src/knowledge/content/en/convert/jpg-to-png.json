@@ -131,12 +131,6 @@
       "src": [
         "packages/picture-editor/src/codec.ts encode"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "account"
     }
   ],
   "related": [

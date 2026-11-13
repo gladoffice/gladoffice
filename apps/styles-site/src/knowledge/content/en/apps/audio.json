@@ -269,12 +269,6 @@
         "packages/music-core/src/flac.ts encodeFlac",
         "packages/audio-core/src/resample.ts remap"
       ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

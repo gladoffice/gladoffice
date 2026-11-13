@@ -194,9 +194,6 @@
         "packages/viewer-notebook/src/nbformat.ts parseNotebook",
         "packages/viewer-notebook/tests/notebook.test.ts nbformat 3 is upgraded on reading"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

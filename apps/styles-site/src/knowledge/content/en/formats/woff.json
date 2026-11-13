@@ -142,9 +142,6 @@
       "src": [
         "general: browser support of WOFF2"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

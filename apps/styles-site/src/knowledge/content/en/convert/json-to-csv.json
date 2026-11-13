@@ -161,9 +161,6 @@
         "apps/web/src/file-kind.ts editorChoices json",
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -175,9 +175,6 @@
         "apps/audio/src/decode.ts decodeAudio",
         "apps/audio/src/locales/en.ts cannotDecode"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

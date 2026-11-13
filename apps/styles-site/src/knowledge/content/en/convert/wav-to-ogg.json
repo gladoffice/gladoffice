@@ -141,9 +141,6 @@
         "packages/audio-core/src/wav.ts writeWav",
         "packages/music-core/src/flac.ts encodeFlac 1 to 8 channels"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

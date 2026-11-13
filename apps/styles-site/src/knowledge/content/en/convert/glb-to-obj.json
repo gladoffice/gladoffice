@@ -135,12 +135,6 @@
         "general: slicer input formats",
         "packages/viewer-model/src/save.ts STLExporter"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

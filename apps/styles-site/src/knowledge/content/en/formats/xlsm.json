@@ -158,9 +158,6 @@
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

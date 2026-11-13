@@ -127,9 +127,6 @@
         "docs/spec/editors.md › Design › Storage (The SVG export writes weights and filters as numbers)",
         "packages/artboard/src/export/svg.ts imageSvg"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

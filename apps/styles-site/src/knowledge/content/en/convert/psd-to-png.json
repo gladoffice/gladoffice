@@ -150,12 +150,6 @@
         "packages/picture-editor/src/formats/psd.ts encodePsd",
         "e2e/web/picture-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

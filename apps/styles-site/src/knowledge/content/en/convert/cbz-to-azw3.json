@@ -113,9 +113,6 @@
       "src": [
         "packages/ebook/src/convert/azw3.ts toAzw3, asPng"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

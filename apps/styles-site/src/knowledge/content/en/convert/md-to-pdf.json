@@ -145,12 +145,6 @@
         "docs/spec/editors.md › PDF ribbon (Add files dialog: Markdown)",
         "apps/pdf/src/engine/convert/html/index.ts htmlToPdf"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

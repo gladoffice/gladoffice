@@ -127,12 +127,6 @@
         "packages/viewer-calendar/src/xlsx.ts inlineStr",
         "general: spreadsheet number detection when opening CSV"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

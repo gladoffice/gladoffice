@@ -134,9 +134,6 @@
         "apps/audio/src/decode.ts decodeAudio bits",
         "apps/audio/src/mount.svelte.ts save bits"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

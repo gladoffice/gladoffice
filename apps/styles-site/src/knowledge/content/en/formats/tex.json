@@ -121,9 +121,6 @@
         "apps/code/src/CodeEditor.svelte spelling",
         "apps/code/tests/chrome.test.ts spelling is off for code and can be turned on"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

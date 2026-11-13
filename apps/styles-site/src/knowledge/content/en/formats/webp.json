@@ -196,9 +196,6 @@
         "packages/picture-editor/src/shell.svelte.ts FORMATS",
         "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

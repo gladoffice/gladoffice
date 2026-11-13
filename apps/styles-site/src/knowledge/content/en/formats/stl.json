@@ -148,12 +148,6 @@
       "src": [
         "packages/viewer-model/src/locales/en.ts wireframe, triangles"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

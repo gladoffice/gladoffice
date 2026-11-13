@@ -149,12 +149,6 @@
       "src": [
         "apps/code/src/convert/subtitles.ts cues"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

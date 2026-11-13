@@ -176,12 +176,6 @@
         "docs/spec/viewers.md › E-book",
         "packages/ebook/src/locales/en.ts editAsDocument"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

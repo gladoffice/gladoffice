@@ -145,9 +145,6 @@
       "src": [
         "apps/code/src/save-formats.ts targets xml"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

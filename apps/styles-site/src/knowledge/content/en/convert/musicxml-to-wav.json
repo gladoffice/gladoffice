@@ -143,9 +143,6 @@
         "docs/spec/music.md › Metronome in the transport",
         "apps/music/src/mount.svelte.ts exportAs"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

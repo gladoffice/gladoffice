@@ -164,12 +164,6 @@
         "apps/audio/src/locales/en.ts trim",
         "packages/audio-core/tests/edit.test.ts trim"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

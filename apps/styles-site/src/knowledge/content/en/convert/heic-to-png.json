@@ -171,12 +171,6 @@
         "packages/picture-editor/src/formats/heic.ts readHeif (hvc1 picture only)",
         "docs/spec/picture-editor.md › Tools"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

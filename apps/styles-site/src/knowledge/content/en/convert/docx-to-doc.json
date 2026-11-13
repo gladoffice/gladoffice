@@ -125,9 +125,6 @@
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_docx"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

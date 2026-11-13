@@ -132,12 +132,6 @@
       "src": [
         "packages/viewer-model/src/save.ts saveModel (no repair)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

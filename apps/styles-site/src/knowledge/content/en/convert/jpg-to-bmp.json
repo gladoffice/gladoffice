@@ -119,12 +119,6 @@
       "src": [
         "packages/picture-editor/src/formats/bmp.ts encodeBmp (pixels only)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "account"
     }
   ],
   "related": [

@@ -117,9 +117,6 @@
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_rtf"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

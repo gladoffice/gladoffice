@@ -150,9 +150,6 @@
       "src": [
         "packages/ebook/src/convert/index.ts bookConverters"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

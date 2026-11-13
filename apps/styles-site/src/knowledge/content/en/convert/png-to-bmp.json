@@ -137,12 +137,6 @@
         "apps/web/src/file-kind.ts picture (bmp)",
         "apps/web/src/i18n/en.ts saveFormat_png"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Small pieces of markup the templates share (docs/spec/knowledge-site.md, Page templates):
-// format chips, icon pairs, cards and the shared answers. They return HTML text; every text
+// format chips, icon pairs, cards and the questions. They return HTML text; every text
 // in them is escaped or rendered by lib/text.ts.
 import type { AppSlug } from './apps'
 import { conversionFormats, type KnowledgeLang, type PageEntry } from './content'
 import { appTileUse, formatIconUse, glyphUse } from './format-icon'
-import type { FaqItem } from './schema'
+import type { Faq } from './schema'
 import { APPS, CONTENT, appHref, hrefOf, html, lineOf } from './site'
 import { escapeHtml } from './text'
 import { fill, knowledgeStrings } from '../i18n/strings'
@@ -15,7 +15,9 @@ export const upper = (ext: string) => ext.toUpperCase()
 
 /** a format page's address when it exists; chips never fail on a missing page */
 const formatHref = (ext: string, lang: KnowledgeLang) =>
-  CONTENT.byId.has(`formats/${ext}`) ? `${lang === 'en' ? '' : `/${lang}`}/formats/${ext}` : undefined
+  CONTENT.byId.has(`formats/${ext}`)
+    ? `${lang === 'en' ? '' : `/${lang}`}/formats/${ext}`
+    : undefined
 
 /** extensions as chips: a blank page in the format's colour and `.ext`, linked to its page */
 export function chips(exts: readonly string[], lang: KnowledgeLang): string {
@@ -31,7 +33,12 @@ export function chips(exts: readonly string[], lang: KnowledgeLang): string {
 /** a glance row's text: a list of `ext` codes becomes chips, any other text is rendered */
 export function glanceValue(text: string, lang: KnowledgeLang, from: string): string {
   const m = /^`[a-z0-9]+`(?:,\s*`[a-z0-9]+`)*$/.exec(text.trim())
-  return m ? chips([...text.matchAll(/`([a-z0-9]+)`/g)].map((x) => x[1]!), lang) : html(text, lang, from)
+  return m
+    ? chips(
+        [...text.matchAll(/`([a-z0-9]+)`/g)].map((x) => x[1]!),
+        lang,
+      )
+    : html(text, lang, from)
 }
 
 /** the two formats of a conversion with the arrow between them, as icon references */
@@ -53,7 +60,11 @@ export function appLink(slug: AppSlug, lang: KnowledgeLang, from: string): strin
 }
 
 /** A conversion row: the pair, the conversion's name linked, and its line. */
-export function conversionRow(page: PageEntry<'convert'>, lang: KnowledgeLang, current?: string): string {
+export function conversionRow(
+  page: PageEntry<'convert'>,
+  lang: KnowledgeLang,
+  current?: string,
+): string {
   const { from, to } = conversionFormats(page.key)
   const name = escapeHtml(conversionName(page.key, lang))
   const href = `${lang === 'en' ? '' : `/${lang}`}/${page.id}`
@@ -73,7 +84,15 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
   const [kind, key = ''] = id.split('/')
   let icon = ''
   let title: string
-  if (!key) title = kind === 'apps' ? s.allApps : kind === 'formats' ? s.allFormats : kind === 'convert' ? s.allConversions : s.crumbKnowledge
+  if (!key)
+    title =
+      kind === 'apps'
+        ? s.allApps
+        : kind === 'formats'
+          ? s.allFormats
+          : kind === 'convert'
+            ? s.allConversions
+            : s.crumbKnowledge
   else if (kind === 'apps') {
     icon = appTileUse({ kind: key, size: 44 })
     title = APPS.nameOf(key as AppSlug)
@@ -91,18 +110,12 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
 
 /** a related list's ids: a format page may name bare format ids */
 export const relatedIds = (ids: readonly string[]) =>
-  ids.map((id) => (id.includes('/') || ['knowledge', 'apps', 'formats', 'convert'].includes(id) ? id : `formats/${id}`))
+  ids.map((id) =>
+    id.includes('/') || ['knowledge', 'apps', 'formats', 'convert'].includes(id)
+      ? id
+      : `formats/${id}`,
+  )
 
-/** the questions of a page, shared answers resolved, as HTML */
-export function faqItems(items: readonly FaqItem[], lang: KnowledgeLang, from: string) {
-  const s = knowledgeStrings(lang)
-  return items.map((item) => {
-    if ('shared' in item) {
-      const q = s[`shared_${item.shared}_q`]
-      const a = s[`shared_${item.shared}_a`]
-      return { q, a: html(a, lang, from), plain: a }
-    }
-    return { q: item.q, a: html(item.a, lang, from), plain: item.a }
-  })
-}
-
+/** the questions of a page, as HTML; none when it has no `faq` (Questions) */
+export const faqItems = (items: readonly Faq[] | undefined, lang: KnowledgeLang, from: string) =>
+  (items ?? []).map((item) => ({ q: item.q, a: html(item.a, lang, from), plain: item.a }))

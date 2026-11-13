@@ -111,9 +111,6 @@
         "docs/spec/shell.md › Saving lets plain text take another extension",
         "apps/code/src/preview.ts previewKindFor table"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -173,12 +173,6 @@
       "src": [
         "docs/spec/editors.md › PDF Conversion in the browser"
       ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

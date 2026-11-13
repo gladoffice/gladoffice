@@ -152,9 +152,6 @@
         "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
         "docs/spec/shell.md › Files, Save as type"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

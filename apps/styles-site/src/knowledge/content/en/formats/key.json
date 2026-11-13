@@ -170,9 +170,6 @@
         "docs/spec/viewers.md › More formats › Apple Keynote",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

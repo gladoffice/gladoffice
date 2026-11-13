@@ -158,9 +158,6 @@
         "packages/artboard/src/export/html/shells.ts (The viewer's motion level as the exported page computes it)",
         "docs/spec/motion.md 1.5"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

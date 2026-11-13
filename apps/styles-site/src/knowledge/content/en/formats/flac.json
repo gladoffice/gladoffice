@@ -178,9 +178,6 @@
         "general: lossy compression is not reversible",
         "apps/audio/src/formats.ts FORMATS"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

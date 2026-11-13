@@ -117,12 +117,6 @@
         "packages/viewer-font/src/woff.ts inflate",
         "packages/viewer-font/src/locales/en.ts corrupt"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

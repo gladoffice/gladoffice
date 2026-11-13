@@ -206,9 +206,6 @@
         "docs/spec/picture-editor.md › Formats From the system",
         "apps/web/public/manifest.webmanifest file_handlers"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

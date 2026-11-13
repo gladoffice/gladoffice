@@ -148,9 +148,6 @@
         "apps/audio/src/formats.ts aacConfig, AAC_BITRATE = 192000",
         "apps/audio/src/encode/m4a.ts encodeM4a"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

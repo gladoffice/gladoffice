@@ -138,9 +138,6 @@
         "docs/spec/editors.md › Presentation › Slides layout",
         "packages/artboard/src/i18n/en.ts Present 'Presenter view'"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

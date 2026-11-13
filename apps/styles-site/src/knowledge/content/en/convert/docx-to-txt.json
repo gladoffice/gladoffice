@@ -132,9 +132,6 @@
         "apps/web/src/i18n/en.ts saveFormatNoticeLossy",
         "docs/spec/docs-format-entry.md"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -139,9 +139,6 @@
         "packages/viewer-notebook/src/py.ts notebookPy",
         "packages/viewer-notebook/src/viewer.svelte.ts converters"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

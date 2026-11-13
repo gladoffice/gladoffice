@@ -143,12 +143,6 @@
         "packages/viewer-video/src/viewer.svelte.ts loaded",
         "general: ISO/IEC 14496-12, mvhd duration"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

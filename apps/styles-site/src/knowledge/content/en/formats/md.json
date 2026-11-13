@@ -238,9 +238,6 @@
         "apps/web/src/file-kind.ts isMarkdown",
         "general: RFC 7763 file extensions"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

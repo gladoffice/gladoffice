@@ -120,9 +120,6 @@
         "docs/spec/editors.md › Docs UI (exports independent of the chrome theme)",
         "AGENTS.md › UI rules › Theme"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

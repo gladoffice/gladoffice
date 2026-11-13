@@ -147,12 +147,6 @@
       "src": [
         "general: AVIF and WebP compression and support"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

@@ -148,12 +148,6 @@
         "packages/artboard/src/components/overlays.svelte.ts confirmExportFonts",
         "packages/artboard/src/components/dialogs/ExportDialog.svelte handleExport"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

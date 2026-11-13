@@ -141,9 +141,6 @@
       "src": [
         "apps/docs/src/web/save-as.ts encodeDocsAs html"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

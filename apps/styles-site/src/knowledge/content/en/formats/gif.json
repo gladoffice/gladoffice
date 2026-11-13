@@ -195,9 +195,6 @@
         "packages/picture-editor/src/formats/frames.ts framesZip",
         "packages/picture-editor/src/locales/en.ts exportFrames"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

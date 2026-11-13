@@ -129,12 +129,6 @@
         "packages/viewer-video/src/encode.ts gifOf drawImage",
         "packages/viewer-video/src/gif.ts gifTimes"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

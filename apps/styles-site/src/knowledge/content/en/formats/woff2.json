@@ -156,9 +156,6 @@
         "general: W3C WOFF File Format 2.0, section 5.1 glyf transform",
         "packages/fonts/src/woff2.ts"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

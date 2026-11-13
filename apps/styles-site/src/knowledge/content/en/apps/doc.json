@@ -238,12 +238,6 @@
       "src": [
         "docs/spec/docs-pdf-export.md › Pages"
       ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

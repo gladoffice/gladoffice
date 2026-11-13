@@ -120,12 +120,6 @@
         "packages/fonts/src/woff2.ts",
         "packages/viewer-font/src/sfnt.ts axesOf"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

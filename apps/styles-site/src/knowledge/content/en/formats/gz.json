@@ -174,9 +174,6 @@
       "src": [
         "apps/web/src/file-kind.ts binaryExtensions"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

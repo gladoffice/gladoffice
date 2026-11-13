@@ -165,9 +165,6 @@
         "apps/pdf/src/engine/convert/html/index.ts htmlToPdf",
         "docs/spec/editors.md › Code & Text (Print)"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

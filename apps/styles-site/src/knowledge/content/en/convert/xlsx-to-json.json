@@ -150,9 +150,6 @@
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appDelimitedSaveBody appDelimitedSaveXlsx appDelimitedSaveDontAsk"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

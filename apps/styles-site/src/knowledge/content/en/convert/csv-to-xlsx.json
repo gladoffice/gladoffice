@@ -140,12 +140,6 @@
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appFromTextCsv appFromTextCsvTitle appCsvTooLarge"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

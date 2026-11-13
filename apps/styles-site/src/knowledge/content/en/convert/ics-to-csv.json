@@ -154,9 +154,6 @@
         "packages/viewer-calendar/src/xlsx.ts writeXlsx",
         "packages/viewer-calendar/src/table.ts writeCsv"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

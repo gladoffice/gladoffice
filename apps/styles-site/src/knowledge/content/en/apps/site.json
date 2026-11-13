@@ -186,12 +186,6 @@
         "docs/spec/editors.md › Design › HTML export formats",
         "apps/web/src/file-kind.ts editors.code html"
       ]
-    },
-    {
-      "shared": "account"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

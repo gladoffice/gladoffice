@@ -133,12 +133,6 @@
         "packages/picture-editor/src/shell.svelte.ts askQuality",
         "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "account"
     }
   ],
   "related": [

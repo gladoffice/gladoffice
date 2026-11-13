@@ -146,12 +146,6 @@
       "src": [
         "apps/code/src/convert/data.ts write yaml (yaml 2.9.1 stringify, checked)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

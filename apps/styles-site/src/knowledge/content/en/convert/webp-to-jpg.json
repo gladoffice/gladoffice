@@ -148,12 +148,6 @@
         "general: WebP decoding support in current browsers",
         "packages/picture-editor/src/codec.ts encode (convertToBlob)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

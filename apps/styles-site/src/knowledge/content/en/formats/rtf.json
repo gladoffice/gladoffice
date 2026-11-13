@@ -167,9 +167,6 @@
         "apps/web/src/i18n/en.ts saveFormat_rtf",
         "docs/spec/docs-format-entry.md"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

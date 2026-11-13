@@ -105,12 +105,6 @@
         "packages/viewer-font/src/viewer.svelte.ts converters info.cff",
         "apps/web/src/i18n/en.ts saveFormat_ttf saveFormat_otf"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

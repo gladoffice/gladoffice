@@ -174,12 +174,6 @@
         "general: Wavefront OBJ file format",
         "packages/viewer-model/src/stats.ts size in the model's units"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

@@ -141,9 +141,6 @@
         "general: AAC support on Apple devices",
         "apps/audio/src/encode/mp4-mux.ts ftyp M4A"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

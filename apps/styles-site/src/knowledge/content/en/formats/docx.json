@@ -212,9 +212,6 @@
         "packages/docs-core/src/i18n/app/en.ts appFontsMissing",
         "docs/spec/docs-pdf-export.md › Faces"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

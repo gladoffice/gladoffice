@@ -383,12 +383,6 @@
         "packages/picture-editor/src/locales/en.ts imageSize keepProportions",
         "docs/spec/picture-editor.md › Full picture editor › Formats (Image size…)"
       ]
-    },
-    {
-      "shared": "offline"
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -146,12 +146,6 @@
       "src": [
         "apps/code/src/convert/data.ts convertText"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

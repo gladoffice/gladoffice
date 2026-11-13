@@ -130,9 +130,6 @@
         "general: The Python Language Reference, Indentation",
         "apps/code/src/strings.ts wrap"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

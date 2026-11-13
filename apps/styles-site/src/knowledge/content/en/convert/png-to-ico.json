@@ -164,12 +164,6 @@
         "apps/web/src/file-kind.ts picture",
         "general: JPEG has no alpha channel, ITU-T T.81"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

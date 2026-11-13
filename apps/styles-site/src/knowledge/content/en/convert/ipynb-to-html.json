@@ -153,12 +153,6 @@
       "src": [
         "packages/viewer-notebook/src/render.ts cellHtml"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

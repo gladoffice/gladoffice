@@ -193,9 +193,6 @@
       "src": [
         "packages/viewer-archive/src/sevenzip.ts read7z decodeFolder"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

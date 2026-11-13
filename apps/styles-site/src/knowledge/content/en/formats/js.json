@@ -125,9 +125,6 @@
       "src": [
         "apps/code/src/CodeEditor.svelte extensions"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -123,9 +123,6 @@
         "packages/viewer-archive/src/archive.ts ENTRY_LIMIT, TOTAL_LIMIT",
         "packages/viewer-archive/src/extract.ts zipOf"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

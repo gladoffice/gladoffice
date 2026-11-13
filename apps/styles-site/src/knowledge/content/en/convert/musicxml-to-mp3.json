@@ -130,9 +130,6 @@
         "apps/music/src/MusicEditor.svelte FileMenu extraItems",
         "apps/music/src/audio-encode.ts audioExportFormats"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -143,12 +143,6 @@
         "general: glTF 2.0 and GLB, Khronos Group",
         "packages/viewer-model/src/save.ts saveModel (no scaling)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

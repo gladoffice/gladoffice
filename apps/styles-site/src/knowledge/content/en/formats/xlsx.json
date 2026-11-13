@@ -215,9 +215,6 @@
         "docs/spec/editors.md › Sheets chrome › Saving",
         "apps/sheets/tests/xlsx-preservation.test.ts writes a formula while preserving unknown and chart parts"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

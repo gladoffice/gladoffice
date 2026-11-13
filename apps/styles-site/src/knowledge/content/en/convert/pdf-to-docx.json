@@ -187,12 +187,6 @@
         "apps/pdf/src/app/convert/convertActions.ts withCancellableBusy",
         "docs/spec/pdf-office-ocr.md (Cancel)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

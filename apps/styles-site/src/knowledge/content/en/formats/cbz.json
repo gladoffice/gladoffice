@@ -175,9 +175,6 @@
         "docs/spec/viewers.md › Kinds",
         "apps/web/tests/file-kind.test.ts an OOXML, EPUB or CBZ file is never routed to the archive viewer"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

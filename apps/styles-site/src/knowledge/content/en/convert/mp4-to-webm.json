@@ -132,12 +132,6 @@
         "packages/viewer-video/src/encode.ts convert (no codec or quality option)",
         "node_modules/mediabunny/src/codec.ts VIDEO_CODECS order"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

@@ -164,9 +164,6 @@
         "packages/viewer-calendar/src/ics.ts parseRule",
         "docs/spec/viewers.md › Calendar and contacts"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

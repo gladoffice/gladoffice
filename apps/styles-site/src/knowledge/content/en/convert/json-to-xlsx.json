@@ -146,12 +146,6 @@
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportCsv"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

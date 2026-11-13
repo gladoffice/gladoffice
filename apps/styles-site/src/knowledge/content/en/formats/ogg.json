@@ -178,9 +178,6 @@
         "packages/audio-core/src/encoders/ogg-mux.ts OpusTags vendor",
         "apps/audio/src/mount.svelte.ts save returns original"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

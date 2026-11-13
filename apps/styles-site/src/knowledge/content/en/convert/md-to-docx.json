@@ -136,9 +136,6 @@
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_md"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

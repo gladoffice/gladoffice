@@ -134,12 +134,6 @@
       "src": [
         "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (annotations, forms, printing)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

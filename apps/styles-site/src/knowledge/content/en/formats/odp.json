@@ -160,9 +160,6 @@
       "src": [
         "docs/spec/architecture.md › The converter (its result has no warnings)"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

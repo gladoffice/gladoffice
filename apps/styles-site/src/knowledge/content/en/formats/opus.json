@@ -175,9 +175,6 @@
         "apps/audio/src/encode/stereo.ts stereo",
         "packages/audio-core/src/resample.ts remap"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

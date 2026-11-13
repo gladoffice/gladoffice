@@ -117,9 +117,6 @@
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte copyToClipboard"
       ]
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

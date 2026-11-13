@@ -123,9 +123,6 @@
         "docs/spec/viewers.md › The viewer frame",
         "packages/viewer-kit/src/index.ts renameTo"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

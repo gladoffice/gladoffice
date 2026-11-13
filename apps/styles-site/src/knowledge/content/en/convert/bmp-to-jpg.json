@@ -146,12 +146,6 @@
         "packages/picture-editor/src/formats/bmp.ts encodeBmp",
         "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "account"
     }
   ],
   "related": [

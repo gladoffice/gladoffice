@@ -138,9 +138,6 @@
       "src": [
         "apps/sheets/src/renderer/table-export.ts workbookHtml (viewport meta, section overflow-x: auto)"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

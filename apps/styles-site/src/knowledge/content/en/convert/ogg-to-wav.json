@@ -136,9 +136,6 @@
         "apps/web/src/file-kind.ts editors.audio",
         "general: RFC 7845"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

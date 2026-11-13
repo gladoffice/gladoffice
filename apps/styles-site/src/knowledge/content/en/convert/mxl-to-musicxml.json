@@ -152,9 +152,6 @@
       "src": [
         "packages/music-core/src/interchange/musicxml-xml.ts musicXmlText"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Knowledge site's own words (docs/spec/knowledge-site.md, Content files, Languages): the
-// templates' headings, buttons and labels, the GladOffice line, the four promises and the
-// shared answers. English is the source; text fields use the content's three inline marks.
+// templates' headings, buttons and labels, the GladOffice line and the four promises. English
+// is the source; text fields use the content's three inline marks.
 // `{app}`, `{format}`, `{from}`, `{to}` and `{count}` are placeholders.
 
 export default {
@@ -120,22 +120,4 @@ export default {
   cat_mail: 'Email',
   cat_calendar: 'Calendar and contacts',
   cat_other: 'Other',
-
-  // the shared answers (Shapes, FaqItem `shared`)
-  // offline: docs/spec/shell.md install table (~190 MB full, ~50 MB light); README.md "Desktop app"
-  shared_offline_q: 'Does it work offline?',
-  shared_offline_a:
-    'Yes, once it is loaded. Install GladOffice from the browser (the install button on the home page) or download the desktop app for Windows or Linux (macOS is coming). The full web install is about 190 MB and includes text recognition and the converter for older Office formats; the light install is about 50 MB and downloads those the first time you use them.',
-  // free: README.md "No account, application server, advertising or analytics"; LICENSE
-  shared_free_q: 'Is it really free? What is the catch?',
-  shared_free_a:
-    'It is free and open source: no account, no ads, no watermark, no file limits per day, nothing to upgrade to. GladOffice has no servers that process your files, so there is nothing to pay for. The source code and its licences are public.',
-  // uploaded: AGENTS.md "No third-party requests at runtime"; docs/spec/architecture.md (static hosting)
-  shared_uploaded_q: 'Are my files uploaded anywhere?',
-  shared_uploaded_a:
-    'No. The file opens in your browser and every change and conversion runs there too. GladOffice has no server that receives documents. The only things the app downloads are its own program files, fonts and language data, all from GladOffice’s own sites.',
-  // account: README.md "No account"
-  shared_account_q: 'Do I need an account?',
-  shared_account_a:
-    'No. There is no sign-up, no email and no trial. Open the page and start working; GladOffice has no accounts.',
 }

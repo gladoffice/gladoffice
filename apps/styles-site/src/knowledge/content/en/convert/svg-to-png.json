@@ -142,12 +142,6 @@
         "apps/web/src/file-kind.ts editorChoices",
         "docs/spec/shell.md › Shared editor File menu › New and Open with"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

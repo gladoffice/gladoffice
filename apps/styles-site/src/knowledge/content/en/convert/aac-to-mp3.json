@@ -145,9 +145,6 @@
         "tools/mp3-wasm/README.md rewrites no metadata",
         "apps/audio/src/decode.ts decodeAudio"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

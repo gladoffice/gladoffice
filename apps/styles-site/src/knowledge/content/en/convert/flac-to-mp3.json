@@ -152,9 +152,6 @@
         "apps/audio/src/encode/pcm.ts mp3 rates [32000, 44100, 48000]",
         "apps/audio/src/encode/stereo.ts stereo"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

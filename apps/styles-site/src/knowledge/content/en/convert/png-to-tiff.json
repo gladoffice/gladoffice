@@ -128,12 +128,6 @@
         "packages/picture-editor/src/formats/tiff.ts encodeTiff",
         "general: baseline TIFF readers, TIFF 6.0 specification"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

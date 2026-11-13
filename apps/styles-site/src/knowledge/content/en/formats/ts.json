@@ -119,9 +119,6 @@
         "apps/code/src/languages.ts loadSyntax jsx",
         "general: TypeScript handbook, JSX"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

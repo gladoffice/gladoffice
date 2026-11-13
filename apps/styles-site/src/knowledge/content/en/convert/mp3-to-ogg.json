@@ -149,9 +149,6 @@
         "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
         "general: file size follows bit rate"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

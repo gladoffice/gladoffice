@@ -124,12 +124,6 @@
         "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles",
         "packages/viewer-model/src/stats.ts triangles"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

@@ -164,12 +164,6 @@
         "general: XML encoding declaration",
         "packages/ebook/src/book.ts xhtmlDocument"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

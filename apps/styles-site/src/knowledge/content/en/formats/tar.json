@@ -161,9 +161,6 @@
         "general: tar and gzip documentation",
         "packages/viewer-archive/src/gzip.ts readGzip"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

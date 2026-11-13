@@ -126,12 +126,6 @@
         "packages/ebook/src/drm.ts refusal",
         "packages/ebook/src/locales/en.ts protectedBook"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

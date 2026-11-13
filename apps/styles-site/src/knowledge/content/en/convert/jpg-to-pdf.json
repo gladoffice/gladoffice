@@ -140,12 +140,6 @@
       "src": [
         "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

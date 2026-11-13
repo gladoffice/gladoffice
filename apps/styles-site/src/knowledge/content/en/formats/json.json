@@ -207,9 +207,6 @@
         "general: RFC 8259",
         "apps/code/src/strings.ts convertCsvRecords, convertTomlObject"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

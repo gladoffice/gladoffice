@@ -140,12 +140,6 @@
         "packages/picture-editor/src/formats/psd.ts decodePsd encodePsd",
         "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

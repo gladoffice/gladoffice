@@ -133,9 +133,6 @@
         "apps/web/src/templates.ts TEMPLATES",
         "general: Excel templates, Microsoft documentation"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

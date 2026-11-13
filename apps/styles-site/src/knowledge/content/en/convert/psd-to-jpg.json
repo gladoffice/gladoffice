@@ -142,12 +142,6 @@
       "src": [
         "packages/picture-editor/src/formats/psd.ts (effects are not kept)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

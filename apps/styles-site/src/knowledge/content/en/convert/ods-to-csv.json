@@ -114,12 +114,6 @@
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
         "apps/web/src/i18n/en.ts saveFormat_xlsx"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

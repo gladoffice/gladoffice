@@ -148,12 +148,6 @@
         "docs/spec/picture-editor.md › Formats (GIF out)",
         "packages/picture-editor/src/formats/gif.ts FRAME_MS"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

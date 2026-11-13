@@ -133,9 +133,6 @@
       "src": [
         "apps/web/src/file-kind.ts editors.slides extensions"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

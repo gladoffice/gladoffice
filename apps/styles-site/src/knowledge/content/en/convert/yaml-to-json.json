@@ -142,9 +142,6 @@
       "src": [
         "apps/code/src/save-formats.ts targets yaml"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

@@ -121,12 +121,6 @@
         "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
         "packages/picture-editor/src/codec.ts typeFor (ico)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

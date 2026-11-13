@@ -139,12 +139,6 @@
         "packages/picture-editor/src/shell.svelte.ts mountEditor",
         "docs/spec/picture-editor.md › Package"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

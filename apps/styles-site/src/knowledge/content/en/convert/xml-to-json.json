@@ -150,9 +150,6 @@
       "src": [
         "apps/code/tests/convert.test.ts XML maps attributes, text and repeated elements, and back"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

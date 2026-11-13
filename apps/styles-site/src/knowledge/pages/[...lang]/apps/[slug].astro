@@ -85,7 +85,7 @@ const category =
       features: data.features.map((f) => f.title),
       appUrl: absolute(button.href),
     }),
-    faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) }))),
+    ...(faq.length ? [faqPage(url(page.id), faq.map((f) => ({ q: f.q, a: plainText(f.plain) })))] : []),
   ]}
   bodyClass="t-app"
   bodyStyle={appTheme(slug)}
@@ -164,7 +164,7 @@ const category =
     </div>
   </section>
 
-  <Faq heading={s.questions} items={faq} />
+  {faq.length > 0 && <Faq heading={s.questions} items={faq} />}
   <Related
     heading={data.related.every((id) => id.startsWith('apps/')) ? s.relatedApps : s.related}
     cards={related}

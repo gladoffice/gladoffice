@@ -138,12 +138,6 @@
         "packages/viewer-model/src/save.ts STLExporter",
         "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

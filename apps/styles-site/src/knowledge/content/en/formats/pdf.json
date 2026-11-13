@@ -245,9 +245,6 @@
         "apps/pdf/src/locales/en.json dialogs.password.body",
         "docs/spec/editors.md › PDF Acceptance pdf password protection survives save and rejects a wrong password"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

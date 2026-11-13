@@ -178,9 +178,6 @@
         "apps/audio/src/encode/mp4-mux.ts",
         "apps/audio/src/mount.svelte.ts save returns original"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

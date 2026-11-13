@@ -158,9 +158,6 @@
       "src": [
         "apps/sheets/src/renderer/i18n/app/en.ts appCsvExportNeedsFullLoad"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

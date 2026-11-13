@@ -123,9 +123,6 @@
         "apps/docs/src/web/save-as.ts macroFormats",
         "apps/web/src/i18n/en.ts saveFormatNoticeMacros"
       ]
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

@@ -143,9 +143,6 @@
         "docs/spec/viewers.md › Rules for every viewer",
         "packages/ebook/src/convert/model.ts bytesOf"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

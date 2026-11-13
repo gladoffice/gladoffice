@@ -130,12 +130,6 @@
       "src": [
         "apps/pdf/src/app/convert/convertActions.ts toImages (zipSync, <name>-<page>.png)"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "free"
     }
   ],
   "related": [

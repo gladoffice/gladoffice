@@ -159,9 +159,6 @@
         "apps/code/src/strings.ts",
         "apps/code/src/CodeEditor.svelte toolbar"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

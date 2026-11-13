@@ -139,9 +139,6 @@
       "src": [
         "apps/docs/src/web/save-as.ts docsSaveFormats md"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

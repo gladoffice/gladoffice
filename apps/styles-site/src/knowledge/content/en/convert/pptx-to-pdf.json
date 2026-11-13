@@ -162,9 +162,6 @@
         "docs/spec/pptx-mapping.md",
         "docs/spec/editors.md › Presentation"
       ]
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

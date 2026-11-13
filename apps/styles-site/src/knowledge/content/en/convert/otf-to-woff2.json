@@ -110,12 +110,6 @@
         "packages/viewer-font/src/viewer.svelte.ts info.cff",
         "apps/web/src/i18n/en.ts saveFormat_otf"
       ]
-    },
-    {
-      "shared": "uploaded"
-    },
-    {
-      "shared": "offline"
     }
   ],
   "related": [

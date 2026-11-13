@@ -201,9 +201,6 @@
         "apps/web/src/file-kind.ts editorChoices delimited",
         "packages/ui/src/strings-file-menu.ts openWith"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

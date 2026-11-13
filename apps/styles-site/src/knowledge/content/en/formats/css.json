@@ -126,9 +126,6 @@
         "apps/code/src/CodeEditor.svelte bracketMatching",
         "apps/code/src/strings.ts"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [

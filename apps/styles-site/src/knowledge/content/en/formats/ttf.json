@@ -180,9 +180,6 @@
         "packages/viewer-font/src/locales/en.ts collection corrupt",
         "packages/viewer-font/src/sfnt.ts formatOf"
       ]
-    },
-    {
-      "shared": "uploaded"
     }
   ],
   "related": [
