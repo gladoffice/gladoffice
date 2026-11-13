@@ -34,7 +34,7 @@ export default {
   exporting: 'Esportazione {format} in corso…',
   exportEncoding: 'Codifica {format} in corso…',
   exportStill: 'Esportazione {format} ancora in corso…',
-  importing: 'Importing “{name}”…',
+  importing: 'Importazione di “{name}” in corso…',
   closeStopsExport:
     "L'esportazione {format} è ancora in corso. Chiudendo la scheda viene interrotta e nessun file viene salvato.",
   interchangeReport: 'Rapporto di conversione',

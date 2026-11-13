@@ -33,7 +33,7 @@ export default {
   exporting: 'Exportování do {format}…',
   exportEncoding: 'Kódování do {format}…',
   exportStill: 'Export do {format} stále probíhá…',
-  importing: 'Importing “{name}”…',
+  importing: 'Importování souboru „{name}“…',
   closeStopsExport:
     'Export do {format} stále probíhá. Zavřením karty se zastaví a žádný soubor se neuloží.',
   interchangeReport: 'Zpráva o převodu',

@@ -32,7 +32,7 @@ export default {
   exporting: 'Mengeksport {format}…',
   exportEncoding: 'Mengekod {format}…',
   exportStill: 'Masih mengeksport {format}…',
-  importing: 'Importing “{name}”…',
+  importing: 'Mengimport “{name}”…',
   closeStopsExport:
     'Eksport {format} masih berjalan. Menutup tab akan menghentikannya dan tiada fail akan disimpan.',
   interchangeReport: 'Laporan penukaran',

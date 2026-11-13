@@ -33,7 +33,7 @@ export default {
   exporting: '{format} exporteren…',
   exportEncoding: '{format} coderen…',
   exportStill: '{format} wordt nog geëxporteerd…',
-  importing: 'Importing “{name}”…',
+  importing: '“{name}” importeren…',
   closeStopsExport:
     'De {format}-export is nog bezig. Het tabblad sluiten stopt de export en er wordt geen bestand opgeslagen.',
   interchangeReport: 'Conversierapport',

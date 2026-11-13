@@ -34,7 +34,7 @@ export default {
   exporting: 'Экспорт в {format}…',
   exportEncoding: 'Кодирование в {format}…',
   exportStill: 'Экспорт в {format} ещё выполняется…',
-  importing: 'Importing “{name}”…',
+  importing: 'Импорт «{name}»…',
   closeStopsExport:
     'Экспорт в {format} ещё выполняется. Если закрыть вкладку, он будет остановлен, и файл не сохранится.',
   interchangeReport: 'Отчёт о преобразовании',

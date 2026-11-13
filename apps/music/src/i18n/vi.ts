@@ -30,7 +30,7 @@ export default {
   exporting: 'Đang xuất {format}…',
   exportEncoding: 'Đang mã hóa {format}…',
   exportStill: 'Vẫn đang xuất {format}…',
-  importing: 'Importing “{name}”…',
+  importing: 'Đang nhập “{name}”…',
   closeStopsExport:
     'Quá trình xuất {format} vẫn đang chạy. Đóng tab sẽ dừng quá trình này và không có tệp nào được lưu.',
   interchangeReport: 'Báo cáo chuyển đổi',

@@ -32,7 +32,7 @@ export default {
   exporting: '{format} निर्यात किया जा रहा है…',
   exportEncoding: '{format} एन्कोड किया जा रहा है…',
   exportStill: '{format} अभी भी निर्यात किया जा रहा है…',
-  importing: 'Importing “{name}”…',
+  importing: '“{name}” आयात किया जा रहा है…',
   closeStopsExport:
     '{format} निर्यात अभी भी चल रहा है। टैब बंद करने पर यह रुक जाएगा और कोई फ़ाइल सहेजी नहीं जाएगी।',
   interchangeReport: 'रूपांतरण रिपोर्ट',

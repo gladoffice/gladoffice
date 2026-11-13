@@ -30,7 +30,7 @@ export default {
   exporting: 'מייצא {format}…',
   exportEncoding: 'מקודד {format}…',
   exportStill: 'עדיין מייצא {format}…',
-  importing: 'Importing “{name}”…',
+  importing: 'מייבא את “{name}”…',
   closeStopsExport: 'ייצוא {format} עדיין פועל. סגירת הלשונית תעצור אותו, ושום קובץ לא יישמר.',
   interchangeReport: 'דוח המרה',
   reportDropped: 'הושמט',

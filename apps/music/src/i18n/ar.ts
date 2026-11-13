@@ -30,7 +30,7 @@ export default {
   exporting: 'جارٍ تصدير {format}…',
   exportEncoding: 'جارٍ ترميز {format}…',
   exportStill: 'لا يزال تصدير {format} جاريًا…',
-  importing: 'Importing “{name}”…',
+  importing: 'جارٍ استيراد «{name}»…',
   closeStopsExport:
     'لا يزال تصدير {format} قيد التنفيذ. سيؤدي إغلاق علامة التبويب إلى إيقافه، ولن يُحفظ أي ملف.',
   interchangeReport: 'تقرير التحويل',
