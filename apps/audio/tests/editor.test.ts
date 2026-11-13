@@ -618,4 +618,15 @@ describe('audio editor usability', () => {
     expect(host.querySelector('[role="alert"]')).toBeNull()
     expect(handle!.undo!()).toBe(true)
   })
+
+  it('pressed and primary buttons keep their accent on hover', async () => {
+    const css = (await import('../src/AudioEditor.svelte?raw')).default
+    // the plain hover never paints a pressed or primary button grey under its light text
+    expect(css).toMatch(
+      /:global\(\.au-button:hover:not\(:disabled\):not\(\[aria-pressed='true'\]\):not\(\.au-primary\)\)/,
+    )
+    expect(css).toMatch(
+      /:global\(\.au-button\[aria-pressed='true'\]:hover:not\(:disabled\)\),\s*\.au-editor :global\(\.au-primary:hover:not\(:disabled\)\) \{\s*border-color: var\(--accent-dark\);\s*background: var\(--accent-dark\);/,
+    )
+  })
 })

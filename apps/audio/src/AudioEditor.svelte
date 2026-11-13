@@ -363,6 +363,7 @@
   .au-editor {
     --accent: var(--kind-audio-accent, var(--color-btn-primary));
     --accent-dark: var(--kind-audio-accent-hover, var(--color-btn-primary-hover));
+    --on-accent: var(--kind-audio-on-accent, var(--color-btn-primary-text));
     --au-accent: var(--accent);
     --au-wave: var(--accent);
     --au-playhead: var(--text);
@@ -499,14 +500,19 @@
     font-size: var(--text-sm);
     cursor: pointer;
   }
-  .au-editor :global(.au-button:hover:not(:disabled)) {
+  .au-editor :global(.au-button:hover:not(:disabled):not([aria-pressed='true']):not(.au-primary)) {
     background: var(--bg-hover);
   }
   .au-editor :global(.au-button[aria-pressed='true']),
   .au-editor :global(.au-primary) {
     border-color: var(--accent);
     background: var(--accent);
-    color: var(--color-btn-primary-text);
+    color: var(--on-accent);
+  }
+  .au-editor :global(.au-button[aria-pressed='true']:hover:not(:disabled)),
+  .au-editor :global(.au-primary:hover:not(:disabled)) {
+    border-color: var(--accent-dark);
+    background: var(--accent-dark);
   }
   .au-editor :global(.au-icon) {
     display: inline-grid;

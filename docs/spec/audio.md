@@ -19,7 +19,9 @@ third-party requests) hold here too.
 Kind colour, teal (owner decision, 2026-11-11): base `#0097A7`, accent light `#007E8A`
 (the owner's `#00838F` darkened by the smallest step that reads 4.5:1 on the grey panel),
 hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on-accent
-`#18191D` (`--kind-audio*`; shell.md, Kind colours, with the measured ratios). Tile glyph: lucide
+`#18191D` (`--kind-audio*`; shell.md, Kind colours, with the measured ratios). A pressed
+button (Stop recording) and a dialog's Apply are the accent with the on-accent text; on
+hover they take the accent hover colour, never the plain buttons' hover grey. Tile glyph: lucide
 `audio-lines`.
 
 ## Formats
@@ -263,6 +265,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `the effect dialog takes the keyboard: focus, Tab, Enter and Escape`
 - `the Effects menu takes the keyboard: arrows, Home, End and Escape`
 - `effect values out of range are clamped and an empty one takes its default`
+- `pressed and primary buttons keep their accent on hover`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.
