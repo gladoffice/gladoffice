@@ -79,7 +79,7 @@ test("a 3D model in a video plays its animation and the exported MP4's frames ch
 
   // the export: MP4, 720p
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  await frame.getByRole('menuitem', { name: /^Export (design|video)/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as Video').click()
   for (const label of ['MP4', '720p', '30 fps'])

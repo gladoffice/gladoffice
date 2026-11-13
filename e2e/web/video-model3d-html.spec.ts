@@ -54,7 +54,7 @@ async function openMovingCube(page: Page) {
 async function exportAs(page: Page, format: string, path: (name: string) => string) {
   const frame = await openMovingCube(page)
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  await frame.getByRole('menuitem', { name: /^Export (design|video)/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle(`Export as ${format}`).click()
   const next = page.waitForEvent('download')
