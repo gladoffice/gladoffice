@@ -1340,6 +1340,8 @@ function initialize(tab: Tab, port: MessagePort): void {
     location.origin,
     [port],
   )
+  // the open tab's editor takes the focus as it mounts (editor-runtime.ts, 'focus')
+  if (workspace.active === tab.id) tab.send({ type: 'focus' })
 }
 
 /**

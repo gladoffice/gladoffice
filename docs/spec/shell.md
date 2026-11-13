@@ -2258,6 +2258,11 @@ editor moves focus freely while the frame has focus, while it handles a key or p
 press of the user, or just after the shell hands focus over (activating its tab). Any other
 programmatic focus is ignored, so a menu, the palette or a dialog of the shell stays
 open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
+The open tab's editor takes the focus as it mounts; the first key pressed on a shown
+editor reaches it: the shell asks for the focus right after `initialize`, and the editor
+takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;
+`apps/web/tests/editor-runtime-focus.test.ts` `a focus asked while the editor loads is taken
+as it mounts, before mounted`).
 
 ## Keys a browser keeps
 

@@ -89,6 +89,8 @@ let handle: EditorHandle | undefined
 let files: ReturnType<typeof createEditorFileBridge> | undefined
 let port: MessagePort | undefined
 let disposed = false
+/** the shell asked for the focus before the editor was mounted (see 'focus') */
+let focusAsked = false
 let disposedHandle: EditorHandle | undefined
 function disposeHandle(): void {
   files?.dispose()
@@ -294,7 +296,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
-      focusGuard.handOver(() => handle?.focus?.())
+      // asked while the editor loads, it takes the focus as it mounts: a hand-over after
+      // 'mounted' would come a round trip and the editor's first tasks late, and the first
+      // key pressed on the shown editor would go to the shell
+      if (handle) focusGuard.handOver(() => handle?.focus?.())
+      else focusAsked = true
     } else if (data.type === 'dispose') {
       disposed = true
       agentWriter?.dispose()
@@ -375,6 +381,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     // Save As › Save as type (docs/spec/shell.md)
     const formats = handle?.saveFormats?.()
     if (formats) send({ type: 'save-formats', formats })
+    if (focusAsked) focusGuard.handOver(() => handle?.focus?.())
     send({ type: 'mounted' })
   } catch (error) {
     files?.dispose()
