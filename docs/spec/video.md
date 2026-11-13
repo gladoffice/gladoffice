@@ -223,7 +223,10 @@ fitted with the preview stage margin, so Play does not resize it`).
 
 - **Transport bar:** Play/Pause (Space when the canvas has no text caret), back to start,
   the time `0:03.2 / 0:24.0`, zoom (px per second, Ctrl+wheel; 0.5 to 640 px a second, so
-  a 30-minute video fits in 900 px), snapping on/off, the scene's length field. The
+  a 30-minute video fits in 900 px), snapping on/off, the scene's length field (Enter
+  keeps the length and leaves the field, so the next Ctrl+Z undoes the edit:
+  `components/video/Timeline.test.ts` `Enter in the Scene length field leaves it, so
+  Ctrl+Z undoes the edit`). The
   ruler's labels read `1.5s` and `45s` under a minute and `m:ss` from a minute on. The
   panel's height leaves the canvas at least 240 px (`components/video/state.test.ts`:
   `the timeline zooms out to half a pixel a second`, `ruler labels read m:ss from a minute

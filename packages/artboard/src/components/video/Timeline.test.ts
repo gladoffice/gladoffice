@@ -49,3 +49,16 @@ it('the ruler takes the focus on a press and moves the playhead with arrows, Hom
   expect(timeline.playhead).toBe(0)
   view.unmount()
 })
+
+it('Enter in the Scene length field leaves it, so Ctrl+Z undoes the edit', async () => {
+  loadVideo()
+  const view = render(Timeline)
+  flushSync()
+  const field = view.getByRole('textbox', { name: 'Scene length (s)' }) as HTMLInputElement
+  field.focus()
+  await fireEvent.input(field, { target: { value: '4' } })
+  await fireEvent.keyDown(field, { key: 'Enter' })
+  expect(editor.doc.pages[0]!.advanceAfter).toBe(4000)
+  expect(document.activeElement).not.toBe(field)
+  view.unmount()
+})

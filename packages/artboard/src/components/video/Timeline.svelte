@@ -316,6 +316,7 @@
         max={SCENE_MAX / 1000}
         step={0.1}
         width={48}
+        blurOnEnter
         onCommit={(s) => setSceneLength(editor.pageIndex, s * 1000)}
       />
       <button
