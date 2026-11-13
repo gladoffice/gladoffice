@@ -17,10 +17,13 @@ import {
   type Object3D,
 } from 'three'
 import {
+  castsMeshShadow,
+  castsShadow,
+  fitShadow,
   neutralRig,
   placeKeyLight,
   sceneSphere,
-  shadowFit,
+  type ShadowLight,
 } from '@gladoffice/scene3d-core/view/rig'
 
 interface ClipLights {
@@ -48,16 +51,16 @@ function ownLights(root: Object3D): Light[] {
  */
 export function clipLights(root: Object3D, scene: Object3D): ClipLights {
   root.traverse((o) => {
-    if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true
+    if (!(o as Mesh).isMesh) return
+    o.castShadow = castsMeshShadow(o as Mesh)
+    o.receiveShadow = true
   })
   const own = ownLights(root)
   // a light the 3D editor set to cast shadows (its node's extras, as core's file reader reads them)
   for (const light of own)
     if ((light.userData?.gd as { castShadow?: boolean } | undefined)?.castShadow)
       light.castShadow = true
-  const casting = own.filter(
-    (l): l is DirectionalLight => !!(l as DirectionalLight).isDirectionalLight && l.castShadow,
-  )
+  const casting = own.filter((l): l is ShadowLight => castsShadow(l))
   const rig: Light[] = own.length
     ? []
     : neutralRig(new PerspectiveCamera(), new Sphere(new Vector3(), 1))
@@ -69,10 +72,7 @@ export function clipLights(root: Object3D, scene: Object3D): ClipLights {
       if (rig.length) placeKeyLight(rig[1] as DirectionalLight, camera, sphere)
       for (const light of casting) {
         light.updateMatrixWorld(true)
-        const fit = shadowFit(light, sphere)
-        Object.assign(light.shadow.camera, fit.camera)
-        Object.assign(light.shadow, fit.shadow)
-        light.shadow.camera.updateProjectionMatrix()
+        fitShadow(light, sphere)
       }
     },
   }

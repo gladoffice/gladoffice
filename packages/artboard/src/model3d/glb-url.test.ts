@@ -46,6 +46,14 @@ it("a video's at-rest test whether a 3D model moves is the core's", () => {
     glbUrl('{"asset":{"version":"2.0"}}'),
     glbUrl('{"asset":{"version":"2.0"},"animations":[{"channels":[]}]}'),
     glbUrl('{"animations":[]}'),
+    // a recipe node with a spinning group moves; one without does not (scene3d.md, Spinning groups)
+    glbUrl(
+      '{"nodes":[{"extras":{"gladoffice":{"kind":"recipe","recipe":{"parts":[{"group":[],"spin":{"axis":"z","rpm":"speed"}}]}}}}]}',
+    ),
+    glbUrl(
+      '{"nodes":[{"extras":{"gladoffice":{"kind":"recipe","recipe":{"parts":[{"group":[]}]}}}}]}',
+    ),
+    glbUrl('{"nodes":[null,{"extras":null}]}'),
     glbUrl('not json'),
     'data:model/gltf-binary;base64,AAAA',
     'data:image/png;base64,AAAA',

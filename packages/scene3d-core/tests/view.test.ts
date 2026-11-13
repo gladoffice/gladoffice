@@ -180,4 +180,22 @@ describe('shadows', () => {
     fitShadow(spot, sphere)
     expect(spot.shadow.map).toBe(map)
   })
+
+  test('a glass pane lets the sun through and an opaque pane casts', async () => {
+    const { BoxGeometry, Mesh, MeshPhysicalMaterial, MeshStandardMaterial } = await import('three')
+    const { castsMeshShadow } = await import('../src/view/rig')
+    const pane = (material: import('three').Material | import('three').Material[]) =>
+      new Mesh(new BoxGeometry(1, 1, 0.02), material)
+    const glass = new MeshStandardMaterial({ transparent: true, opacity: 0.25 })
+    expect(castsMeshShadow(pane(glass))).toBe(false)
+    expect(castsMeshShadow(pane(new MeshPhysicalMaterial({ transmission: 1 })))).toBe(false)
+    // opaque, or only slightly see-through, or opacity without transparency: a shadow
+    expect(castsMeshShadow(pane(new MeshStandardMaterial()))).toBe(true)
+    expect(
+      castsMeshShadow(pane(new MeshStandardMaterial({ transparent: true, opacity: 0.8 }))),
+    ).toBe(true)
+    expect(castsMeshShadow(pane(new MeshStandardMaterial({ opacity: 0.2 })))).toBe(true)
+    // a window frame with its glass in one mesh still casts the frame's shadow
+    expect(castsMeshShadow(pane([new MeshStandardMaterial(), glass]))).toBe(true)
+  })
 })

@@ -13,6 +13,7 @@ import {
   Vector3,
   type Camera,
   type Light,
+  type Material,
   type Mesh,
   type Object3D,
   type PointLight,
@@ -40,6 +41,16 @@ export const RIG = {
   /** opacity of the ground's shadow */
   groundShadow: 0.25,
 } as const
+
+/** see-through glass: transparent under half opacity, or with transmission */
+const seeThrough = (m: Material) =>
+  (m.transparent && m.opacity < 0.5) || ((m as { transmission?: number }).transmission ?? 0) > 0
+
+/**
+ * Whether a mesh casts a shadow in the render and the Rendered shading (docs/spec/
+ * scene3d.md, Shadows): every mesh but see-through glass, so a window lets the sun through.
+ */
+export const castsMeshShadow = (mesh: Mesh): boolean => ![mesh.material].flat().every(seeThrough)
 
 /** a light that can cast a shadow */
 export type ShadowLight = DirectionalLight | SpotLight | PointLight

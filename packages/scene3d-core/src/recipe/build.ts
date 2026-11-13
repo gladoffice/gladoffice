@@ -34,6 +34,7 @@ import {
   RECIPE_LIMITS,
   RecipeError,
   type CsgOperation,
+  type GroupPart,
   type Num,
   type Recipe,
   type RecipeIssue,
@@ -50,6 +51,32 @@ type Scope = Record<string, number>
 interface Item {
   geometry: BufferGeometry
   material: string
+}
+
+/** a spinning top-level group, built apart in its own frame (scene3d.md, Spinning groups) */
+interface Spun {
+  name: string
+  /** the group's own transform: its pivot, rest rotation and scale */
+  matrix: Matrix4
+  axis: 'x' | 'y' | 'z'
+  rpm: number
+  byMaterial: Map<string, BufferGeometry[]>
+}
+
+/** What a spinning group's object carries in `userData.gdSpin`. */
+export interface SpinData {
+  axis: 'x' | 'y' | 'z'
+  rpm: number
+  /** the rest rotation, a quaternion `[x, y, z, w]` */
+  rest: [number, number, number, number]
+}
+
+const add = (byMaterial: Map<string, BufferGeometry[]>, items: Item[]) => {
+  for (const item of items) {
+    const list = byMaterial.get(item.material) ?? []
+    list.push(item.geometry)
+    byMaterial.set(item.material, list)
+  }
 }
 
 const DEFAULT_MATERIAL: RecipeMaterial = { color: '#c9c4bc', roughness: 0.6 }
@@ -358,23 +385,41 @@ class Builder {
     }
   }
 
-  run(values: Record<string, number> | undefined): Map<string, BufferGeometry[]> {
+  run(values: Record<string, number> | undefined): {
+    byMaterial: Map<string, BufferGeometry[]>
+    spun: Spun[]
+  } {
     const scope = scopeFor(this.recipe, values)
     const byMaterial = new Map<string, BufferGeometry[]>()
+    const spun: Spun[] = []
     try {
       this.recipe.parts.forEach((p, i) => {
-        for (const item of this.part(p, `parts[${i}]`, scope, [], new Matrix4(), 'default')) {
-          const list = byMaterial.get(item.material) ?? []
-          list.push(item.geometry)
-          byMaterial.set(item.material, list)
-        }
+        const path = `parts[${i}]`
+        const spin = (p as GroupPart).spin
+        if (!spin) return add(byMaterial, this.part(p, path, scope, [], new Matrix4(), 'default'))
+        // its parts in its own frame; its transform goes on its object
+        if (++this.parts > RECIPE_LIMITS.parts)
+          this.fail(path, `more than ${RECIPE_LIMITS.parts} parts after repeats`, scope, [])
+        const mat = this.materialKey(p.material, 'default')
+        const own = new Map<string, BufferGeometry[]>()
+        spun.push({
+          name: p.name ?? 'Spin',
+          matrix: this.matrix(p, path, scope, []),
+          axis: spin.axis,
+          rpm: this.num(spin.rpm, `${path}.spin.rpm`, scope, []),
+          byMaterial: own,
+        })
+        ;(p as GroupPart).group.forEach((c, j) =>
+          add(own, this.part(c, `${path}.group[${j}]`, scope, [], new Matrix4(), mat)),
+        )
       })
     } catch (e) {
-      for (const list of byMaterial.values()) for (const g of list) g.dispose()
+      for (const map of [byMaterial, ...spun.map((s) => s.byMaterial)])
+        for (const list of map.values()) for (const g of list) g.dispose()
       if (e instanceof Stop) throw new RecipeError([JSON.parse(e.message) as RecipeIssue])
       throw e
     }
-    return byMaterial
+    return { byMaterial, spun }
   }
 }
 
@@ -401,8 +446,9 @@ export function validateRecipe(recipe: unknown, values?: Record<string, number>)
   const issues = checkRecipe(recipe)
   if (issues.length) return issues
   try {
-    const byMaterial = new Builder(recipe as Recipe, null).run(values)
-    for (const list of byMaterial.values()) for (const g of list) g.dispose()
+    const { byMaterial, spun } = new Builder(recipe as Recipe, null).run(values)
+    for (const map of [byMaterial, ...spun.map((s) => s.byMaterial)])
+      for (const list of map.values()) for (const g of list) g.dispose()
     return []
   } catch (e) {
     if (e instanceof RecipeError) return e.issues
@@ -420,21 +466,37 @@ export async function buildRecipe(recipe: Recipe, values?: Record<string, number
   if (issues.length) throw new RecipeError(issues)
   const csg = hasCsg(recipe) ? (await import('./csg')).applyCsg : null
   const builder = new Builder(recipe, csg)
-  const byMaterial = builder.run(values)
+  const { byMaterial, spun } = builder.run(values)
   const group = new Group()
   group.name = recipe.name
-  for (const [key, list] of byMaterial) {
-    const merged = mergeGeometries(list)
-    for (const g of list) if (g !== merged) g.dispose()
-    if (!merged) throw new Error('could not merge the parts')
-    const geometry = mergeVertices(merged)
-    merged.dispose()
-    geometry.computeBoundingBox()
-    geometry.computeBoundingSphere()
-    const mesh = new Mesh(geometry, toMaterial(builder.materials.get(key) ?? DEFAULT_MATERIAL))
-    mesh.name = key
-    mesh.material.name = key
-    group.add(mesh)
+  const addMeshes = (to: Group, map: Map<string, BufferGeometry[]>) => {
+    for (const [key, list] of map) {
+      const merged = mergeGeometries(list)
+      for (const g of list) if (g !== merged) g.dispose()
+      if (!merged) throw new Error('could not merge the parts')
+      const geometry = mergeVertices(merged)
+      merged.dispose()
+      geometry.computeBoundingBox()
+      geometry.computeBoundingSphere()
+      const mesh = new Mesh(geometry, toMaterial(builder.materials.get(key) ?? DEFAULT_MATERIAL))
+      mesh.name = key
+      mesh.material.name = key
+      to.add(mesh)
+    }
+  }
+  addMeshes(group, byMaterial)
+  // a spinning group: its own object, its pivot at its position (Spinning groups)
+  for (const s of spun) {
+    const part = new Group()
+    part.name = s.name
+    s.matrix.decompose(part.position, part.quaternion, part.scale)
+    part.userData.gdSpin = {
+      axis: s.axis,
+      rpm: s.rpm,
+      rest: part.quaternion.toArray() as SpinData['rest'],
+    } satisfies SpinData
+    addMeshes(part, s.byMaterial)
+    group.add(part)
   }
   return group
 }
