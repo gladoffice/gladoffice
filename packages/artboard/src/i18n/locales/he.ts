@@ -2541,6 +2541,8 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'סרטון יכול להכיל עד 64 קליפי אודיו.',
   'Add scene': 'הוספת סצנה',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2607,7 +2609,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'להחליף את הכתוביות של הסרטון הזה בכתוביות מ-{name}?',
   'Subtitle file (.srt)': 'קובץ כתוביות (.srt)',
-  'Text colour': 'צבע הטקסט',
   'There is no room for a caption at the playhead.': 'אין מקום לכתובית בראש ההשמעה.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {יובאה כתובית אחת} two {יובאו שתי כתוביות} other {יובאו # כתוביות}}',

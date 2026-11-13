@@ -2622,6 +2622,8 @@ export const en = {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'A video holds at most 64 audio clips.',
   'Add scene': 'Add scene',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2689,7 +2691,6 @@ export const en = {
   'Replace the captions of this video with those in {name}?':
     'Replace the captions of this video with those in {name}?',
   'Subtitle file (.srt)': 'Subtitle file (.srt)',
-  'Text colour': 'Text colour',
   'There is no room for a caption at the playhead.':
     'There is no room for a caption at the playhead.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

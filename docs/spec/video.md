@@ -222,7 +222,9 @@ keeps its size when Play shows the preview (`store/editorStore.test.ts` `a video
 fitted with the preview stage margin, so Play does not resize it`).
 
 - **Transport bar:** Play/Pause (Space when the canvas has no text caret), back to start,
-  the time `0:03.2 / 0:24.0`, zoom (px per second, Ctrl+wheel; 0.5 to 640 px a second, so
+  the time `0:03.2 / 0:24.0`, zoom ("Zoom timeline in" / "Zoom timeline out", named apart
+  from the canvas's zoom: `Timeline.test.ts` `the timeline zoom buttons are named apart from
+  the canvas zoom`; px per second, Ctrl+wheel; 0.5 to 640 px a second, so
   a 30-minute video fits in 900 px), snapping on/off, the scene's length field (Enter
   keeps the length and leaves the field, so the next Ctrl+Z undoes the edit:
   `components/video/Timeline.test.ts` `Enter in the Scene length field leaves it, so

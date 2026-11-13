@@ -2505,6 +2505,8 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': '一个视频最多包含 64 个音频片段。',
   'Add scene': '添加场景',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2571,7 +2573,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     '用 {name} 中的字幕替换此视频的字幕？',
   'Subtitle file (.srt)': '字幕文件 (.srt)',
-  'Text colour': '文字颜色',
   'There is no room for a caption at the playhead.': '播放头处没有放置字幕的空间。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {已导入 # 条字幕}}',

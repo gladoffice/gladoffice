@@ -2639,6 +2639,8 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Sebuah video memuatkan paling banyak 64 klip audio.',
   'Add scene': 'Tambah adegan',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2706,7 +2708,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'Gantikan sari kata video ini dengan sari kata daripada {name}?',
   'Subtitle file (.srt)': 'Fail sari kata (.srt)',
-  'Text colour': 'Warna teks',
   'There is no room for a caption at the playhead.':
     'Tiada ruang untuk sari kata pada kepala main.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

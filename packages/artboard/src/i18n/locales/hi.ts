@@ -2605,6 +2605,8 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'एक वीडियो में अधिकतम 64 ऑडियो क्लिप हो सकती हैं।',
   'Add scene': 'दृश्य जोड़ें',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2672,7 +2674,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'इस वीडियो के कैप्शन को {name} के कैप्शन से बदलें?',
   'Subtitle file (.srt)': 'सबटाइटल फ़ाइल (.srt)',
-  'Text colour': 'टेक्स्ट का रंग',
   'There is no room for a caption at the playhead.': 'प्लेहेड पर कैप्शन के लिए जगह नहीं है।',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, one {# कैप्शन आयात किया गया} other {# कैप्शन आयात किए गए}}',

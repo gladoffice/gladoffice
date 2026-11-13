@@ -2597,6 +2597,8 @@ export default {
   'A video holds at most 64 audio clips.':
     '비디오에는 오디오 클립을 최대 64개까지 넣을 수 있습니다.',
   'Add scene': '장면 추가',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2664,7 +2666,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     '이 비디오의 자막을 {name}의 자막으로 바꾸시겠습니까?',
   'Subtitle file (.srt)': '자막 파일 (.srt)',
-  'Text colour': '텍스트 색상',
   'There is no room for a caption at the playhead.':
     '재생 헤드 위치에 자막을 넣을 공간이 없습니다.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

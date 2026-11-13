@@ -2564,6 +2564,8 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'วิดีโอมีคลิปเสียงได้สูงสุด 64 คลิป',
   'Add scene': 'เพิ่มฉาก',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2631,7 +2633,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'แทนที่คำบรรยายของวิดีโอนี้ด้วยคำบรรยายใน {name} หรือไม่',
   'Subtitle file (.srt)': 'ไฟล์คำบรรยาย (.srt)',
-  'Text colour': 'สีข้อความ',
   'There is no room for a caption at the playhead.': 'ไม่มีที่ว่างสำหรับคำบรรยายที่หัวเล่น',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
     '{count, plural, other {นำเข้าคำบรรยาย # รายการแล้ว}}',

@@ -2599,6 +2599,8 @@ export default {
   'A video holds at most 64 audio clips.':
     '1 つの動画に入れられるオーディオクリップは最大 64 個です。',
   'Add scene': 'シーンを追加',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2666,7 +2668,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'この動画の字幕を {name} の字幕に置き換えますか？',
   'Subtitle file (.srt)': '字幕ファイル（.srt）',
-  'Text colour': '文字色',
   'There is no room for a caption at the playhead.':
     '再生ヘッドの位置に字幕を入れる空きがありません。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

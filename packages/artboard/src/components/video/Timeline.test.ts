@@ -62,3 +62,13 @@ it('Enter in the Scene length field leaves it, so Ctrl+Z undoes the edit', async
   expect(document.activeElement).not.toBe(field)
   view.unmount()
 })
+
+it('the timeline zoom buttons are named apart from the canvas zoom', () => {
+  loadVideo()
+  const view = render(Timeline)
+  flushSync()
+  expect(view.getByRole('button', { name: 'Zoom timeline in' })).toBeTruthy()
+  expect(view.getByRole('button', { name: 'Zoom timeline out' })).toBeTruthy()
+  expect(view.queryByRole('button', { name: 'Zoom in' })).toBeNull()
+  view.unmount()
+})

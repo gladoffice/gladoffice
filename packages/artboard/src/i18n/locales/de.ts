@@ -2649,6 +2649,8 @@ export default {
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Ein Video enthält höchstens 64 Audioclips.',
   'Add scene': 'Szene hinzufügen',
+  'Zoom timeline in': 'Zoom timeline in',
+  'Zoom timeline out': 'Zoom timeline out',
   'Export cancelled': 'Export cancelled',
   'Show scenes': 'Show scenes',
   'Hide scenes': 'Hide scenes',
@@ -2716,7 +2718,6 @@ export default {
   'Replace the captions of this video with those in {name}?':
     'Untertitel dieses Videos durch die aus {name} ersetzen?',
   'Subtitle file (.srt)': 'Untertiteldatei (.srt)',
-  'Text colour': 'Textfarbe',
   'There is no room for a caption at the playhead.':
     'An der Abspielposition ist kein Platz für einen Untertitel.',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':

@@ -281,8 +281,8 @@
     <button
       type="button"
       class={buttonClass}
-      title={t('Zoom out')}
-      aria-label={t('Zoom out')}
+      title={t('Zoom timeline out')}
+      aria-label={t('Zoom timeline out')}
       onclick={() => zoomTo(timeline.zoom / 1.5)}
     >
       <Icon icon={ZoomOut} size={15} />
@@ -290,8 +290,8 @@
     <button
       type="button"
       class={buttonClass}
-      title={t('Zoom in')}
-      aria-label={t('Zoom in')}
+      title={t('Zoom timeline in')}
+      aria-label={t('Zoom timeline in')}
       onclick={() => zoomTo(timeline.zoom * 1.5)}
     >
       <Icon icon={ZoomIn} size={15} />
