@@ -20,8 +20,8 @@
   let closing = false
 
   // A native modal <dialog> (quality.md, Web platform): Tab stays inside, the page behind
-  // is inert and Escape arrives as `cancel`. A control the dialog focused itself keeps
-  // the focus; otherwise its first control takes it.
+  // is inert and Escape closes it (its keydown, else `cancel`). A control the dialog
+  // focused itself keeps the focus; otherwise its first control takes it.
   onMount(() => {
     const document = dialog.ownerDocument
     const chosen = document.activeElement as HTMLElement | null
@@ -81,6 +81,12 @@
     wrapTab(dialog, event)
     // the editor's own window shortcuts never see Escape or Tab while a dialog is open
     if (event.key === 'Escape' || event.key === 'Tab') event.stopPropagation()
+    // Escape closes here, not only through cancel: in a search field with text Chromium
+    // clears the field and fires no cancel; preventDefault keeps the browser's own cancel
+    if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
+      event.preventDefault()
+      onClose()
+    }
   }}
 >
   <h2>{label}</h2>

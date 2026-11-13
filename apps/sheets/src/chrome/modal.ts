@@ -9,7 +9,7 @@ const FOCUSABLE =
  * Excel's modal contract on a native `<dialog>` (quality.md, Web platform): it opens
  * with `showModal()`, so the page behind is inert and Tab stays inside (wrapping by
  * hand at the edges, which the browser does not do in a frame); Escape
- * arrives as `cancel` and closes; the `[data-autofocus]` control (else the first one)
+ * closes it (its keydown, else `cancel`); the `[data-autofocus]` control (else the first one)
  * takes focus unless the dialog focused one itself; the opener gets focus back on close.
  */
 export function modal(card: HTMLDialogElement, onClose: () => void) {
@@ -37,6 +37,12 @@ export function modal(card: HTMLDialogElement, onClose: () => void) {
   const onKey = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') event.stopPropagation()
     wrapTab(card, event)
+    // Escape closes here, not only through cancel: in a search field with text Chromium
+    // clears the field and fires no cancel; preventDefault keeps the browser's own cancel
+    if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
+      event.preventDefault()
+      close()
+    }
   }
   card.addEventListener('cancel', onCancel)
   card.addEventListener('close', onClosed)

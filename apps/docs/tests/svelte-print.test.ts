@@ -238,7 +238,7 @@ it('Docs Svelte print traps focus and ignores composition Escape', async () => {
   )
   expect(ui.close).not.toHaveBeenCalled()
   ui.button('appPrintTitle').dispatchEvent(
-    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
   )
   expect(ui.close).toHaveBeenCalledOnce()
 })

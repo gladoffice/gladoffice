@@ -59,6 +59,47 @@ describe('Docs dialog shell', () => {
     opener.remove()
   })
 
+  it('Escape in a search field that has text closes the dialog', async () => {
+    // Chromium: Escape in a search field with text clears it and fires no cancel
+    const onClose = vi.fn()
+    const view = render(Dialog, {
+      label: 'Test modal',
+      onClose,
+      children: createRawSnippet(() => ({ render: () => '<input type="search" value="Print">' })),
+    })
+    const dialog = view.container.querySelector('dialog')!
+    const field = dialog.querySelector('input')!
+    try {
+      const composing = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+        isComposing: true,
+      })
+      act(() => field.dispatchEvent(composing))
+      const handled = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      })
+      handled.preventDefault()
+      act(() => field.dispatchEvent(handled))
+      expect(onClose).not.toHaveBeenCalled()
+      const escape = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      })
+      act(() => field.dispatchEvent(escape))
+      // the browser's own cancel is stopped, so the dialog closes once
+      expect(escape.defaultPrevented).toBe(true)
+      expect(onClose).toHaveBeenCalledTimes(1)
+    } finally {
+      await view.unmount()
+    }
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('closing returns focus to the opener even when close() moves it back to the element focused before', async () => {
     // WebKit: the shell's cleanup runs after Svelte took the open dialog off the page (focus
     // on body), and close() then hands focus back to the element focused at showModal()
