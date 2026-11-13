@@ -177,6 +177,12 @@ describe('spinning groups', () => {
       { op: 'add', id: 't', node: { kind: 'recipe', recipe: await loadGalleryRecipe('table') } },
     ])
     expect(modelMoves(await still.save())).toBe(false)
+    // at a speed of 0 the sails stand still: a video shows the poster
+    const calm = SceneDoc.create()
+    await calm.apply([
+      { op: 'add', id: 'w', node: { kind: 'recipe', recipe, params: { speed: 0 } } },
+    ])
+    expect(modelMoves(await calm.save())).toBe(false)
 
     // the video's clip loops over the scene and turns the sails
     const clip = await openModelClip(
