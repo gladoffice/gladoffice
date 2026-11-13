@@ -353,6 +353,8 @@ export interface AudioOpEnv {
   noiseProfile?: Channels
   /** a sound file `join` or `addTrack` names, decoded at the document's rate and channel count */
   load?(file: string): Promise<Channels>
+  /** hears the share done, 0–1, of the effects that count their frames (noise reduction, tempo, pitch) */
+  progress?(share: number): void
 }
 
 /** The code and files a batch needs, loaded before it runs. */
@@ -379,6 +381,7 @@ interface State {
   clipboard: Clipboard | undefined
   noiseProfile: Channels | undefined
   modules: AudioOpModules
+  progress: ((share: number) => void) | undefined
 }
 
 const seconds = (frames: number, rate: number) => Math.round((frames / rate) * 1000) / 1000
@@ -598,7 +601,9 @@ function applyOne(state: State, op: AudioOp): string {
           { usage: usageOf(op.op) },
         )
       const db = (op.reductionDb as number | undefined) ?? 24
-      return effect(state, op, `noise reduced by ${db} dB on`, (c, r) => reduce(c, r, profile, db))
+      return effect(state, op, `noise reduced by ${db} dB on`, (c, r) =>
+        reduce(c, r, profile, db, state.progress),
+      )
     }
     case 'removeSilence': {
       const db = (op.thresholdDb as number | undefined) ?? -50
@@ -614,13 +619,13 @@ function applyOne(state: State, op: AudioOp): string {
     case 'tempo': {
       const run = need(state.modules.tempo, op)
       return effect(state, op, `tempo ${op.speed as number} % on`, (c, r) =>
-        run(c, r, (op.speed as number) / 100),
+        run(c, r, (op.speed as number) / 100, state.progress),
       )
     }
     case 'pitch': {
       const run = need(state.modules.pitch, op)
       return effect(state, op, `pitch ${op.semitones as number} semitones on`, (c, r) =>
-        run(c, r, op.semitones as number),
+        run(c, r, op.semitones as number, state.progress),
       )
     }
     case 'reverse':
@@ -684,6 +689,7 @@ export function applyAudioOpsSync(
     clipboard: env.clipboard,
     noiseProfile: env.noiseProfile,
     modules,
+    progress: env.progress,
   }
   const summary: string[] = []
   for (let index = 0; index < rawOps.length; index++) {

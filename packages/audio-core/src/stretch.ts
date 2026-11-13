@@ -6,14 +6,25 @@
 import type { Channels } from './model'
 import { resampleTo } from './resample'
 
-/** `factor` > 1 is faster and shorter; the pitch stays */
-export function tempo(channels: Channels, rate: number, factor: number): Channels {
+/**
+ * `factor` > 1 is faster and shorter; the pitch stays. `progress` hears the share done,
+ * 0–1, frame by frame.
+ */
+export function tempo(
+  channels: Channels,
+  rate: number,
+  factor: number,
+  progress?: (share: number) => void,
+): Channels {
   const length = channels[0]?.length ?? 0
   const size = 2 * Math.round(0.02 * rate)
   const hop = size / 2
   const tolerance = Math.round(0.012 * rate)
   const outLength = Math.round(length / factor)
-  if (!length || factor === 1) return channels.map((c) => c.slice())
+  if (!length || factor === 1) {
+    progress?.(1)
+    return channels.map((c) => c.slice())
+  }
   const window = Float32Array.from(
     { length: size },
     (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size),
@@ -58,7 +69,9 @@ export function tempo(channels: Channels, rate: number, factor: number): Channel
       }
     })
     for (let i = 0; i < size; i++) weight[start + i]! += window[i]!
+    progress?.(Math.min(1, ((k + 1) * hop) / outLength))
   }
+  progress?.(1)
   return out.map((c) => {
     const result = c.subarray(0, outLength)
     for (let i = 0; i < outLength; i++) if (weight[i]! > 1e-3) result[i]! /= weight[i]!
@@ -67,8 +80,13 @@ export function tempo(channels: Channels, rate: number, factor: number): Channel
 }
 
 /** `semitones` up or down; the length stays */
-export function pitch(channels: Channels, rate: number, semitones: number): Channels {
+export function pitch(
+  channels: Channels,
+  rate: number,
+  semitones: number,
+  progress?: (share: number) => void,
+): Channels {
   const length = channels[0]?.length ?? 0
   const ratio = 2 ** (semitones / 12)
-  return resampleTo(tempo(channels, rate, 1 / ratio), length)
+  return resampleTo(tempo(channels, rate, 1 / ratio, progress), length)
 }
