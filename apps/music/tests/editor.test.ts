@@ -59,10 +59,13 @@ function score(): MusicDoc {
 }
 
 async function open(doc = score(), suppliedPlayer?: Player) {
+  const observers: ((entries: { contentRect: { width: number } }[]) => void)[] = []
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(private callback: (entries: { contentRect: { width: number } }[]) => void) {}
+      constructor(private callback: (entries: { contentRect: { width: number } }[]) => void) {
+        observers.push(callback)
+      }
       observe() {
         this.callback([{ contentRect: { width: 960 } }])
       }
@@ -128,10 +131,16 @@ async function open(doc = score(), suppliedPlayer?: Player) {
     host.querySelectorAll<HTMLButtonElement>('.music-bar-number')[index]!.click()
     flushSync()
   }
+  /** the score area takes a new width (a window resize) */
+  const resize = (width: number) => {
+    for (const callback of observers) callback([{ contentRect: { width } }])
+    flushSync()
+  }
   return {
     host,
     controller,
     play,
+    resize,
     update: component.$set.bind(component),
     surface,
     key,
@@ -1314,6 +1323,77 @@ describe('music lyrics entry', () => {
     expect(input.getAttribute('aria-label')).toBe(label(2, 2, 1))
   })
 
+  it('typed letters survive a re-break of systems while the lyrics field is open', async () => {
+    const doc = score()
+    doc.sections[0]!.bars = Array.from({ length: 16 }, (_, i) => ({
+      notes: {
+        melody: [0, 1, 2, 3].map((k) => ({ pitch: 60 + ((i + k) % 12), dur: { base: 4 } })),
+      },
+    }))
+    const { host, controller, key, surface, resize } = await open(doc)
+    const systemOf = (input: Element) => input.closest('.music-system')!.getAttribute('data-system')
+    controller.select({ section: 'a', bar: 12, note: 1 })
+    flushSync()
+    surface.focus()
+    key('l')
+    const input = await field(host)
+    const before = systemOf(input)
+    input.value = 'Hel'
+    input.setSelectionRange(3, 3)
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+    flushSync()
+    // a narrower window puts fewer bars on a line: the field's note moves to a later system
+    resize(420)
+    await vi.waitFor(() => {
+      const moved = host.querySelector('.music-lyric-field')
+      expect(moved).not.toBeNull()
+      expect(systemOf(moved!)).not.toBe(before)
+    })
+    const now = host.querySelector<HTMLInputElement>('.music-lyric-field')!
+    expect(now.value).toBe('Hel')
+    expect(document.activeElement).toBe(now)
+    // the caret stays after the typed letters, so the next letter adds to them
+    expect([now.selectionStart, now.selectionEnd]).toEqual([3, 3])
+    expect(controller.doc.sections[0]!.bars[11]!.notes.melody![0]!.lyric).toBeUndefined()
+    now.value = 'Hello'
+    key('Enter', {}, now)
+    expect(controller.doc.sections[0]!.bars[11]!.notes.melody![0]!.lyric).toEqual([
+      { text: 'Hello' },
+    ])
+  })
+
+  it('Enter, Escape and a press outside close the field when its note has become a rest', async () => {
+    const { host, controller, key, surface } = await open()
+    const rest = (note: number) => {
+      // an outside agent (the live surface) turns the field's note into a rest
+      const result = controller.apply([
+        { op: 'set_note', section: 'a', bar: 1, note, track: 'melody', pitch: null },
+      ])
+      expect('failure' in result).toBe(false)
+      flushSync()
+    }
+    surface.focus()
+    for (const [note, leave] of [
+      [1, 'Enter'],
+      [2, 'Escape'],
+      [3, 'press'],
+    ] as const) {
+      controller.select({ section: 'a', bar: 1, note })
+      flushSync()
+      key('l')
+      const input = await field(host)
+      expect(input.getAttribute('aria-label')).toBe(label(1, 1, note))
+      input.value = 'la'
+      rest(note)
+      if (leave === 'press') {
+        document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+        flushSync()
+      } else key(leave, {}, input)
+      expect(host.querySelector('.music-lyric-field')).toBeNull()
+      surface.focus()
+    }
+  })
+
   it('the lyrics field acts on input events without key codes (on-screen keyboards)', async () => {
     const { host, controller, key, surface } = await open()
     surface.focus()
@@ -1342,5 +1422,110 @@ describe('music lyrics entry', () => {
     key('Escape', {}, input)
     key('z', { ctrlKey: true })
     expect(lyrics(controller, 1)).toEqual(['1:Twin(begin)', '', '', ''])
+  })
+})
+
+describe('music pinch', () => {
+  it('music pinch: a second finger writes, adds or drags no note', async () => {
+    const doc = score()
+    doc.sections[0]!.bars[1]!.notes.melody = [{ pitch: null, dur: { base: 1 } }]
+    const { host, controller } = await open(doc)
+    const svg = host.querySelector('.music-system-svg')!
+    const fire = (type: string, id: number, x: number, y: number, pointerType = 'touch') => {
+      svg.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: id,
+          pointerType,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      )
+      flushSync()
+    }
+    /** the middle of a note's box, from its selection mark */
+    const centre = (bar: number, note: number) => {
+      controller.select({ section: 'a', bar, note })
+      flushSync()
+      const mark = host.querySelector<HTMLElement>('.music-selected.focus')!
+      const [left, top, width, height] = ['left', 'top', 'width', 'height'].map((k) =>
+        Number.parseFloat(mark.style.getPropertyValue(k)),
+      )
+      controller.select(null)
+      flushSync()
+      return { x: left! + width! / 2, y: top! + height! / 2, top: top!, height: height! }
+    }
+    const saved = () => JSON.stringify(controller.doc)
+    const unchanged = (what: () => void) => {
+      const before = saved()
+      what()
+      expect(saved()).toBe(before)
+    }
+    const changes = (what: () => void) => {
+      const before = saved()
+      what()
+      expect(saved()).not.toBe(before)
+      controller.undo()
+      flushSync()
+      expect(saved()).toBe(before)
+    }
+    const rest = centre(2, 1)
+    const far = centre(3, 4)
+    // a notehead: where a mouse hover finds one
+    const note = centre(1, 2)
+    let head = -1
+    for (let y = note.top; y <= note.top + note.height && head < 0; y++) {
+      fire('pointermove', 9, note.x, y, 'mouse')
+      if (svg.classList.contains('over-head')) head = y
+    }
+    fire('pointerleave', 9, 0, 0, 'mouse')
+    expect(head).toBeGreaterThan(0)
+
+    // a quick tap at a rest writes a note with one finger, not as a pinch's second finger
+    changes(() => {
+      fire('pointerdown', 1, rest.x, rest.y)
+      fire('pointerup', 1, rest.x, rest.y)
+    })
+    unchanged(() => {
+      fire('pointerdown', 1, far.x, far.y)
+      fire('pointerdown', 2, rest.x, rest.y)
+      fire('pointerup', 2, rest.x, rest.y)
+      fire('pointerup', 1, far.x, far.y)
+    })
+    // a notehead dragged up or down moves the note; finger 1 moving drags nothing
+    changes(() => {
+      fire('pointerdown', 1, note.x, head)
+      fire('pointermove', 1, note.x, head + 20)
+      fire('pointerup', 1, note.x, head + 20)
+    })
+    unchanged(() => {
+      fire('pointerdown', 1, far.x, head)
+      fire('pointerdown', 2, note.x, head)
+      fire('pointermove', 1, far.x, head + 20)
+      fire('pointerup', 1, far.x, head + 20)
+      fire('pointerup', 2, note.x, head)
+    })
+    // a long press at a note's column adds a chord note, not as a pinch's second finger
+    vi.useFakeTimers()
+    try {
+      changes(() => {
+        fire('pointerdown', 1, note.x, head - 15)
+        vi.advanceTimersByTime(600)
+        flushSync()
+        fire('pointerup', 1, note.x, head - 15)
+      })
+      unchanged(() => {
+        fire('pointerdown', 1, far.x, far.y)
+        fire('pointerdown', 2, note.x, head - 15)
+        vi.advanceTimersByTime(600)
+        flushSync()
+        fire('pointerup', 2, note.x, head - 15)
+        fire('pointerup', 1, far.x, far.y)
+      })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
