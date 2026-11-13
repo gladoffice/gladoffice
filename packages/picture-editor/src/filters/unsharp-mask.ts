@@ -11,7 +11,7 @@ export default defineFilter({
   defaults: () => ({ amount: 100, radius: 1, threshold: 0 }),
   fields: [
     { key: 'amount', kind: 'range', min: 1, max: 500 },
-    { key: 'radius', kind: 'range', min: 0.1, max: 250, step: 0.1 },
+    { key: 'radius', kind: 'range', min: 0.1, max: 250, step: 0.1, px: true },
     { key: 'threshold', kind: 'range', min: 0, max: 255 },
   ],
   render: (values) => (src, dst) => {

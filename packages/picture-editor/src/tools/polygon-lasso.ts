@@ -7,6 +7,7 @@ import type { Point } from '../transform'
 import type { ToolFactory, ToolHandler, ToolPointer } from './context'
 import Hint from './select/Hint.svelte'
 import { markAnchors, modeOf, near, snap45, strokeOutline } from './select/outline'
+import { isUndoKey } from '../keys'
 
 export const polygonLasso: ToolFactory = (ctx) => {
   let outline: { mode: SelectMode; corners: Point[]; pointer: Point } | null = null
@@ -44,7 +45,7 @@ export const polygonLasso: ToolFactory = (ctx) => {
     },
     up() {},
     key(e) {
-      if (!outline || e.key !== 'Backspace') return false
+      if (!outline || (e.key !== 'Backspace' && !isUndoKey(e))) return false
       outline.corners.pop()
       if (!outline.corners.length) outline = null
       ctx.draw()

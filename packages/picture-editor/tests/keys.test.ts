@@ -148,8 +148,13 @@ describe('keys', () => {
     for (const row of rows) {
       const shown = list.querySelector(`[data-pe-key-row="${row.id}"]`)
       expect(shown, row.id).not.toBeNull()
+      if (row.id === 'toolNext') continue
       expect([...shown!.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(shownKeys(row, false))
     }
+    // the next tool of a group: one plain sentence, not eighteen letters
+    expect([...list.querySelectorAll('[data-pe-key-row="toolNext"] kbd')].map((k) => k.textContent)).toEqual([
+      "Shift + the tool's letter",
+    ])
     expect(list.querySelector('[data-pe-key-row="tool:blur"] dt')!.textContent).toBe('Smudge')
     expect(list.textContent).toContain('Ctrl+Alt+Shift+N')
     // Escape closes it; the status bar's keyboard button opens it
@@ -164,3 +169,49 @@ describe('keys', () => {
     expect(formatCombo('Mod++', false)).toBe('Ctrl++')
   })
 })
+
+describe('keys after the usability review', () => {
+  it('Enter applies a pending flip while the Flip button has the focus', async () => {
+    const picture = solid(40, 30, [255, 255, 255, 255])
+    picture.data.set([255, 0, 0, 255], 0)
+    const { doc, $ } = mountEditor({ doc: new PictureDoc(40, 30, picture) })
+    await press('v')
+    const flip = $('[data-pe-flip-h]')!
+    await fireEvent.click(flip)
+    expect($('[data-pe-transform-apply]')).not.toBeNull()
+    flip.focus()
+    await press('Enter', {}, flip)
+    expect($('[data-pe-transform-apply]')).toBeNull()
+    expect(doc.history.steps.length).toBe(1)
+    // flipped once, not twice
+    expect(at(doc.layer.pixels, 39, 0)).toEqual([255, 0, 0, 255])
+  })
+
+  it('arrow-key nudges with the Move tool within a second are one undo step', async () => {
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const picture = solid(40, 30, [0, 0, 0, 0])
+    picture.data.set([255, 0, 0, 255], (10 * 40 + 10) * 4)
+    const { doc } = mountEditor({ doc: new PictureDoc(40, 30, picture) })
+    await press('v')
+    await press('ArrowRight')
+    now += 400
+    await press('ArrowRight')
+    now += 400
+    await press('ArrowDown')
+    expect(doc.history.steps.length).toBe(1)
+    expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
+    // a second later a nudge is a step of its own
+    now += 1500
+    await press('ArrowRight')
+    expect(doc.history.steps.length).toBe(2)
+    doc.undo()
+    expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
+    doc.undo()
+    expect(at(doc.layer.pixels, 10, 10)).toEqual([255, 0, 0, 255])
+    expect(at(doc.layer.pixels, 12, 11)).toEqual([0, 0, 0, 0])
+    doc.redo()
+    expect(at(doc.layer.pixels, 12, 11)).toEqual([255, 0, 0, 255])
+  })
+})
+

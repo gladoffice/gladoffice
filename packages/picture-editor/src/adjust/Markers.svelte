@@ -51,6 +51,7 @@
   class="pe-markers"
   bind:this={strip}
   viewBox="-6 0 268 12"
+  preserveAspectRatio="xMidYMin meet"
   role="presentation"
   onpointerdown={down}
   onpointermove={onmove}
@@ -67,7 +68,7 @@
   .pe-markers {
     display: block;
     width: 268px;
-    height: 12px;
+    height: 20px;
     margin-inline-start: -6px;
     cursor: ew-resize;
     touch-action: none;

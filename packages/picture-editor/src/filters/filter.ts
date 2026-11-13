@@ -4,6 +4,7 @@
 // session (on the active layer or its mask, inside the selection, weighted by the mask); OK
 // is one undo step named after the filter and Ctrl/⌘+Alt+F repeats it with the same values.
 import type { FilterDef, FilterValues } from './def'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { Session } from '../adjust/session.svelte'
 import type { AdjustSession } from '../adjust/registry'
 import type { ToolContext } from '../tools/context'
@@ -46,11 +47,26 @@ class FilterSession implements AdjustSession {
     this.session.preview = on
   }
   show(values: FilterValues): void {
-    this.session.show(this.session.preview ? this.def.render(values) : null)
+    if (!this.session.preview) return this.session.show(null)
+    // a large image previews on a copy at the zoom: its pixel distances scale with it
+    const at = (k: number) => {
+      const scaled = { ...values }
+      for (const f of this.def.fields) if (f.kind === 'range' && f.px) scaled[f.key] = Number(values[f.key]) * k
+      return this.def.render(scaled)
+    }
+    this.session.show(this.def.render(values), at)
   }
-  ok(values: FilterValues): void {
-    this.session.ok(this.def.render(values))
-    remember(this.ctx, this.def, values)
+  /** OK: the busy state paints first, then the filter runs on the full image (shell.md, Long actions) */
+  async ok(values: FilterValues): Promise<void> {
+    const ctx = this.ctx
+    ctx.busy = true
+    try {
+      await nextPaint()
+      this.session.ok(this.def.render(values))
+      remember(ctx, this.def, values)
+    } finally {
+      ctx.busy = false
+    }
   }
   cancel(): void {
     this.session.cancel()

@@ -31,6 +31,8 @@ export interface KeyRow {
   label: Key | readonly Key[]
   /** what the list shows instead of `keys`, where they are many */
   show?: readonly string[]
+  /** what the list shows in words instead of `keys` (a dictionary key) */
+  showText?: Key
   /** handled elsewhere (the shared File menu, the clipboard events): listed, not acted on */
   passive?: boolean
 }
@@ -122,7 +124,7 @@ export function keyTable(
       section: 'tools',
       keys: letters.map((l) => `Shift+${l}`),
       label: 'toolNext',
-      show: [`Shift+${letters.join(' ')}`],
+      showText: 'toolNextKeys',
     },
     ...OWN,
     ...commands
@@ -157,6 +159,13 @@ function parse(combo: string): Combo {
 }
 
 /** the key of an event as the table writes it: a letter or digit by its place on the keyboard where the layout has none */
+/**
+ * Ctrl/⌘+Z alone: while an outline or a path is drawn it removes the last point, as Backspace
+ * does, instead of undoing an edit (usability review, 2026-11-13)
+ */
+export const isUndoKey = (e: KeyboardEvent): boolean =>
+  (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z'
+
 export function eventKey(e: KeyboardEvent): string {
   if (/^[a-z]$/i.test(e.key)) return e.key.toUpperCase()
   const letter = /^Key([A-Z])$/.exec(e.code)

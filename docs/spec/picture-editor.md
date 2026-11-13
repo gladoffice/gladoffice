@@ -52,7 +52,14 @@ draws, takes input and calls it.
   and opacity (0–100 %). Opening a file makes one layer; **Add picture as layer** adds
   another, centred and scaled down to fit. The layer list adds, duplicates, deletes,
   reorders, hides and merges down; one layer is active and the tools change it.
-- Pictures larger than 4096 px on the longer side are scaled down when they open.
+- Pictures larger than 4096 px on the longer side are scaled down when they open. The Image
+  tab says so once in its notice, with both sizes, and the tab counts as unsaved from the
+  start (as a converted file does), so a Save writes the smaller image only as a change the
+  tab shows (usability review, 2026-11-13).
+- A file the browser cannot decode as an image fails with the editor's own message ("This
+  image cannot be opened here.", in the UI language), not the browser's English; a PNG
+  without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
+  the notice says once that the file is damaged.
 - **Undo and Redo** keep changes as 64 × 64 px tiles: an edit stores only the tiles it
   touched, before and after. Layer changes (add, delete, move, merge, opacity, visibility)
   are their own steps. The history keeps the last 100 steps and drops the oldest past
@@ -61,10 +68,14 @@ draws, takes input and calls it.
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
   zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
   drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
+  On touch (usability review, 2026-11-13) a second finger drops what the first one started
+  (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
+  middle and pan; nothing is drawn until every finger has lifted.
 - **Selection:** a soft mask (0–255 a pixel) or none (everything). Brush, eraser, smudge,
   Delete and the transforms keep to it. Select all (Ctrl/⌘+A), Deselect (Ctrl/⌘+D),
   Invert (Ctrl/⌘+Shift+I) and Feather (a radius, three box blurs) act on it; marching ants
-  show its outline.
+  show its outline, its pixel edges joined into closed polylines so the dashes march along
+  slanted and curved edges too (usability review, 2026-11-13).
 
 ## Tools
 
@@ -94,11 +105,15 @@ draws, takes input and calls it.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
   vertically, Rotate 90° left and right, and a frame with four corner handles: dragging a
   corner moves it alone (four-corner warp), Shift-dragging scales evenly about the
-  opposite corner, dragging inside moves; Enter or Apply commits, Escape cancels. Every
+  opposite corner, dragging inside moves; Enter or Apply commits, Escape cancels. The
+  cursor says what a drag does: a resize cursor over a handle (by the handle's side of the
+  frame), move elsewhere (usability review, 2026-11-13). Every
   transform maps the selection's box onto a quadrilateral (a homography, sampled
   bilinearly), so flip, rotate, scale and warp share one function.
 - **Remove background:** the shared dialog (`openRemoveBackground`) on the active layer;
   its result's alpha, scaled back up, limits the layer's alpha at the layer's full size, so the colours keep their resolution (one undo step).
+  The notice says "Removing the background…" (painted first) while the layer is prepared
+  for the dialog and again while the result is applied (usability review, 2026-11-13).
 - **Patch** (owner, 2026-11-11, like Photoshop's Patch tool, Source mode): draw a freehand
   outline round what should go (or start from the current selection); then drag inside it
   to where the replacement should come from: while dragging, the outline follows the
@@ -111,7 +126,9 @@ draws, takes input and calls it.
 - **Content-aware fill** (owner, 2026-11-11; the former paint-over patch): fills the
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
   to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
-  next to Feather; disabled without a selection. One undo step.
+  next to Feather; disabled without a selection. One undo step. While it runs the notice
+  says which step it is on, "Filling… 3 of 6" (a step is a level of the pyramid, coarse to
+  fine; usability review, 2026-11-13).
   Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
   `packages/picture-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
   first colours from the coarser level's matches scaled up, copied from its own pixels
@@ -157,6 +174,9 @@ Shift+letter steps through the group's tools.
 | Hand       | H      | Hand                                                              |
 | Zoom       | Z      | Zoom                                                              |
 
+- **Fits the window** (usability review, 2026-11-13): when the window is too short for the
+  rail, the tools and the colours wrap into a second column instead of scrolling out of
+  sight; a flyout or menu that would cross the window's edge opens moved back inside it.
 - **Foreground and background colour** sit under the tools: two overlapping swatches
   (a click opens the colour input for that one), a swap button (X) and a reset button (D:
   black on white, the start values). Brush, text, bucket, shapes and Alt+Backspace use the
@@ -167,7 +187,9 @@ Shift+letter steps through the group's tools.
   release; with a selection, the options bar's **Fill selection** button (or Enter) fills
   it. The same fill is in the Select menu.
 - **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
-  when the window is too narrow it scrolls sideways). The tool's fields come first; at the
+  when the window is too narrow it scrolls sideways, and then the menus at its end stay in
+  sight at the end edge, with a pending Cancel and Apply (transform, crop, warp) stuck there
+  over them until applied; usability review, 2026-11-13). The tool's fields come first; at the
   end are two menu buttons: **Select** (Select all, Deselect, Reselect, Invert selection,
   Feather with its radius, Content-aware fill) and **Image** (the adjustments below,
   Remove background).
@@ -184,12 +206,13 @@ last.
 - **Ellipse select:** dragging draws an ellipse in the dragged box; Shift while dragging
   keeps it a circle; a click without a drag deselects.
 - **Polygonal lasso:** each click adds a corner, a line follows the pointer; Shift keeps the
-  segment to multiples of 45°; Backspace removes the last corner; a double-click, Enter or
+  segment to multiples of 45°; Backspace (or Ctrl/⌘+Z while the outline is drawn, instead
+  of an undo) removes the last corner; a double-click, Enter or
   a click on the first corner closes the outline into the selection; Escape drops it.
 - **Magnetic lasso:** a click starts; as the pointer moves, the outline follows the
   strongest edge between the last anchor and the pointer (a shortest path over the
   flattened picture's gradient, searched within **Width** px of the pointer); anchors drop
-  by themselves along the way (**Frequency**) and at a click; Backspace removes the last
+  by themselves along the way (**Frequency**) and at a click; Backspace or Ctrl/⌘+Z removes the last
   anchor; a double-click, Enter or a click on the first anchor closes; Escape drops it.
   Options: Width 1–40 px (10), Contrast 1–100 % (10: edges weaker than this do not
   attract), Frequency 0–100 (57). Its module loads when the tool is first chosen.
@@ -256,7 +279,7 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
 
 The **Image** menu at the end of the options bar: Brightness/Contrast…, Hue/Saturation…
 (Ctrl/⌘+U), Curves… (Ctrl/⌘+M; Ctrl/⌘+L too, there are no levels), Invert colours
-(Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background. They change the active layer,
+(Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background… (it opens a dialog). They change the active layer,
 inside the selection when there is one (weighted by the mask). Invert colours and
 Desaturate act at once; the others open a small dialog beside the canvas:
 
@@ -277,7 +300,8 @@ In the inline-end column under Layers: the opening state (**Open**) and every un
 oldest first, each with its name (the tool or command: Brush, Crop, Curves, Merge down…),
 the current state marked and the undone steps after it dimmed. A click on a row undoes or
 redoes up to that state; a new change after going back drops the dimmed steps. The list
-follows the history's limits (the last 100 steps) and scrolls to the current state.
+follows the history's limits (the last 100 steps) and scrolls to the current state. The rows are
+left-aligned, like the layer names.
 
 ## Keyboard (owner, 2026-11-11)
 
@@ -308,6 +332,12 @@ form of the platform.
 | Ctrl+X, Ctrl+C, Ctrl+V                       | cut, copy; paste a picture as a new layer (Cut, copy and paste, below)                                                                    |
 | ?                                            | the Keyboard shortcuts list                                                                                                               |
 
+- **Nudges** (usability review, 2026-11-13): with the Move tool, arrow-key nudges less than
+  a second apart join into one undo step, so nudging 30 px is one Move in the history.
+- **Enter on a button** (usability review, 2026-11-13): a focused button takes its own
+  Enter, except a button of the options bar that is neither a Cancel nor a menu (Flip,
+  Rotate, Swap sides): there Enter applies what is under way (a transform, a crop, an
+  outline), as the hint says, and presses the button only when nothing is.
 - **Keys a browser keeps:** a page in a normal browser tab never receives Ctrl+T, Ctrl+N,
   Ctrl+W, Ctrl+Shift+N or Ctrl+1 … 8 (Chrome, Edge, Firefox). The second key of each pair
   above always works (Ctrl+Alt+T, Ctrl+Alt+Shift+N, Ctrl+Alt+0, as Photoshop and Photopea
@@ -318,7 +348,9 @@ form of the platform.
   Selection, Layers, Image, View, History, File), in the pattern of the design editor's
   shortcuts dialog; it opens with `?` and from a keyboard button in the status bar, and
   loads when first opened. It is built from the same table the key handler reads
-  (`src/keys.ts`), so the list and the keys cannot differ.
+  (`src/keys.ts`), so the list and the keys cannot differ. The next tool of a group shows
+  as "Shift + the tool's letter", not the eighteen letters; a long name wraps beside its
+  keys, which stay level with its first line (usability review, 2026-11-13).
 
 ## Cut, copy and paste (owner, 2026-11-12)
 
@@ -477,7 +509,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   picture and makes its mask the selection. No picture changes.
 - **Pen** (a new group, P, after Text): clicks add corner points, click-drag adds smooth
   points with handles; Alt-drag breaks a handle; a click on the first point closes the
-  path; Ctrl/⌘-drag moves a point or handle; Backspace removes the last point; Escape
+  path; Ctrl/⌘-drag moves a point or handle; Backspace or Ctrl/⌘+Z removes the last point; Escape
   ends the path open. Options: **Make selection** (Enter), **Fill path** (foreground),
   **Stroke path** (the brush's size and the foreground). One work path at a time; it is
   not saved with the file.
@@ -517,8 +549,11 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   last one): **Gaussian blur** (radius 0.1–250 px), **Unsharp mask** (amount, radius,
   threshold), **Add noise** (amount, Uniform or Gaussian, Monochromatic), **Reduce noise**
   (strength, Preserve details: an edge-keeping smoothing), **Pixelate** (cell size). Each a
-  dialog with Preview (the preview may work on the visible part of the canvas), OK as one
-  undo step, on the active layer inside the selection.
+  dialog with Preview, OK as one undo step, on the active layer inside the selection. On a
+  layer over one megapixel shown below 100 % (usability review, 2026-11-13) the preview runs
+  on a copy scaled to the zoom (the pixel sizes, radius and cell size, scaled with it) and
+  is drawn back at the layer's size, so a 4000 × 3000 photo follows the slider; OK sets the
+  busy state, waits for it to paint, then runs the filter on the full layer.
 
 ### Formats
 
@@ -552,7 +587,8 @@ its tab as they were`. **BMP out:** 32-bit BGRA
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
   composed, so each layer is the full picture at that moment), bottom first, through
   `gifuct-js` (MIT, about 6 KB) in the format worker. A still GIF opens as before.
-- **Export frames…** (File menu, Image tab): the layers as `frame-001.png` … in one ZIP
+- **Export frames…** (File menu, Image tab; the row reads **Export layers as images…** since
+  the usability review, 2026-11-13): the layers as `frame-001.png` … in one ZIP
   (`fflate`, already in the repository), handed to the shell's export.
   It is a long job (owner rule, 2026-11-12; shell.md, Long actions give immediate,
   visible progress): the canvas notice "Exporting frames…" shows and the editor is busy,
@@ -560,8 +596,12 @@ its tab as they were`. **BMP out:** 32-bit BGRA
   is handed over or the export fails. Acceptance: `Export frames paints its notice before
 the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
 - **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
-  small dialog before the file is written, with the resulting file size shown. Save keeps
+  small dialog before the file is written, with the resulting file size shown, in the middle
+  of the canvas where the Save As dialog was (usability review, 2026-11-13). Save keeps
   the quality chosen last for that file.
+- **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
+  format but PSD, the notice says once a tab: "Saved as one flat image: only a PSD file keeps
+  the layers."
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
@@ -731,7 +771,9 @@ Save writes back into the host document (shell.md, Linked tabs).
 - **Edit image** in every host (the picture's right-click menu and the modal's head)
   gets **Open in a new tab**: the picture, with the modal's unsaved changes when it comes
   from the modal (the modal then closes without applying), opens in an Image tab linked
-  to that picture of that document.
+  to that picture of that document. The new tab takes the keyboard focus at once (the canvas
+  is focusable, `tabindex="-1"`, with no focus ring), so its keys and Ctrl/⌘+S act on the
+  image, not on the hidden host (usability review, 2026-11-13).
 - In the linked tab **Save** (Ctrl/⌘+S) writes the picture back into the host document
   as one undoable change there (the replacement Apply uses; PNG, or JPEG as Apply
   decides); the tab stays open and is clean. **Save As** saves a file and leaves the link
@@ -835,7 +877,17 @@ Full screen (the modal covers the window; the tab fills the editor area). A grou
 rail on the inline-start side with the two colour swatches under it, the tool's options
 in a one-row bar above the canvas (ending in the Select and Image menus), the layers and
 under them the history on the inline-end side, the canvas on a checkerboard, the status
-bar below. Buttons, flyout rows and menu rows show a pointer cursor. Colours from the
+bar below. The notice line over the canvas is a standing `role="status"` live region,
+hidden while empty (shell.md, a live region that exists before its first message). Buttons,
+flyout rows and menu rows show a pointer cursor, and so does a check box's label.
+**Hit sizes** (usability review, 2026-11-13): on a desktop nothing is under 24 px (buttons,
+selects and number fields 28 px, sliders and colour swatches 24 px, the flyout arrow
+16 px with its 5 px glyph, Swap and Default colours 20 px, a check box's row 28 px, the
+Levels markers strip 20 px); a frame's handles (crop, Move) take the pointer within 12 px.
+On a touch screen (`pointer: coarse`) buttons, menu rows, selects, number fields and
+sliders are 44 px, the options bar grows to fit, and the handles take a finger within
+22 px; on a frame smaller than three times that on screen, within a third of its shorter
+side, so it can still be dragged from inside. Colours from the
 theme tokens only; the picture itself never uses chrome tokens. The modal's head has
 the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quick access.
 Strings live in the package's own dictionaries (21 languages, English source,
@@ -974,6 +1026,29 @@ Standalone (`apps/web`, E2E Chromium `e2e/web/picture-editor.spec.ts`):
 - `picture-editor-retouch.spec.ts`: `the clone stamp copies from the Alt-clicked source`
 - `picture-editor-adjust.spec.ts`: `curves previews live, OK applies, and the history panel jumps back`
 - `picture-editor-library.spec.ts`: `a library picture is found by a query and a kind and inserted as a layer`
+
+Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
+
+- `an image larger than 4096 px opens scaled down, says so and counts as unsaved`
+- `a file that is not an image fails with the translated cannot-open message`
+- `a PNG cut short opens and says the file is damaged`
+- `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
+- `the tool rail wraps into a second column when the window is short`, `a flyout near the bottom of the window opens inside it` (`tests/toolbar.test.ts`)
+- `the menus and a pending Apply stay in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
+- `a second finger cancels the stroke under way and pinches to zoom` (`tests/paint-tools.test.ts`)
+- `the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge` (`tests/select-tools.test.ts`)
+- `every control of the editor is at least 24 px on a desktop`, `on a touch screen the buttons, rows and fields are 44 px` (`tests/hit-sizes.test.ts`)
+- `crop handles answer within 12 px, and within 22 px on a touch screen` (`tests/select-tools.test.ts`)
+- `arrow-key nudges with the Move tool within a second are one undo step` (`tests/keys.test.ts`)
+- `history rows are left-aligned, above the editor's centred buttons` (`tests/history-panel.test.ts`)
+- `a long row keeps its keys beside the first line of its name` (`tests/toolbar.test.ts`)
+- `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
+- `the Move tool shows move inside its frame and resize cursors over its handles` (`tests/toolbar.test.ts`)
+- `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
+- `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
+- `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
+- `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
+- `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
 
 `tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out

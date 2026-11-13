@@ -36,6 +36,26 @@ export interface Decoded {
   layers?: LayerData[]
   /** a camera RAW opened as its preview picture: the editor says so once */
   rawPreview?: true
+  /** the file's own size, when it was larger than MAX_SIDE and opened scaled down */
+  scaled?: { width: number; height: number }
+  /** a PNG or JPEG without its end marker: the file was cut short */
+  truncated?: true
+}
+
+/** the file's own size, when `width` × `height` is larger than MAX_SIDE */
+const scaledFrom = (width: number, height: number): Pick<Decoded, 'scaled'> =>
+  Math.max(width, height) > MAX_SIDE ? { scaled: { width, height } } : {}
+
+/** whether a PNG has no IEND chunk, or a JPEG no end-of-image marker, anywhere: it was cut short */
+export function truncated(bytes: Uint8Array): boolean {
+  const has = (marker: number[]) => {
+    for (let at = bytes.indexOf(marker[0]!); at >= 0; at = bytes.indexOf(marker[0]!, at + 1))
+      if (marker.every((b, i) => bytes[at + i] === b)) return true
+    return false
+  }
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return !has([0x49, 0x45, 0x4e, 0x44])
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return !has([0xff, 0xd9])
+  return false
 }
 
 export interface DecodeOptions {
@@ -103,7 +123,7 @@ async function layered(width: number, height: number, layers: LayerData[], type:
   }))
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
-  return { pixels: await flatLayers(sized, w, h), type, layers: sized }
+  return { pixels: await flatLayers(sized, w, h), type, layers: sized, ...scaledFrom(width, height) }
 }
 
 /**
@@ -115,7 +135,10 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   let blob = typeof src === 'string' ? await readSource(src) : src
   const all = new Uint8Array(await blob.arrayBuffer())
   const extra = (await import('./formats/sniff')).sniffExtra(all, (blob as Partial<File>).name)
-  if (extra === 'tga') return { pixels: capSize((await import('./formats/tga')).decodeTga(all)), type: 'image/x-tga' }
+  if (extra === 'tga') {
+    const pixels = (await import('./formats/tga')).decodeTga(all)
+    return { pixels: capSize(pixels), type: 'image/x-tga', ...scaledFrom(pixels.width, pixels.height) }
+  }
   if (extra === 'pdf') {
     const pages = await (await import('./formats/pdf-page')).openPdf(all)
     try {
@@ -138,7 +161,7 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
     const { runFormat } = await import('./formats/run')
     const bytes = new Uint8Array(await blob.arrayBuffer())
     const { pixels } = await runFormat<{ pixels: Pixels }>({ op: 'decode-tiff', bytes })
-    return { pixels: capSize(pixels), type: 'image/tiff' }
+    return { pixels: capSize(pixels), type: 'image/tiff', ...scaledFrom(pixels.width, pixels.height) }
   }
   if (kind === 'psd') {
     const { runFormat } = await import('./formats/run')
@@ -185,15 +208,19 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const k = Math.min(1, MAX_SIDE / Math.max(source.width, source.height, 1))
   const width = Math.max(1, Math.round(source.width * k))
   const height = Math.max(1, Math.round(source.height * k))
+  // read before close(): a closed ImageBitmap is 0 × 0
+  // the file's own size upright: EXIF orientations 5–8 swap the sides
+  const [fileW, fileH] = turn >= 5 ? [source.height, source.width] : [source.width, source.height]
+  const notes = { ...scaledFrom(fileW, fileH), ...(truncated(all) ? { truncated: true as const } : {}) }
   const canvas = new OffscreenCanvas(width, height)
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
   ctx.drawImage(source, 0, 0, width, height)
   if ('close' in source && typeof source.close === 'function') source.close()
   const pixels = { width, height, data: ctx.getImageData(0, 0, width, height).data }
   if (extra === 'raw')
-    return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/x-raw', rawPreview: true }
-  if (turn !== 1) return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/heic' }
-  return { pixels, type: kind === 'heic' ? 'image/heic' : extra === 'jxl' ? 'image/jxl' : blob.type }
+    return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/x-raw', rawPreview: true, ...notes }
+  if (turn !== 1) return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/heic', ...notes }
+  return { pixels, type: kind === 'heic' ? 'image/heic' : extra === 'jxl' ? 'image/jxl' : blob.type, ...notes }
 }
 
 /** layers as the doc holds them (with ids), for the compositing */

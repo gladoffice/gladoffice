@@ -62,6 +62,16 @@ export interface DialogProps {
   close: () => void
 }
 
+/**
+ * opens a dialog from outside the editor (the Image tab); `centred` puts it in the middle of
+ * the canvas instead of beside it (a save's own questions, after the centred Save As dialog)
+ */
+export type OpenDialog = <P extends Record<string, unknown>>(
+  component: Component<DialogProps & P, DialogExports>,
+  props: P,
+  options?: { centred?: boolean },
+) => void
+
 /** what a dialog may export: Enter calls `ok`, Escape calls `cancel` (each also closes it if it wants) */
 export interface DialogExports {
   ok?: () => void
