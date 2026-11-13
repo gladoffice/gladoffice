@@ -5,8 +5,10 @@ import {
   TICKS_PER_QUARTER,
   parseKey,
   sectionContexts,
+  spell,
   type Bar,
   type ChordSlot,
+  type KeyInfo,
   type MusicDoc,
   type Section,
   type TimeSig,
@@ -16,6 +18,8 @@ import {
   drumStroke,
   fromNote,
   isDrumPreset,
+  isRest,
+  OTTAVA_SHIFT,
   ottavaBar,
   slurStep,
   staffVoices,
@@ -260,6 +264,7 @@ export function flowSystems(
         trillIn: [...trillIn[k]!],
       })),
     }
+    Object.assign(spec, staffSpacing(spec, row.some((b) => b.chords.length > 0)))
     for (const b of row)
       b.events.forEach((events, k) => {
         tieIn[k] = staffVoices(events).filter(
@@ -284,6 +289,164 @@ export function flowSystems(
       })
     return { spec, bars: row, key: JSON.stringify(spec) }
   })
+}
+
+/**
+ * Spacing from the content (docs/spec/music.md, Zoom and system spacing), in pixels from
+ * a staff's top line (y down; its bottom line is at 40).
+ */
+/** VexFlow's four spaces from a stave's y to its top line */
+const STAVE_HEAD = 40
+const STAFF = 40
+/** the section name, the loop band and the bar-number strip at the top of each system */
+const HEADER = 48
+/** room for two ledger lines above and below every staff, where the ghost note can go */
+const LEDGER = 20
+/** clear space between one staff's lowest mark and the next one's highest */
+const CLEAR = 14
+/** a staff's name above it in a multi-staff system (ScoreView: 28 px above its top line) */
+const NAME = 28
+/** below the last staff */
+const FOOT = 16
+/** the stem from the farthest head: 3.5 spaces, longer with flags and beams */
+const stemLength = (base: number) => (base >= 64 ? 52 : base >= 32 ? 45 : base >= 8 ? 38 : 35)
+
+/** A head's y on the staff: half a space a diatonic step from the top line. */
+function headY(clef: Clef, letter: number, octave: number): number {
+  const top = clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3
+  return (top - (octave * 7 + letter)) * 5
+}
+const LETTERS = 'cdefgab'
+function headYs(e: StaffEvent, clef: Clef, key: KeyInfo, shift: number): number[] {
+  if (e.perc?.length)
+    return e.perc.map((k) => {
+      const [name = 'b', octave = '4'] = k.split('/')
+      return headY('treble', Math.max(0, LETTERS.indexOf(name[0]!)), Number(octave))
+    })
+  return (e.pitches ?? []).map((p) => {
+    const s = spell(p + shift, key)
+    return headY(clef, s.letter, s.octave)
+  })
+}
+
+/** The room a staff needs above its top line and below its bottom line. */
+function staffRoom(spec: SystemSpec, s: number) {
+  const clef = spec.staves[s]!.clef
+  let top = -LEDGER
+  let bottom = STAFF + LEDGER
+  let ottava = spec.staves[s]!.ottavaIn
+  let words = 0
+  let lyricBase = STAFF + 26
+  let verses = 0
+  /** the highest note or stem, without its marks */
+  let notes = 0
+  for (const bar of spec.bars) {
+    const events = bar.events[s] ?? []
+    const key = bar.key ?? spec.key
+    const lines = ottavaBar(events, ottava)
+    ottava = lines.out
+    const multi = staffVoices(events).length > 1
+    let barWords = 0
+    for (const e of events) {
+      const line = lines.at.get(e)
+      if (line) {
+        if (line === '8vb' || line === '15mb') bottom = Math.max(bottom, STAFF + 60)
+        else top = Math.min(top, -36)
+      }
+      if (e.lyric?.length) verses = Math.max(verses, ...e.lyric.map((l) => l.verse ?? 1))
+      if (e.dyn || e.hairpin || e.hairpinText) lyricBase = Math.max(lyricBase, STAFF + 50)
+      if (e.pedal || e.pedalAt?.length) lyricBase = Math.max(lyricBase, STAFF + 80)
+      if (isRest(e)) continue
+      const ys = headYs(
+        e,
+        clef,
+        key,
+        clef === 'percussion' || !line ? 0 : OTTAVA_SHIFT[line],
+      )
+      if (!ys.length) continue
+      const high = Math.min(...ys),
+        low = Math.max(...ys)
+      const stem = !e.grace && e.dur.base >= 2
+      const up = multi ? (e.voice ?? 1) % 2 === 1 : (high + low) / 2 > STAFF / 2
+      const length = stemLength(e.dur.base)
+      let noteTop = stem && up ? high - length : high - 5
+      let noteBottom = stem && !up ? low + length : low + 5
+      if (e.tuplet) {
+        if (up || !multi) noteTop -= 16
+        else noteBottom += 16
+      }
+      // a slur above stem-down notes, below stem-up ones
+      if (e.slur) {
+        if (up && !multi) noteBottom = Math.max(noteBottom, low + 26)
+        else noteTop = Math.min(noteTop, (stem && up ? high - length : high) - 26)
+      }
+      notes = Math.min(notes, noteTop)
+      // a dynamic under the staff, its lowest head and a down stem (VexFlow's Annotation)
+      if (e.dyn) {
+        const base = Math.max(STAFF + 36, low + 29, stem && !up ? low + length + 19 : 0)
+        noteBottom = Math.max(noteBottom, base + 5)
+      }
+      if (e.hairpin || e.hairpinText) noteBottom = Math.max(noteBottom, STAFF + 44)
+      if (e.pedal || e.pedalAt?.length) noteBottom = Math.max(noteBottom, STAFF + 58)
+      lyricBase = Math.max(lyricBase, noteBottom + 12)
+      // marks on the note: articulations, then an ornament, over the note and its stem
+      const arts = e.art?.length ?? 0
+      let mark = noteTop - (arts ? 20 + 12 * (arts - 1) : 0)
+      if (e.orn) mark -= 18 + (e.orn.accUpper !== undefined ? 12 : 0)
+      // words above it (pizz./arco, expression text, a rehearsal mark), stacked
+      let text = Math.min(-10, mark - 6)
+      const texts = (e.tech ? 16 : 0) + (e.words?.length ? 16 : 0) + (e.rehearsal ? 24 : 0)
+      if (texts) {
+        text -= texts
+        barWords++
+      }
+      top = Math.min(top, mark, texts ? text : mark)
+      bottom = Math.max(bottom, noteBottom)
+    }
+    // marks of neighbouring notes stack when their words meet
+    if (barWords > 1) words = Math.max(words, 16)
+  }
+  top -= words
+  if (verses) bottom = Math.max(bottom, lyricBase + (verses - 1) * 20 + 5)
+  return { above: -top, below: bottom - STAFF, notes: -notes }
+}
+
+/**
+ * Each staff of a system as far from the next as its own content needs, estimated from
+ * the data before drawing: the stave tops (`SystemSpec.staffTops`) and the height. The
+ * first staff keeps room for the chord symbols (`chords`) and the bar marks over it, a
+ * named staff of a multi-staff system for its name.
+ */
+export function staffSpacing(
+  spec: SystemSpec,
+  chords = false,
+): { staffTops: number[]; height: number } {
+  const named = spec.staves.length > 1
+  const rooms = spec.staves.map((staff, s) => {
+    const room = staffRoom(spec, s)
+    if (named && staff.label !== false) room.above = Math.max(room.above, NAME)
+    return room
+  })
+  const first = rooms[0]
+  if (!first) return { staffTops: [], height: HEADER }
+  // the chord symbols stand over the staff and its highest note (ScoreView's chordTop)
+  if (chords) first.above = Math.max(first.above, 36, first.notes + 26)
+  if (spec.bars.some((bar) => bar.marks?.tempoAt?.length)) first.above += 28
+  for (const bar of spec.bars) {
+    const marks = bar.marks ?? {}
+    if (marks.ending) first.above = Math.max(first.above, 120)
+    if (marks.segno || marks.coda) first.above = Math.max(first.above, 125)
+    if (marks.tempo) first.above = Math.max(first.above, 100)
+    if (marks.jump || marks.fine || marks.toCoda || bar.ramp)
+      first.above = Math.max(first.above, 30)
+  }
+  const staffTops: number[] = []
+  let line = HEADER + first.above
+  rooms.forEach((room, s) => {
+    if (s > 0) line += STAFF + Math.max(36, rooms[s - 1]!.below + room.above + CLEAR)
+    staffTops.push(line - STAVE_HEAD)
+  })
+  return { staffTops, height: Math.ceil(line + STAFF + rooms.at(-1)!.below + FOOT) }
 }
 
 /** Cursor grid in sounding schema 2 ticks, excluding grace notes and centred measure rests. */
