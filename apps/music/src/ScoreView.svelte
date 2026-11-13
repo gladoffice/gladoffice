@@ -234,7 +234,7 @@
     let wheel: { feed: (event: WheelEvent, now: number) => string | null } | undefined
     let loading = false
     /** a trackpad pinch's zoom before rounding, so small steps add up */
-    let exact = zoom
+    let exact = untrack(() => zoom)
     const onWheel = (event: WheelEvent) => {
       if (!(event.ctrlKey || event.metaKey)) return
       event.preventDefault()
@@ -286,17 +286,24 @@
       touches.delete(event.pointerId)
       if (touches.size < 2) pinch = null
     }
+    // a zoom draws the systems again, so a finger's own target may leave the page: its
+    // moves are followed on the window, and the page does not scroll while two pinch
+    const hold = (event: TouchEvent) => {
+      if (pinch) event.preventDefault()
+    }
     host.addEventListener('wheel', onWheel, { passive: false })
     host.addEventListener('pointerdown', down)
-    host.addEventListener('pointermove', move)
-    host.addEventListener('pointerup', up)
-    host.addEventListener('pointercancel', up)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+    window.addEventListener('touchmove', hold, { passive: false })
     return () => {
       host.removeEventListener('wheel', onWheel)
       host.removeEventListener('pointerdown', down)
-      host.removeEventListener('pointermove', move)
-      host.removeEventListener('pointerup', up)
-      host.removeEventListener('pointercancel', up)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      window.removeEventListener('touchmove', hold)
     }
   })
   /** two fingers on the score: their spread and the zoom when they landed */
@@ -912,7 +919,7 @@
   // a note being dragged on a touch screen does not scroll the page
   $effect(() => {
     const stop = (event: TouchEvent) => {
-      if (pinch || (press?.head && press.mode !== 'done')) event.preventDefault()
+      if (press?.head && press.mode !== 'done') event.preventDefault()
     }
     host.addEventListener('touchmove', stop, { passive: false })
     return () => host.removeEventListener('touchmove', stop)
