@@ -45,6 +45,8 @@ interface Model3dElement extends ElementBase {
 - **In a video** (a video document's scene; [scene3d.md](scene3d.md), Phase 2: 3D in the
   other editors › Video) the element is a **3D clip**: its GLB's animation plays and its
   camera turns by `turn` on the element's clock; the other kinds ignore and keep `turn`.
+  A GLB whose active scene camera has keys plays from that camera instead, `turn` ignored
+  ([scene3d.md](scene3d.md), Phase 2 › Video, The scene's camera).
 
 - **Resource.** The GLB is a data URL in the element, as a video's bytes are (Video and
   audio, [editors.md](editors.md)); a `.glad` file carries it inline. No background: the

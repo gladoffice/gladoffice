@@ -951,7 +951,10 @@ its model's animation plays and its camera turns while it is shown.
     planned from the GLB (`model3d/site/clip-plan.ts`, checked against core's
     `openModelClip`): the scene clip when it has keys, else the playing model clips (a plain
     GLB its first), each trimmed, at its speed, looped or held, at `s` modulo the loop; the
-    camera is the element's turned by `turn` · `s` degrees (`turnedCamera`). The clip takes
+    camera is the element's turned by `turn` · `s` degrees (`turnedCamera`), or, when the
+    GLB's active scene camera has keys in the scene clip, that camera posed at the same
+    time, `turn` ignored (scene3d.md, Phase 2 › Video, The scene's camera;
+    `sceneCameraId` of `clip-plan.ts`, checked against `openModelClip`). The clip takes
     no pointer input (a deck's click still turns the slide).
   - **Look** (the HyperFrames fidelity test, 2026-11-12): the clip is lit as core's stage
     lights the preview and the MP4 (`openModelClip` on `openStage`): the GLB's own lights,
