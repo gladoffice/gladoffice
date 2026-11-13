@@ -89,6 +89,16 @@ const SEEDS = {
   heic: ['packages/picture-editor/tests/fixtures/tiny.heic'],
   tga: ['@generated/seed.tga'],
   raw: ['packages/picture-editor/tests/fixtures/tiny-lzw.tif'],
+  // the Beta editors
+  model3d: [
+    'e2e/fixtures/conversion-matrix/viewers/cube.glb',
+    'e2e/fixtures/conversion-matrix/viewers/cube.gltf',
+    'e2e/fixtures/conversion-matrix/viewers/cube.obj',
+    '@generated/seed.stl',
+  ],
+  svg: ['e2e/fixtures/conversion-matrix/viewers/drawing.svg'],
+  lottie: ['@generated/seed.json', '@generated/seed.lottie'],
+  hyperframes: ['fixtures/hyperframes/harbour-title.html', '@generated/seed-hf.zip'],
 }
 /** The part of each zip format that its parser reads first and most. */
 const MAIN_PART = {
@@ -223,6 +233,57 @@ async function makeGeneratedSeeds() {
   tga.set([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 2, 0, 24, 0])
   for (let i = 18; i < tga.length; i++) tga[i] = (i * 37) & 255
   writeFileSync(join(WORK, 'seed.tga'), tga)
+  // a binary STL of one triangle
+  const stl = new Uint8Array(84 + 50)
+  new DataView(stl.buffer).setUint32(80, 1, true)
+  const tri = new DataView(stl.buffer, 84)
+  ;[0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0].forEach((v, i) => tri.setFloat32(i * 4, v, true))
+  writeFileSync(join(WORK, 'seed.stl'), stl)
+  // a small Lottie (one shape layer) and the same as a dotLottie
+  const lottie = JSON.stringify({
+    v: '5.7.4',
+    fr: 30,
+    ip: 0,
+    op: 60,
+    w: 200,
+    h: 200,
+    layers: [
+      {
+        ty: 4,
+        nm: 'Box',
+        ip: 0,
+        op: 60,
+        st: 0,
+        ks: {
+          o: { a: 0, k: 100 },
+          p: {
+            a: 1,
+            k: [
+              { t: 0, s: [50, 50] },
+              { t: 60, s: [150, 150] },
+            ],
+          },
+        },
+        shapes: [
+          { ty: 'rc', s: { a: 0, k: [40, 40] }, p: { a: 0, k: [0, 0] }, r: { a: 0, k: 0 } },
+          { ty: 'fl', c: { a: 0, k: [1, 0, 0, 1] }, o: { a: 0, k: 100 } },
+        ],
+      },
+    ],
+  })
+  writeFileSync(join(WORK, 'seed.json'), lottie)
+  writeFileSync(
+    join(WORK, 'seed.lottie'),
+    zipSync({
+      'manifest.json': strToU8('{"animations":[{"id":"a"}]}'),
+      'animations/a.json': strToU8(lottie),
+    }),
+  )
+  // the HyperFrames sample as a zip
+  writeFileSync(
+    join(WORK, 'seed-hf.zip'),
+    zipSync({ 'index.html': readFileSync(join(REPO, 'fixtures/hyperframes/harbour-title.html')) }),
+  )
   const music = join(REPO, SEEDS.music[0])
   for (const [kind, ...rest] of [
     ['seed-glad', join(WORK, 'seed.glad')],
@@ -299,6 +360,12 @@ async function mutations(kind, bytes, ext) {
   else if (kind === 'tiff' || kind === 'raw') out.push(...tiffMutations(bytes))
   else if (kind === 'heic') out.push(...heicMutations(bytes))
   else if (kind === 'tga') out.push(...tgaMutations(bytes))
+  else if (kind === 'model3d') out.push(...model3dMutations(bytes, ext))
+  else if (kind === 'svg') out.push(...svgMutations())
+  else if (kind === 'lottie' && ext === '.json') out.push(...lottieMutations(bytes))
+  else if (kind === 'hyperframes' && !isZip(bytes)) out.push(...hyperframesMutations(bytes))
+  if (isZip(bytes) && (kind === 'lottie' || kind === 'hyperframes'))
+    out.push(...(await archiveZipBombs()))
   if (isZip(bytes) && kind === 'archive') out.push(...(await archiveZipBombs()))
   return out
 }
@@ -1142,6 +1209,226 @@ function tgaMutations(bytes) {
       'tga-colormap',
       copy((v) => (v.setUint8(1, 1), v.setUint16(5, 65535, true), v.setUint8(7, 32))),
     ],
+  ]
+}
+
+function model3dMutations(bytes, ext) {
+  const out = []
+  if (ext === '.gltf') {
+    const doc = JSON.parse(new TextDecoder().decode(bytes))
+    const json = (d) => text(JSON.stringify(d))
+    out.push([
+      'gltf-huge-accessor',
+      json({ ...doc, accessors: doc.accessors.map((a) => ({ ...a, count: 0x7fffffff })) }),
+    ])
+    out.push([
+      'gltf-huge-buffer',
+      json({ ...doc, buffers: doc.buffers.map((b) => ({ ...b, byteLength: 0x7fffffff })) }),
+    ])
+    // a node that is its own child, and 100,000 nested nodes
+    out.push([
+      'gltf-node-cycle',
+      json({ ...doc, nodes: [{ children: [0] }], scenes: [{ nodes: [0] }] }),
+    ])
+    out.push([
+      'gltf-deep-nodes',
+      json({
+        ...doc,
+        nodes: Array.from({ length: 100000 }, (_, i) => (i < 99999 ? { children: [i + 1] } : {})),
+        scenes: [{ nodes: [0] }],
+      }),
+    ])
+    out.push([
+      'gltf-many-meshes',
+      json({
+        ...doc,
+        nodes: Array.from({ length: 200000 }, () => ({ mesh: 0 })),
+        scenes: [{ nodes: Array.from({ length: 200000 }, (_, i) => i) }],
+      }),
+    ])
+    out.push([
+      'gltf-external-uri',
+      json({ ...doc, buffers: [{ byteLength: 36, uri: 'https://example.invalid/x.bin' }] }),
+    ])
+    out.push([
+      'gltf-file-uri',
+      json({ ...doc, buffers: [{ byteLength: 36, uri: '../../../../etc/passwd' }] }),
+    ])
+  }
+  if (ext === '.glb') {
+    const copy = (fn) => {
+      const c = bytes.slice()
+      fn(new DataView(c.buffer))
+      return c
+    }
+    out.push(['glb-huge-length', copy((v) => v.setUint32(8, 0xfffffff0, true))])
+    out.push(['glb-huge-json-chunk', copy((v) => v.setUint32(12, 0xfffffff0, true))])
+  }
+  if (ext === '.obj') {
+    out.push(['obj-many-faces', text('v 0 0 0\nv 1 0 0\nv 0 1 0\n' + 'f 1 2 3\n'.repeat(3000000))])
+    out.push(['obj-huge-index', text('v 0 0 0\nf 1 2 2147483647\n')])
+    out.push([
+      'obj-many-groups',
+      text(
+        'v 0 0 0\nv 1 0 0\nv 0 1 0\n' +
+          Array.from({ length: 200000 }, (_, i) => `g g${i}\nf 1 2 3`).join('\n'),
+      ),
+    ])
+    out.push(['obj-long-line', text(`v ${'1 '.repeat(8 * 1024 * 1024)}\n`)])
+    out.push([
+      'obj-mtllib',
+      text('mtllib ../../../../etc/passwd\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n'),
+    ])
+  }
+  if (ext === '.stl') {
+    const copy = (fn) => {
+      const c = bytes.slice()
+      fn(new DataView(c.buffer))
+      return c
+    }
+    out.push(['stl-huge-count', copy((v) => v.setUint32(80, 0xfffffff0, true))])
+    out.push([
+      'stl-ascii-many',
+      text(
+        `solid x\n${'facet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\n'.repeat(500000)}endsolid x\n`,
+      ),
+    ])
+  }
+  return out
+}
+
+function svgMutations() {
+  const svg = (body, attrs = '') =>
+    text(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"${attrs}>${body}</svg>`)
+  return [
+    [
+      'svg-deep-groups',
+      svg(`${'<g>'.repeat(100000)}<rect width="1" height="1"/>${'</g>'.repeat(100000)}`),
+    ],
+    ['svg-many-elements', svg('<rect width="1" height="1"/>'.repeat(300000))],
+    ['svg-huge-path', svg(`<path d="M0 0${' L1 1'.repeat(3000000)}"/>`)],
+    [
+      'svg-entities',
+      text(`${BILLION_LAUGHS}<svg xmlns="http://www.w3.org/2000/svg"><text>&lol9;</text></svg>`),
+    ],
+    [
+      'svg-use-cycle',
+      svg(
+        '<defs><g id="a"><use href="#b"/></g><g id="b"><use href="#a"/></g></defs><use href="#a"/>',
+      ),
+    ],
+    [
+      'svg-use-fanout',
+      svg(
+        `<defs><rect id="l0" width="1" height="1"/>${Array.from({ length: 12 }, (_, i) => `<g id="l${i + 1}">${`<use href="#l${i}"/>`.repeat(10)}</g>`).join('')}</defs><use href="#l12"/>`,
+      ),
+    ],
+    ['svg-huge-size', svg('<rect width="1e308" height="1e308"/>', ' viewBox="0 0 1e308 1e308"')],
+    [
+      'svg-script',
+      svg(
+        '<script>globalThis.__pwned = 1</script><rect onload="globalThis.__pwned = 2" width="1" height="1"/>',
+      ),
+    ],
+    [
+      'svg-external-image',
+      svg('<image href="https://example.invalid/x.png" width="10" height="10"/>'),
+    ],
+    ['svg-huge-text', svg(`<text>${'a'.repeat(32 * 1024 * 1024)}</text>`)],
+    [
+      'svg-many-gradient-stops',
+      svg(
+        `<linearGradient id="g">${'<stop offset="0.5"/>'.repeat(200000)}</linearGradient><rect fill="url(#g)" width="1" height="1"/>`,
+      ),
+    ],
+  ]
+}
+
+function lottieMutations(bytes) {
+  const doc = JSON.parse(new TextDecoder().decode(bytes))
+  const json = (d) => text(JSON.stringify(d))
+  const layer = doc.layers[0]
+  return [
+    ['lottie-deep-arrays', text(`${'['.repeat(1000000)}${']'.repeat(1000000)}`)],
+    ['lottie-many-layers', json({ ...doc, layers: Array.from({ length: 100000 }, () => layer) })],
+    [
+      'lottie-many-keyframes',
+      json({
+        ...doc,
+        layers: [
+          {
+            ...layer,
+            ks: {
+              ...layer.ks,
+              p: { a: 1, k: Array.from({ length: 500000 }, (_, t) => ({ t, s: [t % 200, 0] })) },
+            },
+          },
+        ],
+      }),
+    ],
+    ['lottie-huge-frames', json({ ...doc, ip: 0, op: 1e12, fr: 1e6 })],
+    [
+      'lottie-precomp-cycle',
+      json({
+        ...doc,
+        assets: [{ id: 'a', layers: [{ ty: 0, refId: 'a', ip: 0, op: 60, st: 0, ks: {} }] }],
+        layers: [{ ty: 0, refId: 'a', ip: 0, op: 60, st: 0, ks: {} }],
+      }),
+    ],
+    [
+      'lottie-deep-groups',
+      json({
+        ...doc,
+        layers: [
+          {
+            ...layer,
+            shapes: [
+              JSON.parse(`${'{"ty":"gr","it":['.repeat(5000)}{"ty":"rc"}${']}'.repeat(5000)}`),
+            ],
+          },
+        ],
+      }),
+    ],
+    ['lottie-wrong-types', json({ ...doc, layers: 'x', w: -1, h: 'y' })],
+    [
+      'lottie-huge-image',
+      json({
+        ...doc,
+        assets: [
+          { id: 'i', w: 1e9, h: 1e9, p: `data:image/png;base64,${'A'.repeat(16 * 1024 * 1024)}` },
+        ],
+      }),
+    ],
+  ]
+}
+
+function hyperframesMutations(bytes) {
+  const html = new TextDecoder().decode(bytes)
+  const at = html.indexOf('</body>')
+  const inject = (s) => text(at > 0 ? html.slice(0, at) + s + html.slice(at) : html + s)
+  return [
+    ['hf-deep-divs', inject(`${'<div>'.repeat(100000)}x${'</div>'.repeat(100000)}`)],
+    [
+      'hf-many-clips',
+      inject(
+        Array.from(
+          { length: 50000 },
+          (_, i) => `<div class="clip" data-start="${i}" data-duration="1">x</div>`,
+        ).join(''),
+      ),
+    ],
+    ['hf-huge-times', inject('<div class="clip" data-start="1e308" data-duration="1e308">x</div>')],
+    [
+      'hf-scripts',
+      inject('<script>globalThis.__pwned = 1</script><img src=x onerror="globalThis.__pwned = 2">'),
+    ],
+    [
+      'hf-external',
+      inject(
+        '<img src="https://example.invalid/a.png"><link rel="stylesheet" href="https://example.invalid/a.css"><video src="https://example.invalid/v.mp4"></video>',
+      ),
+    ],
+    ['hf-huge-style', inject(`<style>${'.a{color:red}'.repeat(2000000)}</style>`)],
   ]
 }
 
