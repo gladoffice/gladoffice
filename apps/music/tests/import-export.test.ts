@@ -424,7 +424,7 @@ it('music export tells the shell closing would stop it, until it ends', async ()
   }
 })
 
-it('music audio export shows the render\'s progress and then the encoding step', async () => {
+it("music audio export shows the render's progress and then the encoding step", async () => {
   const paint = holdFrames()
   try {
     const app = await editor()

@@ -2481,6 +2481,12 @@ one left).
   The keys follow MuseScore's conventions without an input mode (owner, 2026-10-25);
   mouse and touch stay Flat-style and modeless. With nothing selected, → and A–G start
   at the first event of the track.
+  The view follows the selection: whenever the selected event changes (a click, ←/→, an
+  entry advancing to the next event) or a bar selection starts, the score scrolls just
+  enough (`block: 'nearest'`, smooth unless reduced motion) to show the selected event
+  (for bars, the first selected bar). The playback cursor scrolls only when it reaches
+  another system, so the two never fight over the same moment. Test (`apps/music/tests/ui2.test.ts`):
+  `the score scrolls the selected event into view when the selection moves`.
   Undo and redo (Ctrl/⌘+Z; Ctrl+Y, Ctrl/⌘+Shift+Z) work wherever focus is in the
   editor, not only on the score: after a toolbar or panel button, a menu or a click on
   an empty part of the page, as the Undo and Redo buttons do (owner report, 2026-11-11).

@@ -189,6 +189,26 @@
       controller.selected().map((a) => `${a.section}:${a.bar}:${a.voice ?? 1}:${a.note}`),
     )
   })
+  /** the selection's focus event, as `selectedSet` names it */
+  const focusKey = $derived.by(() => {
+    const f = controller.selection?.focus
+    return f ? `${f.section}:${f.bar}:${f.voice ?? 1}:${f.note}` : ''
+  })
+  /**
+   * The view follows the selection (docs/spec/music.md, Keyboard): a new focus event or
+   * bar selection scrolls just enough to show it, once it is drawn.
+   */
+  let shownSelection = ''
+  $effect(() => {
+    const key = focusKey || (bars ? `bars:${bars.from}` : '')
+    void drawn
+    if (!key) shownSelection = ''
+    if (!key || key === shownSelection) return
+    const node = host?.querySelector(focusKey ? '.music-selected.focus' : '.music-bar-selected')
+    if (!node) return
+    shownSelection = key
+    scrollIntoViewGently(node, { block: 'nearest', inline: 'nearest' })
+  })
   const issuesByBar = $derived.by(() => {
     const map = new Map<string, Issue[]>()
     for (const issue of controller.issues)
@@ -976,6 +996,7 @@
               {#if staff && selectedSet.has(`${bar.section}:${bar.bar}:${e.voice}:${e.note}`)}
                 <span
                   class="music-selected"
+                  class:focus={`${bar.section}:${bar.bar}:${e.voice}:${e.note}` === focusKey}
                   style:left="{e.box.x - 3}px"
                   style:top="{Math.min(e.box.y, staff.top) - 3}px"
                   style:width="{e.box.w + 6}px"
@@ -989,6 +1010,8 @@
               {@const x0 = cursorX(bar, slot.start, bar.ticks)}
               <span
                 class="music-selected"
+                class:focus={`${bar.section}:${bar.bar}:${slot.address.voice ?? 1}:${slot.address.note}` ===
+                  focusKey}
                 style:left="{x0}px"
                 style:top="{staff!.top - 3}px"
                 style:width="{Math.max(

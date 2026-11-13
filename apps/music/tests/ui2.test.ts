@@ -348,3 +348,42 @@ describe('music example and library', () => {
     ui.handle.dispose()
   })
 })
+
+describe('music view follows the selection', () => {
+  it('the score scrolls the selected event into view when the selection moves', async () => {
+    const scrolled: Element[] = []
+    const original = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this)
+    }
+    try {
+      const ui = await open(twinkle())
+      await ui.barNumbers()
+      const score = ui.host.querySelector<HTMLElement>('.music-score')!
+      const key = (k: string) =>
+        flushSync(() =>
+          score.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })),
+        )
+      key('ArrowRight')
+      for (let i = 0; i < 5; i++) key('ArrowRight')
+      await vi.waitFor(() => {
+        const last = scrolled.at(-1)
+        expect(last?.classList.contains('music-selected')).toBe(true)
+        expect(last?.classList.contains('focus')).toBe(true)
+      })
+      const before = scrolled.length
+      // the same selection again scrolls nothing more
+      flushSync()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(scrolled.length).toBe(before)
+      // a bar selection (a keyboard click on bar 3's number) shows its first bar
+      flushSync(() => ui.host.querySelectorAll<HTMLButtonElement>('.music-bar-number')[2]!.click())
+      await vi.waitFor(() =>
+        expect(scrolled.at(-1)?.classList.contains('music-bar-selected')).toBe(true),
+      )
+      ui.handle.dispose()
+    } finally {
+      Element.prototype.scrollIntoView = original
+    }
+  })
+})
