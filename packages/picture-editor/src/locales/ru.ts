@@ -37,7 +37,6 @@ export default {
     'Обведите то, что нужно убрать, или используйте выделение, затем перетащите его на область, откуда копировать',
   contentAwareFill: 'Заливка с учётом содержимого',
   patching: 'Заполнение…',
-  patchingStep: 'Заполнение… {n} из {total}',
   patchFailed: 'Не удалось заполнить область.',
   selectAll: 'Выделить всё',
   deselect: 'Снять выделение',
@@ -372,4 +371,5 @@ export default {
   discardTitle: 'Отменить изменения?',
   discardChanges: 'Отменить изменения',
   keepEditing: 'Продолжить редактирование',
+  patchingShare: 'Заполнение… {percent}',
 } satisfies Record<keyof typeof en, string>

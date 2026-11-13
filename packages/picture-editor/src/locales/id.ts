@@ -37,7 +37,6 @@ export default {
     'Lingkari bagian yang akan dihapus, atau gunakan pilihan, lalu seret ke area yang akan disalin',
   contentAwareFill: 'Isi sadar konten',
   patching: 'Mengisi…',
-  patchingStep: 'Mengisi… {n} dari {total}',
   patchFailed: 'Area tidak dapat diisi.',
   selectAll: 'Pilih semua',
   deselect: 'Batalkan pilihan',
@@ -370,4 +369,5 @@ export default {
   discardTitle: 'Buang perubahan?',
   discardChanges: 'Buang perubahan',
   keepEditing: 'Lanjutkan mengedit',
+  patchingShare: 'Mengisi… {percent}',
 } satisfies Record<keyof typeof en, string>

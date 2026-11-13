@@ -37,7 +37,6 @@ export const en = {
     'Draw round what should go, or use the selection, then drag it onto the area to copy from',
   contentAwareFill: 'Content-aware fill',
   patching: 'Filling…',
-  patchingStep: 'Filling… {n} of {total}',
   patchFailed: 'The area could not be filled.',
   selectAll: 'Select all',
   deselect: 'Deselect',
@@ -369,4 +368,6 @@ export const en = {
   discardTitle: 'Discard your changes?',
   discardChanges: 'Discard changes',
   keepEditing: 'Keep editing',
+  // {percent}: how much of the fill is done, as 40% (the number formatted for the language)
+  patchingShare: 'Filling… {percent}',
 }

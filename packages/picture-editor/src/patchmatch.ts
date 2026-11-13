@@ -119,6 +119,8 @@ function solve(
   iterations: number,
   random: () => number,
   sharp = false,
+  /** after each pass */
+  onPass?: () => void,
 ) {
   const { w, h, img, hole } = l
   // the patches that touch the hole: they are filled, and never a source
@@ -318,20 +320,21 @@ function solve(
       }
     }
     vote(sharp && it === iterations - 1)
+    onPass?.()
   }
   return map
 }
 
 /**
  * Fills the pixels of `picture` where `hole` is set from the rest of it, in place. Alpha
- * inside the hole becomes that of the surrounding pixels (opaque in a photo). `onLevel` hears
- * of each pyramid level as it starts, coarse to fine (1 of n … n of n).
+ * inside the hole becomes that of the surrounding pixels (opaque in a photo). `onShare` hears
+ * the share done (0–1) after each pass: each level weighs the pixels it fills times its passes.
  */
 export function inpaint(
   picture: Picture,
   hole: Uint8Array,
   seed = 1,
-  onLevel?: (level: number, levels: number) => void,
+  onShare?: (share: number) => void,
 ): void {
   const { width: w, height: h, data } = picture
   const random = rng(seed)
@@ -345,10 +348,13 @@ export function inpaint(
     levels.push(next)
   }
   peel(levels.at(-1)!)
+  const passes = (k: number) => (k === 0 ? 3 : 5)
+  const filled = levels.map((l) => l.hole.reduce((sum, v) => sum + v, 0))
+  const total = filled.reduce((sum, n, k) => sum + n * passes(k), 0) || 1
+  let done = 0
   let nnf: Int32Array | null = null
   for (let k = levels.length - 1; k >= 0; k--) {
     const l = levels[k]!
-    onLevel?.(levels.length - k, levels.length)
     if (k < levels.length - 1) {
       // start from the coarser fill and its matches, scaled up
       const c = levels[k + 1]!
@@ -366,8 +372,10 @@ export function inpaint(
         }
       nnf = up
     }
-    nnf = solve(l, nnf, k === 0 ? 3 : 5, random, k === 0) ?? nnf
+    const onPass = onShare && (() => onShare(Math.min(1, (done += filled[k]!) / total)))
+    nnf = solve(l, nnf, passes(k), random, k === 0, onPass) ?? nnf
   }
+  onShare?.(1)
   // alpha: the mean of the known pixels around the hole
   let alpha = 0
   let n = 0

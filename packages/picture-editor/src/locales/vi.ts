@@ -36,7 +36,6 @@ export default {
   patchSourceHint: 'Khoanh vùng cần loại bỏ, hoặc dùng vùng chọn, rồi kéo nó tới vùng cần sao chép',
   contentAwareFill: 'Tô theo nội dung',
   patching: 'Đang lấp đầy…',
-  patchingStep: 'Đang lấp đầy… {n}/{total}',
   patchFailed: 'Không thể lấp đầy vùng này.',
   selectAll: 'Chọn tất cả',
   deselect: 'Bỏ chọn',
@@ -368,4 +367,5 @@ export default {
   discardTitle: 'Bỏ thay đổi?',
   discardChanges: 'Bỏ thay đổi',
   keepEditing: 'Tiếp tục chỉnh sửa',
+  patchingShare: 'Đang lấp đầy… {percent}',
 } satisfies Record<keyof typeof en, string>

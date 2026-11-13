@@ -2,6 +2,7 @@
 // Spot healing brush (docs/spec/picture-editor.md, Retouch tools): painting marks an area,
 // shown as a tint; on release the content-aware fill (the patch worker) fills it from the
 // pixels round it, searching only near the stroke. One undo step.
+import { isPlatformCancellation } from '@gladoffice/platform'
 import { fillSelection, type Fill } from '../patch'
 import { bounds } from '../selection'
 import type { ToolContext } from './context'
@@ -33,14 +34,23 @@ export function spotHeal(ctx: ToolContext, fill?: Fill): RetouchHandler {
       if (!area || !box) return ctx.draw()
       ctx.busy = true
       ctx.notice(ctx.t('patching'))
+      // the notice's Cancel and Escape stop it: no step, the layer as it was
+      const signal = ctx.cancellable()
       try {
         const edit = doc.begin('spotHeal')
         edit.touch(...box)
-        await fillSelection(doc.layer.pixels, area.coverage, fill, Math.max(24, ctx.brush.size))
+        await fillSelection(
+          doc.layer.pixels,
+          area.coverage,
+          fill,
+          Math.max(24, ctx.brush.size),
+          (share) => ctx.notice(ctx.t('patchingShare', { percent: ctx.percent(share) })),
+          signal,
+        )
         doc.commit(edit)
         ctx.notice('')
-      } catch {
-        ctx.notice(ctx.t('patchFailed'))
+      } catch (error) {
+        ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('patchFailed'))
       } finally {
         ctx.busy = false
         ctx.draw()

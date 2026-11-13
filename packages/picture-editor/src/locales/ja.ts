@@ -36,7 +36,6 @@ export default {
   patchSourceHint: '削除したい部分を囲むか選択範囲を使い、コピー元にしたい領域へドラッグします',
   contentAwareFill: 'コンテンツに応じた塗りつぶし',
   patching: '補完中…',
-  patchingStep: '補完中… {n}/{total}',
   patchFailed: 'この領域を補完できませんでした。',
   selectAll: 'すべて選択',
   deselect: '選択を解除',
@@ -369,4 +368,5 @@ export default {
   discardTitle: '変更を破棄しますか？',
   discardChanges: '変更を破棄',
   keepEditing: '編集を続ける',
+  patchingShare: '補完中… {percent}',
 } satisfies Record<keyof typeof en, string>

@@ -147,8 +147,14 @@ draws, takes input and calls it.
   to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
   next to Feather; disabled without a selection. One undo step. While it runs, Undo and
   Redo do nothing (they never undo the step before it). While it runs the notice
-  says which step it is on, "Filling… 3 of 6" (a step is a level of the pyramid, coarse to
-  fine; usability review, 2026-11-13).
+  says how much of the fill is done, "Filling… 40%" (usability review, 2026-11-13; owner,
+  2026-11-13): the share of the patch searches done, each pyramid level weighed by the
+  pixels it fills times its passes, reported after each pass. Beside the notice a
+  **Cancel** button (`cancel`), and Escape, stop the fill at once: the patch worker is
+  terminated (each fill runs in a worker of its own, `@gladoffice/platform/worker-task`),
+  the notice clears and shows no error, and the layer and the history are as they were
+  before the fill (no step is recorded). The spot healing brush shows the same notice and
+  Cancel.
   Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
   `packages/picture-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
   first colours from the coarser level's matches scaled up, copied from its own pixels
@@ -292,7 +298,8 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   Hardness, Aligned, Sample. One undo step.
 - **Spot healing brush:** painting marks an area (shown as a tint); on release it is
   filled from the pixels round it by the content-aware fill (the patch worker), searching
-  only the area near the stroke. Option: Size. One undo step.
+  only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Option:
+  Size. One undo step.
 
 ## Adjustments (owner, 2026-11-11)
 
@@ -1136,7 +1143,8 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
 - `the Move tool shows move inside its frame and resize cursors over its handles` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
-- `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
+- `the notice is a live region that is there before its first message`, `content-aware fill shows its share done`, `Cancel stops a content-aware fill and leaves the layer and history unchanged`, `Escape stops a content-aware fill and records no step` (`tests/long-actions.test.ts`), `a cancelled spot heal records no step and leaves the layer` (`tests/retouch-tools.test.ts`)
+- `inpaint reports the share done after each pass, up to 1` (`tests/core.test.ts`), `cancelling a fill terminates its worker` (`tests/patch-cancel.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
 - `Enter applies a pending flip while the Flip button has the focus` (`tests/keys.test.ts`)
 
@@ -1165,7 +1173,9 @@ E2E (`e2e/web/picture-editor-pending.spec.ts`, Chromium):
 - `crop: Escape cancels, Enter commits, and a tool switch commits without a question`
 - `content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and the fill is one step`
 - `move: a drag and a run of nudges are one undo step each`
+- `image content-aware fill shows a percentage and Cancel leaves the picture and its undo history unchanged`
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
+
 
 `tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out

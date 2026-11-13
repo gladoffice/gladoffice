@@ -3,6 +3,7 @@
   import { untrack, type Component, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import { isPlatformCancellation } from '@gladoffice/platform'
   import {
     ArrowDown,
     ArrowLeftRight,
@@ -119,6 +120,9 @@
   const added = untrack(() => packs)
 
   const code = $derived(uiLang(lang()))
+  /** a share as a percentage in the UI language's number format */
+  const percent = (share: number) =>
+    new Intl.NumberFormat(code, { style: 'percent', maximumFractionDigits: 0 }).format(share)
   let strings = $state.raw<Strings>(en)
   $effect(() => {
     const want = code
@@ -166,6 +170,12 @@
   let bold = $state(false)
   let busy = $state(false)
   let notice = $state('')
+  /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
+  let longJob = $state<AbortController | null>(null)
+  function cancellable(): AbortSignal {
+    longJob = new AbortController()
+    return longJob.signal
+  }
 
   /** bumps whenever the document changes, so the template reads fresh values */
   let version = $state(0)
@@ -492,7 +502,10 @@
     },
     set busy(value) {
       busy = value
+      if (!value) longJob = null
     },
+    cancellable,
+    percent,
     select,
     setSelection: (mask) => setSelection(mask, true),
     recomposite,
@@ -941,19 +954,24 @@
     if (!mask || !box) return
     busy = true
     notice = t('patching')
+    const signal = cancellable()
     try {
-      const { fillSelection } = await import('./patch')
+      // the notice paints before the fill's module loads and the work starts
+      const [{ fillSelection }] = await Promise.all([import('./patch'), nextPaint()])
+      signal.throwIfAborted()
       const edit = doc.begin('contentAwareFill')
       edit.touch(...box)
-      await fillSelection(doc.layer.pixels, mask, undefined, undefined, (n, total) => {
-        notice = t('patchingStep', { n, total })
-      })
+      await fillSelection(doc.layer.pixels, mask, undefined, undefined, (share) => {
+        notice = t('patchingShare', { percent: percent(share) })
+      }, signal)
+      // a cancelled fill records no step and leaves the layer as it was
       doc.commit(edit)
       notice = ''
-    } catch {
-      notice = t('patchFailed')
+    } catch (error) {
+      notice = isPlatformCancellation(error) ? '' : t('patchFailed')
     } finally {
       busy = false
+      longJob = null
       draw()
     }
   }
@@ -1627,6 +1645,11 @@
 
   /** what the host's Escape should do first: true when the editor used it */
   export function escape(): boolean {
+    // a long job that can be stopped (a content-aware fill, a spot heal)
+    if (longJob) {
+      longJob.abort()
+      return true
+    }
     if (shortcutsOpen) {
       shortcutsOpen = false
       return true
@@ -1992,7 +2015,14 @@
         </div>
       {/if}
       <!-- a standing live region, so a screen reader hears its first message too -->
-      <p class="pe-notice" role="status" hidden={!notice}>{notice}</p>
+      <div class="pe-notices">
+        <p class="pe-notice" role="status" hidden={!notice}>{notice}</p>
+        {#if longJob && notice}
+          <button type="button" class="pe-text-button pe-notice-cancel" onclick={() => longJob?.abort()} data-pe-long-cancel
+            >{t('cancel')}</button
+          >
+        {/if}
+      </div>
     </div>
     <aside class="pe-layers" aria-label={t('layers')}>
       <h3>{t('layers')}</h3>
@@ -2494,11 +2524,19 @@
   .pe-notice[hidden] {
     display: none;
   }
-  .pe-notice {
+  .pe-notices {
     position: absolute;
     inset-inline-start: 50%;
     bottom: 12px;
     transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pe-notice-cancel {
+    box-shadow: var(--shadow-btn-hover);
+  }
+  .pe-notice {
     margin: 0;
     padding: 6px 12px;
     border-radius: var(--radius-8, 8px);

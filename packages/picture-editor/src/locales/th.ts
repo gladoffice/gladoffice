@@ -36,7 +36,6 @@ export default {
   patchSourceHint: 'วาดล้อมสิ่งที่ต้องการลบ หรือใช้ส่วนที่เลือก แล้วลากไปยังบริเวณที่จะคัดลอก',
   contentAwareFill: 'เติมตามเนื้อหา',
   patching: 'กำลังเติม…',
-  patchingStep: 'กำลังเติม… {n} จาก {total}',
   patchFailed: 'ไม่สามารถเติมพื้นที่ได้',
   selectAll: 'เลือกทั้งหมด',
   deselect: 'ยกเลิกการเลือก',
@@ -368,4 +367,5 @@ export default {
   discardTitle: 'ละทิ้งการเปลี่ยนแปลงหรือไม่?',
   discardChanges: 'ละทิ้งการเปลี่ยนแปลง',
   keepEditing: 'แก้ไขต่อ',
+  patchingShare: 'กำลังเติม… {percent}',
 } satisfies Record<keyof typeof en, string>

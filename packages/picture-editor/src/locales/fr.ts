@@ -37,7 +37,6 @@ export default {
     'Entourez ce qui doit disparaître, ou utilisez la sélection, puis faites-la glisser sur la zone à copier',
   contentAwareFill: 'Remplissage selon le contenu',
   patching: 'Remplissage…',
-  patchingStep: 'Remplissage… {n} sur {total}',
   patchFailed: 'La zone n’a pas pu être remplie.',
   selectAll: 'Tout sélectionner',
   deselect: 'Désélectionner',
@@ -372,4 +371,5 @@ export default {
   discardTitle: 'Ignorer vos modifications ?',
   discardChanges: 'Ignorer les modifications',
   keepEditing: 'Continuer à modifier',
+  patchingShare: 'Remplissage… {percent}',
 } satisfies Record<keyof typeof en, string>

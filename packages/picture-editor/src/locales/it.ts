@@ -37,7 +37,6 @@ export default {
     'Disegna attorno a ciò che va eliminato, oppure usa la selezione, poi trascinala sull’area da cui copiare',
   contentAwareFill: 'Riempimento in base al contenuto',
   patching: 'Riempimento…',
-  patchingStep: 'Riempimento… {n} di {total}',
   patchFailed: 'Non è stato possibile riempire l’area.',
   selectAll: 'Seleziona tutto',
   deselect: 'Deseleziona',
@@ -372,4 +371,5 @@ export default {
   discardTitle: 'Ignorare le modifiche?',
   discardChanges: 'Ignora modifiche',
   keepEditing: 'Continua a modificare',
+  patchingShare: 'Riempimento… {percent}',
 } satisfies Record<keyof typeof en, string>

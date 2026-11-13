@@ -37,7 +37,6 @@ export default {
     'Zakreśl to, co ma zniknąć, lub użyj zaznaczenia, a następnie przeciągnij je na obszar, z którego kopiować',
   contentAwareFill: 'Wypełnienie z uwzględnieniem zawartości',
   patching: 'Wypełnianie…',
-  patchingStep: 'Wypełnianie… {n} z {total}',
   patchFailed: 'Nie udało się wypełnić obszaru.',
   selectAll: 'Zaznacz wszystko',
   deselect: 'Odznacz',
@@ -372,4 +371,5 @@ export default {
   discardTitle: 'Odrzucić zmiany?',
   discardChanges: 'Odrzuć zmiany',
   keepEditing: 'Kontynuuj edycję',
+  patchingShare: 'Wypełnianie… {percent}',
 } satisfies Record<keyof typeof en, string>

@@ -36,7 +36,6 @@ export default {
   patchSourceHint: 'הקף את מה שיש להסיר, או השתמש בבחירה, ואז גרור אותה אל האזור שממנו יועתק',
   contentAwareFill: 'מילוי מודע לתוכן',
   patching: 'ממלא…',
-  patchingStep: 'ממלא… {n} מתוך {total}',
   patchFailed: 'לא ניתן היה למלא את האזור.',
   selectAll: 'בחירת הכול',
   deselect: 'ביטול בחירה',
@@ -368,4 +367,5 @@ export default {
   discardTitle: 'לבטל את השינויים?',
   discardChanges: 'ביטול השינויים',
   keepEditing: 'המשך עריכה',
+  patchingShare: 'ממלא… {percent}',
 } satisfies Record<keyof typeof en, string>

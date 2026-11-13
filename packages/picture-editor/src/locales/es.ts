@@ -37,7 +37,6 @@ export default {
     'Rodea lo que debe desaparecer, o usa la selección, y arrástrala al área desde la que copiar',
   contentAwareFill: 'Relleno según el contenido',
   patching: 'Rellenando…',
-  patchingStep: 'Rellenando… {n} de {total}',
   patchFailed: 'No se pudo rellenar el área.',
   selectAll: 'Seleccionar todo',
   deselect: 'Deseleccionar',
@@ -371,4 +370,5 @@ export default {
   discardTitle: '¿Descartar los cambios?',
   discardChanges: 'Descartar cambios',
   keepEditing: 'Seguir editando',
+  patchingShare: 'Rellenando… {percent}',
 } satisfies Record<keyof typeof en, string>

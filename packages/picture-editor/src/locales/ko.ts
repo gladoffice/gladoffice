@@ -36,7 +36,6 @@ export default {
   patchSourceHint: '없앨 부분을 둘러싸거나 선택 영역을 사용한 다음, 복사할 영역으로 드래그하세요',
   contentAwareFill: '콘텐츠 인식 채우기',
   patching: '채우는 중…',
-  patchingStep: '채우는 중… {n}/{total}',
   patchFailed: '영역을 채우지 못했습니다.',
   selectAll: '모두 선택',
   deselect: '선택 해제',
@@ -369,4 +368,5 @@ export default {
   discardTitle: '변경 내용을 버릴까요?',
   discardChanges: '변경 내용 버리기',
   keepEditing: '계속 편집',
+  patchingShare: '채우는 중… {percent}',
 } satisfies Record<keyof typeof en, string>

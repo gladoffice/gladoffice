@@ -37,7 +37,6 @@ export default {
     'أحط بدائرة ما يجب إزالته، أو استخدم التحديد، ثم اسحبه إلى المنطقة المراد النسخ منها',
   contentAwareFill: 'تعبئة مراعية للمحتوى',
   patching: 'جارٍ الملء…',
-  patchingStep: 'جارٍ الملء… {n} من {total}',
   patchFailed: 'تعذر ملء المنطقة.',
   selectAll: 'تحديد الكل',
   deselect: 'إلغاء التحديد',
@@ -369,4 +368,5 @@ export default {
   discardTitle: 'هل تريد تجاهل التغييرات؟',
   discardChanges: 'تجاهل التغييرات',
   keepEditing: 'متابعة التحرير',
+  patchingShare: 'جارٍ الملء… {percent}',
 } satisfies Record<keyof typeof en, string>
