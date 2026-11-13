@@ -26,13 +26,18 @@ import { musicLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
+import { FEATURE_3D } from '../../../platform/src/features'
 
-const ABOUT =
-  'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic, 3D scenes .glb, SVG drawings .svg, sound files .wav and .flac, plain text), and reads e-books, email, notebooks, calendars and contacts, archives and fonts (guide("viewers")). Everything runs in this process; nothing is sent anywhere.'
+// the 3D parts of the instructions, only with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+const ABOUT_3D = ' 3D scenes .glb,'
+const WORKFLOW_3D =
+  '3D scenes (.glb): model3d_read → guide("3d", "ops") → model3d_apply → model3d_check; a new scene is model3d_create. An object the user asks for (a table, a bookshelf with five shelves) is one add of a recipe node: a gallery recipe by its id with the values asked (guide("3d", "gallery")), or a recipe you write (guide("3d", "recipe")). Animation: guide("3d", "animation") (keys of the scene clip, model clips). Nothing is rendered here.'
+
+const ABOUT = `GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic,${ABOUT_3D} SVG drawings .svg, sound files .wav and .flac, plain text), and reads e-books, email, notebooks, calendars and contacts, archives and fonts (guide("viewers")). Everything runs in this process; nothing is sent anywhere.`
 const WORKFLOW = [
   'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
   'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
-  '3D scenes (.glb): model3d_read → guide("3d", "ops") → model3d_apply → model3d_check; a new scene is model3d_create. An object the user asks for (a table, a bookshelf with five shelves) is one add of a recipe node: a gallery recipe by its id with the values asked (guide("3d", "gallery")), or a recipe you write (guide("3d", "recipe")). Animation: guide("3d", "animation") (keys of the scene clip, model clips). Nothing is rendered here.',
+  WORKFLOW_3D,
   'SVG drawings and animations (.svg): svg_read → guide("svg", <group>) → svg_apply (shapes, style, arrange, path and booleans, keyframes, bones and IK); a new drawing is svg_create. The file stays an SVG any browser shows and plays; a plain SVG from another tool is imported as the SVG editor imports it.',
   'Sound (.wav, .flac): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
@@ -85,10 +90,13 @@ function missingLibraries(libraries: Libraries): string[] {
   ]
 }
 
-function workflow(libraries: Libraries): string[] {
+const about = (with3d: boolean) => (with3d ? ABOUT : ABOUT.replace(ABOUT_3D, ''))
+
+function workflow(libraries: Libraries, with3d: boolean): string[] {
+  const lines = with3d ? WORKFLOW : WORKFLOW.filter((line) => line !== WORKFLOW_3D)
   return libraries.music
-    ? WORKFLOW
-    : WORKFLOW.map((line) =>
+    ? lines
+    : lines.map((line) =>
         line.replace(
           ' or music_library_search + music_library_open (a copy of a ready-made piece)',
           '',
@@ -108,11 +116,11 @@ function design(libraries: Libraries): string[] {
 }
 
 /** What the client shows the model about this server before any tool is called. */
-function localInstructions(libraries: Libraries): string {
+function localInstructions(libraries: Libraries, with3d: boolean): string {
   return [
-    ABOUT,
+    about(with3d),
     'Paths are absolute, or relative to the working directory the server was started in.',
-    ...workflow(libraries),
+    ...workflow(libraries, with3d),
     ...design(libraries),
     REVIEW,
     ...missingLibraries(libraries),
@@ -120,13 +128,13 @@ function localInstructions(libraries: Libraries): string {
 }
 
 /** The http-mode variant: the client is on another machine, so files travel as URLs and result content. */
-function remoteInstructions(baseUrl: string, libraries: Libraries): string {
+function remoteInstructions(baseUrl: string, libraries: Libraries, with3d: boolean): string {
   const base = baseUrl.replace(/\/$/, '')
   return [
-    ABOUT,
+    about(with3d),
     `This server runs on another machine: paths you know are not visible to it. To work on a file you have, upload it first (curl -T report.docx ${base}/files/ — the reply carries its url) and pass that url wherever a tool takes a file; any other http(s) URL the server can reach works too. Relative paths and deck folders live in a private scratch directory of this session.`,
     'Omit out: the file a tool writes comes back in the result as output_url (download it with curl -o) and, when small, as an embedded resource with the bytes.',
-    ...workflow(libraries),
+    ...workflow(libraries, with3d),
     ...design(libraries),
     REVIEW,
     ...missingLibraries(libraries),
@@ -223,6 +231,8 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
 ]
 
 interface ServerOptions {
+  /** the 3D switch (default: the build's; docs/spec/scene3d.md, Feature switch) */
+  with3d?: boolean
   registry?: CommandRegistry
   /** which libraries are installed (default: looked up on disk) */
   libraries?: Libraries
@@ -234,7 +244,8 @@ export async function createMcpServer(
   ctx: McpContext,
   opts: ServerOptions = {},
 ): Promise<McpServer> {
-  const registry = opts.registry ?? defaultRegistry()
+  const with3d = opts.with3d ?? FEATURE_3D
+  const registry = opts.registry ?? defaultRegistry(with3d)
   const remote = ctx.mode === 'http'
   const typed = await (typedSchemas ??= loadTypedSchemas())
   const libraries = opts.libraries ?? {
@@ -246,8 +257,8 @@ export async function createMcpServer(
     { name: 'gladoffice', version: VERSION },
     {
       instructions: remote
-        ? remoteInstructions(ctx.baseUrl ?? '', libraries)
-        : localInstructions(libraries),
+        ? remoteInstructions(ctx.baseUrl ?? '', libraries, with3d)
+        : localInstructions(libraries, with3d),
     },
   )
 
@@ -256,7 +267,7 @@ export async function createMcpServer(
       libraries[library] ? [] : LIBRARY_TOOLS[library],
     ),
   )
-  const tools = resolveTools(registry).filter((tool) => !absent.has(tool.name))
+  const tools = resolveTools(registry, with3d).filter((tool) => !absent.has(tool.name))
   for (const tool of tools) {
     const shape = toolShape(tool, ctx.mode, typed)
     // there is no GladOffice window in front of a remote client
@@ -308,7 +319,7 @@ export async function createMcpServer(
   // the live app is on this computer: not for a remote client
   if (!remote) registerLiveTools(server, { cwd: ctx.cwd, env: ctx.env })
 
-  for (const g of GUIDES) {
+  for (const g of GUIDES.filter((g) => with3d || g.argv[1] !== '3d')) {
     server.registerResource(
       g.name,
       g.uri,

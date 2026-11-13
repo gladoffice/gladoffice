@@ -9,6 +9,7 @@ import type { McpMode } from './run'
 import { READ_UNITS } from '../length-units'
 import type { JsonSchema } from '../op-catalog'
 import type { TypedKey, TypedSchemas } from './op-schemas'
+import { FEATURE_3D } from '../../../platform/src/features'
 
 /**
  * How a tool parameter reaches the command: `inline` values are written to a
@@ -92,6 +93,10 @@ const INTEGER_OPTIONS = new Set([
 const NUMBER_OPTIONS = new Set(['scale', 'time'])
 
 const OPS_JSON = 'inline-json' as const
+
+// the guide's 3D domain, named only with the 3D switch on (resolveTools)
+const GUIDE_DOMAIN_3D = ' | 3d'
+const GUIDE_TOPICS_3D = ', for 3d: ops | animation | recipe | gallery'
 
 const READ_THEN_APPLY = 'Ops target the ids and indexes the matching *_read tool lists. '
 
@@ -1052,13 +1057,11 @@ export const TOOLS: ToolSpec[] = [
     positionals: [
       {
         key: 'domain',
-        description:
-          'slides | docs | sheets | design | text | music | 3d | svg | audio | image | viewers',
+        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D} | svg | audio | image | viewers`,
       },
       {
         key: 'topic',
-        description:
-          'a group, an op name, for slides: design | spec, for design: design | check, for 3d: ops | animation | recipe | gallery',
+        description: `a group, an op name, for slides: design | spec, for design: design | check${GUIDE_TOPICS_3D}`,
         optional: true,
       },
     ],
@@ -1076,8 +1079,26 @@ export const TOOLS: ToolSpec[] = [
   })),
 ]
 
-export function resolveTools(registry: CommandRegistry): ResolvedTool[] {
-  return TOOLS.map((tool) => resolveTool(tool, registry))
+/**
+ * The tools of the table; the `model3d_*` tools and the guide's 3D domain only with the 3D
+ * switch on (docs/spec/scene3d.md, Feature switch).
+ */
+export function resolveTools(registry: CommandRegistry, with3d = FEATURE_3D): ResolvedTool[] {
+  return TOOLS.filter((tool) => with3d || tool.command !== 'model3d').map((tool) =>
+    resolveTool(with3d ? tool : without3d(tool), registry),
+  )
+}
+
+/** a tool's texts without the 3D guide domain */
+function without3d(tool: ToolSpec): ToolSpec {
+  if (!tool.positionals) return tool
+  return {
+    ...tool,
+    positionals: tool.positionals.map((p) => ({
+      ...p,
+      description: p.description.replace(GUIDE_DOMAIN_3D, '').replace(GUIDE_TOPICS_3D, ''),
+    })),
+  }
 }
 
 export function resolveTool(tool: ToolSpec, registry: CommandRegistry): ResolvedTool {

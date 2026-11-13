@@ -8,6 +8,7 @@ import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
+import { FEATURE_3D } from '@gladoffice/platform/features'
 
 /**
  * The artboard agent's tools (docs/spec/agent-editors.md). `design_read`,
@@ -43,12 +44,15 @@ let topics: GuideTopic[] | undefined
 let madeFrom: unknown
 let topicsFrom: unknown
 
-/** The in-app `guide` topics: the op groups and the fonts (the design guide is in the prompt). */
-export function artboardGuideTopics(): GuideTopic[] {
-  if (topicsFrom !== designOpCatalogBody()) topics = undefined
-  topicsFrom = designOpCatalogBody()
+/**
+ * The in-app `guide` topics: the op groups and the fonts (the design guide is in the prompt);
+ * the ops that make 3D content only with `with3d` (docs/spec/scene3d.md, Feature switch).
+ */
+export function artboardGuideTopics(with3d = FEATURE_3D): GuideTopic[] {
+  if (topicsFrom !== designOpCatalogBody(with3d)) topics = undefined
+  topicsFrom = designOpCatalogBody(with3d)
   topics ??= [
-    ...designGuideTopics(),
+    ...designGuideTopics(with3d),
     { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
     { name: 'check', summary: 'design_check issues and fixes', text: () => CRITIC_GUIDE },
   ]
@@ -57,13 +61,15 @@ export function artboardGuideTopics(): GuideTopic[] {
 
 /**
  * Tools for every design (`common`), for presentations (`slides`) and, with a template
- * library, the template tools (docs/spec/ai.md, Content first and template tools).
+ * library, the template tools (docs/spec/ai.md, Content first and template tools); the ops
+ * that make 3D content only with `with3d` (docs/spec/scene3d.md, Feature switch).
  */
-export function artboardTools(): ArtboardTools {
-  if (cache && madeFrom === designOpCatalogBody()) return cache
-  madeFrom = designOpCatalogBody()
+export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
+  const catalog = designOpCatalogBody(with3d)
+  if (cache && madeFrom === catalog) return cache
+  madeFrom = catalog
   const opsSchema = {
-    ...opNamesArray(designOpCatalogBody()),
+    ...opNamesArray(catalog),
     description:
       'JSON array of design ops, every entry with "op" and the fields its guide topic lists',
   }
@@ -72,7 +78,7 @@ export function artboardTools(): ArtboardTools {
     description: '0-based page index (default: every page)',
   }
   const common: AgentToolCapability[] = [
-    { tool: guideTool(artboardGuideTopics()), effect: 'read' },
+    { tool: guideTool(artboardGuideTopics(with3d)), effect: 'read' },
     {
       tool: tool(
         'design_read',
@@ -92,8 +98,8 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'design_apply',
-        `Edit the open design with a batch of ops. Atomic; one undo step. Ops by guide topic: ${designOpCatalogBody()
-          .groups.map((g) => `${g.name} (${g.ops.join(', ')})`)
+        `Edit the open design with a batch of ops. Atomic; one undo step. Ops by guide topic: ${catalog.groups
+          .map((g) => `${g.name} (${g.ops.join(', ')})`)
           .join('; ')}. Read guide <topic> for an op's fields before its first use.`,
         { type: 'object', properties: { ops: opsSchema }, required: ['ops'] },
       ),

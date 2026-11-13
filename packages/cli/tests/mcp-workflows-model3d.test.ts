@@ -5,12 +5,16 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defaultRegistry } from '../src/cli'
-import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
+import { loadCatalog } from '../src/commands/guide-run'
 import { createMcpServer } from '../src/mcp/server'
 import { tempDir } from './helpers'
 import { injectLibrary, injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
+
+// the 3D tools are there with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
 
 describe('mcp scene workflow', () => {
   let ctx: McpContext
@@ -146,5 +150,24 @@ describe('mcp scene workflow', () => {
     expect(gallery.text).toContain('table: "Table"')
     const resource = await client.readResource({ uri: 'gladoffice://guide/3d' })
     expect(JSON.stringify(resource.contents)).toContain('material')
+  })
+
+  it('model3d_apply advertises its ops by name and their fields are in the guide', async () => {
+    const tool = (await client.listTools()).tools.find((t) => t.name === 'model3d_apply')!
+    const ops = (tool.inputSchema.properties as Record<string, Record<string, any>>).ops!
+    expect(ops.type).toBe('array')
+    expect(ops.items.required).toEqual(['op'])
+    const guide = await runJson(['guide', '3d', '--json'], ctx)
+    const listed = guide.ok!.detail!.ops as { op: string; available?: false }[]
+    const callable = listed.filter((o) => o.available !== false).map((o) => o.op)
+    expect(ops.items.properties.op.enum).toEqual(callable)
+    expect(callable).toEqual(
+      (await loadCatalog('3d')).ops.filter((o) => o.available !== false).map((o) => o.op),
+    )
+    const group = (guide.ok!.detail!.groups as { name: string }[])[0]!.name
+    const text = await call('guide', { domain: '3d', topic: group })
+    expect(text.isError).toBe(false)
+    expect(text.text.length).toBeGreaterThan(100)
+    expect(tool.description).toContain('guide("3d", <group>)')
   })
 })

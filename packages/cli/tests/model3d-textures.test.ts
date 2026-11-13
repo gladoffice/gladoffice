@@ -4,7 +4,7 @@
 // decodes with the decoder files the CLI ships (CLI packaging).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { dracoFiles } from '../../scene3d-core/src/io/decoders'
 import { glbPictures, png2x2, texturedGlb } from '../../scene3d-core/tests/io-node-helpers'
 import { ensureDom } from '../src/dom'
@@ -12,6 +12,9 @@ import { sceneLibrary } from '../src/formats/scene'
 import { dracoDecoderFiles } from '../src/resources'
 import { run, tempDir } from './helpers'
 import { injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
+
+// the 3D commands and ops with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
