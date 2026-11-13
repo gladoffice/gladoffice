@@ -20,7 +20,30 @@ export const SVG_EXPORT_EXTENSIONS: Record<SvgExportFormat, string> = {
 }
 
 /** WebP quality (lossy, with alpha) */
-const WEBP_QUALITY = 0.8
+export const WEBP_QUALITY = 0.8
+
+/**
+ * The qualities `--max-bytes` tries for a WebP, in order (docs/spec/svg-editor.md,
+ * Samples, (e)): 80, 70, 60 and 50, then 1, which Chrome encodes lossless (a flat
+ * pattern can be smaller so).
+ */
+export const WEBP_QUALITY_STEPS = [0.8, 0.7, 0.6, 0.5, 1] as const
+
+/** How `detail.quality` names a quality: a number, or `lossless` for 1. */
+export const qualityName = (quality: number): number | 'lossless' =>
+  quality >= 1 ? 'lossless' : quality
+
+/**
+ * The first encoding of at most `maxBytes` (any when there is no cap), with its index;
+ * null when none fits.
+ */
+export function firstThatFits(
+  encodings: readonly Uint8Array[],
+  maxBytes: number | undefined,
+): { bytes: Uint8Array; index: number } | null {
+  const index = encodings.findIndex((bytes) => maxBytes === undefined || bytes.length <= maxBytes)
+  return index < 0 ? null : { bytes: encodings[index]!, index }
+}
 
 /** The size of a frame: `width` or `height` px with the other in proportion, else `scale` times the artboard. */
 export function exportSize(
@@ -54,13 +77,17 @@ export async function frameMarkup(
   return frameSvg(project, time, color)
 }
 
-/** Draws `svg` at `width` × `height` px in the browser page; the encoded file's bytes. */
+/**
+ * Draws `svg` at `width` × `height` px in the browser page once and encodes it at each
+ * of `qualities` (a PNG ignores them: one encoding); the encoded files' bytes in order.
+ */
 export type FrameRasterizer = (
   svg: string,
   width: number,
   height: number,
   type: 'image/png' | 'image/webp',
-) => Promise<Uint8Array>
+  qualities: readonly number[],
+) => Promise<Uint8Array[]>
 
 /** A rasterizer on a local Chrome, Chromium or Edge; null when there is none. */
 export function browserFrameRasterizer(
@@ -68,8 +95,9 @@ export function browserFrameRasterizer(
 ): FrameRasterizer | null {
   const executable = find()
   if (!executable) return null
-  return async (svg, width, height, type) => {
+  return async (svg, width, height, type, qualities) => {
     const browser = await DiagramBrowser.launch(executable, async () => '')
+    const steps = type === 'image/png' ? [1] : qualities
     try {
       const data = await browser.limit(
         browser.evaluate(`(async () => {
@@ -80,13 +108,16 @@ export function browserFrameRasterizer(
           canvas.width = ${width}
           canvas.height = ${height}
           canvas.getContext('2d').drawImage(image, 0, 0, ${width}, ${height})
-          const url = canvas.toDataURL(${JSON.stringify(type)}, ${WEBP_QUALITY})
-          return url.startsWith('data:${type}') ? url.slice(url.indexOf(',') + 1) : null
-        })()`) as Promise<string | null>,
+          return ${JSON.stringify(steps)}.map((quality) => {
+            const url = canvas.toDataURL(${JSON.stringify(type)}, quality)
+            return url.startsWith('data:${type}') ? url.slice(url.indexOf(',') + 1) : null
+          })
+        })()`) as Promise<(string | null)[]>,
         60_000,
       )
-      if (!data) throw new Error(`the browser cannot write ${type}`)
-      return new Uint8Array(Buffer.from(data, 'base64'))
+      if (!data.length || data.some((one) => !one))
+        throw new Error(`the browser cannot write ${type}`)
+      return data.map((one) => new Uint8Array(Buffer.from(one!, 'base64')))
     } finally {
       await browser.close()
     }
@@ -102,5 +133,6 @@ export async function animationFile(
   const { lottie, warnings } = exportLottie(project)
   if (format === 'lottie') return { bytes: `${JSON.stringify(lottie)}\n`, warnings }
   const { dotLottieId, toDotLottie } = await import('../../../../apps/svg/src/dotlottie')
-  return { bytes: toDotLottie([{ id: dotLottieId(project.name), json: lottie }]), warnings }
+  const animation = { id: dotLottieId(project.name), json: lottie, loop: project.loop !== false }
+  return { bytes: toDotLottie([animation]), warnings }
 }

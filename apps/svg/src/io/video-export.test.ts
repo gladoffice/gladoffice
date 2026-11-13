@@ -19,6 +19,8 @@ const state = vi.hoisted(() => ({
   hold: false,
   release: [] as (() => void)[],
   log: [] as string[],
+  /** the loop flag each GIF sink was opened with */
+  gifLoops: [] as unknown[],
 }))
 
 // The real encoder module is never loaded: its choice of codec is tested in the artboard
@@ -55,7 +57,10 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
       fake(`webcodecs:${choice.codec}`, choice.container, `video/${choice.container}`),
     recorderSink: (_c: unknown, choice: { container: string; mime: string }) =>
       fake(`recorder:${choice.mime}`, choice.container, choice.mime.split(';')[0]!),
-    gifSink: () => fake('gif', 'gif', 'image/gif'),
+    gifSink: (_c: unknown, _fps: number, loop?: boolean) => {
+      state.gifLoops.push(loop)
+      return fake('gif', 'gif', 'image/gif')
+    },
   }
 })
 
@@ -255,6 +260,18 @@ describe('exportVideo', () => {
       expect(state.sinks[0]!.kind).toBe('gif')
       expect(state.sinks[0]!.added).toEqual([0, 1, 2, 3, 4])
       expect(frames).toHaveLength(5)
+    },
+    SLOW,
+  )
+
+  it(
+    'a GIF of a drawing that plays once does not repeat',
+    async () => {
+      state.gifLoops = []
+      const options = { format: 'gif', scale: 0.5, fps: 5, background: null } as const
+      await exportVideo(movingProject(), { ...options, draw: recordingPainter([]) })
+      await exportVideo(movingProject({ loop: false }), { ...options, draw: recordingPainter([]) })
+      expect(state.gifLoops).toEqual([true, false])
     },
     SLOW,
   )

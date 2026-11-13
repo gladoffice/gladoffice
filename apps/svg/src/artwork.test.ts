@@ -45,6 +45,15 @@ describe('artwork entry', () => {
     expect(clock!.frameAt(250)).not.toContain('@keyframes')
   })
 
+  it('artworkClock holds the last frame of a drawing that plays once', () => {
+    const project = { ...animated(), loop: false }
+    const clock = artworkClock(serializeSvgFile(project))!
+    expect(clock.loop).toBe(false)
+    expect(clock.frameAt(250)).toBe(exportStaticSvg(project, 250))
+    expect(clock.frameAt(1250)).toBe(exportStaticSvg(project, 1000))
+    expect(clock.frameAt(3000)).toBe(clock.frameAt(1000))
+  })
+
   it("artworkClock is null for an svg without the editor's metadata", () => {
     expect(
       artworkClock(

@@ -44,10 +44,18 @@ theme tokens only; a pointer cursor on every control; no third-party request.
     element outside its time not drawn (`ElementState.out`), so the video export's frames
     leave it out. The camera and loops still start after the page's own sequence (a loop's
     element is simply not drawn outside its time).
-  - The player: each timed element's time is compiled into one step of the camera's group
-    (effect `time`: opacity 0 until `start` and from `end` on, a stepped easing, held,
-    played under the element's own effects), so the show, the timeline's preview and the
-    exported HTML hide it with the player they have, which does not grow. Reduced motion
+  - The player: each timed element's time is compiled into steps of the camera's group
+    (effect `time`), so the show, the timeline's preview and the exported HTML hide it
+    with the player they have, which does not grow (it only makes these steps last). An
+    element shows only inside its time whatever its effects (2026-11-13): one step takes
+    its opacity away until `start` (it ends there and is gone), another from `end` on (it
+    holds); both add to the opacity (composite add, −1 times the element's own), so they
+    change nothing inside the time whatever their fill, and the player makes them after
+    every other step (`win`), so no exit's, emphasis's or loop's frame shows the element
+    outside its time (an exit's or an emphasis's first frame, held while it waits, and a
+    loop used to show an element without an entrance before its start). The sampler
+    skips them: it leaves the element out itself, so the video export, HyperFrames and
+    Remotion (a clip or a sequence from its start) already showed it only inside its time. Reduced motion
     drops the camera's moves but keeps these steps (they are when an element shows, not
     motion), so a reduced show still hides an element outside its time.
   - A file's malformed `time` is dropped, the element kept.
@@ -129,7 +137,13 @@ theme tokens only; a pointer cursor on every control; no third-party request.
     `captions`), as its element texts; a cue without a translation stays in English.
 
 Acceptance (`packages/artboard/src/video/model.test.ts`, `export/gladoffice-file.test.ts`):
-`a video document round-trips kind, element times and audio clips`, `a scene lasts its
+`a video document round-trips kind, element times and audio clips`, `an element with a time
+start and no entrance is hidden before its start`, `an element with a time start and a loop
+is hidden before its start`, `an element is hidden from its time end whatever its effects`, `the video export draws an element with a time start and no entrance
+only from its start` (`video/times.test.ts`), `a video element is hidden outside its time
+over every other effect` (`export/html/runtime.test.ts`), `an element's time is its clip
+whatever its effects (no entrance)` (HyperFrames), `an element's time is its sequence
+whatever its effects (no entrance)` (Remotion), `a scene lasts its
 length exactly and a scene without one lasts five seconds`, `an element outside its time is
 not in the frame`, `an element's entrance counts from its start`, `the other kinds ignore
 element times`, `a video template opens as a video document`, `a click step plays as an

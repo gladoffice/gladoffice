@@ -150,4 +150,12 @@ describe('gifWriter', () => {
     expect(delays).toEqual([20, 7, 13])
     expect(delays.reduce((a, b) => a + b)).toBe(40)
   })
+
+  it('a GIF that plays once has no loop block', () => {
+    const gif = gifWriter(4, 4, 15, false)
+    for (const r of [0, 255]) gif.add(frame(r))
+    const { delays, loops } = readGif(gif.finish())
+    expect(loops).toBe(false)
+    expect(delays).toHaveLength(2)
+  })
 })

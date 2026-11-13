@@ -77,6 +77,29 @@ describe('the HyperFrames export', () => {
     expect(clip.closest('.scene')!.id).toBe('scene-1')
   })
 
+  it("an element's time is its clip whatever its effects (no entrance)", () => {
+    const shape = {
+      ...createShape(),
+      id: 'timed',
+      time: { start: 2000 },
+      animations: [
+        fx({ effect: 'path', path: 'M0 0 L100 0', duration: 800 }),
+        fx({ effect: 'fade-out', duration: 400, order: 1 }),
+      ],
+    }
+    const d = parse(write(video([page([shape], { advanceAfter: 4000 })])).html)
+    const node = [...d.querySelectorAll('[data-el-id]')].find(
+      (n) => n.getAttribute('data-el-id') === 'timed',
+    )!
+    // HyperFrames shows a clip only from its start
+    const clip = node.parentElement!
+    expect(clip.classList.contains('clip')).toBe(true)
+    expect([clip.getAttribute('data-start'), clip.getAttribute('data-duration')]).toEqual([
+      '2',
+      '2',
+    ])
+  })
+
   it('motion is finite CSS keyframes local to its scene', () => {
     const doc = video([
       page([createText({ text: 'One' })], { advanceAfter: 2000 }),

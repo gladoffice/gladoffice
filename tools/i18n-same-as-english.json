@@ -655,7 +655,6 @@
   "apps/scene3d/src/locales|param_radius": ["de", "id"],
   "apps/scene3d/src/locales|param_segments": ["fr"],
   "apps/scene3d/src/locales|perspective": ["fr"],
-  "apps/scene3d/src/locales|scenesCategory_abstract": ["nl"],
   "apps/scene3d/src/locales|picture": ["fr"],
   "apps/scene3d/src/locales|position": ["fr", "de"],
   "apps/scene3d/src/locales|prop_position": ["fr", "de"],
@@ -690,6 +689,7 @@
   "apps/scene3d/src/locales|renderStart": ["it", "id", "ms"],
   "apps/scene3d/src/locales|rotation": ["fr"],
   "apps/scene3d/src/locales|roughness": ["id"],
+  "apps/scene3d/src/locales|scenesCategory_abstract": ["nl"],
   "apps/scene3d/src/locales|shadingSolid": ["de", "id"],
   "apps/scene3d/src/locales|shadingWireframe": ["pt", "it", "id"],
   "apps/scene3d/src/locales|shape_box": ["fr"],
@@ -1731,6 +1731,7 @@
     "ms"
   ],
   "apps/svg/src/i18n|timeline.label": ["it", "id"],
+  "apps/svg/src/i18n|timeline.loop": ["it"],
   "apps/svg/src/i18n|timeline.property.rotation": ["fr"],
   "apps/svg/src/i18n|timeline.property.x": ["fr", "de"],
   "apps/svg/src/i18n|timeline.property.y": ["fr", "de"],

@@ -89,6 +89,11 @@ export interface Step {
    * or emphasis replaces what they share while it runs (loops, the camera's clip; 9.26)
    */
   under?: true
+  /**
+   * a video element hidden outside its time (docs/spec/video.md, 1, `timeSteps`): the
+   * player makes it after every other step, so it covers them all
+   */
+  win?: true
   /** under reduced motion (registry.ts MotionEffect.reduced) */
   rm?: 'fade' | 'final' | 'none'
   /** scroll: the band of the page (page px) whose passage through the viewport scrubs it */
@@ -876,47 +881,63 @@ function clipSteps(
 }
 
 /**
- * A video's element times as steps the player already plays (docs/spec/video.md, 1): one
- * step a timed element in the camera's group, which starts with the page and never holds
- * up its sequence. Its opacity is 0 until `start` and from `end` on, held by a stepped
- * easing; it plays under the element's own effects (an entrance's fade replaces it while
- * it runs) and holds its last state. So the show, the exported HTML and the sampler hide
- * the element outside its time with the code they have.
+ * A video's element times as steps the player already plays (docs/spec/video.md, 1), in
+ * the camera's group, which starts with the page and never holds up its sequence: one that
+ * takes the element's opacity away until `start` (it ends there and is gone) and one that
+ * takes it away from `end` on (it holds). They add to the opacity (composite add, −1 times
+ * the element's own), so nothing of theirs shows inside the time, whatever their fill, and
+ * the player makes them last (`win`), over every other effect: an exit's, an emphasis's or
+ * a loop's frames never show the element outside its time. The sampler leaves them out: it
+ * hides the element outside its time itself (and so the video export and HyperFrames).
  */
 function timeSteps(
   times: Record<string, ElementTime>,
   opacities: Map<string, number | undefined>,
 ): Step[] {
-  return Object.entries(times).flatMap(([id, time]): Step[] => {
-    const start = time.start ?? 0
-    const until = time.end ?? start
-    if (!(until > 0)) return []
-    const kf: MotionKeyframe[] =
-      time.end === undefined
-        ? [
-            { o: 0, opacity: 0 },
-            { o: 1, opacity: 1 },
-          ]
-        : [
-            { o: 0, opacity: start > 0 ? 0 : 1 },
-            ...(start > 0 ? [{ o: start / until, opacity: 1 }] : []),
-            { o: 1, opacity: 0 },
-          ]
+  const placed: { at: number; step: Step }[] = []
+  for (const [id, time] of Object.entries(times)) {
     const base = opacities.get(id)
-    return [
-      {
-        id,
-        effect: 'time',
-        duration: until,
-        delay: 0,
-        kind: 'emphasis',
-        kf,
-        ease: 'steps(1,end)',
-        hold: true,
-        under: true,
-        ...(base !== undefined && base !== 1 ? { base } : {}),
-      },
-    ]
+    const hide = (at: number, duration: number, kf: MotionKeyframe[], hold?: true) =>
+      placed.push({
+        at,
+        step: {
+          id,
+          effect: 'time',
+          duration,
+          delay: 0,
+          kind: 'emphasis',
+          kf,
+          add: true,
+          win: true,
+          ...(hold ? { hold } : {}),
+          ...(base !== undefined && base !== 1 ? { base } : {}),
+        },
+      })
+    const start = time.start ?? 0
+    if (start > 0)
+      hide(0, start, [
+        { o: 0, opacity: -1 },
+        { o: 1, opacity: -1 },
+      ])
+    // gone at `end` itself: its one ms of change ends there (before it, it adds nothing)
+    if (time.end !== undefined)
+      hide(
+        time.end - 1,
+        1,
+        [
+          { o: 0, opacity: 0 },
+          { o: 1, opacity: -1 },
+        ],
+        true,
+      )
+  }
+  // the group's steps chain their delays: each starts that long after the one before
+  placed.sort((x, y) => x.at - y.at)
+  let prev = 0
+  return placed.map(({ at, step }) => {
+    step.delay = at - prev
+    prev = at
+    return step
   })
 }
 
