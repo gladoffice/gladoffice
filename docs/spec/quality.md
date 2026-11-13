@@ -154,7 +154,13 @@ parts, XML nested 1,000 and 100,000 deep, billion-laughs entities, an honest 400
 and the same part declaring 4 KB; for PDF page-tree loops, a huge `/Count`, nested
 arrays and dictionaries, a 400 MB Flate stream, a giant page, an XObject cycle; deep
 Markdown, HTML and JSON; very wide, tall and quoted CSV; MIDI with forged headers and
-2,000,000 notes). It bundles `tools/fuzz-smoke/open.mjs`, which opens a file with the
+2,000,000 notes; since 2026-11-13 also ABC, the archive viewer (zip, tar, tar.gz, gz, 7z:
+3 GB gzip bombs, honest and lying, 600 MB zip entries, 60,000 tar entries, path
+traversal), EPUB and FBZ, fonts (TrueType, OpenType, WOFF2: forged table counts and
+offsets), eml (20,000-deep multiparts, 50,000 parts, 32 MB headers), msg, ics (`RRULE`
+storms, 100,000 events), vcf, notebooks, and the Image editor's PSD, TIFF (directory
+loops, huge counts and sizes), HEIF, TGA and RAW decoders; `tools/fuzz-smoke/README.md`).
+It bundles `tools/fuzz-smoke/open.mjs`, which opens a file with the
 web app's parser for its kind (jsdom stands in for the DOM), and runs every case in its
 own Node process with a 30 s limit and a 2 GiB RSS limit (RSS is read on Linux only;
 elsewhere V8's heap limit applies), four at a time. An Error from the opener is the
