@@ -84,6 +84,9 @@ type DrawingFormat = 'vsdx' | 'vsd' | 'pub'
 const drawingFormat = (file: OfficeFile) =>
   /\.(vsdx|vsd|pub)$/i.exec(file.name)?.[1]!.toLowerCase() as DrawingFormat | undefined
 
+/** the product a converted file came from, named in the shell's import strip (editors.md) */
+const SOURCE_PRODUCT = { key: 'Keynote', vsdx: 'Visio', vsd: 'Visio', pub: 'Publisher' } as const
+
 /** The office converter cannot run here: not deployed, or the page is not isolated. */
 export class ConverterUnavailable extends Error {
   constructor(options?: ErrorOptions) {
@@ -252,7 +255,9 @@ async function openDocument(
       context.fromPptx(file.bytes, name).catch(partTooLarge),
       probing ?? Promise.resolve([]),
     ])
-    context.onImportReport?.(pptx.report)
+    context.onImportReport?.(
+      legacy === 'key' ? { ...pptx.report, source: SOURCE_PRODUCT.key } : pptx.report,
+    )
     return { doc: pptx.doc, pptx, file, convertible }
   }
   if (file && isCompositionFile(file)) {
@@ -293,7 +298,7 @@ async function openDrawing(
   if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
   const name = file.name.replace(/\.\w+$/, '')
   const { doc, report } = await context.fromPptx(bytes, name).catch(partTooLarge)
-  context.onImportReport?.(report)
+  context.onImportReport?.({ ...report, source: SOURCE_PRODUCT[format] })
   doc.kind = 'design'
   return {
     doc,

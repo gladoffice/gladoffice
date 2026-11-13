@@ -301,7 +301,10 @@ export default {
   openMusicLibrary: 'Otwórz bibliotekę muzyki',
   close: 'Zamknij',
   importStripLabel: 'Informacje o tym pliku PowerPoint',
+  importStripLabelFrom: 'Informacje o tym pliku {format}',
   importImported: 'Zaimportowano z programu PowerPoint. Niektóre elementy wyglądają nieco inaczej.',
+  importImportedFrom:
+    'Zaimportowano z programu {format}. Niektóre elementy wyglądają nieco inaczej.',
   importDetails: 'Szczegóły',
   importHideDetails: 'Ukryj szczegóły',
   editorChoiceLabel: 'Edytor tego pliku',
@@ -315,6 +318,7 @@ export default {
   delimitedEditTable: 'Edytuj jako arkusz kalkulacyjny',
   delimitedEditText: 'Edytuj jako tekst',
   importSlideList: 'Slajdy {list}',
+  importPageList: 'Strony {list}',
   importText: 'Układ i formatowanie tekstu',
   importShapes: 'Kształty, wypełnienia i efekty',
   importLines: 'Linie i łączniki',

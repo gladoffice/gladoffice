@@ -952,6 +952,38 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     }
   })
 
+  it('a Keynote, Visio or Publisher import reports the product it came from', async () => {
+    // a .ppt and .odp say PowerPoint, as a .pptx does: no product of their own
+    for (const [name, source] of [
+      ['Talk.key', 'Keynote'],
+      ['Talk.ppt', undefined],
+      ['Talk.odp', undefined],
+    ] as const) {
+      const fake = roundTrip()
+      const onImportReport = vi.fn()
+      const ctx = context({ ...fake.converter, file: fake.file(name), onImportReport })
+      const handle = await mountEditor(container(), ctx)
+      expect(onImportReport.mock.calls[0]![0].source, name).toBe(source)
+      handle.dispose()
+    }
+    for (const [name, source] of [
+      ['Plan.vsdx', 'Visio'],
+      ['Plan.vsd', 'Visio'],
+      ['Flyer.pub', 'Publisher'],
+    ] as const) {
+      const onImportReport = vi.fn()
+      const ctx = context({
+        fromPptx: vi.fn(async () => imported()),
+        convertToPptx: vi.fn(async () => new Uint8Array([1])),
+        onImportReport,
+        file: { ...legacy(name), mimeType: 'application/octet-stream' },
+      })
+      const handle = await mountEditor(container(), ctx)
+      expect(onImportReport.mock.calls[0]![0].source, name).toBe(source)
+      handle.dispose()
+    }
+  })
+
   it('a recovery capture of a .ppt is a .ppt that reopens with the edit', async () => {
     const fake = roundTrip()
     const box = container()
