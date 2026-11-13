@@ -3,7 +3,10 @@
 // light and saves as GLB; a GLB opens in the viewer and moves to the editor; a parametric
 // table follows its slider; Render image exports a PNG; Add frames what it adds.
 import { expect, test, type Page } from '@playwright/test'
-import { dropFile, fallbackFileApis, saveDownload } from './helpers'
+import { dropFile, fallbackFileApis, feature3d, feature3dOff, saveDownload } from './helpers'
+
+// makes or edits 3D content: only with the 3D editor (scene3d.md, Feature switch)
+test.skip(!feature3d, feature3dOff)
 
 test.setTimeout(120_000)
 

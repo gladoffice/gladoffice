@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
-import { homeCategories, readHashRoute, SCENE_LIST_ROUTE, viewerKinds } from '../src/file-kind'
+import { listHomeCategories, readHashRoute, SCENE_LIST_ROUTE, viewerKinds } from '../src/file-kind'
 import { musicPieceRoute, newCardRoute, newRoute } from '../src/new-links'
 
-const route = (hash: string) => newRoute(readHashRoute(hash))
+// with 3D on: every link (scene3d.md, Feature switch)
+const route = (hash: string, with3d = true) => newRoute(readHashRoute(hash), with3d)
+const homeCategories = listHomeCategories(true)
 
 it('new links name a document and its first format', () => {
   const cases: [string, string, string | undefined][] = [
@@ -119,4 +121,13 @@ it('a 3D new link may ask for the sample scene list (scene3d.md, New from templa
   // only 3D takes it
   expect(route('#/new/doc?scenes')).toEqual({ target: { category: 'docs' } })
   expect(route('#/new/3d')).toEqual({ target: { category: 'scene3d' } })
+})
+
+it('with 3D off its links fall back like an unknown type (scene3d.md, Feature switch)', () => {
+  for (const hash of ['#/new/3d', '#/new/scene', '#/new/glb', SCENE_LIST_ROUTE])
+    expect(route(hash, false), hash).toEqual({})
+  expect(newRoute(readHashRoute('#/new/3d'))).toEqual({})
+  // the viewer's link stays
+  expect(route('#/new/model', false)).toEqual({ target: { category: 'model' } })
+  expect(listHomeCategories(false).map(({ id }) => newCardRoute(id))).not.toContain('#/new/3d')
 })

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links): `#/new/<type>` names a kind of new document.
+import { FEATURE_3D } from '@gladoffice/platform/features'
 import { homeCategories, viewerKinds, type ViewerKind } from './file-kind'
 
 /**
@@ -80,14 +81,15 @@ export function newCardRoute(category: CategoryId): string {
  * What a hash route (`readHashRoute`) asks of the new-link feature: `undefined` for a route
  * that is not a new link, `{}` for `new` or a type nobody knows (Home), else the target.
  */
-export function newRoute(route: string): { target?: NewTarget } | undefined {
+export function newRoute(route: string, with3d = FEATURE_3D): { target?: NewTarget } | undefined {
   const match = /^new(?:\/(.*))?$/i.exec(route)
   if (!match) return undefined
   // only `<type>`, a slash and a query may follow `new/`
   const parts = /^([^/?]*)\/?(?:\?(.*))?$/.exec(match[1] ?? '')
   const type = parts?.[1]
   const target = type === undefined ? undefined : aliases.get(type.toLowerCase())
-  if (!target) return {}
+  // with 3D off its links are unknown types (scene3d.md, Feature switch)
+  if (!target || (!with3d && target.category === 'scene3d')) return {}
   const params = new URLSearchParams(parts?.[2] ?? '')
   const piece = target.category === 'music' && params.get('piece')
   if (piece) return { target: { ...target, piece } }

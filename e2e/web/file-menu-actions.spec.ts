@@ -10,7 +10,7 @@ import { resolve } from 'node:path'
 import { strFromU8, unzipSync, zipSync } from 'fflate'
 import { writeEpub } from '../../packages/ebook/src/epub-write'
 import { sampleBook } from '../../packages/ebook/tests/fixtures'
-import { dropFile, fallbackFileApis, repoRoot } from './helpers'
+import { dropFile, fallbackFileApis, feature3d, repoRoot } from './helpers'
 
 /**
  * a file the entry writes: its name and its first bytes (hex), any of several, and what
@@ -338,7 +338,12 @@ const targets: Record<string, Target> = {
       },
       'Rename…': { rename: true },
       'Open from image library': { dialog: /^Open from (image|picture) library/ },
-      'Export layers as images…': { download: true, name: 'Untitled-frames.zip', magic: zip, slow: true },
+      'Export layers as images…': {
+        download: true,
+        name: 'Untitled-frames.zip',
+        magic: zip,
+        slow: true,
+      },
       'Batch convert…': { dialog: /^Batch convert/ },
     },
   },
@@ -463,8 +468,9 @@ const targets: Record<string, Target> = {
       obj: { name: 'box.obj', magic: '' },
       stl: { name: 'box.stl', magic: '' },
     },
-    // the viewer shows it; Open with › 3D reopens it in the 3D editor (scene3d.md)
-    { 'Open with/3D Model': { stays: true }, 'Open with/3D': { reopen: /— 3D$/ } },
+    // the viewer shows it; Open with › 3D reopens it in the 3D editor (scene3d.md); with 3D
+    // off the viewer is a model's only editor: no Open with (scene3d.md, Feature switch)
+    feature3d ? { 'Open with/3D Model': { stays: true }, 'Open with/3D': { reopen: /— 3D$/ } } : {},
   ),
   // an unknown file: the hex viewer has no Save As (viewers.md, Hex)
   hex: {
