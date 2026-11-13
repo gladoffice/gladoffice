@@ -68,6 +68,17 @@ describe('the hosts the app may connect to', () => {
     expect(readAddedHosts()).toHaveLength(20)
   })
 
+  it('refuses a bare wildcard and hosts that are not CSP host sources', () => {
+    expect(parseHosts('*\nexample.com%3Bscript-src')).toEqual({
+      origins: [],
+      invalid: ['*', 'example.com%3Bscript-src'],
+    })
+    // a CSP wildcard of leading labels is still a host source
+    expect(parseHosts('*.example.com').origins).toEqual(['https://*.example.com'])
+    localStorage.setItem(ADDED_HOSTS_KEY, JSON.stringify(['https://*', 'https://a.com;img-src']))
+    expect(readAddedHosts()).toEqual([])
+  })
+
   it('tells whether an address is allowed by a list of sources', () => {
     const sources = ["'self'", 'blob:', 'https://api.openai.com', ...CONNECT_LOOPBACK]
     expect(connectAllows(sources, 'https://api.openai.com/v1/chat/completions')).toBe(true)
