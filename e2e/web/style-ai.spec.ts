@@ -134,7 +134,7 @@ test('the AI reads a style prompt only when asked', async ({ page }) => {
     expect(prompt).toContain('# Linocut and woodcut')
     expect(prompt).toContain('## Palette')
     expect(prompt).not.toContain('{subject}')
-    expect(prompt).not.toContain('## Pictures')
+    expect(prompt).not.toContain('## Images')
     return textReply('The style reference is ready.')
   })
   const composer = dock(page).getByRole('textbox', { name: 'Your message' })

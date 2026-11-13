@@ -97,7 +97,7 @@ export default {
   promptLanguage: 'שפת ההנחיה',
   promptMadeFor: 'מיועד ל־',
   promptAny: 'כל שימוש',
-  promptKindDeck: 'מצגת שקופיות',
+  promptKindDeck: 'מצגת',
   promptKindSite: 'אתר',
   promptKindPoster: 'כרזה',
   promptKindDoc: 'מסמך',

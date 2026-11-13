@@ -3,7 +3,7 @@
 import type { PageKind, PromptStrings } from './style-prompt'
 
 const KIND_MS: Record<PageKind, string> = {
-  deck: 'pembentangan slaid',
+  deck: 'pembentangan',
   poster: 'poster',
   site: 'laman web',
   doc: 'dokumen',
@@ -19,9 +19,9 @@ export const PROMPT_MS: PromptStrings = {
   look: 'Rupa visual',
   palette: 'Palet',
   type: 'Tipografi',
-  detail: 'Garisan, bentuk dan gambar',
+  detail: 'Garisan, bentuk dan imej',
   composition: 'Komposisi',
-  pictures: 'Gambar',
+  pictures: 'Imej',
   avoid: 'Elakkan',
   accentOnly: 'Sebagai sentuhan ringan',
   picture: {
@@ -67,7 +67,7 @@ export const PROMPT_MS: PromptStrings = {
   body: 'Teks isi',
   accentFace: 'Petikan dan penegasan',
   lines: 'Garisan',
-  shapes: 'Bentuk dan bingkai gambar',
+  shapes: 'Bentuk dan bingkai imej',
   photos: 'Olahan foto',
   icons: 'Ikon',
   density: 'Kepadatan',
@@ -93,7 +93,7 @@ export const PROMPT_MS: PromptStrings = {
   shapeDetail: (s) =>
     [
       s.corners === 'mask'
-        ? 'gambar dipotong mengikut bentuk ini'
+        ? 'imej dipotong mengikut bentuk ini'
         : s.corners === 0
           ? 'bucu bersudut tepat'
           : `bucu dibulatkan dengan jejari ${Math.round(s.corners * 100)} % daripada sisi pendek`,
@@ -121,9 +121,9 @@ export const PROMPT_MS: PromptStrings = {
   examples: {
     title: 'Contoh untuk diteliti',
     intro:
-      'Jika anda boleh membuka pautan web, teliti contoh ini dahulu: contoh ini menunjukkan penggunaan gaya tersebut. Ikuti rupa visualnya (warna, tipografi, garisan, tekstur, komposisi); jangan sesekali menyalin kandungan, perkataan atau gambarnya. Jika tiada akses web, abaikan contoh ini.',
+      'Jika anda boleh membuka pautan web, teliti contoh ini dahulu: contoh ini menunjukkan penggunaan gaya tersebut. Ikuti rupa visualnya (warna, tipografi, garisan, tekstur, komposisi); jangan sesekali menyalin kandungan, perkataan atau imejnya. Jika tiada akses web, abaikan contoh ini.',
     page: 'Halaman web aktif dalam gaya ini',
-    picture: 'Gambar dalam gaya ini',
+    picture: 'Imej dalam gaya ini',
     preview: 'Reka bentuk dalam gaya ini',
     colon: ': ',
   },
@@ -247,11 +247,11 @@ export const PROMPT_MS: PromptStrings = {
       large: '1024 hingga 1279 px: 12 lajur dan bar navigasi penuh.',
       wide: '1280 px ke atas: kandungan kekal pada {max} px; hanya ruang di sekelilingnya yang bertambah.',
     },
-    pictures: 'Gambar',
+    pictures: 'Imej',
     photos: 'Olahan foto: {photos}.',
     frames: 'Bingkai: {name} ({detail}).',
     pattern:
-      'Arahan gambar untuk model gambar; gantikan {subject} dengan apa yang ditunjukkan oleh gambar:',
+      'Arahan imej untuk model imej; gantikan {subject} dengan apa yang ditunjukkan oleh imej:',
     materials: 'Bahan lain',
     slides:
       'Slaid: 1920 × 1080 px; tajuk {title} px (Tajuk 1 × 2); teks isi sekurang-kurangnya 24 px; satu idea setiap slaid; variasikan corak halaman di atas.',
@@ -266,7 +266,7 @@ export const PROMPT_MS: PromptStrings = {
   },
   forUserKind: (name, kind) => `Reka ${KIND_MS[kind]} dalam gaya ${name}.`,
   subject:
-    'Tulis setiap arahan gambar mengikut templat ini dengan menggantikan `{subject}` dengan satu ayat mudah yang menamakan semua unsur yang mesti kelihatan, contohnya: “Subjek: gubahan objek pegun di atas meja: teko seramik bulat, dua cawan kecil dan sebuah buku tertutup.” Tiada teks, logo atau wajah dalam gambar.',
+    'Tulis setiap arahan imej mengikut templat ini dengan menggantikan `{subject}` dengan satu ayat mudah yang menamakan semua unsur yang mesti kelihatan, contohnya: “Subjek: gubahan objek pegun di atas meja: teko seramik bulat, dua cawan kecil dan sebuah buku tertutup.” Tiada teks, logo atau wajah dalam imej.',
   video: {
     intro: 'Hasilkan video dalam gaya {name}.',
     motion: 'Gerakan',
@@ -285,7 +285,7 @@ export const PROMPT_MS: PromptStrings = {
     parts: {
       heading: 'Tajuk dan nombor',
       text: 'Teks dan butang',
-      picture: 'Gambar',
+      picture: 'Imej',
       other: 'Ikon, carta dan bentuk',
     },
     entrance: '{part}: {effect}, {ms} ms ({frames} bingkai)',
@@ -323,7 +323,7 @@ export const PROMPT_MS: PromptStrings = {
       'Satu idea setiap babak, {min}–{max} s setiap satu; variasikan susun atur di atas dari babak ke babak.',
     read: 'Biarkan setiap teks pada skrin cukup lama untuk dibaca dua kali: sekurang-kurangnya 2 s, ditambah 1 s bagi setiap 15 aksara (bagi setiap 6 aksara untuk bahasa Cina, Jepun atau Korea).',
     captions:
-      'Kapsyen: tengah bawah dalam kawasan selamat, paling banyak dua baris, tidak pernah lebih pantas daripada 25 aksara sesaat; di atas gambar yang padat, letakkan pada plat gelap lut sinar. Alihkan ke atas hanya apabila bahagian bawah mesti dibiarkan kosong.',
+      'Kapsyen: tengah bawah dalam kawasan selamat, paling banyak dua baris, tidak pernah lebih pantas daripada 25 aksara sesaat; di atas imej yang padat, letakkan pada plat gelap lut sinar. Alihkan ke atas hanya apabila bahagian bawah mesti dibiarkan kosong.',
     beat: 'Dengan muzik, potong pada rentak dan jatuhkan kemunculan utama pada rentak itu; tanpa muzik, potong sebaik sahaja teks terakhir selesai dibaca.',
     loop: 'Klip di bawah 15 s untuk suapan media sosial dimainkan berulang: bingkai terakhirnya menyambung semula ke bingkai pertamanya. Video yang lebih panjang berakhir dengan bingkai akhir yang ditahan sekurang-kurangnya 2 s.',
   },

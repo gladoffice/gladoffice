@@ -99,7 +99,7 @@ export default {
   promptLanguage: 'Taal van de prompt',
   promptMadeFor: 'Gemaakt voor',
   promptAny: 'Alles',
-  promptKindDeck: 'Diapresentatie',
+  promptKindDeck: 'Presentatie',
   promptKindSite: 'Website',
   promptKindPoster: 'Poster',
   promptKindDoc: 'Document',

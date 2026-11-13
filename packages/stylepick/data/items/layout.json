@@ -268,7 +268,7 @@
  {
   "id": "picture-led",
   "name": {
-   "en": "Picture-led",
+   "en": "Image-led",
    "zh": "图片主导",
    "fr": "Images en vedette",
    "de": "Bildbetont",
@@ -279,14 +279,14 @@
    "it": "Immagini in primo piano",
    "ru": "Акцент на изображениях",
    "ar": "تركيز على الصور",
-   "hi": "चित्र प्रधान",
+   "hi": "इमेज प्रधान",
    "id": "Berfokus pada gambar",
    "vi": "Chủ đạo bằng hình",
    "th": "เน้นภาพ",
    "nl": "Beeldgericht",
    "pl": "Dominacja obrazów",
    "cs": "Důraz na obrazy",
-   "ms": "Berfokus pada gambar",
+   "ms": "Berfokus pada imej",
    "he": "דגש על תמונות"
   },
   "suits": {

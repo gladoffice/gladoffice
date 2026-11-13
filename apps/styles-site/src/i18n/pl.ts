@@ -100,7 +100,7 @@ export default {
   promptLanguage: 'Język promptu',
   promptMadeFor: 'Przeznaczenie',
   promptAny: 'Dowolne',
-  promptKindDeck: 'Prezentacja slajdów',
+  promptKindDeck: 'Prezentacja',
   promptKindSite: 'Strona internetowa',
   promptKindPoster: 'Plakat',
   promptKindDoc: 'Dokument',

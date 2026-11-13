@@ -30,7 +30,7 @@ const option = (id: string) => OPTIONS.find((o) => o.id === id)!
 const video = (d: StylePromptData, purpose: PromptPurpose = 'user', s = PROMPT_EN, plan = false) =>
   composePrompt(d, s, { purpose, kind: 'video', plan })
 
-/** the Motion and Video sections of an AI prompt (no Pictures section follows them) */
+/** the Motion and Video sections of an AI prompt (no Images section follows them) */
 function sections(d: StylePromptData, s: PromptStrings): string {
   const text = video(d, 'ai', s)
   const v = s.video ?? PROMPT_EN.video!
@@ -53,7 +53,7 @@ describe('video prompts', () => {
       expect(at('Motion'), purpose).toBeGreaterThan(at('Composition'))
       expect(at('Video'), purpose).toBeGreaterThan(at('Motion'))
       expect(at('Avoid'), purpose).toBeGreaterThan(at('Video'))
-      if (purpose !== 'ai') expect(at('Pictures'), purpose).toBeGreaterThan(at('Video'))
+      if (purpose !== 'ai') expect(at('Images'), purpose).toBeGreaterThan(at('Video'))
       for (const plan of Object.values(PROMPT_EN.plan))
         expect(text, purpose).not.toContain(plan(layouts))
       expect(text, purpose).not.toContain(PROMPT_EN.forKind(d.name, 'deck'))
@@ -84,7 +84,7 @@ describe('video prompts', () => {
     expect(ink.entrance).toEqual(option('cinematic').values.entrance)
     expect(ink.emphasis).toBeUndefined()
     const text = video(promptData('ink-wash', 'en'))
-    expect(text).toContain('- Pictures: grow from slightly smaller, 1200 ms (36 frames)')
+    expect(text).toContain('- Images: grow from slightly smaller, 1200 ms (36 frames)')
     expect(text).toContain('- Between scenes: cross-fade, 1000 ms (30 frames).')
     expect(text).toContain('Emphasis by size and colour, not by motion.')
     expect(video(promptData('memphis', 'en'))).toContain('- Emphasis: one full turn, once,')

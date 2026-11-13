@@ -98,7 +98,7 @@ export default {
   promptLanguage: 'Ngôn ngữ câu lệnh',
   promptMadeFor: 'Dành cho',
   promptAny: 'Bất kỳ',
-  promptKindDeck: 'Bản trình chiếu',
+  promptKindDeck: 'Bản trình bày',
   promptKindSite: 'Trang web',
   promptKindPoster: 'Áp phích',
   promptKindDoc: 'Tài liệu',

@@ -1077,7 +1077,10 @@ mode?, font?}` changes design items. `gladoffice guide style <style-id>` prints 
 ### 8.1 Style prompts (Tom, 2026-10-20)
 
 The style data lives on to feed prompts: a reference for an AI that makes something in a
-style, never a rigid spec. It has three audiences, and each prompt is worded for one of them:
+style, never a rigid spec. Wording (owner decision, 2026-11-13): the prompts call the deck
+kind a "presentation", never a "slide deck", and say "image" where they addressed the reader
+with "picture" ("Images", "Shapes and image frames", "each image prompt"); code identifiers,
+keys and ids keep `picture`. It has three audiences, and each prompt is worded for one of them:
 
 - **`template`**: maintainers and Dot, making at least one template per style. It is the
   fullest version, with a plan per document kind and the picture-prompt pattern.
@@ -1243,7 +1246,7 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   per scene for the style's scene length, layouts varied; text on screen long enough to read
   twice (at least 2 s plus 1 s per 15 characters, per 6 in Chinese, Japanese or Korean);
   captions at the bottom centre, at most two lines, never faster than 25 characters a second
-  (the Video editor's caption check), on a dark translucent plate over a busy picture, at the
+  (the Video editor's caption check), on a dark translucent plate over a busy image, at the
   top only when the bottom must stay clear; with music, cuts and key entrances on the beat,
   without it, a cut once the last text is read; a clip under 15 s for a social feed loops (its
   last frame leads into its first), a longer video ends on a final frame held at least 2 s.
@@ -1310,7 +1313,7 @@ from the style's data by rules: no AI at build or run time.
      max content width 1200 px (1040 for dense editorial); breakpoints 640, 1024, 1280 px
      and what changes at each (columns, type scale step down one level below 640, navigation
      collapses below 1024).
-  7. **Pictures.** Photo treatment, frame shapes, the picture-prompt pattern (as today).
+  7. **Images.** Photo treatment, frame shapes, the image-prompt pattern (as today).
   8. **Other materials.** A short block: slides (1920×1080, title size = h1 × 2, body ≥ 24 px,
      one idea per slide, the style's layouts), documents (body 10.5-12 pt, headings from the
      scale in pt), posters (display size first) — so decks and documents share the system.

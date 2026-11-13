@@ -96,7 +96,7 @@ export default {
   promptLanguage: 'ภาษาของพรอมต์',
   promptMadeFor: 'ใช้สำหรับ',
   promptAny: 'ทั้งหมด',
-  promptKindDeck: 'ชุดสไลด์',
+  promptKindDeck: 'งานนำเสนอ',
   promptKindSite: 'เว็บไซต์',
   promptKindPoster: 'โปสเตอร์',
   promptKindDoc: 'เอกสาร',
