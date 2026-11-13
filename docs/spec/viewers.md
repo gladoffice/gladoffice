@@ -304,6 +304,11 @@ formats need, no PDF.js part; its frames are sandboxed without `allow-scripts`),
 a book opens. foliate-js hands a book's stylesheets to its pages as blob URLs, so the web
 CSP's `style-src` allows `blob:` (only the app's own scripts make one).
 
+- A zip book (EPUB, CBZ) passes the zip-bomb gate (`@gladoffice/zip-gate`'s metered
+  inflate: 10,000 parts, 512 MiB a part, 1.5 GiB in all, a lying size caught) before
+  foliate-js reads it, since its zip reader inflates an entry whole; a book that fails it
+  "could not be read" (security review 2026-11-13; acceptance `a CBZ or EPUB whose entries
+  inflate past what they declare is refused before it is read`).
 - File types are told by extension in any case (`BOOK.CBZ`, `Tale.FB2`). A CBZ's pages
   are its pictures by extension in any case (`PAGE01.JPG`, `.Png`), in natural order
   (`page2` before `page10`).

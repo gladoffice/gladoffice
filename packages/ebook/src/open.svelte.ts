@@ -28,6 +28,16 @@ export async function openEbook(opened: OfficeFile, context: EditorContext): Pro
   } catch (error) {
     throw Object.assign(fail('unreadableBook'), { cause: error })
   }
+  // a zip (EPUB, CBZ) passes the zip-bomb gate before anything reads its entries: foliate's
+  // zip reader inflates an entry whole (security review 2026-11-13)
+  if (file.bytes[0] === 0x50 && file.bytes[1] === 0x4b) {
+    const { assertZipInflatesWithinLimits } = await import('@gladoffice/zip-gate')
+    try {
+      await assertZipInflatesWithinLimits(file.bytes)
+    } catch (error) {
+      throw Object.assign(fail('unreadableBook'), { cause: error })
+    }
+  }
   const why = refusal(file.bytes)
   if (why) throw fail(why === 'drm' ? 'protectedBook' : 'kfxBook')
   let book
