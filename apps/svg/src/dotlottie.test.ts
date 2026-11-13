@@ -161,3 +161,21 @@ describe('dotLottie', () => {
     ).toEqual([])
   })
 })
+
+describe('dotLottie limits', () => {
+  it('a dotLottie whose entries declare more than the caps is refused before it is unpacked', () => {
+    const zip = zipSync({
+      'manifest.json': strToU8('{"animations":[{"id":"a"}]}'),
+      'animations/a.json': strToU8('{"v":"5.7.4","layers":[]}'),
+    })
+    expect(dotLottieAnimation(zip)).toMatchObject({ v: '5.7.4' })
+    // every entry declaring 1 GB: fflate would allocate it from a 300-byte file
+    const lying = zip.slice()
+    const view = new DataView(lying.buffer)
+    for (let at = 0; at + 4 <= lying.length; at++) {
+      if (view.getUint32(at, true) === 0x04034b50) view.setUint32(at + 22, 1 << 30, true)
+      if (view.getUint32(at, true) === 0x02014b50) view.setUint32(at + 24, 1 << 30, true)
+    }
+    expect(() => dotLottieAnimation(lying)).toThrow(/zip rejected/)
+  })
+})

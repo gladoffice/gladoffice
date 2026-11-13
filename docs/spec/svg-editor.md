@@ -275,7 +275,11 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   container from Lottie JSON (DOM-free), `artworkToDotLottie(svgText)` takes an SVG editor
   file through its metadata (the artwork entry's project reading) and the Lottie writer
   (`exportLottie`) into it, null for an SVG without the editor's metadata, and
-  `dotLottieAnimation(bytes)` reads back the manifest's first animation. The id is the file
+  `dotLottieAnimation(bytes)` reads back the manifest's first animation, through
+  `@gladoffice/platform/unzip-capped` (at most 64 MB an entry, 256 MB in all, 1,000
+  entries declared: fflate allocates what an entry declares; security review 2026-11-13,
+  acceptance `a dotLottie whose entries declare more than the caps is refused before it is
+  unpacked`). The id is the file
   name's letters, digits, `-` and `_`, else `animation`. The Export dialog's **dotLottie**
   tab sits after Lottie: the same Lottie warnings and JSON source preview, no Copy (a binary
   file), the file named `<tab>.lottie`, saved as `application/zip` (the type players and
