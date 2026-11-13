@@ -298,7 +298,8 @@ In the inline-end column under Layers: the opening state (**Open**) and every un
 oldest first, each with its name (the tool or command: Brush, Crop, Curves, Merge down…),
 the current state marked and the undone steps after it dimmed. A click on a row undoes or
 redoes up to that state; a new change after going back drops the dimmed steps. The list
-follows the history's limits (the last 100 steps) and scrolls to the current state.
+follows the history's limits (the last 100 steps) and scrolls to the current state. The rows are
+left-aligned, like the layer names.
 
 ## Keyboard (owner, 2026-11-11)
 
@@ -1005,6 +1006,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `every control of the editor is at least 24 px on a desktop`, `on a touch screen the buttons, rows and fields are 44 px` (`tests/hit-sizes.test.ts`)
 - `crop handles answer within 12 px, and within 22 px on a touch screen` (`tests/select-tools.test.ts`)
 - `arrow-key nudges with the Move tool within a second are one undo step` (`tests/keys.test.ts`)
+- `history rows are left-aligned, above the editor's centred buttons` (`tests/history-panel.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)

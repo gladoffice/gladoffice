@@ -41,7 +41,8 @@
     max-height: 200px;
     overflow: auto;
   }
-  .pe-history button {
+  /* the attribute outweighs the editor's centred button rule, so the names start at the left */
+  .pe-history button[data-pe-history-step] {
     justify-content: flex-start;
     flex: none;
     cursor: pointer;
