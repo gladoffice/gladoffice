@@ -28,6 +28,28 @@ describe('peaks, resampling and the header sniffer', () => {
     expect(remap([Float32Array.of(1)], 2)).toHaveLength(2)
   })
 
+  it('surround mixes down to stereo with the centre and surrounds at -3 dB and no LFE', () => {
+    const g = Math.SQRT1_2
+    /** one frame per channel, channel i holding `values[i]` */
+    const frame = (values: number[]) => values.map((v) => Float32Array.of(v))
+    const stereo = (values: number[]) => remap(frame(values), 2).map((c) => c[0]!)
+    // 5.1: L R C LFE Ls Rs
+    expect(stereo([0, 0, 1, 0, 0, 0])).toEqual([g, g].map(Math.fround))
+    expect(stereo([0, 0, 0, 1, 0, 0])).toEqual([0, 0])
+    expect(stereo([1, 0, 0, 0, 1, 0])[0]).toBeCloseTo(1 + g, 6)
+    expect(stereo([0, 1, 0, 0, 0, 1])).toEqual([0, Math.fround(1 + g)])
+    // 7.1: L R C LFE Lb Rb Ls Rs
+    expect(stereo([0, 0, 1, 1, 0, 0, 0, 0])).toEqual([g, g].map(Math.fround))
+    const left = stereo([0, 0, 0, 0, 1, 0, 1, 0])
+    expect(left[0]).toBeCloseTo(2 * g, 6)
+    expect(left[1]).toBe(0)
+    expect(stereo([0, 0, 0, 0, 0, 1, 0, 1])[1]).toBeCloseTo(2 * g, 6)
+    // the buffers are not changed
+    const source = frame([1, 1, 1, 1, 1, 1])
+    remap(source, 2)
+    expect(source.map((c) => c[0])).toEqual([1, 1, 1, 1, 1, 1])
+  })
+
   it('the sniffer reads the rate of WAV, FLAC and MP3 headers', () => {
     const one = [new Float32Array(100)]
     expect(sniffRate(writeWav(one, 22050))).toBe(22050)

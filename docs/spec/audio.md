@@ -19,14 +19,18 @@ third-party requests) hold here too.
 Kind colour, teal (owner decision, 2026-11-11): base `#0097A7`, accent light `#007E8A`
 (the owner's `#00838F` darkened by the smallest step that reads 4.5:1 on the grey panel),
 hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on-accent
-`#18191D` (`--kind-audio*`; shell.md, Kind colours, with the measured ratios). Tile glyph: lucide
+`#18191D` (`--kind-audio*`; shell.md, Kind colours, with the measured ratios). A pressed
+button (Stop recording) and a dialog's Apply are the accent with the on-accent text; on
+hover they take the accent hover colour, never the plain buttons' hover grey. Tile glyph: lucide
 `audio-lines`.
 
 ## Formats
 
 - **Opens** mp3, wav, m4a, aac, flac, ogg and opus, and the sound of an mp4 or webm
   chosen through the editor's Import (those extensions route to the Video viewer), as far
-  as the browser decodes them; a file it cannot decode says so. An MP3 opens at its real
+  as the browser decodes them; a file it cannot decode says so: "This browser cannot
+  decode X." for a whole file in a codec the browser lacks (a WAV in ADPCM or µ-law, the
+  codec an Ogg or MP4 names), else "X is empty or damaged.". An MP3 opens at its real
   length in every browser: WebKit's decoder keeps the encoder's delay and padding that
   Chromium's and Firefox's trim, so when the decoded sound is exactly as long as all the
   frames, the editor cuts it to what the Xing/Info and LAME tags name (`mp3Gapless` and
@@ -35,7 +39,9 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   Firefox trims only by the decoder's 529 samples), and it is never cut again.
 - **Save** writes the opened file's own format when the editor encodes it, else the
   document becomes a WAV of the same name, unsaved, as the picture editor does with
-  formats it only opens. It keeps the file's bit depth: 16 or 24 bits (more than 16
+  formats it only opens; a note in the toolbar's line says so when it opens ("This
+  browser cannot save M4A files; the sound will be saved as speech.wav."), cleared by the
+  next command. It keeps the file's bit depth: 16 or 24 bits (more than 16
   saves as 24), read from the file's own header (FLAC STREAMINFO, the WAV `fmt `
   chunk), since the browser's decoder gives floats whatever the depth; WAV and FLAC are
   written at that depth. A `.opus` file saves back in place as `.opus` (Ogg Opus, its
@@ -61,7 +67,10 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   `@gladoffice/audio-core/encoders/opus-config`, passes). MP3, M4A and OGG are `lossy`:
   the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
   Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
-  encode in a Worker.
+  encode in a Worker. MP3, M4A and Opus are stereo: a surround sound (3 to 8 channels) is
+  mixed down (audio-core `remap`): front left and right as they are, the centre and the
+  surrounds at -3 dB, the LFE left out (ITU-R BS.775). Playback uses the same mix-down;
+  WAV and FLAC keep every channel.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV. An empty document saves in every format: Ogg Opus writes a valid
   file of zero length (its headers, one packet, the last granule at the pre-skip).
@@ -77,26 +86,67 @@ on import.
 
 ## Editor
 
-- The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo), then a
+- The File row (File menu: Open, Save, Save As; Quick access: Save, Undo, Redo; Save is
+  enabled while the tab says it has unsaved changes, so from the first edit until a save,
+  also after undoing back to the saved sound), then a
   toolbar, the tracks with their waveforms (peaks drawn on a canvas, zoom and scroll, a
   time ruler), and a transport (play, pause, stop, loop the selection, the time). A file
-  opens with the whole sound fitting the width; an empty document shows ten seconds.
-- **Selection**: drag on a track to select a time range; click to place the cursor;
-  Shift extends; Ctrl/⌘A selects all.
+  opens with the whole sound fitting the width; an empty document shows ten seconds; Zoom
+  out stops there. Times read "1:05.250", and "1:00:00.000" from an hour on; the ruler
+  writes "0:00.5", "0:02", "1:00:00".
+- **Selection**: drag on a track to select a time range; click to place the cursor (while
+  playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
+  on or off while playing is heard at once.
 - **Edit**: Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the
-  cursor, Join (import a file after the end), Silence (replace the selection).
+  cursor, Join (import a file after the end), Silence (replace the selection). Paste is
+  enabled as soon as something is cut or copied; Split only with the cursor inside the
+  sound. A thin line in the waveform marks where clips meet (after Split, Cut or Paste).
 - **Effects** on the selection or everything, each one undo step, each with a preview:
   Gain, Normalize, Fade in, Fade out, Loudness match (to a target in LUFS, ITU-R BS.1770
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
   selection), Remove silence (threshold and minimum length), Tempo without pitch (WSOLA),
   Pitch (tempo change then resampling), EQ (low shelf, three peaks, high shelf:
   biquads), Reverse.
+  The Effects menu takes the keyboard when it opens (the first effect focused, Up and Down
+  go round, Home and End, Escape closes it and gives the focus back to Effects). An
+  effect's dialog says "Applies to the selection, or to the whole track when nothing is
+  selected", takes the focus (its first field, else Apply), keeps Tab inside, applies on
+  Enter in a field and cancels on Escape, giving the focus back to Effects; the editor's
+  keys do not act behind it, and a message in the toolbar goes when it opens. A value
+  outside its field's range is brought to the nearest end, an empty field takes its
+  default; an effect that still fails keeps the dialog open with its settings and says
+  why there.
 - **Record** from the microphone into a new track at the cursor (asks the browser for
-  the microphone only on Record; a level meter while recording).
+  the microphone only on Record; a level meter while recording, and the time shows how
+  long it has recorded). The track is "Recording n", the first free number; in a
+  document of one empty track (a new one) the recording takes that track's place, in the
+  same undo step. Stop recording, or the transport's Stop, ends it. A microphone the
+  browser blocked (`NotAllowedError`) says so and where to allow it; any other failure
+  says the microphone is not available. A message in the toolbar is about the last
+  command: the next click on a button clears it.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
-- Keys: Space plays and pauses; Home and End; the usual cut, copy, paste, undo and redo.
+- Keys: Space plays and pauses (on a focused button Space presses that button; Play and
+  Pause are one button that keeps the focus); Left and Right move the cursor by ten
+  pixels of the view, Home and End to the track's start and end; with Shift each of them
+  extends the selection from its moving end; Escape leaves only the cursor, at the
+  selection's start; the usual cut, copy, paste, undo and redo. The view follows the
+  cursor, and after an undo the selection is kept within the track's sound. A command that disables or removes the button it ran from (Cut with the
+  selection gone, Remove track, an effect's Apply) puts the focus back on the editor, so
+  its keys keep working.
+- Names: the editor is named after its file, the transport is a toolbar "Playback", the
+  ruler and the waveforms are images with their names ("Time ruler", "Waveform of …");
+  the horizontal scrollbar is not a tab stop (the keys scroll the view).
+- Sizes: buttons and track icons at least 28 px (the volume slider gives way, not the
+  icons), number fields 24 px high; on touch (`pointer: coarse`) every button, icon, menu
+  entry and number field 44 px. Under 600 px wide a track's header sits above its
+  waveform, which takes the whole width.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.
+- Long work (an effect and its preview, Join, Import, the mix before Play) shows
+  "Working…" in the toolbar and waits for that frame to paint before it starts (shell.md,
+  Long actions). The mix is made again only after an edit; a single track at volume 1 with
+  one clip from the start plays its own samples, with no mix. A Stop while the mix is made
+  wins.
 
 ## AI (owner-delegated decision, 2026-11-12)
 
@@ -115,7 +165,7 @@ user's.
   track. A batch runs on a copy of the track list and commits as one undo step; noise
   reduction, tempo and pitch load with the batch that needs them. The editor's own edit
   commands and effects run the same ops (the effect preview runs one on a copy of the
-  part). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
+  part, on the whole copy). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
   each time. `join` and `addTrack` take a sound file in `file`: a file the user attached
   to the message (`attachment:<index>`, 0-based) in the app, a WAV or FLAC path in the
   CLI.
@@ -217,7 +267,8 @@ tracks while the voice sounds`
 decodes to the same samples`
 - `misc.test.ts`: `the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg
 and MP4`, `the sniffer reads an MP3's encoder delay and padding from its LAME
-tag`, `an MP3 is trimmed only when the decoder kept every frame`
+tag`, `an MP3 is trimmed only when the decoder kept every frame`, `surround mixes down
+to stereo with the centre and surrounds at -3 dB and no LFE`
 - `opus-empty.test.ts`: `an empty recording saves as a valid Ogg Opus of zero length`
 
 `apps/audio/tests/`: `an MP3 the decoder gives with its encoder delay and padding is
@@ -227,6 +278,34 @@ formats this browser encodes`, `a selection plays as a loop`, `record adds a tra
 Opus with a notice`, `an .opus file saves back as .opus`, `Save As offers Ogg Opus only
 when the Opus encoder takes its settings`, `an empty recording saves as a valid Ogg Opus
 of zero length`.
+
+Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
+
+- `Paste is enabled after Cut and after Copy`
+- `Preview runs the effect on the selected part, wherever it starts`
+- `focus returns to the editor when a command disables the focused button`
+- `Space presses a focused button and Play/Pause keeps the focus`
+- `an effect shows Working… before its work starts`
+- `Play mixes several tracks after showing Working…, one plain track at once`
+- `a surround file plays mixed down to stereo`
+- `the effect dialog takes the keyboard: focus, Tab, Enter and Escape`
+- `the Effects menu takes the keyboard: arrows, Home, End and Escape`
+- `effect values out of range are clamped and an empty one takes its default`
+- `pressed and primary buttons keep their accent on hover`
+- `a click on the waveform while playing plays from there`
+- `Loop turned on or off while playing takes effect at once`
+- `Split is enabled only inside the sound and marks where the clips meet`
+- `time and ruler labels pad the seconds and count hours`
+- `zooming out stops where the whole sound fits`
+- `arrows move the cursor and Shift with arrows, Home and End extends the selection`
+- `after undo the cursor stays within the sound`
+- `controls are at least 28 px, 44 px on touch, and a phone gives the waveform the width`
+- `the first recording takes the empty track as Recording 1; Stop ends it; the time runs`
+- `Save stays enabled after undoing every edit until the file is saved, as the tab says`
+- `the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop`
+- `a blocked microphone says how to allow it, and the message goes with the next command`
+- `a file this browser cannot save opens with a note that it saves as WAV`
+- `an empty or damaged file says so, a codec the browser lacks says the browser cannot decode it`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

@@ -74,4 +74,9 @@ export default {
   noMicrophone: 'Không có micrô.',
   aiEdited: 'Đã chỉnh sửa âm thanh (số thao tác: {count})',
   aiEditRejected: 'Chỉnh sửa âm thanh bị từ chối',
+  transport: 'Phát lại',
+  microphoneBlocked:
+    'Trình duyệt đã chặn micrô. Hãy cho phép trang web này dùng micrô trong thanh địa chỉ, rồi nhấn Ghi âm một lần nữa.',
+  savedAsWav: 'Trình duyệt này không thể lưu tệp {format}; âm thanh sẽ được lưu thành {name}.',
+  damaged: '{name} trống hoặc bị hỏng.',
 } satisfies Record<keyof typeof en, string>
