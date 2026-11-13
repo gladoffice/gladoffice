@@ -9,6 +9,10 @@ export default {
   provider: 'Fournisseur',
   customProvider: 'Personnalisé compatible OpenAI',
   customBaseUrl: 'URL de base de l’API personnalisée',
+  hostsLabel: 'Autres hôtes auxquels l’application peut se connecter (un par ligne)',
+  hostsNote: 'Les hôtes ajoutés prennent effet après le rechargement de la page.',
+  hostNotAllowed:
+    'Cette page n’est pas autorisée à se connecter à {host}. Ajoutez-le sous “Autres hôtes auxquels l’application peut se connecter”, puis rechargez la page.',
   modelId: 'ID du modèle',
   modelPlaceholder: 'Utilisez un ID de modèle de votre fournisseur',
   apiKey: 'Clé d’API',
