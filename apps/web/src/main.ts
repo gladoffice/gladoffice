@@ -50,7 +50,10 @@ import { startTitleBar } from './lib/title-bar.svelte'
 
 // before anything awaits: Chromium offers its install prompt once, early
 watchInstall()
-startErrorReports(() => activeTab()?.kind)
+startErrorReports(
+  () => activeTab()?.kind,
+  () => workspace.tabs.map((tab) => tab.title),
+)
 // a deep link's language and template (docs/spec/shell.md, Deep links), used once: they leave
 // the address before anything reads it, so a reload or Back never uses them again
 const deepLink = readDeepLink(location.search)

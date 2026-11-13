@@ -26,7 +26,7 @@ test('a Markdown preview past the time limit says so and the window keeps respon
   await responsive(page)
 })
 
-test('a Markdown file past the time limit fails its Docs open with Copy error details', async ({
+test('a Markdown file past the time limit fails its Docs open with Report on GitHub', async ({
   page,
 }) => {
   test.setTimeout(90_000)
@@ -39,5 +39,5 @@ test('a Markdown file past the time limit fails its Docs open with Copy error de
     .click()
   await responsive(page)
   await expect(page.getByText(/too complex to open/).first()).toBeVisible({ timeout: 40_000 })
-  await expect(page.getByRole('button', { name: 'Copy error details' }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Report on GitHub' }).first()).toBeVisible()
 })

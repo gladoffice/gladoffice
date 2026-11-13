@@ -1143,7 +1143,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       request.reject(new BackgroundCaptureDeferred())
     }
   } else if (data.type === 'error-details-copied') {
-    errorDetailsCopied(data.copied)
+    errorDetailsCopied(data.copied, data.url)
   } else if (data.type === 'capture-ready') {
     if (tab.dirty || !tab.file) {
       clearTimeout(tab.autosaveTimer)

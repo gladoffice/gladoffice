@@ -1647,8 +1647,9 @@ document from the template`, `an unknown template opens Home with a notice`, `/n
   shows its phase and Cancel, which must stay in front of the user.
   An editor that has not loaded after 15 s, or that fails to start, gets a panel with
   "Could not open …" and Try again, worded in the current language (an editor's own
-  failure reason is shown as it came); an editor that loads after all removes the
-  panel. A save asked of an island before its editor loaded fails with the shell's
+  failure reason is shown as it came), and Report on GitHub, which opens a prefilled
+  GitHub issue without the file's name (quality.md › Bug reports); an editor that loads
+  after all removes the panel. A save asked of an island before its editor loaded fails with the shell's
   own "not ready" text, and so does a capture the editor declines because its document
   is still opening (`EditorNotReadyError`, sent as `failed` with `notReady`); a
   recovery capture declined that way is never reported and is taken again with the
