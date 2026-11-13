@@ -9,7 +9,7 @@
   Vary: Accept-Encoding
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-jnfMYyxeTVu5HmmHFAwGPEovLiiFfQPy63vHrv1crC4=' 'sha256-A8hkfwwsH3k4UkqZb3YsOh/AMp3q6H/Yc0Xgk+plw4Q='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
-  Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard
+  Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Strict-Transport-Security: max-age=86400

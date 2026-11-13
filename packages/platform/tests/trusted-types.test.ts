@@ -67,3 +67,40 @@ it('script URLs pass only from the page origin or blob:', async () => {
   expect(isAllowedScriptUrl('data:text/javascript,1')).toBe(false)
   expect(() => trustedScriptUrl('https://evil.example/x.js')).toThrow(TypeError)
 })
+
+it('the default policy takes script URLs from the page origin or blob: only, and no HTML or script', async () => {
+  const created: { name: string; rules: Record<string, unknown> }[] = []
+  vi.stubGlobal('trustedTypes', {
+    createPolicy(name: string, rules: Record<string, unknown>) {
+      created.push({ name, rules })
+      return {}
+    },
+  })
+  vi.stubGlobal('location', { href: 'https://gladoffice.com/editor.html' })
+  const { installDefaultPolicy } = await load()
+  installDefaultPolicy()
+  installDefaultPolicy()
+  expect(created.map((c) => c.name)).toEqual(['default'])
+  const rules = created[0]!.rules as { createScriptURL(s: string): string }
+  // Vite's worker constructors and the libraries' workers: the page's own files
+  expect(rules.createScriptURL('https://gladoffice.com/assets/worker-1.js')).toBe(
+    'https://gladoffice.com/assets/worker-1.js',
+  )
+  expect(rules.createScriptURL('blob:https://gladoffice.com/0b4c')).toBe(
+    'blob:https://gladoffice.com/0b4c',
+  )
+  for (const url of [
+    'https://evil.example/x.js',
+    'data:text/javascript,1',
+    'blob:https://evil.example/1',
+  ])
+    expect(() => rules.createScriptURL(url)).toThrow(TypeError)
+  // every HTML sink still needs a named policy; no script text is ever made trusted
+  expect(Object.keys(created[0]!.rules)).toEqual(['createScriptURL'])
+})
+
+it('without Trusted Types the default policy is not installed', async () => {
+  vi.stubGlobal('trustedTypes', undefined)
+  const { installDefaultPolicy } = await load()
+  expect(() => installDefaultPolicy()).not.toThrow()
+})

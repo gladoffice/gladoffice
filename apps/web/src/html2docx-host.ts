@@ -6,6 +6,7 @@
 // functions run directly, the extractor is bundled code (no eval under the app's CSP)
 // and html2canvas takes the screenshots. Code & Text opens it in a hidden same-origin
 // frame and talks to it over a MessagePort.
+import './trusted-types-default'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import html2canvas from 'html2canvas'
 import {
