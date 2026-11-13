@@ -124,7 +124,7 @@ export default {
   saveFormatNoticeLossySound: 'Sebahagian kualiti audio hilang dalam format ini.',
   saveFormatNoticeLossyVideo: 'Sebahagian kualiti imej dan audio hilang dalam format ini.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Hanya bentuk yang dikekalkan. Bahan, lampu, kamera, peluncur dan animasi akan hilang.',
   saveFormat_docx: 'Dokumen Word (.docx)',
   saveFormat_docm: 'Dokumen Word Didayakan Makro (.docm)',
   saveFormat_dotx: 'Templat Word (.dotx)',

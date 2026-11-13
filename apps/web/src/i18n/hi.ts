@@ -123,7 +123,7 @@ export default {
   saveFormatNoticeLossySound: 'इस फ़ॉर्मेट में ऑडियो की कुछ गुणवत्ता खो जाती है।',
   saveFormatNoticeLossyVideo: 'इस फ़ॉर्मेट में इमेज और ऑडियो की कुछ गुणवत्ता खो जाती है।',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'केवल आकार रखे जाते हैं। मटीरियल, लाइट, कैमरे, स्लाइडर और एनिमेशन खो जाते हैं।',
   saveFormat_docx: 'Word दस्तावेज़ (.docx)',
   saveFormat_docm: 'Word मैक्रो-सक्षम दस्तावेज़ (.docm)',
   saveFormat_dotx: 'Word टेम्पलेट (.dotx)',

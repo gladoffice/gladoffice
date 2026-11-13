@@ -126,7 +126,7 @@ export default {
   saveFormatNoticeLossyVideo:
     'In questo formato va persa una parte della qualità di immagine e audio.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Vengono conservate solo le forme. Materiali, luci, fotocamere, cursori e animazione vanno persi.',
   saveFormat_docx: 'Documento di Word (.docx)',
   saveFormat_docm: 'Documento di Word con attivazione macro (.docm)',
   saveFormat_dotx: 'Modello di Word (.dotx)',

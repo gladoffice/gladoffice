@@ -125,7 +125,7 @@ export default {
   saveFormatNoticeLossySound: 'V tomto formátu se ztratí část kvality zvuku.',
   saveFormatNoticeLossyVideo: 'V tomto formátu se ztratí část kvality obrazu a zvuku.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Zachovají se jen tvary. Materiály, světla, kamery, posuvníky a animace se ztratí.',
   saveFormat_docx: 'Dokument Wordu (.docx)',
   saveFormat_docm: 'Dokument Wordu s podporou maker (.docm)',
   saveFormat_dotx: 'Šablona Wordu (.dotx)',

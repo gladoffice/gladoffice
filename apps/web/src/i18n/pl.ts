@@ -125,7 +125,7 @@ export default {
   saveFormatNoticeLossySound: 'W tym formacie traci się część jakości dźwięku.',
   saveFormatNoticeLossyVideo: 'W tym formacie traci się część jakości obrazu i dźwięku.',
   saveFormatNoticeLossyModel:
-    'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+    'Zachowane są tylko kształty. Materiały, światła, kamery, suwaki i animacja zostaną utracone.',
   saveFormat_docx: 'Dokument programu Word (.docx)',
   saveFormat_docm: 'Dokument programu Word z obsługą makr (.docm)',
   saveFormat_dotx: 'Szablon programu Word (.dotx)',
