@@ -47,7 +47,7 @@ const scaledFrom = (width: number, height: number): Pick<Decoded, 'scaled'> =>
   Math.max(width, height) > MAX_SIDE ? { scaled: { width, height } } : {}
 
 /** whether a PNG has no IEND chunk, or a JPEG no end-of-image marker, anywhere: it was cut short */
-export function truncated(bytes: Uint8Array): boolean {
+function truncated(bytes: Uint8Array): boolean {
   const has = (marker: number[]) => {
     for (let at = bytes.indexOf(marker[0]!); at >= 0; at = bytes.indexOf(marker[0]!, at + 1))
       if (marker.every((b, i) => bytes[at + i] === b)) return true
