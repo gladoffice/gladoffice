@@ -339,7 +339,7 @@ export default {
   keepProportions: 'שמירה על יחס',
   quality: 'איכות',
   fileSize: 'גודל קובץ: {size}',
-  exportFrames: 'ייצוא פריימים',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'מייצא פריימים…',
   pdfPage: 'עמוד',
   pageOf: 'מתוך {count}',
@@ -347,6 +347,7 @@ export default {
   rawPreview: 'זוהי תמונת התצוגה המקדימה של המצלמה, לא נתוני ה-RAW המלאים.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'בקובץ ה-RAW הזה מהמצלמה אין תמונת תצוגה מקדימה לפתיחה.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'המרה בכמות',

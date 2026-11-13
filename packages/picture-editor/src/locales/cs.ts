@@ -340,7 +340,7 @@ export default {
   keepProportions: 'Zachovat proporce',
   quality: 'Kvalita',
   fileSize: 'Velikost souboru: {size}',
-  exportFrames: 'Exportovat snímky',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'Exportování snímků…',
   pdfPage: 'Stránka',
   pageOf: 'z {count}',
@@ -348,6 +348,7 @@ export default {
   rawPreview: 'Toto je náhledový obrázek z fotoaparátu, nikoli úplná data RAW.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'Tento soubor RAW z fotoaparátu neobsahuje náhledový obrázek k otevření.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Hromadný převod',

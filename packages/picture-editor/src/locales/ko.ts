@@ -339,7 +339,7 @@ export default {
   keepProportions: '비율 유지',
   quality: '품질',
   fileSize: '파일 크기: {size}',
-  exportFrames: '프레임 내보내기',
+  exportLayers: 'Export layers as images',
   exportingFrames: '프레임을 내보내는 중…',
   pdfPage: '페이지',
   pageOf: '/ {count}',
@@ -348,6 +348,7 @@ export default {
   rawPreview: '카메라의 미리 보기 이미지이며, 전체 RAW 데이터가 아닙니다.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: '이 카메라 RAW 파일에는 열 수 있는 미리 보기 이미지가 없습니다.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '일괄 변환',

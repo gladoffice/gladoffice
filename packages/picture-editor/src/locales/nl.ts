@@ -342,7 +342,7 @@ export default {
   keepProportions: 'Verhoudingen behouden',
   quality: 'Kwaliteit',
   fileSize: 'Bestandsgrootte: {size}',
-  exportFrames: 'Frames exporteren',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'Frames exporteren…',
   pdfPage: 'Pagina',
   pageOf: 'van {count}',
@@ -351,6 +351,7 @@ export default {
   rawPreview: 'Dit is de voorbeeldafbeelding van de camera, niet de volledige RAW-gegevens.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'Dit RAW-bestand van de camera bevat geen voorbeeldafbeelding om te openen.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Bulkconversie',

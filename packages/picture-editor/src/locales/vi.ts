@@ -339,7 +339,7 @@ export default {
   keepProportions: 'Giữ tỷ lệ',
   quality: 'Chất lượng',
   fileSize: 'Kích thước tệp: {size}',
-  exportFrames: 'Xuất các khung hình',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'Đang xuất các khung hình…',
   pdfPage: 'Trang',
   pageOf: 'trên {count}',
@@ -347,6 +347,7 @@ export default {
   rawPreview: 'Đây là ảnh xem trước của máy ảnh, không phải dữ liệu RAW đầy đủ.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'Tệp RAW của máy ảnh này không có ảnh xem trước để mở.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Chuyển đổi hàng loạt',

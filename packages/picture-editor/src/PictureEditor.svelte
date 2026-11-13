@@ -55,6 +55,7 @@
     CommandDef,
     DialogExports,
     DialogProps,
+    OpenDialog,
     ExtraOptionsProps,
     ModeDef,
     OptionsDef,
@@ -446,6 +447,8 @@
   type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
   let dialog = $state.raw<{ component: DialogComponent; props: Record<string, unknown> } | null>(null)
   let dialogApi = $state<DialogExports>()
+  /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
+  let dialogCentred = $state(false)
   const ctx: ToolContext = {
     doc,
     get view() {
@@ -480,6 +483,7 @@
     },
     dialog: (component, props) => {
       dialog = { component: component as unknown as DialogComponent, props }
+      dialogCentred = false
     },
     undo: () => undo(),
     redo: () => redo(),
@@ -496,7 +500,10 @@
   /** what the tools get, for the Picture tab's AI (src/agent/): the colours and the selection's outline */
   export const context = (): ToolContext => ctx
   /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
-  export const openDialog: ToolContext['dialog'] = (component, props) => ctx.dialog(component, props)
+  export const openDialog: OpenDialog = (component, props, options) => {
+    ctx.dialog(component, props)
+    dialogCentred = options?.centred ?? false
+  }
   /** Enter or Escape in a command's dialog: its `ok` or `cancel`, then it closes */
   function closeDialog(how: 'ok' | 'cancel') {
     dialogApi?.[how]?.()
@@ -1775,7 +1782,7 @@
       {/if}
       {#if dialog}
         {@const Dialog = dialog.component}
-        <div class="pe-dialog" data-pe-dialog>
+        <div class="pe-dialog" class:pe-dialog-centred={dialogCentred} data-pe-dialog>
           <Dialog bind:this={dialogApi} {...dialog.props} {ctx} close={() => (dialog = null)} />
         </div>
       {/if}
@@ -1929,7 +1936,7 @@
         )}
       {/each}
       {#if menu.id === 'image'}
-        {@render row(t('removeBackground'), '', () => void removeBackground(), busy, 'data-pe-remove-background')}
+        {@render row(`${t('removeBackground')}…`, '', () => void removeBackground(), busy, 'data-pe-remove-background')}
       {/if}
       {#if menu.id === 'adjustment'}
         {#each adjustments as adjustment (adjustment.id)}
@@ -2266,6 +2273,12 @@
     border-radius: var(--radius-8, 8px);
     background: var(--surface);
     box-shadow: var(--shadow-menu);
+  }
+  .pe-dialog-centred {
+    top: 50%;
+    left: 50%;
+    inset-inline-end: auto;
+    transform: translate(-50%, -50%);
   }
   .pe-notice[hidden] {
     display: none;

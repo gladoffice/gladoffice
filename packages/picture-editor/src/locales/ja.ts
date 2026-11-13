@@ -340,7 +340,7 @@ export default {
   keepProportions: '縦横比を固定',
   quality: '画質',
   fileSize: 'ファイルサイズ: {size}',
-  exportFrames: 'フレームを書き出し',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'フレームを書き出し中…',
   pdfPage: 'ページ',
   pageOf: '/{count}',
@@ -348,6 +348,7 @@ export default {
   rawPreview: 'これはカメラのプレビュー画像で、完全なRAWデータではありません。',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'このカメラRAWファイルには、開けるプレビュー画像がありません。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '一括変換',

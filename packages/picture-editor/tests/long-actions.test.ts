@@ -46,6 +46,8 @@ describe('long actions', () => {
       done(new Blob([new Uint8Array([1])], { type: 'image/png' }))
     })
     await fireEvent.click($('[data-pe-image-menu]')!)
+    // it opens a dialog, so its row ends in an ellipsis
+    expect($('[data-pe-remove-background]')!.textContent).toContain('Remove background…')
     await fireEvent.click($('[data-pe-remove-background]')!)
     await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['removeBackground']))
     // before the layer is encoded for the dialog, and while the cut-out is applied

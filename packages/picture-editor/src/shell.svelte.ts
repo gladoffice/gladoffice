@@ -29,7 +29,7 @@ import { docFrom, PictureDoc } from './doc'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import PictureTab from './PictureTab.svelte'
-import type { ToolContext } from './tools/context'
+import type { OpenDialog, ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
 const FORMATS: SaveFormat[] = [
@@ -167,7 +167,7 @@ export async function mountEditor(
           redo(): void
           finishPending(): void
           editing(): boolean
-          openDialog: ToolContext['dialog']
+          openDialog: OpenDialog
           context(): ToolContext
         }
       | undefined,
@@ -236,7 +236,7 @@ export async function mountEditor(
       ...(context.openNew
         ? [{ label: text(strings, code, 'libraryOpen'), onSelect: () => void openFromLibrary() }]
         : []),
-      { label: `${text(strings, code, 'exportFrames')}…`, onSelect: () => void exportFrames() },
+      { label: `${text(strings, code, 'exportLayers')}…`, onSelect: () => void exportFrames() },
       { label: `${text(strings, code, 'batchConvert')}…`, onSelect: () => void batchConvert() },
     ]
   }
@@ -280,8 +280,8 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  if (notes.length) void sayOnce()
-  async function sayOnce() {
+  if (notes.length) void sayOnce(notes)
+  async function sayOnce(notes: [Key, Params?][]) {
     await new Promise((resolve) => setTimeout(resolve, 0))
     const code = uiLang(props.lang)
     const strings = await stringsFor(code)
@@ -289,6 +289,8 @@ export async function mountEditor(
     const { default: Notice } = await import('./formats/Notice.svelte')
     props.editor?.openDialog(Notice, { message })
   }
+
+  let saidFlat = false
 
   // the quality chosen last on Save As, kept for Save (docs/spec/picture-editor.md, Full
   // picture editor → Formats)
@@ -305,12 +307,16 @@ export async function mountEditor(
     const alive = setInterval(() => onProgress?.(), 20_000)
     try {
       return await new Promise<number | null>((done) =>
-        editor.openDialog(Quality, {
-          start: typeFor(name) === type && quality !== undefined ? quality : start,
-          measure: async (q: number) =>
-            (await encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
-          done,
-        }),
+        editor.openDialog(
+          Quality,
+          {
+            start: typeFor(name) === type && quality !== undefined ? quality : start,
+            measure: async (q: number) =>
+              (await encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
+            done,
+          },
+          { centred: true },
+        ),
       )
     } finally {
       clearInterval(alive)
@@ -384,6 +390,11 @@ export async function mountEditor(
       doc.markSaved()
       props.unsaved = false
       context.onTitle(name)
+      // a layered image saved to a flat format: said once that only a PSD keeps the layers
+      if (!saidFlat && doc.layers.length > 1 && typeFor(file.name) !== 'image/vnd.adobe.photoshop') {
+        saidFlat = true
+        void sayOnce([['savedFlat']])
+      }
     },
     focus: () => container.querySelector<HTMLElement>('[data-pe-canvas]')?.focus(),
     undo() {

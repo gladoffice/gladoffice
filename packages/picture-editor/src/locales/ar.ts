@@ -340,7 +340,7 @@ export default {
   keepProportions: 'الحفاظ على النسب',
   quality: 'الجودة',
   fileSize: 'حجم الملف: {size}',
-  exportFrames: 'تصدير الإطارات',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'جارٍ تصدير الإطارات…',
   pdfPage: 'الصفحة',
   pageOf: 'من {count}',
@@ -348,6 +348,7 @@ export default {
   rawPreview: 'هذه صورة المعاينة من الكاميرا، وليست بيانات RAW الكاملة.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'لا يحتوي ملف RAW هذا من الكاميرا على صورة معاينة لفتحها.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'تحويل دفعي',

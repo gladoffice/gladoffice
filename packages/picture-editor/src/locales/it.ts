@@ -342,7 +342,7 @@ export default {
   keepProportions: 'Mantieni proporzioni',
   quality: 'Qualità',
   fileSize: 'Dimensione file: {size}',
-  exportFrames: 'Esporta fotogrammi',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'Esportazione dei fotogrammi…',
   pdfPage: 'Pagina',
   pageOf: 'di {count}',
@@ -350,6 +350,7 @@ export default {
   rawPreview: 'Questa è l’immagine di anteprima della fotocamera, non i dati RAW completi.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview:
     'Questo file RAW della fotocamera non contiene alcuna immagine di anteprima da aprire.',
   // Batch convert (docs/spec/conversions.md, 4)

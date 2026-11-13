@@ -342,7 +342,7 @@ export default {
   keepProportions: 'अनुपात बनाए रखें',
   quality: 'गुणवत्ता',
   fileSize: 'फ़ाइल आकार: {size}',
-  exportFrames: 'फ़्रेम निर्यात करें',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'फ़्रेम निर्यात किए जा रहे हैं…',
   pdfPage: 'पृष्ठ',
   pageOf: '{count} में से',
@@ -350,6 +350,7 @@ export default {
   rawPreview: 'यह कैमरे की पूर्वावलोकन इमेज है, पूरा RAW डेटा नहीं।',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'कैमरे की इस RAW फ़ाइल में खोलने के लिए कोई पूर्वावलोकन इमेज नहीं है।',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'बैच रूपांतरण',

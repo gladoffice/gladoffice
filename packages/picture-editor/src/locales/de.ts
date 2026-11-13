@@ -343,7 +343,7 @@ export default {
   keepProportions: 'Proportionen beibehalten',
   quality: 'Qualität',
   fileSize: 'Dateigröße: {size}',
-  exportFrames: 'Einzelbilder exportieren',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'Einzelbilder werden exportiert…',
   pdfPage: 'Seite',
   pageOf: 'von {count}',
@@ -351,6 +351,7 @@ export default {
   rawPreview: 'Dies ist das Vorschaubild der Kamera, nicht die vollständigen RAW-Daten.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'Diese Kamera-RAW-Datei enthält kein Vorschaubild zum Öffnen.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Stapelkonvertierung',

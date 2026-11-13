@@ -55,7 +55,7 @@ it('Export frames paints its notice before the ZIP is made and clears it after',
   const row = await vi.waitFor(() => {
     const found = [
       ...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel button'),
-    ].find((button) => button.textContent?.trim() === 'Export frames…')
+    ].find((button) => button.textContent?.trim() === 'Export layers as images…')
     expect(found).toBeTruthy()
     return found!
   })

@@ -339,7 +339,7 @@ export default {
   keepProportions: '保持比例',
   quality: '质量',
   fileSize: '文件大小：{size}',
-  exportFrames: '导出帧',
+  exportLayers: 'Export layers as images',
   exportingFrames: '正在导出帧…',
   pdfPage: '页面',
   pageOf: '共{count}页',
@@ -347,6 +347,7 @@ export default {
   rawPreview: '这是相机的预览图片，不是完整的RAW数据。',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: '这个相机RAW文件没有可打开的预览图片。',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: '批量转换',

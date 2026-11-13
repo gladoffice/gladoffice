@@ -341,7 +341,7 @@ export default {
   keepProportions: 'Pertahankan proporsi',
   quality: 'Kualitas',
   fileSize: 'Ukuran file: {size}',
-  exportFrames: 'Ekspor bingkai',
+  exportLayers: 'Export layers as images',
   exportingFrames: 'Mengekspor bingkai…',
   pdfPage: 'Halaman',
   pageOf: 'dari {count}',
@@ -349,6 +349,7 @@ export default {
   rawPreview: 'Ini adalah gambar pratinjau kamera, bukan data RAW lengkap.',
   scaledDown: 'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
   truncated: 'This file is damaged: part of the image is missing.',
+  savedFlat: 'Saved as one flat image: only a PSD file keeps the layers.',
   rawNoPreview: 'File RAW kamera ini tidak memiliki gambar pratinjau untuk dibuka.',
   // Batch convert (docs/spec/conversions.md, 4)
   batchConvert: 'Konversi massal',

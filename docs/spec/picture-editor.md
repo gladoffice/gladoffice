@@ -277,7 +277,7 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
 
 The **Image** menu at the end of the options bar: Brightness/Contrast…, Hue/Saturation…
 (Ctrl/⌘+U), Curves… (Ctrl/⌘+M; Ctrl/⌘+L too, there are no levels), Invert colours
-(Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background. They change the active layer,
+(Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background… (it opens a dialog). They change the active layer,
 inside the selection when there is one (weighted by the mask). Invert colours and
 Desaturate act at once; the others open a small dialog beside the canvas:
 
@@ -585,7 +585,8 @@ its tab as they were`. **BMP out:** 32-bit BGRA
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
   composed, so each layer is the full picture at that moment), bottom first, through
   `gifuct-js` (MIT, about 6 KB) in the format worker. A still GIF opens as before.
-- **Export frames…** (File menu, Image tab): the layers as `frame-001.png` … in one ZIP
+- **Export frames…** (File menu, Image tab; the row reads **Export layers as images…** since
+  the usability review, 2026-11-13): the layers as `frame-001.png` … in one ZIP
   (`fflate`, already in the repository), handed to the shell's export.
   It is a long job (owner rule, 2026-11-12; shell.md, Long actions give immediate,
   visible progress): the canvas notice "Exporting frames…" shows and the editor is busy,
@@ -593,8 +594,12 @@ its tab as they were`. **BMP out:** 32-bit BGRA
   is handed over or the export fails. Acceptance: `Export frames paints its notice before
 the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
 - **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
-  small dialog before the file is written, with the resulting file size shown. Save keeps
+  small dialog before the file is written, with the resulting file size shown, in the middle
+  of the canvas where the Save As dialog was (usability review, 2026-11-13). Save keeps
   the quality chosen last for that file.
+- **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
+  format but PSD, the notice says once a tab: "Saved as one flat image: only a PSD file keeps
+  the layers."
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's
@@ -1010,6 +1015,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `arrow-key nudges with the Move tool within a second are one undo step` (`tests/keys.test.ts`)
 - `history rows are left-aligned, above the editor's centred buttons` (`tests/history-panel.test.ts`)
 - `a long row keeps its keys beside the first line of its name` (`tests/toolbar.test.ts`)
+- `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its step` (`tests/long-actions.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)
