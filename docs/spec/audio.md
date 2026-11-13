@@ -61,7 +61,10 @@ hover `#006064`, on-accent `#FFFFFF`; accent dark `#4DD0E1`, hover `#80DEEA`, on
   `@gladoffice/audio-core/encoders/opus-config`, passes). MP3, M4A and OGG are `lossy`:
   the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
   Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
-  encode in a Worker.
+  encode in a Worker. MP3, M4A and Opus are stereo: a surround sound (3 to 8 channels) is
+  mixed down (audio-core `remap`): front left and right as they are, the centre and the
+  surrounds at -3 dB, the LFE left out (ITU-R BS.775). Playback uses the same mix-down;
+  WAV and FLAC keep every channel.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV. An empty document saves in every format: Ogg Opus writes a valid
   file of zero length (its headers, one packet, the last granule at the pre-skip).
@@ -227,7 +230,8 @@ tracks while the voice sounds`
 decodes to the same samples`
 - `misc.test.ts`: `the sniffer reads the bit depth of FLAC and WAV and the codec of Ogg
 and MP4`, `the sniffer reads an MP3's encoder delay and padding from its LAME
-tag`, `an MP3 is trimmed only when the decoder kept every frame`
+tag`, `an MP3 is trimmed only when the decoder kept every frame`, `surround mixes down
+to stereo with the centre and surrounds at -3 dB and no LFE`
 - `opus-empty.test.ts`: `an empty recording saves as a valid Ogg Opus of zero length`
 
 `apps/audio/tests/`: `an MP3 the decoder gives with its encoder delay and padding is
@@ -246,6 +250,7 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `Space presses a focused button and Play/Pause keeps the focus`
 - `an effect shows Working… before its work starts`
 - `Play mixes several tracks after showing Working…, one plain track at once`
+- `a surround file plays mixed down to stereo`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
 cuts a part, undoes and saves as FLAC`.

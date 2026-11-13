@@ -340,8 +340,9 @@ export class AudioController {
   }
 
   /**
-   * The mix when it needs no work: the one made since the last edit, or a single track at
-   * volume 1 with one clip from 0, whose own samples play (no copy of a long file).
+   * The mix when it needs no work: the one made since the last edit, or a single mono or
+   * stereo track at volume 1 with one clip from 0, whose own samples play (no copy of a
+   * long file).
    */
   #ready(): Channels | undefined {
     const tracks = this.doc.tracks
@@ -349,6 +350,7 @@ export class AudioController {
     const [track] = tracks
     const clip = track?.clips[0]
     if (
+      this.doc.channelCount > 2 ||
       tracks.length !== 1 ||
       !track ||
       !clip ||
@@ -367,7 +369,12 @@ export class AudioController {
   #mix(): Channels {
     const ready = this.#ready()
     if (ready) return ready
-    this.#mixed = { tracks: this.doc.tracks, channels: mix(this.doc) }
+    // surround is heard mixed down to stereo, as MP3 and Opus save it
+    const channels = mix(this.doc)
+    this.#mixed = {
+      tracks: this.doc.tracks,
+      channels: channels.length > 2 ? remap(channels, 2) : channels,
+    }
     return this.#mixed.channels
   }
 

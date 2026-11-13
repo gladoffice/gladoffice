@@ -40,12 +40,15 @@ function context(file?: OfficeFile): EditorContext {
 
 /** a stand-in for Web Audio: buffers, sources and their start calls */
 const sources: Record<string, unknown>[] = []
+/** the channel count of each buffer played */
+const buffers: number[] = []
 class FakeAudioContext {
   currentTime = 0
   destination = {}
   resume = async () => {}
   close = async () => {}
   createBuffer(channels: number, length: number, sampleRate: number) {
+    buffers.push(channels)
     return { numberOfChannels: channels, length, sampleRate, copyToChannel: () => {} }
   }
   createBufferSource() {
@@ -140,6 +143,7 @@ const button = (name: string) =>
 
 beforeEach(() => {
   sources.length = 0
+  buffers.length = 0
   vi.stubGlobal('AudioContext', FakeAudioContext)
   vi.stubGlobal('requestAnimationFrame', () => 0)
   vi.stubGlobal('cancelAnimationFrame', () => {})
@@ -524,5 +528,14 @@ describe('audio editor usability', () => {
     button('Stop').click()
     await new Promise((resolve) => setTimeout(resolve, 150))
     expect(sources).toHaveLength(2)
+  })
+
+  it('a surround file plays mixed down to stereo', async () => {
+    const centre = Float32Array.from({ length: RATE }, (_, i) => 0.5 * Math.sin(i / 10))
+    const silent = new Float32Array(RATE)
+    const channels = [silent, silent, centre, silent, silent, silent]
+    await open({ ...wavFile(), bytes: writeWav(channels, RATE) })
+    button('Play').click()
+    await vi.waitFor(() => expect(buffers).toEqual([2]))
   })
 })
