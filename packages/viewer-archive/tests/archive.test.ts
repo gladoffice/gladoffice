@@ -321,3 +321,22 @@ describe('an entry that cannot be unpacked is skipped, never the whole job', () 
     expect(progress).toEqual([1, 2])
   })
 })
+
+test('a .tar.gz that unpacks past 500 MB is refused as too large, from a small file', async () => {
+  // 600 MB of zeros gzipped is about 600 KB; it used to be held whole (and copied once more)
+  const { createGzip } = await import('node:zlib')
+  const gzip = createGzip({ level: 9 })
+  const out: Buffer[] = []
+  gzip.on('data', (chunk: Buffer) => out.push(chunk))
+  const done = new Promise((resolve) => gzip.on('end', resolve))
+  const block = Buffer.alloc(1 << 20)
+  for (let i = 0; i < 600; i++)
+    if (!gzip.write(block)) await new Promise((r) => gzip.once('drain', r))
+  gzip.end()
+  await done
+  const bytes = new Uint8Array(Buffer.concat(out))
+  expect(bytes.length).toBeLessThan(2 * 1024 * 1024)
+  const error = await readArchive('bomb.tar.gz', bytes).catch((e: unknown) => e)
+  expect(error).toBeInstanceOf(ArchiveError)
+  expect((error as ArchiveError).reason).toBe('tooLarge')
+}, 60_000)

@@ -410,7 +410,10 @@ with a plain reason.
   one entry is listed but those entries are not opened or extracted (zip-bomb guard): an
   entry over 500 MB, and, in archive order, every entry that would take the total past
   2 GB. Entries unpack into a buffer of their declared size, so a size that lies cannot
-  grow it. A `.tar.gz` past 2 GB unpacked is refused as too large.
+  grow it. A `.tar.gz` past 500 MB unpacked is refused as too large: its whole tar is
+  held while it is listed (2 GB, held twice while joined, took a tab past its memory from
+  a 3 MB file; security review 2026-11-13; acceptance `a .tar.gz that unpacks past 500 MB
+  is refused as too large, from a small file`).
 
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,
