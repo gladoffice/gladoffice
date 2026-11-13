@@ -466,7 +466,9 @@ const OP_SCHEMAS = {
       mute: z.boolean().optional(),
       solo: z.boolean().optional(),
     })
-    .describe('Level, pan, reverb send, mute, solo'),
+    .describe(
+      'Level, pan, reverb send, mute, solo of the whole song, in every section; for one section only, say so and ask before changing the whole song',
+    ),
   set_track_pattern: z
     .strictObject({
       op: z.literal('set_track_pattern'),

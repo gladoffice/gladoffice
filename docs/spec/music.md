@@ -2820,6 +2820,12 @@ changed in plain words, in the interface language`).
   Acceptance (`apps/music/tests/agent-read.test.ts`): `the score text names each section by
 id so the model uses the id`, `the prompt keeps batches short and the tempo global`, `a
 selection reads as track, section and bars, once`.
+- The mix has no per-section level (real-model review, 2026-11-13: asked for a louder pad
+  in one section, models raised it for the whole song): the prompt and the `set_track_mix`
+  guide note say the mix applies to the whole song, in every section, and that for one
+  section only the model says so and asks before changing the whole song. Acceptance
+  (`apps/music/tests/agent-read.test.ts`): `the prompt and the guide say the mix applies to
+  the whole song`.
 - Acceptance: `music surface checks the score and suggests chords without
 editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers
