@@ -22,6 +22,7 @@ import { headersForPath, missingFile, staticHeadersFile } from './config/static-
 import { ttReportCollector } from './config/tt-report'
 import { musicLibraryOut, writeMusicLibrary } from './config/music-library'
 import {
+  allowSiteFetch,
   allowTemplateImages,
   templateSiteBase,
   writeTemplateFiles,
@@ -699,8 +700,10 @@ function staticOutput(): Plugin {
       if (templatesUrl) {
         // the template site shows pictures only when no picture site serves them
         const headers = resolve(outDir, '_headers')
-        if (!imagesUrls)
-          writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
+        let main = allowSiteFetch(readFileSync(headers, 'utf8'), templatesUrl)
+        if (musicUrl) main = allowSiteFetch(main, musicUrl)
+        if (!imagesUrls) main = allowTemplateImages(main, templatesUrl)
+        writeFileSync(headers, main)
         const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
           pictures: !imagesUrls && !sparse,
         })

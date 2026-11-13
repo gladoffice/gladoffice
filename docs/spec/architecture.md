@@ -950,7 +950,9 @@ cross-origin`, `Cache-Control: no-cache`). Templates are public data. CORP was `
     127.0.0.1:4174 and :4175; Chromium: `ERR_BLOCKED_BY_RESPONSE.NotSameSite`), and
     `cross-origin`, as on the font site, also lets pages of other sites show them. The main site's
     CSP adds the template origin to `img-src` when the pictures are there (not with a
-    picture site); `connect-src` already allows `https:`.
+    picture site), and the template origin and the music library's to `connect-src`
+    (`lets the main site fetch from the template and music origins`), so `connect-src`
+    names every site of ours the app fetches from (security review 2026-11-13).
     The template JSON files and pictures are then not in `dist` at all.
   - Without the variable (local and CI builds, E2E) `bun run build:web`
     writes the same files into the main site, `dist/templates/` (no `_headers` of its

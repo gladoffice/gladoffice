@@ -118,6 +118,18 @@ export function writeTemplateSite(
   return files + 1
 }
 
+/**
+ * The main site's headers with a site of ours (the template site, the music library)
+ * allowed as a fetch source, once: `connect-src` names every origin the app fetches from.
+ */
+export function allowSiteFetch(headers: string, base: string): string {
+  const origin = new URL(base).origin
+  const match = /connect-src ([^;\n]*)/.exec(headers)
+  if (!match) throw new Error('The main _headers has no connect-src to extend.')
+  if (match[1]!.split(/\s+/).includes(origin)) return headers
+  return headers.replace(match[0], `${match[0]} ${origin}`)
+}
+
 /** The main site's headers with the template site allowed as an image source. */
 export function allowTemplateImages(headers: string, base: string): string {
   const origin = new URL(base).origin
