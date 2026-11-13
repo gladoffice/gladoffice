@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import type { OfficeFile } from '@gladoffice/platform';
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { addDisplayedText, numberedPages } from '../engine/helpers/page-tools';
 import { createPdfAgentSurface, pdfSelection, type PdfAgentSurface } from '@/app/ai/agent-surface';
@@ -402,6 +403,10 @@ it('the PDF prompt cites pages with a language-neutral example label', async () 
   if (!context.ok) throw new Error(context.message);
   const { systemPrompt } = context.value.manifest;
   expect(systemPrompt).toContain('[page 3](pagenav://3)');
+  // the editor prompt sends saving and exporting to the workspace tools
+  expect(systemPrompt).toContain(SAVE_THROUGH_WORKSPACE);
+  expect(systemPrompt).not.toContain('Never save, export');
+  expect(systemPrompt).toContain('Never claim unperformed edits.');
   expect(systemPrompt).toContain("the user's language");
   // an example in one language makes answers in another language copy it
   expect(systemPrompt).not.toMatch(/[\u3000-\u9fff]/);

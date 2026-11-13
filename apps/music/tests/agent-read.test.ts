@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { applyMusicOps, newScore } from '@gladoffice/music-core'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { MUSIC_SYSTEM_PROMPT, scoreText, selectionLabel } from '../src/agent/surface'
 
 describe('music agent read', () => {
+  it('the editor prompt sends saving and exporting to the workspace tools', () => {
+    expect(MUSIC_SYSTEM_PROMPT).toContain(SAVE_THROUGH_WORKSPACE)
+    expect(MUSIC_SYSTEM_PROMPT).not.toContain('Never save, export')
+  })
   it('music surface reads lyrics and blended chords', () => {
     const result = applyMusicOps(newScore(), [
       { op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 'C4', dur: '2' },

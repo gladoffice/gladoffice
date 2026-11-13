@@ -7,6 +7,7 @@ import { PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, imageOps, readImage, type ApplyEnv } from '../src/agent'
 import { FILTERS } from '../src/agent/catalog'
 import { filters } from '../src/packs/filters'
+import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 import { createPictureAgentSurface } from '../src/agent/surface'
 import { createLazyPictureAgentSurface } from '../src/agent/lazy'
 import { opGroupTopics, readGuide } from '@gladoffice/platform/op-catalog'
@@ -227,6 +228,9 @@ describe('the Picture tab agent surface', () => {
     expect(begun.ok).toBe(true)
     const inspected = await surface.inspect({})
     expect(inspected.ok && inspected.value.manifest.tools.map((t) => t.name)).toEqual(['image_read', 'image_apply', 'picture_search', 'guide'])
+    // the editor prompt sends saving and exporting to the workspace tools
+    expect(inspected.ok && inspected.value.manifest.systemPrompt).toContain(SAVE_THROUGH_WORKSPACE)
+    expect(inspected.ok && inspected.value.manifest.systemPrompt).not.toContain('Never save, export')
     const run = (name: string, input: Record<string, unknown>) =>
       surface.execute({ runId: 'r1', call: { id: name, name, input } } as never)
     const applied = await run('image_apply', { ops: [{ op: 'levels', channels: [{ white: 200 }] }] })
