@@ -9,6 +9,8 @@ import { editor, fallbackFileApis } from './helpers'
 /** room kept around the page by a fit (FIT_MARGIN), a third of it along the limiting axis */
 const MARGIN = 56
 const TIGHT = 19
+/** a new deck's slide */
+const SLIDE = { width: 1920, height: 1080 }
 
 /** the saved session: how many tabs, and the active one */
 async function savedSession(page: Page): Promise<{ tabs: number; active?: string }> {
@@ -46,19 +48,22 @@ async function gaps(frame: FrameLocator) {
   const right = view.x + view.width - (sheet.x + sheet.width)
   const top = sheet.y - view.y
   const bottom = view.y + view.height - (sheet.y + sheet.height)
-  return { left, right, top, bottom, width: sheet.width }
+  return { left, right, top, bottom, width: sheet.width, view }
 }
 
 /** how far the sheet is from fitted width & height and centred, in px (0 is exact) */
 async function offFit(frame: FrameLocator): Promise<number> {
-  const { left, right, top, bottom } = await gaps(frame)
-  // centred both ways, and the tight margin on the limiting axis (the other keeps at least
-  // the full one; a canvas of nearly the slide's shape binds there first, not tested here)
+  const { left, right, top, bottom, width, view } = await gaps(frame)
+  // Fit width & height: the tight margin along the axis that limits the slide, the full one
+  // across it; of the two ways round, the larger slide (editorStore fitAllZoom)
+  const fit = (across: number, down: number) =>
+    Math.min((view.width - across * 2) / SLIDE.width, (view.height - down * 2) / SLIDE.height)
+  const zoom = Math.max(fit(MARGIN, TIGHT), fit(TIGHT, MARGIN))
+  // centred both ways, at the fitted size
   return Math.max(
     Math.abs(left - right),
     Math.abs(top - bottom),
-    Math.abs(Math.min(left, top) - TIGHT),
-    Math.max(0, MARGIN - Math.max(left, top)),
+    Math.abs(width - SLIDE.width * zoom),
   )
 }
 
