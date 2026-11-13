@@ -115,7 +115,7 @@ export default {
   deleteBar: '小節を削除',
   addEditChord: 'コードを追加・編集',
   keyboardShortcuts:
-    'A–G：音符を入力、1–7：音価、上/下：音符を移動、左/右：音符を選択、T：タイ、R：3連符、K：コードネーム、Alt+上/下：トラックを切り替え、スペース：再生または停止。',
+    'A–G：音符を入力、1–7：音価、上/下：音符を移動、左/右：音符を選択、T：タイ、R：3連符、K：コードネーム、L：歌詞、Alt+上/下：トラックを切り替え、スペース：再生または停止。',
   editChord: 'コードを編集',
   hintSelect:
     '音価を選んで五線をクリックして音符を書き込むか、A–Gを入力します。音符をドラッグすると音高を変更できます。',
@@ -498,6 +498,9 @@ export default {
   addSlur: 'スラーを追加',
   removeSlur: 'スラーを削除',
   slurNeedsTwo: 'スラーを追加するには、音符を2つ以上選択してください。',
+  lyrics: '歌詞',
+  lyricField: '歌詞、{verse}番、第{bar}小節、{note}番目の音符',
+  lyricsNoNotes: '歌詞を付ける音符がありません。',
   marksNeedNote: 'この記号を追加するには、休符ではなく音符を選択してください。',
   marksNeedText: '追加する文字を入力してください。',
   dynamic: '強弱記号',

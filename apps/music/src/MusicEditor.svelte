@@ -66,7 +66,9 @@
     type BarRange,
     type BarSelection,
   } from './loop'
-  import type { Address, MusicController } from './controller.svelte'
+  import { sameAddress, type Address, type MusicController } from './controller.svelte'
+  import { lyricStart, sungNotes, type LyricField } from './lyrics'
+  import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
@@ -588,6 +590,9 @@
         case 'chordSymbol':
           openSelectedChord()
           break
+        case 'lyrics':
+          openLyrics()
+          break
         case 'chordWalk': {
           const event = first && controller.event(first)
           const to = event ? walkChord(event, chordPitch, action.by) : undefined
@@ -798,6 +803,37 @@
       if (looping) applyLoop(true)
     })
   })
+
+  /** The lyrics field on the score (docs/spec/music.md, Lyrics entry), and its last verse. */
+  let lyrics = $state<LyricField | null>(null)
+  let lyricVerse = 1
+  /** L or the Marks tab's Lyrics: the field at the selected note, or the next sung one. */
+  function openLyrics(): void {
+    const from = first ?? (currentBar ? { ...currentBar, note: 1 } : undefined)
+    const at = lyricStart(controller.doc, track(), from?.voice ?? inputVoice, from)
+    if (!at) message = { key: 'lyricsNoNotes' }
+    else moveLyrics({ at, verse: lyricVerse })
+  }
+  function moveLyrics(next: LyricField | null): void {
+    lyrics = next
+    if (next) {
+      lyricVerse = next.verse
+      controller.select(next.at)
+    } else editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+  }
+  // a note selected with the mouse or a tap moves the open field there; anything else closes it
+  $effect(() => {
+    const focus = controller.selection?.focus
+    untrack(() => {
+      if (!lyrics || (focus && sameAddress(focus, lyrics.at))) return
+      const sung =
+        focus &&
+        sungNotes(controller.doc, track(), focus.voice ?? 1).some((a) => sameAddress(a, focus))
+      lyrics = sung ? { at: focus, verse: lyrics.verse } : null
+    })
+  })
+  const lyricLabel = (field: LyricField) =>
+    t('lyricField', { verse: field.verse, bar: field.at.bar, note: field.at.note })
 
   /** The explicitly selected bar, shared by the score and the toolbar. */
   const currentBar = $derived.by(() => {
@@ -1701,7 +1737,23 @@
           message = null
           hint = { track }
         }}
-      />
+        lyricField={lyrics}
+      >
+        {#snippet lyricInput(spot: { x: number; y: number; size: number })}
+          {#if lyrics}
+            <LyricsField
+              {controller}
+              field={lyrics}
+              label={lyricLabel(lyrics)}
+              x={spot.x}
+              y={spot.y}
+              size={spot.size}
+              {apply}
+              onMove={moveLyrics}
+            />
+          {/if}
+        {/snippet}
+      </ScoreView>
     </div>
     <Panel
       {controller}
@@ -1715,6 +1767,7 @@
       {showTempo}
       {onShowTempo}
       say={(next) => (message = next)}
+      onLyrics={openLyrics}
     />
   </div>
   {#if piano}
@@ -1728,12 +1781,14 @@
 
   <div class="music-status">
     <span
-      >{first
-        ? `${trackName(
-            controller.doc.tracks.find((t) => t.id === controller.track)!,
-            strings,
-          )}: ${describe(first)}`
-        : t('hintSelect')}</span
+      >{lyrics
+        ? lyricLabel(lyrics)
+        : first
+          ? `${trackName(
+              controller.doc.tracks.find((t) => t.id === controller.track)!,
+              strings,
+            )}: ${describe(first)}`
+          : t('hintSelect')}</span
     >
     <!-- the live region is there before its first message (shell.md, Long actions) -->
     <span class="music-live" role="status">

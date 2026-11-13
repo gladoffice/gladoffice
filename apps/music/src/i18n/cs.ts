@@ -115,7 +115,7 @@ export default {
   deleteBar: 'Odstranit takt',
   addEditChord: 'Přidat/upravit akord',
   keyboardShortcuts:
-    'A–G: napsat notu; 1–7: délka noty; Nahoru/Dolů: posunout notu; Vlevo/Vpravo: vybrat noty; T: ligatura; R: triola; K: značka akordu; Alt+Nahoru/Dolů: přepnout stopu; Mezerník: přehrát nebo zastavit.',
+    'A–G: napsat notu; 1–7: délka noty; Nahoru/Dolů: posunout notu; Vlevo/Vpravo: vybrat noty; T: ligatura; R: triola; K: značka akordu; L: text písně; Alt+Nahoru/Dolů: přepnout stopu; Mezerník: přehrát nebo zastavit.',
   editChord: 'Upravit akord',
   hintSelect:
     'Zvolte délku noty a klikněte do notové osnovy, kam chcete noty psát, nebo zadejte A–G. Přetažením noty změníte její výšku.',
@@ -500,6 +500,9 @@ export default {
   addSlur: 'Přidat oblouček',
   removeSlur: 'Odstranit oblouček',
   slurNeedsTwo: 'Pro přidání legatového obloučku vyberte alespoň dvě noty.',
+  lyrics: 'Text písně',
+  lyricField: 'Text písně, sloka {verse}, takt {bar}, nota {note}',
+  lyricsNoNotes: 'Žádné noty, pod které lze psát text.',
   marksNeedNote: 'Pro tuto značku vyberte notu, nikoli pomlku.',
   marksNeedText: 'Zadejte text, který chcete přidat.',
   dynamic: 'Dynamika',

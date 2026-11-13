@@ -116,7 +116,7 @@ export default {
   deleteBar: 'Usuń takt',
   addEditChord: 'Dodaj/edytuj akord',
   keyboardShortcuts:
-    'A–G: wpisz nutę; 1–7: wartość nuty; Góra/Dół: przesuń nutę; Lewo/Prawo: zaznacz nuty; T: łuk; R: triola; K: symbol akordu; Alt+Góra/Dół: przełącz ścieżkę; Spacja: odtwórz lub zatrzymaj.',
+    'A–G: wpisz nutę; 1–7: wartość nuty; Góra/Dół: przesuń nutę; Lewo/Prawo: zaznacz nuty; T: łuk; R: triola; K: symbol akordu; L: tekst piosenki; Alt+Góra/Dół: przełącz ścieżkę; Spacja: odtwórz lub zatrzymaj.',
   editChord: 'Edytuj akord',
   hintSelect:
     'Wybierz wartość nuty, a następnie kliknij pięciolinię, aby wpisać nuty, lub wpisz A–G. Przeciągnij nutę, aby zmienić jej wysokość.',
@@ -503,6 +503,9 @@ export default {
   addSlur: 'Dodaj łuk',
   removeSlur: 'Usuń łuk',
   slurNeedsTwo: 'Zaznacz co najmniej dwie nuty, aby dodać łuk.',
+  lyrics: 'Tekst piosenki',
+  lyricField: 'Tekst piosenki, zwrotka {verse}, takt {bar}, nuta {note}',
+  lyricsNoNotes: 'Brak nut, pod którymi można wpisać tekst.',
   marksNeedNote: 'Dla tego oznaczenia zaznacz nutę, a nie pauzę.',
   marksNeedText: 'Wpisz tekst do dodania.',
   dynamic: 'Dynamika',

@@ -118,7 +118,7 @@ export default {
   deleteBar: 'Excluir o compasso',
   addEditChord: 'Adicionar/editar acorde',
   keyboardShortcuts:
-    'A–G: escrever uma nota; 1–7: duração da nota; Para cima/Para baixo: mover a nota; Esquerda/Direita: selecionar notas; T: ligadura; R: tercina; K: cifra de acorde; Alt+Para cima/Para baixo: alternar faixas; Espaço: tocar ou parar.',
+    'A–G: escrever uma nota; 1–7: duração da nota; Para cima/Para baixo: mover a nota; Esquerda/Direita: selecionar notas; T: ligadura; R: tercina; K: cifra de acorde; L: letra; Alt+Para cima/Para baixo: alternar faixas; Espaço: tocar ou parar.',
   editChord: 'Editar o acorde',
   hintSelect:
     'Escolha uma duração de nota e clique na pauta para escrever notas, ou digite A–G. Arraste uma nota para alterar sua altura.',
@@ -506,6 +506,9 @@ export default {
   addSlur: 'Adicionar ligadura',
   removeSlur: 'Remover ligadura',
   slurNeedsTwo: 'Selecione duas ou mais notas para adicionar uma ligadura de expressão.',
+  lyrics: 'Letra',
+  lyricField: 'Letra, estrofe {verse}, compasso {bar}, nota {note}',
+  lyricsNoNotes: 'Não há notas sob as quais escrever a letra.',
   marksNeedNote: 'Para este sinal, selecione uma nota em vez de uma pausa.',
   marksNeedText: 'Digite o texto a adicionar.',
   dynamic: 'Dinâmica',

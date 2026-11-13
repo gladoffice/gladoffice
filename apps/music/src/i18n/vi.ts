@@ -111,7 +111,7 @@ export default {
   deleteBar: 'Xóa ô nhịp',
   addEditChord: 'Thêm/sửa hợp âm',
   keyboardShortcuts:
-    'A–G: viết nốt; 1–7: trường độ nốt; Lên/Xuống: di chuyển nốt; Trái/Phải: chọn nốt; T: dấu nối; R: chùm ba; K: ký hiệu hợp âm; Alt+Lên/Xuống: chuyển track; Dấu cách: phát hoặc dừng.',
+    'A–G: viết nốt; 1–7: trường độ nốt; Lên/Xuống: di chuyển nốt; Trái/Phải: chọn nốt; T: dấu nối; R: chùm ba; K: ký hiệu hợp âm; L: lời bài hát; Alt+Lên/Xuống: chuyển track; Dấu cách: phát hoặc dừng.',
   editChord: 'Chỉnh sửa hợp âm',
   hintSelect:
     'Chọn trường độ nốt, rồi nhấp vào khuông nhạc để viết nốt, hoặc gõ A–G. Kéo một nốt để đổi cao độ.',
@@ -494,6 +494,9 @@ export default {
   addSlur: 'Thêm dấu luyến',
   removeSlur: 'Xóa dấu luyến',
   slurNeedsTwo: 'Chọn ít nhất hai nốt để thêm dấu luyến.',
+  lyrics: 'Lời bài hát',
+  lyricField: 'Lời bài hát, khổ {verse}, ô nhịp {bar}, nốt {note}',
+  lyricsNoNotes: 'Không có nốt nào để đặt lời bên dưới.',
   marksNeedNote: 'Chọn nốt nhạc, không phải dấu lặng, cho ký hiệu này.',
   marksNeedText: 'Nhập chữ cần thêm.',
   dynamic: 'Cường độ',

@@ -136,7 +136,7 @@ export const en = {
   editChord: 'Edit the chord',
   addEditChord: 'Add/Edit chord',
   keyboardShortcuts:
-    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; Alt+Up/Down: switch tracks; Space: play or stop.',
+    'A–G: write a note; 1–7: note length; Up/Down: move the note; Left/Right: select notes; T: tie; R: triplet; K: chord symbol; L: lyrics; Alt+Up/Down: switch tracks; Space: play or stop.',
   hintSelect:
     'Pick a note length, then click on the staff to write notes, or type A–G. Drag a note to change its pitch.',
   selectionInfo: '{section}, bar {bar}, note {note}: {pitch}, {duration}',
@@ -179,6 +179,11 @@ export const en = {
   addSlur: 'Add slur',
   removeSlur: 'Remove slur',
   slurNeedsTwo: 'Select two or more notes to add a slur.',
+  // lyrics entry (docs/spec/music.md, Lyrics entry)
+  lyrics: 'Lyrics',
+  // the lyrics field's accessible name and the status line while it is open
+  lyricField: 'Lyrics, verse {verse}, bar {bar}, note {note}',
+  lyricsNoNotes: 'No notes to put words under.',
   marksNeedNote: 'Select a note, not a rest, for this mark.',
   marksNeedText: 'Type the words to add.',
   dynamic: 'Dynamic',

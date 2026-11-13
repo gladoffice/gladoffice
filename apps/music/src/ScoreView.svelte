@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { tick, untrack } from 'svelte'
+  import { tick, untrack, type Snippet } from 'svelte'
   import {
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
@@ -27,6 +27,7 @@
   import type { Player } from './player.svelte'
   import { translate, type MusicKey, type MusicStrings } from './strings'
   import { fitOverlay } from './overlay'
+  import { lyricFieldAt, type LyricField } from './lyrics'
   import type { Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
@@ -52,6 +53,8 @@
     loopBars,
     onBar,
     onClear,
+    lyricField = null,
+    lyricInput,
     zoom = $bindable(1),
     fitted = $bindable(true),
   }: {
@@ -88,6 +91,9 @@
     onBar: (index: number, extend: boolean, toggle?: boolean) => void
     /** a press on an empty part of the page clears the selection */
     onClear: () => void
+    /** the open lyrics field, drawn by `lyricInput` under its note (Lyrics entry) */
+    lyricField?: LyricField | null
+    lyricInput?: Snippet<[{ x: number; y: number; size: number }]>
     /** the score's zoom (docs/spec/music.md, Zoom and system spacing): view state only */
     zoom?: number
     /** Fit width & height holds: the zoom follows the tallest system and the view */
@@ -1079,6 +1085,16 @@
 
   const beatX = (bar: DrawnBar, beat: number) =>
     cursorX(bar, (beat - 1) * (TICKS_PER_WHOLE / bar.timeSig[1]), bar.ticks)
+  /** where the open lyrics field sits: its system and its place there */
+  const lyricSpot = $derived.by(() => {
+    const field = lyricField
+    if (!field) return null
+    for (const [system, bars] of drawn.entries()) {
+      const spot = bars && lyricFieldAt(bars, controller.track, field)
+      if (spot) return { system, ...spot }
+    }
+    return null
+  })
   /** the staff of the track being edited */
   const editing = (bar: DrawnBar) => bar.staves.find((s) => s.track === controller.track)
 </script>
@@ -1352,6 +1368,9 @@
             style:height="{cursor.height}px"
             onpointerdown={(event) => grabCursor(event, index)}
           ></span>
+        {/if}
+        {#if lyricSpot?.system === index}
+          {@render lyricInput?.(lyricSpot)}
         {/if}
       </div>
     {/each}

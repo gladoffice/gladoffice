@@ -118,7 +118,7 @@ export default {
   deleteBar: 'Supprimer la mesure',
   addEditChord: 'Ajouter/modifier un accord',
   keyboardShortcuts:
-    'A–G : écrire une note ; 1–7 : durée de la note ; Haut/Bas : déplacer la note ; Gauche/Droite : sélectionner des notes ; T : liaison ; R : triolet ; K : symbole d’accord ; Alt+Haut/Bas : changer de piste ; Espace : lecture ou arrêt.',
+    'A–G : écrire une note ; 1–7 : durée de la note ; Haut/Bas : déplacer la note ; Gauche/Droite : sélectionner des notes ; T : liaison ; R : triolet ; K : symbole d’accord ; L : paroles ; Alt+Haut/Bas : changer de piste ; Espace : lecture ou arrêt.',
   editChord: 'Modifier l’accord',
   hintSelect:
     'Choisissez une durée de note, puis cliquez sur la portée pour écrire des notes, ou tapez A–G. Faites glisser une note pour changer sa hauteur.',
@@ -505,6 +505,9 @@ export default {
   addSlur: 'Ajouter une liaison',
   removeSlur: 'Supprimer la liaison',
   slurNeedsTwo: 'Sélectionnez au moins deux notes pour ajouter une liaison.',
+  lyrics: 'Paroles',
+  lyricField: 'Paroles, couplet {verse}, mesure {bar}, note {note}',
+  lyricsNoNotes: 'Aucune note sous laquelle écrire les paroles.',
   marksNeedNote: 'Sélectionnez une note, et non un silence, pour ce signe.',
   marksNeedText: 'Saisissez le texte à ajouter.',
   dynamic: 'Nuance',

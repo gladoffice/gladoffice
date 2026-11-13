@@ -113,7 +113,7 @@ export default {
   deleteBar: 'Padam bar',
   addEditChord: 'Tambah/sunting kord',
   keyboardShortcuts:
-    'A–G: tulis nota; 1–7: panjang nota; Atas/Bawah: alih nota; Kiri/Kanan: pilih nota; T: garis ikat; R: triplet; K: simbol kord; Alt+Atas/Bawah: tukar trek; Space: main atau henti.',
+    'A–G: tulis nota; 1–7: panjang nota; Atas/Bawah: alih nota; Kiri/Kanan: pilih nota; T: garis ikat; R: triplet; K: simbol kord; L: lirik; Alt+Atas/Bawah: tukar trek; Space: main atau henti.',
   editChord: 'Sunting kord',
   hintSelect:
     'Pilih panjang nota, kemudian klik pada palang nota untuk menulis nota, atau taip A–G. Seret nota untuk menukar nadanya.',
@@ -497,6 +497,9 @@ export default {
   addSlur: 'Tambah slur',
   removeSlur: 'Buang slur',
   slurNeedsTwo: 'Pilih sekurang-kurangnya dua not untuk menambah slur.',
+  lyrics: 'Lirik',
+  lyricField: 'Lirik, rangkap {verse}, bar {bar}, not {note}',
+  lyricsNoNotes: 'Tiada not untuk menulis lirik di bawahnya.',
   marksNeedNote: 'Pilih not, bukan tanda rehat, untuk tanda ini.',
   marksNeedText: 'Taip teks yang ingin ditambah.',
   dynamic: 'Dinamik',

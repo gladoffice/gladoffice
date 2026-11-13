@@ -111,7 +111,7 @@ export default {
   deleteBar: '마디 삭제',
   addEditChord: '코드 추가/편집',
   keyboardShortcuts:
-    'A–G: 음표 쓰기, 1–7: 음표 길이, 위/아래: 음표 이동, 왼쪽/오른쪽: 음표 선택, T: 붙임줄, R: 셋잇단음표, K: 코드 기호, Alt+위/아래: 트랙 전환, 스페이스: 재생 또는 정지.',
+    'A–G: 음표 쓰기, 1–7: 음표 길이, 위/아래: 음표 이동, 왼쪽/오른쪽: 음표 선택, T: 붙임줄, R: 셋잇단음표, K: 코드 기호, L: 가사, Alt+위/아래: 트랙 전환, 스페이스: 재생 또는 정지.',
   editChord: '코드 편집',
   hintSelect:
     '음표 길이를 고른 다음 오선을 클릭해 음표를 쓰거나 A–G를 입력하세요. 음표를 끌어 음높이를 바꿀 수 있습니다.',
@@ -494,6 +494,9 @@ export default {
   addSlur: '이음줄 추가',
   removeSlur: '이음줄 삭제',
   slurNeedsTwo: '이음줄을 추가하려면 음표를 두 개 이상 선택하세요.',
+  lyrics: '가사',
+  lyricField: '가사, {verse}절, {bar}번째 마디, {note}번째 음표',
+  lyricsNoNotes: '가사를 넣을 음표가 없습니다.',
   marksNeedNote: '이 기호를 추가하려면 쉼표 대신 음표를 선택하세요.',
   marksNeedText: '추가할 문구를 입력하세요.',
   dynamic: '셈여림',

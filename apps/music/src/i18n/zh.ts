@@ -108,7 +108,7 @@ export default {
   deleteBar: '删除小节',
   addEditChord: '添加/编辑和弦',
   keyboardShortcuts:
-    'A–G：写入音符；1–7：音符时值；上/下：移动音符；左/右：选择音符；T：连音线；R：三连音；K：和弦标记；Alt+上/下：切换音轨；空格：播放或停止。',
+    'A–G：写入音符；1–7：音符时值；上/下：移动音符；左/右：选择音符；T：连音线；R：三连音；K：和弦标记；L：歌词；Alt+上/下：切换音轨；空格：播放或停止。',
   editChord: '编辑和弦',
   hintSelect: '选择一个音符时值，然后在五线谱上点击来写入音符，或输入A–G。拖动音符可改变其音高。',
   selectionInfo: '{section}，第{bar}小节，第{note}个音符：{pitch}，{duration}',
@@ -488,6 +488,9 @@ export default {
   addSlur: '添加圆滑线',
   removeSlur: '移除圆滑线',
   slurNeedsTwo: '请选择至少两个音符以添加圆滑线。',
+  lyrics: '歌词',
+  lyricField: '歌词，第{verse}段，第{bar}小节，第{note}个音符',
+  lyricsNoNotes: '没有可添加歌词的音符。',
   marksNeedNote: '请选择音符，此记号不能用于休止符。',
   marksNeedText: '请输入要添加的文字。',
   dynamic: '力度记号',

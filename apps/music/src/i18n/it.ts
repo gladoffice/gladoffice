@@ -116,7 +116,7 @@ export default {
   deleteBar: 'Elimina la battuta',
   addEditChord: 'Aggiungi/modifica accordo',
   keyboardShortcuts:
-    'A–G: scrivi una nota; 1–7: durata della nota; Su/Giù: sposta la nota; Sinistra/Destra: seleziona le note; T: legatura; R: terzina; K: sigla dell’accordo; Alt+Su/Giù: cambia traccia; Spazio: riproduci o ferma.',
+    'A–G: scrivi una nota; 1–7: durata della nota; Su/Giù: sposta la nota; Sinistra/Destra: seleziona le note; T: legatura; R: terzina; K: sigla dell’accordo; L: testo del brano; Alt+Su/Giù: cambia traccia; Spazio: riproduci o ferma.',
   editChord: "Modifica l'accordo",
   hintSelect:
     'Scegli una durata e fai clic sul pentagramma per scrivere le note, oppure digita A–G. Trascina una nota per cambiarne l’altezza.',
@@ -504,6 +504,9 @@ export default {
   addSlur: 'Aggiungi legatura',
   removeSlur: 'Rimuovi legatura',
   slurNeedsTwo: 'Seleziona almeno due note per aggiungere una legatura.',
+  lyrics: 'Testo del brano',
+  lyricField: 'Testo del brano, strofa {verse}, battuta {bar}, nota {note}',
+  lyricsNoNotes: 'Nessuna nota sotto cui scrivere il testo.',
   marksNeedNote: 'Seleziona una nota, non una pausa, per questo segno.',
   marksNeedText: 'Digita il testo da aggiungere.',
   dynamic: 'Dinamica',
