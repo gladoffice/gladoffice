@@ -43,7 +43,22 @@ describe('gladoffice guide style', () => {
       { cwd: dir, env },
     )
     expect(invalid.code).not.toBe(0)
-    expect(invalid.json().message).toContain('deck, poster, site, doc, social, card, designmd')
+    expect(invalid.json().message).toContain(
+      'deck, poster, site, doc, social, card, designmd, video',
+    )
+  })
+
+  it('guide style --kind video prints the video prompt', async () => {
+    const { dir, env } = setup()
+    const result = await run(['guide', 'style', 'woodcut', '--prompt', '--kind', 'video'], {
+      cwd: dir,
+      env,
+    })
+    expect(result.code).toBe(0)
+    expect(result.stdout).toContain('Make a video in the Linocut and woodcut style.')
+    expect(result.stdout).toContain('## Motion')
+    expect(result.stdout).toContain('## Video')
+    expect(result.stdout).toContain('30 fps')
   })
 
   it('guide style --kind designmd prints the style as a DESIGN.md', async () => {

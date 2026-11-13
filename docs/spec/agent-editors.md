@@ -550,12 +550,14 @@ every edit is the same undoable operation the Design panel runs.
   whose id, names or keywords hold a word of it, from the English search chunk.
   The prompt module and its bucket load only when the tool runs. The CLI already reads
   the same static data, so MCP offers the same read-only `style_prompt` tool without a
-  file parameter, with optional `lang` (default `en`). It invokes
+  file parameter, with optional `lang` (default `en`) and two more kinds, `designmd` and
+  `video` (stylepick.md 8.1, DESIGN.md and Video). It invokes
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
   the AI prompt as Markdown: the style only, the full design guide being `guide design
   design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
   the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
+  `guide style --kind video prints the video prompt`,
   `MCP style_prompt returns Markdown from the shared local data`.
   Acceptance: `style_prompt reads a localized AI prompt without changing the document`,
   `style_prompt is offered only with picker data`, `style_prompt rejects invalid inputs

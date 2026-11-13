@@ -252,6 +252,65 @@ export const PROMPT_EN: PromptStrings = {
     failing: 'Never set {fg} text on {bg}: {ratio}:1 fails AA.',
   },
   forUserKind: (name, kind) => `Design a ${KIND_EN[kind]} in the ${name} style.`,
+  video: {
+    intro: 'Make a video in the {name} style.',
+    motion: 'Motion',
+    rules: 'Video',
+    personalities: {
+      calm: 'Calm: unhurried and soft; nothing bounces. Easing: ease-out.',
+      smooth:
+        'Smooth: elements glide about 12 px into place and settle without overshoot. Easing: cubic-bezier(0.22, 1, 0.36, 1), a strong ease-out.',
+      spring:
+        'Springy: elements grow from 96 % with a slight overshoot, then settle. Easing: a spring.',
+      'stop-motion':
+        'Stop motion: every move in 4 visible steps, as if shot frame by frame; each element lands with a random tilt of up to 1°.',
+      showcase:
+        'Showcase: one signature move carries the energy; everything else stays quiet. Easing: cubic-bezier(0.22, 1, 0.36, 1).',
+    },
+    parts: {
+      heading: 'Titles and numbers',
+      text: 'Text and buttons',
+      picture: 'Pictures',
+      other: 'Icons, charts and shapes',
+    },
+    entrance: '{part}: {effect}, {ms} ms ({frames} frames)',
+    stagger: 'One after another in reading order, {ms} ms ({frames} frames) apart.',
+    emphasis: 'Emphasis: {effect}, once, on the key number or call to action.',
+    noEmphasis: 'Emphasis by size and colour, not by motion.',
+    transition: 'Between scenes: {effect}, {ms} ms ({frames} frames).',
+    effects: {
+      fade: 'fade in',
+      'fly-up': 'rise into place from below',
+      'fly-left': 'slide in from the left',
+      zoom: 'grow from slightly smaller',
+      wipe: 'wipe on',
+      typewriter: 'type on letter by letter',
+      pulse: 'one pulse',
+      grow: 'grow a little and settle',
+      teeter: 'a small rock from side to side',
+      spin: 'one full turn',
+    },
+    transitions: {
+      fade: 'cross-fade',
+      dissolve: 'dissolve',
+      push: 'the new scene pushes the old one out',
+      wipe: 'wipe',
+      zoom: 'zoom into the next scene',
+      cover: 'the new scene slides in over the old one',
+      uncover: 'the old scene slides away to reveal the new one',
+      split: 'split open from the centre',
+      morph: 'morph, shared elements moving to their new places',
+      circle: 'a circle opening from the centre',
+    },
+    frame:
+      'Frame: 16:9 (1920 × 1080) or 9:16 (1080 × 1920), 30 fps. Keep text and faces in the safe area, 5 % in from every edge; in 9:16 also clear the top 15 % and the bottom 20 %, where apps put their buttons.',
+    scenes: 'One idea per scene, {min}–{max} s each; vary the layouts above from scene to scene.',
+    read: 'Leave each text on screen long enough to read twice: at least 2 s, plus 1 s per 15 characters (per 6 in Chinese, Japanese or Korean).',
+    captions:
+      'Captions: bottom centre in the safe area, at most two lines, never faster than 25 characters a second; over a busy picture, on a dark translucent plate. Move them to the top only when the bottom must stay clear.',
+    beat: 'With music, cut on the beat and land key entrances on it; without music, cut once the last text has been read.',
+    loop: 'A clip under 15 s for a social feed loops: its last frame leads back into its first. A longer video ends on a final frame held at least 2 s.',
+  },
   subject:
     'Write each picture prompt as this template with `{subject}` replaced by one plain sentence that names every element that must appear, for example: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No text, logos or faces in pictures.',
 }
