@@ -13,17 +13,32 @@ function decode(name: string) {
 }
 
 describe('IW44', () => {
-  // As built (docs/spec/viewers.md, DjVu): the wavelet reconstruction matches DjVuLibre's to
-  // the level on most pixels but not all; these bounds are what we measured, not one level.
   it('an IW44 picture decodes within one level of the reference per channel', () => {
+    // Measured: every pixel of both fixtures matches DjVuLibre's output exactly.
     const grey = compare(decode('grey.djvu').render(), reference('grey.pgm.bzz'))
-    expect(grey.max).toBeLessThanOrEqual(3)
-    expect(grey.mean).toBeLessThan(0.6)
-    expect(grey.within1).toBeGreaterThan(0.97)
+    expect(grey.max).toBeLessThanOrEqual(1)
+    expect(grey.within1).toBe(1)
     const colour = compare(decode('colour.djvu').render(), reference('colour.ppm.bzz'))
-    expect(colour.max).toBeLessThanOrEqual(10)
-    expect(colour.mean).toBeLessThan(1.3)
-    expect(colour.within1).toBeGreaterThan(0.67)
+    expect(colour.max).toBeLessThanOrEqual(1)
+    expect(colour.within1).toBe(1)
+  })
+
+  it('an IW44 picture whose size is not a multiple of 32 matches the reference up to its edges', () => {
+    // Detail runs into the partial blocks on the right and at the top (rows count from the
+    // bottom); the whole picture, edges included, must match DjVuLibre's output to the level.
+    for (const name of [
+      'edge-33x33g.pgm',
+      'edge-47x61g.pgm',
+      'edge-100x70g.pgm',
+      'edge-47x61c.ppm',
+      'edge-181x40c.ppm',
+    ]) {
+      const result = compare(
+        decode(name.replace(/\.p.m$/, '.djvu')).render(),
+        reference(`${name}.bzz`),
+      )
+      expect({ name, max: result.max, mean: result.mean }).toEqual({ name, max: 0, mean: 0 })
+    }
   })
 
   it('reads the progressive chunks in order and refuses them out of order', () => {

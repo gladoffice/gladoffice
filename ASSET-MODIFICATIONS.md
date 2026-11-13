@@ -743,4 +743,6 @@ libdjvulibre21, unpacked without root and run as programs only, never read, link
 encoded them (`c44`, `cjb2`, `djvumake`, `djvused`, `djvm`, `djvmcvt`, `bzz`) and rendered the
 reference bitmaps (`ddjvu`; the larger ones BZZ-packed with `bzz`). The shared-dictionary
 document is encoded by our own fixture encoder (`packages/djvu/tools/jb2-encoder.ts`) and
-rendered by `ddjvu` like the others. No third-party content is in the files.
+rendered by `ddjvu` like the others. The `edge-*` IW44 pictures (odd sizes, detail up to the
+right and top edges) were added the same way on 2026-11-13. No third-party content is in the
+files.

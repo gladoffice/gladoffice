@@ -74,6 +74,8 @@ for (let i = 0; i < 1024; i++) {
 /** One colour component's coefficients and coding state. */
 class Component {
   readonly coef: Int32Array
+  /** 1 for a coefficient activated and not refined since (see `reconstruct`) */
+  readonly fresh: Uint8Array
   readonly step = Int32Array.from(INITIAL_STEP)
   band = 0
   readonly bucketCtx = new Uint8Array(1)
@@ -83,6 +85,7 @@ class Component {
 
   constructor(blocks: number) {
     this.coef = new Int32Array(blocks * 1024)
+    this.fresh = new Uint8Array(blocks * 1024)
   }
 }
 
@@ -206,6 +209,7 @@ export class Iw44Decoder {
               const st = step[STEP_INDEX[i]!]!
               const v = st + (st >> 1)
               coef[base + i] = zp.passThrough() ? -v : v
+              comp.fresh[base + i] = 1
               np = 0
             }
             if (np > 0) np--
@@ -247,6 +251,7 @@ export class Iw44Decoder {
         if (s === 1) na = up ? a : a - 1
         else na = up ? a + (s >> 1) : a - (s >> 1)
         coef[base + i] = v < 0 ? -na : na
+        comp.fresh[base + i] = 0
       }
     }
   }
@@ -304,8 +309,17 @@ export class Iw44Decoder {
         const base = (by * bw + bx) * 1024
         const origin = by * 32 * stride + bx * 32
         for (let i = 0; i < 1024; i++) {
-          const v = comp.coef[base + i]!
-          if (v !== 0) plane[origin + COEF_ROW[i]! * stride + COEF_COL[i]!] = v
+          let v = comp.coef[base + i]!
+          if (v === 0) continue
+          // As built: a coefficient activated but not yet refined is drawn an eighth of its
+          // activation step nearer zero than 1.5 steps (what DjVuLibre's decoder gives; found
+          // by experiment); its coding state keeps the 1.5 steps the refinements build on.
+          if (comp.fresh[base + i]) {
+            const a = v < 0 ? -v : v
+            const d = (1 << (31 - Math.clz32(a))) >> 3
+            v = v < 0 ? v + d : v - d
+          }
+          plane[origin + COEF_ROW[i]! * stride + COEF_COL[i]!] = v
         }
       }
     for (let s = 16; s >= sub; s >>= 1) {
@@ -324,7 +338,6 @@ export class Iw44Decoder {
   }
 }
 
-/** One inverse lifting step on the samples p[start + k * step], k = 0..kmax (section 10.6.4). */
 /** Scratch line for the transform: the samples of one row or column with 3 zeros each side. */
 let line = new Int32Array(64)
 
@@ -336,14 +349,17 @@ function lift(p: Int32Array, start: number, step: number, kmax: number, vertical
   c.fill(0, 0, kmax + 8)
   for (let k = 0; k <= kmax; k++) c[k + 3] = p[start + k * step]!
   // Lifting of the even samples; missing neighbours count as 0, as the specification says.
-  // As built: along rows ending on an even sample, the missing sample just past the end is
-  // taken equal to the one before the end (what DjVuLibre's decoder does).
-  if (!vertical && kmax % 2 === 0) c[kmax + 4] = c[kmax + 2]!
+  // As built (found by experiment against DjVuLibre's decoder): along a row of 4 to 7 samples
+  // (kmax 3 to 6), the odd neighbours past the end up to c7 take the last odd sample's value;
+  // columns, and longer or shorter rows, use 0.
+  if (!vertical && kmax >= 3 && kmax <= 6) {
+    const last = c[(kmax % 2 ? kmax : kmax - 1) + 3]!
+    for (let j = kmax + 1; j <= 7; j++) c[j + 3] = last
+  }
   for (let k = 0; k <= kmax; k += 2) {
     const v = 9 * (c[k + 2]! + c[k + 4]!) - (c[k]! + c[k + 6]!)
     c[k + 3] = c[k + 3]! - ((v + 16) >> 5)
   }
-  c[kmax + 4] = 0
   // Prediction of the odd samples.
   for (let k = 1; k <= kmax; k += 2) {
     let d: number

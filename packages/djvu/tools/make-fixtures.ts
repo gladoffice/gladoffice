@@ -21,6 +21,7 @@ import {
   colourPicture,
   disc,
   drawText,
+  edgePicture,
   fill,
   glyph,
   greyPicture,
@@ -99,6 +100,24 @@ tool('c44', [w('colour.ppm'), w('colour.djvu')])
 tool('ddjvu', ['-format=ppm', w('colour.djvu'), w('colour.ref.ppm')])
 keep('colour.djvu')
 keepPacked('colour.ref.ppm', 'colour.ppm.bzz')
+
+// IW44 pictures of sizes that are not multiples of 32, with detail up to the right and bottom
+// edges: the partial blocks and the transform's ends (grey keeps only the red channel).
+for (const [width, height, grey] of [
+  [33, 33, true],
+  [47, 61, true],
+  [100, 70, true],
+  [47, 61, false],
+  [181, 40, false],
+] as const) {
+  const name = `edge-${width}x${height}${grey ? 'g' : 'c'}`
+  const ext = grey ? 'pgm' : 'ppm'
+  put(`${name}.${ext}`, toPpm(edgePicture(width, height), grey))
+  tool('c44', [w(`${name}.${ext}`), w(`${name}.djvu`)])
+  tool('ddjvu', [`-format=${ext}`, w(`${name}.djvu`), w(`${name}.ref.${ext}`)])
+  keep(`${name}.djvu`)
+  keepPacked(`${name}.ref.${ext}`, `${name}.${ext}.bzz`)
+}
 
 // A compound page: the mask, a foreground at 1/12 and a background at 1/3 of the page.
 tool('djvuextract', [w('mask.djvu'), `Sjbz=${w('mask.sjbz')}`])

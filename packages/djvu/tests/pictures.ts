@@ -103,6 +103,26 @@ export function colourPicture(width: number, height: number): Picture {
   return { width, height, rgb }
 }
 
+/**
+ * A picture whose strong detail reaches the right and bottom edges: a steep gradient, a
+ * checkerboard of 8-pixel squares, and the last column and row inverted, so a wavelet decoder's
+ * handling of a partial 32 x 32 block shows at the edges it touches.
+ */
+export function edgePicture(width: number, height: number): Picture {
+  const rgb = new Uint8Array(width * height * 3)
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const o = (y * width + x) * 3
+      const ramp = Math.round((255 * (x + y)) / Math.max(1, width + height - 2))
+      const square = ((x >> 3) + (y >> 3)) & 1 ? 60 : 0
+      const flip = x === width - 1 || y === height - 1 ? 255 : 0
+      rgb[o] = Math.min(255, ramp + square) ^ flip
+      rgb[o + 1] = Math.round((255 * y) / Math.max(1, height - 1))
+      rgb[o + 2] = Math.round(128 + 120 * Math.sin((x - y) / 5))
+    }
+  return { width, height, rgb }
+}
+
 /** The same picture in grey (only the red channel is kept). */
 export function greyPicture(width: number, height: number): Picture {
   const pic = colourPicture(width, height)
