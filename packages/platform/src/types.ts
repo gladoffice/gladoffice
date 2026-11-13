@@ -79,6 +79,12 @@ export interface EditorContext {
    * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing).
    */
   onPlaying?(playing: boolean): void
+  /**
+   * A long action runs that closing the tab would stop (an export): what closing stops,
+   * as a sentence in the user's language; null when it ends. Closing the tab then asks
+   * first (docs/spec/shell.md, Long actions › Closing never cancels silently).
+   */
+  onBusy?(message: string | null): void
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(
     command:

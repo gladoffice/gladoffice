@@ -29,6 +29,8 @@ export const en = {
   exportFailed: 'Could not export this song: {reason}. Try another export format.',
   // the status while an export runs (docs/spec/music.md, Interchange); {format} is MP3, PDF…
   exporting: 'Exporting {format}…',
+  closeStopsExport:
+    'The {format} export is still running. Closing the tab stops it, and no file is saved.',
   interchangeReport: 'Conversion report',
   reportDropped: 'Dropped',
   reportApproximated: 'Approximated',
@@ -553,7 +555,7 @@ export const en = {
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */
-type PendingKey = never
+type PendingKey = 'closeStopsExport'
 export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
   Partial<Record<PendingKey, string>>
 export interface MusicMessage {

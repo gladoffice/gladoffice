@@ -59,6 +59,7 @@ async function editor(input?: OfficeFile, newTab = true) {
     } as unknown as EditorContext['platform'],
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    onBusy: vi.fn(),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
     ...(newTab ? { openNew: vi.fn() } : {}),
@@ -396,6 +397,31 @@ it('music export failure replaces the busy status with the failure', async () =>
       expect(status()).toContain('Could not export this song: no pages.')
     })
     expect(app.context.exportFile).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('music export tells the shell closing would stop it, until it ends', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    let busyAtWork: unknown = 'not called'
+    audio.encodeAudio.mockImplementationOnce(async () => {
+      busyAtWork = vi.mocked(app.context.onBusy!).mock.calls.at(-1)?.[0]
+      return new Uint8Array([42])
+    })
+    await app.click('MP3…')
+    expect(app.context.onBusy).toHaveBeenLastCalledWith(
+      'The MP3 export is still running. Closing the tab stops it, and no file is saved.',
+    )
+    await paint()
+    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
+    expect(busyAtWork).toContain('The MP3 export is still running.')
+    await vi.waitFor(() => {
+      flushSync()
+      expect(app.context.onBusy).toHaveBeenLastCalledWith(null)
+    })
   } finally {
     vi.unstubAllGlobals()
   }

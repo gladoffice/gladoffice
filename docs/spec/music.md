@@ -1220,9 +1220,14 @@ immediate, visible progress). It stays until the file is handed to the shell, th
 clears; a failure replaces it with the usual "Could not export this song" message. A
 second export chosen while one runs starts nothing, and the running one's status stays
 in view. The audio render and encoders report no progress, so the status has no
-percentage. Acceptance (unit, `apps/music/tests/import-export.test.ts`):
+percentage. An export stops with its tab, so while one runs the editor reports it to
+the shell (`EditorContext.onBusy`: "The MP3 export is still running. Closing the tab
+stops it, and no file is saved.", `closeStopsExport`), and closing the tab asks first
+(shell.md, Long actions › Closing never cancels silently); Cancel keeps the tab and the
+export. Acceptance (unit, `apps/music/tests/import-export.test.ts`):
 `music export shows its status before the render and clears it after`,
-`music export failure replaces the busy status with the failure`.
+`music export failure replaces the busy status with the failure`,
+`music export tells the shell closing would stop it, until it ends`.
 
 ### Classical and public-domain imports
 

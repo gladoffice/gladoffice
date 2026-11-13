@@ -1940,7 +1940,12 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   shows the running action's progress and starts nothing new. It never returns silently.
 - **Closing never cancels silently.** Closing a view that a running action depends on
   either keeps the action going with its progress still visible, or asks before
-  cancelling it. Each editor says which in its spec.
+  cancelling it. Each editor says which in its spec. An editor whose action stops with its
+  tab reports it while it runs (`EditorContext.onBusy`, a sentence in the user's language
+  saying what closing stops; null when it ends); closing that tab first asks in the shell's
+  confirm dialog: title "Close {name}", that sentence, **Close anyway** and Cancel, which
+  keeps the tab and the action. A close an AI asked for with `discard` does not ask. A
+  reloaded editor starts with nothing running.
 - **One more click, made plain.** When the work outlasted the browser's user activation
   and the browser needs a fresh click to choose where a file goes, the shell's "Your file
   is ready" dialog says so in one sentence and offers **Save file** (focused, so Enter
@@ -1961,6 +1966,8 @@ docs-pdf-export.md, Progress. Tests:
   the same for `HTML (website folder .zip)` and `EPUB (.epub)`
 - `the status message is a live region that is there before any message`
   (`apps/docs/tests/svelte-status-bar.test.ts`)
+- `closing a tab whose editor reports a running action asks first, and Cancel keeps it`
+  (`apps/web/tests/workspace-busy.test.ts`)
 
 ### Saving shows on the tab
 

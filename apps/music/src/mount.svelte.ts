@@ -378,10 +378,20 @@ export async function mountEditor(
   const app = mount(MusicEditor, { target: container, props })
   // the shell's tab shows a speaker while the song sounds (docs/spec/shell.md, Tabs › Playing)
   let sounding = false
+  // an export stops with the tab: closing it asks first (shell.md, Long actions)
+  let exporting = false
   const stopSounding = $effect.root(() => {
     $effect(() => {
       const now = player.playing && !player.waiting
       if (now !== sounding) context.onPlaying?.((sounding = now))
+    })
+    $effect(() => {
+      const format = props.busy?.params?.format
+      if (format === undefined && !exporting) return
+      exporting = format !== undefined
+      context.onBusy?.(
+        exporting ? translate(props.strings, 'closeStopsExport', { format: String(format) }) : null,
+      )
     })
   })
   context.onTitle(name)
@@ -442,6 +452,10 @@ export async function mountEditor(
       agent?.dispose()
       stopSounding()
       if (sounding) context.onPlaying?.((sounding = false))
+      if (exporting) {
+        exporting = false
+        context.onBusy?.(null)
+      }
       player.dispose()
       void unmount(app)
     },
