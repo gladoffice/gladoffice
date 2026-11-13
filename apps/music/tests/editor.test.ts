@@ -1424,3 +1424,108 @@ describe('music lyrics entry', () => {
     expect(lyrics(controller, 1)).toEqual(['1:Twin(begin)', '', '', ''])
   })
 })
+
+describe('music pinch', () => {
+  it('music pinch: a second finger writes, adds or drags no note', async () => {
+    const doc = score()
+    doc.sections[0]!.bars[1]!.notes.melody = [{ pitch: null, dur: { base: 1 } }]
+    const { host, controller } = await open(doc)
+    const svg = host.querySelector('.music-system-svg')!
+    const fire = (type: string, id: number, x: number, y: number, pointerType = 'touch') => {
+      svg.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: id,
+          pointerType,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      )
+      flushSync()
+    }
+    /** the middle of a note's box, from its selection mark */
+    const centre = (bar: number, note: number) => {
+      controller.select({ section: 'a', bar, note })
+      flushSync()
+      const mark = host.querySelector<HTMLElement>('.music-selected.focus')!
+      const [left, top, width, height] = ['left', 'top', 'width', 'height'].map((k) =>
+        Number.parseFloat(mark.style.getPropertyValue(k)),
+      )
+      controller.select(null)
+      flushSync()
+      return { x: left! + width! / 2, y: top! + height! / 2, top: top!, height: height! }
+    }
+    const saved = () => JSON.stringify(controller.doc)
+    const unchanged = (what: () => void) => {
+      const before = saved()
+      what()
+      expect(saved()).toBe(before)
+    }
+    const changes = (what: () => void) => {
+      const before = saved()
+      what()
+      expect(saved()).not.toBe(before)
+      controller.undo()
+      flushSync()
+      expect(saved()).toBe(before)
+    }
+    const rest = centre(2, 1)
+    const far = centre(3, 4)
+    // a notehead: where a mouse hover finds one
+    const note = centre(1, 2)
+    let head = -1
+    for (let y = note.top; y <= note.top + note.height && head < 0; y++) {
+      fire('pointermove', 9, note.x, y, 'mouse')
+      if (svg.classList.contains('over-head')) head = y
+    }
+    fire('pointerleave', 9, 0, 0, 'mouse')
+    expect(head).toBeGreaterThan(0)
+
+    // a quick tap at a rest writes a note with one finger, not as a pinch's second finger
+    changes(() => {
+      fire('pointerdown', 1, rest.x, rest.y)
+      fire('pointerup', 1, rest.x, rest.y)
+    })
+    unchanged(() => {
+      fire('pointerdown', 1, far.x, far.y)
+      fire('pointerdown', 2, rest.x, rest.y)
+      fire('pointerup', 2, rest.x, rest.y)
+      fire('pointerup', 1, far.x, far.y)
+    })
+    // a notehead dragged up or down moves the note; finger 1 moving drags nothing
+    changes(() => {
+      fire('pointerdown', 1, note.x, head)
+      fire('pointermove', 1, note.x, head + 20)
+      fire('pointerup', 1, note.x, head + 20)
+    })
+    unchanged(() => {
+      fire('pointerdown', 1, far.x, head)
+      fire('pointerdown', 2, note.x, head)
+      fire('pointermove', 1, far.x, head + 20)
+      fire('pointerup', 1, far.x, head + 20)
+      fire('pointerup', 2, note.x, head)
+    })
+    // a long press at a note's column adds a chord note, not as a pinch's second finger
+    vi.useFakeTimers()
+    try {
+      changes(() => {
+        fire('pointerdown', 1, note.x, head - 15)
+        vi.advanceTimersByTime(600)
+        flushSync()
+        fire('pointerup', 1, note.x, head - 15)
+      })
+      unchanged(() => {
+        fire('pointerdown', 1, far.x, far.y)
+        fire('pointerdown', 2, note.x, head - 15)
+        vi.advanceTimersByTime(600)
+        flushSync()
+        fire('pointerup', 2, note.x, head - 15)
+        fire('pointerup', 1, far.x, far.y)
+      })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})

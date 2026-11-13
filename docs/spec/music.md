@@ -3059,7 +3059,9 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
   smoothly, with the shared `createZoomWheelClassifier`. On touch, two fingers pinching on
   the score zoom it (the browser's own page zoom is not used: `touch-action: pan-x pan-y`
   on the score), around the point between the fingers. A one-finger drag still scrolls,
-  writes or drags notes as before.
+  writes or drags notes as before. A pinch never edits: the first finger's press is
+  dropped when the second lands, and no finger of the pinch writes a note at a rest, drags
+  a notehead or adds a chord note by a long press (a press follows only its own pointer).
 - **Keeping the place**: a zoom keeps the selected note in view, or else the point under
   the pointer or between the fingers, or else the top of the view.
 
@@ -3071,7 +3073,8 @@ plain notes is at least a third shorter than with fixed spacing`; (`apps/music/t
 divided by the zoom`, `music fit width & height fits the tallest system, at most 100 %`,
 `music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code, not in a text
 field, plain +/− still sharpen and flatten`; (`apps/music/tests/editor.test.ts`) `music
-status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height`;
+status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height`,
+`music pinch: a second finger writes, adds or drags no note`;
 browser (`e2e/web/music-zoom.spec.ts`, Chromium): `music zoom: the status bar and
 Ctrl+wheel zoom the score, clicks still write at the right pitch`, `music zoom: a
 twelve-track score opens fitted with a whole system in view`, `music zoom: two-finger
