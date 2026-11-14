@@ -80,22 +80,25 @@
     const page = snap.pages[index]
     const wrapTop =
       wrap.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
-    scroller.scrollTop = wrapTop + page.top * zoom - 8
+    const target = wrapTop + page.top * zoom - 8
     const onPage = (block: ThumbSnapshot['blocks'][number]) =>
       block.el.isConnected && block.top + block.height > page.top + 1
     const first =
       snap.blocks.find(
         (block) => onPage(block) && block.top >= page.top - 1 && block.top < page.top + page.height,
       ) ?? snap.blocks.find(onPage)
-    if (!first) return
-    let pos: number
+    let pos: number | undefined
     try {
-      pos = view.posAtDOM(first.el, 0)
+      if (first) pos = view.posAtDOM(first.el, 0)
     } catch {
-      return
+      /* Stale block: the page is still shown. */
     }
-    view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(pos), 1)))
-    view.focus()
+    if (pos !== undefined) {
+      view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(pos), 1)))
+      view.focus()
+    }
+    // scrolled last: WebKit scrolls a focused editor to its old DOM selection first
+    scroller.scrollTop = target
   }
 </script>
 

@@ -945,6 +945,8 @@ for (const [id, target] of Object.entries(targets))
       }
       for (const choice of choices)
         await test.step(`${path}${choice ? ` › ${choice}` : ''}`, async () => {
+          // WebKit in Playwright cannot export video (no encoder it reports; video-export.spec.ts)
+          if (choice === 'Video' && browser.browserType().name() === 'webkit') return
           if (!(await usable(s).catch(() => false))) {
             await s.page.context().close()
             s = await newSession()
