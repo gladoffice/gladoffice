@@ -1,0 +1,259 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Editors: Design, slide features and slide shows
+
+Part of [editors.md](../editors.md).
+
+### Header and Footer (Slides P3)
+
+- **Insert › Header & Footer** (the Text panel): Date and time, updating automatically
+  (today, in the reader's format) or fixed (text as typed); Slide number; Footer (text);
+  Don't show on title slide. **Apply** sets the current slide, **Apply to All** every
+  slide; a box switched off is removed.
+- **Model:** the three boxes are text elements with `footer` (date, text, number) at
+  PowerPoint's bottom row (date left, footer centre, number right). An updating date is
+  `field: 'date'` (schema 3), drawn as today's date wherever the slide shows.
+- **PowerPoint:** an updating date writes `<a:fld type="datetime1">`; datetime fields
+  import as `field: 'date'`. A box opened with another format (`datetime2` to
+  `datetime13`: a long date, a time) keeps it in `fieldType` and writes it back, so a
+  saved time field stays a time (found by the corpus sweep).
+- **Acceptance:** `header and footer boxes go on every slide but the title`, `a date field
+round-trips through PowerPoint`, `a date field keeps its PowerPoint format when its box is
+saved`.
+
+### Slide timings (Slides P3)
+
+- **Model:** `Page.advanceAfter` (ms): PowerPoint's Advance Slide › After. The Animate
+  panel's transition section sets it (empty: on click only).
+- **The show:** a slide with a time moves on by itself once its own animations have
+  played and the time has passed (to its next click build, else the next slide); a click
+  or a key still moves on at once. As in PowerPoint, the time counts from when the slide
+  appears, so animations longer than the time only make it wait for them; after a click
+  build the slide waits its whole time again.
+- **Rehearse Timings:** the Animate panel starts a show with a timer in the corner; each
+  slide's time is how long it stayed; at the end "Keep the new slide timings?" saves
+  them on every slide shown (one undo step). The show ends the same way, asking once,
+  whether it is left with the page's Esc, the end of the show or the browser's own Esc
+  out of full screen.
+- **PowerPoint:** `<p:transition advTm>` imports and exports as `advanceAfter`.
+- **Acceptance:** `slide timings round-trip through PowerPoint`, `a timed slide advances
+on its own`, `leaving a rehearsal with the browser's Esc asks about the timings and ends
+it`, `leaving with Esc in the page asks about the timings once`.
+
+### Motion paths (Slides P3)
+
+- **Effect `path`** with `ElementAnimation.path`: SVG path data (M, L, C, Z) in page px,
+  from the element's own position. The Animate panel's Motion Paths gallery has
+  PowerPoint's Lines (right, down, diagonal), Circle and Zigzag.
+- **Playing:** the element travels along the path (the browser's own path sampling)
+  and stays where the path ends, as in PowerPoint; going back to the slide shows it at
+  the end.
+- **PowerPoint:** `motionPath` effects (`<p:animMotion path>`, fractions of the slide)
+  import and export as paths, so they no longer send a deck to compatibility mode.
+- **Acceptance:** `a motion path plays along its path and stays at its end`,
+  `motion paths round-trip through PowerPoint`.
+
+### By Paragraph builds (Slides P3)
+
+- **Model:** `ElementAnimation.byParagraph` on a text box's effect: PowerPoint's Effect
+  Options › Sequence › By Paragraph (first-level paragraphs; levels are not grouped).
+- **Animate panel:** Sequence (As one object, By paragraph) for an effect of a text box
+  with more than one paragraph (not media commands or motion paths).
+- **Playing:** each non-empty paragraph plays the effect in turn. On click: the first
+  paragraph with the effect's click, every other one on a click of its own after that
+  click's group. With the page: one after the other, after the page's other effects.
+  The text renders one block per paragraph (`data-para-index`) so the show and the
+  exported HTML can play each.
+- **PowerPoint:** written as one effect per paragraph (`pgRg`, `bldP build="p"`);
+  paragraph builds import as one `byParagraph` effect and no longer send a deck to
+  compatibility mode.
+- **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
+round-trip through PowerPoint`.
+
+### Remove Background (Slides P3)
+
+- **One dialog for every editor** (owner decision, 2026-11-02): `@gladoffice/cutout`
+  (`packages/cutout`). An editor calls `openRemoveBackground({ src, lang, signal })` with
+  the picture (a URL or its bytes) and a getter for the UI language; it resolves with
+  `{ dataUrl, pixels }` (a transparent PNG and its `ImageData`) on Apply and `null` on
+  Cancel, Escape, a click outside or the editor's abort. The editor applies the result
+  through its own undoable change. The dialog, its strings (21 languages, its own
+  dictionaries) and both methods load on first use. The artboard editors, Docs, PDF
+  and Sheets use this dialog; the former `@gladoffice/ui/cutout` and Docs-only
+  `CutoutDialog.svelte` are retired.
+- **Opening it:** Picture Tools › Remove Background (the picture toolbar and its menu)
+  and the picture's right-click menu in the artboard editors; the Docs Image tab
+  and picture right-click menu; the PDF Edit-mode picture toolbar and right-click
+  menu; and the Sheets picture right-click menu. Docs replaces the captured picture
+  through its existing picture edit transaction; PDF uses its image replacement
+  command; Sheets uses its visual journal and undo stack. Cancel changes nothing.
+  Sheets saves the replacement PNG in the selected picture's drawing relationship,
+  preserving its anchor, crop, transforms and other pictures sharing the source.
+- **The dialog:** a segmented choice at the top, **One-click remove** (the default) and
+  **By color**; the original picture on the left and the result on a checkerboard on the
+  right; Apply and Cancel. Apply replaces the picture with the transparent PNG (one undo
+  step); pictures from other sites that the browser will not let us read say so. The
+  dialog works on, and Apply saves, the picture at most 2048 px on its longer side (a
+  larger one is scaled down, as PowerPoint compresses pictures), so every change
+  previews at once. Opening it moves focus into the dialog once; closing returns focus
+  to the opener. Its pixels are kept only while the dialog is open; a picture or a
+  result that arrives after it closed is dropped.
+- **One-click remove** starts by itself when the dialog opens: U²-Net small (`u2netp`,
+  fp16 weights, 2.4 MB) finds the subject and everything else becomes transparent. It
+  runs in a Web Worker with onnxruntime-web (1.31.1), on WebGPU when the device has a
+  hardware adapter, else WebAssembly (also when WebGPU fails). The model and the runtime
+  download on first use from our own origin (architecture.md, Heavy files on use); the
+  first time the dialog says "Downloads about 5 MB, once" (7 MB once the worker reports the
+  WebGPU runtime, which is bigger) with a progress bar, then "Finding the subject…". Offline after
+  that. Processing: the picture is resized to 320 × 320 (area-averaged), divided by its
+  largest value and normalised with ImageNet's mean and deviation (rembg's
+  preprocessing); the first output is stretched to 0–1, scaled back to the picture with
+  bilinear sampling, feathered by a pixel per 640 px of the longer side, snapped below 2 %
+  and above 98 %, and multiplies the picture's alpha. A device where it cannot run says
+  so and points to By color. `findSubject(pixels, progress, signal)` (`@gladoffice/cutout/subject`)
+  takes an optional signal: aborting it rejects as a cancellation and terminates the
+  worker when no other request waits (the next request starts a new one).
+- **By color:** the colour to remove (the corners' to start with; a click on either
+  picture picks another), a tolerance, and Only Where It Touches The Edges (on: a subject
+  in the background colour keeps its inside). Pixels just past the tolerance beside
+  removed ones fade, so the cut is not jagged.
+- **PowerPoint:** the cut-out picture saves as that PNG (PowerPoint's own background
+  removal is not written).
+- **Acceptance:** (`packages/cutout/tests`) `clears the background from the edges, keeping
+the subject and its inside`, `everywhere clears every close pixel`, `resamples by area when
+shrinking and bilinearly when growing`, `feeds the model a 320 × 320 planar tensor
+normalised as U²-Net expects`, `turns the saliency map into a mask the size of the
+picture, clear background and solid subject`, `feathers by a box blur and leaves a flat
+mask alone`, `applies the mask to the picture alpha, keeping colours`, `reports the
+download, then answers with a mask the size of the picture`, `reports a failure and opens
+again on the next request`, `downloads a file in pieces and joins them, counting bytes`,
+  `never takes the host fallback page or an error for a file`, `a picture that loads after
+the dialog closed is not read`, `one-click remove is the default and starts at once, then
+Apply hands back the cut-out`, `By color removes the corner colour without the model, and
+Cancel gives nothing`, `says so when one-click remove cannot run`, `an aborted request terminates the worker and rejects as a cancellation`;
+  (`packages/artboard`) `applies the cut-out picture as one undoable change`, `a cancelled
+dialog changes nothing, and one the editor closes is aborted`;
+  (`apps/docs`) `Docs Picture tab removes the background through the shared dialog and undo restores the picture`,
+  `Docs picture right-click removes the background through the shared dialog and undo restores the picture`,
+  `Docs cancels background removal when its document closes`;
+  (`apps/pdf`) `PDF picture toolbar removes the background through the shared dialog and undo restores the picture`,
+  `PDF picture right-click removes the background through the shared dialog and undo restores the picture`,
+  `PDF picture right-click waits for release before opening the menu`,
+  `PDF cancels background removal without changing the picture`,
+  `PDF reports an unreadable picture and tells the user to select it again`;
+  (`apps/sheets`) `Sheets picture right-click removes the background and undo restores the picture`;
+  (`packages/xlsx-gateway`) `a cut-out replaces only its picture source and preserves the drawing on save`;
+  (`packages/pptx-artboard`) `a
+cut-out picture saves as its transparent PNG`; (E2E, `e2e/web/remove-background.spec.ts`, Chromium) `one-click
+remove makes the background transparent and undo restores the picture`, `remove background
+by color makes a transparent picture` (`e2e/web/slides-editing.spec.ts`).
+
+### SmartArt (Slides P3)
+
+- **Insert › SmartArt** (the Elements panel): Vertical List, Basic Process, Basic Cycle,
+  Organization Chart, Basic Pyramid, Basic Matrix and Basic Venn, each a group of shapes
+  with their own text boxes in PowerPoint's default look (Office accents, white text and
+  outlines; Venn circles half transparent with dark text), every text "Text" to type over.
+- **PowerPoint:** saved as its shapes and text boxes (groups flatten, as every group
+  does), not as a diagram part. Diagrams in opened files import from their stored
+  drawing as shapes (see PPTX fidelity).
+- **Acceptance:** `every layout is a group of shapes with text in its box`, `inserted
+SmartArt round-trips through PowerPoint as its shapes and text`.
+
+### Equations (Slides P3)
+
+- **Model:** an equation is a picture with `ImageElement.equation`, its LaTeX. The
+  picture is the formula drawn by the browser's MathML (the same LaTeX → OMML → MathML
+  path as Docs and Sheets), black on transparent, at twice its size.
+- **Insert › Equation** (the Elements panel): the Equation dialog with PowerPoint's
+  common formulas, a LaTeX box and a live preview; Insert puts the formula on the slide.
+  Edit Equation (the picture toolbar, or a double-click) opens it again; Update redraws
+  the picture where it is. LaTeX the parser rejects shows "This formula cannot be read.
+  Check the LaTeX." in the UI language (the parser's messages are English); a formula
+  the browser cannot draw says so in a toast and leaves the dialog open.
+- **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
+  picture's alternative text, so it comes back as an equation; OMML is not written
+  (PowerPoint shows the picture, not an editable equation). PowerPoint's own equations
+  show as their stored picture and are listed as `text-layout` (not editable yet).
+- **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
+  `the equation dialog inserts and updates a formula`, `a formula the parser rejects says
+so in the UI language, not the parser’s`, `an equation that cannot be drawn says so and
+keeps the dialog open`.
+
+### Zoom (Slides P3)
+
+- **Model:** a zoom is a picture of its target with a page link and `ImageElement.zoom`
+  (`kind` `slide` or `section`, `section` the section's id, `return` to come back). Its
+  picture is the target slide, drawn when it is inserted.
+- **Insert › Zoom** (the Elements panel, decks): Slide Zoom picks slides and puts a
+  linked picture of each on the current slide; Section Zoom does the same for sections
+  (their first slide, Return to Zoom on); Summary Zoom adds a slide before the first
+  section with a zoom to every section.
+- **Playing:** clicking a zoom in the show zooms into its target. A slide zoom then
+  goes on from that slide; with Return to Zoom (and always for a section) the show comes
+  back to the zoom's slide after the target slide or the section's last slide.
+- **PowerPoint:** a zoom saves as its picture linked to the slide, named Slide Zoom or
+  Section Zoom (Section Zoom returns). PowerPoint's own slide, section and summary zooms
+  (`pslz:sldZm`, `psez:sectionZm`, `psuz:summaryZm`) import from their fallback
+  pictures as zooms, with their Return to Zoom; untouched, they save as they were.
+- **Acceptance:** `zooms round-trip through PowerPoint as linked pictures`, `a PowerPoint
+slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E).
+
+### Morph (Slides P3)
+
+- **Model:** `TransitionEffect` `morph`, on the slide Morph moves to (Animate panel, Page
+  transition).
+- **Matching:** an element of the old slide and one of the new are the same object when
+  they have the same name, else the same content (text, picture, shape outline), each at
+  most once, as PowerPoint's Morph by object.
+- **Playing (the show):** matched elements tween their position, size, rotation,
+  opacity and colour (a shape's fill, a text's colour) from the old slide's to the new;
+  the new slide's other elements fade in, the old slide's others fade out under it. Coming
+  back, and outside the show (exported HTML, thumbnails), Morph is a fade.
+- **PowerPoint:** `p159:morph` in its AlternateContent, with its duration, imports and
+  exports; it no longer sends a deck to compatibility mode.
+- **Saved and templates:** a `.glad` file keeps every transition the editor plays,
+  Morph included, and a template may use any of them.
+- **Acceptance:** `matches elements by name, then by content, each once`, `a morph slide
+tweens what the slides share and fades in the rest of the new one`, `morph round-trips
+through PowerPoint`, `every page transition, Morph included, survives saving and
+reopening`, `a template may use any page transition the editor plays, Morph included`.
+
+### Custom slide shows (Slides P3)
+
+- **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play
+  order). A slide that is deleted drops out of every show.
+- **Slide show menu** (beside Present, decks only): From Beginning, From Current Slide,
+  each custom show by name, and Custom Slide Show…, PowerPoint's Custom Shows dialog: New,
+  Edit, Copy, Remove and Show. Editing a show names it and picks its slides from the deck
+  (Add, Remove, Up and Down for the order).
+- **Playing one:** the show starts on its first slide and moves only through its slides,
+  in its order (a slide listed twice plays at its first place; hidden slides stay
+  hidden); Home and End go to its first and last slide. Ending the show forgets it.
+- **PowerPoint:** `p:custShowLst` in presentation.xml (`p:custShow name id` with
+  `p:sldLst` of slide relationships) imports and exports; a deck whose shows did not
+  change keeps presentation.xml as it was. A show from the file keeps its `id`
+  (hyperlinks to a show use it), a new one takes the lowest free one, and the list is
+  written in schema order (after `p:smartTags` and `p:embeddedFontLst`).
+- **Acceptance:** `custom shows round-trip through PowerPoint`, `custom shows keep their
+ids, and new ones take free ids after smartTags`, `a custom show plays its slides in
+its order` (E2E).
+
+### Slide show tools (Slides P2)
+
+- **Pen:** Ctrl/⌘+P or the show toolbar; drag to draw on the slide; E erases the slide's
+  ink; Ctrl/⌘+A or Esc puts the pen down. Ink stays on its slide for the show and is
+  not saved into the deck (PowerPoint asks to keep it; keeping ink is P3).
+- **Laser pointer:** Ctrl/⌘+L or the toolbar; a red dot follows the pointer.
+- **Black or white screen:** B or `.`, W or `,`; any key or a click brings the slide back.
+- With the pen or the laser a click does not turn the page.
+- **Moving around:** type a slide number and press Enter; right-click for the show menu
+  (Next, Previous, Last Viewed, See All Slides, black or white screen, End Show); after
+  the last slide a black screen says the show has ended, and one more click or key leaves.
+- **Presenter view:** the same tools on the presenter's slide; the audience window shows
+  the ink, the laser and the blank screen. Both windows play the builds together, and the
+  sounds play once (Presentation › presenter view). The timer pauses, resumes and restarts; the
+  time of day shows next to it; a filmstrip of every slide jumps to one.
+- **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
+  `the pen draws in the show and B blanks the screen` (E2E), `the show and presenter
+view move with the same keys`.

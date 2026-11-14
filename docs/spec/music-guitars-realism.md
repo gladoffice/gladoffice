@@ -2,7 +2,7 @@
 
 # Electric guitar and bass realism
 
-This family-specific supplement to [music.md](music.md#realism) covers `cleanGuitar`,
+This family-specific supplement to [music/synthesizer.md](music/synthesizer.md#realism) covers `cleanGuitar`,
 `distortionGuitar`, `fingerBass`, and `slapBass`. The fitted acoustic guitars stay unchanged.
 
 The clean guitar, distorted guitar and finger bass use a tuned lossy string, a magnetic

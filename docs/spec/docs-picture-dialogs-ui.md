@@ -4,7 +4,7 @@
 
 Crop renders in the native Svelte UI using the existing Image/canvas pipeline and
 Docs translation keys. Remove Background uses the shared `@gladoffice/cutout` dialog,
-its methods and its dictionaries ([editors.md](editors.md), Remove Background); the
+its methods and its dictionaries ([editors/design-slide-tools.md](editors/design-slide-tools.md), Remove Background); the
 Docs-only cutout dialog is retired. Both launchers use the same captured picture
 target and undoable replacement. The shared dialog loads its model and runtime from
 our origin on first use. Chrome colors use theme tokens; exported pixels never
