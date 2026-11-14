@@ -177,7 +177,7 @@ export function openCanvasMenu(
     // Design and Video)
     if (withSvg && single.src && openLinked && svgArtworkOf(single.src)?.sampled)
       items.push({
-        label: t('Edit in SVG editor'),
+        label: t('Edit in the SVG Vector editor'),
         onClick: () =>
           void import('../../media/linked').then(({ openLinkedArtwork }) =>
             openLinkedArtwork(openLinked, single.id),

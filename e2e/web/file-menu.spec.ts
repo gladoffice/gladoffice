@@ -20,7 +20,7 @@ const created: { kind: Kind; action: string }[] = [
   { kind: 'code', action: 'New Text' },
   { kind: 'design', action: 'New Design' },
   { kind: 'music', action: 'New Score' },
-  { kind: 'svg', action: 'New SVG' },
+  { kind: 'svg', action: 'New SVG Vector' },
 ]
 
 for (const [platform, open, saveAs] of [

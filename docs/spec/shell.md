@@ -599,11 +599,11 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   Video ([video.md](video.md), 2; Beta), PDF, Image ([image-editor.md](image-editor.md);
-  kind id `image`; owner decisions, 2026-11-11), SVG ([svg-editor.md](svg-editor.md)), Code & Text,
+  kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
   Music ([music.md](music.md)), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
-  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; Image and SVG before Code &
-  Text, owner decision, 2026-11-14). Video, SVG and 3D are there
+  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; Image and SVG Vector before
+  Code & Text, owner decision, 2026-11-14). Video, SVG and 3D are there
   only with their feature switches on ([architecture.md](architecture.md), Feature switches),
   so the Alpha build (3D off) shows thirteen cards and a build with every switch on fourteen.
   Acceptance: `home lists the categories in order` (`e2e/web/design.spec.ts`). All cards are one

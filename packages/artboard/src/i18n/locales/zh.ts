@@ -2599,7 +2599,7 @@ export default {
   'From DESIGN.md': '来自DESIGN.md',
   '{name} (edited)': '{name}（已编辑）',
   'Edit in the Audio editor': '在音频编辑器中编辑',
-  'Edit in SVG editor': '在SVG编辑器中编辑',
+  'Edit in the SVG Vector editor': '在SVG矢量编辑器中编辑',
   'The scene ends here: make the scene longer to show more of this clip':
     '场景到此结束：延长场景即可显示此片段的更多内容',
   'Scene length is now {seconds} s': '场景时长现为{seconds}秒',

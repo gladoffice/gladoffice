@@ -2707,7 +2707,7 @@ export default {
   'From DESIGN.md': 'Ze souboru DESIGN.md',
   '{name} (edited)': '{name} (upraveno)',
   'Edit in the Audio editor': 'Upravit v editoru zvuku',
-  'Edit in SVG editor': 'Upravit v editoru SVG',
+  'Edit in the SVG Vector editor': 'Upravit v editoru SVG vektoru',
   'The scene ends here: make the scene longer to show more of this clip':
     'Scéna tady končí: prodloužením scény zobrazíte víc z tohoto klipu',
   'Scene length is now {seconds} s': 'Délka scény je nyní {seconds} s',

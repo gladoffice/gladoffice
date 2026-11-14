@@ -2659,7 +2659,7 @@ export default {
   'From DESIGN.md': 'จาก DESIGN.md',
   '{name} (edited)': '{name} (แก้ไขแล้ว)',
   'Edit in the Audio editor': 'แก้ไขในโปรแกรมแก้ไขเสียง',
-  'Edit in SVG editor': 'แก้ไขในโปรแกรมแก้ไข SVG',
+  'Edit in the SVG Vector editor': 'แก้ไขในโปรแกรมแก้ไขเวกเตอร์ SVG',
   'The scene ends here: make the scene longer to show more of this clip':
     'ฉากจบตรงนี้: ขยายความยาวฉากเพื่อแสดงคลิปนี้ได้มากขึ้น',
   'Scene length is now {seconds} s': 'ความยาวฉากเป็น {seconds} วินาทีแล้ว',

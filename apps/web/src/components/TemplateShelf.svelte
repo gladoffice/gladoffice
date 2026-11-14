@@ -47,7 +47,9 @@
   // the gallery, previews and links also hold the SVG editor's samples (svg-editor.md, Samples),
   // none with SVG off; with Video off no category that opens as a video (Feature switches)
   const shown = shownLibrary(
-    FEATURE_SVG ? withSamples(templateLibrary, currentLang) : templateLibrary,
+    FEATURE_SVG
+      ? withSamples(templateLibrary, currentLang, undefined, () => t('label_svg'))
+      : templateLibrary,
   )
   // every category under the editor that opens it, each top-level entry with that editor's
   // Home tile; a parent named like its Home card (docs/spec/shell.md, Category groups)

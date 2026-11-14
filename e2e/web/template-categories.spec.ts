@@ -50,7 +50,7 @@ test('category lists follow catalogue counts on Home, in the gallery and in Desi
   // the SVG editor's samples close the list (svg-editor.md, Samples)
   const categoryLabels = [
     ...galleryLabels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id))),
-    ...(featureSvg ? ['SVG'] : []),
+    ...(featureSvg ? ['SVG Vector'] : []),
   ]
   await expect(gallery.locator('aside nav a')).toHaveText(['All', ...categoryLabels])
   await expect(gallery.getByTestId('template-count')).toHaveText(

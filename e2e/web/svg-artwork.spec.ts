@@ -3,7 +3,7 @@
 // saved by the SVG editor is dropped on a design's canvas and plays there, and its video
 // export draws it at its clock for every frame; an .svg and a Lottie .json dropped or
 // pasted on the canvas become pictures; text in a placed SVG exports to PNG in its font;
-// Edit in SVG editor opens a placed drawing in a linked SVG editor tab whose Save puts it back.
+// Edit in the SVG Vector editor opens a placed drawing in a linked SVG editor tab whose Save puts it back.
 import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -509,7 +509,7 @@ test('a text artwork placed in a design exports to PNG in its own font', async (
   expect(differing).toBeGreaterThan(0.02)
 })
 
-test('Edit in SVG editor saves the artwork back into the design and undo restores it', async ({
+test('Edit in the SVG Vector editor saves the artwork back into the design and undo restores it', async ({
   page,
 }) => {
   await page.goto('/')
@@ -534,7 +534,7 @@ test('Edit in SVG editor saves the artwork back into the design and undo restore
   expect(await shown()).toBe(src)
   await element.click()
   await element.click({ button: 'right' })
-  await frame.getByRole('menuitem', { name: 'Edit in SVG editor' }).click()
+  await frame.getByRole('menuitem', { name: 'Edit in the SVG Vector editor' }).click()
 
   // an SVG editor tab on the picture's own file, linked to the design
   const svg = await editor(page, 'svg')

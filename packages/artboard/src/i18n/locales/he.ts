@@ -2635,7 +2635,7 @@ export default {
   'From DESIGN.md': 'מתוך DESIGN.md',
   '{name} (edited)': '{name} (נערך)',
   'Edit in the Audio editor': 'עריכה בעורך האודיו',
-  'Edit in SVG editor': 'עריכה בעורך SVG',
+  'Edit in the SVG Vector editor': 'עריכה בעורך SVG וקטורי',
   'The scene ends here: make the scene longer to show more of this clip':
     'הסצנה מסתיימת כאן: הארך את הסצנה כדי להציג יותר מהקליפ הזה',
   'Scene length is now {seconds} s': 'אורך הסצנה הוא עכשיו {seconds} שנ׳',

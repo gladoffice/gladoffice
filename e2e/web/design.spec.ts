@@ -424,7 +424,7 @@ test('home lists the categories in order', async ({ page }) => {
     movie: 'Video',
     pdf: 'PDF',
     image: 'Image',
-    svg: 'SVG',
+    svg: 'SVG Vector',
     code: 'Code & Text',
     music: 'Music & Scores',
     audio: 'Audio',

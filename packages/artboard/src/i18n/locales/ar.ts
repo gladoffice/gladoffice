@@ -2652,7 +2652,7 @@ export default {
   'From DESIGN.md': 'من DESIGN.md',
   '{name} (edited)': '{name} (تم تحريره)',
   'Edit in the Audio editor': 'التحرير في محرر الصوت',
-  'Edit in SVG editor': 'التحرير في محرر SVG',
+  'Edit in the SVG Vector editor': 'التحرير في محرر SVG متجه',
   'The scene ends here: make the scene longer to show more of this clip':
     'ينتهي المشهد هنا: أطِل المشهد لعرض المزيد من هذا المقطع',
   'Scene length is now {seconds} s': 'أصبحت مدة المشهد {seconds} ث',
