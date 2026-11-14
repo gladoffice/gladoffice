@@ -71,3 +71,13 @@ it('editor capture forwards a progress report only when the host listens', async
   expect(await captureEditor(handle, { background: false }, onProgress)).toBe(file)
   expect(handle.save).toHaveBeenCalledExactlyOnceWith({ background: false, onProgress })
 })
+
+it('editor capture forwards an AI save', async () => {
+  const handle = { save: vi.fn(async () => file) }
+  expect(await captureEditor(handle, { background: false, format: 'md', agent: true })).toBe(file)
+  expect(await captureEditor(handle, { background: false })).toBe(file)
+  expect(handle.save.mock.calls).toEqual([
+    [{ background: false, format: 'md', agent: true }],
+    [{ background: false }],
+  ])
+})

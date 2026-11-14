@@ -300,6 +300,9 @@ export async function mountEditor(
   // the quality of the save under way: the picture keeps it only once the shell adopts the
   // file (`saved`); a copy in another format leaves it as it was
   let saving: number | undefined
+  /** the quality a Save As in `type` starts at: the one chosen last for this file and type, else the default */
+  const qualityFor = (type: SaveType) =>
+    typeFor(name) === type && quality !== undefined ? quality : QUALITY_START[type]
   /** Save As JPEG, WebP or AVIF: the quality, asked with the file size it makes; null on Cancel */
   async function askQuality(type: SaveType, onProgress?: () => void): Promise<number | null> {
     const editor = props.editor
@@ -315,7 +318,7 @@ export async function mountEditor(
         editor.openDialog(
           Quality,
           {
-            start: typeFor(name) === type && quality !== undefined ? quality : start,
+            start: qualityFor(type) ?? start,
             measure: async (q: number) =>
               (await encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
             done,
@@ -374,7 +377,10 @@ export async function mountEditor(
         !options?.background &&
         QUALITY_START[format.mimeType as SaveType] !== undefined
       ) {
-        const chosen = await askQuality(format.mimeType as SaveType, options?.onProgress)
+        // an AI's save asks nothing (agent-rpc.md, No editor dialog on an AI save)
+        const chosen = options?.agent
+          ? (qualityFor(format.mimeType as SaveType) ?? null)
+          : await askQuality(format.mimeType as SaveType, options?.onProgress)
         if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
         saving = chosen
       }

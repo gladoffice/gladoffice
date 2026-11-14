@@ -681,7 +681,11 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
 - **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
   small dialog before the file is written, with the resulting file size shown, in the middle
   of the canvas where the Save As dialog was (usability review, 2026-11-13). Save keeps
-  the quality chosen last for that file.
+  the quality chosen last for that file. An AI's save or export (agent-rpc.md, No editor
+  dialog on an AI save; owner decision, 2026-11-14, #20) never opens the dialog: it takes
+  the quality the dialog would start at (the one chosen last for that file and type, else
+  the default). Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the
+  last quality without the dialog`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
   format but PSD, the notice says once a tab: "Saved as one flat image: only a PSD file keeps
   the layers."
