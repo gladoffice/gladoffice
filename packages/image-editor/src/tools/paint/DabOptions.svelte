@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Blur and Sharpen: Size, Hardness, Strength; Dodge and Burn: Size, Hardness, Range, Exposure. -->
 <script lang="ts">
+  import BrushSize from '../BrushSize.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { DabHandler, DabState } from './dab'
 
@@ -8,7 +9,7 @@
   const state = $derived((handler as DabHandler<DabState>).state)
 </script>
 
-<label>{ctx.t('size')} <input type="range" min="1" max="300" bind:value={ctx.brush.size} /><span class="pe-num">{ctx.brush.size}</span></label>
+<BrushSize brush={ctx.brush} label={ctx.t('size')} />
 <label>{ctx.t('hardness')} <input type="range" min="0" max="100" bind:value={ctx.brush.hardness} /><span class="pe-num">{ctx.brush.hardness}</span></label>
 {#if state.range}
   <label

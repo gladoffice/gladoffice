@@ -141,11 +141,18 @@ export function audioIssueDrafts(doc: AudioDoc, target?: number): IssueDraft[] {
 export const RENDER_FORMATS = ['wav', 'flac', 'mp3'] as const
 export type AudioRenderFormat = (typeof RENDER_FORMATS)[number]
 
-/** The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at 192 kbit/s with the editor's encoder. */
+/** the MPEG-1 layer III bitrates, kbit/s */
+export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] as const
+
+/**
+ * The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at `kbps` (default 192 kbit/s)
+ * with the editor's encoder.
+ */
 export async function encodeMix(
   doc: AudioDoc,
   format: AudioRenderFormat,
   bits: 16 | 24,
+  kbps?: number,
 ): Promise<Uint8Array> {
   const channels = mix(doc)
   if (format === 'wav') return writeWav(channels, doc.sampleRate, bits)
@@ -163,5 +170,5 @@ export async function encodeMix(
     Float32Array,
   ]
   const { encodeMp3 } = await import('../../../audio-core/src/encoders/mp3')
-  return encodeMp3({ left, right, sampleRate: rate }, readFileSync(path))
+  return encodeMp3({ left, right, sampleRate: rate }, readFileSync(path), kbps)
 }

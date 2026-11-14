@@ -306,11 +306,25 @@ describe('music editor', () => {
     handle.dispose()
   })
 
+  it("an unsaved song's tab name has no extension, an opened file keeps its file name", async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    // an opened file: its file name
+    const opened = context(musicFile(sampleBytes))
+    const first = await mountEditor(host, opened)
+    expect(opened.onTitle).toHaveBeenLastCalledWith('song.gladmusic')
+    first.dispose()
+    // a library piece the shell says exists nowhere yet: the name alone
+    const piece = { ...context(musicFile(sampleBytes)), unsaved: true }
+    const second = await mountEditor(host, piece)
+    expect(piece.onTitle).toHaveBeenLastCalledWith('song')
+    second.dispose()
+  })
+
   it('starts a new song, names it from its title and exports WAV', async () => {
     const ctx = context()
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, ctx)
-    expect(ctx.onTitle).toHaveBeenCalledWith(`${en.untitledTitle}.gladmusic`)
+    expect(ctx.onTitle).toHaveBeenCalledWith(en.untitledTitle)
     expect(await handle.undo!()).toBe(false)
     const saved = await handle.save()
     const doc = parseMusicFile(saved.bytes)

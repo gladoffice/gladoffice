@@ -52,7 +52,7 @@ export default {
   action_music: 'Nieuwe partituur',
   description_music:
     'Componeren, arrangeren, automatisch begeleiden, muziek afspelen of klassiekers beluisteren',
-  untitled_music: 'Naamloze partituur',
+  untitled_music: 'Naamloos nummer',
   label_image: 'Afbeelding',
   action_image: 'Nieuwe afbeelding',
   description_image:
@@ -98,7 +98,7 @@ export default {
   loadingFiles: 'Je bestanden worden geladen…',
   noMatches: 'Geen overeenkomende bestanden',
   tryAnotherName: 'Probeer een andere naam.',
-  recentEmpty: 'Bestanden die je opent, verschijnen hier.',
+  recentEmpty: 'Bestanden die je hebt geopend, verschijnen hier.',
   recentUnavailable:
     'Recente bestanden zijn niet beschikbaar. Je kunt nog steeds een bestand maken of openen.',
   clearHistory: 'Geschiedenis wissen',
@@ -171,7 +171,7 @@ export default {
   saveFormat_wav24: 'WAV-audio, 24-bits (.wav)',
   saveFormat_mp3: 'MP3-audio (.mp3)',
   saveFormat_m4a: 'M4A-audio, AAC (.m4a)',
-  saveFormat_flac: 'FLAC-audio, verliesvrij (.flac)',
+  saveFormat_flac: 'FLAC-audio, 16-bits (.flac)',
   saveFormat_flac24: 'FLAC-audio, 24-bits (.flac)',
   saveFormat_ogg: 'Ogg Opus-audio (.ogg)',
   aiDialogTitle: 'AI met je eigen sleutel',
@@ -280,10 +280,10 @@ export default {
   label_movie: 'Video',
   action_movie: 'Nieuwe video',
   description_movie: 'Geanimeerde video’s met tijdlijn en geluid',
-  featurePreview: 'Previewversie',
   untitled_movie: 'Naamloze video',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',
+  seeEditorTemplates: '{n} sjablonen voor {kind} bekijken',
   pieceCount: '{n} stukken',
   searchMusic: 'Muziek zoeken',
   seeAllPieces: 'Alle {n} stukken bekijken',

@@ -8,6 +8,7 @@ import '../../styles/bar.css'
 import '../../../../web/src/topbar.css'
 import '../../../../web/src/dialog.css'
 import '../../../../web/site/chrome.css'
+import '../../../../../packages/ui/src/wordmark.css'
 import '../../../../web/src/site-footer.css'
 import { htmlDir } from '../../../../../packages/i18n/src/index'
 import { hreflangOf, ogLocale } from '../../lib/seo'
@@ -19,6 +20,10 @@ import { pathOf } from '../lib/links'
 import { shareLogo } from '../lib/chrome-files.mjs'
 import { CHROME, CHROME_SCRIPT_SRC, FONT_FACES, OG_IMAGE, TODAY_HEAD, absolute } from '../lib/site'
 import { knowledgeStrings } from '../i18n/strings'
+// the brand wordmark's fonts, hashed under _knowledge/ and preloaded (docs/spec/shell.md,
+// Brand wordmark)
+import wordmarkGlad from '../../../../../packages/ui/src/fonts/wordmark-glad.woff2?url'
+import wordmarkOffice from '../../../../../packages/ui/src/fonts/wordmark-office.woff2?url'
 
 interface Props {
   lang: KnowledgeLang
@@ -108,6 +113,8 @@ const sheet = iconSheet(body)
     <meta name="twitter:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:inline set:html={FONT_FACES} />
+    <link rel="preload" href={wordmarkGlad} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={wordmarkOffice} as="font" type="font/woff2" crossorigin />
     {!notFound && <Fragment set:html={graph} />}
   </head>
   <body class={bodyClass} style={bodyStyle}>

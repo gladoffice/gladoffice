@@ -24,7 +24,7 @@ export default {
   // docs/spec/shell.md install table; AGENTS.md "No third-party requests at runtime";
   // docs/spec/ai.md)
   aboutGladOffice: 'About GladOffice',
-  introLead: '**GladOffice** is a free and open-source office suite that runs in your browser.',
+  introLead: '{brand} is a free and open-source office suite that runs in your browser.',
   introDevice: 'Nothing leaves your device',
   introDeviceText:
     'Frontend-only, just static files: the whole app runs on your device, so no server ever sees your documents. Everything is local and not uploaded.',
@@ -87,8 +87,6 @@ export default {
   // index pages and the hub
   editors: 'Editors',
   viewers: 'Viewers',
-  /** after the name of an app that is released but not finished (Home's Preview label) */
-  preview: 'Preview',
   wayApps: 'Apps',
   wayAppsText: '{count} apps: what each one does and which files it opens',
   wayFormats: 'File formats',

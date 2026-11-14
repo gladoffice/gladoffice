@@ -23,7 +23,7 @@ export default {
   exportPdf: 'PDF स्वरलिपि…',
   exportSvg: 'स्वरलिपि छवि (SVG)…',
   exportPng: 'स्वरलिपि छवि (PNG)…',
-  exportAccompaniment: 'संगत ट्रैक शामिल करें',
+  exportAccompaniment: 'स्वरलिपि निर्यात में संगत शामिल',
   importFailed:
     '“{name}” आयात नहीं किया जा सका: {reason}। कोई दूसरी MusicXML, MIDI या ABC फ़ाइल आज़माएँ।',
   notGladmusic: 'यह GladOffice की संगीत फ़ाइल नहीं है',
@@ -567,4 +567,9 @@ export default {
   zoomLevel: 'ज़ूम स्तर',
   fitWidthHeight: 'चौड़ाई और ऊँचाई में फ़िट करें',
   partTooLarge: 'इसका एक हिस्सा {limit} MB से बड़ा है',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'समस्याएँ',
+  shortcutsHelp: 'कीबोर्ड शॉर्टकट',
+  pasteAsNewBars: 'नए बार के रूप में चिपकाएँ',
+  pasteNothing: 'पहले नोट या बार कॉपी करें, फिर उन्हें चिपकाएँ।',
 } satisfies MusicStrings

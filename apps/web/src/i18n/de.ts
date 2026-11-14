@@ -52,7 +52,7 @@ export default {
   action_music: 'Neue Partitur',
   description_music:
     'Komponieren, arrangieren, automatisch begleiten, Musik abspielen oder Klassiker hören',
-  untitled_music: 'Unbenannte Partitur',
+  untitled_music: 'Unbenannter Song',
   label_image: 'Bild',
   action_image: 'Neues Bild',
   description_image:
@@ -98,7 +98,7 @@ export default {
   loadingFiles: 'Ihre Dateien werden geladen…',
   noMatches: 'Keine passenden Dateien',
   tryAnotherName: 'Versuchen Sie einen anderen Namen.',
-  recentEmpty: 'Dateien, die Sie öffnen, werden hier angezeigt.',
+  recentEmpty: 'Dateien, die Sie geöffnet haben, werden hier angezeigt.',
   recentUnavailable:
     'Zuletzt verwendete Dateien sind nicht verfügbar. Sie können trotzdem Dateien erstellen oder öffnen.',
   clearHistory: 'Verlauf löschen',
@@ -171,7 +171,7 @@ export default {
   saveFormat_wav24: 'WAV-Audio, 24 Bit (.wav)',
   saveFormat_mp3: 'MP3-Audio (.mp3)',
   saveFormat_m4a: 'M4A-Audio, AAC (.m4a)',
-  saveFormat_flac: 'FLAC-Audio, verlustfrei (.flac)',
+  saveFormat_flac: 'FLAC-Audio, 16 Bit (.flac)',
   saveFormat_flac24: 'FLAC-Audio, 24 Bit (.flac)',
   saveFormat_ogg: 'Ogg-Opus-Audio (.ogg)',
   aiDialogTitle: 'KI mit Ihrem eigenen Schlüssel',
@@ -282,10 +282,10 @@ export default {
   label_movie: 'Video',
   action_movie: 'Neues Video',
   description_movie: 'Animierte Videos mit Zeitleiste und Ton',
-  featurePreview: 'Vorschau',
   untitled_movie: 'Unbenanntes Video',
   templates: 'Vorlagen',
   templateCount: '{n} Vorlagen',
+  seeEditorTemplates: '{n} Vorlagen für {kind} anzeigen',
   pieceCount: '{n} Stücke',
   searchMusic: 'Musik suchen',
   seeAllPieces: 'Alle {n} Stücke anzeigen',

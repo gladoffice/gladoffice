@@ -204,7 +204,7 @@ export default {
   termDaxue: 'Salju Besar',
   termDongzhi: 'Titik Balik Musim Dingin',
   templateCardPreview: '{name}, {category}: pratinjau templat ini di GladOffice',
-  openGladOffice: 'Buka GladOffice',
+  openGladOffice: 'Buka {brand}',
   navAbout: 'Tentang',
   navPrivacy: 'Privasi',
   navStyles: 'Gaya',

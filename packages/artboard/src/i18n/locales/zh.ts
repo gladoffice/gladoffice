@@ -376,6 +376,8 @@ export default {
   'Opening…': '打开中…',
   Categories: '类别',
   'Template library': '模板库',
+  'Show {name} categories': '显示{name}类别',
+  'Hide {name} categories': '隐藏{name}类别',
   'Search by name, tag or style': '按名称、标签或风格搜索',
   Clear: '清除',
   'No photos needed': '无需添加照片',
@@ -2572,8 +2574,7 @@ export default {
   'No captions found in {name}': '{name}中没有找到字幕',
   Plate: '底框',
   'Remove all captions': '删除所有字幕',
-  'Replace the captions of this video with those in {name}?':
-    '用{name}中的字幕替换此视频的字幕？',
+  'Replace the captions of this video with those in {name}?': '用{name}中的字幕替换此视频的字幕？',
   'Subtitle file (.srt)': '字幕文件(.srt)',
   'There is no room for a caption at the playhead.': '播放头处没有放置字幕的空间。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
@@ -2603,4 +2604,10 @@ export default {
   'Scene length is now {seconds} s': '场景时长现为{seconds}秒',
   'Video length is now {seconds} s': '视频时长现为{seconds}秒',
   'Rendering… {percent}': '正在渲染… {percent}',
+  'For developers': '面向开发者',
+  'Video size': '视频尺寸',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    '添加文字，或把视频拖到这里。场景会依次播放，可在时间轴上设置场景时长。',
+  'Play full screen': '全屏播放',
+  'Play full screen (Ctrl+Alt+P)': '全屏播放(Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

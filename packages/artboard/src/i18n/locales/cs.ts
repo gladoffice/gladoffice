@@ -381,6 +381,8 @@ export default {
   'Opening…': 'Otevírá se…',
   Categories: 'Kategorie',
   'Template library': 'Knihovna šablon',
+  'Show {name} categories': 'Zobrazit kategorie: {name}',
+  'Hide {name} categories': 'Skrýt kategorie: {name}',
   'Search by name, tag or style': 'Hledat podle názvu, štítku nebo stylu',
   Clear: 'Vymazat',
   'No photos needed': 'Fotografie nejsou potřeba',
@@ -2711,4 +2713,10 @@ export default {
   'Scene length is now {seconds} s': 'Délka scény je nyní {seconds} s',
   'Video length is now {seconds} s': 'Délka videa je nyní {seconds} s',
   'Rendering… {percent}': 'Generování zvuku… {percent}',
+  'For developers': 'Pro vývojáře',
+  'Video size': 'Velikost videa',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Přidejte text nebo sem přetáhněte video. Scény se přehrávají jedna po druhé; jejich délku nastavíte na časové ose.',
+  'Play full screen': 'Přehrát na celou obrazovku',
+  'Play full screen (Ctrl+Alt+P)': 'Přehrát na celou obrazovku (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

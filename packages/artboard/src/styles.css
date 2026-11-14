@@ -363,6 +363,9 @@
 .gladoffice-artboard .bottom-20 {
     bottom: calc(var(--spacing) * 20);
   }
+.gladoffice-artboard .bottom-full {
+    bottom: 100%;
+  }
 .gladoffice-artboard .-left-1 {
     left: calc(var(--spacing) * -1);
   }
@@ -1267,6 +1270,10 @@
     border-style: var(--tw-border-style);
     border-width: 2px;
   }
+.gladoffice-artboard .border-\[1\.5px\] {
+    border-style: var(--tw-border-style);
+    border-width: 1.5px;
+  }
 .gladoffice-artboard .border-s {
     border-inline-start-style: var(--tw-border-style);
     border-inline-start-width: 1px;
@@ -1305,6 +1312,9 @@
   }
 .gladoffice-artboard .border-brand-600 {
     border-color: var(--color-brand-600);
+  }
+.gladoffice-artboard .border-current {
+    border-color: currentcolor;
   }
 .gladoffice-artboard .border-danger {
     border-color: var(--color-danger);
@@ -1626,6 +1636,9 @@
   }
 .gladoffice-artboard .py-12 {
     padding-block: calc(var(--spacing) * 12);
+  }
+.gladoffice-artboard .ps-1 {
+    padding-inline-start: var(--spacing);
   }
 .gladoffice-artboard .ps-2 {
     padding-inline-start: calc(var(--spacing) * 2);
@@ -2597,6 +2610,12 @@
       opacity: 100%;
     }
   }
+.gladoffice-artboard .\[\&\>svg\]\:h-4 > svg {
+    height: calc(var(--spacing) * 4);
+  }
+.gladoffice-artboard .\[\&\>svg\]\:w-4 > svg {
+    width: calc(var(--spacing) * 4);
+  }
 @media (hover:hover) {
     .gladoffice-artboard .\[\@media\(hover\:hover\)\]\:grid {
       display: grid;
@@ -3222,6 +3241,12 @@
 .gladoffice-artboard .artboard-empty-sub {
   font: 400 12.5px/1.5 var(--font-sans);
   color: var(--color-ink-400);
+}
+
+/* a new video's size chooser takes clicks inside the hint (docs/spec/video.md, 1) */
+.gladoffice-artboard .artboard-empty-action {
+  margin-top: 14px;
+  pointer-events: auto;
 }
 
 /* a video's empty scene names no keys on touch (docs/spec/video.md, 3) */

@@ -35,7 +35,7 @@
   function onBlockDown(e: PointerEvent, block: SceneBlock) {
     drag(e, {
       edits: false,
-      move: (dx) => (moving = { index: block.index, dx }),
+      move: (dx) => void (moving = { index: block.index, dx }),
       end: (moved) => {
         const m = moving
         moving = null
@@ -64,7 +64,9 @@
           tolerance: msOf(6),
         })
         // element times fitted from the scene as the drag found it (video/ops.ts)
-        setSceneLength(block.index, Math.min(SCENE_MAX, Math.max(SCENE_MIN, ms)), block.page)
+        const length = Math.min(SCENE_MAX, Math.max(SCENE_MIN, ms))
+        setSceneLength(block.index, length, block.page)
+        return block.start + length
       },
     })
   }

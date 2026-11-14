@@ -52,7 +52,7 @@ export default {
   action_music: 'Nouvelle partition',
   description_music:
     'Composition, arrangement, accompagnement automatique, lecture de musique ou écoute des classiques',
-  untitled_music: 'Partition sans titre',
+  untitled_music: 'Morceau sans titre',
   label_image: 'Image',
   action_image: 'Nouvelle image',
   description_image:
@@ -99,7 +99,7 @@ export default {
   loadingFiles: 'Chargement de vos fichiers…',
   noMatches: 'Aucun fichier correspondant',
   tryAnotherName: 'Essayez un autre nom.',
-  recentEmpty: 'Les fichiers que vous ouvrez apparaîtront ici.',
+  recentEmpty: 'Les fichiers que vous avez ouverts apparaîtront ici.',
   recentUnavailable:
     'Les fichiers récents ne sont pas disponibles. Vous pouvez toujours créer ou ouvrir un fichier.',
   clearHistory: 'Effacer l’historique',
@@ -173,7 +173,7 @@ export default {
   saveFormat_wav24: 'Audio WAV, 24 bits (.wav)',
   saveFormat_mp3: 'Audio MP3 (.mp3)',
   saveFormat_m4a: 'Audio M4A, AAC (.m4a)',
-  saveFormat_flac: 'Audio FLAC, sans perte (.flac)',
+  saveFormat_flac: 'Audio FLAC, 16 bits (.flac)',
   saveFormat_flac24: 'Audio FLAC, 24 bits (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
   aiDialogTitle: 'IA avec votre propre clé',
@@ -284,10 +284,10 @@ export default {
   label_movie: 'Vidéo',
   action_movie: 'Nouvelle vidéo',
   description_movie: 'Vidéos animées avec chronologie et son',
-  featurePreview: 'Préversion',
   untitled_movie: 'Vidéo sans titre',
   templates: 'Modèles',
   templateCount: '{n} modèles',
+  seeEditorTemplates: 'Voir {n} modèles : {kind}',
   pieceCount: '{n} morceaux',
   searchMusic: 'Rechercher de la musique',
   seeAllPieces: 'Voir tous les {n} morceaux',

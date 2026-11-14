@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'פתיחת GladOffice',
+  openApp: 'פתיחת {brand}',
   navAbout: 'אודות',
   navPrivacy: 'פרטיות',
   navLicenses: 'רישיונות',
@@ -16,10 +16,10 @@ export default {
   notFoundText: 'אין דבר בכתובת הזו. ייתכן שהקישור אינו עדכני או שהוקלד באופן שגוי.',
 
   // About
-  aboutTitle: 'אודות GladOffice',
+  aboutTitle: 'אודות {brand}',
   aboutDescription:
     'GladOffice היא חבילה משרדית חינמית שפועלת בדפדפן שלך, ללא חשבון. הקבצים שלך נשארים במכשיר שלך.',
-  aboutIntro: 'GladOffice היא חבילה משרדית חינמית שפועלת בדפדפן שלך.',
+  aboutIntro: '{brand} היא חבילה משרדית חינמית שפועלת בדפדפן שלך.',
   aboutApps:
     'היא כוללת מסמכים, גיליונות אלקטרוניים, מצגות, PDF, עיצוב, הדמיות של אתרים ואפליקציות, וקוד וטקסט.',
   aboutNoAccount: 'אין צורך בחשבון.',

@@ -383,6 +383,8 @@ export default {
   'Opening…': 'Abriendo…',
   Categories: 'Categorías',
   'Template library': 'Biblioteca de plantillas',
+  'Show {name} categories': 'Mostrar categorías de {name}',
+  'Hide {name} categories': 'Ocultar categorías de {name}',
   'Search by name, tag or style': 'Buscar por nombre, etiqueta o estilo',
   Clear: 'Borrar',
   'No photos needed': 'No requiere fotos',
@@ -2749,4 +2751,10 @@ export default {
   'Scene length is now {seconds} s': 'La duración de la escena es ahora de {seconds} s',
   'Video length is now {seconds} s': 'La duración del vídeo es ahora de {seconds} s',
   'Rendering… {percent}': 'Generando audio… {percent}',
+  'For developers': 'Para desarrolladores',
+  'Video size': 'Tamaño del vídeo',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Añade texto o suelta un vídeo. Las escenas se reproducen una tras otra; ajusta su duración en la línea de tiempo.',
+  'Play full screen': 'Reproducir en pantalla completa',
+  'Play full screen (Ctrl+Alt+P)': 'Reproducir en pantalla completa (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

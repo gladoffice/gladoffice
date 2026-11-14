@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'GladOfficeを開く',
+  openApp: '{brand}を開く',
   navAbout: '概要',
   navPrivacy: 'プライバシー',
   navLicenses: 'ライセンス',
@@ -17,10 +17,10 @@ export default {
     'このアドレスには何もありません。リンクが古いか、入力に誤りがある可能性があります。',
 
   // About
-  aboutTitle: 'GladOfficeについて',
+  aboutTitle: '{brand}について',
   aboutDescription:
     'GladOfficeは、アカウントなしでブラウザー上で使える無料のオフィススイートです。ファイルはお使いのデバイス内にとどまります。',
-  aboutIntro: 'GladOfficeは、ブラウザー上で使える無料のオフィススイートです。',
+  aboutIntro: '{brand}は、ブラウザー上で使える無料のオフィススイートです。',
   aboutApps:
     '文書、表計算、プレゼンテーション、PDF、デザイン、Webサイトやアプリのモックアップ、コードとテキストを扱えます。',
   aboutNoAccount: 'アカウントは不要です。',

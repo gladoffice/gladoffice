@@ -24,7 +24,7 @@ export const en = {
   exportPdf: 'PDF score…',
   exportSvg: 'Score image (SVG)…',
   exportPng: 'Score image (PNG)…',
-  exportAccompaniment: 'Include accompaniment tracks',
+  exportAccompaniment: 'Score exports include accompaniment',
   importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML, MIDI or ABC file.',
   notGladmusic: 'it is not a GladOffice music file.',
   nothingToPlay: 'There are no notes to play yet.',
@@ -573,6 +573,11 @@ export const en = {
   zoomIn: 'Zoom in',
   zoomLevel: 'Zoom level',
   fitWidthHeight: 'Fit width & height',
+  // owner decisions #26, 2026-11-14 (docs/spec/music.md, Check; Clipboard; Keyboard)
+  issuesList: 'Issues',
+  shortcutsHelp: 'Keyboard shortcuts',
+  pasteAsNewBars: 'Paste as new bars',
+  pasteNothing: 'Copy notes or bars first, then paste them.',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */

@@ -105,6 +105,46 @@ describe('making clips', () => {
     })
   })
 
+  it('a music clip ends with the video, with a short fade out', () => {
+    const piece = (o: { seconds: number; loop: boolean; at: number; fadeOut?: number }) =>
+      clipFromPiece(video(), {
+        src: 'data:audio/mpeg;base64,AAAA',
+        name: 'Song',
+        volume: 1,
+        end: 5000,
+        ...o,
+      })
+    // a 273.6 s song looped on a 5 s video, added at 1 s: 1 s to 5 s, fading out
+    const long = piece({ seconds: 273.6, loop: true, at: 1000 })
+    expect(long.ok && long.clip).toMatchObject({ start: 1000, duration: 4000, fadeOut: 1000 })
+    // not looped, the same: cut at the end
+    const once = piece({ seconds: 273.6, loop: false, at: 1000 })
+    expect(once.ok && once.clip).toMatchObject({ duration: 4000, fadeOut: 1000 })
+    // a short piece not looped plays once, without a fade of its own
+    const short = piece({ seconds: 2, loop: false, at: 1000 })
+    expect(short.ok && short.clip.duration).toBe(2000)
+    expect(short.ok && short.clip.fadeOut).toBeUndefined()
+    // looped, it fills the video, cut at the end with the fade
+    const filled = piece({ seconds: 2, loop: true, at: 1000 })
+    expect(filled.ok && filled.clip).toMatchObject({ duration: 4000, fadeOut: 1000 })
+    // a clip of a second fades over its half
+    const tiny = piece({ seconds: 30, loop: false, at: 4000 })
+    expect(tiny.ok && tiny.clip).toMatchObject({ duration: 1000, fadeOut: 500 })
+    // the playhead at the end: no room, the piece whole
+    const after = piece({ seconds: 30, loop: true, at: 5000 })
+    expect(after.ok && after.clip.duration).toBe(30_000)
+    // an audio file on the Music lane is cut the same way
+    const file = clipFromAudio(video(), {
+      lane: 'music',
+      name: 'Song',
+      src: WAV,
+      seconds: 60,
+      at: 0,
+      end: 5000,
+    })
+    expect(file.ok && file.clip).toMatchObject({ duration: 5000, fadeOut: 1000 })
+  })
+
   it('a library piece keeps its id, volume and loop; a looped piece fills the video', () => {
     const once = clipFromPiece(video(), {
       src: 'data:audio/mpeg;base64,AAAA',

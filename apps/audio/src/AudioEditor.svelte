@@ -103,6 +103,19 @@
     c.scroll = Math.max(0, around - x * c.zoom)
   }
 
+  /** Zoom to fit: the whole sound in the width, from its start */
+  function zoomFit() {
+    c.zoom = fitZoom(length, c.rate, width)
+    c.scroll = 0
+  }
+
+  /** a click on the ruler places the cursor there (playing goes on from it) */
+  function seek(event: PointerEvent) {
+    if (event.button !== 0) return
+    const end = c.doc.tracks.length ? c.doc.trackEnd(c.selection.track) : 0
+    c.cursorTo(Math.max(0, Math.min(end, Math.round(c.scroll + event.offsetX * c.zoom))))
+  }
+
   function wheel(event: WheelEvent) {
     event.preventDefault()
     if (event.ctrlKey || event.metaKey) {
@@ -115,8 +128,8 @@
 
   function keydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement
-    // nothing acts behind an effect's dialog
-    if (dialog) return
+    // nothing acts behind an effect's dialog, unless it leaves the waveform free
+    if (dialog && !dialog.modeless) return
     if (target.closest('input, select, textarea, [role="dialog"], [role="menu"]')) return
     // Space on a focused button presses it (the browser's own click)
     if (event.key === ' ' && target.closest('button')) return
@@ -335,6 +348,7 @@
     <span class="au-sep"></span>
     <button type="button" class="au-button" onclick={() => zoomBy(2)}>{t('zoomOut')}</button>
     <button type="button" class="au-button" onclick={() => zoomBy(0.5)}>{t('zoomIn')}</button>
+    <button type="button" class="au-button" onclick={zoomFit}>{t('zoomFit')}</button>
     <!-- the live region is there before its first message (shell.md, Long actions) -->
     <span class="au-live" role="status"
       >{#if c.task}<span class="au-status">{c.taskText}</span>{:else if c.busy}<span
@@ -359,13 +373,13 @@
       <div class="au-corner"></div>
       <div class="au-ruler" bind:clientWidth={width}>
         <!-- a canvas has no role of its own (HTML-AAM): its picture is named as an image -->
-        <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-        <canvas bind:this={ruler} role="img" aria-label={t('ruler')}></canvas>
+        <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role, a11y_no_noninteractive_element_interactions -->
+        <canvas bind:this={ruler} role="img" aria-label={t('ruler')} onpointerdown={seek}></canvas>
       </div>
     </div>
     <div class="au-tracks" role="group" aria-label={t('tracks')}>
       {#each tracks as track (track.id)}
-        <Track controller={c} {track} {width} />
+        <Track controller={c} {track} {width} fill={tracks.length === 1} />
       {/each}
     </div>
     <div class="au-ruler-row">
@@ -408,10 +422,24 @@
     <output class="au-time" aria-label={t('time')}
       >{clock(c.recording ? c.elapsed : c.playhead / c.rate)}</output
     >
+    <!-- the length and the selection's range (docs/spec/audio.md, Where am I) -->
+    <span class="au-span">{t('totalLength', { time: clock(length / c.rate) })}</span>
+    {#if c.hasRange}
+      <span class="au-span"
+        >{t('selectionRange', {
+          from: clock(c.selection.start / c.rate),
+          to: clock(c.selection.end / c.rate),
+          length: clock((c.selection.end - c.selection.start) / c.rate),
+        })}</span
+      >
+    {/if}
   </div>
-  {#if dialog}
-    <EffectDialog controller={c} effect={dialog} onClose={() => void backToEffects()} />
-  {/if}
+  <!-- a modeless dialog leaves Effects free: another effect opens its own dialog -->
+  {#key dialog}
+    {#if dialog}
+      <EffectDialog controller={c} effect={dialog} onClose={() => void backToEffects()} />
+    {/if}
+  {/key}
 </div>
 
 <style>
@@ -518,10 +546,13 @@
     display: block;
     width: 100%;
     height: 24px;
+    cursor: pointer;
   }
   .au-tracks {
     flex: 1;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
   }
   .au-hscroll {
     flex: 1;
@@ -534,6 +565,7 @@
   }
   .au-transport {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
     padding: 6px 8px;
@@ -544,6 +576,12 @@
     margin-inline-start: 8px;
     font-variant-numeric: tabular-nums;
     font-size: var(--text-sm);
+  }
+  .au-span {
+    margin-inline-start: 8px;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
   }
   .au-editor :global(.au-button) {
     min-height: 28px;

@@ -727,7 +727,7 @@ describe('music editor interaction fixes', () => {
       number().dispatchEvent(opened)
       flushSync()
       expect(opened.defaultPrevented).toBe(true)
-      expect(items()).toHaveLength(5)
+      expect(items()).toHaveLength(6)
       await vi.waitFor(() => expect(document.activeElement).toBe(items()[0]))
       press('ArrowDown')
       expect(document.activeElement).toBe(items()[1])
@@ -759,7 +759,7 @@ describe('music editor interaction fixes', () => {
       expect(items()).toHaveLength(0)
       vi.advanceTimersByTime(1)
       flushSync()
-      expect(items()).toHaveLength(5)
+      expect(items()).toHaveLength(6)
     } finally {
       vi.useRealTimers()
     }
@@ -803,7 +803,7 @@ describe('music editor interaction fixes', () => {
     expect(filled.play).toHaveBeenCalledOnce()
   })
 
-  it('the issue count is a tab stop that describes every issue, with note names', async () => {
+  it('the issue count is a button that describes every issue, with note names', async () => {
     const doc = score()
     doc.sections[0]!.bars[0]!.notes.melody = [
       { pitch: 124, dur: { base: 4 } },
@@ -811,10 +811,172 @@ describe('music editor interaction fixes', () => {
     ]
     const { host } = await open(doc)
     const count = host.querySelector<HTMLElement>('.music-issues')!
+    expect(count.tagName).toBe('BUTTON')
     expect(count.tabIndex).toBe(0)
     const described = document.getElementById(count.getAttribute('aria-describedby')!)!
     expect(described.textContent).toContain('Pitch E9 is outside Electric piano’s range A0–C8.')
     expect(described.textContent).toBe(count.title)
+  })
+
+  it('the problems list opens from the count and a row selects its note or bar', async () => {
+    const doc = score()
+    // a note out of range in bar 2 of the second track, and a bar too long in bar 3
+    doc.sections[0]!.bars[1]!.notes.low = [{ pitch: 124, dur: { base: 1 } }]
+    doc.sections[0]!.bars[2]!.notes.melody!.push({ pitch: 60, dur: { base: 4 } })
+    const { host, controller } = await open(doc)
+    const count = host.querySelector<HTMLButtonElement>('.music-issues')!
+    expect(count.getAttribute('aria-expanded')).toBe('false')
+    count.click()
+    flushSync()
+    expect(count.getAttribute('aria-expanded')).toBe('true')
+    const rows = () => [...host.querySelectorAll<HTMLButtonElement>('.music-issue-list button')]
+    expect(rows()).toHaveLength(controller.issues.length)
+    expect(rows().map((row) => row.textContent?.trim())).toEqual(
+      expect.arrayContaining([expect.stringContaining('Pitch E9 is outside')]),
+    )
+    // the note's row selects that note on its track and closes the list
+    rows()
+      .find((row) => row.textContent?.includes('Pitch E9'))!
+      .click()
+    flushSync()
+    expect(controller.track).toBe('low')
+    expect(controller.selection?.focus).toMatchObject({ bar: 2, note: 1 })
+    expect(host.querySelector('.music-issue-list')).toBeNull()
+    // the bar's row selects the bar
+    count.click()
+    flushSync()
+    rows()
+      .find((row) => row.textContent?.includes('sixteenths'))!
+      .click()
+    flushSync()
+    expect(controller.selection).toBeNull()
+    expect(host.querySelector('.music-bar-number.selected')?.textContent?.trim()).toBe('3')
+  })
+
+  it("the toolbar's ? button lists the keyboard shortcuts", async () => {
+    const { host, button } = await open()
+    const help = button(en.shortcutsHelp)
+    expect(help.textContent?.trim()).toBe('?')
+    help.click()
+    flushSync()
+    const rows = [...host.querySelectorAll('.music-shortcuts li')].map((li) => li.textContent)
+    expect(rows[0]).toBe('A–G: write a note')
+    expect(rows.at(-1)).toBe('Space: play or stop')
+    expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length)
+  })
+
+  it('a double click on the title renames the song in place', async () => {
+    const { host, controller } = await open()
+    const before = controller.doc.meta.title
+    const title = () => host.querySelector<HTMLElement>('.music-title')!
+    title().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    flushSync()
+    const field = host.querySelector<HTMLInputElement>('input.music-title-field')!
+    expect(field.value).toBe(before)
+    // Escape keeps the old title
+    field.value = 'Gone'
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    expect(controller.doc.meta.title).toBe(before)
+    expect(host.querySelector('input.music-title-field')).toBeNull()
+    // a blank title keeps it too
+    title().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    flushSync()
+    let next = host.querySelector<HTMLInputElement>('input.music-title-field')!
+    next.value = '   '
+    next.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    flushSync()
+    expect(controller.doc.meta.title).toBe(before)
+    // Enter sets it, as one undo step
+    title().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+    flushSync()
+    next = host.querySelector<HTMLInputElement>('input.music-title-field')!
+    next.value = 'Evening Song'
+    next.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    flushSync()
+    expect(controller.doc.meta.title).toBe('Evening Song')
+    expect(title().textContent).toBe('Evening Song')
+    controller.undo()
+    expect(controller.doc.meta.title).toBe(before)
+  })
+
+  it('paste as new bars inserts the clip after the selected bar instead of overwriting', async () => {
+    const { controller, host, surface, pick, key } = await open()
+    const section = controller.doc.sections[0]!.id
+    const bars = () => controller.doc.sections[0]!.bars
+    const store = new Map<string, string>()
+    const data = {
+      setData: (type: string, value: string) => void store.set(type, value),
+      getData: (type: string) => store.get(type) ?? '',
+    }
+    const fire = (type: 'copy' | 'paste') => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: data })
+      surface.dispatchEvent(event)
+      flushSync()
+    }
+    // bars 1-2 copied, pasted as new bars after bar 3 (the last): the song grows to 5
+    pick(0)
+    host
+      .querySelectorAll<HTMLButtonElement>('.music-bar-number')[1]!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
+    flushSync()
+    fire('copy')
+    pick(2)
+    key('V', { ctrlKey: true, shiftKey: true })
+    fire('paste')
+    expect(bars()).toHaveLength(5)
+    expect(bars()[2]!.notes.melody![0]!.pitch).toBe(67)
+    expect(bars()[3]!.notes.melody![0]!.pitch).toBe(60)
+    expect(bars()[4]!.notes.melody![0]!.pitch).toBe(64)
+    // the new bars are selected, and it was one undo step
+    await vi.waitFor(() =>
+      expect(
+        [...host.querySelectorAll('.music-bar-number.selected')].map((b) => b.textContent?.trim()),
+      ).toEqual(['4', '5']),
+    )
+    controller.undo()
+    expect(bars()).toHaveLength(3)
+    // a notes clip of six quarters after bar 1: two new bars, the second half rests
+    controller.select({ section, bar: 1, note: 1 })
+    controller.select({ section, bar: 2, note: 2 }, true)
+    flushSync()
+    fire('copy')
+    controller.select({ section, bar: 1, note: 1 })
+    flushSync()
+    key('V', { ctrlKey: true, shiftKey: true })
+    fire('paste')
+    expect(bars()).toHaveLength(5)
+    expect(bars()[0]!.notes.melody![0]!.pitch).toBe(60)
+    expect(bars()[1]!.notes.melody!.map((e) => e.pitch)).toEqual([60, 61, 62, 63])
+    expect(
+      bars()[2]!
+        .notes.melody!.slice(0, 2)
+        .map((e) => e.pitch),
+    ).toEqual([64, 65])
+    expect(
+      bars()[2]!
+        .notes.melody!.slice(2)
+        .every((e) => e.pitch === null),
+    ).toBe(true)
+    expect(bars()[3]!.notes.melody![0]!.pitch).toBe(64)
+    // a plain paste still writes over what is there
+    controller.undo()
+    controller.select({ section, bar: 3, note: 1 })
+    flushSync()
+    fire('paste')
+    expect(bars()).toHaveLength(3)
+    // the bar menu's item uses the last copy (no readable system clipboard here)
+    host
+      .querySelectorAll<HTMLElement>('.music-bar-number')[0]!
+      .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    flushSync()
+    const item = [...host.querySelectorAll<HTMLButtonElement>('.music-menu [role="menuitem"]')].find(
+      (button) => button.textContent === en.pasteAsNewBars,
+    )!
+    item.click()
+    await vi.waitFor(() => expect(bars()).toHaveLength(5))
+    expect(bars()[1]!.notes.melody!.map((e) => e.pitch)).toEqual([60, 61, 62, 63])
   })
 
   it('existing warnings, chord errors and accompaniment hints follow live language changes', async () => {
@@ -1491,11 +1653,18 @@ describe('music pinch', () => {
     fire('pointerleave', 9, 0, 0, 'mouse')
     expect(head).toBeGreaterThan(0)
 
-    // a quick tap at a rest writes a note with one finger, not as a pinch's second finger
+    // a first tap selects the rest, a second tap on it writes a note with one finger
+    // (Click to write), not as a pinch's second finger
+    unchanged(() => {
+      fire('pointerdown', 1, rest.x, rest.y)
+      fire('pointerup', 1, rest.x, rest.y)
+    })
     changes(() => {
       fire('pointerdown', 1, rest.x, rest.y)
       fire('pointerup', 1, rest.x, rest.y)
     })
+    controller.select({ section: 'a', bar: 2, note: 1 })
+    flushSync()
     unchanged(() => {
       fire('pointerdown', 1, far.x, far.y)
       fire('pointerdown', 2, rest.x, rest.y)

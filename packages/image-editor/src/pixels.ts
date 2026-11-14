@@ -2,6 +2,7 @@
 // RGBA buffers and compositing (docs/spec/image-editor.md, Document). Plain data, so
 // every tool is tested without a browser.
 import type { Pixels } from '@gladoffice/cutout/colour'
+import type { TextSource } from './text/commit'
 
 export type { Pixels }
 
@@ -59,6 +60,8 @@ export interface Layer {
   folded?: boolean
   /** an adjustment layer's adjustment (`src/adjust/registry.ts`) and its values */
   adjustment?: { id: string; values: Record<string, unknown> }
+  /** a text layer's source, kept while the picture is open (Text stays editable) */
+  text?: TextSource
 }
 
 /** whether the layers use the layer model (a blend mode, a mask, a group or an adjustment layer) */

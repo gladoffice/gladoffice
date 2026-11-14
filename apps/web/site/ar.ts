@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'افتح GladOffice',
+  openApp: 'افتح {brand}',
   navAbout: 'حول',
   navPrivacy: 'الخصوصية',
   navLicenses: 'التراخيص',
@@ -16,9 +16,9 @@ export default {
   notFoundText: 'لا يوجد شيء في هذا العنوان. قد يكون الرابط قديما أو مكتوبا بشكل غير صحيح.',
 
   // About
-  aboutTitle: 'حول GladOffice',
+  aboutTitle: 'حول {brand}',
   aboutDescription: 'GladOffice حزمة مكتبية مجانية تعمل في متصفحك دون حساب. تبقى ملفاتك على جهازك.',
-  aboutIntro: 'GladOffice حزمة مكتبية مجانية تعمل في متصفحك.',
+  aboutIntro: '{brand} حزمة مكتبية مجانية تعمل في متصفحك.',
   aboutApps:
     'تضم مستندات وجداول بيانات وعروضا تقديمية وملفات PDF وتصميما ونماذج أولية لمواقع الويب والتطبيقات والكود والنص.',
   aboutNoAccount: 'لا تحتاج إلى حساب.',
