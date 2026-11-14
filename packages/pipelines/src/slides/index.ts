@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Renderer code imports './layout-audit' by its own subpath: this entry pulls in pptx-engine (Node only).
 export * from './page-spec'
 export * from './deck-spec'
