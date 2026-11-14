@@ -1489,6 +1489,77 @@ dependencies the bundle leaves external`). Build-time tools stay out of the bund
   57.9 MB unpacked with it). `packages/cli/tests/dist.test.ts`: `the bundle carries no
 TypeScript compiler and no OpenCC`.
 
+### Publishable packages
+
+Owner decision, 2026-11-14: the DOM-free packages that the CLI and outside users would
+consume can be published to npm on their own, as ES modules with `.d.ts` files. They are
+ESM-only: every `exports` entry has a `types` and an `import` file, and no `require` or
+`default` condition (CommonJS callers use `import()`). Inside
+the monorepo nothing changes: every package keeps exporting its `src/*.ts` files, and Vite,
+Vitest, tsc and the CLI build resolve those as before.
+
+- **Mechanism: a publish-time tool.** `bun run pack:packages [name …]`
+  (`tools/pack-packages.mjs`, run from any folder; esbuild and TypeScript are root
+  `devDependencies`) writes each listed package to `dist-packages/<folder>/`
+  (gitignored; `--out <dir>` for another folder). For each package it
+  - bundles every module its `exports` name (a `./*` export: every matching file under
+    `src/`, subfolders included, as Node's `*` matches `/` too) with
+    esbuild into `dist/` (ES2022, `platform: neutral`, code split into shared chunks); npm
+    and `@gladoffice/*` imports stay external; Vite's `?raw` text imports become strings;
+    the package's own tsconfig `paths` (which point into other packages' `src/`) are
+    ignored;
+  - writes the declarations with tsc (`emitDeclarationOnly`) from a generated tsconfig that
+    extends the package's own and maps each workspace dependency to its packed `.d.ts`
+    files, copies hand-written `.d.ts` files from `src/`, and gives the relative imports in
+    the `.d.ts` files their `.js` extension, so consumers type-check with `moduleResolution`
+    `bundler` as well as `node16`/`nodenext` (packages whose types name `Buffer` or `NodeJS`
+    expect the consumer to have `@types/node`);
+  - writes a `package.json`: name, version, description and license as in the workspace,
+    `exports` with a `types` and an `import` file for every entry (conditions such as
+    `browser` kept), `dependencies` with each `@gladoffice/*` range replaced by that
+    package's own version, and no `private`, `scripts` or `devDependencies`;
+  - copies the package's README, the licence texts its `license` names (`LICENSE-APACHE`,
+    `LICENSE-APACHE`) and, for Apache-2.0, the root NOTICE.
+
+  With no names it packs every publishable package; a listed package brings its workspace
+  dependencies along, packed first. The alternative, a `source` condition in every
+  package's `exports` with `dist` as the default, would touch every package (the engines
+  included) and every resolver config, for no gain while only a handful of packages are
+  published.
+
+- **Which packages.** The list is `PUBLISHABLE` in `tools/pack-packages.mjs`: `zip-gate`,
+  `agent-core`, `bridge-protocol`, `ooxml-repair`, `platform`, `pptx-engine`,
+  `pptx-render`, `docx-engine`, `pptx-ops`, `pipelines`, `xlsx-gateway` and `music-core`.
+  `platform` is in it only as a dependency of `xlsx-gateway` and `music-core`. `music-core`
+  needs its synthesizer data (`packages/music-core/models`) only to render sound; the data
+  is not in the package, and the caller passes it with `setDataSource`. A package
+  joins the list when it and every workspace package it depends on pack cleanly. The tool
+  refuses a package that is not in the list or depends on one that is not, that imports
+  another package's files by relative path, that imports a package its `dependencies` or
+  `peerDependencies` do not declare (Node built-ins aside), or whose output still holds a
+  bundler-only feature (`import.meta.glob`, `import.meta.env`, an asset `new URL(…, import.meta.url)`).
+  Not publishable yet, and why:
+  - `pdf2docx` imports `docx-engine`, `pptx-engine` and `font-metrics` by relative path
+    into their `src/` (an upstream engine; fixing it means editing it);
+  - `markdown-docx` and `docs-core` need a DOM (Tiptap, Mermaid, DOMPurify; `docs-core`
+    also imports `@gladoffice/ui`);
+  - `xlsx-wasm`, `stylepick`, `fonts`, `ebook`, the viewers and the editors load assets,
+    use Svelte or `import.meta.glob`, or depend on the design editor.
+
+- **Versions.** Nothing is published yet; the owner publishes, by hand, after setting the
+  versions in the workspace `package.json` files (they stay `0.1.0` until then;
+  Releases and version numbers). An agent never runs `npm publish` or `npm login`.
+  Publish from the packed folder: `npm publish dist-packages/<folder> --access public`,
+  dependencies first, with a prerelease dist-tag while the product is Alpha or Beta.
+
+`tools/tests/pack-packages.test.mjs` (in `test:web:unit`): `packs a package into dist with
+exports that point at existing .js and .d.ts files`, `the packed ES modules import in Node
+without TypeScript`, `the packed package names no src/ path and holds no TypeScript sources`,
+`a workspace dependency is pinned to the version of that package and the private flag is
+dropped`, `a package that is not publishable, or depends on one, is refused`, `a bare import
+the package does not declare is refused; Node built-ins are not`, `dependencies are packed
+before the packages that use them`.
+
 ### Feature switches
 
 Owner decisions, 2026-11-13 (`TODO.md`, Alpha scope) and 2026-11-14: there is no `beta`
