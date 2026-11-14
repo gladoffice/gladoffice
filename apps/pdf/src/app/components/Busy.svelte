@@ -22,7 +22,7 @@
 
 {#snippet progress()}
   <div role="status" aria-busy="true" class="status">
-    <span class="spinner"></span>
+    <span class="busy-spinner"></span>
     <span>
       {ui.current.busy === 'textFonts' ? t('status.loadingTextFont') : t('status.working')}
       {#if ui.current.busyDetail}
@@ -79,7 +79,7 @@
       0 8px 10px -6px var(--pdf-black-10);
   }
 
-  .spinner {
+  .busy-spinner {
     height: 1rem;
     width: 1rem;
     animation: spin 1s linear infinite;

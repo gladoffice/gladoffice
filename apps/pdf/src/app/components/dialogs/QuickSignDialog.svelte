@@ -381,7 +381,7 @@
                 title={t('quickSign.use')}
                 disabled={busy}
               >
-                <img src={s.dataUrl} alt="" class="image" />
+                <img src={s.dataUrl} alt="" class="sign-image" />
               </button>
               <button
                 type="button"
@@ -565,7 +565,7 @@
     }
   }
 
-  .image {
+  .sign-image {
     height: 100%;
   }
 

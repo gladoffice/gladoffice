@@ -28,11 +28,11 @@
   >
     <label class="field">
       <span class="field-label">{t('Number of columns')}</span>
-      <input class="count" type="number" min="1" max="75" data-table-cols bind:value={cols} />
+      <input class="size-count" type="number" min="1" max="75" data-table-cols bind:value={cols} />
     </label>
     <label class="field">
       <span class="field-label">{t('Number of rows')}</span>
-      <input class="count" type="number" min="1" max="75" data-table-rows bind:value={rows} />
+      <input class="size-count" type="number" min="1" max="75" data-table-rows bind:value={rows} />
     </label>
     <div class="actions">
       <button type="button" class="cancel" onclick={onClose}>{t('Cancel')}</button>
@@ -61,7 +61,7 @@
     color: var(--color-ink-700);
   }
 
-  .count {
+  .size-count {
     width: 5rem;
     border-radius: 0.25rem;
     border-style: solid;

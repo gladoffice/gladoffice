@@ -323,7 +323,7 @@
             {#if entry.type === 'blank'}
               {@const blank = entry as BlankEntry}
               <div class="blank-name">{t('addFiles.kinds.blank')}</div>
-              <label class="count">
+              <label class="file-count">
                 <span class="sr-only">{t('addFiles.blankCount')}</span>
                 <NumberInput
                   min={1}
@@ -700,7 +700,7 @@
     color: var(--text);
   }
 
-  .count {
+  .file-count {
     display: flex;
     align-items: center;
     gap: 0.25rem;

@@ -160,7 +160,7 @@
           title={words(name)}
           aria-label={words(name)}
           onclick={() => insertIcon(name)}
-          class="icon"
+          class="icon-cell"
         >
           {#if choice.library === 'lucide' && lucide?.[name]}
             <Icon icon={lucide[name]} size={20} strokeWidth={1.75} />
@@ -253,7 +253,7 @@
     padding-top: 0.5rem;
   }
 
-  .icon {
+  .icon-cell {
     display: flex;
     aspect-ratio: 1 / 1;
     align-items: center;
@@ -267,7 +267,7 @@
   }
 
   @media (hover: hover) {
-    .icon:hover {
+    .icon-cell:hover {
       color: var(--color-brand-600);
       background-color: var(--color-brand-50);
     }
