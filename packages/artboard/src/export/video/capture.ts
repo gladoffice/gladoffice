@@ -26,12 +26,12 @@ export const PAGE_PIXELS = 64 * 1024 * 1024
 export const SHARP = 1.15
 
 /** a layer's picture: the part of the page it covers (page px) and output px per page px */
-export interface LayerCapture {
+interface LayerCapture {
   rect: Rect
   scale: number
 }
 
-export interface CapturePlan {
+interface CapturePlan {
   layers: LayerCapture[]
   /** per layer, the frames it is captured as the player shows them (LayerMeta.sampled) */
   deep: NonNullable<LayerMeta['sampled']>[]
