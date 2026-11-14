@@ -76,7 +76,7 @@ export function refusal(doc: Pick<ArtboardDocument, 'audio'>, at: number): ClipR
 }
 
 /** ms a music clip cut at the video's end fades out over (at most half the clip) */
-export const MUSIC_END_FADE = 1000
+const MUSIC_END_FADE = 1000
 
 /**
  * A music clip's length and fade out when it ends with the video (docs/spec/video.md, 3,

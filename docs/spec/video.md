@@ -245,7 +245,7 @@ a video says the scene's new length`, `auto-animate that keeps the length says n
   palette's Present and Ctrl+Alt+P play the video full screen instead of opening the
   slide show (which has no audio lanes, and whose page count, pen and laser pointer do not
   fit a video). They read "Play full screen" (title "Play full screen (Ctrl+Alt+P)"), a name
-  apart from the "Preview" label Video carries in Alpha and from the timeline's Play. It
+  apart from the "Preview" label Video carried before Alpha and from the timeline's Play. It
   plays the timeline's preview stage (the frames, captions and sound the export makes)
   over the whole window, in the browser's full screen where it is allowed, from the
   playhead (from the start when the playhead is at the end); Space pauses and plays on,
