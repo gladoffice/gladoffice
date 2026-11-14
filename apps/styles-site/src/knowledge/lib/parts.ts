@@ -81,21 +81,14 @@ export const conversionName = (key: string, lang: KnowledgeLang) => {
   return fill(knowledgeStrings(lang).conversionLine, { from: upper(from), to: upper(to) })
 }
 
-/**
- * An app's name with the Preview label Home shows after it, for an app that is released but
- * not finished (docs/spec/architecture.md, Feature switches › Preview label), as HTML.
- */
-export const appNameHtml = (slug: AppSlug, lang: KnowledgeLang) =>
-  escapeHtml(APPS.nameOf(slug)) +
-  (APPS.isPreview(slug)
-    ? ` <span class="preview-tag">${escapeHtml(knowledgeStrings(lang).preview)}</span>`
-    : '')
+/** An app's name as HTML. */
+export const appNameHtml = (slug: AppSlug) => escapeHtml(APPS.nameOf(slug))
 
 /** an app's name with its page link when it has one */
 export function appLink(slug: AppSlug, lang: KnowledgeLang, from: string): string {
   // a generated link: plain text while the app has no page
   const href = CONTENT.byId.has(`apps/${slug}`) ? appHref(slug, lang, from) : undefined
-  const name = appNameHtml(slug, lang)
+  const name = appNameHtml(slug)
   return href ? `<a href="${href}">${name}</a>` : name
 }
 
@@ -159,7 +152,7 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
   else if (kind === 'apps') {
     icon = appTileUse({ kind: key, size: 44 })
     title = APPS.nameOf(key as AppSlug)
-    titleHtml = appNameHtml(key as AppSlug, lang)
+    titleHtml = appNameHtml(key as AppSlug)
   } else if (kind === 'formats') {
     icon = formatIconUse({ ext: key, size: 44 })
     title = upper(key)

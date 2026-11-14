@@ -75,7 +75,7 @@ visual reference; this spec is what the built site must do.
   Website & App, Video, Code & Text, Music & Scores, Image, SVG, Audio; E-book, Archive, Font,
   Email, Calendar & contacts, Notebook, Video, 3D model, DjVu & XPS, CAD drawing). Two apps are
   called Video: a page tells them apart by what they do (the one that makes videos, the one
-  that plays files) and the editor's Preview label. Internal names and the former product name
+  that plays files). Internal names and the former product name
   never appear. The body text says "the Document app", "the PDF app", never "Docs", "Sheets",
   "the PDF editor" as a product name.
 
@@ -537,9 +537,8 @@ the page script is one cached file`.
 Apps: the 22 slugs above. The apps merged from Beta on 2026-11-14 (the SVG editor, the
 Video editor, the DjVu & XPS and the CAD drawing viewers) have English pages written from
 their specs (`svg`, `movie`, `paged`, `cad`), waiting for the owner's review before they are
-translated; the 3D editor (off in Alpha) has none. An app that Home shows with a **Preview**
-label (Video; `HomeCategory.preview`, architecture.md, Feature switches) shows the same label
-after its name wherever the Knowledge pages list it (`appNameHtml`, `lib/parts.ts`).
+translated; the 3D editor (off in Alpha) has none. No app carries a "Preview" label (owner
+decision, 2026-11-14: SVG Vector and Video ship in Alpha).
 
 Formats (one page each): `docx doc docm dotx odt rtf` · `xlsx xls xlsm xlsb xltx csv tsv ods` ·
 `pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic` ·
