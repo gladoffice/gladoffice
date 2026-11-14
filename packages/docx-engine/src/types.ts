@@ -1541,6 +1541,8 @@ export interface Block {
   previewText?: string
   /** data URL for inline display (type === 'image', or the packaged OLE preview on passthrough) */
   imageDataUrl?: string
+  /** the picture's Office 2016 `asvg:svgBlip` as an SVG data URL (type === 'image'); imageDataUrl is its fallback */
+  imageSvgDataUrl?: string
   /** OLE embed ProgID (o:OLEObject), e.g. "Excel.Sheet.12"; drives the friendly type caption */
   oleProgId?: string
   /** display size from wp:extent in CSS px (type === 'image') */

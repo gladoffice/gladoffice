@@ -93,6 +93,15 @@ function enterFirstTableCell(editor: Editor) {
     )
   }
 }
+/** the selected picture is an SVG picture (docs-insert-ui.md, SVG pictures) */
+function selectedSvgPicture(editor: Editor): boolean {
+  const { selection } = editor.state
+  return (
+    selection instanceof NodeSelection &&
+    selection.node.type.name === 'docProtected' &&
+    !!selection.node.attrs.imageSvg
+  )
+}
 export function contextMenuItems(
   props: EditorContextMenuProps,
   lang: Lang,
@@ -127,6 +136,9 @@ export function contextMenuItems(
       edit('editPicture', 'ribbonEditPicture', { run: props.onEditPicture }),
       ...(props.onEditPictureInTab
         ? [edit('editPictureInTab', 'ribbonEditPictureInTab', { run: props.onEditPictureInTab })]
+        : []),
+      ...(props.onEditSvgInTab && selectedSvgPicture(editor)
+        ? [edit('editSvgInTab', 'ribbonEditInSvgVector', { run: props.onEditSvgInTab })]
         : []),
       separator('image'),
     )
