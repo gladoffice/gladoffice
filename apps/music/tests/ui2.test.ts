@@ -137,13 +137,19 @@ describe('music tracks in the panel', () => {
     expect((await ui.saved()).tracks.at(-1)!.kind).toBe('notes')
     // the melody's copy goes right after it, then up above it
     const melody = () => ui.host.querySelector('[data-track="melody"]')!
-    flushSync(() => melody().querySelector<HTMLButtonElement>(`[aria-label="${en.duplicateTrack}"]`)!.click())
+    flushSync(() =>
+      melody().querySelector<HTMLButtonElement>(`[aria-label="${en.duplicateTrack}"]`)!.click(),
+    )
     const id = (await ids())[1]!
     expect(id).toMatch(/^melody-/)
     const copy = () => ui.host.querySelector(`[data-track="${id}"]`)!
-    flushSync(() => copy().querySelector<HTMLButtonElement>(`[aria-label="${en.moveTrackUp}"]`)!.click())
+    flushSync(() =>
+      copy().querySelector<HTMLButtonElement>(`[aria-label="${en.moveTrackUp}"]`)!.click(),
+    )
     expect((await ids()).slice(0, 2)).toEqual([id, 'melody'])
-    flushSync(() => copy().querySelector<HTMLButtonElement>(`[aria-label="${en.deleteTrack}"]`)!.click())
+    flushSync(() =>
+      copy().querySelector<HTMLButtonElement>(`[aria-label="${en.deleteTrack}"]`)!.click(),
+    )
     expect(await ids()).not.toContain(id)
     expect(ui.host.textContent).toContain('was deleted. Undo brings it back.')
     await ui.handle.undo!()
@@ -232,18 +238,24 @@ describe('music chords suggested from the melody', () => {
     ui.handle.dispose()
   })
 
-  it('music suggest chords covers the selected bars only and is hidden without auto tracks', async () => {
+  it('music suggest chords covers the selected bars only and shows for a melody without auto tracks', async () => {
     const doc = twinkle()
     const ops = suggestOps(doc, 'melody', [{ section: doc.sections[0]!.id, bar: 2, toBar: 2 }])
     const preview = previewChords(doc, ops)!
     expect([...preview.chords.keys()]).toEqual([`${doc.sections[0]!.id}:2`])
     expect(preview.chords.get(`${doc.sections[0]!.id}:2`)!.map((c) => c.symbol)).toEqual(['F', 'C'])
     // nothing to suggest from: no melody
-    expect(previewChords(starterScore('x'), suggestOps(starterScore('x'), 'melody', null))).toBeNull()
+    expect(
+      previewChords(starterScore('x'), suggestOps(starterScore('x'), 'melody', null)),
+    ).toBeNull()
     const notesOnly = twinkle()
     notesOnly.tracks = notesOnly.tracks.filter((t) => t.kind === 'notes')
     const ui = await open(notesOnly)
-    expect(ui.host.querySelector('.music-suggest')).toBeNull()
+    // an imported melody has no accompaniment track: Suggest chords still writes symbols
+    const suggestButton = ui.host.querySelector<HTMLButtonElement>('.music-suggest')!
+    expect(suggestButton).not.toBeNull()
+    flushSync(() => suggestButton.click())
+    expect(ui.host.querySelector('.music-suggestion')).not.toBeNull()
     ui.handle.dispose()
   })
 })
@@ -311,7 +323,9 @@ describe('music transpose, piano and song settings', () => {
       .querySelector('.gladoffice-music')!
       .dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
     flushSync()
-    flushSync(() => key(72).dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })))
+    flushSync(() =>
+      key(72).dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true })),
+    )
     melody = (await ui.saved()).sections[0]!.bars[0]!.notes.melody!
     expect(melody[1]).toMatchObject({ pitch: 67, chord: [72] })
     ui.click(en.pianoKeyboard)
@@ -383,7 +397,7 @@ describe('music transpose, piano and song settings', () => {
 })
 
 describe('music example and library', () => {
-  it("music Open example opens Canon in D from the library", async () => {
+  it('music Open example opens Canon in D from the library', async () => {
     const fetched: string[] = []
     vi.stubGlobal('fetch', async (url: string) => {
       fetched.push(String(url))
@@ -395,7 +409,7 @@ describe('music example and library', () => {
     ui.click(en.openExample)
     await vi.waitFor(() => expect(openNew).toHaveBeenCalled())
     expect(fetched[0]).toMatch(/pieces\/classical-pachelbel-canon\.gladmusic$/)
-    expect(openNew.mock.calls[0]![0].name).toBe("Canon in D.gladmusic")
+    expect(openNew.mock.calls[0]![0].name).toBe('Canon in D.gladmusic')
     ui.handle.dispose()
   })
 
@@ -478,14 +492,19 @@ describe('music view follows the selection', () => {
 
 describe('music banners', () => {
   it('the melody and suggestion banners overlay the score instead of pushing it down', async () => {
-    const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../src/music.css'), 'utf8')
+    const css = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), '../src/music.css'),
+      'utf8',
+    )
     const rule = /\.music-banners\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
     expect(rule).toMatch(/position:\s*absolute/)
     expect(/\.music-score-area\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/position:\s*relative/)
     const ui = await open(starterScore('Song'))
     const area = ui.host.querySelector('.music-score-area')!
     // the empty-melody banner sits in the overlay, beside the score, not above it
-    expect(area.querySelector('.music-banners .music-banner')?.textContent).toContain(en.emptyMelody)
+    expect(area.querySelector('.music-banners .music-banner')?.textContent).toContain(
+      en.emptyMelody,
+    )
     expect(area.querySelector(':scope > .music-score')).not.toBeNull()
     ui.handle.dispose()
   })

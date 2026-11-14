@@ -22,7 +22,7 @@ export default {
   exportPdf: 'مدونة PDF…',
   exportSvg: 'صورة المدونة (SVG)…',
   exportPng: 'صورة المدونة (PNG)…',
-  exportAccompaniment: 'تضمين مسارات المرافقة',
+  exportAccompaniment: 'يشمل تصدير المدونة المرافقة',
   importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI أو ABC آخر.',
   notGladmusic: 'الملف ليس ملف موسيقى من GladOffice.',
   nothingToPlay: 'لا توجد نوتات للعزف بعد.',
@@ -565,4 +565,9 @@ export default {
   zoomLevel: 'مستوى التكبير/التصغير',
   fitWidthHeight: 'ملاءمة العرض والارتفاع',
   partTooLarge: 'أحد أجزائه أكبر من {limit} م.ب',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'المشكلات',
+  shortcutsHelp: 'اختصارات لوحة المفاتيح',
+  pasteAsNewBars: 'لصق كموازير جديدة',
+  pasteNothing: 'انسخ نوتات أو موازير أولًا، ثم ألصقها.',
 } satisfies MusicStrings

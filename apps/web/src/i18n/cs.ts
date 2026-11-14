@@ -52,7 +52,7 @@ export default {
   action_music: 'Nová partitura',
   description_music:
     'Skládání, aranžování, automatický doprovod, přehrávání hudby nebo poslech klasiky',
-  untitled_music: 'Partitura bez názvu',
+  untitled_music: 'Nepojmenovaná skladba',
   label_image: 'Obrázek',
   action_image: 'Nový obrázek',
   description_image: 'Úpravy fotek a obrázků: vrstvy, štětec, text, vyjmutí a záplata',

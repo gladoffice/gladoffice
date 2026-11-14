@@ -52,7 +52,7 @@ export default {
   action_music: 'Nuovo spartito',
   description_music:
     'Comporre, arrangiare, accompagnare in automatico, riprodurre musica o ascoltare i classici',
-  untitled_music: 'Spartito senza titolo',
+  untitled_music: 'Brano senza titolo',
   label_image: 'Immagine',
   action_image: 'Nuova immagine',
   description_image: 'Modificare foto e immagini: livelli, pennello, testo, ritaglio e toppa',
