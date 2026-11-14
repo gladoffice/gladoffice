@@ -52,7 +52,7 @@ export default {
   action_music: 'Nieuwe partituur',
   description_music:
     'Componeren, arrangeren, automatisch begeleiden, muziek afspelen of klassiekers beluisteren',
-  untitled_music: 'Naamloze partituur',
+  untitled_music: 'Naamloos nummer',
   label_image: 'Afbeelding',
   action_image: 'Nieuwe afbeelding',
   description_image:

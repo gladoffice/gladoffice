@@ -202,7 +202,7 @@ export default {
   termDaxue: 'Большие снега',
   termDongzhi: 'Зимнее солнцестояние',
   templateCardPreview: '{name}, {category}: предпросмотр этого шаблона в GladOffice',
-  openGladOffice: 'Открыть GladOffice',
+  openGladOffice: 'Открыть {brand}',
   navAbout: 'О GladOffice',
   navPrivacy: 'Конфиденциальность',
   navStyles: 'Стили',

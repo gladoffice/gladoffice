@@ -11,14 +11,19 @@ export interface View {
 const MIN_ZOOM = 0.1
 const MAX_ZOOM = 32
 
-/** the picture fitted and centred in the viewport, never above 100 % */
-export function fit(width: number, height: number, vw: number, vh: number, margin = 24): View {
-  const zoom = Math.max(
-    MIN_ZOOM,
-    Math.min(1, (vw - 2 * margin) / width, (vh - 2 * margin) / height),
-  )
+/**
+ * the picture fitted and centred in the viewport: below 100 % when it is larger; a picture
+ * that would fit at twice its size or more zooms in by the largest whole factor that fits,
+ * at most `upTo` (docs/spec/image-editor.md, Zoom and pan: a small picture opens zoomed in)
+ */
+export function fit(width: number, height: number, vw: number, vh: number, margin = 24, upTo = 1): View {
+  const fits = Math.min((vw - 2 * margin) / width, (vh - 2 * margin) / height)
+  const zoom = fits >= 1 ? Math.min(Math.max(1, upTo), Math.floor(fits)) : Math.max(MIN_ZOOM, fits)
   return { zoom, x: (vw - width * zoom) / 2, y: (vh - height * zoom) / 2 }
 }
+
+/** the most a fit zooms a small picture in: 800 % */
+export const FIT_UP_TO = 8
 
 /** zoomed to `zoom` about the viewport point (px, py), which stays where it is */
 export function zoomAbout(view: View, zoom: number, px: number, py: number): View {

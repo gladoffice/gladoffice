@@ -200,6 +200,11 @@ export interface EditorSaveOptions {
   /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
   format?: string
   /**
+   * An AI's save or export (docs/spec/agent-rpc.md, No editor dialog on an AI save): the
+   * editor asks nothing and takes the values used last, or its defaults.
+   */
+  agent?: boolean
+  /**
    * A slow step (a format conversion downloading, starting or running) is still moving;
    * each call restarts the shell's capture timeout, so only a stalled save times out.
    */

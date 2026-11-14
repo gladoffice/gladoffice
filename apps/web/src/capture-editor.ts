@@ -8,12 +8,13 @@ import type { ShellToEditor } from './protocol'
  */
 export function captureEditor(
   handle: Pick<EditorHandle, 'save'>,
-  request: Pick<Extract<ShellToEditor, { type: 'serialize' }>, 'background' | 'format'>,
+  request: Pick<Extract<ShellToEditor, { type: 'serialize' }>, 'background' | 'format' | 'agent'>,
   onProgress?: () => void,
 ) {
   return handle.save({
     background: request.background,
     ...(request.format ? { format: request.format } : {}),
+    ...(request.agent ? { agent: true } : {}),
     ...(onProgress ? { onProgress } : {}),
   })
 }

@@ -119,6 +119,11 @@
   pointer-events: none;
   user-select: none;
 }
+/* Open GladOffice is never the current page, and its name is the brand wordmark
+   (packages/ui/src/wordmark.css): no bold copy, which would make it wider than its text */
+.site-nav a.site-nav-open::after {
+  content: none;
+}
 .site-nav a:hover,
 .site-nav a[aria-current='page'] {
   color: var(--brand-wordmark);

@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'Otwórz GladOffice',
+  openApp: 'Otwórz {brand}',
   navAbout: 'O aplikacji',
   navPrivacy: 'Prywatność',
   navLicenses: 'Licencje',
@@ -16,10 +16,10 @@ export default {
   notFoundText: 'Pod tym adresem nic nie ma. Link może być nieaktualny lub zawierać literówkę.',
 
   // About
-  aboutTitle: 'O GladOffice',
+  aboutTitle: 'O {brand}',
   aboutDescription:
     'GladOffice to bezpłatny pakiet biurowy działający w Twojej przeglądarce, bez konta. Twoje pliki pozostają na Twoim urządzeniu.',
-  aboutIntro: 'GladOffice to bezpłatny pakiet biurowy działający w Twojej przeglądarce.',
+  aboutIntro: '{brand} to bezpłatny pakiet biurowy działający w Twojej przeglądarce.',
   aboutApps:
     'Obejmuje dokumenty, arkusze kalkulacyjne, prezentacje, PDF, projekty, makiety witryn i aplikacji oraz kod i tekst.',
   aboutNoAccount: 'Nie wymaga konta.',

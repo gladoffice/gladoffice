@@ -52,7 +52,7 @@ export default {
   action_music: 'مدونة جديدة',
   description_music:
     'تأليف وتوزيع ومرافقة تلقائية وتشغيل الموسيقى، أو الاستماع إلى روائع الموسيقى الكلاسيكية',
-  untitled_music: 'مدونة بلا عنوان',
+  untitled_music: 'أغنية بلا عنوان',
   label_image: 'صورة',
   action_image: 'صورة جديدة',
   description_image: 'تحرير الصور: طبقات وفرشاة ونص وقص ورقعة',

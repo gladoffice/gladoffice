@@ -52,10 +52,51 @@ draws, takes input and calls it.
   (File menu and Quick access) above the editor; Save writes the file's own format (PNG,
   JPEG, WebP, AVIF, TIFF, PSD or GIF; a BMP, ICO, SVG or HEIC saves as PNG beside it and
   counts as unsaved), Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF. A new picture
-  is white, 1200 × 800 px.
+  is white, 1200 × 800 px, until the start card sets another size (Start card, below).
 - Everything loads on first use: the shell and the hosts import the package dynamically.
   The patch tool's worker loads when the tool is first used; so do the adjustments, the
   magnetic lasso and the shortcuts list (Budgets).
+
+## Start card and canvas size (owner decision, 2026-11-14, #15)
+
+Usability review I-N2a and I-N2b: a new image was a fixed white 1200 × 800 sheet with no
+hint and no way to choose its size.
+
+- **Start card.** A new Image tab (File › New, Home's card, `#/new/image`: a tab without a
+  file) shows a card in the middle of the canvas: **New image**, then **Open image…** (the
+  shared File › Open), **Paste** (Edit › Paste: the clipboard's picture as a new layer) and
+  the new picture's size: **Width** and **Height** (1–4096 px), a **Size** list of presets
+  (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
+  **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
+  blank picture that size and background and hides the card; it is the creation of the
+  picture, not an edit, so it records no undo step and the tab stays clean. The card goes
+  for good at the first edit of any kind (a stroke, a paste, an AI op), at the first press
+  on the canvas, and when Open image or Paste is chosen; a press on the canvas outside the
+  card's controls passes through to the tool (the card's own surface takes no pointer), so
+  a user who simply starts painting paints at once on the white 1200 × 800 sheet. The card
+  loads with the first new image, not with the editor. A tab opened on a file, and
+  the Edit image modal, show no card.
+- **The size dialog is the card** (decided here, 2026-11-14): the size choice the owner
+  asked for when a new image is created sits on the start card every new image shows,
+  instead of a dialog before it. A dialog first would add a step to every new image and
+  hide the canvas behind it; on the card the size is there for whoever wants it and costs
+  nothing to whoever starts drawing.
+- **Canvas size…** (Image menu, after Image size…; Ctrl/⌘+Alt+C, as Photoshop): width and
+  height in pixels (1–4096) and an **Anchor**, a 3 × 3 grid of buttons (the centre by
+  default) that says where the old picture stays. OK changes the canvas without scaling
+  anything: every pixel layer is cut or extended about the anchor, the new area
+  transparent; every layer mask is cut or extended the same way, its new area white (the
+  layer shows there, as a mask from no selection does); the selection moves with the
+  picture and is cut with it (dropped when nothing is left). One undo step named as the
+  row, through the step that changes the picture's size (`doc.resize`); the same size
+  changes nothing. The dialog loads on use (`src/size/`).
+
+Acceptance (`tests/start.test.ts`): `a new image shows the start card and a file does
+not`, `Start drawing makes the picture the chosen size and background without an undo
+step`, `the start card goes at the first edit`, `the start card's Open image and Paste run
+File › Open and Edit › Paste`; (`tests/image-size.test.ts`): `canvas size extends and cuts
+every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-editor-start.spec.ts`):
+`a new image starts at a chosen size from the start card and Canvas size extends it`.
 
 ## Document
 
@@ -81,6 +122,17 @@ draws, takes input and calls it.
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
   zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
   drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
+  **A small picture opens zoomed in** (owner decision, 2026-11-14, #17; usability review
+  I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit and
+  Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so a 16 × 16
+  icon fills a good part of the window instead of being a speck; a picture that fits at
+  100 % but not at 200 % stays at 100 %, and a larger one is fitted below 100 % as before.
+  Whole factors keep every pixel the same size on screen. **Status bar** (#17, I-N7): the
+  percentage is a button that sets 100 % (as Ctrl/⌘+1), and while a selection exists the
+  size of its bounds shows beside the picture's size ("Selection 120 × 80 px").
+  Acceptance (`tests/status-bar.test.ts`): `a small picture fits at a whole zoom up to
+  800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `the
+  percentage sets 100 %`, `the status bar shows the selection's size while there is one`.
   On touch (usability review, 2026-11-13) a second finger drops what the first one started
   (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
   middle and pan; nothing is drawn until every finger has lifted.
@@ -105,6 +157,30 @@ draws, takes input and calls it.
 - **Text:** a click opens a text box; font (the shared font list), size, colour and bold;
   Enter starts a new line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as
   a new layer named after its text; Escape drops it.
+- **Text stays editable** (owner decision, 2026-11-14, #32; usability review I-N5): the
+  layer a text makes is a **text layer**: it keeps its text's source (the text, its place,
+  font, size, bold, colour and the Text options' orientation, stroke and shadow) beside its
+  pixels, which are the text drawn as before. With the Text tool a click on a visible text
+  layer's lettering (its content's box, the topmost such layer) reopens the box on it with
+  its text and settings (the options bar and the foreground colour take them), and the old
+  lettering hides while the box is open. Committing redraws the same layer from the edited
+  text, in one undo step (Edit text) that brings back the old pixels and the old text; a
+  layer whose name was its text's first line takes the new first line. Escape, or an empty
+  text, leaves the layer as it was. Where the layer's content was moved since (Move, a
+  nudge), the box opens where the lettering is now and the redrawn text stays there. A
+  text layer is otherwise a pixel layer: every tool, filter and transform works on its
+  pixels; re-editing redraws it from its text, unscaled and unturned, replacing what was
+  painted, merged or transformed on it (undo brings that back). A duplicate of a text
+  layer is a text layer too. The text source lives only while the picture is open: every
+  format, PSD included, saves a text layer's pixels as before (PSD's own type layers are
+  not written), so saving and reopening, Apply in the Edit image modal and the AI see
+  pixels. Texts the AI's `text` op draws are text layers too. Acceptance
+  (`tests/text-edit.test.ts`): `a committed text keeps its source on its layer`, `a click
+  with the Text tool on a text layer reopens its text and settings`, `editing a text
+  redraws its layer in one undo step that brings back the old text`, `Escape or an empty
+  text leaves the text layer as it was`, `a moved text reopens where it is now`, `a
+  duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec.ts`):
+  `a committed text is edited again with the Text tool and undo brings back the old text`.
 - **Rectangle select** (owner, 2026-11-11): dragging draws a rectangle selection; Shift
   while dragging keeps it square; a click without a drag deselects. Shift at the start of
   the drag adds to the selection, Alt subtracts. Feather (the toolbar's radius) softens it
@@ -226,12 +302,25 @@ Shift+letter steps through the group's tools.
   release; with a selection, the options bar's **Fill selection** button (or Enter) fills
   it. The same fill is in the Select menu.
 - **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
-  when the window is too narrow it scrolls sideways, and then the menus at its end stay in
-  sight at the end edge, with a pending Cancel and Apply (transform, crop, warp) stuck there
-  over them until applied; usability review, 2026-11-13). The tool's fields come first; at the
-  end are two menu buttons: **Select** (Select all, Deselect, Reselect, Invert selection,
-  Feather with its radius, Content-aware fill) and **Image** (the adjustments below,
-  Remove background).
+  when the window is too narrow it scrolls sideways, and then a pending Cancel and Apply
+  (transform, crop, warp) stay stuck at its end edge until applied; usability review,
+  2026-11-13). It holds the tool's fields only.
+- **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
+  **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Feather with its
+  radius, Content-aware fill), **Image** (the adjustments below, the size and turn rows,
+  Remove background) and **Filter** menu buttons sit in the head row, in menu-bar order: in
+  the Image tab right after File, before Quick access; in the Edit image modal after its
+  title. The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
+  were at the far end of the options bar, off screen on a phone (finding 9.2).
+- **A picture dropped on the canvas** (owner decision, 2026-11-14, #40; I-N10) becomes a new
+  layer, as Add picture as layer does: decoded by the editor's own decoder, centred and
+  scaled down to fit, the active layer, one undo step. The canvas area is a file drop zone
+  for pictures (shell.md, File drop zones): a drop of other files, or of more than one
+  picture, is left to the shell (each file opens in its own tab, as before). A file that
+  does not decode says the editor's cannot-open message. Acceptance (`tests/menus-drop.test.ts`):
+  `the Edit, Select, Image and Filter menus sit in the head row after File`, `a picture
+  dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
+  left to the shell`.
 - Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
   end of the row.
 
@@ -316,7 +405,7 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
 
 ## Adjustments (owner, 2026-11-11)
 
-The **Image** menu at the end of the options bar: Brightness/Contrast…, Hue/Saturation…
+The **Image** menu (beside File; Menus beside File): Brightness/Contrast…, Hue/Saturation…
 (Ctrl/⌘+U), Curves… (Ctrl/⌘+M; Ctrl/⌘+L too, there are no levels), Invert colours
 (Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background… (it opens a dialog). They change the active layer,
 inside the selection when there is one (weighted by the mask). Invert colours and
@@ -448,7 +537,7 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   `navigator.clipboard.write` inside that event (a user gesture: no permission prompt). A
   copy or cut in a text field, or with text selected on the page, stays the browser's.
   When the write fails the status bar says the image could not be copied.
-- **Edit menu** (owner, 2026-11-12): in the options bar, before Select: Undo, Redo, Cut,
+- **Edit menu** (owner, 2026-11-12): beside File, before Select (Menus beside File): Undo, Redo, Cut,
   Copy, Paste, each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
   every menu here). Undo and Redo run the editor's own undo and redo (the keys' and the
   QuickAccess buttons') and are disabled when there is nothing to undo or redo; while an
@@ -545,6 +634,12 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 
 ### Layer model
 
+- **Rename** (owner decision, 2026-11-14, #24; usability review I-N6): a double-click on a
+  layer's name, in either Layers list, turns it into a text field with the name selected;
+  Enter or leaving the field renames the layer (one undo step, Rename layer; an empty or
+  unchanged name changes nothing), Escape keeps the old name. On an adjustment layer a
+  double-click on the name renames it and a double-click elsewhere on its row opens its
+  dialog again, as before.
 - **Blend modes:** Normal, Multiply, Screen, Overlay, Darken, Lighten, Colour dodge, Colour
   burn, Hard light, Soft light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity
   (the W3C compositing formulas). A select in the Layers panel above the opacity.
@@ -624,7 +719,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   Preserve luminosity), **Black and white** (six colour sliders, Tint), **Threshold** (a
   level over the histogram), **Gradient map** (the foreground-to-background gradient or a
   two-colour one, Reverse). Same dialog behaviour as Adjustments above.
-- **Filters** (a **Filter** menu in the options bar, after Image; Ctrl/⌘+Alt+F repeats the
+- **Filters** (a **Filter** menu beside File, after Image; Ctrl/⌘+Alt+F repeats the
   last one): **Gaussian blur** (radius 0.1–250 px), **Unsharp mask** (amount, radius,
   threshold), **Add noise** (amount, Uniform or Gaussian, Monochromatic), **Reduce noise**
   (strength, Preserve details: an edge-keeping smoothing), **Pixelate** (cell size). Each a
@@ -681,7 +776,11 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
 - **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
   small dialog before the file is written, with the resulting file size shown, in the middle
   of the canvas where the Save As dialog was (usability review, 2026-11-13). Save keeps
-  the quality chosen last for that file.
+  the quality chosen last for that file. An AI's save or export (agent-rpc.md, No editor
+  dialog on an AI save; owner decision, 2026-11-14, #20) never opens the dialog: it takes
+  the quality the dialog would start at (the one chosen last for that file and type, else
+  the default). Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the
+  last quality without the dialog`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
   format but PSD, the notice says once a tab: "Saved as one flat image: only a PSD file keeps
   the layers."
@@ -842,12 +941,20 @@ CLI/MCP tool is first called.
     existing `picture_search`). Remove background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change.
-- **Masks:** a mask is made only by `addMask`, from the selection at that moment (white
-  where selected, black elsewhere; all white without a selection). No op paints or changes a
-  mask afterwards, and a layer with a mask rejects a second `addMask`: the guide says to
-  shape the selection first (select subject, by colour, rectangle, ellipse, feather,
-  invert), then add the mask. A mask-painting op is not added (a gap recorded here; the
-  user paints masks with the brush).
+- **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
+  selected, black elsewhere; all white without a selection); a layer with a mask rejects a
+  second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
+  AI edits and deletes masks with the same operations as the Layers panel and the brush on
+  a mask: **`editMask`** `{layer?, fill?, invert?, enabled?}` paints the mask inside the
+  selection (all of it without one) with a grey, `fill` 0–100 (100 shows the layer there, 0
+  hides it; a soft selection blends), inverts it there (`invert`), or turns it off and on
+  (`enabled`, the panel's Disable/Enable); **`deleteMask`** `{layer?, apply?}` removes the
+  mask, after multiplying it into the layer's alpha with `apply` (the panel's Delete mask
+  and Apply mask). A layer without a mask rejects both with that reason; the layer's pixels
+  never change except by `apply`. The guide says to shape the selection first (select
+  subject, by colour, rectangle, ellipse, feather, invert), then `editMask` or `addMask`.
+  The CLI and MCP `image_apply` share these ops (one catalogue). Fill, gradient and shape
+  still paint the layer's pixels, never its mask.
 - **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
   op definitions the validator uses (agent-editors.md, Guides and the token budget).
 - **In the app:** the assistant's dock lists the Image tab like the other editors; its
@@ -869,6 +976,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `select by colour and by rectangle set the selection through the agent`
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
+- `editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it` (owner decision, 2026-11-14, #28)
+- `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
@@ -992,7 +1101,7 @@ mirrored as its irot and imir say, once`.
 
 Full screen (the modal covers the window; the tab fills the editor area). A grouped tool
 rail on the inline-start side with the two colour swatches under it, the tool's options
-in a one-row bar above the canvas (ending in the Select and Image menus), the layers and
+in a one-row bar above the canvas (the Edit, Select, Image and Filter menus beside File), the layers and
 under them the history on the inline-end side, the canvas on a checkerboard, the status
 bar below. The notice line over the canvas is a standing `role="status"` live region,
 hidden while empty (shell.md, a live region that exists before its first message). Buttons,
@@ -1007,6 +1116,18 @@ sliders are 44 px, the options bar grows to fit, and the handles take a finger w
 side, so it can still be dragged from inside. Colours from the
 theme tokens only; the picture itself never uses chrome tokens. The modal's head has
 the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quick access.
+**On a phone** (owner decision, 2026-11-14, #24; usability review I-N3): under 640 px the
+Layers and History column is not beside the canvas; a **Layers** button in the status bar
+(shown only there) opens it as a sheet over the canvas at the inline end, and a second
+press closes it (the button is pressed while the sheet is open). Everything in it works as
+in the column. **Brush size** (#24, I-N8): beside the Size slider of the Brush, Eraser,
+Smudge, the brush-like tools (blur, sharpen, dodge, burn, clone stamp, healing brushes) and
+Quick selection, a number field (1–300 px) shows the size and takes a typed one; an empty
+or half-typed field changes nothing. Acceptance (`tests/layers-phone.test.ts`): `a
+double-click on a layer's name renames it in one undo step and Escape keeps the name`,
+`the full Layers panel renames a layer on a double-click`, `the status bar's Layers button
+opens the layers and history as a sheet and closes it`, `the brush size has a number field
+beside its slider`.
 Strings live in the package's own dictionaries (21 languages, English source,
 `satisfies` against it), switched live like Remove Background's.
 
@@ -1153,7 +1274,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `a PNG cut short opens and says the file is damaged`
 - `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
 - `the tool rail wraps into a second column when the window is short`, `a flyout near the bottom of the window opens inside it` (`tests/toolbar.test.ts`)
-- `the menus and a pending Apply stay in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
+- `a pending Apply stays in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
 - `a second finger cancels the stroke under way and pinches to zoom` (`tests/paint-tools.test.ts`)
 - `the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge` (`tests/select-tools.test.ts`)
 - `every control of the editor is at least 24 px on a desktop`, `on a touch screen the buttons, rows and fields are 44 px` (`tests/hit-sizes.test.ts`)

@@ -209,7 +209,7 @@ export default {
   termDaxue: '대설',
   termDongzhi: '동지',
   templateCardPreview: '{name}, {category}: GladOffice에서 이 템플릿 미리 보기',
-  openGladOffice: 'GladOffice 열기',
+  openGladOffice: '{brand} 열기',
   navAbout: '소개',
   navPrivacy: '개인정보 보호',
   navStyles: '스타일',

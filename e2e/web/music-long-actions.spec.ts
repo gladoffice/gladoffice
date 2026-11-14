@@ -42,7 +42,7 @@ test('a music score export shows a percentage and Cancel stops it without a down
   const status = music.locator('.music-status [role="status"] .music-message')
   const cancel = music.locator('.music-status').getByRole('button', { name: 'Cancel' })
   await throttled(page, 6, async () => {
-    await fileMenuItem(page, /^PDF score/)
+    await fileMenuItem(page, /^PDF score/, /^Export$/)
     await expect(status).toHaveText(/^Exporting PDF… \d+\s?%$/, { timeout: 60_000 })
     await cancel.click()
     await expect(status).toHaveCount(0)
