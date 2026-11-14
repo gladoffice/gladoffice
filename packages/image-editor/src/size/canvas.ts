@@ -9,7 +9,7 @@ import { blank, type Pixels } from '../pixels'
 export type Anchor = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
 /** where the old picture's top-left corner lands on the new canvas */
-export function anchorOffset(width: number, height: number, newWidth: number, newHeight: number, anchor: Anchor): [number, number] {
+function anchorOffset(width: number, height: number, newWidth: number, newHeight: number, anchor: Anchor): [number, number] {
   const ax = anchor % 3
   const ay = Math.floor(anchor / 3)
   return [Math.floor(((newWidth - width) * ax) / 2), Math.floor(((newHeight - height) * ay) / 2)]
