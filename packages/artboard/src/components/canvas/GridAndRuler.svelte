@@ -30,13 +30,7 @@
 
 {#if ui.gridlines}
   <!-- the half-inch grid, over the page in page px -->
-  <svg
-    data-gridlines
-    aria-hidden="true"
-    class="pointer-events-none absolute left-0 top-0 text-ink-400"
-    width={W}
-    {height}
-  >
+  <svg data-gridlines aria-hidden="true" class="gridlines" width={W} {height}>
     <defs>
       <pattern
         id="artboard-grid"
@@ -61,13 +55,8 @@
 
 {#if ui.ruler}
   <!-- rulers just outside the page, drawn at screen size -->
-  <div
-    data-ruler
-    class="pointer-events-none absolute left-0"
-    style:top="{-22 / z}px"
-    style:width="{W}px"
-  >
-    <svg width={W} height={20 / z} class="block overflow-visible">
+  <div data-ruler class="ruler-top" style:top="{-22 / z}px" style:width="{W}px">
+    <svg width={W} height={20 / z} class="ruler-svg">
       {#each ticks(W) as tick (tick.at)}
         <line
           x1={tick.at}
@@ -76,22 +65,18 @@
           y2={20 / z}
           stroke="currentColor"
           stroke-width={1 / z}
-          class="text-ink-400"
+          class="tick"
         />
         {#if tick.label !== null}
-          <text x={tick.at + 3 / z} y={10 / z} font-size={10 / z} class="fill-ink-500"
+          <text x={tick.at + 3 / z} y={10 / z} font-size={10 / z} class="tick-label"
             >{tick.label}</text
           >
         {/if}
       {/each}
     </svg>
   </div>
-  <div
-    class="pointer-events-none absolute top-0"
-    style:left="{-22 / z}px"
-    style:height="{height}px"
-  >
-    <svg width={20 / z} {height} class="block overflow-visible">
+  <div class="ruler-side" style:left="{-22 / z}px" style:height="{height}px">
+    <svg width={20 / z} {height} class="ruler-svg">
       {#each ticks(height) as tick (tick.at)}
         <line
           y1={tick.at}
@@ -100,10 +85,10 @@
           x2={20 / z}
           stroke="currentColor"
           stroke-width={1 / z}
-          class="text-ink-400"
+          class="tick"
         />
         {#if tick.label !== null}
-          <text x={2 / z} y={tick.at - 3 / z} font-size={10 / z} class="fill-ink-500"
+          <text x={2 / z} y={tick.at - 3 / z} font-size={10 / z} class="tick-label"
             >{tick.label}</text
           >
         {/if}
@@ -111,3 +96,38 @@
     </svg>
   </div>
 {/if}
+
+<style>
+  .gridlines {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--color-ink-400);
+  }
+
+  .ruler-top {
+    pointer-events: none;
+    position: absolute;
+    left: 0;
+  }
+
+  .ruler-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .tick {
+    color: var(--color-ink-400);
+  }
+
+  .tick-label {
+    fill: var(--color-ink-500);
+  }
+
+  .ruler-side {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+  }
+</style>
