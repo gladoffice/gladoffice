@@ -843,7 +843,7 @@ categories by catalogue counts, keeping canonical ties`
     (`packages/templates/src/categories.test.ts`), `Home category chips follow catalogue
 counts while recommendation cards keep their order`
     (`apps/web/tests/components/template-shelf.test.ts`), `category lists follow catalogue
-counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec.ts`).
+counts on Home, in the gallery, in Design and in Video` (`e2e/web/template-categories.spec.ts`).
   - **Gallery filters: size, Style, Looks and Use** (owner decisions, 2026-10-20 and
     2026-11-01; template-semantics.md, Styles and looks, Uses). The gallery never restyles: every card shows
     its template as designed. These filters start at "all" each time the gallery opens

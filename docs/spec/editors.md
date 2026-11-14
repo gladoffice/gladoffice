@@ -2068,8 +2068,10 @@ it`. A template applied to a document with content keeps the content when the
       size (today 1920 × 1080, 1600 × 900 and 1280 × 720).
     - Website & App: websites and mobile-app screens, switched by a two-way control that
       starts on the open document's kind. No size filter: each kind has one size.
-    - Design: every other category, with a category menu and a size menu (the open
-      design's shape, all sizes, or one of the sizes ten or more templates share).
+    - Design: every other category except the video ones, with a category menu and a
+      size menu (the open design's shape, all sizes, or one of the sizes ten or more
+      templates share).
+    - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
     - Category controls follow catalogue counts, largest first, with their previous
       order breaking ties (shell.md, Home, Category order). Website & App keeps the
       open document's kind selected regardless of its position in the control.

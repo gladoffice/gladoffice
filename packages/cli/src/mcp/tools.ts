@@ -574,8 +574,8 @@ export const TOOLS: ToolSpec[] = [
       'category',
       {
         key: 'kind',
-        choices: ['deck', 'design', 'site', 'app'],
-        description: 'deck, design, site or app',
+        choices: ['deck', 'design', 'site', 'app', 'video'],
+        description: 'deck, design, site, app or video (the video categories: video alone)',
       },
       'limit',
     ],

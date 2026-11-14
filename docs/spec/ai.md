@@ -1127,7 +1127,8 @@ title` (`packages/artboard/src/agent/content.test.ts`).
 - **Tools** (in the artboard agent when the editor has a template library, and in MCP):
   - `template_search {query, category?, kind?, limit?}`: the catalogue search the
     gallery uses (multilingual, every UI language), narrowed to a category or a kind
-    (`deck`, `design`, `site`, `app`); at most `limit` (default 8, at most 20) hits with
+    (`deck`, `design`, `site`, `app`, `video`; a video's categories belong to `video`
+    alone, video.md, 1); at most `limit` (default 8, at most 20) hits with
     id, name, category, size, page count, description and tags, and for the first five
     their page roles (the templates are loaded for that). In the app, more than one hit
     also gets `recommended`: the hit a decision picks for the query (below). The
