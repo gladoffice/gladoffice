@@ -529,6 +529,9 @@
     )
       return
     if (!target.closest('.music-score') && !target.matches('.gladoffice-music, .music-body')) return
+    // an open popover (Transpose, the chord editor) takes Escape itself, even with focus back
+    // on the score after a toolbar click: preventing it here would keep the popover open
+    if (event.key === 'Escape' && editor.querySelector('.music-popover:popover-open')) return
     const mod = event.ctrlKey || event.metaKey
     const key = event.key
     // Select all: every bar, never the page's text
