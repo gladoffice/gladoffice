@@ -1109,7 +1109,7 @@ describe('long keyframes and absolute starts (docs/spec/video.md, 1 and 5)', () 
       blur: 0.0000012345678901234567,
       skewX: n,
       skewY: n,
-      inset: Array(4).fill(0.0000012345678901234567),
+      inset: [n, n, n, n].map(Math.abs) as [number, number, number, number],
       ease: 'cubic-bezier(0.1234567890123, -0.1234567890123, 0.1234567890123, -0.12345678)',
     }
     return keyframesParam(Array.from({ length: 64 }, () => k))
