@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { TEMPLATE_CATEGORIES } from '../../packages/templates/src/categories'
 import { SHELF_CATEGORIES } from '../../packages/templates/scripts/shelf-core.mjs'
-import { editor, fallbackFileApis, repoRoot } from './helpers'
+import { editor, fallbackFileApis, featureSvg, repoRoot } from './helpers'
 
 const summary = JSON.parse(
   readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
@@ -17,7 +17,9 @@ for (const meta of summary) counts.set(meta.category, (counts.get(meta.category)
 const ordered = (categories: readonly string[]) =>
   [...categories].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0))
 const labels = (categories: readonly string[]) =>
-  categories.map((id) => TEMPLATE_CATEGORIES.find((category) => category.id === id)!.label.split('|')[0])
+  categories.map(
+    (id) => TEMPLATE_CATEGORIES.find((category) => category.id === id)!.label.split('|')[0],
+  )
 
 test('category lists follow catalogue counts on Home, in the gallery and in Design', async ({
   page,
@@ -30,7 +32,11 @@ test('category lists follow catalogue counts on Home, in the gallery and in Desi
   )
   await home.getByRole('link', { name: 'Story', exact: true }).click()
   const gallery = page.locator('#template-gallery')
-  const categoryLabels = labels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id)))
+  // with SVG on, the SVG editor's samples close the list (svg-editor.md, Samples)
+  const categoryLabels = [
+    ...labels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id))),
+    ...(featureSvg ? ['SVG'] : []),
+  ]
   await expect(gallery.locator('aside nav a')).toHaveText(['All', ...categoryLabels])
   await expect(gallery.getByTestId('template-count')).toHaveText(
     `${counts.get('social-story')} templates`,
