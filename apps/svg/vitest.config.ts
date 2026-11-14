@@ -11,5 +11,8 @@ export default defineConfig({
     setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
     include: ['src/**/*.test.ts'],
     environment: 'jsdom',
+    // the samples contract reads every sample (about 3 s alone): 5 s (the default) fails on a
+    // loaded machine, as in the other editors' configs
+    testTimeout: 30_000,
   },
 })
