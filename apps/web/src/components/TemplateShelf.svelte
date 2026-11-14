@@ -29,10 +29,10 @@
     SHELF_POOL,
   } from '@gladoffice/templates'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
-  import { catalogCategories } from '@gladoffice/artboard/template-search'
+  import { catalogCategories, categoryScope } from '@gladoffice/artboard/template-search'
   import { readHashRoute, templateRoute } from '../file-kind'
   import { stylePickerService } from '../style-service'
-  import { icon } from '../icons'
+  import { fileTile, icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
@@ -40,17 +40,30 @@
   import { activate, createTab } from '../lib/workspace.svelte'
   import { FEATURE_SVG } from '@gladoffice/platform/features'
   import { sampleFile, withSamples } from '../svg-samples'
-  import { hiddenCategory, shownLibrary } from '../template-counts'
+  import { galleryEntries, hiddenCategory, shownLibrary } from '../template-counts'
 
   let { visible = true, sectionTools }: { visible?: boolean; sectionTools?: Snippet } = $props()
 
   // the gallery, previews and links also hold the SVG editor's samples (svg-editor.md, Samples),
   // none with SVG off; with Video off no category that opens as a video (Feature switches)
-  const galleryLibrary = shownLibrary(
+  const shown = shownLibrary(
     FEATURE_SVG
       ? withSamples(templateLibrary, currentLang, undefined, () => t('label_svg'))
       : templateLibrary,
   )
+  // every category under the editor that opens it, each top-level entry with that editor's
+  // Home tile; a parent named like its Home card (docs/spec/shell.md, Category groups)
+  const galleryLibrary = {
+    ...shown,
+    categoryGroups: galleryEntries(catalogCategories(shown)).map(({ id, editor, categories }) => ({
+      id,
+      categories,
+      icon: fileTile(editor),
+      ...(categories.length === 1 && categories[0] === id
+        ? {}
+        : { name: () => t(`label_${editor}`) }),
+    })),
+  }
   const categories = shelfCategories.filter((category) => !hiddenCategory(category))
 
   // One template from each of the featured categories, one scrolling row, taking turns
@@ -154,7 +167,8 @@
   function knownFilters(params = ''): GalleryFilters {
     const filters = decodeGalleryFilters(params)
     const { category } = filters
-    if (category && !galleryLibrary.index.some((meta) => meta.category === category))
+    const categories = category ? categoryScope(galleryLibrary, category) : []
+    if (category && !galleryLibrary.index.some((meta) => categories.includes(meta.category)))
       delete filters.category
     return filters
   }
