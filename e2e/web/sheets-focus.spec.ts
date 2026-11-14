@@ -14,6 +14,13 @@ type SheetsWindow = Window & {
   }
 }
 
+/**
+ * The key Univer reads as Ctrl/Cmd. Its platform check reads `navigator.appVersion`, and
+ * Playwright's WebKit reports a Mac one on every host, so there Univer takes Cmd (Meta) as
+ * its Ctrl key, as it does in Safari on a Mac; a Control press reaches no Univer shortcut.
+ */
+const modKey = (browserName: string) => (browserName === 'webkit' ? 'Meta' : 'ControlOrMeta')
+
 test('Sheets background selection keeps the shell language menu open', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -133,7 +140,9 @@ test('the status bar checklist opens only from the status bar and closes on an o
 
 test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; Ctrl+Y redoes', async ({
   page,
+  browserName,
 }) => {
+  const mod = modKey(browserName)
   await fallbackFileApis(page)
   await page.goto('/')
   await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
@@ -164,8 +173,8 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
   // while the cell is edited, Ctrl+Z takes back the typing and the editor stays open
   await page.keyboard.type('typo')
   await expect.poll(editing).toBe(true)
-  await page.keyboard.press('Control+z')
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press(`${mod}+z`)
+  await page.keyboard.press(`${mod}+z`)
   await expect.poll(editing).toBe(true)
   await page.keyboard.type('fine')
   await page.keyboard.press('Enter')
@@ -173,21 +182,21 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
 
   // Ctrl+Y in the editor redoes what Ctrl+Z took back
   await page.keyboard.type('kept')
-  await page.keyboard.press('Control+z')
-  await page.keyboard.press('Control+z')
-  await page.keyboard.press('Control+y')
-  await page.keyboard.press('Control+y')
+  await page.keyboard.press(`${mod}+z`)
+  await page.keyboard.press(`${mod}+z`)
+  await page.keyboard.press(`${mod}+y`)
+  await page.keyboard.press(`${mod}+y`)
   await page.keyboard.press('Enter')
   await expect.poll(() => value('A2')).toBe('kept')
 
   // after the commit, Ctrl+Z undoes the edit; Ctrl+Y and Ctrl+Shift+Z redo it
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press(`${mod}+z`)
   await expect.poll(() => value('A2')).toBe(null)
-  await page.keyboard.press('Control+y')
+  await page.keyboard.press(`${mod}+y`)
   await expect.poll(() => value('A2')).toBe('kept')
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press(`${mod}+z`)
   await expect.poll(() => value('A2')).toBe(null)
-  await page.keyboard.press('Control+Shift+z')
+  await page.keyboard.press(`${mod}+Shift+z`)
   await expect.poll(() => value('A2')).toBe('kept')
 })
 
@@ -197,20 +206,18 @@ test('Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab', async ({ pag
   await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   const sheetName = () =>
-    frame
-      .locator('body')
-      .evaluate(() =>
-        (
-          window as unknown as {
-            __gladofficeDebug?: {
-              univerAPI?: { getActiveWorkbook(): { getActiveSheet(): { getSheetName(): string } } }
-            }
+    frame.locator('body').evaluate(() =>
+      (
+        window as unknown as {
+          __gladofficeDebug?: {
+            univerAPI?: { getActiveWorkbook(): { getActiveSheet(): { getSheetName(): string } } }
           }
-        ).__gladofficeDebug?.univerAPI
-          ?.getActiveWorkbook()
-          .getActiveSheet()
-          .getSheetName(),
-      )
+        }
+      ).__gladofficeDebug?.univerAPI
+        ?.getActiveWorkbook()
+        .getActiveSheet()
+        .getSheetName(),
+    )
   await frame.locator('#univer-container [contenteditable="true"]').first().focus()
   const first = await sheetName()
   // Shift+F11 adds a sheet and shows it
@@ -223,34 +230,36 @@ test('Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab', async ({ pag
   await expect.poll(sheetName).toBe(second)
 })
 
-test('Sheets keys act on the sheet after a ribbon button or tab was pressed', async ({ page }) => {
+test('Sheets keys act on the sheet after a ribbon button or tab was pressed', async ({
+  page,
+  browserName,
+}) => {
+  const mod = modKey(browserName)
   await fallbackFileApis(page)
   await page.goto('/')
   await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
   const bold = () =>
-    frame
-      .locator('body')
-      .evaluate(
-        () =>
-          (
-            window as unknown as {
-              __gladofficeDebug?: {
-                univerAPI?: {
-                  getActiveWorkbook(): {
-                    getActiveSheet(): {
-                      getRange(a: string): { getCellStyleData(): { bl?: number } | null }
-                    }
+    frame.locator('body').evaluate(
+      () =>
+        (
+          window as unknown as {
+            __gladofficeDebug?: {
+              univerAPI?: {
+                getActiveWorkbook(): {
+                  getActiveSheet(): {
+                    getRange(a: string): { getCellStyleData(): { bl?: number } | null }
                   }
                 }
               }
             }
-          ).__gladofficeDebug?.univerAPI
-            ?.getActiveWorkbook()
-            .getActiveSheet()
-            .getRange('A1')
-            .getCellStyleData()?.bl ?? 0,
-      )
+          }
+        ).__gladofficeDebug?.univerAPI
+          ?.getActiveWorkbook()
+          .getActiveSheet()
+          .getRange('A1')
+          .getCellStyleData()?.bl ?? 0,
+    )
   await frame.locator('#univer-container [contenteditable="true"]').first().focus()
   await page.keyboard.type('5')
   await page.keyboard.press('Enter')
@@ -258,25 +267,29 @@ test('Sheets keys act on the sheet after a ribbon button or tab was pressed', as
   // Bold from the ribbon; focus stays on the button, Ctrl+Z still undoes it
   await frame.getByRole('button', { name: /^Bold/ }).first().click()
   await expect.poll(bold).toBe(1)
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press(`${mod}+z`)
   await expect.poll(bold).toBe(0)
-  await page.keyboard.press('Control+y')
+  await page.keyboard.press(`${mod}+y`)
   await expect.poll(bold).toBe(1)
   // after a ribbon tab, Ctrl+B toggles it back
   await frame.locator('.gladoffice-ribbon-tab', { hasText: 'Insert' }).click()
-  await page.keyboard.press('Control+b')
+  await page.keyboard.press(`${mod}+b`)
   await expect.poll(bold).toBe(0)
   // a ribbon text field keeps its keys: Ctrl+A selects its own text
   await frame.locator('.gladoffice-ribbon-tab', { hasText: 'Home' }).click()
   const size = frame.locator('input[aria-label="Font size"]').first()
   await size.click()
-  await page.keyboard.press('Control+a')
+  await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('14')
   await expect(size).toHaveValue('14')
   await expect.poll(bold).toBe(0)
 })
 
-test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({ page }) => {
+test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({
+  page,
+  browserName,
+}) => {
+  const mod = modKey(browserName)
   await fallbackFileApis(page)
   await page.goto('/')
   await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
@@ -303,7 +316,7 @@ test('Sheets Shift+Home then Ctrl+B bolds the text typed in a cell', async ({ pa
   await page.keyboard.type('xyz')
   // Home and End work in the cell editor: Shift+Home selects the typed text
   await page.keyboard.press('Shift+Home')
-  await page.keyboard.press('Control+b')
+  await page.keyboard.press(`${mod}+b`)
   await page.keyboard.press('Enter')
   await expect.poll(() => cell('A1')).toMatch(/"bl":1/)
   // Home puts the caret at the start of the text
