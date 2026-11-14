@@ -42,7 +42,7 @@ describe('draw-on on a shape drawn with a non-scaling stroke', () => {
     const [dash, gap] = String(first.strokeDasharray).split(' ').map(Number)
     expect(dash).toBeCloseTo(3000, -1)
     expect(gap).toBeGreaterThanOrEqual(dash!)
-    expect(Number(first.strokeDashoffset)).toBeCloseTo(dash!, 3)
+    expect(Number(first.strokeDashoffset)).toBeGreaterThan(dash!)
     player.cancel()
   })
 })

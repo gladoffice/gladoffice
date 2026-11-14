@@ -230,8 +230,9 @@ describe('the effects the player must show', () => {
       { from: 500, to: 1500 },
     ])
     expect(at(800).ops.find((o) => o.layer === title)!.sample).toBe(800)
-    // before it starts, the player's first frame; after it, the layer's own picture
-    expect(at(100).ops.find((o) => o.layer === title)!.sample).toBe(500)
+    // before its first entrance nothing (the player hides it, motion.md 9.36); after it,
+    // the layer's own picture
+    expect(at(100).ops.find((o) => o.layer === title)).toBeUndefined()
     expect(at(1600).ops.find((o) => o.layer === title)!.sample).toBeUndefined()
     const drawn = meta.layers.findIndex((l) => l.chain.at(-1) === 'drawn')
     expect(meta.layers[drawn]!.sampled).toEqual([
