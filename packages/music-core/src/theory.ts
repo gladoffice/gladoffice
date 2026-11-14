@@ -154,6 +154,17 @@ export interface ChordInfo {
   bass: number
 }
 
+/**
+ * A chord symbol with its root and slash bass in upper case, trimmed: "am" → "Am",
+ * "bbm7/f" → "Bbm7/F" (docs/spec/music.md, Op catalog).
+ */
+export function normalizeChordSymbol(symbol: string): string {
+  return symbol
+    .trim()
+    .replace(/^[a-g]/, (root) => root.toUpperCase())
+    .replace(/\/([a-g])((?:#{1,2}|b{1,2})?)$/, (_, bass: string, alt: string) => `/${bass.toUpperCase()}${alt}`)
+}
+
 const chordCache = new Map<string, ChordInfo | null>()
 
 /** A chord symbol tonal knows ("Cmaj7/E", "F#m", "G"), or undefined. */

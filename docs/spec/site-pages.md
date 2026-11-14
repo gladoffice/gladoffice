@@ -158,7 +158,10 @@ The app's own routes are hash routes, so they never reach it.
   Hebrew show `1.0.0-alpha.1 (…)` in order; the same in the About dialog; 2026-11-01), the
   contact address and a link to Privacy. The former source and
   licence section becomes one short sentence linking to Licences & credits; converter
-  attribution and source offers move there too.
+  attribution and source offers move there too. The page's title and its lead line show the
+  name as the brand wordmark (shell.md, Brand wordmark; owner, 2026-11-14): `aboutTitle` and
+  `aboutIntro` have `{brand}` in every language, the `<title>` and the description fill it
+  with the plain name, and the inline style sheet carries the two font subsets as data URLs.
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
   social tracking, accounts, cookies or similar sent to a server, external fonts,
   external resources); documents; AI; external content in documents; server logs (the

@@ -52,7 +52,7 @@ export default {
   action_music: 'Neue Partitur',
   description_music:
     'Komponieren, arrangieren, automatisch begleiten, Musik abspielen oder Klassiker hören',
-  untitled_music: 'Unbenannte Partitur',
+  untitled_music: 'Unbenannter Song',
   label_image: 'Bild',
   action_image: 'Neues Bild',
   description_image:

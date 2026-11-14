@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte'
   import { Redo2, Undo2, X } from './vendor/lucide/icons'
   import DiscardQuestion from './DiscardQuestion.svelte'
   import Icon from './Icon.svelte'
@@ -138,9 +139,11 @@
   tabindex="-1"
   data-image-editor-modal
 >
-  {#snippet head()}
+  {#snippet head(menus?: Snippet)}
     <div class="pe-modal-head">
       <h2 id={headingId}>{t('title')}</h2>
+      <!-- Edit, Select, Image and Filter after the title (docs/spec/image-editor.md, Menus beside File) -->
+      {@render menus?.()}
       <button type="button" class="pe-icon" aria-label={t('undo')} title={t('undo')} disabled={!canUndo} onclick={() => editor?.undo()} data-pe-undo><Icon icon={Undo2} size={16} /></button>
       <button type="button" class="pe-icon" aria-label={t('redo')} title={t('redo')} disabled={!canRedo} onclick={() => editor?.redo()} data-pe-redo><Icon icon={Redo2} size={16} /></button>
       <span class="pe-gap"></span>
@@ -181,6 +184,7 @@
   }
   .pe-modal-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     padding: 6px 12px;

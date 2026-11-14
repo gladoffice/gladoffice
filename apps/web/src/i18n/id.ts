@@ -52,7 +52,7 @@ export default {
   action_music: 'Partitur baru',
   description_music:
     'Komposisi, aransemen, iringan otomatis, dan pemutaran musik, atau mendengarkan mahakarya klasik',
-  untitled_music: 'Partitur tanpa judul',
+  untitled_music: 'Lagu tanpa judul',
   label_image: 'Gambar',
   action_image: 'Gambar baru',
   description_image: 'Edit foto dan gambar: lapisan, kuas, teks, pemotongan, dan tambalan',

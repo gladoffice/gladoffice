@@ -9,8 +9,13 @@ import { htmlDir } from '../../../../packages/i18n/src/index'
 import '../../../web/src/topbar.css'
 import '../../../web/src/dialog.css'
 import '../../../web/site/chrome.css'
+import '../../../../packages/ui/src/wordmark.css'
 import '../../../web/src/site-footer.css'
 import Search from '../components/Search.svelte'
+// the brand wordmark's fonts in Open GladOffice, hashed under _astro/ and preloaded
+// (docs/spec/shell.md, Brand wordmark)
+import wordmarkGlad from '../../../../packages/ui/src/fonts/wordmark-glad.woff2?url'
+import wordmarkOffice from '../../../../packages/ui/src/fonts/wordmark-office.woff2?url'
 import {
   CHROME,
   SITE_LANGS,
@@ -135,6 +140,8 @@ const canonical = absolute(pathIn(lang))
       )
     }
     <link rel="icon" href={site('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={wordmarkGlad} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={wordmarkOffice} as="font" type="font/woff2" crossorigin />
     {fontSheets.map((slug) => <link rel="stylesheet" href={site(`f/${slug}.css`)} />)}
     {vars && <style is:inline set:html={vars} />}
     {!notFound && jsonLd.length > 0 && <Fragment set:html={jsonLdHtml(jsonLd)} />}

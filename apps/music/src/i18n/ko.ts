@@ -22,7 +22,7 @@ export default {
   exportPdf: 'PDF 악보…',
   exportSvg: '악보 이미지(SVG)…',
   exportPng: '악보 이미지(PNG)…',
-  exportAccompaniment: '반주 트랙 포함',
+  exportAccompaniment: '악보 내보내기에 반주 포함',
   importFailed:
     '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML, MIDI 또는 ABC 파일로 다시 시도하세요.',
   notGladmusic: 'GladOffice 음악 파일이 아닙니다.',
@@ -565,4 +565,9 @@ export default {
   zoomLevel: '확대/축소 수준',
   fitWidthHeight: '너비와 높이에 맞추기',
   partTooLarge: '파일의 일부가 {limit}MB를 초과합니다',
+  // owner decisions #26, 2026-11-14
+  issuesList: '문제',
+  shortcutsHelp: '키보드 단축키',
+  pasteAsNewBars: '새 마디로 붙여넣기',
+  pasteNothing: '먼저 음표나 마디를 복사한 다음 붙여넣으세요.',
 } satisfies MusicStrings

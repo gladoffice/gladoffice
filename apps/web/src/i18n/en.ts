@@ -51,7 +51,7 @@ export const en = {
   label_music: 'Music & Scores',
   action_music: 'New Score',
   description_music: 'Compose, arrange, auto-accompany and play music, or listen to the classics',
-  untitled_music: 'Untitled score',
+  untitled_music: 'Untitled song',
   label_image: 'Image',
   action_image: 'New Image',
   description_image: 'Edit photos and images: layers, brush, text, cut-out and patch',

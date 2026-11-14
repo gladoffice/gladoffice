@@ -52,7 +52,7 @@ export default {
   action_music: 'Nueva partitura',
   description_music:
     'Componer, arreglar, acompañar automáticamente y reproducir música, o escuchar los clásicos',
-  untitled_music: 'Partitura sin título',
+  untitled_music: 'Canción sin título',
   label_image: 'Imagen',
   action_image: 'Nueva imagen',
   description_image: 'Editar fotos e imágenes: capas, pincel, texto, recortes y parches',

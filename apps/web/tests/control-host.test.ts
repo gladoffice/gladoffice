@@ -127,6 +127,28 @@ it('the shell control saves in the chosen format without the type dialog', async
   })
 })
 
+it("an AI save, Save As or export tells the editor it is the AI's", async () => {
+  const save = vi.fn(async (options?: EditorSaveOptions) => ({
+    ...source,
+    name: `Report.${options?.format ?? 'docx'}`,
+  }))
+  handle = { save }
+  const tab = await mounted()
+  f.files.export.mockResolvedValue('download')
+  const control = host.createShellControl({ caller: 'bridge' })
+  // a save in another format reopens the tab: that one comes last
+  const replies = [
+    await control.call('document_save', { tabId: tab.id }),
+    await control.call('document_save_as', { tabId: tab.id, format: 'md', deliver: 'bytes' }),
+    await control.call('document_export', { tabId: tab.id, format: 'md', deliver: 'bytes' }),
+    await control.call('document_export', { tabId: tab.id, format: 'md' }),
+    await control.call('document_save_as', { tabId: tab.id, format: 'md' }),
+  ]
+  for (const reply of replies) expect(reply).toMatchObject({ ok: true })
+  expect(save.mock.calls.length).toBe(5)
+  for (const [options] of save.mock.calls) expect(options).toMatchObject({ agent: true })
+})
+
 it('the shell control closes a tab with unsaved changes only when told to discard', async () => {
   const tab = await mounted()
   tab.dirty = true

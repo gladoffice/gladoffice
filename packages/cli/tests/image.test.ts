@@ -102,6 +102,27 @@ describe('image command', () => {
     expect(jpeg.stdout + jpeg.stderr).toMatch(/cannot read JPEG pictures here.*PNG, PSD, TIFF and TGA/)
   })
 
+  it('image apply edits and applies a layer mask of a PNG on disk', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    // a mask, then the left half hidden through it, then the mask applied into the alpha
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'addMask' },
+        { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 },
+        { op: 'editMask', fill: 0 },
+        { op: 'selectNone' },
+        { op: 'deleteMask', apply: true },
+      ]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(pixel(path, 5, 5)[3]).toBe(0)
+    expect(pixel(path, 30, 5)).toEqual([0, 0, 255, 255])
+  })
+
   it('a rejected op names its index and usage, and the file is not written', async () => {
     const dir = tempDir()
     const path = png(dir)
