@@ -53,6 +53,8 @@ test("slide master view of a template deck shows the template's own design", asy
   const apply = frame.getByRole('button', { name: /Apply to every slide/ })
   if (await apply.isVisible().catch(() => false)) await apply.click()
   await expect(thumbs).toHaveCount(7, { timeout: 15_000 })
+  // thumbnails draw lazily: compare the drawn one, not its placeholder
+  await expect(thumbs.nth(0).locator('[data-artboard-page]')).toHaveCount(1)
   const first = await thumbs.nth(0).innerHTML()
 
   await frame.locator('[data-slide-master-toggle]').click()
