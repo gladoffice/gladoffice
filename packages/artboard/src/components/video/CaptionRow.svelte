@@ -122,6 +122,7 @@
         selected = cue.id
         const at = Math.max(0, snapBar(start + msOf(dx), length, snapping(cue.id)))
         setCaption(cue.id, { start: at, end: at + length })
+        return at
       },
       end: (moved) => {
         if (!moved) selected = cue.id
@@ -136,11 +137,14 @@
     drag(e, {
       move: (dx) => {
         selected = cue.id
-        if (side === 'end') setCaption(cue.id, { end: snapTime(end + msOf(dx), snapping(cue.id)) })
-        else
-          setCaption(cue.id, {
-            start: Math.min(end - CUE_MIN, snapTime(start + msOf(dx), snapping(cue.id))),
-          })
+        if (side === 'end') {
+          const to = snapTime(end + msOf(dx), snapping(cue.id))
+          setCaption(cue.id, { end: to })
+          return to
+        }
+        const from = Math.min(end - CUE_MIN, snapTime(start + msOf(dx), snapping(cue.id)))
+        setCaption(cue.id, { start: from })
+        return from
       },
     })
   }

@@ -124,6 +124,20 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   `Video`): 16:9 1920 × 1080, 9:16 1080 × 1920, 1:1 1080 × 1080, 4:5 1080 × 1350, 4:3
   1440 × 1080, 21:9 2560 × 1080. Resize uses the editor's existing Resize, which offers a
   video these six sizes (a design keeps every size, the video sizes among them).
+- **The first screen of a new video** (owner decision 2026-11-14, V-N9). While a video
+  has one scene and it is empty, the empty scene shows, under "Your scene is empty", the
+  hint "Add text or drop a video. Scenes play one after the other; set their length on
+  the timeline." (in place of a design's T and R keys) and a small size chooser, "Video
+  size": 16:9 Landscape (chosen in a new video), 9:16 Portrait and 1:1 Square, the three
+  social shapes of the six presets, so vertical video is one click away; the other three
+  stay in Resize, which also changes a video that already has content. A click resizes
+  the video (one undo step, `editor.resizeDoc`, then the canvas fits it) and the chooser
+  shows the new size as chosen; a size the three do not hold (4:5 from Resize) has none
+  chosen. The chooser goes with the first element or the second scene. It is the video
+  part's own small component (`components/video/SizeChooser.svelte`), loaded only in a
+  video. The Ctrl+K line stays; on touch only the keyboard lines are left out.
+  Acceptance (`components/video/SizeChooser.test.ts`): `a new video offers 16:9, 9:16 and
+  1:1 with 16:9 chosen`, `choosing 9:16 makes the video vertical in one undo step`.
 - **Templates.** A template of the gallery categories `video`, `mobile-video` and
   `social-story` opens as a video document; the Templates panel of a video document lists
   those categories first, then the design templates; a design lists both as before.
@@ -226,6 +240,21 @@ video template's library music into the file` (`packages/cli/tests/design-video.
   decimal, in the interface language's digits). A run that leaves the length as it was
   shows no toast. Acceptance (`components/panels/AnimatePanel.test.ts`): `auto-animate in
 a video says the scene's new length`, `auto-animate that keeps the length says nothing`.
+- **Play full screen, not Present** (owner decision 2026-11-14, V-N10). In a video the
+  top bar's and the status bar's Present button, the canvas menu's "Present", the command
+  palette's Present and Ctrl+Alt+P play the video full screen instead of opening the
+  slide show (which has no audio lanes, and whose page count, pen and laser pointer do not
+  fit a video). They read "Play full screen" (title "Play full screen (Ctrl+Alt+P)"), a name
+  apart from the "Preview" label Video carried before Alpha and from the timeline's Play. It
+  plays the timeline's preview stage (the frames, captions and sound the export makes)
+  over the whole window, in the browser's full screen where it is allowed, from the
+  playhead (from the start when the playhead is at the end); Space pauses and plays on,
+  Escape, a click or leaving full screen return to the editor with the playhead where it
+  stopped. (`components/video/PlayFullScreen.svelte`, loaded by a video's `ui.presenting`
+  in place of the slide show.) A design and a deck keep Present and the slide show.
+  Acceptance (`components/video/PlayFullScreen.test.ts`): `a video's Present reads Play
+  full screen, a design's Present`, `Play full screen plays the video from the playhead
+  over the window and Escape returns`.
 - **Slide-show controls are left out** in a video document: the Animate panel's "Advance
   after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
   "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in
@@ -323,6 +352,18 @@ fitted with the preview stage margin, so Play does not resize it`).
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
   (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays
   muted from the playhead) or takes an upload.
+  - **One place for sound** (owner decision 2026-11-14, V-N7). In a video document sound
+    is added on these lanes only, so every sound added is a lane clip and behaves the
+    same: the lanes' `+` is the one entry. Elements › "Insert audio" and "Add background
+    music", and the Background panel's "Add background music", are left out in a video
+    (a design and a deck keep them). An audio file that arrives another way (chosen in
+    Uploads, dropped or pasted on the canvas) becomes a Music clip at the playhead, as the
+    Music lane's upload makes it, with the same refusals (`editor.soundToLane`, set by the
+    timeline while it is open). A video file stays a video element (section 11); audio
+    elements in an opened file keep playing as before. Acceptance
+    (`components/video/wording.test.ts` `a video leaves out Insert audio and both Add
+    background music buttons`, `components/video/Timeline.test.ts` `an audio file added in a
+    video becomes a Music clip at the playhead`).
   - **Adding a clip** (`components/video/audio/`, loaded on the first `+`; the timeline calls
     `openAddClip(lane, { at, add, anchor, onRecordStart, onRecordStop })` from
     `open.ts`): every new clip starts at the playhead at full volume and goes to `add`,
@@ -333,10 +374,32 @@ fitted with the preview stage margin, so Play does not resize it`).
     (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes).
   - Music: the background music picker in its clip mode (`onclip`): the same library,
     preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
-    Music clip with the library piece's id. A looped piece fills the video from the playhead
-    to its end (at least once); one not looped plays once. It opens with nothing chosen,
+    Music clip with the library piece's id. **A music clip ends with the video** (owner
+    decision 2026-11-14, V-N5; until then a looped piece played at least once, so a 273 s
+    piece made a 5 s video's timeline 21 888 px wide): a looped piece fills the video from
+    the playhead to its end, repeating as needed; a piece longer than that room, looped or
+    not, is cut at the video's end; one not looped and shorter plays once. A clip cut at the
+    end fades out over its last second (`MUSIC_END_FADE`, 1000 ms, at most half the clip; a
+    longer fade chosen in the picker stays). With the playhead at the video's end there is
+    no room: the piece is added whole, as before. A Music clip added by an audio file from
+    elsewhere (One place for sound) is cut the same way. It opens with nothing chosen,
     even on a page with background music: the lane adds a clip, it does not edit the page's
     music.
+  - **Music follows the video's end** (V-N5). A Music clip that ended with the video (its
+    end at or past the video's end) keeps ending with it when the video's length changes
+    (a scene's length, a scene added, deleted, duplicated or hidden, a template), in the
+    same undo step (`followVideoEnd` in `video/model.ts`, run by the store on every change
+    of a video): a looped clip grows or shrinks to the new end; one not looped is cut at a
+    shorter end and its fade out kept within it, and never grows by itself (its source's
+    length is not known; its end edge lengthens it). Clips on the other lanes, and Music
+    clips that end before the video does, keep their times. The rows' part after the last
+    scene is dimmed (it is not exported), and the tracks reach only as far as the video,
+    its last clip or caption, so a clip past the end still shows dimmed.
+    Acceptance (`video/clips.test.ts`, `video/model.test.ts`): `a music clip ends with the
+    video, with a short fade out`, `music that ended with the video follows it when the
+    video gets longer or shorter`, `other clips keep their times when the video's length
+    changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene are
+    dimmed`.
   - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
     the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
     the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
@@ -367,6 +430,16 @@ fitted with the preview stage margin, so Play does not resize it`).
   bar, clip, caption or scene pressed with the pointer (or its edge) takes the focus, so
   Delete and the arrow keys act on it and not on the canvas selection; Space still plays
   after such a press (only a block reached with the keyboard takes Space itself).
+- **The time while dragging** (owner decision 2026-11-14, V-N4): while the playhead, a
+  bar, an edge, an effect segment, a clip, a caption cue or a scene edge is dragged, a
+  small label beside the pointer shows the time it sets, on the video's clock as the
+  transport clock writes it (`0:03.2`): the playhead's time; a moved bar's, clip's or
+  cue's start; a dragged edge's or segment edge's own time; a scene edge's end. It goes
+  when the pointer is released. One label for every drag (`drag.ts`: a `move` that returns
+  a time shows it; `timeline.dragTime`, drawn by the panel). Acceptance
+  (`components/video/drag.test.ts`, `Timeline.test.ts`): `a drag shows the time it sets
+  beside the pointer until it is released`, `the panel draws the drag time beside the
+  pointer`.
 - **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
   pointer cursor on bars, clips and buttons, `ew-resize` on edges.
 - **Hit areas** (usability review, 2026-11-13): element rows 32 px with 24 px bars; trim
@@ -384,6 +457,18 @@ fitted with the preview stage margin, so Play does not resize it`).
   `e2e/web/video-phone.spec.ts` `every transport control is on screen on a 390 px
   phone`). The page toolbar above the canvas scrolls sideways, as in every kind. Not done: an icon-only name
   column on narrow screens (the column's width is the timeline's clock origin).
+- **Phone layout** (owner decision 2026-11-14, V-N11; at 390 px the frame was 171 × 96 px).
+  On a phone (the editor's narrow layout, under 640 px, where the panels already open as a
+  sheet from the tabs at the bottom) the canvas keeps the height: the timeline shows only
+  its transport bar, and its tracks open as a sheet over the lower part of the canvas
+  (Show timeline, the transport's last button; Hide timeline closes it), at most 60 % of
+  the window high and no drag handle. Each phone visit starts with the sheet closed,
+  apart from the fold kept for a wider window (`timeline.collapsed`). With the sheet
+  closed the frame takes the canvas's width less the preview margin (342 px of 390), and
+  Play shows the same frame. Everything in the sheet works as in the panel. Acceptance
+  (`components/video/Timeline.test.ts` `on a phone the timeline starts folded and opens as
+  a sheet over the canvas`; E2E `e2e/web/video-phone.spec.ts` `on a 390 px phone the frame
+  takes most of the width`).
 
 - **As built** (`components/video/`, `video/retime.ts`, `rows.ts`, `ops.ts`,
   `preview-audio.ts`): the ruler is the video's clock; the selected scene's rows sit at
@@ -411,7 +496,8 @@ Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`,
 `e2e/web/video-audio.spec.ts`): `an upload or a recording is a clip at the playhead as long
 as its audio`, `a clip over 50 MB, past the 64th or not audio is refused with a reason`,
 `a clip never runs past the 30-minute limit`, `a library piece keeps its id, volume and
-loop; a looped piece fills the video`, `a built-in sound added on the Sound effects lane is
+loop; a looped piece fills the video`, `a music clip ends with the video, with a short fade
+out`, `a built-in sound added on the Sound effects lane is
 a clip at the playhead` (unit and E2E), `the Music lane opens the music picker with nothing
 selected` (unit), `an uploaded file becomes a Music clip` (E2E),
 `Record asks for the microphone only when pressed` (unit and E2E).
@@ -456,6 +542,14 @@ sounds.ts`), a video element's own sound staying on its clip.
   (each scene has its own length). In every kind, the progress row, the Export button and
   a failure line sit in the dialog's fixed footer under the options, so they stay in view
   however many options a format shows.
+- **For developers** (owner decision 2026-11-14, V-N8): the formats a first-time user
+  cannot judge, HyperFrames (HTML) and the Remotion project, sit apart at the end of the
+  format list under a "For developers" heading, after PNG, JPG, PDF, Video, GIF, HTML,
+  SVG and the project file. Likewise Uploads' "Import HyperFrames composition" sits at the
+  end of the Uploads panel under the same heading. Acceptance
+  (`components/dialogs/ExportDialog.test.ts` `HyperFrames and Remotion sit under For
+  developers at the end of the formats`, `components/panels/UploadsPanel.test.ts` `Import
+  HyperFrames composition sits under For developers`).
 - **Closing does not cancel an export** (shell.md, Closing never cancels silently):
   while a video or GIF is being made, Escape, ✕ and a click beside the dialog are
   ignored; the progress row's Cancel is the one way to stop it, and a toast then says
@@ -562,7 +656,7 @@ export is described (no licence text needed for a format).
     becomes a picture. A container's animation plays on what it holds when that has none of
     its own. Audio clips go on the Music lane.
   - In the editor: a video document's Uploads panel has **Import HyperFrames
-    composition**, and a composition dropped on it imports too; the scene is added after
+    composition** (at its end, under "For developers": section 4), and a composition dropped on it imports too; the scene is added after
     the last scene, fitted to the document's size, its sounds moved to the scene's start.
     The shell's File › Open and drop (`openFile`) route a composition to a new video
     document: `apps/web/src/hyperframes.ts` sniffs without loading editor code (an
@@ -958,8 +1052,9 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
 - **Adding.** A video or audio element added to a scene gets `time` from the playhead for
   the source's length (cut at the scene's end; when the scene is shorter than a video
   dropped on an empty scene, the scene takes the video's length, up to the limit). An
-  audio file dropped on the timeline's audio rows is an audio clip (section 3), on the
-  canvas an audio element. A video file the browser cannot read is refused with "Could
+  audio file dropped on the timeline's audio rows, or anywhere else in a video, is an audio
+  clip (section 3, One place for sound; until 2026-11-14 the canvas made an audio element).
+  A video file the browser cannot read is refused with "Could
   not import {name}" (in every kind: it would only be a grey box), and so is a file of a
   kind Uploads does not take (an `.avi`, a document), instead of being skipped silently.
   Both are refusals, not errors: a plain toast, without "Copy error details"

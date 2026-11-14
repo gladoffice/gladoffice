@@ -14,6 +14,8 @@ import ExportDialog from '../dialogs/ExportDialog.svelte'
 import ResizeDialog from '../dialogs/ResizeDialog.svelte'
 import { overlays } from '../overlays.svelte'
 import AnimatePanel from '../panels/AnimatePanel.svelte'
+import ElementsPanel from '../panels/ElementsPanel.svelte'
+import BackgroundPanel from '../toolbar/BackgroundPanel.svelte'
 import StatusBar from '../panels/StatusBar.svelte'
 import TextPanel from '../panels/TextPanel.svelte'
 import MediaControls from '../toolbar/MediaControls.svelte'
@@ -150,5 +152,29 @@ describe('scene wording in a video', () => {
       'Current page',
       'Resize design',
     ])
+  })
+})
+
+describe('one place for sound in a video', () => {
+  it('a video leaves out Insert audio and both Add background music buttons', async () => {
+    for (const kind of ['video', 'design', 'deck'] as const) {
+      load(kind)
+      const elements = render(ElementsPanel)
+      await settled()
+      const insert = [has('[data-insert-media="video"]'), has('[data-insert-media="audio"]')]
+      const music = has('[data-background-music]')
+      elements.unmount()
+      const background = render(BackgroundPanel)
+      await settled()
+      const bgMusic = has('[data-background-music]')
+      background.unmount()
+      const shown = kind !== 'video'
+      expect({ kind, insert, music, bgMusic }).toEqual({
+        kind,
+        insert: [true, shown],
+        music: shown,
+        bgMusic: shown,
+      })
+    }
   })
 })
