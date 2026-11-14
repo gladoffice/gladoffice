@@ -1615,7 +1615,8 @@ release versions and keep their own numbers.
 ## Dependency rules
 
 - The shell never imports an editor, engine or WASM module statically.
-- An engine package never imports UI code, the DOM or the shell.
+- An engine package never imports UI code or the shell; its use of the DOM follows
+  [Environment-free core packages](#environment-free-core-packages).
 - `apps/*` never import each other. Shared code moves to a package.
 - React remains in the Sheets controller, grid overlays, selection Ask and Univer UI.
   PDF uses Svelte 5 throughout, as do the shell and the shared Svelte controls.
@@ -1630,6 +1631,59 @@ release versions and keep their own numbers.
   `peerDependencies` from every workspace, so this split is what keeps a build tool's
   licence (sharp's LGPL libvips, lightningcss's MPL-2.0, both under Astro) out of the
   shipped-code check and a shipped package's licence in it.
+
+### Environment-free core packages
+
+The code shared by the web app, the desktop app, the npm packages and the CLI lives in
+**core packages**. They run in Node without a browser and without a UI framework:
+
+- `agent-core`, `audio-core`, `bridge-protocol`, `docs-core`, `i18n`, `markdown-docx`,
+  `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`;
+- the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
+  `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
+
+Not core: `platform` (the browser boundary), `ui`, `fonts`, `artboard`, `templates`,
+`stylepick`, `pptx-artboard` (builds artboard documents), `ai-web` (the AI panel),
+`cutout` and `image-editor` (picture editing in the browser), `music-library` (its library
+view), `pdf-text` (reads words from the DOM), `office-convert` (LibreOffice in the
+browser), `ebook`, `djvu` and the other viewers, `cli` itself and every app.
+
+The rule: a core package's source (its `src/`, without tests, `.d.ts`, `vendor/` and
+`generated/` folders) imports no UI framework (Svelte, React, Preact, Vue), no `.svelte` file and no GladOffice package that is not core, except these
+environment-free subpaths, whose own module is checked by the same rule:
+`@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
+timed-worker, features, text, text-legacy}` and the React-free `@gladoffice/ui` subpaths
+`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip` and
+`wordart-presets`. A relative import stays in the package or reaches another core
+package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
+`requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …; also as `globalThis.x` or
+`self.x`) is used only where a `typeof` test of the bare global says it exists: the branch
+of an `if` or `?:` where `typeof x !== 'undefined'` (or `=== 'function'`, or
+`'x' in globalThis`) holds, the right side of `&&` or `||` on that condition, or after an
+early exit (`return`, `throw`, `break`, `continue`) on `typeof x === 'undefined'` in the
+same block. Otherwise the
+value is injected, or the allow-list in the check names the file, exactly the globals used
+there and a one-line reason. The allowed uses are of three kinds:
+
+- code that needs a standard DOM: the Docs editor's node views, pagination and layout
+  probes, the AI protocol's HTML reader, Mermaid in `markdown-docx`. Node gets that DOM
+  from jsdom, which the CLI installs first (`packages/cli/src/dom.ts`);
+- code that runs only in a browser page or worker: the 3D view and WebGL rendering in
+  `scene3d-core` (a later step moves the live view to a subpath outside the core), the
+  page-side half of `html2docx` (its browser comes from the injected `BrowserDriver`);
+- defaults a host can replace: `xlsx-wasm`'s worker when no `workerFactory` is given.
+
+`bun run check:core-env` (`tools/check-core-env.mjs`, in CI) parses each core package's
+source files with the TypeScript parser, follows no imports, and fails on a use the rule
+and the allow-list do not permit, and on an allowed name nothing uses any more.
+Acceptance (`tools/tests/check-core-env.test.mjs`):
+`core packages use no browser global or UI package outside the allow-list`,
+`reports a free browser global but not a local, a property, a type or a guarded use`,
+`reports UI framework imports and non-core GladOffice packages, not type-only imports`,
+`reports a relative import that leaves the package for a non-core package`,
+`accepts a typeof guard only where it holds that the global exists`,
+`finds a global reached through globalThis or self and a template-literal import`,
+`skips tests, allows listed uses and reports allowed names nobody uses`.
 
 ### React-free subpaths of `@gladoffice/ui`
 
