@@ -1,0 +1,309 @@
+// SPDX-License-Identifier: Apache-2.0
+// What each layer's picture covers and at what scale (docs/spec/editors.md, Video and
+// animated GIF export, Capture extent and scale).
+import { describe, expect, it } from 'vitest'
+import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
+import { createDocument, createPage, createShape } from '../../utils/factory'
+import { sampleTimeline } from '../../animation/sample'
+import { keyframesParam } from '../../animation/effects/keyframes'
+import { pageFrames, pageTexts, planVideo, frameTime, videoAt } from './plan'
+import { splitLayers, boxOf } from './split'
+import { IDENTITY, pageOps, translate, type DrawOp, type Mat, type PageMeta } from './scene'
+import {
+  LAYER_PIXELS,
+  MAX_SIDE,
+  OVERSCAN,
+  PAGE_PIXELS,
+  SHARP,
+  planCapture,
+  stretch,
+  type FrameOps,
+  type Rect,
+} from './capture'
+
+const W = 1920
+const H = 1080
+
+/** a camera group with keyframes over `duration` ms carrying `children` */
+function camera(children: CanvasElement[], kf: object[], duration = 1000): CanvasElement {
+  const animation: ElementAnimation = {
+    effect: 'keyframes',
+    duration,
+    delay: 0,
+    trigger: 'auto',
+    order: 0,
+    params: { kf: keyframesParam(kf as never) },
+  }
+  return {
+    id: 'cam',
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: W,
+    height: H,
+    rotation: 0,
+    opacity: 1,
+    children,
+    animation,
+  } as never
+}
+
+/** the page's layers and its frames' draw ops as the export plans them, at 30 fps */
+function exported(elements: CanvasElement[]) {
+  const page: Page = { ...createPage(), elements }
+  const doc: ArtboardDocument = {
+    ...createDocument({ width: W, height: H }),
+    kind: 'deck',
+    pages: [page],
+  }
+  const plan = planVideo(doc, { pages: [0], perPage: 2000 })
+  const p = plan.pages[0]!
+  const { meta } = splitLayers(page, W, H, p.timeline, p.clicks)
+  const texts = pageTexts(page)
+  const frames: FrameOps[] = pageFrames(plan, 0, 30).map((local) => ({
+    local,
+    ops: pageOps(
+      meta,
+      sampleTimeline(p.timeline, local, { clicks: p.clicks, texts }),
+      new Map(),
+      local,
+    ),
+  }))
+  return { meta, frames, plan }
+}
+
+/** the box of a shape at rest, grown by the overscan (as layers.ts measures it) */
+const extentOf = (el: CanvasElement, parent: Mat = IDENTITY): Rect => {
+  const m = boxOf(el, parent)
+  return {
+    x: m[4] - OVERSCAN,
+    y: m[5] - OVERSCAN,
+    w: el.width + 2 * OVERSCAN,
+    h: el.height + 2 * OVERSCAN,
+  }
+}
+
+const covers = (outer: Rect, inner: Rect) =>
+  outer.x <= inner.x + 1e-6 &&
+  outer.y <= inner.y + 1e-6 &&
+  outer.x + outer.w >= inner.x + inner.w - 1e-6 &&
+  outer.y + outer.h >= inner.y + inner.h - 1e-6
+
+/** a page meta of `n` moving layers (layer 0 the background) */
+const metaOf = (n: number): PageMeta => ({
+  width: W,
+  height: H,
+  targets: {},
+  layers: [
+    { chain: [], rect: { x: 0, y: 0, w: W, h: H } },
+    ...Array.from({ length: n }, (_, i) => ({
+      chain: [`t${i}`],
+      rect: { x: 0, y: 0, w: W, h: H },
+    })),
+  ],
+})
+const op = (layer: number, matrix: Mat, extra: Partial<DrawOp> = {}): DrawOp => ({
+  layer,
+  alpha: 1,
+  matrix,
+  clips: [],
+  ...extra,
+})
+const zoomAbout = (k: number, cx: number, cy: number): Mat => [k, 0, 0, k, cx - k * cx, cy - k * cy]
+
+describe('planCapture', () => {
+  it('a layer resting outside the page is captured in full', () => {
+    // a panel at x = 2000, which the camera pans to
+    const panel = createShape({ id: 'panel', x: 2000, y: 200, width: 600, height: 400 })
+    const { meta, frames } = exported([
+      camera(
+        [panel],
+        [
+          { offset: 0, x: 0 },
+          { offset: 1, x: -1600 },
+        ],
+      ),
+    ])
+    const layer = meta.layers.findIndex((l) => l.chain[0] === 'cam')
+    expect(layer).toBeGreaterThan(0)
+    const extents = meta.layers.map((_, i) => (i === layer ? extentOf(panel) : null))
+    const plan = planCapture(meta, frames, extents, 1)
+    const box = { x: 2000, y: 200, w: 600, h: 400 }
+    expect(covers(plan.layers[layer]!.rect, box)).toBe(true)
+    // the background keeps the page
+    expect(plan.layers[0]!.rect).toEqual({ x: 0, y: 0, w: W, h: H })
+    expect(plan.deep[layer]).toEqual([])
+  })
+
+  it('a layer never brought onto the page keeps only the part on the page', () => {
+    const meta = metaOf(1)
+    const frames: FrameOps[] = [0, 33, 66].map((local) => ({ local, ops: [op(1, IDENTITY)] }))
+    const plan = planCapture(meta, frames, [null, { x: 5000, y: 0, w: 100, h: 100 }], 1)
+    // nothing of it is ever seen: no picture larger than the page around it
+    expect(plan.layers[1]!.rect.w).toBeLessThanOrEqual(W + 2 * OVERSCAN)
+  })
+
+  it("a layer's capture scale is the largest scale its steps and its groups' steps reach, within the cap", () => {
+    // a dot in a camera group that pushes in to 3× about the dot
+    const dot = createShape({ id: 'dot', x: 900, y: 500, width: 120, height: 80 })
+    const { meta, frames } = exported([
+      camera(
+        [dot],
+        [
+          { offset: 0, scale: 1 },
+          { offset: 1, scale: 3 },
+        ],
+      ),
+    ])
+    const layer = meta.layers.findIndex((l) => l.chain[0] === 'cam')
+    const extents = meta.layers.map((_, i) => (i === layer ? extentOf(dot) : null))
+    const plan = planCapture(meta, frames, extents, 0.5)
+    expect(plan.layers[layer]!.scale).toBeCloseTo(0.5 * 3, 2)
+    expect(plan.deep[layer]).toEqual([])
+    // a still layer is captured at the output scale
+    expect(plan.layers[0]!.scale).toBe(0.5)
+    // a layer shown smaller than at rest is never captured below the output scale
+    const small = planCapture(
+      metaOf(1),
+      [{ local: 0, ops: [op(1, zoomAbout(0.5, 960, 540))] }],
+      [null, { x: 900, y: 500, w: 100, h: 100 }],
+      1,
+    )
+    expect(small.layers[1]!.scale).toBe(1)
+  })
+
+  it("a deep zoom captures the visible part at the frame's scale", () => {
+    // a 40× dive into a dot: past the layer cap, so the deepest frames are the player's
+    const dot = createShape({ id: 'dot', x: 940, y: 520, width: 40, height: 40 })
+    const big = createShape({ id: 'big', x: 0, y: 0, width: W, height: H })
+    const {
+      meta,
+      frames,
+      plan: video,
+    } = exported([
+      camera(
+        [big, dot],
+        [
+          { offset: 0, scale: 1 },
+          { offset: 1, scale: 40 },
+        ],
+      ),
+    ])
+    const layer = meta.layers.findIndex((l) => l.chain[0] === 'cam')
+    const extents = meta.layers.map((_, i) => (i === layer ? extentOf(big) : null))
+    const plan = planCapture(meta, frames, extents, 1)
+    const k = plan.layers[layer]!.scale
+    expect(k).toBeLessThan(40)
+    const deep = plan.deep[layer]!
+    expect(deep.length).toBeGreaterThan(0)
+    // every frame drawn larger than SHARP × its picture's scale is in a window
+    for (const f of frames) {
+      const o = f.ops.find((x) => x.layer === layer)
+      if (!o) continue
+      const inside = deep.some((w) => f.local >= w.from && f.local < w.to)
+      expect(inside).toBe(stretch(o.matrix) > k * SHARP)
+    }
+    // with the windows the deepest frame is drawn as the player shows it
+    meta.layers[layer]!.sampled = deep
+    const last = frames.at(-1)!
+    const st = sampleTimeline(video.pages[0]!.timeline, last.local, { clicks: [] })
+    const drawn = pageOps(meta, st, new Map(), last.local).find((x) => x.layer === layer)
+    expect(drawn?.sample).toBeDefined()
+  })
+
+  it('a deep zoom held still is captured once', () => {
+    const meta = metaOf(1)
+    const frames: FrameOps[] = []
+    // a dive to 50× over 3 frames, then a hold at 50× over 5 frames
+    const zs = [1, 10, 50, 50, 50, 50, 50, 50]
+    zs.forEach((z, k) => frames.push({ local: k * 100, ops: [op(1, zoomAbout(z, 960, 540))] }))
+    const plan = planCapture(meta, frames, [null, { x: 0, y: 0, w: W, h: H }], 1)
+    expect(plan.deep[1]).toEqual([
+      { from: 100, to: 200 },
+      { from: 200, to: 800, at: 200 },
+    ])
+  })
+
+  it('the capture never exceeds the pixel cap', () => {
+    // a hostile element 1,000,000 px wide, shown at 2×
+    const meta = metaOf(1)
+    const huge: Rect = { x: -500000, y: 0, w: 1000000, h: 1000000 }
+    const frames: FrameOps[] = [
+      { local: 0, ops: [op(1, zoomAbout(0.001, 0, 0))] },
+      { local: 100, ops: [op(1, zoomAbout(2, 960, 540))] },
+    ]
+    const plan = planCapture(meta, frames, [null, huge], 2)
+    const c = plan.layers[1]!
+    const pw = c.rect.w * c.scale
+    const ph = c.rect.h * c.scale
+    expect(pw * ph).toBeLessThanOrEqual(LAYER_PIXELS * 1.0001)
+    expect(Math.max(pw, ph)).toBeLessThanOrEqual(MAX_SIDE * 1.0001)
+    // the frame it is too coarse for is drawn as the player shows it
+    expect(plan.deep[1]!.some((w) => w.from <= 100 && w.to > 100)).toBe(true)
+  })
+
+  it("a page's pictures stay within the page cap, the largest zooms lowered first", () => {
+    // ten full-page layers: three zoomed 3×, seven not
+    const meta = metaOf(10)
+    const ops = meta.layers
+      .slice(1)
+      .map((_, i) => op(i + 1, i < 3 ? zoomAbout(3, 960, 540) : translate(0, 0)))
+    const extents = [null, ...ops.map(() => ({ x: 0, y: 0, w: W, h: H }))]
+    // copies: the last layer is a count up with 4 numbers
+    const copies = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4]
+    // each is seen whole at rest first
+    const rest = ops.map((o) => ({ ...o, matrix: IDENTITY }))
+    const frames = [
+      { local: 0, ops: rest },
+      { local: 100, ops },
+    ]
+    const plan = planCapture(meta, frames, extents, 1, copies)
+    const px = plan.layers.reduce(
+      (sum, l, i) => sum + l.rect.w * l.rect.h * l.scale * l.scale * (copies[i] ?? 1),
+      0,
+    )
+    expect(px).toBeLessThanOrEqual(PAGE_PIXELS * 1.0001)
+    // the unzoomed layers keep the output scale; the zoomed ones come down, not below it
+    for (let i = 4; i <= 10; i++) expect(plan.layers[i]!.scale).toBe(1)
+    for (let i = 1; i <= 3; i++) {
+      expect(plan.layers[i]!.scale).toBeLessThan(2.8)
+      expect(plan.layers[i]!.scale).toBeGreaterThan(1)
+    }
+  })
+
+  it('a clip is not captured again', () => {
+    const meta = metaOf(1)
+    meta.layers[1]!.media = 'clip'
+    const frames: FrameOps[] = [{ local: 0, ops: [op(1, zoomAbout(100, 960, 540))] }]
+    const plan = planCapture(meta, frames, [null, { x: 0, y: 0, w: W, h: H }], 1)
+    expect(plan.deep[1]).toEqual([])
+  })
+})
+
+describe('pageFrames', () => {
+  it('the frame times of a page are the ones the export draws', () => {
+    const page = (transition?: Page['transition']): Page => ({
+      ...createPage(),
+      elements: [createShape()],
+      ...(transition ? { transition } : {}),
+    })
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: W, height: H }),
+      kind: 'deck',
+      pages: [page(), page({ effect: 'fade', duration: 500 })],
+    }
+    const plan = planVideo(doc, { pages: [0, 1], perPage: 1000 })
+    const fps = 30
+    const want: number[][] = [[], []]
+    const total = Math.round((plan.duration * fps) / 1000)
+    for (let n = 0; n < total; n++) {
+      const at = videoAt(plan, frameTime(n, fps))
+      want[at.current]!.push(at.local)
+      if (at.previous) want[at.previous.index]!.push(at.previous.local)
+    }
+    expect(pageFrames(plan, 0, fps)).toEqual(want[0]!.sort((a, b) => a - b))
+    expect(pageFrames(plan, 1, fps)).toEqual(want[1])
+    // the first page runs on under the second's transition
+    expect(pageFrames(plan, 0, fps).at(-1)!).toBeGreaterThan(1000)
+  })
+})
