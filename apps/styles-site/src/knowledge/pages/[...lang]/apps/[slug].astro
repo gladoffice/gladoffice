@@ -56,9 +56,9 @@ const fan = data.fan
 const conversions = MODEL.conversionsBy(slug)
 const faq = faqItems(data.faq, lang, from)
 const category =
-  slug === 'image' || slug === 'audio' || slug === 'music' || slug === 'video'
+  slug === 'image' || slug === 'audio' || slug === 'music' || slug === 'video' || slug === 'movie'
     ? 'MultimediaApplication'
-    : slug === 'design' || slug === 'site' || slug === 'model' || slug === 'font'
+    : slug === 'design' || slug === 'site' || slug === 'svg' || slug === 'model' || slug === 'font' || slug === 'cad'
       ? 'DesignApplication'
       : 'BusinessApplication'
 ---

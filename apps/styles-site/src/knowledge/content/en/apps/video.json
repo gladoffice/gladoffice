@@ -202,10 +202,11 @@
     },
     {
       "q": "Can I add text, music or transitions to a video?",
-      "a": "No. The Video app plays and converts a file and never changes it: its File menu has Open, Open with and Save As, and no Save. You can cut out a part and save it as a new file.",
+      "a": "Not in this app. It plays and converts a file and never changes it: its File menu has Open, Open with and Save As, and no Save. To make a video with text, music and transitions, use [Video](apps/movie), which builds a new video from scenes and can hold your clip.",
       "src": [
         "docs/spec/viewers.md › The viewer frame",
-        "docs/spec/shell.md › Shared editor File menu (viewer)"
+        "docs/spec/shell.md › Shared editor File menu (viewer)",
+        "docs/spec/video.md › 2. The shell (Home card), 11. Video and audio elements as clips"
       ]
     }
   ],

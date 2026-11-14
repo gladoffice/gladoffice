@@ -1,0 +1,177 @@
+{
+  "title": "Make videos with a timeline, music and captions | GladOffice",
+  "description": "Make short videos from scenes in your browser: animate text and pictures, add music, sound effects, voice and captions, and export MP4, WebM or a GIF.",
+  "h1": "Make animated videos with a timeline and sound",
+  "lead": "Build a video from scenes of text, pictures, shapes and clips, time them on a timeline, add music, sound effects, your voice and captions, and export an MP4 or WebM. This app is marked **Preview**: it is released, but not finished.",
+  "fan": [
+    "webm",
+    "gif",
+    "mp4",
+    "glad",
+    "srt"
+  ],
+  "glance": [
+    {
+      "label": "New video",
+      "text": "16:9 at 1920 × 1080; also 9:16, 1:1, 4:5, 4:3 and 21:9",
+      "src": [
+        "docs/spec/video.md › 1. The document (Sizes)",
+        "apps/web/src/file-kind.ts homeCategories movie blank"
+      ]
+    },
+    {
+      "label": "Length",
+      "text": "Each scene 0.5 s to 10 minutes, the whole video at most 30 minutes",
+      "src": [
+        "docs/spec/video.md › 1. The document (Scene length)"
+      ]
+    },
+    {
+      "label": "Video export",
+      "text": "MP4 or WebM at 720p, 1080p or the video's own size, 30 or 60 frames a second",
+      "src": [
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte container, videoRes, videoFps"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "clapperboard",
+      "title": "Scenes on a timeline",
+      "text": "The scenes play one after another. Drag a scene's edge to set its length and drag the blocks to reorder them. Each element has a time bar, so it shows only for part of its scene.",
+      "src": [
+        "docs/spec/video.md › 3. The timeline (Scene strip, Element rows)"
+      ]
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Animation and transitions",
+      "text": "Entrance, emphasis, exit and loop effects appear as segments on each element's row, where you drag them to retime. Scenes get transitions, and Auto-animate times a whole scene for you.",
+      "src": [
+        "docs/spec/video.md › 2. The shell (Auto-animate), 3. The timeline (Element rows)"
+      ]
+    },
+    {
+      "glyph": "music",
+      "title": "Music, sound effects and voice",
+      "text": "Three sound lanes: Music from the music library or your own file, built-in Sound effects, and Voice, recorded from your microphone while the video plays. Each clip has volume, fades and loop.",
+      "src": [
+        "docs/spec/video.md › 3. The timeline (Audio rows)"
+      ]
+    },
+    {
+      "glyph": "captions",
+      "title": "Captions",
+      "text": "Add caption lines on their own row, or import an `.srt` or `.vtt` file. They are burned into the exported video, and **Subtitle file** also saves an `.srt` beside it.",
+      "src": [
+        "docs/spec/video.md › 10. Captions"
+      ]
+    },
+    {
+      "glyph": "scissors",
+      "title": "Video and audio clips",
+      "text": "A video or audio file placed on a scene plays by itself while it shows. Trim it, split it at the playhead with S, and set its speed from 0.25× to 4×, its volume and its fades.",
+      "src": [
+        "docs/spec/video.md › 11. Video and audio elements as clips"
+      ]
+    },
+    {
+      "glyph": "play",
+      "title": "Preview with sound",
+      "text": "Space plays the video from the playhead with its sound, showing the same frames the export will draw.",
+      "src": [
+        "docs/spec/video.md › 3. The timeline (Transport bar, Playhead and preview)"
+      ]
+    },
+    {
+      "glyph": "layout-template",
+      "title": "Templates with sound",
+      "text": "Start from a landscape, mobile or story video template. Its music, sound effects and captions come with it.",
+      "src": [
+        "docs/spec/video.md › 1. The document (Templates, Templates with sound and captions), 2. The shell (Home card)"
+      ]
+    },
+    {
+      "glyph": "file-code",
+      "title": "HTML compositions for developers",
+      "text": "Export a HyperFrames composition (HTML) or a ready-to-run Remotion project to keep working on the video as code.",
+      "src": [
+        "docs/spec/video.md › 5. HyperFrames, 13. Remotion project export",
+        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS hyperframes, remotion"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "How the sound is written",
+      "paragraphs": [
+        "The export mixes every clip, effect sound and music track into one audio track. Your browser encodes it: AAC in an MP4 where it can, else Opus. Where the browser can encode no audio, the video is saved without sound and a notice says so. An animated GIF never has sound."
+      ],
+      "src": [
+        "docs/spec/video.md › 4. Sound in the preview and in the export"
+      ]
+    },
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "At most 64 sound clips, each at most 50 MB.",
+          "src": [
+            "docs/spec/video.md › 1. The document (Audio tracks)"
+          ]
+        },
+        {
+          "text": "Three fixed sound lanes; lanes cannot be added, renamed or reordered.",
+          "src": [
+            "docs/spec/video.md › 1. The document (Audio tracks)"
+          ]
+        },
+        {
+          "text": "A clip's speed changes its pitch too; there is no time stretching.",
+          "src": [
+            "docs/spec/video.md › 11. Video and audio elements as clips (Preview and export)"
+          ]
+        },
+        {
+          "text": "No chroma key, and no keyframing of any property on the canvas.",
+          "src": [
+            "docs/spec/video.md › 8. Not in this step"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Is this the same app that plays my MP4 files?",
+      "a": "No. This app makes new videos and saves them as `.glad` projects. To play, cut or convert a video file you already have, open it in [Video](apps/video), which plays files.",
+      "src": [
+        "docs/spec/video.md › 2. The shell (Home card, viewer's link player)",
+        "apps/web/src/new-links.ts"
+      ]
+    },
+    {
+      "q": "Can I open an MP4 and edit it here?",
+      "a": "Not as a file of its own. Place the MP4 on a scene as a clip, then trim, split and speed it up there. The export is a new video; your MP4 is not changed.",
+      "src": [
+        "docs/spec/video.md › 11. Video and audio elements as clips",
+        "apps/web/src/file-kind.ts editors.video (the MP4 opens in the viewer)"
+      ]
+    },
+    {
+      "q": "Why did my video export without sound?",
+      "a": "Your browser could not encode any audio format, so the video was written without sound and the notice said so. Sound is also left out of an animated GIF, APNG or WebP.",
+      "src": [
+        "docs/spec/video.md › 4. Sound in the preview and in the export (Encode)"
+      ]
+    }
+  ],
+  "related": [
+    "apps/video",
+    "apps/design",
+    "apps/svg",
+    "formats/mp4",
+    "formats/glad",
+    "formats/srt"
+  ]
+}

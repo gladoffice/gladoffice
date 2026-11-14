@@ -1,0 +1,195 @@
+{
+  "title": "SVG editor: draw and animate vector graphics | GladOffice",
+  "description": "Draw vector shapes and paths, animate them on a keyframe timeline, rig characters with bones, and export SVG, PNG, Lottie, MP4 or GIF in your browser.",
+  "h1": "Draw and animate SVG graphics in your browser",
+  "lead": "Draw with shapes, paths and text, then animate them on a timeline. The saved file is an ordinary `.svg` that every browser shows and plays, and the SVG app opens it again with its keyframes.",
+  "fan": [
+    "png",
+    "gif",
+    "svg",
+    "json",
+    "mp4"
+  ],
+  "glance": [
+    {
+      "label": "Modes",
+      "text": "**Design** for the artwork, **Animate** for the timeline",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation",
+        "apps/svg/src/i18n/en.ts mode.design, mode.animate"
+      ]
+    },
+    {
+      "label": "New drawing",
+      "text": "A white 800 × 600 artboard, or one of about 40 samples in File › New from template",
+      "src": [
+        "docs/spec/svg-editor.md › Shell, Editing and animation (New documents), Samples",
+        "apps/svg/samples/samples.json"
+      ]
+    },
+    {
+      "label": "Exports",
+      "text": "Static and animated SVG, PNG, Lottie, dotLottie, MP4 or WebM video, animated GIF and a frame sequence",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Export)",
+        "apps/svg/src/i18n/en.ts export.*"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "glyph": "pen-tool",
+      "title": "Shapes, paths and text",
+      "text": "Draw rectangles, ellipses, lines, polygons, pen paths and text, and group them. Edit a path's points with the Node tool, as corner, smooth or symmetric points.",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Shapes, Path points)",
+        "apps/svg/src/i18n/en.ts tool.*"
+      ]
+    },
+    {
+      "glyph": "squares-unite",
+      "title": "Combine shapes",
+      "text": "Union, Subtract, Intersect and Exclude turn two or more shapes into one path, from the Edit menu or the buttons beside Align.",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Boolean operations)"
+      ]
+    },
+    {
+      "glyph": "magnet",
+      "title": "Snapping and guides",
+      "text": "While you move or resize, edges and centres snap to other shapes and to the artboard, with guide lines. Hold Ctrl (⌘ on a Mac) to place freely. View › Snap turns it off.",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Snapping)"
+      ]
+    },
+    {
+      "glyph": "clock",
+      "title": "Keyframe animation",
+      "text": "In Animate, a change at the playhead writes a keyframe. Position, rotation, scale, opacity, fill and stroke colour, stroke width, line drawing and the path's shape itself can move, each with its own easing.",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Auto-key, Animated properties)"
+      ]
+    },
+    {
+      "glyph": "bone",
+      "title": "Bones for characters",
+      "text": "Build a skeleton with the **Bone** tool, attach the parts of a character to its bones, and pose an arm or a leg by dragging its IK target.",
+      "src": [
+        "docs/spec/svg-bones.md",
+        "apps/svg/src/i18n/en.ts bones.tool, bones.addIk, bones.ikHint"
+      ]
+    },
+    {
+      "glyph": "repeat",
+      "title": "Loop or play once",
+      "text": "The **Loop** setting decides whether the saved file's animation repeats forever or plays once and stops on its last frame.",
+      "src": [
+        "docs/spec/svg-editor.md › File format (Loop or play once)"
+      ]
+    },
+    {
+      "glyph": "file-json",
+      "title": "Lottie in and out",
+      "text": "Export Lottie JSON or a `.lottie` (dotLottie) file for apps and websites, and bring Lottie animations in with File › Import Lottie….",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (dotLottie)",
+        "apps/svg/src/i18n/en.ts menu.file.importLottie"
+      ]
+    },
+    {
+      "glyph": "film",
+      "title": "Video and GIF",
+      "text": "An animation exports as MP4 or WebM video, an animated GIF, or a ZIP of PNG frames, drawn frame by frame from the same timeline you see.",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Export)",
+        "apps/svg/src/i18n/en.ts export.video.mp4, export.video.webm, export.gif, export.frames"
+      ]
+    },
+    {
+      "glyph": "type",
+      "title": "Text that travels",
+      "text": "An SVG export can embed the fonts its text needs or turn the text into outlines, so it looks the same on a device without those fonts.",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Text in exported SVGs)"
+      ]
+    },
+    {
+      "glyph": "image-plus",
+      "title": "Place pictures",
+      "text": "File › Place image…, a dropped picture or a pasted one adds a PNG, JPEG, WebP, GIF or SVG picture. It is kept inside the drawing, so the file stays one file.",
+      "src": [
+        "docs/spec/svg-editor.md › Editing and animation (Place image)",
+        "apps/svg/src/i18n/en.ts menu.file.placeImage"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "What the saved file holds",
+      "paragraphs": [
+        "Save writes a plain `.svg`. Its animation is CSS, so a browser, a web page or an `<img>` plays it without any script. The editor's own model, with keyframes, easing, layer names and bones, rides along inside the file's metadata.",
+        "If another program changes the drawing, the SVG app notices that the artwork no longer matches its model. It then reads the drawing as it is now and says so when timeline animation had to be dropped."
+      ],
+      "src": [
+        "docs/spec/svg-editor.md › File format"
+      ]
+    },
+    {
+      "h2": "With Design and Video",
+      "paragraphs": [
+        "An SVG drawing can be placed in a [Design](apps/design) or [Video](apps/movie) document as a picture, and its animation plays there. Right-click it and choose **Edit in SVG editor** to change it in a tab of its own."
+      ],
+      "src": [
+        "docs/spec/svg-editor.md › Artwork in Design and Video",
+        "packages/artboard/src/components/canvas/contextMenu.ts Edit in SVG editor"
+      ]
+    },
+    {
+      "h2": "What it does not do yet",
+      "list": [
+        {
+          "text": "One artboard per file; several artboards and exporting only the selection are planned.",
+          "src": [
+            "docs/spec/svg-editor.md › Owner decisions from the usability review (Later)"
+          ]
+        },
+        {
+          "text": "Gradients are set with an angle field; gradient handles on the canvas are planned.",
+          "src": [
+            "docs/spec/svg-editor.md › Editing and animation (Gradient direction), Owner decisions from the usability review (Later)"
+          ]
+        },
+        {
+          "text": "Fills are none, a solid colour or a linear gradient.",
+          "src": [
+            "docs/spec/svg-editor.md › Editing and animation (Shapes)"
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Why does my SVG open in Code & Text or Image instead?",
+      "a": "An `.svg` opens in the app you chose last time for SVG files, and in the SVG app the first time. File › Open with switches between the SVG app, [Code & Text](apps/text) for the source, and [Image](apps/image) for pixels.",
+      "src": [
+        "apps/web/src/file-kind.ts editorChoices svg, chosenEditor"
+      ]
+    },
+    {
+      "q": "Why are Video and GIF greyed out in Export?",
+      "a": "They need movement. A drawing without keyframes says \"Add animation to export video or GIF.\" Switch to Animate and change something at another time on the timeline first.",
+      "src": [
+        "apps/svg/src/i18n/en.ts export.animationNeeded",
+        "docs/spec/svg-editor.md › Editing and animation (Export)"
+      ]
+    }
+  ],
+  "related": [
+    "formats/svg",
+    "apps/design",
+    "apps/movie",
+    "apps/image",
+    "convert/svg-to-png"
+  ]
+}

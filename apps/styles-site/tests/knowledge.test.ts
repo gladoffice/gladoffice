@@ -11,7 +11,6 @@ import {
   APP_SLUGS,
   APP_TABLE,
   NAMES_AHEAD_OF_SHELL,
-  VIEWERS_WITHOUT_PAGE,
   isAppSlug,
   linkOf,
   makeApps,
@@ -107,16 +106,18 @@ describe('knowledge site', () => {
       // the app's own new link opens this app's Home card or viewer
       expect(DATA.newLinks[linkOf(slug)], slug).toBe(card)
     }
-    // `#/new/video` makes a new video (the Video editor); the Video viewer's link is `player`
+    // `#/new/video` makes a new video (the Video editor, slug `movie`); the Video viewer's
+    // link is `player`
     expect(APPS.newLink('video')).toBe('/#/new/player')
+    expect(APPS.newLink('movie')).toBe('/#/new/video')
     expect(APPS.newLink('doc')).toBe('/#/new/doc')
-    expect(APPS.editors).toHaveLength(10)
-    // every viewer has a page, but those listed as waiting for one
-    expect(APPS.viewers).toEqual(DATA.viewerKinds.filter((k) => !VIEWERS_WITHOUT_PAGE.includes(k)))
-    for (const kind of VIEWERS_WITHOUT_PAGE) {
-      expect(DATA.viewerKinds, kind).toContain(kind)
-      expect(APPS.viewers, kind).not.toContain(kind)
-    }
+    // the editors of this build's Home cards (3D off), and every viewer
+    expect(APPS.editors).toHaveLength(12)
+    expect(APPS.viewers).toEqual(DATA.viewerKinds)
+    // every app has a page
+    for (const slug of APP_SLUGS) expect(CONTENT.byId.has(`apps/${slug}`), slug).toBe(true)
+    // Video carries Home's Preview label, the SVG editor none (architecture.md, Feature switches)
+    expect(APP_SLUGS.filter((s) => APPS.isPreview(s))).toEqual(['movie'])
   })
 
   it('an app page lists the extensions file-kind gives its editor', () => {
