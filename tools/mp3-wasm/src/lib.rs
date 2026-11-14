@@ -15,9 +15,12 @@ fn prepare_pcm(pcm: &[f32]) -> Vec<f32> {
         .collect()
 }
 
-fn encode(pcm: &[f32], rate: u32) -> Result<Vec<u8>, Error> {
+/// The bitrate when the host names none (0): the one every caller had before the choice.
+const DEFAULT_KBPS: u32 = 192;
+
+fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
     let mut encoder = Mp3Encoder::new(Mp3EncoderConfig {
-        bitrate_kbps: 192,
+        bitrate_kbps: if kbps == 0 { DEFAULT_KBPS } else { kbps },
         vbr_quality: None,
     });
     encoder.push_pcm_f32(&prepare_pcm(pcm), 2, rate)?;
@@ -51,10 +54,17 @@ pub unsafe extern "C" fn free_pcm(ptr: *mut f32, samples: usize) {
 }
 
 /// # Safety
-/// `ptr` must reference `samples` initialized, interleaved stereo f32 values.
+/// `ptr` must reference `samples` initialized, interleaved stereo f32 values. `kbps` is the
+/// constant bitrate (snapped to the nearest MPEG rate); 0, as a host that passes only three
+/// arguments gives, is 192.
 #[no_mangle]
-pub unsafe extern "C" fn encode_mp3(ptr: *const f32, samples: usize, rate: u32) -> *mut Vec<u8> {
-    match encode(std::slice::from_raw_parts(ptr, samples), rate) {
+pub unsafe extern "C" fn encode_mp3(
+    ptr: *const f32,
+    samples: usize,
+    rate: u32,
+    kbps: u32,
+) -> *mut Vec<u8> {
+    match encode(std::slice::from_raw_parts(ptr, samples), rate, kbps) {
         Ok(bytes) => Box::into_raw(Box::new(bytes)),
         Err(_) => std::ptr::null_mut(),
     }
@@ -119,7 +129,7 @@ mod tests {
                 let pcm: Vec<f32> = (0..length * 2)
                     .map(|i| (i as f32 * 0.04).sin() * 0.5)
                     .collect();
-                let bytes = encode(&pcm, rate).unwrap();
+                let bytes = encode(&pcm, rate, 0).unwrap();
                 assert_eq!(&bytes[36..40], b"Info");
                 let frames = u32::from_be_bytes(bytes[44..48].try_into().unwrap()) as usize;
                 assert_eq!(u32::from_be_bytes(bytes[40..44].try_into().unwrap()), 15);
@@ -169,10 +179,29 @@ mod tests {
     }
 
     #[test]
+    fn writes_the_asked_constant_bitrate() {
+        let pcm: Vec<f32> = (0..88200).map(|i| (i as f32 * 0.04).sin() * 0.5).collect();
+        let rate_of = |bytes: &[u8]| {
+            // the second frame: the first is the Info tag
+            let first = rusty_mp3::header::FrameHeader::parse(bytes[0..4].try_into().unwrap())
+                .unwrap()
+                .frame_size();
+            rusty_mp3::header::FrameHeader::parse(bytes[first..first + 4].try_into().unwrap())
+                .unwrap()
+                .bitrate_kbps
+        };
+        for kbps in [96, 128, 192, 256, 320] {
+            assert_eq!(rate_of(&encode(&pcm, 44100, kbps).unwrap()), kbps);
+        }
+        assert_eq!(rate_of(&encode(&pcm, 44100, 0).unwrap()), DEFAULT_KBPS);
+        assert!(encode(&pcm, 44100, 96).unwrap().len() < encode(&pcm, 44100, 192).unwrap().len());
+    }
+
+    #[test]
     fn encodes_deterministically() {
         let pcm: Vec<f32> = (0..4410).map(|i| (i as f32 * 0.04).sin() * 0.5).collect();
         for rate in [44100, 48000] {
-            assert_eq!(encode(&pcm, rate).unwrap(), encode(&pcm, rate).unwrap());
+            assert_eq!(encode(&pcm, rate, 0).unwrap(), encode(&pcm, rate, 0).unwrap());
         }
     }
 }

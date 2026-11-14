@@ -206,7 +206,7 @@ export default {
   termDaxue: '大雪',
   termDongzhi: '冬至',
   templateCardPreview: '{name}，{category}：在GladOffice中预览此模板',
-  openGladOffice: '打开GladOffice',
+  openGladOffice: '打开{brand}',
   navAbout: '关于',
   navPrivacy: '隐私',
   navStyles: '风格',

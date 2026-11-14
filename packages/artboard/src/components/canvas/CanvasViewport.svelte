@@ -839,6 +839,8 @@
         errorToast(t('Could not import {name}', { name: file.name }))
         continue
       }
+      // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
+      if (editor.soundToLane?.(media)) continue
       media.x = Math.round(point.x - media.width / 2)
       media.y = Math.round(point.y - media.height / 2)
       editor.addElements([media])
@@ -906,8 +908,9 @@
         if (clip && mediaTypeOf(clip)) {
           e?.preventDefault()
           const media = await mediaFromFile(clip, editor.doc.width).catch(() => null)
-          if (media) insertElements([media])
-          else errorToast(t('Could not import {name}', { name: clip.name }))
+          if (media) {
+            if (!editor.soundToLane?.(media)) insertElements([media])
+          } else errorToast(t('Could not import {name}', { name: clip.name }))
           return
         }
         const lottie = clip && isJsonFile(clip) && !isPicture(clip)
@@ -1058,23 +1061,47 @@
     <GuidesLayer height={currentHeight} />
     <CommentBadges />
     {#if page.elements.length === 0}
+      {@const video = isVideo(editor.doc)}
       <div
         class="artboard-empty-hint"
         style:width="{editor.doc.width}px"
         style:height="{currentHeight}px"
-        aria-hidden="true"
       >
         <div style:transform="scale({1 / editor.zoom})">
-          <p class="artboard-empty-title">
-            {isVideo(editor.doc) ? t('Your scene is empty') : t('Your page is empty')}
-          </p>
-          <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
-          <p class="artboard-empty-sub" class:artboard-empty-keys={isVideo(editor.doc)}>
-            {t('Press T for text, R for a rectangle — or drop an image here')}
-          </p>
-          <p class="artboard-empty-sub" class:artboard-empty-keys={isVideo(editor.doc)}>
-            {t('Right-click or press Ctrl+K for every command')}
-          </p>
+          <div aria-hidden="true">
+            <p class="artboard-empty-title">
+              {video ? t('Your scene is empty') : t('Your page is empty')}
+            </p>
+            {#if video}
+              <!-- a video's first screen (docs/spec/video.md, 1) -->
+              <p class="artboard-empty-sub">
+                {t(
+                  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.',
+                )}
+              </p>
+            {:else}
+              <p class="artboard-empty-sub">
+                {t('Press T for text, R for a rectangle — or drop an image here')}
+              </p>
+            {/if}
+            <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
+            <p class="artboard-empty-sub" class:artboard-empty-keys={video}>
+              {t('Right-click or press Ctrl+K for every command')}
+            </p>
+          </div>
+          {#if video && editor.doc.pages.length === 1}
+            <!-- a new video's size, one click away (loaded only in a video) -->
+            {#await import('../video/SizeChooser.svelte') then chooser}
+              <!-- its presses are its own, not the canvas's marquee or pan -->
+              <div
+                class="artboard-empty-action"
+                role="presentation"
+                onpointerdown={(e) => e.stopPropagation()}
+              >
+                <chooser.default />
+              </div>
+            {/await}
+          {/if}
         </div>
       </div>
     {/if}

@@ -43,6 +43,22 @@ export function fadeOut(channels: Channels): Channels {
   return channels
 }
 
+/**
+ * `out` fading out while `into` fades in over the same frames, at equal power (a quarter
+ * sine and cosine), so the level holds through the overlap; written into `out`
+ */
+export function crossfade(out: Channels, into: Channels): Channels {
+  out.forEach((c, ch) => {
+    const b = into[ch]!
+    const n = c.length
+    for (let i = 0; i < n; i++) {
+      const t = ((i + 0.5) / n) * (Math.PI / 2)
+      c[i] = c[i]! * Math.cos(t) + b[i]! * Math.sin(t)
+    }
+  })
+  return out
+}
+
 export function reverse(channels: Channels): Channels {
   for (const c of channels) c.reverse()
   return channels

@@ -213,7 +213,7 @@ export default {
   termDaxue: 'Großer Schnee',
   termDongzhi: 'Wintersonnenwende',
   templateCardPreview: '{name}, {category}: Vorschau dieser Vorlage in GladOffice öffnen',
-  openGladOffice: 'GladOffice öffnen',
+  openGladOffice: '{brand} öffnen',
   navAbout: 'Über',
   navPrivacy: 'Datenschutz',
   navStyles: 'Stile',

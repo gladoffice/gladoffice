@@ -82,6 +82,9 @@
     { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .glad', icon: FileBox },
   ]
 
+  /** the formats for developers, apart at the end of the list (docs/spec/video.md, 4) */
+  const DEVELOPER: Format[] = ['hyperframes', 'remotion']
+
   /** what the HTML export becomes, by document kind */
   const HTML_CAPTION: Record<DocKind, string> = {
     deck: 'Presentation with animations',
@@ -638,44 +641,62 @@
   const LABEL = 'text-xs font-medium text-ink-700'
 </script>
 
+{#snippet tile(f: (typeof formats)[number])}
+  {@const selected = format === f.id}
+  <button
+    type="button"
+    title={t('Export as {format}', { format: t(f.title) })}
+    data-export-format={f.id}
+    onclick={() => {
+      picked = true
+      pickFormat(f.id)
+    }}
+    class="rounded-xl border p-3 text-left transition-colors {selected
+      ? 'border-brand-500 bg-brand-50/50'
+      : 'border-ink-200 hover:border-ink-300'}"
+  >
+    <div class="flex items-center gap-2">
+      <Icon icon={f.icon} size={15} class={selected ? 'text-brand-600' : 'text-ink-400'} />
+      <span class="text-[13px] font-semibold text-ink-900">{t(f.title)}</span>
+    </div>
+    <div class="mt-0.5 text-[11px] text-ink-400">
+      {t(f.id === 'html' ? HTML_CAPTION[kind] : f.caption)}
+    </div>
+  </button>
+  {#if f.id === 'html' && selected}
+    <div class="col-span-2">
+      <Segmented
+        options={[
+          { value: 'folder' as const, label: t('Website folder (.zip)') },
+          { value: 'single' as const, label: t('Single HTML file') },
+        ]}
+        value={htmlChoice}
+        onChange={pickHtmlFormat}
+        disabled={exporting}
+      />
+    </div>
+  {/if}
+{/snippet}
+
 <Modal open={ui.dialog === 'export'} onClose={dismiss} title={t('Export')}>
   <div class="grid grid-cols-2 gap-2">
-    {#each formats as f (f.id)}
-      {@const selected = format === f.id}
-      <button
-        type="button"
-        title={t('Export as {format}', { format: t(f.title) })}
-        onclick={() => {
-          picked = true
-          pickFormat(f.id)
-        }}
-        class="rounded-xl border p-3 text-left transition-colors {selected
-          ? 'border-brand-500 bg-brand-50/50'
-          : 'border-ink-200 hover:border-ink-300'}"
-      >
-        <div class="flex items-center gap-2">
-          <Icon icon={f.icon} size={15} class={selected ? 'text-brand-600' : 'text-ink-400'} />
-          <span class="text-[13px] font-semibold text-ink-900">{t(f.title)}</span>
-        </div>
-        <div class="mt-0.5 text-[11px] text-ink-400">
-          {t(f.id === 'html' ? HTML_CAPTION[kind] : f.caption)}
-        </div>
-      </button>
-      {#if f.id === 'html' && selected}
-        <div class="col-span-2">
-          <Segmented
-            options={[
-              { value: 'folder' as const, label: t('Website folder (.zip)') },
-              { value: 'single' as const, label: t('Single HTML file') },
-            ]}
-            value={htmlChoice}
-            onChange={pickHtmlFormat}
-            disabled={exporting}
-          />
-        </div>
-      {/if}
+    {#each formats.filter((f) => !DEVELOPER.includes(f.id)) as f (f.id)}
+      {@render tile(f)}
     {/each}
   </div>
+  {#if formats.some((f) => DEVELOPER.includes(f.id))}
+    <!-- formats a first-time user cannot judge, apart at the end (docs/spec/video.md, 4) -->
+    <div class="mt-3" role="group" aria-labelledby="export-developers" data-developer-formats>
+      <div id="export-developers" class="mb-1.5 text-[11px] font-semibold text-ink-500">
+        {t('For developers')}
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        {#each formats.filter((f) => DEVELOPER.includes(f.id)) as f (f.id)}
+          {@render tile(f)}
+        {/each}
+      </div>
+    </div>
+  {/if}
 
   {#if format === 'html'}
     <div class="mt-4 space-y-2">

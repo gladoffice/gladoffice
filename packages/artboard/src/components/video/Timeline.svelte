@@ -17,7 +17,9 @@
   import { t } from '../../i18n'
   import type { AudioClip } from '../../types'
   import { SCENE_MAX, SCENE_MIN, TIME_MIN, sceneLength, videoLength } from '../../video/model'
-  import { setSceneLength, splitMedia } from '../../video/ops'
+  import { addAudioClip, setSceneLength, splitMedia } from '../../video/ops'
+  import { CLIP_REFUSALS, clipFromAudio } from '../../video/clips'
+  import { toast } from '../overlays.svelte'
   import { placeMedia } from '../../video/media-clip'
   import { audioLanes, sceneBlocks, sceneRows } from '../../video/rows'
   import NumberField from '../ui/NumberField.svelte'
@@ -40,10 +42,13 @@
    */
   let {
     canvasHeight = 0,
+    phone = false,
     onAddClip = addClipMenu,
   }: {
     /** the canvas's height, px: the panel takes no more than leaves it VIDEO_CANVAS_MIN */
     canvasHeight?: number
+    /** the editor's phone layout: the tracks open as a sheet over the canvas (video.md, 3) */
+    phone?: boolean
     /** `+` on an audio lane (the lanes' pickers come later; for now an upload) */
     onAddClip?: (track: AudioClip['track'], anchor?: HTMLElement) => void
   } = $props()
@@ -98,7 +103,14 @@
   function onRulerDown(e: PointerEvent) {
     if (e.button !== 0) return
     timeline.seek(timeAt(e.clientX))
-    drag(e, { edits: false, threshold: 0, move: (_, ev) => timeline.seek(timeAt(ev.clientX)) })
+    drag(e, {
+      edits: false,
+      threshold: 0,
+      move: (_, ev) => {
+        timeline.seek(timeAt(ev.clientX))
+        return timeline.playhead
+      },
+    })
   }
   /** arrows move the playhead 100 ms (Shift: 1 s); Home and End are the panel's */
   function onRulerKey(e: KeyboardEvent) {
@@ -209,6 +221,27 @@
     }
   })
 
+  // an audio file added another way becomes a Music clip at the playhead (video.md, 3)
+  $effect(() => {
+    editor.soundToLane = (media) => {
+      if (media.kind !== 'audio') return false
+      const made = clipFromAudio(editor.doc, {
+        lane: 'music',
+        name: media.name || t('Audio'),
+        src: media.src,
+        seconds: (media.duration ?? 0) / 1000,
+        at: Math.round(timeline.playhead),
+        end: length,
+      })
+      const reason = !made.ok ? made.reason : addAudioClip(made.clip) ? null : 'too-many'
+      if (reason) toast(t(CLIP_REFUSALS[reason]))
+      return true
+    }
+    return () => {
+      editor.soundToLane = null
+    }
+  })
+
   /** the one selected video or audio element's row, which Split cuts */
   const clipRow = $derived.by(() => {
     const [id, more] = editor.selection
@@ -276,6 +309,10 @@
     return () => window.removeEventListener('resize', read)
   })
   const narrow = $derived(windowWidth < 480)
+  /** a phone's sheet of tracks, closed at each visit (docs/spec/video.md, 3, Phone layout) */
+  let sheet = $state(false)
+  const folded = $derived(phone ? !sheet : timeline.collapsed)
+  const toggleFold = () => (phone ? (sheet = !sheet) : timeline.toggleCollapsed())
   /** the panel's measured height, and the most the window leaves it */
   let measured = $state(0)
   const room = $derived(timelineRoom(canvasHeight, measured))
@@ -295,11 +332,11 @@
 <section
   data-video-timeline
   class="relative flex shrink-0 flex-col border-t border-ink-100 bg-surface"
-  style:height={timeline.collapsed ? undefined : `${shownHeight}px`}
+  style:height={folded || phone ? undefined : `${shownHeight}px`}
   bind:clientHeight={measured}
   aria-label={t('Timeline')}
 >
-  {#if !timeline.collapsed}
+  {#if !folded && !phone}
     <Splitter
       pane={TIMELINE}
       kind="video"
@@ -410,22 +447,26 @@
       <button
         type="button"
         class={buttonClass}
-        aria-expanded={!timeline.collapsed}
-        title={timeline.collapsed ? t('Show timeline') : t('Hide timeline')}
-        aria-label={timeline.collapsed ? t('Show timeline') : t('Hide timeline')}
+        aria-expanded={!folded}
+        title={folded ? t('Show timeline') : t('Hide timeline')}
+        aria-label={folded ? t('Show timeline') : t('Hide timeline')}
         data-timeline-fold
-        onclick={() => timeline.toggleCollapsed()}
+        onclick={toggleFold}
       >
-        <Icon icon={timeline.collapsed ? ChevronUp : ChevronDown} size={15} />
+        <Icon icon={folded ? ChevronUp : ChevronDown} size={15} />
       </button>
     </div>
   </div>
 
-  {#if !timeline.collapsed}
+  {#if !folded}
+    <!-- on a phone a sheet over the canvas, which keeps its height (video.md, 3, Phone layout) -->
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
       bind:this={scroller}
-      class="artboard-scroll relative min-h-0 flex-1 overflow-auto"
+      class="artboard-scroll min-h-0 flex-1 overflow-auto {phone
+        ? 'sheet absolute inset-x-0 bottom-full z-30 border-t border-ink-100 bg-surface shadow-lg'
+        : 'relative'}"
+      data-timeline-sheet={phone ? '' : undefined}
       role="group"
       aria-label={t('Tracks')}
       onwheel={onWheel}
@@ -501,12 +542,32 @@
             style:width="{px(current.length)}px"
           ></div>
         {/if}
+        <!-- after the last scene nothing is exported: dimmed (docs/spec/video.md, 3) -->
+        <div
+          class="past-end pointer-events-none absolute right-0 bottom-0 z-[2]"
+          style:top="{RULER + STRIP}px"
+          style:left="{LABEL + px(length)}px"
+          aria-hidden="true"
+          data-past-end
+        ></div>
         <div
           class="playhead pointer-events-none absolute top-0 bottom-0 z-[4] w-px"
           style:left="{LABEL + px(timeline.playhead)}px"
           data-playhead
         ></div>
       </div>
+    </div>
+  {/if}
+  {#if timeline.dragTime}
+    <!-- the time a drag sets, beside the pointer (docs/spec/video.md, 3) -->
+    <div
+      class="drag-time pointer-events-none fixed z-50 rounded bg-brand-600 px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap tabular-nums text-on-brand shadow"
+      style:left="{timeline.dragTime.x + 12}px"
+      style:top="{timeline.dragTime.y - 28}px"
+      aria-hidden="true"
+      data-drag-time
+    >
+      {clock(timeline.dragTime.ms)}
     </div>
   {/if}
 </section>
@@ -559,6 +620,14 @@
       ) {
       width: 16px !important;
     }
+  }
+  /* a phone's sheet of tracks (docs/spec/video.md, 3, Phone layout) */
+  .sheet {
+    max-height: 60vh;
+  }
+  .past-end {
+    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+    border-left: 1px solid var(--color-ink-200);
   }
   .scene-span {
     background: color-mix(in srgb, var(--color-brand-500) 5%, transparent);

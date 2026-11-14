@@ -142,6 +142,8 @@
 
   const placeImage = (item: UploadItem) => {
     if (item.media) {
+      // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
+      if (editor.soundToLane?.($state.snapshot(item.media))) return
       insertElements([{ ...structuredClone($state.snapshot(item.media)), id: uid() }])
       return
     }
@@ -200,30 +202,6 @@
         e.currentTarget.value = ''
       }}
     />
-    {#if isVideo(editor.doc)}
-      <button
-        type="button"
-        title={t('Import HyperFrames composition')}
-        onclick={() => compositionInput?.click()}
-        class="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
-        data-import-hyperframes
-      >
-        <Icon icon={Clapperboard} size={14} />
-        {t('Import HyperFrames composition')}
-      </button>
-      <input
-        bind:this={compositionInput}
-        type="file"
-        accept=".html,.htm,.zip,text/html,application/zip"
-        data-hyperframes-input
-        class="hidden"
-        onchange={(e) => {
-          const file = e.currentTarget.files?.[0]
-          if (file) void importComposition(file)
-          e.currentTarget.value = ''
-        }}
-      />
-    {/if}
   </div>
 
   {#if items.length === 0}
@@ -294,6 +272,41 @@
           </button>
         </div>
       {/each}
+    </div>
+  {/if}
+  {#if isVideo(editor.doc)}
+    <!-- for developers, apart at the panel's end (docs/spec/video.md, 4) -->
+    <div
+      class="mt-auto px-3 pt-2 pb-3"
+      role="group"
+      aria-labelledby="uploads-developers"
+      data-developer-formats
+    >
+      <div id="uploads-developers" class="mb-1.5 text-[11px] font-semibold text-ink-500">
+        {t('For developers')}
+      </div>
+      <button
+        type="button"
+        title={t('Import HyperFrames composition')}
+        onclick={() => compositionInput?.click()}
+        class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        data-import-hyperframes
+      >
+        <Icon icon={Clapperboard} size={14} />
+        {t('Import HyperFrames composition')}
+      </button>
+      <input
+        bind:this={compositionInput}
+        type="file"
+        accept=".html,.htm,.zip,text/html,application/zip"
+        data-hyperframes-input
+        class="hidden"
+        onchange={(e) => {
+          const file = e.currentTarget.files?.[0]
+          if (file) void importComposition(file)
+          e.currentTarget.value = ''
+        }}
+      />
     </div>
   {/if}
 </div>

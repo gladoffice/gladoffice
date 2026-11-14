@@ -2,10 +2,12 @@
 // A timeline drag (docs/spec/video.md, 3): the pointer captured by the handle, moves
 // throttled to one per frame, the whole drag one undo step of the editor.
 import { editor } from '../../store/editorStore.svelte'
+import { timeline } from './state.svelte'
 
 interface DragOptions {
-  /** the pointer moved `dx` px since it went down (once a frame at most) */
-  move(dx: number, e: PointerEvent): void
+  /** the pointer moved `dx` px since it went down (once a frame at most); a returned time
+   *  (ms on the video's clock) is shown beside the pointer until the drag ends */
+  move(dx: number, e: PointerEvent): number | void
   /** the pointer was released; `moved`: it went past the threshold (else it was a click) */
   end?(moved: boolean, e: PointerEvent): void
   /** px the pointer must move before the drag starts (a smaller move is a click) */
@@ -31,7 +33,9 @@ export function drag(e: PointerEvent, opts: DragOptions): void {
   }
   const flush = () => {
     frame = 0
-    if (last) opts.move(last.clientX - x0, last)
+    if (!last) return
+    const ms = opts.move(last.clientX - x0, last)
+    timeline.dragTime = typeof ms === 'number' ? { ms, x: last.clientX, y: last.clientY } : null
   }
   const onMove = (ev: PointerEvent) => {
     if (ev.pointerId !== e.pointerId) return
@@ -50,6 +54,7 @@ export function drag(e: PointerEvent, opts: DragOptions): void {
     el.removeEventListener('pointercancel', onUp)
     if (frame) cancelAnimationFrame(frame)
     if (moved) flush()
+    timeline.dragTime = null
     if (moved && edits) editor.endGesture()
     opts.end?.(moved, ev)
   }

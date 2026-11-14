@@ -1,0 +1,138 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { MAX_SIDE } from './doc'
+  import type { Key } from './i18n'
+
+  /**
+   * The start card of a new image (docs/spec/image-editor.md, Start card and canvas size):
+   * Open image, Paste, and the new picture's size and background with Start drawing. Its
+   * own surface takes no pointer, so a press beside its controls reaches the canvas. Loaded
+   * when a new image first opens.
+   */
+  let {
+    t,
+    onOpen,
+    onPaste,
+    onDraw,
+  }: {
+    t: (key: Key, params?: Record<string, string | number>) => string
+    onOpen: () => void
+    onPaste: () => void
+    onDraw: (width: number, height: number, transparent: boolean) => void
+  } = $props()
+
+  const PRESETS: [number, number][] = [
+    [1200, 800],
+    [1920, 1080],
+    [1080, 1080],
+    [1080, 1920],
+    [800, 600],
+  ]
+  let width = $state(1200)
+  let height = $state(800)
+  let background = $state<'white' | 'transparent'>('white')
+  const preset = $derived(PRESETS.some(([w, h]) => w === width && h === height) ? `${width}x${height}` : '')
+
+  const side = (n: number) => Math.min(MAX_SIDE, Math.max(1, Math.round(n)))
+  /** a number typed in a field (an empty or half-typed field changes nothing) */
+  function typed(e: Event & { currentTarget: HTMLInputElement }, set: (n: number) => void) {
+    const n = e.currentTarget.valueAsNumber
+    if (Number.isFinite(n) && n > 0) set(side(n))
+  }
+  const headingId = $props.id()
+</script>
+
+<section class="pe-start" aria-labelledby={headingId} data-pe-start>
+  <h2 id={headingId}>{t('newImage')}</h2>
+  <div class="pe-start-actions">
+    <button type="button" class="pe-text-button" onclick={onOpen} data-pe-start-open>{t('openImage')}</button>
+    <button type="button" class="pe-text-button" onclick={onPaste} data-pe-start-paste>{t('paste')}</button>
+  </div>
+  <div class="pe-start-size">
+    <label
+      >{t('size')}
+      <select
+        value={preset}
+        onchange={(e) => {
+          const [w, h] = e.currentTarget.value.split('x').map(Number)
+          if (w && h) [width, height] = [w, h]
+        }}
+        data-pe-start-preset
+      >
+        {#if !preset}<option value="">{t('pictureSize', { width, height })}</option>{/if}
+        {#each PRESETS as [w, h] (`${w}x${h}`)}
+          <option value={`${w}x${h}`}>{t('pictureSize', { width: w, height: h })}</option>
+        {/each}
+      </select></label
+    >
+    <label
+      >{t('width')}
+      <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={width} oninput={(e) => typed(e, (n) => (width = n))} data-pe-start-width /></label
+    >
+    <label
+      >{t('height')}
+      <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={height} oninput={(e) => typed(e, (n) => (height = n))} data-pe-start-height /></label
+    >
+    <label
+      >{t('background')}
+      <select bind:value={background} data-pe-start-background>
+        <option value="white">{t('colorWhite')}</option>
+        <option value="transparent">{t('transparent')}</option>
+      </select></label
+    >
+  </div>
+  <button type="button" class="pe-text-button pe-primary" onclick={() => onDraw(width, height, background === 'transparent')} data-pe-start-draw
+    >{t('startDrawing')}</button
+  >
+</section>
+
+<style>
+  .pe-start {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: calc(100% - 32px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-8, 8px);
+    background: var(--surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-menu);
+    /* the card's surface lets a press through to the canvas; its controls take it */
+    pointer-events: none;
+  }
+  .pe-start :global(button),
+  .pe-start select,
+  .pe-start input,
+  .pe-start label {
+    pointer-events: auto;
+  }
+  h2 {
+    margin: 0;
+    font-size: 15px;
+  }
+  .pe-start-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .pe-start-size {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 8px 12px;
+  }
+  .pe-start-size label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+  select {
+    cursor: pointer;
+  }
+</style>

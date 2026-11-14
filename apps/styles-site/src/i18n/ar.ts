@@ -199,7 +199,7 @@ export default {
   termDaxue: 'الثلج الكثيف',
   termDongzhi: 'الانقلاب الشتوي',
   templateCardPreview: '{name}، {category}: معاينة هذا القالب في GladOffice',
-  openGladOffice: 'فتح GladOffice',
+  openGladOffice: 'فتح {brand}',
   navAbout: 'حول',
   navPrivacy: 'الخصوصية',
   navStyles: 'الأنماط',

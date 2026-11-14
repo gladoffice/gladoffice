@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'Buka GladOffice',
+  openApp: 'Buka {brand}',
   navAbout: 'Tentang',
   navPrivacy: 'Privasi',
   navLicenses: 'Lisensi',
@@ -17,10 +17,10 @@ export default {
     'Tidak ada apa pun di alamat ini. Tautan mungkin sudah tidak berlaku atau salah diketik.',
 
   // About
-  aboutTitle: 'Tentang GladOffice',
+  aboutTitle: 'Tentang {brand}',
   aboutDescription:
     'GladOffice adalah paket aplikasi perkantoran gratis yang berjalan di browser Anda, tanpa akun. File Anda tetap di perangkat Anda.',
-  aboutIntro: 'GladOffice adalah paket aplikasi perkantoran gratis yang berjalan di browser Anda.',
+  aboutIntro: '{brand} adalah paket aplikasi perkantoran gratis yang berjalan di browser Anda.',
   aboutApps:
     'Mencakup dokumen, spreadsheet, presentasi, PDF, desain, maket situs web dan aplikasi, serta kode dan teks.',
   aboutNoAccount: 'Tidak perlu akun.',

@@ -75,3 +75,39 @@ test('vertical text with a stroke and a shadow becomes a layer', async ({ page }
   await expect(root.locator('[data-pe-layer="1"]')).toHaveCount(0)
   await expect.poll(async () => (await drawn(canvas)).red).toBe(0)
 })
+
+// Text stays editable (docs/spec/image-editor.md, Tools › Text stays editable; owner decision
+// 2026-11-14, #32)
+test('a committed text is edited again with the Text tool and undo brings back the old text', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await root.locator('[data-pe-group="text"]').click()
+  const box = (await canvas.boundingBox())!
+  const at = { x: box.x + box.width / 2 - 60, y: box.y + box.height / 2 - 40 }
+  await page.mouse.click(at.x, at.y)
+  const text = root.locator('[data-pe-text]')
+  await expect(text).toBeFocused()
+  await page.keyboard.type('Hi')
+  await page.keyboard.press('Control+Enter')
+  await expect(text).toHaveCount(0)
+  const layer = root.locator('[data-pe-layer="1"]')
+  await expect(layer).toContainText('Hi')
+
+  // a click on the lettering opens it again, with its text
+  await page.mouse.click(at.x + 8, at.y + 12)
+  await expect(text).toBeFocused()
+  await expect(text).toHaveValue('Hi')
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('Hello')
+  await page.keyboard.press('Control+Enter')
+  await expect(text).toHaveCount(0)
+  // the same layer, redrawn and renamed: no second text layer
+  await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+  await expect(layer).toContainText('Hello')
+
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(layer).toContainText('Hi')
+  await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+})

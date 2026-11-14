@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'เปิด GladOffice',
+  openApp: 'เปิด {brand}',
   navAbout: 'เกี่ยวกับ',
   navPrivacy: 'ความเป็นส่วนตัว',
   navLicenses: 'สัญญาอนุญาต',
@@ -16,10 +16,10 @@ export default {
   notFoundText: 'ไม่มีเนื้อหาที่ที่อยู่นี้ ลิงก์อาจล้าสมัยหรือพิมพ์ผิด',
 
   // About
-  aboutTitle: 'เกี่ยวกับ GladOffice',
+  aboutTitle: 'เกี่ยวกับ {brand}',
   aboutDescription:
     'GladOffice เป็นชุดโปรแกรมสำนักงานฟรีที่ทำงานในเบราว์เซอร์ของคุณโดยไม่ต้องมีบัญชี ไฟล์ของคุณยังคงอยู่ในอุปกรณ์ของคุณ',
-  aboutIntro: 'GladOffice เป็นชุดโปรแกรมสำนักงานฟรีที่ทำงานในเบราว์เซอร์ของคุณ',
+  aboutIntro: '{brand} เป็นชุดโปรแกรมสำนักงานฟรีที่ทำงานในเบราว์เซอร์ของคุณ',
   aboutApps: 'มีเอกสาร สเปรดชีต งานนำเสนอ PDF ดีไซน์ แบบจำลองเว็บไซต์และแอป รวมถึงโค้ดและข้อความ',
   aboutNoAccount: 'ไม่ต้องมีบัญชี',
   aboutOffline: 'ใช้งานแบบออฟไลน์ได้',

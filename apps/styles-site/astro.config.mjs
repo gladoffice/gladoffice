@@ -21,5 +21,8 @@ export default defineConfig({
   vite: {
     server: { fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
     ssr: { noExternal: [] },
+    // the brand wordmark's fonts stay files: the site's policy has no font-src data:
+    // (docs/spec/shell.md, Brand wordmark)
+    build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) },
   },
 })

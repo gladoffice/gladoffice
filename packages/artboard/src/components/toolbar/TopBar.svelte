@@ -157,13 +157,18 @@
 
     <button
       type="button"
-      title={t('Present full screen (Ctrl+Alt+P)')}
-      aria-label={t('Present')}
+      title={isVideo(editor.doc)
+        ? t('Play full screen (Ctrl+Alt+P)')
+        : t('Present full screen (Ctrl+Alt+P)')}
+      aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
       onclick={() => (ui.presenting = true)}
       class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
     >
       <Icon icon={Play} size={13} />
-      <span class="hidden lg:inline">{t('Present')}</span>
+      <!-- a video plays full screen, not as a slide show (docs/spec/video.md, 2) -->
+      <span class="hidden lg:inline"
+        >{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span
+      >
     </button>
     {#if resolveKind(editor.doc) === 'deck'}
       <!-- Slide Show › Start: from the beginning, from here, or a custom show -->

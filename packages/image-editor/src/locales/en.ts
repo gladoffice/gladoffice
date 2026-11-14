@@ -372,4 +372,40 @@ export const en = {
   patchingShare: 'Filling… {percent}',
   // {percent}: how much of the Remove background model has downloaded, as 40% (Select subject)
   selectSubjectLoading: 'Loading the model… {percent}',
+  // the status bar while there is a selection: its bounds' size
+  selectionSize: 'Selection {width} × {height} px',
+  // Image menu: change the canvas without scaling the picture
+  canvasSize: 'Canvas size',
+  // Canvas size: where the old picture stays on the new canvas
+  anchor: 'Anchor',
+  // Canvas size anchor position
+  anchorTopLeft: 'Top left',
+  // Canvas size anchor position
+  anchorTop: 'Top',
+  // Canvas size anchor position
+  anchorTopRight: 'Top right',
+  // Canvas size anchor position
+  anchorLeft: 'Left',
+  // Canvas size anchor position
+  anchorCentre: 'Center',
+  // Canvas size anchor position
+  anchorRight: 'Right',
+  // Canvas size anchor position
+  anchorBottomLeft: 'Bottom left',
+  // Canvas size anchor position
+  anchorBottom: 'Bottom',
+  // Canvas size anchor position
+  anchorBottomRight: 'Bottom right',
+  // the start card of a new, blank image
+  newImage: 'New image',
+  // start card: the File menu Open
+  openImage: 'Open image…',
+  // start card: make the new image at the chosen size and start
+  startDrawing: 'Start drawing',
+  // start card: the background of the new image (White or Transparent)
+  transparent: 'Transparent',
+  // History step name of an AI change to a layer mask (paint, invert)
+  editMask: 'Edit mask',
+  // History step name: a text layer's text edited again with the Text tool
+  editText: 'Edit text',
 }
