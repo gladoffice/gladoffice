@@ -221,25 +221,24 @@
 
 {#each rows as row (row.id)}
   {@const on = selected.has(row.id)}
-  <div class="row flex" data-element-row={row.id}>
+  <div class="row" data-element-row={row.id}>
     <button
       type="button"
-      class="name sticky left-0 z-[3] flex shrink-0 items-center gap-1.5 border-r border-b border-ink-100 px-2 text-left text-xs {on
-        ? 'bg-brand-50 text-brand-700'
-        : 'bg-surface text-ink-600 hover:bg-ink-50'}"
+      class="name"
+      class:on
       style:width="{label}px"
       aria-pressed={on}
       onclick={(e) => pick(e, row.id)}
     >
-      <Icon icon={iconOf(row.el)} size={13} class="shrink-0 opacity-70" />
-      <span class="truncate">{labelOf(row.el)}</span>
+      <Icon icon={iconOf(row.el)} size={13} class="row-icon" />
+      <span class="label">{labelOf(row.el)}</span>
     </button>
-    <div class="relative flex-1 border-b border-ink-100">
+    <div class="track">
       {#if row.el.type === 'media'}
         {@const span = sourceSpan(row.el, row.start)}
         {#if span}
           <div
-            class="extent absolute top-1 bottom-1 rounded"
+            class="extent"
             style:left="{px(offset + span.from)}px"
             style:width="{Math.max(2, px(span.to - span.from))}px"
             aria-hidden="true"
@@ -248,7 +247,9 @@
         {/if}
       {/if}
       <div
-        class="bar absolute top-1 bottom-1 rounded {on ? 'on' : ''} {row.timed ? 'timed' : ''}"
+        class="bar"
+        class:on
+        class:timed={row.timed}
         style:left="{px(offset + row.start)}px"
         style:width="{Math.max(2, px(row.end - row.start))}px"
         role="button"
@@ -272,7 +273,7 @@
           {@const span = segmentSpan(s, row)}
           {@const width = Math.max(12, px(span.to - span.from))}
           <div
-            class="seg absolute top-0 bottom-0 rounded-sm {s.kind}"
+            class="seg {s.kind}"
             style:left="{Math.max(
               0,
               Math.min(px(span.from - row.start), px(row.end - row.start) - width),
@@ -292,7 +293,7 @@
           >
             {#if s.retimable}
               <div
-                class="edge absolute top-0 right-0 bottom-0"
+                class="edge seg-end"
                 data-segment-edge
                 aria-hidden="true"
                 onpointerdown={(e) => onSegmentDown(e, row, s, true)}
@@ -301,13 +302,13 @@
           </div>
         {/each}
         <div
-          class="edge absolute top-0 bottom-0"
+          class="edge"
           data-trim="start"
           aria-hidden="true"
           onpointerdown={(e) => onTrimDown(e, row, 'start')}
         ></div>
         <div
-          class="edge absolute top-0 bottom-0"
+          class="edge"
           data-trim="end"
           aria-hidden="true"
           title={row.el.type === 'media' && sceneCutsClip(row.el, row, scene)
@@ -320,7 +321,7 @@
         <!-- the selected clip's menu, also on a right-click (docs/spec/video.md, 11) -->
         <button
           type="button"
-          class="absolute top-1 bottom-1 z-[2] flex w-5 items-center justify-center rounded bg-surface text-ink-600 hover:bg-ink-50 hover:text-ink-800"
+          class="menu-btn"
           style:left="{px(offset + row.end) + 2}px"
           title={t('Clip menu')}
           aria-label={t('Clip menu')}
@@ -348,8 +349,93 @@
 {/if}
 
 <style>
+  .name {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    text-align: left;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .name.on {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .name:not(.on):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .name :global(.row-icon) {
+    flex-shrink: 0;
+    opacity: 70%;
+  }
+
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .track {
+    position: relative;
+    flex: 1;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
+  .bar,
+  .extent {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    border-radius: 0.25rem;
+  }
+
+  .seg-end {
+    right: 0;
+  }
+
+  .menu-btn {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    z-index: 2;
+    display: flex;
+    width: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    background-color: var(--color-surface);
+    color: var(--color-ink-600);
+  }
+
+  @media (hover: hover) {
+    .menu-btn:hover {
+      background-color: var(--color-ink-50);
+      color: var(--color-ink-800);
+    }
+  }
+
   /* a 24 px bar in a 32 px row (docs/spec/video.md, 3, hit areas) */
   .row {
+    display: flex;
     height: 32px;
   }
   .name {
@@ -379,6 +465,10 @@
     outline-offset: 1px;
   }
   .seg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 0.25rem;
     cursor: pointer;
     touch-action: none;
     opacity: 0.9;
@@ -404,6 +494,9 @@
     border: 1px solid color-mix(in srgb, var(--color-brand-500) 60%, transparent);
   }
   .edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
     cursor: ew-resize;
     touch-action: none;
   }

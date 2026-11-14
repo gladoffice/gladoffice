@@ -53,16 +53,11 @@
   })
 </script>
 
-<div
-  bind:this={node}
-  class="thumbs pointer-events-none absolute inset-0 flex overflow-hidden rounded"
-  aria-hidden="true"
-  data-clip-thumbs
->
+<div bind:this={node} class="thumbs" aria-hidden="true" data-clip-thumbs>
   {#each slots as at, k (k)}
-    <div class="h-full min-w-0 flex-1">
+    <div class="frame">
       {#if frames[at]}
-        <img src={frames[at]} alt="" class="h-full w-full object-cover" draggable="false" />
+        <img src={frames[at]} alt="" class="frame-img" draggable="false" />
       {/if}
     </div>
   {/each}
@@ -70,6 +65,24 @@
 
 <style>
   .thumbs {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow: hidden;
+    border-radius: 0.25rem;
     opacity: 0.55;
+  }
+
+  .frame {
+    height: 100%;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .frame-img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
   }
 </style>

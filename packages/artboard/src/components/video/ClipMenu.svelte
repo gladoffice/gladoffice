@@ -55,7 +55,7 @@
 
 <div
   bind:this={node}
-  class="fixed z-50 flex max-w-[360px] flex-col gap-2 rounded-lg border border-ink-200 bg-surface p-2 text-xs text-ink-700 shadow-lg"
+  class="clip-menu"
   {@attach menuAt({ x, y })}
   role="dialog"
   aria-label={t('Clip settings')}
@@ -63,7 +63,7 @@
 >
   <button
     type="button"
-    class="flex items-center gap-1.5 self-start rounded px-1.5 py-1 text-ink-700 hover:bg-ink-50"
+    class="clip-split"
     disabled={!canSplit}
     title={t('Split at the playhead (S)')}
     data-clip-split
@@ -79,6 +79,44 @@
 </div>
 
 <style>
+  .clip-menu {
+    position: fixed;
+    z-index: 50;
+    display: flex;
+    max-width: 360px;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+  }
+
+  .clip-split {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    align-self: flex-start;
+    border-radius: 0.25rem;
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .clip-split:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
   button {
     cursor: pointer;
   }

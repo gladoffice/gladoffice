@@ -93,7 +93,7 @@
 </script>
 
 <div
-  class="absolute top-0 left-0"
+  class="stage-scene"
   style:width="{width * scale}px"
   style:height="{height * scale}px"
   style:animation
@@ -107,3 +107,11 @@
     <PageRenderer {page} {width} {height} {number} />
   </div>
 </div>
+
+<style>
+  .stage-scene {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+</style>
