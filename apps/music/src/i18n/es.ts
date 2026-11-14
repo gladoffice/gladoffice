@@ -24,7 +24,7 @@ export default {
   exportPdf: 'Partitura en PDF…',
   exportSvg: 'Imagen de la partitura (SVG)…',
   exportPng: 'Imagen de la partitura (PNG)…',
-  exportAccompaniment: 'Incluir pistas de acompañamiento',
+  exportAccompaniment: 'Las partituras exportadas incluyen el acompañamiento',
   importFailed:
     'No se pudo importar «{name}»: {reason}. Pruebe con otro archivo MusicXML, MIDI o ABC.',
   notGladmusic: 'no es un archivo de música de GladOffice.',
@@ -578,4 +578,9 @@ export default {
   zoomLevel: 'Nivel de zoom',
   fitWidthHeight: 'Ajustar al ancho y al alto',
   partTooLarge: 'una de sus partes supera los {limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Problemas',
+  shortcutsHelp: 'Atajos de teclado',
+  pasteAsNewBars: 'Pegar como compases nuevos',
+  pasteNothing: 'Copia primero notas o compases y luego pégalos.',
 } satisfies MusicStrings

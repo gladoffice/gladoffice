@@ -51,7 +51,7 @@ export default {
   label_music: 'ดนตรีและโน้ตเพลง',
   action_music: 'โน้ตเพลงใหม่',
   description_music: 'แต่งเพลง เรียบเรียง เล่นประกอบอัตโนมัติ เล่นเพลง หรือฟังผลงานคลาสสิก',
-  untitled_music: 'โน้ตเพลงไม่มีชื่อ',
+  untitled_music: 'เพลงไม่มีชื่อ',
   label_image: 'รูปภาพ',
   action_image: 'รูปภาพใหม่',
   description_image: 'แก้ไขภาพถ่ายและรูปภาพ: เลเยอร์ แปรง ข้อความ การตัดภาพ และแพตช์',

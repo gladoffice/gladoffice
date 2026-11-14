@@ -53,6 +53,7 @@
     loopBars,
     onBar,
     onClear,
+    onRename = () => {},
     lyricField = null,
     lyricInput,
     zoom = $bindable(1),
@@ -91,6 +92,8 @@
     onBar: (index: number, extend: boolean, toggle?: boolean) => void
     /** a press on an empty part of the page clears the selection */
     onClear: () => void
+    /** the title edited in place: the new title, never blank (Song settings, The title in place) */
+    onRename?: (title: string) => void
     /** the open lyrics field, drawn by `lyricInput` under its note (Lyrics entry) */
     lyricField?: LyricField | null
     lyricInput?: Snippet<[{ x: number; y: number; size: number }]>
@@ -101,6 +104,22 @@
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
+
+  /** the title's field, open after a double click on the title */
+  let renaming = $state(false)
+  /** Enter or leaving the field sets a non-blank title; Escape keeps the old one. */
+  function endRename(field: HTMLInputElement, keep: boolean): void {
+    if (!renaming) return
+    renaming = false
+    const title = field.value.trim()
+    if (!keep && title && title !== controller.doc.meta.title) onRename(title)
+    host.focus({ preventScroll: true })
+  }
+  /** the field opens focused with its text selected */
+  const focusField = (field: HTMLInputElement) => {
+    field.focus()
+    field.select()
+  }
 
   /** the score area's content box, unzoomed */
   let area = $state({ width: 0, height: 0 })
@@ -1136,7 +1155,28 @@
   <!-- the key summary is the score's description, not a tooltip over the staff -->
   <span id="{uid}-keys" hidden>{t('keyboardShortcuts')}</span>
   <div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
-    <h1 class="music-title">{controller.doc.meta.title}</h1>
+    {#if renaming}
+      <input
+        class="music-title music-title-field"
+        value={controller.doc.meta.title}
+        aria-label={t('title')}
+        maxlength="200"
+        use:focusField
+        onkeydown={(event) => {
+          if (event.key !== 'Enter' && event.key !== 'Escape') return
+          event.preventDefault()
+          event.stopPropagation()
+          endRename(event.currentTarget, event.key === 'Escape')
+        }}
+        onblur={(event) => endRename(event.currentTarget, false)}
+      />
+    {:else}
+      <!-- the Song tab's Title field is the keyboard route; a double click is a shortcut -->
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+      <h1 class="music-title" ondblclick={() => (renaming = true)}>
+        {controller.doc.meta.title}
+      </h1>
+    {/if}
     {#if controller.doc.meta.composer}
       <p class="music-composer">{controller.doc.meta.composer}</p>
     {/if}

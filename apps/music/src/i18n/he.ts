@@ -22,7 +22,7 @@ export default {
   exportPdf: 'פרטיטורה ב־PDF…',
   exportSvg: 'תמונת הפרטיטורה (SVG)…',
   exportPng: 'תמונת הפרטיטורה (PNG)…',
-  exportAccompaniment: 'כלול ערוצי ליווי',
+  exportAccompaniment: 'ייצוא הפרטיטורה כולל ליווי',
   importFailed: 'לא ניתן לייבא את “{name}”: {reason}. יש לנסות קובץ MusicXML, MIDI או ABC אחר.',
   notGladmusic: 'זה אינו קובץ מוזיקה של GladOffice.',
   nothingToPlay: 'עדיין אין תווים לנגינה.',
@@ -563,4 +563,9 @@ export default {
   zoomLevel: 'רמת זום',
   fitWidthHeight: 'התאמה לרוחב ולגובה',
   partTooLarge: 'אחד מחלקיו גדול מ-{limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'בעיות',
+  shortcutsHelp: 'קיצורי מקלדת',
+  pasteAsNewBars: 'הדבקה כתיבות חדשות',
+  pasteNothing: 'יש להעתיק תחילה תווים או תיבות ואז להדביק אותם.',
 } satisfies MusicStrings

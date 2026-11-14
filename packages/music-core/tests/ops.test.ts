@@ -6,6 +6,7 @@ import {
   durationTicks,
   musicOpCatalogBody,
   newScore,
+  normalizeChordSymbol,
   parseMusicFile,
   serialize,
   type MusicDoc,
@@ -98,6 +99,17 @@ describe('music ops', () => {
       { beat: 1, symbol: 'A' },
       { beat: 3, symbol: 'Cmaj7/E' },
     ])
+  })
+
+  it('set_chord writes the root and the bass in upper case', () => {
+    const set = ok(sample(), [
+      { op: 'set_chord', section: 'a', bar: 2, beat: 3, symbol: 'am' },
+      { op: 'set_chord', section: 'a', bar: 1, beat: 1, symbol: ' bbm7/f ' },
+    ])
+    expect(set.sections[1]!.bars[1]!.chords?.at(-1)).toEqual({ beat: 3, symbol: 'Am' })
+    expect(set.sections[1]!.bars[0]!.chords?.[0]).toEqual({ beat: 1, symbol: 'Bbm7/F' })
+    expect(normalizeChordSymbol('Cmaj7/E')).toBe('Cmaj7/E')
+    expect(normalizeChordSymbol('f#m')).toBe('F#m')
   })
 
   it('music ops are atomic', () => {

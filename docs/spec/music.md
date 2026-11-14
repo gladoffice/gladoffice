@@ -542,6 +542,12 @@ and MCP server all call it. The batch is atomic: the first rejected op returns
 `{ index, op, error, reason, usage? }` and the input is untouched. `musicOpCatalogBody()`
 describes the ops for the agent's tool schema (`schemaOpsArray`) and the guide.
 
+A chord symbol typed in lower case is kept with its root and its slash bass in upper
+case (`normalizeChordSymbol`: "am" → "Am", "bbm7/f" → "Bbm7/F"; owner decision #38,
+2026-11-14), so the score never shows "am" beside "Am". Test
+(`packages/music-core/tests/ops.test.ts`): `set_chord writes the root and the bass in
+upper case`.
+
 Addresses: `section` is a section id, `bar` and `note` are 1-based. `track` defaults to the
 first notes track; `voice` (1 or 2) to 1, and `note` counts the events of that voice
 (rests and grace notes count). A pitch is a MIDI number or a note name (`"F#5"`); a
@@ -553,7 +559,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | expression | `set_expression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                             |
 | lyrics     | `set_lyric`, `set_lyrics`                                                                                                                                                         |
 | clipboard  | `paste`, `delete_notes`, `clear_bars`                                                                                                                                             |
-| harmony    | `set_chord` (validated with tonal; `null` removes), `harmonize`                                                                                                                   |
+| harmony    | `set_chord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                                  |
 | structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
 | tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `set_track_name`, `freeze_track`                                                                                    |
 | sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
@@ -2083,7 +2089,7 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 
 The score prints as written, as the one score shows it (`layoutScore`, owner,
 2026-10-25): sections in their order with their repeat signs and voltas, never written
-out. File › Export › **Include accompaniment tracks** (a check item, on by default) is
+out. File › Export › **Score exports include accompaniment** (a check item, on by default) is
 the score's own Show accompaniment tracks toggle (One score): on, the auto tracks print
 in the lighter ink as each bar plays the first time, the drum tracks on one percussion
 staff; off, only the notes tracks print. VexFlow systems carry the page's staff names,
@@ -2146,11 +2152,18 @@ the bars' natural widths as on screen.
 
 ### Editor wiring
 
-- File keeps Open the example song and adds Import… plus an Export group:
-  MusicXML…, MIDI…, ABC…, WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, FLAC
-  (lossless)…, PDF score…, Score image (SVG)…, Score image (PNG)…, and the check item
-  Include accompaniment tracks (the shared File menu's `checked` items are
-  `menuitemcheckbox`). A Chromium end-to-end test, `music editor exports FLAC, a PDF
+- File keeps Open the example song and Music library… and adds Import… plus an
+  **Export submenu** (File › Export ▸; owner decision #38, 2026-11-14: the shared File
+  menu has one level of submenus, `FileMenuItem.children`, as Docs' File › Export and
+  Open with use, so the eleven formats leave the main list): MusicXML…, MIDI…, ABC…,
+  WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, M4A (AAC)…, FLAC (lossless)…, PDF
+  score…, Score image (SVG)…, Score image (PNG)…, and last the check item **Score
+  exports include accompaniment** (it applies to the three score formats only; the
+  shared File menu's `checked` items are `menuitemcheckbox`). No disabled "Export" row
+  serves as a heading any more, and a link item of the File menu (Music library…) is
+  not underlined (`packages/ui/src/file-menu.css`). Test
+  (`apps/music/tests/import-export.test.ts`): `File › Export is a submenu with every
+  format and the accompaniment option`. A Chromium end-to-end test, `music editor exports FLAC, a PDF
 score and score images`, checks each of the four downloads is non-empty and of its
   type. `exportFormats` exposes musicxml, mid, midi, abc, wav and supported compressed
   formats; `exportAs` captures bytes, and the menu writes through `context.exportFile`.
@@ -2381,12 +2394,20 @@ second click on a selected bar clears it`.
   Initial note-entry regression (`e2e/web/music-entry.spec.ts`): `writes a melody by
 clicking, drags a note, adds a chord note, deletes and undoes`.
 - **Check**: issues are listed under the score and their bars are marked. The status
-  line's issue count is a tab stop whose accessible description is the full list (the
+  line's issue count is a button whose accessible description is the full list (the
   same text as its tooltip), so keyboard and screen-reader users reach it; a pitch
   outside an instrument's range is written as a note name ("Pitch E9 is outside
   Electric piano’s range A0–C8."), sharps for black keys. Test
-  (`apps/music/tests/editor.test.ts`): `the issue count is a tab stop that describes
+  (`apps/music/tests/editor.test.ts`): `the issue count is a button that describes
   every issue, with note names`.
+- **Problems list** (owner decision #26, M-N7, 2026-11-14): the count opens a list
+  (a popover above the status line, `aria-expanded` on the count) with one row per
+  issue in the same words. A row with a place goes there and closes the list: an issue
+  that names a note selects that note (switching to its track), one that names a bar
+  selects the bar, and the score scrolls it into view; an instrument or mix setting out
+  of range opens the panel's Tracks tab, a master or reverb setting its Master tab.
+  Escape and a press outside close the list. Test (`apps/music/tests/editor.test.ts`):
+  `the problems list opens from the count and a row selects its note or bar`.
   Issues carry structured code parameters and keep English fallback text for agent
   callers; both issue tooltips use the current dictionary, including locations and
   numeric ranges. Existing warnings, chord errors and full-score hints also follow
@@ -2590,6 +2611,13 @@ one left).
   A text field (a track name, the chord symbol) keeps them for its own text. Test for
   Ctrl/⌘+A (`apps/music/tests/editor.test.ts`): `Ctrl or Command A selects every bar`.
   N (insert a copy) is retired: auto-advance and A–G cover it.
+  **Keyboard shortcuts help** (owner decision #26, M-N9, 2026-11-14): a "?" button at
+  the end of the toolbar ("Keyboard shortcuts") opens a popover that lists the keys, one
+  row per entry of the `keyboardShortcuts` summary (the text the score gives assistive
+  technology, split at its semicolons, Latin, CJK or Arabic), so the keys are reachable
+  by keyboard and touch; Escape and a press outside close it. Test
+  (`apps/music/tests/editor.test.ts`): `the toolbar's ? button lists the keyboard
+  shortcuts`.
 
 - **Selection**: click a note, Shift-click to extend, or drag a box over the staff
   (rubber band, mouse and pen) to select the notes of one voice it touches. The
@@ -2605,6 +2633,19 @@ one left).
   (`apps/music/tests/editor.test.ts`): `a paste cut at the end of the section says what
   was left out`. These shortcuts reach the native clipboard in Chromium,
   Firefox and WebKit and return keyboard focus to the score after the operation.
+  **Paste as new bars** (owner decision #26, M-N4, 2026-11-14): Ctrl/⌘+Shift+V and the
+  bar menu's "Paste as new bars" insert the clip as new bars after the selected bar (the
+  last bar of a bar range, the selected note's bar, the bar the menu opened on) instead
+  of writing over what is there. As many empty bars as the clip needs are added (a bars
+  clip: its bar count; a notes clip: its length over that bar's length, rounded up) and
+  the clip is pasted into them from their first beat, as one undo step (`add_bar` ops,
+  then `paste`); the new bars are selected. This is how "copy these bars to the end" is
+  one step. The paste op's own `insert` mode is not used for it: it inserts before a
+  bar and cuts a notes clip at the bar line. The menu item reads the system clipboard
+  where the browser lets it (`navigator.clipboard.readText`), else the editor's last
+  copy; with nothing to paste the status line says "Copy notes or bars first, then paste
+  them." (`pasteNothing`). Test (`apps/music/tests/editor.test.ts`): `paste as new bars
+  inserts the clip after the selected bar instead of overwriting`.
 - **Second voice**: the palette's voice toggle (and V) edits voice 2 of the staff. A
   bar without voice 2 offers a full-bar rest there to write into; clicking a note of the
   other voice switches to it.
@@ -2710,6 +2751,15 @@ new song from a starter that plays: chords and accompaniment, no melody`
 (`apps/music/tests/mount.test.ts`), `the melody and suggestion banners overlay the score
 instead of pushing it down` (`apps/music/tests/ui2.test.ts`).
 
+- **One name** (owner decision #38, 2026-11-14): a new document is "Untitled song" in
+  the tab (the shell's `untitled_music`), the page title and the saved file
+  (`untitledTitle`); "score" is not used for it. A song not yet saved as a file of its
+  own (a new song, an import, a library piece, the example song) reports its tab name
+  without the extension, as a new document in the other editors is named ("Canon in D",
+  "tune"); an opened or saved `.gladmusic` file keeps its file name, extension included
+  (shell.md, Tabs › Names). Saving still writes `<name>.gladmusic`. Test
+  (`apps/music/tests/mount.test.ts`): `an unsaved song's tab name has no extension, an
+  opened file keeps its file name`.
 - **The example song** is Pachelbel's Canon from the music library (owner, 2026-10-25;
   `classical-pachelbel-canon`, fetched through `@gladoffice/music-library/files` from our
   own origin when asked for, never bundled). It opens in its own tab named after its
@@ -2773,8 +2823,10 @@ step (owner, 2026-10-25):
 
 The toolbar's **Suggest chords** button (tooltip: "Suggest chords from the melody, for the
 selected bars or the whole song") runs the harmonizer, rule-based, no AI (owner,
-2026-10-25; `apps/music/src/suggest.ts`). It is shown only when the score has an auto
-(accompaniment) track and a notes track.
+2026-10-25; `apps/music/src/suggest.ts`). It is shown whenever the score has a notes
+track, with or without an auto (accompaniment) track: an imported melody (MusicXML,
+MIDI, ABC) has none, and the chord symbols it writes need none (owner decision #26,
+M-P12, 2026-11-14).
 
 - **Scope**: the selected bars (bars picked on the strip, or the bars of the selected
   notes), one `harmonize` op per section span; with nothing selected, the whole piece:
@@ -2846,6 +2898,12 @@ those bars of every notes track (chords and keys stay).
   (`localStorage['gladoffice-music-tempo-mark:<file id>']`) and the PDF and image
   exports follow it (`ScoreExportOptions.tempo`, default off; the CLI's `music render`
   too).
+- **The title in place** (owner decision #26, M-N8, 2026-11-14): a double click on the
+  score's title opens a text field in its place, as large and bold as the title; Enter
+  or leaving it sets the title (`set_meta {title}`, one undo step), Escape keeps the old
+  one, and an empty or blank title keeps the old one. The Song tab's Title field stays.
+  Test (`apps/music/tests/editor.test.ts`): `a double click on the title renames the
+  song in place`.
 - **Key and time signature** of the song stay in the Song tab (`set_global`). A time
   signature change (here or at a bar) that leaves fewer notes, because they no longer
   fit the shorter bars (Bar integrity), says so in the status line: "Notes that no
@@ -2859,8 +2917,8 @@ those bars of every notes track (chords and keys stay).
 
 Tests (`apps/music/tests/ui2.test.ts`): `music tracks: add, duplicate, reorder and
 delete as undoable steps`, `music suggest chords previews in colour and accepts as one
-undo step`, `music suggest chords covers the selected bars only and is hidden without
-auto tracks`, `music transpose: the whole song by an interval, or the selection`,
+undo step`, `music suggest chords covers the selected bars only and shows for a melody
+without auto tracks`, `music transpose: the whole song by an interval, or the selection`,
 `music piano keyboard writes notes at the cursor and adds chord notes with Shift`,
 `music song tab sets the pickup, changes at a bar and the tempo mark toggle`, `music
 score hides the tempo mark unless Show tempo is on`, `music Open example opens

@@ -52,7 +52,7 @@ export default {
   action_music: 'Skor baharu',
   description_music:
     'Gubahan, susunan, iringan automatik, main balik muzik atau mendengar karya agung klasik',
-  untitled_music: 'Skor tanpa tajuk',
+  untitled_music: 'Lagu tanpa tajuk',
   label_image: 'Imej',
   action_image: 'Imej baharu',
   description_image: 'Sunting foto dan imej: lapisan, berus, teks, keratan dan tampalan',

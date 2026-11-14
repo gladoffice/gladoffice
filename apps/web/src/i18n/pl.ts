@@ -52,7 +52,7 @@ export default {
   action_music: 'Nowa partytura',
   description_music:
     'Komponowanie, aranżacja, autoakompaniament, odtwarzanie muzyki lub słuchanie klasyki',
-  untitled_music: 'Partytura bez tytułu',
+  untitled_music: 'Utwór bez tytułu',
   label_image: 'Obraz',
   action_image: 'Nowy obraz',
   description_image: 'Edycja zdjęć i obrazów: warstwy, pędzel, tekst, wycinanie i łatka',

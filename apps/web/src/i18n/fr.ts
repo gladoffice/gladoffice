@@ -52,7 +52,7 @@ export default {
   action_music: 'Nouvelle partition',
   description_music:
     'Composition, arrangement, accompagnement automatique, lecture de musique ou écoute des classiques',
-  untitled_music: 'Partition sans titre',
+  untitled_music: 'Morceau sans titre',
   label_image: 'Image',
   action_image: 'Nouvelle image',
   description_image:
