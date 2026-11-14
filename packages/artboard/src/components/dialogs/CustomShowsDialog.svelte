@@ -69,31 +69,22 @@
     ui.customShow = show.id
     ui.presenting = true
   }
-
-  const BTN =
-    'rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50'
-  const LIST = 'h-48 overflow-y-auto rounded-lg border border-ink-200 p-1 text-xs'
-  const ROW = 'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left'
 </script>
 
 <Modal {open} onClose={close} title={t('Custom Shows')} width={editing ? 600 : 420}>
   {#if editing}
     {@const show = editing}
-    <div class="flex flex-col gap-3" data-define-show>
-      <label class="flex items-center gap-2 text-sm text-ink-700">
+    <div class="define-show" data-define-show>
+      <label class="name-field">
         {t('Slide show name')}
-        <input
-          bind:value={show.name}
-          data-show-name
-          class="h-8 flex-1 rounded-lg border border-ink-200 bg-surface px-2"
-        />
+        <input bind:value={show.name} data-show-name class="show-name" />
       </label>
-      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div class="columns">
         <div>
-          <div class="mb-1 text-xs font-semibold text-ink-500">{t('Slides in presentation')}</div>
-          <div class={LIST} data-show-source>
+          <div class="list-title">{t('Slides in presentation')}</div>
+          <div class="slide-list" data-show-source>
             {#each pages as p (p.id)}
-              <label class="{ROW} hover:bg-ink-50">
+              <label class="item">
                 <input
                   type="checkbox"
                   checked={picked.includes(p.id)}
@@ -102,15 +93,15 @@
                       ? [...picked, p.id]
                       : picked.filter((id) => id !== p.id))}
                 />
-                <span class="truncate">{titleOf(p.id)}</span>
+                <span class="item-label">{titleOf(p.id)}</span>
               </label>
             {/each}
           </div>
         </div>
-        <div class="flex flex-col gap-1.5">
+        <div class="move-buttons">
           <button
             type="button"
-            class={BTN}
+            class="action"
             data-show-add
             disabled={!picked.length}
             onclick={() => {
@@ -124,7 +115,7 @@
           >
           <button
             type="button"
-            class={BTN}
+            class="action"
             disabled={inShow === null}
             onclick={() => {
               if (inShow === null) return
@@ -132,69 +123,67 @@
               inShow = null
             }}>{t('Remove')}</button
           >
-          <button type="button" class={BTN} disabled={!inShow} onclick={() => move(-1)}
+          <button type="button" class="action" disabled={!inShow} onclick={() => move(-1)}
             >{t('Move up')}</button
           >
           <button
             type="button"
-            class={BTN}
+            class="action"
             disabled={inShow === null || inShow >= show.pages.length - 1}
             onclick={() => move(1)}>{t('Move down')}</button
           >
         </div>
         <div>
-          <div class="mb-1 text-xs font-semibold text-ink-500">{t('Slides in custom show')}</div>
-          <div class={LIST} data-show-slides>
+          <div class="list-title">{t('Slides in custom show')}</div>
+          <div class="slide-list" data-show-slides>
             {#each show.pages as id, i (`${id}:${i}`)}
               <button
                 type="button"
                 aria-pressed={inShow === i}
-                class="{ROW} {inShow === i ? 'bg-brand-50 text-brand-700' : 'hover:bg-ink-50'}"
-                onclick={() => (inShow = i)}><span class="truncate">{titleOf(id)}</span></button
+                class="item"
+                class:current={inShow === i}
+                onclick={() => (inShow = i)}><span class="item-label">{titleOf(id)}</span></button
               >
             {/each}
           </div>
         </div>
       </div>
-      <div class="flex justify-end gap-2">
-        <button type="button" class={BTN} onclick={() => (editing = null)}>{t('Cancel')}</button>
-        <button
-          type="button"
-          data-show-ok
-          class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-700"
-          onclick={commit}>{t('OK')}</button
-        >
+      <div class="actions">
+        <button type="button" class="action" onclick={() => (editing = null)}>{t('Cancel')}</button>
+        <button type="button" data-show-ok class="show-ok" onclick={commit}>{t('OK')}</button>
       </div>
     </div>
   {:else}
-    <div class="flex gap-3" data-custom-shows>
-      <div class="{LIST} flex-1" role="listbox" aria-label={t('Custom Shows')}>
+    <div class="custom-shows" data-custom-shows>
+      <div class="slide-list show-list" role="listbox" aria-label={t('Custom Shows')}>
         {#each shows as s (s.id)}
           <button
             type="button"
             role="option"
             aria-selected={chosen?.id === s.id}
             data-custom-show={s.name}
-            class="{ROW} {chosen?.id === s.id ? 'bg-brand-50 text-brand-700' : 'hover:bg-ink-50'}"
+            class="item"
+            class:current={chosen?.id === s.id}
             onclick={() => (current = s.id)}
             ondblclick={() => play(s)}>{s.name}</button
           >
         {:else}
-          <p class="p-2 text-ink-400">{t('No custom shows yet.')}</p>
+          <p class="empty">{t('No custom shows yet.')}</p>
         {/each}
       </div>
-      <div class="flex w-24 flex-col gap-1.5">
-        <button type="button" class={BTN} data-show-new onclick={() => define()}>{t('New…')}</button
+      <div class="show-actions">
+        <button type="button" class="action" data-show-new onclick={() => define()}
+          >{t('New…')}</button
         >
         <button
           type="button"
-          class={BTN}
+          class="action"
           disabled={!chosen}
           onclick={() => chosen && define(chosen)}>{t('Edit…')}</button
         >
         <button
           type="button"
-          class={BTN}
+          class="action"
           disabled={!chosen}
           onclick={() =>
             chosen &&
@@ -210,14 +199,14 @@
         >
         <button
           type="button"
-          class={BTN}
+          class="action"
           disabled={!chosen}
           onclick={() => chosen && save(shows.filter((s) => s.id !== chosen.id))}
           >{t('Remove')}</button
         >
         <button
           type="button"
-          class="{BTN} mt-2"
+          class="action show-play"
           data-show-play
           disabled={!chosen?.pages.length}
           onclick={() => chosen && play(chosen)}>{t('Show')}</button
@@ -226,3 +215,159 @@
     </div>
   {/if}
 </Modal>
+
+<style>
+  .define-show {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .name-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-700);
+  }
+
+  .show-name {
+    height: 2rem;
+    flex: 1;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .list-title {
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .item-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .move-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .show-ok {
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 1rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .show-ok:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .custom-shows {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .show-list {
+    flex: 1;
+  }
+
+  .empty {
+    padding: 0.5rem;
+    color: var(--color-ink-400);
+  }
+
+  .show-actions {
+    display: flex;
+    width: 6rem;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .show-play {
+    margin-top: 0.5rem;
+  }
+
+  .slide-list {
+    height: 12rem;
+    overflow-y: auto;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    text-align: left;
+  }
+
+  .current {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .item:not(.current):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .action {
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .action:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

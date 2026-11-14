@@ -33,19 +33,14 @@
 
 <div
   role="presentation"
-  class="fixed inset-0 z-[92] flex items-start justify-center bg-scrim/30 px-4 pt-[12vh]"
+  class="palette-backdrop"
   onpointerdown={(e) => {
     if (e.target === e.currentTarget) close()
   }}
 >
-  <div
-    role="dialog"
-    aria-modal="true"
-    aria-label={t('Commands')}
-    class="artboard-pop flex max-h-[70vh] w-full max-w-[520px] flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl"
-  >
-    <div class="flex items-center gap-2.5 border-b border-ink-100 px-4">
-      <Icon icon={Search} size={16} class="shrink-0 text-ink-400" />
+  <div role="dialog" aria-modal="true" aria-label={t('Commands')} class="artboard-pop palette">
+    <div class="search-row">
+      <Icon icon={Search} size={16} class="search-icon" />
       <input
         {@attach (node) => node.focus()}
         bind:value={query}
@@ -59,23 +54,19 @@
           else return
           e.preventDefault()
         }}
-        class="h-12 min-w-0 flex-1 bg-transparent text-[15px] text-ink-900 outline-none placeholder:text-ink-400"
+        class="search-input"
       />
-      <button
-        type="button"
-        aria-label={t('Close')}
-        onclick={close}
-        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
+      <button type="button" aria-label={t('Close')} onclick={close} class="close"
         ><Icon icon={X} size={16} /></button
       >
     </div>
-    <div bind:this={list} class="artboard-scroll min-h-0 flex-1 overflow-y-auto py-1.5">
+    <div bind:this={list} class="artboard-scroll command-list">
       {#if results.length === 0}
-        <p class="px-4 py-6 text-center text-sm text-ink-400">{t('No matching commands')}</p>
+        <p class="no-match">{t('No matching commands')}</p>
       {/if}
       {#each results as c, i (c.id)}
         {#if c.group !== results[i - 1]?.group}
-          <div class="px-4 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-ink-400">
+          <div class="group-title">
             {t(c.group)}
           </div>
         {/if}
@@ -84,16 +75,12 @@
           data-index={i}
           onpointermove={() => (active = i)}
           onclick={() => run(c)}
-          class="flex w-full items-center justify-between gap-4 px-4 py-2 text-left text-sm {i ===
-          active
-            ? 'bg-brand-50 text-brand-700'
-            : 'text-ink-800'}"
+          class="command"
+          class:active={i === active}
         >
           <span>{t(c.label)}</span>
           {#if c.shortcut}
-            <kbd
-              class="rounded border border-ink-200 bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-ink-500"
-            >
+            <kbd class="shortcut">
               {platformShortcuts(c.shortcut, locale.current)}
             </kbd>
           {/if}
@@ -102,3 +89,135 @@
     </div>
   </div>
 </div>
+
+<style>
+  .palette-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 92;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    background-color: color-mix(in oklab, var(--color-scrim) 30%, transparent);
+    padding-inline: 1rem;
+    padding-top: 12vh;
+  }
+
+  .palette {
+    display: flex;
+    max-height: 70vh;
+    width: 100%;
+    max-width: 520px;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+  }
+
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 1rem;
+  }
+
+  .search-row :global(.search-icon) {
+    flex-shrink: 0;
+    color: var(--color-ink-400);
+  }
+
+  .search-input {
+    height: 3rem;
+    min-width: 0;
+    flex: 1;
+    background-color: transparent;
+    font-size: 15px;
+    color: var(--color-ink-900);
+    outline-style: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .close {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .close:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .command-list {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding-block: 0.375rem;
+  }
+
+  .no-match {
+    padding-inline: 1rem;
+    padding-block: 1.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-400);
+  }
+
+  .group-title {
+    padding-inline: 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.25rem;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .command {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-inline: 1rem;
+    padding-block: 0.5rem;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-800);
+  }
+
+  .active {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  .shortcut {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    padding-block: 0.125rem;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+</style>

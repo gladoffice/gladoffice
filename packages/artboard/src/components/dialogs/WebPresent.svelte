@@ -72,9 +72,6 @@
     Math.max(0.1, Math.min((size.w - 2 * MARGIN) / doc.width, (size.h - 2 * MARGIN) / doc.height)),
   )
 
-  const CONTROL =
-    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-scrim/75 text-on-scrim opacity-70 shadow-lg backdrop-blur transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500'
-
   const exit = () => {
     // once: leaving full screen after the page's own Esc comes back here
     if (!ui.presenting) return
@@ -266,24 +263,20 @@
       allowfullscreen
       referrerpolicy="no-referrer"
       data-web-present-frame={file}
-      class="absolute left-0 top-0 border-0"
+      class="page-frame"
       {style}
     ></iframe>
   {/key}
 {/snippet}
 
-<div
-  bind:this={root}
-  data-web-present={app ? 'app' : 'site'}
-  class="fixed inset-0 z-[120] overflow-hidden {app ? 'bg-ink-100' : 'bg-ink-50'}"
->
+<div bind:this={root} data-web-present={app ? 'app' : 'site'} class="web-present" class:app>
   {#if site}
     {#if app}
       <!-- the prototype: a phone the document's size, scaled to fit, centred -->
-      <div class="flex h-full w-full items-center justify-center">
+      <div class="phone-stage">
         <div
           data-web-present-phone
-          class="relative shrink-0 overflow-hidden rounded-3xl shadow-2xl ring-1 ring-ink-200"
+          class="web-present-phone"
           style:width="{doc.width * scale}px"
           style:height="{doc.height * scale}px"
         >
@@ -296,7 +289,7 @@
       <!-- full screen, or a window centred above the controls with its edges to drag -->
       <div
         data-web-present-box
-        class="absolute"
+        class="web-present-box"
         class:artboard-present-window={windowed}
         style={windowed
           ? `left: ${(size.w - boxW) / 2}px; top: ${MARGIN + (maxH - boxH) / 2}px; width: ${boxW}px; height: ${boxH}px`
@@ -365,21 +358,16 @@
       data-web-present-wait
       role="status"
       aria-label={t('Opening…')}
-      class="artboard-wait absolute inset-0 flex items-center justify-center"
+      class="artboard-wait wait-box"
     >
-      <div
-        class="h-8 w-8 animate-spin rounded-full border-2 border-ink-200 border-t-brand-600"
-      ></div>
+      <div class="wait-spinner"></div>
     </div>
   {/if}
 
   <!-- the controls, always shown: [light/dark] [full screen/window] [exit] -->
-  <div data-web-present-controls class="absolute bottom-4 end-6 flex items-center gap-2">
+  <div data-web-present-controls class="web-present-controls">
     {#if windowed}
-      <span
-        data-web-present-size
-        dir="ltr"
-        class="rounded-full bg-scrim/75 px-3 py-1.5 text-xs tabular-nums text-on-scrim shadow-lg backdrop-blur"
+      <span data-web-present-size dir="ltr" class="web-present-size"
         >{t('{width} × {height}', { width: boxW, height: boxH })}</span
       >
     {/if}
@@ -390,7 +378,7 @@
         aria-label={t('Switch between light and dark')}
         title={t('Switch between light and dark')}
         onclick={toggleTheme}
-        class={CONTROL}
+        class="control"
       >
         <Icon icon={dark ? Sun : Moon} size={16} />
       </button>
@@ -402,7 +390,7 @@
         aria-label={windowed ? t('Show full screen') : t('Show in a window')}
         title={windowed ? t('Show full screen') : t('Show in a window')}
         onclick={toggleMode}
-        class={CONTROL}
+        class="control"
       >
         <Icon icon={windowed ? Maximize2 : Minimize2} size={16} />
       </button>
@@ -413,7 +401,7 @@
       aria-label={t('Exit presentation')}
       title={t('Exit presentation (Esc)')}
       onclick={exit}
-      class={CONTROL}
+      class="control"
     >
       <Icon icon={X} size={16} />
     </button>
@@ -421,6 +409,128 @@
 </div>
 
 <style>
+  .page-frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .web-present {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    overflow: hidden;
+    background-color: var(--color-ink-50);
+  }
+
+  .app {
+    background-color: var(--color-ink-100);
+  }
+
+  .phone-stage {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .web-present-phone {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    box-shadow:
+      0 0 0 1px var(--color-ink-200),
+      0 25px 50px -12px var(--ab-black-25);
+  }
+
+  .web-present-box {
+    position: absolute;
+  }
+
+  .wait-box {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wait-spinner {
+    height: 2rem;
+    width: 2rem;
+    animation: ab-spin 1s linear infinite;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--color-ink-200);
+    border-top-color: var(--color-brand-600);
+  }
+
+  .web-present-controls {
+    position: absolute;
+    inset-inline-end: 1.5rem;
+    bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .web-present-size {
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-scrim) 75%, transparent);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-on-scrim);
+    font-variant-numeric: tabular-nums;
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .control {
+    display: flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-scrim) 75%, transparent);
+    color: var(--color-on-scrim);
+    opacity: 70%;
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .control:focus-visible {
+    opacity: 100%;
+    box-shadow:
+      0 0 0 2px var(--color-brand-500),
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+    outline-style: none;
+  }
+
+  @media (hover: hover) {
+    .control:hover {
+      opacity: 100%;
+    }
+  }
+
   .artboard-present-window {
     outline: 2px solid var(--color-ink-300);
     box-shadow: 0 12px 40px -12px color-mix(in srgb, var(--ab-shadow) 45%, transparent);
