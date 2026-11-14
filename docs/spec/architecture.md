@@ -1492,12 +1492,15 @@ TypeScript compiler and no OpenCC`.
 ### Publishable packages
 
 Owner decision, 2026-11-14: the DOM-free packages that the CLI and outside users would
-consume can be published to npm on their own, as ES modules with `.d.ts` files. Inside
+consume can be published to npm on their own, as ES modules with `.d.ts` files. They are
+ESM-only: every `exports` entry has a `types` and an `import` file, and no `require` or
+`default` condition (CommonJS callers use `import()`). Inside
 the monorepo nothing changes: every package keeps exporting its `src/*.ts` files, and Vite,
 Vitest, tsc and the CLI build resolve those as before.
 
 - **Mechanism: a publish-time tool.** `bun run pack:packages [name …]`
-  (`tools/pack-packages.mjs`) writes each listed package to `dist-packages/<folder>/`
+  (`tools/pack-packages.mjs`, run from any folder; esbuild and TypeScript are root
+  `devDependencies`) writes each listed package to `dist-packages/<folder>/`
   (gitignored; `--out <dir>` for another folder). For each package it
   - bundles every module its `exports` name (a `./*` export: every matching file under
     `src/`, subfolders included, as Node's `*` matches `/` too) with
@@ -1532,8 +1535,9 @@ Vitest, tsc and the CLI build resolve those as before.
   is not in the package, and the caller passes it with `setDataSource`. A package
   joins the list when it and every workspace package it depends on pack cleanly. The tool
   refuses a package that is not in the list or depends on one that is not, that imports
-  another package's files by relative path, or whose output still holds a bundler-only
-  feature (`import.meta.glob`, `import.meta.env`, an asset `new URL(…, import.meta.url)`).
+  another package's files by relative path, that imports a package its `dependencies` or
+  `peerDependencies` do not declare (Node built-ins aside), or whose output still holds a
+  bundler-only feature (`import.meta.glob`, `import.meta.env`, an asset `new URL(…, import.meta.url)`).
   Not publishable yet, and why:
   - `pdf2docx` imports `docx-engine`, `pptx-engine` and `font-metrics` by relative path
     into their `src/` (an upstream engine; fixing it means editing it);
@@ -1552,8 +1556,9 @@ Vitest, tsc and the CLI build resolve those as before.
 exports that point at existing .js and .d.ts files`, `the packed ES modules import in Node
 without TypeScript`, `the packed package names no src/ path and holds no TypeScript sources`,
 `a workspace dependency is pinned to the version of that package and the private flag is
-dropped`, `a package that is not publishable, or depends on one, is refused`, `dependencies
-are packed before the packages that use them`.
+dropped`, `a package that is not publishable, or depends on one, is refused`, `a bare import
+the package does not declare is refused; Node built-ins are not`, `dependencies are packed
+before the packages that use them`.
 
 ### Feature switches
 
