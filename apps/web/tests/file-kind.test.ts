@@ -249,12 +249,11 @@ describe('the SVG and Video switches (architecture.md, Feature switches)', () =>
     expect(linkedKindFor(drawing, true, true)).toBe('svg')
   })
 
-  it('Video off: no Video card; Video on: its card with the Preview label', () => {
+  it('Video off: no Video card; Video on: its card, with no Preview flag', () => {
     expect(listHomeCategories(true, true, false).map((c) => c.id)).not.toContain('movie')
     const on = listHomeCategories(true, true, true)
-    expect(on.find((c) => c.id === 'movie')?.preview).toBe(true)
-    // the only part shown as a preview
-    expect(on.filter((c) => c.preview).map((c) => c.id)).toEqual(['movie'])
+    // Video ships in Alpha with no Preview label (architecture.md, Feature switches)
+    expect(on.find((c) => c.id === 'movie')).not.toHaveProperty('preview')
     // Video is the design editor: Design stays
     expect(listEditorKinds(true, true)).toContain('design')
   })

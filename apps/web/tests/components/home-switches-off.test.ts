@@ -73,7 +73,6 @@ it('Home has no SVG or Video card and never loads the SVG samples when both are 
   expect(target.querySelector('.create-card.docs')).not.toBeNull()
   for (const id of ['svg', 'movie']) expect(target.querySelector(`.create-card.${id}`)).toBeNull()
   expect(target.querySelector('a[href^="#/new/svg"], a[href^="#/new/video"]')).toBeNull()
-  expect(target.querySelector('.preview-label')).toBeNull()
   idle?.({ didTimeout: false, timeRemaining: () => 50 })
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 20))
