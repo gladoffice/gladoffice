@@ -35,6 +35,8 @@ release/
 /test-results/
 /playwright-report/
 /blob-report/
+# visual-diff.spec.ts's baselines are recorded locally against one build
+/e2e/web/visual-baselines/
 /all-blob-reports/
 /apps/docs/test-results/
 
