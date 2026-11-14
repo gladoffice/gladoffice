@@ -599,8 +599,12 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
-  kind id `picture`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
-  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
+  kind id `picture`; owner decisions, 2026-11-11), SVG ([svg-editor.md](svg-editor.md)), Audio ([audio.md](audio.md)),
+  3D ([scene3d.md](scene3d.md)) and, last, Other viewers
+  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). Video, SVG and 3D are there
+  only with their feature switches on ([architecture.md](architecture.md), Feature switches),
+  so the Alpha build (3D off) shows thirteen cards and a build with every switch on fourteen.
+  Acceptance: `home lists the categories in order` (`e2e/web/design.spec.ts`). All cards are one
   balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
