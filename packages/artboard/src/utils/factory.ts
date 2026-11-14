@@ -15,7 +15,7 @@ import type {
 import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
 import { shapeById } from '../data/shapes'
-import { docKindFor, remapCtaBar, remapPageLinks } from './pages'
+import { docKindFor, remapCtaBar, remapPageLinks, remapSync } from './pages'
 import { templateSound } from './template-sound'
 
 /** the name of a document made without one */
@@ -64,6 +64,7 @@ export function docFromTemplate(t: Template): ArtboardDocument {
     p.id = id
     reId(p.elements, ids)
     remapCtaBar(p, ids)
+    remapSync(p.elements, ids)
     return p
   })
   remapPageLinks(pages, idMap, elementIds)
@@ -222,11 +223,14 @@ export function createFormControl(
 /** Deep-clone an element with fresh ids (for paste/duplicate) */
 export function cloneElement(el: CanvasElement, offset = 0): CanvasElement {
   const copy: CanvasElement = JSON.parse(JSON.stringify(el))
+  const ids = new Map<string, string>()
   const reId = (e: CanvasElement) => {
-    e.id = uid()
+    ids.set(e.id, (e.id = uid()))
     if (e.type === 'group') e.children.forEach(reId)
   }
   reId(copy)
+  // a copied group's effects follow its own copies (docs/spec/motion.md, 9.7 Sync)
+  remapSync([copy], ids)
   copy.x += offset
   copy.y += offset
   return copy

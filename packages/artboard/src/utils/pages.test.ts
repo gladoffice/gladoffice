@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { categoryOfKind, docKindFor, pageHeight, remapPageLinks, showOrder, stepShown } from './pages'
-import { createDocument, createPage, createText, docFromTemplate } from './factory'
-import type { Page } from '../types'
+import {
+  categoryOfKind,
+  docKindFor,
+  pageHeight,
+  remapPageLinks,
+  showOrder,
+  stepShown,
+} from './pages'
+import { cloneElement, createDocument, createPage, createText, docFromTemplate } from './factory'
+import { clonePageWithNewIds } from './resize'
+import type { CanvasElement, GroupElement, Page, Template } from '../types'
+import routeSync from './fixtures/route-sync-template.json'
 
 const linkOf = (el: unknown) => (el as { link?: { page?: string } }).link?.page
 
@@ -96,7 +105,35 @@ describe('pages', () => {
     expect(linkOf(doc.pages[0].elements[0])).toBe(doc.pages[1].id)
     expect((doc.pages[0].elements[1] as { link?: { url?: string } }).link?.url).toBe('https://x.y')
   })
+  // docs/spec/motion.md, 9.7 Sync
+  it("synced effects follow their elements' new ids in a document made from a template, a copied group and a duplicated page", () => {
+    const tpl = routeSync as unknown as Template
+    const chart = tpl.pages[0]!.elements[0] as GroupElement
+    const syncs = (g: CanvasElement) =>
+      (g as GroupElement).children.map((c) => c.animation?.sync).filter(Boolean)
+    expect(syncs(chart)).toEqual(['line', 'line', 'line', 'line'])
+    // made from the template: the line has a new id and the points name it
+    const made = doc0(tpl)
+    const line = made.children.find((c) => c.animation?.effect === 'route-draw')!
+    expect(line.id).not.toBe('line')
+    expect(syncs(made)).toEqual([line.id, line.id, line.id, line.id])
+    // the template itself is untouched
+    expect(syncs(chart)).toEqual(['line', 'line', 'line', 'line'])
+    // a copied group syncs to its own copy of the line
+    const copy = cloneElement(made) as GroupElement
+    const copyLine = copy.children.find((c) => c.animation?.effect === 'route-draw')!
+    expect(syncs(copy)).toEqual([copyLine.id, copyLine.id, copyLine.id, copyLine.id])
+    // a duplicated page too
+    const page = clonePageWithNewIds(docFromTemplate(tpl).pages[0]!)
+    const dup = page.elements[0] as GroupElement
+    const dupLine = dup.children.find((c) => c.animation?.effect === 'route-draw')!
+    expect(syncs(dup)).toEqual([dupLine.id, dupLine.id, dupLine.id, dupLine.id])
+    // a copied point alone keeps following the line it was synced to
+    expect(cloneElement(made.children[1]!).animation?.sync).toBe(line.id)
+  })
 })
+
+const doc0 = (t: Template) => docFromTemplate(t).pages[0]!.elements[0] as GroupElement
 
 describe('custom slide shows', () => {
   it('a custom show plays its slides in its order', () => {
