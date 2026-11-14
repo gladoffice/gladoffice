@@ -272,8 +272,6 @@ export interface HomeCategory {
   opensAndSaves: string[]
   /** formats its editor writes but does not open (export menus, Save As), on the end bubble */
   exports: string[]
-  /** shown with a Preview label wherever editors are listed (architecture.md, Feature switches) */
-  preview?: true
 }
 const allHomeCategories: HomeCategory[] = [
   {
@@ -309,7 +307,6 @@ const allHomeCategories: HomeCategory[] = [
     blank: { kind: 'video', width: 1920, height: 1080 },
     opensAndSaves: opensAndSaves('design'),
     exports: ['.mp4', '.webm', '.gif', '.html'],
-    preview: true,
   },
   {
     id: 'pdf',
