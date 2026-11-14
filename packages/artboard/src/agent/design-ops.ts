@@ -765,6 +765,18 @@ const OP_SCHEMAS = {
     .describe(
       "Add a blank page or a copy of a page. Returns the new page id; a copy also its elements' new ids (copies: {original id: copy id})",
     ),
+  removePage: z
+    .object({ op: z.literal('removePage'), page: pageRef })
+    .describe('Delete a page (a document keeps at least one)'),
+  fillFields: z
+    .object({
+      op: z.literal('fillFields'),
+      values: z
+        .record(z.string(), z.string())
+        .describe('{ "Field": "value" }, names case-insensitive'),
+      page: pageRef.optional().describe('only this page (default: every page)'),
+    })
+    .describe('Replace {{Field}} placeholders in text; unknown fields stay as they are'),
   resizeDocument: z
     .object({
       op: z.literal('resizeDocument'),
@@ -778,18 +790,6 @@ const OP_SCHEMAS = {
     .describe(
       "Resize this design (Resize): the document's page size in px, e.g. 1080x1920 for a vertical video; not on a website or app",
     ),
-  removePage: z
-    .object({ op: z.literal('removePage'), page: pageRef })
-    .describe('Delete a page (a document keeps at least one)'),
-  fillFields: z
-    .object({
-      op: z.literal('fillFields'),
-      values: z
-        .record(z.string(), z.string())
-        .describe('{ "Field": "value" }, names case-insensitive'),
-      page: pageRef.optional().describe('only this page (default: every page)'),
-    })
-    .describe('Replace {{Field}} placeholders in text; unknown fields stay as they are'),
   importDesignMd: z
     .object({
       op: z.literal('importDesignMd'),
