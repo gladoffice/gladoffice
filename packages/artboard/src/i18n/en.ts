@@ -2660,6 +2660,7 @@ export const en = {
   Scenes: 'Scenes',
   'Show timeline': 'Show timeline',
   Snapping: 'Snapping',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Sound effects',
   'This scene has no elements yet.': 'This scene has no elements yet.',
   Timeline: 'Timeline',

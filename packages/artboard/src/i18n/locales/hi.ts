@@ -2642,6 +2642,7 @@ export default {
   Scenes: 'दृश्य',
   'Show timeline': 'टाइमलाइन दिखाएँ',
   Snapping: 'स्नैपिंग',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'ध्वनि प्रभाव',
   'This scene has no elements yet.': 'इस दृश्य में अभी कोई तत्व नहीं है।',
   Timeline: 'टाइमलाइन',

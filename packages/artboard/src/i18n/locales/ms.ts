@@ -2676,6 +2676,7 @@ export default {
   Scenes: 'Adegan',
   'Show timeline': 'Tunjukkan garis masa',
   Snapping: 'Lekapan',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Kesan bunyi',
   'This scene has no elements yet.': 'Adegan ini belum mempunyai elemen.',
   Timeline: 'Garis masa',

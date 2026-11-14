@@ -2674,6 +2674,7 @@ export default {
   Scenes: 'Sceny',
   'Show timeline': 'Pokaż oś czasu',
   Snapping: 'Przyciąganie',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Efekty dźwiękowe',
   'This scene has no elements yet.': 'Ta scena nie ma jeszcze elementów.',
   Timeline: 'Oś czasu',

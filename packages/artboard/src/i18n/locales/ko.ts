@@ -2634,6 +2634,7 @@ export default {
   Scenes: '장면',
   'Show timeline': '타임라인 표시',
   Snapping: '스냅',
+  'Beat grid': 'Beat grid',
   'Sound effects': '효과음',
   'This scene has no elements yet.': '이 장면에는 아직 요소가 없습니다.',
   Timeline: '타임라인',

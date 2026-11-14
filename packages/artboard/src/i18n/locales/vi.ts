@@ -2637,6 +2637,7 @@ export default {
   Scenes: 'Cảnh',
   'Show timeline': 'Hiện dòng thời gian',
   Snapping: 'Bắt dính',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Hiệu ứng âm thanh',
   'This scene has no elements yet.': 'Cảnh này chưa có phần tử nào.',
   Timeline: 'Dòng thời gian',

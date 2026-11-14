@@ -2668,6 +2668,7 @@ export default {
   Scenes: 'Adegan',
   'Show timeline': 'Tampilkan linimasa',
   Snapping: 'Tempel otomatis',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Efek suara',
   'This scene has no elements yet.': 'Adegan ini belum memiliki elemen.',
   Timeline: 'Linimasa',

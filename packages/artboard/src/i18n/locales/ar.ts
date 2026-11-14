@@ -2594,6 +2594,7 @@ export default {
   Scenes: 'المشاهد',
   'Show timeline': 'إظهار الخط الزمني',
   Snapping: 'الالتصاق',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'المؤثرات الصوتية',
   'This scene has no elements yet.': 'لا يحتوي هذا المشهد على عناصر بعد.',
   Timeline: 'الخط الزمني',

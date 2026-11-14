@@ -2661,6 +2661,7 @@ export default {
   Scenes: 'Сцены',
   'Show timeline': 'Показать временную шкалу',
   Snapping: 'Привязка',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Звуковые эффекты',
   'This scene has no elements yet.': 'В этой сцене пока нет элементов.',
   Timeline: 'Временная шкала',

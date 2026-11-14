@@ -504,9 +504,12 @@ fitted with the preview stage margin, so Play does not resize it`).
     tokens; the marks never take a pointer event.
   - **Control:** a "Beat grid" toggle in the transport bar, next to snapping, shown only
     when the video has a tempo (`aria-pressed`, a pointer cursor; on by default; the
-    choice is remembered in `localStorage` as the snapping choice is). With the grid on and
-    snapping on, every beat is a snap target for bars, edges, effect segments, keyframes,
-    clips, caption cues and scene edges, beside the existing targets.
+    choice is remembered in `localStorage` as the panel's fold and zoom are). With the grid
+    on and snapping on, every beat is a snap target for bars, edges, effect segments,
+    keyframes, clips, caption cues and scene edges, beside the existing targets: every drag
+    takes them from `timeline.beatSnaps(sceneStart)` (`components/video/state.svelte.ts`,
+    on the clock of the scene starting there; none when the grid, snapping or the tempo is
+    missing).
   - **Helpers** (`video/beats.ts`, pure, used by the timeline, the AI ops and the template
     tools): `beatGrid(doc, lookup?)` (the grid or null; `lookup` gives the tempo of a piece
     looked up in the catalogue), `beatsToMs(grid, beats)`, `msToBeats(grid, ms)`,

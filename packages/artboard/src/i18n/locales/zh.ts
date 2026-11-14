@@ -2542,6 +2542,7 @@ export default {
   Scenes: '场景',
   'Show timeline': '显示时间轴',
   Snapping: '吸附',
+  'Beat grid': 'Beat grid',
   'Sound effects': '音效',
   'This scene has no elements yet.': '此场景还没有元素。',
   Timeline: '时间轴',

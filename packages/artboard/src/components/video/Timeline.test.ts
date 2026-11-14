@@ -5,12 +5,20 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument } from '../../utils/factory'
+import { createDocument, createShape } from '../../utils/factory'
 import { createMedia } from '../../media/media'
 import Timeline from './Timeline.svelte'
 import { timeline } from './state.svelte'
 
 vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
+// the music library's catalogue: a library piece made before clips kept their tempo
+vi.mock('../../video/piece-tempo', async (load) => ({
+  ...(await load<typeof import('../../video/piece-tempo')>()),
+  loadPieceTempos: vi.fn(
+    async (ids: readonly string[]) =>
+      new Map(ids.map((id) => [id, { bpm: 120, beatsPerBar: 4 }] as const)),
+  ),
+}))
 // bind:clientHeight measures with it
 globalThis.ResizeObserver ??= class {
   observe() {}
@@ -221,5 +229,122 @@ it('on a phone the timeline starts folded and opens as a sheet over the canvas',
   expect(view.container.querySelector('[data-timeline-sheet]')).toBeNull()
   // the wider window's fold is untouched
   expect(timeline.collapsed).toBe(false)
+  view.unmount()
+})
+
+// ── the beat grid (docs/spec/video.md, 3, Beat grid)
+
+/** a Music clip from the start of the video: `tempo` its own, `piece` a library piece */
+const addMusic = (clip: { bpm?: number; beatsPerBar?: number; piece?: string } = {}) =>
+  editor.mapDocument(
+    (d) =>
+      void (d.audio = [
+        {
+          id: 'song',
+          track: 'music',
+          src: 'data:audio/mpeg;base64,AA==',
+          name: 'Song',
+          start: 0,
+          duration: 10_000,
+          ...clip,
+        },
+      ]),
+  )
+
+it('the Beat grid toggle shows only when the video has a tempo', async () => {
+  localStorage.removeItem('artboard:timeline-beats')
+  timeline.beats = true
+  loadVideo()
+  const view = render(Timeline)
+  flushSync()
+  const toggle = () => view.queryByRole('button', { name: 'Beat grid' })
+  // no music, then an uploaded clip: no tempo, no toggle, no marks
+  expect(toggle()).toBeNull()
+  addMusic()
+  flushSync()
+  expect(toggle()).toBeNull()
+  expect(view.container.querySelector('[data-beat-mark]')).toBeNull()
+  // a library piece with its tempo: on by default, next to snapping
+  addMusic({ bpm: 120, beatsPerBar: 4 })
+  flushSync()
+  const button = toggle()!
+  expect(button.getAttribute('aria-pressed')).toBe('true')
+  expect(button.previousElementSibling?.hasAttribute('data-snap')).toBe(true)
+  expect(view.container.querySelector('[data-beat-mark]')).toBeTruthy()
+  // off: no marks, and the choice is kept
+  await fireEvent.click(button)
+  expect(button.getAttribute('aria-pressed')).toBe('false')
+  expect(view.container.querySelector('[data-beat-mark]')).toBeNull()
+  expect(localStorage.getItem('artboard:timeline-beats')).toBe('0')
+  await fireEvent.click(button)
+  expect(localStorage.getItem('artboard:timeline-beats')).toBe('1')
+  // a piece made before clips kept their tempo: looked up in the catalogue
+  addMusic({ piece: 'some-piece' })
+  flushSync()
+  await vi.waitFor(() => expect(toggle()).toBeTruthy())
+  // the tempo stays in memory: the document is not changed
+  expect(editor.doc.audio![0]!.bpm).toBeUndefined()
+  view.unmount()
+})
+
+it('marks closer than 6 px are left out', () => {
+  timeline.beats = true
+  loadVideo()
+  // 120 bpm: a beat every 500 ms, a bar every 2 s
+  addMusic({ bpm: 120, beatsPerBar: 4 })
+  const count = (zoom: number) => {
+    timeline.setZoom(zoom)
+    const view = render(Timeline)
+    flushSync()
+    const marks = [...view.container.querySelectorAll<HTMLElement>('[data-beat-mark]')]
+    const bars = marks.filter((m) => m.hasAttribute('data-bar-mark')).length
+    const lines = view.container.querySelectorAll('[data-bar-line]').length
+    view.unmount()
+    return { beats: marks.length - bars, bars, lines }
+  }
+  // 10 px a beat: beats and bars, a faint line behind the rows for each bar
+  const near = count(20)
+  expect(near.beats).toBeGreaterThan(0)
+  expect(near.bars).toBeGreaterThan(0)
+  expect(near.lines).toBe(near.bars)
+  // 4 px a beat, 16 px a bar: the bars only
+  const far = count(8)
+  expect(far).toMatchObject({ beats: 0 })
+  expect(far.bars).toBeGreaterThan(0)
+  // 4 px a bar: nothing
+  expect(count(2)).toEqual({ beats: 0, bars: 0, lines: 0 })
+})
+
+it('a bar snaps to the nearest beat when the grid and snapping are on', async () => {
+  loadVideo()
+  // 130 bpm: beats at 0, 462, 923, 1385, 1846 … ms, off the 100 ms grid
+  addMusic({ bpm: 130 })
+  editor.mapDocument(
+    (d) =>
+      void (d.pages[0]!.elements = [createShape({ id: 'box', time: { start: 1000, end: 3000 } })]),
+  )
+  timeline.snap = true
+  timeline.setZoom(100)
+  const view = render(Timeline)
+  flushSync()
+  const drag = async (beats: boolean) => {
+    timeline.beats = beats
+    editor.mapDocument((d) => void (d.pages[0]!.elements[0]!.time = { start: 1000, end: 3000 }))
+    flushSync()
+    const bar = view.container.querySelector<HTMLElement>('[data-time-bar="box"]')!
+    // 35 px: 350 ms, to 1350 ms
+    await fireEvent.pointerDown(bar, { button: 0, pointerId: 1, clientX: 300 })
+    await fireEvent.pointerMove(bar, { pointerId: 1, clientX: 335 })
+    await fireEvent.pointerUp(bar, { pointerId: 1, clientX: 335 })
+    return editor.page.elements[0]!.time
+  }
+  expect(await drag(true)).toEqual({ start: 1385, end: 3385 })
+  // the grid off: the 100 ms grid as before
+  expect(await drag(false)).toEqual({ start: 1400, end: 3400 })
+  // snapping off: no beat either
+  timeline.snap = false
+  expect(await drag(true)).toEqual({ start: 1350, end: 3350 })
+  timeline.snap = true
+  timeline.beats = true
   view.unmount()
 })

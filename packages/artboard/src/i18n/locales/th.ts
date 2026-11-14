@@ -2601,6 +2601,7 @@ export default {
   Scenes: 'ฉาก',
   'Show timeline': 'แสดงไทม์ไลน์',
   Snapping: 'การยึดเกาะ',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'เอฟเฟกต์เสียง',
   'This scene has no elements yet.': 'ฉากนี้ยังไม่มีองค์ประกอบ',
   Timeline: 'ไทม์ไลน์',

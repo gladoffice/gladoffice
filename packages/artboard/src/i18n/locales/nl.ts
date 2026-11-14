@@ -2671,6 +2671,7 @@ export default {
   Scenes: 'Scènes',
   'Show timeline': 'Tijdlijn tonen',
   Snapping: 'Magnetisch uitlijnen',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Geluidseffecten',
   'This scene has no elements yet.': 'Deze scène bevat nog geen elementen.',
   Timeline: 'Tijdlijn',

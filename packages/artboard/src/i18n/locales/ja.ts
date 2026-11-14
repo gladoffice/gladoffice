@@ -2636,6 +2636,7 @@ export default {
   Scenes: 'シーン',
   'Show timeline': 'タイムラインを表示',
   Snapping: 'スナップ',
+  'Beat grid': 'Beat grid',
   'Sound effects': '効果音',
   'This scene has no elements yet.': 'このシーンにはまだ要素がありません。',
   Timeline: 'タイムライン',
