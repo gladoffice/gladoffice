@@ -45,15 +45,14 @@
     editor.setPageBackgroundImage(next)
   }
 
-  const BUTTON =
-    'flex h-8 items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50'
+  const BUTTON = 'button'
 </script>
 
-<div class="flex flex-col gap-3" data-background-panel>
+<div class="background-panel" data-background-panel>
   <div>
-    <span class="mb-1.5 block text-xs font-medium text-ink-500">{t('Image')}</span>
-    <div class="flex gap-2">
-      <button type="button" class="{BUTTON} flex-1" onclick={() => input?.click()}>
+    <span class="caption">{t('Image')}</span>
+    <div class="row">
+      <button type="button" class="{BUTTON} wide" onclick={() => input?.click()}>
         <Icon icon={ImagePlus} size={14} />
         {image ? t('Replace image') : t('Insert image')}
       </button>
@@ -75,7 +74,7 @@
       accept={PICTURE_TYPES}
       aria-label={t('Background image')}
       data-background-file
-      class="hidden"
+      class="file"
       onchange={(e) => {
         void pick(e.currentTarget.files?.[0])
         e.currentTarget.value = ''
@@ -104,7 +103,7 @@
   {/if}
 
   {#if deck && masters.length}
-    <label class="flex items-center justify-between gap-3 text-xs font-medium text-ink-700">
+    <label class="label">
       {t('Hide background graphics')}
       <Switch
         label={t('Hide background graphics')}
@@ -127,15 +126,15 @@
     </button>
   {/if}
 
-  <div class="flex gap-2 border-t border-ink-100 pt-3">
-    <button type="button" class="{BUTTON} flex-1" onclick={() => editor.resetPageBackground()}>
+  <div class="footer">
+    <button type="button" class="{BUTTON} wide" onclick={() => editor.resetPageBackground()}>
       <Icon icon={RotateCcw} size={14} />
       {t('Reset background')}
     </button>
     {#if editor.doc.pages.length > 1}
       <button
         type="button"
-        class="{BUTTON} flex-1"
+        class="{BUTTON} wide"
         data-background-all
         onclick={() => {
           editor.applyBackgroundToAll()
@@ -147,3 +146,80 @@
     {/if}
   </div>
 </div>
+
+<style>
+  .background-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .caption {
+    margin-bottom: 0.375rem;
+    display: block;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
+
+  .row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .wide {
+    flex: 1;
+  }
+
+  .file {
+    display: none;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  .footer {
+    display: flex;
+    gap: 0.5rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-top: 0.75rem;
+  }
+
+  .button {
+    display: flex;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

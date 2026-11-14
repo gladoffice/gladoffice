@@ -43,7 +43,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="grid grid-cols-3 gap-2 p-3">
+    <div class="styles">
       {#each IDS as id (id)}
         {@const border = TABLE_STYLES[id].border}
         <button
@@ -53,28 +53,26 @@
           aria-label={t(NAMES[id])}
           aria-pressed={current === id}
           onclick={() => change((x) => applyTableStyle(x, id))}
-          class="rounded-md border p-1 transition-colors {current === id
-            ? 'border-brand-500 ring-2 ring-brand-200'
-            : 'border-ink-200 hover:border-brand-300'}"
+          class="style {current === id ? 'style-on' : 'style-off'}"
         >
           <div
-            class="grid grid-cols-3"
+            class="preview"
             style:gap="{Math.min(border.width, 2)}px"
             style:background={border.color}
           >
             {#each [0, 1, 2] as row (row)}
               {#each [0, 1, 2] as col (col)}
-                <div class="h-3" style:background={swatch(id, row)}></div>
+                <div class="cell" style:background={swatch(id, row)}></div>
               {/each}
             {/each}
           </div>
         </button>
       {/each}
     </div>
-    <div class="flex flex-col gap-2.5 border-t border-ink-100 p-3">
+    <div class="options">
       {#each [['Header row', 'header'], ['Banded rows', 'banded']] as const as [label, key] (key)}
-        <div class="flex items-center justify-between">
-          <span class="text-xs text-ink-700">{t(label)}</span>
+        <div class="option">
+          <span class="option-label">{t(label)}</span>
           <Switch
             on={!!table.look?.[key]}
             label={t(label)}
@@ -85,8 +83,8 @@
           />
         </div>
       {/each}
-      <div class="flex items-center justify-between">
-        <span class="text-xs text-ink-700">{t('Right to left')}</span>
+      <div class="option">
+        <span class="option-label">{t('Right to left')}</span>
         <Switch
           on={!!table.rtl}
           label={t('Right to left')}
@@ -100,3 +98,69 @@
     </div>
   {/snippet}
 </Popover>
+
+<style>
+  .styles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .style {
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    padding: 0.25rem;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .style-on {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 2px var(--color-brand-200);
+  }
+
+  .style-off {
+    border-color: var(--color-ink-200);
+  }
+
+  @media (hover: hover) {
+    .style-off:hover {
+      border-color: var(--color-brand-300);
+    }
+  }
+
+  .preview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cell {
+    height: 0.75rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.75rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .option-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+</style>

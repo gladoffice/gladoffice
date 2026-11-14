@@ -16,7 +16,7 @@
   const previewing = $derived(embedUi.previewing === el.id)
 </script>
 
-<span class="max-w-40 truncate px-1 text-xs text-ink-500" title={el.src ?? el.host}>
+<span class="host" title={el.src ?? el.host}>
   {el.host || t('Embed')}
 </span>
 <IconBtn
@@ -27,3 +27,16 @@
 >
   <Icon icon={previewing ? EyeOff : Eye} size={15} />
 </IconBtn>
+
+<style>
+  .host {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+</style>

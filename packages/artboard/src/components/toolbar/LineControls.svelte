@@ -22,22 +22,16 @@
 {#snippet capPicker(title: string, side: string, value: LineCap, onPick: (cap: LineCap) => void)}
   <Popover width={148}>
     {#snippet trigger(open)}
-      <button
-        type="button"
-        {title}
-        class="flex h-8 shrink-0 items-center gap-1 rounded-lg border border-ink-200 px-2 text-xs font-medium text-ink-700 transition-colors hover:bg-ink-50 {open
-          ? 'ring-2 ring-brand-300'
-          : ''}"
-      >
-        <span class="text-ink-400">{side}</span>
-        <span class="capitalize"
+      <button type="button" {title} class="cap-trigger {open ? 'open' : ''}">
+        <span class="cap-side">{side}</span>
+        <span class="cap-name"
           >{t(value === 'stealth' || value === 'diamond' ? 'Custom' : value)}</span
         >
-        <Icon icon={ChevronDown} size={12} class="text-ink-400" />
+        <Icon icon={ChevronDown} size={12} class="cap-chevron" />
       </button>
     {/snippet}
     {#snippet children(close)}
-      <div class="p-1">
+      <div class="caps">
         {#each LINE_CAPS as cap (cap)}
           <button
             type="button"
@@ -45,13 +39,10 @@
               onPick(cap)
               close()
             }}
-            class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs capitalize transition-colors hover:bg-brand-50 {cap ===
-            value
-              ? 'font-semibold text-brand-600'
-              : 'text-ink-700'}"
+            class="cap {cap === value ? 'cap-on' : ''}"
           >
             {t(cap)}
-            {#if cap === value}<Icon icon={Check} size={12} class="shrink-0" />{/if}
+            {#if cap === value}<Icon icon={Check} size={12} class="cap-check" />{/if}
           </button>
         {/each}
       </div>
@@ -81,7 +72,7 @@
   disabled={isLayeredKind(l.strokeKind)}
 />
 <select
-  class="h-8 w-28 rounded-lg border border-ink-200 bg-surface px-1.5 text-xs text-ink-700"
+  class="line-kind"
   title={t('Line kind')}
   aria-label={t('Line kind')}
   data-line-kind
@@ -99,3 +90,99 @@
 </select>
 {@render capPicker(t('Start cap style'), t('Start'), l.startCap, (cap) => set({ startCap: cap }))}
 {@render capPicker(t('End cap style'), t('End'), l.endCap, (cap) => set({ endCap: cap }))}
+
+<style>
+  .cap-trigger {
+    display: flex;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .cap-trigger:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .open {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .cap-side {
+    color: var(--color-ink-400);
+  }
+
+  .cap-name {
+    text-transform: capitalize;
+  }
+
+  .cap-trigger :global(.cap-chevron) {
+    color: var(--color-ink-400);
+  }
+
+  .caps {
+    padding: 0.25rem;
+  }
+
+  .cap {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 0.5rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    text-transform: capitalize;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .cap:hover {
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .cap :global(.cap-check) {
+    flex-shrink: 0;
+  }
+
+  .cap-on {
+    font-weight: 600;
+    color: var(--color-brand-600);
+  }
+
+  .line-kind {
+    height: 2rem;
+    width: 7rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+</style>
