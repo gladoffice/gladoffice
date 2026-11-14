@@ -1156,4 +1156,35 @@ describe('long keyframes and absolute starts (docs/spec/video.md, 1 and 5)', () 
     expect(s!.animations).toBeUndefined()
     expect(t!.animation).toBeUndefined()
   })
+
+  it('at survives save and reopen', () => {
+    const doc = withSteps(step({ at: 1250 }), step({ order: 1, at: 0 }))
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    const el = back.pages[0].elements[0]!
+    expect(el.animation!.at).toBe(1250)
+    expect(el.animations![0]!.at).toBe(0)
+  })
+
+  it('a malformed at or one on another trigger is dropped and the step kept', () => {
+    const doc = withSteps(
+      step({ at: -5 }),
+      step({ order: 1, at: 2_000_000 }),
+      step({ order: 2, at: Number.NaN }),
+      step({ order: 3, trigger: 'click', at: 500 }),
+      step({ order: 4, trigger: 'loop', effect: 'pulse', at: 500 }),
+      step({ order: 5, at: 1_800_000 }),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    const el = back.pages[0].elements[0]!
+    const all = [el.animation!, ...el.animations!]
+    expect(all).toHaveLength(6)
+    expect(all.map((a) => a.at)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      1_800_000,
+    ])
+  })
 })

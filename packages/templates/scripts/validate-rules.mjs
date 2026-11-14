@@ -1031,6 +1031,15 @@ function checkElement(errors, el, W, H, path, cat) {
       const problem = keyframesProblem(a.params?.kf)
       if (problem) errors.push(`${where}: keyframes ${problem}`)
     }
+    // an absolute start on the scene's clock (docs/spec/video.md, 1, Absolute starts)
+    if (
+      a &&
+      a.at !== undefined &&
+      (a.trigger !== 'auto' || !(Number.isFinite(a.at) && a.at >= 0 && a.at <= 1800000))
+    )
+      errors.push(
+        `${where}: at must be ms on the scene's clock (0–1800000), on automatic steps only`,
+      )
   }
 
   // how far from the page plane the camera and parallax move it (docs/spec/motion.md, 5.2)

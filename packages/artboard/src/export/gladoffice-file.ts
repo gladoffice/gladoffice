@@ -564,9 +564,20 @@ function dropBadSound(v: unknown) {
     delete a.sound
 }
 
+/** ms on the scene's clock an automatic step may start at (docs/spec/video.md, 1) */
+const AT_MAX = 1_800_000
+
+/** a malformed `at`, or one on a step that is not automatic, is dropped, the step kept */
+function dropBadAt(v: unknown) {
+  const a = v as Record<string, unknown> | null
+  if (typeof a !== 'object' || a === null || a.at === undefined) return
+  if (a.trigger !== 'auto' || !isFiniteNumber(a.at) || a.at < 0 || a.at > AT_MAX) delete a.at
+}
+
 /** an animation effect with its timing (`animation`, or one of `animations`) */
 function validAnimation(v: unknown): boolean {
   dropBadSound(v)
+  dropBadAt(v)
   const a = v as Record<string, unknown> | null
   return (
     typeof a === 'object' &&

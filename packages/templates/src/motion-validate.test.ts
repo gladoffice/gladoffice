@@ -685,4 +685,18 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
       KF_MAX_LENGTH,
     )
   })
+
+  it('the validator accepts at on auto steps', () => {
+    expect(errorsOf(doc([shape('a', { animation: fx({ at: 1500 }) })]))).toEqual([])
+    const errors = invalid(
+      doc([
+        shape('a', { animation: fx({ at: -1 }) }),
+        shape('b', { animation: fx({ at: 1_800_001 }) }),
+        shape('c', { animation: fx({ at: '100' }) }),
+        shape('d', { animation: fx({ trigger: 'click', at: 100 }) }),
+        shape('e', { animation: fx({ trigger: 'loop', effect: 'pulse', at: 100 }) }),
+      ]),
+    )
+    expect(errors).toHaveLength(5)
+  })
 })

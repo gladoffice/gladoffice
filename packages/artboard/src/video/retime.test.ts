@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { createPage, createShape } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
-import { autoSteps, retime, snapBar, snapTime } from './retime'
+import { buildTimeline } from '../animation/timeline'
+import { autoSteps, retime, snapBar, snapTime, toAbsolute, toChain } from './retime'
 
 const fx = (over: Partial<ElementAnimation>): ElementAnimation => ({
   effect: 'fade',
@@ -60,8 +61,8 @@ describe('retiming', () => {
       ['b', 0, 500],
       ['a', 0, 800],
     ])
-    expect([b.animation!.order, b.animation!.delay]).toEqual([0, 500])
-    expect([a.animation!.order, a.animation!.delay]).toEqual([1, 300])
+    expect([b.animation!.order, b.animation!.at]).toEqual([0, 500])
+    expect([a.animation!.order, a.animation!.at]).toEqual([1, 800])
   })
 
   it('a timed element counts its steps from its start; a click step is automatic', () => {
@@ -95,6 +96,82 @@ describe('retiming', () => {
       ['a', 0, 0],
       ['b', 0, 700],
     ])
+  })
+})
+
+describe('absolute starts (docs/spec/video.md, 1 and 3)', () => {
+  /** each automatic step's start as a video plays it */
+  const played = (page: Page) => {
+    let at = 0
+    const t = buildTimeline(page, { width: 1920, height: 1080, seed: 's', video: true })
+    return Object.fromEntries(t.auto.map((s) => [`${s.id}:${s.index ?? 0}`, (at += s.delay)]))
+  }
+
+  it('autoSteps reads at', () => {
+    const a = createShape({ id: 'a', animation: fx({ order: 0, at: 2000 }) })
+    const b = createShape({
+      id: 'b',
+      time: { start: 300 },
+      animation: fx({ order: 1, delay: 100 }),
+    })
+    const page = scene(a, b)
+    expect(starts(page)).toEqual([
+      ['a', 0, 2000],
+      ['b', 0, 2400],
+    ])
+    expect(Object.values(played(page))).toEqual([2000, 2400])
+  })
+
+  it('retiming a step in a video writes its at and moves no other step', () => {
+    const a = createShape({ id: 'a', animation: fx({ order: 0, delay: 200 }) })
+    const b = createShape({
+      id: 'b',
+      time: { start: 1000 },
+      animation: fx({ order: 1, delay: 300 }),
+    })
+    const c = createShape({ id: 'c', animation: fx({ order: 2, delay: 100 }) })
+    const page = scene(a, b, c)
+    const before = played(page)
+    expect(before).toEqual({ 'a:0': 200, 'c:0': 600, 'b:0': 1500 })
+    retime(page, { id: 'a', index: 0 }, { start: 2500 })
+    expect(a.animation!.at).toBe(2500)
+    expect(played(page)).toEqual({ ...before, 'a:0': 2500 })
+    expect(Object.fromEntries(starts(page).map(([id, i, t]) => [`${id}:${i}`, t]))).toEqual({
+      ...before,
+      'a:0': 2500,
+    })
+  })
+
+  it('toAbsolute and toChain keep every start', () => {
+    const a = createShape({ id: 'a', animation: fx({ order: 0, delay: 200 }) })
+    const b = createShape({
+      id: 'b',
+      time: { start: 1000 },
+      animation: fx({ order: 1, delay: 300 }),
+      animations: [fx({ order: 3, delay: 0, trigger: 'click', effect: 'pulse' })],
+    })
+    const c = createShape({ id: 'c', animation: fx({ order: 2, delay: 100, sync: 'a' }) })
+    const page = scene(a, b, c)
+    const before = played(page)
+    toAbsolute(page)
+    expect([a.animation!.at, b.animation!.at, b.animations![0]!.at]).toEqual([200, 1500, 1600])
+    // a click step plays as an automatic one in a video; a synced step keeps following
+    expect(b.animations![0]!.trigger).toBe('auto')
+    expect(c.animation!.at).toBeUndefined()
+    expect(played(page)).toEqual(before)
+    toChain(page)
+    expect([a.animation!.at, b.animation!.at, b.animations![0]!.at]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ])
+    expect(played(page)).toEqual(before)
+    // PowerPoint plays no element times: the chain is the starts themselves
+    toAbsolute(page)
+    toChain(page, { times: false })
+    let at = 0
+    const chain = buildTimeline(page).auto.map((s) => [s.id, (at += s.delay)])
+    expect(chain).toContainEqual(['b', 1500])
   })
 })
 
