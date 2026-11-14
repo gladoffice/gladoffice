@@ -22,6 +22,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { Check } from 'lucide';
+  import { menuAt } from '@gladoffice/ui/menu-position';
   import type { ActionMenuEntry } from './action-menu-entry';
   import Icon from './Icon.svelte';
 
@@ -50,11 +51,17 @@
 
   function show(element: HTMLDivElement) {
     element.showPopover();
-    positionPopover(element, untrack(() => at)!);
+    const target = untrack(() => at)!;
+    // a right-click menu stays in the window (docs/spec/shell.md, Menus stay in the window)
+    const unfit = target instanceof HTMLElement ? null : menuAt(target)(element);
+    if (target instanceof HTMLElement) positionPopover(element, target);
     enabled(element)[0]?.focus();
     onOpenChange?.(true);
     element.addEventListener('keydown', keyboard);
-    return () => element.removeEventListener('keydown', keyboard);
+    return () => {
+      unfit?.();
+      element.removeEventListener('keydown', keyboard);
+    };
   }
 
   /**

@@ -13,7 +13,7 @@
   import { readClipboardPayload, pastePayload } from '@gladoffice/docs-core/editor/paste-actions'
   import type { EditorContextMenuProps } from '../renderer/context-menu-props'
   import { contextMenuItems, type ContextMenuItem } from '../renderer/context-menu-model'
-  import { contextMenuPosition } from '../renderer/context-menu-position'
+  import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
 
   let { props }: { props: EditorContextMenuProps & { lang: Lang } } = $props()
   const source = untrack(() => props.editor)
@@ -28,8 +28,6 @@
   let busy = $state(false)
   let disposed = false
   let committed = false
-  let pos = $state({ left: 8, top: 8, maxWidth: 240, maxHeight: 600 })
-  let childPos = $state({ left: 8, top: 8, maxWidth: 240, maxHeight: 600 })
   const rtl = $derived(htmlDir(props.lang) === 'rtl')
   function targetValid(edit = false) {
     return (
@@ -186,60 +184,6 @@
       choices[next]?.focus()
     }
   }
-  function position() {
-    if (!root || disposed || closed) return
-    const viewport = { viewportWidth: window.innerWidth, viewportHeight: window.innerHeight }
-    const rect = root.getBoundingClientRect()
-    pos = contextMenuPosition({
-      x: props.menu.x,
-      y: props.menu.y,
-      width: rect.width || 240,
-      height: rect.height,
-      ...viewport,
-    })
-    if (submenuPanel && submenu) {
-      const trigger = root
-        .querySelector<HTMLButtonElement>(`[data-menu-id="${submenu}"]`)
-        ?.getBoundingClientRect()
-      const child = submenuPanel.getBoundingClientRect()
-      if (trigger) {
-        const width = child.width || 240
-        const right = trigger.right - 4
-        const left = trigger.left - width + 4
-        const x = rtl
-          ? left >= 8
-            ? left
-            : right
-          : right + width <= window.innerWidth - 8
-            ? right
-            : left
-        childPos = contextMenuPosition({
-          x,
-          y: trigger.top,
-          width,
-          height: child.height,
-          ...viewport,
-        })
-      }
-    }
-  }
-  $effect(() => {
-    const child = submenuPanel
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(position)
-    observer.observe(root)
-    if (child) observer.observe(child)
-    return () => observer.disconnect()
-  })
-  $effect(() => {
-    void props.lang
-    void props.menu.x
-    void props.menu.y
-    void submenu
-    void tick().then(() => {
-      if (!disposed) position()
-    })
-  })
   async function invoke(item: ContextMenuItem) {
     if (disabled(item) || !targetValid(!!item.edit)) return
     if (item.paste) {
@@ -286,12 +230,8 @@
     window.addEventListener('mousedown', outside)
     window.addEventListener('keydown', keydown)
     window.addEventListener('blur', blur)
-    window.addEventListener('resize', position)
     void tick().then(() => {
-      if (!disposed && !closed) {
-        position()
-        buttons(root)[0]?.focus()
-      }
+      if (!disposed && !closed) buttons(root)[0]?.focus()
     })
     return () => {
       disposed = true
@@ -302,7 +242,6 @@
       window.removeEventListener('mousedown', outside)
       window.removeEventListener('keydown', keydown)
       window.removeEventListener('blur', blur)
-      window.removeEventListener('resize', position)
       if (
         !closed &&
         (root.contains(document.activeElement) || document.activeElement === document.body)
@@ -366,12 +305,8 @@
   role="menu"
   tabindex="-1"
   dir={htmlDir(props.lang)}
-  style:left="{pos.left}px"
-  style:top="{pos.top}px"
-  style:min-width="{Math.min(240, pos.maxWidth)}px"
-  style:max-width="{pos.maxWidth}px"
-  style:max-height="{pos.maxHeight}px"
-  style:overflow-y="auto"
+  style:min-width="min(240px, calc(100vw - 16px))"
+  {@attach menuAt({ x: props.menu.x, y: props.menu.y }, { rtl })}
   oncontextmenu={(event) => event.preventDefault()}
 >
   {#each items as item (item.id)}
@@ -391,12 +326,11 @@
             class="ctx-submenu ctx-submenu-scroll"
             role="menu"
             aria-label={item.label}
-            style:position="fixed"
-            style:left="{childPos.left}px"
-            style:top="{childPos.top}px"
-            style:max-width="{childPos.maxWidth}px"
-            style:min-width="{Math.min(150, childPos.maxWidth)}px"
-            style:max-height="{Math.min(320, childPos.maxHeight)}px"
+            style:min-width="min(150px, calc(100vw - 16px))"
+            {@attach (node) =>
+              submenuOf(node.parentElement?.querySelector(`[data-menu-id="${item.id}"]`), { rtl })(
+                node,
+              )}
           >
             {#each item.children as child (child.id)}{@render button(child)}{/each}
           </div>

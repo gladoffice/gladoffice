@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
   import { on } from 'svelte/events'
+  import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import { EASING_PRESETS } from '../../engine/easing'
 
   import { ikBoneIds } from '../../bones/pose'
@@ -185,6 +186,7 @@
   let marquee = $state.raw<MarqueeState | null>(null)
   let contextMenu = $state.raw<ContextMenuState | null>(null)
   let easingSubmenuOpen = $state(false)
+  let easingTrigger = $state<HTMLButtonElement>()
   let easingEditor = $state.raw<{ ids: string[]; x: number; y: number } | null>(null)
   let pointerFocused = $state(false)
 
@@ -900,8 +902,7 @@
       class="timeline-context-menu"
       bind:this={contextMenuElement}
       role="menu"
-      style:left="{menu.x}px"
-      style:top="{menu.y}px"
+      {@attach menuAt({ x: menu.x, y: menu.y })}
       oncontextmenu={(event) => event.preventDefault()}
     >
       <button
@@ -919,6 +920,7 @@
         }}
       >
         <button
+          bind:this={easingTrigger}
           type="button"
           role="menuitem"
           aria-label={t('timeline.chooseEasing')}
@@ -929,9 +931,10 @@
         >
         {#if easingSubmenuOpen}
           <div
-            class={['timeline-easing-submenu', menu.x > window.innerWidth - 440 && 'is-left']}
+            class="timeline-easing-submenu"
             role="menu"
             aria-label={t('timeline.easingPresets')}
+            {@attach submenuOf(easingTrigger)}
           >
             <button
               type="button"

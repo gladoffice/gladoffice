@@ -60,6 +60,7 @@
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
   import { isSilent, melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { fitOverlay, showPopover } from './overlay'
   import {
     barsOf,
@@ -2128,7 +2129,13 @@
 
   {#if menu}
     {@const m = menu}
-    <div class="music-menu" role="menu" tabindex="-1" use:fitOverlay={m.at} onkeydown={menuKeydown}>
+    <div
+      class="music-menu"
+      role="menu"
+      tabindex="-1"
+      {@attach menuAt(m.at)}
+      onkeydown={menuKeydown}
+    >
       {#each [['addBarBefore', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar }] )], ['addBarAfter', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar + 1 }] )], ['duplicateBar', () => apply( [{ op: 'duplicate_bar', section: m.section, bar: m.bar }] )], ['deleteBar', () => apply( [{ op: 'delete_bar', section: m.section, bar: m.bar }] )], ['editChord', () => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at })], ['pasteAsNewBars', () => void pasteFromMenu(m.section, m.bar)]] as const as [key, run] (key)}
         <button
           type="button"

@@ -13,6 +13,7 @@
 
 <script lang="ts">
   import { tick } from 'svelte'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { installPopoverDismiss } from '@gladoffice/ui/popover-dismiss'
 
   let {
@@ -36,14 +37,12 @@
 
   $effect(() => {
     panel.showPopover()
-    const rtl = getComputedStyle(root).direction === 'rtl'
-    const x = rtl ? at.x - panel.offsetWidth : at.x
-    panel.style.left = `${Math.max(0, Math.min(x, window.innerWidth - panel.offsetWidth))}px`
-    panel.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - panel.offsetHeight))}px`
+    const unfit = menuAt(at, { rtl: getComputedStyle(root).direction === 'rtl' })(panel)
     void tick().then(() => enabled()[0]?.focus())
     const dismiss = installPopoverDismiss(() => onClose(false), { inside: () => [root] })
     window.addEventListener('keydown', keydown, true)
     return () => {
+      unfit()
       dismiss()
       window.removeEventListener('keydown', keydown, true)
       if (panel.matches(':popover-open')) panel.hidePopover()
@@ -108,9 +107,8 @@
     inset: auto;
     margin: 0;
     box-sizing: border-box;
-    width: min(230px, calc(100vw - 12px));
+    width: min(230px, calc(100vw - 16px));
     padding: 4px;
-    overflow: auto;
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);

@@ -687,9 +687,8 @@ two panels become drawers opened from the toolbar.
   Delete, Group, Rename, opened by a right click, Shift+F10 or the Menu key, or a touch
   held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`).
 - **Menus:** a context menu (the outliner's, the timeline's key menu) opens at the pointer
-  and stays inside the window: moved left at the right edge, above the pointer when there
-  is no room below. The editor page has `contain: strict`, so a `position: fixed` menu
-  takes off the page's corner (`apps/scene3d/src/place.ts`).
+  and stays inside the window, scrolling when the window is shorter than it (shell.md,
+  Menus stay in the window; `packages/ui/src/menu-position.ts`).
 - **Properties:** for the selection: name; Transform (position, rotation, scale; number
   fields that accept dragging; X, Y and Z share one row, shown to two decimals for metres
   and the scale and one for degrees, without spin buttons, so every value is readable;

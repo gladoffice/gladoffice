@@ -13,7 +13,6 @@ import { bindDocsHost } from '@gladoffice/docs-core/host'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import ContextMenu from '../src/web-svelte/ContextMenu.svelte'
 import type { EditorContextMenuProps } from '../src/renderer/context-menu-props'
-import { contextMenuPosition } from '../src/renderer/context-menu-position'
 import type { Lang } from '@gladoffice/i18n'
 
 vi.mock('react', () => {
@@ -574,26 +573,6 @@ it('Svelte context menu supports keyboard, touch and viewport placement', async 
   key(document.activeElement!, 'Escape')
   expect(view.close).toHaveBeenCalledOnce()
   expect(document.activeElement).toBe(editor.view.dom)
-  expect(
-    contextMenuPosition({
-      x: -2,
-      y: -10,
-      width: 240,
-      height: 500,
-      viewportWidth: 200,
-      viewportHeight: 300,
-    }),
-  ).toEqual({ left: 8, top: 8, maxWidth: 184, maxHeight: 284 })
-  expect(
-    contextMenuPosition({
-      x: 900,
-      y: 690,
-      width: 240,
-      height: 400,
-      viewportWidth: 1000,
-      viewportHeight: 700,
-    }),
-  ).toMatchObject({ left: 752, top: 290 })
 })
 
 it('Svelte context menu reclamps measured growth and submenus and releases observers', async () => {
@@ -629,7 +608,13 @@ it('Svelte context menu reclamps measured growth and submenus and releases obser
       Math.min(rootWidth, window.innerWidth - 16),
       200,
     )
-  vi.spyOn(root, 'getBoundingClientRect').mockImplementation(rootRect)
+  // the shared placement (packages/ui/src/menu-position.ts) reads offset sizes
+  const sized = (element: HTMLElement, box: () => DOMRect) => {
+    Object.defineProperty(element, 'offsetWidth', { get: () => box().width })
+    Object.defineProperty(element, 'offsetHeight', { get: () => box().height })
+  }
+  sized(root, rootRect)
+  flushSync(() => window.dispatchEvent(new Event('resize')))
   await settle()
   expect(parseFloat(root.style.left)).toBe(72)
   const focused = document.activeElement
@@ -662,9 +647,8 @@ it('Svelte context menu reclamps measured growth and submenus and releases obser
   click(view.target, 'tableInsert')
   const child = view.target.querySelector<HTMLElement>('.ctx-submenu')!
   let childWidth = 150
-  vi.spyOn(child, 'getBoundingClientRect').mockImplementation(
-    () => new DOMRect(parseFloat(child.style.left), parseFloat(child.style.top), childWidth, 120),
-  )
+  sized(child, () => new DOMRect(0, 0, childWidth, 120))
+  resize(child)
   await settle()
   const childLeft = parseFloat(child.style.left)
   expect(childLeft + childWidth).toBeLessThanOrEqual(312)

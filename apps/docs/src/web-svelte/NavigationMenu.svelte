@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick } from 'svelte'
+  import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { MAX_HEADING_LEVEL } from '@gladoffice/docs-core/editor/nav-outline'
@@ -28,8 +29,7 @@
     onShowLevels(level: number): void
   } = $props()
   let root: HTMLDivElement
-  let left = $state(0)
-  let top = $state(0)
+  let levelsTrigger = $state<HTMLButtonElement>()
   let levels = $state(false)
   const t = (key: StringKey) => translate(lang, key)
   const actions: { id: string; key: StringKey; edit?: boolean; separator?: boolean }[] = [
@@ -43,16 +43,11 @@
     { id: 'collapse', key: 'appNavCollapseAll' },
   ]
   $effect(() => {
-    const px = x,
-      py = y
-    left = px
-    top = py
+    void x
+    void y
     let alive = true
     void tick().then(() => {
       if (!alive || !root) return
-      const rect = root.getBoundingClientRect()
-      left = Math.max(8, Math.min(px, window.innerWidth - rect.width - 8))
-      top = py + rect.height > window.innerHeight - 8 ? Math.max(8, py - rect.height) : py
       root.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
     })
     return () => {
@@ -92,8 +87,7 @@
   class="ctx-menu nav-menu"
   role="menu"
   tabindex="-1"
-  style:left="{left}px"
-  style:top="{top}px"
+  {@attach menuAt({ x, y })}
   oncontextmenu={(e) => e.preventDefault()}
 >
   {#each actions.filter((a) => !a.edit || canEdit) as action (action.id)}
@@ -118,13 +112,14 @@
       class="ctx-item"
       aria-haspopup="menu"
       aria-expanded={levels}
+      bind:this={levelsTrigger}
       onmouseenter={() => (levels = true)}
       onclick={() => (levels = true)}
       ><span class="ctx-label">{t('appNavShowLevels')}</span><span class="ctx-arrow">›</span
       ></button
     >
     {#if levels}
-      <div class="ctx-submenu" role="menu">
+      <div class="ctx-submenu" role="menu" {@attach submenuOf(levelsTrigger)}>
         {#each Array.from({ length: MAX_HEADING_LEVEL }, (_, k) => k + 1) as n}
           <button
             type="button"

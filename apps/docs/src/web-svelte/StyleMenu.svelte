@@ -5,6 +5,7 @@
 <script lang="ts">
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { pendingHeadingLevel, type StyleInfo, type StyleUpsert } from '@gladoffice/docx-engine'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import type { RibbonFormatState } from '../renderer/components/ribbon-format-state'
@@ -65,15 +66,9 @@
     }
   })
   let menuElement = $state<HTMLDivElement>()
-  let menuPosition = $state({ left: 0, top: 0 })
-  // the open menu stays inside the window and takes focus, as other Docs menus do
+  // the open menu takes focus, as other Docs menus do (menuAt keeps it inside the window)
   $effect(() => {
     if (!menu || !menuElement) return
-    const { width, height } = menuElement.getBoundingClientRect()
-    menuPosition = {
-      left: Math.max(0, Math.min(menu.x, window.innerWidth - width)),
-      top: Math.max(0, Math.min(menu.y, window.innerHeight - height)),
-    }
     menuElement.querySelector<HTMLButtonElement>('button')?.focus()
   })
   function menuKey(event: KeyboardEvent) {
@@ -113,7 +108,6 @@
   function openAt(info: StyleInfo, opener: HTMLElement, x: number, y: number) {
     if (!canMutate() || (fs.sub && info.type !== 'character')) return
     menu = { x, y, info, opener }
-    menuPosition = { left: x, top: y }
   }
   export const isOpen = () => !!menu
   /** a style card's right-click; the menu key and Shift+F10 arrive without a pointer */
@@ -206,8 +200,7 @@
       class="ctx-menu style-menu"
       role="menu"
       tabindex="-1"
-      style:left={`${menuPosition.left}px`}
-      style:top={`${menuPosition.top}px`}
+      {@attach menuAt({ x: menu.x, y: menu.y })}
       onmousedown={(event) => event.stopPropagation()}
       oncontextmenu={(event) => event.preventDefault()}
       onkeydown={menuKey}

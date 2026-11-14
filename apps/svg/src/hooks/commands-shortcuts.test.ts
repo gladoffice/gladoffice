@@ -5,7 +5,6 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.svelte'
 import { makeProject, rect } from '../bones/testing'
-import { clampMenuPosition } from '../components/LayersPanel/LayerContextMenu.svelte'
 import { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
 
@@ -151,19 +150,6 @@ describe('context menu', { timeout: 30_000 }, () => {
     flushSync()
     expect(order().at(-1)).toBe('a')
     expect(view.queryByRole('menu')).toBeNull()
-  })
-
-  it('the context menu stays inside the window', () => {
-    expect(clampMenuPosition({ x: 1000, y: 700 }, { width: 200, height: 300 }, 1024, 768)).toEqual({
-      x: 816,
-      y: 460,
-    })
-    expect(clampMenuPosition({ x: 40, y: 50 }, { width: 200, height: 300 }, 1024, 768)).toEqual({
-      x: 40,
-      y: 50,
-    })
-    // a menu taller than the window starts at its top edge
-    expect(clampMenuPosition({ x: 40, y: 50 }, { width: 200, height: 900 }, 1024, 768).y).toBe(8)
   })
 })
 
