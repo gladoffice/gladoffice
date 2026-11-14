@@ -1286,7 +1286,7 @@ piece in place and opens it in the Music editor`.
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
   - **Empty list** (owner, 2026-11-12). With no recent files the section shows one quiet
-    line of secondary text, "Files you open will appear here." (`recentEmpty`), with no
+    line of secondary text, "Files you have opened will appear here." (`recentEmpty`), with no
     icon, no title and no second line. A search with no match keeps its own message.
     Test: `an empty Recent files list shows one quiet line`
     (`apps/web/tests/components/home.test.ts`).
@@ -2120,7 +2120,10 @@ others (PDF, Slides, Design, Website & App, Code & Text, Music, the picture, sou
 video editors, the viewers) show the ring alone. While the user chooses (the Save-as-type
 dialog, the "ready to save" prompt or the file picker is open: `Tab.saveOpen`, reported by
 `SaveOptions.onPick` and `onWrite`) the ring, `aria-busy` and "Saving…" are off, but
-another save, a close or a capture is still refused (`Tab.saveRunning`). Tests:
+another save, a close or a capture is still refused (`Tab.saveRunning`). Owner decision,
+2026-11-14: the ring and "Saving…" mean real work, so they come back only once the user has
+picked the file and the write starts; a cancelled picker or Save-as-type dialog shows no
+ring, no "Saving…" and no notice. Tests:
 
 - `a saving tab shows a busy mark in place of the unsaved dot and aria-busy` and `the tab
 shows no busy ring while the save type or the file picker is open`
@@ -2131,6 +2134,9 @@ shows no busy ring while the save type or the file picker is open`
   (`packages/platform/tests/platform.test.ts`)
 - `a save longer than 1 s shows Saving in the editor until it ends`
   (`apps/web/tests/workspace-saving.test.ts`)
+- `the tab is busy only while the file is written, not while the save type or the picker
+  is open` and `a cancelled picker leaves the tab with no busy ring and no notice`
+  (`e2e/web/save-busy-ring.spec.ts`, Chromium: a stubbed `showSaveFilePicker`)
 - `the saving message reaches the editor frame as an event`
   (`apps/web/tests/editor-runtime-saved.test.ts`)
 
@@ -2453,13 +2459,16 @@ Acceptance: `never lists keys a browser keeps` (Docs registry),
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
-unused. It offers: new document of each kind, open file (any, or a PDF), About GladOffice, Install
+unused. It offers: a new document for each of Home's create cards, in Home's order, with the
+card's name and action (`homeCategories`, `createNew`: New Website opens a blank website as the
+Website & App card does, New Video a blank video; owner decision, 2026-11-14), open file (any, or a PDF), About GladOffice, Install
 app (see Install), save and save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
 and an editor tab is active). Recent files are on Home; editor commands are in each
 editor's own menus. The closed palette creates no command list or dialog DOM;
 commands are first evaluated when it opens. Acceptance (component):
-`the command palette builds commands when opened and runs the chosen command`
+`the command palette builds commands when opened and runs the chosen command` and
+`the command palette offers New for every Home card and New Website opens a website`
 (`apps/web/tests/components/command-palette.test.ts`).
 
 ## Agent dock

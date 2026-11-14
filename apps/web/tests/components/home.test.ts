@@ -879,9 +879,9 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   expect(video.getAttribute('href')).toBe('#/new/video')
   expect(video.getAttribute('aria-label')).toBe('New Video')
   expect(video.querySelector('.card-title')?.textContent).toBe('Video')
-  // a preview with Video on (architecture.md, Feature switches); no other card has the label
-  expect(video.querySelector('.preview-label')?.textContent).toBe('Preview')
-  expect(target.querySelectorAll('.preview-label')).toHaveLength(1)
+  // no Preview label: Video ships in Alpha (architecture.md, Feature switches)
+  expect(video.querySelector('.card-heading')?.textContent?.trim()).toBe('Video')
+  expect(target.querySelector('.preview-label')).toBeNull()
   expect(video.textContent).toContain('Animated videos with a timeline and sound')
   // its own tile, never the Video viewer's
   expect(video.querySelector('.file-icon svg.movie')).not.toBeNull()
@@ -1054,7 +1054,7 @@ it('an empty Recent files list shows one quiet line', () => {
   const list = target.querySelector('#recent-list')!
   const line = list.querySelector('.empty-recents')!
   expect(line.tagName).toBe('P')
-  expect(line.textContent).toBe('Files you open will appear here.')
+  expect(line.textContent).toBe('Files you have opened will appear here.')
   expect(line.children).toHaveLength(0)
   expect(list.querySelector('svg, strong')).toBeNull()
 })

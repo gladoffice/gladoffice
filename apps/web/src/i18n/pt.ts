@@ -97,7 +97,7 @@ export default {
   loadingFiles: 'Carregando seus arquivos…',
   noMatches: 'Nenhum arquivo correspondente',
   tryAnotherName: 'Tente outro nome.',
-  recentEmpty: 'Os arquivos que você abrir aparecerão aqui.',
+  recentEmpty: 'Os arquivos que você abriu aparecerão aqui.',
   recentUnavailable:
     'Os arquivos recentes não estão disponíveis. Você ainda pode criar ou abrir um arquivo.',
   clearHistory: 'Limpar histórico',
@@ -279,7 +279,6 @@ export default {
   label_movie: 'Vídeo',
   action_movie: 'Novo vídeo',
   description_movie: 'Vídeos animados com linha do tempo e som',
-  featurePreview: 'Prévia',
   untitled_movie: 'Vídeo sem título',
   templates: 'Modelos',
   templateCount: '{n} modelos',

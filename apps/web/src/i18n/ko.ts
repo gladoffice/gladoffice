@@ -95,7 +95,7 @@ export default {
   loadingFiles: '파일을 불러오는 중…',
   noMatches: '일치하는 파일이 없습니다',
   tryAnotherName: '다른 이름으로 찾아 보세요.',
-  recentEmpty: '연 파일이 여기에 표시됩니다.',
+  recentEmpty: '열어 본 파일이 여기에 표시됩니다.',
   recentUnavailable:
     '최근 파일을 사용할 수 없습니다. 파일을 만들거나 여는 것은 계속할 수 있습니다.',
   clearHistory: '기록 지우기',
@@ -273,7 +273,6 @@ export default {
   label_movie: '동영상',
   action_movie: '새 동영상',
   description_movie: '타임라인과 사운드를 갖춘 애니메이션 동영상',
-  featurePreview: '미리 보기',
   untitled_movie: '제목 없는 동영상',
   templates: '템플릿',
   templateCount: '템플릿 {n}개',

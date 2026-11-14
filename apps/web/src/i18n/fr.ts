@@ -99,7 +99,7 @@ export default {
   loadingFiles: 'Chargement de vos fichiers…',
   noMatches: 'Aucun fichier correspondant',
   tryAnotherName: 'Essayez un autre nom.',
-  recentEmpty: 'Les fichiers que vous ouvrez apparaîtront ici.',
+  recentEmpty: 'Les fichiers que vous avez ouverts apparaîtront ici.',
   recentUnavailable:
     'Les fichiers récents ne sont pas disponibles. Vous pouvez toujours créer ou ouvrir un fichier.',
   clearHistory: 'Effacer l’historique',
@@ -284,7 +284,6 @@ export default {
   label_movie: 'Vidéo',
   action_movie: 'Nouvelle vidéo',
   description_movie: 'Vidéos animées avec chronologie et son',
-  featurePreview: 'Préversion',
   untitled_movie: 'Vidéo sans titre',
   templates: 'Modèles',
   templateCount: '{n} modèles',

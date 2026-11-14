@@ -98,7 +98,7 @@ export default {
   loadingFiles: 'Je bestanden worden geladen…',
   noMatches: 'Geen overeenkomende bestanden',
   tryAnotherName: 'Probeer een andere naam.',
-  recentEmpty: 'Bestanden die je opent, verschijnen hier.',
+  recentEmpty: 'Bestanden die je hebt geopend, verschijnen hier.',
   recentUnavailable:
     'Recente bestanden zijn niet beschikbaar. Je kunt nog steeds een bestand maken of openen.',
   clearHistory: 'Geschiedenis wissen',
@@ -280,7 +280,6 @@ export default {
   label_movie: 'Video',
   action_movie: 'Nieuwe video',
   description_movie: 'Geanimeerde video’s met tijdlijn en geluid',
-  featurePreview: 'Previewversie',
   untitled_movie: 'Naamloze video',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',

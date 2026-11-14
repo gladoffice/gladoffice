@@ -1710,19 +1710,3 @@ main .cgroup > summary h2 {
     min-height: 44px;
   }
 }
-
-/* the Preview label after an app's name, as Home's card has it (architecture.md, Feature
-   switches › Preview label) */
-.preview-tag {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 0 6px;
-  border: 1px solid var(--hair);
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.5;
-  vertical-align: 0.15em;
-  color: var(--muted);
-  white-space: nowrap;
-}
