@@ -71,10 +71,10 @@ it('each Home card has a new link', () => {
     '#/new/site',
     '#/new/video',
     '#/new/pdf',
-    '#/new/text',
-    '#/new/music',
     '#/new/image',
     '#/new/svg',
+    '#/new/text',
+    '#/new/music',
     '#/new/audio',
     '#/new/3d',
   ])

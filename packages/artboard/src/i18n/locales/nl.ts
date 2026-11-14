@@ -383,6 +383,8 @@ export default {
   'Opening…': 'Openen…',
   Categories: 'Categorieën',
   'Template library': 'Sjablonenbibliotheek',
+  'Show {name} categories': 'Categorieën van {name} tonen',
+  'Hide {name} categories': 'Categorieën van {name} verbergen',
   'Search by name, tag or style': 'Zoeken op naam, tag of stijl',
   Clear: 'Wissen',
   'No photos needed': 'Geen foto’s nodig',

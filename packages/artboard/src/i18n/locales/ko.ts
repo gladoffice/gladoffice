@@ -380,6 +380,8 @@ export default {
   'Opening…': '여는 중…',
   Categories: '카테고리',
   'Template library': '템플릿 라이브러리',
+  'Show {name} categories': '{name} 카테고리 표시',
+  'Hide {name} categories': '{name} 카테고리 숨기기',
   'Search by name, tag or style': '이름, 태그 또는 스타일로 검색',
   Clear: '지우기',
   'No photos needed': '사진 필요 없음',

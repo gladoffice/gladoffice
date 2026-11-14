@@ -379,6 +379,8 @@ export default {
   'Opening…': 'Membuka…',
   Categories: 'Kategori',
   'Template library': 'Pustaka templat',
+  'Show {name} categories': 'Tunjukkan kategori {name}',
+  'Hide {name} categories': 'Sembunyikan kategori {name}',
   'Search by name, tag or style': 'Cari mengikut nama, tag atau gaya',
   Clear: 'Kosongkan',
   'No photos needed': 'Tidak perlu foto',

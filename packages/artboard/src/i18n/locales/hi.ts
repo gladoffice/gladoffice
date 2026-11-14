@@ -381,6 +381,8 @@ export default {
   'Opening…': 'खुल रहा है…',
   Categories: 'श्रेणियाँ',
   'Template library': 'टेम्पलेट लाइब्रेरी',
+  'Show {name} categories': '{name} की श्रेणियाँ दिखाएँ',
+  'Hide {name} categories': '{name} की श्रेणियाँ छिपाएँ',
   'Search by name, tag or style': 'नाम, टैग या स्टाइल से खोजें',
   Clear: 'साफ़ करें',
   'No photos needed': 'फ़ोटो की ज़रूरत नहीं',

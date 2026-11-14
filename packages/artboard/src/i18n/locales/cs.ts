@@ -381,6 +381,8 @@ export default {
   'Opening…': 'Otevírá se…',
   Categories: 'Kategorie',
   'Template library': 'Knihovna šablon',
+  'Show {name} categories': 'Zobrazit kategorie: {name}',
+  'Hide {name} categories': 'Skrýt kategorie: {name}',
   'Search by name, tag or style': 'Hledat podle názvu, štítku nebo stylu',
   Clear: 'Vymazat',
   'No photos needed': 'Fotografie nejsou potřeba',

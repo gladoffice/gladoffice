@@ -379,6 +379,8 @@ export default {
   'Opening…': 'جارٍ الفتح…',
   Categories: 'الفئات',
   'Template library': 'مكتبة القوالب',
+  'Show {name} categories': 'إظهار الفئات ضمن {name}',
+  'Hide {name} categories': 'إخفاء الفئات ضمن {name}',
   'Search by name, tag or style': 'ابحث بالاسم أو الوسم أو النمط',
   Clear: 'مسح',
   'No photos needed': 'لا حاجة لصور',

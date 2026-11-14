@@ -378,6 +378,8 @@ export default {
   'Opening…': 'פותח…',
   Categories: 'קטגוריות',
   'Template library': 'ספריית תבניות',
+  'Show {name} categories': 'הצגת קטגוריות {name}',
+  'Hide {name} categories': 'הסתרת קטגוריות {name}',
   'Search by name, tag or style': 'חיפוש לפי שם, תגית או סגנון',
   Clear: 'ניקוי',
   'No photos needed': 'אין צורך בתמונות',
