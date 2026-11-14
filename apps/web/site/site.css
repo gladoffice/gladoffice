@@ -140,3 +140,9 @@ h3 {
   color: var(--text);
   cursor: pointer;
 }
+
+/* On the site pages the wordmark inside the page text keeps the text's own colour; only
+   its letterforms are the logo's (owner, 2026-11-14; docs/spec/shell.md, Brand wordmark). */
+main .gladoffice-wordmark {
+  color: inherit;
+}
