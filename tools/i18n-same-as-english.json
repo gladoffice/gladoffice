@@ -3462,6 +3462,7 @@
   "packages/image-editor/src/locales|textOrientation": ["fr"],
   "packages/image-editor/src/locales|tint": ["nl"],
   "packages/image-editor/src/locales|tolerance": ["cs"],
+  "packages/image-editor/src/locales|transparent": ["de", "fr"],
   "packages/image-editor/src/locales|vertical": ["es", "pt"],
   "packages/image-editor/src/locales|zoomTool": ["de", "es", "fr", "it", "nl", "pt"],
   "packages/viewer-archive/src/locales|filter": ["id"],
