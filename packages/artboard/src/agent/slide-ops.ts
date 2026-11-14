@@ -71,7 +71,7 @@ const TRANSITIONS = [
 const effect = z
   .enum(ANIMATION_EFFECTS as [AnimationEffect, ...AnimationEffect[]])
   .describe(
-    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts up from 0); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out, zoom-out, shrink-turn; path (with path); media only: play, pause, stop',
+    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts up from 0); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out (its params.to, as read shows it, is the side the edge starts from), zoom-out, shrink-turn; path (with path); media only: play, pause, stop',
   )
 const motionPath = z
   .string()

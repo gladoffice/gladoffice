@@ -38,6 +38,7 @@ import {
   type ClipRefusal,
   type ClipResult,
 } from '../video/clips'
+import { beatGrid } from '../video/beats'
 import { autoSteps, retime } from '../video/retime'
 import { audioLanes, sceneBlocks, sceneRows } from '../video/rows'
 import { dropDesignOpGroup, registerDesignOpGroup, type DesignOpGroup } from './design-ops'
@@ -249,6 +250,8 @@ function addAudioClip(
             volume: 1,
             loop: false,
             at: start,
+            ...(read!.bpm !== undefined ? { bpm: read!.bpm } : {}),
+            ...(read!.beatsPerBar !== undefined ? { beatsPerBar: read!.beatsPerBar } : {}),
           })
         : clipFromAudio(doc, { lane, name: read!.name, src: read!.src, seconds, at: start }),
   )
@@ -381,6 +384,8 @@ function clipSummary(c: AudioClip) {
     ...(c.fadeOut ? { fadeOut: c.fadeOut } : {}),
     ...(c.loop ? { loop: true } : {}),
     ...(c.piece ? { piece: c.piece } : {}),
+    ...(c.bpm !== undefined ? { bpm: c.bpm } : {}),
+    ...(c.beatsPerBar !== undefined ? { beatsPerBar: c.beatsPerBar } : {}),
     ...(isSfxId(c.src) ? { sound: c.src } : {}),
   }
 }
@@ -433,9 +438,20 @@ function describeVideo(doc: ArtboardDocument, only?: number) {
       },
     ]
   })
+  const grid = beatGrid(doc)
   return {
     video: {
       length: videoLength(doc),
+      // the music's beats (docs/spec/video.md, 3, Beat grid): beat n at firstBeat + n × 60000 / bpm
+      ...(grid
+        ? {
+            beats: {
+              bpm: grid.bpm,
+              beatsPerBar: grid.beatsPerBar,
+              firstBeat: Math.round(grid.origin * 1000) / 1000,
+            },
+          }
+        : {}),
       scenes,
       audio: Object.fromEntries(audioLanes(doc).map((l) => [l.track, l.clips.map(clipSummary)])),
       ...captionsSummary(doc),
@@ -461,6 +477,7 @@ const NOTES = [
   "Times are ms. An element shows from start to end on its scene's clock (setElementTime); its entrance effects count from its start.",
   "Triggers: With the page (auto) and loop only; a click step plays as an automatic one. retimeAnimation sets one step's absolute start; addAnimation, setAnimation and setTransition: guide animation.",
   'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you.',
+  'A Music clip of a library piece has the tempo: design read shows video.beats { bpm, beatsPerBar, firstBeat } when one has; beat n is at firstBeat + n × 60000 / bpm ms on the video clock, so place cuts and hits on beats.',
   'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice }, captions? }.',
   ...CAPTION_NOTES,
   ...CLIP_NOTES,

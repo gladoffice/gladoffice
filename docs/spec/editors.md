@@ -5258,6 +5258,12 @@ with a name, a one-line description, a live preview and its parameters.
   Adding an effect is one row plus its English keys (label, description, any new
   parameter or option label) and English placeholders in the other dictionaries.
 
+  A direction option's label names the side the movement starts from, as PowerPoint's
+  do: a wipe and a wipe out both show From left, From right, From top, From bottom (a wipe
+  out's `to: left` covers the element starting at its left edge; motion.md 2.1, owner
+  decision 2026-11-14). An effect that moves the element towards a side says so in its
+  own name (Fly out to left).
+
 - **Scope by document category.** The category is the gallery category of the template
   the document was made from (`doc.template` in the template index), else the document
   kind: a deck is a presentation, a website a website, an app an app, a design whose pages

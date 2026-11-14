@@ -12,6 +12,7 @@ import {
   createPage,
   createShape,
   createText,
+  effectsOf,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
@@ -718,5 +719,44 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     expect(presProps(saved)).toContain('<p:showPr showAnimation="0"/><p:extLst>')
     expect(presProps(saved)).toContain('p14:discardImageEditData')
     expect((await importPptx(saved)).doc.motion?.policy).toBe('never')
+  })
+})
+
+describe('a group effect in PowerPoint (docs/spec/pptx-mapping.md, Export)', () => {
+  /** a lower third: a plate and a name wiping in, the group wiping out after them */
+  function lowerThird() {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Lower third' })
+    const plate = createShape({ id: 'plate', x: 0, y: 0, width: 1100, height: 200 })
+    plate.animation = fx('wipe', { order: 0, params: { from: 'left' } })
+    const name = createText({ id: 'name', text: 'Living room', x: 40, y: 26, width: 1000, height: 84 })
+    name.animation = fx('wipe', { order: 1, delay: 150, params: { from: 'left' } })
+    const edge = createShape({ id: 'edge', x: -12, y: 0, width: 12, height: 200 })
+    doc.pages[0]!.elements.push({
+      ...createShape({ x: 96, y: 784, width: 1112, height: 200 }),
+      id: 'third',
+      type: 'group',
+      children: [edge, plate, name],
+      animation: fx('wipe-out', { order: 5, delay: 2650 }),
+    } as never)
+    return doc
+  }
+
+  it("a group's exit leaves every child, those with effects of their own too", async () => {
+    const result = await exportPptx(lowerThird())
+    const anims = getSlideAnimations((await openPptx(result.bytes)).deck.slides[0]!)
+    expect(anims.map((a) => [a.effect, a.trigger, a.delayMs])).toEqual([
+      ['wipe', 'afterPrev', 0],
+      ['wipe', 'withPrev', 150],
+      // the group's one step: written for each child, together
+      ['wipeOut', 'withPrev', 2650],
+      ['wipeOut', 'withPrev', 0],
+      ['wipeOut', 'withPrev', 0],
+    ])
+    expect(new Set(anims.slice(2).map((a) => a.spid)).size).toBe(3)
+    // each child is wiped by its own edge in PowerPoint: listed as approximate
+    expect(result.notice.map((n) => n.element)).toContain('wipe-out')
+    const { doc } = await importPptx(result.bytes, { name: 'Back' })
+    for (const el of doc.pages[0]!.elements)
+      expect(effectsOf(el).map((a) => a.effect).at(-1), el.name).toBe('wipe-out')
   })
 })

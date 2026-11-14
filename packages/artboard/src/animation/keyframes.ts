@@ -25,8 +25,14 @@ export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
   }
   if (f.rotate !== undefined) out.rotate = `${r(f.rotate)}deg`
   // batch 2: a turn in perspective (docs/spec/motion.md, 9.10)
-  if (f.rx !== undefined || f.ry !== undefined)
+  const turn = f.rx !== undefined || f.ry !== undefined
+  if (turn)
     out.transform = `perspective(${r(f.pz ?? 1600)}px) rotateX(${r(f.rx ?? 0)}deg) rotateY(${r(f.ry ?? 0)}deg)`
+  // the gallery effects' and custom motion's shear, after the turn (9.13; video.md, 5)
+  if (f.skew) {
+    const skew = `skew(${r(f.skew[0])}deg,${r(f.skew[1])}deg)`
+    out.transform = turn ? `${out.transform} ${skew}` : skew
+  }
   if (f.inset) out['clip-path'] = `inset(${f.inset.map((n) => `${r(n)}%`).join(' ')})`
   if (f.circle)
     out['clip-path'] = `circle(${r(f.circle[0])}% at ${r(f.circle[1])}% ${r(f.circle[2])}%)`

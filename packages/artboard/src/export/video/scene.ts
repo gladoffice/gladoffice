@@ -345,6 +345,9 @@ export function pageOps(
     if (layer.chain.some((key) => states.get(key)?.out)) return
     const sample = sampledAt(layer.sampled, local)
     if (sample !== undefined) {
+      // before its first entrance the player hides it: the first frame it waits at (a
+      // decode's scrambled glyphs, a round cap's dot) is not there yet (motion.md, 9.36)
+      if (layer.chain.some((key) => states.get(key)?.visible === false)) return
       // the player's picture has every move in it; the pieces are drawn here
       const op: DrawOp = { layer: i, alpha: 1, matrix: IDENTITY, clips: [], sample }
       const key = layer.chain.at(-1)
