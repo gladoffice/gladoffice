@@ -629,7 +629,9 @@ artboard's first chunk; no new dependency.
   image, when the host has linked tabs and `FEATURE_SVG` is on. A plain SVG (no metadata)
   opens as an ordinary SVG document, which the editor imports from its markup; Save
   writes the editor's file back, so the picture carries the metadata from then on. Docs
-  offers the same on its SVG pictures (docs-insert-ui.md, SVG pictures). It opens the picture in a linked SVG editor
+  offers the same on its SVG pictures (docs-insert-ui.md, SVG pictures). Sheets and PDF
+  hold no SVG pictures (2026-11-14: Sheets shows an xlsx picture's PNG and never reads
+  its `asvg:svgBlip`; PDF embeds every inserted picture as pixels), so they offer none. It opens the picture in a linked SVG editor
   tab (shell.md, Linked tabs; image-editor.md, Linked tab): `openLinkedArtwork`
   (`media/linked.ts`, loaded on use) hands over the file's own bytes as `image/svg+xml`
   named `<picture name>.svg` (no rasterising), and `linkedKindFor` opens a linked `.svg`
