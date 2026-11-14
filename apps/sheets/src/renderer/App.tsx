@@ -266,6 +266,7 @@ import { installSheetRenameFix } from './sheet-rename-fix'
 import { installArrowCollapse } from './arrow-collapse-fix'
 import { installCtrlDragFill } from './ctrl-drag-fill'
 import { installContextSubmenuReopenFix } from './context-submenu-reopen-fix'
+import { installUniverMenuFit } from './univer-menu-fit'
 import { installMenuInputEnter } from './menu-input-enter'
 import { installClipboardAnchorTile } from './clipboard-anchor-tile'
 import { installSelectionWrapGuard } from './selection-wrap-fix'
@@ -1097,6 +1098,8 @@ export function App({
     // A context-menu submenu re-hovered within Univer's close delay stays
     // invisible; re-trigger its positioning (gladoffice#337).
     const contextSubmenuReopenDisposable = installContextSubmenuReopenFix()
+    // Univer's menus stay in the window once their items arrive (docs/spec/shell.md)
+    const univerMenuFitDisposable = installUniverMenuFit()
     // Enter in a context-menu count box (insert N rows/columns, column
     // width) runs the row's action instead of only committing the number.
     installMenuInputEnter(runtime)
@@ -2348,6 +2351,7 @@ export function App({
       arrowCollapseDisposable.dispose()
       ctrlDragFillDisposable.dispose()
       contextSubmenuReopenDisposable.dispose()
+      univerMenuFitDisposable.dispose()
       multiRowAutofitDisposable.dispose()
       formatPainterDisposable.dispose()
       cfFormulaFoldDisposable.dispose()

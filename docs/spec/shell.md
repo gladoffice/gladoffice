@@ -283,8 +283,10 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   editor. A submenu opens beside its item on the
   reading side, flips to the other side when there is no room, and is clamped the same way.
   Arrow keys keep the focused item in view in a scrolling menu. One helper places every
-  menu (`packages/ui/src/menu-position.ts`: `menuAt`, `submenuOf`); Univer's own Sheets
-  menus already clamp and scroll the same way and keep theirs. Tests:
+  menu (`packages/ui/src/menu-position.ts`: `menuAt`, `submenuOf`). Univer's own Sheets
+  menus scroll already but are measured before their items arrive; a watcher moves them
+  back inside the window (`apps/sheets/src/renderer/univer-menu-fit.ts`, `Univer menu that
+  runs off the bottom moves back inside the window`). Tests:
   `menu opens at the pointer when there is room`, `menu flips left and up near the
   bottom-right corner`, `menu clamps to the window when neither side has room`, `menu
   taller than the window gets the window less both margins as max height`, `submenu opens

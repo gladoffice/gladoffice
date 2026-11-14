@@ -4,7 +4,9 @@
 // where it has one, lie wholly inside the window (and inside the editor's area, which
 // clips an in-page editor), and scroll when they are taller than it.
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import {
+  dropFile,
   editor,
   fallbackFileApis,
   featureSvg,
@@ -59,13 +61,19 @@ async function contextMenuNearCorner(target: Locator): Promise<void> {
   })
 }
 
-/** Opens the first submenu of `menu` (hover, then click if hover is not enough). */
-async function openSubmenu(root: EditorRoot, menu: Locator, submenu: string): Promise<Locator> {
-  const trigger = menu.locator('[aria-haspopup="menu"]:not(:disabled)').first()
-  await trigger.hover()
-  const child = root.locator(submenu).first()
-  if (!(await child.isVisible())) await trigger.click()
-  return child
+/** Hovers the first item of `menu` that opens a submenu (marked `[aria-haspopup="menu"]`, or
+ * Univer's: a button that ends in its arrow icon) and returns the submenu. */
+async function hoverSubmenu(root: EditorRoot, menu: Locator, submenu: string): Promise<Locator> {
+  await menu.evaluate((node) => {
+    const opener =
+      node.querySelector('[aria-haspopup="menu"]:not(:disabled)') ??
+      [...node.querySelectorAll('button:not(:disabled)')].find(
+        (button) => button.lastElementChild?.tagName.toLowerCase() === 'svg',
+      )
+    opener?.setAttribute('data-test-opens-submenu', '')
+  })
+  await menu.locator('[data-test-opens-submenu]').first().hover()
+  return root.locator(submenu).first()
 }
 
 interface Case {
@@ -73,9 +81,14 @@ interface Case {
   kind?: Kind
   skip?: string | false
   open: (page: Page) => Promise<void>
-  /** opens the menu and returns it, with its submenu where the editor has one */
-  menu: (page: Page, root: EditorRoot) => Promise<{ menu: Locator; submenu?: Locator }>
+  /** opens the menu and returns it, and a step that opens its submenu where it has one */
+  menu: (
+    page: Page,
+    root: EditorRoot,
+  ) => Promise<{ menu: Locator; submenu?: () => Promise<Locator> }>
 }
+
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 const newDoc = (link: string) => async (page: Page) =>
   page.getByRole('link', { name: link, exact: true }).click()
@@ -106,15 +119,30 @@ const cases: Case[] = [
   {
     name: 'Docs',
     kind: 'docs',
-    open: newDoc('New Doc'),
-    menu: async (page, root) => {
-      const text = root.locator('.tiptap').first()
-      await text.click()
-      await page.keyboard.type('Menus stay in the window')
-      await contextMenuNearCorner(root.locator('.tiptap p').first())
+    // a table cell's menu is the longest, with the Insert submenu
+    open: async (page) => {
+      const bytes = await buildDocx({
+        bodyXml:
+          '<w:p><w:r><w:t>Menus stay in the window</w:t></w:r></w:p>' +
+          '<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid>' +
+          '<w:tr><w:tc><w:p><w:r><w:t>A1</w:t></w:r></w:p></w:tc>' +
+          '<w:tc><w:p><w:r><w:t>A2</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:p/>',
+      })
+      await dropFile(page, 'Menus.docx', Buffer.from(bytes), DOCX)
+    },
+    menu: async (_page, root) => {
+      const cell = root.locator('.editor-scroll .tiptap table').getByText('A2', { exact: true })
+      await cell.click({ button: 'right' })
       const menu = root.locator('.ctx-menu').first()
-      await expect(menu).toBeVisible()
-      return { menu, submenu: await openSubmenu(root, menu, '.ctx-submenu') }
+      return {
+        menu,
+        submenu: async () => {
+          const insert = menu.getByRole('menuitem', { name: 'Insert', exact: true })
+          await insert.focus()
+          await insert.press('ArrowRight')
+          return root.locator('.ctx-submenu').first()
+        },
+      }
     },
   },
   {
@@ -126,23 +154,36 @@ const cases: Case[] = [
       await page.waitForTimeout(800)
       const box = (await canvas.boundingBox())!
       const viewport = page.viewportSize()!
-      const x = Math.min(box.x + box.width, viewport.width) - 40
-      const y = Math.min(box.y + box.height, viewport.height) - 60
+      // the lowest, rightmost cell above the sheet tabs and the scroll bar
+      const tabs = (await root.getByText('Sheet1', { exact: true }).first().boundingBox())!
+      const x = Math.min(box.x + box.width, viewport.width) - 60
+      const y = tabs.y - 32
       await page.mouse.click(x, y, { button: 'right' })
-      const copy = root.getByText('Copy', { exact: true }).first()
-      await expect(copy).toBeVisible()
-      // Univer's panel: the scrolling box around its items
-      const menu = copy.locator('xpath=ancestor::div[contains(@class,"univer-overflow-y-auto")][1]')
-      const trigger = menu.locator('svg').locator('xpath=ancestor::button[1]').first()
-      await trigger.hover()
-      const submenu = root.locator('[data-u-context-menu-submenu] > div').first()
-      return { menu, submenu }
+      const copy = root.getByText('Copy', { exact: true })
+      await expect(copy.first()).toBeAttached()
+      // Univer keeps a measuring copy far off screen: the shown panel is the scrolling box
+      // around the Copy item that is on screen
+      await expect
+        .poll(() =>
+          copy.evaluateAll((items) => {
+            const shown = items.find((item) => item.getBoundingClientRect().left > -1000)
+            const panel = shown?.closest('[class*="univer-overflow-y-auto"]')
+            panel?.setAttribute('data-test-menu', '')
+            return !!panel
+          }),
+        )
+        .toBe(true)
+      const menu = root.locator('[data-test-menu]')
+      return {
+        menu,
+        submenu: () => hoverSubmenu(root, menu, '[data-u-context-menu-submenu] > div'),
+      }
     },
   },
   artboard('Slides', 'slides', 'New Slides'),
   artboard('Design', 'design', 'New Design'),
   artboard('Website & App', 'design', 'New Website'),
-  { ...artboard('Video', 'video', 'New Video'), skip: !featureVideo && 'Video is off' },
+  { ...artboard('Video', 'design', 'New Video'), skip: !featureVideo && 'Video is off' },
   {
     name: 'PDF',
     kind: 'pdf',
@@ -215,7 +256,7 @@ for (const { label, size } of windows) {
         const root: EditorRoot = item.kind ? await editor(page, item.kind) : page.locator('body')
         const { menu, submenu } = await item.menu(page, root)
         await expectInside(menu)
-        if (submenu) await expectInside(submenu)
+        if (submenu) await expectInside(await submenu())
       })
     }
   })
