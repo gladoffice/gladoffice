@@ -1759,6 +1759,14 @@ export default {
   'Words come into focus one after another.': 'Las palabras se enfocan una tras otra.',
   'Text pop': 'Texto emergente',
   'Words pop up with a springy bounce.': 'Las palabras aparecen con un rebote elástico.',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': 'Espaciado decreciente',
   'Letter spacing closes up while it fades in.':
     'El espaciado entre letras se cierra mientras aparece.',

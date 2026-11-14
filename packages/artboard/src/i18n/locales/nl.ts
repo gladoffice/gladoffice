@@ -1758,6 +1758,14 @@ export default {
   'Words come into focus one after another.': 'Woorden worden na elkaar scherp.',
   'Text pop': 'Tekstpop',
   'Words pop up with a springy bounce.': 'Woorden springen op met een veerkrachtige stuiter.',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': 'Letterafstand sluiten',
   'Letter spacing closes up while it fades in.':
     'De letterafstand sluit zich terwijl het verschijnt.',

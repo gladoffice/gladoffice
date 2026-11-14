@@ -1746,6 +1746,14 @@ export default {
   'Words come into focus one after another.': '単語が順番にピントが合います。',
   'Text pop': 'テキストポップ',
   'Words pop up with a springy bounce.': '単語が弾むように飛び出します。',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': '字間を詰める',
   'Letter spacing closes up while it fades in.': 'フェードインしながら字間が詰まります。',
   Decode: 'デコード',

@@ -71,6 +71,8 @@ describe('catalogue', () => {
     for (const r of [...EFFECT_ROWS, ...CAMERA_ROWS, ...TRANSITION_ROWS]) {
       const defaults = (r.group === 'transition' ? TRANSITIONS[r.id] : EFFECTS[r.id])?.params ?? {}
       for (const p of r.params ?? []) {
+        // the text effects' stagger defaults by their split (docs/spec/motion.md, 9.35)
+        if (p.key === 'stagger' && ['text-rise', 'text-blur', 'text-pop'].includes(r.id)) continue
         const v = defaults[p.key]
         const ok =
           p.control === 'range'

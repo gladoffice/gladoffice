@@ -1753,6 +1753,14 @@ export default {
   'Words come into focus one after another.': 'Kata-kata menjadi fokus satu demi satu.',
   'Text pop': 'Teks muncul',
   'Words pop up with a springy bounce.': 'Kata-kata muncul dengan pantulan yang lentur.',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': 'Spasi merapat',
   'Letter spacing closes up while it fades in.': 'Spasi huruf merapat sambil muncul perlahan.',
   Decode: 'Dekode',

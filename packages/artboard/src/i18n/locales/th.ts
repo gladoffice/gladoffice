@@ -1736,6 +1736,14 @@ export default {
   'Words come into focus one after another.': 'คำต่างๆ ค่อยๆ ชัดขึ้นทีละคำ',
   'Text pop': 'ข้อความเด้ง',
   'Words pop up with a springy bounce.': 'คำต่างๆ เด้งขึ้นด้วยแรงสปริง',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': 'ระยะห่างหดเข้า',
   'Letter spacing closes up while it fades in.': 'ระยะห่างตัวอักษรแคบลงขณะค่อยๆ ปรากฏ',
   Decode: 'ถอดรหัส',

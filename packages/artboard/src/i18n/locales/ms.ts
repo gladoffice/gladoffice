@@ -1756,6 +1756,14 @@ export default {
   'Words come into focus one after another.': 'Perkataan menjadi fokus satu demi satu.',
   'Text pop': 'Teks muncul',
   'Words pop up with a springy bounce.': 'Perkataan muncul dengan lantunan yang melenting.',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': 'Jarak merapat',
   'Letter spacing closes up while it fades in.':
     'Jarak huruf merapat sambil muncul beransur-ansur.',
