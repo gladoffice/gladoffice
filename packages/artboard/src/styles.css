@@ -30,12 +30,10 @@
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
-    --radius-3xl: 1.5rem;
     --drop-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.15);
     --ease-in: cubic-bezier(0.4, 0, 1, 1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-    --animate-spin: ab-spin 1s linear infinite;
     --animate-pulse: ab-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     --aspect-video: 16 / 9;
     --default-transition-duration: 150ms;
@@ -1992,11 +1990,6 @@
   --color-brand-800: #ffc1b8;
   --color-brand-900: #ffe0db;
   --color-brand-950: #fff2f0;
-}
-@keyframes ab-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 @keyframes ab-pulse {
   50% {

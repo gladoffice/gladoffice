@@ -199,8 +199,8 @@ describe('Present for websites and apps', () => {
     const phone = document.querySelector<HTMLElement>('[data-web-present-phone]')!
     expect(parseFloat(phone.style.width)).toBeCloseTo(390 * k, 3)
     expect(parseFloat(phone.style.height)).toBeCloseTo(844 * k, 3)
-    expect(phone.parentElement?.className).toContain('justify-center')
-    expect(phone.parentElement?.className).toContain('items-center')
+    // centred by its .phone-stage parent (flex, centred on both axes)
+    expect(phone.parentElement?.className).toContain('phone-stage')
     expect(frame()!.style.width).toBe('390px')
     expect(frame()!.style.height).toBe('844px')
     expect(frame()!.style.transform).toBe(`scale(${k})`)
@@ -261,8 +261,8 @@ describe('Present for websites and apps', () => {
     for (const b of row.querySelectorAll('button')) {
       expect(b.getAttribute('aria-label')).toBeTruthy()
       expect(b.getAttribute('title')).toBeTruthy()
-      expect(b.className).toContain('cursor-pointer')
-      expect(b.className).toContain('focus-visible:ring-2')
+      // .control: a pointer cursor and a focus ring
+      expect(b.className).toContain('control')
     }
     expect(control('theme')!.getAttribute('aria-label')).toBe('Switch between light and dark')
     expect(control('mode')!.getAttribute('aria-label')).toBe('Show in a window')

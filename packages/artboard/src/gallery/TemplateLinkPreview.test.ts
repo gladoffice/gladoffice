@@ -87,7 +87,9 @@ describe('TemplateLinkPreview', () => {
     expect(href('business-card')).toBe('#/templates?tag=business-card')
     expect(href('true crime')).toBe('#/templates?tag=true+crime')
     for (const name of ['525 × 300 px', 'GPT 6 Astra xhigh', 'true crime'])
-      expect(screen.getByRole('link', { name }).className).toMatch(/cursor-pointer/)
+      expect(screen.getByRole('link', { name }).className).toMatch(
+        /\b(fact-link|author-link|tag)\b/,
+      )
     // Enter on a link follows it: it is not Use this template
     const tag = screen.getByRole('link', { name: 'true crime' })
     tag.focus()
@@ -110,7 +112,7 @@ describe('TemplateLinkPreview', () => {
     })
     const style = await screen.findByRole('link', { name: 'Woodcut' })
     expect(style.getAttribute('href')).toBe('#/templates?style=woodcut')
-    expect(style.className).toMatch(/cursor-pointer/)
+    expect(style.className).toMatch(/\bfact-link\b/)
     // the facts' own grid: Made with right after Language (one row), then Style
     // (owner, 2026-11-02), aligned at the start like every other fact
     const dl = document.querySelector('dl')!
@@ -278,7 +280,7 @@ describe('TemplateLinkPreview', () => {
       '#/templates?use=team-intro',
       '#/templates?use=pitch-deck',
     ])
-    for (const a of links) expect(a.className).toMatch(/cursor-pointer/)
+    for (const a of links) expect(a.className).toMatch(/\bfact-link\b/)
     expect(row.textContent).not.toContain('no-such-use')
   })
 
