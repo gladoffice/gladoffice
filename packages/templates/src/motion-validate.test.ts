@@ -154,6 +154,67 @@ describe('validator: motion fields', () => {
   })
 })
 
+describe('validator: text parameters and word swap (docs/spec/motion.md, 9.35)', () => {
+  const text = (id: string, animation: Record<string, unknown>) => ({
+    id,
+    type: 'text',
+    text: 'Stories',
+    x: 100,
+    y: 100,
+    width: 600,
+    height: 120,
+    rotation: 0,
+    opacity: 1,
+    fontSize: 64,
+    fontFamily: 'Inter',
+    color: '#111111',
+    animation,
+  })
+  const motionErrors = (els: unknown[]) =>
+    errorsOf(doc(els)).filter((e) => /params|word-swap|invalid animation/.test(e))
+
+  it('the text parameters pass within their ranges and fail outside', () => {
+    expect(
+      motionErrors([
+        text('a', fx({ effect: 'text-rise', params: { stagger: 500, distance: 300, blur: 40 } })),
+        text(
+          'b',
+          fx({ effect: 'text-blur', params: { stagger: 0, distance: 0, blur: 0 }, order: 1 }),
+        ),
+        text('c', fx({ effect: 'text-pop', params: { stagger: 120 }, order: 2 })),
+      ]),
+    ).toEqual([])
+    expect(
+      motionErrors([
+        text('a', fx({ effect: 'text-rise', params: { stagger: 501 } })),
+        text('b', fx({ effect: 'text-blur', params: { distance: -1 }, order: 1 })),
+        text('c', fx({ effect: 'text-pop', params: { blur: 41 }, order: 2 })),
+      ]),
+    ).toHaveLength(3)
+  })
+
+  it('word swap is known and its words are checked', () => {
+    const swap = (params: Record<string, unknown>) =>
+      fx({ effect: 'word-swap', duration: 2400, params })
+    expect(
+      motionErrors([
+        text('a', swap({ words: 'Ideas|Brands', swap: 300, split: 'grapheme', stagger: 24 })),
+      ]),
+    ).toEqual([])
+    const many = Array.from({ length: 13 }, (_, i) => `w${i}`).join('|')
+    for (const params of [
+      { words: many },
+      { words: 'x'.repeat(201) },
+      { words: 'Ideas', swap: 50 },
+      { words: 'Ideas', split: 'word' },
+    ])
+      expect(motionErrors([text('a', swap(params))]), JSON.stringify(params)).toHaveLength(1)
+    expect(motionErrors([shape('s', { animation: swap({ words: 'Ideas' }) })])).toEqual([
+      expect.stringContaining('word-swap is for text boxes'),
+    ])
+  })
+})
+
 describe('validator: batch 1 motion (docs/spec/motion.md, 9.7)', () => {
   it('the batch 1 effects, camera moves and transitions pass', () => {
     const effects = [
@@ -619,5 +680,84 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
       .exec(rules)![1]!
       .match(/'[\w-]+'/g)!
     expect(known).toEqual(listed)
+  })
+})
+
+describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 and 5)', () => {
+  const kf = (list: unknown) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+  const invalid = (d: unknown) => errorsOf(d).filter((e) => /keyframes|kf|\bat\b/.test(e))
+
+  it('the validator accepts keyframes with a valid kf and rejects a malformed or long one', () => {
+    const long = Array.from({ length: 64 }, (_, i) => ({
+      offset: i / 63,
+      x: -1234.5678,
+      y: 99.25,
+      scale: 1.05,
+      rotate: -12,
+      opacity: 0.5,
+      blur: 8,
+      skewX: -10,
+      skewY: 4,
+      inset: [0, 12.5, 0, 0],
+      ease: 'reveal',
+    }))
+    expect(errorsOf(doc([shape('a', { animation: kf(long) })]))).toEqual([])
+    expect(
+      errorsOf(
+        doc([
+          shape('a', {
+            animation: kf([
+              { offset: 0, ease: 'cubic-bezier(0.2, 0, 0, 1)' },
+              { offset: 1, x: 5 },
+            ]),
+          }),
+        ]),
+      ),
+    ).toEqual([])
+    const bad = [
+      // not JSON, not a list, missing, empty, too many
+      fx({ effect: 'keyframes', params: { kf: '[{' } }),
+      fx({ effect: 'keyframes', params: { kf: '{}' } }),
+      fx({ effect: 'keyframes' }),
+      kf([]),
+      kf([...long, long[0]]),
+      // an offset out of range, an unknown field, a value out of range, an unknown easing,
+      // an inset of three
+      kf([{ offset: 1.5 }]),
+      kf([{ offset: 0, colour: 1 }]),
+      kf([{ offset: 0, blur: 500 }]),
+      kf([{ offset: 0, ease: 'bounce' }]),
+      kf([{ offset: 0, inset: [1, 2, 3] }]),
+      // longer than the limit
+      fx({ effect: 'keyframes', params: { kf: `[${' '.repeat(50000)}{"offset":0}]` } }),
+    ]
+    const errors = invalid(doc(bad.map((a, i) => shape(`k${i}`, { animation: a }))))
+    expect(errors).toHaveLength(bad.length)
+    // each names the keyframe and what is wrong
+    expect(errors.find((e) => e.includes('k5'))).toMatch(/keyframe 0: offset/)
+    expect(errors.find((e) => e.includes('k6'))).toMatch(/keyframe 0: unknown field "colour"/)
+    expect(errors.find((e) => e.includes('k9'))).toMatch(/keyframe 0: inset/)
+  })
+
+  it('the validator keeps the parser’s kf limit', async () => {
+    const { KF_MAX_LENGTH } = await import('../../artboard/src/animation/effects/keyframes')
+    const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
+    expect(Number(/const KF_MAX_LENGTH = ([\d_]+)/.exec(rules)![1]!.replace(/_/g, ''))).toBe(
+      KF_MAX_LENGTH,
+    )
+  })
+
+  it('the validator accepts at on auto steps', () => {
+    expect(errorsOf(doc([shape('a', { animation: fx({ at: 1500 }) })]))).toEqual([])
+    const errors = invalid(
+      doc([
+        shape('a', { animation: fx({ at: -1 }) }),
+        shape('b', { animation: fx({ at: 1_800_001 }) }),
+        shape('c', { animation: fx({ at: '100' }) }),
+        shape('d', { animation: fx({ trigger: 'click', at: 100 }) }),
+        shape('e', { animation: fx({ trigger: 'loop', effect: 'pulse', at: 100 }) }),
+      ]),
+    )
+    expect(errors).toHaveLength(5)
   })
 })

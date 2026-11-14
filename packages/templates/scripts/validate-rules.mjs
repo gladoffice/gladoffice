@@ -118,6 +118,8 @@ const ANIMATION_EFFECTS = new Set([
   'text-rise',
   'text-blur',
   'text-pop',
+  // one text showing several words in turn (docs/spec/motion.md, 9.35)
+  'word-swap',
   'track-in',
   'odometer',
   'flip-board',
@@ -217,6 +219,8 @@ const ANIMATION_EFFECTS = new Set([
   'wiggle',
   'shake',
   'glow-up',
+  // custom motion (docs/spec/video.md, 5, Keyframes effect)
+  'keyframes',
 ])
 // the shader backgrounds' presets (SHADER_PRESETS in packages/artboard/src/animation/shader-presets.ts)
 const SHADER_PRESETS = new Set([
@@ -288,17 +292,107 @@ const LOOP_EFFECTS = new Set([
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
 
-/** an effect's parameters: a few names with plain values */
+/** an effect's parameters: a few names with plain values (the keyframes' `kf` is checked by keyframesProblem) */
 const validParams = (v) =>
   v === undefined ||
   (v !== null &&
     typeof v === 'object' &&
     !Array.isArray(v) &&
     Object.keys(v).length <= 16 &&
-    Object.values(v).every(
-      (x) =>
-        Number.isFinite(x) || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 200),
+    Object.entries(v).every(
+      ([k, x]) =>
+        Number.isFinite(x) ||
+        typeof x === 'boolean' ||
+        (typeof x === 'string' && (k === 'kf' || x.length <= 200)),
     ))
+
+// the keyframes effect's list (KF_MAX_LENGTH, MAX_KEYFRAMES and the limits in
+// packages/artboard/src/animation/effects/keyframes.ts; docs/spec/video.md, 5)
+const KF_MAX_LENGTH = 49152
+const MAX_KEYFRAMES = 64
+const KEYFRAME_LIMITS = {
+  offset: [0, 1],
+  x: [-100000, 100000],
+  y: [-100000, 100000],
+  scale: [0, 100],
+  rotate: [-36000, 36000],
+  opacity: [0, 1],
+  blur: [0, 200],
+  skewX: [-89, 89],
+  skewY: [-89, 89],
+}
+// a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
+const CSS_EASE =
+  /^(cubic-bezier\(\s*-?[\d.]+(\s*,\s*-?[\d.]+){3}\s*\)|steps\(\d{1,3}(\s*,\s*(start|end|jump-start|jump-end))?\)|ease|ease-in|ease-out|ease-in-out|linear)$/
+
+/** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
+const TEXT_PARAM_RANGES = { stagger: [0, 500], distance: [0, 300], blur: [0, 40] }
+
+/** what is wrong with a text effect's parameters, or with a word swap, or null (9.35) */
+function textMotionProblem(a, type) {
+  const p = a.params ?? {}
+  const inRange = (v, lo, hi) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi)
+  if (a.effect === 'text-rise' || a.effect === 'text-blur' || a.effect === 'text-pop') {
+    for (const [k, [lo, hi]] of Object.entries(TEXT_PARAM_RANGES))
+      if (!inRange(p[k], lo, hi)) return `${a.effect} params.${k} must be a number in ${lo}–${hi}`
+    return null
+  }
+  if (a.effect !== 'word-swap') return null
+  if (type !== 'text') return 'word-swap is for text boxes'
+  if (p.words !== undefined) {
+    if (typeof p.words !== 'string') return 'word-swap params.words must be text'
+    if (p.words.split('|').filter((w) => w.trim()).length > 12)
+      return 'word-swap params.words: at most 12 words, separated by |'
+  }
+  if (!inRange(p.swap, 100, 1000)) return 'word-swap params.swap must be ms in 100–1000'
+  if (!inRange(p.stagger, 0, 500)) return 'word-swap params.stagger must be ms in 0–500'
+  if (p.split !== undefined && p.split !== 'none' && p.split !== 'grapheme')
+    return 'word-swap params.split must be none or grapheme'
+  return null
+}
+
+/** what is wrong with a keyframes effect's `params.kf`, or null */
+function keyframesProblem(kf) {
+  if (typeof kf !== 'string')
+    return 'needs params.kf: JSON text of a list of keyframes (docs/spec/video.md, 5)'
+  if (kf.length > KF_MAX_LENGTH)
+    return `params.kf is ${kf.length} characters; at most ${KF_MAX_LENGTH}`
+  let list
+  try {
+    list = JSON.parse(kf)
+  } catch {
+    return 'params.kf is not JSON'
+  }
+  if (!Array.isArray(list) || !list.length || list.length > MAX_KEYFRAMES)
+    return `params.kf must be a list of 1–${MAX_KEYFRAMES} keyframes`
+  for (const [i, k] of list.entries()) {
+    const at = `params.kf keyframe ${i}:`
+    if (!k || typeof k !== 'object' || Array.isArray(k)) return `${at} not an object`
+    if (k.offset === undefined) return `${at} offset (0–1) is missing`
+    for (const [field, v] of Object.entries(k)) {
+      const range = KEYFRAME_LIMITS[field]
+      if (range) {
+        if (!(Number.isFinite(v) && v >= range[0] && v <= range[1]))
+          return `${at} ${field} must be a number in ${range[0]}–${range[1]}`
+      } else if (field === 'inset') {
+        if (
+          !Array.isArray(v) ||
+          v.length !== 4 ||
+          !v.every((n) => Number.isFinite(n) && n >= 0 && n <= 100)
+        )
+          return `${at} inset must be [top, right, bottom, left], each 0–100 (%)`
+      } else if (field === 'ease') {
+        if (
+          typeof v !== 'string' ||
+          v.length >= 80 ||
+          !(EASINGS.has(v) || STEPS_EASING.test(v) || CSS_EASE.test(v))
+        )
+          return `${at} unknown ease "${v}"`
+      } else return `${at} unknown field "${field}"`
+    }
+  }
+  return null
+}
 
 // every page transition the editor plays (TransitionEffect in packages/artboard/src/types.ts)
 const TRANSITIONS = new Set([
@@ -961,6 +1055,22 @@ function checkElement(errors, el, W, H, path, cat) {
       (a.byParagraph !== undefined && typeof a.byParagraph !== 'boolean')
     )
       errors.push(`${where}: invalid animation ${JSON.stringify(a)}`)
+    else if (a.effect === 'keyframes') {
+      const problem = keyframesProblem(a.params?.kf)
+      if (problem) errors.push(`${where}: keyframes ${problem}`)
+    } else {
+      const problem = textMotionProblem(a, el.type)
+      if (problem) errors.push(`${where}: ${problem}`)
+    }
+    // an absolute start on the scene's clock (docs/spec/video.md, 1, Absolute starts)
+    if (
+      a &&
+      a.at !== undefined &&
+      (a.trigger !== 'auto' || !(Number.isFinite(a.at) && a.at >= 0 && a.at <= 1800000))
+    )
+      errors.push(
+        `${where}: at must be ms on the scene's clock (0–1800000), on automatic steps only`,
+      )
   }
 
   // how far from the page plane the camera and parallax move it (docs/spec/motion.md, 5.2)

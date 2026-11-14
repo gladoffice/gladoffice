@@ -760,7 +760,7 @@ fails the build check, except app icons and share pictures`.
   print, PDF export or AI render (2026-11-05: Sheets display fixes had taken first open to
   1,704,909 B, 973 B over; 1,699,700 B after, 4,236 B under). The workbook visuals
   (`WorkbookVisuals.tsx`) load when a workbook has charts, pictures, shapes or sparklines
-  (editors.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
+  (editors/spreadsheet.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
   and chart data tables had taken first open to 1,706,885 B, 2,949 B over; 1,684,133 B
   after, 19,803 B under; the visuals chunk is 24,800 B; with one Svelte runtime chunk,
   1,681,737 B). Checked by `tools/check-web-build.mjs`; acceptance:
@@ -863,7 +863,7 @@ across categories`, which checks that an All search fetches each category's own 
   the 26 shards were 55–84 KiB (1,788.5 KiB together), the category search files 1,520.5
   KiB together, Poster's 51.0 KiB and Presentation's 291.7 KiB. Acceptance: `loads the
 shards of the query's writing system`.
-- Stylepick picker (stylepick.md §7.1, editors.md › Style picker, Design panel): the picker
+- Stylepick picker (stylepick.md §7.1, editors/design-styles.md › Style picker, Design panel): the picker
   entry is code only, its chunk at most 20 KB gzip; per language its data files, served
   beside the template files (`stylepick/<hash>/picker/`), are at most 80 KB gzip for
   `browse-<lang>.json`, 320 KB for `search-<lang>.json` (owner decision, 2026-11-09: every
@@ -884,7 +884,7 @@ dialog stay out of the shell and the catalogue index`.
   (owner decision, 2026-11-04). Checks cover every language from the strings registry. Its bucket hash helper is shared outside the engine so prompting does not split or
   load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
-- Image library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the
+- Image library (editors/design-styles.md › Library pictures; packages/templates/IMAGES.md §12): the
   browser index is static files beside the template files (`library/index.json` and one shard
   per style group, plus the `extra-<n>` shards of the pictures that are not suggested and
   the `<shard>.text.json` sentence files, 2026-11-11), each at most **48 KB gzip** (level 9),
@@ -895,7 +895,7 @@ dialog stay out of the shell and the catalogue index`.
   catalogue index. `tools/check-web-build.mjs` fails a build over any of these, or without
   `library/index.json`. Acceptance: `picture index shards stay within their gzip budget`,
   `the picture library stays out of the shell and the catalogue index`.
-- Stylepick engine chunk (editors.md › Changing design items): `@gladoffice/stylepick/engine` is
+- Stylepick engine chunk (editors/design-styles.md › Changing design items): `@gladoffice/stylepick/engine` is
   code only (its style data is static files, stylepick.md 5.8.11) and loads on demand as one
   chunk (`apps/web/src/stylepick-engine.ts`) of at most **42 KB gzip** (40 KB until 2026-11-06; owner decision, after the
   entry reached 41,487 B with the navigation colours of `artboard/src/text/nav-state.ts`). The preview worker

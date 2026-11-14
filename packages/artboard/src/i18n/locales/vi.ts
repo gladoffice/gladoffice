@@ -1747,6 +1747,14 @@ export default {
   'Words come into focus one after another.': 'Các từ lần lượt rõ nét dần.',
   'Text pop': 'Chữ bật lên',
   'Words pop up with a springy bounce.': 'Các từ bật lên với độ nảy đàn hồi.',
+  'Word swap': 'Hoán đổi từ',
+  'Shows other words in turn in its place, then its own text.':
+    'Lần lượt hiện các từ khác tại vị trí của nó, rồi đến chữ của chính nó.',
+  'Words before the text, separated by a vertical bar':
+    'Các từ đặt trước chữ, phân tách bằng dấu gạch đứng (|)',
+  'Swap time': 'Thời gian đổi',
+  'Whole word': 'Cả từ',
+  'Letter by letter': 'Từng chữ cái',
   'Tracking in': 'Giãn chữ vào',
   'Letter spacing closes up while it fades in.':
     'Khoảng cách chữ khép lại trong khi mờ dần xuất hiện.',
@@ -1801,11 +1809,7 @@ export default {
   'Flies out through the top.': 'Bay ra qua phía trên.',
   'Flies out to the left.': 'Bay ra về bên trái.',
   'Flies out to the right.': 'Bay ra về bên phải.',
-  'Covered by a straight edge towards one side.': 'Bị một mép thẳng che phủ về một phía.',
-  'To left': 'Sang trái',
-  'To right': 'Sang phải',
-  'To top': 'Lên trên',
-  'To bottom': 'Xuống dưới',
+  'Covered by a straight edge from one side.': 'Bị che phủ bởi một mép thẳng từ một phía.',
   'Shrinks away while fading out.': 'Thu nhỏ dần trong khi mờ dần biến mất.',
   'Shrinks and turns as it leaves.': 'Thu nhỏ và xoay khi rời đi.',
   Float: 'Lơ lửng',

@@ -1068,7 +1068,7 @@ like other AI outputs.
 Every AI control is hidden until a provider is configured ([ai.md](ai.md)). The in-app
 AI, the command line and the MCP server share one catalog, one guide and one way to read,
 edit and check a scene, as Music and Design do ([agent-editors.md](agent-editors.md),
-Shared catalogs; [music.md](music.md), Command line and MCP).
+Shared catalogs; [music/cli-and-acceptance.md](music/cli-and-acceptance.md), Command line and MCP).
 
 ### The shared part (`./agent`)
 

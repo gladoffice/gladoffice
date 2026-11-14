@@ -1761,6 +1761,14 @@ export default {
   'Words come into focus one after another.': 'Les mots deviennent nets les uns après les autres.',
   'Text pop': 'Surgissement du texte',
   'Words pop up with a springy bounce.': 'Les mots surgissent avec un rebond élastique.',
+  'Word swap': 'Alternance de mots',
+  'Shows other words in turn in its place, then its own text.':
+    'Affiche à sa place d’autres mots tour à tour, puis son propre texte.',
+  'Words before the text, separated by a vertical bar':
+    'Mots avant le texte, séparés par une barre verticale (|)',
+  'Swap time': 'Durée du changement',
+  'Whole word': 'Mot entier',
+  'Letter by letter': 'Lettre par lettre',
   'Tracking in': 'Resserrement',
   'Letter spacing closes up while it fades in.':
     'L’espacement des lettres se resserre pendant l’apparition en fondu.',
@@ -1817,11 +1825,7 @@ export default {
   'Flies out through the top.': 'Sort en volant par le haut.',
   'Flies out to the left.': 'Sort en volant vers la gauche.',
   'Flies out to the right.': 'Sort en volant vers la droite.',
-  'Covered by a straight edge towards one side.': 'Recouvert par un bord droit vers un côté.',
-  'To left': 'Vers la gauche',
-  'To right': 'Vers la droite',
-  'To top': 'Vers le haut',
-  'To bottom': 'Vers le bas',
+  'Covered by a straight edge from one side.': 'Recouvert par un bord droit depuis un côté.',
   'Shrinks away while fading out.': 'Rétrécit en disparaissant en fondu.',
   'Shrinks and turns as it leaves.': 'Rétrécit et pivote en partant.',
   Float: 'Flottement',

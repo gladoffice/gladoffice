@@ -68,6 +68,7 @@ bun run build:web               # static build into dist/
 node tools/check-web-build.mjs  # bundle graph and initial-JS budget
 bun run typecheck:all
 bun run check:dead-code         # knip: unused files, exports and dependencies (knip.ts)
+bun run test:affected           # the unit tests, typechecks, checks and E2E specs your change needs (vs next; -- --run runs them)
 bun run test:all
 ```
 
@@ -187,3 +188,5 @@ See `docs/spec/architecture.md`. In short: `apps/web` is the Svelte 5 shell and
 static build; `apps/*` are editors; `packages/*` are engines and shared libraries;
 `packages/cli` is the Node CLI and MCP server for outside agents. `apps/styles-site` is the style site at gladoffice.com/styles, deployed with the main site (Astro, static, a page per
 style in ten languages; docs/spec/styles-site.md).
+
+Where to change common things (a new editor kind, UI string, style, template, effect, export format, AI op, viewer, feature switch, theme colour): `docs/spec/map.md`. Every package and app has a README.md with its API, tests, rules and specs.

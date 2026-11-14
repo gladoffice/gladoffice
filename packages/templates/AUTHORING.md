@@ -658,9 +658,10 @@ Fields:
 - `order`: play order on the page (ascending). Animate a group to move it as one. Click
   elements that share an `order` are revealed by the same click (a number and its label).
 - Optional: `params` (the effect's parameters where they differ from its defaults),
-  `easing`, `split` (`line`, `word`, `grapheme` for text effects) and `sync` (the id of
+  `easing`, `split` (`line`, `word`, `grapheme` for text effects), `sync` (the id of
   the element whose step this one starts with; a route's nodes start when the line's head
-  reaches them). Pages may also set `camera` and elements `depth` (motion.md 5).
+  reaches them) and `at` (ms on the page's clock at which an automatic step starts, instead
+  of the chain of delays; how videos are timed, Motion recipes for video below). Pages may also set `camera` and elements `depth` (motion.md 5).
 - Pages may set `"transition": { "effect": "fade", "duration": 600 }` (ids in the
   validator's list). Use one family per deck.
 - `morph` (PowerPoint's Morph) goes on the slide it moves to: elements of the previous
@@ -675,8 +676,11 @@ Fields:
   easings) and 4 (the choreography of each page kind). Large pictures first, then the
   title, then what supports it, in reading order; a number with its label; never animate
   backgrounds, textures, footers or tiny ornaments; at most three clicks and about 3 s of
-  automatic sequence a presentation page. Prefer running auto-animate (below) to writing
-  effects by hand.
+  automatic sequence a presentation page. Outside video, prefer running auto-animate
+  (below) to writing effects by hand. Video templates (`video`, `mobile-video`,
+  `social-story`) are choreographed by hand: TASTE.md 15 and Motion recipes for video
+  (below). Auto-animate's video mode plays everything with the page and gives the slideshow
+  look.
 
 ### Auto-animate (`tools/auto-animate.mjs`)
 
@@ -707,7 +711,8 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   | `logo`                                                        | logo: the mark, then the words, within 1.5 s                                                                                                                           | 80 %  |
 
   `--all-video` takes every video, mobile-video and social-story template;
-  `--presentations` every presentation.
+  `--presentations` every presentation. For video its result is a slideshow: a new video
+  template gets its motion from Motion recipes for video (below), not from this tool.
 
 - Print-first categories (poster, flyer, business card, résumé, letterhead, certificate,
   document, worksheet, calendar, planner, menu, newsletter, brochure, infographic, photo
@@ -718,8 +723,8 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   give a page more words and it stays longer. Re-run the tool on a template only after
   removing its animations.
 - Frames at a moment: `node tools/render.mjs <slug…> --time <ms[,ms…]> [--pages n]` draws
-  the template at each moment as the video export does (element times, motion and the
-  burned-in captions), through the CLI's own path: `gladoffice design create --template`
+  the template at each moment as the video export does (element times, motion with text
+  segments, count ups and strokes mid-way, and the burned-in captions), through the CLI's own path: `gladoffice design create --template`
   makes the document, `gladoffice render --time` draws each frame
   (`tools/lib/render-at-time.mjs`). `ms` is on the video's clock (the whole video), or on
   scene `n`'s with `--pages n`; one file a moment, `.render/<slug>/t<ms>.png` (with
@@ -758,6 +763,369 @@ node tools/auto-animate.mjs --v2 --all --dry-run --report ../tmp/auto-animate/au
   uses it.
 - Look at the result: `node tools/motion-frames.mjs <id…> --out <dir> --html` renders six
   moments of each page with the show's own player, and the HTML export to play.
+
+## Motion recipes for video
+
+How to build the motion that TASTE.md 15 asks for in `video`, `mobile-video` and
+`social-story` templates. Auto-animate's video mode plays everything with the page, then holds:
+the slideshow look. Video templates are choreographed by hand, scene by scene, from these
+recipes. The worked examples are the three proof reels of the professional-motion audit
+(2026-11-14): a kinetic brand intro, a product reveal and a data explainer. Every snippet below
+comes from a test template that passes the validator and was checked frame by frame with
+`render --time`. The sizes are for a 1920 × 1080 video at 122 bpm (a beat is 492 ms).
+
+### Timing: absolute starts on the beat
+
+- **`at` on every automatic step.** `at` is ms on the scene's clock at which the step starts
+  (docs/spec/video.md, 1, Absolute starts). It wins over `order`, `delay`, `sync` and the
+  element's `time.start`. Keep `delay` at 0 and number `order` in start order, so the
+  Animations list reads in play order. A step without `at` that follows one with it counts
+  its `delay` from that step's start.
+- **`time` is when an element is drawn, `at` is when its steps start.** An element with
+  `time: { "start": … }` is not drawn before its start, whatever its steps do.
+- **Times come from the music.** Every library piece has its `bpm` in the music library's
+  catalogue. Scene lengths (`advanceAfter`) are whole bars (8 or 16 beats; 4 for a quick
+  shot); cuts fall on a bar and the moments things land on a beat. Write the template from a
+  small script, not by hand, and take the times from the beat grid (video.md, 3, Beat grid).
+  Run the script with `bun`, which loads the engine's TypeScript:
+
+  ```js
+  import { beatsToMs, templateBeatGrid } from './tools/lib/beats.mjs'
+  const grid = templateBeatGrid({ audio }) // the template's own `audio` list
+  const b = (n) => Math.round(beatsToMs(grid, n)) // beat n in ms: b(8) is 3934 at 122 bpm
+  ```
+
+  With the music starting at 0 and every scene a whole number of beats, `b(n)` is also beat
+  `n` on each scene's own clock.
+
+### Custom motion (`keyframes`)
+
+The `keyframes` effect ("Custom motion", docs/spec/video.md, 5) is the tool for cameras, wipes,
+drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
+
+- `offset` 0-1 of the step's run; `x`, `y` (a move in page px), `scale`, `rotate` (degrees),
+  `opacity` (0-1), `blur` (px), `skewX`, `skewY` (degrees) and `inset` (a clip,
+  `[top, right, bottom, left]` in % of the box).
+- `ease` eases the segment that starts at that keyframe. Use the named easings (`reveal`,
+  `settle`, `glide`, `leave`, `overshoot`, the springs, `linear`); no ease means linear.
+- A property a keyframe leaves out is interpolated between the keyframes that name it, and
+  is at rest at the ends where none names it.
+- The first keyframe holds before the step starts, the last one after it ends. A keyframes
+  step is an emphasis, so the element is drawn from the scene's start in the first
+  keyframe's state: start at `opacity` 0 or `scale` 0, or give the element a `time.start`.
+- Scale and turn are around the element's centre; a group with keyframes moves its children
+  as one (a camera).
+- **One entrance per element.** A second entrance waits at its first frame, which is usually
+  invisible: the element disappears until that entrance starts. (A `light-sweep` after a
+  `blur-in` hid a product for a second.) Do the extra motion with keyframes, or put the second
+  effect on another element.
+
+### Recipes
+
+<!-- prettier-ignore-start -->
+
+**1. Camera.** A full-frame group holds the scene's content and moves slowly the whole scene:
+`scale` 1 to 1.04-1.08 with `glide`, a small `x` or `y` drift. The type inside lands and
+holds; the camera keeps the shot alive.
+
+```json
+{
+  "id": "cam1", "type": "group", "x": 0, "y": 0, "width": 1920, "height": 1080, "rotation": 0,
+  "opacity": 1,
+  "animation": {"effect": "keyframes", "duration": 3934, "delay": 0, "trigger": "auto", "order": 0, "at": 0, "params": {"kf": "[{\"offset\":0,\"scale\":1,\"ease\":\"glide\"},{\"offset\":1,\"scale\":1.06,\"x\":-40}]"}},
+  "children": [
+    {
+      "id": "rule", "type": "shape", "x": 160, "y": 590, "width": 1600, "height": 8,
+      "rotation": 0, "opacity": 1, "shapeId": "rect", "path": "M0 50 L100 50",
+      "fill": "transparent", "stroke": "#FF5B1F", "strokeWidth": 6, "strokeCap": "round",
+      "animation": {"effect": "draw-on", "duration": 738, "delay": 0, "trigger": "auto", "order": 1, "at": 0, "easing": "reveal"}
+    }
+  ]
+}
+```
+
+A **dive** pushes through an object into the next scene: in the last 20-30 % of the scene,
+the camera scales to `Z` with `leave` while the target moves to the centre of the frame. For a
+camera group centred at (`gcx`, `gcy`) (960, 540 for a full-frame group) and a target centred
+at (`cx`, `cy`), the last keyframe is `x = (gcx − cx) × Z`, `y = (gcy − cy) × Z`. Pick `Z` so the
+target covers the frame: `Z × its radius ≥ 1102` (half the frame's diagonal). If the target
+is the next scene's ground colour, the dive is also a match cut. Recipe 7 dives into the last
+point of a chart.
+
+**2. Wide canvas and parallax.** The camera travels sideways over
+a group three frames wide: hold, `glide` one frame width, hold. Each panel's builds start
+halfway through the glide that brings it in, so the panel arrives building. A far layer moves
+by the same keyframes times 0.1-0.4, a near layer times 1.2 or turns a little at each stop.
+Panels 2 and 3 sit at `x` 1920 and 3840 inside the group, like panel 1:
+
+```json
+{
+  "id": "canvas", "type": "group", "x": 0, "y": 0, "width": 5760, "height": 1080,
+  "rotation": 0, "opacity": 1,
+  "animation": {"effect": "keyframes", "duration": 5902, "delay": 0, "trigger": "auto", "order": 1, "at": 0, "params": {"kf": "[{\"offset\":0,\"x\":0},{\"offset\":0.25,\"x\":0,\"ease\":\"glide\"},{\"offset\":0.333,\"x\":-1920},{\"offset\":0.583,\"x\":-1920,\"ease\":\"glide\"},{\"offset\":0.667,\"x\":-3840},{\"offset\":1,\"x\":-3900}]"}},
+  "children": [
+    {
+      "id": "n0", "type": "text", "x": 160, "y": 250, "width": 1100, "height": 300,
+      "rotation": 0, "opacity": 1, "text": "40 h", "fontFamily": "Anybody", "fontSize": 280,
+      "fontWeight": 800, "italic": false, "underline": false, "strike": false, "align": "left",
+      "lineHeight": 1, "letterSpacing": 0, "color": "#F4EDE3", "autoHeight": true,
+      "role": "title",
+      "animation": {"effect": "count-up", "duration": 1300, "delay": 0, "trigger": "auto", "order": 3, "at": 246, "easing": "settle"}
+    },
+    {
+      "id": "lab0", "type": "text", "x": 170, "y": 570, "width": 1000, "height": 80,
+      "rotation": 0, "opacity": 1, "text": "on one charge", "fontFamily": "Instrument Sans",
+      "fontSize": 60, "fontWeight": 400, "italic": false, "underline": false, "strike": false,
+      "align": "left", "lineHeight": 1, "letterSpacing": 0, "color": "#9FB0C8",
+      "autoHeight": true,
+      "animation": {"effect": "text-rise", "duration": 700, "delay": 0, "trigger": "auto", "order": 5, "at": 496, "split": "word", "easing": "reveal"}
+    },
+    {
+      "id": "bar0", "type": "shape", "x": 170, "y": 700, "width": 760, "height": 44,
+      "rotation": 0, "opacity": 1, "shapeId": "rounded-rect", "fill": "#FF5B1F",
+      "strokeWidth": 0,
+      "animation": {"effect": "progress-fill", "duration": 1300, "delay": 0, "trigger": "auto", "order": 4, "at": 246, "easing": "settle"}
+    }
+  ]
+}
+```
+
+```json
+{
+  "id": "far", "type": "text", "x": 0, "y": 220, "width": 1920, "height": 560, "rotation": 0,
+  "opacity": 1, "text": "LISTEN", "fontFamily": "Anybody", "fontSize": 520, "fontWeight": 800,
+  "italic": false, "underline": false, "strike": false, "align": "center", "lineHeight": 1,
+  "letterSpacing": 0, "color": "#18294A", "autoHeight": true,
+  "animation": {"effect": "keyframes", "duration": 5902, "delay": 0, "trigger": "auto", "order": 0, "at": 0, "params": {"kf": "[{\"offset\":0,\"x\":150},{\"offset\":0.25,\"x\":150,\"ease\":\"glide\"},{\"offset\":0.333,\"x\":-42},{\"offset\":0.583,\"x\":-42,\"ease\":\"glide\"},{\"offset\":0.667,\"x\":-234},{\"offset\":1,\"x\":-240}]"}}
+}
+```
+
+**3. Kinetic type and the word slot.** Names by letter (`split: "grapheme"`), lines by word,
+statements by line, with `text-rise`, `text-blur` or `text-pop`. Their `stagger` (ms between
+segments), `distance` (% of a segment's height) and `blur` (px) parameters set the rhythm
+(motion.md 9.35): about 24 ms a letter, 60-80 ms a word, 90 ms a line. A rotating slot is
+one text with `word-swap`: its `words` are shown first, separated by `|`, and it ends on the
+element's own text, which every still shows. Each change takes `swap` ms.
+
+```json
+{
+  "id": "slot", "type": "text", "x": 150, "y": 300, "width": 1650, "height": 260,
+  "rotation": 0, "opacity": 1, "text": "Stories", "fontFamily": "Anybody", "fontSize": 250,
+  "fontWeight": 800, "italic": false, "underline": false, "strike": false, "align": "left",
+  "lineHeight": 1, "letterSpacing": -0.03, "color": "#F3EEE4", "autoHeight": true,
+  "role": "title",
+  "animation": {"effect": "word-swap", "duration": 2705, "delay": 0, "trigger": "auto", "order": 2, "at": 246, "split": "grapheme", "easing": "reveal", "params": {"words": "Ideas|Brands", "swap": 320, "stagger": 24}}
+}
+```
+
+```json
+{
+  "id": "kicker", "type": "text", "x": 160, "y": 620, "width": 1400, "height": 80,
+  "rotation": 0, "opacity": 1, "text": "Northlight is a studio for",
+  "fontFamily": "Instrument Sans", "fontSize": 56, "fontWeight": 400, "italic": false,
+  "underline": false, "strike": false, "align": "left", "lineHeight": 1, "letterSpacing": 0,
+  "color": "#8A8578", "autoHeight": true, "role": "body",
+  "animation": {"effect": "text-blur", "duration": 900, "delay": 0, "trigger": "auto", "order": 3, "at": 492, "split": "word", "params": {"stagger": 80, "blur": 12}}
+}
+```
+
+**4. Match cut and wipes.** A disc of the next scene's ground
+colour rests as a small dot (the still shows it there), pops in with `overshoot`, then grows
+past the frame's corners with `leave` while it moves to the centre, on the scene's last beat:
+the next scene starts on that colour. A bar wipe rests just off the frame and crosses it with
+`reveal`.
+
+```json
+{
+  "id": "disc", "type": "shape", "x": 1738.5, "y": 572.5, "width": 43, "height": 43,
+  "rotation": 0, "opacity": 1, "shapeId": "circle", "fill": "#FF5B1F", "strokeWidth": 0,
+  "time": {"start": 2951},
+  "animation": {"effect": "keyframes", "duration": 380, "delay": 0, "trigger": "auto", "order": 4, "at": 2951, "params": {"kf": "[{\"offset\":0,\"scale\":0,\"ease\":\"overshoot\"},{\"offset\":1,\"scale\":1}]"}},
+  "animations": [
+    {"effect": "keyframes", "duration": 393, "delay": 0, "trigger": "auto", "order": 5, "at": 3541, "params": {"kf": "[{\"offset\":0,\"scale\":1,\"x\":0,\"y\":0,\"ease\":\"leave\"},{\"offset\":1,\"scale\":56,\"x\":-800,\"y\":-54}]"}}
+  ]
+}
+```
+
+```json
+{
+  "id": "inkbar", "type": "shape", "x": 1920, "y": 0, "width": 1920, "height": 1080,
+  "rotation": 0, "opacity": 1, "shapeId": "rect", "fill": "#101114", "strokeWidth": 0,
+  "animation": {"effect": "keyframes", "duration": 689, "delay": 0, "trigger": "auto", "order": 4, "at": 3246, "params": {"kf": "[{\"offset\":0,\"x\":0,\"ease\":\"reveal\"},{\"offset\":1,\"x\":-1920}]"}}
+}
+```
+
+Built-in alternatives: the page transitions `circle`, `whip-pan`, `zoom-through` and
+`ink-wipe`, and the entrances `iris`, `diagonal-wipe` and `blinds`. Use three to five kinds of
+cut in a film.
+
+**5. Ticker.** One text holding its phrase twice, moved linearly
+by less than one phrase's width over the scene, so its end never shows:
+
+```json
+{
+  "id": "ticker", "type": "text", "x": 0, "y": 930, "width": 3840, "height": 70, "rotation": 0,
+  "opacity": 1,
+  "text": "Identity      Motion      Type      Film      Sound      Identity      Motion      Type      Film      Sound      ",
+  "fontFamily": "Instrument Sans", "fontSize": 52, "fontWeight": 600, "italic": false,
+  "underline": false, "strike": false, "align": "left", "lineHeight": 1, "letterSpacing": 0,
+  "color": "#101114", "autoHeight": true,
+  "animation": {"effect": "keyframes", "duration": 3934, "delay": 0, "trigger": "auto", "order": 2, "at": 0, "params": {"kf": "[{\"offset\":0,\"x\":0},{\"offset\":1,\"x\":-1500}]"}}
+}
+```
+
+**6. Counter with a bar.** `count-up` (`settle`, 1.2-1.6 s) and `progress-fill` with the same
+`at`; the number lands on a beat. `count-up` keeps prefixes, suffixes, separators and
+decimals. See panel 1 in recipe 2 (`n0`, `bar0`).
+
+**7. Line chart.** Gridlines `draw-on` 60 ms apart, then the line `route-draw` at constant
+speed (`linear`, 2-3 s, `follower: "none"`). Each point pops (`scale-in`, `spring-bouncy`)
+when the line's head reaches it: its `at` is the line's `at` plus the line's duration times
+the share of the line's length before the point. One annotation after the line, never one
+per point. The snippet shows the line and two of its points. Here the camera then dives
+into the last point (recipe 1): `cx`, `cy` is that point (1700, 283), its radius 30, so `Z`
+is 40.
+
+```json
+{
+  "id": "chart", "type": "group", "x": 0, "y": 0, "width": 1920, "height": 1080, "rotation": 0,
+  "opacity": 1,
+  "animation": {"effect": "keyframes", "duration": 5902, "delay": 0, "trigger": "auto", "order": 0, "at": 0, "params": {"kf": "[{\"offset\":0,\"scale\":1,\"ease\":\"glide\"},{\"offset\":0.8,\"scale\":1.05,\"x\":-40,\"y\":20,\"ease\":\"leave\"},{\"offset\":1,\"scale\":40,\"x\":-29600,\"y\":10278}]"}},
+  "children": [
+    {
+      "id": "line", "type": "shape", "x": 300, "y": 260, "width": 1400, "height": 640,
+      "rotation": 0, "opacity": 1, "shapeId": "rect",
+      "path": "M0.00 68.40 L14.29 75.80 L28.57 61.20 L42.86 48.00 L57.14 36.60 L71.43 22.20 L85.71 12.00 L100.00 3.60",
+      "fill": "transparent", "stroke": "#2F8F5B", "strokeWidth": 10, "strokeCap": "round",
+      "animation": {"effect": "route-draw", "duration": 2213, "delay": 0, "trigger": "auto", "order": 7, "at": 984, "easing": "linear", "params": {"follower": "none"}}
+    },
+    {
+      "id": "pt0", "type": "shape", "x": 280, "y": 677.76, "width": 40, "height": 40,
+      "rotation": 0, "opacity": 1, "shapeId": "circle", "fill": "#2F8F5B", "strokeWidth": 0,
+      "animation": {"effect": "scale-in", "duration": 450, "delay": 0, "trigger": "auto", "order": 8, "at": 984, "easing": "spring-bouncy"}
+    },
+    {
+      "id": "pt7", "type": "shape", "x": 1670, "y": 253.03999999999996, "width": 60,
+      "height": 60, "rotation": 0, "opacity": 1, "shapeId": "circle", "fill": "#F2C14E",
+      "strokeWidth": 0,
+      "animation": {"effect": "scale-in", "duration": 450, "delay": 0, "trigger": "auto", "order": 15, "at": 3197, "easing": "spring-bouncy"}
+    }
+  ]
+}
+```
+
+**8. Product reveal.** One entrance (`light-sweep`), and keyframes that land the product from
+a 24 px blur, 130 % scale and a −12° turn with `reveal` over the first 30 %, then turn and
+rise a few degrees and px with `glide` to the scene's end. The title follows on the next beat.
+
+```json
+{
+  "id": "product", "type": "shape", "x": 1060, "y": 160, "width": 720, "height": 760,
+  "rotation": 0, "opacity": 1, "shapeId": "squircle", "fill": "#F4EDE3", "strokeWidth": 0,
+  "animation": {"effect": "light-sweep", "duration": 1400, "delay": 0, "trigger": "auto", "order": 0, "at": 150},
+  "animations": [
+    {"effect": "keyframes", "duration": 3784, "delay": 0, "trigger": "auto", "order": 1, "at": 150, "params": {"kf": "[{\"offset\":0,\"scale\":1.3,\"y\":90,\"rotate\":-12,\"blur\":24,\"ease\":\"reveal\"},{\"offset\":0.3,\"scale\":1,\"y\":0,\"rotate\":0,\"blur\":0,\"ease\":\"glide\"},{\"offset\":1,\"y\":-24,\"rotate\":3}]"}}
+  ]
+}
+```
+
+**9. End card.** The mark draws on and settles from a turn, the wordmark `track-in` (or
+`axis-morph` on a variable font), the address `text-rise` by word, one `sheen`. Hold at least
+2 s after the last arrival. Enter it through a page transition with a cause, here an iris:
+`"transition": { "effect": "circle", "duration": 600 }`.
+
+```json
+{
+  "id": "star", "type": "shape", "x": 330, "y": 345, "width": 220, "height": 220,
+  "rotation": 0, "opacity": 1, "shapeId": "rect",
+  "path": "M50 0 L58 42 L100 50 L58 58 L50 100 L42 58 L0 50 L42 42 Z", "fill": "transparent",
+  "stroke": "#101114", "strokeWidth": 7, "strokeCap": "round",
+  "animation": {"effect": "draw-on", "duration": 900, "delay": 0, "trigger": "auto", "order": 0, "at": 0, "easing": "reveal"},
+  "animations": [
+    {"effect": "keyframes", "duration": 4918, "delay": 0, "trigger": "auto", "order": 1, "at": 0, "params": {"kf": "[{\"offset\":0,\"rotate\":-45,\"scale\":0.6,\"ease\":\"reveal\"},{\"offset\":0.3,\"rotate\":0,\"scale\":1},{\"offset\":1,\"rotate\":12}]"}}
+  ]
+}
+```
+
+```json
+{
+  "id": "word", "type": "text", "x": 600, "y": 330, "width": 1300, "height": 230,
+  "rotation": 0, "opacity": 1, "text": "Northlight", "fontFamily": "Anybody", "fontSize": 200,
+  "fontWeight": 800, "italic": false, "underline": false, "strike": false, "align": "left",
+  "lineHeight": 1, "letterSpacing": 0, "color": "#101114", "autoHeight": true, "role": "title",
+  "animation": {"effect": "track-in", "duration": 1100, "delay": 0, "trigger": "auto", "order": 2, "at": 246, "easing": "reveal"},
+  "animations": [
+    {"effect": "sheen", "duration": 900, "delay": 0, "trigger": "auto", "order": 4, "at": 1475}
+  ]
+}
+```
+
+```json
+{
+  "id": "url", "type": "text", "x": 610, "y": 590, "width": 900, "height": 80, "rotation": 0,
+  "opacity": 1, "text": "northlight.studio", "fontFamily": "Instrument Sans", "fontSize": 56,
+  "fontWeight": 500, "italic": false, "underline": false, "strike": false, "align": "left",
+  "lineHeight": 1, "letterSpacing": 0, "color": "#101114", "autoHeight": true,
+  "animation": {"effect": "text-rise", "duration": 700, "delay": 0, "trigger": "auto", "order": 3, "at": 738, "split": "word", "easing": "reveal", "params": {"stagger": 60}}
+}
+```
+
+**10. Grain and living grounds.** A `shader-bg` ground: `film-grain` at 0.3-0.4 on a dark
+film, a slow `mesh-gradient` at about 0.4 on a light end card. Never at full strength behind
+body text.
+
+```json
+{
+  "id": "bg6", "type": "shape", "x": 0, "y": 0, "width": 1920, "height": 1080, "rotation": 0,
+  "opacity": 1, "shapeId": "rect", "fill": "#F4EDE3", "strokeWidth": 0, "deco": "ground",
+  "animation": {"effect": "shader-bg", "duration": 12000, "delay": 0, "trigger": "loop", "order": 5, "params": {"preset": "mesh-gradient", "colors": "#F4EDE3,#F9D9C7,#F4EDE3,#E9E2F2", "intensity": 0.4, "speed": 0.6}}
+}
+```
+
+<!-- prettier-ignore-end -->
+
+### Export rules
+
+- **The page at rest is the still.** The template gallery, the editor's canvas and every
+  static export (PNG, PDF, print) show each page at rest: every element where its own fields
+  put it, entrances finished, no keyframe applied (motion.md 1.6). Make the rest state the
+  scene's key frame: an element that comes late and covers the frame (a wipe, a growing
+  disc) rests small or off the frame, never over the scene.
+- **`render --time` draws what the export draws:** text segments mid-rise, a count-up's
+  number, strokes drawn so far, nothing before an entrance starts (motion.md 9.36, video.md
+  6). Use it for every motion check, and an MP4 export for the final one.
+- **The MP4 export captures each layer in full and at the largest scale it reaches**
+  (editors.md, Video and animated GIF export, Capture extent and scale, 2026-11-14): content
+  resting off the frame comes in when a camera or its own keyframes bring it in, and zooms
+  and dives stay sharp. The old rule that everything rests inside the frame is gone. A
+  layer's picture is capped at 16.8 million px (4096 × 4096, at most 16,384 px a side) and a
+  page's pictures at 256 MB; past the caps the largest zooms are captured softer first. A
+  zoom past 1.15 times the captured scale (a deep dive) is drawn frame by frame from the
+  player, which makes the export slower.
+- **Off-frame content belongs to a group.** The validator warns about an element whose box
+  lies wholly off the page; put wide content in a group whose box starts on the page (the
+  canvas of recipe 2).
+- **Exports that keep less.** HyperFrames writes text segments, count-ups and strokes drawn
+  along their length at their end state; Remotion keeps opacity, position, scale and turn only
+  (video.md 5 and 13). Their export notices list what is lost.
+
+### Review: frame by frame
+
+1. **Strips, not rest frames.** Draw each scene every 300-500 ms, plus a frame just before and
+   just after every cut: `node tools/render.mjs <slug> --time 0,400,800,… --pages n` (ms on
+   scene `n`'s clock; `.render/<slug>/p<n>-t<ms>.png`). Each moment takes several seconds,
+   so draw one scene at a time; `gladoffice render <file.glad> --time <ms> --scale 0.25` makes
+   lighter frames for a contact strip.
+2. **Check against TASTE.md 15:** nothing frozen for more than about 1 s; every cut has a
+   cause; no two scenes enter the same way; the type lands, then holds; exits are shorter
+   than entrances; the builds spread over the scene's first two thirds and land on beats.
+3. **Check the still:** `node tools/render.mjs <slug>` draws each page at rest, as the gallery
+   shows it.
+4. **Final check in the MP4.** Make the document, which renders the library music into it:
+   `gladoffice design create --template <slug> --out <file.glad>`. Open it in the app, export
+   it with Export › Video (MP4, 1080p, 30 fps), and look at frames of the file at the same
+   moments (`ffmpeg -ss <s> -i <file.mp4> -frames:v 1 <frame.png>`). Play it once with the
+   sound on.
 
 ## Fonts
 

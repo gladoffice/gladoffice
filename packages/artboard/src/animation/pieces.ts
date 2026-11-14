@@ -43,6 +43,11 @@ export interface SegmentPlan {
   caret?: true
   /** parts laid in courses: bands by their bottom edges, lowest first (build-up, 9.12) */
   co?: true
+  /**
+   * texts shown in turn before the element's own (word swap, 9.35), each laid out as the
+   * element's text in its place: its keyframes per segment (by `by`; the last for the rest)
+   */
+  sw?: { x: string; k: MotionKeyframe[][] }[]
 }
 
 /** a generated mask: the material pattern, its size, frames and the progress of each */
@@ -407,6 +412,41 @@ export function artboardPieces(
     const seg = s.seg
     if (seg) {
       const by = seg.by
+      // word swap (9.35): copies of the text's block, each holding one word, laid over it
+      const copies: { node: HTMLElement; k: MotionKeyframe[][] }[] = []
+      if (seg.sw) {
+        const first = textNodes(el).find((t) => /\S/.test(t.data))
+        let base: Node | null = first || null
+        while (base && base.parentNode !== el) base = base.parentNode
+        for (const w of seg.sw) {
+          let c: HTMLElement
+          if (base && base.nodeType === 1) {
+            const b = base as HTMLElement
+            c = b.cloneNode(true) as HTMLElement
+            const texts = textNodes(c)
+            const at = texts.findIndex((t) => /\S/.test(t.data))
+            texts.forEach((t, i) => (t.data = i === at ? w.x : ''))
+            c.querySelectorAll('[id],[data-el-id],[data-para-index]').forEach((n) => {
+              n.removeAttribute('id')
+              n.removeAttribute('data-el-id')
+              n.removeAttribute('data-para-index')
+            })
+            c.style.position = 'absolute'
+            c.style.left = b.offsetLeft + 'px'
+            c.style.top = b.offsetTop + 'px'
+            c.style.width = b.offsetWidth + 'px'
+            c.style.height = b.offsetHeight + 'px'
+            c.style.margin = '0'
+          } else {
+            c = document.createElement('div')
+            c.textContent = w.x
+            c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%'
+          }
+          c.style.pointerEvents = 'none'
+          c.setAttribute('aria-hidden', 'true')
+          copies.push({ node: c, k: w.k })
+        }
+      }
       let units: Element[][] =
         by === 'parts'
           ? parts(el).map((p) => [p])
@@ -449,6 +489,15 @@ export function artboardPieces(
           }
       const n = units.length
       if (!n) play(el, [{ opacity: 0 }, { opacity: 1 }], D, 0)
+      // the copies go in once the text is wrapped, each wrapped and moved on its own
+      for (const c of copies) {
+        el.appendChild(c.node)
+        undos.push(() => c.node.remove())
+        wrap(c.node, by, !!seg.c, []).forEach((u, i) => {
+          const k = c.k[i] || c.k[c.k.length - 1]
+          if (k) for (const node of u) play(node, frames(k), D, 0)
+        })
+      }
       if (seg.per)
         units.forEach((u, i) => {
           const cell = seg.per![i]

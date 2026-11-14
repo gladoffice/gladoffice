@@ -1753,6 +1753,14 @@ export default {
   'Words come into focus one after another.': 'Слова становятся резкими одно за другим.',
   'Text pop': 'Выскок текста',
   'Words pop up with a springy bounce.': 'Слова выскакивают с пружинящим отскоком.',
+  'Word swap': 'Смена слов',
+  'Shows other words in turn in its place, then its own text.':
+    'Поочерёдно показывает на своём месте другие слова, затем собственный текст.',
+  'Words before the text, separated by a vertical bar':
+    'Слова перед текстом, разделённые вертикальной чертой (|)',
+  'Swap time': 'Время смены',
+  'Whole word': 'Слово целиком',
+  'Letter by letter': 'По буквам',
   'Tracking in': 'Сведение букв',
   'Letter spacing closes up while it fades in.':
     'Интервал между буквами сужается, пока текст появляется.',
@@ -1809,11 +1817,7 @@ export default {
   'Flies out through the top.': 'Вылетает вверх.',
   'Flies out to the left.': 'Вылетает влево.',
   'Flies out to the right.': 'Вылетает вправо.',
-  'Covered by a straight edge towards one side.': 'Закрывается прямым краем в одну сторону.',
-  'To left': 'Влево',
-  'To right': 'Вправо',
-  'To top': 'Вверх',
-  'To bottom': 'Вниз',
+  'Covered by a straight edge from one side.': 'Закрывается прямым краем с одной стороны.',
   'Shrinks away while fading out.': 'Уменьшается, плавно исчезая.',
   'Shrinks and turns as it leaves.': 'Уменьшается и поворачивается, уходя.',
   Float: 'Парение',

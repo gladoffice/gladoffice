@@ -1758,6 +1758,14 @@ export default {
   'Words come into focus one after another.': 'Wyrazy nabierają ostrości jeden po drugim.',
   'Text pop': 'Wyskakiwanie tekstu',
   'Words pop up with a springy bounce.': 'Wyrazy wyskakują ze sprężystym odbiciem.',
+  'Word swap': 'Zamiana wyrazów',
+  'Shows other words in turn in its place, then its own text.':
+    'Pokazuje w swoim miejscu kolejno inne wyrazy, a na końcu własny tekst.',
+  'Words before the text, separated by a vertical bar':
+    'Wyrazy przed tekstem, oddzielone kreską pionową (|)',
+  'Swap time': 'Czas zamiany',
+  'Whole word': 'Cały wyraz',
+  'Letter by letter': 'Litera po literze',
   'Tracking in': 'Zagęszczanie liter',
   'Letter spacing closes up while it fades in.':
     'Odstępy między literami zmniejszają się podczas pojawiania się.',
@@ -1814,11 +1822,7 @@ export default {
   'Flies out through the top.': 'Wylatuje przez górę.',
   'Flies out to the left.': 'Wylatuje w lewo.',
   'Flies out to the right.': 'Wylatuje w prawo.',
-  'Covered by a straight edge towards one side.': 'Zakrywany prostą krawędzią w jedną stronę.',
-  'To left': 'W lewo',
-  'To right': 'W prawo',
-  'To top': 'W górę',
-  'To bottom': 'W dół',
+  'Covered by a straight edge from one side.': 'Zakrywany prostą krawędzią z jednej strony.',
   'Shrinks away while fading out.': 'Kurczy się, stopniowo znikając.',
   'Shrinks and turns as it leaves.': 'Kurczy się i obraca, odlatując.',
   Float: 'Unoszenie',

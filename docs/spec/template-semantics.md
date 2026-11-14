@@ -549,8 +549,8 @@ case's name in any language finds its templates` (`packages/templates/src/search
 Owner decision, 2026-10-20 (the stylepick plan, step 3): a pure engine
 (`packages/stylepick`, its own spec) rewrites element values by their role or decoration
 kind. Since the later decision of 2026-10-20 the editors change **one design item at a
-time** (editors.md, Changing design items) rather than a whole style. These are the
-fields the engine reads and writes; the renderers draw them (editors.md, Drawn and
+time** (editors/design-styles.md, Changing design items) rather than a whole style. These are the
+fields the engine reads and writes; the renderers draw them (editors/design-formatting.md, Drawn and
 compound lines).
 
 - **Document field `design`** (optional): `{ items, version, photoColour? }`, the option
@@ -570,7 +570,7 @@ compound lines).
   was made from (`docFromTemplate`), or whose design it last took whole (Use the
   template's sample content, Apply to every page keeping content, the AI's
   `apply_template`); a template applied to one page or added as pages leaves it. The
-  Design panel's "Back to the template's design" re-applies it (editors.md, Changing
+  Design panel's "Back to the template's design" re-applies it (editors/design-styles.md, Changing
   design items). A `.glad` file
   keeps it and drops one that is not a non-empty string; PPTX export leaves it out.
 - **Decoration kinds:** an element without a `role` may say what decoration it is with
@@ -587,7 +587,7 @@ compound lines).
   texture is painted into a picture (paper grain or pencil strokes inside an
   illustration, a frame around an empty middle, a texture or ornament drawn as a
   picture) is listed in `packages/templates/partly-restylable.json` (template id →
-  reason, in id order). Changing its design items (colour, fonts, lines…; editors.md,
+  reason, in id order). Changing its design items (colour, fonts, lines…; editors/design-styles.md,
   Changing design items) changes its elements, never what is in the picture, so that
   part keeps its look. Whole-style restyling is gone: the mark says only that. Two
   sources fill it: the "not fully restylable" list of a Dot delivery report (its Chinese
@@ -610,8 +610,8 @@ templates, each with a reason`, `a template with a decoration picture must be ma
   `beads`, `chain`, `zipper`) with `strokeParams` (`wobble`, `pressure`, `grain`,
   `taper`, `segment`, each 0–1); dash patterns stay in `strokeStyle` (the realistic
   kinds ignore them and the compound type; the validator warns). How each kind looks, what each parameter does and how the exports draw
-  them: editors.md, Drawn and compound lines. Lines take `strokeCompound` as shapes do
-  (editors.md, Shape outline), and PowerPoint's `cmpd` on a line's `a:ln` exports and
+  them: editors/design-formatting.md, Drawn and compound lines. Lines take `strokeCompound` as shapes do
+  (editors/design-formatting.md, Shape outline), and PowerPoint's `cmpd` on a line's `a:ln` exports and
   imports as it.
 - **Custom properties:** `custom` lists the top-level properties of an element the user
   set by hand (`fill`, `stroke`, `strokeWidth`, `fontFamily`, `color`, `animation`,
@@ -689,7 +689,7 @@ transitions from PowerPoint count as set by hand`
 
 ### Light and dark (owner decisions, 2026-10-28 and 2026-11-01)
 
-Website and mobile-app templates export a light and a dark scheme (editors.md, Light and dark
+Website and mobile-app templates export a light and a dark scheme (editors/design-styles.md, Light and dark
 colours). The engine reads a template's roles from the colours its elements use by role and
 decoration (stylepick.md 5.10), so a text's `role` and a panel's `deco` decide which colour
 of the other set it takes. Since 2026-11-01 every website and app template stores both

@@ -173,7 +173,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   this way has the placeholder `{brand}` instead of the name in every language, so a
   translation never touches it; plain uses (a page title, an accessible name) fill it with
   `GladOffice` (`brandText`). Inside "Open GladOffice"'s pill the word keeps the pill's text
-  colour, for contrast. The font is two tiny subsets of the hosted Outfit (`packages/ui/src/fonts/wordmark-*.woff2`:
+  colour, for contrast, and on the static pages (About) the word inside the page text keeps the text's own colour, only its letterforms are the logo's (owner, 2026-11-14; `apps/web/site/site.css`). The font is two tiny subsets of the hosted Outfit (`packages/ui/src/fonts/wordmark-*.woff2`:
   the glyphs of Glad at 700 and of Office at 400, under 1 KB each, `font-display: block`, so the word never
   swaps): the static pages inline them as data URLs in their inline style sheet, the style
   and Knowledge sites serve them as hashed files under their own asset folder with a
@@ -657,7 +657,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   Video ([video.md](video.md), 2; Beta), PDF, Image ([image-editor.md](image-editor.md);
   kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
-  Music ([music.md](music.md)), Audio ([audio.md](audio.md)),
+  Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; Image and SVG Vector before
   Code & Text, owner decision, 2026-11-14). Video, SVG and 3D are there
@@ -677,7 +677,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   class), because `video` is the Video viewer's kind; a design tab holding a video
   (`docKind` `video`) takes that tile (`tileKind`). The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
-  - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
+  - **PDF card drop** (owner decision, 2026-11-02; editors/pdf.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
     `initialize` message and its `EditorContext.sources` carry them as `OfficeFile`s. They
     are read without being stored, so they never become recent files, and they do not
@@ -1760,7 +1760,7 @@ of New links); the static site pages (About, Privacy, …) do not read them.
 - **`?format=<format>&style=<id>`: Start blank in a style** (owner decision, 2026-11-02; the
   style site's Start blank in this style, styles-site.md, Style page). A new, unsaved blank
   document of that format, opened over Home once the session is back, as a New link's is, and
-  dressed in the style as its editor opens it (editors.md, Start blank in a style). The
+  dressed in the style as its editor opens it (editors/design-styles.md, Start blank in a style). The
   formats (`BLANK_FORMATS`, `apps/web/src/blank-formats.ts`), each the size most of the
   catalogue's templates of that kind have: `presentation` (Slides, 1920 × 1080),
   `website` (a website, 1440 × 1024, as Home's card), `poster` (1296 × 1728), `social-post`
@@ -2001,7 +2001,7 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live
     file handle to watch the user's edits (Chromium only).
-- **Office files to PDF** (`EditorContext.convertToPdf`; editors.md, PDF ribbon and
+- **Office files to PDF** (`EditorContext.convertToPdf`; editors/pdf.md, PDF ribbon and
   adding pages). An island editor asks for a Word, Excel or PowerPoint file (any format
   Docs, Sheets or Slides opens) as a PDF. The island runtime loads `office-pdf.ts` on
   first use; it adds an `editor.html` frame inside the asking frame, laid out at a real
@@ -2112,7 +2112,7 @@ tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
 host whose linked tabs have unsaved changes, and shows the host's notice after a save.
 What `save` writes back is part of the host document and is saved with it: the picture,
-or the music's clip with its edited score (editors.md, Background music). Links
+or the music's clip with its edited score (editors/design-objects.md, Background music). Links
 live in memory only: after a reload the restored tab is an ordinary one. Everything stays
 in the page: no storage, no messages between windows.
 
@@ -2676,7 +2676,7 @@ it starts with Open and Open with.
    A document of a format with one editor, and a new document, shows no Open with.
 
 The editors per format, the first being the default, are one list,
-`editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
+`editorChoices` in `apps/web/src/file-kind.ts` (editors/code-text.md, Code & Text › Editor choice):
 
 | Format                          | Editors                                                       |
 | ------------------------------- | ------------------------------------------------------------- |

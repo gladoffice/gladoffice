@@ -1759,6 +1759,14 @@ export default {
   'Words come into focus one after another.': 'Le parole vanno a fuoco una dopo l’altra.',
   'Text pop': 'Testo che salta',
   'Words pop up with a springy bounce.': 'Le parole saltano fuori con un rimbalzo elastico.',
+  'Word swap': 'Cambio di parole',
+  'Shows other words in turn in its place, then its own text.':
+    'Mostra a turno altre parole al suo posto, poi il proprio testo.',
+  'Words before the text, separated by a vertical bar':
+    'Parole prima del testo, separate da una barra verticale (|)',
+  'Swap time': 'Tempo di cambio',
+  'Whole word': 'Parola intera',
+  'Letter by letter': 'Lettera per lettera',
   'Tracking in': 'Spaziatura decrescente',
   'Letter spacing closes up while it fades in.':
     'La spaziatura tra le lettere si restringe mentre appare in dissolvenza.',
@@ -1815,11 +1823,7 @@ export default {
   'Flies out through the top.': 'Esce volando dall’alto.',
   'Flies out to the left.': 'Esce volando verso sinistra.',
   'Flies out to the right.': 'Esce volando verso destra.',
-  'Covered by a straight edge towards one side.': 'Coperto da un bordo dritto verso un lato.',
-  'To left': 'Verso sinistra',
-  'To right': 'Verso destra',
-  'To top': 'Verso l’alto',
-  'To bottom': 'Verso il basso',
+  'Covered by a straight edge from one side.': 'Coperto da un bordo dritto che parte da un lato.',
   'Shrinks away while fading out.': 'Si rimpicciolisce mentre scompare in dissolvenza.',
   'Shrinks and turns as it leaves.': 'Si rimpicciolisce e ruota mentre esce.',
   Float: 'Galleggiamento',

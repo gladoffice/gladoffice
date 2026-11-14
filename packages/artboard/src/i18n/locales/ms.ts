@@ -1756,6 +1756,14 @@ export default {
   'Words come into focus one after another.': 'Perkataan menjadi fokus satu demi satu.',
   'Text pop': 'Teks muncul',
   'Words pop up with a springy bounce.': 'Perkataan muncul dengan lantunan yang melenting.',
+  'Word swap': 'Pertukaran perkataan',
+  'Shows other words in turn in its place, then its own text.':
+    'Memaparkan perkataan lain secara bergilir di tempatnya, kemudian teksnya sendiri.',
+  'Words before the text, separated by a vertical bar':
+    'Perkataan sebelum teks, dipisahkan oleh garis menegak (|)',
+  'Swap time': 'Masa pertukaran',
+  'Whole word': 'Seluruh perkataan',
+  'Letter by letter': 'Huruf demi huruf',
   'Tracking in': 'Jarak merapat',
   'Letter spacing closes up while it fades in.':
     'Jarak huruf merapat sambil muncul beransur-ansur.',
@@ -1812,11 +1820,7 @@ export default {
   'Flies out through the top.': 'Terbang keluar melalui atas.',
   'Flies out to the left.': 'Terbang keluar ke kiri.',
   'Flies out to the right.': 'Terbang keluar ke kanan.',
-  'Covered by a straight edge towards one side.': 'Dilitupi oleh tepi lurus ke arah satu sisi.',
-  'To left': 'Ke kiri',
-  'To right': 'Ke kanan',
-  'To top': 'Ke atas',
-  'To bottom': 'Ke bawah',
+  'Covered by a straight edge from one side.': 'Ditutup oleh tepi lurus dari satu sisi.',
   'Shrinks away while fading out.': 'Mengecil sambil hilang beransur-ansur.',
   'Shrinks and turns as it leaves.': 'Mengecil dan berputar semasa keluar.',
   Float: 'Terapung',

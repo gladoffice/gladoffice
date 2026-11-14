@@ -11,6 +11,7 @@ import {
   setTransition,
   transitionToAll,
 } from '../animation/effects'
+import { AT_MAX, validParams } from '../animation/params'
 import { listedSteps, moveStep } from '../animation/timeline'
 import { SFX_IDS, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { replaceAll } from '../find/find'
@@ -68,10 +69,15 @@ const TRANSITIONS = [
   'morph',
 ] as const satisfies readonly ('none' | TransitionEffect)[]
 
+/** the text effects with their own parameters (docs/spec/motion.md, 9.35) */
+const TEXT_EFFECTS = ['text-rise', 'text-blur', 'text-pop', 'word-swap'] as const
 const effect = z
-  .enum(ANIMATION_EFFECTS as [AnimationEffect, ...AnimationEffect[]])
+  .enum([...ANIMATION_EFFECTS, ...TEXT_EFFECTS, 'keyframes'] as AnimationEffect[] as [
+    AnimationEffect,
+    ...AnimationEffect[],
+  ])
   .describe(
-    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts up from 0); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out, zoom-out, shrink-turn; path (with path); media only: play, pause, stop',
+    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts up from 0); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out (its params.to, as read shows it, is the side the edge starts from), zoom-out, shrink-turn; path (with path); media only: play, pause, stop',
   )
 const motionPath = z
   .string()
@@ -93,8 +99,28 @@ const timing = {
   path: motionPath.optional(),
   byParagraph: z.boolean().optional().describe('a text box builds paragraph by paragraph'),
   sound: sound.optional(),
+  params: z
+    .record(z.string(), z.union([z.number(), z.string(), z.boolean()]))
+    .optional()
+    .describe("the effect's own, replacing its others ({}: none; guide animation)"),
+  at: z
+    .number()
+    .min(0)
+    .max(AT_MAX)
+    .nullable()
+    .optional()
+    .describe("an automatic step's absolute start on the scene's clock, ms (null: none)"),
 }
 const themeColor = z.string().regex(/^#[0-9a-f]{6}$/i)
+
+/** the `guide animation` lines after its ops: what `params` and `at` take */
+export const ANIMATION_NOTES = [
+  "params (addAnimation, setAnimation): an effect's own settings, as design read shows them; given, they replace the effect's others. At most 16 names, each a number, true or false, or text of up to 200 characters.",
+  "text-rise, text-blur, text-pop: params.stagger (ms between segments, 0-500), params.distance (how far each segment travels, % of its height, 0-300), params.blur (px each segment starts blurred, 0-40); absent: the effect's own look.",
+  'word-swap (text boxes): one text shows other words in turn in its place, then its own text. params.words: those words, separated by | (at most 12 words, 200 characters); a text "Stories" with words "Ideas|Brands" shows Ideas, Brands, Stories. params.swap: ms each change takes (100-1000, default 300); params.split: none or grapheme (each letter params.stagger ms after the one before). Default duration 2400 ms.',
+  'keyframes (Custom motion): params.kf is JSON text of a list of 1-64 keyframes {offset 0-1, x, y (px), scale, rotate (degrees), opacity 0-1, blur (px, 0-200), skewX, skewY (degrees, -89-89), inset [top, right, bottom, left] (% clip), ease}, up to 49152 characters.',
+  "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos); later steps without one count their delays from it. null removes it.",
+]
 
 export const SLIDE_OP_SCHEMAS = {
   setTransition: z
@@ -254,6 +280,8 @@ type SlideOp = {
 type Timing = Partial<Pick<ElementAnimation, 'trigger' | 'duration' | 'delay' | 'path'>> & {
   byParagraph?: boolean
   sound?: SfxId | null
+  params?: Record<string, number | string | boolean>
+  at?: number | null
 }
 
 /** an effect with its timing changed, checked against its element */
@@ -270,8 +298,23 @@ function timed(a: ElementAnimation, t: Timing, type: string, text: boolean): Ele
     if (t.byParagraph) next.byParagraph = true
     else delete next.byParagraph
   }
+  if (t.params !== undefined) {
+    // the .glad parser's own rules (animation/params.ts)
+    if (!validParams(t.params))
+      throw new OpError(
+        "params: at most 16 names of up to 40 characters, each a number, true or false, or text of up to 200 characters (a keyframes effect's kf up to 49152)",
+      )
+    if (Object.keys(t.params).length) next.params = { ...t.params }
+    else delete next.params
+  }
+  if (t.at === null) delete next.at
+  else if (t.at !== undefined) next.at = t.at
+  if (next.at !== undefined && next.trigger !== 'auto')
+    throw new OpError('at is for automatic steps (trigger auto)')
   if (next.effect !== 'path') delete next.path
   else if (!next.path) throw new OpError('effect path needs path (SVG path data)')
+  if ((TEXT_EFFECTS as readonly string[]).includes(next.effect) && !text)
+    throw new OpError(`${next.effect} is for text boxes`)
   if (MEDIA_EFFECTS.includes(next.effect) && type !== 'media')
     throw new OpError(`${next.effect} is for video and audio`)
   return next

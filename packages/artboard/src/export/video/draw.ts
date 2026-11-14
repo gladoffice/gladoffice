@@ -295,14 +295,23 @@ function drawOp(
   for (const p of op.pieces ?? []) paintPiece(ctx, p, page, at)
 }
 
-/** a page's layers as its draw ops say */
+/**
+ * a page's layers as its draw ops say, inside the page (a layer's picture may reach past
+ * it: capture.ts), as the player clips the page
+ */
 function drawPage(
   ctx: Ctx2D,
   draw: Pick<PageDraw, 'ops' | 'shake'>,
   page: DrawnPage,
   scratch: Scratch,
 ): void {
+  ctx.save()
+  ctx.setTransform(...placed(page.placement, draw.shake))
+  ctx.beginPath()
+  ctx.rect(0, 0, page.meta.width, page.meta.height)
+  ctx.clip()
   for (const op of draw.ops) drawOp(ctx, op, page, scratch, draw.shake)
+  ctx.restore()
 }
 
 /**

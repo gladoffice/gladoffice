@@ -15,6 +15,8 @@ import {
   marksAsRuns,
   pageContext,
   effectsOf,
+  toChain,
+  setEffects,
   TRANSITIONS,
   paragraphBuild,
   sectionRanges,
@@ -659,11 +661,11 @@ function flatten(group: Extract<CanvasElement, { type: 'group' }>): CanvasElemen
       y: py - child.height / 2,
       rotation: child.rotation + group.rotation,
       opacity: child.opacity * group.opacity,
-      // the group's link and animations apply to each of its children
+      // the group's link applies to each of its children, and its effects after their own
+      // (an exit leaves every child, one with an entrance of its own too)
       ...(child.link || !group.link ? {} : { link: group.link }),
-      ...(child.animation || !group.animation ? {} : { animation: group.animation }),
-      ...(child.animation || !group.animations ? {} : { animations: group.animations }),
     } as CanvasElement
+    setEffects(placed, [...effectsOf(child), ...effectsOf(group)])
     return placed.type === 'group' ? flatten(placed) : [placed]
   })
 }
@@ -845,14 +847,20 @@ function timing(
   /** the later paragraphs of By Paragraph builds, written after their group */
   const pending: SlideAnimation[] = []
   let group: string | null = null
+  /** the effect written last: a group's one step comes again for each of its children */
+  let last: ElementAnimation | null = null
   for (const { spid, animation, media, paragraphs, chart, box } of sorted) {
     const key = animation.trigger === 'click' ? `click ${animation.order}` : 'auto'
     const first = key !== group
     if (first) out.push(...pending.splice(0))
     group = key
+    // a group's step on its next child plays with the one before, not its delay later
+    const again = animation === last
+    last = animation
     const preset = animationPreset(animation.effect)!
-    // effects PowerPoint plays as another one
-    if (preset.lossy) note(animation.effect)
+    // effects PowerPoint plays as another one; a group's wipe clips each child on its own
+    if (preset.lossy || (again && (preset.effect === 'wipe' || preset.effect === 'wipeOut')))
+      note(animation.effect)
     // a wipe or a fly from the side the element names (docs/spec/motion.md, 2.1, 9.7 and 9.9),
     // a wipe out towards it; so are a dragged window's fly and an annotation's wipe (9.8)
     const sided =
@@ -891,7 +899,7 @@ function timing(
         : {}),
       trigger: !first ? 'withPrev' : key === 'auto' ? 'afterPrev' : 'onClick',
       durationMs: animation.duration,
-      delayMs: animation.delay,
+      delayMs: again ? 0 : animation.delay,
       ...(media && MEDIA_COMMANDS.has(animation.effect) ? { mediaKind: media } : {}),
     }
     if (animation.effect === 'chart-grow' && chart && chart.categories > 0) {
@@ -1593,6 +1601,23 @@ export function writeTransition(
   writeTransitionSound(opened, live, sound)
 }
 
+/**
+ * A page whose automatic steps start at absolute times (`at`, docs/spec/video.md, 1) as a
+ * copy whose steps are a chain, which PowerPoint plays; any other page as it is
+ */
+function chained(page: Page): Page {
+  const timed = (els: readonly CanvasElement[]): boolean =>
+    els.some(
+      (el) =>
+        effectsOf(el).some((a) => a.at !== undefined) ||
+        (el.type === 'group' && timed(el.children)),
+    )
+  if (!timed(page.elements)) return page
+  const copy = JSON.parse(JSON.stringify(page)) as Page
+  toChain(copy, { times: false })
+  return copy
+}
+
 export async function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
@@ -1621,7 +1646,8 @@ export async function exportPptx(
     for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
   }
 
-  for (const [index, page] of (deck ?? doc).pages.entries()) {
+  for (const [index, raw] of (deck ?? doc).pages.entries()) {
+    const page = chained(raw)
     background(opened, opened.deck.slides[index]!, page.background)
     if (page.backgroundImage)
       await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)

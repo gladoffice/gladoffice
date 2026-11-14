@@ -116,4 +116,8 @@ describe('brand wordmark', () => {
       expect(data.length, file).toBeLessThan(1024)
     }
   })
+  it('the wordmark in the static pages\' text keeps the text colour', () => {
+    const css = read('apps/web/site/site.css')
+    expect(css).toMatch(/main \.gladoffice-wordmark\s*\{\s*color:\s*inherit;/)
+  })
 })

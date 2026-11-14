@@ -2,7 +2,7 @@
 // The Animate panel's catalogue (docs/spec/editors.md, Animate panel).
 import { describe, expect, it } from 'vitest'
 import { en } from '../i18n/en'
-import { createDocument } from '../utils/factory'
+import { createDocument, createImage, createPage } from '../utils/factory'
 import {
   CAMERA_ROWS,
   CATEGORY_TRIGGERS,
@@ -25,6 +25,7 @@ import {
 import { CATEGORY_MODES } from './choreograph'
 import { EFFECTS } from './effects/index'
 import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
+import { samplePage } from './sample'
 
 const ids = (rows: readonly CatalogueRow[]) => rows.map((r) => r.id)
 const ALL_ROWS = [...EFFECT_ROWS, ...CAMERA_ROWS, ...TRANSITION_ROWS]
@@ -70,6 +71,8 @@ describe('catalogue', () => {
     for (const r of [...EFFECT_ROWS, ...CAMERA_ROWS, ...TRANSITION_ROWS]) {
       const defaults = (r.group === 'transition' ? TRANSITIONS[r.id] : EFFECTS[r.id])?.params ?? {}
       for (const p of r.params ?? []) {
+        // the text effects' stagger defaults by their split (docs/spec/motion.md, 9.35)
+        if (p.key === 'stagger' && ['text-rise', 'text-blur', 'text-pop'].includes(r.id)) continue
         const v = defaults[p.key]
         const ok =
           p.control === 'range'
@@ -92,6 +95,51 @@ describe('catalogue', () => {
       expect(categoriesOf(r).length, r.id).toBeGreaterThan(0)
       expect(triggersOf(r).length, r.id).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('directions', () => {
+  // motion.md 2.1, editors.md Animate panel (owner decision, 2026-11-14)
+  it("a wipe's direction labels name the side the edge starts from", () => {
+    const optionsOf = (id: string, key: string) => {
+      const p = EFFECT_ROWS.find((r) => r.id === id)!.params!.find((q) => q.key === key)!
+      return p.control === 'choice' ? p.options : []
+    }
+    for (const [id, key] of [
+      ['wipe', 'from'],
+      ['wipe-out', 'to'],
+    ] as const)
+      expect(optionsOf(id, key).map((o) => [o.value, o.label])).toEqual([
+        ['left', 'From left'],
+        ['right', 'From right'],
+        ['top', 'From top'],
+        ['bottom', 'From bottom'],
+      ])
+    // halfway, the left half is what the edge has crossed: shown by a wipe in, hidden by a wipe out
+    const halfway = (effect: 'wipe' | 'wipe-out', params: Record<string, string>) => {
+      const el = {
+        ...createImage({ x: 0, y: 0, width: 800, height: 500 }),
+        animation: {
+          effect,
+          duration: 1000,
+          delay: 0,
+          trigger: 'auto' as const,
+          order: 0,
+          params,
+          easing: 'linear' as const,
+        },
+      }
+      return samplePage({ ...createPage(), elements: [el] }, 500, {
+        width: 1920,
+        height: 1080,
+      }).get(el.id)!.inset!
+    }
+    const wipeIn = halfway('wipe', { from: 'left' })
+    expect(wipeIn[3]).toBe(0)
+    expect(wipeIn[1]).toBeCloseTo(50, 0)
+    const wipeOut = halfway('wipe-out', { to: 'left' })
+    expect(wipeOut[1]).toBe(0)
+    expect(wipeOut[3]).toBeCloseTo(50, 0)
   })
 })
 

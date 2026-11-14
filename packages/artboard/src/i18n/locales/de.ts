@@ -1760,6 +1760,14 @@ export default {
   'Words come into focus one after another.': 'Wörter werden nacheinander scharf.',
   'Text pop': 'Text-Pop',
   'Words pop up with a springy bounce.': 'Wörter springen mit federndem Nachwippen auf.',
+  'Word swap': 'Wortwechsel',
+  'Shows other words in turn in its place, then its own text.':
+    'Zeigt an seiner Stelle nacheinander andere Wörter und dann den eigenen Text.',
+  'Words before the text, separated by a vertical bar':
+    'Wörter vor dem Text, getrennt durch einen senkrechten Strich (|)',
+  'Swap time': 'Wechselzeit',
+  'Whole word': 'Ganzes Wort',
+  'Letter by letter': 'Buchstabe für Buchstabe',
   'Tracking in': 'Zusammenrücken',
   'Letter spacing closes up while it fades in.':
     'Der Buchstabenabstand schließt sich, während es einblendet.',
@@ -1817,12 +1825,8 @@ export default {
   'Flies out through the top.': 'Fliegt nach oben hinaus.',
   'Flies out to the left.': 'Fliegt nach links hinaus.',
   'Flies out to the right.': 'Fliegt nach rechts hinaus.',
-  'Covered by a straight edge towards one side.':
-    'Wird von einer geraden Kante zu einer Seite hin bedeckt.',
-  'To left': 'Nach links',
-  'To right': 'Nach rechts',
-  'To top': 'Nach oben',
-  'To bottom': 'Nach unten',
+  'Covered by a straight edge from one side.':
+    'Wird von einer geraden Kante von einer Seite her zugedeckt.',
   'Shrinks away while fading out.': 'Schrumpft und blendet dabei aus.',
   'Shrinks and turns as it leaves.': 'Schrumpft und dreht sich beim Verlassen.',
   Float: 'Schweben',

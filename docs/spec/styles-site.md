@@ -360,7 +360,7 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
     link that opens GladOffice in a new tab (`target="_blank" rel="noopener noreferrer"`)
     with a new, unsaved blank document of that format dressed in the style: its palette,
     fonts, texture and ornaments, no AI (shell.md, Deep links:
-    `/new?format=<format>&style=<id>&lang=<page lang>`, same origin; editors.md, Start blank
+    `/new?format=<format>&style=<id>&lang=<page lang>`, same origin; editors/design-styles.md, Start blank
     in a style). Twelve formats, the same in the same order on every style page (owner
     decision, 2026-11-02; `FORMATS`, `apps/styles-site/src/lib/formats.ts`, ids of the app's
     `BLANK_FORMATS` and the categories of Home's strip): presentation, website, mobile app,
@@ -615,7 +615,7 @@ language`, `the count follows the text as it is edited`.
 ### Browsing the styles
 
 Owner decision, 2026-10-31: Home is a search and filter over every style, like the app's
-style picker (editors.md, Style picker), with the same filters and the same names for them.
+style picker (editors/design-styles.md, Style picker), with the same filters and the same names for them.
 
 - **Filters.** Family (the tabs), sub-category (under its family, Layout), era, region, use, complexity ("up to n") and
   mood (the eight temperament axes, −2…2 each, "at least n towards a pole"), matched as the

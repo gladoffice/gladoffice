@@ -51,6 +51,7 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
+import { AT_MAX, validParams } from '../animation/params'
 import { refreshEmbed } from '../embed/embed'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
@@ -405,6 +406,7 @@ const EFFECTS = new Set([
   'text-rise',
   'text-blur',
   'text-pop',
+  'word-swap',
   'track-in',
   'odometer',
   'flip-board',
@@ -563,9 +565,17 @@ function dropBadSound(v: unknown) {
     delete a.sound
 }
 
+/** a malformed `at`, or one on a step that is not automatic, is dropped, the step kept */
+function dropBadAt(v: unknown) {
+  const a = v as Record<string, unknown> | null
+  if (typeof a !== 'object' || a === null || a.at === undefined) return
+  if (a.trigger !== 'auto' || !isFiniteNumber(a.at) || a.at < 0 || a.at > AT_MAX) delete a.at
+}
+
 /** an animation effect with its timing (`animation`, or one of `animations`) */
 function validAnimation(v: unknown): boolean {
   dropBadSound(v)
+  dropBadAt(v)
   const a = v as Record<string, unknown> | null
   return (
     typeof a === 'object' &&
@@ -584,20 +594,6 @@ function validAnimation(v: unknown): boolean {
     (a.easing === undefined || (typeof a.easing === 'string' && isEasingId(a.easing))) &&
     (a.sync === undefined || (typeof a.sync === 'string' && a.sync.length <= 200)) &&
     (a.split === undefined || SPLITS.has(a.split as string))
-  )
-}
-
-/** an effect's parameters: a few names with plain values (docs/spec/motion.md, 1.9) */
-function validParams(v: unknown): boolean {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
-  const entries = Object.entries(v)
-  return (
-    entries.length <= 16 &&
-    entries.every(
-      ([k, x]) =>
-        k.length <= 40 &&
-        (isFiniteNumber(x) || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 200)),
-    )
   )
 }
 

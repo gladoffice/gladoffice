@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Retiming a video scene's steps (docs/spec/video.md, 3, Retiming is pure): the absolute
 // start of each automatic step on the scene's clock, writing a new start or duration for
-// one step so every other step keeps its start, and snapping a dragged time.
+// one step so every other step keeps its start, steps to and from absolute starts (`at`,
+// video.md 1), and snapping a dragged time.
 import { effectsOf } from '../animation/effects'
+import { startAt } from '../animation/timeline'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
 
 /** one of an element's effects: the element's id and the effect's index in `effectsOf` */
@@ -15,9 +17,12 @@ export interface StepRef {
 interface AutoStep extends StepRef {
   el: CanvasElement
   a: ElementAnimation
-  /** ms on the scene's clock: the chain of delays (motion.md, 1.9) plus the element's start */
+  /**
+   * ms on the scene's clock: its `at`, else the chain of delays (motion.md, 1.9, restarted
+   * at the last `at` before it) plus the element's start
+   */
   start: number
-  /** ms on the page's chain of delays alone */
+  /** ms on the page's chain of delays alone (a step with `at`: its `at`) */
   chain: number
   /** the element's start (its own time's, else its group's): its steps count from it */
   shift: number
@@ -43,7 +48,8 @@ export function timedElements(page: Page): { el: CanvasElement; shift: number }[
 
 /**
  * The scene's automatic steps in play order (ascending `order`, ties in document order, as
- * `buildTimeline` sorts them), each with its absolute start.
+ * `buildTimeline` sorts them), each with its absolute start (a synced step: where the
+ * chain puts it, not where its sync does).
  */
 export function autoSteps(page: Page): AutoStep[] {
   const found: Omit<AutoStep, 'start' | 'chain'>[] = []
@@ -56,9 +62,49 @@ export function autoSteps(page: Page): AutoStep[] {
     .sort((x, y) => x.s.a.order - y.s.a.order || x.k - y.k)
   let chain = 0
   return sorted.map(({ s }) => {
+    const at = startAt(s.a)
+    if (at !== undefined) return { ...s, chain: (chain = at), start: at }
     chain += Math.max(0, s.a.delay)
     return { ...s, chain, start: chain + s.shift }
   })
+}
+
+/**
+ * Every automatic step of `page` (a draft, changed in place) given its start as `at`
+ * (docs/spec/video.md, 1, Absolute starts): a click step becomes automatic, as a video
+ * plays it; a synced step keeps following its element. Every step keeps its start.
+ */
+export function toAbsolute(page: Page): void {
+  for (const s of autoSteps(page)) {
+    if (s.a.sync !== undefined && startAt(s.a) === undefined) continue
+    s.a.trigger = 'auto'
+    s.a.at = s.start
+  }
+}
+
+/**
+ * Every automatic step of `page` (a draft, changed in place) without `at`, its `order` and
+ * `delay` rewritten so it keeps its start (docs/spec/video.md, 1): on the chain plus its
+ * element's start, or (`times: false`, PowerPoint, which plays no element times) on the
+ * chain alone. Synced steps go last in the order with their own delay (their offset from
+ * the element they follow).
+ */
+export function toChain(page: Page, { times = true }: { times?: boolean } = {}): void {
+  const steps = autoSteps(page).map((s, k) => ({
+    s,
+    k,
+    chain: Math.max(0, times ? s.start - s.shift : (startAt(s.a) ?? s.start - s.shift)),
+    synced: s.a.sync !== undefined && startAt(s.a) === undefined,
+  }))
+  const chained = steps.filter((x) => !x.synced).sort((x, y) => x.chain - y.chain || x.k - y.k)
+  let prev = 0
+  chained.forEach(({ s, chain }, order) => {
+    s.a.order = order
+    s.a.delay = chain - prev
+    prev = chain
+  })
+  steps.filter((x) => x.synced).forEach(({ s }, k) => (s.a.order = chained.length + k))
+  for (const { s } of steps) delete s.a.at
 }
 
 /** where the scene's automatic sequence ends (its loops start then), ms on the scene's clock */
@@ -69,11 +115,12 @@ export function autoEnd(steps: readonly Pick<AutoStep, 'start' | 'a'>[]): number
 }
 
 /**
- * A new start (ms on the scene's clock) or duration for the step `ref`, written into `page`
- * (a draft: it is changed in place): the scene's automatic steps take new `order`s and
- * `delay`s so every other step keeps its absolute start; a step moved past another swaps
- * places with it in the order. A synced step (`sync`) that is moved stops following its
- * element. Returns false when `ref` is not an automatic step of the page.
+ * A new start (ms on the scene's clock, never before its element's start) or duration for
+ * the step `ref`, written into `page` (a draft: it is changed in place): the scene's
+ * automatic steps take their starts as `at` (`toAbsolute`), the moved one its new start, so
+ * no other step moves; their `order` follows their starts (a step moved past another
+ * swaps places with it). A synced step that is moved stops following its element.
+ * Returns false when `ref` is not an automatic step of the page.
  */
 export function retime(
   page: Page,
@@ -85,18 +132,15 @@ export function retime(
   if (!moved) return false
   if (change.duration !== undefined) moved.a.duration = Math.max(0, Math.round(change.duration))
   if (change.start === undefined) return true
-  moved.chain = Math.max(0, Math.round(change.start) - moved.shift)
+  toAbsolute(page)
   delete moved.a.sync
-  // the steps by their chain starts; a tie keeps the step that was there first in front
-  const placed = steps
-    .map((s, k) => ({ s, k: s === moved ? k + 0.5 : k }))
-    .sort((x, y) => x.s.chain - y.s.chain || x.k - y.k)
-  let prev = 0
-  placed.forEach(({ s }, order) => {
-    s.a.order = order
-    s.a.delay = s.chain - prev
-    prev = s.chain
-  })
+  moved.a.trigger = 'auto'
+  moved.a.at = Math.max(moved.shift, Math.round(change.start))
+  // the order by start; a tie keeps the step that was there first in front
+  steps
+    .map((s, k) => ({ s, k: s === moved ? k + 0.5 : k, at: s.a.at ?? s.start }))
+    .sort((x, y) => x.at - y.at || x.k - y.k)
+    .forEach(({ s }, order) => (s.a.order = order))
   return true
 }
 

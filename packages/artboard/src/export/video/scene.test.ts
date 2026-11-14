@@ -266,3 +266,117 @@ describe('frameScene', () => {
     expect(op?.text).toBeUndefined()
   })
 })
+
+describe('a wipe on a group (docs/spec/motion.md, 2.1)', () => {
+  /** a lower third: an edge, a plate and a name wiping in, the group wiping out after them */
+  function lowerThird(group: Partial<ElementAnimation>) {
+    const edge = createShape({
+      id: 'edge',
+      x: 0,
+      y: 0,
+      width: 12,
+      height: 200,
+      animation: fx({ effect: 'wipe', duration: 250, params: { from: 'bottom' } }),
+    })
+    const plate = createShape({
+      id: 'plate',
+      x: 12,
+      y: 0,
+      width: 1100,
+      height: 200,
+      animation: fx({ effect: 'wipe', duration: 450, delay: 80, order: 1 }),
+    })
+    const name = createText({
+      id: 'name',
+      x: 52,
+      y: 26,
+      width: 1020,
+      height: 84,
+      text: 'Living room',
+      animation: fx({ effect: 'wipe', duration: 450, delay: 150, order: 2 }),
+    })
+    const third = {
+      id: 'third',
+      type: 'group',
+      x: 96,
+      y: 784,
+      width: 1112,
+      height: 200,
+      rotation: 0,
+      opacity: 1,
+      children: [edge, plate, name],
+      animation: fx({ order: 5, ...group }),
+    } as never
+    const pages: Page[] = [{ ...createPage(), elements: [third] }]
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+      pages,
+    }
+    const plan = planVideo(doc, { pages: [0], perPage: 6000 })
+    const p = plan.pages[0]!
+    const meta = splitLayers(pages[0]!, 1920, 1080, p.timeline, p.clicks, true).meta
+    const input = { meta, texts: pageTexts(pages[0]!) }
+    const children = meta.layers.flatMap((l, i) => (l.chain[0] === 'third' ? [i] : []))
+    expect(children).toHaveLength(3)
+    const ops = (t: number) =>
+      frameScene(plan, t, () => input)[0]!.ops.filter((o) => children.includes(o.layer))
+    return { ops }
+  }
+  const sides = ['left', 'right', 'top', 'bottom'] as const
+
+  it.each(sides)('after a wipe out to the %s nothing of the group is drawn', (to) => {
+    // the children are in by 680 ms (each delay from the step before); the group leaves
+    // from 2230 to 2730 ms
+    const { ops } = lowerThird({ effect: 'wipe-out', duration: 500, delay: 2000, params: { to } })
+    expect(ops(2000)).toHaveLength(3)
+    expect(ops(2700)).toHaveLength(3)
+    for (let t = 2730; t <= 6000; t += 1000 / 30) expect(ops(t), `${t} ms`).toEqual([])
+  })
+
+  it.each(sides)('a wipe out to the %s clips the whole group by one edge', (to) => {
+    const { ops } = lowerThird({ effect: 'wipe-out', duration: 500, delay: 2000, params: { to } })
+    const mid = ops(2480)
+    expect(mid).toHaveLength(3)
+    // one clip each, the group's own, in the group's box
+    for (const op of mid) expect(op.clips).toEqual([mid[0]!.clips[0]])
+    const rect = 'rect' in mid[0]!.clips[0]!.shape ? mid[0]!.clips[0]!.shape.rect : []
+    expect(rect[2]! * rect[3]!).toBeGreaterThan(0)
+    expect(rect[2]! * rect[3]!).toBeLessThan(1112 * 200)
+    close(apply(mid[0]!.clips[0]!.matrix, 0, 0), [96, 784])
+  })
+
+  it.each(sides)('a wipe in from the %s on a group clips the whole group by one edge', (from) => {
+    const edge = createShape({ id: 'a', x: 0, y: 0, width: 400, height: 200 })
+    const text = createText({ id: 'b', x: 40, y: 40, width: 300, height: 80, text: 'Hello' })
+    const group = {
+      id: 'g',
+      type: 'group',
+      x: 100,
+      y: 100,
+      width: 400,
+      height: 200,
+      rotation: 0,
+      opacity: 1,
+      children: [edge, text],
+      animation: fx({ effect: 'wipe', duration: 600, params: { from } }),
+    } as never
+    const pages: Page[] = [{ ...createPage(), elements: [group] }]
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+      pages,
+    }
+    const plan = planVideo(doc, { pages: [0], perPage: 2000 })
+    const p = plan.pages[0]!
+    const meta = splitLayers(pages[0]!, 1920, 1080, p.timeline, p.clicks, true).meta
+    const input = { meta, texts: pageTexts(pages[0]!) }
+    // the group is one layer here: its children do not move on their own
+    const layer = meta.layers.findIndex((l) => l.chain.join() === 'g')
+    const at = (t: number) =>
+      frameScene(plan, t, () => input)[0]!.ops.find((o) => o.layer === layer)
+    expect(at(300)!.clips).toHaveLength(1)
+    close(apply(at(300)!.clips[0]!.matrix, 0, 0), [100, 100])
+    expect(at(700)!.clips).toEqual([])
+  })
+})

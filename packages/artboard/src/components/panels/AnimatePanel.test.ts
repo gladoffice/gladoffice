@@ -161,6 +161,32 @@ it('a parameter change is one undo step and a default is removed', async () => {
   pane.unmount()
 })
 
+it('the Animate panel shows the words field for word swap', async () => {
+  recordAnimations()
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages[0]!.elements = [createText({ id: 'slot', text: 'Stories' })]
+  editor.loadDoc(doc)
+  editor.select(['slot'])
+  const pane = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(
+    document.querySelector<HTMLButtonElement>('[data-pick-effect="word-swap"]')!,
+  )
+  await settled()
+  const words = document.querySelector<HTMLInputElement>(
+    '[data-motion-params="word-swap"] [data-param="words"] input[type="text"]',
+  )!
+  expect(words).not.toBeNull()
+  for (const key of ['swap', 'split', 'stagger'])
+    expect(
+      document.querySelector(`[data-motion-params="word-swap"] [data-param="${key}"]`),
+      key,
+    ).not.toBeNull()
+  await fireEvent.change(words, { target: { value: ' Ideas|Brands ' } })
+  expect(editor.page.elements[0]!.animation?.params).toEqual({ words: 'Ideas|Brands' })
+  pane.unmount()
+})
+
 it('the picker lists only effects that allow the chosen trigger', async () => {
   recordAnimations()
   deck('site')

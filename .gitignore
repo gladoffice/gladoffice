@@ -6,6 +6,7 @@ dist-font/
 dist-img/
 dist-img[0-9]*/
 dist-music/
+/dist-packages/
 release/
 *.log
 .DS_Store

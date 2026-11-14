@@ -1758,6 +1758,14 @@ export default {
   'Words come into focus one after another.': 'Woorden worden na elkaar scherp.',
   'Text pop': 'Tekstpop',
   'Words pop up with a springy bounce.': 'Woorden springen op met een veerkrachtige stuiter.',
+  'Word swap': 'Woordwissel',
+  'Shows other words in turn in its place, then its own text.':
+    'Toont op zijn plaats om de beurt andere woorden en daarna de eigen tekst.',
+  'Words before the text, separated by a vertical bar':
+    'Woorden vóór de tekst, gescheiden door een verticale streep (|)',
+  'Swap time': 'Wisseltijd',
+  'Whole word': 'Heel woord',
+  'Letter by letter': 'Letter voor letter',
   'Tracking in': 'Letterafstand sluiten',
   'Letter spacing closes up while it fades in.':
     'De letterafstand sluit zich terwijl het verschijnt.',
@@ -1812,12 +1820,7 @@ export default {
   'Flies out through the top.': 'Vliegt naar boven weg.',
   'Flies out to the left.': 'Vliegt naar links weg.',
   'Flies out to the right.': 'Vliegt naar rechts weg.',
-  'Covered by a straight edge towards one side.':
-    'Wordt door een rechte rand naar één kant toe bedekt.',
-  'To left': 'Naar links',
-  'To right': 'Naar rechts',
-  'To top': 'Naar boven',
-  'To bottom': 'Naar beneden',
+  'Covered by a straight edge from one side.': 'Wordt vanaf één kant bedekt door een rechte rand.',
   'Shrinks away while fading out.': 'Krimpt weg terwijl het vervaagt.',
   'Shrinks and turns as it leaves.': 'Krimpt en draait terwijl het vertrekt.',
   Float: 'Zweven',

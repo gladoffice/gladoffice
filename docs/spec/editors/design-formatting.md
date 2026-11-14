@@ -1,0 +1,522 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Editors: Design, text and shape formatting
+
+Part of [editors.md](../editors.md).
+
+### Text highlight (Slides P3)
+
+- A run's `highlight` (schema 3, run only like `href`) paints a colour behind its text:
+  the text toolbar's Text Highlight Color offers PowerPoint's fifteen colours and No
+  Color, on the selection while editing or on whole boxes. PowerPoint's
+  `<a:rPr><a:highlight>` imports and exports as it.
+- **Acceptance:** `a highlighted run round-trips as <a:highlight>`.
+
+### Comments (Slides P3)
+
+- **Model (schema 3):** `Page.comments` — `id`, `author`, `text`, `at` (ISO time), `x`
+  and `y` (page px, where its badge sits). Which comment of the file each one is
+  (PowerPoint's author id and index) stays in the import's source map, not the document.
+- **Comments pane** (a panel tab, with the slide's count): the slide's comments, oldest
+  first, with author and time (in the app's language, following a live switch); a box
+  to post a new one (Ctrl/⌘+Enter or Post), and Delete on each. The author name is asked
+  once and kept in this browser. New Comment in the element and slide menus opens the
+  pane with the box focused; a comment made with an element selected sits at the
+  element's corner. The presenter view's clock also uses the app's language.
+- **Canvas:** a small badge per comment at its place, on the canvas only (thumbnails,
+  the show, print and exports leave them out); clicking it opens the pane.
+- **PowerPoint:** classic comments (`ppt/comments/commentN.xml` and
+  `ppt/commentAuthors.xml`) import and export; saving onto the original adds new comments
+  and deletes removed ones, and leaves the others as they are. A comment's position
+  (`p:pos`, 1/576 inch) maps to page px both ways.
+- **Acceptance:** `comments round-trip through PowerPoint`, `a comment is posted and
+deleted in the pane` (E2E), `a comment's time follows the app language, live`.
+
+### Find and Replace (Slides P3)
+
+- **Ctrl/⌘+F** opens Find, **Ctrl/⌘+H** Find and Replace (PowerPoint's keys): a bar over
+  the canvas searches every text of the document, text boxes, grouped text and table
+  cells, page by page. Enter and Shift+Enter (or the arrows) go to the next and previous
+  match: its page opens and its element is selected. Match case and Whole words only.
+- **Replace** changes the match shown, which takes the style of the run it starts in
+  (a match across runs leaves the other runs' styles alone), and moves on to the first
+  match after the new text; **Replace All** changes every match the same way, as one
+  undo step, and says how many.
+- **Acceptance:** `finds in text boxes and table cells, with match case and whole words`,
+  `replaces one match keeping its run style, or all of them`, `a match across runs keeps
+the style of every other run in the box`, `replace all across a run boundary keeps the
+styling`, `after Replace the next match shown is after the replacement`, `find and
+replace across the slides` (E2E).
+
+### Context menus (Slides P2)
+
+- **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
+  Text, Change Shape, Edit Points, table commands); Group or Ungroup; the four order
+  commands; Save as Image (the selection alone, cropped, as a PNG through the host's
+  save); Link; Replace and Crop Image; Set as Default Shape; Size and Position (the
+  toolbar's Position popover); Format (the toolbar's Effects popover); Flip; Center; New
+  Comment; then Copy and Paste Style, Duplicate, Lock and Delete.
+- **Edit Points (shapes):** the shape's outline becomes its own path
+  (`ShapeElement.path`, absolute M, L, C, Q and Z in the 0 0 100 100 viewBox; arcs become
+  curves) with a handle on every vertex. Dragging a vertex moves it with the curve
+  handles that touch it (a closed outline's start and end move together); Esc, Enter or
+  a click elsewhere ends, one undo step; Undo ends it too, and every later edit is its
+  own undo step again (so is an edit after a drag the system cancelled). PowerPoint: the
+  path saves as custom geometry. Acceptance: `undo during Edit Points closes its gesture,
+so later edits are undo steps`, `a drag cancelled before it moved still ends, so its
+gesture closes`.
+- **Set as Default Shape:** `ArtboardDocument.defaultShape` keeps the shape's fill,
+  outline and shadow; shapes inserted afterwards take them. PowerPoint: the theme's
+  `objectDefaults/spDef` (solid fill, outline colour and width) imports and exports;
+  a deck whose default did not change keeps its theme part as it was.
+- **Slide background:** Paste, Select All; Ruler, Gridlines and Guides (Add Vertical and
+  Add Horizontal Guide while guides show); New Slide, Layout, Reset Slide, Duplicate and
+  Delete; Format Background; New Comment; then Resize, Present and All Commands.
+- **Text being edited:** Cut, Copy, Paste, Bold, Italic, Underline, Bulleted and
+  Numbered list, Link, Select All. Menu items never take the focus, so the text keeps its
+  selection. Paste reads the clipboard; where the browser refuses, a toast names the
+  paste key.
+- **Acceptance:** `context menus follow PowerPoint's order, and text has its own` (E2E),
+  `edit points moves a vertex with its curve handles`, `edit points saves as custom
+geometry`, `set as default shape styles the shapes inserted after it`, `the default
+shape round-trips through PowerPoint`, `the slide background menu follows PowerPoint's`,
+  `guides round-trip through PowerPoint`, `moved guides are written to p15:sldGuideLst
+too`, `removing every guide removes p15:sldGuideLst too`, `guides drag, snap and drag
+off` (E2E).
+
+### Picture and texture fill (Slides P3)
+
+- **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
+  (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
+  inside the shape's outline instead of `fill`.
+- **The Image or texture menu** (shape toolbar): Insert image (a file, stretched),
+  Stretch or Tile, Transparency, Remove. Textures are made in the fill picker's Texture
+  tab (Shades and procedural textures, below); the eight fixed textures this menu had
+  (canvas, denim, paper, sand, marble, granite, cork, wood) are gone, and documents that
+  use them keep their pictures.
+- **Drawing:** an SVG pattern clipped to the outline: stretched over the shape's box, or
+  tiled from its top left at the tile size; the SVG export the same.
+- **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
+  its scale; offsets and alignment are approx) and exports through
+  `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
+- A shape has one fill at a time: choosing a solid colour or a gradient removes a
+  picture or pattern fill.
+- **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `a picture fill draws as a pattern in the SVG export`, `a solid or
+gradient fill replaces a picture or pattern fill`.
+
+### Shades and procedural textures (Design, Website & App, Slides)
+
+**Shades** (palette ramps; the idea from uilianks/pxl `shades`, MIT, see NOTICE).
+
+- **Maths** (`utils/ramp.ts`, `makeRamp(color, steps)`): 5 to 9 steps (default 7) worked
+  out in OKLCH, so the steps are perceptually even. The colour itself is one step, exactly
+  (the middle one; with an even count the one just below the middle). Darker steps run
+  down to L 0.3 × the colour's L but not below 0.16 (a colour darker than L 0.2: half its
+  L), lighter steps up to L 0.97 (a colour lighter than 0.95: 80 % of the way to white),
+  in equal OKLCH lightness steps on each side. The hue turns towards cool (OKLCH hue 264,
+  blue) in the shadows and towards warm (hue 85, yellow) in the lights, up to 24° at the
+  ends, the shorter way round and never past the target. Saturation, the chroma against
+  the most sRGB holds at that lightness and hue, rises in the darks (×1.25 at the darkest,
+  at most 1) and falls in the lights (×0.35 at the lightest); a grey stays a grey. A step
+  is clamped to sRGB by lowering its chroma at the same L and hue (a binary search), then
+  written as `#rrggbb`, darkest first.
+- **Model:** `ArtboardDocument.ramps?: ColorRamp[]` (`{ base, colors }`, at most 8; a new
+  ramp of the same base replaces the old one, the oldest goes first). Elements use the
+  steps as plain colours; nothing links an element to a ramp. Kept by the `.glad` file;
+  PowerPoint gets the colours the elements use.
+- **Colour picker:** under the solid colour, **Make shades from this colour** with a step
+  count (5, 7, 9) adds the ramp of the picked colour to the document (one undo step);
+  **Shades** lists the document's ramps, one row each, and a step picks that colour.
+- **Design panel:** a **Shades** section after the items, before Layout: the document's ramps (a step
+  colours the selection: a shape's fill, a text's colour, a line's colour), each with a
+  remove button, and **Make shades from the selection** (the selected element's colour;
+  disabled with nothing coloured selected).
+- **AI:** `makeRamp {color, steps?}` (design catalog, group `format`) adds the ramp and
+  answers with its colours in the record (`colors`), darkest first.
+
+**Procedural textures** (the idea from uilianks/loom, MIT, see NOTICE: fields on a torus,
+so every tile is seamless by construction).
+
+- **Kinds** (10, `textures/index.ts` `TEXTURE_KINDS`): `paper` (paper grain), `fibre`
+  (fibrous paper), `concrete`, `linen` (linen and canvas weave), `wood` (wood grain),
+  `metal` (brushed metal), `noise` (film grain), `terrazzo`, `halftone` (dots on a
+  45° screen), `riso` (risograph grain).
+- **Model:** a texture is a tiled picture fill that remembers how it was made:
+  `BackgroundImage.texture?: TextureSpec` = `{ kind, seed (integer 0–9999), scale
+(0.25–4), contrast (0–1), colors?: [ink, ground], blend: 'normal' | 'multiply' |
+'overlay', opacity (0–1), base }`. `src` is the finished tile (a PNG data URL), `mode`
+  is `tile` and `tile` is 256 × scale × the design scale px, so every renderer, export and
+  importer that knows picture fills draws a texture with no texture code of its own. It
+  sits on a shape (`ShapeElement.fillImage`, frames and sections included) or a page
+  (`Page.backgroundImage`).
+- **Generator** (`textures/procedural.ts`, its own lazy chunk; also synchronous for Node,
+  `textureTile(spec, size = 256)`): periodic value noise (lattice indices taken modulo the
+  period, an integer number of cells across the tile), fractal sums of it with doubling
+  periods, periodic cells (jittered points on a wrapped grid, the nearest of the 3 × 3
+  neighbours), ridged noise and wrapped strokes; every field is a function of the tile
+  coordinates on a torus, so the left column continues the right one and the top row the
+  bottom one. A field gives each pixel a mark strength m in 0–1; contrast scales it
+  (m × 2 × contrast, clamped). The colour of a mark is mix(ground, ink, m) (absent
+  `colors`: white to black, "tinted", so the blend tints it with `base`). The result is
+  mix(base, blend(base, mark), opacity), with blend normal (the mark), multiply or
+  overlay (the W3C formulas). `base` is the shape's solid fill or the page's colour when
+  the texture is made (white for a gradient); `transparent` gives a translucent tile, the
+  blend ignored: tinted marks are black at alpha m × opacity, two colours are the mark
+  colour at alpha opacity. m is quantised to 16 levels and the tile is a
+  4-bit indexed PNG (`tRNS` when translucent) at level 9, small and compressible
+  (under 48 KB at 256 px for every kind). The same spec gives the same bytes; tiles are
+  cached by spec.
+- **Drawing:** as any tiled picture fill: an SVG pattern in the shape's outline, the page's
+  CSS background; PNG, PDF, thumbnails and the video export draw the same markup.
+- **PowerPoint:** `<a:blipFill>` with `<a:tile>` at the tile's scale (Picture and texture
+  fill); `texture` is not written, so a texture comes back as a tiled picture of the
+  same size and pixels.
+- **HTML export:** a page's texture is its CSS `background-image` (the PNG data URL) with
+  `background-repeat: repeat` and `background-size` the tile size; a rectangle with a
+  texture (no shadow) is a CSS-tiled `<div data-fill-tile>` in its box (its SVG keeps only
+  the outline); other outlines keep the SVG pattern. No script is added.
+- **The fill picker's Texture tab** (shape fill and page background; `pickers/
+TexturePicker.svelte`): the ten kinds as live thumbnails drawn with the current
+  settings, then **Colours** (Tint, from the fill, or Two colours with Ink and Ground and
+  the colour picker for the one chosen), **Blend** (Normal, Multiply, Overlay), sliders
+  for **Scale**, **Contrast** and **Opacity**, **Shuffle** (a new seed) and **Remove
+  texture**. Opening the tab makes paper grain with the defaults (seed 1, scale 1, contrast
+  0.5, tinted, multiply, opacity 0.6); choosing another kind keeps the other settings;
+  Two colours switches to normal at opacity 1, with the ground the fill and the ink its
+  darkest shade, and Tint back to multiply at 0.6. A slider drag is one undo step. On a
+  page the texture is the background picture; another fill tab removes the texture.
+- **Stylepick's ground textures** (`deco: 'texture'`, stylepick.md 5.8.7) stay the small
+  SVG tiles in a colour role; their marks are drawn again one tile away on every side,
+  so they are seamless too.
+- **Acceptance** (`utils/ramp.test.ts`, `textures/procedural.test.ts`,
+  `pptx-artboard/tests/fills.test.ts`, `export/html/html.test.ts`): `a ramp's lightness
+rises step by step`, `a ramp keeps the colour itself as its middle step`, `shadows turn
+cool and lights warm`, `ramp steps stay in the sRGB gamut`, `the darks are more saturated
+than the lights`, `every texture tiles seamlessly left to right and top to bottom`,
+  `a texture is the same for the same seed and differs for another`, `a texture tile is a
+small indexed PNG`, `a translucent base gives a translucent tile`, `a texture fill
+round-trips through PowerPoint as a tiled picture at its scale`, `a texture exports to
+HTML as a CSS-tiled background with no script`, `makeRamp adds a ramp and answers with
+its colours`.
+
+### Pattern fill, group fill and bevel (Slides P3)
+
+- **Pattern fill (schema 3):** `ShapeElement.fillPattern` (`preset`, PowerPoint's
+  `ST_PresetPatternVal`, `fg`, `bg`), drawn instead of `fill`, which keeps the foreground.
+  An SVG pattern of the preset's 8 × 8 cell (`utils/patterns.ts`, the masks the slide
+  renderer uses) at 12 px, PowerPoint's 8 device pixels at 96 dpi; the SVG export the same.
+- **The Fill color popover** (shape toolbar) has Solid, Gradient and Pattern: PowerPoint's
+  48 patterns in its order, then Foreground or Background and the colour picker for it. A
+  pattern replaces a picture fill; a solid or gradient colour replaces the pattern.
+- **Group fill:** a shape with `<a:grpFill/>` takes its group's fill on import (the engine
+  resolves it); groups are written flattened, so the child keeps that fill.
+- **Bevel (schema 3, approx):** `ShapeElement.bevel` (`width`, `height` in px, `preset`,
+  PowerPoint's `ST_BevelPresetType`), drawn as a band of the bevel's width inside the
+  outline, lit from the top left and shaded to the bottom right; the import report says
+  `shape.bevel`. Every preset draws the same band.
+- **PowerPoint:** `<a:pattFill prst>` with `fgClr` and `bgClr` both ways; `<a:sp3d><a:bevelT
+w h prst>` both ways (written with a straight-on `scene3d`).
+- **Acceptance:** `pattern fills round-trip through PowerPoint in their two colours`, `a
+shape with <a:grpFill/> takes its group's fill`, `a top bevel draws as a lighting
+gradient and round-trips`, `a pattern fill draws PowerPoint's 8 × 8 cell in its two
+colours`, `the fill popover sets a pattern fill` (E2E).
+
+### Themes (Slides P3)
+
+- **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,
+  Forest, Berry, Terracotta, Royal, Earth), each a colour scheme and a heading and body
+  font pair (Office keeps PowerPoint's Calibri Light and Calibri; the others use
+  self-hosted families). The current one is marked.
+- **Applying a theme** (one undo step, `applyTheme` in `utils/theme.ts`) sets
+  `doc.theme` and, on every slide and master page: each colour equal to one of the old
+  theme's slots becomes the new theme's colour for that slot; text in the old heading
+  font, and title placeholders, take the new heading font; text in the old body font,
+  and the other placeholders, the new body font. Tables (text, borders, cell fills and
+  runs), charts (series, points, chart area), pattern fills, glows, bullet colours and
+  run highlights follow too, as they do in Recolor. Other colours and
+  fonts stay.
+- **PowerPoint:** the slide master's theme part (`clrScheme` and `fontScheme`'s Latin
+  fonts) imports as `doc.theme`; the colour scheme's name is read unescaped, as text.
+  Export writes `doc.theme` into the new deck's theme;
+  saving onto the original rewrites the masters' theme parts only when the theme
+  changed (`patchThemeXml`).
+- **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
+slide`, `a theme recolours tables, charts, pattern fills, bullets, glows and highlights`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
+unless the theme changed`, `a colour scheme name with an ampersand keeps its spelling
+through saves`.
+
+### WordArt (Slides P3)
+
+- **Twelve WordArt styles** (`text/wordArt.ts`): fill, outline and shadow combinations in
+  the deck's theme colours (Dark 1, Light 1, Dark 2 and the accents, with tints and
+  shades), PowerPoint's gallery as far as text boxes draw it; the outline and shadow
+  follow the text size. Gradient text fills, bevels, glow and reflection on text are
+  not part of them.
+- **Insert › WordArt** (the Text panel) adds "Your text here" in the heading font at
+  80 px, centred, in the chosen style, ready to type over. **WordArt Styles** (the text
+  toolbar) restyles the selected boxes: the colour replaces the runs' own.
+- **PowerPoint:** the box's outline is every run's `<a:ln>` and its shadow the box's
+  `outerShdw`, both ways (an outline all runs share imports as the box's).
+- **Text warp:** `TextElement.warp` (`preset`, PowerPoint's `prstTxWarp` name, and its
+  `adj`; schema 3). Arch up, arch down, circle (and their pour forms), wave 1, wave 2,
+  wave 4 and double wave draw the text along their line, stretched over it (an SVG
+  `textPath`; `text/warp.ts`), on the canvas and in the SVG export; the in-place editor
+  shows the text unwarped. The 28 envelope presets (plain, stop, triangles, chevrons,
+  rings, curves, cans, inflates, deflates, fades, slants, cascades) stretch each
+  paragraph over the box's width between the preset's top and bottom lines
+  (ECMA-376's presetTextWarpDefinitions, `data/ooxml-warps.ts`), glyph by glyph: each
+  glyph is scaled to the band's height at its middle and slanted with it (approx: its
+  sides stay straight). Paragraphs share a band from top to bottom; a preset with
+  several bands (deflate-inflate, deflate-inflate-deflate, Button: Pour) gives the
+  paragraphs to them in turn, so fewer paragraphs than bands leave the last bands empty;
+  a band's text spans the band's own width (Button: Pour's middle band is narrower).
+  Button sets its paragraphs on its three lines in turn (top arc, middle, bottom arc;
+  further paragraphs join the last), glyph by glyph: each glyph turns with its line and
+  keeps its size, the text stretched over the line; the top arc's glyphs hang from it,
+  the bottom arc's stand on it (approx). Text Effects ›
+  Transform (text toolbar) offers PowerPoint's warp gallery, each warp previewed by its
+  lines, and No Transform. `<a:prstTxWarp>` imports and exports both ways; a warped box
+  keeps its size.
+- **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
+colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
+round-trip through PowerPoint`, `arches, circles and waves draw along their path`,
+  `a warped box draws its text on a textPath in the SVG export`, `WordArt warps
+round-trip through PowerPoint`, `envelope warps stretch each glyph between the preset's
+lines`, `the button sets its paragraphs on its three lines`, `the poured button keeps
+each band's text inside the band`, `an envelope warp exports its glyphs, each with its
+own transform`, `the
+Transform gallery warps WordArt` (E2E).
+
+### Shape Styles (Slides P3)
+
+- **Model:** `ArtboardDocument.theme` (schema 3): the deck's colour scheme (`dk1`, `lt1`,
+  `dk2`, `lt2`, `accent1`–`accent6`, `hlink`, `folHlink`) and fonts (`major` for headings,
+  `minor` for body text); absent = Office's (`utils/theme.ts`).
+- **The Shape Styles gallery** (shape toolbar): seven styles (colored outline, colored
+  fill, colored fill with a light outline, subtle, moderate (a gradient), intense (a thick
+  light outline and a shadow), dashed outline) in Dark 1 and the six accents of the
+  deck's theme. A style replaces the shape's fill, outline and shadow
+  (`utils/shapeStyles.ts`).
+- **Acceptance:** `shape styles combine theme fills and outlines, dashed included`, `a
+style replaces the fill, outline and shadow`.
+
+### Gradient variations (Slides P3)
+
+- **The colour picker's Gradient tab** (fills that take a gradient) shows PowerPoint's
+  Light and Dark Variations of the colour it opened with, each in four directions (down,
+  right, up, left): a light variation runs from a 60 % tint to the colour, a dark one
+  from the colour to a 50 % shade (`gradientVariation` in `utils/fills.ts`).
+- **Acceptance:** `gradient variations run light and dark in four directions`.
+
+### Shape outline (Slides P3)
+
+- **Model (schema 3, shapes):** `strokeGradient` (a `GradientFill`; `stroke` keeps its
+  first stop for what draws one colour), `strokeCap` (`flat`, `round`, `square`),
+  `strokeJoin` (`round`, `bevel`, `miter`; round when absent) and `strokeCompound`
+  (`dbl`, `thickThin`, `thinThick`, `tri`; single when absent).
+- **The Border popover** (shape toolbar): colour or gradient, width, dash, and
+  PowerPoint's Compound type, Cap type and Join type.
+- **Drawing:** a gradient outline paints the stroke with the gradient; caps and joins are
+  SVG's; a compound line is the stroke cut into PowerPoint's bands by a mask (double: two
+  thirds, triple: three fifths; thick-thin and thin-thick draw as double, approx).
+- **PowerPoint:** `<a:ln>` with `<a:gradFill>`, `cap`, `<a:round>`/`<a:bevel>`/`<a:miter>`
+  and `cmpd` import and export as these. Lines and connectors take `strokeCompound` too
+  (template-semantics.md, Visual styles), and their `cmpd` round-trips the same way.
+- **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
+join round-trip through PowerPoint`.
+
+### Drawn and compound lines (stylepick step 3)
+
+The renderers for the fields of template-semantics.md › Visual styles: `strokeKind` with
+`strokeParams` on shapes and lines (connectors included), and `strokeCompound` on lines.
+
+- **Compound lines:** a line or connector with `strokeCompound` draws as a shape's
+  outline does (Shape outline above): the stroke cut into bands by a mask
+  (`compoundBands`), arrowheads and other ends plain.
+- **One geometry module:** `utils/drawn.ts` (pure, no DOM) turns the stroke's path in the
+  element's px (a line's segment between its ends, a connector's route, a shape's outline
+  or its preset's own line, a custom `path` with open curves; curves flattened), the kind,
+  the parameters, the width and the element id into filled pieces painted in the stroke
+  colour, each piece one `<path>` with the nonzero rule. Every renderer uses it: the
+  canvas, the slide rail, thumbnails, PNG, PDF and HTML (all the Svelte renderer), the
+  SVG export and the PowerPoint export, so they look the same. The plain stroke is not
+  drawn then; fill, line ends, shadow and effects are unchanged. A gradient outline draws
+  in `stroke` (its first stop). Without `strokeKind` every renderer writes exactly what it
+  wrote before.
+- **Parameters** (each 0–1; absent `strokeParams`: the kind's defaults below):
+  `wobble` how far the path wanders from where it should run (up to about half the width
+  plus 2 px, in long waves); `pressure` how much the width swells and thins along the
+  line; `grain` the texture: rough edges, breaks, specks of paper showing, and yarn's
+  twist (more grain, tighter twist); `taper` how far brush, woodcut and crayon narrow to
+  their ends (other kinds ignore it); `segment` the stitch length relative to the width,
+  stitch only: `width × (1 + 11 × segment)`, 0 a continuous thread. The realistic kinds
+  below read the same five numbers their own way (Realistic kinds).
+- **Kinds** (defaults as wobble, pressure, grain, taper, segment):
+  - `hand-drawn` (0.5, 0.3, 0, 0, 0): one pen line, round ends, wandering in long waves,
+    the width varying a little; the ends overshoot slightly, and a closed outline does
+    not close exactly: its end runs past its start, a little outside it.
+  - `yarn` (0.3, 0.2, 0.5, 0, 0): a twisted soft strand: slanted plies parted by thin
+    diagonal grooves; grain sets how tight the twist is, wobble makes the plies uneven and
+    the strand wander.
+  - `stitch` (0.2, 0, 0, 0, 0.3): a running stitch: stitches of the segment's length with
+    gaps of about two thirds of it, each a little tilted and fuller in the middle; a closed
+    outline fits a whole number of stitches. Segment 0: one continuous thread.
+  - `chalk` (0.2, 0.3, 0.6, 0, 0): a dry stick: jagged edges, short breaks and specks of
+    paper inside the line, all from grain; blunt ends.
+  - `woodcut` (0.3, 0.6, 0.4, 0.6, 0): carved: straight-cut facets along each edge, chips
+    notched into them (grain), the width stepping with pressure, ends cut to points (taper).
+  - `brush` (0.2, 0.7, 0.2, 0.7, 0): an ink stroke whose width swells and thins with
+    pressure, tapered ends (the end longer than the start), dry-brush streaks in the tail
+    (grain).
+  - `crayon` (0.2, 0.3, 0.6, 0.3, 0): waxy: finely rough edges, small streaks of paper
+    tooth along the line (grain), slightly translucent (85 %), ends narrowed by taper.
+- **Realistic kinds** (owner decision, 2026-10-20): sixteen kinds that look like real
+  thread, cord and hardware lying on the page, drawn in layers of shading from the one
+  stroke colour. The width is the thread's or cord's thickness (a bead's diameter, a
+  link's wire); some kinds draw wider than it, by their footprint (`DRAWN_FOOTPRINT`,
+  × width: 1 for the seven kinds above). Defaults as wobble, pressure, grain, taper,
+  segment; footprint last:
+  - `machine-stitch` (0.05, 0.3, 0.4, 0.2, 0.22; 1): a lockstitch: even short stitches
+    with a needle hole at each end and a fine twist.
+  - `sashiko` (0.4, 0.2, 0.3, 0.35, 0.4; 1.6): a hand running stitch: long stitches and
+    gaps of uneven length, each a little higher or lower, soft fuzzy cotton.
+  - `back-stitch` (0.15, 0.3, 0.4, 0.3, 0.28; 1.4): stitches end to end sharing their
+    holes, a continuous line pinched where they meet.
+  - `darning` (0.15, 0.3, 0.3, 0.25, 0.3; 7.2): a woven band: warp threads across it in
+    the stroke colour, five weft rows along it in the tint, over and under in turn;
+    `segment` sets how far apart the warps are, `width × (1 + segment)`.
+  - `topstitch` (0.05, 0.35, 0.6, 0.2, 0.2; 6.2): denim topstitching: two parallel rows
+    of heavy twisted stitches.
+  - `saddle-stitch` (0.05, 0.4, 0.2, 0.2, 0.18; 1.6): waxed, slanted stitches over
+    slanted diamond punch holes, as on leather.
+  - `stem-stitch` (0.15, 0.3, 0.1, 0.3, 0.3; 1.6): three-strand floss, each slanted
+    stitch overlapping half the one before: it reads as a twisted cord.
+  - `cross-stitch` (0.1, 0.3, 0.2, 0.25, 0.33; 4.6): separate crosses of two-strand
+    floss, the top arm over the bottom one; `segment` sets the cross's size.
+  - `blanket-stitch` (0.1, 0.3, 0.3, 0.25, 0.2; 5.2): a thread along the edge with legs
+    into the inside (left of the path's direction; on a closed outline always inward),
+    the edge thread over the legs' tops; legs shorten where the outline turns tightly
+    inwards so they never cross.
+  - `jute` (0.3, 0.4, 0.8, 0, 0.4; 2.4): three-ply rope, mottled and hairy.
+  - `cotton-cord` (0.15, 0.4, 0.15, 0, 0.55; 2.2): soft three-ply rope with round plies
+    and few hairs.
+  - `braid` (0.1, 0.35, 0.15, 0, 0.2; 2.2): a flat herringbone braid with flecks in the
+    tint.
+  - `wire` (0.5, 0.7, 0, 0, 0; 1.5): metal wire: a hard specular line, a cast shadow,
+    slight kinks (wobble).
+  - `beads` (0.05, 0.5, 0, 0, 0.1; 1.3): round beads on a string, the width their
+    diameter, cycling through the stroke colour, its tint and its shade; `segment` sets
+    the gap between beads.
+  - `chain` (0, 0.5, 0, 0, 0.4; 4.6): face-on and edge-on links in turn, the width the
+    links' wire; `segment` sets the link length, `width × (4 + 4 × segment)`.
+  - `zipper` (0, 0.4, 0.3, 0, 0.3; 6.8): a tape in the shade with two interlocking rows
+    of teeth in the stroke colour; `segment` sets the tooth pitch,
+    `width × (1 + 2 × segment)`.
+
+  Their parameters: `segment` is the repeat: a stitch's length
+  `width × (2 + 8 × segment)` (the stitch kinds; blanket stitch its leg spacing), a
+  rope's or braid's lay pitch `width × (0.6 + 1.2 × segment)`, and as listed above for
+  darning, beads, chain and zipper; `wobble` the hand's irregularity (stitch length,
+  angle and height, a rope's wander, a wire's kinks; machine-made kinds default low);
+  `grain` the fibre texture (hairs, fuzz, mottling, twist-mark contrast); `pressure` how
+  far the line stands off the page: the shadow's offset
+  `(0.3, 0.45) × width × (0.5 + pressure)` and its alpha `0.12 + 0.24 × pressure`;
+  `taper` how much a stitch's thread narrows where it enters the cloth (stitch kinds
+  only).
+
+- **Layers:** the geometry is a list of layers, `{ tone, alpha, pieces, paths }`,
+  painted in order (a tone may come back: a cross's top arm, darning's over-crossings
+  and stem stitch's second family are later layers). Tones are mixed from the stroke
+  colour when painting, never stored: `body` the stroke colour, `shade` 42 % of the way
+  to black, `tint` 55 % of the way to white, `shadow` and `hole` black, `highlight`
+  white. Body and tint are always opaque; shadows, holes, highlights and twist marks are
+  translucent (alpha below 1), a rope's dark core and plies are opaque shade. The seven
+  kinds above are one opaque body layer, drawn byte for byte as before.
+- **No overlap in translucent layers:** PowerPoint fills each piece on its own, so two
+  overlapping pieces of a translucent layer would darken twice. Translucent shapes are
+  built not to touch: a stitch's shadow, holes and highlights stay inside its own
+  stretch; a continuous line's shadow (back stitch, stem stitch, darning, ropes, braid,
+  wire, zipper tape) is one silhouette band per run; a cross's shadow is one cross
+  outline; where shapes interlock their shadows are separate layers (blanket stitch's
+  edge band and its legs, a chain's edge-on and face-on links, a zipper's tape and
+  teeth), each layer free of overlaps. Bands built at different heights (darning's weft
+  rows, the zipper tape's weave) are apart by construction. A last check drops any piece
+  of a translucent layer that would still overlap an earlier one (in practice a few at
+  tight corners). No polygon library.
+- **Light** comes from the top left of the page and does not turn with the element: the
+  shadow falls to the bottom right and highlights face the top left whatever the
+  element's rotation and flips (the geometry is computed in the element's own space with
+  the light turned back by its rotation and flips; the rotation is rounded to whole
+  degrees). A group's own rotation is not taken into account.
+- **Level of detail** depends on the width only: below 1.6 px only the opaque layers
+  (body, tint, opaque shade); below 2.6 px those and the shadow; from 2.6 px everything
+  (holes, twist marks, highlights, hairs).
+- **Corners:** stitches are straight chords between their holes, so corners need
+  nothing; the band-like kinds (ropes, braid, darning, topstitch, blanket stitch, cross
+  stitch, zipper, chain) round the path's corners to at least half their footprint so
+  their plies and teeth never fold. Closed outlines fit a whole number of stitches,
+  crosses, beads, links (an even number) and teeth; ropes, braid and wire match their
+  lay and kinks at the seam. Open lines start and end on a whole stitch or repeat.
+- **Selection** stays the element's box; a drawing may reach past it (the canvas does
+  not clip it).
+- **Widths:** each kind is drawn for 1–12 px (any width works; the realistic kinds up
+  to 16 px). Specks, streaks and
+  grooves need room: below 2.5 px a line shows its texture through its edges and breaks
+  only.
+- **Dashes:** `strokeStyle` stays the dash pattern. A drawn line's dashes follow its
+  width: `dashed` dashes of `3w + 4` with gaps of `2w + 3`, `dash-dot` the same dash, a
+  dot and gaps of `1.5w + 2`, `dotted` round dots of diameter `w` every `2w + 3` px. The
+  path wanders as one line and is then cut, each dash drawn in the kind (a brush dash is a
+  tapered dab). A stitch's own stitches replace the pattern; with segment 0 it takes the
+  pattern as its stitches. The realistic kinds are their own pattern: they ignore
+  `strokeStyle` and `strokeCompound`.
+- **Drawn compound lines:** with `strokeCompound` each band the mask would keep is its own
+  drawn line, offset from the centre line, over the same wandering path.
+- **Determinism:** the noise comes from a fixed PRNG (mulberry32) seeded with a hash
+  (FNV-1a) of the element id, never stored; numbers are rounded to 0.01 px. The same
+  document renders byte for byte the same every time; a copy of an element (a new id)
+  draws a little differently.
+- **Cache:** the geometry is cached per element (key: id, path, kind, parameters, width,
+  dash, compound, and for the realistic kinds the rotation and flips; the last 2000), so
+  the canvas, the rail and the exports compute it once. A page of 200 drawn lines stays
+  interactive; a realistic kind draws a 1000 px line at 6 px in a few milliseconds.
+- **PowerPoint:** a drawn line exports as a freeform (`a:custGeom`, one `a:path` per piece)
+  filled with the stroke colour (alpha for crayon and opacity), no outline, editable in
+  PowerPoint; its box is the line's box grown evenly to hold the drawing, so it turns about
+  the same centre. A shape with a drawn outline exports as a group of the shape (its fill,
+  no outline) and that freeform. A realistic kind exports one freeform per layer, filled
+  with the layer's mixed colour (`a:alpha` for its alpha), grouped (`p:grpSp`); with a
+  shape the group holds the shape and the layers. Never a picture: a drawing over 6000
+  points (all layers together) first drops layers, in this order, until it fits:
+  highlights, translucent shade (twist marks), holes, shadows; the body, tint and opaque
+  shade are never dropped. What is left over 6000 points is simplified
+  (Ramer–Douglas–Peucker, tolerance doubled from 0.25 px) until it fits. Import brings a
+  freeform back as a plain freeform shape and a group of them as a group of freeform
+  shapes (the kind is not recovered). Compound lines keep `cmpd`.
+- **Picking a kind:** the shape outline popover (Border) and the line toolbar have a
+  Line kind list: Plain and the 23 kinds. Picking one sets `strokeKind` and drops
+  `strokeParams` (the kind's defaults apply); Plain removes both. With a realistic kind
+  the dash style and the compound type are disabled.
+- **Templates:** the validator accepts every kind and warns (never fails) when a
+  template gives a realistic kind a dash style or a compound type, which it ignores.
+- **Word pages** (`docx-page.ts`): a drawn shape or line is never a plain rectangle or
+  rule; it goes into the page picture.
+- **Acceptance:** `drawn geometry is the same for the same element id`,
+  `drawn geometry differs between element ids`,
+  `every drawn kind draws lines, rects, ellipses and open paths at 1 to 12 px`,
+  `stitch segment sets the stitch length and 0 draws a continuous thread`,
+  `taper narrows brush ends`, `dashed drawn lines are cut into dashes`,
+  `drawn compound lines draw one stroke per band`, `drawn geometry is cached per element`,
+  `200 drawn lines generate within budget`, `plain strokes render unchanged without
+strokeKind`, `drawn lines and outlines export to SVG as filled pieces`,
+  `compound lines draw as bands`, `a drawn line exports to PowerPoint as a freeform`,
+  `a shape with a drawn outline exports as a group of the shape and its outline`,
+  `the seven original kinds draw what they drew before layers`, `the seven original
+kinds export what they exported before layers`, `every realistic kind draws lines,
+curves, rects and ellipses in layers at 1.2 to 16 px`, `no two pieces of a translucent
+layer overlap`, `the level of detail follows the width`, `light stays at the top left
+of the page whatever the rotation and flips`, `closed outlines fit whole repeats`,
+  `realistic kinds ignore dashes and compounds`, `tones are mixed from the stroke colour`,
+  `a drawing over budget drops layers in order before simplifying`, `a realistic kind
+generates a 1000 px line within budget`, `a realistic drawn line exports as a group of
+one freeform per layer`, `a line kind picked in the outline popover draws in layers`.

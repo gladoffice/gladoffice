@@ -20,8 +20,9 @@ import {
 } from '../../artboard/src/fonts/loader'
 import { probeDeviceFonts } from '../../fonts/src/device'
 import { buildTimeline, pageContext } from '../../artboard/src/animation/timeline'
-import { sampleTimeline } from '../../artboard/src/animation/sample'
-import { frameCss } from '../../artboard/src/animation/keyframes'
+import { artboardPlayer, type Player } from '../../artboard/src/animation/player'
+import { livePieces } from '../../artboard/src/animation/pieces'
+import { exportAnimationCss } from '../../artboard/src/animation/keyframes'
 import { renderPageMarkup } from '../../artboard/src/export/html/render'
 import { writeComposition, zipComposition } from '../../artboard/src/export/hyperframes/write'
 import { documentText } from '../../artboard/src/layout/direction'
@@ -35,7 +36,7 @@ import { sceneBlocks } from '../../artboard/src/video/rows'
 import { pretextMeasurer } from '../../artboard/src/keep/measure'
 import { fontStack } from '@gladoffice/fonts/fallback'
 
-let shown: { apps: ReturnType<typeof mount>[]; host: HTMLElement } | undefined
+let shown: { apps: ReturnType<typeof mount>[]; host: HTMLElement; player?: Player } | undefined
 
 /** Shows page `index` of `doc` at the top-left of the page; its size in CSS px. */
 async function renderPage(
@@ -45,12 +46,14 @@ async function renderPage(
   if (!document.getElementById('gladoffice-artboard-css')) {
     const style = document.createElement('style')
     style.id = 'gladoffice-artboard-css'
-    // the sheets src/styles.css imports, in its order
-    style.textContent = [resetCss, themeCss, editorCss].join('\n')
+    // the sheets src/styles.css imports, in its order, then the player's hidden state for
+    // elements waiting for their entrance (render --time)
+    style.textContent = [resetCss, themeCss, editorCss].join('\n') + exportAnimationCss()
     document.head.append(style)
     document.body.style.margin = '0'
   }
   if (shown) {
+    shown.player?.cancel()
     for (const app of shown.apps) void unmount(app)
     shown.host.remove()
     shown = undefined
@@ -108,8 +111,9 @@ async function useFonts(css: string, probe: string[]): Promise<string[]> {
 
 /**
  * Page `index` as it shows `t` ms into its own clock (docs/spec/video.md, 6, render --time):
- * the page's timeline sampled as the export samples it, each element's state written as the
- * player writes it. Pieces, segments, count ups and transitions show at rest.
+ * the player sought to that moment, as the preview stage shows it and the MP4 export
+ * captures what it cannot draw from a picture (text segments, count ups, strokes drawn so
+ * far, pieces). Transitions show at rest.
  */
 async function renderFrame(
   doc: ArtboardDocument,
@@ -118,18 +122,15 @@ async function renderFrame(
 ): Promise<{ width: number; height: number }> {
   const size = await renderPage(doc, index)
   const page = doc.pages[index]!
-  const states = sampleTimeline(buildTimeline(page, pageContext(doc, page)), t)
-  for (const [key, state] of states) {
-    if (key.includes('#')) continue
-    const node = shown?.host.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(key)}"]`)
-    if (!node) continue
-    if (!state.visible) {
-      node.style.visibility = 'hidden'
-      continue
-    }
-    for (const [prop, value] of Object.entries(frameCss(state, state.base)))
-      node.style.setProperty(prop, value)
-  }
+  const player = artboardPlayer(
+    shown!.host,
+    buildTimeline(page, pageContext(doc, page)),
+    livePieces,
+  )
+  shown!.player = player
+  player.reset()
+  void player.playAuto()
+  player.seek(t)
   await drawCaption(doc, index, t)
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))

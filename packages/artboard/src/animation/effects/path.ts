@@ -6,8 +6,63 @@ import type { MotionEffect } from '../registry'
 type Point = { x: number; y: number }
 
 /**
- * the path as polylines (curves flattened), one per subpath; M, L, H, V, C, Q, Z, either
- * case (an arc, A, goes straight to its end)
+ * An SVG arc from `p0` to `p1` as points after `p0` (SVG 1.1, F.6.5: endpoint to centre
+ * parameters); radii too small are scaled up, a zero radius is a straight line.
+ */
+function arc(
+  p0: Point,
+  p1: Point,
+  rx: number,
+  ry: number,
+  turn: number,
+  large: boolean,
+  sweep: boolean,
+): Point[] {
+  rx = Math.abs(rx)
+  ry = Math.abs(ry)
+  if (!rx || !ry || (p0.x === p1.x && p0.y === p1.y)) return [p1]
+  const phi = (turn * Math.PI) / 180
+  const cos = Math.cos(phi)
+  const sin = Math.sin(phi)
+  const dx = (p0.x - p1.x) / 2
+  const dy = (p0.y - p1.y) / 2
+  const x1 = cos * dx + sin * dy
+  const y1 = -sin * dx + cos * dy
+  const grow = (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry)
+  if (grow > 1) {
+    rx *= Math.sqrt(grow)
+    ry *= Math.sqrt(grow)
+  }
+  const top = rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1
+  const den = rx * rx * y1 * y1 + ry * ry * x1 * x1
+  const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, top / den))
+  const cx1 = (k * rx * y1) / ry
+  const cy1 = (-k * ry * x1) / rx
+  const cx = cos * cx1 - sin * cy1 + (p0.x + p1.x) / 2
+  const cy = sin * cx1 + cos * cy1 + (p0.y + p1.y) / 2
+  const angle = (ux: number, uy: number, vx: number, vy: number) =>
+    Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)
+  const ux = (x1 - cx1) / rx
+  const uy = (y1 - cy1) / ry
+  const t0 = angle(1, 0, ux, uy)
+  let span = angle(ux, uy, (-x1 - cx1) / rx, (-y1 - cy1) / ry)
+  if (!sweep && span > 0) span -= 2 * Math.PI
+  else if (sweep && span < 0) span += 2 * Math.PI
+  const n = Math.max(4, Math.ceil(Math.abs(span) / (Math.PI / 24)))
+  const out: Point[] = []
+  for (let j = 1; j < n; j++) {
+    const t = t0 + (span * j) / n
+    const ex = rx * Math.cos(t)
+    const ey = ry * Math.sin(t)
+    out.push({ x: cx + cos * ex - sin * ey, y: cy + sin * ex + cos * ey })
+  }
+  out.push(p1)
+  return out
+}
+
+/**
+ * the path as polylines (curves and arcs flattened), one per subpath; M, L, H, V, C, Q, A,
+ * Z, either case
  */
 function polylines(d: string): Point[][] {
   const tokens = d.match(/[MLHVCQAZmlhvcqaz]|-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []
@@ -76,11 +131,17 @@ function polylines(d: string): Point[][] {
         at = p2
         break
       }
-      case 'A':
-        i += 5
-        at = pt()
-        line.push(at)
+      case 'A': {
+        const rx = num()
+        const ry = num()
+        const turn = num()
+        const large = num()
+        const sweep = num()
+        const end = pt()
+        line.push(...arc(at, end, rx, ry, turn, !!large, !!sweep))
+        at = end
         break
+      }
       case 'Z':
         at = start
         line.push(at)

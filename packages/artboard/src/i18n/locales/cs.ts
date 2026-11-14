@@ -1751,6 +1751,14 @@ export default {
   'Words come into focus one after another.': 'Slova se zaostřují jedno po druhém.',
   'Text pop': 'Vyskočení textu',
   'Words pop up with a springy bounce.': 'Slova vyskakují s pružným odrazem.',
+  'Word swap': 'Střídání slov',
+  'Shows other words in turn in its place, then its own text.':
+    'Na svém místě postupně ukazuje jiná slova a nakonec vlastní text.',
+  'Words before the text, separated by a vertical bar':
+    'Slova před textem, oddělená svislou čarou (|)',
+  'Swap time': 'Doba střídání',
+  'Whole word': 'Celé slovo',
+  'Letter by letter': 'Písmeno po písmenu',
   'Tracking in': 'Stahování znaků',
   'Letter spacing closes up while it fades in.':
     'Mezery mezi písmeny se zmenšují, jak se text objevuje.',
@@ -1806,12 +1814,7 @@ export default {
   'Flies out through the top.': 'Odletí nahoru.',
   'Flies out to the left.': 'Odletí doleva.',
   'Flies out to the right.': 'Odletí doprava.',
-  'Covered by a straight edge towards one side.':
-    'Zakryje se přímou hranou směrem na jednu stranu.',
-  'To left': 'Doleva',
-  'To right': 'Doprava',
-  'To top': 'Nahoru',
-  'To bottom': 'Dolů',
+  'Covered by a straight edge from one side.': 'Zakryje se přímou hranou z jedné strany.',
   'Shrinks away while fading out.': 'Zmenší se a plynule zmizí.',
   'Shrinks and turns as it leaves.': 'Při odchodu se zmenší a otočí.',
   Float: 'Vznášení',

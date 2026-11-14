@@ -11,6 +11,7 @@ import { isWav, readWav } from '../../../audio-core/src/wav'
 import { audioRequests } from '../../../artboard/src/agent/video-ops'
 import type { ResolvedAudio } from '../../../artboard/src/agent/op-common'
 import type { ArtboardDocument, AudioClip } from '../../../artboard/src/types'
+import { tempoOf } from '../../../artboard/src/video/beats'
 import { renderTemplateMusic } from '../../../artboard/src/video/template-music'
 import { CLIP_MAX_BYTES } from '../../../artboard/src/video/model'
 import { assertAllowed, type PathContext } from '../fs'
@@ -65,12 +66,14 @@ function readFile(path: string, ctx: PathContext): ResolvedAudio {
 }
 
 async function readPiece(id: string, env: NodeJS.ProcessEnv): Promise<ResolvedAudio> {
-  const { doc } = await libraryPiece(env, id)
+  const { doc, entry } = await libraryPiece(env, id)
   const { bytes, detail } = await renderMusic(doc, 'mp3', {})
   return {
     src: `data:audio/mpeg;base64,${Buffer.from(bytes).toString('base64')}`,
     name: doc.meta.title || id,
     duration: Math.round(Number(detail.seconds) * 1000),
+    // the beat grid's tempo (docs/spec/video.md, 3)
+    ...tempoOf(entry),
   }
 }
 

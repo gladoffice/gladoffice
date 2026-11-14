@@ -164,4 +164,101 @@ describe('reordering in the Animations pane', () => {
     moveStep(p, 0, 1)
     expect(buildTimeline(p).clicks.map((g) => g.map((s) => s.id))).toEqual([[a.id, b.id], [c.id]])
   })
+
+  it("moving a step with at swaps its start with its neighbour's", () => {
+    const VIDEO = { width: 1920, height: 1080, seed: 'm', video: true }
+    const a = createShape({ id: 'a', animation: anim({ order: 0, at: 1000 }) })
+    const b = createShape({ id: 'b', animation: anim({ order: 1, at: 3000 }) })
+    // a timed element's chained step, and one more after it
+    const c = createShape({
+      id: 'c',
+      time: { start: 500 },
+      animation: anim({ order: 2, delay: 200 }),
+    })
+    const d = createShape({ id: 'd', animation: anim({ order: 3, delay: 100 }) })
+    const p = page([a, b, c, d])
+    const starts = () => {
+      let at = 0
+      return buildTimeline(p, VIDEO).auto.map((s) => [s.id, (at += s.delay)])
+    }
+    expect(starts()).toEqual(
+      [
+        ['a', 1000],
+        ['b', 3000],
+        ['c', 3700],
+        ['d', 3300],
+      ].sort((x, y) => (x[1] as number) - (y[1] as number)),
+    )
+    // b moves earlier: it takes a's start, a takes b's; c and d keep theirs
+    moveStep(p, 1, -1)
+    expect(starts()).toEqual([
+      ['b', 1000],
+      ['a', 3000],
+      ['d', 3300],
+      ['c', 3700],
+    ])
+    expect([a, b, c, d].map((e) => e.animation!.order)).toEqual([1, 0, 2, 3])
+  })
+})
+
+describe('absolute starts (docs/spec/video.md, 1, Absolute starts)', () => {
+  const VIDEO = { width: 1920, height: 1080, seed: 'at', video: true }
+  /** each automatic step's start on the page's clock, by element id */
+  const starts = (t: ReturnType<typeof buildTimeline>) => {
+    let at = 0
+    return Object.fromEntries(t.auto.map((s) => [s.id, (at += s.delay)]))
+  }
+
+  it('a step with at starts at that time on the scene clock', () => {
+    const a = createShape({ id: 'a', animation: anim({ order: 0, delay: 300 }) })
+    const b = createShape({ id: 'b', animation: anim({ order: 1, delay: 400, at: 2500 }) })
+    const c = createShape({ id: 'c', animation: anim({ order: 2, delay: 100, at: 1000 }) })
+    // every kind of document plays it, not only videos
+    expect(starts(buildTimeline(page([a, b, c])))).toEqual({ a: 300, c: 1000, b: 2500 })
+    expect(starts(buildTimeline(page([a, b, c]), VIDEO))).toEqual({ a: 300, c: 1000, b: 2500 })
+  })
+
+  it("at ignores the element's time start and the chain", () => {
+    const a = createShape({ id: 'a', animation: anim({ delay: 800 }) })
+    const b = createShape({
+      id: 'b',
+      time: { start: 2000 },
+      animation: anim({ order: 1, delay: 500, at: 2100 }),
+    })
+    // without at: 800 + 500 on the chain, plus the element's start
+    const chained = createShape({
+      id: 'c',
+      time: { start: 2000 },
+      animation: anim({ order: 2, delay: 0 }),
+    })
+    expect(starts(buildTimeline(page([a, b]), VIDEO))).toEqual({ a: 800, b: 2100 })
+    const t = buildTimeline(page([a, { ...b, animation: anim({ order: 1, delay: 500 }) }]), VIDEO)
+    expect(starts(t)).toEqual({ a: 800, b: 3300 })
+    expect(starts(buildTimeline(page([chained]), VIDEO))).toEqual({ c: 2000 })
+  })
+
+  it('a chained step after an at step counts from it', () => {
+    const a = createShape({ id: 'a', animation: anim({ order: 0, at: 3000 }) })
+    const b = createShape({ id: 'b', animation: anim({ order: 1, delay: 250 }) })
+    const c = createShape({
+      id: 'c',
+      time: { start: 500 },
+      animation: anim({ order: 2, delay: 100 }),
+    })
+    expect(starts(buildTimeline(page([a, b, c]), VIDEO))).toEqual({ a: 3000, b: 3250, c: 3850 })
+  })
+
+  it('at wins over sync', () => {
+    const a = createShape({ id: 'a', animation: anim({ order: 0, delay: 1000 }) })
+    const b = createShape({ id: 'b', animation: anim({ order: 1, sync: 'a', at: 400 }) })
+    expect(starts(buildTimeline(page([a, b]), VIDEO))).toEqual({ b: 400, a: 1000 })
+  })
+
+  it('at on a click or loop step is ignored', () => {
+    const a = createShape({ id: 'a', animation: anim({ order: 0, delay: 200 }) })
+    const b = createShape({ id: 'b', animation: anim({ order: 1, trigger: 'click', at: 50 }) })
+    const t = buildTimeline(page([a, b]))
+    expect(starts(t)).toEqual({ a: 200 })
+    expect(t.clicks[0]![0]!.delay).toBe(0)
+  })
 })

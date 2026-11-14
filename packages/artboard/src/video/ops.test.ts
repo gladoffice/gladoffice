@@ -7,6 +7,10 @@ import type { AudioClip, ElementAnimation } from '../types'
 import {
   addAudioClip,
   addCaption,
+  addKeyframe,
+  deleteKeyframe,
+  editKeyframe,
+  moveKeyframeTo,
   removeAllCaptions,
   removeCaption,
   replaceCaptions,
@@ -26,6 +30,7 @@ import { createMedia } from '../media/media'
 import { placeMedia } from './media-clip'
 import { videoLength } from './model'
 import { autoSteps } from './retime'
+import { laneKeyframes } from './keyframe-lane'
 
 const fx = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
   effect: 'fade',
@@ -116,6 +121,36 @@ describe('timeline edits', () => {
       ['b', 50, 900],
       ['a', 100, 400],
     ])
+  })
+
+  it('each keyframe edit is one undo step', () => {
+    const steps = editor.past.length
+    const ref = addKeyframe('a', 1000)!
+    expect(ref).toEqual({ id: 'a', index: 1, key: 0 })
+    editKeyframe(ref, { x: 40 })
+    // a drag from the scene it began with: growing the step and coming back gives it back
+    const from = editor.page
+    editor.beginGesture()
+    const second = addKeyframe('a', 1500)!
+    editor.endGesture()
+    const dragFrom = editor.page
+    editor.beginGesture()
+    moveKeyframeTo(second, 4000, dragFrom)
+    const back = moveKeyframeTo(second, 1800, dragFrom)
+    editor.endGesture()
+    expect(back).toEqual({ id: 'a', index: 1, key: 1 })
+    expect(laneKeyframes(editor.page, 'a').map((k) => k.t)).toEqual([1000, 1800])
+    deleteKeyframe(back)
+    expect(editor.past.length - steps).toBe(5)
+    editor.undo()
+    expect(laneKeyframes(editor.page, 'a')).toHaveLength(2)
+    editor.undo()
+    expect(laneKeyframes(editor.page, 'a').map((k) => k.t)).toEqual([1000, 1500])
+    expect(editor.page).not.toBe(from)
+    deleteKeyframe({ id: 'a', index: 1, key: 1 })
+    deleteKeyframe({ id: 'a', index: 1, key: 0 })
+    expect(laneKeyframes(editor.page, 'a')).toEqual([])
+    expect(addKeyframe('nobody', 0)).toBeNull()
   })
 
   it('audio clips are added, moved, trimmed, set and removed', () => {

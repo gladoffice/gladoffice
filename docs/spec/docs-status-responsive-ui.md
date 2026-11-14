@@ -11,7 +11,7 @@ button and input stays visible, keyboard reachable and center-point clickable.
 Long translated labels may wrap.
 
 Desktop keeps a single row, 32px tall since the status bar icons and zoom group
-(editors.md, Docs and Sheets status bar icons and zoom group) took 28px buttons. Viewing,
+(editors/pdf.md, Docs and Sheets status bar icons and zoom group) took 28px buttons. Viewing,
 zoom, navigation, Word Count and protected tracking callbacks remain unchanged.
 The document viewport may become shorter to accommodate the phone status rows;
 this changes no document content, saved preferences or export geometry.
