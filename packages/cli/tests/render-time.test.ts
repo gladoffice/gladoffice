@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: Apache-2.0
+// `render --time` draws what the MP4 export draws at that moment (docs/spec/video.md, 6):
+// text segments mid-rise, a count up's number, nothing of an entrance before it starts.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { PNG } from 'pngjs'
+import { createDocument, createText } from '../../artboard/src/utils/factory'
+import type { ArtboardDocument, ElementAnimation } from '../../artboard/src/types'
+import { findBrowser } from '../src/formats/diagrams'
+import { serializeDesign } from '../src/formats/design'
+import { run, tempDir } from './helpers'
+
+/** a 600 × 300 white video scene with one big black text playing `animation` */
+function video(text: string, animation: ElementAnimation): string {
+  const doc: ArtboardDocument = { ...createDocument({ width: 600, height: 300 }), kind: 'video' }
+  const scene = doc.pages[0]!
+  scene.advanceAfter = 3000
+  scene.background = '#ffffff'
+  const el = createText({ id: 't', x: 40, y: 40, width: 520, height: 220, text, fontSize: 160 })
+  scene.elements = [Object.assign(el, { color: '#000000', animation })]
+  const dir = tempDir()
+  const file = join(dir, 'motion.glad')
+  writeFileSync(file, serializeDesign(doc))
+  return file
+}
+
+/** the dark pixels of the frame `time` ms into `file` */
+async function ink(file: string, time: number): Promise<number> {
+  const r = await run(['render', file, '--out', tempDir(), '--time', String(time), '--json'])
+  expect(r.code, r.stdout).toBe(0)
+  const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+  let n = 0
+  for (let i = 0; i < png.data.length; i += 4) if (png.data[i]! < 96) n++
+  return n
+}
+
+const step = (effect: string, over: Partial<ElementAnimation> = {}): ElementAnimation => ({
+  effect,
+  duration: 1200,
+  delay: 0,
+  trigger: 'auto',
+  order: 0,
+  easing: 'linear',
+  ...over,
+})
+
+describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
+  it('render --time draws text segments mid-rise', async () => {
+    const file = video('Hm', step('text-rise', { split: 'line', delay: 300 }))
+    const end = await ink(file, 2000)
+    expect(end).toBeGreaterThan(1000)
+    // before the step: nothing; half-way: the line partly risen inside its clip
+    expect(await ink(file, 200)).toBe(0)
+    const mid = (await ink(file, 900)) / end
+    expect(mid).toBeGreaterThan(0.1)
+    expect(mid).toBeLessThan(0.9)
+  }, 180_000)
+
+  it("render --time draws a count-up's number at that time", async () => {
+    const file = video('100', step('count-up'))
+    const end = await ink(file, 2000)
+    // 900 ms into 1200 the number reads 75, two figures where the end has three
+    const mid = await ink(file, 900)
+    expect(Math.abs(mid - end) / end).toBeGreaterThan(0.1)
+  }, 180_000)
+
+  it('render --time shows nothing of a decode before its step starts', async () => {
+    const file = video('Oslo', step('decode', { delay: 600, duration: 800 }))
+    expect(await ink(file, 400)).toBe(0)
+    expect(await ink(file, 2000)).toBeGreaterThan(1000)
+  }, 180_000)
+})

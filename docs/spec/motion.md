@@ -3034,8 +3034,9 @@ cut-out +0.4, a cut-out over a larger picture holding its centre +0.5 and that p
 −0.6; the templates package reads the flags from `assets/library.json`
 (`libraryCutout`).
 
-**Stroke length.** A stroke draws with `stroke-dasharray: L L` and an offset from `L` to
-0, `L` the stroke's length. A shape's outline is drawn in a 0–100 box with a
+**Stroke length.** A stroke draws with `stroke-dasharray: L 2L` and an offset from `1.01 L`
+to 0, `L` the stroke's length (9.35: undrawn, the dash lies wholly before the path's
+start). A shape's outline is drawn in a 0–100 box with a
 non-scaling stroke, whose dashes are in page px while the browser's `getTotalLength` is in
 the box's units, so its stroke part carries its length in page px (`StepPart.len`, the
 outline's pieces without the jumps between them); before the 2026-10-22 review a shape's
@@ -3045,8 +3046,8 @@ length: the dash pattern starts again on each piece, so `ShapeBody` draws each p
 drawn-on outline as its own path (`data-motion-part="piece-k"`, the outline itself keeping
 the fill) and compiling gives each its part, drawn while the whole stroke's draw passes
 over it (`pieceParts`). Lengths along a path leave out the jumps between pieces
-(`pathPoints`, as the browser's `getPointAtLength`), so a route's follower and synced nodes
-keep the same pace. A piece that starts with a relative move keeps the whole outline as one.
+(`pathPoints`, as the browser's `getPointAtLength`; arcs, `A`, are followed along the
+ellipse, 9.35), so a route's follower and synced nodes keep the same pace. A piece that starts with a relative move keeps the whole outline as one.
 
 **Sync.** A step with `sync` starts with the first step of the named element in the same
 group, plus its own delay; on a `route-draw` it starts when the head reaches the point of
@@ -5253,3 +5254,35 @@ from content and keeps decoration, the other effects and the file's formatting`,
 clean-up drops scroll-fade from the palette when nothing keeps it`; choreographer
 (`animation/choreograph.test.ts`): `a website's scroll fade goes to a hero decoration, never
 the hero picture or the title`.
+
+### 9.35 Nothing shows before an entrance starts (2026-11-14)
+
+Found in the pro-motion proof reels: a `decode` label showed scrambled characters ("8RGV
+7AY") in the MP4 from its scene's start until its step began, and round-capped draw-ons
+left a dot before they drew. In the player (preview stage, present mode, HTML export) both
+were hidden; the faults were in the video export and in the stroke's dash.
+
+- **Video export.** A layer the player draws (a sampled layer: text segments, strips,
+  strokes drawn along their length, overlays) waits for an entrance at the entrance's first
+  frame only while its element is shown already (an entrance after an earlier one). Before
+  an element's first entrance, or its group's, the layer is not drawn, as the player hides
+  it (`pageOps`, the sampler's `visible`). This was the one cause for `decode`,
+  `flip-board`, `odometer`, `text-blur`, `letters-converge` (split), draw-ons and the
+  other effects the player draws; effects drawn from glyph pictures (`text-rise`,
+  `text-pop`) were already hidden.
+- **Dash.** A stroke draws with `stroke-dasharray: L 2L` and an offset from `1.01 L` to 0.
+  Undrawn, the dash ends before the path's start: a dash ending exactly on it has no length
+  but still paints a round or square cap's dot. The long gap hides the rest of a stroke
+  whose length came out short instead of drawing a second dash on it.
+- **Arcs.** `pathLength` and `pathPoints` (effects/path.ts) follow an SVG arc, `A`, along
+  its ellipse (SVG 1.1, F.6.5), flattened as curves are. Before, an arc went straight to its
+  end, so a circle written with arcs measured about 64 % of its length and its remainder
+  drew as stray dashes before the start; routes along arcs now keep their follower's pace.
+
+Acceptance (`export/video/before-start.test.ts`, `animation/draw-on.test.ts`,
+`animation/before-start-dom.test.ts`): `decode shows nothing before its step starts`,
+`%s (%o) shows nothing before its step starts`, `a round-capped draw-on is not drawn before
+it starts`, `a second entrance still waits at its first frame, drawn by the player`, `a
+round-capped draw-on paints nothing before it starts`, `an arc path draws no dashes before
+its start`, `a length measured short still shows no second dash before the start`, `%s:
+hidden with its strips until its step starts, shown from then on`.
