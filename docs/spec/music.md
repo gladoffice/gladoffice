@@ -40,6 +40,7 @@ interface Section {
   name: string
   bars: Bar[]
   patterns?: Record<string, AutoPattern | null> // per auto track: an override, null = silent
+  mix?: Record<string, { gainDb?: number; mute?: true }> // schema 4: per track, this section only
 }
 interface Bar {
   chords?: { beat: number; symbol: string }[] // beat: 1-based, whole beats of the bar
@@ -85,6 +86,7 @@ interface Track {
   pattern?: AutoPattern // auto tracks only: the default for every bar
   instrument: { preset: InstrumentPreset; params: Record<string, number> }
   mix: { gainDb: number; pan: number; reverbSend: number; mute: boolean; solo: boolean }
+  clef?: 'treble' | 'bass' | 'alto' | 'tenor' // schema 4, notes tracks: none = chosen (Tracks › Clef)
 }
 interface Master {
   reverb: { decay: number; preDelayMs: number; damping: number; wet: number }
@@ -106,6 +108,15 @@ Decisions taken while building (change them if you disagree):
 - **Pattern overrides.** An auto track's pattern can be overridden per section and per
   bar (bar over section over track); `null` silences the track there. This expresses the
   sample's intro without drums, its busier B section and its ending with one kick.
+- **Section mix** (owner, 2026-11-14, #28; AI proposal 2: asked to mute the drums in the
+  intro or raise the pad in one section, models changed the whole song). A section can lower
+  or raise a track (`gainDb`, −24 to +12 dB, added to the track's own level) or mute it
+  (`mute`), notes and auto tracks alike; nothing stored means the track's own mix. A note
+  takes the level of the section its bar is in for its whole sound, so a note ringing into
+  the next section is not cut or stepped. Solo stays song-wide: a soloed track muted in a
+  section is silent there. Audio renders and playback follow it; MIDI, MusicXML and ABC
+  exports do not carry it (they have no per-section mix). A score with a section mix is
+  written as schema 4.
 - **Drums are three tracks** (Kick, Snare, Hat), each an auto track with role `drums`, a
   drum preset and a row of 16th-note steps, so each has its own level, pan and reverb send.
 - **Ticks.** A tick is 1/192 of a whole note (48 to the quarter): a 64th is 3 ticks, a 32nd 6,
@@ -329,8 +340,9 @@ interface ScoreSource {
 
 Schema 4 holds the additions of 2026-10-24 and 2026-10-25, none released before it: the
 fields the classical imports need (Import fidelity), the master's bus compressor (Master
-compression), and lyrics and blended chords (Lyrics and blended chords). A score that
-uses any of them is written as schema 4.
+compression), lyrics and blended chords (Lyrics and blended chords), and the section mix
+(Score model, Section mix; 2026-11-14). A score that uses any of them is written as
+schema 4.
 
 #### Import fidelity
 
@@ -506,7 +518,7 @@ offered as plain text to rename.
   1 app refuses with its "unsupported schema version" message instead of a confusing
   unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
   refuses the same way; 4 when it uses a schema 4 field or value: `master.compression`,
-  a voice above 4, staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, `lyric`, `blend`, a `partial`
+  a track's `clef`, a voice above 4, staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, `lyric`, `blend`, a `partial`
   longer than the bar, more than 16 `tempoAt` changes in a bar or a tuplet above 16,
   which an app that reads up to 3 refuses the same way. The parser reads all four; a
   file that says a lower schema than a field or value it uses needs is refused with
@@ -562,7 +574,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | harmony    | `set_chord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                                  |
 | structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
 | tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `set_track_name`, `freeze_track`                                                                                    |
-| sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
+| sound      | `set_track_instrument`, `set_track_mix`, `set_section_mix`, `set_track_pattern`, `set_master`                                                                                     |
 | song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
 - `duplicate_bar {section, bar, toBar?}` copies the bar (or the run of bars up to
@@ -608,6 +620,16 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
 - `set_track_pattern {track, pattern, section?, bar?}`: without `section` it sets the
   track's default; with it an override; `pattern: null` silences, `"inherit"` removes the
   override.
+- `set_section_mix {section, track, gainDb?, mute?}` sets a track's level and mute in one
+  section (Score model, Section mix): `gainDb` −24 to +12 dB, added to the track's level,
+  `0` removes it; `mute: false` removes the mute; at least one of the two is given. Deleting
+  a track removes its section mix, duplicating copies it, freezing keeps it; duplicating a
+  section copies its mix. Tests (`packages/music-core/tests/ops.test.ts`): `set_section_mix
+  sets and clears a track's level and mute in one section`, `a section mix follows its track
+  when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.test.ts`):
+  `a section mix mutes or lowers a track in that section only`;
+  (`packages/music-core/tests/file.test.ts`): `a section mix is schema 4 and names known
+  tracks`.
 - `set_note`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
   blended chords); a note without a chord cannot blend.
 - `move_notes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
@@ -654,6 +676,7 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
 | `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument and mix |
 | `move_track`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                  |
 | `set_track_name`  | `track`, `name`                                             | rename it; its id, notes and sound stay                          |
+| `set_track_clef`  | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor            |
 | `freeze_track`    | `track`                                                     | turn an auto track into a notes track that sounds the same       |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
@@ -674,6 +697,34 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   (MusicXML `part-name`, the MIDI track name, ABC `V:` names) use it, and the editor shows
   it as typed. Only the names new scores and the library give their tracks are shown
   translated (Tracks in the panel, Track names).
+- **Clef** (owner decision #5, M-N2, 2026-11-14). A notes track's staff shows the
+  treble, bass, alto or tenor clef its `clef` names. Without one the clef is chosen
+  (`trackClef` in `packages/music-core/src/tracks.ts`): the bass clef when most of its
+  notes lie below middle C, else the treble clef, and for a track with no note yet the
+  clef its instrument's range sits in (a range centred below middle C takes the bass
+  clef), so a new cello, double bass, bassoon, tuba or bass guitar track starts in the
+  bass clef. A track whose preset is a drum voice always has the percussion staff, and
+  `set_track_clef` on it, or on an auto track, is rejected. A clef moves no note: it
+  changes where notes are drawn, where a click writes and where a first typed letter
+  lands. Interchange:
+  - **MusicXML** writes every part's (or staff's) clef, set or chosen, in its first
+    measure (`<clef>` G 2, F 4, C 3, C 4) and reads the first clef of each part and staff
+    back; a read clef the automatic choice would give anyway is not stored. Other clefs
+    (G 1, F 3, C 1, C 2, C 5, octave clefs), clef changes inside the piece and TAB stay
+    unread, as before: the track's clef is then chosen.
+  - **ABC** reads `clef=` (and the bare words `treble`, `bass`, `alto`, `tenor`) on a
+    `V:` field, or on `K:` for a tune of one voice, and writes `clef=bass`, `clef=alto` or
+    `clef=tenor` on a voice's `V:` line (treble is ABC's default and is not written).
+  - **MIDI** has no clef: an import leaves every clef to be chosen, an export writes none.
+  - The score PDF and images draw the same clefs as the editor.
+
+  Tests (`packages/music-core/tests/tracks.test.ts`): `set_track_clef sets, clears and
+  rejects a clef`, `a track without a clef takes it from its notes or its instrument's
+  range`; (`packages/music-core/tests/musicxml.test.ts`) `MusicXML writes and reads each
+  track's clef`; (`packages/music-core/tests/abc.test.ts`) `ABC writes and reads a
+  voice's clef`; (`apps/music/tests/layout.test.ts`) `alto and tenor staves draw notes
+  and take clicks on their own lines`; (`apps/music/tests/ui2.test.ts`) `the track's
+  Clef choice sets and clears its clef`.
 - **Freeze** (`freeze_track`). The track becomes a notes track with the same id, name,
   instrument and mix, written from `arrange()`'s events for it: each event takes the
   lowest voice (1 to 8) that is free at its start, is cut at bar lines into notes tied
@@ -877,7 +928,8 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
   hit's place in its bar), never from render order; equal events render once. A bar renders the same wherever it sits, so a
   render of part of the piece equals the same slice of a full render.
 - Mixing: constant-power pan, `gainDb`, a reverb send per track. Mute and solo as in a
-  desk: with any track soloed only soloed tracks play.
+  desk: with any track soloed only soloed tracks play. A section mix (Score model) adds
+  its `gainDb` to the track's in that section's bars, or mutes the track there.
 - Reverb: a feedback delay network (eight lines, Householder mix, two input all-passes
   per channel, a lowpass per line for `damping`, `preDelayMs` before it), each line's
   feedback giving −60 dB at `decay` seconds, scaled so its impulse response has unit
@@ -2320,7 +2372,8 @@ score and score images`, checks each of the four downloads is non-empty and of i
   toolbar). A button whose label is hidden keeps its translated label as its accessible
   name (`aria-label`) and its translated tooltip.
 - **Panel**: per track the preset, every preset parameter (sliders), gain, pan, reverb send,
-  mute and solo; the master (reverb, drive, gain, limiter, and "Gentle compression" with
+  mute and solo, as compact mixer rows with the rest behind Track settings, and a section's
+  level and mute through Mix for (Tracks in the panel); the master (reverb, drive, gain, limiter, and "Gentle compression" with
   its amount, a slider shown while it is on; turning it off stores 0, turning it on
   stores the default 1); song settings (title,
   composer, key, time signature, pickup, Show tempo on the score, the changes at the
@@ -2799,7 +2852,8 @@ instead of pushing it down` (`apps/music/tests/ui2.test.ts`).
 The Tracks tab manages the tracks with the core track ops (Tracks), each one undoable
 step (owner, 2026-10-25):
 
-- **Add**: under the tracks, "New track" (Notes, or an accompaniment role: Pad,
+- **Add**: at the top of the tab, above the tracks (owner, 2026-11-14, #27: a long track
+  list no longer hides it at the bottom), "New track" (Notes, or an accompaniment role: Pad,
   Arpeggio, Bass line, Kick, Snare, Hi-hat) and "Instrument" (Default instrument, or any
   preset) and **Add track** run `add_track` (`kind`, `role`, `drum`, `preset`). A new
   Notes track gets the next free numbered name ("Melody 2", "Melody 3": the stored
@@ -2808,12 +2862,35 @@ step (owner, 2026-10-25):
   whose instrument's range centres below middle C (cello, bass instruments) starts near
   that centre rather than in the treble octave. Test (`apps/music/tests/ui2.test.ts`):
   `a new notes track gets a numbered name, is selected and starts in its instrument's
-  octave`.
+  octave`. Test (`apps/music/tests/ui2.test.ts`): `Add track sits at the top of the
+  Tracks tab, above the tracks`.
+- **Mixer rows** (owner, 2026-11-14, #27, M-N5: every setting of every track open made
+  the tab about 1700 px long for the starter's seven tracks). Each track is one compact
+  mixer row of two 28 px lines in the 300 px panel (one line cannot hold six usable
+  controls at that width): the grip, the name, Mute (M), Solo (S) and a **Track settings**
+  disclosure (aria-expanded); under them the instrument (a select), the level and the pan
+  (sliders named Level and Pan, their value in the tooltip). The disclosure opens the
+  rest: Move up, Move down, Duplicate, Delete, the Name field, the reverb send, the
+  accompaniment pattern (drum steps, arpeggio speed, lowest note) and the Sound
+  parameters; every track starts closed. Tests (`apps/music/tests/ui2.test.ts`): `each
+  track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest
+  behind Track settings`.
+- **Mix for** (owner, 2026-11-14, #28): a select above the rows, Whole song (the default)
+  or a section by name. With a section chosen, each row's Level and M are that track's
+  level and mute in that section (`set_section_mix`; the level reads from −24 to +12 dB,
+  0 = the track's own level); the instrument, pan, solo and the settings stay the song's,
+  as solo is song-wide (Score model, Section mix). A deleted section falls back to Whole
+  song. Test (`apps/music/tests/ui2.test.ts`): `Mix for a section sets that section's level
+  and mute, one undoable step each`.
 - **Delete**, **Duplicate**, **Move up** and **Move down** buttons on every track run
   `delete_track` (refused for the last track; the status bar says that undo brings it
   back), `duplicate_track` and `move_track`. A grip (⠿) drags a track onto another
   one's header to put it there; the buttons are the keyboard way.
 - **Convert to notes** (`freeze_track`) stays on the accompaniment hint (One score).
+- **Clef** (owner decision #5, 2026-11-14): a notes track's settings have a **Clef**
+  choice under its Name: Automatic (chosen from the notes or the instrument,
+  Tracks › Clef), Treble, Bass, Alto and Tenor (`set_track_clef`, one undo step). A
+  drum voice's track has none.
 - **Mute and Solo** show M and S but are named Mute and Solo for assistive technology
   (`aria-label`); a muted track's name on the score is dimmed (opacity, no colour of
   its own). An accompaniment track's **Lowest note** shows the note's name ("A3")
@@ -2841,6 +2918,34 @@ step (owner, 2026-10-25):
   the same numbers. A name someone typed is shown as typed when it is not on the list;
   typing a listed name ("Violin") gives the listed name's translation, as for the
   default names.
+
+### Accompaniment styles
+
+(Owner, 2026-11-14, #34, M-N11.) A style sets the band's patterns at once: the arpeggio,
+the bass line and the drum rows, as `set_track_pattern` ops on the tracks' defaults, one
+undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` live in
+`packages/music-core/src/styles.ts`, so the editor and outside agents share them.
+
+- **Styles**: Pop (the starter band's own patterns, `defaultTracks()`), Ballad, Rock,
+  Disco and Bossa nova, written for four quarter beats, and Waltz for three. A style is
+  offered when the song counts quarter notes and its beats divide the style's or the
+  style's divide them (Pop … Bossa nova in 2/4 and 4/4, Waltz in 3/4 and 6/4); with no style
+  that fits (6/8, 5/4) the control is hidden.
+- **What changes**: every auto track's default pattern by its role (arpeggio order, rate and
+  accents; bass hits; pad patterns have nothing but their register and stay), drum rows by
+  the drum track's part (its preset `kick`, `snare` or `hat`; other drum voices keep
+  theirs). Registers (`low`, `rootLow`) and a drum row's `pitch` stay as they were. A drum
+  row is the style's row repeated or cut to the bar's 16ths (`barSteps`). Section and bar
+  overrides, instruments and the mix are kept.
+- **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
+  its first option "Choose a style…" (`chooseStyle`), then the styles that fit
+  (`style_<id>`); choosing one
+  runs the ops and the select goes back to its first option. It is hidden while the score
+  has no auto track.
+- Tests (`packages/music-core/tests/styles.test.ts`): `every accompaniment style sets the
+  band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
+  by meter and their drum rows fit the bar`; (`apps/music/tests/ui2.test.ts`): `an
+  accompaniment style sets the band's patterns in one undoable step`.
 
 ### Suggest chords
 
@@ -2936,7 +3041,16 @@ those bars of every notes track (chords and keys stay).
 - **Pickup (anacrusis)**: None, or 1 to n−1 beats of the time signature ("1/4", "2/4",
   …) for the first bar of the first played section (`set_bar {partial}`).
 - **Changes at bar N**: with a bar selected, its key change, time signature change
-  (each "No change" or a value) and tempo change (empty is none), through `set_bar`.
+  (each "No change" or a value) and tempo change (empty is none), through `set_bar`;
+  and its repeat signs (owner decision #5, M-N2, 2026-11-14): **Start repeat** (a check
+  box, `repeatStart`), **End repeat** ("None", or the times the passage plays, 2 to 4:
+  `repeatEnd`) and **Ending** (the volta: the passes that play the bar, typed as "1" or
+  "1, 2"; empty is none: `ending`). A volta that is not a list of pass numbers 1 to 16
+  is refused with "Write the passes as numbers, such as 1 or 1, 2." (`endingInvalid`)
+  and the field shows the bar's ending again. Every change is one undo step, and the
+  score, playback and the exports follow (they already draw, play, import and export
+  repeats). Test (`apps/music/tests/ui2.test.ts`): `music song tab writes repeat signs
+  and voltas at the selected bar`.
 
 Tests (`apps/music/tests/ui2.test.ts`): `music tracks: add, duplicate, reorder and
 delete as undoable steps`, `music suggest chords previews in colour and accepts as one
@@ -3180,6 +3294,31 @@ Ctrl+wheel zoom the score, clicks still write at the right pitch`, `music zoom: 
 twelve-track score opens fitted with a whole system in view`, `music zoom: two-finger
 pinch zooms the score on touch`.
 
+### Phone listen layout
+
+(Owner, 2026-11-14, #33, M-N10: on a phone the editor's chrome left one and a half staves,
+and a stray tap on a rest wrote a note into a piece the user only wanted to hear.)
+
+- **When**: a window at most 639 px wide when the editor opens (the phone width of the
+  other editors' layouts) opens a score that has notes in the listen layout. A new song (no
+  notes yet) and wider windows open in the editing layout as before; resizing the window
+  later does not switch layouts.
+- **What shows**: the toolbar's File menu and Library button, the transport (Play/Pause,
+  Stop, Loop, the scrubber, the clock and the metronome) and an **Edit** button
+  (`editScore`), and the score, fitted as every score opens (Zoom, Fit width & height), with
+  the status bar. Hidden: the score-view toggle, the tempo field, the marks, bar and chord
+  commands, the note palette, the panel and the piano keyboard (the root element has the
+  class `listening`; CSS hides them, so nothing is mounted twice).
+- **No accidental edits**: taps and clicks on the staff, the chord area and the bar numbers
+  write nothing, move nothing and open neither the chord editor nor the bar menu; of the
+  editor's keys only Space (play and pause) works; pasting does nothing.
+- **Edit** switches to the editing layout for the rest of the session: one control, no way
+  back short of reopening (owner: "one control to switch to editing").
+- Tests (`apps/music/tests/ui2.test.ts`): `a phone-sized window opens a score in the listen
+  layout, which cannot edit it until Edit`, `a new song on a phone opens for editing`.
+  E2E (`e2e/web/music-phone-listen.spec.ts`): `music phone opens a score to listen, Edit
+  switches to editing`.
+
 ### Agent surface
 
 The toolbar has an **AI** button with the shared assistant icon and the tooltip
@@ -3220,6 +3359,12 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
   "Deleted 1 bar(s)", "Wrote 4 bar(s) in Melody" (or "in 2 tracks"), "Changed the chords
   in 1 bar(s)", else "Changed the score"; never op names (`music step summaries say what
 changed in plain words, in the interface language`).
+  While bars are left to write, its result also lists `emptyBars`: for the notes tracks
+  whose notes the batch changed, the most bars after a track's last note, to the end of the
+  score (the score's sections in order). The run budget treats such an edit as still
+  composing, as a deck with empty pages (ai.md, Run budget; owner, 2026-11-14, #21).
+  Acceptance (`apps/music/tests/surface.test.ts`): `music_apply lists the bars still to
+  write after the written notes`.
 - `music_check {}`: the checker's findings as JSON (`code`, `severity`, section, bar,
   note, track, message), the same list `music_check` gives outside agents.
 - `music_harmonize {section, bar?, toBar?, track?, voice?}`: chord suggestions from the
@@ -3231,6 +3376,9 @@ changed in plain words, in the interface language`).
 - `scoreText` lives in `music-core` (`score-text.ts`), so the CLI's `music_read` gives the
   same text. A section's line names its id as such (`Section id "a", name "Verse" (8
   bars)`): models used the name where ops take the id.
+  A track's line ends with its clef when one is set (`; clef tenor`), so a model sees the
+  clef `set_track_clef` set (owner decision #5, 2026-11-14). Test
+  (`apps/music/tests/agent-read.test.ts`): `a track's line names its clef when one is set`.
 - The prompt (real-model review, 2026-11-05) also says: at most 4 bars per `music_apply`
   call, then the next call; the whole song's tempo is `set_global` (a `set_bar` tempo only
   for a change mid-song the user asked for); sections by id, never by name. The selection
@@ -3238,12 +3386,14 @@ changed in plain words, in the interface language`).
   Acceptance (`apps/music/tests/agent-read.test.ts`): `the score text names each section by
 id so the model uses the id`, `the prompt keeps batches short and the tempo global`, `a
 selection reads as track, section and bars, once`.
-- The mix has no per-section level (real-model review, 2026-11-13: asked for a louder pad
-  in one section, models raised it for the whole song): the prompt and the `set_track_mix`
-  guide note say the mix applies to the whole song, in every section, and that for one
-  section only the model says so and asks before changing the whole song. Acceptance
-  (`apps/music/tests/agent-read.test.ts`): `the prompt and the guide say the mix applies to
-  the whole song`.
+- The mix per section (real-model review, 2026-11-13: asked for a louder pad in one
+  section, models raised it for the whole song; owner, 2026-11-14, #28): the prompt and the
+  `set_track_mix` guide note say that op applies to the whole song, and that for one section
+  `set_section_mix` lowers, raises or mutes a track there. `music_read` lists a section's
+  mix under its line (`  mix in this section: kick muted, pad +4 dB`). Acceptance
+  (`apps/music/tests/agent-read.test.ts`): `the prompt and the guide point one section's mix
+  to set_section_mix`; (`packages/music-core/tests/ops.test.ts`): `the score text lists a
+  section's mix`.
 - Acceptance: `music surface checks the score and suggests chords without
 editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers
@@ -3464,6 +3614,11 @@ Decided by the owner, not built yet:
 - `music ops move_track reorders the tracks`
 - `music ops set_track_name renames a track, trims the name and rejects a blank one`
 - `music ops set_track_name is one undoable step and keeps the track's id, notes and sound`
+- `set_track_clef sets, clears and rejects a clef`
+- `a track without a clef takes it from its notes or its instrument's range`
+- `MusicXML writes and reads each track's clef`
+- `ABC writes and reads a voice's clef`
+- `set_chord writes the root and the bass in upper case`
 - `music names translate default and standard part names with their numbers and keep typed names`
 - `music names translate the instrument names of renamed library tracks`
 - `music e2e renames a track in its header and its settings, with undo, redo, save and reload`

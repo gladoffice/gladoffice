@@ -45,13 +45,13 @@ const MEDIABUNNY = readFileSync(
 // the test page reads the files back with Mediabunny's bundle, put in as an inline script
 test.use({ bypassCSP: true })
 
-// Playwright's WebKit has no WebCodecs VideoEncoder or MediaRecorder video, so its Export dialog
-// says "This browser cannot export video" (docs/spec/editors.md, Video export › Browsers);
-// only the GIF export runs there.
+// Playwright's Linux WebKit encodes video once its media stack has started (the export's probe
+// starts it: docs/spec/editors.md, Video export › Encoding), but the read-back here decodes
+// with WebCodecs, which it cannot; only the GIF export and the plain video export run there.
 test.beforeEach(({ browserName }) => {
   test.skip(
-    browserName === 'webkit' && !/GIF/.test(test.info().title),
-    'WebKit in Playwright cannot export video',
+    browserName === 'webkit' && !/GIF|WebKit/.test(test.info().title),
+    'WebKit in Playwright cannot decode the video back',
   )
 })
 
@@ -606,6 +606,37 @@ test('a mobile-video template exports to video', async ({ page }, testInfo) => {
   // it moved: the first frame is not the last
   const [first, last] = [got.pixels[0]![0]!, got.pixels[1]![0]!]
   expect(Math.max(...first.map((v, i) => Math.abs(v - last[i]!)))).toBeGreaterThan(10)
+})
+
+test('a deck exports to video in Linux WebKit', async ({ page }, testInfo) => {
+  // WebKitGTK and WPE answer no to every encoder until their media stack has started; the
+  // export's probe starts it, so the dialog writes the video instead of refusing
+  test.setTimeout(240_000)
+  const doc = createDocument({ name: 'Video deck', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  const one = createPage(WHITE)
+  one.elements = [
+    createShape({
+      id: 'red',
+      x: 160,
+      y: 140,
+      width: 600,
+      height: 600,
+      fill: RED,
+      animation: fx('fade'),
+    }),
+  ]
+  doc.pages = [one]
+  const dialog = await openExport(page, doc)
+  await dialog.getByTitle('Export as Video').click()
+  await choose(dialog, ['MP4', '720p', '30 fps', '3 s'])
+  const bytes = await exportFile(page, dialog, testInfo)
+  await expect(dialog.getByText('This browser cannot export video')).toHaveCount(0)
+  // an MP4 (ftyp box) or, where H.264 is missing, a WebM (EBML header)
+  const mp4 = bytes.subarray(4, 8).toString('latin1') === 'ftyp'
+  const webm = bytes.readUInt32BE(0) === 0x1a45dfa3
+  expect(mp4 || webm).toBe(true)
+  expect(bytes.length).toBeGreaterThan(1000)
 })
 
 test('Cancel stops a video export and saves nothing', async ({ page }) => {

@@ -220,7 +220,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, the first hits with their page roles, and the recommended hit. category or kind (deck, design, site, app) narrows it.',
+        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, the first hits with their page roles, and the recommended hit. category or kind (deck, design, site, app, video) narrows it; the video categories belong to kind video alone.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',

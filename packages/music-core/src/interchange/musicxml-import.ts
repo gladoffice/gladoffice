@@ -18,10 +18,12 @@ import {
   type Pedal,
   type TimeSig,
   type Track,
+  type TrackClef,
   type VoiceNo,
 } from '../model'
 import { parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
+import { trackClef } from '../tracks'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { percussionPreset, presetForProgram } from './gm'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
@@ -82,6 +84,26 @@ interface SourcePart {
   voices: Map<string, Map<string, number>>
   /** the lane each source voice (`staff:voice`) last wrote to */
   lastLane: Map<string, string>
+  /** each staff's first clef, when it is one a track can have (Tracks › Clef) */
+  clefs: Map<string, TrackClef>
+}
+
+/** A MusicXML clef's sign and line as a track's clef: G2, F4, C3, C4; others none. */
+const CLEFS: Record<string, TrackClef> = { G2: 'treble', F4: 'bass', C3: 'alto', C4: 'tenor' }
+
+/** Each staff's first clef in the part (later clef changes are not read). */
+function firstClefs(measures: Xml[]): Map<string, TrackClef> {
+  const seen = new Set<string>()
+  const clefs = new Map<string, TrackClef>()
+  for (const m of measures)
+    for (const clef of descendants(m, 'clef')) {
+      const staff = clef.attrs.number || '1'
+      if (seen.has(staff)) continue
+      seen.add(staff)
+      const read = CLEFS[`${value(clef, 'sign')}${value(clef, 'line')}`]
+      if (read && !child(clef, 'clef-octave-change')) clefs.set(staff, read)
+    }
+  return clefs
 }
 interface MeasureData {
   notes: Map<string, Map<number, RawNote[]>>
@@ -268,6 +290,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       tracks: new Map(),
       voices: new Map(),
       lastLane: new Map(),
+      clefs: firstClefs(measures),
     }
   })
   const title =
@@ -959,6 +982,13 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     }),
   )
   for (const bar of bars) bar.chords?.sort((a, b) => a.beat - b.beat)
+  // a staff's clef is kept where the clef chosen from the notes would differ (Tracks › Clef)
+  for (const part of parts)
+    for (const [staff, clef] of part.clefs) {
+      const track = part.tracks.get(staff)
+      const chosen = track && trackClef(doc, track.id)
+      if (track && chosen !== 'percussion' && chosen !== clef) track.clef = clef
+    }
   // the mix only: notes and instruments are already final (Default import mix)
   const mix =
     options.defaultMix === false

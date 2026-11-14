@@ -6,6 +6,7 @@ import {
   parseKey,
   sectionContexts,
   spell,
+  trackClef,
   type Bar,
   type ChordSlot,
   type KeyInfo,
@@ -15,6 +16,7 @@ import {
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
 import {
+  CLEF_TOP,
   drumStroke,
   fromNote,
   isDrumPreset,
@@ -148,21 +150,11 @@ export function trackBarEvents(doc: MusicDoc, bar: Bar, track: string, ticks: nu
   return preset && isDrumPreset(preset) ? events.map(drumStroke(preset)) : events
 }
 
-/** A notes track's clef: percussion for a drum voice, else bass when most notes are low. */
-export function clefFor(doc: MusicDoc, track: string): Clef {
-  const preset = doc.tracks.find((t) => t.id === track)?.instrument.preset
-  if (preset && isDrumPreset(preset)) return 'percussion'
-  let low = 0,
-    all = 0
-  for (const section of doc.sections)
-    for (const bar of section.bars)
-      for (const e of bar.notes[track] ?? [])
-        if (e.pitch !== null) {
-          all++
-          if (e.pitch < 60) low++
-        }
-  return all > 0 && low / all > 0.5 ? 'bass' : 'treble'
-}
+/**
+ * A notes track's clef (docs/spec/music.md, Tracks › Clef): its own, else percussion for a
+ * drum voice, bass when most notes are low or its instrument is, else treble.
+ */
+export const clefFor = (doc: MusicDoc, track: string): Clef => trackClef(doc, track)
 
 /**
  * The last system keeps its natural width when it fills less than this share of the line
@@ -319,8 +311,7 @@ const stemLength = (base: number) => (base >= 64 ? 52 : base >= 32 ? 45 : base >
 
 /** A head's y on the staff: half a space a diatonic step from the top line. */
 function headY(clef: Clef, letter: number, octave: number): number {
-  const top = clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3
-  return (top - (octave * 7 + letter)) * 5
+  return (CLEF_TOP[clef] - (octave * 7 + letter)) * 5
 }
 const LETTERS = 'cdefgab'
 function headYs(e: StaffEvent, clef: Clef, key: KeyInfo, shift: number): number[] {

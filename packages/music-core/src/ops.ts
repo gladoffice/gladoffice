@@ -44,6 +44,7 @@ import {
   MIX_RANGES,
   PRESET_NAMES,
   REVERB_RANGES,
+  SECTION_GAIN_RANGE,
   TICKS_PER_WHOLE,
   VOICE_NUMBERS,
   barEvents,
@@ -65,6 +66,7 @@ import {
   voicesIn,
   notesTracks,
   DRUM_PRESETS,
+  TRACK_CLEFS,
   type AutoPattern,
   type Bar,
   type BarContext,
@@ -473,8 +475,22 @@ const OP_SCHEMAS = {
       solo: z.boolean().optional(),
     })
     .describe(
-      'Level, pan, reverb send, mute, solo of the whole song, in every section; for one section only, say so and ask before changing the whole song',
+      'Level, pan, reverb send, mute, solo of the whole song, in every section; for one section only use set_section_mix',
     ),
+  set_section_mix: z
+    .strictObject({
+      op: z.literal('set_section_mix'),
+      section: sectionRef,
+      track: z.string().min(1),
+      gainDb: z
+        .number()
+        .min(SECTION_GAIN_RANGE.min)
+        .max(SECTION_GAIN_RANGE.max)
+        .optional()
+        .describe("added to the track's level in this section; 0 removes it"),
+      mute: z.boolean().optional().describe('silent in this section; false removes it'),
+    })
+    .describe("A track's level and mute in one section only (mute the drums in the intro)"),
   set_track_pattern: z
     .strictObject({
       op: z.literal('set_track_pattern'),
@@ -568,6 +584,16 @@ const OP_SCHEMAS = {
       name: z.string().trim().min(1).max(80).describe('trimmed; stored and exported as given'),
     })
     .describe('Rename a track; its id, notes and sound stay'),
+  set_track_clef: z
+    .strictObject({
+      op: z.literal('set_track_clef'),
+      track: z.string().min(1),
+      clef: z
+        .enum(TRACK_CLEFS)
+        .nullable()
+        .describe('null: chosen from the notes or the instrument again'),
+    })
+    .describe("A notes track's clef; it moves no note (a drum voice keeps the percussion staff)"),
   freeze_track: z
     .strictObject({ op: z.literal('freeze_track'), track: z.string().min(1) })
     .describe(
@@ -776,13 +802,20 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'duplicate_track',
       'move_track',
       'set_track_name',
+      'set_track_clef',
       'freeze_track',
     ],
   },
   {
     name: 'sound',
     summary: 'instruments, mix, accompaniment patterns, master',
-    ops: ['set_track_instrument', 'set_track_mix', 'set_track_pattern', 'set_master'],
+    ops: [
+      'set_track_instrument',
+      'set_track_mix',
+      'set_section_mix',
+      'set_track_pattern',
+      'set_master',
+    ],
   },
   {
     name: 'song',
@@ -804,11 +837,16 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   ],
   set_chord: ['{"op":"set_chord","section":"a","bar":3,"beat":3,"symbol":"Em7"}'],
   set_track_pattern: ['{"op":"set_track_pattern","track":"kick","section":"intro","pattern":null}'],
+  set_section_mix: [
+    '{"op":"set_section_mix","section":"intro","track":"kick","mute":true}',
+    '{"op":"set_section_mix","section":"b","track":"pad","gainDb":4}',
+  ],
   add_track: [
     '{"op":"add_track","role":"bass","name":"Bass line"}',
     '{"op":"add_track","kind":"auto","role":"drums","drum":"snare"}',
   ],
   set_track_name: ['{"op":"set_track_name","track":"melody","name":"Violin I"}'],
+  set_track_clef: ['{"op":"set_track_clef","track":"cello","clef":"tenor"}'],
   freeze_track: ['{"op":"freeze_track","track":"arp"}'],
   move_notes: [
     '{"op":"move_notes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
@@ -1827,6 +1865,27 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       Object.assign(track.mix, mix)
       return `${track.name}: mix ${Object.keys(mix).join(', ')}`
     }
+    case 'set_section_mix': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track)
+      if (op.gainDb === undefined && op.mute === undefined)
+        throw rejected('give gainDb, mute or both', op.op)
+      const entry = { ...section.mix?.[track.id] }
+      if (op.gainDb !== undefined) {
+        if (op.gainDb) entry.gainDb = op.gainDb
+        else delete entry.gainDb
+      }
+      if (op.mute !== undefined) {
+        if (op.mute) entry.mute = true
+        else delete entry.mute
+      }
+      const mix = { ...section.mix }
+      if (Object.keys(entry).length) mix[track.id] = entry
+      else delete mix[track.id]
+      if (Object.keys(mix).length) section.mix = mix
+      else delete section.mix
+      return `${track.name} in ${section.name}: ${entry.mute ? 'muted' : 'plays'}${entry.gainDb ? ` ${entry.gainDb > 0 ? '+' : ''}${entry.gainDb} dB` : ''}`
+    }
     case 'set_track_pattern': {
       const track = findTrack(doc, op.track, 'auto')
       if (op.pattern && op.pattern !== 'inherit') {
@@ -1907,7 +1966,13 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       const track = findTrack(doc, op.track)
       if (doc.tracks.length === 1) throw rejected('a score keeps at least one track', op.op)
       doc.tracks.splice(doc.tracks.indexOf(track), 1)
-      for (const section of doc.sections) for (const bar of section.bars) delete bar.notes[track.id]
+      for (const section of doc.sections) {
+        for (const bar of section.bars) delete bar.notes[track.id]
+        if (section.mix && track.id in section.mix) {
+          delete section.mix[track.id]
+          if (!Object.keys(section.mix).length) delete section.mix
+        }
+      }
       dropOverrides(doc, track.id)
       return `track "${track.name}" deleted`
     }
@@ -1931,6 +1996,7 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       }
       for (const section of doc.sections) {
         copy(section)
+        if (section.mix?.[track.id]) section.mix[id] = clone(section.mix[track.id]!)
         for (const bar of section.bars) {
           copy(bar)
           if (bar.notes[track.id]) bar.notes[id] = clone(bar.notes[track.id]!)
@@ -1953,6 +2019,15 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       const before = track.name
       track.name = op.name
       return `track "${before}" (${track.id}) renamed "${op.name}"`
+    }
+    case 'set_track_clef': {
+      const track = findTrack(doc, op.track)
+      if (track.kind !== 'notes') throw rejected('only a notes track has a clef', op.op)
+      if (DRUM_PRESETS.includes(track.instrument.preset))
+        throw rejected("a drum voice's track keeps the percussion staff", op.op)
+      if (op.clef) track.clef = op.clef
+      else delete track.clef
+      return `track "${track.name}" (${track.id}): ${op.clef ?? 'clef chosen from its notes'}`
     }
     case 'freeze_track': {
       const track = findTrack(doc, op.track)

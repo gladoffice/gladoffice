@@ -18,13 +18,23 @@ import {
   type MusicDoc,
   type NoteEvent,
   type TimeSig,
+  type TrackClef,
 } from '../model'
+import { trackClef } from '../tracks'
 import { programForPreset } from './gm'
 import type { InterchangeNote } from './report'
 import { escapeXml as x } from './musicxml-xml'
 import { fragments, TYPES } from './musicxml-notes'
 import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
 import { midiOf, parseKey, spell, type KeyInfo } from '../theory'
+
+/** A track's clef as MusicXML writes it (docs/spec/music.md, Tracks › Clef). */
+const CLEF_XML: Record<TrackClef, string> = {
+  treble: '<clef><sign>G</sign><line>2</line></clef>',
+  bass: '<clef><sign>F</sign><line>4</line></clef>',
+  alto: '<clef><sign>C</sign><line>3</line></clef>',
+  tenor: '<clef><sign>C</sign><line>4</line></clef>',
+}
 
 const tag = (name: string, content: string | number) => `<${name}>${content}</${name}>`
 const direction = (content: string, extra = '') =>
@@ -338,6 +348,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
         else if (event.hairpin === 'end' || event.dyn) opening = undefined
       }
     }
+    const clef = trackClef(doc, track.id)
     const measures = bars
       .map(({ bar, key, timeSig, ticks }, bi) => {
         let content = '<attributes>' + (bi === 0 ? tag('divisions', divisions) : '')
@@ -349,6 +360,8 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           JSON.stringify(timeSig) !== JSON.stringify(bars[bi - 1]!.timeSig)
         )
           content += timeXml(timeSig)
+        // the clef, set or chosen; a drum voice's staff writes none (Tracks › Clef)
+        if (bi === 0 && clef !== 'percussion') content += CLEF_XML[clef]
         content += '</attributes>'
         content += barDirections(
           bar,

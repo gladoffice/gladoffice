@@ -880,7 +880,7 @@ categories by catalogue counts, keeping canonical ties`
     (`packages/templates/src/categories.test.ts`), `Home category chips follow catalogue
 counts while recommendation cards keep their order`
     (`apps/web/tests/components/template-shelf.test.ts`), `category lists follow catalogue
-counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec.ts`).
+counts on Home, in the gallery, in Design and in Video` (`e2e/web/template-categories.spec.ts`).
   - **Category groups** (owner request, 2026-11-14). The gallery's category list (the sidebar
     and the phone chips) puts every category under the editor that opens it (the template
     count rule in Library count buttons, above): after All come Presentation, Website & App

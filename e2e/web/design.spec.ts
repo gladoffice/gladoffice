@@ -455,6 +455,10 @@ test('the Design Templates panel offers designs in every language, by category a
   await expect(categories.filter({ hasText: /^Presentation$|^Website$|^Mobile App$/ })).toHaveCount(
     0,
   )
+  // the video categories belong to Video alone (docs/spec/video.md, 1)
+  await expect(
+    categories.filter({ hasText: /^Landscape Video$|^Mobile Video$|^Story$/ }),
+  ).toHaveCount(0)
 })
 
 test('the Website & App Templates panel switches between websites and app screens', async ({
