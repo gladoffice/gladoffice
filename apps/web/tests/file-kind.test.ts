@@ -300,10 +300,10 @@ describe('Home categories', () => {
       'web',
       'movie',
       'pdf',
-      'code',
-      'music',
       'image',
       'svg',
+      'code',
+      'music',
       'audio',
       'scene3d',
     ])
@@ -501,10 +501,11 @@ describe('Open with', () => {
     }
     // New from template: the gallery a template editor's Home card opens
     expect(categoryGalleryRoute('slides')).toBe('#/templates?category=presentation')
-    expect(categoryGalleryRoute('web')).toBe('#/templates?category=website')
-    expect(categoryGalleryRoute('design')).toBe('#/templates')
-    // Video's gallery: the video category (its count also takes mobile video and stories)
-    expect(categoryGalleryRoute('movie')).toBe('#/templates?category=video')
+    // a parent of several categories (docs/spec/shell.md, Category groups)
+    expect(categoryGalleryRoute('web')).toBe('#/templates?category=website-app')
+    expect(categoryGalleryRoute('design')).toBe('#/templates?category=designs')
+    expect(categoryGalleryRoute('movie')).toBe('#/templates?category=videos')
+    expect(categoryGalleryRoute('svg')).toBe('#/templates?category=svg')
     expect(categoryGalleryRoute('docs')).toBeUndefined()
   })
 })

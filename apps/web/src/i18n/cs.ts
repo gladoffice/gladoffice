@@ -280,6 +280,7 @@ export default {
   untitled_movie: 'Video bez názvu',
   templates: 'Šablony',
   templateCount: 'Šablon: {n}',
+  seeEditorTemplates: 'Zobrazit {n} šablon: {kind}',
   pieceCount: 'Skladby: {n}',
   searchMusic: 'Hledat hudbu',
   seeAllPieces: 'Zobrazit všech {n} skladeb',

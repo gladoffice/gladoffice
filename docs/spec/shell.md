@@ -598,10 +598,12 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([image-editor.md](image-editor.md);
-  kind id `image`; owner decisions, 2026-11-11), SVG ([svg-editor.md](svg-editor.md)), Audio ([audio.md](audio.md)),
+  Video ([video.md](video.md), 2; Beta), PDF, Image ([image-editor.md](image-editor.md);
+  kind id `image`; owner decisions, 2026-11-11), SVG ([svg-editor.md](svg-editor.md)), Code & Text,
+  Music ([music.md](music.md)), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
-  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). Video, SVG and 3D are there
+  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11; Image and SVG before Code &
+  Text, owner decision, 2026-11-14). Video, SVG and 3D are there
   only with their feature switches on ([architecture.md](architecture.md), Feature switches),
   so the Alpha build (3D off) shows thirteen cards and a build with every switch on fourteen.
   Acceptance: `home lists the categories in order` (`e2e/web/design.spec.ts`). All cards are one
@@ -714,15 +716,18 @@ extension after resizing and in right-to-left`,
       `touch bubble taps act and long presses explain without acting`.
       Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
       that bubbles never overlap another card or the template strip.
-  - **Library count buttons** (owner, 2026-10-27). The top-edge count on
-    Presentation, Design and Website & App ("256 templates") is a link to the gallery's
-    address on its category (`#/templates?category=presentation`, `#/templates`,
-    `#/templates?category=website`), separate from the card's own link; Music's is a
+  - **Library count buttons** (owner, 2026-10-27; entries 2026-11-14). The top-edge count on
+    Presentation, Design, Website & App, Video and SVG ("256 templates") is a link to the
+    gallery's address on that editor's entry in the category list (Category groups, below):
+    `#/templates?category=presentation`, `?category=designs`, `?category=website-app`,
+    `?category=videos` and `?category=svg`, separate from the card's own link; Music's is a
     native button. Counts follow the editor each
     template opens in: presentations; websites and app screens; videos (Landscape Video,
-    Mobile Video and Story, which open as video documents; [video.md](video.md), 2); every
-    other category. Presentation opens the Presentation category, Design opens the Template
-    library, Website & App opens Website and Video opens Landscape Video. Music's piece count opens the Music library.
+    Mobile Video and Story, which open as video documents; [video.md](video.md), 2); the SVG
+    editor's samples; every other category. The count and the gallery entry come from the
+    same grouping (`editorOf` and `galleryEntries`, `apps/web/src/template-counts.ts`), so a
+    card's count is its entry's. The link's accessible name says what it opens ("See 4,644
+    Design templates", `seeEditorTemplates`). Music's piece count opens the Music library.
     Enter and pointer activation open the library without creating a document;
     Back returns to Home. Native titles are "Open the template library" and "Open the
     music library". Buttons have a pointer cursor, a smooth token-based hover underline
@@ -731,8 +736,10 @@ extension after resizing and in right-to-left`,
     Counts load after the first paint and use locale-formatted numbers and labels.
     Acceptance: `each create card names its file types in two bubbles, and the template
 editors count their templates`, `Home count buttons open their libraries and return with Back`
-    (`e2e/web/shell.spec.ts`), `template counts follow the editor each template opens in`
-    (`apps/web/tests/template-counts.test.ts`), `Home template count buttons open their
+    (`e2e/web/shell.spec.ts`), `template counts follow the editor each template opens in`,
+    `each Home card's template count is its gallery entry's count`
+    (`apps/web/tests/template-counts.test.ts`), `a Home template count opens the gallery on its
+editor's entry with the same count` (`e2e/web/template-groups.spec.ts`), `Home template count buttons open their
 categories without creating a document` (`apps/web/tests/components/home.test.ts`).
   - **Design card.** The Design card opens a 1080 × 1080 design at once. It has no
     size menu (owner, 2026-10-26): a design changes size with Resize in the editor.
@@ -844,6 +851,29 @@ categories by catalogue counts, keeping canonical ties`
 counts while recommendation cards keep their order`
     (`apps/web/tests/components/template-shelf.test.ts`), `category lists follow catalogue
 counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec.ts`).
+  - **Category groups** (owner request, 2026-11-14). The gallery's category list (the sidebar
+    and the phone chips) puts every category under the editor that opens it (the template
+    count rule in Library count buttons, above): after All come Presentation, Website & App
+    (Website, Mobile App), Video (Landscape Video, Mobile Video, Story; only with Video on,
+    Feature switches), Design (every other category that opens in Design, in catalogue-count
+    order, Category order above) and then the editors with one category each (the SVG editor's
+    samples). An editor with several categories is a parent entry named like its Home card;
+    one with a single category lists that category itself. Every top-level entry shows its
+    editor's Home tile icon after its name (16 px, decorative, its kind colour). A parent is a
+    link like a category (`category=website-app`, `videos` or `designs`; Gallery addresses)
+    and keeps every template of its categories; the heading names it. Beside it a real button
+    (+ when folded, − when open; `aria-expanded`, named "Show/Hide Website & App categories")
+    folds or unfolds its children, which are a nested list under it; every parent starts
+    open and the fold is not remembered. On phones the chips list the parents and their
+    children in the same order, without fold buttons. The host gives the groups
+    (`TemplateLibrary.categoryGroups`); a group none of whose categories is in the catalogue
+    is left out. Acceptance: `groups categories under their editors, leaves out empty groups
+and appends ungrouped categories`, `a group's scope is its categories in the catalogue`
+    (`packages/artboard/src/gallery/catalogSearch.test.ts`), `the gallery lists parents with
+their children, filters by a parent and folds it` (`packages/artboard/src/gallery/filters.test.ts`),
+    `every category sits under the editor that opens it; Video only with its switch`
+    (`apps/web/tests/template-counts.test.ts`), `the template library groups categories under
+their editors` (`e2e/web/template-groups.spec.ts`).
   - **Gallery filters: size, Style, Looks and Use** (owner decisions, 2026-10-20 and
     2026-11-01; template-semantics.md, Styles and looks, Uses). The gallery never restyles: every card shows
     its template as designed. These filters start at "all" each time the gallery opens
@@ -1106,7 +1136,7 @@ preview's language list redraws the template and opens it in that language`
       | Parameter  | Filter                   | Values (default left out)                                                               |
       | ---------- | ------------------------ | --------------------------------------------------------------------------------------- |
       | `q`        | search text              | the words, trimmed                                                                      |
-      | `category` | category                 | a category id                                                                           |
+      | `category` | category                 | a category id, or a group's (`website-app`, `videos`, `designs`)                       |
       | `tag`      | tag                      | one tag, as the catalogue writes it                                                     |
       | `size`     | size                     | `portrait`, `landscape`, `square`, a format id (`business-card`, `other`), or `<w>x<h>` |
       | `model`    | Made with, repeated      | an author as the catalogue writes it (`GPT 6 Astra xhigh`)                              |
@@ -2563,7 +2593,7 @@ it starts with Open and Open with.
 2. **New from template…**, in the editors with a template library (Slides, Design,
    Website & App, Video, and SVG on beta, whose samples are the gallery's `svg` category,
    [svg-editor.md](svg-editor.md), Samples): the template gallery over Home, on that
-   editor's category, as the template count on its Home card opens it
+   editor's entry (Category groups), as the template count on its Home card opens it
    (`categoryGalleryRoute`).
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one

@@ -284,6 +284,7 @@ export default {
   untitled_movie: 'Naamloze video',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',
+  seeEditorTemplates: '{n} sjablonen voor {kind} bekijken',
   pieceCount: '{n} stukken',
   searchMusic: 'Muziek zoeken',
   seeAllPieces: 'Alle {n} stukken bekijken',

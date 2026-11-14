@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { TemplateCatalog } from '../components/config'
+import type { CategoryEntry, TemplateCatalog, TemplateLibrary } from '../components/config'
 import { trackCategories } from '../i18n/template-names'
 import type { Lexicon } from '../search/expand'
 import { lexiconQueryShards } from '../search/lexicon-shards.mjs'
@@ -17,6 +17,34 @@ export function catalogCategories(
   for (const { category } of library.index) counts.set(category, (counts.get(category) ?? 0) + 1)
   const categories = library.categories ?? [...counts.keys()]
   return [...categories].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0))
+}
+
+type GroupedCatalog = Pick<TemplateLibrary, 'index' | 'categories' | 'categoryGroups'>
+
+/**
+ * The gallery's category list (docs/spec/shell.md, Category groups): the library's groups
+ * first, each with its categories in the catalogue (one without any is left out; a group of
+ * its own category is that category), then every category no group names, by count.
+ */
+export function categoryTree(library: GroupedCatalog): CategoryEntry[] {
+  const present = catalogCategories(library)
+  const grouped = new Set<string>()
+  const entries: CategoryEntry[] = []
+  for (const { id, name, icon, categories } of library.categoryGroups ?? []) {
+    const children = categories.filter((category) => present.includes(category))
+    for (const category of categories) grouped.add(category)
+    if (!children.length) continue
+    const single = categories.length === 1 && categories[0] === id
+    entries.push({ id, name, icon, ...(single ? {} : { children }) })
+  }
+  for (const id of present) if (!grouped.has(id)) entries.push({ id })
+  return entries
+}
+
+/** The categories an entry of the list keeps: a parent's in the catalogue, or the one */
+export function categoryScope(library: GroupedCatalog, id: string): string[] {
+  const group = categoryTree(library).find((entry) => entry.id === id && entry.children)
+  return group?.children ?? [id]
 }
 
 /** Load only the requested scope; All is an explicit request for every category. */

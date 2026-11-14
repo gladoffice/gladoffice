@@ -277,6 +277,7 @@ export default {
   untitled_movie: '제목 없는 동영상',
   templates: '템플릿',
   templateCount: '템플릿 {n}개',
+  seeEditorTemplates: '{kind} 템플릿 {n}개 보기',
   pieceCount: '{n}곡',
   searchMusic: '음악 검색',
   seeAllPieces: '{n}곡 모두 보기',

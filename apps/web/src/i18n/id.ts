@@ -278,6 +278,7 @@ export default {
   untitled_movie: 'Video tanpa judul',
   templates: 'Template',
   templateCount: '{n} template',
+  seeEditorTemplates: 'Lihat {n} template {kind}',
   pieceCount: '{n} karya',
   searchMusic: 'Cari musik',
   seeAllPieces: 'Lihat semua {n} karya',

@@ -281,6 +281,7 @@ export default {
   untitled_movie: 'Wideo bez tytułu',
   templates: 'Szablony',
   templateCount: 'Szablony: {n}',
+  seeEditorTemplates: 'Zobacz {n} szablonów: {kind}',
   pieceCount: 'Utwory: {n}',
   searchMusic: 'Szukaj muzyki',
   seeAllPieces: 'Zobacz wszystkie {n} utworów',

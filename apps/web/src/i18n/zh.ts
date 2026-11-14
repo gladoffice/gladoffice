@@ -263,6 +263,7 @@ export default {
   untitled_movie: '未命名视频',
   templates: '模板',
   templateCount: '{n}个模板',
+  seeEditorTemplates: '查看{n}个{kind}模板',
   pieceCount: '{n}首乐曲',
   searchMusic: '搜索音乐',
   seeAllPieces: '查看全部{n}首乐曲',

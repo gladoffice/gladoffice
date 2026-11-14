@@ -423,16 +423,22 @@ test('home lists the categories in order', async ({ page }) => {
     web: 'Website & App',
     movie: 'Video',
     pdf: 'PDF',
-    code: 'Code & Text',
-    music: 'Music & Scores',
     image: 'Image',
     svg: 'SVG',
+    code: 'Code & Text',
+    music: 'Music & Scores',
     audio: 'Audio',
     scene3d: '3D',
     viewers: 'Other viewers',
   }
-  const cards = listHomeCards(feature3d, featureSvg, featureVideo)
-  expect(cards).toHaveLength(11 + [feature3d, featureSvg, featureVideo].filter(Boolean).length)
+  // the spec's order (owner, 2026-11-14: Image and SVG before Code & Text)
+  const switches: Record<string, boolean> = {
+    movie: featureVideo,
+    svg: featureSvg,
+    scene3d: feature3d,
+  }
+  const cards = Object.keys(titles).filter((id) => switches[id] ?? true)
+  expect(listHomeCards(feature3d, featureSvg, featureVideo)).toEqual(cards)
   await expect(page.locator('.create-card .card-title')).toHaveText(cards.map((id) => titles[id]))
 })
 

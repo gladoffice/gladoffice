@@ -281,6 +281,7 @@ export default {
   untitled_movie: 'Видео без названия',
   templates: 'Шаблоны',
   templateCount: 'Шаблонов: {n}',
+  seeEditorTemplates: 'Показать {n} шаблонов: {kind}',
   pieceCount: 'Композиций: {n}',
   searchMusic: 'Поиск музыки',
   seeAllPieces: 'Показать все {n} композиций',

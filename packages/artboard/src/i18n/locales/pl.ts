@@ -383,6 +383,8 @@ export default {
   'Opening…': 'Otwieranie…',
   Categories: 'Kategorie',
   'Template library': 'Biblioteka szablonów',
+  'Show {name} categories': 'Pokaż kategorie: {name}',
+  'Hide {name} categories': 'Ukryj kategorie: {name}',
   'Search by name, tag or style': 'Szukaj według nazwy, tagu lub stylu',
   Clear: 'Wyczyść',
   'No photos needed': 'Zdjęcia niepotrzebne',

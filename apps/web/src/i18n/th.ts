@@ -274,6 +274,7 @@ export default {
   untitled_movie: 'วิดีโอไม่มีชื่อ',
   templates: 'เทมเพลต',
   templateCount: '{n} เทมเพลต',
+  seeEditorTemplates: 'ดู {n} เทมเพลต {kind}',
   pieceCount: '{n} เพลง',
   searchMusic: 'ค้นหาดนตรี',
   seeAllPieces: 'ดูทั้งหมด {n} เพลง',

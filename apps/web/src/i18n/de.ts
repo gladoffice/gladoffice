@@ -286,6 +286,7 @@ export default {
   untitled_movie: 'Unbenanntes Video',
   templates: 'Vorlagen',
   templateCount: '{n} Vorlagen',
+  seeEditorTemplates: '{n} Vorlagen für {kind} anzeigen',
   pieceCount: '{n} Stücke',
   searchMusic: 'Musik suchen',
   seeAllPieces: 'Alle {n} Stücke anzeigen',

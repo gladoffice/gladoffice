@@ -283,6 +283,7 @@ export default {
   untitled_movie: 'Vídeo sem título',
   templates: 'Modelos',
   templateCount: '{n} modelos',
+  seeEditorTemplates: 'Ver {n} modelos de {kind}',
   pieceCount: '{n} faixas',
   searchMusic: 'Buscar música',
   seeAllPieces: 'Ver todas as {n} faixas',
