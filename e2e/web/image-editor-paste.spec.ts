@@ -94,6 +94,8 @@ test('a selection copied with Ctrl+C pastes back as a new layer', async ({ page 
   await page.keyboard.press('Alt+Backspace')
   await expect.poll(() => colourAt(canvas, 0.3, 0.32)).toEqual([0, 255, 0])
 
+  // an earlier test's picture may still be on the clipboard: wait for this copy, not that one
+  await page.evaluate(() => navigator.clipboard.writeText(''))
   await page.keyboard.press('ControlOrMeta+c')
   await expect
     .poll(() => page.evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => item.types)))
