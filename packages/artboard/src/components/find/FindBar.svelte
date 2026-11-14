@@ -90,21 +90,14 @@
       step(e.shiftKey ? -1 : 1)
     }
   }
-  const FIELD =
-    'h-8 min-w-0 flex-1 rounded-lg border border-ink-200 bg-surface px-2 text-sm text-ink-900 outline-none focus:border-brand-400'
-  const BTN =
-    'h-8 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 hover:bg-ink-50'
+  const FIELD = 'field'
+  const BTN = 'btn'
 </script>
 
 <!-- keys typed here stay here: Enter finds, Escape closes -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div
-  data-find-bar
-  role="search"
-  class="absolute end-3 top-3 z-20 flex w-[min(360px,calc(100%-24px))] flex-col gap-2 rounded-xl border border-ink-100 bg-surface p-3 shadow-xl"
-  onkeydown={keys}
->
-  <div class="flex items-center gap-1.5">
+<div data-find-bar role="search" class="find-bar" onkeydown={keys}>
+  <div class="row">
     <input
       bind:this={input}
       bind:value={query}
@@ -113,7 +106,7 @@
       data-find-query
       class={FIELD}
     />
-    <span class="w-14 shrink-0 text-center text-xs tabular-nums text-ink-500" data-find-count>
+    <span class="find-count" data-find-count>
       {query ? `${at >= 0 ? at + 1 : 0} / ${matches.length}` : ''}
     </span>
     <IconBtn label={t('Find previous')} disabled={!matches.length} onclick={() => step(-1)}>
@@ -127,7 +120,7 @@
     </IconBtn>
   </div>
   {#if ui.find === 'replace'}
-    <div class="flex items-center gap-1.5">
+    <div class="row">
       <input
         bind:value={replacement}
         placeholder={t('Replace with')}
@@ -147,19 +140,120 @@
       >
     </div>
   {/if}
-  <div class="flex items-center gap-3 text-xs text-ink-600">
-    <label class="flex items-center gap-1"
-      ><input type="checkbox" bind:checked={matchCase} /> {t('Match case')}</label
+  <div class="find-bar-row">
+    <label class="label"><input type="checkbox" bind:checked={matchCase} /> {t('Match case')}</label
     >
-    <label class="flex items-center gap-1"
+    <label class="label"
       ><input type="checkbox" bind:checked={wholeWords} /> {t('Whole words only')}</label
     >
     {#if ui.find === 'find'}
-      <button
-        type="button"
-        class="ms-auto font-semibold text-brand-700 hover:underline"
-        onclick={() => (ui.find = 'replace')}>{t('Replace…')}</button
+      <button type="button" class="button" onclick={() => (ui.find = 'replace')}
+        >{t('Replace…')}</button
       >
     {/if}
   </div>
 </div>
+
+<style>
+  .find-bar {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    top: 0.75rem;
+    z-index: 20;
+    display: flex;
+    width: min(360px, calc(100% - 24px));
+    flex-direction: column;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding: 0.75rem;
+    box-shadow:
+      0 20px 25px -5px var(--ab-black-10),
+      0 8px 10px -6px var(--ab-black-10);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .find-count {
+    width: 3.5rem;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .find-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .button {
+    margin-inline-start: auto;
+    font-weight: 600;
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .field {
+    height: 2rem;
+    min-width: 0;
+    flex: 1;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-900);
+    outline-style: none;
+  }
+
+  .field:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .btn {
+    height: 2rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .btn:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

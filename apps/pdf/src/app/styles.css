@@ -1,6 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Class sources are this app's own files (the build runs from apps/web). */
-@import 'tailwindcss' source('../');
+/* Tailwind's theme and utilities, with our own base styles (base.css) in between. Class
+   sources are this app's own files (the build runs from apps/web). */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import './base.css';
+@import 'tailwindcss/utilities.css' layer(utilities) source('../');
 
 html,
 body,
