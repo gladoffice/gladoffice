@@ -41,8 +41,12 @@ const styleThumb = readdirSync(resolve(templates, 'assets/img/thumb')).sort()[0]
 function watchRefusals(page: Page): string[] {
   const refusals: string[] = []
   const check = (message: ConsoleMessage) => {
-    if (/CORS|Cross-Origin|Content Security Policy|Content-Security-Policy/i.test(message.text()))
-      refusals.push(message.text())
+    const text = message.text()
+    // the Trusted Types policy is report-only (architecture.md): the browser's note that it
+    // has nowhere to report is no refusal
+    if (/report-only/i.test(text)) return
+    if (/CORS|Cross-Origin|Content Security Policy|Content-Security-Policy/i.test(text))
+      refusals.push(text)
   }
   // the page's console events include its editor frames'
   page.on('console', check)
