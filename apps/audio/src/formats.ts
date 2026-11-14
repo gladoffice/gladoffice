@@ -59,8 +59,12 @@ export async function availableFormats(
   const [aac, opus] = await Promise.all([
     encodes(aacConfig(rate, channels)),
     // the encoder's own check, so a format offered here is one Save As can write; loaded
-    // with the probe, never in the first open
-    import('@gladoffice/audio-core/encoders/opus-config').then((m) => m.supportsOpus()),
+    // with the probe, never in the first open. Offline it may be out of reach: no Ogg then
+    // (docs/spec/quality.md, Data safety)
+    import('@gladoffice/audio-core/encoders/opus-config').then(
+      (m) => m.supportsOpus(),
+      () => false,
+    ),
   ])
   const formats = FORMATS.filter(
     (f) =>
