@@ -15,6 +15,6 @@ export default defineConfig({
     // the icon chunks import Phosphor's SVG files with ?raw. The Svelte plugin lists the
     // dependencies of a Svelte package that depends on this one (@gladoffice/svg) as external,
     // and Node cannot import an external .svg, so Vite has to load them
-    server: { deps: { inline: ['@phosphor-icons/core'] } },
+    server: { deps: { inline: [/@phosphor-icons\/core\/assets\//] } },
   },
 })
