@@ -13,6 +13,9 @@ import type { Track } from '@gladoffice/audio-core'
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
 vi.mock('@gladoffice/audio-core/encoders/opus', () => ({ encodeOpus }))
+// the MP3 encoder is a WASM fetched on use: a stand-in that records its bitrate
+const encodeMp3 = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0xff, 0xfb, 0x90, 0)))
+vi.mock('@gladoffice/audio-core/encoders/mp3', () => ({ encodeMp3 }))
 
 const RATE = 8000
 
@@ -62,7 +65,8 @@ class FakeAudioContext {
       connect: () => {},
       disconnect: () => {},
       stop: () => {},
-      start: (when: number, offset: number) => (source.started = [when, offset]),
+      start: (when: number, offset: number, ...duration: number[]) =>
+        (source.started = [when, offset, ...duration]),
     }
     sources.push(source)
     return source
@@ -399,7 +403,7 @@ describe('audio editor', () => {
     expect(ctx.request).toHaveBeenCalledWith('save-as')
     // a recovery copy is not a save
     await expect(handle!.save({ background: true })).resolves.toMatchObject({ name: 'song.ogg' })
-    const saved = await handle!.save({ format: 'ogg' })
+    const saved = await saveAs('ogg')
     expect(saved).toMatchObject({
       name: 'song.ogg',
       mimeType: 'audio/ogg',
@@ -425,7 +429,7 @@ describe('audio editor', () => {
     expect(saved).toMatchObject({ name: 'talk.opus', mimeType: 'audio/ogg' })
     expect(saved.notices).toBeUndefined()
     expect(encodeOpus).toHaveBeenCalledOnce()
-    expect((await handle!.save({ format: 'ogg' })).name).toBe('talk.opus')
+    expect((await saveAs('ogg')).name).toBe('talk.opus')
   })
 
   it("Save As in another format leaves the editor's name and format for the next Save", async () => {
@@ -453,6 +457,94 @@ describe('audio editor', () => {
       name: 'master.flac',
       mimeType: 'audio/flac',
     })
+  })
+
+  it('Save As MP3 and Opus asks the bitrate, 192 and 160 kbit/s at first', async () => {
+    stubOpusEncoder()
+    await open(wavFile())
+    const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]')
+    const choose = async (format: string) => {
+      const saving = handle!.save({ format })
+      saving.catch(() => {})
+      await vi.waitFor(() => expect(dialog()?.querySelector('select')).toBeTruthy())
+      return { saving, select: dialog()!.querySelector('select')! }
+    }
+    const press = (label: string) =>
+      [...dialog()!.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === label)!
+        .click()
+    // MP3: the MPEG rates around today's 192 kbit/s
+    let { saving, select } = await choose('mp3')
+    expect(dialog()!.textContent).toContain('Save as MP3')
+    expect([...select.options].map((o) => o.textContent)).toEqual(
+      ['96', '128', '160', '192', '256', '320'].map((n) => `${n} kbit/s`),
+    )
+    expect(select.value).toBe('192')
+    select.value = '128'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    press('Save')
+    await expect(saving).resolves.toMatchObject({ name: 'voice.mp3' })
+    expect(encodeMp3.mock.calls.at(-1)).toContain(128)
+    expect(dialog()).toBeNull()
+    // the choice is kept for the next Save As in that format
+    ;({ saving, select } = await choose('mp3'))
+    expect(select.value).toBe('128')
+    press('Save')
+    await saving
+    // Opus: 160 kbit/s at first; Cancel writes nothing
+    const opusCalls = encodeOpus.mock.calls.length
+    ;({ saving, select } = await choose('ogg'))
+    expect(select.value).toBe('160')
+    press('Cancel')
+    await expect(saving).rejects.toMatchObject({ name: 'AbortError' })
+    expect(encodeOpus.mock.calls.length).toBe(opusCalls)
+    ;({ saving, select } = await choose('ogg'))
+    select.value = '96'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    press('Save')
+    await saving
+    expect(encodeOpus.mock.calls.at(-1)).toContain(96000)
+    // an AI's Save As asks nothing and takes the last choice (agent-rpc.md, #20)
+    encodeMp3.mockClear()
+    await handle!.save({ format: 'mp3', agent: true })
+    expect(dialog()).toBeNull()
+    expect(encodeMp3.mock.calls.at(-1)).toContain(128)
+    // the agent's export asks nothing and takes the last choice
+    encodeMp3.mockClear()
+    await (handle as EditorHandle & { exportAs(id: string): Promise<OfficeFile> }).exportAs('mp3')
+    expect(dialog()).toBeNull()
+    expect(encodeMp3.mock.calls.at(-1)).toContain(128)
+  })
+
+  it('a save says how many muted tracks were left out of the file', async () => {
+    await open(wavFile())
+    // an empty track counts for nothing, muted or not
+    button('Add track').click()
+    flushSync()
+    const mutes = () =>
+      [...host.querySelectorAll<HTMLButtonElement>('button')].filter(
+        (b) => b.getAttribute('aria-label') === 'Mute',
+      )
+    mutes()[1]!.click()
+    flushSync()
+    expect((await handle!.save()).notices).toBeUndefined()
+    mutes()[0]!.click()
+    flushSync()
+    const saved = await handle!.save({ format: 'flac' })
+    expect(saved.notices).toEqual(['1 muted track was left out of the saved file.'])
+    // a recovery copy says nothing
+    expect((await handle!.save({ background: true })).notices).toBeUndefined()
+    // with a solo, the other tracks are left out as if muted
+    mutes()[0]!.click()
+    flushSync()
+    const solos = [...host.querySelectorAll<HTMLButtonElement>('button')].filter(
+      (b) => b.getAttribute('aria-label') === 'Solo',
+    )
+    solos[1]!.click()
+    flushSync()
+    expect((await handle!.save()).notices).toEqual([
+      '1 muted track was left out of the saved file.',
+    ])
   })
 
   it('a save shows Saving… with the share encoded before the file is written', async () => {
@@ -505,7 +597,7 @@ describe('audio editor', () => {
       },
     )
     // Save As Ogg Opus, which encodes on the page
-    const save = handle!.save({ format: 'ogg' })
+    const save = saveAs('ogg')
     await vi.waitFor(() => expect(encoding).toBe(true), { timeout: 5000 })
     flushSync()
     const cancel = [...host.querySelectorAll<HTMLButtonElement>('button')].find(
@@ -529,6 +621,15 @@ describe('audio editor', () => {
     })
   })
 })
+
+/** Save As MP3 or Ogg Opus, its bitrate dialog answered with its preselected rate */
+async function saveAs(format: string) {
+  const saving = handle!.save({ format })
+  const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]')
+  await vi.waitFor(() => expect(dialog()?.querySelector('select')).toBeTruthy())
+  dialog()!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
+  return saving
+}
 
 /** a key pressed on the editor (or on `target`) */
 function press(key: string, init: KeyboardEventInit = {}, target?: HTMLElement) {
@@ -710,6 +811,82 @@ describe('audio editor usability', () => {
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
   })
 
+  it('noise reduction is two numbered steps in a dialog that leaves the waveform free', async () => {
+    const ctx = await open(wavFile())
+    const dialog = openEffect('Noise reduction')
+    // modeless: no backdrop, the selection can change while it is open
+    expect(dialog.getAttribute('aria-modal')).toBe('false')
+    expect(host.querySelector('.au-backdrop')).toBeNull()
+    const text = () => dialog.textContent!.replace(/\s+/g, ' ')
+    expect(text()).toContain('1. Select a stretch of noise alone, then take its profile.')
+    expect(text()).toContain(
+      '2. Select the part to clean, or nothing for the whole track, then apply.',
+    )
+    const take = button('Take the noise profile from the selection')
+    expect(take.disabled).toBe(true)
+    expect(button('Apply').disabled).toBe(true)
+    // step 1: the noise, picked on the waveform with the dialog open
+    selectFrames(0, 2000)
+    expect(take.disabled).toBe(false)
+    take.click()
+    flushSync()
+    expect(text()).toContain('Noise profile taken.')
+    // step 2: another part, still with the dialog open; the editor's keys work
+    selectFrames(4000, 8000)
+    expect(host.querySelector('[role="dialog"]')).toBe(dialog)
+    press('Escape')
+    expect(host.querySelector('[role="dialog"]')).toBe(dialog)
+    selectFrames(4000, 8000)
+    expect(button('Apply').disabled).toBe(false)
+    button('Apply').click()
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+  })
+
+  it('Crossfade blends the parts at the cursor in one undo step', async () => {
+    await open(wavFile())
+    const length = () => host.querySelector('[aria-label="Playback"]')!.textContent
+    const dialog = openEffect('Crossfade')
+    expect(dialog.getAttribute('aria-modal')).toBe('false')
+    expect(dialog.textContent).toContain('Place the cursor where two parts meet')
+    // the cursor at the very start: nothing before it to blend
+    expect(button('Apply').disabled).toBe(true)
+    selectFrames(RATE, RATE)
+    expect(button('Apply').disabled).toBe(false)
+    button('Apply').click()
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
+    flushSync()
+    expect(length()).toContain('Length 0:01.500')
+    press('z', { ctrlKey: true })
+    flushSync()
+    expect(length()).toContain('Length 0:02.000')
+    expect(button('Undo').disabled).toBe(true)
+  })
+
+  it('a single track fills the height; a click on the ruler seeks; Zoom to fit shows it all', async () => {
+    const css = (await import('../src/Track.svelte?raw')).default
+    await open(wavFile())
+    expect(host.querySelector('.au-track')!.classList.contains('au-fill')).toBe(true)
+    expect(css.slice(css.indexOf('.au-fill {'))).toMatch(/^\.au-fill \{\s*flex: 1/)
+    button('Add track').click()
+    flushSync()
+    expect(host.querySelectorAll('.au-fill')).toHaveLength(0)
+    // a click on the ruler places the cursor there
+    selectFrames(100, 100)
+    const ruler = host.querySelector<HTMLCanvasElement>('[aria-label="Time ruler"]')!
+    const down = new MouseEvent('pointerdown', { bubbles: true, button: 0 }) as PointerEvent
+    Object.defineProperty(down, 'offsetX', { value: RATE / 2 })
+    ruler.dispatchEvent(down)
+    flushSync()
+    expect(host.querySelector('.au-time')!.textContent).toBe('0:00.500')
+    // Zoom to fit: the whole sound in the width (here no width: one pixel)
+    const spanWidth = () => host.querySelector<HTMLElement>('.au-hscroll div')!.style.width
+    expect(spanWidth()).not.toBe('1px')
+    button('Zoom to fit').click()
+    flushSync()
+    expect(spanWidth()).toBe('1px')
+  })
+
   it('the Effects menu takes the keyboard: arrows, Home, End and Escape', async () => {
     await open(wavFile())
     const effects = button('Effects')
@@ -786,6 +963,57 @@ describe('audio editor usability', () => {
     flushSync()
     await vi.waitFor(() => expect(sources.length).toBe(before + 1))
     expect(sources.length).toBe(before + 1)
+  })
+
+  it('an empty track says how sound comes in', async () => {
+    const hint = 'Open a sound file, import one into a track, or record.'
+    await open()
+    expect(host.querySelector('.au-track')!.textContent).toContain(hint)
+    handle!.dispose()
+    document.body.replaceChildren()
+    await open(wavFile())
+    expect(host.textContent).not.toContain(hint)
+  })
+
+  it("the transport shows the length and the selection's range", async () => {
+    await open(wavFile())
+    const transport = () =>
+      host.querySelector('[aria-label="Playback"]')!.textContent!.replace(/\s+/g, ' ')
+    expect(transport()).toContain('Length 0:02.000')
+    expect(transport()).not.toContain('Selection')
+    selectFrames(1000, 3000)
+    expect(transport()).toContain('Selection 0:00.125 – 0:00.375 (0:00.250)')
+    press('Escape')
+    expect(transport()).not.toContain('Selection')
+  })
+
+  it('with a selection Play stops at its end', async () => {
+    await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Play').click()
+    flushSync()
+    let source = sources.at(-1)!
+    expect(source.loop).toBe(false)
+    const [, offset, duration] = source.started as number[]
+    expect(offset).toBeCloseTo(1000 / RATE, 6)
+    expect(duration).toBeCloseTo(2000 / RATE, 6)
+    button('Stop').click()
+    flushSync()
+    // with Loop it goes round the selection, with no end
+    button('Loop the selection').click()
+    button('Play').click()
+    flushSync()
+    source = sources.at(-1)!
+    expect(source.loop).toBe(true)
+    expect((source.started as number[])[2]).toBeUndefined()
+    button('Stop').click()
+    button('Loop the selection').click()
+    flushSync()
+    // with only the cursor it plays to the end
+    selectFrames(1000, 1000)
+    button('Play').click()
+    flushSync()
+    expect((sources.at(-1)!.started as number[])[2]).toBeUndefined()
   })
 
   it('Loop turned on or off while playing takes effect at once', async () => {

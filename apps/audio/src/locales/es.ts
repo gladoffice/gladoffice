@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Reducción (dB)',
   takeProfile: 'Tomar el perfil de ruido de la selección',
   profileTaken: 'Perfil de ruido tomado.',
-  noProfile: 'Selecciona un tramo solo con ruido y luego toma el perfil.',
   thresholdDb: 'Umbral (dB)',
   minLength: 'Duración mínima (s)',
   speed: 'Velocidad (%)',
@@ -84,4 +83,21 @@ export default {
   savedAsWav:
     'Este navegador no puede guardar archivos {format}; el audio se guardará como {name}.',
   damaged: '{name} está vacío o dañado.',
+  mutedLeftOut:
+    '{count, plural, one {# pista silenciada no se incluyó en el archivo guardado.} many {# de pistas silenciadas no se incluyeron en el archivo guardado.} other {# pistas silenciadas no se incluyeron en el archivo guardado.}}',
+  emptyTrack: 'Abre un archivo de sonido, importa audio en una pista o graba.',
+  totalLength: 'Duración {time}',
+  selectionRange: 'Selección {from} – {to} ({length})',
+  zoomFit: 'Ajustar al ancho',
+  crossfade: 'Fundido cruzado',
+  crossfadeLength: 'Duración (s)',
+  crossfadeNote:
+    'Coloca el cursor donde se unen dos partes: el sonido anterior se funde con el posterior y la pista se acorta en esa duración.',
+  noiseStep1: '1. Selecciona un tramo solo con ruido y luego toma su perfil.',
+  noiseStep2:
+    '2. Selecciona la parte que quieres limpiar, o nada para toda la pista, y pulsa Aplicar.',
+  bitrateTitle: 'Guardar como {format}',
+  bitrate: 'Tasa de bits',
+  kbps: '{n} kbps',
+  save: 'Guardar',
 } satisfies Record<keyof typeof en, string>

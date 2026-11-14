@@ -139,6 +139,31 @@ describe('audio command', () => {
     expect(bytes.length).toBeGreaterThan(1000)
   })
 
+  it('audio_render writes MP3 at the bitrate asked, 192 kbit/s by default', async () => {
+    const path = voice(dir, 'rate.wav')
+    // MPEG-1 layer III bitrates by header index
+    const KBPS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
+    const kbpsOf = (bytes: Uint8Array) => {
+      // the first frame is the Info tag: its length from its own header, then the audio's
+      const tag =
+        Math.floor((144 * KBPS[bytes[2]! >> 4]! * 1000) / RATE_OF(bytes)) + ((bytes[2]! >> 1) & 1)
+      return KBPS[bytes[tag + 2]! >> 4]
+    }
+    const RATE_OF = (bytes: Uint8Array) => [44100, 48000, 32000][(bytes[2]! >> 2) & 3]!
+    const out = join(dir, 'rate.mp3')
+    const r = await call('audio_render', { file: path, out, bitrate: 96 })
+    expect(r.isError, r.text).toBe(false)
+    expect(kbpsOf(readFileSync(out))).toBe(96)
+    expect(JSON.parse(r.text).detail.bitrate).toBe(96)
+    const plain = join(dir, 'plain.mp3')
+    expect((await call('audio_render', { file: path, out: plain })).isError).toBe(false)
+    expect(kbpsOf(readFileSync(plain))).toBe(192)
+    // a bitrate for WAV or FLAC, or one out of range, is refused
+    const bad = await call('audio_render', { file: path, out: join(dir, 'x.mp3'), bitrate: 5 })
+    expect(bad.isError).toBe(true)
+    expect(bad.text).toContain('bitrate')
+  })
+
   it('the audio guide lists every op', async () => {
     const r = await cli(['guide', 'audio'], dir)
     expect(r.code).toBe(0)

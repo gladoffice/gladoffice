@@ -32,3 +32,9 @@ test('a browser without WebCodecs encodes no Opus', async () => {
   expect(await supportsOpus()).toBe(false)
   expect(await opusEncoderConfig()).toBeUndefined()
 })
+
+test('the Opus bitrate is 160 kbit/s unless Save As chose another', async () => {
+  browser(true)
+  expect((await opusEncoderConfig())?.bitrate).toBe(160000)
+  expect((await opusEncoderConfig(96000))?.bitrate).toBe(96000)
+})

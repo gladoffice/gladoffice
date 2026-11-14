@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Reductie (dB)',
   takeProfile: 'Ruisprofiel overnemen uit de selectie',
   profileTaken: 'Ruisprofiel overgenomen.',
-  noProfile: 'Selecteer een stuk met alleen ruis en neem dan het profiel over.',
   thresholdDb: 'Drempel (dB)',
   minLength: 'Minimale lengte (s)',
   speed: 'Snelheid (%)',
@@ -84,4 +83,21 @@ export default {
   savedAsWav:
     'Deze browser kan geen {format}-bestanden opslaan; de audio wordt opgeslagen als {name}.',
   damaged: '{name} is leeg of beschadigd.',
+  mutedLeftOut:
+    '{count, plural, one {# gedempt spoor is niet opgenomen in het opgeslagen bestand.} other {# gedempte sporen zijn niet opgenomen in het opgeslagen bestand.}}',
+  emptyTrack: 'Open een geluidsbestand, importeer audio in een spoor of neem op.',
+  totalLength: 'Lengte {time}',
+  selectionRange: 'Selectie {from} – {to} ({length})',
+  zoomFit: 'Aanpassen aan breedte',
+  crossfade: 'Overvloeien',
+  crossfadeLength: 'Lengte (s)',
+  crossfadeNote:
+    'Plaats de cursor waar twee delen samenkomen: het geluid ervoor vloeit over in het geluid erna en het spoor wordt met die lengte korter.',
+  noiseStep1: '1. Selecteer een stuk met alleen ruis en neem dan het profiel ervan over.',
+  noiseStep2:
+    '2. Selecteer het deel dat je wilt opschonen, of niets voor het hele spoor, en druk dan op Toepassen.',
+  bitrateTitle: 'Opslaan als {format}',
+  bitrate: 'Bitrate',
+  kbps: '{n} kbps',
+  save: 'Opslaan',
 } satisfies Record<keyof typeof en, string>

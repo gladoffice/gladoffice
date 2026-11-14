@@ -167,7 +167,7 @@ export default {
   saveFormat_wav24: 'WAVオーディオ、24ビット(.wav)',
   saveFormat_mp3: 'MP3オーディオ(.mp3)',
   saveFormat_m4a: 'M4Aオーディオ、AAC(.m4a)',
-  saveFormat_flac: 'FLACオーディオ、可逆圧縮(.flac)',
+  saveFormat_flac: 'FLACオーディオ、16ビット(.flac)',
   saveFormat_flac24: 'FLACオーディオ、24ビット(.flac)',
   saveFormat_ogg: 'Ogg Opusオーディオ(.ogg)',
   aiDialogTitle: '自分のキーで使うAI',

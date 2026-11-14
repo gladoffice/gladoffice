@@ -21,6 +21,17 @@ export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'ogg', extensions: ['ogg', 'opus'], mimeType: 'audio/ogg', notice: 'lossy' },
 ]
 
+/**
+ * Save As MP3 and Ogg Opus ask their bitrate, kbit/s: the choices and the first one
+ * preselected, today's fixed rate (owner decision #34, 2026-11-14)
+ */
+export const BITRATES: Partial<
+  Record<FormatId, { choices: number[]; start: number; name: string }>
+> = {
+  mp3: { choices: [96, 128, 160, 192, 256, 320], start: 192, name: 'MP3' },
+  ogg: { choices: [64, 96, 128, 160, 192, 256], start: 160, name: 'Ogg Opus' },
+}
+
 /** what the files pickers offer */
 export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.webm,audio/*'
 
@@ -106,7 +117,16 @@ export async function encode(
   id: FormatId,
   channels: Channels,
   rate: number,
-  { signal, progress }: { signal?: AbortSignal; progress?: (share: number) => void } = {},
+  {
+    signal,
+    progress,
+    kbps,
+  }: {
+    signal?: AbortSignal
+    progress?: (share: number) => void
+    /** MP3 and Opus: the bitrate, else the format's own default */
+    kbps?: number
+  } = {},
 ): Promise<Uint8Array> {
   signal?.throwIfAborted()
   // on the page the encoders stop at the next chunk they report
@@ -118,14 +138,14 @@ export async function encode(
   if (id === 'ogg') {
     const { stereo } = await import('./encode/stereo')
     const { encodeOpus } = await import('@gladoffice/audio-core/encoders/opus')
-    return encodeOpus(stereo(channels, rate, [48000]), chunk)
+    return encodeOpus(stereo(channels, rate, [48000]), chunk, kbps && kbps * 1000)
   }
   if (typeof Worker === 'undefined')
-    return (await import('./encode/pcm')).encodePcm(id, channels, rate, chunk)
+    return (await import('./encode/pcm')).encodePcm(id, channels, rate, chunk, kbps)
   const worker = new Worker(new URL('./encode/worker.ts', import.meta.url), { type: 'module' })
   const { bytes } = await runWorkerTask<{ bytes: Uint8Array }>(
     worker,
-    { id, channels, rate },
+    { id, channels, rate, kbps },
     { ...(signal ? { signal } : {}), ...(progress ? { progress } : {}) },
   )
   return bytes

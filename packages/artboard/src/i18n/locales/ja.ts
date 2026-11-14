@@ -2649,8 +2649,7 @@ export default {
   '{kind} {effect} at {start} s': '{kind} {effect}、{start}秒',
   '{name} from {start} s for {length} s': '{name}、{start}秒から{length}秒間',
   '{name}: shown from {start} s to {end} s': '{name}：{start}秒から{end}秒まで表示',
-  'A caption cannot start past the 30-minute end.':
-    '字幕は30分の終わりより後には開始できません。',
+  'A caption cannot start past the 30-minute end.': '字幕は30分の終わりより後には開始できません。',
   'A video holds at most 2000 captions.': '1つの動画に入れられる字幕は最大2000件です。',
   'Add a caption at the playhead': '再生ヘッドの位置に字幕を追加',
   'Behind the text': '文字の背面',
@@ -2701,4 +2700,10 @@ export default {
   'Scene length is now {seconds} s': 'シーンの長さが{seconds}秒になりました',
   'Video length is now {seconds} s': 'ビデオの長さが{seconds}秒になりました',
   'Rendering… {percent}': 'レンダリング中… {percent}',
+  'For developers': '開発者向け',
+  'Video size': 'ビデオのサイズ',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'テキストを追加するか、ビデオをここにドロップしてください。シーンは順番に再生され、長さはタイムラインで設定できます。',
+  'Play full screen': '全画面で再生',
+  'Play full screen (Ctrl+Alt+P)': '全画面で再生(Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

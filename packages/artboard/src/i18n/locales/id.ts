@@ -2733,4 +2733,10 @@ export default {
   'Scene length is now {seconds} s': 'Durasi adegan sekarang {seconds} s',
   'Video length is now {seconds} s': 'Durasi video sekarang {seconds} s',
   'Rendering… {percent}': 'Merender… {percent}',
+  'For developers': 'Untuk developer',
+  'Video size': 'Ukuran video',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Tambahkan teks atau letakkan video di sini. Adegan diputar satu demi satu; atur durasinya di linimasa.',
+  'Play full screen': 'Putar dalam layar penuh',
+  'Play full screen (Ctrl+Alt+P)': 'Putar dalam layar penuh (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

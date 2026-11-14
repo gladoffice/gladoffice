@@ -161,7 +161,7 @@ export default {
   saveFormat_wav24: 'WAV音频，24位(.wav)',
   saveFormat_mp3: 'MP3音频(.mp3)',
   saveFormat_m4a: 'M4A音频，AAC(.m4a)',
-  saveFormat_flac: 'FLAC音频，无损(.flac)',
+  saveFormat_flac: 'FLAC音频，16位(.flac)',
   saveFormat_flac24: 'FLAC音频，24位(.flac)',
   saveFormat_ogg: 'Ogg Opus音频(.ogg)',
   aiDialogTitle: '使用自己的密钥调用AI',
