@@ -137,6 +137,47 @@ describe('a long run is asked to finish and ask the user', () => {
     expect(lastOutput(withRunBudget(done))).toBe('ok')
     expect(lastOutput(withRunBudget([...done, ...adding(5, 3, []), ...looks(60, 1)]))).toContain(RUN_BUDGET_NOTE)
   })
+  it('a score written a few bars at a time is still composing', () => {
+    const applying = (i: number, empty: number | null): AgentMessage[] => [
+      { role: 'assistant', text: '', toolCalls: [{ id: `m${i}`, name: 'music_apply', input: {} }] },
+      {
+        role: 'tool',
+        results: [
+          {
+            id: `m${i}`,
+            name: 'music_apply',
+            output: JSON.stringify({ applied: true, issues: 0, ...(empty === null ? {} : { emptyBars: empty }) }),
+          },
+        ],
+      },
+    ]
+    const reads = (i: number, n: number) =>
+      Array.from({ length: n }, (_, j) => turn(['music_read', 'guide', 'music_harmonize'], i + j)).flat()
+    // a 12-bar blues, 4 bars a call: bass, then melody; reads between the batches
+    const song: AgentMessage[] = [
+      { role: 'user', text: 'write a 12-bar blues' },
+      ...reads(0, 6),
+      ...applying(1, 8),
+      ...reads(10, 8),
+      ...applying(2, 4),
+      ...reads(20, 8),
+      ...applying(3, null),
+      ...reads(30, 5),
+      ...applying(4, 8),
+      ...reads(40, 8),
+    ]
+    expect(lastOutput(withRunBudget(song))).toBe('ok')
+    // the same calls without bars left to write are a long run
+    const plain = song.map((message) =>
+      message.role === 'tool'
+        ? { ...message, results: message.results.map((r) => ({ ...r, output: r.output.replace(/,"emptyBars":\d+/, '') })) }
+        : message,
+    )
+    expect(lastOutput(withRunBudget(plain))).toContain(RUN_BUDGET_NOTE)
+    // after the last bar is written the build limit of 40 calls holds
+    const done = [...song, ...applying(5, null), ...reads(50, 14)]
+    expect(lastOutput(withRunBudget(done))).toContain(RUN_BUDGET_NOTE)
+  })
   it('a budget-exempt review round does not restart the count', () => {
     const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
     const over = run([['write_design'], ...fixes(6)])

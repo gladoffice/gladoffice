@@ -2707,4 +2707,10 @@ export default {
   'Loading SVG assets…': 'SVG素材を読み込み中…',
   'Found {count} SVG assets': '{count}件のSVG素材が見つかりました',
   'Inserted an SVG asset': 'SVG素材を挿入しました',
+  'For developers': '開発者向け',
+  'Video size': 'ビデオのサイズ',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'テキストを追加するか、ビデオをここにドロップしてください。シーンは順番に再生され、長さはタイムラインで設定できます。',
+  'Play full screen': '全画面で再生',
+  'Play full screen (Ctrl+Alt+P)': '全画面で再生(Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

@@ -2750,4 +2750,10 @@ export default {
   'Loading SVG assets…': 'Carregando recursos SVG…',
   'Found {count} SVG assets': '{count} recursos SVG encontrados',
   'Inserted an SVG asset': 'Um recurso SVG inserido',
+  'For developers': 'Para desenvolvedores',
+  'Video size': 'Tamanho do vídeo',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Adicione texto ou solte um vídeo aqui. As cenas são reproduzidas uma após a outra; defina a duração delas na linha do tempo.',
+  'Play full screen': 'Reproduzir em tela cheia',
+  'Play full screen (Ctrl+Alt+P)': 'Reproduzir em tela cheia (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

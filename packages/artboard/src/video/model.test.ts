@@ -19,6 +19,7 @@ import {
   clampSceneLength,
   clampTime,
   elementShown,
+  followVideoEnd,
   isVideo,
   sanitizeAudio,
   sceneLength,
@@ -226,6 +227,61 @@ describe('audio clips', () => {
     expect(sanitizeAudio(many)).toHaveLength(64)
     expect(sanitizeAudio([{ ...clip, start: -5 }])).toBeUndefined()
     expect(sanitizeAudio('none')).toBeUndefined()
+  })
+})
+
+describe('music follows the video end', () => {
+  /** a video of scenes `lengths` long with `audio` clips */
+  const withScenes = (lengths: number[], audio: ArtboardDocument['audio']): ArtboardDocument => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+    doc.pages = lengths.map((ms) => ({ ...createPage(), advanceAfter: ms }))
+    return { ...doc, audio }
+  }
+  const music = (id: string, start: number, duration: number, more = {}) => ({
+    id,
+    track: 'music' as const,
+    src: 'data:audio/mpeg;base64,AAAA',
+    name: id,
+    start,
+    duration,
+    ...more,
+  })
+
+  it('music that ended with the video follows it when the video gets longer or shorter', () => {
+    const before = withScenes(
+      [5000],
+      [music('loop', 1000, 4000, { loop: true, fadeOut: 1000 }), music('once', 0, 5000)],
+    )
+    // a scene added: the looped clip grows to the new end; the other, not looped, stays
+    const longer = followVideoEnd(before, { ...before, pages: [...before.pages, createPage()] })
+    expect(longer.audio!.map((c) => [c.id, c.start, c.duration])).toEqual([
+      ['loop', 1000, 9000],
+      ['once', 0, 5000],
+    ])
+    // the scene made 3 s: both are cut at 3 s, the fade kept within the clip
+    const shorter = followVideoEnd(before, {
+      ...before,
+      pages: [{ ...before.pages[0]!, advanceAfter: 3000 }],
+    })
+    expect(shorter.audio!.map((c) => [c.id, c.duration, c.fadeOut])).toEqual([
+      ['loop', 2000, 1000],
+      ['once', 3000, undefined],
+    ])
+    // nothing about the length changed: the same document
+    const same = { ...before, name: 'x' }
+    expect(followVideoEnd(before, same)).toBe(same)
+  })
+
+  it("other clips keep their times when the video's length changes", () => {
+    const before = withScenes(
+      [5000],
+      [
+        music('early', 0, 2000, { loop: true }),
+        { ...music('sfx', 3000, 2000), track: 'sfx' as const, src: 'pop', loop: true },
+      ],
+    )
+    const after = followVideoEnd(before, { ...before, pages: [...before.pages, createPage()] })
+    expect(after.audio).toEqual(before.audio)
   })
 })
 

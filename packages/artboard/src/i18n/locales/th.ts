@@ -2672,4 +2672,10 @@ export default {
   'Loading SVG assets…': 'กำลังโหลดแอสเซ็ต SVG…',
   'Found {count} SVG assets': 'พบ {count} แอสเซ็ต SVG',
   'Inserted an SVG asset': 'แทรกแอสเซ็ต SVG แล้ว',
+  'For developers': 'สำหรับนักพัฒนา',
+  'Video size': 'ขนาดวิดีโอ',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'เพิ่มข้อความหรือวางวิดีโอที่นี่ ฉากจะเล่นต่อกันทีละฉาก กำหนดความยาวของฉากบนไทม์ไลน์',
+  'Play full screen': 'เล่นแบบเต็มหน้าจอ',
+  'Play full screen (Ctrl+Alt+P)': 'เล่นแบบเต็มหน้าจอ (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

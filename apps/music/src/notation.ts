@@ -224,6 +224,8 @@ const DURATIONS: Record<number, string> = {
 const REST_KEYS: Record<Clef, { whole: string; other: string }> = {
   treble: { whole: 'd/5', other: 'b/4' },
   bass: { whole: 'f/3', other: 'd/3' },
+  alto: { whole: 'e/4', other: 'c/4' },
+  tenor: { whole: 'c/4', other: 'a/3' },
   percussion: { whole: 'd/5', other: 'b/4' },
 }
 

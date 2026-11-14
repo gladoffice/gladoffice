@@ -203,7 +203,7 @@ export default {
   termDaxue: 'Grote sneeuw',
   termDongzhi: 'Winterzonnewende',
   templateCardPreview: '{name}, {category}: dit sjabloon bekijken in GladOffice',
-  openGladOffice: 'GladOffice openen',
+  openGladOffice: '{brand} openen',
   navAbout: 'Over',
   navPrivacy: 'Privacy',
   navStyles: 'Stijlen',

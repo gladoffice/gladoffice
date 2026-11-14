@@ -18,6 +18,7 @@ import {
   movePitch,
   previousPitch,
   restChunks,
+  restClickWrites,
   setValue,
   setValues,
   toggleTie,
@@ -313,5 +314,66 @@ describe('music single chord notes in entry', () => {
     expect(melody(run(doc, over))[0]).toMatchObject({ pitch: 60, chord: [67, 71] })
     const semitone = moveChordNote(doc, 'melody', at, 67, { semitones: -3 })
     expect(semitone && 'ops' in semitone && semitone.chordNote).toBe(61)
+  })
+})
+
+describe('a click or tap at a rest (owner decision #8)', () => {
+  type Click = Parameters<typeof restClickWrites>[0]
+  /** the rule tried and not taken on the desktop: every click at a rest writes */
+  const firstClickWrites = (click: Click) => !click.trackChanged
+  /**
+   * Clicks at rests, one after another, under a rule: the selection follows each click
+   * (a written note selects the next rest, auto-advance). Returns how many notes were
+   * written and whether a rest ever ended up selected without writing.
+   */
+  function session(rule: (click: Click) => boolean, clicks: number[], touch = false) {
+    let selected: number | null = null
+    let written = 0
+    let selectedWithoutWriting = false
+    for (const rest of clicks) {
+      const click = {
+        touch,
+        restSelected: selected !== null,
+        sameRest: selected === rest,
+        trackChanged: false,
+      }
+      if (rule(click)) {
+        written++
+        selected = rest + 1
+      } else {
+        selected = rest
+        selectedWithoutWriting = true
+      }
+    }
+    return { written, selectedWithoutWriting }
+  }
+
+  it('a click at a rest writes only once a rest is selected; on touch only a second tap on the selected rest writes', () => {
+    const desktop = (click: Omit<Click, 'touch'>) => restClickWrites({ ...click, touch: false })
+    const touch = (click: Omit<Click, 'touch'>) => restClickWrites({ ...click, touch: true })
+    // desktop: select first, then any rest of the track writes
+    expect(desktop({ restSelected: false, sameRest: false, trackChanged: false })).toBe(false)
+    expect(desktop({ restSelected: true, sameRest: false, trackChanged: false })).toBe(true)
+    expect(desktop({ restSelected: true, sameRest: true, trackChanged: true })).toBe(false)
+    // touch: only the selected rest writes
+    expect(touch({ restSelected: false, sameRest: false, trackChanged: false })).toBe(false)
+    expect(touch({ restSelected: true, sameRest: false, trackChanged: false })).toBe(false)
+    expect(touch({ restSelected: true, sameRest: true, trackChanged: false })).toBe(true)
+
+    // the trial behind the desktop choice (docs/spec/music.md, Desktop: select first, kept)
+    const melody = [1, 2, 3, 4, 5, 6, 7, 8]
+    // a first melody of 8 notes: select first needs one click more (9 against 8)
+    expect(session(firstClickWrites, melody).written).toBe(8)
+    expect(session(restClickWrites, [1, ...melody]).written).toBe(8)
+    // selecting a rest (to split it, paste or start a range) is impossible when every click writes
+    expect(session(firstClickWrites, [5]).selectedWithoutWriting).toBe(false)
+    expect(session(restClickWrites, [5])).toEqual({ written: 0, selectedWithoutWriting: true })
+    // a click on a piece only to look at it edits it when every click writes
+    expect(session(firstClickWrites, [3]).written).toBe(1)
+    expect(session(restClickWrites, [3]).written).toBe(0)
+    // touch: stray taps while scrolling (each on another rest) never write; tapping the
+    // selected rest, then the next one auto-advance selected, writes note after note
+    expect(session(restClickWrites, [2, 7, 4, 9], true).written).toBe(0)
+    expect(session(restClickWrites, [1, 1, 2, 3, 4], true).written).toBe(4)
   })
 })

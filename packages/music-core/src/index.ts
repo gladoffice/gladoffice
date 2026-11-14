@@ -32,6 +32,13 @@ export {
 } from './ops'
 export { checkScore, type Issue, type IssueCode } from './check'
 export {
+  ACCOMPANIMENT_STYLES,
+  accompanimentStyleOps,
+  fittingStyles,
+  type AccompanimentStyle,
+  type AccompanimentStyleId,
+} from './styles'
+export {
   arrange,
   barIndexAt,
   beatAt,
@@ -90,5 +97,5 @@ export {
   type Click,
   type MetronomeOptions,
 } from './metronome'
-export { DRUM_PARTS, TRACK_ROLES, type DrumPart, type TrackRoleName } from './tracks'
+export { DRUM_PARTS, TRACK_ROLES, trackClef, type DrumPart, type TrackRoleName } from './tracks'
 export { scoreText } from './score-text'

@@ -2707,4 +2707,10 @@ export default {
   'Loading SVG assets…': 'Đang tải tài nguyên SVG…',
   'Found {count} SVG assets': 'Đã tìm thấy {count} tài nguyên SVG',
   'Inserted an SVG asset': 'Đã chèn một tài nguyên SVG',
+  'For developers': 'Dành cho lập trình viên',
+  'Video size': 'Kích thước video',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Thêm văn bản hoặc thả video vào đây. Các cảnh phát lần lượt, hết cảnh này đến cảnh khác; đặt độ dài của chúng trên dòng thời gian.',
+  'Play full screen': 'Phát toàn màn hình',
+  'Play full screen (Ctrl+Alt+P)': 'Phát toàn màn hình (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

@@ -1,0 +1,53 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { ui } from '../uiState.svelte'
+  import PreviewStage from './PreviewStage.svelte'
+  import { timeline } from './state.svelte'
+
+  /**
+   * Play full screen (docs/spec/video.md, 2): a video's Present plays the timeline's
+   * preview stage over the whole window, in the browser's full screen where allowed, from
+   * the playhead. Escape, a click on the stage or leaving full screen return to the editor
+   * with the playhead where it stopped.
+   */
+  let root: HTMLElement
+
+  // once, on mount: nothing it reads (the playhead, playing) re-runs it
+  $effect(() => {
+    untrack(() => {
+      timeline.fullscreen = true
+      timeline.play()
+    })
+    root.requestFullscreen?.().catch(() => undefined)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      timeline.stopPreview()
+    }
+    // the browser's own Esc leaves full screen first: that returns too
+    const onFullscreen = () => {
+      if (!document.fullscreenElement) timeline.stopPreview()
+    }
+    window.addEventListener('keydown', onKey, true)
+    document.addEventListener('fullscreenchange', onFullscreen)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      document.removeEventListener('fullscreenchange', onFullscreen)
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+      untrack(() => {
+        timeline.fullscreen = false
+        timeline.stopPreview()
+      })
+    }
+  })
+  // the preview ended (Escape, a click, an edit): back to the editor
+  $effect(() => {
+    if (!timeline.previewing) ui.presenting = false
+  })
+</script>
+
+<div bind:this={root} class="fixed inset-0 z-[120] bg-show" data-play-full-screen>
+  <PreviewStage full />
+</div>

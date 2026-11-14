@@ -12,7 +12,12 @@
   }: { controller: AudioController; effect: Effect; onClose: () => void } = $props()
 
   let values = $state<(number | null)[]>(untrack(() => effect.params.map((p) => p.value)))
-  const needsProfile = $derived(effect.id === 'noise' && !controller.noiseProfile)
+  // what Apply still waits for: the noise sample, the cursor between two parts
+  const blocked = $derived(
+    (effect.id === 'noise' && !controller.noiseProfile) ||
+      (effect.id === 'crossfade' && !controller.canCrossfade),
+  )
+  const modeless = untrack(() => !!effect.modeless)
   let box: HTMLDivElement
 
   // the keyboard comes in: the first field, else Apply
@@ -46,7 +51,7 @@
   }
 
   async function apply() {
-    if (controller.busy || needsProfile) return
+    if (controller.busy || blocked) return
     // the dialog stays open, its settings kept and the reason shown, when the effect fails
     if (await controller.applyEffect(effect, settled())) onClose()
   }
@@ -58,7 +63,7 @@
     } else if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') {
       event.preventDefault()
       void apply()
-    } else if (event.key === 'Tab') {
+    } else if (event.key === 'Tab' && !modeless) {
       // Tab goes round the dialog's own controls
       const controls = [...box.querySelectorAll<HTMLElement>('input, button:not(:disabled)')]
       const at = controls.indexOf(document.activeElement as HTMLElement)
@@ -71,18 +76,36 @@
   }
 </script>
 
-<div class="au-backdrop">
+<!-- a modeless dialog floats over the tracks and leaves the waveform free -->
+<div class={modeless ? 'au-float' : 'au-backdrop'}>
   <div
     class="au-dialog"
     role="dialog"
-    aria-modal="true"
+    aria-modal={modeless ? 'false' : 'true'}
     aria-labelledby="au-effect-title"
     tabindex="-1"
     bind:this={box}
     onkeydown={keydown}
   >
     <h2 id="au-effect-title">{controller.t(effect.id)}</h2>
-    <p class="au-note">{controller.t('noSettings')}</p>
+    {#if effect.id === 'noise'}
+      <!-- two numbered steps, the selection changed between them (docs/spec/audio.md) -->
+      <p class="au-note">{controller.t('noiseStep1')}</p>
+      <button
+        type="button"
+        class="au-button"
+        disabled={!controller.hasRange}
+        onclick={() => controller.takeNoiseProfile()}>{controller.t('takeProfile')}</button
+      >
+      {#if controller.noiseProfile}
+        <p class="au-note" role="status">{controller.t('profileTaken')}</p>
+      {/if}
+      <p class="au-note">{controller.t('noiseStep2')}</p>
+    {:else if effect.id === 'crossfade'}
+      <p class="au-note">{controller.t('crossfadeNote')}</p>
+    {:else}
+      <p class="au-note">{controller.t('noSettings')}</p>
+    {/if}
     {#if effect.params.length}
       {#each effect.params as param, i (param.key)}
         <label class="au-field"
@@ -97,15 +120,6 @@
         >
       {/each}
     {/if}
-    {#if effect.id === 'noise'}
-      <button
-        type="button"
-        class="au-button"
-        disabled={!controller.hasRange}
-        onclick={() => controller.takeNoiseProfile()}>{controller.t('takeProfile')}</button
-      >
-      <p class="au-note">{controller.t(controller.noiseProfile ? 'profileTaken' : 'noProfile')}</p>
-    {/if}
     {#if controller.message}
       <p class="au-note au-error" role="alert">{controller.message}</p>
     {/if}
@@ -113,14 +127,14 @@
       <button
         type="button"
         class="au-button"
-        disabled={controller.busy || needsProfile}
+        disabled={controller.busy || blocked}
         onclick={preview}>{controller.t('preview')}</button
       >
       <span class="au-spacer"></span>
       <button
         type="button"
         class="au-button au-primary"
-        disabled={controller.busy || needsProfile}
+        disabled={controller.busy || blocked}
         onclick={apply}
         >{controller.task
           ? controller.taskText
@@ -140,6 +154,12 @@
     display: grid;
     place-items: center;
     background: var(--color-bg-overlay);
+    z-index: 10;
+  }
+  .au-float {
+    position: absolute;
+    top: 96px;
+    inset-inline-end: 16px;
     z-index: 10;
   }
   .au-dialog {

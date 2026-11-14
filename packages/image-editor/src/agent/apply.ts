@@ -9,7 +9,16 @@ import { adjustmentDef, renderOf } from '../adjust/registry'
 import { bounds, masked, type Render } from '../adjust/maths'
 import { MAX_SIDE, type PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
-import { addAdjustmentLayer, addMask, groupLayer, install, setBlend } from '../layers/model'
+import {
+  addAdjustmentLayer,
+  addMask,
+  applyMask,
+  deleteMask,
+  groupLayer,
+  install,
+  setBlend,
+  toggleMask,
+} from '../layers/model'
 import { blank, fitInto, type BlendMode, type Pixels } from '../pixels'
 import { combine, ellipseMask, feather, fillSelected, invert, rectMask, selectByColor, type SelectMode } from '../selection'
 import { imageSize } from '../size/resize'
@@ -58,6 +67,9 @@ function hasNeed(env: ApplyEnv, need: Need): boolean {
 function labelOf(def: OpDef, raw: Raw): Key {
   if (def.op === 'flip') return raw.direction === 'vertical' ? 'flipV' : 'flipH'
   if (def.op === 'rotate') return raw.direction === 'left' ? 'rotateLeft' : 'rotateRight'
+  if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
+    return raw.enabled ? 'enableMask' : 'disableMask'
+  if (def.op === 'deleteMask' && raw.apply) return 'applyMask'
   if (def.op === 'setLayer')
     return raw.blend !== undefined ? 'blendMode' : raw.opacity !== undefined ? 'stepLayerOpacity' : 'stepLayerVisibility'
   return def.name
@@ -352,6 +364,43 @@ async function other(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, name:
       // the next ops change the layer's pixels again
       doc.target = 'pixels'
       return `mask added to #${i}`
+    }
+    case 'editMask': {
+      const i = pick(doc, def, raw)
+      const layer = doc.layers[i]!
+      if (!layer.mask) throw fail(`layer #${i} has no mask: addMask first`, def)
+      if (raw.fill === undefined && raw.invert === undefined && raw.enabled === undefined)
+        throw fail('give fill, invert or enabled', def)
+      install(doc)
+      const selection = doc.selection
+      // the mask's greys, as the brush paints them with the mask as the target
+      if (raw.fill !== undefined) {
+        const g = Math.round(((raw.fill as number) / 100) * 255)
+        doc.edit('editMask', (p) => fillSelected(p, selection, [g, g, g]), layer.mask)
+      }
+      if (raw.invert)
+        doc.edit(
+          'editMask',
+          (p) => {
+            for (let q = 0; q < p.width * p.height; q++) {
+              const a = (selection ? selection[q]! : 255) / 255
+              for (let c = 0; c < 3; c++) p.data[q * 4 + c] += (255 - 2 * p.data[q * 4 + c]!) * a
+            }
+          },
+          layer.mask,
+        )
+      if (raw.enabled !== undefined && layer.mask.visible !== raw.enabled) toggleMask(doc, i)
+      doc.target = 'pixels'
+      return `mask of #${i} changed`
+    }
+    case 'deleteMask': {
+      const i = pick(doc, def, raw)
+      if (!doc.layers[i]!.mask) throw fail(`layer #${i} has no mask`, def)
+      install(doc)
+      if (raw.apply) applyMask(doc, i)
+      else deleteMask(doc, i)
+      doc.target = 'pixels'
+      return raw.apply ? `mask of #${i} applied` : `mask of #${i} deleted`
     }
     case 'mergeDown': {
       const i = pick(doc, def, raw)

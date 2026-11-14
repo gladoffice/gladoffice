@@ -2665,4 +2665,10 @@ export default {
   'Loading SVG assets…': 'جارٍ تحميل موارد SVG…',
   'Found {count} SVG assets': 'موارد SVG التي تم العثور عليها: {count}',
   'Inserted an SVG asset': 'تم إدراج مورد SVG',
+  'For developers': 'للمطوّرين',
+  'Video size': 'حجم الفيديو',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'أضف نصًا أو أفلت فيديو. تُشغَّل المشاهد واحدًا تلو الآخر؛ اضبط مدة كل منها على الخط الزمني.',
+  'Play full screen': 'تشغيل بملء الشاشة',
+  'Play full screen (Ctrl+Alt+P)': 'تشغيل بملء الشاشة (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

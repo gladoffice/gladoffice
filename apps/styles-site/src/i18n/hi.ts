@@ -203,7 +203,7 @@ export default {
   termDaxue: 'भारी बर्फ़बारी',
   termDongzhi: 'शीत अयनांत',
   templateCardPreview: '{name}, {category}: GladOffice में इस टेम्पलेट का पूर्वावलोकन करें',
-  openGladOffice: 'GladOffice खोलें',
+  openGladOffice: '{brand} खोलें',
   navAbout: 'परिचय',
   navPrivacy: 'गोपनीयता',
   navStyles: 'स्टाइल',

@@ -561,7 +561,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the GladOffice template catalogue (repository checkout; any language): ids with name, category, size, pages, tags; the first hits with their page roles.',
+      'Search the template catalogue (repo checkout; any language): ids, name, category, size, pages, tags; the first with page roles.',
     positionals: [
       {
         key: 'query',
@@ -574,8 +574,8 @@ export const TOOLS: ToolSpec[] = [
       'category',
       {
         key: 'kind',
-        choices: ['deck', 'design', 'site', 'app'],
-        description: 'deck, design, site or app',
+        choices: ['deck', 'design', 'site', 'app', 'video'],
+        description: 'deck, design, site, app or video',
       },
       'limit',
     ],
@@ -1046,6 +1046,11 @@ export const TOOLS: ToolSpec[] = [
       { key: 'out', description: 'output .wav, .flac or .mp3 path (required)', required: true },
       { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
       { key: 'bits', kind: 'integer', description: 'WAV or FLAC 16 or 24 (default: the source)' },
+      {
+        key: 'bitrate',
+        kind: 'integer',
+        description: 'MP3 kbit/s (default 192)',
+      },
       'force',
     ],
   },

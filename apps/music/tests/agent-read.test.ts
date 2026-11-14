@@ -40,19 +40,29 @@ describe('music agent prompt and labels', () => {
     expect(text).toMatch(/^Section id "a", name "[^"]+" \(\d+ bars\)$/m)
   })
 
+  it("a track's line names its clef when one is set", () => {
+    const doc = newScore()
+    expect(scoreText(doc)).not.toContain('; clef ')
+    doc.tracks.find((t) => t.id === 'melody')!.clef = 'alto'
+    expect(scoreText(doc)).toMatch(/^- melody .*; clef alto$/m)
+  })
+
   it('the prompt keeps batches short and the tempo global', () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain('at most 4 bars per music_apply')
     expect(MUSIC_SYSTEM_PROMPT).toContain('set_global')
     expect(MUSIC_SYSTEM_PROMPT).toContain('never its name')
   })
 
-  it('the prompt and the guide say the mix applies to the whole song', () => {
+  it('the prompt and the guide point one section\'s mix to set_section_mix', () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain(
-      'The mix (set_track_mix) applies to the whole song, in every section: when the user asks for one section only, say so and ask before changing the whole song.',
+      'The mix (set_track_mix) applies to the whole song, in every section; for one section only (mute the drums in the intro, a louder pad in the chorus) use set_section_mix.',
     )
     const note = musicOpCatalogBody().ops.find((o) => o.op === 'set_track_mix')?.note
     expect(note).toContain('whole song')
-    expect(note).toContain('ask before')
+    expect(note).toContain('set_section_mix')
+    expect(musicOpCatalogBody().ops.find((o) => o.op === 'set_section_mix')?.note).toContain(
+      'one section',
+    )
   })
 
   it('a selection reads as track, section and bars, once', () => {

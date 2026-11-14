@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Snížení (dB)',
   takeProfile: 'Převzít profil šumu z výběru',
   profileTaken: 'Profil šumu převzat.',
-  noProfile: 'Vyberte úsek obsahující jen šum a poté převezměte profil.',
   thresholdDb: 'Práh (dB)',
   minLength: 'Minimální délka (s)',
   speed: 'Rychlost (%)',
@@ -83,4 +82,21 @@ export default {
     'Prohlížeč zablokoval mikrofon. Povolte ho pro tento web v adresním řádku a poté znovu stiskněte Nahrávat.',
   savedAsWav: 'Tento prohlížeč neumí ukládat soubory {format}; zvuk se uloží jako {name}.',
   damaged: 'Soubor {name} je prázdný nebo poškozený.',
+  mutedLeftOut:
+    '{count, plural, one {Do uloženého souboru nebyla zahrnuta # ztlumená stopa.} few {Do uloženého souboru nebyly zahrnuty # ztlumené stopy.} many {Do uloženého souboru nebylo zahrnuto # ztlumené stopy.} other {Do uloženého souboru nebylo zahrnuto # ztlumených stop.}}',
+  emptyTrack: 'Otevřete zvukový soubor, importujte zvuk do stopy nebo začněte nahrávat.',
+  totalLength: 'Délka {time}',
+  selectionRange: 'Výběr {from} – {to} ({length})',
+  zoomFit: 'Přizpůsobit šířce',
+  crossfade: 'Křížové prolnutí',
+  crossfadeLength: 'Délka (s)',
+  crossfadeNote:
+    'Umístěte kurzor tam, kde se dvě části setkávají: zvuk před ním se plynule prolne do zvuku za ním a stopa se zkrátí o zadanou délku.',
+  noiseStep1: '1. Vyberte úsek obsahující jen šum a poté převezměte jeho profil.',
+  noiseStep2:
+    '2. Vyberte část k vyčištění, nebo nevybírejte nic pro celou stopu, a poté stiskněte Použít.',
+  bitrateTitle: 'Uložit jako {format}',
+  bitrate: 'Datový tok',
+  kbps: '{n} kb/s',
+  save: 'Uložit',
 } satisfies Record<keyof typeof en, string>

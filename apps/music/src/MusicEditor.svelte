@@ -15,12 +15,14 @@
     deleteSelectionOp,
     durationTicks,
     notesTracks,
+    parseClip,
     parseKey,
     pitchName,
     sectionContexts,
     timeVoice,
     voiceEvents,
     type Duration,
+    type Issue,
     type MusicClip,
     type MusicDoc,
     type VoiceNo,
@@ -42,6 +44,7 @@
   } from './entry'
   import { clipSelection, copyClip, pasteOp, readClip, writeClip } from './clipboard'
   import { clefFor } from './layout'
+  import { staffStepPitch } from './staff-events'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-encode'
@@ -57,7 +60,7 @@
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
   import { isSilent, melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
-  import { fitOverlay } from './overlay'
+  import { fitOverlay, showPopover } from './overlay'
   import {
     barsOf,
     displayBars,
@@ -408,8 +411,10 @@
     const preset = controller.doc.tracks.find((t) => t.id === track())?.instrument.preset
     const range = preset && PRESETS[preset]?.range
     const centre = range ? Math.round((range[0] + range[1]) / 2) : 71
-    if (centre < 60) return centre
-    return clefFor(controller.doc, track()) === 'bass' ? 50 : 71
+    const clef = clefFor(controller.doc, track())
+    // a clef set by the user: its middle line; else a low instrument's centre
+    if (centre < 60 && !controller.doc.tracks.find((t) => t.id === track())?.clef) return centre
+    return staffStepPitch(clef, 4, parseKey('C major')!)
   }
   /** A–G: the letter in the key, in the octave nearest the previous note. */
   function letter(index: number, chord: boolean): void {
@@ -462,6 +467,7 @@
   }
   /** Copy, cut and paste (docs/spec/music.md, Clipboard): the system clipboard's events. */
   function clipboardEvent(event: ClipboardEvent): void {
+    if (listening) return
     const target = event.target as HTMLElement
     if (
       target !== clipboardTarget &&
@@ -470,10 +476,16 @@
       return
     if (!editable) return
     if (event.type === 'paste') {
+      const asBars = pasteAsBars
+      pasteAsBars = false
       const clip = readClip(event.clipboardData) ?? lastClip
       const at = first ?? (currentBar && { ...currentBar, note: 1 })
       if (!clip || !at) return
       event.preventDefault()
+      if (asBars) {
+        pasteNewBars(clip)
+        return
+      }
       const section = controller.doc.sections.find((s) => s.id === at.section)
       const room = (section?.bars.length ?? 0) - at.bar + 1
       if (!apply([pasteOp(clip, track(), at)])) return
@@ -500,10 +512,74 @@
     }
   }
 
+  /** the next paste event inserts new bars: Ctrl/⌘+Shift+V */
+  let pasteAsBars = false
+  /**
+   * Paste as new bars (docs/spec/music.md, Clipboard): empty bars after `after` (else the
+   * last selected bar), as many as the clip needs, then the clip into them; one step.
+   */
+  function pasteNewBars(clip: MusicClip, after?: { section: string; bar: number }): void {
+    const range = selectedBars()
+    const at = after ?? (range ? displayBars(controller.doc)[range.to] : currentBar)
+    const section = at && controller.doc.sections.find((s) => s.id === at.section)
+    if (!at || !section) return
+    const ticks = sectionContexts(controller.doc, section)[at.bar - 1]!.ticks
+    const length = timeVoice(clip.kind === 'notes' ? clip.events : []).reduce(
+      (sum, timed) => sum + timed.ticks,
+      0,
+    )
+    const count = clip.kind === 'bars' ? clip.bars.length : Math.max(1, Math.ceil(length / ticks))
+    const ops: object[] = Array.from({ length: count }, () => ({
+      op: 'add_bar',
+      section: at.section,
+      at: at.bar + 1,
+    }))
+    const voice = clip.kind === 'notes' ? first?.voice : undefined
+    ops.push(
+      pasteOp(clip, track(), {
+        section: at.section,
+        bar: at.bar + 1,
+        note: 1,
+        ...(voice ? { voice } : {}),
+      }),
+    )
+    if (!apply(ops)) return
+    const start = displayBars(controller.doc).findIndex(
+      (b) => b.section === at.section && b.bar === at.bar + 1,
+    )
+    controller.select(null)
+    barSelection = { anchor: start, focus: start + count - 1 }
+    pickedBar = displayBars(controller.doc)[start] ?? null
+  }
+  /** The bar menu's Paste as new bars: the system clipboard where readable, else the last copy. */
+  async function pasteFromMenu(section: string, bar: number): Promise<void> {
+    let clip: MusicClip | undefined
+    try {
+      const text = await navigator.clipboard?.readText?.()
+      clip = text ? parseClip(text) : undefined
+    } catch {
+      // reading refused: the editor's own last copy
+    }
+    clip ??= lastClip
+    if (clip) pasteNewBars(clip, { section, bar })
+    else message = { key: 'pasteNothing' }
+  }
+
   function setPlayOnEntry(on: boolean): void {
     playOnEntry = on
     writePlayOnEntry(on)
   }
+
+  /**
+   * The phone listen layout (docs/spec/music.md, Phone listen layout): a phone-sized window
+   * opens a score with notes for listening; Edit switches to editing for the session.
+   */
+  let listening = $state(
+    typeof matchMedia === 'function' &&
+      matchMedia('(max-width: 639px)').matches &&
+      // decided once, when the editor opens
+      !untrack(() => melodyIsEmpty(controller.doc)),
+  )
 
   /** narrow screens: the panel's bottom sheet starts collapsed, so the score gets the room */
   let panelSheet = $state(false)
@@ -529,6 +605,14 @@
     )
       return
     if (!target.closest('.music-score') && !target.matches('.gladoffice-music, .music-body')) return
+    // listening: only Space (play and pause) works
+    if (listening) {
+      if (event.key === ' ') {
+        event.preventDefault()
+        togglePlay()
+      }
+      return
+    }
     // an open popover (Transpose, the chord editor) takes Escape itself, even with focus back
     // on the score after a toolbar click: preventing it here would keep the popover open
     if (event.key === 'Escape' && editor.querySelector('.music-popover:popover-open')) return
@@ -544,6 +628,8 @@
     }
     // Firefox and WebKit need an editable target to dispatch native clipboard events.
     if (editable && currentBar && mod && ['c', 'x', 'v'].includes(key.toLowerCase())) {
+      // Ctrl/⌘+Shift+V pastes as new bars (Clipboard › Paste as new bars)
+      pasteAsBars = key.toLowerCase() === 'v' && event.shiftKey
       clipboardTarget.value = ' '
       clipboardTarget.focus({ preventScroll: true })
       clipboardTarget.select()
@@ -950,6 +1036,48 @@
   const issueText = $derived(
     controller.issues.map((i) => formatIssue(i, controller.doc, strings)).join('\n'),
   )
+  /** the problems list, open above the count (docs/spec/music.md, Problems list) */
+  let issuesAt = $state<{ x: number; y: number; gap: number } | null>(null)
+  /** the keyboard shortcuts help, open below its toolbar button */
+  let shortcutsAt = $state<{ x: number; y: number } | null>(null)
+  /** the shortcut summary as rows: split at its semicolons (Latin, CJK, Arabic) */
+  const shortcutRows = $derived(
+    t('keyboardShortcuts')
+      .split(/\s*[;；؛]\s*/u)
+      .map((row) => row.replace(/[.。．]\s*$/u, ''))
+      .filter(Boolean),
+  )
+  /** A problem's row: its note or bar is selected, a setting opens its panel tab. */
+  function goToIssue(issue: Issue): void {
+    issuesAt = null
+    editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
+    if (issue.section && issue.bar) {
+      if (
+        issue.note &&
+        issue.track &&
+        notesTracks(controller.doc).some((t) => t.id === issue.track)
+      ) {
+        controller.track = issue.track
+        controller.select({
+          section: issue.section,
+          bar: issue.bar,
+          note: issue.note,
+          ...(issue.voice ? { voice: issue.voice } : {}),
+        })
+        return
+      }
+      const index = displayBars(controller.doc).findIndex(
+        (b) => b.section === issue.section && b.bar === issue.bar,
+      )
+      if (index >= 0) selectBars(index, false, false)
+    } else if (issue.scope === 'master' || issue.scope === 'reverb') {
+      panelTab = 'master'
+      panelSheet = true
+    } else if (issue.scope === 'instrument' || issue.scope === 'mix') {
+      panelTab = 'tracks'
+      panelSheet = true
+    }
+  }
   const hintText = $derived.by(() => {
     const current = hint
     if (!current) return ''
@@ -1071,7 +1199,8 @@
 
   /** Suggest chords (rule-based): a preview in colour, then Accept (one step) or Cancel. */
   let suggestion = $state.raw<ChordPreview | null>(null)
-  const canSuggest = $derived(editable && controller.doc.tracks.some((t) => t.kind === 'auto'))
+  // also for a melody without accompaniment tracks: it writes chord symbols (Suggest chords)
+  const canSuggest = $derived(editable)
   function suggest(): void {
     suggestion = previewChords(
       controller.doc,
@@ -1160,6 +1289,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
   class="gladoffice-music"
+  class:listening
   bind:this={editor}
   onkeydown={keydown}
   onclick={backToScore}
@@ -1183,33 +1313,39 @@
         {onSaveAs}
         extraItems={[
           { label: t('importScore'), separatorBefore: true, onSelect: () => void onImport() },
-          { label: t('exportGroup'), separatorBefore: true, disabled: true, onSelect: () => {} },
-          { label: t('exportMusicXml'), onSelect: () => void onExport('musicxml') },
-          { label: t('exportMidi'), onSelect: () => void onExport('mid') },
-          { label: t('exportAbc'), onSelect: () => void onExport('abc') },
-          { label: t('exportWav16Item'), onSelect: () => void onExport('wav', 16) },
-          { label: t('exportWav24Item'), onSelect: () => void onExport('wav', 24) },
-          // a compressed format this browser cannot encode is left out (owner, 2026-10-27)
-          ...(MP3_EXPORT_ENABLED && audioFormats.includes('mp3')
-            ? [{ label: t('exportMp3'), onSelect: () => void onExport('mp3') }]
-            : []),
-          ...(audioFormats.includes('ogg')
-            ? [{ label: t('exportOgg'), onSelect: () => void onExport('ogg') }]
-            : []),
-          ...(audioFormats.includes('m4a')
-            ? [{ label: t('exportM4a'), onSelect: () => void onExport('m4a') }]
-            : []),
-          ...(audioFormats.includes('flac')
-            ? [{ label: t('exportFlac'), onSelect: () => void onExport('flac') }]
-            : []),
-          { label: t('exportPdf'), onSelect: () => void onExport('pdf') },
-          { label: t('exportSvg'), onSelect: () => void onExport('svg') },
-          { label: t('exportPng'), onSelect: () => void onExport('png') },
-          // the score PDF and images follow the score's own accompaniment toggle
+          // File › Export ▸: the shared menu's one submenu level (docs/spec/music.md, Editor wiring)
           {
-            label: t('exportAccompaniment'),
-            checked: accompaniment,
-            onSelect: () => onAccompaniment(!accompaniment),
+            label: t('exportGroup'),
+            onSelect: () => {},
+            children: [
+              { label: t('exportMusicXml'), onSelect: () => void onExport('musicxml') },
+              { label: t('exportMidi'), onSelect: () => void onExport('mid') },
+              { label: t('exportAbc'), onSelect: () => void onExport('abc') },
+              { label: t('exportWav16Item'), onSelect: () => void onExport('wav', 16) },
+              { label: t('exportWav24Item'), onSelect: () => void onExport('wav', 24) },
+              // a compressed format this browser cannot encode is left out (owner, 2026-10-27)
+              ...(MP3_EXPORT_ENABLED && audioFormats.includes('mp3')
+                ? [{ label: t('exportMp3'), onSelect: () => void onExport('mp3') }]
+                : []),
+              ...(audioFormats.includes('ogg')
+                ? [{ label: t('exportOgg'), onSelect: () => void onExport('ogg') }]
+                : []),
+              ...(audioFormats.includes('m4a')
+                ? [{ label: t('exportM4a'), onSelect: () => void onExport('m4a') }]
+                : []),
+              ...(audioFormats.includes('flac')
+                ? [{ label: t('exportFlac'), onSelect: () => void onExport('flac') }]
+                : []),
+              { label: t('exportPdf'), onSelect: () => void onExport('pdf') },
+              { label: t('exportSvg'), onSelect: () => void onExport('svg') },
+              { label: t('exportPng'), onSelect: () => void onExport('png') },
+              // the score PDF and images follow the score's own accompaniment toggle
+              {
+                label: t('exportAccompaniment'),
+                checked: accompaniment,
+                onSelect: () => onAccompaniment(!accompaniment),
+              },
+            ],
           },
           { label: t('openExample'), separatorBefore: true, onSelect: () => void onOpenExample() },
           ...(musicLibrary
@@ -1257,7 +1393,21 @@
         <span class="music-tool-label">{t('showAccompaniment')}</span>
       </button>
     </div>
-    <div class="music-group" role="group" aria-label={t('transport')}>
+    {#if listening}
+      <button
+        type="button"
+        class="music-tool music-edit-score"
+        aria-label={t('editScore')}
+        title={t('editScore')}
+        onclick={() => (listening = false)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M10.5 2.5l3 3-8 8H2.5v-3z" /><path d="M9 4l3 3" /></svg
+        >
+        <span class="music-tool-label">{t('editScore')}</span>
+      </button>
+    {/if}
+    <div class="music-group music-transport" role="group" aria-label={t('transport')}>
       <button
         type="button"
         class="music-tool music-play"
@@ -1503,6 +1653,18 @@
         <span class="music-tool-label">{t('ai')}</span>
       </button>
     {/if}
+    <button
+      type="button"
+      class="music-tool music-shortcuts-button"
+      aria-haspopup="dialog"
+      aria-expanded={!!shortcutsAt}
+      aria-label={t('shortcutsHelp')}
+      title={t('shortcutsHelp')}
+      onclick={(event) => {
+        const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+        shortcutsAt = shortcutsAt ? null : { x: box.left, y: box.bottom }
+      }}>?</button
+    >
     <span
       class="music-render-state"
       aria-live="polite"
@@ -1720,12 +1882,21 @@
         {controller}
         {player}
         {strings}
-        onChord={(section, bar, beat, at) => (chord = { section, bar, beat, at })}
-        onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
-        onWrite={(address, pitch) => write(address, pitch)}
-        onChordNote={(address, pitch) => run(addChordNote(controller.doc, track(), address, pitch))}
-        onMove={(address, steps, pitch) =>
-          run(movePitch(controller.doc, track(), address, steps, pitch), [address])}
+        onChord={(section, bar, beat, at) => {
+          if (!listening) chord = { section, bar, beat, at }
+        }}
+        onBarMenu={(section, bar, at) => {
+          if (!listening) menu = { section, bar, at }
+        }}
+        onWrite={(address, pitch) => {
+          if (!listening) write(address, pitch)
+        }}
+        onChordNote={(address, pitch) => {
+          if (!listening) run(addChordNote(controller.doc, track(), address, pitch))
+        }}
+        onMove={(address, steps, pitch) => {
+          if (!listening) run(movePitch(controller.doc, track(), address, steps, pitch), [address])
+        }}
         voice={inputVoice}
         onVoice={(v) => (inputVoice = v)}
         {inputDur}
@@ -1737,9 +1908,11 @@
         {loopBars}
         onBar={selectBars}
         onClear={clearSelection}
+        onRename={(title) => apply([{ op: 'set_meta', title }])}
         bind:zoom
         bind:fitted
         onAccompaniment={(track) => {
+          if (listening) return
           message = null
           hint = { track }
         }}
@@ -1828,10 +2001,21 @@
     {/if}
     <span class="music-status-end">
       {#if controller.issues.length}
-        <!-- a tab stop: keyboard and screen-reader users reach the list (Check) -->
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <span class="music-issues" tabindex="0" title={issueText} aria-describedby="{uid}-issues"
-          >{t('issueCount', { count: controller.issues.length })}</span
+        <!-- a button: keyboard and screen-reader users reach the list (Problems list) -->
+        <button
+          type="button"
+          class="music-issues"
+          title={issueText}
+          aria-describedby="{uid}-issues"
+          aria-haspopup="dialog"
+          aria-expanded={!!issuesAt}
+          onclick={(event) => {
+            const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+            // below the count when there is room, else above it
+            issuesAt = issuesAt
+              ? null
+              : { x: box.left, y: (box.top + box.bottom) / 2, gap: box.height / 2 + 4 }
+          }}>{t('issueCount', { count: controller.issues.length })}</button
         >
         <span id="{uid}-issues" hidden>{issueText}</span>
       {/if}
@@ -1899,16 +2083,60 @@
     />
   {/if}
 
+  {#if issuesAt}
+    <!-- an auto popover: Escape and a press outside close it -->
+    <div
+      class="music-popover music-issue-list"
+      popover="auto"
+      role="dialog"
+      aria-label={t('issuesList')}
+      tabindex="-1"
+      use:showPopover
+      use:fitOverlay={issuesAt}
+      ontoggle={(event) => event.newState === 'closed' && (issuesAt = null)}
+    >
+      <ul>
+        {#each controller.issues as issue, index (index)}
+          <li>
+            <button type="button" onclick={() => goToIssue(issue)}
+              >{formatIssue(issue, controller.doc, strings)}</button
+            >
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
+
+  {#if shortcutsAt}
+    <div
+      class="music-popover music-shortcuts"
+      popover="auto"
+      role="dialog"
+      aria-label={t('shortcutsHelp')}
+      tabindex="-1"
+      use:showPopover
+      use:fitOverlay={shortcutsAt}
+      ontoggle={(event) => event.newState === 'closed' && (shortcutsAt = null)}
+    >
+      <ul>
+        {#each shortcutRows as row, index (index)}
+          <li>{row}</li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
+
   {#if menu}
     {@const m = menu}
     <div class="music-menu" role="menu" tabindex="-1" use:fitOverlay={m.at} onkeydown={menuKeydown}>
-      {#each [['addBarBefore', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar }] )], ['addBarAfter', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar + 1 }] )], ['duplicateBar', () => apply( [{ op: 'duplicate_bar', section: m.section, bar: m.bar }] )], ['deleteBar', () => apply( [{ op: 'delete_bar', section: m.section, bar: m.bar }] )], ['editChord', () => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at })]] as const as [key, run] (key)}
+      {#each [['addBarBefore', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar }] )], ['addBarAfter', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar + 1 }] )], ['duplicateBar', () => apply( [{ op: 'duplicate_bar', section: m.section, bar: m.bar }] )], ['deleteBar', () => apply( [{ op: 'delete_bar', section: m.section, bar: m.bar }] )], ['editChord', () => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at })], ['pasteAsNewBars', () => void pasteFromMenu(m.section, m.bar)]] as const as [key, run] (key)}
         <button
           type="button"
           role="menuitem"
           onclick={() => {
-            menu = null
+            // the item reads the menu's bar before the menu closes
             run()
+            menu = null
           }}>{t(key)}</button
         >
       {/each}

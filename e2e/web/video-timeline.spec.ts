@@ -64,6 +64,22 @@ async function dragBy(page: Page, handle: Locator, dx: number, at = 0.5) {
 }
 
 test.describe('video timeline', () => {
+  test('the time shows beside the pointer while a bar is dragged', async ({ page }) => {
+    const frame = await open(page, video())
+    const timeline = frame.locator('[data-video-timeline]')
+    const bar = timeline.locator('[data-time-bar="timed"]')
+    const box = (await bar.boundingBox())!
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 4; i++) await page.mouse.move(x + i * 10, y)
+    // the moved bar's start on the video's clock, as the transport clock writes it
+    await expect(frame.locator('[data-drag-time]')).toHaveText(/^0:0\d\.\d$/)
+    await page.mouse.up()
+    await expect(frame.locator('[data-drag-time]')).toHaveCount(0)
+  })
+
   test('dragging a time bar edge trims the element', async ({ page }) => {
     const frame = await open(page, video())
     const timeline = frame.locator('[data-video-timeline]')

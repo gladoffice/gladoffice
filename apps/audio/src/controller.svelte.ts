@@ -187,12 +187,12 @@ export class AudioController {
     return result
   }
 
-  /** ops that need no code or file loaded (the edit commands) */
-  #run(ops: Record<string, unknown>[], modules?: AudioOpModules): void {
-    if (!this.doc.tracks.length) return
+  /** ops that need no code or file loaded (the edit commands); false when one failed */
+  #run(ops: Record<string, unknown>[], modules?: AudioOpModules): boolean {
+    if (!this.doc.tracks.length) return false
     this.stop()
     this.message = ''
-    this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), modules))
+    return !('failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), modules)))
   }
 
   /**
@@ -293,6 +293,16 @@ export class AudioController {
     void this.version
     const at = this.selection.start
     return at > 0 && at < this.#trackEnd(this.selection.track)
+  }
+
+  /** Crossfade needs the cursor alone, inside the sound: a part on each side of it */
+  get canCrossfade(): boolean {
+    return this.canSplit && !this.hasRange
+  }
+
+  /** the crossfade op at the cursor, its length in seconds */
+  #crossfadeOp(length: number, at = this.selection.start) {
+    return { op: 'crossfade', at: at / this.rate, length }
   }
 
   split(): void {
@@ -411,6 +421,12 @@ export class AudioController {
    * Long actions). False when it failed or was cancelled.
    */
   async applyEffect(effect: Effect, values: number[]): Promise<boolean> {
+    // at the cursor, not on a range: quick, on the page
+    if (effect.op === 'crossfade')
+      return (
+        this.canCrossfade &&
+        this.#run([{ track: this.selection.track, ...this.#crossfadeOp(values[0]!) }])
+      )
     const track = this.selection.track
     const end = this.#trackEnd(track)
     const [a, b] = this.range().map((frame) => Math.min(frame, end)) as [number, number]
@@ -442,9 +458,21 @@ export class AudioController {
     }
   }
 
-  /** up to ten seconds of the selection with the effect, played once */
+  /**
+   * up to ten seconds of the selection with the effect, played once; a crossfade with two
+   * seconds on each side of it
+   */
   async preview(effect: Effect, values: number[]): Promise<void> {
-    const [a, b] = this.range()
+    const cursor = this.selection.start
+    const crossfade = effect.op === 'crossfade'
+    if (crossfade && !this.canCrossfade) return
+    const around = crossfade ? Math.round((values[0]! + 2) * this.rate) : 0
+    const [a, b] = crossfade
+      ? [
+          Math.max(0, cursor - around),
+          Math.min(this.#trackEnd(this.selection.track), cursor + around),
+        ]
+      : this.range()
     if (b <= a) return
     this.stop()
     this.busy = true
@@ -453,13 +481,13 @@ export class AudioController {
       const part = this.doc.renderTrack(
         this.selection.track,
         a,
-        Math.min(b, a + PREVIEW * this.rate),
+        crossfade ? b : Math.min(b, a + PREVIEW * this.rate),
       )
       // the same op on a copy of the part, outside the document and its history
       const out = await effectOnPart({
         part,
         rate: this.rate,
-        op: effectOp(effect, values),
+        op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),
         ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
       })
       this.#play(out, 0)
@@ -514,8 +542,8 @@ export class AudioController {
     return this.#mixed.channels
   }
 
-  #play(channels: Channels, from: number, loop?: [number, number]): void {
-    this.player.play(channels, this.rate, from, loop)
+  #play(channels: Channels, from: number, loop?: [number, number], until?: number): void {
+    this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
     this.playing = true
     this.onPlaying(true)
@@ -527,12 +555,16 @@ export class AudioController {
   }
 
   /**
-   * From the playhead; round and round the selection with Loop. A mix that needs work
-   * shows "Working…" first; a Stop meanwhile wins.
+   * From the playhead; round and round the selection with Loop, else once through it to
+   * its end (docs/spec/audio.md, Where am I). A mix that needs work shows "Working…"
+   * first; a Stop meanwhile wins.
    */
   async play(at?: number): Promise<void> {
-    const loop = this.loop && this.hasRange ? this.range() : undefined
-    const from = at ?? (this.playing ? this.player.position() : this.playhead)
+    const range = this.hasRange ? this.range() : undefined
+    const loop = this.loop ? range : undefined
+    let from = at ?? (this.playing ? this.player.position() : this.playhead)
+    // a selection plays from its start unless the playhead is inside it
+    if (range && !loop && (from < range[0] || from >= range[1])) from = range[0]
     this.player.stop()
     const request = ++this.#request
     if (!this.#ready()) {
@@ -546,7 +578,12 @@ export class AudioController {
       }
       if (request !== this.#request) return
     }
-    this.#play(this.#mix(), loop ? loop[0] : from >= this.doc.length ? 0 : from, loop)
+    this.#play(
+      this.#mix(),
+      loop ? loop[0] : from >= this.doc.length ? 0 : from,
+      loop,
+      loop ? undefined : range?.[1],
+    )
   }
 
   pause(): void {

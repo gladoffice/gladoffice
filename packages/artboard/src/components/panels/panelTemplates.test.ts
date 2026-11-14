@@ -12,6 +12,9 @@ const all = [
   meta('site', 'website', 1440, 900),
   meta('app', 'mobile-app', 390, 844),
   meta('post', 'social-post', 1080, 1080),
+  meta('wide', 'video'),
+  meta('tall', 'mobile-video', 1080, 1920),
+  meta('story', 'social-story', 1080, 1920),
 ]
 const ids = (list: TemplateMeta[]) => list.map((m) => m.id)
 
@@ -20,6 +23,12 @@ it('each editor offers its own kinds of template', () => {
   expect(ids(panelTemplates(all, 'site'))).toEqual(['site', 'app'])
   expect(ids(panelTemplates(all, 'app'))).toEqual(['site', 'app'])
   expect(ids(panelTemplates(all, 'design'))).toEqual(['poster', 'post'])
+})
+
+// owner decision, 2026-11-14 (docs/spec/video.md, 1)
+it('the Video panel lists only the video categories and the Design panel none of them', () => {
+  expect(ids(panelTemplates(all, 'video'))).toEqual(['wide', 'tall', 'story'])
+  expect(ids(panelTemplates(all, 'design'))).not.toContain('story')
 })
 
 it('lists the template sizes, most common first', () => {

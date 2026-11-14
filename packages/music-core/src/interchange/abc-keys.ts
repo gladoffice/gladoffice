@@ -3,7 +3,7 @@
  * ABC 2.1 keys, meters, lengths and tempos (docs/spec/music.md, Interchange › ABC): the
  * small field grammars shared by the importer and the exporter.
  */
-import type { TimeSig } from '../model'
+import type { TimeSig, TrackClef } from '../model'
 import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
 
 /** C D E F G A B as letter numbers 0-6, and their natural pitch classes. */
@@ -126,6 +126,18 @@ function modeOf(text: string): string | undefined {
   if (lower === 'm') return 'm'
   const three = lower.slice(0, 3)
   return three in MODES && three !== 'm' ? three : undefined
+}
+
+/**
+ * The clef a K: or V: field names, when a track can have it: `clef=bass` or the bare word
+ * (docs/spec/music.md, Tracks › Clef). Names and quoted text are not read as clefs.
+ */
+export function abcClef(text: string): TrackClef | undefined {
+  const plain = text
+    .replace(/\b(?:name|nm|subname|sname|snm)\s*=\s*(?:"[^"]*"|\S+)/gi, ' ')
+    .replace(/"[^"]*"/g, ' ')
+  const match = /(?:^|\s)(?:clef\s*=\s*)?(treble|bass|alto|tenor)(?=\s|$)/i.exec(plain)
+  return match ? (match[1]!.toLowerCase() as TrackClef) : undefined
 }
 
 /** Clef and transposition words of a K: or V: field that would move pitches. */

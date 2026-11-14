@@ -25,6 +25,7 @@ import {
   type Track,
 } from '../model'
 import { ornamentNeighbor, parseKey, spell, type KeyInfo } from '../theory'
+import { trackClef } from '../tracks'
 import { lengthText, LETTERS } from './abc-keys'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import { materialize, type ExportBar } from './musicxml-export'
@@ -236,7 +237,12 @@ export function exportAbcText(doc: MusicDoc): { text: string; report: Interchang
     ...(plainParts
       ? []
       : [`P:${doc.form.map((id) => parts.find((p) => p.section.id === id)!.label).join('')}`]),
-    ...tracks.map((t) => `V:${t.id} name="${t.name.replace(/"/g, "'")}"`),
+    ...tracks.map((t) => {
+      // the clef, set or chosen; treble is ABC's default (docs/spec/music.md, Tracks › Clef)
+      const clef = trackClef(doc, t.id)
+      const written = clef === 'treble' || clef === 'percussion' ? '' : ` clef=${clef}`
+      return `V:${t.id} name="${t.name.replace(/"/g, "'")}"${written}`
+    }),
     `K:${keyText(doc.global.key)}`,
   ]
   const body: string[] = []

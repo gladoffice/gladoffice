@@ -16,6 +16,7 @@ import { render } from 'svelte/server'
 import { loadShellComponents, type ShellComponents } from './topbar-renderer'
 import { createRawSnippet, type Component } from 'svelte'
 import { topBarLabels, type TopBarProps } from '../src/topbar'
+import { brandText, WORDMARK_HTML } from '../src/wordmark'
 import { en as shellEn } from '../src/i18n/en'
 import shellZh from '../src/i18n/zh'
 import shellZhTW from '../src/i18n/zh-TW'
@@ -109,8 +110,20 @@ const style = () =>
     readFileSync(resolve(appRoot, 'src/dialog.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/site-footer.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/chrome.css'), 'utf8'),
+    wordmarkStyle(),
     readFileSync(resolve(appRoot, 'site/site.css'), 'utf8'),
   ].join('\n')
+/**
+ * The brand wordmark's rules (docs/spec/shell.md, Brand wordmark) with its two font files
+ * inlined as data URLs: the static pages carry their CSS inline, and their policy allows
+ * `font-src data:`, so the word draws with no request of its own.
+ */
+const wordmarkStyle = () =>
+  readFileSync(resolve(appRoot, '../../packages/ui/src/wordmark.css'), 'utf8').replace(
+    /url\('\.\/(fonts\/wordmark-[a-z]+\.woff2)'\)/g,
+    (_, file: string) =>
+      `url(data:font/woff2;base64,${readFileSync(resolve(appRoot, '../../packages/ui/src', file)).toString('base64')})`,
+  )
 const inlineScript = (source: string) => `<script>\n${source}\n</script>`
 /** The language menu and the About dialog, which opens on the app's own `plainClick`. */
 async function pageScript(): Promise<string> {
@@ -566,8 +579,9 @@ function renderPage(
   const body =
     page === 'about'
       ? [
-          `<h1>${text('aboutTitle')}</h1>`,
-          p(text('aboutIntro'), 'site-lead'),
+          // the name as the brand wordmark (docs/spec/shell.md, Brand wordmark)
+          `<h1>${text('aboutTitle', { brand: WORDMARK_HTML })}</h1>`,
+          p(text('aboutIntro', { brand: WORDMARK_HTML }), 'site-lead'),
           p(text('aboutApps')),
           list(['aboutNoAccount', 'aboutOffline', 'aboutLocal', 'aboutFormats', 'aboutAi']),
           h2('versionHeading'),
@@ -712,7 +726,7 @@ function renderPage(
             ]
   const title =
     page === 'about' || page === 'connector'
-      ? strings[`${page}Title`]
+      ? brandText(strings[`${page}Title`])
       : `${strings[`${page}Title`]} · GladOffice`
   const description = strings[`${page}Description`]
   return `<!doctype html>
@@ -767,7 +781,7 @@ function renderNotFound(
   script: string,
 ): string {
   const root = lang === 'en' ? '' : '../'
-  const home = `<a href="/"${fileHref(`${root}index.html`)}>${escape(strings.openApp)}</a>`
+  const home = `<a href="/"${fileHref(`${root}index.html`)}>${escape(brandText(strings.openApp))}</a>`
   return `<!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">

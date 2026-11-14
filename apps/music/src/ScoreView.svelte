@@ -9,7 +9,6 @@
     notesTracks,
     pitchName,
     rests,
-    staffPitch,
     timeVoice,
     type ChordSlot,
     type Duration,
@@ -17,8 +16,8 @@
     type VoiceNo,
   } from '@gladoffice/music-core'
   import { sameAddress, type Address, type MusicController } from './controller.svelte'
-  import { voiceView } from './entry'
-  import { drumPitch } from './staff-events'
+  import { restClickWrites, voiceView } from './entry'
+  import { drumPitch, staffStepPitch } from './staff-events'
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
@@ -53,6 +52,7 @@
     loopBars,
     onBar,
     onClear,
+    onRename = () => {},
     lyricField = null,
     lyricInput,
     zoom = $bindable(1),
@@ -91,6 +91,8 @@
     onBar: (index: number, extend: boolean, toggle?: boolean) => void
     /** a press on an empty part of the page clears the selection */
     onClear: () => void
+    /** the title edited in place: the new title, never blank (Song settings, The title in place) */
+    onRename?: (title: string) => void
     /** the open lyrics field, drawn by `lyricInput` under its note (Lyrics entry) */
     lyricField?: LyricField | null
     lyricInput?: Snippet<[{ x: number; y: number; size: number }]>
@@ -101,6 +103,22 @@
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
+
+  /** the title's field, open after a double click on the title */
+  let renaming = $state(false)
+  /** Enter or leaving the field sets a non-blank title; Escape keeps the old one. */
+  function endRename(field: HTMLInputElement, keep: boolean): void {
+    if (!renaming) return
+    renaming = false
+    const title = field.value.trim()
+    if (!keep && title && title !== controller.doc.meta.title) onRename(title)
+    host.focus({ preventScroll: true })
+  }
+  /** the field opens focused with its text selected */
+  const focusField = (field: HTMLInputElement) => {
+    field.focus()
+    field.select()
+  }
 
   /** the score area's content box, unzoomed */
   let area = $state({ width: 0, height: 0 })
@@ -486,11 +504,8 @@
       const preset = controller.doc.tracks.find((t) => t.id === staff.track)?.instrument.preset
       return preset ? drumPitch(preset) : 38
     }
-    const steps = stepAt(staff, y)
-    // the top line: F5 on the treble clef, A3 on the bass clef
-    const diatonic = (staff.clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3) - steps
-    const letter = ((diatonic % 7) + 7) % 7
-    return Math.max(0, Math.min(127, staffPitch(letter, Math.floor(diatonic / 7), bar.key)))
+    // from the clef's top line (F5 treble, A3 bass, G4 alto, E4 tenor)
+    return Math.max(0, Math.min(127, staffStepPitch(staff.clef, stepAt(staff, y), bar.key)))
   }
 
   /** One event of the edited voice on a staff: a drawn one, or a rest of a voice not written yet. */
@@ -913,10 +928,17 @@
     if (!slot) return
     if (p.shift) controller.select(slot.address, extend)
     else if (slot.rest) {
-      // the first click picks the rest (input mode); with a rest picked, a click writes
-      const write = restSelected() && !trackChanged
+      // the first click picks the rest (input mode); with a rest picked, a click writes; on
+      // touch only a second tap on the picked rest (Click to write)
+      const picked = restSelected()
+      const write = restClickWrites({
+        touch: p.touch,
+        restSelected: picked,
+        sameRest: picked && sameAddress(controller.selection!.focus, slot.address),
+        trackChanged,
+      })
       controller.select(slot.address)
-      if (write || p.touch) onWrite(slot.address, pitchAt(p.staff, p.y0, p.bar))
+      if (write) onWrite(slot.address, pitchAt(p.staff, p.y0, p.bar))
       ghost = null
     } else {
       const selected = controller.selection
@@ -1136,7 +1158,28 @@
   <!-- the key summary is the score's description, not a tooltip over the staff -->
   <span id="{uid}-keys" hidden>{t('keyboardShortcuts')}</span>
   <div class="music-paper" style:zoom style:max-width="{PAGE_MAX / zoom}px">
-    <h1 class="music-title">{controller.doc.meta.title}</h1>
+    {#if renaming}
+      <input
+        class="music-title music-title-field"
+        value={controller.doc.meta.title}
+        aria-label={t('title')}
+        maxlength="200"
+        use:focusField
+        onkeydown={(event) => {
+          if (event.key !== 'Enter' && event.key !== 'Escape') return
+          event.preventDefault()
+          event.stopPropagation()
+          endRename(event.currentTarget, event.key === 'Escape')
+        }}
+        onblur={(event) => endRename(event.currentTarget, false)}
+      />
+    {:else}
+      <!-- the Song tab's Title field is the keyboard route; a double click is a shortcut -->
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+      <h1 class="music-title" ondblclick={() => (renaming = true)}>
+        {controller.doc.meta.title}
+      </h1>
+    {/if}
     {#if controller.doc.meta.composer}
       <p class="music-composer">{controller.doc.meta.composer}</p>
     {/if}

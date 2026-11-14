@@ -52,7 +52,7 @@ export default {
   action_music: 'Nová partitura',
   description_music:
     'Skládání, aranžování, automatický doprovod, přehrávání hudby nebo poslech klasiky',
-  untitled_music: 'Partitura bez názvu',
+  untitled_music: 'Nepojmenovaná skladba',
   label_image: 'Obrázek',
   action_image: 'Nový obrázek',
   description_image: 'Úpravy fotek a obrázků: vrstvy, štětec, text, vyjmutí a záplata',
@@ -168,7 +168,7 @@ export default {
   saveFormat_wav24: 'Zvuk WAV, 24 bitů (.wav)',
   saveFormat_mp3: 'Zvuk MP3 (.mp3)',
   saveFormat_m4a: 'Zvuk M4A, AAC (.m4a)',
-  saveFormat_flac: 'Zvuk FLAC, bezeztrátový (.flac)',
+  saveFormat_flac: 'Zvuk FLAC, 16 bitů (.flac)',
   saveFormat_flac24: 'Zvuk FLAC, 24 bitů (.flac)',
   saveFormat_ogg: 'Zvuk Ogg Opus (.ogg)',
   aiDialogTitle: 'AI s vlastním klíčem',

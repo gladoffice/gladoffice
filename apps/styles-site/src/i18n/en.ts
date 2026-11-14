@@ -215,7 +215,7 @@ export default {
   termDaxue: 'Major Snow',
   termDongzhi: 'Winter Solstice',
   templateCardPreview: '{name}, {category}: preview this template in GladOffice',
-  openGladOffice: 'Open GladOffice',
+  openGladOffice: 'Open {brand}',
   // the main site's top bar links, for languages without the app's static pages (including pt and it)
   navAbout: 'About',
   navPrivacy: 'Privacy',

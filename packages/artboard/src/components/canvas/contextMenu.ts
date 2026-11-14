@@ -296,7 +296,7 @@ export function newComment() {
 
 /** The slide background's menu, PowerPoint's: paste; ruler, gridlines and guides; the
  * slide's own commands; its background; a comment */
-function pageItems(): MenuItem[] {
+export function pageItems(): MenuItem[] {
   const deck = resolveKind(editor.doc) === 'deck'
   /** a video's pages are its scenes (docs/spec/video.md, 2) */
   const scene = isVideo(editor.doc)
@@ -378,7 +378,12 @@ function pageItems(): MenuItem[] {
           },
         ]
       : []),
-    { label: t('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => (ui.presenting = true) },
+    // a video plays full screen (docs/spec/video.md, 2)
+    {
+      label: scene ? t('Play full screen') : t('Present'),
+      shortcut: `${MOD}${ALT}P`,
+      onClick: () => (ui.presenting = true),
+    },
     { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },
   ]
 }

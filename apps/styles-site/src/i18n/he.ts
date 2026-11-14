@@ -200,7 +200,7 @@ export default {
   termDaxue: 'שלג כבד',
   termDongzhi: 'יום היפוך החורף',
   templateCardPreview: '{name}, {category}: תצוגה מקדימה של התבנית ב־GladOffice',
-  openGladOffice: 'פתיחת GladOffice',
+  openGladOffice: 'פתיחת {brand}',
   navAbout: 'אודות',
   navPrivacy: 'פרטיות',
   navStyles: 'סגנונות',

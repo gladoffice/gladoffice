@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The size pack: Image size… in the Image menu (docs/spec/image-editor.md, Full picture
+// The size pack: Image size… and Canvas size… in the Image menu (docs/spec/image-editor.md, Full picture
 // editor → Formats). Its dialog and the resizing load when the command is first chosen.
 import type { Pack } from '../tools/context'
 
@@ -13,6 +13,15 @@ export const size: Pack = {
       dialog: true,
       shortcut: ['Mod+Alt+I'],
       run: async (ctx) => ctx.dialog((await import('../size/ImageSize.svelte')).default, {}),
+    },
+    // Canvas size… (docs/spec/image-editor.md, Start card and canvas size)
+    {
+      id: 'canvasSize',
+      name: 'canvasSize',
+      menu: 'image',
+      dialog: true,
+      shortcut: ['Mod+Alt+C'],
+      run: async (ctx) => ctx.dialog((await import('../size/CanvasSize.svelte')).default, {}),
     },
   ],
   panels: [],

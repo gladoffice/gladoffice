@@ -2734,6 +2734,12 @@ export const en = {
   'Loading SVG assets…': 'Loading SVG assets…',
   'Found {count} SVG assets': 'Found {count} SVG assets',
   'Inserted an SVG asset': 'Inserted an SVG asset',
+  'For developers': 'For developers',
+  'Video size': 'Video size',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Add text or drop a video. Scenes play one after the other; set their length on the timeline.',
+  'Play full screen': 'Play full screen',
+  'Play full screen (Ctrl+Alt+P)': 'Play full screen (Ctrl+Alt+P)',
 }
 
 export type MessageKey = keyof typeof en

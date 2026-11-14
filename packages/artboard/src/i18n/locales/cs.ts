@@ -2720,4 +2720,10 @@ export default {
   'Loading SVG assets…': 'Načítají se SVG grafiky…',
   'Found {count} SVG assets': 'Nalezené SVG grafiky: {count}',
   'Inserted an SVG asset': 'SVG grafika vložena',
+  'For developers': 'Pro vývojáře',
+  'Video size': 'Velikost videa',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Přidejte text nebo sem přetáhněte video. Scény se přehrávají jedna po druhé; jejich délku nastavíte na časové ose.',
+  'Play full screen': 'Přehrát na celou obrazovku',
+  'Play full screen (Ctrl+Alt+P)': 'Přehrát na celou obrazovku (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

@@ -188,6 +188,17 @@
 .music-tempo input {
   width: 56px;
 }
+/* Phone listen layout (docs/spec/music.md): the transport, Edit and the score only */
+.listening .music-toolbar > .music-group:not(.music-transport),
+.listening .music-tempo,
+.listening .music-palette,
+.listening .music-panel,
+.listening .music-piano {
+  display: none;
+}
+.music-edit-score {
+  color: var(--accent);
+}
 .gladoffice-music input[type='number'],
 .gladoffice-music input[type='text'],
 .music-select,
@@ -274,6 +285,18 @@
   font-size: 22px;
   font-weight: 600;
   text-align: center;
+}
+/* the title edited in place: the title's own size and weight on the paper */
+.music-title-field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  line-height: normal;
 }
 .music-composer {
   margin: var(--space-1) var(--space-5) 0 0;
@@ -555,15 +578,83 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
+/* Tracks tab: compact mixer rows (docs/spec/music.md, Tracks in the panel › Mixer rows) */
+.music-mix-for {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+}
+.music-mix-for > span {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.music-mix-for select {
+  flex: 1;
+  min-width: 0;
+}
 .music-track {
-  padding: var(--space-3) 0;
+  padding: var(--space-1) 0;
   border-bottom: 1px solid var(--border-subtle);
 }
 .music-track-head {
   display: flex;
   align-items: center;
+  gap: var(--space-1);
+}
+.music-track-head .music-track-name {
+  flex: 1;
+  text-align: start;
+}
+.music-track-mix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px;
+  align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  min-height: 28px;
+}
+.music-track-mix select {
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.music-track-mix input[type='range'] {
+  min-width: 0;
+  height: 24px;
+  accent-color: var(--accent);
+}
+.music-track-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+}
+.music-track-more:hover {
+  border-color: var(--border);
+}
+.music-track-more svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.music-track-more[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.music-track-settings {
+  padding: var(--space-2) 0 var(--space-1);
 }
 .music-track-name {
   min-width: 0;
@@ -588,7 +679,8 @@
   font: 600 var(--text-sm) var(--font-ui);
 }
 .music-track-kind {
-  flex: 1;
+  display: block;
+  margin-bottom: var(--space-1);
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
@@ -801,7 +893,45 @@
   margin-inline-start: auto;
 }
 .music-issues {
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--danger);
+  font: inherit;
+  cursor: pointer;
+}
+.music-issues:hover {
+  text-decoration: underline;
+}
+/* the problems list and the keyboard shortcuts help (Check; Keyboard) */
+.music-issue-list,
+.music-shortcuts {
+  width: 360px;
+}
+.music-issue-list ul,
+.music-shortcuts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.music-shortcuts li {
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+}
+.music-issue-list button {
+  width: 100%;
+  padding: var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.music-issue-list button:hover {
+  background: var(--hover);
 }
 /* The status bar's zoom group (docs/spec/music.md, Zoom and system spacing). */
 .music-zoom {
@@ -961,7 +1091,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) 0;
+  padding: 0 0 var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.music-add-track h2 {
+  margin-top: 0;
 }
 .music-add-track .music-primary {
   align-self: flex-start;
@@ -1083,6 +1217,7 @@
   .music-check,
   .music-disclosure,
   .music-track-name,
+  .music-track-more,
   .music-menu button,
   .music-select,
   .music-panel select,
@@ -1095,6 +1230,7 @@
   }
   .music-tool,
   .music-toggle,
+  .music-track-more,
   .music-chip button {
     min-width: 44px;
   }

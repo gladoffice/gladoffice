@@ -52,7 +52,7 @@ export default {
   action_music: 'Skor baharu',
   description_music:
     'Gubahan, susunan, iringan automatik, main balik muzik atau mendengar karya agung klasik',
-  untitled_music: 'Skor tanpa tajuk',
+  untitled_music: 'Lagu tanpa tajuk',
   label_image: 'Imej',
   action_image: 'Imej baharu',
   description_image: 'Sunting foto dan imej: lapisan, berus, teks, keratan dan tampalan',
@@ -167,7 +167,7 @@ export default {
   saveFormat_wav24: 'Audio WAV, 24-bit (.wav)',
   saveFormat_mp3: 'Audio MP3 (.mp3)',
   saveFormat_m4a: 'Audio M4A, AAC (.m4a)',
-  saveFormat_flac: 'Audio FLAC, Tanpa Kehilangan (.flac)',
+  saveFormat_flac: 'Audio FLAC, 16-bit (.flac)',
   saveFormat_flac24: 'Audio FLAC, 24-bit (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
   aiDialogTitle: 'AI dengan kunci anda sendiri',

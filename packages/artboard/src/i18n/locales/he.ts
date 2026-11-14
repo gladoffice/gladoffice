@@ -2648,4 +2648,10 @@ export default {
   'Loading SVG assets…': 'טוען משאבי SVG…',
   'Found {count} SVG assets': 'נמצאו {count} משאבי SVG',
   'Inserted an SVG asset': 'משאב SVG הוכנס',
+  'For developers': 'למפתחים',
+  'Video size': 'גודל הסרטון',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'הוסף טקסט או גרור לכאן סרטון. הסצנות מתנגנות זו אחר זו; קבע את אורכן בציר הזמן.',
+  'Play full screen': 'הפעלה במסך מלא',
+  'Play full screen (Ctrl+Alt+P)': 'הפעלה במסך מלא (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

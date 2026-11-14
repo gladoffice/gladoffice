@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Redução (dB)',
   takeProfile: 'Capturar o perfil de ruído da seleção',
   profileTaken: 'Perfil de ruído capturado.',
-  noProfile: 'Selecione um trecho só com ruído e depois capture o perfil.',
   thresholdDb: 'Limiar (dB)',
   minLength: 'Duração mínima (s)',
   speed: 'Velocidade (%)',
@@ -84,4 +83,20 @@ export default {
   savedAsWav:
     'Este navegador não consegue salvar arquivos {format}; o áudio será salvo como {name}.',
   damaged: '{name} está vazio ou danificado.',
+  mutedLeftOut:
+    '{count, plural, one {# faixa silenciada ficou de fora do arquivo salvo.} many {# de faixas silenciadas ficaram de fora do arquivo salvo.} other {# faixas silenciadas ficaram de fora do arquivo salvo.}}',
+  emptyTrack: 'Abra um arquivo de som, importe áudio para uma faixa ou grave.',
+  totalLength: 'Duração {time}',
+  selectionRange: 'Seleção {from} – {to} ({length})',
+  zoomFit: 'Ajustar à largura',
+  crossfade: 'Crossfade',
+  crossfadeLength: 'Duração (s)',
+  crossfadeNote:
+    'Posicione o cursor onde duas partes se encontram: o som anterior se funde com o som seguinte e a faixa encurta pela duração definida.',
+  noiseStep1: '1. Selecione um trecho só com ruído e depois capture o perfil dele.',
+  noiseStep2: '2. Selecione a parte a limpar, ou nada para a faixa inteira, e pressione Aplicar.',
+  bitrateTitle: 'Salvar como {format}',
+  bitrate: 'Taxa de bits',
+  kbps: '{n} kbps',
+  save: 'Salvar',
 } satisfies Record<keyof typeof en, string>

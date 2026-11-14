@@ -21,6 +21,8 @@ export interface SegmentSpec {
   /** content key: equal keys render equal samples */
   key: string
   track: Track
+  /** the id of the section the bar is in, for its section mix */
+  section: string
   /** the bar's first sample in the piece */
   start: number
   /** samples the segment lasts */
@@ -98,6 +100,7 @@ export function segmentSpecs(doc: MusicDoc, arrangement: Arrangement, sr: number
       specs.push({
         key,
         track,
+        section: arrangement.bars[bar]!.section.id,
         start: Math.round(secondsAt(arrangement, barStart) * sr),
         length,
         events: placed,
@@ -188,11 +191,15 @@ export interface TrackGains {
   sendR: number
 }
 
-/** The track's dry and send gains, zero when it is muted or another track is soloed. */
-export function trackGains(doc: MusicDoc, track: Track): TrackGains {
+/**
+ * The track's dry and send gains in a section, zero when it is muted (song-wide or in the
+ * section) or another track is soloed; the section's level adds to the track's.
+ */
+export function trackGains(doc: MusicDoc, track: Track, section?: string): TrackGains {
   const soloed = doc.tracks.some((t) => t.mix.solo)
-  const audible = !track.mix.mute && (!soloed || track.mix.solo)
-  const gain = audible ? dbToGain(track.mix.gainDb) : 0
+  const own = section === undefined ? undefined : doc.sections.find((s) => s.id === section)?.mix?.[track.id]
+  const audible = !track.mix.mute && !own?.mute && (!soloed || track.mix.solo)
+  const gain = audible ? dbToGain(track.mix.gainDb + (own?.gainDb ?? 0)) : 0
   const [l, r] = panGains(track.mix.pan)
   return {
     dryL: gain * l,
@@ -244,7 +251,7 @@ export function renderScore(doc: MusicDoc, options: RenderOptions = {}): StereoB
   const sendR = new Float64Array(s1)
   for (const spec of specs) {
     if (spec.start >= s1) continue
-    const gains = trackGains(doc, spec.track)
+    const gains = trackGains(doc, spec.track, spec.section)
     if (!gains.dryL && !gains.dryR) continue
     const reaches = spec.start + spec.length > s0
     const sends = gains.sendL !== 0 || gains.sendR !== 0

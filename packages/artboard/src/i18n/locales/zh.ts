@@ -2611,4 +2611,10 @@ export default {
   'Loading SVG assets…': '正在加载SVG素材…',
   'Found {count} SVG assets': '找到{count}个SVG素材',
   'Inserted an SVG asset': '已插入一个SVG素材',
+  'For developers': '面向开发者',
+  'Video size': '视频尺寸',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    '添加文字，或把视频拖到这里。场景会依次播放，可在时间轴上设置场景时长。',
+  'Play full screen': '全屏播放',
+  'Play full screen (Ctrl+Alt+P)': '全屏播放(Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

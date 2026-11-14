@@ -52,7 +52,7 @@ export default {
   action_music: 'नई स्वरलिपि',
   description_music:
     'संगीत रचें, अरेंज करें, स्वचालित संगत जोड़ें और बजाएँ, या शास्त्रीय उत्कृष्ट कृतियाँ सुनें',
-  untitled_music: 'बिना शीर्षक की स्वरलिपि',
+  untitled_music: 'बिना शीर्षक का गीत',
   label_image: 'इमेज',
   action_image: 'नई इमेज',
   description_image: 'फ़ोटो और इमेज संपादित करें: लेयर, ब्रश, टेक्स्ट, कटआउट और पैच',
@@ -166,7 +166,7 @@ export default {
   saveFormat_wav24: 'WAV ऑडियो, 24-बिट (.wav)',
   saveFormat_mp3: 'MP3 ऑडियो (.mp3)',
   saveFormat_m4a: 'M4A ऑडियो, AAC (.m4a)',
-  saveFormat_flac: 'FLAC ऑडियो, लॉसलेस (.flac)',
+  saveFormat_flac: 'FLAC ऑडियो, 16-बिट (.flac)',
   saveFormat_flac24: 'FLAC ऑडियो, 24-बिट (.flac)',
   saveFormat_ogg: 'Ogg Opus ऑडियो (.ogg)',
   aiDialogTitle: 'अपनी कुंजी के साथ AI',
