@@ -64,3 +64,33 @@ test('a WAV opens, cuts a part, undoes and saves as FLAC', async ({ page }, test
   )
   expect(seconds).toBeCloseTo(2, 2)
 })
+
+test('one track fills the height, the ruler seeks, Zoom to fit, and Save As MP3 at 128 kbit/s', async ({
+  page,
+}, testInfo) => {
+  const rate = 44100
+  const tone = Float32Array.from(
+    { length: rate * 2 },
+    (_, i) => 0.4 * Math.sin((2 * Math.PI * 440 * i) / rate),
+  )
+  const path = testInfo.outputPath('fit.wav')
+  await writeFile(path, writeWav([tone, tone], rate))
+  await page.goto('/')
+  await openFile(page, path)
+  const root = await audioEditor(page)
+  // the only track takes the free height (docs/spec/audio.md, View)
+  const wave = (await root.locator('canvas.au-wave').boundingBox())!
+  expect(wave.height).toBeGreaterThan(200)
+  await expect(root.getByRole('toolbar', { name: 'Playback' })).toContainText('Length 0:02.000')
+  await root.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  await root.getByRole('button', { name: 'Zoom to fit', exact: true }).click()
+  // a quarter of the way along the ruler is about half a second in
+  const ruler = (await root.getByRole('img', { name: 'Time ruler' }).boundingBox())!
+  await page.mouse.click(ruler.x + ruler.width / 4, ruler.y + ruler.height / 2)
+  await expect(root.locator('.au-time')).toHaveText(/^0:00\.[45]\d\d$/)
+  const { bytes } = await saveDownload(page, testInfo, 'fit.mp3', 'mp3', 128)
+  // the first audio frame after the Info frame: MPEG-1 layer III at 128 kbit/s (index 9)
+  const kbps = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
+  const info = Math.floor((144 * kbps[bytes[2]! >> 4]! * 1000) / rate) + ((bytes[2]! >> 1) & 1)
+  expect(kbps[bytes[info + 2]! >> 4]).toBe(128)
+})

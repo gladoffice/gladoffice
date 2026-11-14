@@ -58,13 +58,29 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   and `wav24`), FLAC (16-bit or 24-bit, ids `flac` and `flac24`: the music editor's own encoder,
   `@gladoffice/music-core/flac`, fixed and LPC predictors and Rice coding, verified by
   decoding in the browser; each pair lists the opened file's depth first, so Save As
-  preselects it), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
+  preselects it; the chooser names both depths, "FLAC Audio, 16-bit (.flac)" and "FLAC
+  Audio, 24-bit (.flac)", as it does for WAV: owner decision #39, 2026-11-14; test
+  `Audio's 24-bit FLAC has its own label beside the 24-bit WAV`,
+  `apps/web/tests/components/save-format-labels.test.ts`), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
   As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
   encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
   muxer; a format the browser cannot encode is not listed; the Opus encoder takes the
   `ogg` bitstream format where the browser has it and the plain `opus` one otherwise, as
   Chromium does; Save As offers OGG only when that same check of the encoder's own settings,
-  `@gladoffice/audio-core/encoders/opus-config`, passes). MP3, M4A and OGG are `lossy`:
+  `@gladoffice/audio-core/encoders/opus-config`, passes).
+- **Bitrate** (owner decision #34, A-N6, 2026-11-14): Save As MP3 or Ogg Opus asks the
+  bitrate in a small dialog over the editor, after the shell's type chooser ("Save as
+  MP3", Bitrate, Save, Cancel), as the picture editor asks its quality: the shell's chooser
+  is shared by every editor and holds no per-type settings, so the editor asks its own
+  (image-editor.md, Quality). MP3: 96, 128, 160, 192, 256 or 320 kbit/s; Ogg Opus: 64, 96,
+  128, 160, 192 or 256 kbit/s. The first preselected is today's fixed rate, 192 for MP3
+  and 160 for Opus; then the one chosen last in that format in the tab. Cancel writes
+  nothing (an `AbortError`, as a cancelled save). Save in the tab's own MP3 or Opus format,
+  a recovery copy and the agent's export ask nothing and take that rate. The MP3 WASM takes
+  the rate as `encode_mp3`'s fourth argument (0 is 192: tools/mp3-wasm/README.md); the
+  dialog is a lazy chunk. Acceptance: `Save As MP3 and Opus asks the bitrate, 192 and 160
+  kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bitrate is
+  160 kbit/s unless Save As chose another`; Rust: `writes_the_asked_constant_bitrate`. MP3, M4A and OGG are `lossy`:
   the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
   Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker. MP3, M4A and Opus are stereo: a surround sound (3 to 8 channels) is
@@ -76,6 +92,12 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   an MP3 handed out never replaces the lossless master; the next Save writes the tab's own
   format. Acceptance: `Save As in another format leaves the editor's name and format for
 the next Save`.
+- **Muted tracks are left out, and a save says so** (owner decision #26, A-N10,
+  2026-11-14): the saved file is the mix, so a muted track, and beside a soloed track every
+  track not soloed, is not in it. Save and Save As then carry a notice
+  (`EditorCapture.notices`, `mutedLeftOut`): "1 muted track was left out of the saved
+  file." (an ICU plural). Empty tracks are not counted; a recovery copy says nothing.
+  Acceptance: `a save says how many muted tracks were left out of the file`.
 - A new document is empty stereo at 48 kHz, named "Untitled audio" (`untitled_audio`),
   and saves as WAV. An empty document saves in every format: Ogg Opus writes a valid
   file of zero length (its headers, one packet, the last granule at the pre-skip).
@@ -99,6 +121,16 @@ on import.
   opens with the whole sound fitting the width; an empty document shows ten seconds; Zoom
   out stops there. Times read "1:05.250", and "1:00:00.000" from an hour on; the ruler
   writes "0:00.5", "0:02", "1:00:00".
+- **Where am I** (owner decision #16, A-N1, A-N3, A-N8, 2026-11-14). An empty track
+  shows one line in its waveform area: "Open a sound file, import one into a track, or
+  record." (`emptyTrack`; it takes no clicks, the track still selects). Beside the time,
+  the transport shows the sound's length, "Length 0:08.000" (`totalLength`), and with a
+  selection its start, end and length, "Selection 0:02.000 – 0:04.000 (0:02.000)"
+  (`selectionRange`), in the time's format. With a selection and Loop off, Play plays
+  the selection and stops at its end (from the playhead when it is inside the selection,
+  else from its start); with Loop on it goes round it as before; with only the cursor it
+  plays to the end. Acceptance: `an empty track says how sound comes in`, `the transport
+  shows the length and the selection's range`, `with a selection Play stops at its end`.
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
@@ -107,7 +139,7 @@ on import.
   enabled as soon as something is cut or copied; Split only with the cursor inside the
   sound. A thin line in the waveform marks where clips meet (after Split, Cut or Paste).
 - **Effects** on the selection or everything, each one undo step, each with a preview:
-  Gain, Normalize, Fade in, Fade out, Loudness match (to a target in LUFS, ITU-R BS.1770
+  Gain, Normalize, Fade in, Fade out, Crossfade (at the cursor, below), Loudness match (to a target in LUFS, ITU-R BS.1770
   gating), Noise reduction (spectral subtraction from a noise profile taken from a
   selection), Remove silence (threshold and minimum length), Tempo without pitch (WSOLA),
   Pitch (tempo change then resampling), EQ (low shelf, three peaks, high shelf:
@@ -121,6 +153,27 @@ on import.
   outside its field's range is brought to the nearest end, an empty field takes its
   default; an effect that still fails keeps the dialog open with its settings and says
   why there.
+- **Noise reduction in two steps** (owner decision #25, A-N5, 2026-11-14). Its dialog is
+  modeless: it floats at the top right of the tracks with no backdrop, so the selection
+  can be changed on the waveform, and the editor's keys work, while it is open. It reads
+  "1. Select a stretch of noise alone, then take its profile." with **Take the noise
+  profile from the selection** (enabled with a selection) and "Noise profile taken." once
+  taken, then "2. Select the part to clean, or nothing for the whole track, then apply."
+  with Reduction, Preview and Apply (enabled once there is a profile). This replaces the
+  nine actions of the modal dialog (profile, Cancel, select, open again, Apply). Tab is
+  not kept inside a modeless dialog; Escape in it cancels as before. Acceptance: `noise
+  reduction is two numbered steps in a dialog that leaves the waveform free`.
+- **Crossfade** (owner decision #28, proposal 5, 2026-11-14): Effects › Crossfade, a
+  modeless dialog like noise reduction's: "Place the cursor where two parts meet: the sound
+  before it fades into the sound after it, and the track gets shorter by the length.",
+  Length (s) (0.01 to 10, default 0.5), Preview (the crossfade with two seconds on each
+  side) and Apply, enabled while the cursor alone is inside the sound. Apply runs the
+  catalogue's `crossfade` op at the cursor: the `length` before the cursor fades out while
+  the `length` after it fades in on top of it (equal power: cosine and sine over a quarter
+  turn), the result takes both their places, and the overlap is selected; one undo step.
+  The agent and the CLI have the same op. Acceptance: `Crossfade blends the parts at the
+  cursor in one undo step`; `packages/audio-core/tests/ops.test.ts`: `crossfade overlaps
+  the sound on both sides of the point and shortens the track`.
 - **Record** from the microphone into a new track at the cursor (asks the browser for
   the microphone only on Record; a level meter while recording, and the time shows how
   long it has recorded). The track is "Recording n", the first free number; in a
@@ -131,6 +184,12 @@ on import.
   command: the next click on a button clears it.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
+- **View** (owner decision #25, A-N7, A-N9 part, 2026-11-14): a document of one track
+  gives it the free height of the editor, its waveform drawn at that height (several
+  tracks keep 96 px each and scroll); a click on the time ruler places the cursor there
+  (playing goes on from it), the ruler's cursor a pointer; **Zoom to fit** beside Zoom in
+  shows the whole sound in the width from its start. Acceptance: `a single track fills the
+  height; a click on the ruler seeks; Zoom to fit shows it all`.
 - Keys: Space plays and pauses (on a focused button Space presses that button; Play and
   Pause are one button that keeps the focus); Left and Right move the cursor by ten
   pixels of the view, Home and End to the track's start and end; with Shift each of them
@@ -196,7 +255,8 @@ user's.
 
 - **Operation catalogue** (`packages/audio-core/src/ops.ts`, one source of truth for the
   editor, the in-app agent and the CLI; ai.md, Operation catalogs): `cut`, `copy`,
-  `paste`, `delete`, `trim`, `split`, `join` (a file after the end), `silence`, `gain`,
+  `paste`, `delete`, `trim`, `split`, `crossfade` (at a point; Editor › Crossfade), `join` (a file
+  after the end), `silence`, `gain`,
   `normalize`, `fadeIn`, `fadeOut`, `loudnessMatch`, `noiseReduction`, `removeSilence`,
   `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, mute,
   solo, ducking), `select`. Ranges are in seconds; each op validates its input against
@@ -243,7 +303,9 @@ user's.
   tool description point at them.
 - **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
   FLAC, MP3) on WAV and FLAC files in Node (the browser's decoders are not there: other
-  inputs say so), and `guide("audio", <group>)`. `audio apply` writes the mix back in
+  inputs say so), and `guide("audio", <group>)`. `audio render` takes `--bitrate` for
+  MP3 (an MPEG-1 rate from 32 to 320 kbit/s, default 192; MCP `bitrate`), the encoder the
+  editor's Save As uses. `audio apply` writes the mix back in
   the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`);
   `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
   audio-core's own decoder (`src/flac-decode.ts`).
@@ -257,7 +319,8 @@ between tones are flagged`, `a long file keeps at most 16 sections`;
 without samples`, `audio_apply cuts and fades through the editor's undo`, `deleting most
 of a track asks first`, `the agent loads on the first call`;
 `packages/cli/tests/audio.test.ts`: `audio_read describes a WAV`, `audio_apply trims and
-normalizes a WAV`, `audio_render writes FLAC and MP3`, `the audio guide lists every op`.
+normalizes a WAV`, `audio_render writes FLAC and MP3`, `audio_render writes MP3 at the
+bitrate asked, 192 kbit/s by default`, `the audio guide lists every op`.
 
 ## Linked tabs
 

@@ -168,7 +168,7 @@ export default {
   saveFormat_wav24: 'Audio WAV, 24-bitowe (.wav)',
   saveFormat_mp3: 'Audio MP3 (.mp3)',
   saveFormat_m4a: 'Audio M4A, AAC (.m4a)',
-  saveFormat_flac: 'Audio FLAC, bezstratne (.flac)',
+  saveFormat_flac: 'Audio FLAC, 16-bitowe (.flac)',
   saveFormat_flac24: 'Audio FLAC, 24-bitowe (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
   aiDialogTitle: 'AI z własnym kluczem',

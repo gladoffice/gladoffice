@@ -1046,6 +1046,12 @@ export const TOOLS: ToolSpec[] = [
       { key: 'out', description: 'output .wav, .flac or .mp3 path (required)', required: true },
       { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
       { key: 'bits', kind: 'integer', description: 'WAV or FLAC 16 or 24 (default: the source)' },
+      {
+        key: 'bitrate',
+        kind: 'integer',
+        description:
+          'MP3 kbit/s, an MPEG-1 rate from 32 to 320 such as 96, 128 or 256 (default 192)',
+      },
       'force',
     ],
   },

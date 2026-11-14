@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Mức giảm (dB)',
   takeProfile: 'Lấy hồ sơ tiếng ồn từ vùng chọn',
   profileTaken: 'Đã lấy hồ sơ tiếng ồn.',
-  noProfile: 'Hãy chọn một đoạn chỉ có tiếng ồn, rồi lấy hồ sơ.',
   thresholdDb: 'Ngưỡng (dB)',
   minLength: 'Độ dài tối thiểu (giây)',
   speed: 'Tốc độ (%)',
@@ -83,4 +82,20 @@ export default {
     'Trình duyệt đã chặn micrô. Hãy cho phép trang web này dùng micrô trong thanh địa chỉ, rồi nhấn Ghi âm một lần nữa.',
   savedAsWav: 'Trình duyệt này không thể lưu tệp {format}; âm thanh sẽ được lưu thành {name}.',
   damaged: '{name} trống hoặc bị hỏng.',
+  mutedLeftOut: '{count, plural, other {# rãnh đã tắt tiếng không có trong tệp đã lưu.}}',
+  emptyTrack: 'Hãy mở tệp âm thanh, nhập âm thanh vào một rãnh hoặc ghi âm.',
+  totalLength: 'Độ dài {time}',
+  selectionRange: 'Vùng chọn {from} – {to} ({length})',
+  zoomFit: 'Vừa chiều rộng',
+  crossfade: 'Hòa trộn chéo',
+  crossfadeLength: 'Độ dài (giây)',
+  crossfadeNote:
+    'Đặt con trỏ tại chỗ hai đoạn nối nhau: âm thanh phía trước mờ dần sang âm thanh phía sau, và rãnh ngắn đi một đoạn bằng độ dài đã đặt.',
+  noiseStep1: '1. Hãy chọn một đoạn chỉ có tiếng ồn, rồi lấy hồ sơ của đoạn đó.',
+  noiseStep2:
+    '2. Hãy chọn phần cần làm sạch, hoặc không chọn gì để áp dụng cho cả rãnh, rồi nhấn Áp dụng.',
+  bitrateTitle: 'Lưu dưới dạng {format}',
+  bitrate: 'Tốc độ bit',
+  kbps: '{n} kbps',
+  save: 'Lưu',
 } satisfies Record<keyof typeof en, string>

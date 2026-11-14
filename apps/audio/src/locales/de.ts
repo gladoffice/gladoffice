@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Reduzierung (dB)',
   takeProfile: 'Rauschprofil aus der Auswahl übernehmen',
   profileTaken: 'Rauschprofil übernommen.',
-  noProfile: 'Einen Abschnitt nur mit Rauschen auswählen, dann das Profil übernehmen.',
   thresholdDb: 'Schwellenwert (dB)',
   minLength: 'Mindestlänge (s)',
   speed: 'Geschwindigkeit (%)',
@@ -84,4 +83,21 @@ export default {
   savedAsWav:
     'Dieser Browser kann keine {format}-Dateien speichern; die Audiodaten werden als {name} gespeichert.',
   damaged: '{name} ist leer oder beschädigt.',
+  mutedLeftOut:
+    '{count, plural, one {# stummgeschaltete Spur wurde nicht in die gespeicherte Datei übernommen.} other {# stummgeschaltete Spuren wurden nicht in die gespeicherte Datei übernommen.}}',
+  emptyTrack: 'Eine Audiodatei öffnen, Audio in eine Spur importieren oder aufnehmen.',
+  totalLength: 'Länge {time}',
+  selectionRange: 'Auswahl {from} – {to} ({length})',
+  zoomFit: 'An Breite anpassen',
+  crossfade: 'Überblenden',
+  crossfadeLength: 'Länge (s)',
+  crossfadeNote:
+    'Den Cursor dorthin setzen, wo zwei Teile aufeinandertreffen: Der Ton davor wird in den Ton danach übergeblendet, und die Spur wird um die Länge kürzer.',
+  noiseStep1: '1. Einen Abschnitt nur mit Rauschen auswählen, dann sein Profil übernehmen.',
+  noiseStep2:
+    '2. Den zu bereinigenden Teil auswählen, oder nichts für die ganze Spur, dann auf Anwenden klicken.',
+  bitrateTitle: 'Als {format} speichern',
+  bitrate: 'Bitrate',
+  kbps: '{n} kbit/s',
+  save: 'Speichern',
 } satisfies Record<keyof typeof en, string>

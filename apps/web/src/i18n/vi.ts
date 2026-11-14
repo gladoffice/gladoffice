@@ -167,7 +167,7 @@ export default {
   saveFormat_wav24: 'Âm thanh WAV 24 bit (.wav)',
   saveFormat_mp3: 'Âm thanh MP3 (.mp3)',
   saveFormat_m4a: 'Âm thanh M4A, AAC (.m4a)',
-  saveFormat_flac: 'Âm thanh FLAC không mất dữ liệu (.flac)',
+  saveFormat_flac: 'Âm thanh FLAC 16 bit (.flac)',
   saveFormat_flac24: 'Âm thanh FLAC 24 bit (.flac)',
   saveFormat_ogg: 'Âm thanh Ogg Opus (.ogg)',
   aiDialogTitle: 'AI với khóa của riêng bạn',

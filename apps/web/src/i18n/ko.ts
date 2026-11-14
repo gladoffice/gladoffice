@@ -167,7 +167,7 @@ export default {
   saveFormat_wav24: 'WAV 오디오, 24비트 (.wav)',
   saveFormat_mp3: 'MP3 오디오 (.mp3)',
   saveFormat_m4a: 'M4A 오디오, AAC (.m4a)',
-  saveFormat_flac: 'FLAC 오디오, 무손실 (.flac)',
+  saveFormat_flac: 'FLAC 오디오, 16비트 (.flac)',
   saveFormat_flac24: 'FLAC 오디오, 24비트 (.flac)',
   saveFormat_ogg: 'Ogg Opus 오디오 (.ogg)',
   aiDialogTitle: '내 키로 쓰는 AI',

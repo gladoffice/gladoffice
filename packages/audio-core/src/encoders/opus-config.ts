@@ -3,16 +3,20 @@
  * The Opus encoder's settings, apart from the encoder so that an editor can ask whether it
  * offers Ogg Opus without downloading the encoder (docs/spec/quality.md, Budgets).
  */
-const BASE = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 } as const
+/** the bitrate when none is chosen, bit/s */
+const OPUS_BITRATE = 160000
+const BASE = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2 } as const
 
 /**
  * the encoder settings this browser takes: the `ogg` bitstream format (its OpusHead gives the
  * exact pre-skip) where it has it, else the plain `opus` one (Chromium refuses `ogg`)
  */
-export async function opusEncoderConfig(): Promise<AudioEncoderConfig | undefined> {
+export async function opusEncoderConfig(
+  bitrate = OPUS_BITRATE,
+): Promise<AudioEncoderConfig | undefined> {
   if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return undefined
   for (const format of ['ogg', 'opus'] as const) {
-    const config = { ...BASE, opus: { format, frameDuration: 20000 } }
+    const config = { ...BASE, bitrate, opus: { format, frameDuration: 20000 } }
     try {
       if ((await AudioEncoder.isConfigSupported(config)).supported) return config
     } catch {

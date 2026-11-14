@@ -15,6 +15,7 @@ import {
   type OpFailure,
 } from '@gladoffice/platform/op-catalog'
 import {
+  crossfade,
   eq,
   EQ_BANDS,
   fadeIn,
@@ -99,6 +100,16 @@ const OPS = {
     group: 'edit',
     note: 'Split the track into two clips at `at` (default: the cursor).',
     fields: { track, at: num('where, seconds', 0) },
+  },
+  crossfade: {
+    group: 'edit',
+    note: 'Blend the sound before `at` (default: the cursor; where two parts meet, after a join, a paste or a split) into the sound after it over `length` seconds (default 0.5): the end before it fades out while the start after it fades in on top of it, so the track gets `length` shorter.',
+    fields: {
+      track,
+      at: num('where the two parts meet, seconds', 0),
+      length: num('seconds', 0.01, 10),
+    },
+    example: '{"op":"crossfade","at":12.5,"length":0.5}',
   },
   join: {
     group: 'edit',
@@ -210,7 +221,10 @@ export type AudioOpName = keyof typeof OPS
 export const AUDIO_OP_NAMES = Object.keys(OPS) as AudioOpName[]
 
 const GROUPS: { name: string; summary: string }[] = [
-  { name: 'edit', summary: 'selection, clipboard, delete, trim, split, join, silence' },
+  {
+    name: 'edit',
+    summary: 'selection, clipboard, delete, trim, split, crossfade, join, silence',
+  },
   { name: 'level', summary: 'gain, normalize, fades, loudness' },
   { name: 'repair', summary: 'noise reduction, removing silence, EQ' },
   { name: 'time', summary: 'tempo, pitch, reverse' },
@@ -547,6 +561,31 @@ function applyOne(state: State, op: AudioOp): string {
         )
       doc.split(id, at)
       return `split ${nameOf(doc, id)} at ${seconds(at, rate)} s`
+    }
+    case 'crossfade': {
+      const id = trackOf(state, op)
+      const at = pointOf(state, op, id, -1)
+      const end = doc.trackEnd(id)
+      if (at <= 0 || at >= end)
+        throw new OpError(
+          `at: must be inside track ${id} (0–${seconds(end, rate)} s)`,
+          'out_of_range',
+          { usage: usageOf(op.op) },
+        )
+      const length = Math.round(((op.length as number | undefined) ?? 0.5) * rate)
+      if (length > at || at + length > end)
+        throw new OpError(
+          `length: ${seconds(length, rate)} s does not fit on both sides of ${seconds(at, rate)} s (at most ${seconds(Math.min(at, end - at), rate)} s)`,
+          'out_of_range',
+          { usage: usageOf(op.op) },
+        )
+      const blended = crossfade(
+        doc.renderTrack(id, at - length, at),
+        doc.renderTrack(id, at, at + length),
+      )
+      doc.replace(id, at - length, at + length, blended)
+      state.selection = { track: id, start: at - length, end: at }
+      return `crossfaded ${nameOf(doc, id)} at ${seconds(at, rate)} s over ${seconds(length, rate)} s`
     }
     case 'join': {
       const id = trackOf(state, op)
