@@ -598,8 +598,8 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
-  kind id `picture`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
+  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([image-editor.md](image-editor.md);
+  kind id `image`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
   balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
@@ -1723,7 +1723,7 @@ document from the template`, `an unknown template opens Home with a notice`, `/n
   (no save, capture or recovery copy; a late `mounted` does not clear the panel).
   A known browser limit is not a fault (owner decision, 2026-11-13): an editor that
   cannot open a file because this browser lacks what the format needs (HEIC without an
-  HEVC decoder, JPEG XL without its decoder: picture-editor.md, Formats) throws
+  HEVC decoder, JPEG XL without its decoder: image-editor.md, Formats) throws
   `BrowserLimitError` from `@gladoffice/platform` with its message, which says what to
   use instead; it crosses to the shell as `failed` with `limit: true`. The panel then
   states the limit plainly in its heading ("This browser can't open {name}"), shows the
@@ -1827,7 +1827,7 @@ type's notice names what it loses: text, picture, sound, video or 3D scene`. The
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). **Media keep their document**
   (owner decision, 2026-11-13, option A): in the Image, Audio and Music editors
-  (`picture`, `audio`, `music`) a save in another format than the tab's writes the file as
+  (`image`, `audio`, `music`) a save in another format than the tab's writes the file as
   a copy, as an export format does (`SaveFormat.export`): the tab is not reopened and keeps
   its layers, its lossless sound, its undo history, its file, name, format and saved
   state, and the editor keeps its own name and format for the next Save (it takes a new
@@ -1997,7 +1997,7 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 
 ## Linked tabs (owner, 2026-11-11)
 
-A tab may be linked to a part of another tab's document: a picture (picture-editor.md,
+A tab may be linked to a part of another tab's document: a picture (image-editor.md,
 Linked tab), a page's background music in the Music editor, a sound clip in the Audio
 editor (audio.md, Linked tabs), or an SVG editor picture in the SVG editor, as its `.svg`
 file (svg-editor.md, Artwork in Design and Video; a linked `.svg` always opens there). The editor of the host asks the shell through its context:
@@ -2372,7 +2372,7 @@ the keyboard, it gets a second key the browser leaves alone:
   app); there Alt+PgUp/PgDn keep Excel's meaning, a screen left or right.
 - PDF shows its File menu's Ctrl+N hint only in a GladOffice app (`Platform.app`), as every
   editor's File › New does.
-- The picture editor pairs each such key with one that always works (picture-editor.md,
+- The picture editor pairs each such key with one that always works (image-editor.md,
   Keyboard).
 
 Acceptance: `never lists keys a browser keeps` (Docs registry),

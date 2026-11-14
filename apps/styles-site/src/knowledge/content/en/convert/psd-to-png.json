@@ -25,17 +25,17 @@
       "text": "Choose File › Open… and pick the `.psd` file. Its layers appear in the layer list with their names.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "e2e/web/picture-editor.spec.ts a PSD opens with its layers and saves as TIFF",
-        "docs/spec/picture-editor.md › Formats (PSD)"
+        "e2e/web/image-editor.spec.ts a PSD opens with its layers and saves as TIFF",
+        "docs/spec/image-editor.md › Formats (PSD)"
       ]
     },
     {
       "title": "Choose what shows",
       "text": "Hide the layers you do not want in the PNG with **Hide layer** in the layer list. Hidden layers are left out of the image.",
       "src": [
-        "docs/spec/picture-editor.md › Document (the layer list hides)",
-        "packages/picture-editor/src/locales/en.ts hideLayer",
-        "packages/picture-editor/src/pixels.ts flatten (visible layers only)"
+        "docs/spec/image-editor.md › Document (the layer list hides)",
+        "packages/image-editor/src/locales/en.ts hideLayer",
+        "packages/image-editor/src/pixels.ts flatten (visible layers only)"
       ]
     },
     {
@@ -52,29 +52,29 @@
     {
       "text": "The visible layers, combined with their opacity, blend modes, layer masks, groups and adjustment layers.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts decodePsd",
-        "packages/picture-editor/src/codec.ts flatLayers (composite)",
-        "packages/picture-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"
+        "packages/image-editor/src/formats/psd.ts decodePsd",
+        "packages/image-editor/src/codec.ts flatLayers (composite)",
+        "packages/image-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"
       ]
     },
     {
       "text": "Transparency: areas no layer covers stay transparent in the PNG.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)",
-        "packages/picture-editor/src/pixels.ts flatten (starts from a blank picture)"
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)",
+        "packages/image-editor/src/pixels.ts flatten (starts from a blank picture)"
       ]
     },
     {
       "text": "Layers placed at an offset land in the right place.",
       "src": [
-        "packages/picture-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity (a layer at an offset lands there)"
+        "packages/image-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity (a layer at an offset lands there)"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE",
-        "packages/picture-editor/src/codec.ts decode (PSD)"
+        "packages/image-editor/src/doc.ts MAX_SIDE",
+        "packages/image-editor/src/codec.ts decode (PSD)"
       ]
     }
   ],
@@ -82,25 +82,25 @@
     {
       "text": "Layer effects (layer styles such as drop shadows, strokes and glows) are not kept, so the PNG may look different from Photoshop's.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts (effects are not kept)"
+        "packages/image-editor/src/formats/psd.ts (effects are not kept)"
       ]
     },
     {
       "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts bytes (Uint16Array and float data scaled to 8 bits)"
+        "packages/image-editor/src/formats/psd.ts bytes (Uint16Array and float data scaled to 8 bits)"
       ]
     },
     {
       "text": "Large documents are scaled down to 4096 pixels on the longer side, every layer with them.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (PSD layers fitted)"
+        "packages/image-editor/src/codec.ts decode (PSD layers fitted)"
       ]
     },
     {
       "text": "The layers themselves are flattened into one image; PNG has no layers.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (flattened for PNG)"
+        "packages/image-editor/src/codec.ts encodeLayers (flattened for PNG)"
       ]
     }
   ],
@@ -112,8 +112,8 @@
         "If you installed GladOffice as an app, PSD files also open from your computer's file manager."
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats (PSD with ag-psd; one worker; From the system)",
-        "packages/picture-editor/src/formats/formats.worker.ts",
+        "docs/spec/image-editor.md › Formats (PSD with ag-psd; one worker; From the system)",
+        "packages/image-editor/src/formats/formats.worker.ts",
         "apps/web/public/manifest.webmanifest file_handlers image/vnd.adobe.photoshop"
       ]
     }

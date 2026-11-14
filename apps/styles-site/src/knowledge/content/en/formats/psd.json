@@ -65,38 +65,38 @@
         {
           "text": "Every pixel layer, at its position, with its name, visibility and opacity.",
           "src": [
-            "packages/picture-editor/src/formats/psd.ts decodePsd place",
-            "packages/picture-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity"
+            "packages/image-editor/src/formats/psd.ts decodePsd place",
+            "packages/image-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity"
           ]
         },
         {
           "text": "Groups, nested and folded as they were, with their blend mode.",
           "src": [
-            "packages/picture-editor/src/formats/psd.ts decodePsd",
-            "docs/spec/picture-editor.md › Layer model"
+            "packages/image-editor/src/formats/psd.ts decodePsd",
+            "docs/spec/image-editor.md › Layer model"
           ]
         },
         {
           "text": "Layer masks, turned on or off, and the 16 blend modes plus Pass through.",
           "src": [
-            "packages/picture-editor/src/formats/psd.ts BLENDS placeMask",
-            "e2e/web/picture-editor-layers.spec.ts"
+            "packages/image-editor/src/formats/psd.ts BLENDS placeMask",
+            "e2e/web/image-editor-layers.spec.ts"
           ]
         },
         {
           "text": "Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Threshold, Gradient map and Invert adjustment layers, which you can still change.",
           "src": [
-            "packages/picture-editor/src/layers/psd.ts fromPsd",
-            "packages/picture-editor/src/adjust/registry.ts AdjustmentDef psd",
-            "packages/picture-editor/src/adjust/levels.adjustment.ts psd",
-            "packages/picture-editor/src/adjust/color-balance.adjustment.ts psd"
+            "packages/image-editor/src/layers/psd.ts fromPsd",
+            "packages/image-editor/src/adjust/registry.ts AdjustmentDef psd",
+            "packages/image-editor/src/adjust/levels.adjustment.ts psd",
+            "packages/image-editor/src/adjust/color-balance.adjustment.ts psd"
           ]
         },
         {
           "text": "The flattened image, written into every PSD the Image app saves, for programs that read only that.",
           "src": [
-            "packages/picture-editor/src/formats/psd.ts encodePsd",
-            "docs/spec/picture-editor.md › Formats PSD"
+            "packages/image-editor/src/formats/psd.ts encodePsd",
+            "docs/spec/image-editor.md › Formats PSD"
           ]
         }
       ]
@@ -107,33 +107,33 @@
         {
           "text": "Text and shape layers open as pixels. They look the same but the text cannot be edited as text.",
           "src": [
-            "packages/picture-editor/src/formats/psd.ts decodePsd imageData"
+            "packages/image-editor/src/formats/psd.ts decodePsd imageData"
           ]
         },
         {
           "text": "Layer effects such as drop shadow and stroke are not kept.",
           "src": [
-            "packages/picture-editor/src/formats/psd.ts header comment effects are not kept"
+            "packages/image-editor/src/formats/psd.ts header comment effects are not kept"
           ]
         },
         {
           "text": "Other adjustment layers, such as Vibrance or Photo Filter, are left out when the file opens.",
           "src": [
-            "packages/picture-editor/src/layers/psd.ts fromPsd"
+            "packages/image-editor/src/layers/psd.ts fromPsd"
           ]
         },
         {
           "text": "16-bit and 32-bit files open at 8 bits a channel, and an image larger than 4096 px on the longer side is scaled down.",
           "src": [
-            "packages/picture-editor/src/formats/psd.ts bytes",
-            "packages/picture-editor/src/codec.ts decode MAX_SIDE"
+            "packages/image-editor/src/formats/psd.ts bytes",
+            "packages/image-editor/src/codec.ts decode MAX_SIDE"
           ]
         },
         {
           "text": "`.psb` files (Large Document Format) are not among the files the Image app opens.",
           "src": [
             "apps/web/src/file-kind.ts picture",
-            "packages/picture-editor/src/shell.svelte.ts ACCEPT"
+            "packages/image-editor/src/shell.svelte.ts ACCEPT"
           ]
         }
       ]
@@ -145,8 +145,8 @@
       "text": "Opens a PSD with its layers, groups, masks and blend modes in every browser, and saves PSD with them. Saves a PSD as PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/formats/psd.ts",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS"
+        "packages/image-editor/src/formats/psd.ts",
+        "packages/image-editor/src/shell.svelte.ts FORMATS"
       ]
     }
   ],

@@ -133,7 +133,7 @@ export async function mountEditor(
       : error
   let disposed = false
   const cleanups: Array<() => void> = []
-  // the shell's linked tabs (docs/spec/picture-editor.md, Linked tab)
+  // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
   linkHost.openLinked = context.openLinked
   cleanups.push(() => {
     if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined

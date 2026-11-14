@@ -33,12 +33,12 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_avif",
-        "packages/picture-editor/src/formats/formats.worker.ts (loaded on first request; a large AVIF takes seconds)",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/formats/formats.worker.ts (loaded on first request; a large AVIF takes seconds)",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -46,23 +46,23 @@
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {
       "text": "The look of the photo, at the AVIF quality you choose.",
       "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/image-editor/src/formats/avif-encode.ts avifBytes quality",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
       "text": "Any edits you made, flattened into one image.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (encode-avif of the flattened picture)"
+        "packages/image-editor/src/codec.ts encodeLayers (encode-avif of the flattened picture)"
       ]
     }
   ],
@@ -70,34 +70,34 @@
     {
       "text": "The AVIF is lossy, so the photo is compressed a second time.",
       "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts (lossless false in the encoder's default options)"
+        "packages/image-editor/src/formats/avif-encode.ts (lossless false in the encoder's default options)"
       ]
     },
     {
       "text": "It is written with 8 bits per channel, the same depth as the JPG.",
       "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts (bitDepth 8 in the encoder's default options)"
+        "packages/image-editor/src/formats/avif-encode.ts (bitDepth 8 in the encoder's default options)"
       ]
     },
     {
       "text": "The photo's EXIF data (date taken, camera, location) is not copied.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (pixels only)"
+        "packages/image-editor/src/codec.ts encodeLayers (pixels only)"
       ]
     },
     {
       "text": "Saving takes longer than JPG or WebP. The work runs in the background, so the page does not freeze.",
       "src": [
-        "packages/picture-editor/src/formats/formats.worker.ts",
-        "docs/spec/picture-editor.md › Formats (one worker)"
+        "packages/image-editor/src/formats/formats.worker.ts",
+        "docs/spec/image-editor.md › Formats (one worker)"
       ]
     },
     {
       "text": "The Quality dialog measures each setting with the real encoder, so the file size can take a moment to appear on a large photo.",
       "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/shell.svelte.ts askQuality measure",
-        "packages/picture-editor/src/formats/formats.worker.ts encode-avif"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/shell.svelte.ts askQuality measure",
+        "packages/image-editor/src/formats/formats.worker.ts encode-avif"
       ]
     }
   ],
@@ -108,8 +108,8 @@
         "GladOffice does not rely on the browser to write AVIF. It ships its own encoder: the jSquash build of libavif and libaom, compiled to WebAssembly and served from GladOffice's own site. It loads only when you first save an AVIF."
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats (AVIF out with jSquash's encoder)",
-        "packages/picture-editor/src/formats/avif-encode.ts",
+        "docs/spec/image-editor.md › Formats (AVIF out with jSquash's encoder)",
+        "packages/image-editor/src/formats/avif-encode.ts",
         "AGENTS.md › No third-party requests at runtime"
       ]
     }

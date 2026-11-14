@@ -30,7 +30,7 @@ const pending = new Map<string, { hostId: string; resolve(answer: Outcome): void
 /** the host's notices for what a linked tab of this kind edits: a picture, music, a sound
  * clip, a 3D model */
 const NOTICES = {
-  picture: { updated: 'linkedPictureUpdated', gone: 'linkedPictureGone' },
+  image: { updated: 'linkedPictureUpdated', gone: 'linkedPictureGone' },
   music: { updated: 'linkedMusicUpdated', gone: 'linkedMusicGone' },
   audio: { updated: 'linkedAudioUpdated', gone: 'linkedAudioGone' },
   scene3d: { updated: 'linkedModelUpdated', gone: 'linkedModelGone' },
@@ -38,7 +38,7 @@ const NOTICES = {
 const noticesOf = (tab: Tab) =>
   tab.kind === 'music' || tab.kind === 'audio' || tab.kind === 'scene3d'
     ? NOTICES[tab.kind]
-    : NOTICES.picture
+    : NOTICES.image
 
 /** what the host's document is called now */
 const documentName = (hostId: string) => findTab(hostId)?.title ?? ''

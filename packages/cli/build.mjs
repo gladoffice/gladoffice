@@ -86,7 +86,7 @@ const assetUrl = {
  * the CLI's image ops have every adjustment and filter. Only `dir/*suffix` patterns and `!`
  * exclusions, as those files write them; every other glob keeps the `define` shim below.
  */
-const PICTURE_SRC = join(repo, 'packages/picture-editor/src')
+const PICTURE_SRC = join(repo, 'packages/image-editor/src')
 const EAGER_GLOB =
   /import\.meta\.glob(?:<[^>]*>)?\(\s*(\[[^\]]*\]|'[^']*')\s*,\s*\{\s*eager:\s*true\s*\}\s*,?\s*\)/g
 

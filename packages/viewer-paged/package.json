@@ -17,7 +17,7 @@
   "dependencies": {
     "@gladoffice/djvu": "*",
     "@gladoffice/i18n": "*",
-    "@gladoffice/picture-editor": "*",
+    "@gladoffice/image-editor": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/viewer-kit": "*",

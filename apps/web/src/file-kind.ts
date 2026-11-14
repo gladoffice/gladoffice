@@ -15,7 +15,7 @@ const allEditorKinds = [
   'design',
   'code',
   'music',
-  'picture',
+  'image',
   'svg',
   'audio',
   'ebook',
@@ -186,10 +186,10 @@ export const editors: Record<
     // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
     aliases: ['midi'],
   },
-  // pictures (docs/spec/picture-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
+  // pictures (docs/spec/image-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
   // HEIC, camera RAW (its preview) and JPEG XL (where the browser decodes it) through modules
   // loaded on use; .jpeg and .tiff are other names; HEIC, RAW and JPEG XL open and save as PNG
-  picture: {
+  image: {
     extensions: [
       'png',
       'jpg',
@@ -325,7 +325,7 @@ const allHomeCategories: HomeCategory[] = [
     opensAndSaves: opensAndSaves('music'),
     exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
   },
-  { id: 'picture', kind: 'picture', opensAndSaves: opensAndSaves('picture'), exports: [] },
+  { id: 'image', kind: 'image', opensAndSaves: opensAndSaves('image'), exports: [] },
   {
     id: 'svg',
     kind: 'svg',
@@ -433,24 +433,24 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'audio/midi': 'music',
     'audio/x-midi': 'music',
     'text/vnd.abc': 'music',
-    'image/png': 'picture',
-    'image/jpeg': 'picture',
-    'image/webp': 'picture',
-    'image/gif': 'picture',
-    'image/bmp': 'picture',
-    'image/x-icon': 'picture',
-    'image/vnd.microsoft.icon': 'picture',
-    'image/avif': 'picture',
-    'image/tiff': 'picture',
-    'image/vnd.adobe.photoshop': 'picture',
-    'image/heic': 'picture',
-    'image/heif': 'picture',
+    'image/png': 'image',
+    'image/jpeg': 'image',
+    'image/webp': 'image',
+    'image/gif': 'image',
+    'image/bmp': 'image',
+    'image/x-icon': 'image',
+    'image/vnd.microsoft.icon': 'image',
+    'image/avif': 'image',
+    'image/tiff': 'image',
+    'image/vnd.adobe.photoshop': 'image',
+    'image/heic': 'image',
+    'image/heif': 'image',
     // the default of the .svg choice; kindForFile applies the remembered one
     'image/svg+xml': FEATURE_SVG ? 'svg' : 'code',
-    'image/x-tga': 'picture',
-    'image/x-targa': 'picture',
-    'image/jxl': 'picture',
-    'image/x-adobe-dng': 'picture',
+    'image/x-tga': 'image',
+    'image/x-targa': 'image',
+    'image/jxl': 'image',
+    'image/x-adobe-dng': 'image',
     'application/vnd.apple.keynote': 'slides',
     'application/vnd.apple.pages': 'docs',
     'application/vnd.apple.numbers': 'sheets',
@@ -536,7 +536,7 @@ const editorChoices: EditorChoice[] = [
   { id: 'markdown', test: isMarkdown, editors: markdownEditors },
   { id: 'delimited', test: (name) => /\.[ct]sv$/i.test(name), editors: ['sheets', 'code'] },
   { id: 'html', test: (name) => /\.html?$/i.test(name), editors: ['code', 'docs'] },
-  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['svg', 'code', 'picture'] },
+  { id: 'svg', test: (name) => /\.svg$/i.test(name), editors: ['svg', 'code', 'image'] },
   // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
   { id: 'text', test: (name) => /\.txt$/i.test(name), editors: ['code', 'docs'] },
   // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
@@ -559,7 +559,7 @@ const editorChoices: EditorChoice[] = [
  */
 const svgChoiceOff: EditorChoice = {
   ...editorChoices.find((c) => c.id === 'svg')!,
-  editors: ['code', 'picture'],
+  editors: ['code', 'image'],
 }
 /** a choice as this build offers it: `.svg` without the SVG editor when SVG is off */
 const offered = (choice: EditorChoice | undefined, withSvg: boolean) =>

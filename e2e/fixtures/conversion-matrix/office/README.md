@@ -6,7 +6,7 @@ Small inputs of `e2e/web/conversion-matrix.spec.ts` that the repository did not 
 have. All of them were made for GladOffice (Apache-2.0, like the rest of it); none is a
 third-party file. The matrix also uses the repository's own fixtures (`fixtures/docs`,
 `fixtures/sheets`, `fixtures/slides`, `fixtures/generated`, `apps/pdf/tests/fixtures`,
-`packages/picture-editor/tests/fixtures`, `packages/file-parse/tests/fixtures`).
+`packages/image-editor/tests/fixtures`, `packages/file-parse/tests/fixtures`).
 
 | File                                       | What it holds                                                                                        | How it was made                                                                |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |

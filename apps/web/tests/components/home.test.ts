@@ -811,7 +811,7 @@ it('Home shows SVG, Audio and one Other viewers card after Picture', () => {
   const ids = [...target.querySelectorAll<HTMLElement>('.create-card')].map(
     (card) => card.dataset.kind,
   )
-  expect(ids.slice(-5)).toEqual(['picture', 'svg', 'audio', 'scene3d', 'viewers'])
+  expect(ids.slice(-5)).toEqual(['image', 'svg', 'audio', 'scene3d', 'viewers'])
   // one balanced grid: every card counts
   expect(
     target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
@@ -1069,7 +1069,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(13)
   click('Move Code & Text left')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'pdf', 'music', 'picture'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'pdf', 'music', 'image'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hide Code & Text')
@@ -1077,7 +1077,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'picture'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hide Document')
@@ -1087,13 +1087,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   target.remove()
   target = showHome()
   expect(order()).toEqual([
-    ...['sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'picture'],
+    ...['sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'picture'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
 })

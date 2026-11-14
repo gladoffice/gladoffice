@@ -69,7 +69,7 @@ export async function mountEditor(
     setModuleLang(next)
     frame.chrome.lang = next
   })
-  // the shell's linked tabs (docs/spec/picture-editor.md, Linked tab)
+  // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
   linkHost.openLinked = context.openLinked
   const reactHost = container.appendChild(document.createElement('div'))
   const stopFocusGuard = installEditorFocusGuard()

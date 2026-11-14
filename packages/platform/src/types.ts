@@ -16,7 +16,7 @@ export type EditorKind =
   | 'design'
   | 'code'
   | 'music'
-  | 'picture'
+  | 'image'
   | 'svg'
   | 'audio'
   // viewers (docs/spec/viewers.md, Kinds)

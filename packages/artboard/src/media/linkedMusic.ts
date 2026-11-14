@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Edit in the Music editor (docs/spec/picture-editor.md, Linked tab; editors.md, Background
+ * Edit in the Music editor (docs/spec/image-editor.md, Linked tab; editors.md, Background
  * music): the page's background music, its stored score or else its library piece, opened
  * in a linked Music tab whose Save renders the score into the clip with Apply's own render
  * and the stored trim and fades, and stores the score in `music.score`, in one undo step,

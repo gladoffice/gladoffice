@@ -26,16 +26,16 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
         "apps/web/src/file-kind.ts picture openOnly",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name",
-        "e2e/web/picture-editor.spec.ts a HEIC opens where the browser decodes HEVC"
+        "packages/image-editor/src/shell.svelte.ts mountEditor name",
+        "e2e/web/image-editor.spec.ts a HEIC opens where the browser decodes HEVC"
       ]
     },
     {
       "title": "Save it",
       "text": "Choose File › Save. A HEIC opened in the Image app is saved as PNG. File › Save As… with **PNG Image (.png)** under **Save as type** does the same.",
       "src": [
-        "docs/spec/picture-editor.md › Package (a HEIC saves as PNG beside it)",
-        "packages/picture-editor/src/shell.svelte.ts typeFor",
+        "docs/spec/image-editor.md › Package (a HEIC saves as PNG beside it)",
+        "packages/image-editor/src/shell.svelte.ts typeFor",
         "apps/web/src/i18n/en.ts saveFormat_png"
       ]
     },
@@ -51,33 +51,33 @@
     {
       "text": "Every pixel of the photo as decoded, with no further loss: PNG is lossless.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "packages/image-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression, W3C PNG specification"
       ]
     },
     {
       "text": "The photo's rotation and mirroring, applied to the pixels, so the PNG stands the right way up.",
       "src": [
-        "packages/picture-editor/src/formats/heic.ts decodeHeic (irot, imir)"
+        "packages/image-editor/src/formats/heic.ts decodeHeic (irot, imir)"
       ]
     },
     {
       "text": "The crop the camera stored in the file (the clean aperture).",
       "src": [
-        "packages/picture-editor/src/formats/heic.ts readHeif (clap)"
+        "packages/image-editor/src/formats/heic.ts readHeif (clap)"
       ]
     },
     {
       "text": "Photos made of tiles, as iPhones store them, are put back together in order.",
       "src": [
-        "packages/picture-editor/src/formats/heic.ts readHeif (grid)",
-        "packages/picture-editor/tests/formats.test.ts the HEIF reader finds the HEVC picture, and the tiles of a grid in order"
+        "packages/image-editor/src/formats/heic.ts readHeif (grid)",
+        "packages/image-editor/tests/formats.test.ts the HEIF reader finds the HEVC picture, and the tiles of a grid in order"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side. A 12-megapixel iPhone photo (4032 × 3024) keeps its size.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE",
+        "packages/image-editor/src/doc.ts MAX_SIDE",
         "general: 12-megapixel iPhone photos are 4032 × 3024 pixels"
       ]
     }
@@ -86,27 +86,27 @@
     {
       "text": "Photos larger than 4096 pixels on the longer side, such as 48-megapixel shots, are scaled down to 4096 when they open.",
       "src": [
-        "docs/spec/picture-editor.md › Document",
-        "packages/picture-editor/src/codec.ts decode"
+        "docs/spec/image-editor.md › Document",
+        "packages/image-editor/src/codec.ts decode"
       ]
     },
     {
       "text": "Colours are kept at 8 bits per channel. The extra depth of a 10-bit or HDR photo is not kept.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (getImageData)",
-        "packages/picture-editor/src/pixels.ts Pixels"
+        "packages/image-editor/src/codec.ts decode (getImageData)",
+        "packages/image-editor/src/pixels.ts Pixels"
       ]
     },
     {
       "text": "Only the file's primary image opens. Other images stored in the same HEIC, such as a depth map, are left out.",
       "src": [
-        "packages/picture-editor/src/formats/heic.ts readHeif (pitm)"
+        "packages/image-editor/src/formats/heic.ts readHeif (pitm)"
       ]
     },
     {
       "text": "The photo's metadata (date taken, camera, location) is not copied: the PNG is written from the pixels only.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode"
+        "packages/image-editor/src/codec.ts encode"
       ]
     },
     {
@@ -124,9 +124,9 @@
         "GladOffice ships no HEVC decoder of its own, so it cannot open HEIC where the browser cannot."
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats (HEIC in)",
-        "packages/picture-editor/src/locales/en.ts heicUnsupported",
-        "packages/picture-editor/src/formats/heic.ts decodeHeic"
+        "docs/spec/image-editor.md › Formats (HEIC in)",
+        "packages/image-editor/src/locales/en.ts heicUnsupported",
+        "packages/image-editor/src/formats/heic.ts decodeHeic"
       ]
     }
   ],
@@ -135,8 +135,8 @@
       "q": "Does a transparent PNG come out of an iPhone photo?",
       "a": "No. A camera photo has no transparent areas, so the PNG is fully opaque. You can erase parts with the Image app's tools before saving.",
       "src": [
-        "packages/picture-editor/src/formats/heic.ts readHeif (hvc1 picture only)",
-        "docs/spec/picture-editor.md › Tools"
+        "packages/image-editor/src/formats/heic.ts readHeif (hvc1 picture only)",
+        "docs/spec/image-editor.md › Tools"
       ]
     }
   ],

@@ -25,7 +25,7 @@
       "text": "Choose File › Open… and pick the `.avif` file. Transparent areas show on a checkerboard.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "docs/spec/picture-editor.md › Look (the canvas on a checkerboard)"
+        "docs/spec/image-editor.md › Look (the canvas on a checkerboard)"
       ]
     },
     {
@@ -42,20 +42,20 @@
     {
       "text": "Transparency, including soft edges.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
     {
       "text": "Every pixel as your browser decodes it, with no further loss.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "packages/image-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
@@ -63,14 +63,14 @@
     {
       "text": "Colours are kept at 8 bits per channel, so a 10-bit, 12-bit or HDR AVIF loses its extra depth and brightness range.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (getImageData)",
+        "packages/image-editor/src/codec.ts decode (getImageData)",
         "general: AVIF bit depths and HDR, AOMedia AV1 Image File Format"
       ]
     },
     {
       "text": "An animated AVIF opens as its first frame only.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
+        "packages/image-editor/src/codec.ts decode (createImageBitmap)",
         "general: createImageBitmap first frame, HTML Standard"
       ]
     },
@@ -83,7 +83,7 @@
     {
       "text": "Metadata in the AVIF (EXIF, XMP) is not copied.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (pixels only)"
+        "packages/image-editor/src/codec.ts encode (pixels only)"
       ]
     }
   ],
@@ -94,8 +94,8 @@
         "The Image app uses your browser's AVIF decoder. Current Chrome, Edge, Firefox and Safari have one; in an older browser the file does not open. GladOffice does bring its own AVIF encoder, so saving as AVIF works everywhere."
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats",
-        "packages/picture-editor/src/codec.ts decode",
+        "docs/spec/image-editor.md › Formats",
+        "packages/image-editor/src/codec.ts decode",
         "general: AVIF decoding support in current browsers"
       ]
     }

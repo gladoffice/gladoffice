@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+// RGBA buffers and compositing (docs/spec/image-editor.md, Document). Plain data, so
+// every tool is tested without a browser.
+import type { Pixels } from '@gladoffice/cutout/colour'
+
+export type { Pixels }
+
+export function blank(width: number, height: number): Pixels {
+  return { width, height, data: new Uint8ClampedArray(width * height * 4) }
+}
+
+export function clone(p: Pixels): Pixels {
+  return { width: p.width, height: p.height, data: new Uint8ClampedArray(p.data) }
+}
+
+/** the blend modes (docs/spec/image-editor.md, Layer model; the W3C compositing formulas) */
+export const BLEND_MODES = [
+  'normal',
+  'multiply',
+  'screen',
+  'overlay',
+  'darken',
+  'lighten',
+  'colorDodge',
+  'colorBurn',
+  'hardLight',
+  'softLight',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+] as const
+export type BlendMode = (typeof BLEND_MODES)[number]
+
+/**
+ * A layer of the stack. The layer model's extras (blend mode, mask, groups, adjustment
+ * layers) are optional, so a picture of Normal pixel layers stays as it was. The stack is
+ * flat, bottom first: a group comes right after (above) its layers, which name it as
+ * `parent`; a group and an adjustment layer have no pixels (0 × 0).
+ */
+export interface Layer {
+  id: number
+  name: string
+  visible: boolean
+  /** 0–1 */
+  opacity: number
+  pixels: Pixels
+  /** Normal when absent; a group passes through when absent or 'passThrough' */
+  blend?: BlendMode | 'passThrough'
+  /** the layer mask: grey pixels of the picture's size (white shows); `visible` false disables it */
+  mask?: Layer
+  /** a group or an adjustment layer; a pixel layer when absent */
+  kind?: 'group' | 'adjustment'
+  /** the id of the group the layer is in */
+  parent?: number
+  /** a group folded in the Layers panel */
+  folded?: boolean
+  /** an adjustment layer's adjustment (`src/adjust/registry.ts`) and its values */
+  adjustment?: { id: string; values: Record<string, unknown> }
+}
+
+/** whether the layers use the layer model (a blend mode, a mask, a group or an adjustment layer) */
+export function isAdvanced(layers: readonly Layer[]): boolean {
+  return layers.some((l) => l.kind || l.mask || (l.blend && l.blend !== 'normal'))
+}
+
+/**
+ * Draws `src` over `dst` (both premultiplied-free RGBA of the same size) with `opacity`,
+ * the source-over rule, inside the box [x0, y0, x1, y1) (the whole picture by default).
+ */
+export function over(
+  dst: Pixels,
+  src: Pixels,
+  opacity = 1,
+  box: [number, number, number, number] = [0, 0, dst.width, dst.height],
+): void {
+  const d = dst.data
+  const s = src.data
+  const w = dst.width
+  for (let y = box[1]; y < box[3]; y++)
+    for (let x = box[0]; x < box[2]; x++) {
+      const i = (y * w + x) * 4
+      const sa = (s[i + 3]! / 255) * opacity
+      if (sa <= 0) continue
+      const da = d[i + 3]! / 255
+      const oa = sa + da * (1 - sa)
+      for (let c = 0; c < 3; c++)
+        d[i + c] = (s[i + c]! * sa + d[i + c]! * da * (1 - sa)) / oa
+      d[i + 3] = oa * 255
+    }
+}
+
+/** the visible layers flattened, bottom first */
+export function flatten(
+  layers: readonly Layer[],
+  width: number,
+  height: number,
+  box?: [number, number, number, number],
+): Pixels {
+  const out = blank(width, height)
+  for (const layer of layers) if (layer.visible && !layer.kind) over(out, layer.pixels, layer.opacity, box)
+  return out
+}
+
+/** whether any pixel is not fully opaque */
+export function hasTransparency(p: Pixels): boolean {
+  for (let i = 3; i < p.data.length; i += 4) if (p.data[i]! < 255) return true
+  return false
+}
+
+/** `src` scaled (bilinear) to fit in `width` × `height`, centred on a transparent picture */
+export function fitInto(src: Pixels, width: number, height: number): Pixels {
+  const k = Math.min(1, width / src.width, height / src.height)
+  const w = Math.max(1, Math.round(src.width * k))
+  const h = Math.max(1, Math.round(src.height * k))
+  const out = blank(width, height)
+  const ox = Math.floor((width - w) / 2)
+  const oy = Math.floor((height - h) / 2)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const px = sample(src, ((x + 0.5) / w) * src.width - 0.5, ((y + 0.5) / h) * src.height - 0.5)
+      const i = ((y + oy) * width + x + ox) * 4
+      out.data.set(px, i)
+    }
+  return out
+}
+
+const tmp = new Float64Array(4)
+/** bilinear sample at (x, y) in pixel-centre coordinates; transparent outside */
+export function sample(p: Pixels, x: number, y: number): Float64Array {
+  const x0 = Math.floor(x)
+  const y0 = Math.floor(y)
+  const fx = x - x0
+  const fy = y - y0
+  let r = 0
+  let g = 0
+  let b = 0
+  let alpha = 0
+  let wsum = 0
+  for (let j = 0; j < 2; j++)
+    for (let i = 0; i < 2; i++) {
+      const xx = x0 + i
+      const yy = y0 + j
+      const w = (i ? fx : 1 - fx) * (j ? fy : 1 - fy)
+      if (w === 0) continue
+      wsum += w
+      if (xx < 0 || yy < 0 || xx >= p.width || yy >= p.height) continue
+      const k = (yy * p.width + xx) * 4
+      const a = p.data[k + 3]! * w
+      r += p.data[k]! * a
+      g += p.data[k + 1]! * a
+      b += p.data[k + 2]! * a
+      alpha += a
+    }
+  if (alpha > 0) {
+    r /= alpha
+    g /= alpha
+    b /= alpha
+  }
+  tmp[0] = r
+  tmp[1] = g
+  tmp[2] = b
+  tmp[3] = wsum > 0 ? alpha / wsum : 0
+  return tmp
+}
+
+/** the visible layers flattened inside `box` only, as a picture the size of the box */
+export function flattenBox(
+  layers: readonly Layer[],
+  width: number,
+  box: [number, number, number, number],
+): Pixels {
+  const [x0, y0, x1, y1] = box
+  const w = x1 - x0
+  const h = y1 - y0
+  const out = blank(w, h)
+  for (const layer of layers) {
+    if (!layer.visible || layer.kind) continue
+    const part: Pixels = { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
+    for (let y = 0; y < h; y++)
+      part.data.set(layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4), y * w * 4)
+    over(out, part, layer.opacity)
+  }
+  return out
+}

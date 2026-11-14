@@ -58,7 +58,7 @@ async function decodeImageInput(file: { name: string; bytes: Uint8Array }): Prom
  * module is imported by path.
  */
 async function loadPictureDecoder() {
-  const { decode } = await import('../../../../../packages/picture-editor/src/codec');
+  const { decode } = await import('../../../../../packages/image-editor/src/codec');
   return async (picture: Blob) => (await decode(picture)).pixels;
 }
 

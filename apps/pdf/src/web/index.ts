@@ -74,7 +74,7 @@ export async function mountEditor(
     isCurrent: () => !disposed && getPlatform() === platform,
   });
   setPlatform(platform);
-  // the shell's linked tabs (docs/spec/picture-editor.md, Linked tab)
+  // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
   linkHost.openLinked = context.openLinked;
   configureEngine();
   const lang: Lang = isLang(context.lang) ? context.lang : 'en';

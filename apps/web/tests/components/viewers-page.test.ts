@@ -10,11 +10,11 @@ vi.mock('../../src/lib/workspace.svelte', () => ({
   activate: vi.fn(),
   exportFromEditor: vi.fn(async () => true),
 }))
-vi.mock('@gladoffice/picture-editor/batch', () => ({ openBatch: vi.fn() }))
+vi.mock('@gladoffice/image-editor/batch', () => ({ openBatch: vi.fn() }))
 
 import ViewersPage from '../../src/components/ViewersPage.svelte'
 import { activate, exportFromEditor, openFilesIn } from '../../src/lib/workspace.svelte'
-import { openBatch } from '@gladoffice/picture-editor/batch'
+import { openBatch } from '@gladoffice/image-editor/batch'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 

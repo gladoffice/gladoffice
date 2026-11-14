@@ -93,8 +93,8 @@ visual reference; this spec is what the built site must do.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
   `site`, `text`, `music`, `image`, `audio`; viewers by kind id: `ebook`, `archive`, `font`,
   `email`, `calendar`, `notebook`, `video`, `model`. The map to `EditorKind` is one table in
-  `src/knowledge/lib/apps.ts` (`doc` → `docs`, `sheet` → `sheets`, `text` → `code`, `image` →
-  `picture`, `site` → `design` on a website canvas; the others are the kind id). One slug's
+  `src/knowledge/lib/apps.ts` (`doc` → `docs`, `sheet` → `sheets`, `text` → `code`,
+  `site` → `design` on a website canvas; the others are the kind id). One slug's
   new link has another name: the Video viewer's (`video`) is `player`, because `#/new/video`
   makes a new video in the Video editor (`apps/web/src/new-links.ts`; the table's `link`).
 - **Format ids** are the lower-case extension without the dot, one page per format, not per

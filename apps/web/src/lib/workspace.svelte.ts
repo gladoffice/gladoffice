@@ -534,7 +534,7 @@ export async function removeOwnRecovery(tab: Tab): Promise<void> {
 }
 
 /** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
-const KEEPS_DOCUMENT = new Set<EditorKind>(['picture', 'audio', 'music'])
+const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
 
 /** The tab's Save As format now: its file's, else the editor's first (default) one. */
 export function currentTabFormat(tab: Tab): SaveFormat | undefined {
@@ -620,7 +620,7 @@ export async function saveTab(
     if (copy) {
       // the converted file is written like a cross-format Save As, and the tab stays on
       // the file it opened (a viewer's; an export format's, such as an icon too small to
-      // hold the picture: docs/spec/picture-editor.md, ICO out; a media editor's copy)
+      // hold the picture: docs/spec/image-editor.md, ICO out; a media editor's copy)
       const result = platform.files.lastSaveResult(saved.id)
       notify(savedNotice(result, saved.name))
       for (const notice of notices) notify(notice)

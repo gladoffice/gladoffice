@@ -25,7 +25,7 @@
       "text": "Choose File › Open… and pick the `.jpg` file. Crop it now if the page needs a different shape.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "packages/picture-editor/src/locales/en.ts crop"
+        "packages/image-editor/src/locales/en.ts crop"
       ]
     },
     {
@@ -35,11 +35,11 @@
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_webp",
         "docs/spec/shell.md › Files, Save as type",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -47,22 +47,22 @@
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {
       "text": "The look of the photo, at the quality you choose.",
       "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
       "text": "Any crop, retouching or text you added before saving.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (flattened)"
+        "packages/image-editor/src/codec.ts encodeLayers (flattened)"
       ]
     }
   ],
@@ -70,27 +70,27 @@
     {
       "text": "The WebP is lossy: the photo is compressed again, so a little more detail is lost.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/webp)",
+        "packages/image-editor/src/codec.ts encode (image/webp)",
         "general: WebP lossy mode, Google WebP documentation"
       ]
     },
     {
       "text": "Your browser's own WebP encoder writes the file. Chrome, Edge and Firefox have one. Safari has none: there the file is PNG data with a `.webp` name, so use another browser for this conversion.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (convertToBlob)",
+        "packages/image-editor/src/codec.ts encode (convertToBlob)",
         "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
       ]
     },
     {
       "text": "The photo's EXIF data (date taken, camera, location) is not copied, which also keeps it off your website.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (pixels only)"
+        "packages/image-editor/src/codec.ts encode (pixels only)"
       ]
     },
     {
       "text": "Photos larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",
       "src": [
-        "docs/spec/picture-editor.md › Document"
+        "docs/spec/image-editor.md › Document"
       ]
     }
   ],
@@ -102,7 +102,7 @@
       ],
       "src": [
         "general: AVIF and WebP compression and support, AOMedia AV1 Image File Format",
-        "packages/picture-editor/src/formats/formats.worker.ts (AVIF takes seconds)"
+        "packages/image-editor/src/formats/formats.worker.ts (AVIF takes seconds)"
       ]
     }
   ],

@@ -95,14 +95,14 @@
         "When you save a changed image, only the pixels are written: EXIF data such as the date, camera and location is removed. If you have not changed the image, Save keeps the original file. Images larger than 4096 px on the longer side are scaled down when they open."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode QUALITY_START",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "packages/picture-editor/src/shell.svelte.ts capture",
-        "docs/spec/picture-editor.md › Formats",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/shell.svelte.ts save",
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/codec.ts encode QUALITY_START",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "packages/image-editor/src/shell.svelte.ts capture",
+        "docs/spec/image-editor.md › Formats",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/shell.svelte.ts save",
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
@@ -112,9 +112,9 @@
       "text": "Opens and edits JPG with layers and saves it at the quality you choose. Saves a JPG as PNG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/formats/Quality.svelte"
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/formats/Quality.svelte"
       ]
     }
   ],
@@ -184,20 +184,20 @@
       "q": "How do I remove the location from a photo?",
       "a": "Open the JPG in the Image app, make any change, and save it. The saved file holds the pixels only, without EXIF data such as the GPS location.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "packages/picture-editor/src/shell.svelte.ts save"
+        "packages/image-editor/src/codec.ts encode",
+        "packages/image-editor/src/shell.svelte.ts save"
       ]
     },
     {
       "q": "How do I make a JPG smaller?",
       "a": "Save it again as JPEG at a lower quality: the Quality dialog shows the file size as you move the slider. Image › Image size… makes it smaller in pixels.",
       "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/packs/size.ts",
-        "packages/picture-editor/src/locales/en.ts imageSize"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/packs/size.ts",
+        "packages/image-editor/src/locales/en.ts imageSize"
       ]
     }
   ],

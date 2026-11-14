@@ -106,7 +106,7 @@
     border: 1px solid var(--border);
   }
   .vn-notebook :global(.tok-keyword) {
-    color: var(--kind-picture-accent);
+    color: var(--kind-image-accent);
   }
   .vn-notebook :global(.tok-string),
   .vn-notebook :global(.tok-string2) {
@@ -146,7 +146,7 @@
     color: var(--color-brand-secondary);
   }
   .vn-notebook :global(.ansi-magenta) {
-    color: var(--kind-picture-accent);
+    color: var(--kind-image-accent);
   }
   .vn-notebook :global(.ansi-cyan) {
     color: var(--brand-sky);

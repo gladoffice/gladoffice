@@ -31,9 +31,9 @@
       "title": "Make it square if you like",
       "text": "An icon is square. Use the Crop tool with the **Aspect ratio** 1:1 to choose the part you want; otherwise the whole image is fitted into the square.",
       "src": [
-        "packages/picture-editor/src/tools/crop.svelte.ts ASPECTS",
-        "packages/picture-editor/src/locales/en.ts crop aspect",
-        "packages/picture-editor/src/codec.ts icoBytes"
+        "packages/image-editor/src/tools/crop.svelte.ts ASPECTS",
+        "packages/image-editor/src/locales/en.ts crop aspect",
+        "packages/image-editor/src/codec.ts icoBytes"
       ]
     },
     {
@@ -42,8 +42,8 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_ico",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS (ico)",
-        "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
+        "packages/image-editor/src/shell.svelte.ts FORMATS (ico)",
+        "e2e/web/image-convert.spec.ts a picture saves as ICO and BMP"
       ]
     }
   ],
@@ -51,31 +51,31 @@
     {
       "text": "Transparency: each size inside the ICO is stored as a PNG with its alpha channel.",
       "src": [
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
-        "packages/picture-editor/src/formats/ico.ts encodeIco",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (ICO out)",
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
+        "packages/image-editor/src/formats/ico.ts encodeIco",
+        "docs/spec/image-editor.md › Full picture editor › Formats (ICO out)",
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
     {
       "text": "Four sizes in one file: 16, 32, 48 and 256 px.",
       "src": [
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
-        "packages/picture-editor/src/formats/ico.ts encodeIco",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (ICO out)",
-        "packages/picture-editor/tests/formats2.test.ts ICO holds PNG pictures at 16, 32, 48 and 256"
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
+        "packages/image-editor/src/formats/ico.ts encodeIco",
+        "docs/spec/image-editor.md › Full picture editor › Formats (ICO out)",
+        "packages/image-editor/tests/formats2.test.ts ICO holds PNG pictures at 16, 32, 48 and 256"
       ]
     },
     {
       "text": "The shape of the image: it is scaled to fit each square, never stretched.",
       "src": [
-        "packages/picture-editor/src/codec.ts icoBytes (fitted into its square)"
+        "packages/image-editor/src/codec.ts icoBytes (fitted into its square)"
       ]
     },
     {
       "text": "Your edits, with all visible layers flattened into the icon.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (flattened)"
+        "packages/image-editor/src/codec.ts encodeLayers (flattened)"
       ]
     }
   ],
@@ -83,26 +83,26 @@
     {
       "text": "An image that is not square gets transparent bands above and below, or left and right.",
       "src": [
-        "packages/picture-editor/src/codec.ts icoBytes (centred on a blank square)"
+        "packages/image-editor/src/codec.ts icoBytes (centred on a blank square)"
       ]
     },
     {
       "text": "Each size is a high-quality resize of the image. Fine detail and thin text are lost at 16 px, so a simple logo works best.",
       "src": [
-        "packages/picture-editor/src/codec.ts icoBytes resizePixels",
-        "packages/picture-editor/src/size/resize.ts resizePixels"
+        "packages/image-editor/src/codec.ts icoBytes resizePixels",
+        "packages/image-editor/src/size/resize.ts resizePixels"
       ]
     },
     {
       "text": "An image smaller than 256 px is enlarged for the 256 px size and looks soft there.",
       "src": [
-        "packages/picture-editor/src/codec.ts icoBytes (k = size / longer side)"
+        "packages/image-editor/src/codec.ts icoBytes (k = size / longer side)"
       ]
     },
     {
       "text": "The sizes are fixed: you cannot add 24, 64 or 128 px, or leave a size out.",
       "src": [
-        "packages/picture-editor/src/codec.ts ICO_SIZES"
+        "packages/image-editor/src/codec.ts ICO_SIZES"
       ]
     }
   ],
@@ -122,9 +122,9 @@
       "q": "Does the ICO work on older Windows versions?",
       "a": "The images are stored as PNG inside the ICO, which Windows Vista and later read. Windows XP and older programs that read only bitmap icons may not show it.",
       "src": [
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
-        "packages/picture-editor/src/formats/ico.ts encodeIco",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (ICO out)",
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
+        "packages/image-editor/src/formats/ico.ts encodeIco",
+        "docs/spec/image-editor.md › Full picture editor › Formats (ICO out)",
         "general: PNG-compressed icon images supported since Windows Vista, Microsoft icon documentation"
       ]
     },
@@ -132,7 +132,7 @@
       "q": "Can I open the ICO again and change it?",
       "a": "Yes. The Image app opens an ICO as one image, the size your browser picks. For changes, keep your PNG and make a new ICO from it, so you start from the larger image.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode createImageBitmap",
+        "packages/image-editor/src/codec.ts decode createImageBitmap",
         "apps/web/src/file-kind.ts picture (ico)"
       ]
     }

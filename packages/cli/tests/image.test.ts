@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's AI on the command line and over MCP (docs/spec/picture-editor.md, AI →
+// The picture editor's AI on the command line and over MCP (docs/spec/image-editor.md, AI →
 // CLI and MCP): image read, image apply and guide image, on picture files on disk.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -7,7 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { encodePsd, decodePsd } from '../../picture-editor/src/formats/psd'
+import { encodePsd, decodePsd } from '../../image-editor/src/formats/psd'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'

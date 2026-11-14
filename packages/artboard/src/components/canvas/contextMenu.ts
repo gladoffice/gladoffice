@@ -164,7 +164,7 @@ export function openCanvasMenu(
         { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
         { label: t('Edit image'), onClick: () => (ui.dialog = 'edit-picture') },
       )
-    // a linked tab (docs/spec/picture-editor.md, Linked tab), its code loaded on use
+    // a linked tab (docs/spec/image-editor.md, Linked tab), its code loaded on use
     if (single.src && openLinked)
       items.push({
         label: t('Edit image in a new tab'),
@@ -185,7 +185,7 @@ export function openCanvasMenu(
       })
   }
   // the page's background music with a score (stored or a library piece) in a linked Music
-  // tab (docs/spec/picture-editor.md, Linked tab); an uploaded file has no score
+  // tab (docs/spec/image-editor.md, Linked tab); an uploaded file has no score
   if (
     single?.type === 'media' &&
     (single.music?.score || single.music?.piece) &&

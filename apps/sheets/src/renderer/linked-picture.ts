@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Linked tab (docs/spec/picture-editor.md, Linked tab): a picture of the workbook opened in a
+ * Linked tab (docs/spec/image-editor.md, Linked tab): a picture of the workbook opened in a
  * Picture tab whose Save replaces it, by the visual's id, through the same undoable
  * replacement Edit picture's Apply makes. Loaded when first used.
  */

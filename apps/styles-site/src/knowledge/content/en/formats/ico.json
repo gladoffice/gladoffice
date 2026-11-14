@@ -61,12 +61,12 @@
       ],
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "docs/spec/picture-editor.md › Formats In",
-        "packages/picture-editor/src/codec.ts decode createImageBitmap icoBytes ICO_SIZES",
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
-        "packages/picture-editor/src/formats/ico.ts encodeIco",
+        "docs/spec/image-editor.md › Formats In",
+        "packages/image-editor/src/codec.ts decode createImageBitmap icoBytes ICO_SIZES",
+        "packages/image-editor/src/shell.svelte.ts SAVES typeFor",
+        "packages/image-editor/src/formats/ico.ts encodeIco",
         "apps/web/src/i18n/en.ts saveFormat_ico saveFormat_png",
-        "packages/picture-editor/tests/formats2.test.ts ICO holds PNG pictures at 16, 32, 48 and 256"
+        "packages/image-editor/tests/formats2.test.ts ICO holds PNG pictures at 16, 32, 48 and 256"
       ]
     }
   ],
@@ -76,8 +76,8 @@
       "text": "Opens an ICO as one image, saves ICO files at 16, 32, 48 and 256 px from any image, and saves an icon as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA or BMP.",
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES"
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES"
       ]
     }
   ],
@@ -131,7 +131,7 @@
       "q": "Can I edit an icon pixel by pixel?",
       "a": "Yes. Zoom in up to 3200 %. Past 200 % the Image app draws each pixel as a sharp square, so you can see exactly what you paint.",
       "src": [
-        "docs/spec/picture-editor.md › Document Zoom and pan"
+        "docs/spec/image-editor.md › Document Zoom and pan"
       ]
     }
   ]

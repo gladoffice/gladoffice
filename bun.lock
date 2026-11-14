@@ -133,7 +133,7 @@
         "@gladoffice/office-convert": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
-        "@gladoffice/picture-editor": "*",
+        "@gladoffice/image-editor": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/stylepick": "*",
@@ -222,7 +222,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf2docx": "*",
-        "@gladoffice/picture-editor": "*",
+        "@gladoffice/image-editor": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
@@ -294,7 +294,7 @@
         "@gladoffice/office-convert": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
-        "@gladoffice/picture-editor": "*",
+        "@gladoffice/image-editor": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
         "@gladoffice/ui": "*",
@@ -414,7 +414,7 @@
         "@gladoffice/model-library": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/office-convert": "*",
-        "@gladoffice/picture-editor": "*",
+        "@gladoffice/image-editor": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/scene3d": "*",
@@ -503,7 +503,7 @@
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf2docx": "*",
-        "@gladoffice/picture-editor": "*",
+        "@gladoffice/image-editor": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/pptx-ops": "*",
@@ -909,8 +909,8 @@
         "vitest": "^4.1.12",
       },
     },
-    "packages/picture-editor": {
-      "name": "@gladoffice/picture-editor",
+    "packages/image-editor": {
+      "name": "@gladoffice/image-editor",
       "version": "0.1.0",
       "dependencies": {
         "@embedpdf/pdfium": "^2.15.1",
@@ -1321,7 +1321,7 @@
       "dependencies": {
         "@gladoffice/djvu": "*",
         "@gladoffice/i18n": "*",
-        "@gladoffice/picture-editor": "*",
+        "@gladoffice/image-editor": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/viewer-kit": "*",
@@ -1763,7 +1763,7 @@
 
     "@gladoffice/pdf2docx": ["@gladoffice/pdf2docx@workspace:packages/pdf2docx"],
 
-    "@gladoffice/picture-editor": ["@gladoffice/picture-editor@workspace:packages/picture-editor"],
+    "@gladoffice/image-editor": ["@gladoffice/image-editor@workspace:packages/image-editor"],
 
     "@gladoffice/pipelines": ["@gladoffice/pipelines@workspace:packages/pipelines"],
 

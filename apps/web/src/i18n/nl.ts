@@ -53,11 +53,11 @@ export default {
   description_music:
     'Componeren, arrangeren, automatisch begeleiden, muziek afspelen of klassiekers beluisteren',
   untitled_music: 'Naamloze partituur',
-  label_picture: 'Afbeelding',
-  action_picture: 'Nieuwe afbeelding',
-  description_picture:
+  label_image: 'Afbeelding',
+  action_image: 'Nieuwe afbeelding',
+  description_image:
     'Foto’s en afbeeldingen bewerken: lagen, penseel, tekst, uitsnijden en patch',
-  untitled_picture: 'Naamloze afbeelding',
+  untitled_image: 'Naamloze afbeelding',
   label_svg: 'SVG',
   action_svg: 'Nieuwe SVG',
   description_svg: 'Vectortekeningen en animaties',

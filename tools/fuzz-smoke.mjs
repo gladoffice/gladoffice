@@ -84,11 +84,11 @@ const SEEDS = {
   vcf: ['e2e/fixtures/conversion-matrix/matrix.vcf'],
   ipynb: ['e2e/fixtures/conversion-matrix/matrix.ipynb'],
   // the Image editor's decoders
-  psd: ['packages/picture-editor/tests/fixtures/layers.psd'],
-  tiff: ['packages/picture-editor/tests/fixtures/tiny-lzw.tif'],
-  heic: ['packages/picture-editor/tests/fixtures/tiny.heic'],
+  psd: ['packages/image-editor/tests/fixtures/layers.psd'],
+  tiff: ['packages/image-editor/tests/fixtures/tiny-lzw.tif'],
+  heic: ['packages/image-editor/tests/fixtures/tiny.heic'],
   tga: ['@generated/seed.tga'],
-  raw: ['packages/picture-editor/tests/fixtures/tiny-lzw.tif'],
+  raw: ['packages/image-editor/tests/fixtures/tiny-lzw.tif'],
   // the Beta editors
   model3d: [
     'e2e/fixtures/conversion-matrix/viewers/cube.glb',

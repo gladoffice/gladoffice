@@ -20,7 +20,7 @@ export const APP_TABLE = {
   site: { kind: 'design', card: 'web' },
   text: { kind: 'code', card: 'code' },
   music: { kind: 'music', card: 'music' },
-  image: { kind: 'picture', card: 'picture' },
+  image: { kind: 'image', card: 'image' },
   audio: { kind: 'audio', card: 'audio' },
   ebook: { kind: 'ebook', card: 'ebook' },
   archive: { kind: 'archive', card: 'archive' },

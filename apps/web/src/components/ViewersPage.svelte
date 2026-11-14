@@ -19,7 +19,7 @@
 
   // Batch convert images (conversions.md, 4): the Image editor's dialog, loaded on the click
   async function batchPictures(): Promise<void> {
-    const { openBatch } = await import('@gladoffice/picture-editor/batch')
+    const { openBatch } = await import('@gladoffice/image-editor/batch')
     openBatch({ lang: currentLang, exportFile: exportFromEditor })
   }
 </script>

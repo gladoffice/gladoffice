@@ -46,4 +46,4 @@ writes them again (ffmpeg, ImageMagick, python3 with fontTools, bun):
 The section also reads this folder's `matrix.epub`, `matrix.tgz`, `matrix.msg`, `matrix.ics`,
 `matrix.vcf` and `matrix.ipynb`, and the repository's `packages/ui/src/fonts/Caladea-Regular.ttf`
 and `.woff2`, `packages/viewer-archive/tests/fixtures/copy.7z`,
-`packages/picture-editor/tests/fixtures/tiny-lzw.tif` and `layers.psd`.
+`packages/image-editor/tests/fixtures/tiny-lzw.tif` and `layers.psd`.

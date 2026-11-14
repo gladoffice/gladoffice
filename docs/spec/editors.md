@@ -7,7 +7,7 @@ shared File menu, follows the theme and language live, and hides AI controls unt
 provider is configured.
 
 The picture editor (the standalone Image kind and **Edit image** on any picture's
-right-click menu in every editor) is specified in [picture-editor.md](picture-editor.md).
+right-click menu in every editor) is specified in [image-editor.md](image-editor.md).
 
 ## Document (Docs, `.docx`)
 
@@ -2635,7 +2635,7 @@ music shows its progress as a percentage`.
   clip with its Play effect, loop and volume (`p:cMediaNode vol`, 100,000 = 100 %).
   Moving the icon off the page hides it in the show, as in PowerPoint.
 - **Edit in the Music editor** (owner decision, 2026-11-12: the edited score is stored
-  with the document). The page's music opens in a linked Music tab (picture-editor.md,
+  with the document). The page's music opens in a linked Music tab (image-editor.md,
   Linked tab) when it has a score: a stored one or a library piece. Its Save renders the
   score into the clip through Apply's own render (`renderMusicClip`,
   `media/backgroundMusic.ts`: synthesize, clamp the options to the score's length as for
@@ -4759,7 +4759,7 @@ templates as designed.
   `['picture']` among the suggested, as before; with it, the other kinds and the pictures
   that are not suggested too), and
   `browse({ query?, lang?, kinds?, orientation?, colour?, cutout?, offset, n })` pages
-  through every picture for the picture editor's library browser (picture-editor.md,
+  through every picture for the picture editor's library browser (image-editor.md,
   Image library): the query's words go through the template search lexicon of `lang`
   to English concepts and match subject, style names and aliases, keywords, colour names
   and kind. Acceptance (`src/picture-library.test.ts`, `src/picture-rank.test.ts`):

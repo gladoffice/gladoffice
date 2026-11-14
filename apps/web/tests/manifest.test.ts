@@ -20,7 +20,7 @@ describe('web app manifest', () => {
       for (const extension of editors[kind].extensions.filter((ext) => ext !== 'pub'))
         expect(handled, kind).toContain(`.${extension}`)
     expect(handled).not.toContain('.pub')
-    // pictures: only those the system's own viewers often cannot open (picture-editor.md)
+    // pictures: only those the system's own viewers often cannot open (image-editor.md)
     for (const extension of [
       '.heic',
       '.heif',
@@ -38,7 +38,7 @@ describe('web app manifest', () => {
       '.rw2',
       '.raf',
     ])
-      expect(handled, 'picture').toContain(extension)
+      expect(handled, 'image').toContain(extension)
     expect(handled).not.toContain('.png')
     // the viewers, Audio and Keynote (viewers.md, Shell); archives stay with the
     // system, which opens zip files itself. Pages, Numbers, Visio and Publisher are Docs',

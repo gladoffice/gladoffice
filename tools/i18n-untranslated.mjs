@@ -95,7 +95,7 @@ export const SETS = [
     en: 'apps/sheets/src/renderer/i18n/dialogs/en.ts',
     dir: 'apps/sheets/src/renderer/i18n/dialogs',
   },
-  { en: 'packages/picture-editor/src/locales/en.ts', dir: 'packages/picture-editor/src/locales' },
+  { en: 'packages/image-editor/src/locales/en.ts', dir: 'packages/image-editor/src/locales' },
   { en: 'packages/ai-web/src/locales/en.ts', dir: 'packages/ai-web/src/locales' },
   {
     en: 'packages/ai-web/src/agent-attachments-strings.ts',

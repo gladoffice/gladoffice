@@ -10,7 +10,7 @@
 /** specs that need the template pictures (a sparse build has none) */
 export const NEEDS_PICTURES = [
   // read a template picture from packages/templates/assets/img/
-  'picture-editor.spec.ts',
+  'image-editor.spec.ts',
   'remove-background.spec.ts',
   // copy a library picture into the document
   'picture-library.spec.ts',
