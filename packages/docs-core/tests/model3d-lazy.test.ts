@@ -19,6 +19,8 @@ const AT_REST = [
   'packages/docs-core/src/ai/ops.ts',
   'packages/docs-core/src/ai/tools.ts',
   'packages/docs-core/src/editor/extensions.ts',
+  'packages/docs-core/src/editor/extensions/pictures.ts',
+  'packages/docs-core/src/editor/extensions/protected-node.ts',
   'apps/docs/src/renderer/model3d-open.ts',
   'apps/docs/src/renderer/document-controller.svelte.ts',
   'apps/docs/src/web-svelte/model3d-pick.ts',
