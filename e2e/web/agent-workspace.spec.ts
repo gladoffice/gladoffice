@@ -153,7 +153,10 @@ test('the workspace control undoes a Sheets user edit, then the AI edit, and eac
 
   // the latest change goes first: the user's edit; the save keeps the AI's value
   await textTab.click()
-  await ask('Undo the last change in the workbook.', 'Undone once.')
+  // undo in another tab asks first too, once per run (docs/spec/ai.md, Other tabs)
+  const undoOnce = ask('Undo the last change in the workbook.', 'Undone once.')
+  await page.locator('#agent-dock').getByRole('button', { name: 'Allow once' }).click()
+  await undoOnce
   frame = await inWorkbook()
   await expect.poll(() => cell(frame, 'A1')).toBeFalsy()
   await expect.poll(() => cell(frame, 'B1')).toBe(4242)
@@ -163,7 +166,9 @@ test('the workspace control undoes a Sheets user edit, then the AI edit, and eac
 
   // then the AI's edit: the save has neither
   await textTab.click()
-  await ask('Undo once more.', 'Undone twice.')
+  const undoTwice = ask('Undo once more.', 'Undone twice.')
+  await page.locator('#agent-dock').getByRole('button', { name: 'Allow once' }).click()
+  await undoTwice
   frame = await inWorkbook()
   await expect.poll(() => cell(frame, 'B1')).toBeFalsy()
   saved = await save('undo-twice.xlsx')
