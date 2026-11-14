@@ -1753,14 +1753,14 @@ export default {
   'Words come into focus one after another.': 'Слова становятся резкими одно за другим.',
   'Text pop': 'Выскок текста',
   'Words pop up with a springy bounce.': 'Слова выскакивают с пружинящим отскоком.',
-  'Word swap': 'Word swap',
+  'Word swap': 'Смена слов',
   'Shows other words in turn in its place, then its own text.':
-    'Shows other words in turn in its place, then its own text.',
+    'Поочерёдно показывает на своём месте другие слова, затем собственный текст.',
   'Words before the text, separated by a vertical bar':
-    'Words before the text, separated by a vertical bar',
-  'Swap time': 'Swap time',
-  'Whole word': 'Whole word',
-  'Letter by letter': 'Letter by letter',
+    'Слова перед текстом, разделённые вертикальной чертой (|)',
+  'Swap time': 'Время смены',
+  'Whole word': 'Слово целиком',
+  'Letter by letter': 'По буквам',
   'Tracking in': 'Сведение букв',
   'Letter spacing closes up while it fades in.':
     'Интервал между буквами сужается, пока текст появляется.',
