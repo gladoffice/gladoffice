@@ -2361,14 +2361,17 @@
     flex: 1;
     min-height: 0;
     display: flex;
+    /* the rail's height comes from here (100cqh) */
+    container-type: size;
   }
   /* the tools run down and wrap into a second column when the window is short: in a vertical
      writing mode the wrapped lines widen the rail, which a column-wrap flexbox does not */
   .pe-rail {
     flex: none;
-    /* the body's height, given outright: Firefox does not stretch an orthogonal flex item, so
-       the rail laid its tools out across the window under the canvas */
-    height: 100%;
+    /* the body's height, given outright: Firefox does not stretch an orthogonal flex item (and
+       loses a percentage height on a later layout), so the rail laid its tools out across the
+       window under the canvas */
+    height: 100cqh;
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
