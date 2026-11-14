@@ -5559,7 +5559,11 @@ the show plays.
   picture of it, segments that scale or turn (text pop) stay captured. Tracking in has
   each grapheme captured once at a wide letter spacing (in four groups, by line and place)
   and set, frame by frame, where the browser lays it out at that moment's spacing: the
-  layout is measured, not captured, so line breaks and alignment follow the player's. The
+  layout is measured, not captured, so line breaks and alignment follow the player's. Each
+  grapheme's place in the picture is measured with the capture's own wrappers in place:
+  WebKit shapes every inline box on its own, so wrapping a grapheme moves it by up to about
+  2 px (kerning lost at the box edge), while Blink shapes across them (WebKit E2E,
+  2026-11-14: SSIM 0.98 before). The
   text element's own moves, fade and clips are drawn as for any layer. This holds for an
   unturned text element (it and its groups without a rotation) whose effect has no other
   piece (character strips, a caret, overlays, a mask); the rest stay captured frame by frame.
