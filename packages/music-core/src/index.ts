@@ -32,6 +32,13 @@ export {
 } from './ops'
 export { checkScore, type Issue, type IssueCode } from './check'
 export {
+  ACCOMPANIMENT_STYLES,
+  accompanimentStyleOps,
+  fittingStyles,
+  type AccompanimentStyle,
+  type AccompanimentStyleId,
+} from './styles'
+export {
   arrange,
   barIndexAt,
   beatAt,

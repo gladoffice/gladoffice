@@ -282,6 +282,13 @@ export interface Section {
   name: string
   bars: Bar[]
   patterns?: PatternOverrides
+  /** schema 4: per track, its level and mute in this section only (Score model, Section mix) */
+  mix?: Record<string, SectionMix>
+}
+/** A track's mix in one section: `gainDb` is added to the track's own level. */
+export interface SectionMix {
+  gainDb?: number
+  mute?: true
 }
 export interface TrackMix {
   gainDb: number
@@ -795,6 +802,8 @@ export const MIX_RANGES = {
   pan: { min: -1, max: 1 },
   reverbSend: { min: 0, max: 1 },
 } as const
+/** A section's level for a track, added to the track's own (Score model, Section mix). */
+export const SECTION_GAIN_RANGE = { min: -24, max: 12 } as const
 export const MASTER_RANGES = {
   driveDb: { min: -24, max: 24 },
   gainDb: { min: -60, max: 12 },

@@ -53,13 +53,16 @@ describe('music agent prompt and labels', () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain('never its name')
   })
 
-  it('the prompt and the guide say the mix applies to the whole song', () => {
+  it('the prompt and the guide point one section\'s mix to set_section_mix', () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain(
-      'The mix (set_track_mix) applies to the whole song, in every section: when the user asks for one section only, say so and ask before changing the whole song.',
+      'The mix (set_track_mix) applies to the whole song, in every section; for one section only (mute the drums in the intro, a louder pad in the chorus) use set_section_mix.',
     )
     const note = musicOpCatalogBody().ops.find((o) => o.op === 'set_track_mix')?.note
     expect(note).toContain('whole song')
-    expect(note).toContain('ask before')
+    expect(note).toContain('set_section_mix')
+    expect(musicOpCatalogBody().ops.find((o) => o.op === 'set_section_mix')?.note).toContain(
+      'one section',
+    )
   })
 
   it('a selection reads as track, section and bars, once', () => {

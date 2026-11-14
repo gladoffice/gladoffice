@@ -5,7 +5,8 @@
  * hard bound; this only keeps vague requests from running unbounded. A run that builds a
  * document counts only after its first full build, so the build itself is never cut short;
  * a full build is judged by what the run added, not by the tool, and a document with empty
- * pages left is still building: each edit starts the count again. A review round (Review
+ * pages left is still building: each edit starts the count again, and so is a score with bars
+ * left to write after the notes an edit wrote (music). A review round (Review
  * before finishing) starts the count again in build mode, except a budget-exempt last one.
  */
 import { REVIEW_PREFIX, type AgentMessage } from '@gladoffice/agent-core'
@@ -27,6 +28,8 @@ const CREATED = /"created"\s*:/g
 /** An edit's result, and whether it lists pages that are still empty (the design surface). */
 const APPLIED = /"applied"\s*:\s*true/
 const EMPTY = /"emptyPages"\s*:/
+/** A music edit that left bars to write after the notes it wrote: still composing. */
+const COMPOSING = /"emptyBars"\s*:/
 
 const userSaid = (message: AgentMessage) =>
   message.role === 'user' && !message.text.startsWith(REVIEW_PREFIX)
@@ -58,6 +61,13 @@ export function withRunBudget(messages: AgentMessage[]): AgentMessage[] {
       continue
     }
     if (message.role === 'tool') {
+      // a score being composed bars at a time: each such edit starts the count again
+      if (message.results.some((result) => !result.isError && COMPOSING.test(result.output))) {
+        built = true
+        calls = 0
+        looks = 0
+        continue
+      }
       // edits that added enough content are the first full build, whatever the tool
       if (built && !filling) continue
       let edited = false
