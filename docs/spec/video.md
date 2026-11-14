@@ -1003,9 +1003,12 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     `video-silent` (info). `convert clip.glad --to zip` and `render --time <ms>` run in
     the local Chrome the CLI renders with: the composition is the editor's writer with
     the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
-    (not files); a frame at a time is the page sampled by `sampleTimeline` and written as
-    the player writes it (`--time` on the video's clock, or with `--page` on that
-    page's); pieces, segments, count ups and transitions show at rest there.
+    (not files); a frame at a time is the page played by the player and sought to that
+    moment (`--time` on the video's clock, or with `--page` on that page's), as the
+    preview stage shows it and as the MP4 export captures what it cannot draw from one
+    picture: text segments mid-rise, a count up's number, strokes drawn so far, pieces
+    (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest;
+    clicks of a page that is not a video's are not played.
   - Template search: `design search --kind video` finds the video categories only, and
     `--kind design` finds none of them.
 
@@ -1016,7 +1019,9 @@ clips without bytes`, `write_design writes a video's scenes and design_check acc
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
 for a video document`, `the agent's export asks before it starts`, `design_create makes a
 video document from a size preset`, `the CLI writes a HyperFrames composition and a frame
-at a time`.
+at a time`; `packages/cli/tests/render-time.test.ts`: `render --time draws text segments
+mid-rise`, `render --time draws a count-up's number at that time`, `render --time shows
+nothing of a decode before its step starts`.
 
 ## 7. Presenter view plays animations and sounds
 
