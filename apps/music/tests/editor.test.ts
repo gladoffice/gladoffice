@@ -1651,11 +1651,18 @@ describe('music pinch', () => {
     fire('pointerleave', 9, 0, 0, 'mouse')
     expect(head).toBeGreaterThan(0)
 
-    // a quick tap at a rest writes a note with one finger, not as a pinch's second finger
+    // a first tap selects the rest, a second tap on it writes a note with one finger
+    // (Click to write), not as a pinch's second finger
+    unchanged(() => {
+      fire('pointerdown', 1, rest.x, rest.y)
+      fire('pointerup', 1, rest.x, rest.y)
+    })
     changes(() => {
       fire('pointerdown', 1, rest.x, rest.y)
       fire('pointerup', 1, rest.x, rest.y)
     })
+    controller.select({ section: 'a', bar: 2, note: 1 })
+    flushSync()
     unchanged(() => {
       fire('pointerdown', 1, far.x, far.y)
       fire('pointerdown', 2, rest.x, rest.y)

@@ -17,7 +17,7 @@
     type VoiceNo,
   } from '@gladoffice/music-core'
   import { sameAddress, type Address, type MusicController } from './controller.svelte'
-  import { voiceView } from './entry'
+  import { restClickWrites, voiceView } from './entry'
   import { drumPitch } from './staff-events'
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
@@ -932,10 +932,17 @@
     if (!slot) return
     if (p.shift) controller.select(slot.address, extend)
     else if (slot.rest) {
-      // the first click picks the rest (input mode); with a rest picked, a click writes
-      const write = restSelected() && !trackChanged
+      // the first click picks the rest (input mode); with a rest picked, a click writes; on
+      // touch only a second tap on the picked rest (Click to write)
+      const picked = restSelected()
+      const write = restClickWrites({
+        touch: p.touch,
+        restSelected: picked,
+        sameRest: picked && sameAddress(controller.selection!.focus, slot.address),
+        trackChanged,
+      })
       controller.select(slot.address)
-      if (write || p.touch) onWrite(slot.address, pitchAt(p.staff, p.y0, p.bar))
+      if (write) onWrite(slot.address, pitchAt(p.staff, p.y0, p.bar))
       ghost = null
     } else {
       const selected = controller.selection

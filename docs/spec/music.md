@@ -2531,7 +2531,11 @@ one left).
   label ("E5"). The key signature's accidental applies.
 - **Click to write**: the first click on a rest selects it (input mode, as in Flat);
   with a rest selected, a click at a rest writes a note of the input value there, at
-  the ghost's pitch (on touch, where there is no hover, a tap at a rest writes at once). What is left of the rest becomes rests of the input value in the
+  the ghost's pitch. On touch the first tap on a rest selects it and a second tap on
+  that selected rest writes (owner decision #8, M-D19, 2026-11-14): a tap on any other
+  rest only selects that one, so a stray tap while scrolling or browsing a piece never
+  writes a note; after a note is written the next rest is selected (auto-advance), so
+  a tap there writes the next note. What is left of the rest becomes rests of the input value in the
   meter's groups, and the next event is selected (**auto-advance**), normally a rest of
   the same value, so the user clicks note after note. Shift-click extends the selection
   instead.
@@ -2657,7 +2661,26 @@ one left).
   collapsed to its tab strip, so the score gets most of the screen; a tab, its handle
   (an expand button with `aria-expanded`) or the Marks button opens it, up to 60 % of
   the height, and the handle collapses it again.
-- **Touch**: tap to write or select, drag a note to move it (the page does not scroll
+- **Desktop: select first, kept** (owner decision #8, M-N12, "try first, then pick with
+  evidence", 2026-11-14). Both rules were tried against the review's observations
+  (the Alpha music usability review of 2026-11-13, findings 1.2, 1.6 and 8.3) as
+  scenarios on the one rule
+  function the score uses (`restClickWrites`, `apps/music/src/entry.ts`):
+  - writing a first melody of n notes by mouse: "first click writes" takes n clicks,
+    "select first" n + 1 (one click more, once, and the status line names the selected
+    rest at once);
+  - selecting a rest to split it (Rest + value), to paste at it, to set its chord beat
+    or to start a Shift-click range: "first click writes" cannot select a rest with the
+    mouse at all (every click writes), "select first" takes one click;
+  - a click on a library piece only to look at it or start playback there: "first click
+    writes" changes the piece (the edit 8.3 saw on touch), "select first" does not;
+  - the second note landing at the wrong pitch (1.2) came from the banner moving the
+    staff, fixed by the overlay banners, not from the rule.
+  So the desktop keeps "the first click selects, a click at a rest then writes": one
+  extra click per melody against a mouse that can never select a rest and accidental
+  edits. Test (`apps/music/tests/entry.test.ts`): `a click at a rest writes only once a
+  rest is selected; on touch only a second tap on the selected rest writes`.
+- **Touch**: tap to select, tap the selected rest again to write, drag a note to move it (the page does not scroll
   while a note is dragged), long press for a chord note. The palette wraps on narrow
   screens and its buttons keep at least the control height.
 - **Hit areas**: on a desktop pointer every control is at least 24 px in its smaller
