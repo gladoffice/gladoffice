@@ -15,6 +15,7 @@ import {
   marksAsRuns,
   pageContext,
   effectsOf,
+  toChain,
   setEffects,
   TRANSITIONS,
   paragraphBuild,
@@ -1600,6 +1601,23 @@ export function writeTransition(
   writeTransitionSound(opened, live, sound)
 }
 
+/**
+ * A page whose automatic steps start at absolute times (`at`, docs/spec/video.md, 1) as a
+ * copy whose steps are a chain, which PowerPoint plays; any other page as it is
+ */
+function chained(page: Page): Page {
+  const timed = (els: readonly CanvasElement[]): boolean =>
+    els.some(
+      (el) =>
+        effectsOf(el).some((a) => a.at !== undefined) ||
+        (el.type === 'group' && timed(el.children)),
+    )
+  if (!timed(page.elements)) return page
+  const copy = JSON.parse(JSON.stringify(page)) as Page
+  toChain(copy, { times: false })
+  return copy
+}
+
 export async function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
@@ -1628,7 +1646,8 @@ export async function exportPptx(
     for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
   }
 
-  for (const [index, page] of (deck ?? doc).pages.entries()) {
+  for (const [index, raw] of (deck ?? doc).pages.entries()) {
+    const page = chained(raw)
     background(opened, opened.deck.slides[index]!, page.background)
     if (page.backgroundImage)
       await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)

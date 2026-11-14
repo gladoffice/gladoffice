@@ -51,6 +51,7 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
+import { KF_MAX_LENGTH } from '../animation/effects/keyframes'
 import { refreshEmbed } from '../embed/embed'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
@@ -563,9 +564,20 @@ function dropBadSound(v: unknown) {
     delete a.sound
 }
 
+/** ms on the scene's clock an automatic step may start at (docs/spec/video.md, 1) */
+const AT_MAX = 1_800_000
+
+/** a malformed `at`, or one on a step that is not automatic, is dropped, the step kept */
+function dropBadAt(v: unknown) {
+  const a = v as Record<string, unknown> | null
+  if (typeof a !== 'object' || a === null || a.at === undefined) return
+  if (a.trigger !== 'auto' || !isFiniteNumber(a.at) || a.at < 0 || a.at > AT_MAX) delete a.at
+}
+
 /** an animation effect with its timing (`animation`, or one of `animations`) */
 function validAnimation(v: unknown): boolean {
   dropBadSound(v)
+  dropBadAt(v)
   const a = v as Record<string, unknown> | null
   return (
     typeof a === 'object' &&
@@ -587,7 +599,11 @@ function validAnimation(v: unknown): boolean {
   )
 }
 
-/** an effect's parameters: a few names with plain values (docs/spec/motion.md, 1.9) */
+/**
+ * an effect's parameters: a few names with plain values (docs/spec/motion.md, 1.9); a
+ * string up to 200 characters, the keyframes effect's `kf` up to KF_MAX_LENGTH
+ * (docs/spec/video.md, 5, Length)
+ */
 function validParams(v: unknown): boolean {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
   const entries = Object.entries(v)
@@ -596,7 +612,9 @@ function validParams(v: unknown): boolean {
     entries.every(
       ([k, x]) =>
         k.length <= 40 &&
-        (isFiniteNumber(x) || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 200)),
+        (isFiniteNumber(x) ||
+          typeof x === 'boolean' ||
+          (typeof x === 'string' && x.length <= (k === 'kf' ? KF_MAX_LENGTH : 200))),
     )
   )
 }

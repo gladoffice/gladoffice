@@ -333,6 +333,31 @@ describe('PPTX export', () => {
     ])
   })
 
+  it('PowerPoint gets at steps as a chain', async () => {
+    // absolute starts (docs/spec/video.md, 1): 2000 ms, 300 ms after it, and 500 ms
+    const doc = createDocument({ width: 1920, height: 1080, name: 'At' })
+    const box = { width: 200, height: 100, fill: '#336699' }
+    const [a, b, c] = [0, 1, 2].map((i) => createShape({ ...box, x: i * 300, y: 100 }))
+    a!.animation = { effect: 'fade', duration: 400, delay: 0, trigger: 'auto', order: 0, at: 2000 }
+    b!.animation = { effect: 'zoom', duration: 400, delay: 300, trigger: 'auto', order: 1 }
+    c!.animation = { effect: 'fade', duration: 400, delay: 0, trigger: 'auto', order: 2, at: 500 }
+    doc.pages[0]!.elements.push(a!, b!, c!)
+    const slide = (await openPptx((await exportPptx(doc)).bytes)).deck.slides[0]!
+    expect(
+      getSlideAnimations(slide).map(({ effect, trigger, delayMs }) => ({
+        effect,
+        trigger,
+        delayMs,
+      })),
+    ).toEqual([
+      { effect: 'fade', trigger: 'afterPrev', delayMs: 500 },
+      { effect: 'fade', trigger: 'withPrev', delayMs: 1500 },
+      { effect: 'zoom', trigger: 'withPrev', delayMs: 300 },
+    ])
+    // the document itself is left as it was
+    expect(a!.animation!.at).toBe(2000)
+  })
+
   it('count-up exports to PowerPoint as a fade', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Count' })
     const figure = createText({ text: '1,900 t', x: 0, y: 100, width: 400, height: 120 })

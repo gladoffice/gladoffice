@@ -241,7 +241,7 @@ describe('a scrubbed draw-on (docs/spec/motion.md, 9.21)', () => {
       artboardScroll(frame, artboardPlayer(frame, { auto: [], clicks: [] }), timeline, scrollMath)
       const path = frame.querySelector('path')!
       const stroke = made.find((m) => m.target === path)!
-      expect(stroke.keyframes[0]!.strokeDasharray).toBe('400 400')
+      expect(stroke.keyframes[0]!.strokeDasharray).toBe('400 800')
     } finally {
       delete (Element.prototype as { animate?: unknown }).animate
       delete (Element.prototype as { getTotalLength?: unknown }).getTotalLength

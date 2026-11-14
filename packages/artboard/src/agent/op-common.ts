@@ -111,6 +111,9 @@ export interface ResolvedAudio {
   name: string
   /** ms; unknown where the host cannot decode it (the CLI measures WAV only) */
   duration?: number
+  /** a library piece's tempo (docs/spec/video.md, 3, Beat grid) */
+  bpm?: number
+  beatsPerBar?: number
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */

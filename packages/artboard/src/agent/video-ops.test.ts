@@ -106,8 +106,9 @@ describe('video ops', () => {
     const steps = autoSteps(doc.pages[0]!)
     expect(steps.find((s) => s.id === 'title')).toMatchObject({ start: 1800 })
     expect(steps.find((s) => s.id === 'title')!.a.duration).toBe(700)
-    // the box's step kept its place on the page's chain of delays
-    expect(steps.find((s) => s.id === 'box')!.chain).toBe(700)
+    // the box's step kept its start (700 ms on the chain after its element's 500), now its at
+    expect(steps.find((s) => s.id === 'box')).toMatchObject({ start: 1200 })
+    expect(steps.find((s) => s.id === 'box')!.a.at).toBe(1200)
     expect(doc.audio!.map((c) => c.id)).toEqual(['m1', 'm2'])
     expect(doc.audio![0]).toMatchObject({ start: 500, fadeOut: 1000 })
     expect(doc.audio![1]).toMatchObject({
@@ -256,6 +257,26 @@ describe('video ops', () => {
         failure: { error: expect.stringContaining('video document only') },
       },
     )
+  })
+
+  it('a piece added by the AI keeps its tempo and design read shows the beat grid', () => {
+    const result = applyDesignOps(
+      { ...video(), audio: [] },
+      [{ op: 'addAudioClip', piece: 'house-03', start: 1000, offset: 250 }],
+      {
+        audio: new Map([
+          [
+            'piece:house-03',
+            { src: MP3, name: 'Copper', duration: 20_000, bpm: 120, beatsPerBar: 4 },
+          ],
+        ]),
+      },
+    )
+    if ('failure' in result) throw new Error(result.failure.error)
+    expect(result.doc.audio![0]).toMatchObject({ piece: 'house-03', bpm: 120, beatsPerBar: 4 })
+    const read = describeDesign(result.doc).video as Record<string, unknown>
+    expect(read.beats).toEqual({ bpm: 120, beatsPerBar: 4, firstBeat: 750 })
+    expect(describeDesign(video()).video).not.toHaveProperty('beats')
   })
 
   it('a local file is read by the host before the batch, never in the app', async () => {

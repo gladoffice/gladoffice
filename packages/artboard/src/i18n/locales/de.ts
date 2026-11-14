@@ -1817,12 +1817,8 @@ export default {
   'Flies out through the top.': 'Fliegt nach oben hinaus.',
   'Flies out to the left.': 'Fliegt nach links hinaus.',
   'Flies out to the right.': 'Fliegt nach rechts hinaus.',
-  'Covered by a straight edge towards one side.':
-    'Wird von einer geraden Kante zu einer Seite hin bedeckt.',
-  'To left': 'Nach links',
-  'To right': 'Nach rechts',
-  'To top': 'Nach oben',
-  'To bottom': 'Nach unten',
+  'Covered by a straight edge from one side.':
+    'Wird von einer geraden Kante von einer Seite her zugedeckt.',
   'Shrinks away while fading out.': 'Schrumpft und blendet dabei aus.',
   'Shrinks and turns as it leaves.': 'Schrumpft und dreht sich beim Verlassen.',
   Float: 'Schweben',

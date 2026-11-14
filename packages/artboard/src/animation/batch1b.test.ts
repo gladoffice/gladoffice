@@ -172,7 +172,7 @@ describe('the batch 1 effects', () => {
     expect(at('grid-slide', 0)).toMatchObject({ x: -160, inset: [0, 0, 0, 20] })
   })
 
-  it('a wipe out goes towards its side', () => {
+  it('a wipe out covers from its side', () => {
     const { el, p } = one('fade')
     el.animations = [anim('wipe-out', { params: { to: 'top' }, order: 1 })]
     expect(samplePage(p, 1000 + 500, CTX).get(el.id)!.visible).toBe(false)

@@ -6,8 +6,11 @@ import { createImage, createPage } from '../../utils/factory'
 import { effectRow } from '../catalogue'
 import { samplePage } from '../sample'
 import { EFFECTS } from './index'
+import { frameCss } from '../keyframes'
 import {
+  KF_MAX_LENGTH,
   MAX_KEYFRAMES,
+  type Keyframe,
   cleanKeyframes,
   keyframesAt,
   keyframesParam,
@@ -96,5 +99,88 @@ describe('the keyframes effect', () => {
     expect(row.group).toBe('emphasis')
     expect(row.label).toBe('Custom motion')
     expect(row.params ?? []).toEqual([])
+  })
+
+  it('the keyframes effect samples blur, skew and inset', () => {
+    const list = cleanKeyframes([
+      { offset: 0, blur: 20, skewX: -10, inset: [0, 100, 0, 0] },
+      { offset: 1, blur: 0, skewX: 10, skewY: 4, inset: [0, 0, 0, 0] },
+    ])
+    const mid = keyframesAt(list, 0.5)
+    expect(mid.blur).toBe(10)
+    // skewY is named only at the end: at rest (0) at the start
+    expect(mid.skew).toEqual([0, 2])
+    expect(mid.inset).toEqual([0, 50, 0, 0])
+    expect(keyframesAt(list, 0).skew).toEqual([-10, 0])
+    // limits: blur 0–200, skew −89–89, inset 0–100 per side; a malformed inset is dropped
+    expect(
+      cleanKeyframes([
+        { offset: 0, blur: 900, skewX: -200, skewY: 95, inset: [-5, 150, 50, 20] },
+        { offset: 1, inset: [1, 2, 3] },
+      ]),
+    ).toEqual([
+      { offset: 0, blur: 200, skewX: -89, skewY: 89, inset: [0, 100, 50, 20] },
+      { offset: 1 },
+    ])
+    // the sampler's frame plays it: blur and the clip in the frame
+    const kf = keyframesParam([
+      { offset: 0, blur: 12, inset: [10, 10, 10, 10] },
+      { offset: 1, blur: 0, inset: [0, 0, 0, 0] },
+    ])
+    const at = one({ duration: 1000, params: { kf } })
+    expect(at(500).blur).toBe(6)
+    expect(at(500).inset).toEqual([5, 5, 5, 5])
+  })
+
+  it('a property missing at an end is at rest', () => {
+    const list = cleanKeyframes([{ offset: 0.5, blur: 10, skewX: 20, inset: [20, 20, 20, 20] }])
+    for (const p of [0, 1]) {
+      const f = keyframesAt(list, p)
+      expect(f.blur).toBe(0)
+      expect(f.skew).toEqual([0, 0])
+      expect(f.inset).toEqual([0, 0, 0, 0])
+    }
+    expect(keyframesAt(list, 0.25).blur).toBe(5)
+    expect(keyframesAt(list, 0.25).inset).toEqual([10, 10, 10, 10])
+  })
+
+  it('frameCss writes skew as the player does', () => {
+    // the player: `skew(xdeg,ydeg)` in `transform`, after a 3-D turn (player.ts css)
+    expect(frameCss({ skew: [12, -3] }).transform).toBe('skew(12deg,-3deg)')
+    expect(frameCss({ ry: 30, skew: [5, 0] }).transform).toBe(
+      'perspective(1600px) rotateX(0deg) rotateY(30deg) skew(5deg,0deg)',
+    )
+    expect(frameCss({ x: 1 }).transform).toBeUndefined()
+  })
+
+  it('64 maximal keyframes fit the kf limit', () => {
+    // every number at its longest JSON form within its limits (25 characters), the
+    // longest easing the effect keeps
+    const long = -0.0000012345678901234567
+    expect(JSON.stringify(long)).toHaveLength(25)
+    const ease = `cubic-bezier(0.1234567890123, -0.1234567890123, 0.1234567890123, -0.12345678)`
+    expect(ease.length).toBeLessThan(80)
+    const worst: Keyframe = {
+      offset: 0.0000012345678901234567,
+      x: long,
+      y: long,
+      scale: 0.0000012345678901234567,
+      rotate: long,
+      opacity: 0.0000012345678901234567,
+      blur: 0.0000012345678901234567,
+      skewX: long,
+      skewY: long,
+      inset: [
+        0.0000012345678901234567, 0.0000012345678901234567, 0.0000012345678901234567,
+        0.0000012345678901234567,
+      ],
+      ease,
+    }
+    const list = Array.from({ length: MAX_KEYFRAMES }, () => worst)
+    expect(cleanKeyframes(list)).toEqual(list)
+    const text = keyframesParam(list)
+    // about 33 000 characters: the limit leaves room for any tool's spelling of them
+    expect(text.length).toBeGreaterThan(30000)
+    expect(text.length).toBeLessThan(KF_MAX_LENGTH * 0.75)
   })
 })
