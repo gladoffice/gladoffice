@@ -1125,8 +1125,9 @@
         // inside the pending free transform: its frame moves, a run of nudges as one adjustment
         moving = { ...moving, quad: shift(moving.quad) }
         moving.steps.push(moving.quad, now - frameNudged < 1000)
-        frameNudged = now
         renderTransform()
+        // the second counts from the end of this nudge: a slow one still joins the next
+        frameNudged = performance.now()
         return true
       }
       // a drag under way keeps the pixels
@@ -1135,10 +1136,12 @@
       if (!started) return true
       moving = { ...started, quad: shift(started.quad) }
       renderTransform()
-      // applied at once; nudges less than a second apart are one undo step
+      // applied at once; nudges less than a second apart are one undo step, the second
+      // counted from the end of the last nudge (a slow one still joins the next)
       const { edit } = started
       moving = null
-      nudged = { time: now, step: doc.commitInto(edit, now - nudged.time < 1000 ? nudged.step : null) }
+      const step = doc.commitInto(edit, now - nudged.time < 1000 ? nudged.step : null)
+      nudged = { time: performance.now(), step }
       return true
     }
     if (!doc.selection) return false

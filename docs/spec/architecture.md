@@ -1510,6 +1510,14 @@ default until it is released. Three switches:
   falls back as an unknown one does. Documents that already hold the part's content still
   open, render and export (a 3D element's poster and live view, a 3D clip in a video, SVG
   artwork in a design, an existing video document).
+- **Video off hides its template categories.** With `FEATURE_VIDEO` off, every template
+  category that opens as a video (`video`, `mobile-video` and `social-story`) leaves the
+  gallery, the Home strip, template links and the workspace control's template search
+  ([video.md](video.md), Feature switch). Social-story templates are therefore hidden with
+  Video, although a story could be a still design (the owner may revisit this).
+- **Docs follow the release build.** The agent skill and the CLI README name only what the
+  release build has; a CLI built with a switch on adds that part's commands and tools
+  ([agent-connector.md](agent-connector.md#the-skill)).
 - **Off means not referenced.** Each `import()` of the part sits behind `if (FEATURE_…)`,
   which the build folds to `false`, so the part's chunks are not reachable from the first
   open. `node tools/check-web-build.mjs` proves it on the off build: the build report says

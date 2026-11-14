@@ -399,8 +399,12 @@ form of the platform.
 
 - **Nudges** (usability review, 2026-11-13; owner, 2026-11-13): with the Move tool, each
   nudge is applied at once (no Apply), and nudges less than a second apart join into one
-  undo step, so nudging 30 px is one Move in the history. Inside a pending free transform
-  the nudges move its frame instead, a run of them as one adjustment.
+  undo step, so nudging 30 px is one Move in the history. The second counts from the end of
+  the last nudge, not its start, so a run on a large layer or a slow machine, where one
+  nudge can take longer than a second to apply, still joins (WebKit E2E flake, 2026-11-14).
+  Inside a pending free transform the nudges move its frame instead, a run of them as one
+  adjustment. Acceptance (`tests/pending.test.ts`): `a run of slow nudges is still one undo
+  step: the second counts from the end of the last`.
 - **Enter on a button** (usability review, 2026-11-13): a focused button takes its own
   Enter, except a button of the options bar that is neither a Cancel nor a menu (Flip,
   Rotate, Swap sides): there Enter applies what is under way (a transform, a crop, an

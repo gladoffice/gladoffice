@@ -383,7 +383,6 @@ async function trackLayout(
   const undo: (() => void)[] = []
   try {
     node.style.letterSpacing = spacing(Math.max(0.5, add))
-    const wide = rects()
     for (const g of [...graphemes].reverse()) {
       const r = document.createRange()
       r.setStart(g.text, g.a)
@@ -395,6 +394,12 @@ async function trackLayout(
     undo.push(() => {
       for (const s of spans) s.replaceWith(...s.childNodes)
       node.normalize()
+    })
+    // measured with the spans in place, as the pictures are taken: WebKit shapes each span
+    // on its own, so wrapping a grapheme moves it (up to ~2 px), where Blink does not
+    const wide = spans.map((span) => {
+      range.selectNodeContents(span)
+      return pageRect(host, range.getBoundingClientRect())
     })
     // lines by their tops; the groups alternate along a line and from line to line
     let line = -1
