@@ -65,16 +65,15 @@
     type="button"
     data-warp-preset="none"
     aria-pressed={!current}
-    class="mb-2 w-full rounded-md border px-2 py-1 text-left text-xs text-ink-600 hover:border-brand-400 {current
-      ? 'border-ink-200'
-      : 'border-brand-500 bg-brand-50'}"
+    class="none"
+    class:on={!current}
     onclick={() => onPick(null)}>{t('No Transform')}</button
   >
   {#each WARP_GALLERY as group (group.group)}
-    <div class="mb-1 mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+    <div class="group-label">
       {t(group.group)}
     </div>
-    <div class="grid grid-cols-4 gap-1">
+    <div class="presets">
       {#each group.presets as preset (preset)}
         <button
           type="button"
@@ -82,13 +81,11 @@
           title={t(NAMES[preset]!)}
           aria-label={t(NAMES[preset]!)}
           aria-pressed={current === preset}
-          class="rounded-md border p-0.5 text-ink-500 hover:border-brand-400 hover:text-brand-600 {current ===
-          preset
-            ? 'border-brand-500 bg-brand-50'
-            : 'border-ink-200'}"
+          class="preset"
+          class:on={current === preset}
           onclick={() => onPick(preset)}
         >
-          <svg viewBox="0 0 48 32" class="block h-8 w-full" aria-hidden="true">
+          <svg viewBox="0 0 48 32" class="preview" aria-hidden="true">
             {#each lines(preset) as points, i (i)}
               <polyline
                 {points}
@@ -104,3 +101,68 @@
     </div>
   {/each}
 </div>
+
+<style>
+  .none {
+    margin-bottom: 0.5rem;
+    width: 100%;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    text-align: left;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .group-label {
+    margin-top: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .preset {
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding: 0.125rem;
+    color: var(--color-ink-500);
+  }
+
+  .on {
+    border-color: var(--color-brand-500);
+    background-color: var(--color-brand-50);
+  }
+
+  /* hover outranks the chosen look, as before */
+  @media (hover: hover) {
+    .none:hover,
+    .preset:hover {
+      border-color: var(--color-brand-400);
+    }
+
+    .preset:hover {
+      color: var(--color-brand-600);
+    }
+  }
+
+  .preview {
+    display: block;
+    height: 2rem;
+    width: 100%;
+  }
+</style>
