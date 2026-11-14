@@ -411,11 +411,18 @@ export async function settle(page: Page): Promise<void> {
 const stylesBaseline = (info: TestInfo, name: string) => info.snapshotPath(`${name}.styles.json`)
 
 /**
- * A computed value with what never paints taken out: fully transparent zero-size shadows
+ * A computed value with what never paints taken out: custom properties in a transition
+ * list, and fully transparent zero-size shadows
  * (`rgba(0, 0, 0, 0) 0px 0px 0px 0px`, the placeholders a shadow list may carry for unset
  * layers) are dropped, and an empty list reads `none`.
  */
 function normalized(prop: string, raw: string): string {
+  // transitions of unregistered custom properties never animate anything visible
+  if (prop === 'transition-property')
+    return raw
+      .split(/,\s*/)
+      .filter((name) => !name.startsWith('--'))
+      .join(', ')
   if (prop !== 'box-shadow') return raw
   const layers = raw
     .split(/,\s*(?![^()]*\))/)
