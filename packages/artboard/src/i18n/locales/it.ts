@@ -2718,6 +2718,7 @@ export default {
   Scenes: 'Scene',
   'Show timeline': 'Mostra timeline',
   Snapping: 'Aggancio',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Effetti sonori',
   'This scene has no elements yet.': 'Questa scena non ha ancora elementi.',
   Timeline: 'Timeline',

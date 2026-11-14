@@ -57,7 +57,11 @@
   /** what a dragged time snaps to: other edges, the playhead, the scene's ends */
   const snapping = (except: string) => ({
     on: timeline.snap,
-    targets: [...sceneEdges(rows, scene, except), timeline.playhead - offset],
+    targets: [
+      ...sceneEdges(rows, scene, except),
+      timeline.playhead - offset,
+      ...timeline.beatSnaps(offset),
+    ],
     tolerance: msOf(6),
   })
 
@@ -99,6 +103,7 @@
               scene,
             ),
             timeline.playhead - offset,
+            ...timeline.beatSnaps(offset),
           ],
           tolerance: msOf(6),
         })

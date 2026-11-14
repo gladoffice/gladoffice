@@ -2682,6 +2682,7 @@ export default {
   Scenes: 'Scény',
   'Show timeline': 'Zobrazit časovou osu',
   Snapping: 'Přichytávání',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Zvukové efekty',
   'This scene has no elements yet.': 'Tato scéna zatím neobsahuje žádné prvky.',
   Timeline: 'Časová osa',

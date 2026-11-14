@@ -2719,6 +2719,7 @@ export default {
   Scenes: 'Szenen',
   'Show timeline': 'Zeitleiste einblenden',
   Snapping: 'Einrasten',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Soundeffekte',
   'This scene has no elements yet.': 'Diese Szene enthält noch keine Elemente.',
   Timeline: 'Zeitleiste',

@@ -2610,6 +2610,7 @@ export default {
   Scenes: 'סצנות',
   'Show timeline': 'הצגת ציר הזמן',
   Snapping: 'הצמדה',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'אפקטים קוליים',
   'This scene has no elements yet.': 'בסצנה הזו עדיין אין רכיבים.',
   Timeline: 'ציר זמן',

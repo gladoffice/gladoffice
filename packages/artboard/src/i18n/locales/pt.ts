@@ -2710,6 +2710,7 @@ export default {
   Scenes: 'Cenas',
   'Show timeline': 'Mostrar linha do tempo',
   Snapping: 'Ajuste magnético',
+  'Beat grid': 'Beat grid',
   'Sound effects': 'Efeitos sonoros',
   'This scene has no elements yet.': 'Esta cena ainda não tem elementos.',
   Timeline: 'Linha do tempo',
