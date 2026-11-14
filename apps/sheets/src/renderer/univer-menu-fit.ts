@@ -44,7 +44,17 @@ export function installUniverMenuFit(root: HTMLElement = document.body): { dispo
 
   const fit = (menu: HTMLElement): void => {
     const now = shifts.get(menu) ?? { x: 0, y: 0 }
-    const box = menu.getBoundingClientRect()
+    // the popup's own box can be shorter than the panel inside it (overflow: visible)
+    let box = menu.getBoundingClientRect()
+    for (let child = menu.firstElementChild; child; child = child.firstElementChild) {
+      const inner = child.getBoundingClientRect()
+      box = new DOMRect(
+        Math.min(box.left, inner.left),
+        Math.min(box.top, inner.top),
+        Math.max(box.right, inner.right) - Math.min(box.left, inner.left),
+        Math.max(box.bottom, inner.bottom) - Math.min(box.top, inner.top),
+      )
+    }
     // where Univer put it, before our shift
     const base = {
       left: box.left - now.x,
