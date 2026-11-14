@@ -21,6 +21,7 @@
     onHistory,
     openPicture,
     fileItems = [],
+    start,
     editor = $bindable(),
   }: {
     doc: PictureDoc
@@ -37,6 +38,8 @@
     openPicture: () => Promise<Pixels | null>
     /** the File menu's own rows (Open from picture library) */
     fileItems?: FileMenuItem[]
+    /** a new, blank image: the start card (docs/spec/image-editor.md, Start card) */
+    start?: { open(): void }
     editor?: {
       undo(): void
       redo(): void
@@ -64,7 +67,7 @@
 {/snippet}
 
 <div class="pe-tab">
-  <ImageEditor bind:this={editor} {doc} lang={() => lang} {head} {onChange} {onHistory} {openPicture} />
+  <ImageEditor bind:this={editor} {doc} lang={() => lang} {head} {onChange} {onHistory} {openPicture} {start} />
 </div>
 
 <style>

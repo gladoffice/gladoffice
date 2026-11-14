@@ -43,10 +43,12 @@ export function stubBrowser(): void {
 }
 
 /** the editor on a picture (white, 40 × 30 by default), with the packs given (none by default: the frame alone) */
-export function mountEditor(options: { doc?: PictureDoc; packs?: readonly Pack[]; target?: HTMLElement } = {}) {
+export function mountEditor(
+  options: { doc?: PictureDoc; packs?: readonly Pack[]; target?: HTMLElement; start?: { open(): void } } = {},
+) {
   const doc = options.doc ?? new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
   const result = render(ImageEditor, {
-    props: { doc, lang: () => 'en', packs: options.packs ?? [], zoomUpTo: 1 },
+    props: { doc, lang: () => 'en', packs: options.packs ?? [], zoomUpTo: 1, ...(options.start ? { start: options.start } : {}) },
     ...(options.target ? { target: options.target } : {}),
   })
   const root = result.container.querySelector<HTMLElement>('[data-image-editor]')!

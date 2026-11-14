@@ -93,6 +93,21 @@ export class PictureDoc {
     this.changed()
   }
 
+  /**
+   * The start card's Start drawing (docs/spec/image-editor.md, Start card): a picture with no
+   * history yet starts again at another size, as one layer; the creation, not an undo step.
+   */
+  restart(first: Pixels): void {
+    if (this.history.steps.length) throw new Error('only a picture without history starts again')
+    this.width = first.width
+    this.height = first.height
+    this.layers = [makeLayer(first, this.layers[0]?.name ?? 'Background')]
+    this.active = 0
+    this.target = 'pixels'
+    this.selection = null
+    this.changed()
+  }
+
   /** the steps `group` is collecting, while it runs */
   private grouped: Step[] | null = null
 

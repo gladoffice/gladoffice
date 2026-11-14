@@ -184,6 +184,8 @@ export async function mountEditor(
     },
     openPicture: () => pickPicture({ choosePage: pageChooser(props.editor?.openDialog) }),
     fileItems: [] as FileMenuItem[],
+    // a new, blank image shows the start card (docs/spec/image-editor.md, Start card)
+    ...(original ? {} : { start: { open: () => context.request?.('open') } }),
   })
   // Open from picture library (docs/spec/image-editor.md, Picture library): the library
   // browser and its module load on first use; the picture opens in a new tab

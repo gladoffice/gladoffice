@@ -101,6 +101,7 @@
     openPicture,
     packs = PACKS,
     zoomUpTo = FIT_UP_TO,
+    start,
   }: {
     doc: PictureDoc
     lang: () => string
@@ -118,6 +119,8 @@
     packs?: readonly Pack[]
     /** the most the fit zooms a small picture in (800 %; tests that place points at 100 % pass 1) */
     zoomUpTo?: number
+    /** a new, blank image: the start card, whose Open image is the host's File › Open (Start card) */
+    start?: { open(): void }
   } = $props()
   /** the picture fitted in the viewport, a small one zoomed in (Zoom and pan) */
   const fit = (width: number, height: number, vw: number, vh: number) => fitTo(width, height, vw, vh, 24, zoomUpTo)
@@ -214,6 +217,8 @@
 
   doc.onChange = () => {
     version++
+    // the start card goes for good at the first edit
+    if (starting && doc.history.steps.length) starting = false
     // a step that changed the picture's size (Crop, or its undo)
     if (composite.width !== doc.width || composite.height !== doc.height) {
       composite.width = doc.width
@@ -682,6 +687,8 @@
 
   function onPointerDown(e: PointerEvent) {
     if (busy || dialog || !canvas) return
+    // a press on the canvas starts the picture as it is: the start card goes
+    starting = false
     try {
       canvas.setPointerCapture(e.pointerId)
     } catch {
@@ -1728,6 +1735,16 @@
   let menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
   let popup = $state<HTMLDivElement>()
   let shortcutsOpen = $state(false)
+
+  // ---- the start card of a new image (Start card and canvas size) ----
+  let starting = $state(untrack(() => Boolean(start) && !doc.history.steps.length))
+  /** Start drawing: the blank picture at the chosen size and background, not an undo step */
+  function startDrawing(width: number, height: number, transparent: boolean) {
+    starting = false
+    const first = blank(width, height)
+    if (!transparent) first.data.fill(255)
+    if (width !== doc.width || height !== doc.height || transparent) doc.restart(first)
+  }
   let press: { timer: ReturnType<typeof setTimeout>; fired: boolean } | null = null
 
   function closePopups() {
@@ -1863,7 +1880,7 @@
   )
 </script>
 
-<div class="pe-root" bind:this={root} data-image-editor>
+<div class="pe-root" bind:this={root} data-image-editor data-pe-starting={starting && start ? '' : undefined}>
   {#if head}<div class="pe-head">{@render head()}</div>{/if}
   <div class="pe-options" role="toolbar" aria-label={t(activeDef.name)} data-pe-options>
     {#if handler?.options}
@@ -2030,6 +2047,22 @@
         style:height="{vh}px"
         style:cursor={cursor}
       ></canvas>
+      {#if starting && start}
+        {#await import('./StartCard.svelte') then card}
+          <card.default
+            {t}
+            onOpen={() => {
+              starting = false
+              start.open()
+            }}
+            onPaste={() => {
+              starting = false
+              void pasteFromMenu()
+            }}
+            onDraw={startDrawing}
+          />
+        {/await}
+      {/if}
       {#if text}
         <textarea
           bind:this={textArea}

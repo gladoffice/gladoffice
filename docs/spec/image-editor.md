@@ -52,10 +52,51 @@ draws, takes input and calls it.
   (File menu and Quick access) above the editor; Save writes the file's own format (PNG,
   JPEG, WebP, AVIF, TIFF, PSD or GIF; a BMP, ICO, SVG or HEIC saves as PNG beside it and
   counts as unsaved), Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD and GIF. A new picture
-  is white, 1200 × 800 px.
+  is white, 1200 × 800 px, until the start card sets another size (Start card, below).
 - Everything loads on first use: the shell and the hosts import the package dynamically.
   The patch tool's worker loads when the tool is first used; so do the adjustments, the
   magnetic lasso and the shortcuts list (Budgets).
+
+## Start card and canvas size (owner decision, 2026-11-14, #15)
+
+Usability review I-N2a and I-N2b: a new image was a fixed white 1200 × 800 sheet with no
+hint and no way to choose its size.
+
+- **Start card.** A new Image tab (File › New, Home's card, `#/new/image`: a tab without a
+  file) shows a card in the middle of the canvas: **New image**, then **Open image…** (the
+  shared File › Open), **Paste** (Edit › Paste: the clipboard's picture as a new layer) and
+  the new picture's size: **Width** and **Height** (1–4096 px), a **Size** list of presets
+  (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
+  **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
+  blank picture that size and background and hides the card; it is the creation of the
+  picture, not an edit, so it records no undo step and the tab stays clean. The card goes
+  for good at the first edit of any kind (a stroke, a paste, an AI op), at the first press
+  on the canvas, and when Open image or Paste is chosen; a press on the canvas outside the
+  card's controls passes through to the tool (the card's own surface takes no pointer), so
+  a user who simply starts painting paints at once on the white 1200 × 800 sheet. The card
+  loads with the first new image, not with the editor. A tab opened on a file, and
+  the Edit image modal, show no card.
+- **The size dialog is the card** (decided here, 2026-11-14): the size choice the owner
+  asked for when a new image is created sits on the start card every new image shows,
+  instead of a dialog before it. A dialog first would add a step to every new image and
+  hide the canvas behind it; on the card the size is there for whoever wants it and costs
+  nothing to whoever starts drawing.
+- **Canvas size…** (Image menu, after Image size…; Ctrl/⌘+Alt+C, as Photoshop): width and
+  height in pixels (1–4096) and an **Anchor**, a 3 × 3 grid of buttons (the centre by
+  default) that says where the old picture stays. OK changes the canvas without scaling
+  anything: every pixel layer is cut or extended about the anchor, the new area
+  transparent; every layer mask is cut or extended the same way, its new area white (the
+  layer shows there, as a mask from no selection does); the selection moves with the
+  picture and is cut with it (dropped when nothing is left). One undo step named as the
+  row, through the step that changes the picture's size (`doc.resize`); the same size
+  changes nothing. The dialog loads on use (`src/size/`).
+
+Acceptance (`tests/start.test.ts`): `a new image shows the start card and a file does
+not`, `Start drawing makes the picture the chosen size and background without an undo
+step`, `the start card goes at the first edit`, `the start card's Open image and Paste run
+File › Open and Edit › Paste`; (`tests/image-size.test.ts`): `canvas size extends and cuts
+every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-editor-start.spec.ts`):
+`a new image starts at a chosen size from the start card and Canvas size extends it`.
 
 ## Document
 
