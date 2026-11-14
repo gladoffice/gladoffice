@@ -30,6 +30,9 @@ vi.mock('@gladoffice/templates', () => ({
   },
 }))
 
+// with 3D on: the 3D card is tested here, its absence in home-3d-off.test.ts
+vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+
 // the 3D card's count: the sample scenes (none unless a test says so)
 const sampleScenes = vi.hoisted(() => ({ scenes: [] as { id: string }[] }))
 vi.mock('@gladoffice/model-library/scenes', () => ({
@@ -854,6 +857,9 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   expect(video.getAttribute('href')).toBe('#/new/video')
   expect(video.getAttribute('aria-label')).toBe('New Video')
   expect(video.querySelector('.card-title')?.textContent).toBe('Video')
+  // a preview with Video on (architecture.md, Feature switches); no other card has the label
+  expect(video.querySelector('.preview-label')?.textContent).toBe('Preview')
+  expect(target.querySelectorAll('.preview-label')).toHaveLength(1)
   expect(video.textContent).toContain('Animated videos with a timeline and sound')
   // its own tile, never the Video viewer's
   expect(video.querySelector('.file-icon svg.movie')).not.toBeNull()

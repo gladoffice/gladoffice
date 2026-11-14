@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorKind } from '@gladoffice/platform'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 import type { EditorModule } from './lib/workspace.svelte'
 
 /**
@@ -10,9 +11,12 @@ export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>
   code: () => import('../../code/src/index.ts'),
   music: () => import('../../music/src/index.ts'),
   picture: () => import('@gladoffice/picture-editor/shell'),
-  svg: () => import('@gladoffice/svg'),
+  // the SVG editor only when SVG is on (docs/spec/svg-editor.md, Feature switch)
+  ...(FEATURE_SVG ? { svg: () => import('@gladoffice/svg') } : {}),
   audio: () => import('@gladoffice/audio'),
-  scene3d: () => import('@gladoffice/scene3d'),
+  // the 3D editor only when 3D is on, so an off build never references its chunk
+  // (docs/spec/scene3d.md, Feature switch)
+  ...(FEATURE_3D ? { scene3d: () => import('@gladoffice/scene3d') } : {}),
   // the viewers (docs/spec/viewers.md, Kinds)
   ebook: () => import('@gladoffice/ebook'),
   archive: () => import('@gladoffice/viewer-archive'),

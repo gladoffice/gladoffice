@@ -31,7 +31,7 @@ const registry = defaultRegistry()
 
 describe('mcp tool table', () => {
   it('names every command option it exposes and builds a schema for each tool', () => {
-    const tools = resolveTools(registry)
+    const tools = resolveTools(defaultRegistry(true), true)
     expect(tools.length).toBe(TOOLS.length)
     const names = [...tools.map((t) => t.name), ...DECK_TOOLS.map((t) => t.name)]
     expect(new Set(names).size).toBe(names.length)
@@ -41,6 +41,56 @@ describe('mcp tool table', () => {
       for (const p of tool.params) expect(shape[p.key]).toBeDefined()
       for (const p of tool.positionals ?? []) expect(shape[p.key]).toBeDefined()
     }
+  })
+
+  it('tool list excludes model3d_* and the 3D guide domain when off', () => {
+    const tools = resolveTools(defaultRegistry(false), false)
+    expect(tools.filter((t) => t.name.startsWith('model3d_'))).toEqual([])
+    expect(tools.length).toBe(TOOLS.filter((t) => t.command !== 'model3d').length)
+    expect(JSON.stringify(tools)).not.toMatch(/model3d|\b3d\b|\.glb/)
+    // the build's switch, off under Vitest
+    expect(resolveTools(registry).map((t) => t.name)).toEqual(tools.map((t) => t.name))
+    expect(registry.get('model3d')).toBeUndefined()
+  })
+
+  it('tool list includes model3d_* and the 3D guide domain when on', () => {
+    const tools = resolveTools(defaultRegistry(true), true)
+    expect(tools.map((t) => t.name)).toEqual(
+      expect.arrayContaining([
+        'model3d_read',
+        'model3d_apply',
+        'model3d_check',
+        'model3d_library_search',
+        'model3d_create',
+      ]),
+    )
+    const guide = tools.find((t) => t.name === 'guide')!
+    expect(guide.positionals!.map((p) => p.description).join('\n')).toContain('for 3d: ops')
+    expect(defaultRegistry(true).get('model3d')).toBeDefined()
+  })
+
+  it('tool list excludes svg_* and the SVG guide domain when SVG is off (svg-editor.md, Feature switch)', () => {
+    const off = resolveTools(defaultRegistry(false, false), false, false)
+    expect(off.filter((t) => t.name.startsWith('svg_'))).toEqual([])
+    const guide = off.find((t) => t.name === 'guide')!
+    expect(guide.positionals![0]!.description).not.toMatch(/\bsvg\b/)
+    expect(defaultRegistry(false, false).get('svg')).toBeUndefined()
+    // on by default
+    const on = resolveTools(registry)
+    expect(on.map((t) => t.name)).toEqual(
+      expect.arrayContaining(['svg_read', 'svg_apply', 'svg_create']),
+    )
+    expect(on.find((t) => t.name === 'guide')!.positionals![0]!.description).toContain('| svg |')
+    expect(registry.get('svg')).toBeDefined()
+  })
+
+  it('design_create makes a video only with Video on (video.md, Feature switch)', async () => {
+    const { designKinds, KINDS } = await import('../src/commands/design')
+    expect(designKinds(false)).not.toContain('video')
+    expect(designKinds(true)).toContain('video')
+    expect(KINDS).toContain('video')
+    const create = resolveTools(registry).find((t) => t.name === 'design_create')!
+    expect(JSON.stringify(create)).toContain('video')
   })
 
   it('rejects a tool that names an option the command does not have', () => {
@@ -127,6 +177,33 @@ describe('mcp tool table', () => {
     const names = TOOLS.map((t) => t.name)
     for (const gone of ['open', 'selection', 'create_pdf', 'slides_render']) {
       expect(names).not.toContain(gone)
+    }
+  })
+})
+
+describe('mcp server with SVG off (svg-editor.md, Feature switch)', () => {
+  it('has no SVG instructions, tools or guide resource', async () => {
+    const ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { withSvg: false })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'svg-off', version: '0' })
+    await client.connect(b)
+    try {
+      const instructions = client.getInstructions() ?? ''
+      expect(instructions).not.toMatch(/svg_|\.svg\b/)
+      const tools = (await client.listTools()).tools.map((t) => t.name)
+      expect(tools.filter((n) => n.startsWith('svg_'))).toEqual([])
+      const resources = (await client.listResources()).resources.map((r) => r.uri)
+      expect(resources).not.toContain('gladoffice://guide/svg')
+      expect(resources).toContain('gladoffice://guide/audio')
+    } finally {
+      await client.close()
+      disposeContext(ctx)
     }
   })
 })
@@ -339,7 +416,6 @@ describe('mcp server', () => {
     slides_apply: 'slides',
     design_apply: 'design',
     music_apply: 'music',
-    model3d_apply: '3d',
     svg_apply: 'svg',
     audio_apply: 'audio',
     image_apply: 'image',
@@ -387,24 +463,30 @@ describe('mcp server', () => {
 
   it('emits no schema construct that Gemini or strict clients reject, within the size budget', async () => {
     // measured with every library present, as in a full checkout, so a sparse tree or the
-    // npm package (which list fewer tools) cannot hide an overrun
-    const full = await createMcpServer(ctx, {
-      registry,
-      libraries: { templates: true, music: true, pictures: true },
-    })
-    const [a, b] = InMemoryTransport.createLinkedPair()
-    await full.connect(a)
-    const fullClient = new Client({ name: 'test', version: '0' })
-    await fullClient.connect(b)
-    const list = await fullClient.listTools().finally(() => fullClient.close())
-    expect(list.tools.map((t) => t.name)).toEqual(
-      expect.arrayContaining(['template_search', 'picture_search', 'music_library_search']),
-    )
-    for (const tool of list.tools) {
-      const { $schema: _draft, ...schema } = tool.inputSchema as Record<string, unknown>
-      expect(forbiddenConstructs(schema), tool.name).toEqual([])
+    // npm package (which list fewer tools) cannot hide an overrun; with the 3D switch off
+    // (Alpha) and on (Beta)
+    const listFull = async (with3d: boolean) => {
+      const full = await createMcpServer(ctx, {
+        registry: defaultRegistry(with3d),
+        with3d,
+        libraries: { templates: true, music: true, pictures: true },
+      })
+      const [a, b] = InMemoryTransport.createLinkedPair()
+      await full.connect(a)
+      const fullClient = new Client({ name: 'test', version: '0' })
+      await fullClient.connect(b)
+      const list = await fullClient.listTools().finally(() => fullClient.close())
+      expect(list.tools.map((t) => t.name)).toEqual(
+        expect.arrayContaining(['template_search', 'picture_search', 'music_library_search']),
+      )
+      for (const tool of list.tools) {
+        const { $schema: _draft, ...schema } = tool.inputSchema as Record<string, unknown>
+        expect(forbiddenConstructs(schema), tool.name).toEqual([])
+      }
+      return JSON.stringify(list).length
     }
-    const bytes = JSON.stringify(list).length
+    const bytes = await listFull(false)
+    const with3d = await listFull(true)
     // The apply tools list their ops by name and the guide tool gives the fields
     // (docs/spec/agent-editors.md, Guides and the token budget): 45 KB, about 11k tokens,
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
@@ -420,8 +502,12 @@ describe('mcp server', () => {
     // picture tools (2026-11-12: 78.0 KB without picture_search; measured 80,208 bytes with
     // the template, picture and music libraries). Measured here with every library present
     // (2026-11-13): 82,544 bytes over the cap, 80,655 after the beta tool texts were trimmed
-    // and the apply tools share one shorter wording (an atomic batch writes nothing).
+    // and the apply tools share one shorter wording (an atomic batch writes nothing). With
+    // the 3D switch off (docs/spec/scene3d.md, Feature switch) the five model3d_* tools and
+    // the guide's 3D domain drop out: 76,284 bytes off, 80,765 on (2026-11-13).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
+    expect(with3d).toBeLessThanOrEqual(79 * 1024)
+    expect(bytes).toBeLessThan(with3d)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 

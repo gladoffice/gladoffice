@@ -5,7 +5,9 @@
 // AudioLanes.svelte): each lane `[data-audio-lane="music|sfx|voice"]` holds its `+`
 // `[data-add-clip]` and its clips `[data-clip]` with `data-clip-start` (ms).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 // a fake microphone for Record: Chromium flags, a launch option, so for the whole file and
 // for Chromium only (WebKit will not launch with them)

@@ -297,6 +297,8 @@ export const en = {
   label_movie: 'Video',
   action_movie: 'New Video',
   description_movie: 'Animated videos with a timeline and sound',
+  /** a part that is in the app but not finished yet: a small label beside its name (Home's Video card) */
+  featurePreview: 'Preview',
   untitled_movie: 'Untitled video',
   templates: 'Templates',
   templateCount: '{n} templates',

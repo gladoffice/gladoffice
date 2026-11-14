@@ -10,7 +10,16 @@ import { expect, test, type Page } from '@playwright/test'
 import { unzipSync } from 'fflate'
 import { createModel3d } from '../../packages/artboard/src/model3d/camera'
 import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureVideo,
+  featureVideoOff,
+  repoRoot,
+} from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 test.setTimeout(180_000)
 

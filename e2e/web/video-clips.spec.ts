@@ -11,7 +11,16 @@ import { createDocument, createPage, createShape } from '../../packages/artboard
 import { createMedia } from '../../packages/artboard/src/media/media'
 import { planVideo } from '../../packages/artboard/src/export/video/plan'
 import type { ArtboardDocument, MediaElement } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureVideo,
+  featureVideoOff,
+  repoRoot,
+} from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 const clipFile = resolve(repoRoot, 'fixtures/generated/clip.webm')
 const dataUrl = (file: string, mime: string) =>

@@ -38,6 +38,9 @@ export const MODEL3D_OP_INFO = {
   },
 } satisfies Record<string, Model3dOpInfo>
 
+/** the op that makes 3D content: not offered while the 3D switch is off (docs/spec/scene3d.md, Feature switch) */
+export const MAKES_3D: readonly string[] = ['insertModel3d']
+
 type Run = Pick<OpDef, 'validate' | 'apply'>
 let helpers: Model3dOpHelpers | null = null
 let runs: Record<string, Run> | null = null

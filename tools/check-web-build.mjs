@@ -1281,6 +1281,39 @@ export function preloadErrors(preload, sizeOf) {
   return errors
 }
 
+/** the 3D editor's own code: in no chunk of a build with 3D off (architecture.md, Feature switches) */
+const feature3dOnly = /apps\/scene3d\/src\/|packages\/model-library\//
+
+/** A build with 3D off (`feature3d: false`) emits no chunk holding the 3D editor or its library. */
+export function feature3dOffErrors(report) {
+  if (report.feature3d !== false) return []
+  const errors = []
+  for (const [file, ids] of Object.entries(report.modules ?? {}))
+    for (const id of ids)
+      if (feature3dOnly.test(id.replaceAll('\\', '/')))
+        errors.push(`3D is off but ${file} holds ${id}.`)
+  return errors
+}
+
+/**
+ * the SVG editor's own code (its entry, mount, components and samples manifest): in no chunk
+ * of a build with SVG off; the artwork reader Design and Video share stays (architecture.md,
+ * Feature switches)
+ */
+const featureSvgOnly =
+  /apps\/svg\/src\/(?:index\.ts|mount\.ts|App\.svelte|samples\.ts|components\/)|apps\/web\/src\/svg-samples\.ts/
+
+/** A build with SVG off (`featureSvg: false`) emits no chunk holding the SVG editor. */
+export function featureSvgOffErrors(report) {
+  if (report.featureSvg !== false) return []
+  const errors = []
+  for (const [file, ids] of Object.entries(report.modules ?? {}))
+    for (const id of ids)
+      if (featureSvgOnly.test(id.replaceAll('\\', '/')))
+        errors.push(`SVG is off but ${file} holds ${id}.`)
+  return errors
+}
+
 /**
  * Each editor's first open within its request budget (quality.md, Budgets): the distinct
  * files of its opening list.
@@ -1302,6 +1335,8 @@ async function main() {
   const dist = resolve(root, process.argv[2] ?? 'dist')
   const report = JSON.parse(readFileSync(resolve(dist, 'gladoffice-build.json'), 'utf8'))
   const errors = checkModuleGraph(report)
+  errors.push(...feature3dOffErrors(report))
+  errors.push(...featureSvgOffErrors(report))
   errors.push(...pickerErrors(report))
   errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)
@@ -1356,8 +1391,11 @@ async function main() {
       .join(', ')} Brotli.`,
   )
   for (const kind of [
-    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg'],
-    ...['audio', 'scene3d'],
+    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture'],
+    // the SVG editor only in a build with SVG on (architecture.md, Feature switches)
+    ...(report.featureSvg === false ? [] : ['svg']),
+    // the 3D editor only in a build with 3D on (architecture.md, Feature switches)
+    ...['audio', ...(report.feature3d === false ? [] : ['scene3d'])],
     ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],
     ...['paged', 'cad'],
   ]) {

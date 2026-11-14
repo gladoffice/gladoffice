@@ -2,9 +2,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
-  homeCategories,
+  listHomeCategories,
   editorChoiceFor,
-  editorKinds,
+  listEditorKinds,
+  linkedKindFor,
   editors,
   fileKind,
   gladKind,
@@ -16,6 +17,10 @@ import {
   readHashRoute,
   viewerKinds,
 } from '../src/file-kind'
+
+// the cards and editors with 3D on: the tests below check every kind (scene3d.md, Feature switch)
+const homeCategories = listHomeCategories(true)
+const editorKinds = listEditorKinds(true)
 
 describe('file routing', () => {
   it.each([
@@ -159,6 +164,121 @@ describe('file routing', () => {
   })
 })
 
+describe('the 3D switch (scene3d.md, Feature switch)', () => {
+  const model = { name: 'car.glb', mimeType: '', bytes: new Uint8Array([0x67, 0x6c, 0x54, 0x46]) }
+
+  it('excludes the 3D editor when off', () => {
+    expect(listEditorKinds(false)).not.toContain('scene3d')
+    expect(listEditorKinds(false)).toContain('model')
+    expect(listHomeCategories(false).map((c) => c.id)).not.toContain('scene3d')
+    for (const name of ['car.glb', 'car.gltf', 'car.obj', 'car.stl']) {
+      expect(editorChoiceFor(name, false), name).toBeUndefined()
+      expect(fileKind(name), name).toBe('model')
+    }
+    expect(kindForFile(model, false)).toBe('model')
+    // no Edit in 3D editor: a model has no linked editor
+    expect(linkedKindFor(model, false)).toBeUndefined()
+  })
+
+  it('includes the 3D editor when on', () => {
+    expect(listEditorKinds(true)).toContain('scene3d')
+    expect(listHomeCategories(true).map((c) => c.id)).toContain('scene3d')
+    expect(editorChoiceFor('car.glb', true)?.editors).toEqual(['model', 'scene3d'])
+    expect(linkedKindFor(model, true)).toBe('scene3d')
+  })
+
+  it('Home has no 3D card when off, and a layout saved with one loses it', async () => {
+    const { listHomeCards, readHomeLayout } = await import('../src/home-layout')
+    expect(listHomeCards(false)).not.toContain('scene3d')
+    expect(listHomeCards(true)).toContain('scene3d')
+    const cards = listHomeCards(true)
+    vi.stubGlobal('localStorage', {
+      getItem: () =>
+        JSON.stringify({
+          version: 1,
+          hidden: ['scene3d'],
+          sections: ['templates', 'music', 'recent'],
+          cards,
+        }),
+      setItem: () => undefined,
+    })
+    try {
+      expect(readHomeLayout()).toMatchObject({ hidden: [], cards: listHomeCards(false) })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('is off by default (Vitest sets no GLADOFFICE_FEATURE_3D)', async () => {
+    const kinds = await import('../src/file-kind')
+    expect(kinds.editorKinds).toEqual(listEditorKinds(false))
+    expect(kinds.homeCategories).toEqual(listHomeCategories(false))
+  })
+})
+
+describe('the SVG and Video switches (architecture.md, Feature switches)', () => {
+  const drawing = { name: 'logo.svg', mimeType: 'image/svg+xml', bytes: new Uint8Array([0x3c]) }
+  const unnamed = { name: 'logo', mimeType: 'image/svg+xml', bytes: new Uint8Array([0x3c]) }
+
+  it('SVG off: no SVG editor, card or linked tab; an .svg opens in Code & Text or Image', () => {
+    expect(listEditorKinds(true, false)).not.toContain('svg')
+    expect(listHomeCategories(true, false).map((c) => c.id)).not.toContain('svg')
+    expect(editorChoiceFor('logo.svg', true, false)?.editors).toEqual(['code', 'picture'])
+    expect(kindForFile(drawing, true, false)).toBe('code')
+    expect(kindForFile(unnamed, true, false)).toBe('code')
+    expect(linkedKindFor(drawing, true, false)).toBeUndefined()
+  })
+
+  it('SVG on: the SVG editor first', () => {
+    expect(listEditorKinds(true, true)).toContain('svg')
+    expect(listHomeCategories(true, true).map((c) => c.id)).toContain('svg')
+    expect(editorChoiceFor('logo.svg', true, true)?.editors).toEqual(['svg', 'code', 'picture'])
+    expect(linkedKindFor(drawing, true, true)).toBe('svg')
+  })
+
+  it('Video off: no Video card; Video on: its card with the Preview label', () => {
+    expect(listHomeCategories(true, true, false).map((c) => c.id)).not.toContain('movie')
+    const on = listHomeCategories(true, true, true)
+    expect(on.find((c) => c.id === 'movie')?.preview).toBe(true)
+    // the only part shown as a preview
+    expect(on.filter((c) => c.preview).map((c) => c.id)).toEqual(['movie'])
+    // Video is the design editor: Design stays
+    expect(listEditorKinds(true, true)).toContain('design')
+  })
+
+  it('Home loses the SVG and Video cards when off, and a layout saved with them drops them', async () => {
+    const { listHomeCards, readHomeLayout } = await import('../src/home-layout')
+    expect(listHomeCards(true, false, false)).not.toContain('svg')
+    expect(listHomeCards(true, false, false)).not.toContain('movie')
+    expect(listHomeCards(true, true, true)).toEqual(expect.arrayContaining(['svg', 'movie']))
+    const cards = listHomeCards(true, true, true)
+    vi.stubGlobal('localStorage', {
+      getItem: () =>
+        JSON.stringify({
+          version: 1,
+          hidden: ['svg', 'movie'],
+          sections: ['templates', 'music', 'recent'],
+          cards,
+        }),
+      setItem: () => undefined,
+    })
+    try {
+      // Vitest's build: 3D off, SVG and Video on, so only the 3D card goes
+      expect(readHomeLayout()).toMatchObject({ hidden: ['svg', 'movie'], cards: listHomeCards() })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('are on by default (Vitest sets no GLADOFFICE_FEATURE_SVG or _VIDEO)', async () => {
+    const kinds = await import('../src/file-kind')
+    expect(kinds.editorKinds).toContain('svg')
+    expect(kinds.homeCategories.map((c) => c.id)).toEqual(
+      expect.arrayContaining(['svg', 'movie']),
+    )
+  })
+})
+
 describe('Home categories', () => {
   it('lists the twelve categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([
@@ -212,7 +332,7 @@ describe('Home categories', () => {
     // through File › Open with), or a design
     for (const { kind, opensAndSaves } of homeCategories)
       for (const format of opensAndSaves) {
-        const opens = editorChoiceFor(`file${format}`)?.editors ?? [fileKind(`file${format}`)]
+        const opens = editorChoiceFor(`file${format}`, true)?.editors ?? [fileKind(`file${format}`)]
         expect(opens.includes(kind) || opens.includes('design'), format).toBe(true)
       }
     // what an editor only opens stays off the card
@@ -329,7 +449,7 @@ describe('Open with', () => {
 
   it('formats more than one editor opens list their editors, the default first', async () => {
     const { rememberEditor, categoryGalleryRoute } = await import('../src/file-kind')
-    const editorsOf = (name: string) => editorChoiceFor(name)?.editors ?? []
+    const editorsOf = (name: string) => editorChoiceFor(name, true)?.editors ?? []
     expect(editorsOf('data.csv')).toEqual(['sheets', 'code'])
     expect(editorsOf('DATA.TSV')).toEqual(['sheets', 'code'])
     expect(editorsOf('notes.md')).toEqual(['code', 'docs'])

@@ -60,6 +60,7 @@ import {
 import { SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
+import { FEATURE_3D } from '@gladoffice/platform/features'
 import {
   createEmbed,
   embedSize,
@@ -937,8 +938,8 @@ const loaded: DesignOpGroup[] = []
 export function registerDesignOpGroup(group: DesignOpGroup): void {
   if (loaded.some((g) => g.name === group.name)) return
   loaded.push(group)
-  catalogCache = undefined
-  topicsCache = undefined
+  catalogCache = []
+  topicsCache = []
 }
 
 /** Removes a registered op group from the catalog (nothing when it is not there). */
@@ -946,8 +947,8 @@ export function dropDesignOpGroup(name: string): void {
   const at = loaded.findIndex((g) => g.name === name)
   if (at < 0) return
   loaded.splice(at, 1)
-  catalogCache = undefined
-  topicsCache = undefined
+  catalogCache = []
+  topicsCache = []
 }
 
 /** the registered op groups `doc` takes */
@@ -955,30 +956,47 @@ export function loadedGroups(doc: Pick<ArtboardDocument, 'kind'>): DesignOpGroup
   return loaded.filter((g) => g.accepts(doc))
 }
 
+/**
+ * The ops that make 3D content: absent from the catalog and refused while the 3D switch is
+ * off (docs/spec/scene3d.md, Feature switch). The ops on an existing 3D model stay.
+ */
+const MAKES_3D: readonly string[] = ['addModel3d']
+
+const offered = (op: string, with3d: boolean) => with3d || !MAKES_3D.includes(op)
+
 /** every op's schema: the built-in ops and the registered groups' */
-function schemaOf(name: string): z.ZodType | undefined {
+function schemaOf(name: string, with3d = FEATURE_3D): z.ZodType | undefined {
+  if (!offered(name, with3d)) return undefined
   if (name in OP_SCHEMAS) return OP_SCHEMAS[name as DesignOpName]
   return loaded.find((g) => name in g.schemas)?.schemas[name]
 }
 
-const opNames = (): string[] => [...OP_NAMES, ...loaded.flatMap((g) => Object.keys(g.schemas))]
+const opNames = (with3d = FEATURE_3D): string[] =>
+  [...OP_NAMES, ...loaded.flatMap((g) => Object.keys(g.schemas))].filter((op) =>
+    offered(op, with3d),
+  )
 
-const allGroups = () => [
-  ...GROUPS,
+const allGroups = (with3d = FEATURE_3D) => [
+  ...GROUPS.map((g) => ({ ...g, ops: g.ops.filter((op) => offered(op, with3d)) })),
   ...loaded.map((g) => ({ name: g.name, summary: g.summary, ops: Object.keys(g.schemas) })),
 ]
 
-let catalogCache: OpCatalogBody | undefined
+/** the catalog by the 3D switch: [off, on] */
+let catalogCache: [OpCatalogBody?, OpCatalogBody?] = []
 
-/** The design catalog without the CLI's fingerprint: one entry per op with its JSON schema. */
-export function designOpCatalogBody(): OpCatalogBody {
-  if (catalogCache) return catalogCache
-  const groups = allGroups()
-  catalogCache = {
+/**
+ * The design catalog without the CLI's fingerprint: one entry per op with its JSON schema;
+ * the ops that make 3D content only with `with3d`.
+ */
+export function designOpCatalogBody(with3d = FEATURE_3D): OpCatalogBody {
+  const cached = catalogCache[+with3d]
+  if (cached) return cached
+  const groups = allGroups(with3d)
+  return (catalogCache[+with3d] = {
     domain: 'design',
     groups: groups.map((g) => ({ name: g.name, summary: g.summary, ops: [...g.ops] })),
-    ops: opNames().map((op) => {
-      const zod = schemaOf(op)!
+    ops: opNames(with3d).map((op) => {
+      const zod = schemaOf(op, with3d)!
       const schema = z.toJSONSchema(zod, { io: 'input' }) as JsonSchema
       return {
         op,
@@ -988,19 +1006,18 @@ export function designOpCatalogBody(): OpCatalogBody {
         schema,
       }
     }),
-  }
-  return catalogCache
+  })
 }
 
-let topicsCache: GuideTopic[] | undefined
+/** the topics by the 3D switch: [off, on] */
+let topicsCache: [GuideTopic[]?, GuideTopic[]?] = []
 
 /** The `guide` topics of the ops: one per op group, the element fields with the elements. */
-export function designGuideTopics(): GuideTopic[] {
-  topicsCache ??= opGroupTopics(designOpCatalogBody(), {
-    elements: DESIGN_ELEMENT_FIELDS,
+export function designGuideTopics(with3d = FEATURE_3D): GuideTopic[] {
+  return (topicsCache[+with3d] ??= opGroupTopics(designOpCatalogBody(with3d), {
+    elements: designElementFields(with3d),
     ...Object.fromEntries(loaded.map((g) => [g.name, g.notes ?? []])),
-  })
-  return topicsCache
+  }))
 }
 
 /** The introduction of `guide design`, before the op list. */
@@ -1013,8 +1030,8 @@ export const DESIGN_GUIDE_INTRO = [
   "A project's DESIGN.md becomes the design with importDesignMd { markdown } (colours, fonts, corners; one op per batch in the app), or `design create --design-md <file>`.",
 ]
 
-/** The element field reference of `guide design`, after the op list. */
-export const DESIGN_ELEMENT_FIELDS = [
+/** The element field reference of `guide design`, after the op list (addModel3d only with `with3d`). */
+export const designElementFields = (with3d = FEATURE_3D): string[] => [
   'Element fields by type (updateElement.set / addElement.element):',
   `  any: ${COMMON_KEYS.map(fieldLabel).join(', ')}`,
   ...(['text', 'shape', 'line', 'image', 'table', 'media'] as const).map(
@@ -1023,8 +1040,11 @@ export const DESIGN_ELEMENT_FIELDS = [
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
-  '  model3d: the fields of any element; its model comes with addModel3d, its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).',
+  `  model3d: the fields of any element; ${with3d ? 'its model comes with addModel3d, ' : ''}its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).`,
 ]
+
+/** The element field reference of `guide design` by the build's 3D switch. */
+export const DESIGN_ELEMENT_FIELDS = designElementFields()
 
 const FACTORY = { text: createText, shape: createShape, image: createImage, line: createLine }
 

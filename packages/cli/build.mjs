@@ -192,6 +192,17 @@ export function esbuildOptions() {
       __dirname: '__cliDirname',
       // Vite-only: the music library's strings fall back to English, its files to the CLI's reader
       'import.meta.glob': '__cliImportMetaGlob',
+      // the 3D switch (docs/spec/architecture.md, Feature switches): off unless set to on
+      __GLADOFFICE_FEATURE_3D__: JSON.stringify(
+        process.env.GLADOFFICE_FEATURE_3D === 'on' ? 'on' : 'off',
+      ),
+      // the SVG and Video switches: on unless set to off
+      __GLADOFFICE_FEATURE_SVG__: JSON.stringify(
+        process.env.GLADOFFICE_FEATURE_SVG === 'off' ? 'off' : 'on',
+      ),
+      __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(
+        process.env.GLADOFFICE_FEATURE_VIDEO === 'off' ? 'off' : 'on',
+      ),
       'import.meta.env': '__cliImportMetaEnv',
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },

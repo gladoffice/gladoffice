@@ -9,7 +9,16 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { createModel3d } from '../../packages/artboard/src/model3d/camera'
 import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureVideo,
+  featureVideoOff,
+  repoRoot,
+} from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 /** Mediabunny's browser bundle, put into the test page to read the export back */
 const MEDIABUNNY = readFileSync(

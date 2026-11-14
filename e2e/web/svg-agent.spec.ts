@@ -3,7 +3,9 @@
 // endpoint: no request leaves the machine.
 import { expect, test, type Page } from '@playwright/test'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, featureSvg, featureSvgOff } from './helpers'
+
+test.skip(!featureSvg, featureSvgOff)
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })

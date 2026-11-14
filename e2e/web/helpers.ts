@@ -39,6 +39,26 @@ const pageKinds: Kind[] = [
 ] as PageKind[]
 export const repoRoot = resolve(__dirname, '../..')
 
+/**
+ * Whether the build under test has the 3D editor (docs/spec/architecture.md, Feature
+ * switches): set GLADOFFICE_FEATURE_3D=on for the test run as for the build. Specs that make
+ * or edit 3D content start with `test.skip(!feature3d, feature3dOff)`.
+ */
+export const feature3d = process.env.GLADOFFICE_FEATURE_3D === 'on'
+export const feature3dOff = '3D is off (FEATURE_3D)'
+/**
+ * Whether the build under test has the SVG editor and new videos (architecture.md, Feature
+ * switches): on unless GLADOFFICE_FEATURE_SVG / GLADOFFICE_FEATURE_VIDEO=off is set for the
+ * test run as for the build. Their specs start with `test.skip(!featureSvg, featureSvgOff)`
+ * and `test.skip(!featureVideo, featureVideoOff)`.
+ */
+export const featureSvg = process.env.GLADOFFICE_FEATURE_SVG !== 'off'
+export const featureSvgOff = 'SVG is off (FEATURE_SVG)'
+export const featureVideo = process.env.GLADOFFICE_FEATURE_VIDEO !== 'off'
+export const featureVideoOff = 'Video is off (FEATURE_VIDEO)'
+/** for specs that count Home's cards with SVG and Video in them */
+export const featureSvgAndVideo = featureSvg && featureVideo
+
 /** Firefox exposes native clipboard reads through its testing preference. */
 export const clipboardTestOptions = {
   launchOptions: { firefoxUserPrefs: { 'dom.events.testing.asyncClipboard': true } },

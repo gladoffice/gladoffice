@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import {
   isTextFile,
   type DesignBlank,
@@ -6,7 +7,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 
-export const editorKinds = [
+const allEditorKinds = [
   'docs',
   'sheets',
   'slides',
@@ -30,7 +31,21 @@ export const editorKinds = [
   // after the viewer, which stays the first to open a model (docs/spec/scene3d.md)
   'scene3d',
   'hex',
-] as const
+] as const satisfies readonly EditorKind[]
+
+/** the hidden parts' kinds (docs/spec/architecture.md, Feature switches) */
+const kinds3d: readonly EditorKind[] = ['scene3d']
+
+/**
+ * The editors this build offers: every kind, without the 3D editor when 3D is off
+ * (docs/spec/scene3d.md, Feature switch) and without the SVG editor when SVG is off
+ * (docs/spec/svg-editor.md, Feature switch).
+ */
+export const listEditorKinds = (with3d = FEATURE_3D, withSvg = FEATURE_SVG): EditorKind[] =>
+  allEditorKinds.filter(
+    (kind) => (with3d || !kinds3d.includes(kind)) && (withSvg || kind !== 'svg'),
+  )
+export const editorKinds: readonly EditorKind[] = listEditorKinds()
 
 /**
  * The viewers, in the Other viewers page's order (docs/spec/viewers.md, Kinds): kinds that
@@ -247,7 +262,7 @@ export const editors: Record<
  * The two bubbles on each card's bottom edge list `opensAndSaves` and `exports`
  * (docs/spec/shell.md, Format bubbles).
  */
-export const homeCategories: {
+export interface HomeCategory {
   /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
   id: DocumentKind | 'web' | 'movie'
   kind: DocumentKind
@@ -256,7 +271,10 @@ export const homeCategories: {
   opensAndSaves: string[]
   /** formats its editor writes but does not open (export menus, Save As), on the end bubble */
   exports: string[]
-}[] = [
+  /** shown with a Preview label wherever editors are listed (architecture.md, Feature switches) */
+  preview?: true
+}
+const allHomeCategories: HomeCategory[] = [
   {
     id: 'docs',
     kind: 'docs',
@@ -290,6 +308,7 @@ export const homeCategories: {
     blank: { kind: 'video', width: 1920, height: 1080 },
     opensAndSaves: opensAndSaves('design'),
     exports: ['.mp4', '.webm', '.gif', '.html'],
+    preview: true,
   },
   {
     id: 'pdf',
@@ -324,6 +343,22 @@ export const homeCategories: {
     exports: ['.obj', '.stl', '.png'],
   },
 ]
+/**
+ * Home's create cards in this build: without 3D, SVG or Video when its switch is off
+ * (architecture.md, Feature switches).
+ */
+export const listHomeCategories = (
+  with3d = FEATURE_3D,
+  withSvg = FEATURE_SVG,
+  withVideo = FEATURE_VIDEO,
+): HomeCategory[] =>
+  allHomeCategories.filter(
+    ({ id, kind }) =>
+      (with3d || !kinds3d.includes(kind)) &&
+      (withSvg || kind !== 'svg') &&
+      (withVideo || id !== 'movie'),
+  )
+export const homeCategories: readonly HomeCategory[] = listHomeCategories()
 
 /**
  * The formats an editor opens and writes back: its typical ones, then the format its new
@@ -411,7 +446,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'image/heic': 'picture',
     'image/heif': 'picture',
     // the default of the .svg choice; kindForFile applies the remembered one
-    'image/svg+xml': 'svg',
+    'image/svg+xml': FEATURE_SVG ? 'svg' : 'code',
     'image/x-tga': 'picture',
     'image/x-targa': 'picture',
     'image/jxl': 'picture',
@@ -518,12 +553,39 @@ const editorChoices: EditorChoice[] = [
     editors: ['model', 'scene3d'],
   },
 ]
-export const editorChoiceFor = (name: string) => editorChoices.find((c) => c.test(name))
+/**
+ * `.svg` with SVG off: Code & Text, then Image, as before the SVG editor came
+ * (svg-editor.md, Feature switch)
+ */
+const svgChoiceOff: EditorChoice = {
+  ...editorChoices.find((c) => c.id === 'svg')!,
+  editors: ['code', 'picture'],
+}
+/** a choice as this build offers it: `.svg` without the SVG editor when SVG is off */
+const offered = (choice: EditorChoice | undefined, withSvg: boolean) =>
+  choice?.id === 'svg' && !withSvg ? svgChoiceOff : choice
+/**
+ * The choice for a file name. With 3D off a model has none, so it opens in the viewer and
+ * nothing offers the 3D editor (scene3d.md, Feature switch); with SVG off an `.svg` opens
+ * in Code & Text or Image (svg-editor.md, Feature switch).
+ */
+export const editorChoiceFor = (name: string, with3d = FEATURE_3D, withSvg = FEATURE_SVG) =>
+  offered(
+    editorChoices.find((c) => c.test(name) && (with3d || c.id !== 'model')),
+    withSvg,
+  )
 /** the choice for a file: by its name, or an SVG by its type when its name does not say */
-const choiceForFile = (file: Pick<OfficeFile, 'name' | 'mimeType'>) =>
-  editorChoiceFor(file.name) ??
+const choiceForFile = (
+  file: Pick<OfficeFile, 'name' | 'mimeType'>,
+  with3d = FEATURE_3D,
+  withSvg = FEATURE_SVG,
+) =>
+  editorChoiceFor(file.name, with3d, withSvg) ??
   (file.mimeType.toLowerCase() === 'image/svg+xml' && !fileKind(file.name)
-    ? editorChoices.find((c) => c.id === 'svg')
+    ? offered(
+        editorChoices.find((c) => c.id === 'svg'),
+        withSvg,
+      )
     : undefined)
 
 const choiceKey = (choice: EditorChoice) => `gladoffice-${choice.id}-editor`
@@ -579,8 +641,10 @@ export function tileKind(
 /** The editor for a file, looking at its bytes when the name and type do not say. */
 export function kindForFile(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
+  with3d = FEATURE_3D,
+  withSvg = FEATURE_SVG,
 ): EditorKind | undefined {
-  const choice = choiceForFile(file)
+  const choice = choiceForFile(file, with3d, withSvg)
   if (choice) return chosenEditor(choice)
   const kind = fileKind(file.name, file.mimeType)
   const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
@@ -603,15 +667,19 @@ const textKind = (file: Pick<OfficeFile, 'mimeType' | 'bytes'>): EditorKind | un
  * scene3d-embed.md): the file's kind, or, when that is a viewer, which saves nothing, the
  * first editor of its format that is not one (a `.glb` opens in the 3D editor). A linked
  * `.svg` is SVG editor artwork: the SVG editor, whatever `.svg` files last opened in
- * (svg-editor.md, Artwork in Design and Video).
+ * (svg-editor.md, Artwork in Design and Video); with SVG off, none (svg-editor.md, Feature
+ * switch).
  */
 export function linkedKindFor(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
+  with3d = FEATURE_3D,
+  withSvg = FEATURE_SVG,
 ): EditorKind | undefined {
-  if (choiceForFile(file)?.id === 'svg') return 'svg'
-  const kind = kindForFile(file)
+  if (choiceForFile(file, with3d, withSvg)?.id === 'svg') return withSvg ? 'svg' : undefined
+  const kind = kindForFile(file, with3d, withSvg)
   if (!kind || !isViewer(kind)) return kind
-  return choiceForFile(file)?.editors.find((editor) => !isViewer(editor))
+  // with 3D off a model has no editor: no linked tab (scene3d.md, Feature switch)
+  return choiceForFile(file, with3d)?.editors.find((editor) => !isViewer(editor))
 }
 
 /** A file size with the language's own unit names and digits (`lang` is a BCP 47 tag). */

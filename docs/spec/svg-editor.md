@@ -15,6 +15,28 @@ timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into
   (architecture.md, editor contract). Skeletal animation is in
   [svg-bones.md](svg-bones.md).
 
+## Feature switch
+
+Owner decision, 2026-11-13 (Alpha scope): the SVG editor sits behind `FEATURE_SVG`
+(architecture.md, Feature switches), on unless the build sets `GLADOFFICE_FEATURE_SVG=off`.
+Alpha ships it on, with no Preview label. With it off:
+
+- Home has no SVG card and no sample count, the samples are not in the template gallery,
+  the command palette and File › New have no New SVG, and `#/new/svg`, `vector` and
+  `drawing` fall back like an unknown type.
+- An `.svg` (or an `image/svg+xml` file) opens as it did before the SVG editor came: in
+  Code & Text, with Image the other choice in Open with (`editorChoiceFor`); a remembered
+  choice of the SVG editor is ignored.
+- Design and Video offer no Edit in SVG editor and open no linked SVG tab
+  (`linkedKindFor` gives none); SVG artwork already in a document still places, plays,
+  renders and exports (the artwork reader `@gladoffice/svg/artwork` is shared).
+- The workspace control's `document_new` has no `svg` kind; the CLI has no `svg` command
+  and the MCP server no `svg_*` tools, no `svg` guide domain or resource and no SVG lines
+  in its instructions.
+- The editor (`pageEditors.svg`, `editorSources.svg`) and its samples manifest are in no
+  chunk; `tools/check-web-build.mjs` refuses them in an off build. The sample files are
+  still copied beside the template files (static files nothing links to).
+
 ## Shell
 
 - The editor kind is `svg` (`EditorKind`, `editorKinds`). Label **SVG**, new-file action

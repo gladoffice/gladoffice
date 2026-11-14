@@ -3,7 +3,9 @@
 // its parts attached, IK added, the target keyed in Animate mode, played and exported.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { editor, fallbackFileApis, fileMenuItem } from './helpers'
+import { editor, fallbackFileApis, featureSvg, featureSvgOff, fileMenuItem } from './helpers'
+
+test.skip(!featureSvg, featureSvgOff)
 
 test.setTimeout(120_000)
 

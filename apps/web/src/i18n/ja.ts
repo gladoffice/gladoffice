@@ -276,6 +276,7 @@ export default {
   label_movie: 'ビデオ',
   action_movie: '新しいビデオ',
   description_movie: 'タイムラインとサウンドを備えたアニメーションビデオ',
+  featurePreview: 'プレビュー',
   untitled_movie: '無題のビデオ',
   templates: 'テンプレート',
   templateCount: 'テンプレート{n}件',

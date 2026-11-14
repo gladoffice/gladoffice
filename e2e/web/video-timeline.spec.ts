@@ -5,7 +5,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 const fx = (effect: ElementAnimation['effect'], extra: Partial<ElementAnimation> = {}) =>
   ({ effect, duration: 400, delay: 0, trigger: 'auto', order: 0, ...extra }) as ElementAnimation

@@ -274,6 +274,7 @@ export default {
   label_movie: 'Video',
   action_movie: 'Video baru',
   description_movie: 'Video animasi dengan lini masa dan suara',
+  featurePreview: 'Pratinjau',
   untitled_movie: 'Video tanpa judul',
   templates: 'Template',
   templateCount: '{n} template',

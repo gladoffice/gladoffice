@@ -13,7 +13,17 @@ import {
   createText,
 } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis, openFile, repoRoot } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureVideo,
+  featureVideoOff,
+  openFile,
+  repoRoot,
+} from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 test.setTimeout(120_000)
 

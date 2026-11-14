@@ -15,6 +15,24 @@ and anime.js are dynamic imports made only by a video document); no new dependen
 without a licence check (MIT, Apache-2.0, BSD, ISC only; no GPL, LGPL, AGPL or MPL);
 theme tokens only; a pointer cursor on every control; no third-party request.
 
+## Feature switch
+
+Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE_VIDEO`
+(architecture.md, Feature switches), on unless the build sets
+`GLADOFFICE_FEATURE_VIDEO=off`. Alpha ships it on, with a small **Preview** label after
+the name on Home's Video card (`featurePreview`; the card's `preview` flag). With it off:
+
+- Home has no Video card; `#/new/video`, `movie` and `clip` fall back like an unknown type
+  (the Video viewer's `#/new/player` stays); the template gallery, the Home strip, template
+  links and the workspace control's template search leave out every category that opens
+  as a video (`video`, `mobile-video`, `social-story`); a HyperFrames composition opens as
+  the file it is (Code & Text, the archive viewer) instead of a new video; the CLI's
+  `design create --kind` and the MCP `design_create` have no `video` kind.
+- Existing video documents (`.glad` with kind `video`) still open in the design editor
+  with their timeline, play and export as before: Video is the design editor, so its code
+  is shared and stays in the build. File › New in such a tab makes a design (the Video
+  card is gone).
+
 ## 1. The document
 
 - **Kind.** `DocKind` gains `'video'`. A video document is an `ArtboardDocument` whose

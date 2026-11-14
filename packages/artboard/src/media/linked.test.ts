@@ -152,4 +152,12 @@ it('the menu offers Edit in SVG editor only on SVG editor pictures with linked t
     name: 'Mascot.svg',
     mimeType: 'image/svg+xml',
   })
+  // with SVG off (docs/spec/svg-editor.md, Feature switch), no entry; the picture still edits
+  editor.select([artwork.id])
+  openCanvasMenu(10, 10, artwork.id, { withSvg: false })
+  const labels = overlays.menu!.items.map((item) =>
+    typeof item === 'object' && 'label' in item ? item.label : undefined,
+  )
+  expect(labels).not.toContain('Edit in SVG editor')
+  expect(labels).toContain('Edit image in a new tab')
 })

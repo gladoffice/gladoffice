@@ -6,7 +6,17 @@ import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis, openFile, saveDownload } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureSvg,
+  featureSvgOff,
+  openFile,
+  saveDownload,
+} from './helpers'
+
+test.skip(!featureSvg, featureSvgOff)
 
 test.setTimeout(120_000)
 
