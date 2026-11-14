@@ -36,6 +36,9 @@ is the gap that section filled.
 
 - **Keep it simple, keep it light.** Our own small code first; else the smallest
   permissive library (MIT, BSD, ISC, Apache-2.0, zlib; never GPL, LGPL, AGPL or MPL).
+  The owner's exceptions are listed in [README.md](README.md) (decisions): an unmodified
+  Mediabunny (MPL-2.0, 2026-11-12) for the video export, the Video viewer and Music's M4A,
+  and the vendored MTX decoder.
   Each library is recorded like the existing ones (`THIRD-PARTY-NOTICES.txt` through
   `tools/web-notices`, the Licences & credits page).
 - **Everything loads on use.** A converter, a parser or an encoder loads only on the

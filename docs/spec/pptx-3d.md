@@ -4,8 +4,10 @@
 
 Phase 2 of the 3D editor ([scene3d.md](scene3d.md), Phase 2, PowerPoint 3D). This part
 covers reading and writing PowerPoint 365's 3D model element in
-`packages/pptx-artboard` (`src/model3d.ts`, `src/model3d-camera.ts`, subpaths
-`@gladoffice/pptx-artboard/model3d` and `/model3d-camera`). No DOM and no rendering;
+`packages/scene3d-core/src/am3d/` (`model3d.ts`, `camera.ts`; subpath
+`@gladoffice/scene3d-core/am3d`), shared with Docs ([docs-model3d.md](docs-model3d.md)).
+`@gladoffice/pptx-artboard/model3d` and `/model3d-camera` re-export it for the Slides
+importer and exporter. No DOM and no rendering;
 the Slides element that uses it is [scene3d-embed.md](scene3d-embed.md).
 
 The engine packages are not changed. `pptx-engine` already keeps the block (see
