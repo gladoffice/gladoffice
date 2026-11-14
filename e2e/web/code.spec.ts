@@ -78,6 +78,17 @@ test('markdown formulas render with self-hosted fonts', async ({ page }) => {
   )
   await editor(page, 'code')
   const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
+  // the preview is drawn again once the formula renderer has loaded: wait for the frame to
+  // settle, as Playwright's WebKit can lose a sandboxed frame replaced while it looks inside
+  const srcdoc = () =>
+    page.locator('.editor-panel:not([hidden]) .code-preview iframe').getAttribute('srcdoc')
+  await expect
+    .poll(async () => {
+      const before = await srcdoc()
+      await page.waitForTimeout(1_000)
+      return before !== null && before.includes('katex') && before === (await srcdoc())
+    })
+    .toBe(true)
   await expect(preview.locator('.katex').first()).toBeVisible()
   await expect(preview.locator('.katex-display')).toHaveCount(1)
   await expect(preview.locator('body')).toContainText('price $5 and 10$')
