@@ -3141,6 +3141,12 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
   "Deleted 1 bar(s)", "Wrote 4 bar(s) in Melody" (or "in 2 tracks"), "Changed the chords
   in 1 bar(s)", else "Changed the score"; never op names (`music step summaries say what
 changed in plain words, in the interface language`).
+  While bars are left to write, its result also lists `emptyBars`: for the notes tracks
+  whose notes the batch changed, the most bars after a track's last note, to the end of the
+  score (the score's sections in order). The run budget treats such an edit as still
+  composing, as a deck with empty pages (ai.md, Run budget; owner, 2026-11-14, #21).
+  Acceptance (`apps/music/tests/surface.test.ts`): `music_apply lists the bars still to
+  write after the written notes`.
 - `music_check {}`: the checker's findings as JSON (`code`, `severity`, section, bar,
   note, track, message), the same list `music_check` gives outside agents.
 - `music_harmonize {section, bar?, toBar?, track?, voice?}`: chord suggestions from the

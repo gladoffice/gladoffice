@@ -45,6 +45,33 @@ function filledBars(doc: MusicDoc): Map<string, number> {
   return out
 }
 
+/**
+ * Bars still to write (docs/spec/music.md, Agent surface): for the notes tracks whose notes
+ * changed from `before` to `after`, the most bars after a track's last note, to the score's
+ * end (sections in order). 0 when nothing is left to write.
+ */
+function barsToWrite(before: MusicDoc, after: MusicDoc): number {
+  const old = new Map(barCells(before).map(({ key, bar }) => [key, bar]))
+  const cells = barCells(after)
+  const written = new Set<string>()
+  for (const { key, bar } of cells) {
+    const prior = old.get(key)
+    for (const track of new Set([...Object.keys(prior?.notes ?? {}), ...Object.keys(bar.notes)]))
+      if (JSON.stringify(prior?.notes[track]) !== JSON.stringify(bar.notes[track]))
+        written.add(track)
+  }
+  let most = 0
+  for (const track of written) {
+    if (after.tracks.find((t) => t.id === track)?.kind !== 'notes') continue
+    let last = -1
+    cells.forEach(({ bar }, i) => {
+      if (bar.notes[track]?.some((event) => event.pitch !== null)) last = i
+    })
+    if (last >= 0) most = Math.max(most, cells.length - 1 - last)
+  }
+  return most
+}
+
 const barCount = (doc: MusicDoc) =>
   doc.sections.reduce((sum, section) => sum + section.bars.length, 0)
 
@@ -246,12 +273,15 @@ export function createMusicAgentSurface(
         summary: rejected,
       }
     runs.set(runId, [...(runs.get(runId) ?? []), result.step])
+    // bars left to write keep the run budget in its composing mode (ai.md, Run budget)
+    const emptyBars = barsToWrite(before, controller.doc)
     return {
       mutated: true,
       output: JSON.stringify({
         applied: true,
         summary: result.summary,
         issues: checkScore(controller.doc).length,
+        ...(emptyBars ? { emptyBars } : {}),
       }),
       summary: editSummary(before, controller.doc, strings()),
     }
