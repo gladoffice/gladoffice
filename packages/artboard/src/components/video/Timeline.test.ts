@@ -146,3 +146,80 @@ it('Fit timeline shows the whole video, and a scene added past the window fits i
     Object.defineProperty(Element.prototype, 'clientWidth', width)
   }
 })
+
+it('the panel draws the drag time beside the pointer', () => {
+  loadVideo()
+  const view = render(Timeline)
+  flushSync()
+  expect(view.container.querySelector('[data-drag-time]')).toBeNull()
+  timeline.dragTime = { ms: 3200, x: 300, y: 120 }
+  flushSync()
+  const label = view.container.querySelector<HTMLElement>('[data-drag-time]')!
+  expect(label.textContent?.trim()).toBe('0:03.2')
+  expect(label.style.left).toBe('312px')
+  timeline.dragTime = null
+  flushSync()
+  expect(view.container.querySelector('[data-drag-time]')).toBeNull()
+  view.unmount()
+})
+
+it('an audio file added in a video becomes a Music clip at the playhead', () => {
+  loadVideo()
+  const view = render(Timeline)
+  flushSync()
+  timeline.seek(2000)
+  const song = {
+    ...createMedia({ kind: 'audio', src: 'data:audio/mpeg;base64,AAAA', mimeType: 'audio/mpeg' }),
+    name: 'Song',
+    duration: 3000,
+  }
+  expect(editor.soundToLane?.(song)).toBe(true)
+  expect(editor.doc.audio).toEqual([
+    expect.objectContaining({ track: 'music', name: 'Song', start: 2000, duration: 3000 }),
+  ])
+  expect(editor.doc.pages[0]!.elements).toEqual([])
+  // a video file stays an element
+  const clip = createMedia({
+    kind: 'video',
+    src: 'data:video/mp4;base64,AA==',
+    mimeType: 'video/mp4',
+  })
+  expect(editor.soundToLane?.(clip)).toBe(false)
+  view.unmount()
+  expect(editor.soundToLane).toBeNull()
+})
+
+it('the tracks after the last scene are dimmed', () => {
+  loadVideo()
+  timeline.setZoom(80)
+  const view = render(Timeline)
+  flushSync()
+  const dim = view.container.querySelector<HTMLElement>('[data-past-end]')!
+  // the 168 px name column and 10 s at 80 px a second
+  expect(dim.style.left).toBe(`${168 + 800}px`)
+  expect(dim.getAttribute('aria-hidden')).toBe('true')
+  view.unmount()
+})
+
+it('on a phone the timeline starts folded and opens as a sheet over the canvas', async () => {
+  loadVideo()
+  // unfolded on a wider window: a phone still starts with the sheet closed
+  timeline.collapsed = false
+  const view = render(Timeline, { phone: true })
+  flushSync()
+  expect(view.queryByRole('group', { name: 'Tracks' })).toBeNull()
+  expect(view.container.querySelector('[data-timeline-resize]')).toBeNull()
+  const section = view.container.querySelector<HTMLElement>('[data-video-timeline]')!
+  expect(section.style.height).toBe('')
+  await fireEvent.click(view.getByRole('button', { name: 'Show timeline' }))
+  const sheet = view.container.querySelector<HTMLElement>('[data-timeline-sheet]')!
+  expect(sheet.getAttribute('aria-label')).toBe('Tracks')
+  // over the canvas: the panel itself stays the transport bar's height
+  expect(section.style.height).toBe('')
+  expect(view.container.querySelector('[data-timeline-resize]')).toBeNull()
+  await fireEvent.click(view.getByRole('button', { name: 'Hide timeline' }))
+  expect(view.container.querySelector('[data-timeline-sheet]')).toBeNull()
+  // the wider window's fold is untouched
+  expect(timeline.collapsed).toBe(false)
+  view.unmount()
+})

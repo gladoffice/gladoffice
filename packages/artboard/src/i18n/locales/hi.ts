@@ -2707,4 +2707,10 @@ export default {
   'Scene length is now {seconds} s': 'दृश्य की अवधि अब {seconds} सेकंड है',
   'Video length is now {seconds} s': 'वीडियो की अवधि अब {seconds} सेकंड है',
   'Rendering… {percent}': 'रेंडर हो रहा है… {percent}',
+  'For developers': 'डेवलपर्स के लिए',
+  'Video size': 'वीडियो का आकार',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'टेक्स्ट जोड़ें या कोई वीडियो यहाँ छोड़ें। दृश्य एक के बाद एक चलते हैं; उनकी अवधि टाइमलाइन पर तय करें।',
+  'Play full screen': 'फ़ुल स्क्रीन में चलाएँ',
+  'Play full screen (Ctrl+Alt+P)': 'फ़ुल स्क्रीन में चलाएँ (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

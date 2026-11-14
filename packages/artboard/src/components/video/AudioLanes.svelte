@@ -59,8 +59,9 @@
     drag(e, {
       move: (dx) => {
         timeline.clip = clip.id
-        const at = snapBar(start + msOf(dx), duration, snapping(clip.id))
-        setAudioClip(clip.id, { start: Math.max(0, at) })
+        const at = Math.max(0, snapBar(start + msOf(dx), duration, snapping(clip.id)))
+        setAudioClip(clip.id, { start: at })
+        return at
       },
       end: (moved) => {
         if (!moved) timeline.clip = timeline.clip === clip.id ? null : clip.id
@@ -80,12 +81,13 @@
         if (side === 'end') {
           const end = snapTime(start + duration + msOf(dx), snapping(clip.id))
           setAudioClip(clip.id, { duration: Math.max(100, end - start) })
-          return
+          return start + Math.max(100, end - start)
         }
         const at = snapTime(start + msOf(dx), snapping(clip.id))
         // never before the source's own start, never past the clip's end
         const by = Math.min(duration - 100, Math.max(-offset, Math.max(-start, at - start)))
         setAudioClip(clip.id, { start: start + by, offset: offset + by, duration: duration - by })
+        return start + by
       },
     })
   }

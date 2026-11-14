@@ -369,6 +369,12 @@
   color: var(--color-ink-400);
 }
 
+/* a new video's size chooser takes clicks inside the hint (docs/spec/video.md, 1) */
+.artboard-empty-action {
+  margin-top: 14px;
+  pointer-events: auto;
+}
+
 /* a video's empty scene names no keys on touch (docs/spec/video.md, 3) */
 @media (pointer: coarse) {
   .artboard-empty-keys {

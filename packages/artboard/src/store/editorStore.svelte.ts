@@ -57,7 +57,7 @@ import type {
   DesignService,
 } from '../restyle/service'
 import type { StylePickerService } from '../stylepicker/types'
-import { isVideo } from '../video/model'
+import { followVideoEnd, isVideo } from '../video/model'
 import type { PictureLibrary } from '../components/config'
 import { addRamp, removeRamp } from '../utils/ramp'
 import { pageInScheme, setSchemeColour, shownSet, useScheme } from '../utils/scheme'
@@ -292,6 +292,13 @@ class EditorStore {
   placeAdded: ((page: Page, added: CanvasElement[], doc: ArtboardDocument) => void) | null = null
 
   /**
+   * set by a video's timeline while it is open: an audio element about to be added (an
+   * upload, a drop, a paste) becomes a Music clip at the playhead instead; true when it
+   * took it (docs/spec/video.md, 3, One place for sound)
+   */
+  soundToLane: ((media: MediaElement) => boolean) | null = null
+
+  /**
    * The steps inside a text edit session (docs/spec/editors.md, Rich text): Ctrl/⌘+Z in the
    * box steps back through them, newest first. The typing since the last style command is
    * one step, each style command another. Once the session ends it is one undo step.
@@ -359,6 +366,9 @@ class EditorStore {
     next.pages.forEach((page, index) => {
       if (index === this.pageIndex || before.get(page.id) !== page) next = relaidOut(next, index)
     })
+    // a video's music that ended with it follows its new length, in the same step
+    // (docs/spec/video.md, 3, V-N5)
+    if (isVideo(next)) next = followVideoEnd(this.doc, next)
     // a change the relayout undid (a measured text height below the box's minimum height)
     // is no change: a new document would redraw the canvas, which measures again, forever
     if (sameTree(next, this.doc)) return
