@@ -43,7 +43,7 @@
 </script>
 
 <div
-  class="flex h-full flex-col overflow-hidden bg-slate-100 text-slate-900"
+  class="app"
   onkeydowncapture={(event) => {
     if (uiStore.getState().busy === 'textFonts') {
       event.preventDefault();
@@ -55,12 +55,12 @@
   }}
 >
   <Ribbon />
-  <div class="flex min-h-0 flex-1 flex-col sm:flex-row" data-testid="pdf-workspace">
-    <div class="flex min-h-0 min-w-0 flex-1">
+  <div class="pdf-workspace" data-testid="pdf-workspace">
+    <div class="row">
       {#if hasDoc || document.current.loading}<LeftPanel />{/if}
-      <main class="relative flex min-w-0 flex-1 flex-col">
+      <main class="main">
         {#if hasDoc}<ScannedBar /><FindBar />{/if}
-        <div class="relative min-h-0 flex-1">
+        <div class="box">
           {#if hasDoc}<CommentedPageStage />{:else if !document.current.loading}<WelcomeScreen />{/if}
         </div>
       </main>
@@ -75,3 +75,48 @@
   <Busy />
   <Toasts />
 </div>
+
+<style>
+  .app {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--bg-hover-subtle);
+    color: var(--text-primary);
+  }
+
+  .pdf-workspace {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  @media (width >= 40rem) {
+    .pdf-workspace {
+      flex-direction: row;
+    }
+  }
+
+  .row {
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .main {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .box {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+  }
+</style>

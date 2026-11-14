@@ -49,30 +49,30 @@
 </script>
 
 <Modal title={t('bates.title')} width="md" testId="bates-dialog" {onClose}>
-  <div class="space-y-3">
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+  <div class="box">
+    <div class="grid-box">
       <label class={field}>
-        <span class="mb-1 block">{t('bates.prefix')}</span>
+        <span class="text">{t('bates.prefix')}</span>
         <input class={input} bind:value={prefix} />
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('bates.suffix')}</span>
+        <span class="text">{t('bates.suffix')}</span>
         <input class={input} bind:value={suffix} />
       </label>
     </div>
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+    <div class="grid-box">
       <label class={field}>
-        <span class="mb-1 block">{t('bates.start')}</span>
+        <span class="text">{t('bates.start')}</span>
         <NumberInput min={0} step={1} bind:value={start} />
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('bates.digits')}</span>
+        <span class="text">{t('bates.digits')}</span>
         <NumberInput min={1} max={15} step={1} bind:value={digits} />
       </label>
     </div>
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+    <div class="grid-box">
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.pageNumbers.position')}</span>
+        <span class="text">{t('dialogs.pageNumbers.position')}</span>
         <select class={input} bind:value={position}>
           {#each ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] as option}
             <option value={option}>
@@ -82,20 +82,20 @@
         </select>
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.headerFooter.margin')}</span>
+        <span class="text">{t('dialogs.headerFooter.margin')}</span>
         <NumberInput min={0} max={200} bind:value={margin} />
       </label>
     </div>
     <label class={field}>
-      <span class="mb-1 block">{t('dialogs.text.size')}</span>
+      <span class="text">{t('dialogs.text.size')}</span>
       <NumberInput min={4} max={72} bind:value={size} />
     </label>
     <PageScopeField bind:value={scope} />
-    <p class="rounded bg-slate-50 p-2 font-mono text-[13px]" data-testid="bates-preview">
+    <p class="bates-preview" data-testid="bates-preview">
       {preview.first} → {preview.last}
     </p>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -107,3 +107,45 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  :where(.box > :global(:not(:last-child))) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .grid-box {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .bates-preview {
+    border-radius: 0.25rem;
+    background-color: var(--surface-subtle);
+    padding: 0.5rem;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+      monospace;
+    font-size: 13px;
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

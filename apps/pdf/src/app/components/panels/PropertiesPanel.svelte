@@ -49,15 +49,15 @@
 </script>
 
 {#snippet row(label: string, value: string | number)}
-  <div class="flex items-center justify-between gap-2 py-0.5 text-[12px]">
-    <span class="text-slate-500">{label}</span>
-    <span class="text-right text-slate-800">{value}</span>
+  <div class="row">
+    <span class="text">{label}</span>
+    <span class="row-text">{value}</span>
   </div>
 {/snippet}
 
 <!-- Contextual properties of the current editor selection (right-hand panel). -->
 <div
-  class="flex min-h-0 max-h-[40%] w-full shrink-0 flex-col border-t border-slate-300 bg-slate-100 sm:h-full sm:max-h-none sm:w-[240px] sm:border-l sm:border-t-0"
+  class="properties-panel"
   data-testid="properties-panel"
   {@attach (element) => {
     const onKey = (event: KeyboardEvent) => {
@@ -78,14 +78,12 @@
     return () => element.removeEventListener('keydown', onKey);
   }}
 >
-  <div
-    class="flex shrink-0 items-center justify-between border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700"
-  >
+  <div class="properties-panel-row">
     <span>{t('panels.properties')}</span>
     <button
       bind:this={toggle}
       type="button"
-      class="flex min-h-8 min-w-8 items-center justify-center rounded hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] sm:hidden"
+      class="properties-toggle"
       aria-label={t(collapsed ? 'panels.properties' : 'common.close')}
       aria-expanded={!collapsed}
       aria-controls={bodyId}
@@ -97,17 +95,13 @@
   <div
     id={bodyId}
     data-testid="properties-body"
-    class={[
-      'min-h-0 flex-1 overflow-y-auto',
-      mode === 'editor' && 'px-3 py-2',
-      collapsed && 'hidden sm:block',
-    ]}
+    class={['properties-body', mode === 'editor' && 'editor', collapsed && 'collapsed']}
   >
     {#if mode === 'field'}<FieldProperties />
     {:else if mode === 'annotation'}<AnnotationProperties />
     {:else}
-      {#if total === 0}<p class="text-[12px] text-slate-500">{t('edit.properties.nothing')}</p>{/if}
-      {#if total > 1}<p class="text-[12px] text-slate-600">
+      {#if total === 0}<p class="properties-body-text">{t('edit.properties.nothing')}</p>{/if}
+      {#if total > 1}<p class="text-2">
           {t('edit.properties.many', { count: total })}
         </p>{/if}
       {#if selected.runs.length === 1 && selected.images.length === 0}
@@ -115,10 +109,10 @@
         <div>
           {@render row(t('edit.properties.type'), t('edit.properties.text'))}
           {@render row(t('edit.properties.page'), pageIndex + 1)}
-          <div class="flex items-center justify-between gap-2 py-0.5 text-[12px]">
-            <span class="text-slate-500">{t('edit.properties.font')}</span>
-            <span class="text-right text-slate-800"
-              ><span class="break-all">{run.fontId.split(':').pop()}</span></span
+          <div class="row">
+            <span class="text">{t('edit.properties.font')}</span>
+            <span class="row-text"
+              ><span class="text-text">{run.fontId.split(':').pop()}</span></span
             >
           </div>
           {@render row(t('edit.properties.size'), `${fmt(run.fontSize)} pt`)}
@@ -140,17 +134,17 @@
           {@render row(t('edit.properties.page'), pageIndex + 1)}
           {#each ['x', 'y', 'width', 'height'] as k}
             {@const key = k as keyof typeof image.bounds}
-            <div class="flex items-center justify-between gap-2 py-0.5 text-[12px]">
-              <span class="text-slate-500"
+            <div class="row">
+              <span class="text"
                 >{k === 'x' ? 'X' : k === 'y' ? 'Y' : t(`edit.properties.${k}`)}</span
               >
-              <span class="text-right text-slate-800">
+              <span class="row-text">
                 {#key image.bounds[key]}
                   <input
                     type="number"
                     step="0.5"
                     data-testid={`prop-${k}`}
-                    class="h-6 w-[76px] rounded border border-slate-300 bg-white px-1 text-right text-[12px]"
+                    class="number-input"
                     defaultValue={Math.round(image.bounds[key] * 100) / 100}
                     onblur={(event) => {
                       const n = Number(event.currentTarget.value);
@@ -174,3 +168,137 @@
     {/if}
   </div>
 </div>
+
+<style>
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.125rem;
+    font-size: 12px;
+  }
+
+  .text {
+    color: var(--text-muted);
+  }
+
+  .row-text {
+    text-align: right;
+    color: var(--text);
+  }
+
+  .properties-panel {
+    display: flex;
+    max-height: 40%;
+    min-height: 0;
+    width: 100%;
+    flex-shrink: 0;
+    flex-direction: column;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--bg-hover-subtle);
+  }
+
+  @media (width >= 40rem) {
+    .properties-panel {
+      max-height: none;
+      width: 240px;
+      border-top-width: 0;
+      height: 100%;
+      border-left-style: solid;
+      border-left-width: 1px;
+    }
+  }
+
+  .properties-panel-row {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .properties-toggle {
+    display: flex;
+    min-height: 2rem;
+    min-width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+  }
+
+  .properties-toggle:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: -2px;
+  }
+
+  @media (width >= 40rem) {
+    .properties-toggle {
+      display: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .properties-toggle:hover {
+      background-color: var(--border);
+    }
+  }
+
+  .properties-body {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .editor {
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .collapsed {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .collapsed {
+      display: block;
+    }
+  }
+
+  .properties-body-text {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .text-2 {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .text-text {
+    word-break: break-all;
+  }
+
+  .number-input {
+    height: 1.5rem;
+    width: 76px;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding-inline: 0.25rem;
+    text-align: right;
+    font-size: 12px;
+  }
+</style>

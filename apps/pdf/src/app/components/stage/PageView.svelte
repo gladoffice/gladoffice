@@ -150,7 +150,7 @@
 <div
   data-page={info.index}
   data-testid={`page-${info.index}`}
-  class="pdf-paper relative mx-auto bg-white shadow-(--pdf-page-shadow)"
+  class="pdf-paper page-view"
   style:width={`${cssWidth}px`}
   style:height={`${cssHeight}px`}
 >
@@ -158,16 +158,16 @@
   <canvas
     bind:this={canvas}
     data-page={info.index}
-    class="absolute inset-0 block h-full w-full"
+    class="canvas"
     aria-label={t('view.pageLabel', { page: info.index + 1 })}
   ></canvas>
   {#if active && !rendered}
-    <div class="absolute inset-0 animate-pulse bg-slate-100" aria-hidden="true"></div>
+    <div class="overlay" aria-hidden="true"></div>
   {/if}
   {#if decorationProps}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
-      class="absolute inset-0"
+      class="page-view-overlay"
       style:pointer-events="none"
       onpointerdown={(event) => event.stopPropagation()}
     >
@@ -202,3 +202,32 @@
     />
   {/if}
 </div>
+
+<style>
+  .page-view {
+    position: relative;
+    margin-inline: auto;
+    background-color: var(--paper-white);
+    box-shadow: var(--pdf-page-shadow);
+  }
+
+  .canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    height: 100%;
+    width: 100%;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    background-color: var(--paper-slate-100);
+  }
+
+  .page-view-overlay {
+    position: absolute;
+    inset: 0;
+  }
+</style>

@@ -254,7 +254,7 @@
   width="md"
   testId="quicksign-dialog"
 >
-  <div class="flex gap-1 border-b border-slate-300">
+  <div class="row">
     {#each ['draw', 'type', 'image'] as id}
       <button
         type="button"
@@ -262,10 +262,10 @@
           tab = id as typeof tab;
         }}
         class={[
-          'rounded-t px-3 py-1 text-[13px]',
+          'button',
           tab === id
-            ? 'border border-b-0 border-slate-300 bg-white font-medium'
-            : 'text-slate-600 hover:bg-slate-100',
+            ? 'button-on'
+            : 'button-off',
         ]}
         data-testid={`quicksign-tab-${id}`}
       >
@@ -273,7 +273,7 @@
       </button>
     {/each}
   </div>
-  <div class="mt-3">
+  <div class="box">
     {#if tab === 'draw'}
       <div>
         <canvas
@@ -281,7 +281,7 @@
           width={800}
           height={240}
           data-testid="quicksign-canvas"
-          class="pdf-paper h-[150px] w-full touch-none rounded border border-dashed border-slate-400 bg-white"
+          class="pdf-paper paper"
           onpointerdown={(e) => {
             drawing = true;
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -306,10 +306,10 @@
             drawing = false;
           }}
         ></canvas>
-        <div class="mt-2 flex items-center gap-3">
-          <label class="flex items-center gap-1 text-[12px] text-slate-600">
+        <div class="box-row">
+          <label class="label">
             {t('dialogs.text.color')}
-            <input type="color" bind:value={color} class="h-6 w-8" />
+            <input type="color" bind:value={color} class="color-input" />
           </label>
           <Button
             onclick={() => {
@@ -323,9 +323,9 @@
       </div>
     {/if}
     {#if tab === 'type'}
-      <div class="flex flex-col gap-2">
+      <div class="column">
         <label class={field}>
-          <span class="mb-1 block">{t('quickSign.typeLabel')} </span>
+          <span class="text">{t('quickSign.typeLabel')} </span>
           <!-- svelte-ignore a11y_autofocus -->
           <input
             class={input}
@@ -336,26 +336,26 @@
           />
         </label>
         <div
-          class="pdf-paper flex min-h-[90px] items-center rounded border border-dashed border-slate-400 bg-white px-4 [overflow-wrap:anywhere]"
+          class="pdf-paper column-paper"
           style:font-family="'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive"
           style:font-style="italic"
           style:font-size="40px"
           style:color
         >
           {#if typed}{typed}{:else}
-            <span class="text-base text-slate-300">
+            <span class="column-paper-text">
               {t('quickSign.preview')}
             </span>
           {/if}
         </div>
-        <label class="flex items-center gap-1 text-[12px] text-slate-600">
+        <label class="label">
           {t('dialogs.text.color')}
-          <input type="color" bind:value={color} class="h-6 w-8" />
+          <input type="color" bind:value={color} class="color-input" />
         </label>
       </div>
     {/if}
     {#if tab === 'image'}
-      <div class="flex flex-col items-start gap-2">
+      <div class="box-column">
         <Button disabled={busy} onclick={pickImage}>{t('common.browse')}</Button>
         {#if imageSource}
           <ImageToolsSignature
@@ -374,27 +374,27 @@
       </div>
     {/if}
     {#if saved.length > 0}
-      <div class="mt-3">
-        <div class="mb-1 text-[11px] uppercase tracking-wide text-slate-500">
+      <div class="box">
+        <div class="box-box">
           {t('quickSign.saved')}
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="row-2">
           {#each saved as s (s.id)}
-            <div class="group relative">
+            <div class="group row-2-box">
               <button
                 type="button"
-                class="pdf-paper h-12 rounded border border-slate-300 bg-white px-2 hover:border-blue-500"
+                class="pdf-paper row-2-box-paper"
                 onclick={() => void place(s.dataUrl, false)}
                 title={t('quickSign.use')}
                 disabled={busy}
               >
-                <img src={s.dataUrl} alt="" class="h-full" />
+                <img src={s.dataUrl} alt="" class="image" />
               </button>
               <button
                 type="button"
                 aria-label={t('common.remove')}
                 disabled={busy}
-                class="absolute -right-1 -top-1 hidden h-4 w-4 rounded-full bg-slate-700 text-[10px] leading-4 text-white group-hover:block"
+                class="row-2-box-button"
                 onclick={() => {
                   const next = saved.filter((x) => x.id !== s.id);
                   persist(next);
@@ -412,7 +412,7 @@
   {#if failed}
     <p role="alert">{t('imageTools.unavailable')}</p>
   {/if}
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row-3">
     <Button onclick={close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -427,3 +427,179 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .row {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border-strong);
+  }
+
+  .button {
+    border-top-left-radius: 0.25rem;
+    border-top-right-radius: 0.25rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: 13px;
+  }
+
+  .button-on {
+    border-style: solid;
+    border-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-width: 0;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    font-weight: 500;
+  }
+
+  .button-off {
+    color: var(--text-secondary);
+  }
+
+  @media (hover: hover) {
+    .button-off:hover {
+      background-color: var(--bg-hover-subtle);
+    }
+  }
+
+  .box {
+    margin-top: 0.75rem;
+  }
+
+  .paper {
+    height: 150px;
+    width: 100%;
+    touch-action: none;
+    border-radius: 0.25rem;
+    border-style: dashed;
+    border-width: 1px;
+    border-color: var(--paper-slate-400);
+    background-color: var(--paper-white);
+  }
+
+  .box-row {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .color-input {
+    height: 1.5rem;
+    width: 2rem;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .column-paper {
+    display: flex;
+    min-height: 90px;
+    align-items: center;
+    border-radius: 0.25rem;
+    border-style: dashed;
+    border-width: 1px;
+    border-color: var(--paper-slate-400);
+    background-color: var(--paper-white);
+    padding-inline: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .column-paper-text {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--paper-slate-300);
+  }
+
+  .box-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .box-box {
+    margin-bottom: 0.25rem;
+    font-size: 11px;
+    letter-spacing: 0.025em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .row-2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .row-2-box {
+    position: relative;
+  }
+
+  .row-2-box-paper {
+    height: 3rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--paper-slate-300);
+    background-color: var(--paper-white);
+    padding-inline: 0.5rem;
+  }
+
+  @media (hover: hover) {
+    .row-2-box-paper:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  .image {
+    height: 100%;
+  }
+
+  .row-2-box-button {
+    position: absolute;
+    top: -0.25rem;
+    right: -0.25rem;
+    display: none;
+    height: 1rem;
+    width: 1rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--text);
+    font-size: 10px;
+    line-height: 1rem;
+    color: var(--surface);
+  }
+
+  @media (hover: hover) {
+    .row-2-box-button:is(:global(:where(.group):hover *)) {
+      display: block;
+    }
+  }
+
+  .row-3 {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

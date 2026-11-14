@@ -35,9 +35,9 @@
   testId="ocr-dialog"
   {onClose}
 >
-  <div class="flex flex-col gap-3">
+  <div class="column">
     <label class={field}>
-      <span class="mb-1 block">{t('dialogs.ocr.language')}</span>
+      <span class="text">{t('dialogs.ocr.language')}</span>
       <select class={input} data-testid="ocr-language" bind:value={lang}>
         {#each OCR_LANGUAGES as option (option.code)}
           <option value={option.code}>
@@ -46,21 +46,62 @@
         {/each}
       </select>
       {#if lang !== 'eng'}
-        <span class="mt-1 block text-[11px] text-slate-400">
+        <span class="label-text">
           {t('dialogs.ocr.downloadHint')}
         </span>
       {/if}
     </label>
     <PageScopeField bind:value={scope} />
-    <label class="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="checkbox" bind:checked={skip} data-testid="ocr-skip" class="h-3.5 w-3.5" />
+    <label class="label">
+      <input type="checkbox" bind:checked={skip} data-testid="ocr-skip" class="ocr-skip" />
       {t('dialogs.ocr.skip')}
     </label>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit} testId="ocr-submit">
       {t('dialogs.ocr.submit')}
     </Button>
   </div>
 </Modal>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .label-text {
+    margin-top: 0.25rem;
+    display: block;
+    font-size: 11px;
+    color: var(--text-tertiary);
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .ocr-skip {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

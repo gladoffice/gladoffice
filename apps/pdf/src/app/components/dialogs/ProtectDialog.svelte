@@ -43,15 +43,15 @@
   testId="protect-dialog"
   {onClose}
 >
-  <div class="flex flex-col gap-3">
+  <div class="column">
     <label class={field}>
-      <span class="mb-1 block">{t('dialogs.protect.userPassword')}</span>
+      <span class="text">{t('dialogs.protect.userPassword')}</span>
       <!-- svelte-ignore a11y_autofocus -->
       <input type="password" autofocus data-testid="protect-user" class={input} bind:value={user} />
-      <span class="mt-1 block text-[11px] text-slate-400">{t('dialogs.protect.userHint')}</span>
+      <span class="label-text">{t('dialogs.protect.userHint')}</span>
     </label>
     <label class={field}>
-      <span class="mb-1 block">{t('dialogs.protect.confirm')}</span>
+      <span class="text">{t('dialogs.protect.confirm')}</span>
       <input
         type="password"
         data-testid="protect-user-confirm"
@@ -60,31 +60,91 @@
       />
     </label>
     {#if mismatch && userConfirm}
-      <p class="text-[12px] text-red-600">{t('dialogs.protect.mismatch')}</p>
+      <p class="column-text">{t('dialogs.protect.mismatch')}</p>
     {/if}
     <label class={field}>
-      <span class="mb-1 block">{t('dialogs.protect.ownerPassword')}</span>
+      <span class="text">{t('dialogs.protect.ownerPassword')}</span>
       <input type="password" data-testid="protect-owner" class={input} bind:value={owner} />
-      <span class="mt-1 block text-[11px] text-slate-400">{t('dialogs.protect.ownerHint')}</span>
+      <span class="label-text">{t('dialogs.protect.ownerHint')}</span>
     </label>
     <div>
-      <div class="mb-1 text-[12px] font-medium text-slate-700">
+      <div class="box">
         {t('dialogs.protect.permissions')}
       </div>
-      <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+      <div class="grid-box">
         {#each PERMS as p (p.key)}
-          <label class="flex items-center gap-2 text-[13px] text-slate-700">
-            <input type="checkbox" value={p.key} bind:group={allowed} class="h-3.5 w-3.5" />
+          <label class="label">
+            <input type="checkbox" value={p.key} bind:group={allowed} class="checkbox-input" />
             {t(`dialogs.protect.perm.${p.label}`)}
           </label>
         {/each}
       </div>
     </div>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit} testId="protect-submit">
       {t('dialogs.protect.submit')}
     </Button>
   </div>
 </Modal>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .label-text {
+    margin-top: 0.25rem;
+    display: block;
+    font-size: 11px;
+    color: var(--text-tertiary);
+  }
+
+  .column-text {
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .box {
+    margin-bottom: 0.25rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .checkbox-input {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

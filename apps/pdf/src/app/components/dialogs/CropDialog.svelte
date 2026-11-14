@@ -42,24 +42,24 @@
 </script>
 
 <Modal title={t('dialogs.crop.title')} width="md" {onClose}>
-  <div class="flex flex-col gap-3">
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+  <div class="column">
+    <div class="grid-box">
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.crop.unit')}</span>
+        <span class="text">{t('dialogs.crop.unit')}</span>
         <select class={input} bind:value={unit}>
           <option value="mm">mm</option>
           <option value="pt">pt</option>
           <option value="in">in</option>
         </select>
       </label>
-      <div class="text-[12px] text-slate-500 self-end">
+      <div class="box">
         {t('dialogs.crop.result', { w: (w / f).toFixed(1), h: (h / f).toFixed(1), unit })}
       </div>
     </div>
-    <div class="grid grid-cols-2 gap-2 min-[640px]:grid-cols-4">
+    <div class="column-grid-box">
       {#each ['top', 'right', 'bottom', 'left'] as const as k (k)}
         <label class={field}>
-          <span class="mb-1 block">{t(`dialogs.crop.${k}`)}</span>
+          <span class="text">{t(`dialogs.crop.${k}`)}</span>
           <NumberInput
             min={0}
             step={unit === 'pt' ? 1 : 0.5}
@@ -71,7 +71,7 @@
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row">
     <Button onclick={reset}>{t('dialogs.crop.reset')}</Button>
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!valid} onclick={apply} testId="crop-submit">
@@ -79,3 +79,54 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .grid-box {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .box {
+    align-self: flex-end;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .column-grid-box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (width >= 640px) {
+    .column-grid-box {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

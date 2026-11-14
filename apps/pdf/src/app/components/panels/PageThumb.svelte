@@ -73,13 +73,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class={[
-    'relative',
-    dropBefore &&
-      'before:absolute before:-top-1 before:left-2 before:right-2 before:h-0.5 before:bg-blue-600',
-    dropAfter &&
-      'after:absolute after:-bottom-1 after:left-2 after:right-2 after:h-0.5 after:bg-blue-600',
-  ]}
+  class={['page-thumb', dropBefore && 'drop-before', dropAfter && 'drop-after']}
   draggable="true"
   {ondragstart}
   {ondragover}
@@ -91,10 +85,7 @@
     data-testid={`thumb-${info.index}`}
     data-selected={selected || undefined}
     aria-current={current ? 'page' : undefined}
-    class={[
-      'flex w-full flex-col items-center gap-1 rounded p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-      selected ? 'bg-blue-100' : current ? 'bg-slate-200' : 'hover:bg-slate-200',
-    ]}
+    class={['button', selected ? 'selected' : current ? 'current' : 'not-current']}
   >
     <canvas
       bind:this={canvas}
@@ -106,15 +97,107 @@
         })(element);
       }}
       class={[
-        'bg-white shadow',
-        (selected || current) && 'ring-2',
-        selected ? 'ring-blue-500' : current ? 'ring-slate-400' : '',
+        'canvas',
+        (selected || current) && 'canvas-on',
+        selected ? 'canvas-selected' : current ? 'canvas-current' : '',
       ]}
       style:width={`${THUMB_WIDTH}px`}
       style:max-width="100%"
       style:height="auto"
       style:aspect-ratio={`${info.width} / ${info.height}`}
     ></canvas>
-    <span class="text-[11px] text-slate-600">{info.label ?? info.index + 1}</span>
+    <span class="text">{info.label ?? info.index + 1}</span>
   </button>
 </div>
+
+<style>
+  .page-thumb {
+    position: relative;
+  }
+
+  .drop-before::before {
+    content: '';
+    position: absolute;
+    top: -0.25rem;
+    right: 0.5rem;
+    left: 0.5rem;
+    height: 0.125rem;
+    background-color: var(--accent);
+  }
+
+  .drop-after::after {
+    content: '';
+    position: absolute;
+    right: 0.5rem;
+    bottom: -0.25rem;
+    left: 0.5rem;
+    height: 0.125rem;
+    background-color: var(--accent);
+  }
+
+  .button {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    padding: 0.375rem;
+    outline-style: none;
+  }
+
+  .button:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .selected {
+    background-color: var(--accent-soft);
+  }
+
+  .current {
+    background-color: var(--border);
+  }
+
+  @media (hover: hover) {
+    .not-current:hover {
+      background-color: var(--border);
+    }
+  }
+
+  .canvas {
+    background-color: var(--surface);
+    box-shadow:
+      0 1px 3px 0 var(--pdf-black-10),
+      0 1px 2px -1px var(--pdf-black-10);
+  }
+
+  .canvas-on {
+    box-shadow: 0 0 0 2px currentcolor;
+  }
+
+  .text {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .canvas.canvas-on {
+    box-shadow:
+      0 0 0 2px currentcolor,
+      0 1px 3px 0 var(--pdf-black-10),
+      0 1px 2px -1px var(--pdf-black-10);
+  }
+
+  .canvas.canvas-on.canvas-selected {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 1px 3px 0 var(--pdf-black-10),
+      0 1px 2px -1px var(--pdf-black-10);
+  }
+
+  .canvas.canvas-on.canvas-current {
+    box-shadow:
+      0 0 0 2px var(--text-tertiary),
+      0 1px 3px 0 var(--pdf-black-10),
+      0 1px 2px -1px var(--pdf-black-10);
+  }
+</style>

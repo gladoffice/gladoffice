@@ -40,7 +40,7 @@
     href={l.uri ?? '#'}
     title={l.uri ?? (l.pageIndex !== undefined ? t('view.pageLabel', { page: l.pageIndex + 1 }) : undefined)}
     data-testid={`link-${pageIndex}-${l.index}`}
-    class="absolute block cursor-pointer rounded-sm hover:bg-blue-500/10"
+    class="link-layer"
     style:left={`${l.device.left}px`}
     style:top={`${l.device.top}px`}
     style:width={`${l.device.width}px`}
@@ -53,3 +53,18 @@
     }}
   ></a>
 {/each}
+
+<style>
+  .link-layer {
+    position: absolute;
+    display: block;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (hover: hover) {
+    .link-layer:hover {
+      background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+    }
+  }
+</style>

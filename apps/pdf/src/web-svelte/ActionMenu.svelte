@@ -124,11 +124,11 @@
       onpointerdown={stop}
       onpointerup={stop}
       oncontextmenu={stop}
-      class="fixed inset-auto z-50 m-0 h-auto w-auto min-w-[200px] max-w-[100vw] max-h-[100vh] overflow-auto rounded-md border border-slate-200 bg-white p-1 text-inherit shadow-xl"
+      class="action-menu"
     >
       {#each entries as entry}
         {#if entry === 'separator'}
-          <div role="separator" class="my-1 h-px bg-slate-200"></div>
+          <div role="separator" class="separator"></div>
         {:else}
           <button
             type="button"
@@ -145,7 +145,7 @@
               menu!.hidePopover();
               entry.onSelect();
             }}
-            class="flex w-full cursor-pointer select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none focus:bg-blue-600 focus:text-white"
+            class="button"
           >
             {#if entry.checked !== undefined}
               <Icon icon={Check} size={14} class={entry.checked ? '' : 'invisible'} />
@@ -158,3 +158,55 @@
     </div>
   {/key}
 {/if}
+
+<style>
+  .action-menu {
+    position: fixed;
+    inset: auto;
+    z-index: 50;
+    margin: 0;
+    height: auto;
+    max-height: 100vh;
+    width: auto;
+    max-width: 100vw;
+    min-width: 200px;
+    overflow: auto;
+    border-radius: var(--radius-md);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--paper-slate-200);
+    background-color: var(--paper-white);
+    padding: 0.25rem;
+    color: inherit;
+    box-shadow:
+      0 20px 25px -5px var(--pdf-black-10),
+      0 8px 10px -6px var(--pdf-black-10);
+  }
+
+  .separator {
+    margin-block: 0.25rem;
+    height: 1px;
+    background-color: var(--paper-slate-200);
+  }
+
+  .button {
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.25rem;
+    padding-inline: 0.625rem;
+    padding-block: 0.375rem;
+    text-align: left;
+    font-size: 13px;
+    outline-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .button:focus {
+    background-color: var(--accent);
+    color: var(--paper-white);
+  }
+</style>

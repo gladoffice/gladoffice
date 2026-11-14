@@ -143,8 +143,7 @@
       rejected = false;
     },
   });
-  const base =
-    'absolute box-border bg-transparent text-transparent caret-black outline-none focus:bg-white focus:text-(--fill-color) focus:ring-2 focus:ring-blue-500';
+  const base = 'button';
 </script>
 
 {#if field.type === FIELD.SIGNATURE}
@@ -152,7 +151,7 @@
     bind:this={control}
     {...fillProps}
     type="button"
-    class={[base, 'cursor-pointer']}
+    class={[base, 'button-2']}
     {style}
     aria-label={target
       ? `${t('quickSign.fillField')}: ${field.alternateName || field.name}`
@@ -176,7 +175,7 @@
     <textarea
       bind:this={control}
       {...fillProps}
-      class={[base, 'resize-none p-0.5']}
+      class={[base, 'textarea']}
       style={`${style}; ${font}`}
       defaultValue={field.value}
       maxlength={field.maxLen || undefined}
@@ -188,7 +187,7 @@
       bind:this={control}
       {...fillProps}
       type={field.flags & (1 << 13) ? 'password' : 'text'}
-      class={[base, 'px-0.5']}
+      class={[base, 'input']}
       style={`${style}; ${font}`}
       defaultValue={field.value}
       maxlength={field.maxLen || undefined}
@@ -205,7 +204,7 @@
     {...fillProps}
     type="button"
     aria-pressed={field.checked}
-    class={[base, 'cursor-pointer']}
+    class={[base, 'button-2']}
     {style}
     title={field.alternateName || field.name}
     onclick={() => commit(field.type === FIELD.RADIOBUTTON ? true : !field.checked)}
@@ -214,7 +213,7 @@
   <select
     bind:this={control}
     {...fillProps}
-    class={[base, 'appearance-none px-0.5']}
+    class={[base, 'select']}
     style={`${style}; ${font}`}
     {@attach (element) => untrack(() => setControlValue(element, field.value))}
     onchange={(e) => commit(e.currentTarget.value, e.currentTarget)}
@@ -232,7 +231,7 @@
     {...fillProps}
     multiple={multi}
     size={Math.max(2, field.options?.length ?? 2)}
-    class={[base, 'px-0.5']}
+    class={[base, 'input']}
     style={`${style}; ${font}`}
     {@attach (element) => {
       untrack(() => {
@@ -253,5 +252,44 @@
     {/each}
   </select>
 {:else}
-  <div class="absolute" {style} style:pointer-events="none"></div>
+  <div class="box" {style} style:pointer-events="none"></div>
 {/if}
+
+<style>
+  .button-2 {
+    cursor: pointer;
+  }
+
+  .textarea {
+    resize: none;
+    padding: 0.125rem;
+  }
+
+  .input {
+    padding-inline: 0.125rem;
+  }
+
+  .select {
+    appearance: none;
+    padding-inline: 0.125rem;
+  }
+
+  .box {
+    position: absolute;
+  }
+
+  .button {
+    position: absolute;
+    box-sizing: border-box;
+    background-color: transparent;
+    color: transparent;
+    caret-color: var(--pdf-black);
+    outline-style: none;
+  }
+
+  .button:focus {
+    background-color: var(--paper-white);
+    color: var(--fill-color);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+</style>

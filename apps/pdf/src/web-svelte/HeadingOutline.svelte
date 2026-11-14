@@ -14,17 +14,17 @@
 </script>
 
 {#snippet tree(items: HeadingNode[], prefix: string)}
-  <ul class="m-0 list-none ps-3">
+  <ul class="list">
     {#each items as node, index (`${node.pageIndex}:${node.fraction}:${node.title}`)}
       {@const key = `${prefix}.${index}`}
       <li>
-        <div class="flex items-center gap-1">
+        <div class="row">
           {#if node.children.length}
             <button
               type="button"
               aria-label={t('view.subheadings')}
               aria-expanded={!collapsed.has(key)}
-              class="w-4 shrink-0 rtl:-scale-x-100"
+              class="button"
               onclick={() => {
                 const next = new Set(collapsed);
                 if (next.has(key)) next.delete(key);
@@ -33,15 +33,15 @@
               }}>{collapsed.has(key) ? '▸' : '▾'}</button
             >
           {:else}
-            <span class="w-4 shrink-0" aria-hidden="true"></span>
+            <span class="text" aria-hidden="true"></span>
           {/if}
           <button
             type="button"
-            class="min-w-0 flex-1 truncate rounded py-1 text-start text-[12px] hover:bg-slate-200"
+            class="row-button"
             data-testid={`heading-${key}`}
             onclick={() => onNavigate(node.pageIndex, node.fraction)}>{node.title}</button
           >
-          <span class="shrink-0 text-[10px] text-slate-500">{node.pageIndex + 1}</span>
+          <span class="row-text">{node.pageIndex + 1}</span>
         </div>
         {#if node.children.length && !collapsed.has(key)}{@render tree(node.children, key)}{/if}
       </li>
@@ -49,6 +49,65 @@
   </ul>
 {/snippet}
 <section aria-labelledby={titleId} data-testid="heading-outline">
-  <p id={titleId} class="px-2 py-1 text-[12px] text-slate-500">{t('view.headingOutline')}</p>
+  <p id={titleId} class="heading-outline-text">{t('view.headingOutline')}</p>
   {@render tree(nodes, '')}
 </section>
+
+<style>
+  .list {
+    margin: 0;
+    list-style-type: none;
+    padding-inline-start: 0.75rem;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .button {
+    width: 1rem;
+    flex-shrink: 0;
+  }
+
+  .button:where(:global(:dir(rtl)), :global([dir='rtl']), :global([dir='rtl'] *)) {
+    scale: -100% 1;
+  }
+
+  .text {
+    width: 1rem;
+    flex-shrink: 0;
+  }
+
+  .row-button {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+    padding-block: 0.25rem;
+    text-align: start;
+    font-size: 12px;
+  }
+
+  @media (hover: hover) {
+    .row-button:hover {
+      background-color: var(--border);
+    }
+  }
+
+  .row-text {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .heading-outline-text {
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>

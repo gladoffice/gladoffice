@@ -39,26 +39,62 @@
   description={t('dialogs.compress.currentSize', { size: fmtSize(size) })}
   {onClose}
 >
-  <div class="flex flex-col gap-2">
+  <div class="column">
     {#each ['high', 'medium', 'low'] as value}
-      <label class="flex items-center gap-2 text-[13px] text-slate-700">
-        <input type="radio" name="preset" {value} bind:group={preset} class="h-3.5 w-3.5" />
+      <label class="label">
+        <input type="radio" name="preset" {value} bind:group={preset} class="radio-input" />
         {t(`dialogs.compress.${value}`)}
       </label>
     {/each}
-    <div class="mt-2 flex flex-col gap-1">
-      <label class="flex items-center gap-2 text-[13px] text-slate-700">
-        <input type="checkbox" bind:checked={removeMeta} class="h-3.5 w-3.5" />
+    <div class="column-column">
+      <label class="label">
+        <input type="checkbox" bind:checked={removeMeta} class="radio-input" />
         {t('dialogs.compress.removeMetadata')}
       </label>
-      <label class="flex items-center gap-2 text-[13px] text-slate-700">
-        <input type="checkbox" bind:checked={flatten} class="h-3.5 w-3.5" />
+      <label class="label">
+        <input type="checkbox" bind:checked={flatten} class="radio-input" />
         {t('dialogs.compress.flatten')}
       </label>
     </div>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" onclick={submit}>{t('dialogs.compress.submit')}</Button>
   </div>
 </Modal>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .radio-input {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .column-column {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

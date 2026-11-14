@@ -204,7 +204,7 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     data-file-drop
-    class={['flex flex-col gap-3 rounded-md', dragOver && 'outline-2 outline-dashed outline-blue-500']}
+    class={['file-drop', dragOver && 'drag-over']}
     ondragover={(event) => {
       if (!isFiles(event)) return;
       event.preventDefault();
@@ -221,7 +221,7 @@
       add(await readDropped(event.dataTransfer?.files));
     }}
   >
-    <div class="flex flex-wrap gap-2">
+    <div class="row">
       <Button onclick={choose} testId="add-files-choose">{t('addFiles.addFiles')}</Button>
       <Button
         onclick={() => (entries = addBlank(entries, 1, mode === 'insert' && hasDoc ? 'current' : 'a4'))}
@@ -231,45 +231,45 @@
 
     {#if entries.length === 0}
       <div
-        class="flex flex-col items-center gap-3 rounded-md border-2 border-dashed border-slate-300 px-4 py-6 text-center"
+        class="add-files-empty"
         data-testid="add-files-empty"
       >
         <Icon icon={Upload} size={28} class="text-slate-400" />
         <div>
-          <p class="text-[14px] font-medium text-slate-800">{t('addFiles.emptyTitle')}</p>
-          <p class="text-[12px] text-slate-600">{t('addFiles.emptyText')}</p>
+          <p class="text">{t('addFiles.emptyTitle')}</p>
+          <p class="box-text">{t('addFiles.emptyText')}</p>
         </div>
-        <ul class="grid w-full grid-cols-2 gap-2 text-left min-[480px]:grid-cols-4">
+        <ul class="list">
           {#each SOURCE_KINDS as kind (kind)}
-            <li class="flex items-start gap-2 rounded bg-slate-50 p-2">
+            <li class="item">
               <Icon icon={KIND_ICONS[kind]} size={18} class="mt-0.5 shrink-0 text-slate-500" />
-              <span class="min-w-0">
-                <span class="block text-[12px] font-medium text-slate-800">
+              <span class="item-text">
+                <span class="item-text-text">
                   {t(`addFiles.kinds.${kind}`)}
                 </span>
-                <span class="block break-words text-[11px] text-slate-500">
+                <span class="text-2">
                   {SOURCE_EXTENSIONS[kind].join(', ')}
                 </span>
               </span>
             </li>
           {/each}
-          <li class="flex items-start gap-2 rounded bg-slate-50 p-2">
+          <li class="item">
             <Icon icon={FilePlus} size={18} class="mt-0.5 shrink-0 text-slate-500" />
-            <span class="text-[12px] font-medium text-slate-800">{t('addFiles.kinds.blank')}</span>
+            <span class="text-3">{t('addFiles.kinds.blank')}</span>
           </li>
         </ul>
       </div>
     {:else}
       <ol
-        class="flex max-h-[45dvh] flex-col gap-1 overflow-y-auto pr-1"
+        class="add-files-list"
         data-testid="add-files-list"
       >
         {#each entries as entry, i (entry.id)}
           <li
             class={[
-              'flex flex-wrap items-center gap-2 rounded-md border border-slate-200 bg-white p-1.5',
-              dropRow === i && 'border-t-2 border-t-blue-500',
-              dropRow === entries.length && i === entries.length - 1 && 'border-b-2 border-b-blue-500',
+              'add-files-row',
+              dropRow === i && 'add-files-row-on',
+              dropRow === entries.length && i === entries.length - 1 && 'add-files-list-add-files-row-on',
             ]}
             data-testid="add-files-row"
             ondragover={(event) => {
@@ -292,7 +292,7 @@
               draggable="true"
               aria-label={t('addFiles.reorder')}
               data-tip={t('addFiles.reorder')}
-              class="cursor-grab rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              class="button"
               ondragstart={(event) => {
                 event.dataTransfer?.setData(ROW_MIME, String(i));
                 if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
@@ -317,11 +317,11 @@
               }}><Icon icon={GripVertical} size={16} /></button
             >
             <div
-              class="flex h-12 w-9 shrink-0 items-center justify-center overflow-hidden rounded border border-slate-200 bg-white"
+              class="add-files-row-row"
               aria-hidden="true"
             >
               {#if thumbs[entry.id]}
-                <img src={thumbs[entry.id]} alt="" class="max-h-full max-w-full object-contain" />
+                <img src={thumbs[entry.id]} alt="" class="image" />
               {:else}
                 <Icon
                   icon={entry.type === 'blank' ? FileIcon : KIND_ICONS[entry.kind]}
@@ -332,11 +332,10 @@
             </div>
             {#if entry.type === 'blank'}
               {@const blank = entry as BlankEntry}
-              <div class="min-w-0 flex-1 text-[13px] text-slate-800">{t('addFiles.kinds.blank')}</div>
-              <label class="flex items-center gap-1 text-[12px] text-slate-600">
-                <span class="sr-only">{t('addFiles.blankCount')}</span>
+              <div class="box">{t('addFiles.kinds.blank')}</div>
+              <label class="label">
+                <span class="label-text">{t('addFiles.blankCount')}</span>
                 <NumberInput
-                  class="w-16"
                   min={1}
                   max={500}
                   data-testid="add-files-blank-count"
@@ -346,10 +345,10 @@
                   }
                 />
               </label>
-              <label class="text-[12px] text-slate-600">
-                <span class="sr-only">{t('addFiles.blankSize')}</span>
+              <label class="box-text">
+                <span class="label-text">{t('addFiles.blankSize')}</span>
                 <select
-                  class={[input, 'w-auto']}
+                  class={[input, 'select']}
                   value={blank.size}
                   onchange={(event) =>
                     (entries = updateEntry<BlankEntry>(entries, blank.id, {
@@ -365,15 +364,15 @@
               </label>
             {:else}
               {@const file = entry as FileEntry}
-              <div class="min-w-0 flex-1">
-                <div class="truncate text-[13px] text-slate-800" title={file.name}>
+              <div class="add-files-row-box">
+                <div class="add-files-row-box-box" title={file.name}>
                   {file.current ? t('addFiles.thisDocument') : file.name}
                 </div>
-                <div class="truncate text-[11px] text-slate-500">{describe(file)}</div>
+                <div class="box-2">{describe(file)}</div>
               </div>
               {#if file.locked}
-                <label class="w-36 text-[12px] text-slate-600">
-                  <span class="sr-only">{t('addFiles.password')}</span>
+                <label class="add-files-row-label">
+                  <span class="label-text">{t('addFiles.password')}</span>
                   <input
                     type="password"
                     class={input}
@@ -389,10 +388,10 @@
                   />
                 </label>
               {:else if hasRange(file)}
-                <label class="w-28 text-[12px] text-slate-600">
-                  <span class="sr-only">{t('addFiles.range')}</span>
+                <label class="label-2">
+                  <span class="label-text">{t('addFiles.range')}</span>
                   <input
-                    class={[input, rangeError(file) && 'border-red-500']}
+                    class={[input, rangeError(file) && 'range-error']}
                     value={file.range}
                     placeholder={t('addFiles.rangePlaceholder')}
                     aria-invalid={rangeError(file) !== null}
@@ -412,16 +411,16 @@
                 name: entry.type === 'file' ? entry.name : t('addFiles.kinds.blank'),
               })}
               data-testid="add-files-remove"
-              class="cursor-pointer rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              class="add-files-remove"
               onclick={() => (entries = removeEntry(entries, entry.id))}
               ><Icon icon={X} size={16} /></button
             >
             {#if entry.type === 'file' && entry.locked}
-              <p id={`${entry.id}-lock`} class="w-full pl-12 text-[11px] text-amber-700">
+              <p id={`${entry.id}-lock`} class="add-files-row-text">
                 {entry.password ? t('addFiles.passwordWrong') : t('addFiles.passwordNeeded')}
               </p>
             {:else if rangeMessage(entry)}
-              <p class="w-full pl-12 text-[11px] text-red-600" role="alert">
+              <p class="alert" role="alert">
                 {rangeMessage(entry)}
               </p>
             {/if}
@@ -431,26 +430,26 @@
     {/if}
 
     {#if skipped.length}
-      <p class="text-[12px] text-amber-700" role="status" data-testid="add-files-skipped">
+      <p class="add-files-skipped" role="status" data-testid="add-files-skipped">
         {t('addFiles.skipped', { names: skipped.join(', ') })}
       </p>
     {/if}
 
     {#if kinds.has('image') || kinds.has('html') || kinds.has('markdown')}
-      <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+      <div class="grid-box">
         {#if kinds.has('image')}
-          <fieldset class="flex min-w-0 flex-wrap gap-2">
-            <legend class="mb-1 text-[12px] font-medium text-slate-700">{t('addFiles.pictures')}</legend>
-            <label class={[field, 'flex-1']}>
-              <span class="mb-1 block">{t('addFiles.imagePage')}</span>
+          <fieldset class="fieldset">
+            <legend class="legend">{t('addFiles.pictures')}</legend>
+            <label class={[field, 'fieldset-label']}>
+              <span class="fieldset-label-text">{t('addFiles.imagePage')}</span>
               <select class={input} bind:value={options.imagePage} data-testid="add-files-image-page">
                 <option value="fit">{t('addFiles.imageFit')}</option>
                 <option value="a4">{t('addFiles.sizeA4')}</option>
                 <option value="letter">{t('addFiles.sizeLetter')}</option>
               </select>
             </label>
-            <label class={[field, 'w-24']}>
-              <span class="mb-1 block">{t('addFiles.margin')}</span>
+            <label class={[field, 'label-3']}>
+              <span class="fieldset-label-text">{t('addFiles.margin')}</span>
               <NumberInput
                 min={0}
                 max={50}
@@ -464,10 +463,10 @@
           </fieldset>
         {/if}
         {#if kinds.has('html') || kinds.has('markdown')}
-          <fieldset class="min-w-0">
-            <legend class="mb-1 text-[12px] font-medium text-slate-700">{t('addFiles.webPages')}</legend>
+          <fieldset class="item-text">
+            <legend class="legend">{t('addFiles.webPages')}</legend>
             <label class={field}>
-              <span class="mb-1 block">{t('addFiles.paper')}</span>
+              <span class="fieldset-label-text">{t('addFiles.paper')}</span>
               <select class={input} bind:value={options.paper}>
                 <option value="a4">{t('addFiles.sizeA4')}</option>
                 <option value="letter">{t('addFiles.sizeLetter')}</option>
@@ -479,26 +478,25 @@
     {/if}
 
     {#if mode === 'insert'}
-      <fieldset class="min-w-0">
-        <legend class="mb-1 text-[12px] font-medium text-slate-700">{t('addFiles.position')}</legend>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-700">
+      <fieldset class="item-text">
+        <legend class="legend">{t('addFiles.position')}</legend>
+        <div class="fieldset-row">
           {#each [{ value: 'start', label: t('addFiles.atStart') }, { value: 'end', label: t('addFiles.atEnd') }, { value: 'before', label: t('addFiles.before') }, { value: 'after', label: t('addFiles.after') }] as option (option.value)}
-            <label class="flex cursor-pointer items-center gap-1.5">
+            <label class="fieldset-row-label">
               <input
                 type="radio"
                 name="add-files-where"
                 value={option.value}
                 bind:group={where}
-                class="h-3.5 w-3.5"
+                class="radio-input"
                 data-testid={`add-files-${option.value}`}
               />
               {option.label}
             </label>
           {/each}
-          <label class="flex items-center gap-1.5">
-            <span class="sr-only">{t('status.page')}</span>
+          <label class="label-4">
+            <span class="label-text">{t('status.page')}</span>
             <NumberInput
-              class="w-16"
               min={1}
               max={Math.max(1, pageCount)}
               disabled={where === 'start' || where === 'end'}
@@ -513,8 +511,8 @@
       </fieldset>
     {/if}
   </div>
-  <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
-    <span class="mr-auto text-[12px] text-slate-500" data-testid="add-files-total">
+  <div class="row-2">
+    <span class="add-files-total" data-testid="add-files-total">
       {total !== null && entries.length ? t('addFiles.total', { count: total }) : ''}
     </span>
     <Button onclick={onClose}>{t('common.cancel')}</Button>
@@ -523,3 +521,348 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .file-drop {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    border-radius: var(--radius-md);
+  }
+
+  .drag-over {
+    outline-style: dashed;
+    outline-width: 2px;
+    outline-color: var(--accent);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .add-files-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-md);
+    border-style: dashed;
+    border-width: 2px;
+    border-color: var(--border-strong);
+    padding-inline: 1rem;
+    padding-block: 1.5rem;
+    text-align: center;
+  }
+
+  .text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .box-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .list {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    text-align: left;
+  }
+
+  @media (width >= 480px) {
+    .list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-radius: 0.25rem;
+    background-color: var(--surface-subtle);
+    padding: 0.5rem;
+  }
+
+  .item-text {
+    min-width: 0;
+  }
+
+  .item-text-text {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .text-2 {
+    display: block;
+    font-size: 11px;
+    overflow-wrap: break-word;
+    color: var(--text-muted);
+  }
+
+  .text-3 {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .add-files-list {
+    display: flex;
+    max-height: 45dvh;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+
+  .add-files-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    background-color: var(--surface);
+    padding: 0.375rem;
+  }
+
+  .add-files-row-on {
+    border-top-style: solid;
+    border-top-width: 2px;
+    border-top-color: var(--accent);
+  }
+
+  .add-files-list-add-files-row-on {
+    border-bottom-style: solid;
+    border-bottom-width: 2px;
+    border-bottom-color: var(--accent);
+  }
+
+  .button {
+    cursor: grab;
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+    color: var(--text-tertiary);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      color: var(--text);
+      background-color: var(--bg-hover-subtle);
+    }
+  }
+
+  .add-files-row-row {
+    display: flex;
+    height: 3rem;
+    width: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    background-color: var(--surface);
+  }
+
+  .image {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .box {
+    min-width: 0;
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .label-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .select {
+    width: auto;
+  }
+
+  .add-files-row-box {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .add-files-row-box-box {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .box-2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .add-files-row-label {
+    width: 9rem;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .label-2 {
+    width: 7rem;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .range-error {
+    border-color: oklch(63.7% 0.237 25.331);
+  }
+
+  .add-files-remove {
+    cursor: pointer;
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) {
+    .add-files-remove:hover {
+      color: var(--text);
+      background-color: var(--bg-hover-subtle);
+    }
+  }
+
+  .add-files-row-text {
+    width: 100%;
+    padding-left: 3rem;
+    font-size: 11px;
+    color: var(--warning);
+  }
+
+  .alert {
+    width: 100%;
+    padding-left: 3rem;
+    font-size: 11px;
+    color: var(--danger);
+  }
+
+  .add-files-skipped {
+    font-size: 12px;
+    color: var(--warning);
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .grid-box {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .fieldset {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .legend {
+    margin-bottom: 0.25rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .fieldset-label {
+    flex: 1;
+  }
+
+  .fieldset-label-text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .label-3 {
+    width: 6rem;
+  }
+
+  .fieldset-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .fieldset-row-label {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .radio-input {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .label-4 {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .row-2 {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .add-files-total {
+    margin-right: auto;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>

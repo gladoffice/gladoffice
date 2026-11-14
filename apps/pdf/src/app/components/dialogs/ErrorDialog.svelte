@@ -37,21 +37,21 @@
 
 {#if error}
   <Modal onClose={clear} title={error.title} testId="error-dialog">
-    <p class="text-[13px] text-slate-700">{error.message}</p>
-    <p class="mt-3 text-[12px] text-slate-500">
+    <p class="text">{error.message}</p>
+    <p class="text-2">
       {t('dialogs.error.reportWhere')}
-      <a class="underline" href={BUG_REPORT_ISSUES} target="_blank" rel="noopener noreferrer"
+      <a class="link" href={BUG_REPORT_ISSUES} target="_blank" rel="noopener noreferrer"
         >{t('dialogs.error.githubIssues')}</a
       >
       ·
-      <a class="underline" href="mailto:{BUG_REPORT_EMAIL}">{BUG_REPORT_EMAIL}</a>
+      <a class="link" href="mailto:{BUG_REPORT_EMAIL}">{BUG_REPORT_EMAIL}</a>
     </p>
     {#if copied !== undefined}
-      <p class="mt-2 text-[12px] text-slate-700" role="status">
+      <p class="status" role="status">
         {copied ? t('dialogs.error.copied') : t('dialogs.error.copyFailed')}
       </p>
     {/if}
-    <div class="mt-4 flex flex-wrap justify-end gap-2">
+    <div class="row">
       <Button onclick={() => void report()} testId="error-dialog-copy"
         >{t('dialogs.error.copyDetails')}</Button
       >
@@ -59,3 +59,34 @@
     </div>
   </Modal>
 {/if}
+
+<style>
+  .text {
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .text-2 {
+    margin-top: 0.75rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .link {
+    text-decoration-line: underline;
+  }
+
+  .status {
+    margin-top: 0.5rem;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

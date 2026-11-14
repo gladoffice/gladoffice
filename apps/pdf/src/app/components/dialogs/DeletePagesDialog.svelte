@@ -18,9 +18,9 @@
 <Modal title={t('dialogs.delete.title')} testId="delete-dialog" {onClose}>
   <PageScopeField bind:value={scope} />
   {#if pages && pages.length >= pageCount}
-    <p class="mt-2 text-[12px] text-red-600">{t('dialogs.delete.keepOne')}</p>
+    <p class="text">{t('dialogs.delete.keepOne')}</p>
   {/if}
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="danger"
@@ -34,3 +34,19 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .text {
+    margin-top: 0.5rem;
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

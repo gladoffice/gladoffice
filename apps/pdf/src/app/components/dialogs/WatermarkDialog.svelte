@@ -50,25 +50,25 @@
 </script>
 
 <Modal title={t('dialogs.watermark.title')} width="md" onClose={operation.close}>
-  <div class="flex flex-col gap-3">
-    <div class="flex gap-4">
-      <label class="flex items-center gap-2 text-[13px] text-slate-700">
-        <input type="radio" name="wm" value="text" bind:group={kind} class="h-3.5 w-3.5" />
+  <div class="column">
+    <div class="row">
+      <label class="label">
+        <input type="radio" name="wm" value="text" bind:group={kind} class="radio-input" />
         {t('dialogs.watermark.text')}
       </label>
-      <label class="flex items-center gap-2 text-[13px] text-slate-700">
-        <input type="radio" name="wm" value="image" bind:group={kind} class="h-3.5 w-3.5" />
+      <label class="label">
+        <input type="radio" name="wm" value="image" bind:group={kind} class="radio-input" />
         {t('dialogs.watermark.image')}
       </label>
     </div>
     {#if kind === 'text'}
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.watermark.textLabel')}</span>
+        <span class="text">{t('dialogs.watermark.textLabel')}</span>
         <input data-testid="watermark-text" class={input} bind:value={text} />
       </label>
-      <div class="grid grid-cols-2 gap-2 min-[640px]:grid-cols-4">
-        <label class={[field, 'col-span-2']}>
-          <span class="mb-1 block">{t('dialogs.text.font')}</span>
+      <div class="grid-box">
+        <label class={[field, 'grid-box-label']}>
+          <span class="text">{t('dialogs.text.font')}</span>
           <select class={input} bind:value={font}>
             {#each BASE14_OPTIONS as option (option.value)}
               <option value={option.value}>
@@ -78,36 +78,32 @@
           </select>
         </label>
         <label class={field}>
-          <span class="mb-1 block">{t('dialogs.text.size')}</span>
+          <span class="text">{t('dialogs.text.size')}</span>
           <NumberInput min={6} max={300} bind:value={size} />
         </label>
         <label class={field}>
-          <span class="mb-1 block">{t('dialogs.text.color')}</span>
-          <input
-            type="color"
-            bind:value={color}
-            class="h-7 w-14 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
-          />
+          <span class="text">{t('dialogs.text.color')}</span>
+          <input type="color" bind:value={color} class="color-input" />
         </label>
       </div>
     {:else}
       <ImagePicker label={t('dialogs.watermark.imageFile')} bind:value={image} />
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.watermark.scale')}</span>
+        <span class="text">{t('dialogs.watermark.scale')}</span>
         <NumberInput min={5} max={100} bind:value={scale} />
       </label>
     {/if}
-    <div class="grid grid-cols-1 gap-2 min-[640px]:grid-cols-3">
+    <div class="column-grid-box">
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.watermark.opacity')}</span>
+        <span class="text">{t('dialogs.watermark.opacity')}</span>
         <NumberInput min={1} max={100} bind:value={opacity} />
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.watermark.rotation')}</span>
+        <span class="text">{t('dialogs.watermark.rotation')}</span>
         <NumberInput min={-180} max={180} bind:value={rotation} />
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.watermark.position')}</span>
+        <span class="text">{t('dialogs.watermark.position')}</span>
         <select class={input} bind:value={position}>
           {#each ['center', 'tile', 'top', 'bottom'] as option}
             <option value={option}>
@@ -117,13 +113,13 @@
         </select>
       </label>
     </div>
-    <label class="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="checkbox" bind:checked={behind} class="h-3.5 w-3.5" />
+    <label class="label">
+      <input type="checkbox" bind:checked={behind} class="radio-input" />
       {t('dialogs.watermark.behind')}
     </label>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row-2">
     <Button onclick={operation.close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -135,3 +131,82 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .row {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .radio-input {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (width >= 640px) {
+    .grid-box {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .grid-box-label {
+    grid-column: span 2 / span 2;
+  }
+
+  .color-input {
+    height: 1.75rem;
+    width: 3.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding: 0.125rem;
+  }
+
+  .column-grid-box {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (width >= 640px) {
+    .column-grid-box {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .row-2 {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

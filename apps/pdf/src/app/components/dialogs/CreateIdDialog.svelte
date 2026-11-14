@@ -49,30 +49,30 @@
   {onClose}
 >
   <form
-    class="flex flex-col gap-3"
+    class="create-id-dialog"
     onsubmit={(e) => {
       e.preventDefault();
       if (ready) void submit();
     }}
   >
     <label class={field}>
-      <span class="mb-1 block">{t('dialogs.createId.name')}</span>
+      <span class="text">{t('dialogs.createId.name')}</span>
       <!-- svelte-ignore a11y_autofocus -->
       <input autofocus data-testid="create-id-name" class={input} bind:value={name} />
     </label>
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
-      <label class={[field, 'flex-1']}>
-        <span class="mb-1 block">{t('dialogs.createId.email')}</span>
+    <div class="grid-box">
+      <label class={[field, 'label']}>
+        <span class="text">{t('dialogs.createId.email')}</span>
         <input type="email" class={input} bind:value={email} />
       </label>
-      <label class={[field, 'flex-1']}>
-        <span class="mb-1 block">{t('dialogs.createId.organization')}</span>
+      <label class={[field, 'label']}>
+        <span class="text">{t('dialogs.createId.organization')}</span>
         <input class={input} bind:value={org} />
       </label>
     </div>
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
-      <label class={[field, 'flex-1']}>
-        <span class="mb-1 block">{t('dialogs.createId.password')}</span>
+    <div class="grid-box">
+      <label class={[field, 'label']}>
+        <span class="text">{t('dialogs.createId.password')}</span>
         <input
           type="password"
           data-testid="create-id-password"
@@ -80,20 +80,20 @@
           bind:value={password}
         />
       </label>
-      <label class={[field, 'flex-1']}>
-        <span class="mb-1 block">{t('dialogs.createId.confirm')}</span>
+      <label class={[field, 'label']}>
+        <span class="text">{t('dialogs.createId.confirm')}</span>
         <input type="password" data-testid="create-id-confirm" class={input} bind:value={confirm} />
       </label>
     </div>
     {#if confirm && password !== confirm}
-      <p class="text-[12px] text-red-600">{t('dialogs.protect.mismatch')}</p>
+      <p class="create-id-dialog-text">{t('dialogs.protect.mismatch')}</p>
     {/if}
     <label class={field}>
-      <span class="mb-1 block">{t('dialogs.createId.validity')}</span>
+      <span class="text">{t('dialogs.createId.validity')}</span>
       <NumberInput min={1} max={20} bind:value={() => years, (n) => (years = Math.round(n))} />
     </label>
-    <p class="text-[12px] text-slate-500">{t('dialogs.createId.selfSignedNote')}</p>
-    <div class="mt-4 flex flex-wrap justify-end gap-2">
+    <p class="text-2">{t('dialogs.createId.selfSignedNote')}</p>
+    <div class="row">
       <Button onclick={onClose}>{t('common.cancel')}</Button>
       <Button type="submit" variant="primary" disabled={!ready} testId="create-id-submit">
         {t('dialogs.createId.submit')}
@@ -101,3 +101,50 @@
     </div>
   </form>
 </Modal>
+
+<style>
+  .create-id-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .grid-box {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .label {
+    flex: 1;
+  }
+
+  .create-id-dialog-text {
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .text-2 {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

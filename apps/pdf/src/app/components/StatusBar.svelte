@@ -53,10 +53,10 @@
 
 <div
   data-testid="status-bar"
-  class="flex h-7 shrink-0 items-center gap-1.5 overflow-hidden border-t border-slate-300 bg-slate-100 px-2 text-[12px] text-slate-700 sm:gap-3 sm:px-3"
+  class="status-bar"
 >
   {#if pageCount > 0}
-    <span class="flex shrink-0 items-center gap-1">
+    <span class="text">
       <button
         type="button"
         aria-label={t('status.previousPage')}
@@ -67,17 +67,17 @@
         onclick={() => viewStore.getState().goToPage(currentPage - 1)}
         ><Icon icon={ChevronUp} size={14} /></button
       >
-      <span class="hidden min-[420px]:inline">{t('status.page')}</span>
+      <span class="text-text">{t('status.page')}</span>
       <input
         aria-label={t('status.page')}
         data-testid="page-input"
-        class="h-5 w-10 rounded border border-slate-300 bg-white px-1 text-center"
+        class="page-input"
         value={pageInput}
         oninput={(e) => (pageInput = e.currentTarget.value)}
         onblur={() => commitPage()}
         onkeydown={(e) => e.key === 'Enter' && commitPage(true)}
       />
-      <span data-testid="page-count" class="whitespace-nowrap">{t('status.of')} {pageCount}</span>
+      <span data-testid="page-count" class="page-count">{t('status.of')} {pageCount}</span>
       <button
         type="button"
         aria-label={t('status.nextPage')}
@@ -89,13 +89,13 @@
         ><Icon icon={ChevronDown} size={14} /></button
       >
     </span>
-    {#if document.current.dirty}<span class="hidden truncate text-amber-700 sm:inline"
+    {#if document.current.dirty}<span class="status-bar-text"
         >{t('status.modified')}</span
       >{/if}
     {#if badges.signed}
       <button
         type="button"
-        class="flex items-center gap-1 text-green-700 hover:underline"
+        class="status-signed"
         onclick={() => viewStore.getState().setLeftPanel('signatures')}
         data-testid="status-signed"
       >
@@ -104,13 +104,13 @@
       </button>
     {/if}
     {#if badges.encrypted}
-      <span class="flex items-center gap-1 text-slate-600" data-testid="status-encrypted">
+      <span class="status-encrypted" data-testid="status-encrypted">
         <Icon icon={Lock} size={13} />
         {t('status.encrypted')}
       </span>
     {/if}
-    <span class="flex-1"></span>
-    <span class="flex shrink-0 items-center gap-1">
+    <span class="text-2"></span>
+    <span class="text">
       <button
         type="button"
         aria-label={t('view.facingPages')}
@@ -162,3 +162,99 @@
     />
   {/if}
 </div>
+
+<style>
+  .status-bar {
+    display: flex;
+    height: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    overflow: hidden;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--bg-hover-subtle);
+    padding-inline: 0.5rem;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  @media (width >= 40rem) {
+    .status-bar {
+      gap: 0.75rem;
+      padding-inline: 0.75rem;
+    }
+  }
+
+  .text {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .text-text {
+    display: none;
+  }
+
+  @media (width >= 420px) {
+    .text-text {
+      display: inline;
+    }
+  }
+
+  .page-input {
+    height: 1.25rem;
+    width: 2.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding-inline: 0.25rem;
+    text-align: center;
+  }
+
+  .page-count {
+    white-space: nowrap;
+  }
+
+  .status-bar-text {
+    display: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--warning);
+  }
+
+  @media (width >= 40rem) {
+    .status-bar-text {
+      display: inline;
+    }
+  }
+
+  .status-signed {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--success);
+  }
+
+  @media (hover: hover) {
+    .status-signed:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .status-encrypted {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--text-secondary);
+  }
+
+  .text-2 {
+    flex: 1;
+  }
+</style>

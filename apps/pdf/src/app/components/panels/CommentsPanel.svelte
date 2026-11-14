@@ -51,17 +51,17 @@
 </script>
 
 <!-- Every annotation in the document, grouped by page, with replies. -->
-<div class="flex h-full flex-col" data-testid="comments-panel">
-  <div class="border-b border-slate-200 px-3 py-1 text-[11px] text-slate-500">
+<div class="comments-panel" data-testid="comments-panel">
+  <div class="box">
     {t('comments.count', { count: total })}
   </div>
-  <div class="flex-1 overflow-y-auto">
-    {#if groups.length === 0}<p class="p-3 text-[12px] text-slate-500">
+  <div class="comments-panel-box">
+    {#if groups.length === 0}<p class="text">
         {t('comments.empty')}
       </p>{/if}
     {#each groups as g (g.pageIndex)}
       <div>
-        <div class="bg-slate-200/60 px-3 py-0.5 text-[11px] font-medium text-slate-600">
+        <div class="box-box">
           {t('status.page')}
           {g.pageIndex + 1}
         </div>
@@ -71,10 +71,7 @@
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div
             data-testid={`comment-${g.pageIndex}-${a.index}`}
-            class={[
-              'cursor-pointer border-b border-slate-200 px-3 py-2 text-[12px]',
-              isSel ? 'bg-blue-50' : 'hover:bg-slate-100',
-            ]}
+            class={['box-2', isSel ? 'sel' : 'not-sel']}
             onclick={() => {
               annotationStore
                 .getState()
@@ -82,19 +79,17 @@
               viewStore.getState().goToPage(g.pageIndex);
             }}
           >
-            <div class="flex items-center gap-2">
-              <span class="font-medium text-slate-800">{a.author || t('comments.anonymous')}</span>
-              <span class="text-[10px] uppercase text-slate-400"
-                >{t(`ribbon.review.${LABEL[a.subtype] ?? 'note'}`)}</span
-              >
-              <span class="flex-1"></span>
-              <span class="text-[10px] text-slate-400">{when(a.modified)}</span>
+            <div class="row">
+              <span class="row-text">{a.author || t('comments.anonymous')}</span>
+              <span class="text-2">{t(`ribbon.review.${LABEL[a.subtype] ?? 'note'}`)}</span>
+              <span class="text-3"></span>
+              <span class="text-4">{when(a.modified)}</span>
             </div>
             {#if editing === a.name}
               <textarea
                 {@attach (input) => input.focus()}
                 data-testid="comment-editor"
-                class="mt-1 w-full rounded border border-slate-300 p-1 text-[12px]"
+                class="comment-editor"
                 defaultValue={a.contents}
                 onclick={(event) => event.stopPropagation()}
                 onblur={(event) => {
@@ -106,7 +101,7 @@
                 }}></textarea>
             {:else}
               <p
-                class={['mt-1 whitespace-pre-wrap', !a.contents && 'italic text-slate-400']}
+                class={['box-2-text', !a.contents && 'not-contents']}
                 ondblclick={(event) => {
                   event.stopPropagation();
                   editing = a.name;
@@ -116,33 +111,31 @@
               </p>
             {/if}
             {#each replies as r (r.index)}
-              <div class="ml-3 mt-1 border-l-2 border-slate-300 pl-2">
-                <div class="flex items-center gap-2">
-                  <span class="font-medium text-slate-700"
-                    >{r.author || t('comments.anonymous')}</span
-                  >
-                  <span class="flex-1"></span>
-                  <span class="text-[10px] text-slate-400">{when(r.modified)}</span>
+              <div class="box-2-box">
+                <div class="row">
+                  <span class="box-text">{r.author || t('comments.anonymous')}</span>
+                  <span class="text-3"></span>
+                  <span class="text-4">{when(r.modified)}</span>
                   <button
                     type="button"
                     title={t('comments.delete')}
-                    class="rounded p-0.5 text-slate-400 hover:bg-white hover:text-red-600"
+                    class="button"
                     onclick={(event) => {
                       event.stopPropagation();
                       void annotationActions.remove(g.pageIndex, r.index);
                     }}><Icon icon={Trash2} size={11} /></button
                   >
                 </div>
-                <p class="whitespace-pre-wrap">{r.contents}</p>
+                <p class="box-2-box-text">{r.contents}</p>
               </div>
             {/each}
             {#if replyTo === a.name}
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-              <div class="mt-1 flex gap-1" onclick={(event) => event.stopPropagation()}>
+              <div class="box-2-row" onclick={(event) => event.stopPropagation()}>
                 <input
                   {@attach (input) => input.focus()}
                   data-testid="reply-input"
-                  class="h-6 flex-1 rounded border border-slate-300 px-1"
+                  class="reply-input"
                   value={draft}
                   oninput={(event) => (draft = event.currentTarget.value)}
                   onkeydown={(event) => {
@@ -153,16 +146,16 @@
                 />
                 <button
                   type="button"
-                  class="rounded bg-blue-600 px-2 text-white"
+                  class="reply-submit"
                   onclick={() => void submitReply(g.pageIndex, a)}
                   data-testid="reply-submit">{t('comments.reply')}</button
                 >
               </div>
             {:else}
-              <div class="mt-1 flex gap-2 text-[11px]">
+              <div class="row-2">
                 <button
                   type="button"
-                  class="flex items-center gap-1 text-blue-700 hover:underline"
+                  class="row-2-button"
                   onclick={(event) => {
                     event.stopPropagation();
                     replyTo = a.name;
@@ -171,7 +164,7 @@
                 >
                 <button
                   type="button"
-                  class="flex items-center gap-1 text-slate-500 hover:text-red-600"
+                  class="button-2"
                   onclick={(event) => {
                     event.stopPropagation();
                     void annotationActions.remove(g.pageIndex, a.index);
@@ -185,3 +178,195 @@
     {/each}
   </div>
 </div>
+
+<style>
+  .comments-panel {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+
+  .box {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border);
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .comments-panel-box {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .text {
+    padding: 0.75rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .box-box {
+    background-color: color-mix(in oklab, var(--border) 60%, transparent);
+    padding-inline: 0.75rem;
+    padding-block: 0.125rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .box-2 {
+    cursor: pointer;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 12px;
+  }
+
+  .sel {
+    background-color: var(--accent-soft);
+  }
+
+  @media (hover: hover) {
+    .not-sel:hover {
+      background-color: var(--bg-hover-subtle);
+    }
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .row-text {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .text-2 {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+  }
+
+  .text-3 {
+    flex: 1;
+  }
+
+  .text-4 {
+    font-size: 10px;
+    color: var(--text-tertiary);
+  }
+
+  .comment-editor {
+    margin-top: 0.25rem;
+    width: 100%;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding: 0.25rem;
+    font-size: 12px;
+  }
+
+  .box-2-text {
+    margin-top: 0.25rem;
+    white-space: pre-wrap;
+  }
+
+  .not-contents {
+    color: var(--text-tertiary);
+    font-style: italic;
+  }
+
+  .box-2-box {
+    margin-top: 0.25rem;
+    margin-left: 0.75rem;
+    border-left-style: solid;
+    border-left-width: 2px;
+    border-color: var(--border-strong);
+    padding-left: 0.5rem;
+  }
+
+  .box-text {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .button {
+    border-radius: 0.25rem;
+    padding: 0.125rem;
+    color: var(--text-tertiary);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      color: var(--danger);
+      background-color: var(--surface);
+    }
+  }
+
+  .box-2-box-text {
+    white-space: pre-wrap;
+  }
+
+  .box-2-row {
+    margin-top: 0.25rem;
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .reply-input {
+    height: 1.5rem;
+    flex: 1;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding-inline: 0.25rem;
+  }
+
+  .reply-submit {
+    border-radius: 0.25rem;
+    background-color: var(--accent);
+    padding-inline: 0.5rem;
+    color: var(--surface);
+  }
+
+  .row-2 {
+    margin-top: 0.25rem;
+    display: flex;
+    gap: 0.5rem;
+    font-size: 11px;
+  }
+
+  .row-2-button {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--accent-dark);
+  }
+
+  @media (hover: hover) {
+    .row-2-button:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .button-2 {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) {
+    .button-2:hover {
+      color: var(--danger);
+    }
+  }
+</style>

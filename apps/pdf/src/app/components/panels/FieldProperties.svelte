@@ -59,12 +59,12 @@
 </script>
 
 {#if f && selected}
-  <div class="px-3 py-2" data-testid="field-properties">
-    <div class="mb-1 text-[11px] uppercase tracking-wide text-slate-500">
+  <div class="field-properties" data-testid="field-properties">
+    <div class="box">
       {t(`ribbon.forms.${typeLabel}`)}
     </div>
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('forms.name')}</span>
+    <label class="label">
+      <span class="text">{t('forms.name')}</span>
       {#key `n${f.name}`}
         <input
           class={input}
@@ -77,8 +77,8 @@
         />
       {/key}
     </label>
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('forms.tooltip')}</span>
+    <label class="label">
+      <span class="text">{t('forms.tooltip')}</span>
       {#key `t${f.name}${f.alternateName}`}
         <input
           class={input}
@@ -90,8 +90,8 @@
       {/key}
     </label>
     {#if isText || isChoice}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('forms.value')}</span>
+      <label class="label">
+        <span class="text">{t('forms.value')}</span>
         {#key `v${f.name}${f.value}`}
           <input
             class={input}
@@ -104,13 +104,13 @@
       </label>
     {/if}
     {#if isChoice}
-      <div class="py-1 text-[12px]">
-        <div class="text-slate-500">
+      <div class="field-properties-box">
+        <div class="text">
           {t('forms.options')}
         </div>
         {#key `o${f.name}${f.options?.length}`}
           <textarea
-            class="mt-1 h-20 w-full rounded border border-slate-300 p-1 text-[12px]"
+            class="textarea"
             defaultValue={f.options?.map((o) => o.label).join('\n')}
             onblur={(e) => {
               const options = e.currentTarget.value
@@ -125,15 +125,15 @@
     {/if}
     {#if f.type === FIELD.CHECKBOX || f.type === FIELD.RADIOBUTTON}
       <!-- svelte-ignore a11y_label_has_associated_control -->
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('forms.exportValue')}</span>
+      <label class="label">
+        <span class="text">{t('forms.exportValue')}</span>
         {f.exportValue || 'Yes'}
       </label>
     {/if}
-    <div class="mt-1 flex flex-col gap-1 text-[12px]">
+    <div class="column">
       {#each flags as [key, bit, visible, checked] (bit)}
         {#if visible}
-          <label class="flex items-center gap-2">
+          <label class="column-label">
             <input type="checkbox" {checked} onchange={(e) => flag(bit, e.currentTarget.checked)} />
             {t(`forms.${key}`)}
           </label>
@@ -141,13 +141,13 @@
       {/each}
     </div>
     {#if isText}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('forms.maxLen')}</span>
+      <label class="label">
+        <span class="text">{t('forms.maxLen')}</span>
         {#key `m${f.name}${f.maxLen}`}
           <input
             type="number"
             min={0}
-            class="h-6 w-16 rounded border border-slate-300 px-1 text-right text-[12px]"
+            class="number-input"
             defaultValue={f.maxLen ?? 0}
             onblur={(e) =>
               Number(e.currentTarget.value) !== (f.maxLen ?? 0) &&
@@ -157,14 +157,14 @@
       </label>
     {/if}
     {#if isText || isChoice}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('dialogs.text.size')}</span>
+      <label class="label">
+        <span class="text">{t('dialogs.text.size')}</span>
         {#key `s${f.name}${f.fontSize}`}
           <input
             type="number"
             min={0}
             max={72}
-            class="h-6 w-16 rounded border border-slate-300 px-1 text-right text-[12px]"
+            class="number-input"
             defaultValue={f.fontSize ?? 0}
             onblur={(e) =>
               Number(e.currentTarget.value) !== (f.fontSize ?? 0) &&
@@ -172,58 +172,50 @@
           />
         {/key}
       </label>
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('dialogs.text.color')}</span>
+      <label class="label">
+        <span class="text">{t('dialogs.text.color')}</span>
         <input
           type="color"
           value={rgbToHex(f.textColor ?? null) ?? '#000000'}
           oninput={(e) => update({ textColor: hexToRgb(e.currentTarget.value) })}
-          class="h-6 w-10"
+          class="color-input"
         />
       </label>
     {/if}
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('forms.border')}</span>
-      <span class="flex items-center gap-1">
+    <label class="label">
+      <span class="text">{t('forms.border')}</span>
+      <span class="label-text">
         <input
           type="color"
           value={rgbToHex(f.borderColor) ?? '#000000'}
           oninput={(e) => update({ borderColor: hexToRgb(e.currentTarget.value) })}
-          class="h-6 w-10"
+          class="color-input"
         />
         {#if f.borderColor}
-          <button
-            type="button"
-            class="text-[11px] text-slate-500 hover:underline"
-            onclick={() => update({ borderColor: null })}
-          >
+          <button type="button" class="button" onclick={() => update({ borderColor: null })}>
             {t('forms.none')}
           </button>
         {/if}
       </span>
     </label>
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('forms.background')}</span>
-      <span class="flex items-center gap-1">
+    <label class="label">
+      <span class="text">{t('forms.background')}</span>
+      <span class="label-text">
         <input
           type="color"
           value={rgbToHex(f.backgroundColor) ?? '#ffffff'}
           oninput={(e) => update({ backgroundColor: hexToRgb(e.currentTarget.value) })}
-          class="h-6 w-10"
+          class="color-input"
         />
         {#if f.backgroundColor}
-          <button
-            type="button"
-            class="text-[11px] text-slate-500 hover:underline"
-            onclick={() => update({ backgroundColor: null })}
-          >
+          <button type="button" class="button" onclick={() => update({ backgroundColor: null })}>
             {t('forms.none')}
           </button>
         {/if}
       </span>
     </label><button
       type="button"
-      class="mt-2 text-[12px] text-red-600 hover:underline"
+      class="field-delete"
       data-testid="field-delete"
       onclick={() => void formActions.remove(selected.pageIndex, f.index)}
     >
@@ -231,3 +223,108 @@
     </button>
   </div>
 {/if}
+
+<style>
+  .field-properties {
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .box {
+    margin-bottom: 0.25rem;
+    font-size: 11px;
+    letter-spacing: 0.025em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 12px;
+  }
+
+  .text {
+    color: var(--text-muted);
+  }
+
+  .field-properties-box {
+    padding-block: 0.25rem;
+    font-size: 12px;
+  }
+
+  .textarea {
+    margin-top: 0.25rem;
+    height: 5rem;
+    width: 100%;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding: 0.25rem;
+    font-size: 12px;
+  }
+
+  .column {
+    margin-top: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 12px;
+  }
+
+  .column-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .number-input {
+    height: 1.5rem;
+    width: 4rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding-inline: 0.25rem;
+    text-align: right;
+    font-size: 12px;
+  }
+
+  .color-input {
+    height: 1.5rem;
+    width: 2.5rem;
+  }
+
+  .label-text {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .button {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .field-delete {
+    margin-top: 0.5rem;
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  @media (hover: hover) {
+    .field-delete:hover {
+      text-decoration-line: underline;
+    }
+  }
+</style>

@@ -32,41 +32,95 @@
 </script>
 
 <Modal title={t('dialogs.background.title')} width="md" {onClose}>
-  <div class="flex flex-col gap-3">
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
-      <label class="flex items-center gap-2 text-[13px] text-slate-700">
-        <input type="checkbox" bind:checked={useColor} class="h-3.5 w-3.5" />
+  <div class="column">
+    <div class="grid-box">
+      <label class="label">
+        <input type="checkbox" bind:checked={useColor} class="checkbox-input" />
         {t('dialogs.background.useColor')}
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.text.color')}</span>
-        <input
-          type="color"
-          bind:value={color}
-          class="h-7 w-14 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
-        />
+        <span class="text">{t('dialogs.text.color')}</span>
+        <input type="color" bind:value={color} class="color-input" />
       </label>
     </div>
     <ImagePicker label={t('dialogs.background.image')} bind:value={image} />
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+    <div class="grid-box">
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.background.fit')}</span>
+        <span class="text">{t('dialogs.background.fit')}</span>
         <select class={input} bind:value={fit}>
           <option value="fit">{t('dialogs.background.fitKeep')}</option>
           <option value="fill">{t('dialogs.background.fitStretch')}</option>
         </select>
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.watermark.opacity')}</span>
+        <span class="text">{t('dialogs.watermark.opacity')}</span>
         <NumberInput min={1} max={100} bind:value={opacity} />
       </label>
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit}>
       {t('common.apply')}
     </Button>
   </div>
 </Modal>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .grid-box {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .checkbox-input {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .color-input {
+    height: 1.75rem;
+    width: 3.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding: 0.125rem;
+  }
+
+  .row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

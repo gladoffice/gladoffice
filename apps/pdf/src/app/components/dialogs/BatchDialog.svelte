@@ -138,15 +138,15 @@
 </script>
 
 <Modal {onClose} title={t('batch.title')} width="lg" testId="batch-dialog">
-  <div class="space-y-3">
-    <p class="text-[12px] text-slate-600">{t('batch.help')}</p>
+  <div class="box">
+    <p class="text">{t('batch.help')}</p>
     <Button disabled={running} onclick={pick} testId="batch-choose">{t('batch.choose')}</Button>
-    <div class="max-h-44 space-y-1 overflow-auto">
+    <div class="box-box">
       {#each files as f, i}
-        <div class="flex items-center gap-2 text-[12px]">
-          <span class="min-w-0 flex-1 truncate" title={f.name}>{i + 1}. {f.name} </span>
+        <div class="row">
+          <span class="row-text" title={f.name}>{i + 1}. {f.name} </span>
           <input
-            class={[input, 'max-w-36']}
+            class={[input, 'password-input']}
             type="password"
             aria-label={`${t('batch.password')} ${i + 1}`}
             placeholder={t('batch.password')}
@@ -172,7 +172,7 @@
           {#if records[i]}
             <span
               title={records[i]!.error}
-              class={records[i]!.status === 'failed' ? 'text-red-700' : 'text-slate-600'}
+              class={records[i]!.status === 'failed' ? 'failed' : 'not-failed'}
             >
               {t(`batch.${records[i]!.status}`)}{records[i]!.error && `: ${records[i]!.error}`}
             </span>
@@ -180,14 +180,14 @@
         </div>
       {/each}
     </div>
-    <fieldset disabled={running} class="space-y-2 rounded border p-3">
-      <legend class="px-1 text-[12px]">{t('batch.operations')} </legend>
+    <fieldset disabled={running} class="fieldset">
+      <legend class="legend">{t('batch.operations')} </legend>
       {#each ORDER as kind (kind)}
-        <div class="space-y-2">
-          <label class="flex items-center gap-2 text-[13px] text-slate-700">
+        <div class="fieldset-box">
+          <label class="label">
             <input
               type="checkbox"
-              class="h-3.5 w-3.5"
+              class="checkbox-input"
               checked={enabled.includes(kind)}
               onchange={(e) => {
                 enabled = e.currentTarget.checked
@@ -209,18 +209,18 @@
           {#if enabled.includes(kind) && kind === 'watermark'}
             <input class={input} aria-label={t('batch.watermark')} bind:value={watermark} />{/if}
           {#if enabled.includes(kind) && kind === 'bates'}
-            <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+            <div class="grid-box">
               <label class={field}>
-                <span class="mb-1 block">{t('bates.start')} </span>
+                <span class="label-text">{t('bates.start')} </span>
                 <NumberInput bind:value={start} min={0} step={1} />
               </label>
               <label class={field}>
-                <span class="mb-1 block">{t('bates.digits')} </span>
+                <span class="label-text">{t('bates.digits')} </span>
                 <NumberInput bind:value={digits} min={1} max={15} />
               </label>
             </div>
             <label class={field}>
-              <span class="mb-1 block">{t('bates.prefix')} </span>
+              <span class="label-text">{t('bates.prefix')} </span>
               <input class={input} bind:value={prefix} />
             </label>
           {/if}
@@ -233,19 +233,19 @@
           {/if}
         </div>
       {/each}
-      <label class="flex items-center gap-2 text-[13px] text-slate-700">
-        <input type="checkbox" bind:checked={allowSigned} class="h-3.5 w-3.5" />
+      <label class="label">
+        <input type="checkbox" bind:checked={allowSigned} class="checkbox-input" />
         {t('batch.allowSigned')}
       </label>
     </fieldset>
     {#if progress}
-      <p role="status" class="text-[12px]">{progress}</p>
+      <p role="status" class="status">{progress}</p>
     {/if}
     {#if error}
-      <p role="alert" class="text-[12px] text-red-700">{error}</p>
+      <p role="alert" class="alert">{error}</p>
     {/if}
     {#if result}
-      <p class="text-[12px]">
+      <p class="status">
         {t('batch.result', {
           count: records.filter((r) => r.status === 'done').length,
           total: records.length,
@@ -253,7 +253,7 @@
       </p>
     {/if}
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row-2">
     <Button onclick={onClose}>{t('common.close')}</Button>
     {#if running}
       <Button onclick={() => abort?.abort()}>{t('common.cancel')}</Button>
@@ -274,3 +274,121 @@
     {/if}
   </div>
 </Modal>
+
+<style>
+  :where(.box > :global(:not(:last-child))) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
+
+  .text {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .box-box {
+    max-height: 11rem;
+    overflow: auto;
+  }
+
+  :where(.box-box > :global(:not(:last-child))) {
+    margin-block-start: 0;
+    margin-block-end: 0.25rem;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 12px;
+  }
+
+  .row-text {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .password-input {
+    max-width: 9rem;
+  }
+
+  .failed {
+    color: var(--danger);
+  }
+
+  .not-failed {
+    color: var(--text-secondary);
+  }
+
+  :where(.fieldset > :global(:not(:last-child))) {
+    margin-block-start: 0;
+    margin-block-end: 0.5rem;
+  }
+
+  .fieldset {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    padding: 0.75rem;
+  }
+
+  .legend {
+    padding-inline: 0.25rem;
+    font-size: 12px;
+  }
+
+  :where(.fieldset-box > :global(:not(:last-child))) {
+    margin-block-start: 0;
+    margin-block-end: 0.5rem;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .checkbox-input {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .grid-box {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .label-text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .status {
+    font-size: 12px;
+  }
+
+  .alert {
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .row-2 {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

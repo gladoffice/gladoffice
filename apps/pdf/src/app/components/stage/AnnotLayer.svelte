@@ -118,7 +118,7 @@
   };
 </script>
 
-<div class="absolute inset-0" style:pointer-events="none" data-testid={`annot-layer-${pageIndex}`}>
+<div class="annot-layer" style:pointer-events="none" data-testid={`annot-layer-${pageIndex}`}>
   {#each items as { info, device } (info.index)}
     {@const isSel = selected?.pageIndex === pageIndex && selected.name === info.name}
     {@const isEditing = isSel && editing?.name === info.name}
@@ -131,11 +131,11 @@
         data-testid={`annot-${pageIndex}-${info.index}`}
         data-subtype={info.subtype}
         class={[
-          'absolute',
-          interactive && 'cursor-pointer',
-          isSel && 'outline outline-2 outline-blue-500',
-          MOVABLE.has(info.subtype) && isSel && 'cursor-move',
-          isRedact && 'border border-red-600 bg-red-600/10 hover:bg-black',
+          'box',
+          interactive && 'interactive',
+          isSel && 'sel',
+          MOVABLE.has(info.subtype) && isSel && 'box-on',
+          isRedact && 'redact',
         ]}
         style:left={`${box.left}px`}
         style:top={`${box.top}px`}
@@ -181,7 +181,7 @@
         title={info.contents || undefined}
       >
         {#if isNote}
-          <svg viewBox="0 0 20 20" class="h-full w-full drop-shadow" aria-hidden="true">
+          <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
             <path
               d="M2 3.5A1.5 1.5 0 0 1 3.5 2h13A1.5 1.5 0 0 1 18 3.5v9a1.5 1.5 0 0 1-1.5 1.5H8l-4 4v-4H3.5A1.5 1.5 0 0 1 2 12.5z"
               fill={rgbToHex(info.color) ?? '#ffd200'}
@@ -196,7 +196,7 @@
             bind:this={editor}
             data-testid="freetext-editor"
             defaultValue={info.contents}
-            class="absolute inset-0 resize-none bg-white/95 p-1 text-slate-900 outline outline-2 outline-blue-500"
+            class="freetext-editor"
             style:font-size={`${(info.fontSize ?? 12) * zoom}px`}
             onpointerdown={(e) => e.stopPropagation()}
             onblur={(e) => {
@@ -218,7 +218,7 @@
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <span
               data-handle={h}
-              class="absolute h-2.5 w-2.5 rounded-sm border border-blue-600 bg-white"
+              class="text"
               style:left={h.includes('w')
                 ? '-6px'
                 : h.includes('e')
@@ -270,3 +270,74 @@
     {/if}
   {/each}
 </div>
+
+<style>
+  .annot-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .box {
+    position: absolute;
+  }
+
+  .interactive {
+    cursor: pointer;
+  }
+
+  .sel {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: var(--accent);
+  }
+
+  .box-on {
+    cursor: move;
+  }
+
+  .redact {
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--danger);
+    background-color: color-mix(in oklab, var(--danger) 10%, transparent);
+  }
+
+  @media (hover: hover) {
+    .redact:hover {
+      background-color: var(--pdf-black);
+    }
+  }
+
+  .icon {
+    height: 100%;
+    width: 100%;
+    filter: drop-shadow(0 1px 2px var(--pdf-black-10)) drop-shadow(0 1px 1px var(--pdf-black-6));
+  }
+
+  .freetext-editor {
+    position: absolute;
+    inset: 0;
+    resize: none;
+    background-color: color-mix(in oklab, var(--paper-white) 95%, transparent);
+    padding: 0.25rem;
+    color: var(--paper-slate-900);
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: var(--accent);
+  }
+
+  .text {
+    position: absolute;
+    height: 0.625rem;
+    width: 0.625rem;
+    border-radius: var(--radius-sm);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--accent);
+    background-color: var(--paper-white);
+  }
+
+  .box.interactive.box-on {
+    cursor: pointer;
+  }
+</style>

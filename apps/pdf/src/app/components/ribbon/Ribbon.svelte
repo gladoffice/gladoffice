@@ -164,12 +164,12 @@
 
 <!-- one background for the File row and the panel, as in Docs (docs/spec/shell.md, Ribbon tabs) -->
 <div
-  class="flex shrink-0 flex-col border-b border-slate-300 bg-[var(--chrome-bg)] text-[var(--text-primary)]"
+  class="ribbon"
   onfocusin={revealFocused}
 >
   <!-- the File row (docs/spec/shell.md) -->
-  <div class="gladoffice-file-row min-w-0 gap-0.5 border-b-transparent">
-    <div class="shrink-0">
+  <div class="gladoffice-file-row">
+    <div class="box">
       <PdfFileMenu
         lang={isLang(language) ? language : 'en'}
         hasDoc={documentState.current.doc !== null}
@@ -196,7 +196,7 @@
     />
     <div
       bind:this={strip}
-      class="flex min-w-0 flex-1 items-center overflow-hidden"
+      class="tablist"
       role="tablist"
     >
       {#each tabWidths ? visibleTabs : TABS as id (id)}
@@ -211,7 +211,7 @@
           style:flex-shrink={shrinks ? 1 : undefined}
           style:min-width={shrinks ? 0 : undefined}
           class={['gladoffice-ribbon-tab', { active: tab === id && !collapsed }]}
-          >{#if shrinks}<span class="block truncate">{t(`ribbon.tabs.${id}`)}</span
+          >{#if shrinks}<span class="text">{t(`ribbon.tabs.${id}`)}</span
             >{:else}{t(`ribbon.tabs.${id}`)}{/if}</button
         >
       {/each}
@@ -227,7 +227,7 @@
             if (moreOpen) moreMenu?.close();
             else moreMenu?.open(event.currentTarget);
           }}
-          class="flex h-7 w-8 shrink-0 cursor-pointer items-center justify-center rounded-t hover:text-blue-600"
+          class="tab-more"
         >
           <Icon icon={Ellipsis} size={16} />
         </button>
@@ -242,8 +242,8 @@
         />
       {/if}
     </div>
-    <div class="flex shrink-0"><PdfRibbonAiHost /></div>
-    <div class="flex shrink-0">
+    <div class="row"><PdfRibbonAiHost /></div>
+    <div class="row">
       <RibbonToggle lang={language} {collapsed} onToggle={() => setCollapsed(!collapsed)} />
     </div>
   </div>
@@ -252,10 +252,81 @@
     bind:this={panel}
     hidden={collapsed}
     style:display={collapsed ? 'none' : undefined}
-    class="flex h-[92px] items-stretch overflow-x-auto overflow-y-hidden px-1 [scrollbar-width:thin]"
+    class="ribbon-panel"
     role="tabpanel"
     data-testid="ribbon-panel"
   >
     <Content />
   </div>
 </div>
+
+<style>
+  .ribbon {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--chrome-bg);
+    color: var(--text-primary);
+  }
+
+  .gladoffice-file-row {
+    min-width: 0;
+    gap: 0.125rem;
+    border-bottom-color: transparent;
+  }
+
+  .box {
+    flex-shrink: 0;
+  }
+
+  .tablist {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tab-more {
+    display: flex;
+    height: 1.75rem;
+    width: 2rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-top-left-radius: 0.25rem;
+    border-top-right-radius: 0.25rem;
+  }
+
+  @media (hover: hover) {
+    .tab-more:hover {
+      color: var(--accent);
+    }
+  }
+
+  .row {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .ribbon-panel {
+    display: flex;
+    height: 92px;
+    scrollbar-width: thin;
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-inline: 0.25rem;
+  }
+</style>

@@ -31,35 +31,35 @@
 
 {#snippet entry(c: TrustedCertificate)}
   <div>
-    <div class="font-medium">{c.name}</div>
-    <div class="text-slate-500">
+    <div class="box">{c.name}</div>
+    <div class="box-box">
       {t('signatures.expires', { date: new Date(c.expires).toLocaleDateString(lang()) })}
     </div>
-    <div class="break-all font-mono text-[10px]">
+    <div class="box-2">
       SHA-256: {c.fingerprint.match(/../g)?.join(':')}
     </div>
   </div>
 {/snippet}
 
 <Modal title={t('signatures.trustStore')} width="md" testId="trust-dialog" {onClose}>
-  <p class="mb-3 text-[12px] text-slate-600">{t('signatures.trustHelp')}</p>
-  <div class="max-h-[340px] space-y-2 overflow-auto text-[12px]">
+  <p class="text">{t('signatures.trustHelp')}</p>
+  <div class="box-3">
     {#each certificates as c (c.fingerprint)}
-      <div class="flex items-start gap-2 rounded border p-2">
-        <div class="min-w-0 flex-1">{@render entry(c)}</div>
+      <div class="row">
+        <div class="row-box">{@render entry(c)}</div>
         <Button onclick={() => trustStore.getState().remove(c.fingerprint)}>
           {t('common.remove')}
         </Button>
       </div>
     {/each}
     {#each pending as c (c.fingerprint)}
-      <div class="rounded border border-blue-300 bg-blue-50 p-2">{@render entry(c)}</div>
+      <div class="box-3-box">{@render entry(c)}</div>
     {/each}
   </div>
   {#if error}
-    <p role="alert" class="mt-2 text-[12px] text-red-700">{error}</p>
+    <p role="alert" class="alert">{error}</p>
   {/if}
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row-2">
     <Button onclick={pick}>{t('signatures.importCertificates')}</Button>
     {#if !!pending.length}
       <Button
@@ -79,3 +79,76 @@
     <Button onclick={onClose}>{t('common.close')}</Button>
   </div>
 </Modal>
+
+<style>
+  .box {
+    font-weight: 500;
+  }
+
+  .box-box {
+    color: var(--text-muted);
+  }
+
+  .box-2 {
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+      monospace;
+    font-size: 10px;
+    word-break: break-all;
+  }
+
+  .text {
+    margin-bottom: 0.75rem;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .box-3 {
+    max-height: 340px;
+    overflow: auto;
+    font-size: 12px;
+  }
+
+  :where(.box-3 > :global(:not(:last-child))) {
+    margin-block-start: 0;
+    margin-block-end: 0.5rem;
+  }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    padding: 0.5rem;
+  }
+
+  .row-box {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .box-3-box {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    padding: 0.5rem;
+  }
+
+  .alert {
+    margin-top: 0.5rem;
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .row-2 {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

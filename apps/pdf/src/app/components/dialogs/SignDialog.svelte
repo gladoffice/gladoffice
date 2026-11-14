@@ -108,15 +108,15 @@
   width="md"
   testId="sign-dialog"
 >
-  <div class="flex flex-col gap-3">
-    <div class="rounded border border-slate-200 bg-slate-50 p-3">
-      <div class="mb-2 text-[12px] font-medium text-slate-700">{t('dialogs.sign.digitalId')}</div>
+  <div class="column">
+    <div class="box">
+      <div class="box-box">{t('dialogs.sign.digitalId')}</div>
       {#if id}
-        <div class="flex items-center justify-between gap-2 text-[13px]">
-          <span class="min-w-0 flex-1 break-words" data-testid="sign-id-label">
+        <div class="row">
+          <span class="sign-id-label" data-testid="sign-id-label">
             {sign.current.idLabel}
             {#if id.selfSigned}
-              <span class="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-800">
+              <span class="text">
                 {t('dialogs.sign.selfSigned')}
               </span>
             {/if}
@@ -126,8 +126,8 @@
           </Button>
         </div>
       {:else}
-        <div class="flex flex-col gap-2">
-          <div class="flex flex-wrap items-center gap-2">
+        <div class="box-column">
+          <div class="box-column-row">
             <Button onclick={pick} testId="sign-pick-id">
               {file ? file.name : t('dialogs.sign.chooseFile')}
             </Button>
@@ -138,18 +138,18 @@
               disabled={!file}
               data-testid="sign-id-password"
               onkeydown={(e) => e.key === 'Enter' && load()}
-              class={[input, 'flex-1 basis-36']}
+              class={[input, 'sign-id-password']}
             />
             <Button onclick={load} disabled={!file} testId="sign-load-id">
               {t('dialogs.sign.load')}
             </Button>
           </div>
           {#if loadError}
-            <p class="text-[12px] text-red-600">{loadError}</p>
+            <p class="box-column-text">{loadError}</p>
           {/if}
           <button
             type="button"
-            class="self-start text-[12px] text-blue-700 hover:underline"
+            class="sign-create-id"
             data-testid="sign-create-id"
             onclick={() => {
               onClose();
@@ -161,21 +161,21 @@
         </div>
       {/if}
     </div>
-    <p class="text-[12px] text-slate-600">
+    <p class="column-text">
       {rect ? t('dialogs.sign.visible') : t('dialogs.sign.invisible')}
     </p>
-    <label class="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="checkbox" bind:checked={timestamp} class="h-3.5 w-3.5" />
+    <label class="label">
+      <input type="checkbox" bind:checked={timestamp} class="checkbox-input" />
       {t('signatures.addTimestamp')}
     </label>
     {#if timestamp}
       <label class={field}>
-        <span class="mb-1 block">{t('signatures.timestampServer')} </span>
+        <span class="label-text">{t('signatures.timestampServer')} </span>
         <input class={input} bind:value={timestampUrl} placeholder="https://" />
-        <p class="mt-1 text-[11px] text-slate-500">{t('signatures.timestampHelp')}</p>
+        <p class="text-2">{t('signatures.timestampHelp')}</p>
       </label>
     {/if}
-    <div class="flex items-center gap-2 text-[12px]">
+    <div class="column-row">
       <Button onclick={pickValidation}>{t('signatures.addValidationData')}</Button>
       {#if validationData}
         <span>
@@ -193,34 +193,34 @@
         </Button>
       {/if}
     </div>
-    <p class="text-[11px] text-slate-500">{t('signatures.validationHelp')}</p>
+    <p class="text-3">{t('signatures.validationHelp')}</p>
     {#if id && loadError}
-      <p role="alert" class="text-[12px] text-red-600">{loadError}</p>
+      <p role="alert" class="box-column-text">{loadError}</p>
     {/if}
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
-      <label class={[field, 'flex-1']}>
-        <span class="mb-1 block">{t('dialogs.sign.reason')} </span>
+    <div class="grid-box">
+      <label class={[field, 'grid-box-label']}>
+        <span class="label-text">{t('dialogs.sign.reason')} </span>
         <input class={input} bind:value={reason} data-testid="sign-reason" />
       </label>
-      <label class={[field, 'flex-1']}>
-        <span class="mb-1 block">{t('dialogs.sign.location')} </span>
+      <label class={[field, 'grid-box-label']}>
+        <span class="label-text">{t('dialogs.sign.location')} </span>
         <input class={input} bind:value={location} />
       </label>
     </div>
     {#if canCertify}
-      <div class="flex flex-col gap-2">
-        <label class="flex items-center gap-2 text-[13px] text-slate-700">
+      <div class="box-column">
+        <label class="label">
           <input
             type="checkbox"
             bind:checked={certify}
             data-testid="sign-certify"
-            class="h-3.5 w-3.5"
+            class="checkbox-input"
           />
           {t('dialogs.sign.certify')}
         </label>
         {#if certify}
           <label class={field}>
-            <span class="mb-1 block">{t('dialogs.sign.allowed')} </span>
+            <span class="label-text">{t('dialogs.sign.allowed')} </span>
             <select class={input} bind:value={level}>
               {#each ['1', '2', '3'] as v}
                 <option value={v}>
@@ -232,13 +232,13 @@
         {/if}
       </div>
     {:else}
-      <p class="text-[12px] text-slate-500">{t('dialogs.sign.alreadySigned')}</p>
+      <p class="text-4">{t('dialogs.sign.alreadySigned')}</p>
     {/if}
     {#if locked}
-      <p class="text-[12px] text-amber-700">{t('dialogs.sign.locked')}</p>
+      <p class="text-5">{t('dialogs.sign.locked')}</p>
     {/if}
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row-2">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -250,3 +250,161 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .box {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    background-color: var(--surface-subtle);
+    padding: 0.75rem;
+  }
+
+  .box-box {
+    margin-bottom: 0.5rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 13px;
+  }
+
+  .sign-id-label {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: break-word;
+  }
+
+  .text {
+    margin-left: 0.5rem;
+    border-radius: 0.25rem;
+    background-color: oklch(96.2% 0.059 95.617);
+    padding-inline: 0.375rem;
+    padding-block: 0.125rem;
+    font-size: 11px;
+    color: oklch(47.3% 0.137 46.201);
+  }
+
+  .box-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .box-column-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sign-id-password {
+    flex: 1;
+    flex-basis: 9rem;
+  }
+
+  .box-column-text {
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .sign-create-id {
+    align-self: flex-start;
+    font-size: 12px;
+    color: var(--accent-dark);
+  }
+
+  @media (hover: hover) {
+    .sign-create-id:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .column-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .checkbox-input {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .label-text {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .text-2 {
+    margin-top: 0.25rem;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .column-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 12px;
+  }
+
+  .text-3 {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .grid-box {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .grid-box {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .grid-box-label {
+    flex: 1;
+  }
+
+  .text-4 {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .text-5 {
+    font-size: 12px;
+    color: var(--warning);
+  }
+
+  .row-2 {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

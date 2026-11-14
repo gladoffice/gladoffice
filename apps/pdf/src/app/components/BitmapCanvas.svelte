@@ -21,8 +21,22 @@
   <canvas
     bind:this={canvas}
     aria-label={label}
-    class={['block h-auto max-w-full', className]}
+    class={['canvas', className]}
   ></canvas>
 {:else}
-  <div class="p-3 text-[12px] text-slate-500">{label}</div>
+  <div class="box">{label}</div>
 {/if}
+
+<style>
+  .canvas {
+    display: block;
+    height: auto;
+    max-width: 100%;
+  }
+
+  .box {
+    padding: 0.75rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>

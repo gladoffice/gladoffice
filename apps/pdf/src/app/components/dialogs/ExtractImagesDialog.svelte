@@ -17,7 +17,7 @@
     onClose();
     await convertActions.extractImages(pages, { skipSmall, dedupe, format });
   };
-  const option = 'flex items-center gap-2 text-[13px] text-slate-700';
+  const option = 'option';
 </script>
 
 <Modal
@@ -26,14 +26,14 @@
   testId="extract-images-dialog"
   {onClose}
 >
-  <div class="flex flex-col gap-3">
+  <div class="column">
     <PageScopeField bind:value={scope} />
     <label class={option}>
       <input
         type="checkbox"
         bind:checked={skipSmall}
         data-testid="extract-images-skip-small"
-        class="h-3.5 w-3.5"
+        class="extract-images-skip-small"
       />
       {t('dialogs.extractImages.skipSmall')}
     </label>
@@ -42,13 +42,13 @@
         type="checkbox"
         bind:checked={dedupe}
         data-testid="extract-images-dedupe"
-        class="h-3.5 w-3.5"
+        class="extract-images-skip-small"
       />
       {t('dialogs.extractImages.dedupe')}
     </label>
-    <fieldset class="rounded border border-slate-200 p-2">
-      <legend class="px-1 text-[12px] text-slate-600">{t('dialogs.extractImages.format')}</legend>
-      <div class="flex flex-wrap gap-x-4 gap-y-1">
+    <fieldset class="fieldset">
+      <legend class="legend">{t('dialogs.extractImages.format')}</legend>
+      <div class="row">
         {#each ['original', 'png'] as const as value (value)}
           <label class={option}>
             <input
@@ -57,7 +57,7 @@
               {value}
               bind:group={format}
               data-testid={`extract-images-format-${value}`}
-              class="h-3.5 w-3.5"
+              class="extract-images-skip-small"
             />
             {t(`dialogs.extractImages.${value}`)}
           </label>
@@ -65,7 +65,7 @@
       </div>
     </fieldset>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="row-2">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -77,3 +77,53 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .extract-images-skip-small {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .fieldset {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    padding: 0.5rem;
+  }
+
+  .legend {
+    padding-inline: 0.25rem;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+  }
+
+  .row-2 {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+</style>

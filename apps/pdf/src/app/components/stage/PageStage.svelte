@@ -389,14 +389,14 @@
   tabindex={0}
   data-pdf-night={night}
   class={[
-    'relative h-full w-full overflow-auto bg-slate-300/70',
-    tool === 'hand' && (panning ? 'cursor-grabbing' : 'cursor-grab'),
-    rectTool && 'cursor-crosshair',
+    'page-stage',
+    tool === 'hand' && (panning ? 'panning' : 'not-panning'),
+    rectTool && 'rect-tool',
   ]}
 >
   {#if editing}<MarqueeSelector store={editorStore} />{/if}
   <div
-    class="relative"
+    class="box"
     style:height={`${layout.total}px`}
     style:width={`${layout.width}px`}
     style:min-width="100%"
@@ -407,7 +407,7 @@
       {@const visible = top + h >= scrollTop && top <= scrollTop + viewportHeight}
       {@const active = top + h >= windowTop && top <= windowBottom}
       <div
-        class="absolute"
+        class="box-box"
         style:top={`${top}px`}
         style:left={`${layout.lefts[i]}px`}
         style:width={`${Math.round(info.width * zoom)}px`}
@@ -416,10 +416,10 @@
         {#if bandRect && bandRect.page === info.index}
           <div
             class={[
-              'pointer-events-none absolute z-20 border-2',
+              'box-box-box',
               tool === 'redact-area'
-                ? 'border-red-600 bg-red-600/10'
-                : 'border-blue-500 bg-blue-500/10',
+                ? 'redact-area'
+                : 'not-redact-area',
             ]}
             style:left={`${bandRect.left}px`}
             style:top={`${bandRect.top}px`}
@@ -441,3 +441,59 @@
     {/each}
   </div>
 </div>
+
+<style>
+  .page-stage {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    overflow: auto;
+    background-color: color-mix(in oklab, var(--border-strong) 70%, transparent);
+  }
+
+  .panning {
+    cursor: grabbing;
+  }
+
+  .not-panning {
+    cursor: grab;
+  }
+
+  .rect-tool {
+    cursor: crosshair;
+  }
+
+  .box {
+    position: relative;
+  }
+
+  .box-box {
+    position: absolute;
+  }
+
+  .box-box-box {
+    pointer-events: none;
+    position: absolute;
+    z-index: 20;
+    border-style: solid;
+    border-width: 2px;
+  }
+
+  .redact-area {
+    border-color: var(--danger);
+    background-color: color-mix(in oklab, var(--danger) 10%, transparent);
+  }
+
+  .not-redact-area {
+    border-color: var(--accent);
+    background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+  }
+
+  .page-stage.panning.rect-tool {
+    cursor: grabbing;
+  }
+
+  .page-stage.not-panning.rect-tool {
+    cursor: grab;
+  }
+</style>

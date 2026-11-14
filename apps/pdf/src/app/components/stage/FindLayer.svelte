@@ -24,10 +24,10 @@
 </script>
 
 {#if rects.length}
-  <div class="pointer-events-none absolute inset-0">
+  <div class="find-layer">
     {#each rects as r, i (i)}
       <div
-        class="absolute rounded-sm"
+        class="box"
         style:left={`${r.left - 1}px`}
         style:top={`${r.top - 1}px`}
         style:width={`${r.width + 2}px`}
@@ -38,3 +38,16 @@
     {/each}
   </div>
 {/if}
+
+<style>
+  .find-layer {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  .box {
+    position: absolute;
+    border-radius: var(--radius-sm);
+  }
+</style>

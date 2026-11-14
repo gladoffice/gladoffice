@@ -198,10 +198,7 @@
     <div>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
-        class={[
-          'flex items-center gap-1 rounded py-0.5 pr-1 text-[12px]',
-          selected?.join('.') === key ? 'bg-blue-100 text-blue-900' : 'hover:bg-slate-200',
-        ]}
+        class={['row', selected?.join('.') === key ? 'row-on' : 'row-off']}
         style:padding-left={`${4 + depth * 14}px`}
         onclick={() => {
           selected = path;
@@ -212,7 +209,7 @@
       >
         <button
           type="button"
-          class={['h-4 w-4 shrink-0 text-slate-500', b.children.length === 0 && 'invisible']}
+          class={['button', b.children.length === 0 && 'button-on']}
           onclick={(event) => {
             event.stopPropagation();
             const next = new Set(collapsed);
@@ -224,7 +221,7 @@
         {#if editing && editing.path.join('.') === key}
           <input
             {@attach (input) => input.focus()}
-            class="h-5 flex-1 rounded border border-slate-300 bg-white px-1 text-[12px]"
+            class="input"
             value={editing.title}
             oninput={(event) => (editing = { path, title: event.currentTarget.value })}
             onblur={() => {
@@ -237,20 +234,16 @@
             }}
             onclick={(event) => event.stopPropagation()}
           />
-        {:else}<span class="flex-1 truncate">{b.title || '—'}</span>{/if}
-        <span class="shrink-0 text-[10px] text-slate-400"
-          >{b.pageIndex !== null ? b.pageIndex + 1 : b.uri ? '↗' : ''}</span
-        >
+        {:else}<span class="text">{b.title || '—'}</span>{/if}
+        <span class="row-text">{b.pageIndex !== null ? b.pageIndex + 1 : b.uri ? '↗' : ''}</span>
       </div>
       {#if !isCollapsed && b.children.length > 0}{@render tree(b.children, path, depth + 1)}{/if}
     </div>
   {/each}
 {/snippet}
 
-<div class="flex h-full flex-col" data-testid="bookmarks-panel">
-  <div
-    class="flex flex-wrap items-center gap-0.5 border-b border-slate-200 px-1 py-0.5 sm:flex-nowrap"
-  >
+<div class="bookmarks-panel" data-testid="bookmarks-panel">
+  <div class="bookmarks-panel-row">
     {#each buttons as button (button.key)}
       <button
         type="button"
@@ -258,16 +251,122 @@
         aria-label={t(button.key)}
         onclick={button.action}
         disabled={button.disabled}
-        class="rounded p-1 text-slate-600 hover:bg-slate-200"
-        ><Icon icon={button.icon} size={14} /></button
+        class="bookmarks-panel-row-button"><Icon icon={button.icon} size={14} /></button
       >
     {/each}
   </div>
-  <div class="flex-1 overflow-y-auto p-1">
+  <div class="box">
     {#if list.length === 0}
       {#if generatedNodes.length}
         <HeadingOutline lang={lang()} nodes={generatedNodes} onNavigate={goToPage} />
-      {:else}<p class="p-2 text-[12px] text-slate-500">{t('panels.bookmarksEmpty')}</p>{/if}
+      {:else}<p class="box-text">{t('panels.bookmarksEmpty')}</p>{/if}
     {:else}{@render tree(list, [], 0)}{/if}
   </div>
 </div>
+
+<style>
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    padding-block: 0.125rem;
+    padding-right: 0.25rem;
+    font-size: 12px;
+  }
+
+  .row-on {
+    background-color: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+
+  @media (hover: hover) {
+    .row-off:hover {
+      background-color: var(--border);
+    }
+  }
+
+  .button {
+    height: 1rem;
+    width: 1rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .button-on {
+    visibility: hidden;
+  }
+
+  .input {
+    height: 1.25rem;
+    flex: 1;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding-inline: 0.25rem;
+    font-size: 12px;
+  }
+
+  .text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row-text {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: var(--text-tertiary);
+  }
+
+  .bookmarks-panel {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+
+  .bookmarks-panel-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.125rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border);
+    padding-inline: 0.25rem;
+    padding-block: 0.125rem;
+  }
+
+  @media (width >= 40rem) {
+    .bookmarks-panel-row {
+      flex-wrap: nowrap;
+    }
+  }
+
+  .bookmarks-panel-row-button {
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+    color: var(--text-secondary);
+  }
+
+  @media (hover: hover) {
+    .bookmarks-panel-row-button:hover {
+      background-color: var(--border);
+    }
+  }
+
+  .box {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.25rem;
+  }
+
+  .box-text {
+    padding: 0.5rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
