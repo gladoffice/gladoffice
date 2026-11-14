@@ -9,7 +9,7 @@ import { run, tempDir } from './helpers'
 import { injectLibrary, injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
 
 // the 3D commands and ops with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const ANIMATION_OPS = ['key', 'unkey', 'retime', 'clip', 'clipRemove', 'duration']

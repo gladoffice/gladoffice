@@ -9,7 +9,8 @@ import type { McpMode } from './run'
 import { READ_UNITS } from '../length-units'
 import type { JsonSchema } from '../op-catalog'
 import type { TypedKey, TypedSchemas } from './op-schemas'
-import { FEATURE_3D } from '../../../platform/src/features'
+import { FEATURE_3D, FEATURE_SVG } from '../../../platform/src/features'
+import { KINDS } from '../commands/design'
 
 /**
  * How a tool parameter reaches the command: `inline` values are written to a
@@ -97,6 +98,8 @@ const OPS_JSON = 'inline-json' as const
 // the guide's 3D domain, named only with the 3D switch on (resolveTools)
 const GUIDE_DOMAIN_3D = ' | 3d'
 const GUIDE_TOPICS_3D = ', for 3d: ops | animation | recipe | gallery'
+// the guide's SVG domain, named only with the SVG switch on (resolveTools)
+const GUIDE_DOMAIN_SVG = ' | svg'
 
 const READ_THEN_APPLY = 'Ops target the ids and indexes the matching *_read tool lists. '
 
@@ -526,7 +529,7 @@ export const TOOLS: ToolSpec[] = [
       'template',
       'blank',
       'name',
-      { key: 'kind', choices: ['design', 'deck', 'site', 'app', 'video'] },
+      { key: 'kind', choices: [...KINDS] },
       {
         key: 'designMd',
         option: 'design-md',
@@ -1057,7 +1060,7 @@ export const TOOLS: ToolSpec[] = [
     positionals: [
       {
         key: 'domain',
-        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D} | svg | audio | image | viewers`,
+        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D}${GUIDE_DOMAIN_SVG} | audio | image | viewers`,
       },
       {
         key: 'topic',
@@ -1081,23 +1084,31 @@ export const TOOLS: ToolSpec[] = [
 
 /**
  * The tools of the table; the `model3d_*` tools and the guide's 3D domain only with the 3D
- * switch on (docs/spec/scene3d.md, Feature switch).
+ * switch on (docs/spec/scene3d.md, Feature switch), the `svg_*` tools and the guide's SVG
+ * domain only with the SVG switch on (docs/spec/svg-editor.md, Feature switch).
  */
-export function resolveTools(registry: CommandRegistry, with3d = FEATURE_3D): ResolvedTool[] {
-  return TOOLS.filter((tool) => with3d || tool.command !== 'model3d').map((tool) =>
-    resolveTool(with3d ? tool : without3d(tool), registry),
-  )
+export function resolveTools(
+  registry: CommandRegistry,
+  with3d = FEATURE_3D,
+  withSvg = FEATURE_SVG,
+): ResolvedTool[] {
+  return TOOLS.filter(
+    (tool) => (with3d || tool.command !== 'model3d') && (withSvg || tool.command !== 'svg'),
+  ).map((tool) => resolveTool(without(tool, with3d, withSvg), registry))
 }
 
-/** a tool's texts without the 3D guide domain */
-function without3d(tool: ToolSpec): ToolSpec {
-  if (!tool.positionals) return tool
+/** a tool's texts without the guide domains of the parts that are off */
+function without(tool: ToolSpec, with3d: boolean, withSvg: boolean): ToolSpec {
+  if (!tool.positionals || (with3d && withSvg)) return tool
   return {
     ...tool,
-    positionals: tool.positionals.map((p) => ({
-      ...p,
-      description: p.description.replace(GUIDE_DOMAIN_3D, '').replace(GUIDE_TOPICS_3D, ''),
-    })),
+    positionals: tool.positionals.map((p) => {
+      let description = p.description
+      if (!with3d)
+        description = description.replace(GUIDE_DOMAIN_3D, '').replace(GUIDE_TOPICS_3D, '')
+      if (!withSvg) description = description.replace(GUIDE_DOMAIN_SVG, '')
+      return { ...p, description }
+    }),
   }
 }
 

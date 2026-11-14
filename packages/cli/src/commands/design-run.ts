@@ -143,7 +143,11 @@ function outline(pages: PageSummary[]): string[] {
   return lines
 }
 
-async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function apply(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const parsed = parseOpsArray(text, source)
@@ -177,7 +181,9 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       EXIT.usage,
       `op ${err.index} (setCaptions) rejected: ${err.message}`,
       {
-        failures: [{ index: err.index, op: 'setCaptions', error: err.message, reason: 'file_not_found' }],
+        failures: [
+          { index: err.index, op: 'setCaptions', error: err.message, reason: 'file_not_found' },
+        ],
         batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
       },
       { reason: 'file_not_found', suggestion: 'give the path of an .srt or .vtt file, or cues' },
@@ -194,7 +200,9 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       EXIT.usage,
       `op ${err.index} (addAudioClip) rejected: ${err.message}`,
       {
-        failures: [{ index: err.index, op: 'addAudioClip', error: err.message, reason: 'file_not_found' }],
+        failures: [
+          { index: err.index, op: 'addAudioClip', error: err.message, reason: 'file_not_found' },
+        ],
         batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
       },
       {
@@ -258,7 +266,11 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
   }
 }
 
-async function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function check(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   let doc: ArtboardDocument
   try {
@@ -280,7 +292,9 @@ async function check(file: string | undefined, args: ParsedArgs, ctx: CommandCon
   })
   const drafts = [
     // a video's timeline (docs/spec/video.md, 6)
-    ...videoHints(doc).filter((i) => only === undefined || i.path === 'document' || i.path === `page ${only}`),
+    ...videoHints(doc).filter(
+      (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
+    ),
     // with a page, the validator's findings of other pages stay out
     ...checkDesign(doc).filter(
       (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
@@ -342,7 +356,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       reason: template === undefined ? 'missing_argument' : 'invalid_argument',
     })
   }
-  if (kind !== undefined && !(KINDS as readonly string[]).includes(kind)) {
+  if (kind !== undefined && !KINDS.includes(kind)) {
     throw new CliError(EXIT.usage, `--kind must be one of ${KINDS.join(', ')}`, undefined, {
       reason: 'invalid_argument',
     })
@@ -625,7 +639,11 @@ async function applyTemplate(
   }
 }
 
-async function write(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function write(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx, 'content')
   let input: unknown
@@ -659,5 +677,7 @@ async function write(file: string | undefined, args: ParsedArgs, ctx: CommandCon
 /** A finding of a font that cannot draw a script names the families that can (set fontFamily). */
 function withFontHint(suggestion: string, messages: readonly string[]): string {
   const hint = scriptFontHint(messages)
-  return hint ? `set fontFamily on those texts to a family that draws the script; ${hint}` : suggestion
+  return hint
+    ? `set fontFamily on those texts to a family that draws the script; ${hint}`
+    : suggestion
 }

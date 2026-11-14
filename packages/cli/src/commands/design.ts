@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CommandDef } from '../registry'
+import { FEATURE_VIDEO } from '../../../platform/src/features'
 
-export const KINDS = ['design', 'deck', 'site', 'app', 'video'] as const
+/** the kinds `create` makes: a video only with Video on (docs/spec/video.md, Feature switch) */
+export const designKinds = (withVideo = FEATURE_VIDEO): string[] =>
+  ['design', 'deck', 'site', 'app', 'video'].filter((kind) => withVideo || kind !== 'video')
+export const KINDS: readonly string[] = designKinds()
 
 export const designCommand: CommandDef = {
   name: 'design',
@@ -66,7 +70,8 @@ export const designCommand: CommandDef = {
     },
     {
       name: 'previews',
-      description: 'pictures: list each hit\'s thumbnail (detail.previews; MCP attaches them as images)',
+      description:
+        "pictures: list each hit's thumbnail (detail.previews; MCP attaches them as images)",
     },
     {
       name: 'blank',

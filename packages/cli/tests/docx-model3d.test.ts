@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { run, tempDir } from './helpers'
 
 // the 3D commands and ops with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 const REPO = resolve(__dirname, '../../..')
 const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')

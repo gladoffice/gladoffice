@@ -22,7 +22,7 @@ import { tempDir } from './helpers'
 import { FAKE_TOOLS } from './live-helpers'
 
 // every guide and hint, the 3D ones too, with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 const registry = defaultRegistry()
 const tools = resolveTools(registry)

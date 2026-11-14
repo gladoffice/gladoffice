@@ -69,6 +69,30 @@ describe('mcp tool table', () => {
     expect(defaultRegistry(true).get('model3d')).toBeDefined()
   })
 
+  it('tool list excludes svg_* and the SVG guide domain when SVG is off (svg-editor.md, Feature switch)', () => {
+    const off = resolveTools(defaultRegistry(false, false), false, false)
+    expect(off.filter((t) => t.name.startsWith('svg_'))).toEqual([])
+    const guide = off.find((t) => t.name === 'guide')!
+    expect(guide.positionals![0]!.description).not.toMatch(/\bsvg\b/)
+    expect(defaultRegistry(false, false).get('svg')).toBeUndefined()
+    // on by default
+    const on = resolveTools(registry)
+    expect(on.map((t) => t.name)).toEqual(
+      expect.arrayContaining(['svg_read', 'svg_apply', 'svg_create']),
+    )
+    expect(on.find((t) => t.name === 'guide')!.positionals![0]!.description).toContain('| svg |')
+    expect(registry.get('svg')).toBeDefined()
+  })
+
+  it('design_create makes a video only with Video on (video.md, Feature switch)', async () => {
+    const { designKinds, KINDS } = await import('../src/commands/design')
+    expect(designKinds(false)).not.toContain('video')
+    expect(designKinds(true)).toContain('video')
+    expect(KINDS).toContain('video')
+    const create = resolveTools(registry).find((t) => t.name === 'design_create')!
+    expect(JSON.stringify(create)).toContain('video')
+  })
+
   it('rejects a tool that names an option the command does not have', () => {
     expect(() =>
       resolveTool({ name: 'x', command: 'info', description: '', options: ['nope'] }, registry),
@@ -153,6 +177,33 @@ describe('mcp tool table', () => {
     const names = TOOLS.map((t) => t.name)
     for (const gone of ['open', 'selection', 'create_pdf', 'slides_render']) {
       expect(names).not.toContain(gone)
+    }
+  })
+})
+
+describe('mcp server with SVG off (svg-editor.md, Feature switch)', () => {
+  it('has no SVG instructions, tools or guide resource', async () => {
+    const ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { withSvg: false })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'svg-off', version: '0' })
+    await client.connect(b)
+    try {
+      const instructions = client.getInstructions() ?? ''
+      expect(instructions).not.toMatch(/svg_|\.svg\b/)
+      const tools = (await client.listTools()).tools.map((t) => t.name)
+      expect(tools.filter((n) => n.startsWith('svg_'))).toEqual([])
+      const resources = (await client.listResources()).resources.map((r) => r.uri)
+      expect(resources).not.toContain('gladoffice://guide/svg')
+      expect(resources).toContain('gladoffice://guide/audio')
+    } finally {
+      await client.close()
+      disposeContext(ctx)
     }
   })
 })

@@ -4,6 +4,6 @@
 import { vi } from 'vitest'
 import { describeCatalogParity } from './catalog-parity'
 
-vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true }))
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 describeCatalogParity()
