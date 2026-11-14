@@ -10,6 +10,7 @@ import { historyStore } from '@/app/stores/historyStore';
 import { writeBookmarks, readBookmarks } from '@/engine/pdfium/bookmarks';
 import { headingFixture } from '../engine/helpers/headingFixture';
 import { createBlankDocument } from '@/engine/pdfium/create';
+import headingOutlineSource from '@/web-svelte/HeadingOutline.svelte?raw';
 import { initI18n, changeLanguage } from '@/app/i18n';
 import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
 import en from '@/locales/en.json';
@@ -69,9 +70,7 @@ it('PDF narrow bookmark toolbar retains every action without changing the outlin
 it('PDF bookmark fallback navigates to heading geometry without changing document bytes', async () => {
   await initI18n();
   await changeLanguage('en');
-  await documentStore
-    .getState()
-    .openBytes({ name: 'headings.pdf', bytes: await headingFixture() });
+  await documentStore.getState().openBytes({ name: 'headings.pdf', bytes: await headingFixture() });
   const before = documentStore.getState().doc!.save();
   const history = historyStore.getState();
   const view = setup();
@@ -131,9 +130,9 @@ it('PDF heading outline toggles have their own name and indent on the logical st
     'true',
   );
   expect(view.getByRole('region', { name: en.view.headingOutline })).toBeInTheDocument();
-  for (const list of view.container.querySelectorAll('ul')) {
-    expect(list).toHaveClass('ps-3');
-    expect(list).not.toHaveClass('pl-3');
-  }
-  expect(view.getByTestId('heading-.0')).toHaveClass('text-start');
+  for (const list of view.container.querySelectorAll('ul')) expect(list).toHaveClass('tree');
+  expect(view.getByTestId('heading-.0')).toHaveClass('heading-link');
+  // indent and alignment on the logical start side (HeadingOutline's styles)
+  expect(headingOutlineSource).toMatch(/\.tree \{[^}]*padding-inline-start: 0\.75rem;[^}]*\}/);
+  expect(headingOutlineSource).toMatch(/\.heading-link \{[^}]*text-align: start;[^}]*\}/);
 });

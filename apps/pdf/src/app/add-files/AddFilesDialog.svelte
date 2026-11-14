@@ -102,7 +102,7 @@
 
   /** Read what a new entry needs: a PDF's pages and lock, a picture's preview. */
   async function inspect(entry: FileEntry) {
-    if (entry.kind === 'thumb-image') {
+    if (entry.kind === 'image') {
       const url = pictureUrl(entry.bytes);
       if (url) {
         urls.push(url);
@@ -428,9 +428,9 @@
       </p>
     {/if}
 
-    {#if kinds.has('thumb-image') || kinds.has('html') || kinds.has('markdown')}
+    {#if kinds.has('image') || kinds.has('html') || kinds.has('markdown')}
       <div class="options-grid">
-        {#if kinds.has('thumb-image')}
+        {#if kinds.has('image')}
           <fieldset class="picture-options">
             <legend class="legend">{t('addFiles.pictures')}</legend>
             <label class={[field, 'image-page']}>

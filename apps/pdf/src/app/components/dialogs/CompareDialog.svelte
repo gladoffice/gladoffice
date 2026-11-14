@@ -136,7 +136,7 @@
         <label class={field}>
           <span class="caption">{t('compare.view')} </span>
           <select class={input} bind:value={mode}>
-            {#each ['difference', 'sideBySide', 'summary'] as v}
+            {#each ['difference', 'sideBySide', 'text'] as v}
               <option value={v}>
                 {t(`compare.${v}`)}
               </option>
@@ -145,7 +145,7 @@
         </label>
       </div>
       <p class="legend">{t('compare.legend')}</p>
-      {#if mode === 'summary'}
+      {#if mode === 'text'}
         <div class="texts">
           <pre class="page-text">{preview?.textBefore}
 </pre>
