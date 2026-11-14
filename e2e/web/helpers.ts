@@ -40,6 +40,13 @@ const pageKinds: Kind[] = [
 export const repoRoot = resolve(__dirname, '../..')
 
 /**
+ * The browser's note that the report-only Trusted Types policy has nowhere to report
+ * (docs/spec/architecture.md, Trusted Types): WebKit logs it as a console error, and it is no
+ * error of the page.
+ */
+export const isReportOnlyNotice = (text: string) => /report-only/i.test(text)
+
+/**
  * Whether the build under test has the 3D editor (docs/spec/architecture.md, Feature
  * switches): set GLADOFFICE_FEATURE_3D=on for the test run as for the build. Specs that make
  * or edit 3D content start with `test.skip(!feature3d, feature3dOff)`.
