@@ -847,7 +847,7 @@ export function entryAction(event: KeyLike): EntryAction | undefined {
 }
 
 /** A click or tap at a rest of the edited track (docs/spec/music.md, Click to write). */
-export interface RestClick {
+interface RestClick {
   touch: boolean
   /** a single rest is selected (input mode) */
   restSelected: boolean
