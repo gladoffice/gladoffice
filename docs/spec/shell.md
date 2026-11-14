@@ -717,11 +717,11 @@ extension after resizing and in right-to-left`,
       Layout acceptance (`e2e/web/layout.spec.ts`): `Home fits in <lang>` checks
       that bubbles never overlap another card or the template strip.
   - **Library count buttons** (owner, 2026-10-27; entries 2026-11-14). The top-edge count on
-    Presentation, Design, Website & App, Video and SVG ("256 templates") is a link to the
+    Presentation, Design, Website & App and Video ("256 templates") is a link to the
     gallery's address on that editor's entry in the category list (Category groups, below):
-    `#/templates?category=presentation`, `?category=designs`, `?category=website-app`,
-    `?category=videos` and `?category=svg`, separate from the card's own link; Music's is a
-    native button. Counts follow the editor each
+    `#/templates?category=presentation`, `?category=designs`, `?category=website-app` and
+    `?category=videos`, separate from the card's own link (SVG's opens its samples'
+    category, `?category=svg`); Music's is a native button. Counts follow the editor each
     template opens in: presentations; websites and app screens; videos (Landscape Video,
     Mobile Video and Story, which open as video documents; [video.md](video.md), 2); the SVG
     editor's samples; every other category. The count and the gallery entry come from the
@@ -855,11 +855,12 @@ counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec
     and the phone chips) puts every category under the editor that opens it (the template
     count rule in Library count buttons, above): after All come Presentation, Website & App
     (Website, Mobile App), Video (Landscape Video, Mobile Video, Story; only with Video on,
-    Feature switches), Design (every other category that opens in Design, in catalogue-count
-    order, Category order above) and then the editors with one category each (the SVG editor's
-    samples). An editor with several categories is a parent entry named like its Home card;
-    one with a single category lists that category itself. Every top-level entry shows its
-    editor's Home tile icon after its name (16 px, decorative, its kind colour). A parent is a
+    Feature switches) and Design (every other category that opens in Design, in catalogue-count
+    order, Category order above); the SVG editor's samples stay a plain category after them,
+    without an icon (owner decision, 2026-11-14: they are assets, to leave the library). An
+    editor with several categories is a parent entry named like its Home card; one with a
+    single category lists that category itself. Each of these entries shows its editor's Home
+    tile icon after its name (16 px, decorative, its kind colour). A parent is a
     link like a category (`category=website-app`, `videos` or `designs`; Gallery addresses)
     and keeps every template of its categories; the heading names it. Beside it a real button
     (+ when folded, − when open; `aria-expanded`, named "Show/Hide Website & App categories")

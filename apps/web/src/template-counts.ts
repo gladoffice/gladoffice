@@ -3,9 +3,13 @@
 // the counts on Home's Presentation, Design, Website & App, Video and SVG cards.
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 
-/** the editors templates open in, in the gallery's order (docs/spec/shell.md, Category groups) */
-export const TEMPLATE_EDITORS = ['slides', 'web', 'movie', 'design', 'svg'] as const
-export type TemplateEditor = (typeof TEMPLATE_EDITORS)[number]
+/** the editors templates open in */
+type TemplateEditor = 'slides' | 'web' | 'movie' | 'design' | 'svg'
+/**
+ * the editors with an entry in the gallery's category list, in its order (docs/spec/shell.md,
+ * Category groups); the SVG editor's samples stay a plain category
+ */
+const GALLERY_EDITORS = ['slides', 'web', 'movie', 'design'] as const
 type TemplateCounts = Record<TemplateEditor, number>
 
 /** the categories that open as video documents (the artboard's utils/pages.ts; video.md, 2) */
@@ -54,7 +58,8 @@ export function templateCounts(index: readonly { category: string }[]): Template
 
 /**
  * Each editor's entry in the gallery's category list and its address (`category=`): one
- * category itself, or a parent of several (docs/spec/shell.md, Category groups).
+ * category itself, or a parent of several (docs/spec/shell.md, Category groups); the SVG
+ * editor's is its samples' category.
  */
 export const EDITOR_ENTRY: Record<TemplateEditor, string> = {
   slides: 'presentation',
@@ -69,21 +74,21 @@ const CHILD_ORDER = ['website', 'mobile-app', 'video', 'mobile-video', 'social-s
 interface GalleryEntry {
   /** the entry's id: a category's or a parent's */
   id: string
-  editor: TemplateEditor
+  editor: (typeof GALLERY_EDITORS)[number]
   /** its categories in the catalogue, in the order they are listed */
   categories: string[]
 }
 
 /**
  * The gallery's top-level entries for `categories` (the catalogue's, in its list order): one
- * per editor that has any, in TEMPLATE_EDITORS order.
+ * per editor that has any, in GALLERY_EDITORS order.
  */
 export function galleryEntries(categories: readonly string[]): GalleryEntry[] {
   const rank = (category: string) => {
     const at = CHILD_ORDER.indexOf(category)
     return at < 0 ? CHILD_ORDER.length : at
   }
-  return TEMPLATE_EDITORS.map((editor) => ({
+  return GALLERY_EDITORS.map((editor) => ({
     id: EDITOR_ENTRY[editor],
     editor,
     categories: categories

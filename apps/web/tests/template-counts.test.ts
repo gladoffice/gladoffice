@@ -54,27 +54,24 @@ const everyCategory = [...TEMPLATE_CATEGORIES.map(({ id }) => id), 'svg']
 
 it('every category sits under the editor that opens it; Video only with its switch', () => {
   const entries = galleryEntries(everyCategory)
-  expect(entries.map(({ id }) => id)).toEqual([
-    'presentation',
-    'website-app',
-    'videos',
-    'designs',
-    'svg',
-  ])
+  expect(entries.map(({ id }) => id)).toEqual(['presentation', 'website-app', 'videos', 'designs'])
   const byId = Object.fromEntries(entries.map((entry) => [entry.id, entry.categories]))
   expect(byId.presentation).toEqual(['presentation'])
   expect(byId['website-app']).toEqual(['website', 'mobile-app'])
   expect(byId.videos).toEqual(['video', 'mobile-video', 'social-story'])
-  expect(byId.svg).toEqual(['svg'])
+  // the SVG editor's samples stay a plain category, outside every entry
+  expect(entries.some((entry) => entry.categories.includes('svg'))).toBe(false)
   // Design keeps the list's own order for the rest, Doc and Worksheet & Sheet included
   expect(byId.designs).toEqual(
     everyCategory.filter(
-      (id) => !entries.some((e) => e.id !== 'designs' && e.categories.includes(id)),
+      (id) => id !== 'svg' && !entries.some((e) => e.id !== 'designs' && e.categories.includes(id)),
     ),
   )
   expect(byId.designs).toEqual(expect.arrayContaining(['doc', 'worksheet', 'poster']))
   // each category once
-  expect(entries.flatMap((entry) => entry.categories).sort()).toEqual([...everyCategory].sort())
+  expect(entries.flatMap((entry) => entry.categories).sort()).toEqual(
+    everyCategory.filter((id) => id !== 'svg').sort(),
+  )
   // with Video off the shown library has no video category, so no Video entry
   const library = shownLibrary(
     { index: everyCategory.map((category) => ({ category })), categories: everyCategory },
@@ -84,7 +81,6 @@ it('every category sits under the editor that opens it; Video only with its swit
     'presentation',
     'website-app',
     'designs',
-    'svg',
   ])
 })
 
@@ -95,7 +91,7 @@ it("each Home card's template count is its gallery entry's count", () => {
   ].map((category) => ({ category }))
   const counts = templateCounts(index)
   const entries = galleryEntries([...new Set(index.map(({ category }) => category))])
-  for (const editor of Object.keys(counts) as (keyof typeof counts)[]) {
+  for (const editor of ['slides', 'web', 'movie', 'design'] as const) {
     const entry = entries.find(({ id }) => id === EDITOR_ENTRY[editor])!
     const inEntry = index.filter(({ category }) => entry.categories.includes(category)).length
     expect(inEntry, editor).toBe(counts[editor])

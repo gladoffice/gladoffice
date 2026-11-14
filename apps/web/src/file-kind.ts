@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
-import { EDITOR_ENTRY, type TemplateEditor } from './template-counts'
+import { EDITOR_ENTRY } from './template-counts'
 import { currentKind } from './renamed-kinds'
 import {
   isTextFile,
@@ -758,7 +758,7 @@ export function categoryGalleryRoute(id: string): string | undefined {
   // the editor's entry in the gallery's category list (docs/spec/shell.md, Category groups);
   // the SVG editor's are its samples (docs/spec/svg-editor.md, Samples)
   if (!Object.hasOwn(EDITOR_ENTRY, id)) return undefined
-  return galleryRoute(EDITOR_ENTRY[id as TemplateEditor])
+  return galleryRoute(EDITOR_ENTRY[id as keyof typeof EDITOR_ENTRY])
 }
 
 /**
