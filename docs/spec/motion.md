@@ -385,6 +385,16 @@ keep their ids, PowerPoint mapping and behaviour. Changes:
   the side: a wipe's direction becomes `from` (`wipeDown`: top; none: PowerPoint's
   default, the bottom), a wipe out's becomes `to`. `typewriter` is written as a wipe from
   the left.
+- A wipe or wipe out on a group clips the group as one: a single edge crosses all its
+  children, in the group's own box (the player, the video export, `render --time` and
+  HyperFrames), and after a wipe out nothing of the group is drawn. With `to: left` the
+  edge travels from the left side to the right, so the group's right end goes last (a
+  mid-wipe frame shows that end alone, which is not a leftover). PowerPoint export flattens the group, so there each
+  child is wiped by its own edge (listed as approximate; pptx-mapping.md). Acceptance:
+  `after a wipe out to the left nothing of the group is drawn` (and the other sides),
+  `a wipe out to the left clips the whole group by one edge`, `a wipe in from the left on a
+  group clips the whole group by one edge`, `a group's exit leaves every child, those with
+  effects of their own too`.
 - `typewriter` types per grapheme with a caret (a 2 px bar in the text colour, blinking at
   1 Hz while typing, gone 400 ms after the end); PowerPoint still gets a wipe. Built as
   the parameter `caret` (default off, see below).
