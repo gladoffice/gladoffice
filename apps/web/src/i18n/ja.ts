@@ -279,6 +279,7 @@ export default {
   untitled_movie: '無題のビデオ',
   templates: 'テンプレート',
   templateCount: 'テンプレート{n}件',
+  seeEditorTemplates: '{kind}のテンプレート{n}件を表示',
   pieceCount: '{n}曲',
   searchMusic: '音楽を検索',
   seeAllPieces: 'すべての{n}曲を表示',

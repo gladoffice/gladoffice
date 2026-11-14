@@ -283,6 +283,7 @@ export default {
   untitled_movie: 'Vídeo sin título',
   templates: 'Plantillas',
   templateCount: '{n} plantillas',
+  seeEditorTemplates: 'Ver {n} plantillas de {kind}',
   pieceCount: '{n} piezas',
   searchMusic: 'Buscar música',
   seeAllPieces: 'Ver todas las {n} piezas',

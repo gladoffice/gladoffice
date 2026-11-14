@@ -114,6 +114,78 @@ describe('the gallery filters', () => {
     ).toBe(true)
   })
 
+  // docs/spec/shell.md, Category groups
+  it('the gallery lists parents with their children, filters by a parent and folds it', async () => {
+    const index = ['website', 'mobile-app', 'mobile-app', 'presentation', 'poster', 'logo'].map(
+      (category, i) => ({ ...meta(String(i), [], []), category }),
+    )
+    const { container } = render(TemplateGallery, {
+      library: {
+        index,
+        loadCategory: async (category: string) => index.filter((m) => m.category === category),
+        load: vi.fn(),
+        categoryGroups: [
+          {
+            id: 'presentation',
+            categories: ['presentation'],
+            icon: '<svg data-icon="slides"></svg>',
+          },
+          {
+            id: 'website-app',
+            name: () => 'Website & App',
+            icon: '<svg data-icon="web"></svg>',
+            categories: ['website', 'mobile-app'],
+          },
+        ],
+      },
+      onPreview: vi.fn(),
+    })
+    const sidebar = container.querySelector('aside nav')!
+    const links = () => [...sidebar.querySelectorAll('a')].map((link) => link.textContent?.trim())
+    expect(links()).toEqual([
+      'All',
+      'presentation',
+      'Website & App',
+      'website',
+      'mobile-app',
+      'poster',
+      'logo',
+    ])
+    // the children are a nested list under their parent
+    const parent = within(sidebar as HTMLElement).getByRole('link', { name: 'Website & App' })
+    const item = parent.closest('li')!
+    expect(
+      [...item.querySelectorAll(':scope > ul a')].map((link) => link.textContent?.trim()),
+    ).toEqual(['website', 'mobile-app'])
+    // the editor icons are decorative
+    expect(parent.querySelector('[aria-hidden="true"] svg[data-icon="web"]')).not.toBeNull()
+    expect(
+      sidebar.querySelector('svg[data-icon="slides"]')?.closest('[aria-hidden="true"]'),
+    ).not.toBeNull()
+    // a parent keeps every template of its children
+    await fireEvent.click(parent)
+    await waitFor(() => expect(count()).toBe('3 templates'))
+    expect(parent.getAttribute('aria-current')).toBe('page')
+    expect(screen.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Website & App')
+    // the fold button only folds and unfolds
+    const fold = within(item).getByRole('button', { name: 'Hide Website & App categories' })
+    expect(fold.getAttribute('aria-expanded')).toBe('true')
+    await fireEvent.click(fold)
+    expect(fold.getAttribute('aria-expanded')).toBe('false')
+    expect(fold.getAttribute('aria-label')).toBe('Show Website & App categories')
+    expect(links()).toEqual(['All', 'presentation', 'Website & App', 'poster', 'logo'])
+    expect(count()).toBe('3 templates')
+    await fireEvent.click(fold)
+    expect(links()).toHaveLength(7)
+    // phones: parents and children as chips, a parent chip filters all its children
+    const mobile = container.querySelector('main .lg\\:hidden')!
+    expect([...mobile.querySelectorAll('a')].map((b) => b.textContent?.trim())).toEqual(links())
+    await fireEvent.click(mobile.querySelectorAll('a')[4]!)
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    await fireEvent.click(mobile.querySelectorAll('a')[2]!)
+    await waitFor(() => expect(count()).toBe('3 templates'))
+  })
+
   it(
     'the Style filter lists every style, those in scope first with counts, and Any style clears it',
     { timeout: 30_000 },

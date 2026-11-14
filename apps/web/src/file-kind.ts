@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
+import { EDITOR_ENTRY } from './template-counts'
 import { currentKind } from './renamed-kinds'
 import {
   isTextFile,
@@ -314,15 +315,6 @@ const allHomeCategories: HomeCategory[] = [
     opensAndSaves: opensAndSaves('pdf'),
     exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
   },
-  { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
-  // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
-  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does
-  {
-    id: 'music',
-    kind: 'music',
-    opensAndSaves: opensAndSaves('music'),
-    exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
-  },
   { id: 'image', kind: 'image', opensAndSaves: opensAndSaves('image'), exports: [] },
   {
     id: 'svg',
@@ -331,6 +323,15 @@ const allHomeCategories: HomeCategory[] = [
     // File › Export: PNG, Lottie JSON, video, animated GIF (svg-editor.md); the frame
     // sequence's .zip is a viewer's format, which no card shows
     exports: ['.png', '.json', '.lottie', '.mp4', '.webm', '.gif'],
+  },
+  { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
+  // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
+  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does
+  {
+    id: 'music',
+    kind: 'music',
+    opensAndSaves: opensAndSaves('music'),
+    exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
   },
   // every format Audio writes it also opens (docs/spec/audio.md, Formats)
   { id: 'audio', kind: 'audio', opensAndSaves: opensAndSaves('audio'), exports: [] },
@@ -751,16 +752,10 @@ export function galleryRoute(category?: string): string {
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
 export function categoryGalleryRoute(id: string): string | undefined {
-  const category = {
-    slides: 'presentation',
-    design: undefined,
-    web: 'website',
-    movie: 'video',
-    // the SVG editor's samples (docs/spec/svg-editor.md, Samples)
-    svg: 'svg',
-  }
-  if (!(id in category)) return undefined
-  return galleryRoute(category[id as keyof typeof category])
+  // the editor's entry in the gallery's category list (docs/spec/shell.md, Category groups);
+  // the SVG editor's are its samples (docs/spec/svg-editor.md, Samples)
+  if (!Object.hasOwn(EDITOR_ENTRY, id)) return undefined
+  return galleryRoute(EDITOR_ENTRY[id as keyof typeof EDITOR_ENTRY])
 }
 
 /**

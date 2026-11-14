@@ -377,6 +377,8 @@ export default {
   'Opening…': 'กำลังเปิด…',
   Categories: 'หมวดหมู่',
   'Template library': 'คลังเทมเพลต',
+  'Show {name} categories': 'แสดงหมวดหมู่ {name}',
+  'Hide {name} categories': 'ซ่อนหมวดหมู่ {name}',
   'Search by name, tag or style': 'ค้นหาตามชื่อ แท็ก หรือสไตล์',
   Clear: 'ล้าง',
   'No photos needed': 'ไม่ต้องใช้รูปถ่าย',
