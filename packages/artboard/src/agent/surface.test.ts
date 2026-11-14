@@ -98,6 +98,8 @@ describe('artboard agent surface', () => {
       'restyle_design',
       'measure_text',
       'render',
+      'svg_asset_search',
+      'svg_asset_insert',
     ])
     expect(run.context.document).toContain('Design "Poster" (design, 1080x1080 px, 1 pages)')
     // the ops are advertised by name; their fields are read on demand
@@ -737,6 +739,7 @@ describe('artboard agent surface', () => {
       'design_check',
       'measure_text',
       'render',
+      'svg_asset_search',
     ])
     expect(context.document).toContain('Slide Master view is open')
     value(await agent.beginRun({ runId: 'master', attachmentIds: [] }))
