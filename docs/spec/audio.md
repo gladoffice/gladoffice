@@ -326,7 +326,7 @@ bitrate asked, 192 kbit/s by default`, `the audio guide lists every op`.
 ## Linked tabs
 
 **Edit in the Audio editor** (Design, Website & App, Slides) is in the right-click menu of
-every audio clip on a page: the page's background music (editors.md, Background music),
+every audio clip on a page: the page's background music (editors/design-objects.md, Background music),
 a library piece or an upload, and any other sound such as a voice clip. It opens the
 clip's own bytes, as the file they are (an MP3, a WAV…), in an Audio tab linked to that
 element (shell.md, Linked tabs; image-editor.md, Linked tab), named after the element

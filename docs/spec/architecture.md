@@ -625,7 +625,7 @@ when the page finished loading before the call`). The desktop app registers none
 - **Heavy files on use: the converter, OCR and Remove Background** (decided 2026-10-23;
   Remove Background 2026-11-02). The converter's files (`convert/`, about 35 MB per
   module), the OCR language files (`pdf/tessdata/`, 26 MB for all 21) and Remove
-  Background's model and runtime (`cutout/<hash>/`, editors.md, Remove Background) are
+  Background's model and runtime (`cutout/<hash>/`, editors/design-slide-tools.md, Remove Background) are
   never precached and never in the asset list: the worker stores each one the first time
   a page uses it, in a cache that is not versioned and so survives releases,
   `gladoffice-convert`, `gladoffice-ocr` and `gladoffice-cutout`, and serves it from
@@ -747,7 +747,7 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     only: the desktop app loads the same `dist/` under its own CSP, and a second policy
     in a `<meta>` tag would also apply there and block its IPC.
     `frame-src` allows `https:` for embeds the user added and previews
-    ([editors.md](editors.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
+    ([editors/design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
     besides the user's AI provider these are the only third-party requests, and only
     after the user presses Preview; nothing in the editor loads them by default.
   - **Connections narrowed at startup** (owner decision, 2026-11-13; security review).
