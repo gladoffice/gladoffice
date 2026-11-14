@@ -110,7 +110,7 @@ test('SVG editor follows language and theme live', async ({ page }) => {
   await expect(page.locator('.tab')).toHaveCount(1)
 })
 
-test('an SVG opens in the SVG editor and Open with offers Code & Text and Image', async ({
+test('an SVG opens in the SVG Vector editor and Open with offers Code & Text and Image', async ({
   page,
 }) => {
   await page.goto('/')
@@ -138,7 +138,7 @@ test('an SVG opens in the SVG editor and Open with offers Code & Text and Image'
   const file = page.locator('.recent-file', { hasText: 'logo.svg' })
   await file.click({ button: 'right' })
   await expect(page.getByRole('menu', { name: 'logo.svg' }).getByRole('menuitem')).toHaveText([
-    'Open with SVG',
+    'Open with SVG Vector',
     'Open with Code & Text',
     'Open with Image',
   ])
