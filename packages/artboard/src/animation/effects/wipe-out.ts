@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Wipe out (docs/spec/editors.md, Emphasis and exit animations; docs/spec/motion.md, 2.1):
-// covered towards `to`, the left by default.
+// covered starting at the side `to` names (the Animate panel's From left), the left by default.
 import type { MotionEffect } from '../registry'
 import { HIDDEN_FROM } from './wipe'
 
-/** the side a wipe out leaves the element hidden from: covered towards `to` */
+/** the hidden end state: `to: left` hides from the left edge across to the right */
 const HIDDEN_TO: Record<string, [number, number, number, number]> = {
   left: HIDDEN_FROM.right!,
   right: HIDDEN_FROM.left!,

@@ -1806,12 +1806,7 @@ export default {
   'Flies out through the top.': 'Odletí nahoru.',
   'Flies out to the left.': 'Odletí doleva.',
   'Flies out to the right.': 'Odletí doprava.',
-  'Covered by a straight edge towards one side.':
-    'Zakryje se přímou hranou směrem na jednu stranu.',
-  'To left': 'Doleva',
-  'To right': 'Doprava',
-  'To top': 'Nahoru',
-  'To bottom': 'Dolů',
+  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
   'Shrinks away while fading out.': 'Zmenší se a plynule zmizí.',
   'Shrinks and turns as it leaves.': 'Při odchodu se zmenší a otočí.',
   Float: 'Vznášení',

@@ -440,7 +440,9 @@ keeps the flow order`).
     `reorderAnimation` (the pane's arrows: a step one place earlier or later) and
     `setTransition` (effect, duration, advance timing, optionally to every page).
     Media effects are for clips, `byParagraph` for text boxes, a motion path needs
-    its path data.
+    its path data. An effect's `params` keep their stored names: a wipe out's `to` is the
+    side its edge starts from (`to: left` covers the element from the left, the
+    Animate panel's From left; motion.md 2.1).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setBackground` (Format Background: reset, fill, picture, hide background
     graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and

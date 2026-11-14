@@ -96,12 +96,6 @@ const SIDES_FROM: readonly ParamOption[] = [
   { value: 'top', label: 'From top' },
   { value: 'bottom', label: 'From bottom' },
 ]
-const SIDES_TO: readonly ParamOption[] = [
-  { value: 'left', label: 'To left' },
-  { value: 'right', label: 'To right' },
-  { value: 'top', label: 'To top' },
-  { value: 'bottom', label: 'To bottom' },
-]
 const CAMERA_WAYS: readonly ParamOption[] = [
   { value: 'right', label: 'Right' },
   { value: 'left', label: 'Left' },
@@ -439,8 +433,9 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   row('fly-out-up', 'exit', 'Fly out up', 'Flies out through the top.'),
   row('fly-out-left', 'exit', 'Fly out to left', 'Flies out to the left.'),
   row('fly-out-right', 'exit', 'Fly out to right', 'Flies out to the right.'),
-  row('wipe-out', 'exit', 'Wipe', 'Covered by a straight edge towards one side.', {
-    params: [choice('to', 'Direction', SIDES_TO)],
+  row('wipe-out', 'exit', 'Wipe', 'Covered by a straight edge from one side.', {
+    // the side the edge starts from, like the wipe in's (motion.md 2.1)
+    params: [from('to')],
   }),
   row('zoom-out', 'exit', 'Zoom', 'Shrinks away while fading out.'),
   row('shrink-turn', 'exit', 'Shrink & turn', 'Shrinks and turns as it leaves.'),
