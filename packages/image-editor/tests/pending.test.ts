@@ -202,6 +202,32 @@ describe('move', () => {
     expect(at(doc.layer.pixels, 10, 10)).toEqual(RED)
     expect(labels(doc)).toEqual([])
   })
+
+  it('a run of slow nudges is still one undo step: the second counts from the end of the last', async () => {
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    pixels.data.set(RED, (10 * 40 + 10) * 4)
+    const doc = new PictureDoc(40, 30, pixels)
+    // each nudge takes 1.5 s to apply (a large layer on a slow machine)
+    const commitInto = doc.commitInto.bind(doc)
+    doc.commitInto = (edit, step) => {
+      now += 1500
+      return commitInto(edit, step)
+    }
+    mountEditor({ doc })
+    await press('v')
+    for (let i = 0; i < 3; i++) {
+      await press('ArrowRight')
+      now += 100
+    }
+    expect(labels(doc)).toEqual(['move'])
+    expect(at(doc.layer.pixels, 13, 10)).toEqual(RED)
+    // a pause of more than a second after the last one starts a new step
+    now += 1100
+    await press('ArrowRight')
+    expect(labels(doc)).toEqual(['move', 'move'])
+  })
 })
 
 describe('crop', () => {
