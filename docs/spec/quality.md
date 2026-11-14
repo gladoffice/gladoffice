@@ -1063,7 +1063,7 @@ position` (`packages/ui/tests/dropdown-css.test.ts`).
   (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
-  shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
+  shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/workbook-visuals/install.tsx`) follows
   it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
 shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a
 sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`).
