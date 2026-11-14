@@ -33,15 +33,15 @@
             autofocus
             type="password"
             data-testid="password-input"
-            class="password-input"
+            class="password"
           />
         </label>
         {#if prompt.wrong}
-          <p class="text">
+          <p class="error">
             {t('dialogs.password.wrong')}
           </p>
         {/if}
-        <div class="row">
+        <div class="actions">
           <Button onclick={cancel}>{t('common.cancel')}</Button>
           <Button type="submit" variant="primary" testId="password-submit">
             {t('dialogs.password.open')}
@@ -59,7 +59,7 @@
     color: var(--text-secondary);
   }
 
-  .password-input {
+  .password {
     margin-top: 0.25rem;
     display: block;
     width: 100%;
@@ -73,13 +73,13 @@
     line-height: calc(1.25 / 0.875);
   }
 
-  .text {
+  .error {
     margin-top: 0.5rem;
     font-size: 12px;
     color: var(--danger);
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

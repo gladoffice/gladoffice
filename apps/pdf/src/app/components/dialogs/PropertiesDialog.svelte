@@ -53,58 +53,58 @@
 
 {#if doc && file && meta}
   <Modal title={t('dialogs.properties.title')} width="md" testId="properties-dialog" {onClose}>
-    <div class="column">
+    <div class="fields">
       <label class={field}>
-        <span class="text">{t('dialogs.properties.titleField')}</span>
+        <span class="label">{t('dialogs.properties.titleField')}</span>
         <input data-testid="prop-title" class={input} bind:value={meta.title} />
       </label>
-      <div class="grid-box">
+      <div class="pair">
         <label class={field}>
-          <span class="text">{t('dialogs.properties.author')}</span>
+          <span class="label">{t('dialogs.properties.author')}</span>
           <input class={input} bind:value={meta.author} />
         </label>
         <label class={field}>
-          <span class="text">{t('dialogs.properties.subject')}</span>
+          <span class="label">{t('dialogs.properties.subject')}</span>
           <input class={input} bind:value={meta.subject} />
         </label>
       </div>
-      <div class="grid-box">
+      <div class="pair">
         <label class={field}>
-          <span class="text">{t('dialogs.properties.keywords')}</span>
+          <span class="label">{t('dialogs.properties.keywords')}</span>
           <input class={input} bind:value={meta.keywords} />
         </label>
         <label class={field}>
-          <span class="text">{t('dialogs.properties.creator')}</span>
+          <span class="label">{t('dialogs.properties.creator')}</span>
           <input class={input} bind:value={meta.creator} />
         </label>
       </div>
-      <dl class="dl">
-        <dt class="dt">{t('dialogs.properties.file')}</dt>
+      <dl class="info">
+        <dt class="key">{t('dialogs.properties.file')}</dt>
         <dd>{file.name}</dd>
-        <dt class="dt">{t('dialogs.properties.size')}</dt>
+        <dt class="key">{t('dialogs.properties.size')}</dt>
         <dd>{fmtSize(file.bytes.length, lang())}</dd>
-        <dt class="dt">{t('dialogs.properties.pages')}</dt>
+        <dt class="key">{t('dialogs.properties.pages')}</dt>
         <dd>
           {pages.length} · {Math.round(pages[0]?.width ?? 0)} ×
           {Math.round(pages[0]?.height ?? 0)} pt
         </dd>
-        <dt class="dt">{t('dialogs.properties.producer')}</dt>
+        <dt class="key">{t('dialogs.properties.producer')}</dt>
         <dd>{meta.producer || '—'}</dd>
-        <dt class="dt">{t('dialogs.properties.created')}</dt>
+        <dt class="key">{t('dialogs.properties.created')}</dt>
         <dd>{created ? created.toLocaleString(lang()) : meta.creationDate || '—'}</dd>
-        <dt class="dt">{t('dialogs.properties.modified')}</dt>
+        <dt class="key">{t('dialogs.properties.modified')}</dt>
         <dd>{modified ? modified.toLocaleString(lang()) : meta.modDate || '—'}</dd>
-        <dt class="dt">{t('dialogs.properties.security')}</dt>
+        <dt class="key">{t('dialogs.properties.security')}</dt>
         <dd>
           {security.encrypted
             ? t('dialogs.properties.encrypted')
             : t('dialogs.properties.notEncrypted')}
         </dd>
-        <dt class="dt">{t('dialogs.properties.signatures')}</dt>
+        <dt class="key">{t('dialogs.properties.signatures')}</dt>
         <dd>{security.signatures}</dd>
       </dl>
     </div>
-    <div class="row">
+    <div class="actions">
       <Button onclick={onClose}>{t('common.cancel')}</Button>
       <Button variant="primary" onclick={submit} testId="prop-submit">
         {t('common.ok')}
@@ -114,30 +114,30 @@
 {/if}
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .grid-box {
+  .pair {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
   @media (width >= 480px) {
-    .grid-box {
+    .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .dl {
+  .info {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 1rem;
@@ -151,11 +151,11 @@
     overflow-wrap: anywhere;
   }
 
-  .dt {
+  .key {
     color: var(--text-muted);
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

@@ -39,14 +39,14 @@
 </script>
 
 <Modal title={t('dialogs.link.title')} testId="link-dialog" {onClose}>
-  <div class="column">
-    <label class="label">
-      <input type="radio" name="link" value="uri" bind:group={kind} class="radio-input" />
+  <div class="fields">
+    <label class="choice">
+      <input type="radio" name="link" value="uri" bind:group={kind} class="radio" />
       {t('dialogs.link.web')}
     </label>
     {#if kind === 'uri'}
       <label class={field}>
-        <span class="text">{t('dialogs.link.url')}</span>
+        <span class="label">{t('dialogs.link.url')}</span>
         <!-- svelte-ignore a11y_autofocus -->
         <input
           {@attach (input) => input.focus()}
@@ -57,13 +57,13 @@
         />
       </label>
     {/if}
-    <label class="label">
-      <input type="radio" name="link" value="page" bind:group={kind} class="radio-input" />
+    <label class="choice">
+      <input type="radio" name="link" value="page" bind:group={kind} class="radio" />
       {t('dialogs.link.page')}
     </label>
     {#if kind === 'page'}
       <label class={field}>
-        <span class="text">{t('dialogs.link.pageNumber')}</span>
+        <span class="label">{t('dialogs.link.pageNumber')}</span>
         <NumberInput
           min={1}
           max={pageCount}
@@ -72,7 +72,7 @@
       </label>
     {/if}
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit} testId="link-submit">
       {t('dialogs.link.submit')}
@@ -81,13 +81,13 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .label {
+  .choice {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -95,17 +95,17 @@
     color: var(--text);
   }
 
-  .radio-input {
+  .radio {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

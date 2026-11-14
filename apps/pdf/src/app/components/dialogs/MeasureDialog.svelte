@@ -80,10 +80,10 @@
 </script>
 
 <Modal {onClose} title={t('measure.title')} width="lg" testId="measure-dialog">
-  <div class="box">
-    <div class="grid-box">
+  <div class="panel">
+    <div class="settings">
       <label class={field}>
-        <span class="text">{t('compare.page')} </span>
+        <span class="label">{t('compare.page')} </span>
         <select
           class={input}
           value={String(page)}
@@ -101,7 +101,7 @@
         </select>
       </label>
       <label class={field}>
-        <span class="text">{t('measure.mode')} </span>
+        <span class="label">{t('measure.mode')} </span>
         <select
           class={input}
           value={kind}
@@ -119,7 +119,7 @@
         </select>
       </label>
       <label class={field}>
-        <span class="text">{t('measure.unit')} </span>
+        <span class="label">{t('measure.unit')} </span>
         <select class={input} bind:value={unit}>
           {#each Object.keys(UNITS) as v}
             <option value={v}>{v} </option>
@@ -127,14 +127,14 @@
         </select>
       </label>
       <label class={field}>
-        <span class="text">{t('measure.scale')} </span>
+        <span class="label">{t('measure.scale')} </span>
         <NumberInput bind:value={ratio} min={0.000001} max={1e9} step={0.001} />
       </label>
     </div>
-    <p class="box-text">
+    <p class="help">
       {t(calibrating ? 'measure.calibrationHelp' : 'measure.help')}
     </p>
-    <div class="row">
+    <div class="tools">
       <Button
         onclick={() => {
           calibrating = !calibrating;
@@ -145,7 +145,7 @@
       </Button>
       {#if calibrating}
         <label class={field}>
-          <span class="text">{t('measure.knownLength')} ({unit})</span>
+          <span class="label">{t('measure.knownLength')} ({unit})</span>
           <NumberInput bind:value={known} min={0.000001} />
         </label>
         <Button disabled={points.length !== 2} onclick={calibrate}>{t('common.apply')}</Button>
@@ -157,7 +157,7 @@
         {t('measure.clear')}
       </Button>
       {#if !calibrating}
-        <output class="measure-result" data-testid="measure-result">
+        <output class="result" data-testid="measure-result">
           {result.label}
         </output>
       {/if}
@@ -167,18 +167,18 @@
         {error || result.invalid}
       </p>
     {/if}
-    <div class="box-box">
+    <div class="viewport">
       {#if bitmap}
         <div
-          class="box-box-box"
+          class="frame"
           style:width={`${Math.min(620, size.width * 0.8)}px`}
           style:max-width="100%"
         >
-          <BitmapCanvas {bitmap} label={t('measure.title')} className="w-full" />
+          <BitmapCanvas {bitmap} label={t('measure.title')} />
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <svg
             viewBox={`0 0 ${size.width} ${size.height}`}
-            class="measure-canvas"
+            class="overlay"
             data-testid="measure-canvas"
             aria-label={t('measure.help')}
             onpointerdown={(event) => {
@@ -226,7 +226,7 @@
       {/if}
     </div>
   </div>
-  <div class="row-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
     <Button
       variant="primary"
@@ -240,41 +240,41 @@
 </Modal>
 
 <style>
-  :where(.box > :global(:not(:last-child))) {
+  :where(.panel > :global(:not(:last-child))) {
     margin-block-start: 0;
     margin-block-end: 0.75rem;
   }
 
-  .grid-box {
+  .settings {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   @media (width >= 640px) {
-    .grid-box {
+    .settings {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .box-text {
+  .help {
     font-size: 12px;
     color: var(--text-secondary);
   }
 
-  .row {
+  .tools {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 0.5rem;
   }
 
-  .measure-result {
+  .result {
     margin-left: auto;
     font-size: 15px;
     font-weight: 600;
@@ -285,7 +285,7 @@
     color: var(--danger);
   }
 
-  .box-box {
+  .viewport {
     max-height: min(440px, 40dvh);
     overflow: auto;
     border-radius: 0.25rem;
@@ -295,12 +295,16 @@
     padding: 0.5rem;
   }
 
-  .box-box-box {
+  .frame {
     position: relative;
     margin-inline: auto;
   }
 
-  .measure-canvas {
+  .frame :global(canvas) {
+    width: 100%;
+  }
+
+  .overlay {
     position: absolute;
     inset: 0;
     height: 100%;
@@ -309,7 +313,7 @@
     touch-action: none;
   }
 
-  .row-2 {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

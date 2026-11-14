@@ -31,35 +31,35 @@
 
 {#snippet entry(c: TrustedCertificate)}
   <div>
-    <div class="box">{c.name}</div>
-    <div class="box-box">
+    <div class="name">{c.name}</div>
+    <div class="expires">
       {t('signatures.expires', { date: new Date(c.expires).toLocaleDateString(lang()) })}
     </div>
-    <div class="box-2">
+    <div class="fingerprint">
       SHA-256: {c.fingerprint.match(/../g)?.join(':')}
     </div>
   </div>
 {/snippet}
 
 <Modal title={t('signatures.trustStore')} width="md" testId="trust-dialog" {onClose}>
-  <p class="text">{t('signatures.trustHelp')}</p>
-  <div class="box-3">
+  <p class="help">{t('signatures.trustHelp')}</p>
+  <div class="list">
     {#each certificates as c (c.fingerprint)}
-      <div class="row">
-        <div class="row-box">{@render entry(c)}</div>
+      <div class="item">
+        <div class="body">{@render entry(c)}</div>
         <Button onclick={() => trustStore.getState().remove(c.fingerprint)}>
           {t('common.remove')}
         </Button>
       </div>
     {/each}
     {#each pending as c (c.fingerprint)}
-      <div class="box-3-box">{@render entry(c)}</div>
+      <div class="pending">{@render entry(c)}</div>
     {/each}
   </div>
   {#if error}
     <p role="alert" class="alert">{error}</p>
   {/if}
-  <div class="row-2">
+  <div class="actions">
     <Button onclick={pick}>{t('signatures.importCertificates')}</Button>
     {#if !!pending.length}
       <Button
@@ -81,15 +81,15 @@
 </Modal>
 
 <style>
-  .box {
+  .name {
     font-weight: 500;
   }
 
-  .box-box {
+  .expires {
     color: var(--text-muted);
   }
 
-  .box-2 {
+  .fingerprint {
     font-family:
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
       monospace;
@@ -97,24 +97,24 @@
     word-break: break-all;
   }
 
-  .text {
+  .help {
     margin-bottom: 0.75rem;
     font-size: 12px;
     color: var(--text-secondary);
   }
 
-  .box-3 {
+  .list {
     max-height: 340px;
     overflow: auto;
     font-size: 12px;
   }
 
-  :where(.box-3 > :global(:not(:last-child))) {
+  :where(.list > :global(:not(:last-child))) {
     margin-block-start: 0;
     margin-block-end: 0.5rem;
   }
 
-  .row {
+  .item {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
@@ -124,12 +124,12 @@
     padding: 0.5rem;
   }
 
-  .row-box {
+  .body {
     min-width: 0;
     flex: 1;
   }
 
-  .box-3-box {
+  .pending {
     border-radius: 0.25rem;
     border-style: solid;
     border-width: 1px;
@@ -144,7 +144,7 @@
     color: var(--danger);
   }
 
-  .row-2 {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

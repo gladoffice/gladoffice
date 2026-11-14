@@ -37,7 +37,7 @@
       }}
     >
       <label class={field}>
-        <span class="text">{t('dialogs.removeSecurity.ownerPassword')}</span>
+        <span class="label">{t('dialogs.removeSecurity.ownerPassword')}</span>
         <!-- svelte-ignore a11y_autofocus -->
         <input
           type="password"
@@ -49,7 +49,7 @@
       </label>
     </form>
   {/if}
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -63,12 +63,12 @@
 </Modal>
 
 <style>
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

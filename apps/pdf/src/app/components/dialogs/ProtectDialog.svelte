@@ -43,15 +43,15 @@
   testId="protect-dialog"
   {onClose}
 >
-  <div class="column">
+  <div class="fields">
     <label class={field}>
-      <span class="text">{t('dialogs.protect.userPassword')}</span>
+      <span class="label">{t('dialogs.protect.userPassword')}</span>
       <!-- svelte-ignore a11y_autofocus -->
       <input type="password" autofocus data-testid="protect-user" class={input} bind:value={user} />
-      <span class="label-text">{t('dialogs.protect.userHint')}</span>
+      <span class="hint">{t('dialogs.protect.userHint')}</span>
     </label>
     <label class={field}>
-      <span class="text">{t('dialogs.protect.confirm')}</span>
+      <span class="label">{t('dialogs.protect.confirm')}</span>
       <input
         type="password"
         data-testid="protect-user-confirm"
@@ -60,28 +60,28 @@
       />
     </label>
     {#if mismatch && userConfirm}
-      <p class="column-text">{t('dialogs.protect.mismatch')}</p>
+      <p class="error">{t('dialogs.protect.mismatch')}</p>
     {/if}
     <label class={field}>
-      <span class="text">{t('dialogs.protect.ownerPassword')}</span>
+      <span class="label">{t('dialogs.protect.ownerPassword')}</span>
       <input type="password" data-testid="protect-owner" class={input} bind:value={owner} />
-      <span class="label-text">{t('dialogs.protect.ownerHint')}</span>
+      <span class="hint">{t('dialogs.protect.ownerHint')}</span>
     </label>
     <div>
-      <div class="box">
+      <div class="heading">
         {t('dialogs.protect.permissions')}
       </div>
-      <div class="grid-box">
+      <div class="perms">
         {#each PERMS as p (p.key)}
-          <label class="label">
-            <input type="checkbox" value={p.key} bind:group={allowed} class="checkbox-input" />
+          <label class="choice">
+            <input type="checkbox" value={p.key} bind:group={allowed} class="check" />
             {t(`dialogs.protect.perm.${p.label}`)}
           </label>
         {/each}
       </div>
     </div>
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit} testId="protect-submit">
       {t('dialogs.protect.submit')}
@@ -90,44 +90,44 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .label-text {
+  .hint {
     margin-top: 0.25rem;
     display: block;
     font-size: 11px;
     color: var(--text-tertiary);
   }
 
-  .column-text {
+  .error {
     font-size: 12px;
     color: var(--danger);
   }
 
-  .box {
+  .heading {
     margin-bottom: 0.25rem;
     font-size: 12px;
     font-weight: 500;
     color: var(--text);
   }
 
-  .grid-box {
+  .perms {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 1rem;
     row-gap: 0.25rem;
   }
 
-  .label {
+  .choice {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -135,12 +135,12 @@
     color: var(--text);
   }
 
-  .checkbox-input {
+  .check {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

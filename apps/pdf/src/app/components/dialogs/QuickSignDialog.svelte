@@ -198,9 +198,7 @@
         // protects persistence and callbacks if the dialog was dismissed meanwhile.
         if (lifetime !== version) return;
       } else {
-        annotationStore
-          .getState()
-          .setStamp({ kind: 'image', image, labelKey: 'quickSign.title' });
+        annotationStore.getState().setStamp({ kind: 'image', image, labelKey: 'quickSign.title' });
         viewStore.getState().setTool('stamp');
       }
       if (remember) {
@@ -254,26 +252,21 @@
   width="md"
   testId="quicksign-dialog"
 >
-  <div class="row">
+  <div class="tabs">
     {#each ['draw', 'type', 'image'] as id}
       <button
         type="button"
         onclick={() => {
           tab = id as typeof tab;
         }}
-        class={[
-          'button',
-          tab === id
-            ? 'button-on'
-            : 'button-off',
-        ]}
+        class={['tab', tab === id && 'active']}
         data-testid={`quicksign-tab-${id}`}
       >
         {t(`quickSign.${id}`)}
       </button>
     {/each}
   </div>
-  <div class="box">
+  <div class="panel">
     {#if tab === 'draw'}
       <div>
         <canvas
@@ -281,7 +274,7 @@
           width={800}
           height={240}
           data-testid="quicksign-canvas"
-          class="pdf-paper paper"
+          class="pdf-paper pad"
           onpointerdown={(e) => {
             drawing = true;
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -306,10 +299,10 @@
             drawing = false;
           }}
         ></canvas>
-        <div class="box-row">
-          <label class="label">
+        <div class="pad-tools">
+          <label class="color-field">
             {t('dialogs.text.color')}
-            <input type="color" bind:value={color} class="color-input" />
+            <input type="color" bind:value={color} class="color" />
           </label>
           <Button
             onclick={() => {
@@ -323,9 +316,9 @@
       </div>
     {/if}
     {#if tab === 'type'}
-      <div class="column">
+      <div class="typed">
         <label class={field}>
-          <span class="text">{t('quickSign.typeLabel')} </span>
+          <span class="label">{t('quickSign.typeLabel')} </span>
           <!-- svelte-ignore a11y_autofocus -->
           <input
             class={input}
@@ -336,26 +329,26 @@
           />
         </label>
         <div
-          class="pdf-paper column-paper"
+          class="pdf-paper preview"
           style:font-family="'Segoe Script', 'Brush Script MT', 'Apple Chancery', cursive"
           style:font-style="italic"
           style:font-size="40px"
           style:color
         >
           {#if typed}{typed}{:else}
-            <span class="column-paper-text">
+            <span class="placeholder">
               {t('quickSign.preview')}
             </span>
           {/if}
         </div>
-        <label class="label">
+        <label class="color-field">
           {t('dialogs.text.color')}
-          <input type="color" bind:value={color} class="color-input" />
+          <input type="color" bind:value={color} class="color" />
         </label>
       </div>
     {/if}
     {#if tab === 'image'}
-      <div class="box-column">
+      <div class="picker">
         <Button disabled={busy} onclick={pickImage}>{t('common.browse')}</Button>
         {#if imageSource}
           <ImageToolsSignature
@@ -374,16 +367,16 @@
       </div>
     {/if}
     {#if saved.length > 0}
-      <div class="box">
-        <div class="box-box">
+      <div class="saved">
+        <div class="saved-title">
           {t('quickSign.saved')}
         </div>
-        <div class="row-2">
+        <div class="saved-list">
           {#each saved as s (s.id)}
-            <div class="group row-2-box">
+            <div class="saved-item">
               <button
                 type="button"
-                class="pdf-paper row-2-box-paper"
+                class="pdf-paper use"
                 onclick={() => void place(s.dataUrl, false)}
                 title={t('quickSign.use')}
                 disabled={busy}
@@ -394,7 +387,7 @@
                 type="button"
                 aria-label={t('common.remove')}
                 disabled={busy}
-                class="row-2-box-button"
+                class="remove"
                 onclick={() => {
                   const next = saved.filter((x) => x.id !== s.id);
                   persist(next);
@@ -412,7 +405,7 @@
   {#if failed}
     <p role="alert">{t('imageTools.unavailable')}</p>
   {/if}
-  <div class="row-3">
+  <div class="actions">
     <Button onclick={close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -429,7 +422,7 @@
 </Modal>
 
 <style>
-  .row {
+  .tabs {
     display: flex;
     gap: 0.25rem;
     border-bottom-style: solid;
@@ -437,7 +430,7 @@
     border-color: var(--border-strong);
   }
 
-  .button {
+  .tab {
     border-top-left-radius: 0.25rem;
     border-top-right-radius: 0.25rem;
     padding-inline: 0.75rem;
@@ -445,7 +438,7 @@
     font-size: 13px;
   }
 
-  .button-on {
+  .active {
     border-style: solid;
     border-width: 1px;
     border-bottom-style: solid;
@@ -455,21 +448,22 @@
     font-weight: 500;
   }
 
-  .button-off {
+  .tab:not(.active) {
     color: var(--text-secondary);
   }
 
   @media (hover: hover) {
-    .button-off:hover {
+    .tab:not(.active):hover {
       background-color: var(--bg-hover-subtle);
     }
   }
 
-  .box {
+  .panel,
+  .saved {
     margin-top: 0.75rem;
   }
 
-  .paper {
+  .pad {
     height: 150px;
     width: 100%;
     touch-action: none;
@@ -480,14 +474,14 @@
     background-color: var(--paper-white);
   }
 
-  .box-row {
+  .pad-tools {
     margin-top: 0.5rem;
     display: flex;
     align-items: center;
     gap: 0.75rem;
   }
 
-  .label {
+  .color-field {
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -495,23 +489,23 @@
     color: var(--text-secondary);
   }
 
-  .color-input {
+  .color {
     height: 1.5rem;
     width: 2rem;
   }
 
-  .column {
+  .typed {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .column-paper {
+  .preview {
     display: flex;
     min-height: 90px;
     align-items: center;
@@ -524,20 +518,20 @@
     overflow-wrap: anywhere;
   }
 
-  .column-paper-text {
+  .placeholder {
     font-size: 1rem;
     line-height: 1.5;
     color: var(--paper-slate-300);
   }
 
-  .box-column {
+  .picker {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
   }
 
-  .box-box {
+  .saved-title {
     margin-bottom: 0.25rem;
     font-size: 11px;
     letter-spacing: 0.025em;
@@ -545,17 +539,17 @@
     text-transform: uppercase;
   }
 
-  .row-2 {
+  .saved-list {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  .row-2-box {
+  .saved-item {
     position: relative;
   }
 
-  .row-2-box-paper {
+  .use {
     height: 3rem;
     border-radius: 0.25rem;
     border-style: solid;
@@ -566,7 +560,7 @@
   }
 
   @media (hover: hover) {
-    .row-2-box-paper:hover {
+    .use:hover {
       border-color: var(--accent);
     }
   }
@@ -575,7 +569,7 @@
     height: 100%;
   }
 
-  .row-2-box-button {
+  .remove {
     position: absolute;
     top: -0.25rem;
     right: -0.25rem;
@@ -590,12 +584,12 @@
   }
 
   @media (hover: hover) {
-    .row-2-box-button:is(:global(:where(.group):hover *)) {
+    .saved-item:hover .remove {
       display: block;
     }
   }
 
-  .row-3 {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

@@ -1,11 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { RenderedBitmap } from '@/engine/pdfium/render';
-  let {
-    bitmap,
-    label,
-    className = '',
-  }: { bitmap?: RenderedBitmap; label: string; className?: string } = $props();
+  let { bitmap, label }: { bitmap?: RenderedBitmap; label: string } = $props();
   let canvas = $state<HTMLCanvasElement>();
   $effect(() => {
     if (!canvas || !bitmap) return;
@@ -18,7 +14,7 @@
 </script>
 
 {#if bitmap}
-  <canvas bind:this={canvas} aria-label={label} class={['canvas', className]}></canvas>
+  <canvas bind:this={canvas} aria-label={label} class="canvas"></canvas>
 {:else}
   <div class="placeholder">{label}</div>
 {/if}

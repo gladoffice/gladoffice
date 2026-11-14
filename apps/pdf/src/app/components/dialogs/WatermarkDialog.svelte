@@ -50,25 +50,25 @@
 </script>
 
 <Modal title={t('dialogs.watermark.title')} width="md" onClose={operation.close}>
-  <div class="column">
-    <div class="row">
-      <label class="label">
-        <input type="radio" name="wm" value="text" bind:group={kind} class="radio-input" />
+  <div class="fields">
+    <div class="kinds">
+      <label class="choice">
+        <input type="radio" name="wm" value="text" bind:group={kind} class="tick" />
         {t('dialogs.watermark.text')}
       </label>
-      <label class="label">
-        <input type="radio" name="wm" value="image" bind:group={kind} class="radio-input" />
+      <label class="choice">
+        <input type="radio" name="wm" value="image" bind:group={kind} class="tick" />
         {t('dialogs.watermark.image')}
       </label>
     </div>
     {#if kind === 'text'}
       <label class={field}>
-        <span class="text">{t('dialogs.watermark.textLabel')}</span>
+        <span class="label">{t('dialogs.watermark.textLabel')}</span>
         <input data-testid="watermark-text" class={input} bind:value={text} />
       </label>
-      <div class="grid-box">
-        <label class={[field, 'grid-box-label']}>
-          <span class="text">{t('dialogs.text.font')}</span>
+      <div class="typeface">
+        <label class={[field, 'wide']}>
+          <span class="label">{t('dialogs.text.font')}</span>
           <select class={input} bind:value={font}>
             {#each BASE14_OPTIONS as option (option.value)}
               <option value={option.value}>
@@ -78,32 +78,32 @@
           </select>
         </label>
         <label class={field}>
-          <span class="text">{t('dialogs.text.size')}</span>
+          <span class="label">{t('dialogs.text.size')}</span>
           <NumberInput min={6} max={300} bind:value={size} />
         </label>
         <label class={field}>
-          <span class="text">{t('dialogs.text.color')}</span>
-          <input type="color" bind:value={color} class="color-input" />
+          <span class="label">{t('dialogs.text.color')}</span>
+          <input type="color" bind:value={color} class="color" />
         </label>
       </div>
     {:else}
       <ImagePicker label={t('dialogs.watermark.imageFile')} bind:value={image} />
       <label class={field}>
-        <span class="text">{t('dialogs.watermark.scale')}</span>
+        <span class="label">{t('dialogs.watermark.scale')}</span>
         <NumberInput min={5} max={100} bind:value={scale} />
       </label>
     {/if}
-    <div class="column-grid-box">
+    <div class="placement">
       <label class={field}>
-        <span class="text">{t('dialogs.watermark.opacity')}</span>
+        <span class="label">{t('dialogs.watermark.opacity')}</span>
         <NumberInput min={1} max={100} bind:value={opacity} />
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.watermark.rotation')}</span>
+        <span class="label">{t('dialogs.watermark.rotation')}</span>
         <NumberInput min={-180} max={180} bind:value={rotation} />
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.watermark.position')}</span>
+        <span class="label">{t('dialogs.watermark.position')}</span>
         <select class={input} bind:value={position}>
           {#each ['center', 'tile', 'top', 'bottom'] as option}
             <option value={option}>
@@ -113,13 +113,13 @@
         </select>
       </label>
     </div>
-    <label class="label">
-      <input type="checkbox" bind:checked={behind} class="radio-input" />
+    <label class="choice">
+      <input type="checkbox" bind:checked={behind} class="tick" />
       {t('dialogs.watermark.behind')}
     </label>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="row-2">
+  <div class="actions">
     <Button onclick={operation.close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -133,18 +133,18 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .row {
+  .kinds {
     display: flex;
     gap: 1rem;
   }
 
-  .label {
+  .choice {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -152,33 +152,33 @@
     color: var(--text);
   }
 
-  .radio-input {
+  .tick {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .grid-box {
+  .typeface {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   @media (width >= 640px) {
-    .grid-box {
+    .typeface {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
-  .grid-box-label {
+  .wide {
     grid-column: span 2 / span 2;
   }
 
-  .color-input {
+  .color {
     height: 1.75rem;
     width: 3.5rem;
     cursor: pointer;
@@ -190,19 +190,19 @@
     padding: 0.125rem;
   }
 
-  .column-grid-box {
+  .placement {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   @media (width >= 640px) {
-    .column-grid-box {
+    .placement {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .row-2 {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

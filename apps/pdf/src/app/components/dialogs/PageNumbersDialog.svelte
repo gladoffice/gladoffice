@@ -49,10 +49,10 @@
 </script>
 
 <Modal title={t('dialogs.pageNumbers.title')} width="md" {onClose}>
-  <div class="column">
-    <div class="grid-box">
+  <div class="fields">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('dialogs.pageNumbers.position')}</span>
+        <span class="label">{t('dialogs.pageNumbers.position')}</span>
         <select class={input} bind:value={position}>
           {#each positions as option}
             <option value={option}>
@@ -62,21 +62,21 @@
         </select>
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.pageNumbers.format')}</span>
+        <span class="label">{t('dialogs.pageNumbers.format')}</span>
         <input list="page-number-formats" class={input} bind:value={format} />
         <datalist id="page-number-formats">
           {#each FORMATS as f (f)}
             <option value={f}></option>
           {/each}
         </datalist>
-        <span class="label-text">
+        <span class="hint">
           {t('dialogs.headerFooter.macros')}
         </span>
       </label>
     </div>
-    <div class="column-grid-box">
-      <label class={[field, 'label']}>
-        <span class="text">{t('dialogs.text.font')}</span>
+    <div class="look">
+      <label class={[field, 'wide']}>
+        <span class="label">{t('dialogs.text.font')}</span>
         <select class={input} bind:value={font}>
           {#each BASE14_OPTIONS as option (option.value)}
             <option value={option.value}>
@@ -86,27 +86,27 @@
         </select>
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.text.size')}</span>
+        <span class="label">{t('dialogs.text.size')}</span>
         <NumberInput min={4} max={72} bind:value={size} />
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.text.color')}</span>
-        <input type="color" bind:value={color} class="color-input" />
+        <span class="label">{t('dialogs.text.color')}</span>
+        <input type="color" bind:value={color} class="color" />
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.headerFooter.margin')}</span>
+        <span class="label">{t('dialogs.headerFooter.margin')}</span>
         <NumberInput min={0} max={200} bind:value={margin} />
       </label>
     </div>
-    <div class="grid-box">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('dialogs.headerFooter.start')}</span>
+        <span class="label">{t('dialogs.headerFooter.start')}</span>
         <NumberInput min={0} bind:value={() => start, (n) => (start = Math.round(n))} />
       </label>
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -120,53 +120,53 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .grid-box {
+  .pair {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
   @media (width >= 480px) {
-    .grid-box {
+    .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .label-text {
+  .hint {
     margin-top: 0.25rem;
     display: block;
     font-size: 11px;
     color: var(--text-tertiary);
   }
 
-  .column-grid-box {
+  .look {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   @media (width >= 640px) {
-    .column-grid-box {
+    .look {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
-    .label {
+    .wide {
       grid-column: span 2 / span 2;
     }
   }
 
-  .color-input {
+  .color {
     height: 1.75rem;
     width: 3.5rem;
     cursor: pointer;
@@ -178,7 +178,7 @@
     padding: 0.125rem;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

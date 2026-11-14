@@ -18,19 +18,19 @@
 </script>
 
 <Modal title={t('dialogs.print.title')} testId="print-dialog" {onClose}>
-  <div class="column">
+  <div class="fields">
     <PageScopeField bind:value={scope} />
     <label class={field}>
-      <span class="text">{t('dialogs.print.quality')}</span>
+      <span class="label">{t('dialogs.print.quality')}</span>
       <select class={input} bind:value={quality}>
         <option value="96">{t('dialogs.print.draft')}</option>
         <option value="150">{t('dialogs.print.normal')}</option>
         <option value="300">{t('dialogs.print.high')}</option>
       </select>
     </label>
-    <p class="column-text">{t('dialogs.print.hint')}</p>
+    <p class="hint">{t('dialogs.print.hint')}</p>
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit} testId="print-submit">
       {t('dialogs.print.submit')}
@@ -39,23 +39,23 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .column-text {
+  .hint {
     font-size: 12px;
     color: var(--text-muted);
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

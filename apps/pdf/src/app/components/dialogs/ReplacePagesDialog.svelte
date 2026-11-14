@@ -26,12 +26,12 @@
 </script>
 
 <Modal title={t('dialogs.replace.title')} width="md" {onClose}>
-  <div class="column">
+  <div class="fields">
     <PageScopeField bind:value={scope} />
-    <div class="grid-box">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('dialogs.replace.file')}</span>
-        <div class="row">
+        <span class="label">{t('dialogs.replace.file')}</span>
+        <div class="picker">
           <input
             readonly
             placeholder={t('dialogs.insert.noFile')}
@@ -49,15 +49,15 @@
         </div>
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.insert.sourcePages')}</span>
+        <span class="label">{t('dialogs.insert.sourcePages')}</span>
         <input placeholder={t('dialogs.insert.allPages')} class={input} bind:value={range} />
-        <span class="label-text">
+        <span class="hint">
           {t('dialogs.scope.rangePlaceholder')}
         </span>
       </label>
     </div>
   </div>
-  <div class="row-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!file || !pages?.length} onclick={submit}>
       {t('dialogs.replace.submit')}
@@ -66,42 +66,42 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .grid-box {
+  .pair {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
   @media (width >= 480px) {
-    .grid-box {
+    .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .row {
+  .picker {
     display: flex;
     gap: 0.5rem;
   }
 
-  .label-text {
+  .hint {
     margin-top: 0.25rem;
     display: block;
     font-size: 11px;
     color: var(--text-tertiary);
   }
 
-  .row-2 {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

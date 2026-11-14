@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { parsePageRanges } from '@/engine/pdfium/pages';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { t, watch } from '@/web-svelte/reactive';
@@ -10,22 +9,15 @@
   const view = watch(viewStore);
   const pages = $derived(document.current.pages.length);
   const selected = $derived(view.current.selectedPages.length);
-  const valid = $derived(value.scope !== 'range' || parsePageRanges(value.range, pages) !== null);
 </script>
 
-<fieldset class="page-scope-field">
+<fieldset class="scope">
   <legend class="legend">{t('dialogs.scope.title')}</legend>
-  <div class="row">
+  <div class="options">
     {#each ['all', 'current', 'selected', 'range'] as scope}
       {#if scope !== 'selected' || selected > 0}
-        <label class="label">
-          <input
-            type="radio"
-            name="scope"
-            value={scope}
-            bind:group={value.scope}
-            class="radio-input"
-          />
+        <label class="choice">
+          <input type="radio" name="scope" value={scope} bind:group={value.scope} class="radio" />
           {t(`dialogs.scope.${scope}`, { count: scope === 'all' ? pages : selected })}
         </label>
       {/if}
@@ -33,7 +25,7 @@
   </div>
   {#if value.scope === 'range'}
     <input
-      class={[input, 'scope-range', !valid && 'not-valid']}
+      class={[input, 'range']}
       placeholder={t('dialogs.scope.rangePlaceholder')}
       bind:value={value.range}
       data-testid="scope-range"
@@ -42,7 +34,7 @@
 </fieldset>
 
 <style>
-  .page-scope-field {
+  .scope {
     border-radius: 0.25rem;
     border-style: solid;
     border-width: 1px;
@@ -56,14 +48,14 @@
     color: var(--text-secondary);
   }
 
-  .row {
+  .options {
     display: flex;
     flex-wrap: wrap;
     column-gap: 1rem;
     row-gap: 0.25rem;
   }
 
-  .label {
+  .choice {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -71,16 +63,12 @@
     color: var(--text);
   }
 
-  .radio-input {
+  .radio {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .scope-range {
+  .range {
     margin-top: 0.5rem;
-  }
-
-  .not-valid {
-    border-color: var(--danger);
   }
 </style>

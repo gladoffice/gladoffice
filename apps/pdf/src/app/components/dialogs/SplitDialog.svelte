@@ -31,10 +31,10 @@
 </script>
 
 <Modal title={t('dialogs.split.title')} width="md" {onClose}>
-  <div class="column">
-    <span class="text">
-      <label class="label">
-        <input type="radio" name="split" value="every" bind:group={mode} class="radio-input" />
+  <div class="fields">
+    <span class="every">
+      <label class="choice">
+        <input type="radio" name="split" value="every" bind:group={mode} class="radio" />
         {t('dialogs.split.every')}
       </label>
       <NumberInput
@@ -43,22 +43,22 @@
         disabled={mode !== 'every'}
         bind:value={() => every, (n) => (every = Math.max(1, Math.round(n)))}
       />
-      <span class="text-text">{t('dialogs.split.pages')}</span>
+      <span class="unit">{t('dialogs.split.pages')}</span>
     </span>
-    <label class="label">
-      <input type="radio" name="split" value="ranges" bind:group={mode} class="radio-input" />
+    <label class="choice">
+      <input type="radio" name="split" value="ranges" bind:group={mode} class="radio" />
       {t('dialogs.split.ranges')}
     </label>
     {#if mode === 'ranges'}
       <label class={field}>
-        <span class="label-text">{t('dialogs.split.rangesLabel')}</span>
+        <span class="label">{t('dialogs.split.rangesLabel')}</span>
         <input placeholder="1-3; 4-6; 7-" class={input} bind:value={ranges} />
-        <span class="text-2">{t('dialogs.split.rangesHint')}</span>
+        <span class="hint">{t('dialogs.split.rangesHint')}</span>
       </label>
     {/if}
-    <p class="column-text">{t('dialogs.split.zipNote')}</p>
+    <p class="note">{t('dialogs.split.zipNote')}</p>
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={mode === 'ranges' && !rangesValid} onclick={submit}>
       {t('dialogs.split.submit')}
@@ -67,19 +67,19 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .text {
+  .every {
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .label {
+  .choice {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -87,34 +87,34 @@
     color: var(--text);
   }
 
-  .radio-input {
+  .radio {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .text-text {
+  .unit {
     font-size: 13px;
     color: var(--text-secondary);
   }
 
-  .label-text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .text-2 {
+  .hint {
     margin-top: 0.25rem;
     display: block;
     font-size: 11px;
     color: var(--text-tertiary);
   }
 
-  .column-text {
+  .note {
     font-size: 12px;
     color: var(--text-muted);
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

@@ -19,17 +19,17 @@
 </script>
 
 <Modal title={t('dialogs.toImages.title')} testId="to-images-dialog" {onClose}>
-  <div class="column">
-    <div class="row">
+  <div class="fields">
+    <div class="formats">
       {#each ['png', 'jpeg'] as value}
-        <label class="label">
-          <input type="radio" name="fmt" {value} bind:group={format} class="radio-input" />
+        <label class="choice">
+          <input type="radio" name="fmt" {value} bind:group={format} class="radio" />
           {value.toUpperCase()}
         </label>
       {/each}
     </div>
     <label class={field}>
-      <span class="text">{t('dialogs.toImages.resolution')}</span>
+      <span class="label">{t('dialogs.toImages.resolution')}</span>
       <select class={input} bind:value={dpi}>
         <option value="72">{t('dialogs.toImages.dpi', { dpi: 72 })}</option>
         <option value="150">{t('dialogs.toImages.dpi', { dpi: 150 })}</option>
@@ -38,7 +38,7 @@
     </label>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="row-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit} testId="to-images-submit">
       {t('dialogs.toImages.submit')}
@@ -47,18 +47,18 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .row {
+  .formats {
     display: flex;
     gap: 1rem;
   }
 
-  .label {
+  .choice {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -66,17 +66,17 @@
     color: var(--text);
   }
 
-  .radio-input {
+  .radio {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .text {
+  .label {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .row-2 {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;
