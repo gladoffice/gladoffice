@@ -105,9 +105,9 @@ function setAsidePlainRows(
   const pieces: string[] = []
   let copied = 0
   // one row per match: a pattern over a whole run overflows the regexp stack
-  for (let from = full.indexOf('<row'); from >= 0; ) {
+  for (let from = full.indexOf('<row'); from >= 0;) {
     let end = from
-    for (PLAIN_ROW.lastIndex = from; PLAIN_ROW.test(full); ) end = PLAIN_ROW.lastIndex
+    for (PLAIN_ROW.lastIndex = from; PLAIN_ROW.test(full);) end = PLAIN_ROW.lastIndex
     if (end === from) {
       from = full.indexOf('<row', from + 4)
       continue
@@ -184,10 +184,53 @@ export async function repairPackage(
   const changed = REPAIR[kind](parts)
   if (Object.keys(changed).length === 0 && written.size === 0) return bytes
   all ??= unzipSync(bytes)
-  const entries: Record<string, [Uint8Array, { level: 0 | 6 }]> = {}
+  const times = entryTimes(bytes)
+  const fallback = times.values().next().value ?? new Date(1980, 0, 1)
+  const entries: Record<string, [Uint8Array, { level: 0 | 6; mtime: Date }]> = {}
   for (const n of names) {
     if (n.endsWith('/')) continue
-    entries[n] = [changed[n] ?? all[n]!, { level: /\.(xml|rels|bin|vml)$/i.test(n) ? 6 : 0 }]
+    entries[n] = [
+      changed[n] ?? all[n]!,
+      { level: /\.(xml|rels|bin|vml)$/i.test(n) ? 6 : 0, mtime: times.get(n) ?? fallback },
+    ]
   }
   return zipSync(entries)
+}
+
+/**
+ * Each entry's modification time from the zip's central directory, so a rebuilt package
+ * keeps them instead of taking the clock (two saves of the same content give the same
+ * bytes). Names are decoded as fflate decodes them; a zip this cannot read gives none.
+ */
+function entryTimes(bytes: Uint8Array): Map<string, Date> {
+  const times = new Map<string, Date>()
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let end = bytes.length - 22
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--
+  if (end < 0) return times
+  const count = view.getUint16(end + 10, true)
+  let at = view.getUint32(end + 16, true)
+  const utf8 = new TextDecoder()
+  const latin1 = new TextDecoder('latin1')
+  for (let i = 0; i < count && at + 46 <= bytes.length; i++) {
+    if (view.getUint32(at, true) !== 0x02014b50) break
+    const flags = view.getUint16(at + 8, true)
+    const time = view.getUint16(at + 12, true)
+    const date = view.getUint16(at + 14, true)
+    const nameLength = view.getUint16(at + 28, true)
+    const name = (flags & 0x800 ? utf8 : latin1).decode(
+      bytes.subarray(at + 46, at + 46 + nameLength),
+    )
+    const when = new Date(
+      (date >> 9) + 1980,
+      ((date >> 5) & 15) - 1,
+      date & 31,
+      time >> 11,
+      (time >> 5) & 63,
+      (time & 31) * 2,
+    )
+    if (!times.has(name)) times.set(name, when)
+    at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true)
+  }
+  return times
 }

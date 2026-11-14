@@ -114,6 +114,12 @@ export default {
   onThisPage: 'On this page',
   sameFile: 'The same file can also become:',
 
+  // the not-found page (404.html, Build and hosting › Not found)
+  notFoundTitle: 'Page not found',
+  notFoundText: 'There is nothing at this address. The link may be out of date or mistyped.',
+  notFoundHub: 'Go to GladOffice Knowledge',
+  notFoundApp: 'Open GladOffice',
+
   // format categories (the formats and conversions index pages)
   cat_document: 'Documents',
   cat_spreadsheet: 'Spreadsheets',
