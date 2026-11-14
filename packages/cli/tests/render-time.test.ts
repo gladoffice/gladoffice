@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
 import { createDocument, createText } from '../../artboard/src/utils/factory'
-import type { ArtboardDocument, ElementAnimation } from '../../artboard/src/types'
+import type { AnimationEffect, ArtboardDocument, ElementAnimation } from '../../artboard/src/types'
 import { findBrowser } from '../src/formats/diagrams'
 import { serializeDesign } from '../src/formats/design'
 import { run, tempDir } from './helpers'
@@ -35,7 +35,7 @@ async function ink(file: string, time: number): Promise<number> {
   return n
 }
 
-const step = (effect: string, over: Partial<ElementAnimation> = {}): ElementAnimation => ({
+const step = (effect: AnimationEffect, over: Partial<ElementAnimation> = {}): ElementAnimation => ({
   effect,
   duration: 1200,
   delay: 0,

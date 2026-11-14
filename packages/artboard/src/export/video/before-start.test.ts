@@ -2,13 +2,13 @@
 // Nothing of an element shows in the video export before its first entrance starts, also
 // when the player draws its layer (docs/spec/motion.md, 9.36).
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, ElementAnimation, Page } from '../../types'
+import type { AnimationEffect, ArtboardDocument, ElementAnimation, Page } from '../../types'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { pageTexts, planVideo } from './plan'
 import { frameScene } from './scene'
 import { splitLayers } from './split'
 
-const step = (effect: string, over: Partial<ElementAnimation> = {}): ElementAnimation => ({
+const step = (effect: AnimationEffect, over: Partial<ElementAnimation> = {}): ElementAnimation => ({
   effect,
   duration: 800,
   delay: 600,
@@ -48,7 +48,7 @@ describe('before an entrance starts', () => {
     expect(at(1900)).toBeDefined()
   })
 
-  const segmented: [string, Partial<ElementAnimation>][] = [
+  const segmented: [AnimationEffect, Partial<ElementAnimation>][] = [
     ['flip-board', {}],
     ['odometer', {}],
     ['typewriter', {}],
