@@ -36,8 +36,8 @@ export const APP_SLUGS = Object.keys(APP_TABLE) as AppSlug[]
 export const isAppSlug = (slug: string): slug is AppSlug => Object.hasOwn(APP_TABLE, slug)
 /** the app's new-link type (`#/new/<type>`) */
 export const linkOf = (slug: AppSlug): string => {
-  const entry: { link?: string } = APP_TABLE[slug]
-  return entry.link ?? slug
+  const entry = APP_TABLE[slug]
+  return 'link' in entry ? entry.link : slug
 }
 /** every app's new-link type, in the slugs' order */
 export const APP_LINKS = APP_SLUGS.map(linkOf)
