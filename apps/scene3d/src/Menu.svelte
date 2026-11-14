@@ -12,7 +12,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { tick } from 'svelte'
-  import { placeMenu } from './place'
+  import { menuAt } from '@gladoffice/ui/menu-position'
 
   /**
    * A button with a menu under it (or at a point, for a context menu): arrows, Home and End
@@ -64,12 +64,12 @@
   }
 
   // a context menu at the pointer, a button's menu under the button; fixed, so a scrolling
-  // toolbar does not clip it, and inside the window
+  // toolbar does not clip it, and inside the window (docs/spec/shell.md, Menus stay in the window)
   $effect(() => {
     if (!panel) return
-    if (at) return placeMenu(panel, at)
+    if (at) return menuAt(at)(panel)
     const box = trigger?.getBoundingClientRect()
-    if (open && box) placeMenu(panel, { x: box.left, y: box.bottom })
+    if (open && box) return menuAt({ x: box.left, y: box.bottom })(panel)
   })
 
   $effect(() => {
@@ -157,8 +157,6 @@
     z-index: 10;
     display: grid;
     min-width: 200px;
-    max-height: 70vh;
-    overflow-y: auto;
     padding: 4px;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);

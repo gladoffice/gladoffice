@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { Scissors } from 'lucide'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { t } from '../../i18n'
   import type { MediaElement } from '../../types'
   import Icon from '../ui/Icon.svelte'
@@ -30,16 +31,9 @@
   } = $props()
 
   let node = $state<HTMLElement>()
-  let pos = $state({ left: 0, top: 0 })
 
   $effect(() => {
-    if (!node) return
-    const box = node.getBoundingClientRect()
-    pos = {
-      left: Math.max(8, Math.min(x, window.innerWidth - box.width - 8)),
-      top: y + box.height > window.innerHeight - 8 ? Math.max(8, y - box.height) : y,
-    }
-    node.querySelector<HTMLElement>('button, select, input')?.focus()
+    node?.querySelector<HTMLElement>('button, select, input')?.focus()
   })
   $effect(() => {
     const outside = (e: PointerEvent) => {
@@ -62,8 +56,7 @@
 <div
   bind:this={node}
   class="fixed z-50 flex max-w-[360px] flex-col gap-2 rounded-lg border border-ink-200 bg-surface p-2 text-xs text-ink-700 shadow-lg"
-  style:left="{pos.left}px"
-  style:top="{pos.top}px"
+  {@attach menuAt({ x, y })}
   role="dialog"
   aria-label={t('Clip settings')}
   data-clip-menu

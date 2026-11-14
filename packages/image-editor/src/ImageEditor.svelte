@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack, type Component, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import { untilAborted } from '@gladoffice/platform/worker-task'
   import { isPlatformCancellation } from '@gladoffice/platform'
@@ -1738,19 +1739,8 @@
     if (menu?.id === id) return void (menu = null)
     const r = button.getBoundingClientRect()
     flyout = null
-    menu = { id, x: Math.max(8, Math.min(r.left, window.innerWidth - 268)), y: r.bottom + 2 }
+    menu = { id, x: r.left, y: r.bottom + 2 }
   }
-  // a popup stays inside the window: one that would cross its edge moves back in
-  $effect(() => {
-    const at = flyout ?? menu
-    if (!popup || !at) return
-    const { width, height } = popup.getBoundingClientRect()
-    const x = Math.max(8, Math.min(at.x, window.innerWidth - 8 - width))
-    const y = Math.max(8, Math.min(at.y, window.innerHeight - 8 - height))
-    if (x === at.x && y === at.y) return
-    if (flyout) flyout = { ...flyout, x, y }
-    else if (menu) menu = { ...menu, x, y }
-  })
   // the popup takes the focus: its current row, else its first
   $effect(() => {
     if (!popup) return
@@ -2139,7 +2129,7 @@
   </div>
 
   {#if flyout}
-    <div class="pe-popup" role="menu" aria-label={t('moreTools')} style:left="{flyout.x}px" style:top="{flyout.y}px" bind:this={popup} data-pe-flyout={flyout.group.group.id}>
+    <div class="pe-popup" role="menu" aria-label={t('moreTools')} {@attach menuAt({ x: flyout.x, y: flyout.y })} bind:this={popup} data-pe-flyout={flyout.group.group.id}>
       {#each flyout.group.tools as def (def.id)}
         <button
           type="button"
@@ -2157,7 +2147,7 @@
   {/if}
   {#if menu}
     {@const menuName = ({ edit: 'editMenu', select: 'selectMenu', image: 'imageMenu', filter: 'filterMenu', adjustment: 'newAdjustmentLayer' } as const)[menu.id]}
-    <div class="pe-popup" role="menu" aria-label={t(menuName)} style:left="{menu.x}px" style:top="{menu.y}px" bind:this={popup} data-pe-menu={menu.id}>
+    <div class="pe-popup" role="menu" aria-label={t(menuName)} {@attach menuAt({ x: menu.x, y: menu.y })} bind:this={popup} data-pe-menu={menu.id}>
       {#snippet row(label: string, keys: string, run: () => void, disabled = false, mark = '')}
         <button
           type="button"

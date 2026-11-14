@@ -2,12 +2,12 @@
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { t, locale } from '../i18n'
   import { closeContextMenu, finishDialog, overlays, pickInDialog } from './overlays.svelte'
 
   let menuNode = $state<HTMLElement>()
   const pickerId = $props.id()
-  let menuPos = $state({ left: 0, top: 0 })
 
   const stacked = $derived(
     !!overlays.dialog &&
@@ -43,11 +43,6 @@
   $effect(() => {
     const menu = overlays.menu
     if (!menu || !menuNode) return
-    const r = menuNode.getBoundingClientRect()
-    menuPos = {
-      left: Math.max(8, Math.min(menu.x, window.innerWidth - r.width - 8)),
-      top: Math.max(8, Math.min(menu.y, window.innerHeight - r.height - 8)),
-    }
     const onDown = (e: PointerEvent) => {
       if (!menuNode?.contains(e.target as Node)) closeContextMenu()
     }
@@ -204,8 +199,7 @@
     role="menu"
     tabindex="-1"
     class="artboard-pop fixed z-[96] min-w-[220px] rounded-xl border border-ink-100 bg-surface py-1 shadow-[0_12px_40px_-8px_rgba(31,35,45,0.35)]"
-    style:left="{menuPos.left}px"
-    style:top="{menuPos.top}px"
+    {@attach menuAt({ x: overlays.menu.x, y: overlays.menu.y })}
     oncontextmenu={(e) => e.preventDefault()}
   >
     {#each overlays.menu.items as item, i (item === 'divider' ? `d${i}` : 'heading' in item ? `h${i}` : item.label)}

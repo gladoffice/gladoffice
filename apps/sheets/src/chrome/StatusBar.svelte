@@ -5,6 +5,7 @@
   import { tick } from 'svelte'
   import { Grid3x3, PanelTopBottomDashed } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
   import { STATUS_BAR_FUNCS, type StatusBarFunc } from '../renderer/status-bar-stats'
   import { clampZoomPercent, SHEET_ZOOM_MAX, SHEET_ZOOM_MIN } from '../renderer/zoom-range'
@@ -151,15 +152,14 @@
   </div>
 </footer>
 {#if statsMenuAt}
-  <!-- Flips up from the cursor: the status bar sits at the bottom. -->
+  <!-- Flips up from the cursor: the status bar sits at the bottom (menuAt). -->
   <div
     bind:this={menu}
     class="status-stats-menu"
     role="menu"
     tabindex="-1"
     onkeydown={menuKey}
-    style:left="{Math.min(statsMenuAt.x, window.innerWidth - 200)}px"
-    style:bottom="{Math.max(8, window.innerHeight - statsMenuAt.y)}px"
+    {@attach menuAt(statsMenuAt)}
   >
     {#each STATUS_BAR_FUNCS as func (func)}
       {@const on = s.statusBarFuncs.includes(func)}

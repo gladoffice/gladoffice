@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick } from 'svelte'
-  import { placeMenu } from '../place'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import type { Ease } from '@gladoffice/scene3d-core/anim'
   import type { TimelineState } from './model.svelte'
 
@@ -35,7 +35,7 @@
 
   // at the pointer, inside the window (above it near the bottom)
   $effect(() => {
-    if (panel) placeMenu(panel, at)
+    if (panel) return menuAt(at)(panel)
   })
 
   $effect(() => {

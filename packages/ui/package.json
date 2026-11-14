@@ -23,6 +23,7 @@
     "./image-viewer.css": "./src/image-viewer.css",
     "./in-view": "./src/in-view.ts",
     "./markdown.css": "./src/markdown.css",
+    "./menu-position": "./src/menu-position.ts",
     "./pasted-html": "./src/pasted-html.ts",
     "./plain-click": "./src/plain-click.ts",
     "./popover-dismiss": "./src/popover-dismiss.ts",

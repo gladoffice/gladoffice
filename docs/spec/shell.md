@@ -272,6 +272,28 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   items in `apps/sheets/src/renderer/styles.css`). Test:
   `every button and dropdown shows the pointer` (`packages/ui/tests/pointer-cursor.test.ts`).
 
+- **Menus stay in the window** (owner rule 2026-11-14). In every editor and viewer and in
+  the shell, a right-click (context) menu and its submenus stay fully inside the window,
+  whether opened by the mouse, a long press on touch, or Shift+F10 / the Menu key. A menu
+  opens at the pointer, flips left or up when there is no room, and is clamped to the
+  window with an 8 px margin (to the editor's area when the menu is inside the editor page,
+  whose `contain: strict` clips it); when that is shorter than the menu it gets a max height
+  of the space less both margins (and keeps a smaller one of its own), scrolls
+  (`overflow-y: auto`, overscroll contained), and a wheel over it scrolls the menu, not the
+  editor. A submenu opens beside its item on the
+  reading side, flips to the other side when there is no room, and is clamped the same way.
+  Arrow keys keep the focused item in view in a scrolling menu. One helper places every
+  menu (`packages/ui/src/menu-position.ts`: `menuAt`, `submenuOf`); Univer's own Sheets
+  menus already clamp and scroll the same way and keep theirs. Tests:
+  `menu opens at the pointer when there is room`, `menu flips left and up near the
+  bottom-right corner`, `menu clamps to the window when neither side has room`, `menu
+  taller than the window gets the window less both margins as max height`, `submenu opens
+  beside its trigger and flips to the other side`, `submenu is pushed up and clamped at the
+  bottom of the window` (`packages/ui/tests/menu-position.test.ts`); E2E
+  (`e2e/web/menus-in-window.spec.ts`, Chromium, Firefox and WebKit): `<editor>'s longest
+  right-click menu stays inside a short window` and `... inside a narrow window`, opened
+  near the bottom-right corner, with a submenu where the editor has one.
+
 - **Disabled controls** (owner report 2026-11-10). A disabled control looks disabled:
   greyed label and icon, no hover, no pointer cursor, in both themes. It applies to
   buttons, split buttons, dropdown triggers, selects, menu items, options, tabs, ribbon

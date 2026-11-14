@@ -1,26 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<script module lang="ts">
-  import type { Vec2 } from '../../model/types'
-
-  /** Space kept between a menu and the window edge, in CSS pixels. */
-  const EDGE = 8
-
-  /** Moves a menu opened at `point` so all of it stays inside the window. */
-  export function clampMenuPosition(
-    point: Vec2,
-    size: { width: number; height: number },
-    windowWidth: number,
-    windowHeight: number,
-  ): Vec2 {
-    return {
-      x: Math.max(EDGE, Math.min(point.x, windowWidth - size.width - EDGE)),
-      y: Math.max(EDGE, Math.min(point.y, windowHeight - size.height - EDGE)),
-    }
-  }
-</script>
-
 <script lang="ts">
   import { on } from 'svelte/events'
+  import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import type { NodeId } from '../../model/types'
   import { setNodesBone } from '../../store/bone-actions'
   import { getEditor } from '../../store/editor.svelte'
@@ -50,8 +31,7 @@
   const bones = $derived(boneEntries(project))
   let boneSubmenuOpen = $state(false)
   let element = $state<HTMLDivElement>()
-  // svelte-ignore state_referenced_locally
-  let position = $state({ x, y })
+  let boneTrigger = $state<HTMLButtonElement>()
 
   const ARRANGE: [ArrangeDirection, string][] = [
     ['forward', 'menu.edit.bringForward'],
@@ -59,13 +39,6 @@
     ['front', 'menu.edit.bringToFront'],
     ['back', 'menu.edit.sendToBack'],
   ]
-
-  // Opened at the pointer, then moved inside the window once its size is known.
-  $effect(() => {
-    if (!element) return
-    const bounds = element.getBoundingClientRect()
-    position = clampMenuPosition({ x, y }, bounds, window.innerWidth, window.innerHeight)
-  })
 
   $effect(() =>
     on(window, 'pointerdown', (event) => {
@@ -84,8 +57,7 @@
   <div
     class="layer-context-menu"
     role="menu"
-    style:left="{position.x}px"
-    style:top="{position.y}px"
+    {@attach menuAt({ x, y })}
     oncontextmenu={(event) => event.preventDefault()}
     bind:this={element}
   >
@@ -130,6 +102,7 @@
         role="menuitem"
         aria-haspopup="menu"
         aria-expanded={boneSubmenuOpen}
+        bind:this={boneTrigger}
         disabled={bones.length === 0}
         onclick={() => {
           boneSubmenuOpen = true
@@ -140,6 +113,7 @@
           class="layer-context-menu layer-bone-submenu"
           role="menu"
           aria-label={t('bones.attachTo')}
+          {@attach submenuOf(boneTrigger)}
         >
           {#each bones as entry (entry.bone.id)}
             <button

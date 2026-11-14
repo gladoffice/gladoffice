@@ -1154,18 +1154,10 @@
 }
 
 .gladoffice-svg .timeline-easing-submenu {
-  position: absolute;
-  top: -160px;
-  left: calc(100% - 2px);
   display: grid;
   width: 260px;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
-}
-
-.gladoffice-svg .timeline-easing-submenu.is-left {
-  right: calc(100% - 2px);
-  left: auto;
 }
 
 .gladoffice-svg .timeline-easing-submenu [role='separator'] {

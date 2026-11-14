@@ -1,12 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { BooleanNumber, numfmt } from '@univerjs/core'
 import { mediaDataUrl } from './media-data-url'
 import { remotePicturePlaceholder } from './remote-image'
 import { Dropdown, shapePreviewPath, useDismissablePopover } from '@gladoffice/ui'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
+import { menuAt } from '@gladoffice/ui/menu-position'
 import { openRemoveBackground } from '@gladoffice/cutout'
 
 import type { createUniver } from './create-univer'
@@ -2238,6 +2247,8 @@ function ChartContextMenu({
   useDismissablePopover(true, onClose, { inside: () => [menuRef.current] })
   const closeRef = useRef(onClose)
   closeRef.current = onClose
+  // inside the window, scrolling when it is short (docs/spec/shell.md, Menus stay in the window)
+  useLayoutEffect(() => (menuRef.current ? menuAt({ x, y })(menuRef.current) : undefined), [x, y])
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') closeRef.current()
@@ -2252,14 +2263,7 @@ function ChartContextMenu({
       onClick={onClose}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <div
-        ref={menuRef}
-        className="chart-menu"
-        style={{
-          left: Math.min(x, window.innerWidth - 200),
-          top: Math.min(y, window.innerHeight - items.length * 32 - 12),
-        }}
-      >
+      <div ref={menuRef} className="chart-menu">
         {items.map((item) => (
           <button
             key={item.label}

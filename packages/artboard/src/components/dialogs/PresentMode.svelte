@@ -2,6 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -337,10 +338,7 @@
 
   const onMenu = (e: MouseEvent) => {
     e.preventDefault()
-    menu = {
-      x: Math.min(e.clientX, window.innerWidth - 220),
-      y: Math.min(e.clientY, window.innerHeight - 300),
-    }
+    menu = { x: e.clientX, y: e.clientY }
   }
   const pick = (fn: () => void) => () => {
     menu = null
@@ -537,9 +535,8 @@
       role="menu"
       tabindex="-1"
       data-show-menu
-      class="absolute z-10 min-w-52 rounded-xl bg-scrim/95 py-1 text-sm text-on-scrim shadow-2xl"
-      style:left="{menu.x}px"
-      style:top="{menu.y}px"
+      class="fixed z-10 min-w-52 rounded-xl bg-scrim/95 py-1 text-sm text-on-scrim shadow-2xl"
+      {@attach menuAt({ x: menu.x, y: menu.y })}
       onclick={(e) => e.stopPropagation()}
       oncontextmenu={(e) => e.preventDefault()}
       onkeydown={(e) => e.stopPropagation()}

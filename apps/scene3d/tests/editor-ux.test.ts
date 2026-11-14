@@ -125,6 +125,9 @@ describe('3D editor usability', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: HTMLElement,
     ) {
+      // the shared placement's probe covers the containing block: the page, 64 px down
+      if (this.style.visibility === 'hidden')
+        return { left: 0, top: 64, width: innerWidth, height: innerHeight - 64 } as DOMRect
       const left = parseFloat(this.style.left) || 0
       const top = parseFloat(this.style.top) || 0
       return { left, top: top + 64, width: 200, height: 120 } as DOMRect
@@ -348,6 +351,8 @@ describe('3D editor usability', () => {
     ) {
       if (this.getAttribute('aria-haspopup'))
         return { left: 50, right: 110, top: 64, bottom: 92, width: 60, height: 28 } as DOMRect
+      if (this.style.visibility === 'hidden')
+        return { left: 0, top: 64, width: innerWidth, height: innerHeight - 64 } as DOMRect
       const left = parseFloat(this.style.left) || 0
       const top = parseFloat(this.style.top) || 0
       return { left, top: top + 64, width: 200, height: 300 } as DOMRect

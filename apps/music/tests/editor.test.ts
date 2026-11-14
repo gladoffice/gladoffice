@@ -601,15 +601,17 @@ describe('music editor interaction fixes', () => {
       }),
     )
     flushSync()
-    const check = (selector: string) => {
+    // the chord editor is clamped; the bar menu flips left of the pointer (packages/ui
+    // menu-position, docs/spec/shell.md, Menus stay in the window)
+    const check = (selector: string, left = 102) => {
       const overlay = host.querySelector<HTMLElement>(selector)!
-      expect(Number.parseFloat(overlay.style.left)).toBe(102)
+      expect(Number.parseFloat(overlay.style.left)).toBe(left)
       expect(Number.parseFloat(overlay.style.top)).toBeGreaterThanOrEqual(8)
       expect(
         Number.parseFloat(overlay.style.top) + Math.min(height, innerHeight - 16),
       ).toBeLessThanOrEqual(innerHeight - 8)
       expect(getComputedStyle(overlay).overflowY).toBe('auto')
-      expect(getComputedStyle(overlay).maxHeight).toBe('calc(100dvh - 16px)')
+      if (left === 102) expect(getComputedStyle(overlay).maxHeight).toBe('calc(100dvh - 16px)')
       return overlay
     }
     const chord = check('.music-popover')
@@ -629,11 +631,11 @@ describe('music editor interaction fixes', () => {
       }),
     )
     flushSync()
-    check('.music-menu')
+    check('.music-menu', 20)
     height = 900
     window.dispatchEvent(new Event('resize'))
     flushSync()
-    expect(check('.music-menu').style.top).toBe('8px')
+    expect(check('.music-menu', 20).style.top).toBe('8px')
     vi.unstubAllGlobals()
   })
 
