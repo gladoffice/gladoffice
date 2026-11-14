@@ -295,9 +295,14 @@ describe('music section mix', () => {
       { op: 'set_section_mix', section: 'b', track: 'melody', gainDb: -6, mute: true },
     ])
     expect(sectionOf(doc, 'intro').mix).toEqual({ kick: { mute: true } })
-    expect(sectionOf(doc, 'b').mix).toEqual({ pad: { gainDb: 4 }, melody: { gainDb: -6, mute: true } })
+    expect(sectionOf(doc, 'b').mix).toEqual({
+      pad: { gainDb: 4 },
+      melody: { gainDb: -6, mute: true },
+    })
     // the track's own mix is untouched
-    expect(doc.tracks.find((t) => t.id === 'pad')!.mix).toEqual(sample().tracks.find((t) => t.id === 'pad')!.mix)
+    expect(doc.tracks.find((t) => t.id === 'pad')!.mix).toEqual(
+      sample().tracks.find((t) => t.id === 'pad')!.mix,
+    )
     // 0 dB and mute: false clear the entry, and an empty mix goes
     doc = undoable(doc, [
       { op: 'set_section_mix', section: 'intro', track: 'kick', mute: false },
@@ -306,9 +311,15 @@ describe('music section mix', () => {
     expect(sectionOf(doc, 'intro').mix).toBeUndefined()
     expect(sectionOf(doc, 'b').mix).toEqual({ pad: { gainDb: 4 }, melody: { mute: true } })
     // out of range, unknown track or section, or nothing to set: rejected
-    expect(rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'pad', gainDb: 20 }])).toBeTruthy()
-    expect(rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'nope', mute: true }])).toBeTruthy()
-    expect(rejected(doc, [{ op: 'set_section_mix', section: 'zz', track: 'pad', mute: true }])).toBeTruthy()
+    expect(
+      rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'pad', gainDb: 20 }]),
+    ).toBeTruthy()
+    expect(
+      rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'nope', mute: true }]),
+    ).toBeTruthy()
+    expect(
+      rejected(doc, [{ op: 'set_section_mix', section: 'zz', track: 'pad', mute: true }]),
+    ).toBeTruthy()
     expect(rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'pad' }])).toBeTruthy()
     expect(musicOpCatalogBody().ops.some((o) => o.op === 'set_section_mix')).toBe(true)
   })
@@ -321,8 +332,12 @@ describe('music section mix', () => {
     const copied = ok(doc, [{ op: 'duplicate_track', track: 'pad' }])
     const copy = copied.tracks[copied.tracks.findIndex((t) => t.id === 'pad') + 1]!.id
     expect(sectionOf(copied, 'b').mix![copy]).toEqual({ gainDb: 4 })
-    expect(sectionOf(ok(doc, [{ op: 'delete_track', track: 'melody' }]), 'b').mix).toEqual({ pad: { gainDb: 4 } })
-    expect(sectionOf(ok(doc, [{ op: 'freeze_track', track: 'pad' }]), 'b').mix!.pad).toEqual({ gainDb: 4 })
+    expect(sectionOf(ok(doc, [{ op: 'delete_track', track: 'melody' }]), 'b').mix).toEqual({
+      pad: { gainDb: 4 },
+    })
+    expect(sectionOf(ok(doc, [{ op: 'freeze_track', track: 'pad' }]), 'b').mix!.pad).toEqual({
+      gainDb: 4,
+    })
     const twice = ok(doc, [{ op: 'duplicate_section', section: 'b' }])
     expect(sectionOf(twice, 'b-2').mix).toEqual(sectionOf(doc, 'b').mix)
   })

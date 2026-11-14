@@ -47,6 +47,8 @@ test('music e2e renames a track in its header and its settings, with undo, redo,
 
   // the settings' Name field; blur commits, the text is kept as typed
   const low = music.locator('.music-track[data-track="low"]')
+  // the Name field is behind the row's Track settings (Tracks in the panel › Mixer rows)
+  await low.getByRole('button', { name: 'Track settings' }).click()
   const lowField = low.getByLabel('Name', { exact: true })
   await lowField.fill('  Bratsche — 中提琴 ')
   await lowField.blur()
@@ -128,7 +130,9 @@ test('music Ctrl+Z and Ctrl+Y undo and redo wherever focus is in the editor, exc
   await expect(name).toHaveText('Violin I')
 
   // a text field keeps the keys for its own text
-  const low = music.locator('.music-track[data-track="low"]').getByLabel('Name', { exact: true })
+  const lowRow = music.locator('.music-track[data-track="low"]')
+  await lowRow.getByRole('button', { name: 'Track settings' }).click()
+  const low = lowRow.getByLabel('Name', { exact: true })
   await low.click()
   await page.keyboard.press('Control+z')
   await expect(name).toHaveText('Violin I')

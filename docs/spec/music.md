@@ -2329,7 +2329,8 @@ score and score images`, checks each of the four downloads is non-empty and of i
   toolbar). A button whose label is hidden keeps its translated label as its accessible
   name (`aria-label`) and its translated tooltip.
 - **Panel**: per track the preset, every preset parameter (sliders), gain, pan, reverb send,
-  mute and solo; the master (reverb, drive, gain, limiter, and "Gentle compression" with
+  mute and solo, as compact mixer rows with the rest behind Track settings, and a section's
+  level and mute through Mix for (Tracks in the panel); the master (reverb, drive, gain, limiter, and "Gentle compression" with
   its amount, a slider shown while it is on; turning it off stores 0, turning it on
   stores the default 1); song settings (title,
   composer, key, time signature, pickup, Show tempo on the score, the changes at the
@@ -2760,6 +2761,24 @@ step (owner, 2026-10-25):
   `a new notes track gets a numbered name, is selected and starts in its instrument's
   octave`. Test (`apps/music/tests/ui2.test.ts`): `Add track sits at the top of the
   Tracks tab, above the tracks`.
+- **Mixer rows** (owner, 2026-11-14, #27, M-N5: every setting of every track open made
+  the tab about 1700 px long for the starter's seven tracks). Each track is one compact
+  mixer row of two 28 px lines in the 300 px panel (one line cannot hold six usable
+  controls at that width): the grip, the name, Mute (M), Solo (S) and a **Track settings**
+  disclosure (aria-expanded); under them the instrument (a select), the level and the pan
+  (sliders named Level and Pan, their value in the tooltip). The disclosure opens the
+  rest: Move up, Move down, Duplicate, Delete, the Name field, the reverb send, the
+  accompaniment pattern (drum steps, arpeggio speed, lowest note) and the Sound
+  parameters; every track starts closed. Tests (`apps/music/tests/ui2.test.ts`): `each
+  track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest
+  behind Track settings`.
+- **Mix for** (owner, 2026-11-14, #28): a select above the rows, Whole song (the default)
+  or a section by name. With a section chosen, each row's Level and M are that track's
+  level and mute in that section (`set_section_mix`; the level reads from −24 to +12 dB,
+  0 = the track's own level); the instrument, pan, solo and the settings stay the song's,
+  as solo is song-wide (Score model, Section mix). A deleted section falls back to Whole
+  song. Test (`apps/music/tests/ui2.test.ts`): `Mix for a section sets that section's level
+  and mute, one undoable step each`.
 - **Delete**, **Duplicate**, **Move up** and **Move down** buttons on every track run
   `delete_track` (refused for the last track; the status bar says that undo brings it
   back), `duplicate_track` and `move_track`. A grip (⠿) drags a track onto another
@@ -2792,6 +2811,34 @@ step (owner, 2026-10-25):
   the same numbers. A name someone typed is shown as typed when it is not on the list;
   typing a listed name ("Violin") gives the listed name's translation, as for the
   default names.
+
+### Accompaniment styles
+
+(Owner, 2026-11-14, #34, M-N11.) A style sets the band's patterns at once: the arpeggio,
+the bass line and the drum rows, as `set_track_pattern` ops on the tracks' defaults, one
+undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` live in
+`packages/music-core/src/styles.ts`, so the editor and outside agents share them.
+
+- **Styles**: Pop (the starter band's own patterns, `defaultTracks()`), Ballad, Rock,
+  Disco and Bossa nova, written for four quarter beats, and Waltz for three. A style is
+  offered when the song counts quarter notes and its beats divide the style's or the
+  style's divide them (Pop … Bossa nova in 2/4 and 4/4, Waltz in 3/4 and 6/4); with no style
+  that fits (6/8, 5/4) the control is hidden.
+- **What changes**: every auto track's default pattern by its role (arpeggio order, rate and
+  accents; bass hits; pad patterns have nothing but their register and stay), drum rows by
+  the drum track's part (its preset `kick`, `snare` or `hat`; other drum voices keep
+  theirs). Registers (`low`, `rootLow`) and a drum row's `pitch` stay as they were. A drum
+  row is the style's row repeated or cut to the bar's 16ths (`barSteps`). Section and bar
+  overrides, instruments and the mix are kept.
+- **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
+  its first option "Choose a style…" (`chooseStyle`), then the styles that fit
+  (`style_<id>`); choosing one
+  runs the ops and the select goes back to its first option. It is hidden while the score
+  has no auto track.
+- Tests (`packages/music-core/tests/styles.test.ts`): `every accompaniment style sets the
+  band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
+  by meter and their drum rows fit the bar`; (`apps/music/tests/ui2.test.ts`): `an
+  accompaniment style sets the band's patterns in one undoable step`.
 
 ### Suggest chords
 
@@ -3122,6 +3169,31 @@ browser (`e2e/web/music-zoom.spec.ts`, Chromium): `music zoom: the status bar an
 Ctrl+wheel zoom the score, clicks still write at the right pitch`, `music zoom: a
 twelve-track score opens fitted with a whole system in view`, `music zoom: two-finger
 pinch zooms the score on touch`.
+
+### Phone listen layout
+
+(Owner, 2026-11-14, #33, M-N10: on a phone the editor's chrome left one and a half staves,
+and a stray tap on a rest wrote a note into a piece the user only wanted to hear.)
+
+- **When**: a window at most 639 px wide when the editor opens (the phone width of the
+  other editors' layouts) opens a score that has notes in the listen layout. A new song (no
+  notes yet) and wider windows open in the editing layout as before; resizing the window
+  later does not switch layouts.
+- **What shows**: the toolbar's File menu and Library button, the transport (Play/Pause,
+  Stop, Loop, the scrubber, the clock and the metronome) and an **Edit** button
+  (`editScore`), and the score, fitted as every score opens (Zoom, Fit width & height), with
+  the status bar. Hidden: the score-view toggle, the tempo field, the marks, bar and chord
+  commands, the note palette, the panel and the piano keyboard (the root element has the
+  class `listening`; CSS hides them, so nothing is mounted twice).
+- **No accidental edits**: taps and clicks on the staff, the chord area and the bar numbers
+  write nothing, move nothing and open neither the chord editor nor the bar menu; of the
+  editor's keys only Space (play and pause) works; pasting does nothing.
+- **Edit** switches to the editing layout for the rest of the session: one control, no way
+  back short of reopening (owner: "one control to switch to editing").
+- Tests (`apps/music/tests/ui2.test.ts`): `a phone-sized window opens a score in the listen
+  layout, which cannot edit it until Edit`, `a new song on a phone opens for editing`.
+  E2E (`e2e/web/music-phone-listen.spec.ts`): `music phone opens a score to listen, Edit
+  switches to editing`.
 
 ### Agent surface
 

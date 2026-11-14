@@ -160,7 +160,9 @@ describe('music agent surface', () => {
       { name: 'music_apply', input: { ops: [{ op: 'set_track_mix', track: 'lead', gainDb: -3 }] } },
       {
         name: 'music_apply',
-        input: { ops: [{ op: 'set_note', section: 'a2', bar: 9, note: 1, track: 'lead', pitch: 'C5' }] },
+        input: {
+          ops: [{ op: 'set_note', section: 'a2', bar: 9, note: 1, track: 'lead', pitch: 'C5' }],
+        },
       },
     ])
     // 27 bars: the lead has its first bar written, 26 left after it

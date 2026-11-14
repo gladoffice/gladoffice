@@ -52,28 +52,45 @@ describe('a long run is asked to finish and ask the user', () => {
   })
 
   it('a building run is not cut short before its first version is checked', () => {
-    const reads = Array.from({ length: 4 }, () => ['guide', 'measure_text', 'measure_text', 'measure_text', 'measure_text'])
+    const reads = Array.from({ length: 4 }, () => [
+      'guide',
+      'measure_text',
+      'measure_text',
+      'measure_text',
+      'measure_text',
+    ])
     // 20 reads, the build, then a check, edit, check, edit … rebuild of 7 slides
-    const fixes = Array.from({ length: 5 }, () => [['design_check'], ['design_apply', 'design_apply']]).flat()
+    const fixes = Array.from({ length: 5 }, () => [
+      ['design_check'],
+      ['design_apply', 'design_apply'],
+    ]).flat()
     const building = run([...reads, ['write_content'], ...fixes])
     expect(lastOutput(withRunBudget(building))).toBe('ok')
     // the same calls without a build are a long run
-    expect(lastOutput(withRunBudget(run([...reads, ['design_apply'], ...fixes])))).toContain(RUN_BUDGET_NOTE)
+    expect(lastOutput(withRunBudget(run([...reads, ['design_apply'], ...fixes])))).toContain(
+      RUN_BUDGET_NOTE,
+    )
   })
   it('a building run is asked after 6 look turns or 40 calls after its first build', () => {
-    const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    const fixes = (n: number) =>
+      Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
     expect(lastOutput(withRunBudget(run([['write_design'], ...fixes(5)])))).toBe('ok')
-    expect(lastOutput(withRunBudget(run([['write_design'], ...fixes(6)])))).toContain(RUN_BUDGET_NOTE)
+    expect(lastOutput(withRunBudget(run([['write_design'], ...fixes(6)])))).toContain(
+      RUN_BUDGET_NOTE,
+    )
     const edits = Array.from({ length: 8 }, () => ['a', 'b', 'c', 'd', 'e'])
     expect(lastOutput(withRunBudget(run([['deck_build'], ...edits])))).toContain(RUN_BUDGET_NOTE)
     expect(lastOutput(withRunBudget(run([['deck_build'], ...edits.slice(1)])))).toBe('ok')
     // a second build does not start the count again
-    expect(lastOutput(withRunBudget(run([['write_content'], ...fixes(3), ['write_content'], ...fixes(3)])))).toContain(
-      RUN_BUDGET_NOTE,
-    )
+    expect(
+      lastOutput(
+        withRunBudget(run([['write_content'], ...fixes(3), ['write_content'], ...fixes(3)])),
+      ),
+    ).toContain(RUN_BUDGET_NOTE)
   })
   it('a review round restarts the count in build mode', () => {
-    const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    const fixes = (n: number) =>
+      Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
     const review = (turns: string[][]): AgentMessage[] => [
       { role: 'assistant', text: 'Done.' },
       { role: 'user', text: `${REVIEW_PREFIX}\nFindings` },
@@ -82,18 +99,29 @@ describe('a long run is asked to finish and ask the user', () => {
     // five look turns before and five after the round: neither stretch is over 6
     const built = [...run([['write_design'], ...fixes(5)]), ...review(fixes(5))]
     expect(lastOutput(withRunBudget(built))).toBe('ok')
-    expect(lastOutput(withRunBudget([...built, ...turn(['render'], 200)]))).toContain(RUN_BUDGET_NOTE)
+    expect(lastOutput(withRunBudget([...built, ...turn(['render'], 200)]))).toContain(
+      RUN_BUDGET_NOTE,
+    )
     // an edit run that never built: after the round the build limits apply (3 looks are fine)
     const edited = [...run([['design_apply'], ['render']]), ...review(fixes(3))]
     expect(lastOutput(withRunBudget(edited))).toBe('ok')
   })
   it('a page built with design ops counts as the first full build', () => {
-    const created = (n: number) => JSON.stringify({ applied: true, records: Array.from({ length: n }, (_, i) => ({ op: 'addElement', created: `e${i}` })) })
+    const created = (n: number) =>
+      JSON.stringify({
+        applied: true,
+        records: Array.from({ length: n }, (_, i) => ({ op: 'addElement', created: `e${i}` })),
+      })
     const adding = (i: number, n: number): AgentMessage[] => [
-      { role: 'assistant', text: '', toolCalls: [{ id: `a${i}`, name: 'design_apply', input: {} }] },
+      {
+        role: 'assistant',
+        text: '',
+        toolCalls: [{ id: `a${i}`, name: 'design_apply', input: {} }],
+      },
       { role: 'tool', results: [{ id: `a${i}`, name: 'design_apply', output: created(n) }] },
     ]
-    const looks = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    const looks = (n: number) =>
+      Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
     // two batches of 5 new elements, then 5 look turns: built, under the build limit of 6
     const built: AgentMessage[] = [
       { role: 'user', text: 'make a site' },
@@ -104,7 +132,11 @@ describe('a long run is asked to finish and ask the user', () => {
     ]
     expect(lastOutput(withRunBudget(built))).toBe('ok')
     // small edits that add fewer than 8 elements are not a build: 3 look turns are the limit
-    const edits: AgentMessage[] = [{ role: 'user', text: 'fix it' }, ...adding(1, 2), ...looks(3).flatMap((names, i) => turn(names, 10 + i))]
+    const edits: AgentMessage[] = [
+      { role: 'user', text: 'fix it' },
+      ...adding(1, 2),
+      ...looks(3).flatMap((names, i) => turn(names, 10 + i)),
+    ]
     expect(lastOutput(withRunBudget(edits))).toContain(RUN_BUDGET_NOTE)
   })
   it('a deck with empty pages left is still building', () => {
@@ -115,10 +147,15 @@ describe('a long run is asked to finish and ask the user', () => {
         ...(empty.length ? { emptyPages: empty } : {}),
       })
     const adding = (i: number, n: number, empty: number[]): AgentMessage[] => [
-      { role: 'assistant', text: '', toolCalls: [{ id: `a${i}`, name: 'design_apply', input: {} }] },
+      {
+        role: 'assistant',
+        text: '',
+        toolCalls: [{ id: `a${i}`, name: 'design_apply', input: {} }],
+      },
       { role: 'tool', results: [{ id: `a${i}`, name: 'design_apply', output: result(n, empty) }] },
     ]
-    const looks = (i: number, n: number) => Array.from({ length: n }, (_, j) => turn(['render'], i + j)).flat()
+    const looks = (i: number, n: number) =>
+      Array.from({ length: n }, (_, j) => turn(['render'], i + j)).flat()
     // five new pages and slide 1 (10 created), 5 looks; slide 2, 5 looks; ... each slide gets its own count
     const deck: AgentMessage[] = [
       { role: 'user', text: 'make a 5-slide deck' },
@@ -135,7 +172,9 @@ describe('a long run is asked to finish and ask the user', () => {
     // once no page is empty the count starts and is not restarted by later edits
     const done = [...deck, ...adding(4, 12, []), ...looks(50, 5)]
     expect(lastOutput(withRunBudget(done))).toBe('ok')
-    expect(lastOutput(withRunBudget([...done, ...adding(5, 3, []), ...looks(60, 1)]))).toContain(RUN_BUDGET_NOTE)
+    expect(lastOutput(withRunBudget([...done, ...adding(5, 3, []), ...looks(60, 1)]))).toContain(
+      RUN_BUDGET_NOTE,
+    )
   })
   it('a score written a few bars at a time is still composing', () => {
     const applying = (i: number, empty: number | null): AgentMessage[] => [
@@ -146,13 +185,19 @@ describe('a long run is asked to finish and ask the user', () => {
           {
             id: `m${i}`,
             name: 'music_apply',
-            output: JSON.stringify({ applied: true, issues: 0, ...(empty === null ? {} : { emptyBars: empty }) }),
+            output: JSON.stringify({
+              applied: true,
+              issues: 0,
+              ...(empty === null ? {} : { emptyBars: empty }),
+            }),
           },
         ],
       },
     ]
     const reads = (i: number, n: number) =>
-      Array.from({ length: n }, (_, j) => turn(['music_read', 'guide', 'music_harmonize'], i + j)).flat()
+      Array.from({ length: n }, (_, j) =>
+        turn(['music_read', 'guide', 'music_harmonize'], i + j),
+      ).flat()
     // a 12-bar blues, 4 bars a call: bass, then melody; reads between the batches
     const song: AgentMessage[] = [
       { role: 'user', text: 'write a 12-bar blues' },
@@ -170,7 +215,13 @@ describe('a long run is asked to finish and ask the user', () => {
     // the same calls without bars left to write are a long run
     const plain = song.map((message) =>
       message.role === 'tool'
-        ? { ...message, results: message.results.map((r) => ({ ...r, output: r.output.replace(/,"emptyBars":\d+/, '') })) }
+        ? {
+            ...message,
+            results: message.results.map((r) => ({
+              ...r,
+              output: r.output.replace(/,"emptyBars":\d+/, ''),
+            })),
+          }
         : message,
     )
     expect(lastOutput(withRunBudget(plain))).toContain(RUN_BUDGET_NOTE)
@@ -179,7 +230,8 @@ describe('a long run is asked to finish and ask the user', () => {
     expect(lastOutput(withRunBudget(done))).toContain(RUN_BUDGET_NOTE)
   })
   it('a budget-exempt review round does not restart the count', () => {
-    const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    const fixes = (n: number) =>
+      Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
     const over = run([['write_design'], ...fixes(6)])
     expect(lastOutput(withRunBudget(over))).toContain(RUN_BUDGET_NOTE)
     const last: AgentMessage[] = [

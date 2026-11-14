@@ -8,9 +8,13 @@
     MIX_RANGES,
     PRESET_GROUPS,
     REVERB_RANGES,
+    SECTION_GAIN_RANGE,
+    accompanimentStyleOps,
     effectiveParams,
+    fittingStyles,
     notesTracks,
     paramSpecs,
+    type AccompanimentStyleId,
     type DrumPattern,
     type MusicDoc,
     type Track,
@@ -143,6 +147,34 @@
     input.select()
   }
   let dragged = $state<string | null>(null)
+  /** Track rows whose Track settings are open (Tracks in the panel › Mixer rows). */
+  let expanded = $state<Record<string, boolean>>({})
+
+  /** Accompaniment styles that fit the song's meter (Accompaniment styles). */
+  const styles = $derived(fittingStyles(doc))
+
+  /** Mix for: '' is the whole song, else a section's id (Tracks in the panel › Mix for). */
+  let mixScope = $state('')
+  const scopeSection = $derived(doc.sections.find((s) => s.id === mixScope) ?? null)
+  const levelOf = (track: Track) =>
+    scopeSection ? (scopeSection.mix?.[track.id]?.gainDb ?? 0) : track.mix.gainDb
+  const mutedIn = (track: Track) =>
+    scopeSection ? !!scopeSection.mix?.[track.id]?.mute : track.mix.mute
+  function setLevel(track: Track, gainDb: number): void {
+    apply([
+      scopeSection
+        ? { op: 'set_section_mix', section: scopeSection.id, track: track.id, gainDb }
+        : { op: 'set_track_mix', track: track.id, gainDb },
+    ])
+  }
+  function toggleMute(track: Track): void {
+    const mute = !mutedIn(track)
+    apply([
+      scopeSection
+        ? { op: 'set_section_mix', section: scopeSection.id, track: track.id, mute }
+        : { op: 'set_track_mix', track: track.id, mute },
+    ])
+  }
 
   /** The pickup: the first played section's first bar, shorter than its time signature. */
   const opening = $derived(doc.sections.find((s) => s.id === doc.form[0]) ?? doc.sections[0]!)
@@ -244,9 +276,39 @@
         </label>
         <button type="submit" class="music-primary">{t('addTrack')}</button>
       </form>
+      {#if styles.length && doc.tracks.some((track) => track.kind === 'auto')}
+        <label class="music-mix-for">
+          <span>{t('accompanimentStyle')}</span>
+          <select
+            aria-label={t('accompanimentStyle')}
+            value=""
+            onchange={(event) => {
+              const select = event.currentTarget as HTMLSelectElement
+              const id = select.value as AccompanimentStyleId
+              select.value = ''
+              if (id) apply(accompanimentStyleOps(controller.doc, id))
+            }}
+          >
+            <option value="">{t('chooseStyle')}</option>
+            {#each styles as style (style.id)}
+              <option value={style.id}>{t(`style_${style.id}`)}</option>
+            {/each}
+          </select>
+        </label>
+      {/if}
+      <label class="music-mix-for">
+        <span>{t('mixFor')}</span>
+        <select aria-label={t('mixFor')} bind:value={mixScope}>
+          <option value="">{t('wholeSong')}</option>
+          {#each doc.sections as section (section.id)}
+            <option value={section.id}>{section.name}</option>
+          {/each}
+        </select>
+      </label>
       {#each doc.tracks as track, index (track.id)}
         {@const specs = paramSpecs(track.instrument.preset)}
         {@const params = effectiveParams(track)}
+        {@const level = levelOf(track)}
         <section class="music-track" data-track={track.id}>
           <!-- svelte-ignore a11y_no_static_element_interactions (the ↑ and ↓ buttons reorder by keyboard) -->
           <header
@@ -307,18 +369,13 @@
                 }}>{trackName(track, strings)}</button
               >
             {/if}
-            <span class="music-track-kind"
-              >{track.kind === 'notes' ? t('kindNotes') : roleLabel(track.role!, strings)}</span
-            >
             <button
               type="button"
               class="music-toggle"
-              aria-pressed={track.mix.mute}
+              aria-pressed={mutedIn(track)}
               aria-label={t('mute')}
               title={t('mute')}
-              onclick={() =>
-                apply([{ op: 'set_track_mix', track: track.id, mute: !track.mix.mute }])}
-              >{t('muteShort')}</button
+              onclick={() => toggleMute(track)}>{t('muteShort')}</button
             >
             <button
               type="button"
@@ -330,66 +387,21 @@
                 apply([{ op: 'set_track_mix', track: track.id, solo: !track.mix.solo }])}
               >{t('soloShort')}</button
             >
+            <button
+              type="button"
+              class="music-track-more"
+              aria-expanded={!!expanded[track.id]}
+              aria-label={t('trackSettings')}
+              title={t('trackSettings')}
+              onclick={() => (expanded[track.id] = !expanded[track.id])}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
+            </button>
           </header>
-          <div class="music-track-actions">
-            <button
-              type="button"
-              class="music-tool"
-              aria-label={t('moveTrackUp')}
-              title={t('moveTrackUp')}
-              disabled={index === 0}
-              onclick={() => moveTrack(track.id, index)}>↑</button
-            >
-            <button
-              type="button"
-              class="music-tool"
-              aria-label={t('moveTrackDown')}
-              title={t('moveTrackDown')}
-              disabled={index === doc.tracks.length - 1}
-              onclick={() => moveTrack(track.id, index + 2)}>↓</button
-            >
-            <button
-              type="button"
-              class="music-tool"
-              aria-label={t('duplicateTrack')}
-              title={t('duplicateTrack')}
-              onclick={() => apply([{ op: 'duplicate_track', track: track.id }])}>⧉</button
-            >
-            <button
-              type="button"
-              class="music-tool"
-              aria-label={t('deleteTrack')}
-              title={t('deleteTrack')}
-              disabled={doc.tracks.length < 2}
-              onclick={() => deleteTrack(track)}>×</button
-            >
-          </div>
-          <label class="music-field">
-            <span>{t('trackName')}</span>
-            <input
-              class="music-track-name-field"
-              type="text"
-              maxlength="80"
-              value={trackName(track, strings)}
-              onchange={(event) => {
-                rename(track, event.currentTarget.value)
-                event.currentTarget.value = trackName(
-                  doc.tracks.find((other) => other.id === track.id) ?? track,
-                  strings,
-                )
-              }}
-              onkeydown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur()
-                else if (event.key === 'Escape') {
-                  event.currentTarget.value = trackName(track, strings)
-                  event.currentTarget.blur()
-                }
-              }}
-            />
-          </label>
-          <label class="music-field">
-            <span>{t('instrument')}</span>
+          <div class="music-track-mix">
             <select
+              aria-label={t('instrument')}
+              title={t('instrument')}
               value={track.instrument.preset}
               onchange={(event) =>
                 apply([
@@ -408,116 +420,195 @@
                 </optgroup>
               {/each}
             </select>
-          </label>
-          {#each [['gainDb', 'gain', MIX_RANGES.gainDb, 0.5], ['pan', 'pan', MIX_RANGES.pan, 0.05], ['reverbSend', 'reverbSend', MIX_RANGES.reverbSend, 0.05]] as const as [field, key, range, step] (field)}
-            <label class="music-field">
-              <span>{t(key)}</span>
-              <input
-                type="range"
-                min={range.min}
-                max={range.max}
-                {step}
-                value={track.mix[field]}
-                onchange={(event) =>
-                  apply([{ op: 'set_track_mix', track: track.id, [field]: number(event) }])}
-              />
-              <output
-                >{field === 'gainDb'
-                  ? t('decibels', { value: fixed(track.mix[field], 0.1) })
-                  : fixed(track.mix[field], 0.01)}</output
+            <input
+              type="range"
+              aria-label={t('gain')}
+              title={`${t('gain')}: ${t('decibels', { value: fixed(level, 0.1) })}`}
+              min={scopeSection ? SECTION_GAIN_RANGE.min : MIX_RANGES.gainDb.min}
+              max={scopeSection ? SECTION_GAIN_RANGE.max : MIX_RANGES.gainDb.max}
+              step="0.5"
+              value={level}
+              onchange={(event) => setLevel(track, number(event))}
+            />
+            <input
+              type="range"
+              class="music-track-pan"
+              aria-label={t('pan')}
+              title={`${t('pan')}: ${fixed(track.mix.pan, 0.01)}`}
+              min={MIX_RANGES.pan.min}
+              max={MIX_RANGES.pan.max}
+              step="0.05"
+              value={track.mix.pan}
+              onchange={(event) =>
+                apply([{ op: 'set_track_mix', track: track.id, pan: number(event) }])}
+            />
+          </div>
+          {#if expanded[track.id]}
+            <div class="music-track-settings">
+              <span class="music-track-kind"
+                >{track.kind === 'notes' ? t('kindNotes') : roleLabel(track.role!, strings)}</span
               >
-            </label>
-          {/each}
-          {#if track.pattern?.role === 'drums'}
-            <div class="music-steps" role="group" aria-label={t('steps')}>
-              {#each track.pattern.steps as velocity, step (step)}
+              <div class="music-track-actions">
                 <button
                   type="button"
-                  class="music-step"
-                  class:beat={step % 4 === 0}
-                  aria-pressed={velocity > 0}
-                  title={t('stepN', { n: step + 1 })}
-                  onclick={() => toggleStep(track, step)}
-                ></button>
-              {/each}
-            </div>
-          {:else if track.pattern?.role === 'arp'}
-            {@const pattern = track.pattern}
-            <label class="music-field">
-              <span>{t('arpRate')}</span>
-              <select
-                value={String(pattern.rate)}
-                onchange={(event) =>
-                  apply([
-                    {
-                      op: 'set_track_pattern',
-                      track: track.id,
-                      pattern: {
-                        ...pattern,
-                        rate: Number((event.currentTarget as HTMLSelectElement).value),
-                      },
-                    },
-                  ])}
-              >
-                <option value="4">{t('durQuarter')}</option>
-                <option value="8">{t('durEighth')}</option>
-                <option value="16">{t('dur16th')}</option>
-              </select>
-            </label>
-          {/if}
-          {#if track.pattern && track.pattern.role !== 'drums'}
-            {@const pattern = track.pattern}
-            <label class="music-field with-note">
-              <span title={t('register')}>{t('register')}</span>
-              <input
-                type="number"
-                min="12"
-                max="100"
-                value={pattern.low}
-                onchange={(event) =>
-                  apply([
-                    {
-                      op: 'set_track_pattern',
-                      track: track.id,
-                      pattern: { ...pattern, low: number(event) },
-                    },
-                  ])}
-              />
-              <output>{noteName(pattern.low)}</output>
-            </label>
-          {/if}
-          <button
-            type="button"
-            class="music-disclosure"
-            aria-expanded={!!open[track.id]}
-            onclick={() => (open[track.id] = !open[track.id])}>{t('soundParameters')}</button
-          >
-          {#if open[track.id]}
-            {#each Object.entries(specs) as [name, spec] (name)}
+                  class="music-tool"
+                  aria-label={t('moveTrackUp')}
+                  title={t('moveTrackUp')}
+                  disabled={index === 0}
+                  onclick={() => moveTrack(track.id, index)}>↑</button
+                >
+                <button
+                  type="button"
+                  class="music-tool"
+                  aria-label={t('moveTrackDown')}
+                  title={t('moveTrackDown')}
+                  disabled={index === doc.tracks.length - 1}
+                  onclick={() => moveTrack(track.id, index + 2)}>↓</button
+                >
+                <button
+                  type="button"
+                  class="music-tool"
+                  aria-label={t('duplicateTrack')}
+                  title={t('duplicateTrack')}
+                  onclick={() => apply([{ op: 'duplicate_track', track: track.id }])}>⧉</button
+                >
+                <button
+                  type="button"
+                  class="music-tool"
+                  aria-label={t('deleteTrack')}
+                  title={t('deleteTrack')}
+                  disabled={doc.tracks.length < 2}
+                  onclick={() => deleteTrack(track)}>×</button
+                >
+              </div>
               <label class="music-field">
-                <span>{paramLabel(name, strings)}</span>
+                <span>{t('trackName')}</span>
+                <input
+                  class="music-track-name-field"
+                  type="text"
+                  maxlength="80"
+                  value={trackName(track, strings)}
+                  onchange={(event) => {
+                    rename(track, event.currentTarget.value)
+                    event.currentTarget.value = trackName(
+                      doc.tracks.find((other) => other.id === track.id) ?? track,
+                      strings,
+                    )
+                  }}
+                  onkeydown={(event) => {
+                    if (event.key === 'Enter') event.currentTarget.blur()
+                    else if (event.key === 'Escape') {
+                      event.currentTarget.value = trackName(track, strings)
+                      event.currentTarget.blur()
+                    }
+                  }}
+                />
+              </label>
+              <label class="music-field">
+                <span>{t('reverbSend')}</span>
                 <input
                   type="range"
-                  min={spec.min}
-                  max={spec.max}
-                  step={spec.step}
-                  value={params[name]}
+                  min={MIX_RANGES.reverbSend.min}
+                  max={MIX_RANGES.reverbSend.max}
+                  step="0.05"
+                  value={track.mix.reverbSend}
                   onchange={(event) =>
-                    apply([
-                      {
-                        op: 'set_track_instrument',
-                        track: track.id,
-                        params: { [name]: number(event) },
-                      },
-                    ])}
+                    apply([{ op: 'set_track_mix', track: track.id, reverbSend: number(event) }])}
                 />
-                <output
-                  >{fixed(params[name]!, spec.step)}{spec.unit
-                    ? ` ${t(`unit_${spec.unit}` as MusicKey)}`
-                    : ''}</output
-                >
+                <output>{fixed(track.mix.reverbSend, 0.01)}</output>
               </label>
-            {/each}
+              {#if track.pattern?.role === 'drums'}
+                <div class="music-steps" role="group" aria-label={t('steps')}>
+                  {#each track.pattern.steps as velocity, step (step)}
+                    <button
+                      type="button"
+                      class="music-step"
+                      class:beat={step % 4 === 0}
+                      aria-pressed={velocity > 0}
+                      title={t('stepN', { n: step + 1 })}
+                      onclick={() => toggleStep(track, step)}
+                    ></button>
+                  {/each}
+                </div>
+              {:else if track.pattern?.role === 'arp'}
+                {@const pattern = track.pattern}
+                <label class="music-field">
+                  <span>{t('arpRate')}</span>
+                  <select
+                    value={String(pattern.rate)}
+                    onchange={(event) =>
+                      apply([
+                        {
+                          op: 'set_track_pattern',
+                          track: track.id,
+                          pattern: {
+                            ...pattern,
+                            rate: Number((event.currentTarget as HTMLSelectElement).value),
+                          },
+                        },
+                      ])}
+                  >
+                    <option value="4">{t('durQuarter')}</option>
+                    <option value="8">{t('durEighth')}</option>
+                    <option value="16">{t('dur16th')}</option>
+                  </select>
+                </label>
+              {/if}
+              {#if track.pattern && track.pattern.role !== 'drums'}
+                {@const pattern = track.pattern}
+                <label class="music-field with-note">
+                  <span title={t('register')}>{t('register')}</span>
+                  <input
+                    type="number"
+                    min="12"
+                    max="100"
+                    value={pattern.low}
+                    onchange={(event) =>
+                      apply([
+                        {
+                          op: 'set_track_pattern',
+                          track: track.id,
+                          pattern: { ...pattern, low: number(event) },
+                        },
+                      ])}
+                  />
+                  <output>{noteName(pattern.low)}</output>
+                </label>
+              {/if}
+              <button
+                type="button"
+                class="music-disclosure"
+                aria-expanded={!!open[track.id]}
+                onclick={() => (open[track.id] = !open[track.id])}>{t('soundParameters')}</button
+              >
+              {#if open[track.id]}
+                {#each Object.entries(specs) as [name, spec] (name)}
+                  <label class="music-field">
+                    <span>{paramLabel(name, strings)}</span>
+                    <input
+                      type="range"
+                      min={spec.min}
+                      max={spec.max}
+                      step={spec.step}
+                      value={params[name]}
+                      onchange={(event) =>
+                        apply([
+                          {
+                            op: 'set_track_instrument',
+                            track: track.id,
+                            params: { [name]: number(event) },
+                          },
+                        ])}
+                    />
+                    <output
+                      >{fixed(params[name]!, spec.step)}{spec.unit
+                        ? ` ${t(`unit_${spec.unit}` as MusicKey)}`
+                        : ''}</output
+                    >
+                  </label>
+                {/each}
+              {/if}
+            </div>
           {/if}
         </section>
       {/each}

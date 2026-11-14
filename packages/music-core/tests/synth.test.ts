@@ -91,14 +91,20 @@ describe('music section mix', () => {
     ])
     split.sections.find((s) => s.id === 'next')!.bars = split.sections[0]!.bars.splice(2)
     // muting the pad in the second section sounds as silencing its pattern there
-    const muted = renderScore(apply(split, [{ op: 'set_section_mix', section: 'next', track: 'pad', mute: true }]))
-    const silenced = renderScore(apply(split, [{ op: 'set_track_pattern', track: 'pad', section: 'next', pattern: null }]))
+    const muted = renderScore(
+      apply(split, [{ op: 'set_section_mix', section: 'next', track: 'pad', mute: true }]),
+    )
+    const silenced = renderScore(
+      apply(split, [{ op: 'set_track_pattern', track: 'pad', section: 'next', pattern: null }]),
+    )
     // (the muted render can be longer by the pad's silent ring-out)
     const n = Math.min(muted.left.length, silenced.left.length)
     expect(maxDiff(muted.left.subarray(0, n), silenced.left.subarray(0, n))).toBeLessThan(1e-6)
     // a lower level changes nothing before the section starts, and the sound after it
     const plain = renderScore(split)
-    const lower = apply(split, [{ op: 'set_section_mix', section: 'next', track: 'melody', gainDb: -12 }])
+    const lower = apply(split, [
+      { op: 'set_section_mix', section: 'next', track: 'melody', gainDb: -12 },
+    ])
     const quieter = renderScore(lower)
     expect(maxDiff(quieter.left.slice(0, 1000), plain.left.slice(0, 1000))).toBe(0)
     expect(maxDiff(quieter.left, plain.left)).toBeGreaterThan(1e-4)
