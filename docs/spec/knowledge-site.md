@@ -72,8 +72,10 @@ visual reference; this spec is what the built site must do.
   like the styles site. Links to other sites open in a new tab with
   `rel="noopener noreferrer"`.
 - **Brand.** App names are exactly the app's (Document, Spreadsheet, Presentation, PDF, Design,
-  Website & App, Code & Text, Music & Scores, Image, Audio; E-book, Archive, Font, Email,
-  Calendar & contacts, Notebook, Video, 3D model). Internal names and the former product name
+  Website & App, Video, Code & Text, Music & Scores, Image, SVG, Audio; E-book, Archive, Font,
+  Email, Calendar & contacts, Notebook, Video, 3D model, DjVu & XPS, CAD drawing). Two apps are
+  called Video: a page tells them apart by what they do (the one that makes videos, the one
+  that plays files) and the editor's Preview label. Internal names and the former product name
   never appear. The body text says "the Document app", "the PDF app", never "Docs", "Sheets",
   "the PDF editor" as a product name.
 
@@ -91,12 +93,14 @@ visual reference; this spec is what the built site must do.
 
 - The language segment is the main site's (`/<lang>/about`), not the styles site's.
 - **App slugs** are the app's new-link slugs: `doc`, `sheet`, `slides`, `pdf`, `design`,
-  `site`, `text`, `music`, `image`, `audio`; viewers by kind id: `ebook`, `archive`, `font`,
-  `email`, `calendar`, `notebook`, `video`, `model`. The map to `EditorKind` is one table in
-  `src/knowledge/lib/apps.ts` (`doc` → `docs`, `sheet` → `sheets`, `text` → `code`,
-  `site` → `design` on a website canvas; the others are the kind id). One slug's
-  new link has another name: the Video viewer's (`video`) is `player`, because `#/new/video`
-  makes a new video in the Video editor (`apps/web/src/new-links.ts`; the table's `link`).
+  `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`; viewers by kind id: `ebook`,
+  `archive`, `font`, `email`, `calendar`, `notebook`, `video`, `model`, `paged`, `cad`. The
+  map to `EditorKind` is one table in `src/knowledge/lib/apps.ts` (`doc` → `docs`, `sheet` →
+  `sheets`, `text` → `code`, `site` → `design` on a website canvas,
+  `movie` → `design` on a video, Home's `movie` card; the others are the kind id). Two slugs'
+  new links have another name (the table's `link`, `apps/web/src/new-links.ts`): the Video
+  editor's (`movie`) is `video`, and the Video viewer's (`video`) is `player`, because
+  `#/new/video` makes a new video in the Video editor.
 - **Format ids** are the lower-case extension without the dot, one page per format, not per
   spelling: `jpg` (not `jpeg`), `tiff`, `heic`, `html`, `md`, `mid`, `yaml`, `azw3`, `gz`. The
   other spellings (`ALIASES` in the icon module) are named on the page and get a redirect
@@ -322,7 +326,7 @@ take the daily palette.
   why; numbered steps; kept and changes side by side; free sections; questions (when there are any); related conversions; links to both format pages and
   the app page (generated);
   end call.
-- **Index pages.** `/apps`: the ten editors, then the eight viewers, each tile with its name
+- **Index pages.** `/apps`: the editors (twelve with 3D off), then the ten viewers, each tile with its name
   and one line (the page's `description` shortened by the template to the `lead`'s first
   sentence). `/formats`: formats by category, each an icon and its name. `/convert`:
   conversions by the source format's category, as icon pairs, after the conversion map; under
@@ -494,10 +498,16 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   pages and fails over these numbers; the test `a knowledge page stays under its weight
 budget` checks the built site when it is there. The target for the whole site is 250 MB:
   the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
-  the theme and page scripts inline) is about 38 KB of every page, about 230 MB over the
-  site's 6,000 files, so the site reaches 250 MB only once that chrome is lighter (for example
-  its scripts as cached files and the logo drawn once); that chrome is shared with the style
-  site and changes there.
+  the theme and page scripts inline) was about 38 KB of every page, about 230 MB over the
+  site's 6,000 files. On 2026-11-14 the site passed its budget (402 MB, the typical
+  conversion page 62.6 KB, after the diagrams and the intro landed), so the Knowledge layout
+  now draws two parts of that chrome once (`lib/chrome-files.mjs`): the main site's page
+  script (6.6 KB) is one content-hashed file, `/_knowledge/site.<hash>.js`, loaded with
+  `defer` and cached as immutable, and the logo's wordmark (4.5 KB) is one hidden path that
+  the top bar and the footer refer to with `<use>`. The head scripts (the theme, today's
+  palette) stay inline, because they must run before the first paint. The chrome itself is
+  shared with the style site and changes there. Test: `the logo wordmark is drawn once and
+the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Knowledge pages, so `_headers` has one
   site-wide `/*` rule: the app's site-wide security headers and the site's own content
   security policy (inline scripts allowed by hash), built as the style site's
@@ -524,10 +534,12 @@ budget` checks the built site when it is there. The target for the whole site is
 
 ## Page list
 
-Apps: the 18 slugs above. The apps merged from Beta on 2026-11-14 have no page yet: the
-SVG editor and the Video editor (both on in Alpha, Video as a Preview), the 3D editor (off in
-Alpha) and the DjVu/XPS and DXF viewers (`VIEWERS_WITHOUT_PAGE` in `src/knowledge/lib/apps.ts`);
-a format page names only the apps that have a page.
+Apps: the 22 slugs above. The apps merged from Beta on 2026-11-14 (the SVG editor, the
+Video editor, the DjVu & XPS and the CAD drawing viewers) have English pages written from
+their specs (`svg`, `movie`, `paged`, `cad`), waiting for the owner's review before they are
+translated; the 3D editor (off in Alpha) has none. An app that Home shows with a **Preview**
+label (Video; `HomeCategory.preview`, architecture.md, Feature switches) shows the same label
+after its name wherever the Knowledge pages list it (`appNameHtml`, `lib/parts.ts`).
 
 Formats (one page each): `docx doc docm dotx odt rtf` · `xlsx xls xlsm xlsb xltx csv tsv ods` ·
 `pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic` ·

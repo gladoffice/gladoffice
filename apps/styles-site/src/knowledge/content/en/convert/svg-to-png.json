@@ -14,10 +14,10 @@
   "steps": [
     {
       "title": "Open the SVG",
-      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.svg` file. An SVG opens in the Code & Text app by default, to edit its source.",
+      "text": "Press **Open Image** on this page, then choose File › Open… and pick the `.svg` file. An SVG opens in the SVG app by default, to edit it as a drawing.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts editorChoices (svg: code, picture)",
+        "apps/web/src/file-kind.ts editorChoices (svg: svg, code, picture)",
         "packages/ui/src/strings-file-menu.ts open"
       ]
     },

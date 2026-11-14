@@ -22,7 +22,14 @@ export interface AppData {
   >
   viewerKinds: string[]
   /** Home's cards: what each opens and saves and what it exports */
-  homeCategories: { id: string; kind: string; opensAndSaves: string[]; exports: string[] }[]
+  homeCategories: {
+    id: string
+    kind: string
+    opensAndSaves: string[]
+    exports: string[]
+    /** shown with a Preview label (file-kind.ts, HomeCategory.preview) */
+    preview?: true
+  }[]
   /** the shell's English names, by kind and by Home card (`label_<id>`) */
   labels: Record<string, string>
   /** a new-link type → the Home card or viewer it opens */
@@ -55,6 +62,7 @@ export function readAppData(newLinkTypes: readonly string[]): AppData {
       kind: c.kind,
       opensAndSaves: c.opensAndSaves.map((e) => e.replace(/^\./, '')),
       exports: c.exports.map((e) => e.replace(/^\./, '')),
+      ...(c.preview ? { preview: true as const } : {}),
     })),
     labels,
     newLinks,

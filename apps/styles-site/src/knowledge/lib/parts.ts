@@ -81,11 +81,21 @@ export const conversionName = (key: string, lang: KnowledgeLang) => {
   return fill(knowledgeStrings(lang).conversionLine, { from: upper(from), to: upper(to) })
 }
 
+/**
+ * An app's name with the Preview label Home shows after it, for an app that is released but
+ * not finished (docs/spec/architecture.md, Feature switches › Preview label), as HTML.
+ */
+export const appNameHtml = (slug: AppSlug, lang: KnowledgeLang) =>
+  escapeHtml(APPS.nameOf(slug)) +
+  (APPS.isPreview(slug)
+    ? ` <span class="preview-tag">${escapeHtml(knowledgeStrings(lang).preview)}</span>`
+    : '')
+
 /** an app's name with its page link when it has one */
 export function appLink(slug: AppSlug, lang: KnowledgeLang, from: string): string {
   // a generated link: plain text while the app has no page
   const href = CONTENT.byId.has(`apps/${slug}`) ? appHref(slug, lang, from) : undefined
-  const name = escapeHtml(APPS.nameOf(slug))
+  const name = appNameHtml(slug, lang)
   return href ? `<a href="${href}">${name}</a>` : name
 }
 
@@ -136,6 +146,7 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
   const [kind, key = ''] = id.split('/')
   let icon = ''
   let title: string
+  let titleHtml: string | undefined
   if (!key)
     title =
       kind === 'apps'
@@ -148,6 +159,7 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
   else if (kind === 'apps') {
     icon = appTileUse({ kind: key, size: 44 })
     title = APPS.nameOf(key as AppSlug)
+    titleHtml = appNameHtml(key as AppSlug, lang)
   } else if (kind === 'formats') {
     icon = formatIconUse({ ext: key, size: 44 })
     title = upper(key)
@@ -157,7 +169,7 @@ export function relatedCard(id: string, lang: KnowledgeLang, from: string): stri
     title = conversionName(key, lang)
   }
   const line = page ? lineOf(page, lang) : ''
-  return `<li><a href="${href}">${icon}<b>${escapeHtml(title)}</b><span>${escapeHtml(line)}</span></a></li>`
+  return `<li><a href="${href}">${icon}<b>${titleHtml ?? escapeHtml(title)}</b><span>${escapeHtml(line)}</span></a></li>`
 }
 
 /** a related list's ids: a format page may name bare format ids */

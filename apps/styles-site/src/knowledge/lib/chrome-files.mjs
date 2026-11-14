@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The shared chrome drawn once (docs/spec/knowledge-site.md, Build and hosting › Page weight):
+ * the main site's page script as one cached file under `_knowledge/` instead of inline in every
+ * page, and the logo's wordmark as one path that the top bar and the footer refer to. Pure; used
+ * by the layout (through lib/site.ts) and by scripts/build-knowledge.mjs, which writes the file.
+ */
+import { createHash } from 'node:crypto'
+
+/** the page script's address: content-hashed, so `_knowledge/*` stays immutable */
+export const chromeScriptPath = (script) =>
+  `/_knowledge/site.${createHash('sha256').update(script).digest('hex').slice(0, 10)}.js`
+
+const WORD = /<path class="gladoffice-logo-word" transform="([^"]+)" d="([^"]+)"\/>/g
+const WORD_ID = 'gl-logo-word'
+
+/**
+ * The bar's and the footer's markup with each logo wordmark as a `<use>` of one path, and the
+ * hidden `<svg>` that holds that path (empty when the markup has no wordmark). The `<use>`
+ * takes the path's class and transform, so the logo's CSS colours it as before.
+ */
+export function shareLogo(...parts) {
+  let d
+  const out = parts.map((html) =>
+    html.replace(WORD, (_, transform, path) => {
+      if (d !== undefined && d !== path) return _
+      d = path
+      return `<use class="gladoffice-logo-word" transform="${transform}" href="#${WORD_ID}"/>`
+    }),
+  )
+  const defs =
+    d === undefined
+      ? ''
+      : `<svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><path id="${WORD_ID}" d="${d}"/></svg>`
+  return { parts: out, defs }
+}

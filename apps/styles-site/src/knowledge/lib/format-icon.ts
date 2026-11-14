@@ -40,9 +40,9 @@ const EXTENSIONS: Record<string, string> = {
   document: 'docx odt rtf doc docm dotx pages wps',
   spreadsheet: 'xlsx csv ods xls xlsm tsv numbers xlsb xltx',
   presentation: 'pptx odp ppt pptm ppsx key potx',
-  pdf: 'pdf xps djvu',
+  pdf: 'pdf xps djvu oxps djv',
   picture: 'jpg png heic webp gif avif tiff bmp psd ico raw',
-  vector: 'svg glad ai eps',
+  vector: 'svg glad ai eps dxf',
   audio: 'mp3 wav flac ogg opus m4a aac',
   music: 'gladmusic musicxml mid mxl abc',
   video: 'mp4 webm mov mkv avi m4v',
@@ -278,9 +278,11 @@ export const APPS: Record<string, { name: string; color: string; glyph: string |
   pdf: { name: 'PDF', color: '#ef4444', glyph: null },
   design: { name: 'Design', color: '#f4b400', glyph: 'palette' },
   site: { name: 'Website & App', color: '#65af06', glyph: 'app-window' },
+  movie: { name: 'Video', color: '#4f52e5', glyph: 'clapperboard' },
   text: { name: 'Code & Text', color: '#24292f', glyph: 'code-xml' },
   music: { name: 'Music & Scores', color: '#c2185b', glyph: 'music' },
   image: { name: 'Image', color: '#8e24aa', glyph: 'image' },
+  svg: { name: 'SVG', color: '#795548', glyph: 'pen-tool' },
   audio: { name: 'Audio', color: '#0097a7', glyph: 'audio-lines' },
   ebook: { name: 'E-book', color: '#dbb48f', glyph: 'book-open', viewer: true },
   archive: { name: 'Archive', color: '#c2cad6', glyph: 'file-archive', viewer: true },
@@ -290,6 +292,8 @@ export const APPS: Record<string, { name: string; color: string; glyph: string |
   notebook: { name: 'Notebook', color: '#a8dcbf', glyph: 'notebook-text', viewer: true },
   video: { name: 'Video', color: '#bcbdf3', glyph: 'film', viewer: true },
   model: { name: '3D model', color: '#f6bf8c', glyph: 'box', viewer: true },
+  paged: { name: 'DjVu & XPS', color: '#e0ace3', glyph: 'book-copy', viewer: true },
+  cad: { name: 'CAD drawing', color: '#feaca1', glyph: 'drafting-compass', viewer: true },
 }
 
 /** The app's kind tile: a rounded square in the kind colour with its white glyph. */

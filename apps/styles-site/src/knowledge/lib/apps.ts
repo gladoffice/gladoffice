@@ -8,8 +8,9 @@ import { ALIASES, canonical } from './format-icon'
 /**
  * The one table of app slugs (the app's new-link types; viewers by kind id) → the editor kind
  * and the Home card whose name and formats the page takes. `site` is Design on a website
- * canvas (Home's `web` card). `link` is the new-link type when it is not the slug: `#/new/video`
- * makes a new video in the Video editor, and the Video viewer's link is `player`.
+ * canvas (Home's `web` card); `movie` is Design on a video (Home's `movie` card, the Video editor).
+ * `link` is the new-link type when it is not the slug: `#/new/video` makes a new video in the
+ * Video editor (slug `movie`), and the Video viewer's link is `player`.
  */
 export const APP_TABLE = {
   doc: { kind: 'docs', card: 'docs' },
@@ -18,9 +19,11 @@ export const APP_TABLE = {
   pdf: { kind: 'pdf', card: 'pdf' },
   design: { kind: 'design', card: 'design' },
   site: { kind: 'design', card: 'web' },
+  movie: { kind: 'design', card: 'movie', link: 'video' },
   text: { kind: 'code', card: 'code' },
   music: { kind: 'music', card: 'music' },
   image: { kind: 'image', card: 'image' },
+  svg: { kind: 'svg', card: 'svg' },
   audio: { kind: 'audio', card: 'audio' },
   ebook: { kind: 'ebook', card: 'ebook' },
   archive: { kind: 'archive', card: 'archive' },
@@ -30,6 +33,8 @@ export const APP_TABLE = {
   notebook: { kind: 'notebook', card: 'notebook' },
   video: { kind: 'video', card: 'video', link: 'player' },
   model: { kind: 'model', card: 'model' },
+  paged: { kind: 'paged', card: 'paged' },
+  cad: { kind: 'cad', card: 'cad' },
 } as const
 export type AppSlug = keyof typeof APP_TABLE
 export const APP_SLUGS = Object.keys(APP_TABLE) as AppSlug[]
@@ -49,17 +54,9 @@ export const APP_LINKS = APP_SLUGS.map(linkOf)
  */
 export const NAMES_AHEAD_OF_SHELL: Record<string, string> = {}
 
-/**
- * The viewers the app has that have no Knowledge page yet (the DjVu and XPS viewer, the DXF
- * viewer: Beta, merged into next 2026-11-14). Their formats' pages simply do not name them.
- * Delete a kind when its page and slug are added; the test
- * `every app slug maps to an editor kind and a new link` checks the rest have pages.
- */
-export const VIEWERS_WITHOUT_PAGE: readonly string[] = ['paged', 'cad']
-
-/** the kind's slug: an editor kind's own page (Design, not Website & App, for `.glad`) */
+/** the kind's slug: an editor kind's own page (Design, not Website & App or Video, for `.glad`) */
 const SLUG_OF_KIND: Record<string, AppSlug> = Object.fromEntries(
-  APP_SLUGS.filter((s) => s !== 'site').map((s) => [APP_TABLE[s].kind, s]),
+  APP_SLUGS.filter((s) => s !== 'site' && s !== 'movie').map((s) => [APP_TABLE[s].kind, s]),
 )
 /** a Home card's (or a viewer's) slug */
 const SLUG_OF_CARD: Record<string, AppSlug> = Object.fromEntries(APP_SLUGS.map((s) => [APP_TABLE[s].card, s]))
@@ -82,6 +79,8 @@ export function makeApps(data: AppData) {
       const id = APP_TABLE[slug].card
       return NAMES_AHEAD_OF_SHELL[id] ?? data.labels[id] ?? slug
     },
+    /** whether Home shows the app with a Preview label (architecture.md, Feature switches) */
+    isPreview: (slug: AppSlug): boolean => !!card(slug)?.preview,
     /** the app's new link, on the site's own origin (URLs, Buttons) */
     newLink: (slug: AppSlug) => `/#/new/${linkOf(slug)}`,
     /** every format the app opens, in file-kind's order, other spellings folded in */

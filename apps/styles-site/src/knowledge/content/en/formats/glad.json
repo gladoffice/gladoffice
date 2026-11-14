@@ -3,7 +3,7 @@
   "description": "A .glad file is a GladOffice design, presentation, website or app. Learn what is inside, open it free in your browser and export PNG, PDF, PPTX or HTML.",
   "h1": "GLAD",
   "name": "GladOffice design document",
-  "lead": "GLAD is the file format of the GladOffice Design, Presentation and Website & App apps. One `.glad` file holds a whole design, deck, website or set of app screens.",
+  "lead": "GLAD is the file format of the GladOffice Design, Presentation, Website & App and Video apps. One `.glad` file holds a whole design, deck, website, set of app screens or video.",
   "facts": [
     {
       "label": "Extension",
@@ -123,6 +123,14 @@
         "apps/web/src/file-kind.ts homeCategories web",
         "docs/spec/editors.md › Design › HTML export formats"
       ]
+    },
+    {
+      "app": "movie",
+      "text": "Opens a `.glad` video with its scenes, timeline, sound and captions, and exports MP4, WebM, an animated GIF or HTML.",
+      "src": [
+        "apps/web/src/file-kind.ts homeCategories movie, kindForDocument",
+        "docs/spec/video.md › 1. The document, 4. Sound in the preview and in the export"
+      ]
     }
   ],
   "compare": {
@@ -194,6 +202,7 @@
     "formats/pptx",
     "formats/pdf",
     "apps/design",
-    "apps/slides"
+    "apps/slides",
+    "apps/movie"
   ]
 }

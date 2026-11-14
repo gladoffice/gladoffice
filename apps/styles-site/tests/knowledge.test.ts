@@ -11,7 +11,6 @@ import {
   APP_SLUGS,
   APP_TABLE,
   NAMES_AHEAD_OF_SHELL,
-  VIEWERS_WITHOUT_PAGE,
   isAppSlug,
   linkOf,
   makeApps,
@@ -108,16 +107,18 @@ describe('knowledge site', () => {
       // the app's own new link opens this app's Home card or viewer
       expect(DATA.newLinks[linkOf(slug)], slug).toBe(card)
     }
-    // `#/new/video` makes a new video (the Video editor); the Video viewer's link is `player`
+    // `#/new/video` makes a new video (the Video editor, slug `movie`); the Video viewer's
+    // link is `player`
     expect(APPS.newLink('video')).toBe('/#/new/player')
+    expect(APPS.newLink('movie')).toBe('/#/new/video')
     expect(APPS.newLink('doc')).toBe('/#/new/doc')
-    expect(APPS.editors).toHaveLength(10)
-    // every viewer has a page, but those listed as waiting for one
-    expect(APPS.viewers).toEqual(DATA.viewerKinds.filter((k) => !VIEWERS_WITHOUT_PAGE.includes(k)))
-    for (const kind of VIEWERS_WITHOUT_PAGE) {
-      expect(DATA.viewerKinds, kind).toContain(kind)
-      expect(APPS.viewers, kind).not.toContain(kind)
-    }
+    // the editors of this build's Home cards (3D off), and every viewer
+    expect(APPS.editors).toHaveLength(12)
+    expect(APPS.viewers).toEqual(DATA.viewerKinds)
+    // every app has a page
+    for (const slug of APP_SLUGS) expect(CONTENT.byId.has(`apps/${slug}`), slug).toBe(true)
+    // Video carries Home's Preview label, the SVG editor none (architecture.md, Feature switches)
+    expect(APP_SLUGS.filter((s) => APPS.isPreview(s))).toEqual(['movie'])
   })
 
   it('an app page lists the extensions file-kind gives its editor', () => {
@@ -402,6 +403,28 @@ describe('knowledge site', () => {
     expect(main).toContain(`<h1>${en.notFoundTitle}</h1>`)
     expect(main).toMatch(/<a class="btn" href="\/knowledge">/)
     expect(main).toContain(`<a href="/">${en.notFoundApp}</a>`)
+  })
+
+  it('the logo wordmark is drawn once and the page script is one cached file', async () => {
+    const { chromeScriptPath, shareLogo } = await import('../src/knowledge/lib/chrome-files.mjs')
+    const word = '<path class="gladoffice-logo-word" transform="translate(1 2)" d="M0 0h9"/>'
+    const { parts, defs } = shareLogo(`<header>${word}</header>`, `<footer>${word}</footer>`)
+    expect(parts.join('')).not.toContain('d="M0 0h9"')
+    expect(parts[1]).toBe(
+      '<footer><use class="gladoffice-logo-word" transform="translate(1 2)" href="#gl-logo-word"/></footer>',
+    )
+    expect(defs).toContain('<path id="gl-logo-word" d="M0 0h9"/>')
+    expect(shareLogo('<p>no logo</p>').defs).toBe('')
+    expect(chromeScriptPath('x')).toMatch(/^\/_knowledge\/site\.[0-9a-f]{10}\.js$/)
+    // the built pages: one wordmark path each, the script as a file beside them
+    const out = join(REPO, 'dist-knowledge')
+    if (!existsSync(out)) return
+    const html = readFileSync(join(out, 'convert', 'heic-to-jpg.html'), 'utf8')
+    expect(html.match(/<path id="gl-logo-word"/g)).toHaveLength(1)
+    expect(html.match(/<path class="gladoffice-logo-word"/g)).toBeNull()
+    const src = /<script src="(\/_knowledge\/site\.[0-9a-f]{10}\.js)" defer><\/script>/.exec(html)?.[1]
+    expect(src).toBeDefined()
+    expect(existsSync(join(out, src!.slice(1)))).toBe(true)
   })
 
   it('a knowledge page stays under its weight budget', () => {

@@ -27,7 +27,8 @@ const BASE = [
   'music', 'film', 'book-open', 'archive', 'type', 'code-xml', 'pilcrow', 'braces', 'box',
   'mail', 'calendar', 'file',
   // app tiles (format-icon.ts, APPS)
-  'file-text', 'palette', 'app-window', 'file-archive', 'notebook-text',
+  'file-text', 'palette', 'app-window', 'file-archive', 'notebook-text', 'clapperboard',
+  'book-copy', 'drafting-compass',
   // page furniture
   'lock-keyhole', 'arrow-right', 'check', 'x', 'minus', 'plus',
   // the GladOffice intro's cards (components/GladLine.astro)

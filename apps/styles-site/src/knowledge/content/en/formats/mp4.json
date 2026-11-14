@@ -180,6 +180,7 @@
     "formats/mov",
     "formats/m4v",
     "formats/gif",
-    "apps/video"
+    "apps/video",
+    "apps/movie"
   ]
 }

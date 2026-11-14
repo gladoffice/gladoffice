@@ -158,6 +158,7 @@
     "formats/gif",
     "formats/mov",
     "convert/webm-to-mp4",
-    "apps/video"
+    "apps/video",
+    "apps/movie"
   ]
 }

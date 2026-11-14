@@ -1,6 +1,6 @@
 {
   "title": "SVG file: what it is and how to edit or convert it | GladOffice",
-  "description": "SVG is the web's vector image format, written as XML text. Edit its code with a live preview, turn it into PNG or JPG, or export designs as SVG, all offline.",
+  "description": "SVG is the web's vector image format, written as XML text. Draw and animate it, edit its code with a live preview, or turn it into PNG or JPG.",
   "h1": "SVG",
   "name": "Scalable Vector Graphics",
   "lead": "An SVG file describes an image as shapes, paths and text in XML. It stays sharp at any size and every browser shows it.",
@@ -52,10 +52,17 @@
       ]
     },
     {
-      "h2": "Three ways GladOffice works with SVG",
+      "h2": "Four ways GladOffice works with SVG",
       "list": [
         {
-          "text": "**Code & Text** opens an SVG by default and edits its source, with a split preview beside it. The preview is sanitised and runs in a sandbox with scripts off.",
+          "text": "The **SVG** app opens an SVG by default and edits it as a drawing: shapes, paths, text and keyframe animation. It saves a plain `.svg` again and exports PNG, Lottie, video and animated GIF.",
+          "src": [
+            "apps/web/src/file-kind.ts editorChoices svg (svg first), fileKind",
+            "docs/spec/svg-editor.md › Shell, File format, Editing and animation (Export)"
+          ]
+        },
+        {
+          "text": "**Code & Text** edits an SVG's source, with a split preview beside it. The preview is sanitised and runs in a sandbox with scripts off.",
           "src": [
             "apps/web/src/file-kind.ts editorChoices svg",
             "docs/spec/editors.md › Code & Text › Editor choice, Preview"
@@ -82,15 +89,22 @@
     {
       "h2": "Choosing the app",
       "paragraphs": [
-        "An SVG opens in the editor you chose last time for SVG files, and in Code & Text the first time. File › Open with reopens it in the other app."
+        "An SVG opens in the app you chose last time for SVG files, and in the SVG app the first time. File › Open with reopens it in one of the other two."
       ],
       "src": [
-        "apps/web/src/file-kind.ts chosenEditor, rememberEditor",
-        "docs/spec/editors.md › Code & Text › Editor choice"
+        "apps/web/src/file-kind.ts editorChoices svg, chosenEditor, rememberEditor",
+        "docs/spec/svg-editor.md › Shell (Editor choice)"
       ]
     }
   ],
   "apps": [
+    {
+      "app": "svg",
+      "text": "Edits the drawing's shapes, paths and text, animates them on a timeline, and saves a plain `.svg` that browsers play.",
+      "src": [
+        "docs/spec/svg-editor.md › File format, Editing and animation"
+      ]
+    },
     {
       "app": "text",
       "text": "Edits the SVG's XML with syntax highlighting and a live, sanitised preview, and prints the preview.",
@@ -160,19 +174,13 @@
         "packages/artboard/src/components/panels/UploadsPanel.svelte accept image/*",
         "docs/spec/editors.md › Presentation › PPTX export (SVG rasterised by the browser, with the SVG itself beside it)"
       ]
-    },
-    {
-      "q": "Can I edit the shapes of an SVG visually?",
-      "a": "Not yet. Today you edit the source in Code & Text or retouch it as pixels in Image.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Editor choice"
-      ]
     }
   ],
   "related": [
     "formats/png",
     "formats/glad",
     "formats/html",
+    "apps/svg",
     "apps/text",
     "apps/image"
   ]

@@ -16,7 +16,8 @@ import { iconSheet } from '../lib/format-icon'
 import { graphHtml, breadcrumbList, type Crumb } from '../lib/jsonld'
 import { headLinks } from '../lib/head'
 import { pathOf } from '../lib/links'
-import { CHROME, FONT_FACES, OG_IMAGE, TODAY_HEAD, absolute } from '../lib/site'
+import { shareLogo } from '../lib/chrome-files.mjs'
+import { CHROME, CHROME_SCRIPT_SRC, FONT_FACES, OG_IMAGE, TODAY_HEAD, absolute } from '../lib/site'
 import { knowledgeStrings } from '../i18n/strings'
 
 interface Props {
@@ -57,9 +58,14 @@ const s = knowledgeStrings(lang)
 /** a fallback page: the English body under this language's bar (Languages) */
 const { translated, canonical, alternates } = headLinks(id, lang, languages, absolute)
 const chrome = CHROME.bars[lang]!
+// the logo's wordmark drawn once for the bar and the footer (Build and hosting, Page weight)
+const {
+  parts: [bar, footer],
+  defs: logoDefs,
+} = shareLogo(hub ? chrome.hub : chrome.topbar, chrome.footer)
 const topbar = LANGS.reduce(
-  (bar, l) => bar.replaceAll(`href="#gladoffice-lang-${l}"`, `href="${pathOf(id, l)}"`),
-  hub ? chrome.hub : chrome.topbar,
+  (html, l) => html.replaceAll(`href="#gladoffice-lang-${l}"`, `href="${pathOf(id, l)}"`),
+  bar!,
 )
 const graph = graphHtml([breadcrumbList(crumbs), ...jsonLd])
 // the page first, so the icon sheet holds every icon it refers to (Icons)
@@ -105,7 +111,7 @@ const sheet = iconSheet(body)
     {!notFound && <Fragment set:html={graph} />}
   </head>
   <body class={bodyClass} style={bodyStyle}>
-    <Fragment set:html={sheet} />
+    <Fragment set:html={sheet + logoDefs} />
     <a class="skip" href="#main">{s.skipToContent}</a>
     <Fragment set:html={topbar} />
     {/* the theme switch shown before the first paint, as on the style site */}
@@ -135,9 +141,9 @@ const sheet = iconSheet(body)
     <main id="main" class="wrap" lang={translated ? undefined : 'en'} dir={translated ? undefined : 'ltr'}>
       <Fragment set:html={body} />
     </main>
-    <Fragment set:html={chrome.footer} />
+    <Fragment set:html={footer} />
     <Fragment set:html={chrome.about} />
     <Fragment set:html={chrome.hint} />
-    <script is:inline set:html={CHROME.script} />
+    <script is:inline src={CHROME_SCRIPT_SRC} defer></script>
   </body>
 </html>

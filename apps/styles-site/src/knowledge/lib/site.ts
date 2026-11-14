@@ -12,6 +12,7 @@ import { pageIn, type KnowledgeLang, type PageEntry } from './content'
 import { CONTENT } from './content-files'
 import { makeLinks, pathOf } from './links'
 import { makeModel } from './model'
+import { chromeScriptPath } from './chrome-files.mjs'
 import { firstSentence, renderText } from './text'
 
 const cache = JSON.parse(readFileSync(join(process.cwd(), '.cache', 'knowledge.json'), 'utf8')) as {
@@ -39,6 +40,8 @@ export const APPS = makeApps(cache.app)
 export const MODEL = makeModel(CONTENT, APPS)
 const LINKS = makeLinks((id) => CONTENT.byId.has(id))
 export const CHROME = cache.chrome
+/** the main site's page script as a cached file (lib/chrome-files.mjs) */
+export const CHROME_SCRIPT_SRC = chromeScriptPath(cache.chrome.script)
 /** today's head script (the style site's), when this build has the style site's data */
 export const TODAY_HEAD = cache.today
 /** the heading face's @font-face rules, from the font site */
