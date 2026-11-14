@@ -373,9 +373,20 @@ export function artboardPlayer(
       } catch {
         len = 0
       }
+    // a video element's time (timeSteps, timeline.ts) adds -1 to hide it, but WebKit clamps
+    // an added opacity to 0..1 before adding it: replace with 0 instead, and leave out an
+    // added 0 (the value underneath)
+    const time = s.effect === 'time'
     const a = el.animate(
-      s.kf.map((f) => css(f, s, len, el.style.transform)),
-      timing(s, local, 'both'),
+      s.kf.map((f) => {
+        const k = css(f, s, len, el.style.transform)
+        if (time) {
+          if (f.opacity === -1) k.opacity = '0'
+          else delete k.opacity
+        }
+        return k
+      }),
+      timing(time ? { ...s, add: undefined } : s, local, 'both'),
     )
     if (pausedAt !== null) a.pause()
     return a

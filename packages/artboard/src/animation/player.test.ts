@@ -359,6 +359,51 @@ describe('the camera and loops', () => {
     expect(moving.cancel).not.toHaveBeenCalled()
   })
 
+  it("a video element's time hides it by replacing its opacity, which WebKit does not clamp", () => {
+    vi.useFakeTimers()
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="t">t</div>'
+    // as timeSteps makes them (timeline.ts): hidden before 500 ms, gone at 1200 ms
+    const time = (at: number, duration: number, kf: Step['kf'], hold?: true): Step => ({
+      id: 't',
+      effect: 'time',
+      kind: 'emphasis',
+      duration,
+      delay: at,
+      kf,
+      add: true,
+      win: true,
+      ...(hold ? { hold } : {}),
+    })
+    const p = artboardPlayer(root, {
+      auto: [step('t', 'fade', { duration: 400 })],
+      clicks: [],
+      camera: [
+        time(0, 500, [
+          { o: 0, opacity: -1 },
+          { o: 1, opacity: -1 },
+        ]),
+        time(
+          699,
+          1,
+          [
+            { o: 0, opacity: 0 },
+            { o: 1, opacity: -1 },
+          ],
+          true,
+        ),
+      ],
+    })
+    p.reset()
+    void p.playAuto()
+    const hides = animations.slice(-2)
+    // an added -1 is clamped to 0 by WebKit before it is added (the element stayed): a
+    // hidden frame replaces the opacity with 0, an added 0 leaves the value underneath
+    for (const a of hides) expect(a.options.composite).toBe('replace')
+    expect(hides[0]!.keyframes.map((k) => k.opacity)).toEqual(['0', '0'])
+    expect(hides[1]!.keyframes.map((k) => k.opacity)).toEqual([undefined, '0'])
+  })
+
   it('a loop starts after the automatic sequence and repeats', () => {
     const root = document.createElement('div')
     root.innerHTML = '<div data-el-id="h">h</div><div data-el-id="t">t</div>'
