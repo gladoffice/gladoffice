@@ -46,11 +46,13 @@ async function drawWith(page: Page, root: Locator, tool: string): Promise<void> 
   await page.mouse.up()
 }
 
-test('Home shows the SVG card and it creates a blank drawing', async ({ page }) => {
+test('Home shows the SVG Vector card and it creates a blank drawing', async ({ page }) => {
   await page.goto('/')
   const card = page.locator('.create-card[data-kind="svg"]')
-  await expect(card).toContainText('SVG')
-  await expect(card).toContainText('Vector drawings and animations')
+  // the editor is called SVG Vector (owner decision, 2026-11-14)
+  await expect(card.locator('.card-title')).toHaveText('SVG Vector')
+  await expect(card).toContainText('Vector drawings, icons and animations')
+  await expect(card).toHaveAttribute('href', '#/new/svg')
   await expect(page.locator('.card-formats.svg[data-formats="opensAndSaves"]')).toContainText(
     '.svg',
   )
@@ -63,7 +65,7 @@ test('Home shows the SVG card and it creates a blank drawing', async ({ page }) 
     'svg',
     'audio',
   ])
-  await page.getByRole('link', { name: 'New SVG', exact: true }).click()
+  await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
   const svg = await editor(page, 'svg')
   // a blank 800 × 600 artboard (svg-editor.md, Shell)
   await expect(svg.getByRole('img', { name: '800 by 600 artboard' })).toBeVisible()
@@ -122,7 +124,7 @@ test('an SVG opens in the SVG editor and Open with offers Code & Text and Image'
   // accessible names, not raw text: the items also render a check mark (aria-hidden)
   const choices = svg.getByRole('menuitemcheckbox')
   await expect(choices).toHaveCount(3)
-  for (const [index, name] of ['SVG', 'Code & Text', 'Image'].entries()) {
+  for (const [index, name] of ['SVG Vector', 'Code & Text', 'Image'].entries()) {
     await expect(choices.nth(index)).toHaveAccessibleName(name)
   }
   await expect(choices.nth(0)).toHaveAttribute('aria-checked', 'true')
@@ -201,7 +203,7 @@ test('File › New from template in the SVG editor shows the samples and opens o
 }) => {
   test.skip(!samples.length, 'no samples in apps/svg/samples/samples.json yet')
   await page.goto('/')
-  await page.getByRole('link', { name: 'New SVG', exact: true }).click()
+  await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
   const svg = await editor(page, 'svg')
   await svg.locator('.gladoffice-file-menu-trigger').click()
   await svg.getByRole('menuitem', { name: /^New from template/ }).click()

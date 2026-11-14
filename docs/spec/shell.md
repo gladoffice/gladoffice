@@ -599,7 +599,7 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
   Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([image-editor.md](image-editor.md);
-  kind id `image`; owner decisions, 2026-11-11), SVG ([svg-editor.md](svg-editor.md)), Audio ([audio.md](audio.md)),
+  kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). Video, SVG and 3D are there
   only with their feature switches on ([architecture.md](architecture.md), Feature switches),

@@ -47,7 +47,9 @@
   // the gallery, previews and links also hold the SVG editor's samples (svg-editor.md, Samples),
   // none with SVG off; with Video off no category that opens as a video (Feature switches)
   const galleryLibrary = shownLibrary(
-    FEATURE_SVG ? withSamples(templateLibrary, currentLang) : templateLibrary,
+    FEATURE_SVG
+      ? withSamples(templateLibrary, currentLang, undefined, () => t('label_svg'))
+      : templateLibrary,
   )
   const categories = shelfCategories.filter((category) => !hiddenCategory(category))
 

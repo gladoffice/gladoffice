@@ -2717,7 +2717,7 @@ export const en = {
   'From DESIGN.md': 'From DESIGN.md',
   '{name} (edited)': '{name} (edited)',
   'Edit in the Audio editor': 'Edit in the Audio editor',
-  'Edit in SVG editor': 'Edit in SVG editor',
+  'Edit in the SVG Vector editor': 'Edit in the SVG Vector editor',
   'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
   'Scene length is now {seconds} s': 'Scene length is now {seconds} s',
   'Video length is now {seconds} s': 'Video length is now {seconds} s',
