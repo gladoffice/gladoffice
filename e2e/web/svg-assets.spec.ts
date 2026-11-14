@@ -71,7 +71,15 @@ async function exportFile(
     await dialog.getByRole('button', { name: label, exact: true }).click()
   const next = page.waitForEvent('download', { timeout: 200_000 })
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
-  const download = await next
+  // a slow export asks for one more click to save (the browser's user activation ran out)
+  const again = page.getByRole('button', { name: 'Save file', exact: true })
+  const download = await Promise.race([
+    next,
+    again
+      .waitFor({ timeout: 200_000 })
+      .then(() => again.click())
+      .then(() => next),
+  ])
   const path = testInfo.outputPath(`${Date.now()}-${download.suggestedFilename()}`)
   await download.saveAs(path)
   expect(await download.failure()).toBeNull()
