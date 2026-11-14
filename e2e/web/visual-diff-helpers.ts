@@ -410,10 +410,24 @@ export async function settle(page: Page): Promise<void> {
 /** Where a state's files live: the baseline folder for the JSON, the test output for diffs. */
 const stylesBaseline = (info: TestInfo, name: string) => info.snapshotPath(`${name}.styles.json`)
 
+/**
+ * A computed value with what never paints taken out: fully transparent zero-size shadows
+ * (`rgba(0, 0, 0, 0) 0px 0px 0px 0px`, the placeholders a shadow list may carry for unset
+ * layers) are dropped, and an empty list reads `none`.
+ */
+function normalized(prop: string, raw: string): string {
+  if (prop !== 'box-shadow') return raw
+  const layers = raw
+    .split(/,\s*(?![^()]*\))/)
+    .filter((layer) => layer.trim() !== 'rgba(0, 0, 0, 0) 0px 0px 0px 0px')
+  return layers.length ? layers.join(', ') : 'none'
+}
+
 /** Compare two dumps: one line per element only on one side and per property that differs. */
 function compareDumps(base: StyleDump, now: StyleDump): string[] {
   const lines: string[] = []
-  const value = (entry: Entry, prop: string) => entry.s[prop] ?? DEFAULTS[prop] ?? ''
+  const value = (entry: Entry, prop: string) =>
+    normalized(prop, entry.s[prop] ?? DEFAULTS[prop] ?? '')
   for (const key of Object.keys(base))
     if (!(key in now)) lines.push(`- only in the baseline: ${key} (${base[key]!.l})`)
   for (const key of Object.keys(now))
