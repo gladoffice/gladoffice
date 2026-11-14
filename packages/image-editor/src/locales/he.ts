@@ -385,6 +385,6 @@ export default {
   openImage: 'פתיחת תמונה…',
   startDrawing: 'התחלת ציור',
   transparent: 'שקוף',
-  editMask: 'Edit mask',
-  editText: 'Edit text',
+  editMask: 'עריכת מסכה',
+  editText: 'עריכת טקסט',
 } satisfies Record<keyof typeof en, string>

@@ -386,6 +386,6 @@ export default {
   openImage: 'فتح صورة…',
   startDrawing: 'ابدأ الرسم',
   transparent: 'شفاف',
-  editMask: 'Edit mask',
-  editText: 'Edit text',
+  editMask: 'تعديل القناع',
+  editText: 'تعديل النص',
 } satisfies Record<keyof typeof en, string>

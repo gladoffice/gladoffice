@@ -389,6 +389,6 @@ export default {
   openImage: 'Открыть изображение…',
   startDrawing: 'Начать рисовать',
   transparent: 'Прозрачный',
-  editMask: 'Edit mask',
-  editText: 'Edit text',
+  editMask: 'Редактировать маску',
+  editText: 'Редактировать текст',
 } satisfies Record<keyof typeof en, string>

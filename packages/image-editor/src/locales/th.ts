@@ -385,6 +385,6 @@ export default {
   openImage: 'เปิดรูปภาพ…',
   startDrawing: 'เริ่มวาด',
   transparent: 'โปร่งใส',
-  editMask: 'Edit mask',
-  editText: 'Edit text',
+  editMask: 'แก้ไขมาสก์',
+  editText: 'แก้ไขข้อความ',
 } satisfies Record<keyof typeof en, string>

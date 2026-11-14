@@ -386,6 +386,6 @@ export default {
   openImage: '이미지 열기…',
   startDrawing: '그리기 시작',
   transparent: '투명',
-  editMask: 'Edit mask',
-  editText: 'Edit text',
+  editMask: '마스크 편집',
+  editText: '텍스트 편집',
 } satisfies Record<keyof typeof en, string>

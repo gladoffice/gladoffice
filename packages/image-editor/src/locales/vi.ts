@@ -385,6 +385,6 @@ export default {
   openImage: 'Mở ảnh…',
   startDrawing: 'Bắt đầu vẽ',
   transparent: 'Trong suốt',
-  editMask: 'Edit mask',
-  editText: 'Edit text',
+  editMask: 'Chỉnh sửa mặt nạ',
+  editText: 'Chỉnh sửa văn bản',
 } satisfies Record<keyof typeof en, string>

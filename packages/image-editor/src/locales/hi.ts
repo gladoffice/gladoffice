@@ -388,6 +388,6 @@ export default {
   openImage: 'इमेज खोलें…',
   startDrawing: 'ड्रॉइंग शुरू करें',
   transparent: 'पारदर्शी',
-  editMask: 'Edit mask',
-  editText: 'Edit text',
+  editMask: 'मास्क संपादित करें',
+  editText: 'टेक्स्ट संपादित करें',
 } satisfies Record<keyof typeof en, string>

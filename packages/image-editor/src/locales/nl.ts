@@ -390,6 +390,6 @@ export default {
   openImage: 'Afbeelding openen…',
   startDrawing: 'Beginnen met tekenen',
   transparent: 'Transparant',
-  editMask: 'Edit mask',
-  editText: 'Edit text',
+  editMask: 'Masker bewerken',
+  editText: 'Tekst bewerken',
 } satisfies Record<keyof typeof en, string>
