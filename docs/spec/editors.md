@@ -4820,6 +4820,16 @@ library that cannot load says so` (`packages/artboard/src/components/toolbar/Sty
   End to end (Chromium, `e2e/web/picture-library.spec.ts`): `replace picture suggests
 pictures for the template`.
 
+### SVG assets (Design, Slides, Website & App, Video)
+
+Owner decision, 2026-11-14: the Uploads panel has an **SVG assets** button under the
+upload button; it opens the SVG assets picker in the panel (a search field over a grid of
+thumbnails with names and tags), and choosing an asset places it as an SVG picture, as an
+upload is placed (the selected empty placeholder, else a new picture). Animated assets
+play and export as every animated SVG picture does; the AI has `svg_asset_search` and
+`svg_asset_insert`. The source stays with `FEATURE_SVG` off. Everything is in
+[svg-editor.md](svg-editor.md), SVG assets.
+
 ### Shape and picture effects (Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`

@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: Apache-2.0
+// SVG assets (docs/spec/svg-editor.md, SVG assets): the Uploads panel's SVG assets source
+// places an asset as an SVG picture in Design and Video; an animated one plays on the canvas,
+// is a still in a PNG export and moves in a video export. The assets are not templates: the
+// gallery does not list them, and Home's SVG Vector card counts them and opens them.
+import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
+import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
+import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff, repoRoot } from './helpers'
+
+test.setTimeout(240_000)
+
+/** Mediabunny's browser bundle, put into the test page to read the video back */
+const MEDIABUNNY = readFileSync(
+  join(repoRoot, 'node_modules/mediabunny/dist/bundles/mediabunny.min.cjs'),
+  'utf8',
+)
+// the test page reads the video back with Mediabunny's bundle, put in as an inline script
+test.use({ bypassCSP: true })
+
+const assets = (
+  JSON.parse(readFileSync(join(repoRoot, 'apps/svg/samples/samples.json'), 'utf8')) as {
+    samples: { id: string; name: string; animated: boolean }[]
+  }
+).samples
+const BALL = assets.find((asset) => asset.id === 'svg-bouncing-ball')!
+
+/** the pictures on the editing canvas */
+const pictures = (frame: FrameLocator) =>
+  frame.locator('.artboard-viewport [data-el-type="image"]:not([data-page-thumb] *)')
+
+/** Uploads › SVG assets, search, choose the bouncing ball: its picture on the canvas */
+async function insertBall(frame: FrameLocator) {
+  await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+  await frame.locator('[data-svg-assets-toggle]').click()
+  const picker = frame.locator('[data-svg-assets]')
+  await expect(picker.locator('[data-svg-asset]')).toHaveCount(assets.length)
+  await picker.getByRole('searchbox', { name: 'Search SVG assets' }).fill('bouncing ball')
+  const tile = picker.locator(`[data-svg-asset="${BALL.id}"]`)
+  await expect(picker.locator('[data-svg-asset]')).toHaveCount(1)
+  await expect(tile).toContainText(BALL.name)
+  await expect(tile).toHaveAttribute('data-animated', '')
+  await expect(tile.locator('img')).toHaveJSProperty('complete', true)
+  await tile.click()
+  await expect(pictures(frame)).toHaveCount(1)
+  const img = pictures(frame).first().locator('img').first()
+  await expect(img).toHaveAttribute('src', /^data:image\/svg\+xml;base64,/)
+  // it plays: the browser runs the file's animation in the canvas's <img>
+  await expect(img).toHaveJSProperty('complete', true)
+  const first = await img.screenshot()
+  await expect.poll(async () => (await img.screenshot()).equals(first)).toBe(false)
+}
+
+async function exportFile(
+  page: Page,
+  frame: FrameLocator,
+  testInfo: TestInfo,
+  as: string,
+  options: string[],
+) {
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame
+    .getByRole('menuitem', { name: /^Export/ })
+    .first()
+    .click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle(`Export as ${as}`).click()
+  for (const label of options)
+    await dialog.getByRole('button', { name: label, exact: true }).click()
+  const next = page.waitForEvent('download', { timeout: 200_000 })
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  const path = testInfo.outputPath(`${Date.now()}-${download.suggestedFilename()}`)
+  await download.saveAs(path)
+  expect(await download.failure()).toBeNull()
+  await expect(dialog).toBeHidden()
+  return readFile(path)
+}
+
+test.describe('the SVG assets source', () => {
+  test('an animated SVG asset plays in a design and exports a still', async ({
+    page,
+  }, testInfo) => {
+    expect(BALL.animated).toBe(true)
+    await page.goto('/')
+    await page.getByRole('link', { name: 'New Design', exact: true }).click()
+    const frame = await editor(page, 'design')
+    await insertBall(frame)
+    // a still export: the un-animated drawing, the same whenever it is taken
+    const one = await exportFile(page, frame, testInfo, 'PNG', ['1x'])
+    expect([...one.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
+    await page.waitForTimeout(700)
+    const two = await exportFile(page, frame, testInfo, 'PNG', ['1x'])
+    expect(two.equals(one)).toBe(true)
+  })
+
+  test('an animated SVG asset moves in a video export', async ({ page, browserName }, testInfo) => {
+    test.skip(browserName === 'webkit', "Playwright's WebKit has no video encoder")
+    await page.goto('/new/video')
+    const frame = await editor(page, 'design')
+    await expect(frame.locator('.gladoffice-artboard[data-kind="video"]').first()).toBeAttached()
+    await insertBall(frame)
+    const video = await exportFile(page, frame, testInfo, 'Video', ['WebM', '720p', '30 fps'])
+    // two moments of the video differ: the artwork is drawn at its clock, not frozen
+    await page.addScriptTag({ content: MEDIABUNNY })
+    const differs = await page.evaluate(async (b64) => {
+      const mb = (window as unknown as { Mediabunny: typeof import('mediabunny') }).Mediabunny
+      const bin = atob(b64)
+      const data = new Uint8Array(bin.length)
+      for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i)
+      const input = new mb.Input({ source: new mb.BufferSource(data), formats: mb.ALL_FORMATS })
+      const sink = new mb.CanvasSink((await input.getPrimaryVideoTrack())!)
+      const frameAt = async (t: number) => {
+        const canvas = (await sink.getCanvas(t))!.canvas as HTMLCanvasElement
+        return canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
+      }
+      const a = await frameAt(0.1)
+      const b = await frameAt(0.6)
+      let changed = 0
+      for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]! - b[i]!) > 40) changed++
+      return changed
+    }, video.toString('base64'))
+    expect(differs).toBeGreaterThan(100)
+  })
+})
+
+test.describe('the SVG assets are not templates', () => {
+  test.skip(!featureSvg, featureSvgOff)
+
+  test('the template gallery no longer lists the SVG assets', async ({ page }) => {
+    await page.goto('/#/templates?category=svg')
+    const gallery = page.locator('#template-gallery')
+    await expect(gallery).toBeVisible()
+    await expect(gallery.locator(`[data-template-id^="svg-"]`)).toHaveCount(0)
+    await gallery.getByRole('searchbox').first().fill(BALL.name)
+    await expect(gallery.getByText(BALL.name, { exact: true })).toHaveCount(0)
+  })
+
+  test("Home's SVG Vector card counts assets and opens them", async ({ page }) => {
+    await page.goto('/')
+    const count = page.locator('.create-slot:has(.create-card.svg) a.card-templates')
+    await expect(count).toHaveText(`${assets.length} assets`)
+    await expect(count).toHaveAttribute('href', '#/new/svg?assets')
+    await count.click()
+    const dialog = page.getByRole('dialog', { name: 'SVG assets' })
+    await expect(dialog.locator('[data-svg-asset]')).toHaveCount(assets.length)
+    await dialog.locator(`[data-svg-asset="${BALL.id}"]`).click()
+    await editor(page, 'svg')
+    await expect(page.locator('.tab[aria-selected="true"]')).toContainText(BALL.name)
+    // the new link opens the same dialog over Home
+    await page.goto('/#/new/svg?assets')
+    await expect(page.getByRole('dialog', { name: 'SVG assets' })).toBeVisible()
+  })
+})
+
+test.describe('Edit in the SVG Vector editor on any SVG picture', () => {
+  test.skip(!featureSvg, featureSvgOff)
+
+  test('a plain SVG icon in Slides is edited in the SVG Vector editor and the slide shows the change', async ({
+    page,
+  }) => {
+    await fallbackFileApis(page)
+    await page.goto('/')
+    // a plain SVG: no SVG Vector editor metadata
+    const icon = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">' +
+        '<rect id="bell" x="4" y="4" width="16" height="16" fill="#1030e0"/></svg>',
+    )
+    const src = `data:image/svg+xml;base64,${icon.toString('base64')}`
+    const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    doc.pages[0]!.elements = [
+      createImage({
+        id: 'icon',
+        name: 'Bell',
+        src,
+        naturalAspect: 1,
+        x: 100,
+        y: 100,
+        width: 400,
+        height: 400,
+      }),
+    ]
+    await dropFile(
+      page,
+      'Deck.glad',
+      Buffer.from(JSON.stringify(doc)),
+      'application/vnd.gladoffice+json',
+    )
+    const frame = await editor(page, 'design')
+    const element = frame.locator('.artboard-page-shell [data-el-id="icon"]')
+    await expect(element).toBeVisible()
+    const shown = () => element.locator('img').first().getAttribute('src')
+    await element.click()
+    await element.click({ button: 'right' })
+    await frame.getByRole('menuitem', { name: 'Edit in the SVG Vector editor' }).click()
+    const svg = await editor(page, 'svg')
+    await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Bell.svg')
+    await expect(svg.getByRole('img', { name: /artboard/ })).toBeVisible()
+    // a change, a layer rename, then Save: the slide's picture is the editor's file
+    await svg.getByRole('tab', { name: 'Layers' }).click()
+    await svg.locator('.layer-row').first().dblclick()
+    const name = svg.getByRole('textbox', { name: 'Layer name' })
+    await name.fill('ringing bell')
+    await name.press('Enter')
+    await page.keyboard.press('Control+s')
+    await expect(page.locator('#notices')).toContainText('Image updated from its editing tab')
+    await expect.poll(shown).not.toBe(src)
+    const edited = Buffer.from((await shown())!.split(',')[1]!, 'base64').toString('utf8')
+    // now an SVG Vector editor file, with the change and the drawing's colour
+    expect(edited).toContain('https://gladoffice.com/ns/svg/1')
+    expect(edited).toContain('ringing bell')
+    expect(edited.toLowerCase()).toContain('#1030e0')
+  })
+})

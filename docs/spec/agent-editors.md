@@ -505,6 +505,11 @@ larger run`).
   generated; outside harnesses that cannot make pictures swap a template's topic-bound
   art this way, and the system prompt says so (`picture_search finds library pictures by
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
+- **SVG assets** (owner decision, 2026-11-14; svg-editor.md, SVG assets). In every
+  build, `svg_asset_search {query, limit?}` (read) finds the SVG assets by name and tag
+  (`id`, `name`, `tags`, `animated`, `aspect`), and `svg_asset_insert {asset, id?, width?}`
+  (edit) places one as an SVG picture, into an image element or as a new centred picture,
+  one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`).
 - **Fonts.** The context names the fonts the document uses; `guide fonts` lists the
   self-hosted families by script (Latin, Chinese, Japanese, Korean, others), most used
   first, so the context stays short (`the context names the document's fonts and guide
