@@ -31,12 +31,7 @@
   const pressed = (p: Preset) => preview.width === p.width
 </script>
 
-<div
-  class="hidden shrink-0 items-center gap-1 rounded-lg bg-ink-100 px-0.5 sm:flex"
-  role="group"
-  aria-label={t('Preview width')}
-  data-width-switch
->
+<div class="width-switch" role="group" aria-label={t('Preview width')} data-width-switch>
   {#each preview.presets as o (o.icon)}
     {@const w = o.width}
     <button
@@ -46,18 +41,79 @@
       aria-label={t(o.label)}
       data-width={o.icon}
       onclick={() => preview.show(w, o.height)}
-      class="flex h-7 w-8 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-brand-300 {pressed(
-        o,
-      )
-        ? 'bg-surface text-ink-900 shadow-sm'
-        : 'text-ink-500 hover:text-ink-800'}"
+      class="width-btn"
+      class:pressed={pressed(o)}
     >
       <Icon icon={ICONS[o.icon]} size={SIZE[o.icon]} />
     </button>
   {/each}
-  <span class="px-1.5 text-[11px] tabular-nums text-ink-500"
+  <span class="size"
     ><span data-preview-width>{preview.width}</span>{#if preview.height}&nbsp;×&nbsp;<span
         data-preview-height>{preview.height}</span
       >{/if}</span
   >
 </div>
+
+<style>
+  .width-switch {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+    padding-inline: 0.125rem;
+  }
+
+  @media (width >= 40rem) {
+    .width-switch {
+      display: flex;
+    }
+  }
+
+  .width-btn {
+    display: flex;
+    height: 1.75rem;
+    width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-ink-500);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .width-btn:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .pressed {
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  @media (hover: hover) {
+    .width-btn:not(.pressed):hover {
+      color: var(--color-ink-800);
+    }
+  }
+
+  .size {
+    padding-inline: 0.375rem;
+    font-size: 11px;
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .width-btn.pressed:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--color-brand-300),
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+</style>

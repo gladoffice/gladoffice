@@ -31,14 +31,12 @@
   const desktop = $derived(preview.bp === 'desktop')
 </script>
 
-<span
-  class="shrink-0 rounded-md bg-ink-100 px-2 py-1 text-xs font-semibold text-ink-600"
-  data-selection-kind={frame ? 'layout-frame' : 'group'}
+<span class="kind-badge" data-selection-kind={frame ? 'layout-frame' : 'group'}
   >{frame ? t('Layout frame') : t('Group')}</span
 >
 
 {#if frame && ground}
-  <span class="flex shrink-0 items-center gap-1.5" data-frame-background>
+  <span class="frame-background" data-frame-background>
     {#if ground.type === 'shape'}
       <ColorPickerPopover
         label="Fill color"
@@ -76,9 +74,9 @@
           </IconBtn>
         {/snippet}
         {#snippet children()}
-          <div class="flex flex-col gap-2.5 p-3" data-frame-border>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-ink-500">{t('Color')}</span>
+          <div class="frame-border" data-frame-border>
+            <div class="field">
+              <span class="field-label">{t('Color')}</span>
               <ColorPickerPopover
                 label="Border color"
                 value={border.color}
@@ -87,8 +85,8 @@
                   editGround(group.id, (g) => setBorder(g, { color: fill }), { transient: true })}
               />
             </div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-ink-500">{t('Width')}</span>
+            <div class="field">
+              <span class="field-label">{t('Width')}</span>
               <NumberField
                 value={border.width}
                 min={0}
@@ -110,7 +108,7 @@
   <button
     type="button"
     data-remove-auto-layout
-    class="{GHOST_BTN} disabled:hover:bg-transparent"
+    class="{GHOST_BTN} remove-auto-layout"
     disabled={kept || !desktop}
     title={kept
       ? t('A menu or an accordion keeps its group and auto layout')
@@ -132,3 +130,50 @@
     {t('Add auto layout')}
   </button>
 {/if}
+
+<style>
+  .kind-badge {
+    flex-shrink: 0;
+    border-radius: 0.375rem;
+    background-color: var(--color-ink-100);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+  }
+
+  .frame-background {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .frame-border {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.75rem;
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .field-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .remove-auto-layout:disabled:hover {
+      background-color: transparent;
+    }
+  }
+</style>
