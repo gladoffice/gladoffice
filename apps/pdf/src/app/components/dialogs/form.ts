@@ -3,14 +3,16 @@ import { parsePageRanges } from '@/engine/pdfium/pages';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { watch } from '@/web-svelte/reactive';
+import './form.css';
 
 const document = watch(documentStore);
 const view = watch(viewStore);
 
-export const input =
-  'h-7 min-w-0 w-full rounded border border-slate-300 bg-white px-2 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50';
+/** Class of a dialog text field, select or number input (form.css). */
+export const input = 'pdf-input';
 
-export const field = 'block min-w-0 text-[12px] text-slate-600';
+/** Class of a dialog field's label (form.css). */
+export const field = 'pdf-field';
 
 export type PageScope = 'current' | 'selected' | 'all' | 'range';
 

@@ -82,7 +82,7 @@ it('PDF stage wheel zoom keeps the old bitmap until repaint and releases offscre
   const image = paint.mock.calls.at(-1)![0];
   const red = (370 * image.width + 75) * 4;
   expect([...image.data.slice(red, red + 4)]).toEqual([255, 0, 0, 255]);
-  expect(page.querySelector('.animate-pulse')).toBeNull();
+  expect(page.querySelector('.loading')).toBeNull();
   const paints = paint.mock.calls.length;
 
   expect(fireEvent.wheel(stage, { deltaY: -1 })).toBe(true);
@@ -109,9 +109,9 @@ it('PDF stage wheel zoom keeps the old bitmap until repaint and releases offscre
   expect(canvas.width).toBe(0);
   stage.scrollTop = 0;
   flushSync(() => fireEvent.scroll(stage));
-  expect(page.querySelector('.animate-pulse')).not.toBeNull();
+  expect(page.querySelector('.loading')).not.toBeNull();
   await vi.advanceTimersByTimeAsync(20);
   flushSync();
   expect(canvas.width).toBe(Math.round(595 * viewStore.getState().zoom));
-  expect(page.querySelector('.animate-pulse')).toBeNull();
+  expect(page.querySelector('.loading')).toBeNull();
 });

@@ -108,7 +108,7 @@ it.each(['link', 'sign', 'redact-area'] as const)(
     const { stage, canvas, capture } = openStage(tool);
     const document = documentStore.getState().doc!;
     const before = document.save();
-    const preview = () => stage.querySelector('.pointer-events-none.absolute.z-20');
+    const preview = () => stage.querySelector('[data-testid="stage-preview"]');
 
     pointer(canvas, 'pointerdown');
     pointer(canvas, 'pointermove', { clientX: 124, clientY: 104 });
@@ -118,7 +118,7 @@ it.each(['link', 'sign', 'redact-area'] as const)(
     expect(uiStore.getState().dialog).toBeNull();
     expect(mark).not.toHaveBeenCalled();
     expect(preview()).toBeNull();
-    expect(stage).not.toHaveClass('cursor-grabbing');
+    expect(stage).not.toHaveClass('grabbing');
     expect(documentStore.getState().dirty).toBe(false);
     expect(document.save()).toEqual(before);
 
@@ -163,13 +163,13 @@ it('PDF stage pointer cancellation ends hand panning and permits a fresh gesture
   stage.scrollLeft = 100;
   stage.scrollTop = 200;
   pointer(canvas, 'pointerdown');
-  expect(stage).toHaveClass('cursor-grabbing');
+  expect(stage).toHaveClass('grabbing');
   pointer(canvas, 'pointermove', { clientX: 84, clientY: 74 });
   expect(stage.scrollLeft).toBe(60);
   expect(stage.scrollTop).toBe(170);
   pointer(canvas, 'pointercancel');
-  expect(stage).toHaveClass('cursor-grab');
-  expect(stage).not.toHaveClass('cursor-grabbing');
+  expect(stage).toHaveClass('grab');
+  expect(stage).not.toHaveClass('grabbing');
   pointer(canvas, 'pointermove', { clientX: 144, clientY: 144 });
   pointer(canvas, 'pointerup');
   expect(stage.scrollLeft).toBe(60);
@@ -179,7 +179,7 @@ it('PDF stage pointer cancellation ends hand panning and permits a fresh gesture
   pointer(canvas, 'pointerup');
   expect(stage.scrollLeft).toBe(50);
   expect(stage.scrollTop).toBe(150);
-  expect(stage).toHaveClass('cursor-grab');
+  expect(stage).toHaveClass('grab');
   expect(uiStore.getState().dialog).toBeNull();
   expect(documentStore.getState().dirty).toBe(false);
 });
