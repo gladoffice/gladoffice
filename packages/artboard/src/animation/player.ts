@@ -252,7 +252,7 @@ export function artboardPlayer(
     if (filter.length) out.filter = filter.join(' ')
     else if (f.boil !== undefined || f.carve !== undefined) out.filter = 'none'
     // undrawn, the dash lies wholly before the path's start (a dash ending on it paints a
-    // round cap's dot) and the gap covers a length measured short (motion.md, 9.35)
+    // round cap's dot) and the gap covers a length measured short (motion.md, 9.36)
     if (f.draw !== undefined && length) {
       out.strokeDasharray = r(length) + ' ' + r(length * 2)
       out.strokeDashoffset = String(r(length * 1.01 * (1 - f.draw)))

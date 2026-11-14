@@ -385,6 +385,12 @@ keep their ids, PowerPoint mapping and behaviour. Changes:
   the side: a wipe's direction becomes `from` (`wipeDown`: top; none: PowerPoint's
   default, the bottom), a wipe out's becomes `to`. `typewriter` is written as a wipe from
   the left.
+- Both options name the side the wipe starts from, and the Animate panel labels them alike:
+  From left, From right, From top, From bottom (PowerPoint's own wording). `to: left`
+  covers the element starting at its left edge, like PowerPoint's Wipe exit From Left; the
+  stored name `to`, the templates and the PowerPoint mapping stay as they are (owner
+  decision, 2026-11-14: the labels said "To left", the opposite of what happens).
+  Acceptance: `a wipe's direction labels name the side the edge starts from`.
 - A wipe or wipe out on a group clips the group as one: a single edge crosses all its
   children, in the group's own box (the player, the video export, `render --time` and
   HyperFrames), and after a wipe out nothing of the group is drawn. With `to: left` the
@@ -3035,10 +3041,9 @@ cut-out +0.4, a cut-out over a larger picture holding its centre +0.5 and that p
 (`libraryCutout`).
 
 **Stroke length.** A stroke draws with `stroke-dasharray: L 2L` and an offset from `1.01 L`
-to 0, `L` the stroke's length (9.35: undrawn, the dash lies wholly before the path's
-start). A shape's outline is drawn in a 0–100 box with a
-non-scaling stroke, whose dashes are in page px while the browser's `getTotalLength` is in
-the box's units, so its stroke part carries its length in page px (`StepPart.len`, the
+to 0, `L` the stroke's length (9.36: undrawn, the dash lies wholly before the path's
+start). A shape's outline is drawn in a 0–100 box with a non-scaling stroke, whose dashes
+are in page px while the browser's `getTotalLength` is in the box's units, so its stroke part carries its length in page px (`StepPart.len`, the
 outline's pieces without the jumps between them); before the 2026-10-22 review a shape's
 stroke (a dashed route most visibly) showed as long dashes before and while it drew. An
 outline of several pieces (subpaths) draws them one after another along their total
@@ -3047,7 +3052,8 @@ drawn-on outline as its own path (`data-motion-part="piece-k"`, the outline itse
 the fill) and compiling gives each its part, drawn while the whole stroke's draw passes
 over it (`pieceParts`). Lengths along a path leave out the jumps between pieces
 (`pathPoints`, as the browser's `getPointAtLength`; arcs, `A`, are followed along the
-ellipse, 9.35), so a route's follower and synced nodes keep the same pace. A piece that starts with a relative move keeps the whole outline as one.
+ellipse, 9.36), so a route's follower and synced nodes keep the same pace. A piece that
+starts with a relative move keeps the whole outline as one.
 
 **Sync.** A step with `sync` starts with the first step of the named element in the same
 group, plus its own delay; on a `route-draw` it starts when the head reaches the point of
@@ -5255,7 +5261,53 @@ clean-up drops scroll-fade from the palette when nothing keeps it`; choreographe
 (`animation/choreograph.test.ts`): `a website's scroll fade goes to a hero decoration, never
 the hero picture or the title`.
 
-### 9.35 Nothing shows before an entrance starts (2026-11-14)
+### 9.35 Professional motion: text parameters and word swap (owner decision, 2026-11-14)
+
+From the professional-motion audit (pro-motion item 4): kinetic type needs its own rhythm,
+and a rotating word slot needs one element, not one text per word with hand-made times.
+
+**Text parameters.** `text-rise`, `text-blur` and `text-pop` take three more parameters,
+shown as range rows in the Animate panel (`catalogue.ts`), each absent meaning today's look:
+
+| Parameter | Meaning | Range | Default |
+|---|---|---|---|
+| `stagger` | ms between one segment's start and the next | 0–500 | `text-rise`: 90 by line, 60 by word, 24 by grapheme; `text-blur` 60; `text-pop` 50 |
+| `distance` | how far each segment travels, % of its own height | 0–300 | `text-rise` 115; `text-blur` and `text-pop` 0 |
+| `blur` | px of blur each segment starts with, sharp at its end | 0–40 | `text-blur` 10 (its existing parameter); `text-rise` and `text-pop` 0 |
+
+The stagger still shrinks so the last segment starts within the run (as now). Reduced motion
+and PowerPoint are unchanged. The blur is the filter cost `text-blur` already has (its budget
+of 12 blurred segments at once applies to all three).
+
+**Word swap** (`word-swap`, entrance, label "Word swap", group text). One text element
+shows several words in turn in the same place, each leaving upwards through a mask while
+the next rises in, and ends on the element's own text.
+
+- `words`: the words shown before the element's own text, separated by `|` (at most 12
+  words and 200 characters; empty: the effect is a `text-rise`). So a slot "Ideas →
+  Brands → Stories" is a text "Stories" with `words` "Ideas|Brands", and every static
+  export, PowerPoint and print show "Stories" (1.6).
+- The run is split evenly between the words and the element's text. The first rises in
+  at the start; each change is a swap of `swap` ms (default 300, 100–1000): the old word
+  rises out with `leave` while the new one rises in with the step's easing (`reveal`).
+  With `split: 'grapheme'` each word's graphemes swap `stagger` ms apart (default 24);
+  else the word moves as one.
+- Each word is laid out as the element's text (its style, box and alignment); a longer
+  word wraps as the text would. The mask is the text box.
+- Default duration 2400 ms; reduced motion: a fade in of the element's own text; PowerPoint:
+  fly in of the element's own text (lossy, listed); video: exact.
+- The Animate panel shows `words` as a text field ("Words before the text, separated by
+  |"), `swap` as a range and the split choice; the field is a new `text` parameter control
+  (`ParamSpec` `control: 'text'`, at most 200 characters).
+
+Acceptance (`animation/effects/text-params.test.ts`, `animation/effects/word-swap.test.ts`,
+`components/panels` tests): `stagger sets the time between segments`, `distance sets how
+far a segment rises`, `blur starts each segment blurred and ends sharp`, `absent parameters
+keep today's look`, `word swap shows each word in turn and ends on the element's text`,
+`word swap with no words is a text rise`, `a static export shows the element's own text`,
+`the Animate panel shows the words field for word swap`.
+
+### 9.36 Nothing shows before an entrance starts (2026-11-14)
 
 Found in the pro-motion proof reels: a `decode` label showed scrambled characters ("8RGV
 7AY") in the MP4 from its scene's start until its step began, and round-capped draw-ons

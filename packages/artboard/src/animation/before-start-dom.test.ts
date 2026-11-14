@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The player sought to a moment, as the Video preview stage, the HTML export and
 // `render --time` use it, hides an element before its first entrance starts, its character
-// strips included (docs/spec/motion.md, 9.35).
+// strips included (docs/spec/motion.md, 9.36).
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPage, createText } from '../utils/factory'

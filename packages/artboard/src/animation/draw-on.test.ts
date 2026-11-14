@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A stroke drawn along its length shows nothing of itself before it starts: no dot from a
-// round cap, no stray dash from a length measured short (docs/spec/motion.md, 9.35).
+// round cap, no stray dash from a length measured short (docs/spec/motion.md, 9.36).
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPage, createShape } from '../utils/factory'

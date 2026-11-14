@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Nothing of an element shows in the video export before its first entrance starts, also
-// when the player draws its layer (docs/spec/motion.md, 9.35).
+// when the player draws its layer (docs/spec/motion.md, 9.36).
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, ElementAnimation, Page } from '../../types'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
