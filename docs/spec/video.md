@@ -480,6 +480,81 @@ fitted with the preview stage margin, so Play does not resize it`).
   (`components/video/drag.test.ts`, `Timeline.test.ts`): `a drag shows the time it sets
   beside the pointer until it is released`, `the panel draws the drag time beside the
   pointer`.
+- **Beat grid** (owner decision 2026-11-14, pro-motion item 5). A video whose Music lane
+  holds a clip with a tempo shows beat and bar marks on the ruler and behind the tracks,
+  and snapping takes beats as targets, so cuts land on the beat without arithmetic.
+  - **Tempo:** `AudioClip.bpm` (20–300) and `AudioClip.beatsPerBar` (1–16), written when a
+    library piece is added (the music library catalogue's `bpm` and the numerator of its
+    `meter`; a template's music gets them the same way). A clip with a `piece` and no `bpm`
+    (files made before) is looked up in the catalogue when the timeline opens; the
+    catalogue is loaded only then, and only for such a clip. An uploaded or recorded clip
+    has no tempo. The grid follows the earliest-starting Music clip with a tempo: beat 0 is
+    where its source starts (`start − offset`), so a trimmed piece keeps its beats; beats
+    run across the whole video at `60000 / bpm` ms, a bar every `beatsPerBar` beats.
+  - **Marks:** a bar mark is a full-height line in the ruler and a faint line behind the
+    rows; a beat mark is a short tick in the ruler only. Marks closer than 6 px are left
+    out (beats first, then bars), so a zoomed-out timeline stays clean. Colours are theme
+    tokens; the marks never take a pointer event.
+  - **Control:** a "Beat grid" toggle in the transport bar, next to snapping, shown only
+    when the video has a tempo (`aria-pressed`, a pointer cursor; on by default; the
+    choice is remembered in `localStorage` as the snapping choice is). With the grid on and
+    snapping on, every beat is a snap target for bars, edges, effect segments, keyframes,
+    clips, caption cues and scene edges, beside the existing targets.
+  - **Helpers** (`video/beats.ts`, pure, used by the timeline, the AI ops and the template
+    tools): `beatGrid(doc)` (the grid or null), `beatsToMs(grid, beats)`,
+    `msToBeats(grid, ms)`, `beatTimes(grid, from, to)`, `nearestBeat(grid, ms)`.
+  Acceptance (`video/beats.test.ts`, `components/video/Timeline.test.ts`): `a library piece
+  added as music keeps its tempo and bar length`, `the grid starts where the music's source
+  starts`, `beatsToMs and msToBeats invert each other`, `a bar snaps to the nearest beat
+  when the grid and snapping are on`, `marks closer than 6 px are left out`, `the Beat grid
+  toggle shows only when the video has a tempo`, `an uploaded clip gives no grid`.
+- **Keyframe lane** (owner decision 2026-11-14, pro-motion). The keyframes of an element's
+  Custom motion steps (`keyframes`, section 5) show on its row, and are edited there.
+  - **Diamonds:** each keyframe is a diamond on its step's segment, at
+    `segment start + offset × duration` on the scene's clock (10 px drawn, a 16 px hit
+    area; on touch 24 px), centred on the bar's height. A step's segment keeps its look;
+    the diamonds sit on it. The selected keyframe is filled with the video accent, the
+    others are outlined; a pointer cursor; the time label while dragging as for every drag.
+  - **Add at the playhead:** "Add keyframe" (a diamond-plus icon button in the selected
+    row's name column, labelled with its name) adds a keyframe at the playhead holding the values the step shows
+    there, so the motion does not change until the user edits it. It goes into the
+    element's Custom motion step that covers the playhead; else into the nearest one, whose
+    span grows to reach the playhead; else a new Custom motion step is made (`trigger:
+    'auto'`, `at` the playhead, 1000 ms long or to the element's end if shorter, one
+    keyframe at offset 0 with the element at rest). The new keyframe is selected.
+  - **Retime:** dragging a diamond moves its keyframe (snapping as other drags do, the
+    beat grid included); arrow keys on a focused diamond move it 100 ms (Shift 1 s). A
+    keyframe moved past its step's start or end grows the step (`at` and `duration`)
+    and rewrites the other keyframes' offsets so their times on the scene clock stay. A
+    keyframe never passes the scene's ends. Two keyframes may share a time (the later in
+    the list wins from there, as section 5 says).
+  - **Edit:** a click (or Enter on a focused diamond) selects it and opens a small popover
+    beside it with its time (the scene clock, `0:03.2`), X, Y (px), Scale (%), Rotation
+    (°), Opacity (%), Blur (px), Skew X and Skew Y (°), Clip (top, right, bottom, left, %)
+    and Easing (the named easings of the Animate panel, plus Linear). A field left empty
+    is a property the keyframe leaves out (interpolated, section 5); each field shows the
+    value the step has there as its placeholder. Esc or a click outside closes it.
+  - **Delete:** Delete or Backspace on a focused diamond, or Delete keyframe in the
+    popover, removes it; removing a step's last keyframe removes the step.
+  - **Undo:** every add, drag, field change (on commit) and delete is one undo step, through
+    `editor.mapDocument` (a drag between `beginGesture`/`endGesture`), as other timeline edits.
+  - **Keyboard and screen readers:** the diamonds of a row are one tab stop (roving
+    `tabindex`, Left/Right with Alt move between them, so plain arrows can move one), each
+    a button named "Keyframe at 0:03.2" with `aria-pressed` for the selected one.
+  - **Pure model** (`video/keyframe-lane.ts`): `laneKeyframes(page, elementId)` (each
+    keyframe with its step, index and time on the scene clock), `addKeyframeAt`,
+    `moveKeyframe`, `setKeyframe`, `removeKeyframe`, all returning a new page; the values
+    shown come from the effect's own sampler (`keyframesAt`).
+  - **Look:** as the timeline's: theme tokens, the video accent for the selected diamond,
+    plain component CSS (no utility classes).
+  Acceptance (`video/keyframe-lane.test.ts`, `components/video/ElementRows.test.ts`, E2E
+  `e2e/web/video-keyframes.spec.ts`): `a Custom motion step shows a diamond per keyframe at
+  its time`, `adding a keyframe at the playhead keeps the motion unchanged`, `adding a
+  keyframe with no Custom motion step makes one at the playhead`, `a keyframe dragged past
+  its step's end grows the step and keeps the other keyframes' times`, `editing a
+  keyframe's values and easing changes the frame at that time`, `deleting the last
+  keyframe removes the step`, `each keyframe edit is one undo step` (E2E), `the diamonds
+  are reachable and movable with the keyboard` (E2E).
 - **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
   pointer cursor on bars, clips and buttons, `ew-resize` on edges.
 - **Hit areas** (usability review, 2026-11-13): element rows 32 px with 24 px bars; trim
