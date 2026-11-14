@@ -1032,7 +1032,8 @@
     if (!texts.length) return startText(px, py)
     const { textAt, textBoxOf } = await textCommit()
     const reach = 4 / view.zoom
-    const hit = texts.findLast((l) => {
+    // the topmost text layer whose lettering is under the click
+    const hit = [...texts].reverse().find((l) => {
       const [x0, y0, x1, y1] = textBoxOf(l)
       return px >= x0 - reach && px <= x1 + reach && py >= y0 - reach && py <= y1 + reach
     })
