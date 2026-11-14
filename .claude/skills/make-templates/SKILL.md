@@ -61,6 +61,17 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
 7. **Ship** — orchestrator only: `node scripts/build-index.mjs` → `node scripts/validate.mjs` →
    `bun run --filter @gladoffice/templates test` → `bun run --filter @gladoffice/templates typecheck` → commit (one commit per template or per small batch). New or changed pictures are not committed: `bun run assets:pack` pins them in `packs.json` (IMAGES.md, Pictures outside git).
 
+## Video templates (`video`, `mobile-video`, `social-story`)
+
+Motion is designed, not generated. Read TASTE.md §15 (principles, anti-patterns) and
+AUTHORING.md "Motion recipes for video" before the layout. Add to the brief, per scene: the
+signature move, the camera, the cause of the cut and the beat map from the music's bpm. Write
+the template from a script: `at` on every step, times from `beatsToMs`
+(`tools/lib/beats.mjs`), the recipes' camera, dive, wipe and word-swap patterns. Never run
+auto-animate on it. In step 4, also review frame strips every 300-500 ms and around each cut
+(`node tools/render.mjs <slug> --time <ms,…> --pages <n>`) against §15, then the still at
+rest, then one MP4 export for the final check (AUTHORING.md, Review: frame by frame).
+
 ## Batches
 
 Pre-assign the whole slot table (category × language × subject × angle) yourself, weighting
