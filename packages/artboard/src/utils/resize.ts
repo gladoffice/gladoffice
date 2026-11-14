@@ -4,7 +4,7 @@ import { scaleTable } from './table'
 import type { ArtboardDocument, CanvasElement, LineElement, Page } from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
-import { remapCtaBar, remapPageLinks } from './pages'
+import { remapCtaBar, remapPageLinks, remapSync } from './pages'
 import { scaleRunSizes } from '../text/runs'
 
 /**
@@ -176,6 +176,7 @@ export function clonePageMappingIds(page: Page, ids: Map<string, string>): Page 
   }
   visit(copy.elements)
   remapCtaBar(copy, ids)
+  remapSync(copy.elements, ids)
   for (const { connector: c } of lines)
     for (const end of [c?.start, c?.end]) if (end) end.id = ids.get(end.id) ?? end.id
   return copy
