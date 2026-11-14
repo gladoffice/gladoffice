@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
-import { hiddenCategory, shownLibrary, templateCounts } from '../src/template-counts'
+import { TEMPLATE_CATEGORIES } from '@gladoffice/templates'
+import {
+  EDITOR_ENTRY,
+  galleryEntries,
+  hiddenCategory,
+  shownLibrary,
+  templateCounts,
+} from '../src/template-counts'
 
 it('template counts follow the editor each template opens in', () => {
   const index = ['presentation', 'presentation', 'website', 'mobile-app', 'poster', 'resume'].map(
@@ -35,4 +42,51 @@ it('with Video off the gallery has no category that opens as a video (video.md, 
   expect(hiddenCategory('poster', false)).toBe(false)
   // on by default
   expect(hiddenCategory('video')).toBe(false)
+})
+
+// docs/spec/shell.md, Category groups
+const everyCategory = TEMPLATE_CATEGORIES.map(({ id }) => id)
+
+it('every category sits under the editor that opens it; Video only with its switch', () => {
+  const entries = galleryEntries(everyCategory)
+  expect(entries.map(({ id }) => id)).toEqual(['presentation', 'website-app', 'videos', 'designs'])
+  const byId = Object.fromEntries(entries.map((entry) => [entry.id, entry.categories]))
+  expect(byId.presentation).toEqual(['presentation'])
+  expect(byId['website-app']).toEqual(['website', 'mobile-app'])
+  expect(byId.videos).toEqual(['video', 'mobile-video', 'social-story'])
+  // the SVG assets are not templates (svg-editor.md, SVG assets)
+  expect(everyCategory).not.toContain('svg')
+  // Design keeps the list's own order for the rest, Doc and Worksheet & Sheet included
+  expect(byId.designs).toEqual(
+    everyCategory.filter(
+      (id) => !entries.some((e) => e.id !== 'designs' && e.categories.includes(id)),
+    ),
+  )
+  expect(byId.designs).toEqual(expect.arrayContaining(['doc', 'worksheet', 'poster']))
+  // each category once
+  expect(entries.flatMap((entry) => entry.categories).sort()).toEqual([...everyCategory].sort())
+  // with Video off the shown library has no video category, so no Video entry
+  const library = shownLibrary(
+    { index: everyCategory.map((category) => ({ category })), categories: everyCategory },
+    false,
+  )
+  expect(galleryEntries(library.categories).map(({ id }) => id)).toEqual([
+    'presentation',
+    'website-app',
+    'designs',
+  ])
+})
+
+it("each Home card's template count is its gallery entry's count", () => {
+  const index = [
+    ...['presentation', 'presentation', 'website', 'mobile-app', 'video', 'social-story'],
+    ...['poster', 'resume', 'doc', 'worksheet'],
+  ].map((category) => ({ category }))
+  const counts = templateCounts(index)
+  const entries = galleryEntries([...new Set(index.map(({ category }) => category))])
+  for (const editor of ['slides', 'web', 'movie', 'design'] as const) {
+    const entry = entries.find(({ id }) => id === EDITOR_ENTRY[editor])!
+    const inEntry = index.filter(({ category }) => entry.categories.includes(category)).length
+    expect(inEntry, editor).toBe(counts[editor])
+  }
 })

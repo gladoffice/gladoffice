@@ -20,7 +20,7 @@ const meta = indexIn(CONTENT, lang).data.apps
 const url = (id: string) => absolute(pathOf(id, lang))
 const card = (slug: (typeof APPS.slugs)[number]) => {
   const page = CONTENT.byId.get(`apps/${slug}`)
-  const inner = `${appTileUse({ kind: slug, size: 44 })}<b>${appNameHtml(slug, lang)}</b><span>${page ? escapeHtml(lineOf(page, lang)) : ''}</span>`
+  const inner = `${appTileUse({ kind: slug, size: 44 })}<b>${appNameHtml(slug)}</b><span>${page ? escapeHtml(lineOf(page, lang)) : ''}</span>`
   return page ? `<li><a href="${pathOf(page.id, lang)}">${inner}</a></li>` : `<li><span class="nolink">${inner}</span></li>`
 }
 const groups = [

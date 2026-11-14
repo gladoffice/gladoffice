@@ -376,6 +376,8 @@ export default {
   'Opening…': '打开中…',
   Categories: '类别',
   'Template library': '模板库',
+  'Show {name} categories': '显示{name}类别',
+  'Hide {name} categories': '隐藏{name}类别',
   'Search by name, tag or style': '按名称、标签或风格搜索',
   Clear: '清除',
   'No photos needed': '无需添加照片',

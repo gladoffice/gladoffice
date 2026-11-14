@@ -32,6 +32,7 @@ import en from '../src/knowledge/i18n/en'
 import { headLinks } from '../src/knowledge/lib/head'
 import { INDEX_IDS, allowMissing, makeLinks } from '../src/knowledge/lib/links'
 import { makeModel } from '../src/knowledge/lib/model'
+import { appNameHtml } from '../src/knowledge/lib/parts'
 import { knowledgeSitemap, sitemapLanguages } from '../src/knowledge/lib/sitemap'
 import { linkTargets, renderText, targetKind, TextError } from '../src/knowledge/lib/text'
 import { REPO } from '../src/lib/paths.mjs'
@@ -120,8 +121,9 @@ describe('knowledge site', () => {
     expect(APPS.viewers).toEqual(DATA.viewerKinds)
     // every app has a page
     for (const slug of APP_SLUGS) expect(CONTENT.byId.has(`apps/${slug}`), slug).toBe(true)
-    // Video carries Home's Preview label, the SVG editor none (architecture.md, Feature switches)
-    expect(APP_SLUGS.filter((s) => APPS.isPreview(s))).toEqual(['movie'])
+    // no app carries a Preview label (architecture.md, Feature switches)
+    for (const slug of APP_SLUGS) expect(appNameHtml(slug), slug).not.toContain('Preview')
+    expect(JSON.stringify(CONTENT.byId.get('apps/movie'))).not.toMatch(/marked \*\*Preview/)
   })
 
   it('an app page lists the extensions file-kind gives its editor', () => {

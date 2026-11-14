@@ -380,6 +380,8 @@ export default {
   'Opening…': 'Đang mở…',
   Categories: 'Danh mục',
   'Template library': 'Thư viện mẫu',
+  'Show {name} categories': 'Hiện danh mục {name}',
+  'Hide {name} categories': 'Ẩn danh mục {name}',
   'Search by name, tag or style': 'Tìm theo tên, thẻ hoặc phong cách',
   Clear: 'Xóa',
   'No photos needed': 'Không cần ảnh',

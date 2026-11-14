@@ -381,6 +381,8 @@ export default {
   'Opening…': '開いています…',
   Categories: 'カテゴリ',
   'Template library': 'テンプレートライブラリ',
+  'Show {name} categories': '{name}のカテゴリを表示',
+  'Hide {name} categories': '{name}のカテゴリを隠す',
   'Search by name, tag or style': '名前、タグ、スタイルで検索',
   Clear: 'クリア',
   'No photos needed': '写真は不要',

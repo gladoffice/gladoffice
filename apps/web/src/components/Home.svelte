@@ -457,11 +457,9 @@
               onclick={(event) =>
                 follow(event, () => (category ? createNew(category) : openViewersPage()))}
               ><span class="card-heading"
-                ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span
-                >{#if category?.preview}<span class="card-name"
-                    ><span class="card-title">{t(`label_${id}`)}</span>
-                    <span class="preview-label">{t('featurePreview')}</span></span
-                  >{:else}<span class="card-title">{t(`label_${id}`)}</span>{/if}</span
+                ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span><span
+                  class="card-title">{t(`label_${id}`)}</span
+                ></span
               ><span class="card-description">{t(`description_${id}`)}</span></a
             >
             {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'svg' && counts.svg) || (id === 'scene3d' && counts.scene3d)}
@@ -469,6 +467,12 @@
                 class="card-templates {id}"
                 href={libraryRoute(id)}
                 title={id === 'svg' ? t('openSvgAssets') : t('openTemplateLibrary')}
+                aria-label={counts[id] !== undefined && id !== 'svg'
+                  ? t('seeEditorTemplates', {
+                      n: number.format(counts[id]),
+                      kind: t(`label_${id}`),
+                    })
+                  : undefined}
                 onclick={(event) =>
                   follow(event, () =>
                     id === 'scene3d'

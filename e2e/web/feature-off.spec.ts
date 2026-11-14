@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The SVG and Video switches off (architecture.md, Feature switches; svg-editor.md and
 // video.md, Feature switch): no Home card, New entry or route leads to the SVG editor or a
-// new video, an .svg opens in Code & Text, and Video's Preview label is gone with its card.
+// new video, and an .svg opens in Code & Text.
 // Run against a build made with GLADOFFICE_FEATURE_SVG=off and/or GLADOFFICE_FEATURE_VIDEO=off,
 // with the same variables set for the test run.
 import { expect, test } from '@playwright/test'
@@ -53,10 +53,9 @@ test.describe('SVG off', () => {
 test.describe('Video off', () => {
   test.skip(featureVideo, 'checks the build with Video off')
 
-  test('Home has no Video card, no Preview label and no video templates', async ({ page }) => {
+  test('Home has no Video card and no video templates', async ({ page }) => {
     await expect(page.locator('.create-card.design')).toBeVisible()
     await expect(page.locator('.create-card.movie')).toHaveCount(0)
-    await expect(page.locator('.preview-label')).toHaveCount(0)
     await expect(page.locator('a[href^="#/new/video"]')).toHaveCount(0)
     await page.goto('/#/templates?category=video')
     await expect(page.locator('#template-gallery')).toBeVisible()

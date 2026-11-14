@@ -382,6 +382,8 @@ export default {
   'Opening…': 'Ouverture…',
   Categories: 'Catégories',
   'Template library': 'Bibliothèque de modèles',
+  'Show {name} categories': 'Afficher les catégories de {name}',
+  'Hide {name} categories': 'Masquer les catégories de {name}',
   'Search by name, tag or style': 'Rechercher par nom, mot-clé ou style',
   Clear: 'Effacer',
   'No photos needed': 'Sans photos à ajouter',

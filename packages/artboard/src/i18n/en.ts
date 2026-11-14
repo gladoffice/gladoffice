@@ -581,6 +581,9 @@ export const en = {
   'Opening…': 'Opening…',
   Categories: 'Categories',
   'Template library': 'Template library',
+  /** the fold button beside a parent in the gallery's category list; {name} is the parent (Website & App) */
+  'Show {name} categories': 'Show {name} categories',
+  'Hide {name} categories': 'Hide {name} categories',
   'Search by name, tag or style': 'Search by name, tag or style',
   Clear: 'Clear',
   'No photos needed': 'No photos needed',

@@ -19,8 +19,8 @@ theme tokens only; a pointer cursor on every control; no third-party request.
 
 Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE_VIDEO`
 (architecture.md, Feature switches), on unless the build sets
-`GLADOFFICE_FEATURE_VIDEO=off`. Alpha ships it on, with a small **Preview** label after
-the name on Home's Video card (`featurePreview`; the card's `preview` flag). With it off:
+`GLADOFFICE_FEATURE_VIDEO=off`. Video ships in Alpha with the switch on by default and no
+"Preview" label (owner decision, 2026-11-14). With it off:
 
 - Home has no Video card; `#/new/video`, `movie` and `clip` fall back like an unknown type
   (the Video viewer's `#/new/player` stays); the template gallery, the Home strip, template

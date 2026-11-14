@@ -380,6 +380,8 @@ export default {
   'Opening…': 'Wird geöffnet…',
   Categories: 'Kategorien',
   'Template library': 'Vorlagenbibliothek',
+  'Show {name} categories': 'Kategorien von {name} anzeigen',
+  'Hide {name} categories': 'Kategorien von {name} ausblenden',
   'Search by name, tag or style': 'Nach Name, Tag oder Stil suchen',
   Clear: 'Zurücksetzen',
   'No photos needed': 'Keine Fotos nötig',

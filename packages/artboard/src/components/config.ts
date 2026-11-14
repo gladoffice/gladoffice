@@ -27,6 +27,11 @@ export interface TemplateLibrary {
   categories?: string[]
   /** English display name of a category id; the UI translates it with t() */
   categoryLabel?: (id: string) => string
+  /**
+   * the gallery's category list in groups, listed first in this order; categories no group
+   * names follow (docs/spec/shell.md, Category groups)
+   */
+  categoryGroups?: readonly CategoryGroup[]
   /** heavy multilingual search data, loaded on first search */
   loadSearchResources?: (category: string) => Promise<SearchResources>
   /**
@@ -176,6 +181,30 @@ export interface PictureBrowsePage {
   /** how many pictures match in all */
   total: number
   pictures: PictureBrowseHit[]
+}
+
+/** A top-level entry of the gallery's category list (docs/spec/shell.md, Category groups) */
+export interface CategoryGroup {
+  /**
+   * its id in the gallery's address (`category=`); a group whose only category has its id is
+   * that category itself, without children
+   */
+  id: string
+  /** its categories in the order they are listed */
+  categories: readonly string[]
+  /** its name in the interface language; a single category keeps its own without it */
+  name?: () => string
+  /** decorative markup shown after its name (the host's icon) */
+  icon?: string
+}
+
+/** One entry of the gallery's category list: a category, or a parent with its children */
+export interface CategoryEntry {
+  id: string
+  name?: () => string
+  icon?: string
+  /** a parent's categories; none for a category */
+  children?: string[]
 }
 
 export type TemplateCatalog = Pick<

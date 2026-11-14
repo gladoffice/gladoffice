@@ -115,7 +115,7 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
   expect(workspace.workspace.active).toBe(created.id)
   // New from template: the gallery on its category, over Home
   context.request!('new-from-template')
-  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=website' }))
+  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=website-app' }))
   expect(workspace.workspace.active).toBe('home')
 
   // a CSV in Code & Text: Open with lists both editors and reopens it in Sheets
@@ -163,9 +163,9 @@ it('File New in a video tab makes a new blank video, and New from template opens
     title: 'untitled_movie',
     blank: { kind: 'video', width: 1920, height: 1080 },
   })
-  // New from template: the gallery on the video category, over Home
+  // New from template: the gallery on the Video entry, over Home
   context.request!('new-from-template')
-  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=video' }))
+  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=videos' }))
 })
 
 it("Home's Open with opens a recent file in the chosen editor and remembers it", async () => {
