@@ -3510,6 +3510,11 @@ Decided by the owner, not built yet:
 - `music ops move_track reorders the tracks`
 - `music ops set_track_name renames a track, trims the name and rejects a blank one`
 - `music ops set_track_name is one undoable step and keeps the track's id, notes and sound`
+- `set_track_clef sets, clears and rejects a clef`
+- `a track without a clef takes it from its notes or its instrument's range`
+- `MusicXML writes and reads each track's clef`
+- `ABC writes and reads a voice's clef`
+- `set_chord writes the root and the bass in upper case`
 - `music names translate default and standard part names with their numbers and keep typed names`
 - `music names translate the instrument names of renamed library tracks`
 - `music e2e renames a track in its header and its settings, with undo, redo, save and reload`
