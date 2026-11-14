@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Réduction (dB)',
   takeProfile: 'Prélever le profil de bruit dans la sélection',
   profileTaken: 'Profil de bruit prélevé.',
-  noProfile: 'Sélectionnez un passage contenant uniquement du bruit, puis prélevez le profil.',
   thresholdDb: 'Seuil (dB)',
   minLength: 'Durée minimale (s)',
   speed: 'Vitesse (%)',
@@ -84,4 +83,21 @@ export default {
   savedAsWav:
     'Ce navigateur ne peut pas enregistrer de fichiers {format} ; l’audio sera enregistré sous {name}.',
   damaged: '{name} est vide ou endommagé.',
+  mutedLeftOut:
+    '{count, plural, one {# piste muette n’a pas été incluse dans le fichier enregistré.} many {# de pistes muettes n’ont pas été incluses dans le fichier enregistré.} other {# pistes muettes n’ont pas été incluses dans le fichier enregistré.}}',
+  emptyTrack: 'Ouvrez un fichier audio, importez-en un dans une piste ou lancez un enregistrement.',
+  totalLength: 'Durée {time}',
+  selectionRange: 'Sélection {from} – {to} ({length})',
+  zoomFit: 'Ajuster à la largeur',
+  crossfade: 'Fondu enchaîné',
+  crossfadeLength: 'Durée (s)',
+  crossfadeNote:
+    'Placez le curseur à l’endroit où deux parties se rejoignent : le son qui précède se fond dans le son qui suit, et la piste raccourcit de la durée indiquée.',
+  noiseStep1: '1. Sélectionnez un passage contenant uniquement du bruit, puis prélevez son profil.',
+  noiseStep2:
+    '2. Sélectionnez la partie à nettoyer, ou rien pour toute la piste, puis appuyez sur Appliquer.',
+  bitrateTitle: 'Enregistrer au format {format}',
+  bitrate: 'Débit binaire',
+  kbps: '{n} kb/s',
+  save: 'Enregistrer',
 } satisfies Record<keyof typeof en, string>

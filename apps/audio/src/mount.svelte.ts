@@ -14,6 +14,7 @@ import { decodeAudio, decodeFailure } from './decode'
 import {
   ACCEPT,
   availableFormats,
+  BITRATES,
   encode,
   FORMATS,
   formatOf,
@@ -164,17 +165,66 @@ export async function mountEditor(
    * Cancel that rejects with an AbortError (docs/spec/audio.md, Long actions). "Saving…"
    * paints before the mix and the encoder hold the page.
    */
-  const encodeForSave = (id: FormatId): Promise<Uint8Array> =>
+  const encodeForSave = (id: FormatId, kbps?: number): Promise<Uint8Array> =>
     controller.runTask(
       () => controller.t('saving'),
-      (signal, progress) => encode(id, mix(doc), doc.sampleRate, { signal, progress }),
+      (signal, progress) => encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps }),
     )
+
+  /** the bitrate chosen last in each lossy format: the next Save As preselects it */
+  const bitrates: Partial<Record<FormatId, number>> = {}
+  const bitrateOf = (id: FormatId) => bitrates[id] ?? BITRATES[id]?.start
+
+  /**
+   * Save As MP3 or Ogg Opus: the bitrate, in a dialog over the editor, loaded on use; null
+   * on Cancel (docs/spec/audio.md, Formats)
+   */
+  async function askBitrate(id: FormatId, onProgress?: () => void): Promise<number | null> {
+    const preset = BITRATES[id]!
+    const { default: BitrateDialog } = await import('./BitrateDialog.svelte')
+    const target = container.querySelector<HTMLElement>('.au-editor') ?? container
+    // the shell's capture waits for an answer: the dialog keeps it alive
+    const alive = setInterval(() => onProgress?.(), 20_000)
+    let view: ReturnType<typeof mount> | undefined
+    try {
+      return await new Promise<number | null>((done) => {
+        view = mount(BitrateDialog, {
+          target,
+          props: {
+            title: controller.t('bitrateTitle', { format: preset.name }),
+            label: controller.t('bitrate'),
+            choices: preset.choices.map((kbps) => ({
+              kbps,
+              text: controller.t('kbps', { n: kbps }),
+            })),
+            value: bitrateOf(id)!,
+            save: controller.t('save'),
+            cancel: controller.t('cancel'),
+            done,
+          },
+        })
+      })
+    } finally {
+      clearInterval(alive)
+      if (view) void unmount(view)
+      // the keyboard back in the editor
+      container.querySelector<HTMLElement>('.au-editor')?.focus()
+    }
+  }
+
+  /** tracks with sound the mix leaves out: muted, or not soloed beside a solo (A-N10) */
+  function leftOut(): string[] {
+    const solo = doc.tracks.some((t) => t.solo)
+    const count = doc.tracks.filter((t) => t.clips.length && (t.mute || (solo && !t.solo))).length
+    return count ? [controller.t('mutedLeftOut', { count })] : []
+  }
 
   /** the mix in a Save As format, for the agent's export (written nowhere) */
   async function exportAs(id: string): Promise<OfficeFile> {
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
     if (!chosen) throw new Error(`Cannot export as ${id}`)
-    const bytes = await encode(chosen.id, mix(doc), doc.sampleRate)
+    // never a dialog for the agent: the last bitrate chosen, else the default
+    const bytes = await encode(chosen.id, mix(doc), doc.sampleRate, { kbps: bitrateOf(chosen.id) })
     return {
       id: original?.id ?? untitledId,
       name: chosen.extensions.includes(/\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? '')
@@ -202,10 +252,18 @@ export async function mountEditor(
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
       if (original && !doc.dirty && !converted && !chosen) return original
+      // Save As MP3 or Opus asks the bitrate; Save, a recovery copy and an AI's save take
+      // the last one (docs/spec/agent-rpc.md, No editor dialog on an AI save)
+      if (chosen && BITRATES[chosen.id] && !options?.background && !options?.agent) {
+        const kbps = await askBitrate(chosen.id, options?.onProgress)
+        if (kbps === null) throw new DOMException('Save canceled', 'AbortError')
+        bitrates[chosen.id] = kbps
+      }
+      const kbps = bitrateOf(savingFormat)
       // a recovery copy is written quietly, with no status
       const bytes = options?.background
-        ? await encode(savingFormat, mix(doc), doc.sampleRate)
-        : await encodeForSave(savingFormat)
+        ? await encode(savingFormat, mix(doc), doc.sampleRate, { kbps })
+        : await encodeForSave(savingFormat, kbps)
       const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
@@ -214,12 +272,15 @@ export async function mountEditor(
         mimeType,
         lastModified: Date.now(),
       }
-      if (!chosen || savingFormat !== foreign) return file
-      const notice = controller.t('cannotWrite', {
-        codec: `${writes!.container}${codec!}`,
-        format: writes!.as,
-      })
-      return { ...file, notices: [notice] }
+      const notices = options?.background ? [] : leftOut()
+      if (chosen && savingFormat === foreign)
+        notices.unshift(
+          controller.t('cannotWrite', {
+            codec: `${writes!.container}${codec!}`,
+            format: writes!.as,
+          }),
+        )
+      return notices.length ? { ...file, notices } : file
     },
     saveFormats: () => formats,
     exportFormats: () => formats,

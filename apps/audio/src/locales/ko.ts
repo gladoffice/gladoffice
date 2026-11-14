@@ -54,7 +54,6 @@ export default {
   reductionDb: '감소량(dB)',
   takeProfile: '선택 영역에서 노이즈 프로필 가져오기',
   profileTaken: '노이즈 프로필을 가져왔습니다.',
-  noProfile: '노이즈만 있는 구간을 선택한 다음 프로필을 가져오세요.',
   thresholdDb: '임계값(dB)',
   minLength: '최소 길이(초)',
   speed: '속도(%)',
@@ -84,4 +83,19 @@ export default {
   savedAsWav:
     '이 브라우저에서는 {format} 파일을 저장할 수 없습니다. 오디오는 {name}(으)로 저장됩니다.',
   damaged: '{name}은(는) 비어 있거나 손상되었습니다.',
+  mutedLeftOut: '{count, plural, other {음소거된 트랙 #개는 저장된 파일에 포함되지 않았습니다.}}',
+  emptyTrack: '사운드 파일을 열거나, 트랙으로 오디오를 가져오거나, 녹음하세요.',
+  totalLength: '길이 {time}',
+  selectionRange: '선택 영역 {from} – {to} ({length})',
+  zoomFit: '너비에 맞추기',
+  crossfade: '크로스페이드',
+  crossfadeLength: '길이(초)',
+  crossfadeNote:
+    '두 부분이 만나는 지점에 커서를 놓으세요. 앞의 소리가 뒤의 소리로 자연스럽게 이어지며, 트랙은 지정한 길이만큼 짧아집니다.',
+  noiseStep1: '1. 노이즈만 있는 구간을 선택한 다음 그 프로필을 가져오세요.',
+  noiseStep2: '2. 정리할 부분을 선택한 다음(전체 트랙은 아무것도 선택하지 않음) 적용을 누르세요.',
+  bitrateTitle: '{format}(으)로 저장',
+  bitrate: '비트 전송률',
+  kbps: '{n} kbps',
+  save: '저장',
 } satisfies Record<keyof typeof en, string>

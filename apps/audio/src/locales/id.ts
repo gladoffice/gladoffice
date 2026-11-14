@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Pengurangan (dB)',
   takeProfile: 'Ambil profil derau dari pilihan',
   profileTaken: 'Profil derau telah diambil.',
-  noProfile: 'Pilih bagian yang hanya berisi derau, lalu ambil profilnya.',
   thresholdDb: 'Ambang batas (dB)',
   minLength: 'Panjang minimum (s)',
   speed: 'Kecepatan (%)',
@@ -84,4 +83,21 @@ export default {
   savedAsWav:
     'Browser ini tidak dapat menyimpan file {format}; audio akan disimpan sebagai {name}.',
   damaged: '{name} kosong atau rusak.',
+  mutedLeftOut:
+    '{count, plural, other {# trek yang dibisukan tidak disertakan dalam file yang disimpan.}}',
+  emptyTrack: 'Buka file suara, impor audio ke dalam trek, atau rekam.',
+  totalLength: 'Panjang {time}',
+  selectionRange: 'Pilihan {from} – {to} ({length})',
+  zoomFit: 'Sesuaikan lebar',
+  crossfade: 'Crossfade',
+  crossfadeLength: 'Panjang (s)',
+  crossfadeNote:
+    'Letakkan kursor di titik pertemuan dua bagian: suara sebelumnya memudar ke suara sesudahnya, dan trek menjadi lebih pendek sebesar panjang tersebut.',
+  noiseStep1: '1. Pilih bagian yang hanya berisi derau, lalu ambil profilnya.',
+  noiseStep2:
+    '2. Pilih bagian yang akan dibersihkan, atau jangan pilih apa pun untuk seluruh trek, lalu tekan Terapkan.',
+  bitrateTitle: 'Simpan sebagai {format}',
+  bitrate: 'Bitrate',
+  kbps: '{n} kbps',
+  save: 'Simpan',
 } satisfies Record<keyof typeof en, string>

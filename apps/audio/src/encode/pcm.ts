@@ -11,6 +11,8 @@ export async function encodePcm(
   rate: number,
   /** hears the share encoded where the encoder counts it (FLAC) */
   progress?: (share: number) => void,
+  /** MP3: the bitrate, kbit/s (default 192) */
+  kbps?: number,
 ): Promise<Uint8Array> {
   if (id === 'wav' || id === 'wav24')
     return (await import('@gladoffice/audio-core')).writeWav(channels, rate, bitsOf(id))
@@ -25,7 +27,7 @@ export async function encodePcm(
     // the MPEG-1 layer III rates; others are resampled to 48 kHz
     const { stereo } = await import('./stereo')
     const { encodeMp3 } = await import('@gladoffice/audio-core/encoders/mp3')
-    return encodeMp3(stereo(channels, rate, [32000, 44100, 48000]))
+    return encodeMp3(stereo(channels, rate, [32000, 44100, 48000]), undefined, kbps)
   }
   throw new Error(`Unsupported format ${id}`)
 }

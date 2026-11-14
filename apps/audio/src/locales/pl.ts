@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Redukcja (dB)',
   takeProfile: 'Pobierz profil szumu z zaznaczenia',
   profileTaken: 'Pobrano profil szumu.',
-  noProfile: 'Zaznacz fragment z samym szumem, a następnie pobierz profil.',
   thresholdDb: 'Próg (dB)',
   minLength: 'Minimalna długość (s)',
   speed: 'Szybkość (%)',
@@ -84,4 +83,21 @@ export default {
   savedAsWav:
     'Ta przeglądarka nie może zapisywać plików {format}; dźwięk zostanie zapisany jako {name}.',
   damaged: 'Plik {name} jest pusty lub uszkodzony.',
+  mutedLeftOut:
+    '{count, plural, one {# wyciszona ścieżka nie została uwzględniona w zapisanym pliku.} few {# wyciszone ścieżki nie zostały uwzględnione w zapisanym pliku.} many {# wyciszonych ścieżek nie zostało uwzględnionych w zapisanym pliku.} other {# wyciszonej ścieżki nie zostało uwzględnione w zapisanym pliku.}}',
+  emptyTrack: 'Otwórz plik dźwiękowy, zaimportuj audio do ścieżki lub nagraj dźwięk.',
+  totalLength: 'Długość {time}',
+  selectionRange: 'Zaznaczenie {from} – {to} ({length})',
+  zoomFit: 'Dopasuj do szerokości',
+  crossfade: 'Przenikanie',
+  crossfadeLength: 'Długość (s)',
+  crossfadeNote:
+    'Ustaw kursor w miejscu, w którym stykają się dwie części: dźwięk przed nim przenika w dźwięk po nim, a ścieżka skraca się o podaną długość.',
+  noiseStep1: '1. Zaznacz fragment z samym szumem, a następnie pobierz jego profil.',
+  noiseStep2:
+    '2. Zaznacz część do oczyszczenia lub nic, by objąć całą ścieżkę, a następnie naciśnij Zastosuj.',
+  bitrateTitle: 'Zapisz jako {format}',
+  bitrate: 'Przepływność',
+  kbps: '{n} kb/s',
+  save: 'Zapisz',
 } satisfies Record<keyof typeof en, string>

@@ -12,6 +12,7 @@ export type EffectId =
   | 'normalize'
   | 'fadeIn'
   | 'fadeOut'
+  | 'crossfade'
   | 'loudness'
   | 'noise'
   | 'removeSilence'
@@ -34,6 +35,11 @@ export interface Effect {
   id: EffectId
   op: AudioOpName
   params: Param[]
+  /**
+   * its dialog leaves the waveform free, for a place picked there while it is open: the
+   * noise sample, the cursor where two parts meet (docs/spec/audio.md, Effects)
+   */
+  modeless?: true
 }
 
 const p = (key: Key, field: string, min: number, max: number, step: number, value: number) => ({
@@ -56,8 +62,19 @@ export const EFFECTS: Effect[] = [
   { id: 'normalize', op: 'normalize', params: [p('peakDb', 'peakDb', -12, 0, 0.1, -1)] },
   { id: 'fadeIn', op: 'fadeIn', params: [] },
   { id: 'fadeOut', op: 'fadeOut', params: [] },
+  {
+    id: 'crossfade',
+    op: 'crossfade',
+    params: [p('crossfadeLength', 'length', 0.01, 10, 0.05, 0.5)],
+    modeless: true,
+  },
   { id: 'loudness', op: 'loudnessMatch', params: [p('targetLufs', 'lufs', -36, -6, 0.5, -16)] },
-  { id: 'noise', op: 'noiseReduction', params: [p('reductionDb', 'reductionDb', 6, 48, 1, 24)] },
+  {
+    id: 'noise',
+    op: 'noiseReduction',
+    params: [p('reductionDb', 'reductionDb', 6, 48, 1, 24)],
+    modeless: true,
+  },
   {
     id: 'removeSilence',
     op: 'removeSilence',

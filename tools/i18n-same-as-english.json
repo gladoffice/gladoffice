@@ -46,6 +46,8 @@
   "*|SVG": "*",
   "*|Times New Roman": "*",
   "*|Word": "*",
+  "apps/audio/src/locales|bitrate": ["de", "it", "nl", "id"],
+  "apps/audio/src/locales|crossfade": ["pt", "id"],
   "apps/audio/src/locales|duckAttack": ["de", "id", "ms"],
   "apps/audio/src/locales|ducking": [
     "fr",
@@ -86,6 +88,7 @@
   "apps/audio/src/locales|gain": ["fr", "id"],
   "apps/audio/src/locales|gainDb": ["fr", "id"],
   "apps/audio/src/locales|importAudio": ["ms"],
+  "apps/audio/src/locales|kbps": ["de"],
   "apps/audio/src/locales|pause": ["fr", "de"],
   "apps/audio/src/locales|silence": ["fr"],
   "apps/audio/src/locales|solo": ["fr", "de", "es", "pt", "it", "nl", "pl", "id", "ms"],

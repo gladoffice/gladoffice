@@ -112,7 +112,7 @@ it("Audio's 24-bit FLAC has its own label beside the 24-bit WAV", async () => {
   ).toEqual([
     'WAV Audio, 16-bit (.wav)',
     'WAV Audio, 24-bit (.wav)',
-    'FLAC Audio, Lossless (.flac)',
+    'FLAC Audio, 16-bit (.flac)',
     'FLAC Audio, 24-bit (.flac)',
   ])
 })
