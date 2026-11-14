@@ -2737,6 +2737,13 @@ export default {
   'Scene length is now {seconds} s': 'De scènelengte is nu {seconds} s',
   'Video length is now {seconds} s': 'De videolengte is nu {seconds} s',
   'Rendering… {percent}': 'Renderen… {percent}',
+  'SVG assets': 'SVG-assets',
+  'Search SVG assets': 'SVG-assets zoeken',
+  'No SVG assets match your search': 'Geen SVG-assets gevonden voor deze zoekopdracht',
+  'Could not load SVG assets': 'De SVG-assets konden niet worden geladen',
+  'Loading SVG assets…': 'SVG-assets laden…',
+  'Found {count} SVG assets': '{count} SVG-assets gevonden',
+  'Inserted an SVG asset': 'Een SVG-asset ingevoegd',
   'For developers': 'Voor ontwikkelaars',
   'Video size': 'Videoformaat',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

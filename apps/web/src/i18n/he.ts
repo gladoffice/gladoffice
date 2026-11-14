@@ -523,4 +523,12 @@ export default {
   linkedCloseHost: 'ל-{name} יש שינויים שלא נשמרו ב-{document}.',
   linkedCloseAnyway: 'לסגור בכל זאת',
   linkedUndo: 'ביטול',
+  assetCount: '{n} משאבים',
+  openSvgAssets: 'פתיחת משאבי SVG',
+  svgAssets: 'משאבי SVG',
+  svgAssetsSearch: 'חיפוש משאבי SVG',
+  svgAssetsEmpty: 'אין משאבי SVG התואמים את החיפוש',
+  svgAssetsFailed: 'לא ניתן לטעון את משאבי SVG',
+  svgAssetsLoading: 'טוען משאבי SVG…',
+  svgAssetOpenFailed: 'לא ניתן לפתוח את {name}.',
 } satisfies ShellStrings

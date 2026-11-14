@@ -31,13 +31,21 @@ vi.mock('@gladoffice/templates', () => ({
 }))
 
 // with 3D on: the 3D card is tested here, its absence in home-3d-off.test.ts
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+}))
 
 // the 3D card's count: the sample scenes (none unless a test says so)
 const sampleScenes = vi.hoisted(() => ({ scenes: [] as { id: string }[] }))
 vi.mock('@gladoffice/model-library/scenes', () => ({
   loadScenes: async () => ({ scenes: sampleScenes.scenes }),
 }))
+
+// the SVG Vector card's count: its SVG assets (none unless a test says so)
+const svgAssets = vi.hoisted(() => ({ SAMPLES: [] as { id: string }[] }))
+vi.mock('@gladoffice/svg/samples', () => svgAssets)
 
 import Home from '../../src/components/Home.svelte'
 import { homeCategories } from '../../src/file-kind'
@@ -291,6 +299,40 @@ it("Home's 3D card counts the sample scenes", async () => {
   runIdle()
   await vi.waitFor(() => expect(empty.querySelectorAll('a.card-templates')).toHaveLength(4))
   expect(empty.querySelector('.create-slot:has(.create-card.scene3d) a.card-templates')).toBeNull()
+})
+
+it('the svg card counts assets', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(catalogue)),
+  )
+  svgAssets.SAMPLES = [{ id: 'svg-a' }, { id: 'svg-b' }, { id: 'svg-c' }]
+  try {
+    const target = showHome()
+    runIdle()
+    const link = await vi.waitFor(() => {
+      const found = target.querySelector<HTMLAnchorElement>(
+        '.create-slot:has(.create-card.svg) a.card-templates',
+      )
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(link.textContent).toBe('3 assets')
+    expect(link.getAttribute('href')).toBe('#/new/svg?assets')
+    expect(link.title).toBe('Open the SVG assets')
+    // a modified click is the browser's; a plain one opens the SVG assets dialog
+    const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+    link.dispatchEvent(ctrl)
+    expect(ctrl.defaultPrevented).toBe(false)
+    expect(ui.svgAssets).toBe(false)
+    await fireEvent.click(link)
+    expect(ui.svgAssets).toBe(true)
+    expect(ui.templateLink).toBeUndefined()
+    expect(createTab).not.toHaveBeenCalled()
+  } finally {
+    svgAssets.SAMPLES = []
+    ui.svgAssets = false
+  }
 })
 
 it('a failed music count request leaves the library button working without a false count', async () => {

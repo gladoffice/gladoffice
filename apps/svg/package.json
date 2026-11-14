@@ -10,7 +10,8 @@
     "./agent-ops": "./src/agent/svg-ops.ts",
     "./artwork": "./src/artwork.ts",
     "./dotlottie": "./src/dotlottie.ts",
-    "./samples": "./src/samples.ts"
+    "./samples": "./src/samples.ts",
+    "./asset-picker": "./src/assets/AssetPicker.svelte"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

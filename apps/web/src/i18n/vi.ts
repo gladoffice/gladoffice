@@ -540,4 +540,12 @@ export default {
   linkedCloseHost: '{name} có thay đổi chưa được lưu vào {document}.',
   linkedCloseAnyway: 'Vẫn đóng',
   linkedUndo: 'Hoàn tác',
+  assetCount: '{n} tài nguyên',
+  openSvgAssets: 'Mở tài nguyên SVG',
+  svgAssets: 'Tài nguyên SVG',
+  svgAssetsSearch: 'Tìm tài nguyên SVG',
+  svgAssetsEmpty: 'Không có tài nguyên SVG nào khớp với tìm kiếm',
+  svgAssetsFailed: 'Không thể tải tài nguyên SVG',
+  svgAssetsLoading: 'Đang tải tài nguyên SVG…',
+  svgAssetOpenFailed: 'Không mở được {name}.',
 } satisfies ShellStrings

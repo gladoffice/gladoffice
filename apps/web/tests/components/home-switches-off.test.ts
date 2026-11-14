@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Home with SVG and Video off (docs/spec/architecture.md, Feature switches): no SVG or Video
-// card, no SVG samples loaded.
+// card, no SVG assets loaded.
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 
@@ -30,9 +30,9 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_VIDEO: false,
 }))
 const samples = vi.hoisted(() => ({ loaded: vi.fn() }))
-vi.mock('../../src/svg-samples', () => {
+vi.mock('@gladoffice/svg/samples', () => {
   samples.loaded()
-  return { withSamples: (library: unknown) => library }
+  return { SAMPLES: [] }
 })
 
 import Home from '../../src/components/Home.svelte'
@@ -47,7 +47,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-it('Home has no SVG or Video card and never loads the SVG samples when both are off', async () => {
+it('Home has no SVG or Video card and never loads the SVG assets when both are off', async () => {
   let idle: IdleRequestCallback | undefined
   vi.stubGlobal(
     'ResizeObserver',

@@ -4,8 +4,7 @@
 
 **Name** (owner decision, 2026-11-14): the editor is called **SVG Vector** in the
 interface, "the SVG Vector editor" wherever an editor is named (Home, the New menu, Open
-with, the command palette, the design right-click menu, the template gallery's sample
-category, the CLI, MCP and skill descriptions, the Knowledge page). Other languages keep
+with, the command palette, the right-click menus of SVG pictures, the CLI, MCP and skill descriptions, the Knowledge page). Other languages keep
 "SVG" and translate "Vector" (i18n.md, Glossary). The file format stays **SVG** wherever a
 format is meant. The URL and every internal name stay `svg`: the kind id, the new link
 `#/new/svg` (aliases `vector`, `drawing`), the Knowledge page `/apps/svg`, the package, the
@@ -30,21 +29,26 @@ Owner decision, 2026-11-13 (Alpha scope): the SVG editor sits behind `FEATURE_SV
 (architecture.md, Feature switches), on unless the build sets `GLADOFFICE_FEATURE_SVG=off`.
 Alpha ships it on, with no Preview label. With it off:
 
-- Home has no SVG card and no sample count, the samples are not in the template gallery,
-  the command palette and File › New have no New SVG, and `#/new/svg`, `vector` and
+- Home has no SVG card (so no asset count), the command palette and File › New have no
+  New SVG, `#/new/svg?assets` falls back like the other new links, and `#/new/svg`, `vector` and
   `drawing` fall back like an unknown type.
 - An `.svg` (or an `image/svg+xml` file) opens as it did before the SVG editor came: in
   Code & Text, with Image the other choice in Open with (`editorChoiceFor`); a remembered
   choice of the SVG editor is ignored.
-- Design and Video offer no Edit in SVG editor and open no linked SVG tab
+- No editor offers Edit in the SVG Vector editor and none opens a linked SVG tab
   (`linkedKindFor` gives none); SVG artwork already in a document still places, plays,
   renders and exports (the artwork reader `@gladoffice/svg/artwork` is shared).
+- **The SVG assets source stays** (owner decision, 2026-11-14) in Design, Slides, Website
+  & App, Video and Docs: it only inserts SVG pictures, which need no SVG editor (SVG
+  assets, below). Only Edit in the SVG Vector editor and the SVG Vector editor's own way
+  to the assets (File › New from asset…, Home's asset count) go with the switch.
 - The workspace control's `document_new` has no `svg` kind; the CLI has no `svg` command
   and the MCP server no `svg_*` tools, no `svg` guide domain or resource and no SVG lines
   in its instructions.
-- The editor (`pageEditors.svg`, `editorSources.svg`) and its samples manifest are in no
-  chunk; `tools/check-web-build.mjs` refuses them in an off build. The sample files are
-  still copied beside the template files (static files nothing links to).
+- The editor (`pageEditors.svg`, `editorSources.svg`) is in no chunk;
+  `tools/check-web-build.mjs` refuses it in an off build. The assets manifest
+  (`@gladoffice/svg/samples`) and its picker stay, in the lazy chunk of each host's assets
+  source; the asset files are copied beside the template files in every build.
 
 ## Shell
 
@@ -618,10 +622,16 @@ artboard's first chunk; no new dependency.
   ("Some parts of {name} could not be imported."). Any other `.json` goes on to the
   window, as now. A Lottie animation in a HyperFrames import (video.md, 5) can take the
   same converter later; until the Video lead takes it, it stays left out with its note.
-- **Edit in SVG editor** (owner decision, Tom, 2026-11-12): in Design, Slides, Website &
-  App and Video, the right-click menu of a placed picture that carries the editor's
-  metadata (`svgArtworkOf(src).sampled`), not locked, offers "Edit in SVG editor" beside
-  Edit image, when the host has linked tabs. It opens the picture in a linked SVG editor
+- **Edit in the SVG Vector editor** (owner decisions, Tom, 2026-11-12 and 2026-11-14): in
+  Design, Slides, Website & App and Video, the right-click menu of **any** placed SVG
+  picture (`svgArtworkOf(src)` not null: an `image/svg+xml` data URL, with or without the
+  editor's metadata), not locked, offers "Edit in the SVG Vector editor" beside Edit
+  image, when the host has linked tabs and `FEATURE_SVG` is on. A plain SVG (no metadata)
+  opens as an ordinary SVG document, which the editor imports from its markup; Save
+  writes the editor's file back, so the picture carries the metadata from then on. Docs
+  offers the same on its SVG pictures (docs-insert-ui.md, SVG pictures). Sheets and PDF
+  hold no SVG pictures (2026-11-14: Sheets shows an xlsx picture's PNG and never reads
+  its `asvg:svgBlip`; PDF embeds every inserted picture as pixels), so they offer none. It opens the picture in a linked SVG editor
   tab (shell.md, Linked tabs; image-editor.md, Linked tab): `openLinkedArtwork`
   (`media/linked.ts`, loaded on use) hands over the file's own bytes as `image/svg+xml`
   named `<picture name>.svg` (no rasterising), and `linkedKindFor` opens a linked `.svg`
@@ -629,7 +639,7 @@ artboard's first chunk; no new dependency.
   editor's saved file (its metadata, so its tracks and bones, included) back as the
   picture's `src`, a base64 SVG data URL, as one undoable change, and the host shows its
   usual "Image updated from its editing tab" note with Undo. A host that closed, a picture that was deleted
-  and a host edited meanwhile are handled as for every linked picture. Other SVG pictures
+  and a host edited meanwhile are handled as for every linked picture. Raster pictures
   keep Edit image only.
 - **Not in this step:** frame-exact scrubbing of artwork in the editor's timeline.
 - **Acceptance** (`packages/artboard` unit, `apps/svg` unit, `tools/check-web-build.mjs`,
@@ -653,32 +663,80 @@ paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
   `a text artwork placed in a design exports to PNG in its own font` (E2E),
   `an SVG editor picture opens in a linked tab as its own svg file`,
   `saving the linked svg replaces the picture as one undoable change and keeps its tracks
-and bones`, `the menu offers Edit in SVG editor only on SVG editor pictures with linked
-tabs`, `a linked svg opens in the SVG editor whatever editor svg files last used`
+and bones`, `the menu offers Edit in the SVG Vector editor on every svg picture with linked
+tabs`, `a plain svg picture opens in a linked tab as its own svg file`, `a linked svg opens in the SVG editor whatever editor svg files last used`
   (`apps/web/tests/file-kind.test.ts`),
-  `Edit in SVG editor saves the artwork back into the design and undo restores it` (E2E).
+  `Edit in SVG editor saves the artwork back into the design and undo restores it` (E2E),
+  `a plain SVG icon in Slides is edited in the SVG Vector editor and the slide shows the
+change` (E2E, `e2e/web/svg-assets.spec.ts`).
 
-## Samples (File › New from template)
+## SVG assets
 
-File › New from template… is in every editor with a library (shell.md, New and Open
-with); the SVG editor's library is about 40 sample drawings and animations (some with
-bones), made on the Beta samples line (`feat/samples-svg`). Nothing new is built for
-them: they are one more category of the existing template gallery (`#/templates`), and
-their files are served beside the template files like the music and model libraries'.
-The contract below is what the samples line delivers and what the shell reads.
+Owner decision, 2026-11-14: the drawings and animations of `apps/svg/samples` (icon sets,
+rigged animated characters, loaders, badges and stickers, patterns, maps, small
+illustrations, logo reveals, a chart kit) are **SVG assets**, not templates. They are not
+in the template gallery (`#/templates`, Home's template shelf, the gallery's counts); they
+are a picture source of the editors that place pictures, and the SVG Vector editor opens
+them as new documents. The files, manifest, translations and checks are the samples
+contract below (Samples, (a)–(f)), unchanged but for the manifest's `animated` field.
 
-- **Shell:** the gallery category id is `svg`, label **SVG** (the kind's label, the same in
-  every language: no dictionary key). `categoryGalleryRoute('svg')` is
-  `#/templates?category=svg`, so the SVG editor's File menu shows New from template… and
-  Home's SVG card shows the sample count, which leads there (`templateCounts` counts `svg`
-  for the SVG card, never for Design). The category is not in Home's template strip.
-  It is an ordinary category otherwise: listed in the sidebar by its count, its samples in
-  All, found by search in the reader's language (names and tags), by the Use and Made with
-  filters. A card shows the sample's thumbnail (`<img>`, lazy), never a live render; the
-  preview shows the sample file itself in an `<img>` (it plays: the saved file's own CSS
-  animation, no script) with its name and tags; **Use** fetches the file and opens it in a
-  new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where
-  (as a template's document). Links `#/templates/<id>` work as for templates.
+- **The source** (`@gladoffice/svg/samples`): `loadSvgAssets(lang)` gives each asset with
+  its name and tags in the reader's language (English where a translation is missing),
+  its size, `animated`, its thumbnail and file URLs; `searchSvgAssets(assets, query)`
+  keeps the assets that have every word of the query in their names or tags, in the
+  reader's language or English; `fetchSvgAsset(asset)` fetches the file and names it
+  `<name>.svg`. The picker `@gladoffice/svg/asset-picker` (`AssetPicker.svelte`) is a
+  search field over a grid of tiles (the thumbnail, `<img loading="lazy">`, the name and
+  the tags); the host passes its strings and the language. Its module, the manifest and
+  every thumbnail load only when a host opens the source, never in a first open (each
+  editor's first-open request budget, `tools/check-web-build.mjs`, is unchanged).
+- **Design, Slides, Website & App and Video** (`packages/artboard`): the Uploads panel
+  (the panel every picture is inserted from) has an **SVG assets** button under the
+  upload button; it opens the picker in the panel (the button again closes it).
+  Choosing an asset fetches the file and places it as every SVG file is placed
+  (`importImageFile`: its own bytes as an `image/svg+xml` data URL, its aspect): into the
+  selected empty placeholder, else as a new picture element, as an upload is placed. The
+  picture is named after the asset. An animated asset is an animated, `sampled` SVG
+  picture (it carries the editor's metadata), so it plays on the canvas and in the show,
+  plays in the website export, moves frame by frame in the video export and is a still
+  (`artworkStill`) in every still export, as Artwork in Design and Video says; nothing
+  new is built for it. Edit in the SVG Vector editor works on it as on any SVG picture.
+- **The AI** (the artboard's agent surface, Design, Slides, Website & App and Video):
+  `svg_asset_search` (`query`; up to 20 hits: `id`, `name`, `tags`, `animated`,
+  `aspect`) and `svg_asset_insert` (`asset`; `id`, an image element whose picture it
+  becomes, cropped as `picture_replace` does; else a new picture element on the current
+  page, centred, `width` px wide, default 40 % of the page) as one undo step. They are
+  offered in every build, like the source.
+- **Docs**: its picture insert offers the same source (docs-insert-ui.md, SVG pictures).
+- **The SVG Vector editor:** File › **New from asset…** (in place of New from template…,
+  which the SVG Vector editor no longer offers) opens the picker in a shell dialog over
+  the current tab (`SvgAssetsDialog.svelte`, loaded on use); choosing an asset opens it in
+  a new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where.
+  The new link `#/new/svg?assets` opens the same dialog over Home.
+- **Home:** the SVG Vector card's count reads "{n} assets" (`assetCount`) and is a link to
+  `#/new/svg?assets` (handled in-app on a plain click, `plainClick`); the count is the
+  manifest's length, read when Home loads its template counts (idle, not in the first
+  paint). With `FEATURE_SVG` off there is no SVG card.
+- **Acceptance:** (`apps/svg/src/samples.test.ts`) `assets load with names and tags in the
+reader's language`, `search finds every word in the names or tags, in the reader's
+language or English`, `every asset says whether it moves, as its file does`, `an asset file
+is fetched with a name in the reader's language`; (`packages/artboard`)
+  `an SVG asset is placed as a new svg picture with its own bytes`, `an SVG asset fills the
+selected placeholder`, `svg_asset_search finds assets by name and tag`,
+  `svg_asset_insert places an asset as one undo step`, `svg_asset_insert puts an asset into
+an image element`; (`apps/web/tests`) `the template gallery has no svg category`,
+  `New from asset opens an asset in a new SVG tab`, `the svg card counts assets`; E2E
+  (`e2e/web/svg-assets.spec.ts`) `an animated SVG asset plays in a design and exports a
+still`, `an animated SVG asset moves in a video export`, `the template gallery no longer
+lists the SVG assets`, `Home's SVG Vector card counts assets and opens them`.
+
+## Samples (the SVG assets' files)
+
+The SVG assets (above) are about 40 drawings and animations (some with bones), made on the
+Beta samples line (`feat/samples-svg`). Until 2026-11-14 they were a category of the
+template gallery; they are now SVG assets, and the files keep the contract below, which is
+what the samples line delivers and what the hosts read. Their files are served beside the
+template files like the music and model libraries'.
 - **(a) Where the files go.** Everything is in `apps/svg/samples/`, in git:
   - `samples.json`, the manifest (c);
   - `files/<id>.svg`, one per sample (b);
@@ -736,6 +794,8 @@ The contract below is what the samples line delivers and what the shell reads.
     fetching the file);
   - `thumbTime`: the moment the thumbnail shows, in ms, 0 to the duration (0 for a static
     sample);
+  - `animated`: `true` when the file has a track (it moves), else `false`; the check
+    compares it with the file (2026-11-14, so pickers and the AI know without fetching);
   - `author`: the model and effort that made it, as templates' `author`
     (`Opus 5.5 high`), for the gallery's Made with filter;
   - `uses` (optional): use-case ids from `packages/templates/uses/uses.json`
@@ -743,12 +803,8 @@ The contract below is what the samples line delivers and what the shell reads.
   - `styles` (optional): style picker ids (template-semantics.md, Styles and looks), at
     most 2.
 
-  No other field. The loader (`loadSampleMetas`) turns each into a `TemplateMeta`
-  (`category: 'svg'`, `palette: []`, `i18n` from the reader's translations, `thumb` and
-  `artwork` the thumbnail's and the file's URLs: a card with `thumb` shows that picture, a
-  preview with `artwork` that file). The shell adds the samples to the gallery's library
-  (`withSamples`, `apps/web/src/svg-samples.ts`), only in the gallery, previews, links and
-  Home's counts; agents' template search does not see them.
+  No other field. `uses` and `styles` are kept for a later asset filter; nothing reads
+  them now. The loader is `loadSvgAssets` (SVG assets, above).
 
 - **(d) Names and tags in 21 languages**, exactly as the model library's (scene3d.md,
   Model library): the manifest is English; `apps/svg/samples/translations/<lang>.json`
@@ -808,17 +864,14 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
   the translations outside `pending.json` complete and fresh). It passes with an empty
   manifest; the samples line runs it before every commit.
 - Acceptance: (`apps/svg/src/samples.test.ts`) `every sample keeps the samples
-contract`, `sample URLs follow the template files in a build and the package otherwise`,
-  `samples load as gallery entries with names and tags in the reader's language`;
+contract`, `sample URLs follow the template files in a build and the package otherwise`;
   (`packages/cli/tests/svg-export.test.ts`) `svg export writes Lottie and dotLottie with
 the export warnings`, `svg export draws a frame at a time as PNG and WebP` (skipped
   without a browser), `svg export refuses a format its output name does not have`,
   `svg export steps the WebP quality down to fit --max-bytes, then lossless, else fails`;
-  (`apps/web/tests/file-kind.test.ts`) `the SVG editor's gallery is the svg category`;
-  (`apps/web/tests/template-counts.test.ts`) `svg samples count for the SVG card`;
   (`apps/web/tests/template-site.test.ts`) `writes the svg samples beside the template
-files`; E2E (`e2e/web/svg.spec.ts`) `File › New from template in the SVG editor shows
-the samples and opens one in a new SVG tab`.
+files`; E2E (`e2e/web/svg.spec.ts`) `File › New from asset in the SVG Vector editor
+opens an asset in a new SVG tab`.
 
 ## Owner decisions from the usability review (2026-11-12)
 

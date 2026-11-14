@@ -8,6 +8,7 @@
       "width": 600,
       "height": 800,
       "thumbTime": 0,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["walking-club", "app-launch"],
       "styles": ["flat-vector"]
@@ -19,6 +20,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["book-club", "bookshop", "library-programme"],
       "styles": ["flat-vector"]
@@ -30,6 +32,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 2000,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["brand-guidelines", "video-production", "product-launch"],
       "styles": ["flat-vector"]
@@ -41,6 +44,7 @@
       "width": 800,
       "height": 544,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "developer-tools"],
       "styles": ["monoline"]
@@ -52,6 +56,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 2700,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["kids-app", "classroom-lesson", "travel-itinerary"],
       "styles": ["flat-vector"]
@@ -63,6 +68,7 @@
       "width": 512,
       "height": 512,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["design-studio", "brand-guidelines", "packaging-label"],
       "styles": ["bauhaus", "geo-abstract"]
@@ -74,6 +80,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 0,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["pet-shop", "veterinary-clinic", "pet-care"],
       "styles": ["flat-vector"]
@@ -85,6 +92,7 @@
       "width": 1200,
       "height": 800,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["data-dashboard", "quarterly-review", "annual-report"]
     },
@@ -95,6 +103,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["food-delivery", "transport-service", "bike-shop"],
       "styles": ["flat-vector"]
@@ -106,6 +115,7 @@
       "width": 1000,
       "height": 500,
       "thumbTime": 1000,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["online-course", "classroom-lesson", "video-production"],
       "styles": ["flat-vector"]
@@ -117,6 +127,7 @@
       "width": 1200,
       "height": 800,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["sale-promotion", "online-shop", "grand-opening"],
       "styles": ["flat-vector"]
@@ -128,6 +139,7 @@
       "width": 1000,
       "height": 1000,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["adventure-tours", "walking-club", "travel-itinerary"],
       "styles": ["cartographic", "contour-lines"]
@@ -139,6 +151,7 @@
       "width": 600,
       "height": 700,
       "thumbTime": 1000,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["kids-app", "customer-onboarding", "tech-conference"],
       "styles": ["flat-vector"]
@@ -150,6 +163,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["florist", "gardening", "homeware-store"],
       "styles": ["flat-vector"]
@@ -161,6 +175,7 @@
       "width": 400,
       "height": 400,
       "thumbTime": 600,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "developer-tools"],
       "styles": ["minimalism"]
@@ -172,6 +187,7 @@
       "width": 544,
       "height": 544,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "styles": ["monoline"]
     },
@@ -182,6 +198,7 @@
       "width": 1000,
       "height": 700,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["florist", "wedding-invitation", "cultural-festival"],
       "styles": ["botanical"]
@@ -193,6 +210,7 @@
       "width": 400,
       "height": 400,
       "thumbTime": 600,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["social-app", "productivity-app", "app-launch"],
       "styles": ["flat-vector"]
@@ -204,6 +222,7 @@
       "width": 1200,
       "height": 600,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["process-flow", "product-roadmap", "employee-onboarding"]
     },
@@ -214,6 +233,7 @@
       "width": 512,
       "height": 512,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["interior-design", "homeware-store", "packaging-label"],
       "styles": ["terrazzo"]
@@ -225,6 +245,7 @@
       "width": 600,
       "height": 800,
       "thumbTime": 1100,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["preschool-daycare", "kids-app", "toy-shop"],
       "styles": ["flat-vector"]
@@ -236,6 +257,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["campsite", "adventure-tours", "summer-camp"],
       "styles": ["minimalism"]
@@ -247,6 +269,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 1900,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["brand-guidelines", "video-production", "grand-opening"],
       "styles": ["flat-vector"]
@@ -258,6 +281,7 @@
       "width": 544,
       "height": 416,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["travel-agency", "travel-itinerary", "hotel"],
       "styles": ["monoline"]
@@ -269,6 +293,7 @@
       "width": 900,
       "height": 900,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["holiday-greetings", "holiday-party", "seasonal-market"]
     },
@@ -279,6 +304,7 @@
       "width": 400,
       "height": 400,
       "thumbTime": 900,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["social-app", "dating-and-friendship", "creator-channel"],
       "styles": ["flat-vector"]
@@ -290,6 +316,7 @@
       "width": 1200,
       "height": 900,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["sports-awards", "reward-chart", "fitness-challenge"],
       "styles": ["flat-vector"]
@@ -301,6 +328,7 @@
       "width": 800,
       "height": 600,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["cafe", "recipe", "food-blog"],
       "styles": ["flat-vector"]
@@ -312,6 +340,7 @@
       "width": 700,
       "height": 600,
       "thumbTime": 0,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["nature-observation", "kids-app"],
       "styles": ["flat-vector"]
@@ -323,6 +352,7 @@
       "width": 1200,
       "height": 900,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["city-guide", "event-venue", "property-listing"],
       "styles": ["cartographic"]
@@ -334,6 +364,7 @@
       "width": 400,
       "height": 200,
       "thumbTime": 300,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "kids-app"],
       "styles": ["flat-vector"]
@@ -345,6 +376,7 @@
       "width": 544,
       "height": 544,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["recipe", "cooking-class", "restaurant"]
     },
@@ -355,6 +387,7 @@
       "width": 512,
       "height": 512,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["tea-house", "packaging-label", "heritage-culture"]
     },
@@ -365,6 +398,7 @@
       "width": 400,
       "height": 400,
       "thumbTime": 1150,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["saas-product", "order-booking-form", "customer-onboarding"],
       "styles": ["flat-vector"]
@@ -376,6 +410,7 @@
       "width": 1200,
       "height": 700,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["marketing-plan", "sales-proposal", "market-research"]
     },
@@ -386,6 +421,7 @@
       "width": 640,
       "height": 480,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "productivity-app"],
       "styles": ["isometric"]
@@ -397,6 +433,7 @@
       "width": 400,
       "height": 400,
       "thumbTime": 0,
+      "animated": true,
       "author": "Opus 5.5 medium",
       "uses": ["saas-product", "app-launch", "kids-app"],
       "styles": ["flat-vector"]
@@ -408,6 +445,7 @@
       "width": 1200,
       "height": 900,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["impact-report", "market-research", "public-health"],
       "styles": ["isotype"]
@@ -419,6 +457,7 @@
       "width": 600,
       "height": 720,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["student-award", "sports-awards", "employee-recognition"]
     },
@@ -429,6 +468,7 @@
       "width": 512,
       "height": 512,
       "thumbTime": 0,
+      "animated": false,
       "author": "Opus 5.5 medium",
       "uses": ["gardening", "florist", "packaging-label"],
       "styles": ["botanical"]

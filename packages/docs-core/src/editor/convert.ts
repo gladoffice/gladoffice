@@ -783,6 +783,7 @@ function blockToPmNode(
           label: block.label ?? block.type,
           previewText: block.previewText ?? '',
           imageDataUrl: block.imageDataUrl ?? null,
+          imageSvg: block.imageSvgDataUrl ?? null,
           oleProgId: block.oleProgId ?? null,
           imageWidthPx: block.imageWidthPx ?? null,
           imageHeightPx: block.imageHeightPx ?? null,
@@ -2246,7 +2247,7 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
             : null
         const imageReplace =
           original.type === 'image'
-            ? (node.attrs?.imageReplace as { base64: string; mime: string } | null)
+            ? (node.attrs?.imageReplace as { base64: string; mime: string; svg?: string } | null)
             : null
         if ((imagePatch || imageReplace) && original.originalXml) {
           changedCount++
@@ -2304,6 +2305,7 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
                   replaceImage: {
                     base64: imageReplace.base64,
                     mime: imageReplace.mime as NewImage['mime'],
+                    ...(imageReplace.svg ? { svg: imageReplace.svg } : {}),
                   },
                 }
               : {}),
@@ -2694,6 +2696,9 @@ function imageFromProtectedAttrs(node: PmNode): NewImage | null {
   if (node.attrs?.imageRotDeg) image.rotDeg = Number(node.attrs.imageRotDeg)
   if (node.attrs?.imageFlipH) image.flipH = true
   if (node.attrs?.imageFlipV) image.flipV = true
+  // an SVG picture keeps its SVG beside the PNG (docs-insert-ui.md, SVG pictures)
+  const svg = /^data:image\/svg\+xml;base64,(.+)$/.exec(String(node.attrs?.imageSvg ?? ''))
+  if (svg) image.svg = svg[1]
   return image
 }
 

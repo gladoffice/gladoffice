@@ -533,4 +533,12 @@ export default {
   linkedCloseHost: 'يحتوي {name} على تغييرات غير محفوظة في {document}.',
   linkedCloseAnyway: 'إغلاق على أي حال',
   linkedUndo: 'تراجع',
+  assetCount: 'موارد: {n}',
+  openSvgAssets: 'فتح موارد SVG',
+  svgAssets: 'موارد SVG',
+  svgAssetsSearch: 'البحث في موارد SVG',
+  svgAssetsEmpty: 'لا توجد موارد SVG تطابق بحثك',
+  svgAssetsFailed: 'تعذّر تحميل موارد SVG',
+  svgAssetsLoading: 'جارٍ تحميل موارد SVG…',
+  svgAssetOpenFailed: 'تعذّر فتح {name}.',
 } satisfies ShellStrings

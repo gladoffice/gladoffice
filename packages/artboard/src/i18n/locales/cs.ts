@@ -2713,6 +2713,13 @@ export default {
   'Scene length is now {seconds} s': 'Délka scény je nyní {seconds} s',
   'Video length is now {seconds} s': 'Délka videa je nyní {seconds} s',
   'Rendering… {percent}': 'Generování zvuku… {percent}',
+  'SVG assets': 'SVG grafiky',
+  'Search SVG assets': 'Hledat SVG grafiky',
+  'No SVG assets match your search': 'Hledání neodpovídají žádné SVG grafiky',
+  'Could not load SVG assets': 'SVG grafiky se nepodařilo načíst',
+  'Loading SVG assets…': 'Načítají se SVG grafiky…',
+  'Found {count} SVG assets': 'Nalezené SVG grafiky: {count}',
+  'Inserted an SVG asset': 'SVG grafika vložena',
   'For developers': 'Pro vývojáře',
   'Video size': 'Velikost videa',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

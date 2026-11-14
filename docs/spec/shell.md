@@ -619,7 +619,8 @@ without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
   the controls they replace, with a hover state and `cursor: pointer`. On Home and the
   templates side these are links: each create card (to its New link, `#/new/<type>`), the
   template count on Presentation, Design, Website & App and Video (to the gallery on its
-  category), the category chips and See all (to the gallery's addresses), every template
+  category), the SVG Vector card's asset count (to `#/new/svg?assets`, the SVG assets
+  dialog; svg-editor.md, SVG assets), the category chips and See all (to the gallery's addresses), every template
   card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
   author and tags (Links, below). Acceptance: `a plain primary click is the only click an
 app link handles` (`packages/ui/tests/plain-click.test.ts`), `each Home card has a new
@@ -764,6 +765,10 @@ extension after resizing and in right-to-left`,
     and a visible focus ring; reduced motion disables the transition. Before a count
     loads, or if loading fails, the button shows the library name instead of a count.
     Counts load after the first paint and use locale-formatted numbers and labels.
+    The SVG Vector card counts its SVG assets, not templates: "{n} assets" (`assetCount`,
+    title "Open the SVG assets"), a link to `#/new/svg?assets` that opens the SVG assets
+    dialog (owner decision, 2026-11-14; svg-editor.md, SVG assets; acceptance `the svg card
+counts assets`, `apps/web/tests/components/home.test.ts`).
     Acceptance: `each create card names its file types in two bubbles, and the template
 editors count their templates`, `Home count buttons open their libraries and return with Back`
     (`e2e/web/shell.spec.ts`), `template counts follow the editor each template opens in`,
@@ -886,8 +891,8 @@ counts on Home, in the gallery, in Design and in Video` (`e2e/web/template-categ
     count rule in Library count buttons, above): after All come Presentation, Website & App
     (Website, Mobile App), Video (Landscape Video, Mobile Video, Story; only with Video on,
     Feature switches) and Design (every other category that opens in Design, in catalogue-count
-    order, Category order above); the SVG editor's samples stay a plain category after them,
-    without an icon (owner decision, 2026-11-14: they are assets, to leave the library). An
+    order, Category order above). The SVG assets are not in the library (owner decision,
+    2026-11-14; svg-editor.md, SVG assets). An
     editor with several categories is a parent entry named like its Home card; one with a
     single category lists that category itself. Each of these entries shows its editor's Home
     tile icon after its name (16 px, decorative, its kind colour). A parent is a
@@ -2064,7 +2069,7 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 
 A tab may be linked to a part of another tab's document: a picture (image-editor.md,
 Linked tab), a page's background music in the Music editor, a sound clip in the Audio
-editor (audio.md, Linked tabs), or an SVG editor picture in the SVG editor, as its `.svg`
+editor (audio.md, Linked tabs), or any SVG picture in the SVG Vector editor, as its `.svg`
 file (svg-editor.md, Artwork in Design and Video; a linked `.svg` always opens there). The editor of the host asks the shell through its context:
 
 ```ts
@@ -2631,10 +2636,12 @@ it starts with Open and Open with.
    Its key, Ctrl+N (⌘N on a Mac), is listed and works only in a GladOffice app
    (`Platform.app`), never in a browser (Keys a browser keeps).
 2. **New from template…**, in the editors with a template library (Slides, Design,
-   Website & App, Video, and SVG on beta, whose samples are the gallery's `svg` category,
-   [svg-editor.md](svg-editor.md), Samples): the template gallery over Home, on that
-   editor's entry (Category groups), as the template count on its Home card opens it
-   (`categoryGalleryRoute`).
+   Website & App, Video): the template gallery over Home, on that editor's entry
+   (Category groups), as the template count on its Home card opens it
+   (`categoryGalleryRoute`); in 3D, its sample scene list. The SVG Vector editor has
+   **New from asset…** in its place (the file-menu offer's `fromAsset`): the SVG assets
+   dialog, whose choice opens in a new SVG tab ([svg-editor.md](svg-editor.md), SVG assets;
+   owner decision, 2026-11-14).
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about

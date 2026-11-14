@@ -56,15 +56,11 @@ test('Home shows the SVG Vector card and it creates a blank drawing', async ({ p
   await expect(page.locator('.card-formats.svg[data-formats="opensAndSaves"]')).toContainText(
     '.svg',
   )
-  // after Picture, before Audio
+  // right after Image (the card order, shell.md)
   const ids = await page
     .locator('.create-card')
     .evaluateAll((cards) => cards.map((c) => (c as HTMLElement).dataset.kind))
-  expect(ids.slice(ids.indexOf('image'), ids.indexOf('image') + 3)).toEqual([
-    'image',
-    'svg',
-    'audio',
-  ])
+  expect(ids.slice(ids.indexOf('image'), ids.indexOf('image') + 2)).toEqual(['image', 'svg'])
   await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
   const svg = await editor(page, 'svg')
   // a blank 800 × 600 artboard (svg-editor.md, Shell)
@@ -191,36 +187,32 @@ test.describe('on a phone', () => {
   })
 })
 
-/** the samples the build serves (docs/spec/svg-editor.md, Samples) */
+/** the SVG assets the build serves (docs/spec/svg-editor.md, SVG assets) */
 const samples = (
-  JSON.parse(
-    readFileSync(join(__dirname, '../../apps/svg/samples/samples.json'), 'utf8'),
-  ) as { samples: { id: string; name: string }[] }
+  JSON.parse(readFileSync(join(__dirname, '../../apps/svg/samples/samples.json'), 'utf8')) as {
+    samples: { id: string; name: string }[]
+  }
 ).samples
 
-test('File › New from template in the SVG editor shows the samples and opens one in a new SVG tab', async ({
+test('File › New from asset in the SVG Vector editor opens an asset in a new SVG tab', async ({
   page,
 }) => {
-  test.skip(!samples.length, 'no samples in apps/svg/samples/samples.json yet')
+  test.skip(!samples.length, 'no assets in apps/svg/samples/samples.json yet')
   await page.goto('/')
   await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
   const svg = await editor(page, 'svg')
   await svg.locator('.gladoffice-file-menu-trigger').click()
-  await svg.getByRole('menuitem', { name: /^New from template/ }).click()
-  // the gallery over Home, on the svg category
-  await expect(page).toHaveURL(/#\/templates\?category=svg$/)
-  const gallery = page.locator('#template-gallery')
-  const cards = gallery.getByTestId('template-card')
-  await expect(cards.first()).toBeVisible()
-  await expect(cards).toHaveCount(Math.min(samples.length, 48))
-  // a card shows the sample's thumbnail, never a live render
-  await expect(cards.first().locator('img[data-card-thumb]')).toHaveJSProperty('complete', true)
-  await cards.first().click()
-  const preview = page.getByRole('dialog', { name: samples[0]!.name })
-  await expect(preview.locator('img[data-preview-artwork]')).toBeVisible()
-  await preview.getByRole('button', { name: 'Use this template' }).click()
+  // the SVG assets are not templates: New from asset…, never the gallery
+  await expect(svg.getByRole('menuitem', { name: /^New from template/ })).toHaveCount(0)
+  await svg.getByRole('menuitem', { name: /^New from asset/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'SVG assets' })
+  const tiles = dialog.locator('[data-svg-asset]')
+  await expect(tiles).toHaveCount(samples.length)
+  // a tile shows the asset's thumbnail
+  await expect(tiles.first().locator('img')).toHaveJSProperty('complete', true)
+  await tiles.first().click()
   await editor(page, 'svg')
+  await expect(dialog).toBeHidden()
   await expect(page.locator('.tab .file-tile.svg')).toHaveCount(2)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(samples[0]!.name)
-  await expect(page.locator('.tab[aria-selected="true"] .file-tile')).toHaveClass(/\bsvg\b/)
 })

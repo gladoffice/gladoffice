@@ -173,9 +173,9 @@ export function openCanvasMenu(
             openLinkedPicture(openLinked, single.id),
           ),
       })
-    // an SVG editor picture in a linked SVG editor tab (docs/spec/svg-editor.md, Artwork in
+    // any SVG picture in a linked SVG Vector editor tab (docs/spec/svg-editor.md, Artwork in
     // Design and Video)
-    if (withSvg && single.src && openLinked && svgArtworkOf(single.src)?.sampled)
+    if (withSvg && single.src && openLinked && svgArtworkOf(single.src))
       items.push({
         label: t('Edit in the SVG Vector editor'),
         onClick: () =>

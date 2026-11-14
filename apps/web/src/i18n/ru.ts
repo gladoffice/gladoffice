@@ -553,4 +553,12 @@ export default {
   linkedCloseHost: 'В {name} есть изменения, не сохранённые в {document}.',
   linkedCloseAnyway: 'Всё равно закрыть',
   linkedUndo: 'Отменить',
+  assetCount: 'Ресурсов: {n}',
+  openSvgAssets: 'Открыть ресурсы SVG',
+  svgAssets: 'Ресурсы SVG',
+  svgAssetsSearch: 'Поиск ресурсов SVG',
+  svgAssetsEmpty: 'Подходящих ресурсов SVG не найдено',
+  svgAssetsFailed: 'Не удалось загрузить ресурсы SVG',
+  svgAssetsLoading: 'Загрузка ресурсов SVG…',
+  svgAssetOpenFailed: 'Не удалось открыть {name}.',
 } satisfies ShellStrings

@@ -32,6 +32,7 @@ import {
 } from '../types'
 import { categoryOfKind, docKindFor, forEachElement, kindFamily, pageHeight } from '../utils/pages'
 import { uid } from '../utils/id'
+import { createImage } from '../utils/factory'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
@@ -692,13 +693,14 @@ export function createArtboardAgentSurface(
       return [...head, body].join('\n')
     },
     tools: () => {
-      const { common, pictures, slides, templates, styles, video: videoTools } = tools()
+      const { common, pictures, svgAssets, slides, templates, styles, video: videoTools } = tools()
       return [
         ...common,
         ARTBOARD_RENDER,
         ...(marks.sent ? [ANNOTATIONS_TOOL] : []),
         ...(library ? templates : []),
         ...(pictureLibrary?.search ? pictures : []),
+        ...svgAssets,
         ...(deck() ? slides : []),
         ...(video() ? videoTools : []),
         ...(store.stylePicker ? styles : []),
@@ -904,6 +906,101 @@ export function createArtboardAgentSurface(
           })
           edit(run.id, () => install(next))
           return edited({ applied: true, id, picture: name }, t('Replaced an image'))
+        }
+        case 'svg_asset_search': {
+          const query = typeof input.query === 'string' ? input.query.trim() : ''
+          if (!query) return rejected({ error: 'give query' }, 'Rejected')
+          const n = Number.isInteger(input.limit)
+            ? Math.min(20, Math.max(1, input.limit as number))
+            : 8
+          const { loadSvgAssets, searchSvgAssets } = await import('@gladoffice/svg/samples')
+          const hits = searchSvgAssets(await loadSvgAssets(locale.current), query)
+            .slice(0, n)
+            .map(({ id, name, tags, animated, width, height }) => ({
+              id,
+              name,
+              tags,
+              animated,
+              aspect: Math.round((width / height) * 100) / 100,
+            }))
+          return {
+            output: json({ assets: hits }),
+            summary: t('Found {count} SVG assets', { count: hits.length }),
+          }
+        }
+        case 'svg_asset_insert': {
+          const stopped = () =>
+            rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
+          const { loadSvgAssets } = await import('@gladoffice/svg/samples')
+          const asset = (await loadSvgAssets(locale.current)).find((a) => a.id === input.asset)
+          if (!asset)
+            return rejected(
+              { error: `no SVG asset "${String(input.asset)}": use an id from svg_asset_search` },
+              'Rejected',
+            )
+          const frameId = input.id === undefined ? undefined : String(input.id)
+          if (frameId !== undefined && locate(store.documentNow, frameId)?.el.type !== 'image')
+            return rejected({ error: `no image element "${frameId}"` }, 'Rejected')
+          let picture: { src: string; aspect: number }
+          try {
+            const { svgAssetPicture } = await import('../media/svgAssets')
+            picture = await svgAssetPicture(asset)
+          } catch (error) {
+            if (run.signal.aborted) return stopped()
+            return rejected(
+              { error: `the asset could not be loaded: ${(error as Error).message}` },
+              'Picture unavailable',
+            )
+          }
+          if (run.signal.aborted) return stopped()
+          const { src, aspect } = picture
+          if (frameId !== undefined) {
+            if (locate(store.documentNow, frameId)?.el.type !== 'image')
+              return rejected({ error: `no image element "${frameId}"` }, 'Rejected')
+            const next = produce(store.doc, (draft) => {
+              const el = locate(draft as ArtboardDocument, frameId)?.el
+              if (el?.type !== 'image') return
+              el.generated = undefined
+              el.src = src
+              delete el.picture
+              delete el.pictureOrigin
+              if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
+              el.naturalAspect = aspect
+              el.cropX = 0.5
+              el.cropY = 0.5
+              el.cropScale = 1
+              delete el.stretch
+            })
+            edit(run.id, () => install(next))
+            return edited(
+              { applied: true, id: frameId, asset: asset.id },
+              t('Inserted an SVG asset'),
+            )
+          }
+          const doc = store.documentNow
+          const pageIndex = Math.min(store.pageIndex, doc.pages.length - 1)
+          const page = doc.pages[pageIndex]!
+          const height = pageHeight(doc, page)
+          const asked = typeof input.width === 'number' && input.width > 0 ? input.width : 0
+          const width = Math.round(asked || doc.width * 0.4)
+          const tall = Math.round(width / (aspect || 1))
+          const element = createImage({
+            src,
+            naturalAspect: aspect,
+            name: asset.name,
+            width,
+            height: tall,
+            x: Math.round((doc.width - width) / 2),
+            y: Math.round((height - tall) / 2),
+          })
+          const next = produce(store.doc, (draft) => {
+            draft.pages[pageIndex]!.elements.push(element as never)
+          })
+          edit(run.id, () => install(next))
+          return edited(
+            { applied: true, id: element.id, asset: asset.id },
+            t('Inserted an SVG asset'),
+          )
         }
         case 'design_check': {
           // the dock's review inputs (docs/spec/agent-editors.md, Design critic)

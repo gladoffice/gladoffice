@@ -2658,6 +2658,13 @@ export default {
   'Scene length is now {seconds} s': 'أصبحت مدة المشهد {seconds} ث',
   'Video length is now {seconds} s': 'أصبحت مدة الفيديو {seconds} ث',
   'Rendering… {percent}': 'جارٍ توليد الصوت… {percent}',
+  'SVG assets': 'موارد SVG',
+  'Search SVG assets': 'البحث في موارد SVG',
+  'No SVG assets match your search': 'لا توجد موارد SVG تطابق بحثك',
+  'Could not load SVG assets': 'تعذّر تحميل موارد SVG',
+  'Loading SVG assets…': 'جارٍ تحميل موارد SVG…',
+  'Found {count} SVG assets': 'موارد SVG التي تم العثور عليها: {count}',
+  'Inserted an SVG asset': 'تم إدراج مورد SVG',
   'For developers': 'للمطوّرين',
   'Video size': 'حجم الفيديو',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

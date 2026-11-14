@@ -2741,6 +2741,13 @@ export default {
   'Scene length is now {seconds} s': 'Panjang adegan kini {seconds} s',
   'Video length is now {seconds} s': 'Panjang video kini {seconds} s',
   'Rendering… {percent}': 'Merender… {percent}',
+  'SVG assets': 'Aset SVG',
+  'Search SVG assets': 'Cari aset SVG',
+  'No SVG assets match your search': 'Tiada aset SVG yang sepadan dengan carian',
+  'Could not load SVG assets': 'Aset SVG tidak dapat dimuatkan',
+  'Loading SVG assets…': 'Memuatkan aset SVG…',
+  'Found {count} SVG assets': '{count} aset SVG ditemui',
+  'Inserted an SVG asset': 'Satu aset SVG telah dimasukkan',
   'For developers': 'Untuk pembangun',
   'Video size': 'Saiz video',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

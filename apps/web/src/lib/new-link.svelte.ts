@@ -55,6 +55,8 @@ export function openSceneList(): void {
  */
 export function newFromTemplateLike(tab: Tab): void {
   if (categoryOf(tab).id === 'scene3d') return openSceneList()
+  // File › New from asset… in the SVG Vector editor (svg-editor.md, SVG assets)
+  if (categoryOf(tab).id === 'svg') return void (ui.svgAssets = true)
   const route = categoryGalleryRoute(categoryOf(tab).id)
   if (!route) return
   activate('home')
@@ -129,6 +131,11 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   if (target.scenes) {
     activate('home', false)
     return openSceneList()
+  }
+  if (target.assets) {
+    activate('home', false)
+    ui.svgAssets = true
+    return
   }
   if (target.piece) {
     activate('home', false)

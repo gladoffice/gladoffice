@@ -13,6 +13,8 @@ const IMAGE_MIME: Record<string, string> = {
   jpeg: 'image/jpeg',
   gif: 'image/gif',
   webp: 'image/webp',
+  // an SVG picture (docs/spec/docs-insert-ui.md, SVG pictures)
+  svg: 'image/svg+xml',
 }
 const ACCEPTED = new Set(Object.values(IMAGE_MIME))
 /** the page's file drop zone takes these (`data-file-drop`, docs/spec/shell.md, File drop zones) */

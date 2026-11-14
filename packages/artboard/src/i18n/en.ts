@@ -2726,6 +2726,14 @@ export const en = {
   'Scene length is now {seconds} s': 'Scene length is now {seconds} s',
   'Video length is now {seconds} s': 'Video length is now {seconds} s',
   'Rendering… {percent}': 'Rendering… {percent}',
+  // ── SVG assets (docs/spec/svg-editor.md, SVG assets)
+  'SVG assets': 'SVG assets',
+  'Search SVG assets': 'Search SVG assets',
+  'No SVG assets match your search': 'No SVG assets match your search',
+  'Could not load SVG assets': 'Could not load SVG assets',
+  'Loading SVG assets…': 'Loading SVG assets…',
+  'Found {count} SVG assets': 'Found {count} SVG assets',
+  'Inserted an SVG asset': 'Inserted an SVG asset',
   'For developers': 'For developers',
   'Video size': 'Video size',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { FEATURE_SVG } from '@gladoffice/platform/features'
   import { currentLang, t } from './i18n/runtime.svelte'
   import { theme } from './lib/theme.svelte'
   import {
@@ -81,6 +82,14 @@
   })
 
   // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
+  // the SVG assets dialog (svg-editor.md, SVG assets), loaded when it first opens
+  let SvgAssetsDialog = $state<Component>()
+  $effect(() => {
+    if (!FEATURE_SVG || !ui.svgAssets || SvgAssetsDialog) return
+    import('./components/SvgAssetsDialog.svelte')
+      .then((module) => (SvgAssetsDialog = module.default))
+      .catch(() => (ui.svgAssets = false))
+  })
   let MusicLibraryHost = $state<Component>()
   $effect(() => {
     if (!musicLibrary.open || MusicLibraryHost) return
@@ -217,6 +226,7 @@
 <AboutDialog bind:open={ui.aboutOpen} />
 {#if InstallDialog}<InstallDialog />{/if}
 {#if MusicLibraryHost && musicLibrary.open}<MusicLibraryHost />{/if}
+{#if SvgAssetsDialog && ui.svgAssets}<SvgAssetsDialog />{/if}
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
 
 <style>

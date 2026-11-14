@@ -42,6 +42,8 @@
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
   import { FEATURE_3D } from '@gladoffice/platform/features'
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import type { SvgAsset } from '@gladoffice/svg/samples'
   import Icon from './InsertIcon.svelte'
   import Shape from './InsertShapePreview.svelte'
   import Cover from './InsertCoverPreview.svelte'
@@ -238,6 +240,35 @@
   }
   function close() {
     props.setDropdown(() => null)
+  }
+  // Insert › SVG assets (docs/spec/docs-insert-ui.md, SVG pictures): the shared picker
+  // loads when its panel first opens, never in Docs' first open
+  type AssetPicker = typeof import('@gladoffice/svg/asset-picker').default
+  let assetPicker = $state.raw<AssetPicker | null>(null)
+  let assetPickerFailed = $state(false)
+  let assetBusy = $state<string | null>(null)
+  $effect(() => {
+    if (props.dropdown !== 'svgAssets' || assetPicker) return
+    assetPickerFailed = false
+    import('@gladoffice/svg/asset-picker')
+      .then((module) => (assetPicker = module.default))
+      .catch(() => (assetPickerFailed = true))
+  })
+  async function pickSvgAsset(asset: SvgAsset) {
+    if (assetBusy || !writable || (menuValid && !menuValid())) return
+    const valid = capture(true, true, true)
+    assetBusy = asset.id
+    try {
+      await nextPaint()
+      const { insertSvgAsset } = await import('./svg-assets')
+      // the insert itself changes the document, so the panel closes on its result
+      const inserted = valid() && (await insertSvgAsset(props.editor, asset, valid))
+      if (inserted || valid()) close()
+    } catch (error) {
+      if (valid()) props.onError?.(error)
+    } finally {
+      assetBusy = null
+    }
   }
   function toggle(id: string) {
     if (!writable) return
@@ -490,6 +521,42 @@
         },
         'ribbonPictureTip',
       )}
+      <div class="rb-split-wrap">
+        {@render opener(
+          'svgAssets',
+          'ribbonSvgAssets',
+          'SvgAssets',
+          'ribbonSvgAssetsTip',
+        )}{#if props.dropdown === 'svgAssets'}<!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div
+            data-rb-panel=""
+            class="shape-palette rb-svg-assets"
+            onkeydown={(event) => {
+              // the search field keeps its own arrows, Home and End
+              if (event.target instanceof HTMLInputElement && event.key !== 'Escape')
+                event.stopPropagation()
+            }}
+          >
+            {#if assetPicker}
+              {@const Picker = assetPicker}
+              <Picker
+                lang={props.lang}
+                labels={{
+                  search: t('ribbonSvgAssetsSearch'),
+                  empty: t('ribbonSvgAssetsEmpty'),
+                  failed: t('ribbonSvgAssetsFailed'),
+                  loading: t('ribbonSvgAssetsLoading'),
+                }}
+                busy={assetBusy}
+                onpick={(asset) => void pickSvgAsset(asset)}
+              />
+            {:else}
+              <p class="rb-svg-assets-note" aria-busy={!assetPickerFailed}>
+                {t(assetPickerFailed ? 'ribbonSvgAssetsFailed' : 'ribbonSvgAssetsLoading')}
+              </p>
+            {/if}
+          </div>{/if}
+      </div>
       {#if props.with3d ?? FEATURE_3D}
         {@render action(
           'ribbon3dModel',

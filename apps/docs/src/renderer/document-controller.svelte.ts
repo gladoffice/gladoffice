@@ -1272,6 +1272,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       removeBackground?: () => void
       editPicture?: () => void
       editPictureInTab?: () => void
+      editSvgInTab?: () => void
     }
   } = { current: {} }
 
