@@ -385,6 +385,12 @@ keep their ids, PowerPoint mapping and behaviour. Changes:
   the side: a wipe's direction becomes `from` (`wipeDown`: top; none: PowerPoint's
   default, the bottom), a wipe out's becomes `to`. `typewriter` is written as a wipe from
   the left.
+- Both options name the side the wipe starts from, and the Animate panel labels them alike:
+  From left, From right, From top, From bottom (PowerPoint's own wording). `to: left`
+  covers the element starting at its left edge, like PowerPoint's Wipe exit From Left; the
+  stored name `to`, the templates and the PowerPoint mapping stay as they are (owner
+  decision, 2026-11-14: the labels said "To left", the opposite of what happens).
+  Acceptance: `a wipe's direction labels name the side the edge starts from`.
 - A wipe or wipe out on a group clips the group as one: a single edge crosses all its
   children, in the group's own box (the player, the video export, `render --time` and
   HyperFrames), and after a wipe out nothing of the group is drawn. With `to: left` the
