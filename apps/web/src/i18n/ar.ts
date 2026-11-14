@@ -273,6 +273,7 @@ export default {
   untitled_movie: 'فيديو بلا عنوان',
   templates: 'قوالب',
   templateCount: '{n} قالب',
+  seeEditorTemplates: 'عرض {n} قالب: {kind}',
   pieceCount: 'مقطوعات: {n}',
   searchMusic: 'البحث عن موسيقى',
   seeAllPieces: 'عرض كل المقطوعات ({n})',

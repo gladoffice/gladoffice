@@ -465,6 +465,12 @@
                 class="card-templates {id}"
                 href={libraryRoute(id)}
                 title={t('openTemplateLibrary')}
+                aria-label={counts[id] !== undefined
+                  ? t('seeEditorTemplates', {
+                      n: number.format(counts[id]),
+                      kind: t(`label_${id}`),
+                    })
+                  : undefined}
                 onclick={(event) =>
                   follow(event, () =>
                     id === 'scene3d'

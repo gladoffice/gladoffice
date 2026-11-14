@@ -276,6 +276,7 @@ export default {
   untitled_movie: 'Video chưa đặt tên',
   templates: 'Mẫu',
   templateCount: '{n} mẫu',
+  seeEditorTemplates: 'Xem {n} mẫu {kind}',
   pieceCount: '{n} bản nhạc',
   searchMusic: 'Tìm nhạc',
   seeAllPieces: 'Xem tất cả {n} bản nhạc',

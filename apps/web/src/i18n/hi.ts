@@ -275,6 +275,7 @@ export default {
   untitled_movie: 'बिना शीर्षक का वीडियो',
   templates: 'टेम्पलेट',
   templateCount: '{n} टेम्पलेट',
+  seeEditorTemplates: '{kind} के {n} टेम्पलेट देखें',
   pieceCount: '{n} धुनें',
   searchMusic: 'संगीत खोजें',
   seeAllPieces: 'सभी {n} धुनें देखें',

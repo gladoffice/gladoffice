@@ -300,6 +300,8 @@ export const en = {
   untitled_movie: 'Untitled video',
   templates: 'Templates',
   templateCount: '{n} templates',
+  /** a Home card's template count link: {n} the count, {kind} the card's name (Design) */
+  seeEditorTemplates: 'See {n} {kind} templates',
   pieceCount: '{n} pieces',
   searchMusic: 'Search music',
   seeAllPieces: 'See all {n} pieces',

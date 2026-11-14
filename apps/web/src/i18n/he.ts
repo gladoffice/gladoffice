@@ -270,6 +270,7 @@ export default {
   untitled_movie: 'וידאו ללא שם',
   templates: 'תבניות',
   templateCount: '{n} תבניות',
+  seeEditorTemplates: 'הצג {n} תבניות {kind}',
   pieceCount: '{n} קטעים',
   searchMusic: 'חיפוש מוזיקה',
   seeAllPieces: 'הצג את כל {n} הקטעים',

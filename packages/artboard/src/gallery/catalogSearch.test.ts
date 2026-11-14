@@ -4,6 +4,8 @@ import type { TemplateLibrary } from '../components/config'
 import type { TemplateMeta } from '../types'
 import {
   catalogCategories,
+  categoryScope,
+  categoryTree,
   getCatalogSearch,
   lexiconLoader,
   loadCatalog,
@@ -32,6 +34,40 @@ it('orders catalogue categories by count and keeps ties in their previous order'
   // New catalogue entries change the order without changing the category definitions.
   index.push({ id: '5', category: 'resume' }, { id: '6', category: 'resume' })
   expect(catalogCategories({ index, categories })).toEqual(['resume', 'flyer', 'poster', 'logo'])
+})
+
+// docs/spec/shell.md, Category groups
+const grouped = {
+  index: ['poster', 'website', 'poster', 'presentation', 'logo', 'mobile-app', 'resume'].map(
+    (category, i) => ({ id: String(i), category }),
+  ),
+  categoryGroups: [
+    { id: 'presentation', categories: ['presentation'], icon: '<svg></svg>' },
+    { id: 'website-app', name: () => 'Website & App', categories: ['website', 'mobile-app'] },
+    { id: 'videos', name: () => 'Video', categories: ['video', 'mobile-video'] },
+    { id: 'designs', name: () => 'Design', categories: ['poster', 'resume'] },
+  ],
+}
+
+it('groups categories under their editors, leaves out empty groups and appends ungrouped categories', () => {
+  expect(categoryTree(grouped).map(({ id, children, icon }) => ({ id, children, icon }))).toEqual([
+    // a group of its own category is that category, with its icon
+    { id: 'presentation', children: undefined, icon: '<svg></svg>' },
+    { id: 'website-app', children: ['website', 'mobile-app'], icon: undefined },
+    // no video category in the catalogue: no Video entry
+    { id: 'designs', children: ['poster', 'resume'], icon: undefined },
+    { id: 'logo', children: undefined, icon: undefined },
+  ])
+  // without groups: the flat list by count
+  expect(categoryTree({ index: grouped.index }).map(({ id }) => id)).toEqual(
+    catalogCategories({ index: grouped.index }),
+  )
+})
+
+it("a group's scope is its categories in the catalogue", () => {
+  expect(categoryScope(grouped, 'website-app')).toEqual(['website', 'mobile-app'])
+  expect(categoryScope(grouped, 'presentation')).toEqual(['presentation'])
+  expect(categoryScope(grouped, 'poster')).toEqual(['poster'])
 })
 
 describe('getCatalogSearch', () => {
