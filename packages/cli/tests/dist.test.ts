@@ -36,9 +36,26 @@ describe('the built package', () => {
     expect(dynamic).toEqual([])
   })
 
+  it('the bundle carries no TypeScript compiler and no OpenCC', () => {
+    // docs/spec/architecture.md, The gladoffice npm package: tools/zh-tw.mjs is a build tool
+    const meta = JSON.parse(readFileSync(join(dist, 'build-meta.json'), 'utf8')) as {
+      inputs: Record<string, unknown>
+    }
+    const heavy = Object.keys(meta.inputs).filter((path) =>
+      /node_modules\/(typescript|opencc-js)\//.test(path),
+    )
+    expect(heavy).toEqual([])
+    for (const page of ['design-page.js', 'diagram-page.js'])
+      expect(readFileSync(join(dist, page), 'utf8'), page).not.toMatch(/opencc|createSourceFile/)
+  })
+
   it('the bundle ships both skills', () => {
     const repo = resolve(here, '../..')
-    const files = ['gladoffice/SKILL.md', 'gladoffice-design/SKILL.md', 'gladoffice-design/guide.md']
+    const files = [
+      'gladoffice/SKILL.md',
+      'gladoffice-design/SKILL.md',
+      'gladoffice-design/guide.md',
+    ]
     for (const file of files) {
       expect(readFileSync(join(dist, 'skills', file), 'utf8')).toBe(
         readFileSync(join(repo, 'skills', file), 'utf8'),
@@ -63,10 +80,19 @@ describe('the built package', () => {
     const dir = tempDir()
     const created = cli(['music', 'create', '--out', 'song.gladmusic', '--title', 'Dist'], dir)
     expect(created.json.status, JSON.stringify(created.json)).toBe('ok')
-    const pdf = cli(['music', 'render', 'song.gladmusic', '--format', 'pdf', '--out', 'song.pdf'], dir)
-    expect(pdf.json, pdf.stderr).toMatchObject({ status: 'ok', detail: { format: 'pdf', pages: 1 } })
+    const pdf = cli(
+      ['music', 'render', 'song.gladmusic', '--format', 'pdf', '--out', 'song.pdf'],
+      dir,
+    )
+    expect(pdf.json, pdf.stderr).toMatchObject({
+      status: 'ok',
+      detail: { format: 'pdf', pages: 1 },
+    })
     expect(readFileSync(join(dir, 'song.pdf')).subarray(0, 5).toString()).toBe('%PDF-')
-    const svg = cli(['music', 'render', 'song.gladmusic', '--format', 'svg', '--out', 'song.svg'], dir)
+    const svg = cli(
+      ['music', 'render', 'song.gladmusic', '--format', 'svg', '--out', 'song.svg'],
+      dir,
+    )
     expect(svg.json.status).toBe('ok')
     expect(readFileSync(join(dir, 'song.svg'), 'utf8')).toContain('<svg')
   }, 120_000)
