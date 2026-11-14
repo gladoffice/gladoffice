@@ -2067,6 +2067,7 @@
       </div>
     </div>
     <!-- a picture dropped here becomes a layer (A picture dropped on the canvas) -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pe-viewport" bind:this={viewport} data-file-drop ondragover={onDragOver} ondrop={onDrop}>
       <canvas
         bind:this={canvas}

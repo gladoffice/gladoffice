@@ -386,4 +386,5 @@ export default {
   openImage: 'Otevřít obrázek…',
   startDrawing: 'Začít kreslit',
   transparent: 'Průhledné',
+  editMask: 'Edit mask',
 } satisfies Record<keyof typeof en, string>

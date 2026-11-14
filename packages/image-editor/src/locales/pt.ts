@@ -390,4 +390,5 @@ export default {
   openImage: 'Abrir imagem…',
   startDrawing: 'Começar a desenhar',
   transparent: 'Transparente',
+  editMask: 'Edit mask',
 } satisfies Record<keyof typeof en, string>

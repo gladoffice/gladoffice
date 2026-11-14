@@ -404,4 +404,6 @@ export const en = {
   startDrawing: 'Start drawing',
   // start card: the background of the new image (White or Transparent)
   transparent: 'Transparent',
+  // History step name of an AI change to a layer mask (paint, invert)
+  editMask: 'Edit mask',
 }

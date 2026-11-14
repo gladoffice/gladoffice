@@ -917,12 +917,20 @@ CLI/MCP tool is first called.
     existing `picture_search`). Remove background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change.
-- **Masks:** a mask is made only by `addMask`, from the selection at that moment (white
-  where selected, black elsewhere; all white without a selection). No op paints or changes a
-  mask afterwards, and a layer with a mask rejects a second `addMask`: the guide says to
-  shape the selection first (select subject, by colour, rectangle, ellipse, feather,
-  invert), then add the mask. A mask-painting op is not added (a gap recorded here; the
-  user paints masks with the brush).
+- **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
+  selected, black elsewhere; all white without a selection); a layer with a mask rejects a
+  second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
+  AI edits and deletes masks with the same operations as the Layers panel and the brush on
+  a mask: **`editMask`** `{layer?, fill?, invert?, enabled?}` paints the mask inside the
+  selection (all of it without one) with a grey, `fill` 0–100 (100 shows the layer there, 0
+  hides it; a soft selection blends), inverts it there (`invert`), or turns it off and on
+  (`enabled`, the panel's Disable/Enable); **`deleteMask`** `{layer?, apply?}` removes the
+  mask, after multiplying it into the layer's alpha with `apply` (the panel's Delete mask
+  and Apply mask). A layer without a mask rejects both with that reason; the layer's pixels
+  never change except by `apply`. The guide says to shape the selection first (select
+  subject, by colour, rectangle, ellipse, feather, invert), then `editMask` or `addMask`.
+  The CLI and MCP `image_apply` share these ops (one catalogue). Fill, gradient and shape
+  still paint the layer's pixels, never its mask.
 - **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
   op definitions the validator uses (agent-editors.md, Guides and the token budget).
 - **In the app:** the assistant's dock lists the Image tab like the other editors; its
@@ -944,6 +952,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `select by colour and by rectangle set the selection through the agent`
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
+- `editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it` (owner decision, 2026-11-14, #28)
+- `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
