@@ -320,7 +320,7 @@ function browseScore(
 
 /**
  * Every picture of the library for the picture editor's library browser
- * (docs/spec/editors.md, Library pictures; picture-editor.md, Picture library): filtered by
+ * (docs/spec/editors.md, Library pictures; image-editor.md, Picture library): filtered by
  * kind, orientation, colour and cut-out; with a query, those whose subject, styles,
  * keywords, colour names or kind match every word (through the lexicon of `lang`), best
  * first; without one, in name order.
