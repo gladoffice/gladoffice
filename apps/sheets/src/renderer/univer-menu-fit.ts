@@ -90,11 +90,16 @@ export function installUniverMenuFit(root: HTMLElement = document.body): { dispo
     attributeFilter: ['style'],
   })
   window.addEventListener('resize', schedule)
+  // the popup's opening transition scales it: measure again once it ends
+  root.addEventListener('transitionend', schedule, true)
+  root.addEventListener('animationend', schedule, true)
   return {
     dispose() {
       mutations.disconnect()
       sizes.disconnect()
       window.removeEventListener('resize', schedule)
+      root.removeEventListener('transitionend', schedule, true)
+      root.removeEventListener('animationend', schedule, true)
       if (frame) cancelAnimationFrame(frame)
       frame = 0
     },
