@@ -1308,6 +1308,25 @@ export function feature3dOffErrors(report) {
 }
 
 /**
+ * the SVG editor's own code (its entry, mount, components and samples manifest): in no chunk
+ * of a build with SVG off; the artwork reader Design and Video share stays (architecture.md,
+ * Feature switches)
+ */
+const featureSvgOnly =
+  /apps\/svg\/src\/(?:index\.ts|mount\.ts|App\.svelte|samples\.ts|components\/)|apps\/web\/src\/svg-samples\.ts/
+
+/** A build with SVG off (`featureSvg: false`) emits no chunk holding the SVG editor. */
+export function featureSvgOffErrors(report) {
+  if (report.featureSvg !== false) return []
+  const errors = []
+  for (const [file, ids] of Object.entries(report.modules ?? {}))
+    for (const id of ids)
+      if (featureSvgOnly.test(id.replaceAll('\\', '/')))
+        errors.push(`SVG is off but ${file} holds ${id}.`)
+  return errors
+}
+
+/**
  * Each editor's first open within its request budget (quality.md, Budgets): the distinct
  * files of its opening list.
  */
@@ -1329,6 +1348,7 @@ async function main() {
   const report = JSON.parse(readFileSync(resolve(dist, 'gladoffice-build.json'), 'utf8'))
   const errors = checkModuleGraph(report)
   errors.push(...feature3dOffErrors(report))
+  errors.push(...featureSvgOffErrors(report))
   errors.push(...pickerErrors(report))
   errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)
@@ -1383,7 +1403,9 @@ async function main() {
       .join(', ')} Brotli.`,
   )
   for (const kind of [
-    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture', 'svg'],
+    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture'],
+    // the SVG editor only in a build with SVG on (architecture.md, Feature switches)
+    ...(report.featureSvg === false ? [] : ['svg']),
     // the 3D editor only in a build with 3D on (architecture.md, Feature switches)
     ...['audio', ...(report.feature3d === false ? [] : ['scene3d'])],
     ...['ebook', 'archive', 'font', 'email', 'calendar', 'notebook', 'video', 'model'],

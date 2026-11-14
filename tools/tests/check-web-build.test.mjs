@@ -6,6 +6,7 @@ import test from 'node:test'
 import {
   checkModuleGraph,
   feature3dOffErrors,
+  featureSvgOffErrors,
   codeConvertErrors,
   unknownFileErrors,
   converterErrors,
@@ -2090,6 +2091,22 @@ test('a build with 3D off holds no 3D editor or model library module; a build wi
     feature3dOffErrors({
       feature3d: false,
       modules: { 'assets/c.js': ['/repo/packages/viewer-model/src/index.ts'] },
+    }),
+    [],
+  )
+})
+
+test('a build with SVG off holds no SVG editor module but may hold its shared artwork reader', () => {
+  const modules = {
+    'assets/a.js': ['/repo/apps/svg/src/index.ts', '/repo/apps/svg/src/components/Canvas.svelte'],
+    'assets/b.js': ['/repo/apps/svg/src/samples.ts', '/repo/apps/svg/src/artwork.ts'],
+  }
+  assert.equal(featureSvgOffErrors({ featureSvg: false, modules }).length, 3)
+  assert.deepEqual(featureSvgOffErrors({ featureSvg: true, modules }), [])
+  assert.deepEqual(
+    featureSvgOffErrors({
+      featureSvg: false,
+      modules: { 'assets/c.js': ['/repo/apps/svg/src/artwork.ts'] },
     }),
     [],
   )
