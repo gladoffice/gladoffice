@@ -1,18 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /// <reference types="vite/client" />
 /**
- * `@gladoffice/svg/samples`: the SVG editor's samples as entries of the template gallery
- * (docs/spec/svg-editor.md, Samples). The manifest is bundled with this module (the gallery's
- * category list needs its ids at once); each language's names and tags are a chunk of their
- * own, loaded on first use. The files are served beside the template files, in their `svg/`
- * folder; dev servers and unit tests read the package's own `samples/files/`. No Svelte, no
- * editor module, no DOM.
+ * `@gladoffice/svg/samples`: the SVG assets (docs/spec/svg-editor.md, SVG assets), the
+ * drawings and animations the artboard editors and Docs insert as pictures and the SVG Vector
+ * editor opens as new documents. The manifest is bundled with this module, which every host
+ * loads only when its assets source opens; each language's names and tags are a chunk of
+ * their own, loaded on first use. The files are served beside the template files, in their
+ * `svg/` folder; dev servers and unit tests read the package's own `samples/files/`. No
+ * Svelte, no editor module, no DOM.
  */
-import type { TemplateMeta } from '@gladoffice/artboard/model'
 import manifest from '../samples/samples.json'
-
-/** The gallery category of the samples */
-export const SAMPLE_CATEGORY = 'svg'
 
 /** One sample of `samples/samples.json` */
 export interface SvgSample {
@@ -26,6 +23,8 @@ export interface SvgSample {
   height: number
   /** the moment the thumbnail shows, in ms */
   thumbTime: number
+  /** whether it moves: CSS keyframes from the editor's tracks (the contract checks it) */
+  animated: boolean
   /** the model and effort that made it */
   author: string
   /** use-case ids (template-semantics.md, Uses) */
@@ -50,7 +49,7 @@ export interface SampleTranslations {
   tags: Record<string, string>
 }
 
-/** The samples, in gallery order */
+/** The assets, in the order the pickers show them */
 export const SAMPLES: readonly SvgSample[] = (manifest as SampleManifest).samples
 
 // a variable, not a literal: the bundler must not resolve the folder as assets
@@ -93,48 +92,69 @@ async function loadSampleTranslations(lang: string): Promise<SampleTranslations 
 const own = (record: Record<string, string> | undefined, key: string) =>
   record && Object.hasOwn(record, key) && record[key] ? record[key] : undefined
 
-/**
- * A sample as a gallery entry: English name and tags, those of `lang` in `i18n` when
- * `translations` has them; the card shows `thumb`, the preview and Use read `artwork`.
- */
-export function sampleMeta(
+/** One SVG asset as a picker shows it: names and tags in the reader's language */
+export interface SvgAsset {
+  id: string
+  name: string
+  tags: string[]
+  width: number
+  height: number
+  animated: boolean
+  /** the WebP thumbnail */
+  thumb: string
+  /** the `.svg` file */
+  url: string
+  /** what search matches, lower case: the names and tags in the reader's language and English */
+  words: string
+}
+
+/** A sample as an asset, its name and tags from `translations` where they have them */
+export function svgAsset(
   sample: SvgSample,
-  lang?: string,
   translations?: SampleTranslations | null,
   base = sampleFilesBase(),
-): TemplateMeta {
-  const meta: TemplateMeta = {
+): SvgAsset {
+  const name = own(translations?.names, sample.id) ?? sample.name
+  const tags = sample.tags.map((tag) => own(translations?.tags, tag) ?? tag)
+  return {
     id: sample.id,
-    name: sample.name,
-    category: SAMPLE_CATEGORY,
-    tags: sample.tags,
+    name,
+    tags,
     width: sample.width,
     height: sample.height,
-    palette: [],
-    author: sample.author,
+    animated: sample.animated,
     thumb: sampleThumbUrl(sample.id, base),
-    artwork: sampleUrl(sample.id, base),
-    ...(sample.uses?.length ? { uses: sample.uses } : {}),
-    ...(sample.styles?.length ? { styles: sample.styles } : {}),
+    url: sampleUrl(sample.id, base),
+    words: [name, ...tags, sample.name, ...sample.tags].join(' ').toLowerCase(),
   }
-  if (lang && translations) {
-    const name = own(translations.names, sample.id)
-    const tags = sample.tags.map((tag) => own(translations.tags, tag) ?? tag)
-    meta.i18n = { [lang]: { ...(name ? { name } : {}), tags } }
-  }
-  return meta
 }
 
-/** The samples as gallery entries, with their names and tags in `lang` */
-export async function loadSampleMetas(
+/** The assets with their names and tags in `lang` (an interface language code) */
+export async function loadSvgAssets(
   lang = 'en',
   samples: readonly SvgSample[] = SAMPLES,
-): Promise<TemplateMeta[]> {
+  base = sampleFilesBase(),
+): Promise<SvgAsset[]> {
   const translations = await loadSampleTranslations(lang)
-  return samples.map((sample) => sampleMeta(sample, lang, translations))
+  return samples.map((sample) => svgAsset(sample, translations, base))
 }
 
-/** sample id → name in `lang` (empty for English and a language without names) */
-export async function loadSampleNames(lang: string): Promise<Record<string, string>> {
-  return { ...(await loadSampleTranslations(lang))?.names }
+/**
+ * The assets a query finds: every word of it in the names or tags (the reader's language or
+ * English); all of them for an empty query, in their own order.
+ */
+export function searchSvgAssets(assets: readonly SvgAsset[], query: string): SvgAsset[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  return assets.filter((asset) => words.every((word) => asset.words.includes(word)))
+}
+
+/** An asset's file: its bytes and a file name in the reader's language */
+export async function fetchSvgAsset(
+  asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
+  fetcher: typeof fetch = fetch,
+): Promise<{ name: string; bytes: Uint8Array }> {
+  const response = await fetcher(asset.url)
+  if (!response.ok) throw new Error(`${asset.id}: HTTP ${response.status}`)
+  const stem = asset.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || asset.id
+  return { name: `${stem}.svg`, bytes: new Uint8Array(await response.arrayBuffer()) }
 }

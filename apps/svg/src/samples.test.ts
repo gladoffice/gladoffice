@@ -22,9 +22,12 @@ import {
 } from './samples-contract'
 import {
   SAMPLES,
+  fetchSvgAsset,
+  loadSvgAssets,
   sampleFilesBase,
-  sampleMeta,
   sampleThumbUrl,
+  searchSvgAssets,
+  svgAsset,
   sampleUrl,
   type SampleTranslations,
   type SvgSample,
@@ -116,6 +119,7 @@ const sample = (patch: Partial<SvgSample> = {}): SvgSample => ({
   width: 640,
   height: 360,
   thumbTime: 500,
+  animated: true,
   author: 'Opus 5.5 high',
   ...patch,
 })
@@ -210,7 +214,7 @@ describe('samples contract checks', () => {
         },
       })
     const still = serializeSvgFile(project([gradient()], false))
-    expect(fileProblems(sample({ thumbTime: 0 }), still, 1).problems).toEqual([])
+    expect(fileProblems(sample({ thumbTime: 0, animated: false }), still, 1).problems).toEqual([])
     const moving = serializeSvgFile(project([gradient()]))
     expect(fileProblems(sample(), moving, 1).problems.join()).toMatch(/Lottie export: .*gradient/)
   })
@@ -220,7 +224,7 @@ describe('samples contract checks', () => {
     const filtered = createRect({ id: 'card', name: 'Card', attrs: { filter: 'url(#f)' } })
     const masked = createRect({ id: 'card', name: 'Card', attrs: { mask: 'url(#m)' } })
     const still = (node: SceneNode) =>
-      fileProblems(sample({ thumbTime: 0 }), serializeSvgFile(project([node], false)), 1).problems
+      fileProblems(sample({ thumbTime: 0, animated: false }), serializeSvgFile(project([node], false)), 1).problems
     expect(still(clipped)).toContain('svg-test-card.svg: has a clip')
     expect(still(filtered)).toContain('svg-test-card.svg: has a filter')
     expect(still(masked)).toContain('svg-test-card.svg: has a mask')
@@ -238,11 +242,11 @@ describe('samples contract checks', () => {
 
   it('a static sample has no duration rule and shows its only moment', () => {
     const file = serializeSvgFile(project([card()], false))
-    expect(fileProblems(sample({ thumbTime: 0 }), file, 1)).toEqual({
+    expect(fileProblems(sample({ thumbTime: 0, animated: false }), file, 1)).toEqual({
       problems: [],
       animated: false,
     })
-    expect(fileProblems(sample({ thumbTime: 10 }), file, 1).problems).toEqual([
+    expect(fileProblems(sample({ thumbTime: 10, animated: false }), file, 1).problems).toEqual([
       'svg-test-card.svg: thumbTime 10 is after the end',
     ])
   })
@@ -331,29 +335,80 @@ describe('sample files and gallery entries', () => {
     expect(sampleFilesBase('')).toMatch(/\/apps\/svg\/samples\/files\/$/)
   })
 
-  it("samples load as gallery entries with names and tags in the reader's language", () => {
+  it("assets load with names and tags in the reader's language", () => {
     const base = 'https://tmpl0.gladoffice.com/svg/'
     const one = sample({ uses: ['wedding-invitation'] })
-    expect(sampleMeta(one, 'en', null, base)).toEqual({
+    expect(svgAsset(one, null, base)).toEqual({
       id: one.id,
       name: 'Test card',
-      category: 'svg',
       tags: ['card', 'test', 'shape'],
       width: 640,
       height: 360,
-      palette: [],
-      author: 'Opus 5.5 high',
+      animated: true,
       thumb: `${base}thumbs/svg-test-card.webp`,
-      artwork: `${base}svg-test-card.svg`,
-      uses: ['wedding-invitation'],
+      url: `${base}svg-test-card.svg`,
+      words: 'test card card test shape test card card test shape',
     })
-    const fr = sampleMeta(
+    const fr = svgAsset(
       one,
-      'fr',
       { names: { [one.id]: 'Carte de test' }, tags: { card: 'carte' } },
       base,
     )
     // a tag without a translation stays English
-    expect(fr.i18n).toEqual({ fr: { name: 'Carte de test', tags: ['carte', 'test', 'shape'] } })
+    expect(fr.name).toBe('Carte de test')
+    expect(fr.tags).toEqual(['carte', 'test', 'shape'])
+  })
+
+  it("search finds every word in the names or tags, in the reader's language or English", () => {
+    const base = 'https://tmpl0.gladoffice.com/svg/'
+    const card = svgAsset(
+      sample(),
+      { names: { 'svg-test-card': 'Carte' }, tags: { card: 'carte' } },
+      base,
+    )
+    const ball = svgAsset(
+      sample({
+        id: 'svg-ball',
+        name: 'Bouncing ball',
+        tags: ['ball', 'loop', 'bounce'],
+        animated: false,
+      }),
+      null,
+      base,
+    )
+    expect(searchSvgAssets([card, ball], '')).toEqual([card, ball])
+    expect(searchSvgAssets([card, ball], 'CARTE')).toEqual([card])
+    expect(searchSvgAssets([card, ball], 'test card')).toEqual([card])
+    expect(searchSvgAssets([card, ball], 'ball bou')).toEqual([ball])
+    expect(searchSvgAssets([card, ball], 'ball carte')).toEqual([])
+  })
+
+  it('every asset says whether it moves, as its file does', async () => {
+    const assets = await loadSvgAssets('en')
+    expect(assets.length).toBe(SAMPLES.length)
+    const moving = assets.filter((asset) => asset.animated)
+    expect(moving.length).toBeGreaterThan(0)
+    expect(moving.length).toBeLessThan(assets.length)
+    // the contract test above checks each flag against its file
+    expect(
+      fileProblems(sample({ animated: false }), serializeSvgFile(project([card()])), 1).problems,
+    ).toContain('svg-test-card.svg: the manifest says animated false, the file is true')
+  })
+
+  it("an asset file is fetched with a name in the reader's language", async () => {
+    const fetcher = async () => new Response('<svg/>')
+    const file = await fetchSvgAsset(
+      { id: 'svg-x', name: 'Ballon: rouge?', url: 'https://x/svg-x.svg' },
+      fetcher as unknown as typeof fetch,
+    )
+    expect(file.name).toBe('Ballon  rouge.svg')
+    expect(new TextDecoder().decode(file.bytes)).toBe('<svg/>')
+    const missing = async () => new Response('', { status: 404 })
+    await expect(
+      fetchSvgAsset(
+        { id: 'svg-x', name: 'x', url: 'https://x/a.svg' },
+        missing as unknown as typeof fetch,
+      ),
+    ).rejects.toThrow('svg-x: HTTP 404')
   })
 })
