@@ -1245,7 +1245,7 @@ also ships without Node as a standalone installer and inside the desktop app, an
   spreadsheet WASM, the skill, the design validator catalog, licenses and
   `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. A CommonJS package
   that a chunk loads with `import()` is bundled from its ES build (`pdf-lib`,
-  `@pdf-lib/fontkit`): split into a chunk of its own, a CommonJS module exports only
+  `@pdf-lib/fontkit`, `polygon-clipping`): split into a chunk of its own, a CommonJS module exports only
   `default`, and the score export found no `PDFDocument`
   (`loads no CommonJS-only chunk with import(), whose named exports would be missing`,
   `renders a score PDF from the built dist`). Spreadsheets run

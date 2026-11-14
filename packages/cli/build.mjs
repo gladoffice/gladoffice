@@ -210,6 +210,8 @@ export function esbuildOptions() {
       // no `exports`: its `main` is a UMD build that requires three's deprecated CommonJS
       // entry; its ES source imports the one three the 3D core uses (tests/model3d-bundle.test.ts)
       'three-bvh-csg': 'three-bvh-csg/src/index.js',
+      // the SVG boolean ops load it with import() (apps/svg/src/agent/boolean.ts)
+      'polygon-clipping': 'polygon-clipping/dist/polygon-clipping.esm.js',
     },
     loader: {
       '.css': 'empty',
