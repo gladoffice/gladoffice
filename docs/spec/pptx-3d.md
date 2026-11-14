@@ -125,7 +125,7 @@ plays the clip with an ordinary emphasis effect in `p:timing` (`presetID="100"`,
 it. PowerPoint's Morph between two 3D models and its other 3D animations (arrive, turn
 table, swing, jump and turn, leave) are **[unverified]**: no sample.
 
-## Module (`src/model3d.ts`)
+## Module (`scene3d-core/src/am3d/model3d.ts`)
 
 - `readModel3d(xml, { slidePath, relsXml }) → Model3d | null`: `xml` is the
   `mc:AlternateContent` block (or a bare `p:graphicFrame`); relationship ids resolve
@@ -168,7 +168,7 @@ Today, with no engine change:
 - **Export of a new deck** (`exportPptx`) writes a 3D model element with `writeModel3d`
   ([scene3d-embed.md](scene3d-embed.md), Files).
 
-## Camera mapping (`src/model3d-camera.ts`)
+## Camera mapping (`scene3d-core/src/am3d/camera.ts`)
 
 Pure functions; a caller passes the numbers to three.js.
 
