@@ -1631,6 +1631,51 @@ release versions and keep their own numbers.
   licence (sharp's LGPL libvips, lightningcss's MPL-2.0, both under Astro) out of the
   shipped-code check and a shipped package's licence in it.
 
+### Environment-free core packages
+
+The code shared by the web app, the desktop app, the npm packages and the CLI lives in
+**core packages**. They run in Node without a browser and without a UI framework:
+
+- `agent-core`, `audio-core`, `bridge-protocol`, `docs-core`, `i18n`, `markdown-docx`,
+  `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`;
+- the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
+  `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
+
+Not core: `platform` (the browser boundary), `ui`, `fonts`, `artboard`, `templates`,
+`stylepick`, `pdf-text` (reads words from the DOM), `office-convert` (LibreOffice in the
+browser), the viewers, `cli` itself and every app.
+
+The rule: a core package's source (not its tests) imports no UI framework (Svelte, React,
+Preact, Vue), no `.svelte` file and no GladOffice package that is not core, except these
+environment-free subpaths, whose own module is checked by the same rule:
+`@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
+timed-worker, features, text, text-legacy}` and the React-free `@gladoffice/ui` subpaths
+`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip` and
+`wordart-presets`. A relative import stays in the package or reaches another core
+package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
+`requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …) is used only behind a `typeof`
+test (`typeof window !== 'undefined' && …`, or an early return), through an injected
+value, or where the allow-list in the check names the file, the globals and a one-line
+reason. The allowed uses are of three kinds:
+
+- code that needs a standard DOM: the Docs editor's node views, pagination and layout
+  probes, the AI protocol's HTML reader, Mermaid in `markdown-docx`. Node gets that DOM
+  from jsdom, which the CLI installs first (`packages/cli/src/dom.ts`);
+- code that runs only in a browser page or worker: the 3D view and WebGL rendering in
+  `scene3d-core` (a later step moves the live view to a subpath outside the core), the
+  page-side half of `html2docx` (its browser comes from the injected `BrowserDriver`);
+- defaults a host can replace: `xlsx-wasm`'s worker when no `workerFactory` is given.
+
+`bun run check:core-env` (`tools/check-core-env.mjs`, in CI) parses each core package's
+source files with the TypeScript parser, follows no imports, and fails on a use the rule
+and the allow-list do not permit, and on an allow-list entry nothing needs any more.
+Acceptance (`tools/tests/check-core-env.test.mjs`):
+`core packages use no browser global or UI package outside the allow-list`,
+`reports a free browser global but not a local, a property, a type or a guarded use`,
+`reports UI framework imports and non-core GladOffice packages, not type-only imports`,
+`reports a relative import that leaves the package for a non-core package`,
+`skips tests, allows listed uses and reports allow-list entries nobody needs`.
+
 ### React-free subpaths of `@gladoffice/ui`
 
 The root of `@gladoffice/ui` (`src/index.ts`) exports React components. **Svelte code

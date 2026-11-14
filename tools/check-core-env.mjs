@@ -1,0 +1,594 @@
+// SPDX-License-Identifier: Apache-2.0
+// Environment-free core packages (docs/spec/architecture.md, Dependency rules): the code
+// shared by the web app, the desktop app, the npm packages and the CLI runs without a
+// browser and without a UI framework. For each core package this scans the non-test source
+// files (its own files only, no imports followed) with the TypeScript parser and reports
+//   - imports of a UI framework (svelte, react, …), of a .svelte file, of a GladOffice
+//     package that is not core (apps, @gladoffice/artboard, the @gladoffice/ui root, …) and
+//     relative imports that leave the package;
+//   - runtime uses of browser globals (window, document, localStorage, DOMParser, …) that
+//     resolve to no declaration in the file and are not guarded by `typeof X`.
+// Type positions, type-only imports, property names (`x.window`) and `typeof X` are fine.
+// A permitted use is listed in ALLOWED with a one-line reason.
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
+
+// required, not imported: Node's ESM loader would scan the 9 MB CommonJS file for its exports
+const ts = createRequire(import.meta.url)('typescript')
+const repo = resolve(fileURLToPath(new URL('..', import.meta.url)))
+
+/** Upstream engine packages (AGENTS.md): checked, but never edited; a use is allowed instead. */
+const ENGINES = [
+  'docx-engine',
+  'pptx-engine',
+  'pptx-render',
+  'pptx-ops',
+  'xlsx-gateway',
+  'xlsx-wasm',
+  'pdf2docx',
+  'html2docx',
+  'file-parse',
+  'font-metrics',
+  'zip-gate',
+]
+
+/** The core packages (packages/<name>): what the web app, desktop, npm packages and CLI share. */
+const CORE = [
+  'agent-core',
+  'audio-core',
+  'bridge-protocol',
+  'docs-core',
+  'i18n',
+  'markdown-docx',
+  'model-library',
+  'music-core',
+  'ooxml-repair',
+  'pipelines',
+  'scene3d-core',
+  ...ENGINES,
+]
+
+/** Subpaths of non-core packages a core package may import: environment-free helpers. */
+const ALLOWED_SUBPATHS = new Set([
+  // @gladoffice/platform's helpers that need no browser (its root is the browser boundary)
+  '@gladoffice/platform/op-catalog',
+  '@gladoffice/platform/agent-surface',
+  '@gladoffice/platform/base64',
+  '@gladoffice/platform/zip-parts',
+  '@gladoffice/platform/trusted-types',
+  '@gladoffice/platform/timed-worker',
+  '@gladoffice/platform/features',
+  '@gladoffice/platform/text',
+  '@gladoffice/platform/text-legacy',
+  // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
+  '@gladoffice/ui/font-list',
+  '@gladoffice/ui/pasted-html',
+  '@gladoffice/ui/safe-external-url',
+  '@gladoffice/ui/scroll-into-view',
+  '@gladoffice/ui/shape-clip',
+  '@gladoffice/ui/wordart-presets',
+])
+
+const FRAMEWORK = /^(?:svelte|react|react-dom|preact|vue|@tiptap\/react|@sveltejs\/)(?:\/|$)/
+
+/** Browser globals a core package must not use unguarded. */
+const BROWSER_GLOBALS = new Set([
+  'window',
+  'document',
+  'navigator',
+  'location',
+  'history',
+  'localStorage',
+  'sessionStorage',
+  'indexedDB',
+  'caches',
+  'customElements',
+  'getComputedStyle',
+  'matchMedia',
+  'requestAnimationFrame',
+  'cancelAnimationFrame',
+  'requestIdleCallback',
+  'alert',
+  'confirm',
+  'Node',
+  'Element',
+  'HTMLElement',
+  'HTMLCanvasElement',
+  'HTMLImageElement',
+  'HTMLInputElement',
+  'SVGElement',
+  'DocumentFragment',
+  'Range',
+  'DOMParser',
+  'XMLSerializer',
+  'MutationObserver',
+  'ResizeObserver',
+  'IntersectionObserver',
+  'CanvasRenderingContext2D',
+  'OffscreenCanvas',
+  'Image',
+  'ImageData',
+  'createImageBitmap',
+  'FontFace',
+  'FileReader',
+  'AudioContext',
+  'OfflineAudioContext',
+  'Worker',
+])
+
+/**
+ * The standard DOM that Node gets from jsdom: the CLI installs it before it loads an editor
+ * (packages/cli/src/dom.ts, which also stubs the frame and observer calls).
+ */
+const DOM = [
+  'window',
+  'document',
+  'navigator',
+  'Node',
+  'Element',
+  'HTMLElement',
+  'HTMLImageElement',
+  'Range',
+  'DOMParser',
+  'XMLSerializer',
+  'Image',
+  'FileReader',
+  'getComputedStyle',
+  'requestAnimationFrame',
+  'cancelAnimationFrame',
+  'MutationObserver',
+  'ResizeObserver',
+  'matchMedia',
+]
+const EDITOR_DOM = 'needs a DOM: a ProseMirror editor view or its layout; jsdom in Node'
+const PAGE = 'runs inside the browser page the injected BrowserDriver owns'
+const WEBGL = 'draws with WebGL: needs a browser page or worker'
+
+/**
+ * Permitted uses, per package: `path` is a file or a folder (ending in /) of the package,
+ * `names` the globals or import specifiers allowed there, `reason` why.
+ */
+const ALLOWED = {
+  'docs-core': [
+    {
+      path: 'src/editor/',
+      names: DOM,
+      reason: `the editor's node views and plugins: ${EDITOR_DOM}`,
+    },
+    {
+      path: 'src/editor/math-clipboard.ts',
+      names: ['sessionStorage'],
+      reason: 'inside try/catch: without storage the copy stays in this frame',
+    },
+    {
+      path: 'src/ai/doc-writer.ts',
+      names: ['window', 'Element'],
+      reason: `scrolls the streamed text: ${EDITOR_DOM}`,
+    },
+    {
+      path: 'src/ai/protocol.ts',
+      names: ['Node', 'DOMParser'],
+      reason: `reads HTML into the document: ${EDITOR_DOM}`,
+    },
+    { path: 'src/ai/tools.ts', names: ['Image'], reason: `reads a picture's size: ${EDITOR_DOM}` },
+    { path: 'src/dom-range.ts', names: ['document'], reason: `probe ranges: ${EDITOR_DOM}` },
+    {
+      path: 'src/font-check.ts',
+      names: ['document'],
+      reason: 'inside try/catch: measures fonts on a canvas',
+    },
+    {
+      path: 'src/line-metrics.ts',
+      names: ['document', 'getComputedStyle'],
+      reason: `line layout: ${EDITOR_DOM}`,
+    },
+    {
+      path: 'src/model3d/picture.ts',
+      names: ['Element'],
+      reason: `pointer targets: ${EDITOR_DOM}`,
+    },
+    {
+      path: 'src/pagination-lines.ts',
+      names: ['document', 'Element', 'getComputedStyle'],
+      reason: `pagination: ${EDITOR_DOM}`,
+    },
+    {
+      path: 'src/pagination-measure.ts',
+      names: ['document', 'getComputedStyle'],
+      reason: `pagination: ${EDITOR_DOM}`,
+    },
+    {
+      path: 'src/pagination-sections.ts',
+      names: ['HTMLElement', 'getComputedStyle'],
+      reason: `pagination: ${EDITOR_DOM}`,
+    },
+    {
+      path: 'src/phased-content.ts',
+      names: ['requestAnimationFrame', 'cancelAnimationFrame'],
+      reason: `waits for a painted frame, with a timer fallback: ${EDITOR_DOM}`,
+    },
+  ],
+  'markdown-docx': [
+    {
+      path: 'src/diagrams.ts',
+      names: ['window', 'document', 'Image'],
+      reason: 'Mermaid, DOMPurify and the picture decode need a DOM; jsdom in Node',
+    },
+  ],
+  'scene3d-core': [
+    {
+      path: 'src/view/scene-view.ts',
+      names: DOM,
+      reason: 'the live 3D view on the page (TODO: a view subpath outside the core)',
+    },
+    {
+      path: 'src/anim/player.ts',
+      names: ['requestAnimationFrame', 'cancelAnimationFrame'],
+      reason:
+        'animationFrames() drives a player on the page; Player itself takes the time from its caller',
+    },
+    {
+      path: 'src/embed/live.ts',
+      names: ['requestAnimationFrame', 'cancelAnimationFrame'],
+      reason: `the live embed redraws on the next frame; ${WEBGL}`,
+    },
+    {
+      path: 'src/embed/clip.ts',
+      names: ['OffscreenCanvas'],
+      reason: `a canvas in a worker; ${WEBGL}`,
+    },
+    {
+      path: 'src/render/stage.ts',
+      names: ['OffscreenCanvas'],
+      reason: `a canvas in a worker; ${WEBGL}`,
+    },
+    {
+      path: 'src/render/frames.ts',
+      names: ['createImageBitmap'],
+      reason: `video frames of the canvas; ${WEBGL}`,
+    },
+  ],
+  html2docx: [
+    { path: 'src/browser/', names: DOM, reason: PAGE },
+    {
+      path: 'src/convert.ts',
+      names: ['window', 'document', 'getComputedStyle'],
+      reason: `page functions: ${PAGE}`,
+    },
+    { path: 'src/drivers/playwright.ts', names: ['window'], reason: `page functions: ${PAGE}` },
+  ],
+  ui: [
+    {
+      path: 'src/pasted-html.ts',
+      names: ['DOMParser', 'document'],
+      reason: 'reads pasted HTML: needs a DOM; jsdom in Node',
+    },
+  ],
+  'xlsx-wasm': [
+    {
+      path: 'src/index.ts',
+      names: ['Worker'],
+      reason: 'the default worker when the host injects no workerFactory',
+    },
+  ],
+}
+
+const SOURCE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs|svelte)$/
+const SKIP_DIR = new Set([
+  'node_modules',
+  'dist',
+  'tests',
+  'test',
+  '__tests__',
+  'generated',
+  'vendor',
+])
+const TEST_FILE = /\.(?:test|spec|bench)\.[^.]+$|\.d\.ts$/
+
+/** The non-test source files under a package's src/. */
+function sourceFiles(dir) {
+  let names
+  try {
+    names = readdirSync(dir).sort()
+  } catch {
+    return []
+  }
+  return names.flatMap((name) => {
+    const path = join(dir, name)
+    if (statSync(path).isDirectory()) return SKIP_DIR.has(name) ? [] : sourceFiles(path)
+    return SOURCE.test(name) && !TEST_FILE.test(name) ? [path] : []
+  })
+}
+
+function isTypePosition(node) {
+  for (let n = node.parent; n; n = n.parent) {
+    if (ts.isTypeNode(n) && !ts.isExpressionWithTypeArguments(n)) return true
+    if (ts.isInterfaceDeclaration(n) || ts.isTypeAliasDeclaration(n)) return true
+    if (ts.isHeritageClause(n)) return n.token === ts.SyntaxKind.ImplementsKeyword
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isImportEqualsDeclaration(n))
+      return true
+    if (ts.isStatement(n) || ts.isSourceFile(n)) return false
+  }
+  return false
+}
+
+const K = ts.SyntaxKind
+/** Declarations whose `name` binds a value (a coarse scope: shadowing anywhere in the file counts). */
+const DECLARES = new Set([
+  K.VariableDeclaration,
+  K.Parameter,
+  K.BindingElement,
+  K.FunctionDeclaration,
+  K.FunctionExpression,
+  K.ClassDeclaration,
+  K.ClassExpression,
+  K.EnumDeclaration,
+  K.ModuleDeclaration,
+  K.ImportClause,
+  K.ImportSpecifier,
+  K.NamespaceImport,
+  K.ImportEqualsDeclaration,
+])
+/** Parents whose `name` is a property or label, never a reference to a global. */
+const NAMES_A_MEMBER = new Set([
+  K.PropertyAccessExpression,
+  K.QualifiedName,
+  K.PropertyAssignment,
+  K.PropertyDeclaration,
+  K.PropertySignature,
+  K.MethodDeclaration,
+  K.MethodSignature,
+  K.GetAccessor,
+  K.SetAccessor,
+  K.EnumMember,
+  K.JsxAttribute,
+  K.ExportSpecifier,
+  K.NamespaceExport,
+  K.LabeledStatement,
+  K.BreakStatement,
+  K.ContinueStatement,
+])
+
+/** 'declares' when the identifier is the name a declaration binds, 'ref' for a value use, else null. */
+function identifierRole(id) {
+  const p = id.parent
+  if (DECLARES.has(p.kind) && p.name === id) {
+    const typeOnly =
+      (p.kind === K.ImportSpecifier && (p.isTypeOnly || p.parent.parent.isTypeOnly)) ||
+      (p.kind === K.ImportClause && p.isTypeOnly)
+    return typeOnly ? null : 'declares'
+  }
+  if (NAMES_A_MEMBER.has(p.kind) && (p.name === id || p.label === id)) return null
+  if (p.kind === K.BindingElement && p.propertyName === id) return null
+  if (p.kind === K.ImportSpecifier && p.propertyName === id) return null
+  return 'ref'
+}
+
+/** Does `cond` test the global with `typeof name` (or `'name' in globalThis`)? */
+function testsGlobal(cond, name) {
+  const re = new RegExp(`typeof\\s+(?:[\\w$]+\\.)?${name}\\b|['"]${name}['"]\\s+in\\s+globalThis`)
+  return re.test(cond.getSourceFile().text.slice(cond.pos, cond.end))
+}
+
+/** Exits the block (return, throw, continue, break) */
+function exits(stmt) {
+  if (ts.isBlock(stmt)) return stmt.statements.length > 0 && exits(stmt.statements.at(-1))
+  return (
+    ts.isReturnStatement(stmt) ||
+    ts.isThrowStatement(stmt) ||
+    ts.isContinueStatement(stmt) ||
+    ts.isBreakStatement(stmt)
+  )
+}
+
+/** Is this use guarded by a `typeof name` test around it or before it in the same block? */
+function isGuarded(node, name) {
+  let child = node
+  for (let n = node.parent; n; child = n, n = n.parent) {
+    if (ts.isTypeOfExpression(n)) return true
+    if (ts.isIfStatement(n) && child !== n.expression && testsGlobal(n.expression, name))
+      return true
+    if (ts.isConditionalExpression(n) && child !== n.condition && testsGlobal(n.condition, name))
+      return true
+    if (
+      ts.isBinaryExpression(n) &&
+      child === n.right &&
+      (n.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
+        n.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
+        n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) &&
+      testsGlobal(n.left, name)
+    )
+      return true
+    if (ts.isBlock(n) || ts.isSourceFile(n) || ts.isCaseClause(n) || ts.isDefaultClause(n)) {
+      for (const s of n.statements) {
+        if (s === child) break
+        if (ts.isIfStatement(s) && testsGlobal(s.expression, name) && exits(s.thenStatement))
+          return true
+      }
+    }
+  }
+  return false
+}
+
+function lineOf(sf, node) {
+  return sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
+}
+
+/**
+ * The findings of one source file: `{ line, kind: 'import' | 'global', name }`.
+ * `isCoreImport(specifier)` says whether a bare @gladoffice/… specifier is allowed;
+ * `leavesPackage(specifier)` whether a relative one leaves the package.
+ */
+export function scanSource(
+  code,
+  fileName,
+  { isCoreImport = () => false, leavesPackage = () => false } = {},
+) {
+  const kind = /\.[cm]?jsx?$/.test(fileName)
+    ? ts.ScriptKind.JS
+    : fileName.endsWith('x')
+      ? ts.ScriptKind.TSX
+      : ts.ScriptKind.TS
+  // no JSDoc and no parent pointers from the parser (half the time); visit sets the parents
+  const sf = ts.createSourceFile(
+    fileName,
+    code,
+    { languageVersion: ts.ScriptTarget.Latest, jsDocParsingMode: ts.JSDocParsingMode.ParseNone },
+    false,
+    kind,
+  )
+  const found = []
+  const declared = new Set()
+  const uses = []
+  const specifier = (spec, node) => {
+    const bad =
+      FRAMEWORK.test(spec) ||
+      /\.svelte(?:\.[jt]s)?$/.test(spec) ||
+      (spec.startsWith('@gladoffice/') && !isCoreImport(spec)) ||
+      (spec.startsWith('.') && leavesPackage(spec))
+    if (bad) found.push({ line: lineOf(sf, node), kind: 'import', name: spec })
+  }
+  const visit = (n, parent) => {
+    n.parent = parent
+    switch (n.kind) {
+      case K.ImportDeclaration:
+      case K.ExportDeclaration: {
+        const typeOnly = n.kind === K.ImportDeclaration ? n.importClause?.isTypeOnly : n.isTypeOnly
+        if (!typeOnly && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier))
+          specifier(n.moduleSpecifier.text, n)
+        break
+      }
+      case K.CallExpression:
+        if (
+          (n.expression.kind === K.ImportKeyword ||
+            (ts.isIdentifier(n.expression) && n.expression.text === 'require')) &&
+          n.arguments[0] &&
+          ts.isStringLiteralLike(n.arguments[0])
+        )
+          specifier(n.arguments[0].text, n)
+        break
+      case K.ImportType:
+        return
+      case K.Identifier:
+        if (BROWSER_GLOBALS.has(n.text)) {
+          const role = identifierRole(n)
+          if (role === 'declares') declared.add(n.text)
+          else if (role === 'ref') uses.push([n.text, n])
+        }
+        return
+      case K.PropertyAccessExpression:
+        // globalThis.document, self.window: the same global by another path
+        if (
+          ts.isIdentifier(n.expression) &&
+          (n.expression.text === 'globalThis' || n.expression.text === 'self') &&
+          BROWSER_GLOBALS.has(n.name.text) &&
+          !n.questionDotToken &&
+          !(ts.isPropertyAccessExpression(n.parent) && n.parent.questionDotToken)
+        )
+          uses.push([n.name.text, n])
+        break
+    }
+    ts.forEachChild(n, (child) => visit(child, n))
+  }
+  visit(sf, undefined)
+  for (const [name, node] of uses) {
+    if (declared.has(name) || isTypePosition(node) || isGuarded(node, name)) continue
+    found.push({ line: lineOf(sf, node), kind: 'global', name })
+  }
+  return found.sort((x, y) => x.line - y.line)
+}
+
+const COMMENT_LINE = /^[ \t]*(?:\/\/|\/?\*).*$/gm
+
+/** Module specifiers by text, a superset of the parsed ones (comments included). */
+const SPECIFIER = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"]([^'"\n]+)['"]/g
+
+/**
+ * Every finding in the core packages that ALLOWED does not permit, as `pkg/file:line kind name`,
+ * and the allow-list entries nothing needs any more (`stale`).
+ */
+export function checkCore({
+  root = repo,
+  core = CORE,
+  allowed = ALLOWED,
+  subpaths = ALLOWED_SUBPATHS,
+} = {}) {
+  const packages = join(root, 'packages')
+  const coreSet = new Set(core)
+  const isCoreImport = (spec) =>
+    coreSet.has(/^@gladoffice\/([^/]+)/.exec(spec)?.[1]) || subpaths.has(spec)
+  const globalWord = new RegExp(`(?<![.\\w$])(?:${[...BROWSER_GLOBALS].join('|')})\\b`)
+  const problems = []
+  const used = new Set()
+  const scanned = new Set()
+
+  function checkFile(pkg, file) {
+    scanned.add(pkg)
+    const dir = join(packages, pkg)
+    const rel = relative(dir, file).split(sep).join('/')
+    if (file.endsWith('.svelte')) {
+      problems.push(`packages/${pkg}/${rel} svelte component`)
+      return
+    }
+    // a relative import may reach another core package (the engines import each other so)
+    const leavesPackage = (spec) => {
+      const to = relative(packages, resolve(file, '..', spec)).split(sep)
+      return to[0] === '..' || (to[0] !== pkg && !coreSet.has(to[0]))
+    }
+    const badSpecifier = (spec) =>
+      FRAMEWORK.test(spec) ||
+      /\.svelte(?:\.[jt]s)?$/.test(spec) ||
+      (spec.startsWith('@gladoffice/') && !isCoreImport(spec)) ||
+      (spec.startsWith('.') && leavesPackage(spec))
+    const code = readFileSync(file, 'utf8')
+    // parse only what can hold a finding: a browser global's name on a line that is not a
+    // comment (prettier never starts a code line with `*` or `//`), or a suspect specifier
+    if (
+      !globalWord.test(code.replace(COMMENT_LINE, '')) &&
+      ![...code.matchAll(SPECIFIER)].some((m) => badSpecifier(m[1]))
+    )
+      return
+    for (const f of scanSource(code, file, { isCoreImport, leavesPackage })) {
+      const allow = (allowed[pkg] ?? []).find(
+        (a) =>
+          (a.path.endsWith('/') ? rel.startsWith(a.path) : rel === a.path) &&
+          a.names.includes(f.name),
+      )
+      if (allow) used.add(allow)
+      else problems.push(`packages/${pkg}/${rel}:${f.line} ${f.kind} ${f.name}`)
+    }
+  }
+
+  for (const pkg of core)
+    for (const file of sourceFiles(join(packages, pkg, 'src'))) checkFile(pkg, file)
+  // the module behind each allowed subpath of a non-core package is checked too (only that file)
+  for (const spec of subpaths) {
+    const [, pkg, sub] = /^@gladoffice\/([^/]+)\/(.+)$/.exec(spec)
+    const { exports } = JSON.parse(readFileSync(join(packages, pkg, 'package.json'), 'utf8'))
+    if (typeof exports?.[`./${sub}`] !== 'string') problems.push(`${spec} is not exported`)
+    else checkFile(pkg, join(packages, pkg, exports[`./${sub}`]))
+  }
+  const stale = [...scanned].flatMap((pkg) =>
+    (allowed[pkg] ?? [])
+      .filter((a) => !used.has(a))
+      .map((a) => `packages/${pkg}/${a.path} (${a.names.join(', ')})`),
+  )
+  return { problems, stale }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { problems, stale } = checkCore()
+  for (const p of problems) console.error(p)
+  for (const s of stale) console.error(`allow-list entry no longer needed: ${s}`)
+  if (problems.length || stale.length) {
+    console.error(
+      `\n${problems.length} browser or UI dependencies in core packages (docs/spec/architecture.md, Environment-free core packages).`,
+    )
+    process.exit(1)
+  }
+  console.log(
+    `check-core-env: ${CORE.length} core packages are free of browser and UI dependencies.`,
+  )
+}
