@@ -8,7 +8,7 @@ import { NEUTRAL_FILTERS } from '../types'
 import { imageFilterCss } from '../utils/image-filters'
 
 /** A picture's source drawn with a CSS filter, as a PNG data URL; null when it cannot be. */
-export type BakeFilter = (src: string, filter: string) => Promise<string | null>
+type BakeFilter = (src: string, filter: string) => Promise<string | null>
 
 /**
  * The document with each filtered picture's source replaced by `bake`'s bitmap and its
