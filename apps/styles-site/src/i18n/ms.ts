@@ -202,7 +202,7 @@ export default {
   termDaxue: 'Salji Besar',
   termDongzhi: 'Solstis Musim Sejuk',
   templateCardPreview: '{name}, {category}: pratonton templat ini dalam GladOffice',
-  openGladOffice: 'Buka GladOffice',
+  openGladOffice: 'Buka {brand}',
   navAbout: 'Perihal',
   navPrivacy: 'Privasi',
   navStyles: 'Gaya',

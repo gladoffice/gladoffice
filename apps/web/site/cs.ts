@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'Otevřít GladOffice',
+  openApp: 'Otevřít {brand}',
   navAbout: 'O aplikaci',
   navPrivacy: 'Soukromí',
   navLicenses: 'Licence',
@@ -16,10 +16,10 @@ export default {
   notFoundText: 'Na této adrese nic není. Odkaz může být zastaralý nebo chybně zadaný.',
 
   // About
-  aboutTitle: 'O aplikaci GladOffice',
+  aboutTitle: 'O aplikaci {brand}',
   aboutDescription:
     'GladOffice je bezplatný kancelářský balík, který běží ve vašem prohlížeči bez účtu. Vaše soubory zůstávají ve vašem zařízení.',
-  aboutIntro: 'GladOffice je bezplatný kancelářský balík, který běží ve vašem prohlížeči.',
+  aboutIntro: '{brand} je bezplatný kancelářský balík, který běží ve vašem prohlížeči.',
   aboutApps:
     'Nabízí dokumenty, tabulky, prezentace, PDF, design, makety webů a aplikací a kód a text.',
   aboutNoAccount: 'Bez nutnosti účtu.',

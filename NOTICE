@@ -174,6 +174,13 @@ Engineers, Inc. Its WOFF2 file is served unchanged; the complete OFL.txt is besi
 it in packages/fonts/hosted/stixtwomath and in the generated web third-party
 notices, and its hash is in ASSET-MODIFICATIONS.md.
 
+The GladOffice wordmark in the sites' running text uses two subsets of Outfit 1.100
+(https://github.com/Outfitio/Outfit-Fonts), copyright 2021 The Outfit Project Authors,
+under SIL OFL 1.1 with no Reserved Font Name: packages/ui/src/fonts/wordmark-glad.woff2
+and wordmark-office.woff2, static instances with only the letters of the name, made by
+tools/build-wordmark-font.py. The complete OFL.txt is beside the source font in
+packages/fonts/hosted/outfit, and the subsets are recorded in ASSET-MODIFICATIONS.md.
+
 Simplified Chinese authoring fonts
 
 GladOffice WenKai GB derives from lxgw/LxgwWenkaiGB v1.530
