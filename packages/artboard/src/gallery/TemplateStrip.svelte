@@ -95,10 +95,7 @@
     title={label}
     onclick={() => scrollRow(direction)}
     style:top="{rowHeight / 2 - 18}px"
-    class="absolute z-10 hidden h-9 w-9 place-items-center rounded-full border border-ink-100 bg-surface text-ink-700 shadow-md transition-colors hover:text-brand-700 [@media(hover:hover)]:grid {direction ===
-    1
-      ? 'end-1'
-      : 'start-1'}"
+    class="scroll-arrow {direction === 1 ? 'end' : 'start'}"
   >
     <svg
       viewBox="0 0 24 24"
@@ -110,7 +107,7 @@
       stroke-linecap="round"
       stroke-linejoin="round"
       aria-hidden="true"
-      class="rtl:-scale-x-100"><path d={direction === 1 ? 'm9 6 6 6-6 6' : 'm15 6-6 6 6 6'} /></svg
+      class="flip"><path d={direction === 1 ? 'm9 6 6 6-6 6' : 'm15 6-6 6 6 6'} /></svg
     >
   </button>
 {/snippet}
@@ -118,19 +115,19 @@
 {#if items.length}
   <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
     <section aria-labelledby={headingId}>
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div class="flex items-center gap-2">
-          <h2 id={headingId} class="text-xl font-bold text-ink-950">{title}</h2>
+      <div class="strip-head">
+        <div class="strip-title">
+          <h2 id={headingId} class="title">{title}</h2>
           {@render titleTools?.()}
         </div>
-        <div class="strip-tools flex min-w-0 items-center gap-4">
+        <div class="strip-tools">
           {@render headingTools?.()}
           {#if onSeeAll}
             <a
               href={galleryHref()}
               data-see-all
               onclick={(event) => follow(event, onSeeAll)}
-              class="inline-flex max-w-full shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              class="see-all"
             >
               {total !== undefined && styles !== undefined
                 ? t(
@@ -148,34 +145,28 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
-                class="rtl:-scale-x-100"><path d="M5 12h14m-7-7 7 7-7 7" /></svg
+                class="flip"><path d="M5 12h14m-7-7 7 7-7 7" /></svg
               >
             </a>
           {/if}
         </div>
       </div>
       {#if chips.length && onCategory}
-        <div class="artboard-scroll -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
+        <div class="artboard-scroll chips">
           {#each chips as id (id)}
             <a
               href={galleryHref({ category: id })}
               onclick={(event) => follow(event, () => onCategory?.(id))}
-              class="shrink-0 cursor-pointer rounded-full border border-ink-100 bg-surface px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
-              >{categoryName(id)}</a
+              class="chip">{categoryName(id)}</a
             >
           {/each}
         </div>
       {/if}
-      <div class="relative">
+      <div class="strip-body">
         {#if canBack}{@render arrow(-1, t('Scroll back'))}{/if}
-        <div
-          data-strip-row
-          bind:this={row}
-          onscroll={measure}
-          class="artboard-scroll flex snap-x gap-4 overflow-x-auto scroll-smooth pb-2"
-        >
+        <div data-strip-row bind:this={row} onscroll={measure} class="artboard-scroll strip-row">
           {#each items as meta (meta.id)}
-            <div class="shrink-0 snap-start">
+            <div class="strip-item">
               <TemplateCard {meta} {library} {onPreview} {badges} height={rowHeight} />
             </div>
           {/each}
@@ -187,6 +178,154 @@
 {/if}
 
 <style>
+  .scroll-arrow {
+    position: absolute;
+    z-index: 10;
+    display: none;
+    height: 2.25rem;
+    width: 2.25rem;
+    place-items: center;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    color: var(--color-ink-700);
+    box-shadow:
+      0 4px 6px -1px var(--ab-black-10),
+      0 2px 4px -2px var(--ab-black-10);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .scroll-arrow {
+      display: grid;
+    }
+
+    .scroll-arrow:hover {
+      color: var(--color-brand-700);
+    }
+  }
+
+  .end {
+    inset-inline-end: 0.25rem;
+  }
+
+  .start {
+    inset-inline-start: 0.25rem;
+  }
+
+  .flip:where(:global(:dir(rtl)), :global([dir='rtl']), :global([dir='rtl'] *)) {
+    scale: -100% 1;
+  }
+
+  .strip-head {
+    margin-bottom: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1rem;
+    row-gap: 0.5rem;
+  }
+
+  .strip-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .title {
+    font-size: 1.25rem;
+    line-height: 1.4;
+    font-weight: 700;
+    color: var(--color-ink-950);
+  }
+
+  .strip-tools {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .see-all {
+    display: inline-flex;
+    max-width: 100%;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .see-all:hover {
+      color: var(--color-brand-700);
+    }
+  }
+
+  .chips {
+    margin-inline: -0.25rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-inline: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .chip {
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .chip:hover {
+      border-color: var(--color-brand-300);
+      color: var(--color-brand-700);
+    }
+  }
+
+  .strip-body {
+    position: relative;
+  }
+
+  .strip-row {
+    display: flex;
+    scroll-snap-type: x proximity;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding-bottom: 0.5rem;
+  }
+
+  .strip-item {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+
   @media (max-width: 340px) {
     .strip-tools {
       flex-wrap: wrap;

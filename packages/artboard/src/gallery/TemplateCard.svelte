@@ -196,9 +196,8 @@
       }
     }}
     data-testid="template-card"
-    class="group block min-w-0 cursor-pointer text-start focus-visible:outline-none {height
-      ? 'w-max'
-      : 'w-full'}"
+    class="template-card"
+    class:sized={!!height}
     style:max-width={!height && shape && shape.ratio < 1
       ? `${MAX_HEIGHT * shape.ratio}px`
       : undefined}
@@ -208,9 +207,8 @@
     <div
       data-card-frame
       data-ratio={ratio}
-      class="relative overflow-hidden rounded-xl border border-ink-100 bg-ink-50 shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-brand-500 {height
-        ? ''
-        : 'w-full'}"
+      class="card-frame"
+      class:full={!height}
       style:aspect-ratio={height ? `${ratio}` : (shape?.css ?? `${meta.width} / ${meta.height}`)}
       style:height={height ? `${height}px` : undefined}
       style:max-height={height ? undefined : `${MAX_HEIGHT}px`}
@@ -230,11 +228,11 @@
           decoding="async"
           draggable="false"
           data-card-thumb
-          class="h-full w-full object-contain"
+          class="card-thumb"
         />
       {:else if template && near && PageThumbnail}
         <!-- fill the card box with a scaled live render of page 1 -->
-        <div bind:contentRect={bounds} class="relative h-full w-full">
+        <div bind:contentRect={bounds} class="live">
           {#if width > 0}
             <div class="card-scroll">
               <PageThumbnail
@@ -258,25 +256,16 @@
           {/if}
         </div>
         {#if cycling}
-          <div
-            class="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-ink-900/50 px-1.5 py-1"
-            aria-hidden="true"
-            data-card-dots
-          >
+          <div class="card-dots" aria-hidden="true" data-card-dots>
             {#each { length: drawn } as _, i (i)}
-              <span
-                class="h-1.5 w-1.5 rounded-full bg-surface transition-opacity duration-300 {screen ===
-                i
-                  ? 'opacity-100'
-                  : 'opacity-40'}"
-              ></span>
+              <span class="dot" class:current={screen === i}></span>
             {/each}
           </div>
         {/if}
       {:else}
         <!-- template data: its own palette, not a chrome color -->
         <div
-          class="h-full w-full"
+          class="swatch"
           style:background="linear-gradient(135deg, {meta.palette[0] ?? '#eee'}, {meta.palette[1] ??
             meta.palette[0] ??
             '#ddd'})"
@@ -285,11 +274,11 @@
     </div>
     <div
       data-card-caption
-      class="mt-1.5 px-0.5"
+      class="card-caption"
       style:max-width={height ? `${Math.round(height * ratio)}px` : undefined}
     >
-      <div class="truncate text-[13px] font-medium leading-4 text-ink-800">{loc.name}</div>
-      <div data-card-meta class="mt-0.5 truncate text-[11px] leading-4 text-ink-500">
+      <div class="card-name">{loc.name}</div>
+      <div data-card-meta class="card-meta">
         <span dir="auto">{category}</span>{#each shown as badge (badge.text)}{separator}<span
             dir="auto"
             title={badge.title ? t(badge.title, badge.titleParams) : undefined}
@@ -301,6 +290,136 @@
 </div>
 
 <style>
+  .template-card {
+    display: block;
+    min-width: 0;
+    cursor: pointer;
+    width: 100%;
+    text-align: start;
+  }
+
+  .template-card:focus-visible {
+    outline-style: none;
+  }
+
+  .template-card.sized {
+    width: max-content;
+  }
+
+  .card-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-ink-50);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 200ms;
+  }
+
+  .card-frame.full {
+    width: 100%;
+  }
+
+  .template-card:focus-visible .card-frame {
+    box-shadow:
+      0 0 0 2px var(--color-brand-500),
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  @media (hover: hover) {
+    .template-card:hover .card-frame {
+      box-shadow:
+        0 10px 15px -3px var(--ab-black-10),
+        0 4px 6px -4px var(--ab-black-10);
+      translate: 0 -0.125rem;
+    }
+
+    .template-card:hover:focus-visible .card-frame {
+      box-shadow:
+        0 0 0 2px var(--color-brand-500),
+        0 10px 15px -3px var(--ab-black-10),
+        0 4px 6px -4px var(--ab-black-10);
+    }
+  }
+
+  .card-thumb {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+  }
+
+  .live {
+    position: relative;
+    height: 100%;
+    width: 100%;
+  }
+
+  .card-dots {
+    pointer-events: none;
+    position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
+    display: flex;
+    translate: -50% 0;
+    gap: 0.25rem;
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-ink-900) 50%, transparent);
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+  }
+
+  .dot {
+    height: 0.375rem;
+    width: 0.375rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-surface);
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 40%;
+    transition-duration: 300ms;
+  }
+
+  .dot.current {
+    opacity: 100%;
+  }
+
+  .swatch {
+    height: 100%;
+    width: 100%;
+  }
+
+  .card-caption {
+    margin-top: 0.375rem;
+    padding-inline: 0.125rem;
+  }
+
+  .card-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 1rem;
+    font-weight: 500;
+    color: var(--color-ink-800);
+  }
+
+  .card-meta {
+    margin-top: 0.125rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1rem;
+    color: var(--color-ink-500);
+  }
+
   /* the frame takes the card's presses itself: its placeholder gives way to the thumbnail
      while a press may be down, and a click whose pressed node left the page never fires
      (docs/spec/shell.md, Home › Templates › Cards) */

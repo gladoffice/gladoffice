@@ -60,7 +60,7 @@
   })
 </script>
 
-<div class="relative" bind:this={root}>
+<div class="filter-popover" bind:this={root}>
   <button
     type="button"
     aria-expanded={open}
@@ -68,21 +68,16 @@
     aria-haspopup="dialog"
     onclick={() => (open = !open)}
     data-filter-button={name}
-    class="flex max-w-60 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium {open ||
-    active
-      ? 'border-brand-400 text-brand-700'
-      : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+    class="filter-button"
+    class:on={open || active}
   >
-    <span class="truncate">{label}</span>
+    <span class="filter-label">{label}</span>
     {#if badge}
-      <span
-        class="rounded-full bg-brand-600 px-1.5 text-[10px] leading-4 font-bold text-on-brand"
-        data-filter-badge>{badge}</span
-      >
+      <span class="filter-badge" data-filter-badge>{badge}</span>
     {/if}
     <svg
       viewBox="0 0 24 24"
-      class="h-3.5 w-3.5 shrink-0"
+      class="chevron"
       fill="none"
       stroke="currentColor"
       stroke-width="2"
@@ -92,20 +87,131 @@
     </svg>
   </button>
   {#if open}
-    <div class="fixed inset-0 z-[80] bg-scrim/40 sm:hidden" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
     <div
       id={panelId}
       role="dialog"
       aria-label={label}
       data-filter-panel={name}
-      class="fixed inset-x-0 bottom-0 z-[81] flex max-h-[75vh] flex-col rounded-t-2xl border border-ink-200 bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:left-0 sm:mt-1 sm:max-h-96 sm:w-80 sm:rounded-xl"
+      class="filter-panel"
     >
       {@render children()}
       {#if footer}
-        <div class="flex items-center justify-between gap-2 border-t border-ink-100 p-2">
+        <div class="filter-footer">
           {@render footer()}
         </div>
       {/if}
     </div>
   {/if}
 </div>
+
+<style>
+  .filter-popover {
+    position: relative;
+  }
+
+  .filter-button {
+    display: flex;
+    max-width: 15rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+  }
+
+  .on {
+    border-color: var(--color-brand-400);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .filter-button:not(.on):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .filter-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .filter-badge {
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-brand-600);
+    padding-inline: 0.375rem;
+    font-size: 10px;
+    line-height: 1rem;
+    font-weight: 700;
+    color: var(--color-on-brand);
+  }
+
+  .chevron {
+    height: 0.875rem;
+    width: 0.875rem;
+    flex-shrink: 0;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background-color: color-mix(in oklab, var(--color-scrim) 40%, transparent);
+  }
+
+  @media (width >= 40rem) {
+    .scrim {
+      display: none;
+    }
+  }
+
+  .filter-panel {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 81;
+    display: flex;
+    max-height: 75vh;
+    flex-direction: column;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+  }
+
+  @media (width >= 40rem) {
+    .filter-panel {
+      position: absolute;
+      inset-inline: auto;
+      bottom: auto;
+      max-height: 24rem;
+      top: 100%;
+      left: 0;
+      margin-top: 0.25rem;
+      width: 20rem;
+      border-radius: 0.75rem;
+    }
+  }
+
+  .filter-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.5rem;
+  }
+</style>

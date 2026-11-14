@@ -107,20 +107,18 @@
   title={t('Keyboard shortcuts')}
   width={640}
 >
-  <div class="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+  <div class="groups">
     {#each groups as g (g.title)}
-      <div class="min-w-0">
-        <h3 class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+      <div class="group">
+        <h3 class="group-title">
           {t(g.title)}
         </h3>
-        <dl class="flex flex-col gap-1">
+        <dl class="keys">
           {#each g.rows as [keys, label] (keys)}
-            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
-              <dt class="min-w-0 max-w-full text-ink-700">{t(label)}</dt>
-              <dd class="ms-auto min-w-0 max-w-full">
-                <kbd
-                  class="inline-block max-w-full whitespace-normal rounded border border-ink-200 bg-ink-50 px-1.5 py-0.5 text-[10px] font-semibold text-ink-600"
-                >
+            <div class="key-row">
+              <dt class="key-label">{t(label)}</dt>
+              <dd class="key-value">
+                <kbd class="key">
                   {t(keys)}
                 </kbd>
               </dd>
@@ -130,5 +128,83 @@
       </div>
     {/each}
   </div>
-  <p class="mt-5 text-[11px] text-ink-400">{t('On a Mac, use ⌘ for Ctrl and ⌥ for Alt.')}</p>
+  <p class="mac-note">{t('On a Mac, use ⌘ for Ctrl and ⌥ for Alt.')}</p>
 </Modal>
+
+<style>
+  .groups {
+    display: grid;
+    column-gap: 2rem;
+    row-gap: 1.25rem;
+  }
+
+  @media (width >= 40rem) {
+    .groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .group {
+    min-width: 0;
+  }
+
+  .group-title {
+    margin-bottom: 0.375rem;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .keys {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .key-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .key-label {
+    max-width: 100%;
+    min-width: 0;
+    color: var(--color-ink-700);
+  }
+
+  .key-value {
+    margin-inline-start: auto;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .key {
+    display: inline-block;
+    max-width: 100%;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-ink-50);
+    padding-inline: 0.375rem;
+    padding-block: 0.125rem;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: normal;
+    color: var(--color-ink-600);
+  }
+
+  .mac-note {
+    margin-top: 1.25rem;
+    font-size: 11px;
+    color: var(--color-ink-400);
+  }
+</style>

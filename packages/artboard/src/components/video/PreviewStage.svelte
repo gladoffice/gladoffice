@@ -113,9 +113,8 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
-  class="stage absolute inset-0 z-20 flex items-center justify-center {full
-    ? 'bg-show'
-    : 'bg-ink-50'}"
+  class="stage"
+  class:full
   role="button"
   tabindex="-1"
   aria-label={t('Preview: click to return to editing')}
@@ -126,11 +125,7 @@
 >
   {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
   {#if shown && scale > 0}
-    <div
-      class="relative overflow-hidden shadow-lg"
-      style:width="{doc.width * scale}px"
-      style:height="{shown.height * scale}px"
-    >
+    <div class="screen" style:width="{doc.width * scale}px" style:height="{shown.height * scale}px">
       {#if under}
         {#key under.page.id}
           <StageScene
@@ -165,6 +160,25 @@
 
 <style>
   .stage {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-ink-50);
     cursor: pointer;
+  }
+
+  .full {
+    background-color: var(--color-show);
+  }
+
+  .screen {
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
   }
 </style>
