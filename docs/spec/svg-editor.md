@@ -14,10 +14,11 @@ Owner decisions, 2026-10-17 (first version), 2026-11-11 (Beta line) and 2026-11-
 file). A vector editor (Illustrator-like) that also animates its shapes on a keyframe
 timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into GladOffice.
 
-- **Beta only.** The work lives on the long-lived `beta` branch. `beta` is never merged
-  into `next` or `main`; `next` is merged into `beta` regularly. The old `feat/svg` branch
-  is an archive and is never merged: `apps/svg` was copied from it on 2026-11-12 and the
-  shell integration was redone on today's shell.
+- **On `next`, behind a switch.** `apps/svg` was copied from the archived `feat/svg` branch
+  on 2026-11-12 and the shell integration was redone on today's shell. Since `beta` was
+  merged into `next` and retired (2026-11-14), the editor lives on `next` behind
+  `FEATURE_SVG`, on by default; it ships in Alpha ([architecture.md](architecture.md),
+  Feature switches).
 - **Package:** `apps/svg`, `@gladoffice/svg`, Apache-2.0, Svelte 5 runes. A page editor like Code
   & Text, Music and Image: one mount per tab in the shell page, no iframe
   (architecture.md, editor contract). Skeletal animation is in

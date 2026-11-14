@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Center-crop fractions that make an image fill a target frame without
  * distortion (CSS object-fit: cover): the image is scaled uniformly until it
