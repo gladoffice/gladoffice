@@ -71,11 +71,15 @@ for (const format of ['md', 'html'] as const)
         ? [...text.matchAll(/!\[[^\]]*\]\((data:image\/[^)\s]+)\)/g)].length
         : [...text.matchAll(/<img [^>]*src="data:image\//g)].length
     expect(written).toBe(PICTURES)
-    // the tab reopens on the file it wrote: every picture is there again
-    await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute(
-      'title',
-      new RegExp(`\\.${format}`),
-    )
+    // a lossy Save As writes a copy and the tab keeps its document (docs-format-entry.md);
+    // the copy opened in Docs shows every picture again
+    await expect(page.locator('.tab[aria-selected="true"]')).toHaveAttribute('title', /\.docx/)
+    const mime = format === 'md' ? 'text/markdown' : 'text/html'
+    await dropFile(page, `Pictures.${format}`, bytes, mime)
+    const code = await editor(page, 'code')
+    await code.locator('.gladoffice-file-menu-trigger').click()
+    await code.getByRole('menuitem', { name: 'Open with' }).click()
+    await code.getByRole('menuitemcheckbox', { name: 'Document' }).click()
     const reopened = await editor(page, 'docs')
     await expect(reopened.locator('.editor-scroll .tiptap')).toContainText('Inline Pictures')
     // a Markdown session shows a picture in a table cell as its marked placeholder, which
