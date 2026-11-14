@@ -71,10 +71,10 @@
   --sheets-chip-remove-bg: #000;
   --sheets-chip-remove-hover: #4b4e51;
   --sheets-chip-remove-ink: #fff;
-  --sheets-toast-bg: rgb(35 35 37 / 92%);
-  --sheets-toast-error-bg: rgb(196 49 75 / 95%);
-  --sheets-toast-ink: #fff;
-  --sheets-toast-ok: #34c759;
+  --app-toast-bg: rgb(35 35 37 / 92%);
+  --app-toast-error-bg: rgb(196 49 75 / 95%);
+  --app-toast-ink: #fff;
+  --app-toast-ok: #34c759;
   --sheets-on-accent-hover: rgb(255 255 255 / 22%);
   --sheets-mask-bg: rgb(0 0 0 / 50%);
   --sheets-mask-bg-strong: rgb(0 0 0 / 50%);
@@ -86,7 +86,7 @@
   --sheets-shadow-copilot: 4px 0 16px rgb(24 60 40 / 5%);
   --sheets-shadow-badge: 0 2px 6px rgb(74 92 255 / 25%);
   --sheets-shadow-slicer: 0 6px 18px rgb(15 40 30 / 14%);
-  --sheets-shadow-toast: 0 4px 16px rgb(0 0 0 / 18%);
+  --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
   --sheets-shadow-composer: 0 6px 30px rgb(0 0 0 / 8%);
 
   /* Same stack as docs/slides — an Inter fallback here made ribbon labels
@@ -5368,66 +5368,6 @@ textarea:focus {
 
 .ai-login-btn:hover {
   opacity: 0.88;
-}
-
-/* ================= transient toast (save feedback) ================= */
-
-.app-toast {
-  position: fixed;
-  top: 64px;
-  left: 50%;
-  transform: translate(-50%, -8px);
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: var(--sheets-toast-bg);
-  color: var(--sheets-toast-ink);
-  font-size: 13px;
-  box-shadow: var(--sheets-shadow-toast);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
-  max-width: 60vw;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.app-toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.app-toast.error {
-  background: var(--sheets-toast-error-bg);
-}
-
-/* Copy error details (docs/spec/quality.md, Bug reports): the one clickable part */
-.app-toast-action {
-  flex: none;
-  pointer-events: auto;
-  cursor: pointer;
-  padding: 2px 8px;
-  border: 1px solid currentcolor;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-.app-toast-icon {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-
-.app-toast.success .app-toast-icon {
-  color: var(--sheets-toast-ok);
 }
 
 /* Shape gallery dropdown (slides/docs parity: grouped, outline-icon grid) */

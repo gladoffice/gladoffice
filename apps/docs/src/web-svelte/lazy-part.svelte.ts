@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { showToast } from '@gladoffice/docs-core/components/toast-bus'
+import { showToast } from '@gladoffice/ui/toast-bus'
 
 /**
  * A component Docs loads on first use, never at its opening (editors.md, Docs, First

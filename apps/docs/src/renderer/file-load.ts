@@ -35,7 +35,7 @@ import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 import { adoptEmbeddedFonts } from './embedded-fonts'
 import { loadGladOfficeFonts, gladofficeFamily } from './gladoffice-fonts'
 import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
-import { showToast } from '@gladoffice/docs-core/components/toast-bus'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import type { FileActionContext } from './file-actions'
 
 /** Drop the undo stack: undo across an open/reparse boundary resurrects stale

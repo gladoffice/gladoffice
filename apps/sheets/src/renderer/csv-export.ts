@@ -10,7 +10,7 @@ import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { formulaViewSheets } from './formula-view'
 import { t } from './i18n/locale'
-import { showToast } from './toast-bus'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
 /// Rows fetched per getDisplayValues call, bounding the facade's allocation.
