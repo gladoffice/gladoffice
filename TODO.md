@@ -565,6 +565,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] Consider removing Tailwind (owner, 2026-11-14): only the PDF editor (`@tailwindcss/vite`) and the artboard editors (`@tailwindcss/cli` builds `packages/artboard/src/styles.css`) use it, about 1,260 utility uses in some 270 components; the rest of the suite is plain CSS with the tokens in packages/ui/src/tokens.css. Converting would leave one way of styling and drop two dev dependencies and the artboard CSS build step; users see no size or speed change. If done: editor by editor, each with light and dark screenshot comparisons that must match before merging; never during a release's final testing
 - [ ] Image editor: text layers stay editable after saving and reopening (owner, 2026-11-14): today a text layer keeps its source only while the picture is open (image-editor.md, Text stays editable) and every format saves pixels; write the text source into PSD type layers (TySh) and/or a GladOffice image document format so a reopened picture's texts are editable again; spec first
 - [ ] Grow the SVG assets library (icons, illustrations, animated stickers; owner, 2026-11-14)
 - [ ] Presentation templates in the Video editor (owner, 2026-11-14): the Video editor's Templates panel can take a presentation template and turn each slide into a scene, keeping its animations, transitions and transition sounds (Slides and Video share the artboard engine); spec first in docs/spec/video.md
