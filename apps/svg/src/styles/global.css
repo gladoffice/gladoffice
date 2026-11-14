@@ -3983,7 +3983,9 @@
   .gladoffice-svg .easing-editor,
   .gladoffice-svg .shortcuts-modal,
   .gladoffice-svg .property-section > :not(h2):not(.property-section-heading) {
-    animation: svg-ui-open 100ms ease-out both;
+    /* backwards, not both: a transform left on a menu would hold its fixed submenu
+       (docs/spec/shell.md, Menus stay in the window) */
+    animation: svg-ui-open 100ms ease-out backwards;
   }
 
   .gladoffice-svg .property-section > :not(h2):not(.property-section-heading) {

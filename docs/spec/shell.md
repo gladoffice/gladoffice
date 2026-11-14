@@ -312,7 +312,9 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   (`overflow-y: auto`, overscroll contained), and a wheel over it scrolls the menu, not the
   editor. A submenu opens beside its item on the
   reading side, flips to the other side when there is no room, and is clamped the same way.
-  Arrow keys keep the focused item in view in a scrolling menu. One helper places every
+  Arrow keys keep the focused item in view in a scrolling menu. A menu that holds a submenu keeps no
+  `transform` once open (an opening animation fills `backwards`): a transformed menu would
+  hold the fixed submenu and clip it in its own scroll box. One helper places every
   menu (`packages/ui/src/menu-position.ts`: `menuAt`, `submenuOf`). Univer's own Sheets
   menus scroll already but are measured before their items arrive; a watcher moves them
   back inside the window (`apps/sheets/src/renderer/univer-menu-fit.ts`, `Univer menu that

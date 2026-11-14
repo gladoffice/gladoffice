@@ -111,7 +111,9 @@ test('PDF Save image as saves a picture whose menu item lies over empty paper', 
   await sheet.click({ position: { x: page0.width / 2, y: page0.height / 2 } })
   const outline = frame.getByTestId('image-selection-0')
   await expect(outline).toBeVisible()
-  await outline.scrollIntoViewIfNeeded()
+  // near the top of the window, so the menu has room to open downwards (a menu with no room
+  // below flips up: docs/spec/shell.md, Menus stay in the window)
+  await outline.evaluate((node) => node.scrollIntoView({ block: 'start' }))
   const box = (await outline.boundingBox())!
   // pressed just above the picture's bottom edge: Copy lies on the picture, Save below it
   await page.mouse.click(box.x + box.width / 2, box.y + box.height - 12, { button: 'right' })
