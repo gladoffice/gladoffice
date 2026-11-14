@@ -13,8 +13,6 @@ const ANIMATION = /@keyframes|<(?:[\w-]+:)?(?:animate\w*|set)[\s/>]/i
 /** a SMIL element, empty or with content */
 const SMIL = /<((?:[\w-]+:)?(?:animate\w*|set))(?=[\s/>])[^>]*?(?:\/>|>[\s\S]*?<\/\1\s*>)/gi
 const STOP = '<style>*{animation:none!important}</style>'
-/** the text column an inserted picture is fitted to (image-actions.ts) */
-export const SVG_MAX_WIDTH_PX = 620
 /** the PNG fallback has twice the picture's pixels, at most this many on a side */
 const MAX_CANVAS_SIDE = 4096
 
@@ -88,7 +86,7 @@ export function svgSize(text: string): { width: number; height: number } {
 }
 
 /** the display size of an inserted SVG: its own, scaled down to the text column */
-export function svgFit(text: string, maxWidthPx = SVG_MAX_WIDTH_PX) {
+export function svgFit(text: string, maxWidthPx: number) {
   const natural = svgSize(text)
   const scale = Math.min(1, maxWidthPx / natural.width)
   return {
