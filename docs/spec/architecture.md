@@ -314,6 +314,10 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
   after the capture), the PowerPoint export and the save onto the original deck
   (`packages/artboard/src/island.ts`), and the CLI's document writer (`writeChecked`,
   `packages/cli/src/fs.ts`), which every CLI and MCP save goes through.
+- **Deterministic:** a rebuilt package keeps each entry's modification time from the
+  package it repaired (never the clock), so saving the same content twice gives the
+  same bytes. Acceptance (`packages/ooxml-repair/tests/repair.test.ts`):
+  `a rebuilt package keeps each entry's modification time`.
 - **Lightweight, KISS:** only rules for problems that make Office refuse a file or
   offer to repair it; a rule is added when a real file needs it. No DOM library and
   no XSD engine in the browser: a small token pass keeps each element's original text
