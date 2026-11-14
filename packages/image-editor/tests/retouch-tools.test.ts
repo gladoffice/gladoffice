@@ -236,13 +236,14 @@ describe('retouch pack', () => {
     await press('j')
     expect(shown()).toBe('spotHeal')
     // each tool loads when first chosen
-    await waitFor(() => expect(fields()).toEqual(['range']))
+    // the size: its slider and its number field (owner decision 2026-11-14, #24)
+    await waitFor(() => expect(fields()).toEqual(['range', 'number']))
     await press('J', { shiftKey: true })
     expect(shown()).toBe('heal')
-    await waitFor(() => expect(fields()).toEqual(['range', 'range', 'checkbox', 'select-one']))
+    await waitFor(() => expect(fields()).toEqual(['range', 'number', 'range', 'checkbox', 'select-one']))
     await press('s')
     expect(shown()).toBe('stamp')
-    await waitFor(() => expect(fields()).toEqual(['range', 'range', 'range', 'checkbox', 'select-one']))
+    await waitFor(() => expect(fields()).toEqual(['range', 'number', 'range', 'range', 'checkbox', 'select-one']))
     expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
     // painting without a source says how to set one
     const canvas = root.querySelector('canvas')!

@@ -22,6 +22,7 @@ const VALID: Record<string, Record<string, unknown>> = {
   delete: { from: 1, to: 2 },
   trim: { from: 1, to: 3 },
   split: { at: 2 },
+  crossfade: { at: 2, length: 0.5 },
   join: { file: 'more.wav' },
   silence: { from: 0, to: 1 },
   gain: { db: -6 },
@@ -49,6 +50,7 @@ const INVALID: Record<string, [Record<string, unknown>, string]> = {
   delete: [{ to: 99 }, 'end'],
   trim: [{ from: 1, to: 1 }, 'to'],
   split: [{ at: 99 }, 'at'],
+  crossfade: [{ at: 1, length: 1.5 }, 'length'],
   join: [{}, 'file'],
   silence: [{ track: 'nope' }, 'track'],
   gain: [{ db: 99 }, 'db'],
@@ -135,6 +137,38 @@ describe('audio ops', () => {
     expect(failed).toMatchObject({ failure: { index: 1, op: 'gain' } })
     expect(d.tracks).toBe(before)
     expect(d.canUndo).toBe(false)
+  })
+
+  it('crossfade overlaps the sound on both sides of the point and shortens the track', async () => {
+    // 1 s at 0.5, then 1 s at 0.25 joined after it
+    const d = AudioDoc.fromChannels([new Float32Array(RATE).fill(0.5)], RATE, 'Voice')
+    const id = d.tracks[0]!.id
+    const load = async () => [new Float32Array(RATE).fill(0.25)]
+    expect('failure' in (await applyAudioOps(d, [{ op: 'join', file: 'b.wav' }], { load }))).toBe(
+      false,
+    )
+    const before = d.tracks
+    const result = await applyAudioOps(d, [{ op: 'crossfade', at: 1, length: 0.5 }])
+    expect('failure' in result ? result.failure : null).toBeNull()
+    expect(d.length).toBe(1.5 * RATE)
+    const out = d.renderTrack(id, 0, d.length)[0]!
+    // the first sound alone, then both at equal power, then the second alone
+    expect(out[RATE / 4]).toBeCloseTo(0.5, 6)
+    expect(out[RATE / 2]).toBeCloseTo(0.5, 2)
+    expect(out[(3 * RATE) / 4]).toBeCloseTo(0.5 * Math.SQRT1_2 + 0.25 * Math.SQRT1_2, 2)
+    expect(out[RATE - 1]).toBeCloseTo(0.25, 2)
+    expect(out[(5 * RATE) / 4]).toBeCloseTo(0.25, 6)
+    // the overlap is selected; one undo brings both parts back
+    if (!('failure' in result))
+      expect(result.selection).toEqual({ track: id, start: RATE / 2, end: RATE })
+    expect(d.undo()).toBe(true)
+    expect(d.tracks).toBe(before)
+    // at the cursor when no `at` is given
+    const cursor = await applyAudioOps(d, [{ op: 'crossfade', length: 0.25 }], {
+      selection: { track: id, start: RATE, end: RATE },
+    })
+    expect('failure' in cursor).toBe(false)
+    expect(d.length).toBe(1.75 * RATE)
   })
 
   it('describes and checks a document without its samples', () => {

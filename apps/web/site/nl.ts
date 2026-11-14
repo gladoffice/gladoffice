@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'GladOffice openen',
+  openApp: '{brand} openen',
   navAbout: 'Over',
   navPrivacy: 'Privacy',
   navLicenses: 'Licenties',
@@ -16,10 +16,10 @@ export default {
   notFoundText: 'Er staat niets op dit adres. De link is mogelijk verouderd of verkeerd getypt.',
 
   // About
-  aboutTitle: 'Over GladOffice',
+  aboutTitle: 'Over {brand}',
   aboutDescription:
     'GladOffice is een gratis kantoorpakket dat in je browser werkt, zonder account. Je bestanden blijven op je apparaat.',
-  aboutIntro: 'GladOffice is een gratis kantoorpakket dat in je browser werkt.',
+  aboutIntro: '{brand} is een gratis kantoorpakket dat in je browser werkt.',
   aboutApps:
     'Het biedt documenten, spreadsheets, presentaties, PDF, ontwerp, mock-ups van websites en apps, en code en tekst.',
   aboutNoAccount: 'Geen account nodig.',

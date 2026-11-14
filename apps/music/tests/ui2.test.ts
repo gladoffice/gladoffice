@@ -419,7 +419,7 @@ describe('music chords suggested from the melody', () => {
     ui.handle.dispose()
   })
 
-  it('music suggest chords covers the selected bars only and is hidden without auto tracks', async () => {
+  it('music suggest chords covers the selected bars only and shows for a melody without auto tracks', async () => {
     const doc = twinkle()
     const ops = suggestOps(doc, 'melody', [{ section: doc.sections[0]!.id, bar: 2, toBar: 2 }])
     const preview = previewChords(doc, ops)!
@@ -432,7 +432,11 @@ describe('music chords suggested from the melody', () => {
     const notesOnly = twinkle()
     notesOnly.tracks = notesOnly.tracks.filter((t) => t.kind === 'notes')
     const ui = await open(notesOnly)
-    expect(ui.host.querySelector('.music-suggest')).toBeNull()
+    // an imported melody has no accompaniment track: Suggest chords still writes symbols
+    const suggestButton = ui.host.querySelector<HTMLButtonElement>('.music-suggest')!
+    expect(suggestButton).not.toBeNull()
+    flushSync(() => suggestButton.click())
+    expect(ui.host.querySelector('.music-suggestion')).not.toBeNull()
     ui.handle.dispose()
   })
 })

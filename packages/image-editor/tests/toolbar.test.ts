@@ -129,11 +129,9 @@ describe('tool rail', () => {
         else await fireEvent.click($(`[data-pe-group="${g.group.id}"]`)!)
         expect(pressed(root)).toBe(def.id)
         expect($('[data-pe-options]')).toBe(bar)
-        // only inline controls in it, ending in the two menus
+        // only inline controls in it, and no menu (they sit beside File)
         expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
-        const end = bar.lastElementChild!
-        expect(end.matches('.pe-options-end')).toBe(true)
-        expect([...end.children].slice(-2).map((b) => b.textContent?.trim())).toEqual(['Select', 'Image'])
+        expect(bar.querySelector('[aria-haspopup="menu"][data-pe-edit-menu], [data-pe-image-menu]')).toBeNull()
       }
     // one row of a fixed height that scrolls sideways instead of wrapping
     const rule = /\n {2}\.pe-options \{([^}]*)\}/.exec(source)![1]!
@@ -143,16 +141,13 @@ describe('tool rail', () => {
     expect(rule).toMatch(/white-space: nowrap/)
   })
 
-  it('the menus and a pending Apply stay in sight at the end of a scrolled options bar', async () => {
+  it('a pending Apply stays in sight at the end of a scrolled options bar', async () => {
     const { $ } = mountEditor({ packs: [select] })
-    // the end group (the menus) and the pending Cancel and Apply stick to the bar's end edge
-    for (const name of ['pe-options-end', 'pe-pending']) {
-      const rule = new RegExp(`\\.${name}\\b[^{]*\\{([^}]*)\\}`).exec(source)![1]!
-      expect(rule).toMatch(/position: sticky/)
-      expect(rule).toMatch(/inset-inline-end:/)
-      expect(rule).toMatch(/background: var\(/)
-    }
-    expect($('.pe-options-end [data-pe-image-menu]')).not.toBeNull()
+    // the pending Cancel and Apply stick to the bar's end edge
+    const rule = /\.pe-pending\b[^{]*\{([^}]*)\}/.exec(source)![1]!
+    expect(rule).toMatch(/position: sticky/)
+    expect(rule).toMatch(/inset-inline-end:/)
+    expect(rule).toMatch(/background: var\(/)
     await press('v')
     await fireEvent.click($('[data-pe-flip-h]')!)
     expect($('.pe-pending [data-pe-transform-apply]')).not.toBeNull()

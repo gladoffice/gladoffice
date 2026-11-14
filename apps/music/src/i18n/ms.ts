@@ -23,7 +23,7 @@ export default {
   exportPdf: 'Skor PDF…',
   exportSvg: 'Imej skor (SVG)…',
   exportPng: 'Imej skor (PNG)…',
-  exportAccompaniment: 'Sertakan trek iringan',
+  exportAccompaniment: 'Eksport skor termasuk iringan',
   importFailed:
     'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML, MIDI atau ABC yang lain.',
   notGladmusic: 'ia bukan fail muzik GladOffice.',
@@ -581,4 +581,9 @@ export default {
   zoomLevel: 'Tahap zum',
   fitWidthHeight: 'Muat pada lebar dan ketinggian',
   partTooLarge: 'salah satu bahagiannya melebihi {limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Masalah',
+  shortcutsHelp: 'Pintasan papan kekunci',
+  pasteAsNewBars: 'Tampal sebagai bar baharu',
+  pasteNothing: 'Salin not atau bar dahulu, kemudian tampal.',
 } satisfies MusicStrings

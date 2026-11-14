@@ -24,7 +24,7 @@ export default {
   exportPdf: 'Partitura ve formátu PDF…',
   exportSvg: 'Obrázek partitury (SVG)…',
   exportPng: 'Obrázek partitury (PNG)…',
-  exportAccompaniment: 'Zahrnout doprovodné stopy',
+  exportAccompaniment: 'Export partitury zahrnuje doprovod',
   importFailed:
     'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML, MIDI nebo ABC.',
   notGladmusic: 'nejde o hudební soubor GladOffice.',
@@ -584,4 +584,9 @@ export default {
   zoomLevel: 'Úroveň přiblížení',
   fitWidthHeight: 'Přizpůsobit šířce a výšce',
   partTooLarge: 'jedna z jeho částí je větší než {limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Problémy',
+  shortcutsHelp: 'Klávesové zkratky',
+  pasteAsNewBars: 'Vložit jako nové takty',
+  pasteNothing: 'Nejprve zkopírujte noty nebo takty, potom je vložte.',
 } satisfies MusicStrings

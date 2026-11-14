@@ -203,7 +203,7 @@ export default {
   termDaxue: 'Wielki śnieg',
   termDongzhi: 'Przesilenie zimowe',
   templateCardPreview: '{name}, {category}: podgląd tego szablonu w GladOffice',
-  openGladOffice: 'Otwórz GladOffice',
+  openGladOffice: 'Otwórz {brand}',
   navAbout: 'O GladOffice',
   navPrivacy: 'Prywatność',
   navStyles: 'Style',

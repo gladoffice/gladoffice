@@ -2727,4 +2727,10 @@ export default {
   'Scene length is now {seconds} s': 'Длительность сцены теперь {seconds} с',
   'Video length is now {seconds} s': 'Длительность видео теперь {seconds} с',
   'Rendering… {percent}': 'Рендеринг… {percent}',
+  'For developers': 'Для разработчиков',
+  'Video size': 'Размер видео',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Добавьте текст или перетащите сюда видео. Сцены воспроизводятся одна за другой; задайте их длительность на временной шкале.',
+  'Play full screen': 'Воспроизвести на весь экран',
+  'Play full screen (Ctrl+Alt+P)': 'Воспроизвести на весь экран (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

@@ -5,6 +5,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
+  import { isVideo } from '../../video/model'
   import type { BackgroundImage } from '../../types'
   import { naturalTile, PICTURE_TYPES, readPicture } from '../picture'
   import { toast } from '../overlays.svelte'
@@ -113,15 +114,18 @@
     </label>
   {/if}
 
-  <button
-    type="button"
-    class={BUTTON}
-    data-background-music
-    onclick={() => (ui.dialog = 'background-music')}
-  >
-    <Icon icon={ListMusic} size={14} />
-    {t('Add background music')}
-  </button>
+  {#if !isVideo(editor.doc)}
+    <!-- a video adds sound on its timeline's lanes only (docs/spec/video.md, 3) -->
+    <button
+      type="button"
+      class={BUTTON}
+      data-background-music
+      onclick={() => (ui.dialog = 'background-music')}
+    >
+      <Icon icon={ListMusic} size={14} />
+      {t('Add background music')}
+    </button>
+  {/if}
 
   <div class="flex gap-2 border-t border-ink-100 pt-3">
     <button type="button" class="{BUTTON} flex-1" onclick={() => editor.resetPageBackground()}>

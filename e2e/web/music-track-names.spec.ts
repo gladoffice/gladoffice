@@ -84,7 +84,7 @@ test('music e2e a renamed track exports its name to MIDI and MusicXML', async ({
 
   const exported = async (item: RegExp, file: string) => {
     const next = page.waitForEvent('download')
-    await fileMenuItem(page, item)
+    await fileMenuItem(page, item, /^Export$/)
     const download = await next
     const path = testInfo.outputPath(file)
     await download.saveAs(path)

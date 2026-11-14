@@ -24,7 +24,7 @@ export default {
   exportPdf: 'PDF-partituur…',
   exportSvg: 'Partituurafbeelding (SVG)…',
   exportPng: 'Partituurafbeelding (PNG)…',
-  exportAccompaniment: 'Begeleidingssporen opnemen',
+  exportAccompaniment: 'Partituurexport bevat begeleiding',
   importFailed:
     'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML-, MIDI- of ABC-bestand.',
   notGladmusic: 'het is geen GladOffice-muziekbestand.',
@@ -588,4 +588,9 @@ export default {
   zoomLevel: 'Zoomniveau',
   fitWidthHeight: 'Aanpassen aan breedte en hoogte',
   partTooLarge: 'een onderdeel is groter dan {limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Problemen',
+  shortcutsHelp: 'Sneltoetsen',
+  pasteAsNewBars: 'Plakken als nieuwe maten',
+  pasteNothing: 'Kopieer eerst noten of maten en plak ze daarna.',
 } satisfies MusicStrings

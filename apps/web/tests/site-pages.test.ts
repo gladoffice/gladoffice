@@ -51,6 +51,7 @@ import shellCs from '../src/i18n/cs'
 import shellMs from '../src/i18n/ms'
 import shellHe from '../src/i18n/he'
 import { gladofficeLogo } from '../src/logo'
+import { brandText } from '../src/wordmark'
 import { sitePagePath, STYLE_SITE_LANGS } from '../src/site-links'
 
 // Former and internal project names, built from parts so this file never spells them.
@@ -170,7 +171,7 @@ describe('site pages', () => {
         const strings = SITE_DICTIONARIES[lang]!
         expect(doc.documentElement.lang).toBe(htmlLang(lang))
         expect(doc.querySelector('h1')!.textContent).toBe(
-          page === '404' ? strings.notFoundTitle : strings[`${page}Title`],
+          page === '404' ? strings.notFoundTitle : brandText(strings[`${page}Title`]),
         )
         expect(
           [...doc.querySelectorAll('.language-list a')].map((a) => a.getAttribute('lang')),
@@ -272,7 +273,7 @@ describe('site pages', () => {
         strings.navLicenses,
         strings.navStyles,
         strings.navKnowledge,
-        strings.openApp,
+        brandText(strings.openApp),
       ])
       // Styles and Knowledge: the style site and the Knowledge hub in the page language
       // (docs/spec/styles-site.md, docs/spec/knowledge-site.md)
@@ -1297,7 +1298,7 @@ describe('site pages', () => {
       expect(dom.window.document.querySelector('.brand')!.getAttribute('href'), file).toBe('/')
       dom.window.close()
       expect(html, file).toContain(
-        `<a href="/" data-file-href="${lang === 'en' ? '' : '../'}index.html">${strings.openApp}</a>`,
+        `<a href="/" data-file-href="${lang === 'en' ? '' : '../'}index.html">${brandText(strings.openApp)}</a>`,
       )
       expect(html, file).toContain(`<h1>${strings.notFoundTitle}</h1>`)
       expect(html, file).toContain('<meta name="robots" content="noindex">')

@@ -871,9 +871,6 @@ main .chips a:hover {
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
-.glad-line b {
-  font-weight: 800;
-}
 .glad-line .mark {
   width: 1.4em;
   height: 1.4em;

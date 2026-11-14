@@ -54,7 +54,6 @@ export default {
   reductionDb: '低減量(dB)',
   takeProfile: '選択範囲からノイズプロファイルを取得',
   profileTaken: 'ノイズプロファイルを取得しました。',
-  noProfile: 'ノイズだけの区間を選択してから、プロファイルを取得してください。',
   thresholdDb: 'しきい値(dB)',
   minLength: '最小の長さ(秒)',
   speed: '速度(%)',
@@ -84,4 +83,21 @@ export default {
   savedAsWav:
     'このブラウザーでは{format}ファイルを保存できないため、音声は{name}として保存されます。',
   damaged: '{name}は空か、破損しています。',
+  mutedLeftOut:
+    '{count, plural, other {ミュートしたトラック#件は、保存したファイルに含まれていません。}}',
+  emptyTrack: 'サウンドファイルを開くか、トラックにオーディオを読み込むか、録音してください。',
+  totalLength: '長さ{time}',
+  selectionRange: '選択範囲{from} – {to}({length})',
+  zoomFit: '幅に合わせる',
+  crossfade: 'クロスフェード',
+  crossfadeLength: '長さ(秒)',
+  crossfadeNote:
+    'カーソルを2つの部分のつなぎ目に置いてください。前の音が後ろの音へ重なって切り替わり、トラックは指定した長さの分だけ短くなります。',
+  noiseStep1: '1. ノイズだけの区間を選択し、そのプロファイルを取得します。',
+  noiseStep2:
+    '2. 処理する部分を選択し（何も選択しない場合はトラック全体）、「適用」を押してください。',
+  bitrateTitle: '{format}として保存',
+  bitrate: 'ビットレート',
+  kbps: '{n} kbps',
+  save: '保存',
 } satisfies Record<keyof typeof en, string>

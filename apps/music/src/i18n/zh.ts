@@ -22,7 +22,7 @@ export default {
   exportPdf: 'PDF乐谱…',
   exportSvg: '乐谱图片（SVG）…',
   exportPng: '乐谱图片（PNG）…',
-  exportAccompaniment: '包含伴奏音轨',
+  exportAccompaniment: '乐谱导出包含伴奏',
   importFailed: '无法导入“{name}”：{reason}。请尝试其他MusicXML、MIDI或ABC文件。',
   notGladmusic: '它不是GladOffice音乐文件',
   nothingToPlay: '还没有可播放的音符。',
@@ -571,4 +571,9 @@ export default {
   zoomLevel: '缩放级别',
   fitWidthHeight: '适应宽高',
   partTooLarge: '其中一个部分超过{limit}MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: '问题',
+  shortcutsHelp: '键盘快捷键',
+  pasteAsNewBars: '粘贴为新小节',
+  pasteNothing: '请先复制音符或小节，再粘贴。',
 } satisfies MusicStrings

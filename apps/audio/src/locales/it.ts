@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Riduzione (dB)',
   takeProfile: 'Preleva il profilo del rumore dalla selezione',
   profileTaken: 'Profilo del rumore prelevato.',
-  noProfile: 'Seleziona un tratto di solo rumore, poi preleva il profilo.',
   thresholdDb: 'Soglia (dB)',
   minLength: 'Lunghezza minima (s)',
   speed: 'Velocità (%)',
@@ -83,4 +82,20 @@ export default {
     'Il browser ha bloccato il microfono. Consentilo per questo sito nella barra degli indirizzi, poi premi di nuovo Registra.',
   savedAsWav: 'Questo browser non può salvare file {format}; l’audio verrà salvato come {name}.',
   damaged: '{name} è vuoto o danneggiato.',
+  mutedLeftOut:
+    '{count, plural, one {# traccia muta non è stata inclusa nel file salvato.} many {# di tracce mute non sono state incluse nel file salvato.} other {# tracce mute non sono state incluse nel file salvato.}}',
+  emptyTrack: 'Apri un file audio, importa audio in una traccia o registra.',
+  totalLength: 'Lunghezza {time}',
+  selectionRange: 'Selezione {from} – {to} ({length})',
+  zoomFit: 'Adatta alla larghezza',
+  crossfade: 'Dissolvenza incrociata',
+  crossfadeLength: 'Lunghezza (s)',
+  crossfadeNote:
+    'Posiziona il cursore dove si incontrano due parti: il suono precedente sfuma in quello successivo e la traccia si accorcia della lunghezza indicata.',
+  noiseStep1: '1. Seleziona un tratto di solo rumore, poi preleva il suo profilo.',
+  noiseStep2: '2. Seleziona la parte da pulire, o niente per l’intera traccia, poi premi Applica.',
+  bitrateTitle: 'Salva come {format}',
+  bitrate: 'Bitrate',
+  kbps: '{n} kbps',
+  save: 'Salva',
 } satisfies Record<keyof typeof en, string>

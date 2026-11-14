@@ -26,6 +26,23 @@ merged into one, and its colours taken from the brand tokens in
 `packages/ui/src/tokens.css`, so it follows the theme. The kit states no license; it is
 the project's own mark, provided by the owner.
 
+### Brand wordmark font
+
+`packages/ui/src/fonts/wordmark-glad.woff2` and `wordmark-office.woff2` draw the name GladOffice in
+running text like the logo's wordmark (docs/spec/shell.md, Brand wordmark). They are made by
+`tools/build-wordmark-font.py` (FontTools 4.63.0) from the hosted Outfit Latin slice
+`packages/fonts/hosted/outfit/6c18d579fd87c377.woff2` (SHA-256
+`6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887`, Outfit 1.100, SIL OFL 1.1,
+no Reserved Font Name): a static instance at weight 700 with only G, l, a and d, and one at
+weight 400 with only O, f, i, c and e; layout tables (GDEF, GPOS, GSUB, STAT), hinting and the
+variation tables are dropped; the copyright and license URL name records and the source's
+dates are kept; outlines and metrics are not changed. 820 bytes each (SHA-256
+`8226923f84ad63b15f3b42ce53bc0243667c73202231db6d98aed6f73ab6f256` and
+`ab6cc687a57284a91fb6fbb2a5ab6543001087f90e25b1ab6f57ade1e39e7a4c`). The weights and the
+letter-spacing (−0.022 em, no kerning or ligatures) were fitted against the outline paths of
+`apps/web/public/gladoffice-logo.svg`: every glyph's edges agree within 0.004 of the logo's
+units (owner request, 2026-11-14).
+
 ## Web shell editor tiles
 
 `apps/web/src/icons.ts` draws each editor as a white glyph on a rounded square in that editor's colour. The glyphs are not upstream artwork:

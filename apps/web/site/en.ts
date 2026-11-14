@@ -3,7 +3,7 @@
 // other page language is checked against them. {placeholders} become links or values.
 export const en = {
   // shared
-  openApp: 'Open GladOffice',
+  openApp: 'Open {brand}',
   navAbout: 'About',
   navPrivacy: 'Privacy',
   navLicenses: 'Licenses',
@@ -18,10 +18,10 @@ export const en = {
   notFoundText: 'There is nothing at this address. The link may be out of date or mistyped.',
 
   // About
-  aboutTitle: 'About GladOffice',
+  aboutTitle: 'About {brand}',
   aboutDescription:
     'GladOffice is a free office suite that runs in your browser, with no account. Your files stay on your device.',
-  aboutIntro: 'GladOffice is a free office suite that runs in your browser.',
+  aboutIntro: '{brand} is a free office suite that runs in your browser.',
   aboutApps:
     'It has documents, spreadsheets, presentations, PDF, design, web and app mockups, and code and text.',
   aboutNoAccount: 'No account needed.',

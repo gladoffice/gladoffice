@@ -14,6 +14,7 @@
   import { designScale, insertElements, shapeSize } from '../actions'
   import { armsShapes } from '../canvas/drawShape'
   import { resolveKind } from '../../export/html/kind'
+  import { isVideo } from '../../video/model'
   import { ui } from '../uiState.svelte'
   import IconsSection from './IconsSection.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
@@ -86,6 +87,11 @@
   }
 
   let mediaInput = $state<HTMLInputElement>()
+  const MEDIA_KINDS = [
+    ['video', Film, 'Insert video'],
+    ['audio', Music, 'Insert audio'],
+  ] as const
+  const video = $derived(isVideo(editor.doc))
   let mediaKind = $state<MediaElement['kind']>('video')
   const pickMedia = (kind: MediaElement['kind']) => {
     mediaKind = kind
@@ -179,7 +185,8 @@
   {/if}
   {@render sectionLabel(t('Video and audio'))}
   <div class="grid grid-cols-2 gap-2 px-3">
-    {#each [['video', Film, 'Insert video'], ['audio', Music, 'Insert audio']] as const as [kind, icon, label] (kind)}
+    <!-- a video adds sound on its timeline's lanes only (docs/spec/video.md, 3, One place for sound) -->
+    {#each video ? ([['video', Film, 'Insert video']] as const) : MEDIA_KINDS as [kind, icon, label] (kind)}
       <button
         type="button"
         data-insert-media={kind}
@@ -199,15 +206,17 @@
       <Icon icon={AppWindow} size={16} />
       {t('Embed')}
     </button>
-    <button
-      type="button"
-      data-background-music
-      onclick={() => (ui.dialog = 'background-music')}
-      class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-    >
-      <Icon icon={ListMusic} size={16} />
-      {t('Add background music')}
-    </button>
+    {#if !video}
+      <button
+        type="button"
+        data-background-music
+        onclick={() => (ui.dialog = 'background-music')}
+        class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+      >
+        <Icon icon={ListMusic} size={16} />
+        {t('Add background music')}
+      </button>
+    {/if}
     <EmbedDialog open={embedDialog} onClose={() => (embedDialog = false)} onInsert={addEmbed} />
     {#if canRecordScreen()}
       <button

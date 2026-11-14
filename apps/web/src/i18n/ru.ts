@@ -52,7 +52,7 @@ export default {
   action_music: 'Новая партитура',
   description_music:
     'Сочинение, аранжировка, автоаккомпанемент, воспроизведение музыки или прослушивание классики',
-  untitled_music: 'Партитура без названия',
+  untitled_music: 'Композиция без названия',
   label_image: 'Изображение',
   action_image: 'Новое изображение',
   description_image: 'Правка фото и изображений: слои, кисть, текст, удаление фона и заплатка',
@@ -168,7 +168,7 @@ export default {
   saveFormat_wav24: 'Аудио WAV, 24 бита (.wav)',
   saveFormat_mp3: 'Аудио MP3 (.mp3)',
   saveFormat_m4a: 'Аудио M4A, AAC (.m4a)',
-  saveFormat_flac: 'Аудио FLAC, без потерь (.flac)',
+  saveFormat_flac: 'Аудио FLAC, 16 бит (.flac)',
   saveFormat_flac24: 'Аудио FLAC, 24 бита (.flac)',
   saveFormat_ogg: 'Аудио Ogg Opus (.ogg)',
   aiDialogTitle: 'ИИ с вашим собственным ключом',

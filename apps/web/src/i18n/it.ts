@@ -52,7 +52,7 @@ export default {
   action_music: 'Nuovo spartito',
   description_music:
     'Comporre, arrangiare, accompagnare in automatico, riprodurre musica o ascoltare i classici',
-  untitled_music: 'Spartito senza titolo',
+  untitled_music: 'Brano senza titolo',
   label_image: 'Immagine',
   action_image: 'Nuova immagine',
   description_image: 'Modificare foto e immagini: livelli, pennello, testo, ritaglio e toppa',
@@ -169,7 +169,7 @@ export default {
   saveFormat_wav24: 'Audio WAV, 24 bit (.wav)',
   saveFormat_mp3: 'Audio MP3 (.mp3)',
   saveFormat_m4a: 'Audio M4A, AAC (.m4a)',
-  saveFormat_flac: 'Audio FLAC, senza perdita (.flac)',
+  saveFormat_flac: 'Audio FLAC, 16 bit (.flac)',
   saveFormat_flac24: 'Audio FLAC, 24 bit (.flac)',
   saveFormat_ogg: 'Audio Ogg Opus (.ogg)',
   aiDialogTitle: 'AI con la tua chiave',

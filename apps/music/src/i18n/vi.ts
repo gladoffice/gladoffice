@@ -22,7 +22,7 @@ export default {
   exportPdf: 'Bản nhạc PDF…',
   exportSvg: 'Ảnh bản nhạc (SVG)…',
   exportPng: 'Ảnh bản nhạc (PNG)…',
-  exportAccompaniment: 'Bao gồm các rãnh đệm',
+  exportAccompaniment: 'Bản nhạc xuất ra bao gồm phần đệm',
   importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML, MIDI hoặc ABC khác.',
   notGladmusic: 'đây không phải là tệp nhạc của GladOffice.',
   nothingToPlay: 'Chưa có nốt nào để phát.',
@@ -577,4 +577,9 @@ export default {
   zoomLevel: 'Mức thu phóng',
   fitWidthHeight: 'Vừa chiều rộng và chiều cao',
   partTooLarge: 'một phần của tệp vượt quá {limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Vấn đề',
+  shortcutsHelp: 'Phím tắt',
+  pasteAsNewBars: 'Dán thành ô nhịp mới',
+  pasteNothing: 'Hãy sao chép nốt hoặc ô nhịp trước, rồi dán.',
 } satisfies MusicStrings

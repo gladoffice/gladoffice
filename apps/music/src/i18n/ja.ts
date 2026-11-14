@@ -24,7 +24,7 @@ export default {
   exportPdf: 'PDF楽譜…',
   exportSvg: '楽譜画像（SVG）…',
   exportPng: '楽譜画像（PNG）…',
-  exportAccompaniment: '伴奏トラックを含める',
+  exportAccompaniment: '楽譜の書き出しに伴奏を含める',
   importFailed:
     '「{name}」を読み込めませんでした：{reason}。別のMusicXML、MIDIまたはABCファイルを試してください。',
   notGladmusic: 'GladOfficeの音楽ファイルではありません',
@@ -581,4 +581,9 @@ export default {
   zoomLevel: 'ズームレベル',
   fitWidthHeight: '幅と高さに合わせる',
   partTooLarge: '一部が{limit}MBを超えています',
+  // owner decisions #26, 2026-11-14
+  issuesList: '問題',
+  shortcutsHelp: 'キーボードショートカット',
+  pasteAsNewBars: '新しい小節として貼り付け',
+  pasteNothing: '先に音符または小節をコピーしてから、貼り付けてください。',
 } satisfies MusicStrings

@@ -24,7 +24,7 @@ export default {
   exportPdf: 'PDF-Partitur…',
   exportSvg: 'Partiturbild (SVG)…',
   exportPng: 'Partiturbild (PNG)…',
-  exportAccompaniment: 'Begleitspuren einbeziehen',
+  exportAccompaniment: 'Partiturexport enthält die Begleitung',
   importFailed:
     '„{name}“ konnte nicht importiert werden: {reason}. Versuchen Sie eine andere MusicXML-, MIDI- oder ABC-Datei.',
   notGladmusic: 'es ist keine GladOffice-Musikdatei.',
@@ -591,4 +591,9 @@ export default {
   zoomLevel: 'Zoomstufe',
   fitWidthHeight: 'An Breite und Höhe anpassen',
   partTooLarge: 'ein Teil ist größer als {limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Probleme',
+  shortcutsHelp: 'Tastaturkürzel',
+  pasteAsNewBars: 'Als neue Takte einfügen',
+  pasteNothing: 'Kopieren Sie zuerst Noten oder Takte und fügen Sie sie dann ein.',
 } satisfies MusicStrings

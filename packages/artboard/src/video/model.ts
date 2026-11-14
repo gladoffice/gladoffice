@@ -53,6 +53,41 @@ export function videoLength(doc: Pick<ArtboardDocument, 'pages'>): number {
   return Math.min(VIDEO_MAX, total)
 }
 
+/**
+ * Music that ended with the video keeps ending with it (docs/spec/video.md, 3, V-N5): when
+ * the change from `before` to `after` changed the video's length, each Music clip whose end
+ * was at or past the old end is fitted to the new one: a looped clip grows or shrinks to
+ * it, one not looped is only cut (its source's length is not known), its fade out kept
+ * within it. Everything else keeps its times; `after` itself when nothing moves.
+ */
+export function followVideoEnd<D extends ArtboardDocument>(before: ArtboardDocument, after: D): D {
+  if (!after.audio?.length) return after
+  const from = videoLength(before)
+  const to = videoLength(after)
+  if (from === to) return after
+  const was = new Map(before.audio?.map((c) => [c.id, c]))
+  let moved = false
+  const audio = after.audio.map((clip) => {
+    const old = was.get(clip.id)
+    if (clip.track !== 'music' || !old || old.start + old.duration < from) return clip
+    const end = clip.start + clip.duration
+    // a clip that starts after the new end keeps its place (dimmed on the timeline)
+    if (clip.start + TIME_MIN > to || (!clip.loop && end <= to)) return clip
+    const duration = to - clip.start
+    if (duration === clip.duration) return clip
+    moved = true
+    const out: AudioClip = { ...clip, duration }
+    const fadeIn = Math.min(clip.fadeIn ?? 0, duration)
+    if (fadeIn > 0) out.fadeIn = fadeIn
+    else delete out.fadeIn
+    const fadeOut = Math.min(clip.fadeOut ?? 0, duration - fadeIn)
+    if (fadeOut > 0) out.fadeOut = fadeOut
+    else delete out.fadeOut
+    return out
+  })
+  return moved ? { ...after, audio } : after
+}
+
 /** a video already 30 minutes long: a scene added would never play */
 export const videoFull = (doc: Pick<ArtboardDocument, 'kind' | 'pages'>): boolean =>
   isVideo(doc) && videoLength(doc) >= VIDEO_MAX

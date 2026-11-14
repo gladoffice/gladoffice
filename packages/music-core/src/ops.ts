@@ -93,6 +93,7 @@ import {
   diatonicStep,
   ornamentNeighbor,
   keyName,
+  normalizeChordSymbol,
   parseChord,
   parseKey,
   parsePitchName,
@@ -1687,7 +1688,7 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
         })
       const chords = (bar.chords ?? []).filter((c) => c.beat !== beat)
       if (op.symbol !== null) {
-        const symbol = op.symbol.trim()
+        const symbol = normalizeChordSymbol(op.symbol)
         if (!parseChord(symbol))
           throw rejected(
             `unknown chord symbol "${op.symbol}" (write it as a root and a type, such as "D", "F#m", "G/B", "Cmaj7", "Bdim", "Asus4")`,

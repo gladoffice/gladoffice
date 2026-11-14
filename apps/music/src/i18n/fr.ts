@@ -24,7 +24,7 @@ export default {
   exportPdf: 'Partition PDF…',
   exportSvg: 'Image de la partition (SVG)…',
   exportPng: 'Image de la partition (PNG)…',
-  exportAccompaniment: 'Inclure les pistes d’accompagnement',
+  exportAccompaniment: 'L’export de la partition inclut l’accompagnement',
   importFailed:
     'Impossible d’importer « {name} » : {reason}. Essayez un autre fichier MusicXML, MIDI ou ABC.',
   notGladmusic: 'ce n’est pas un fichier de musique GladOffice.',
@@ -590,4 +590,9 @@ export default {
   zoomLevel: 'Niveau de zoom',
   fitWidthHeight: 'Ajuster à la largeur et à la hauteur',
   partTooLarge: 'une de ses parties dépasse {limit} Mo',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Problèmes',
+  shortcutsHelp: 'Raccourcis clavier',
+  pasteAsNewBars: 'Coller comme nouvelles mesures',
+  pasteNothing: 'Copiez d’abord des notes ou des mesures, puis collez-les.',
 } satisfies MusicStrings

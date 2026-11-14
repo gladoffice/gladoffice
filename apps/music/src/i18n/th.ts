@@ -22,7 +22,7 @@ export default {
   exportPdf: 'โน้ตเพลง PDF…',
   exportSvg: 'ภาพโน้ตเพลง (SVG)…',
   exportPng: 'ภาพโน้ตเพลง (PNG)…',
-  exportAccompaniment: 'รวมแทร็กดนตรีประกอบ',
+  exportAccompaniment: 'การส่งออกโน้ตเพลงรวมดนตรีประกอบ',
   importFailed: 'ไม่สามารถนำเข้า “{name}” ได้: {reason} ลองใช้ไฟล์ MusicXML, MIDI หรือ ABC อื่น',
   notGladmusic: 'ไม่ใช่ไฟล์เพลงของ GladOffice',
   nothingToPlay: 'ยังไม่มีโน้ตให้เล่น',
@@ -575,4 +575,9 @@ export default {
   zoomLevel: 'ระดับการซูม',
   fitWidthHeight: 'พอดีความกว้างและความสูง',
   partTooLarge: 'มีส่วนหนึ่งใหญ่กว่า {limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'ปัญหา',
+  shortcutsHelp: 'แป้นพิมพ์ลัด',
+  pasteAsNewBars: 'วางเป็นห้องเพลงใหม่',
+  pasteNothing: 'คัดลอกโน้ตหรือห้องเพลงก่อน แล้วจึงวาง',
 } satisfies MusicStrings

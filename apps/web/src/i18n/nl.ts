@@ -52,7 +52,7 @@ export default {
   action_music: 'Nieuwe partituur',
   description_music:
     'Componeren, arrangeren, automatisch begeleiden, muziek afspelen of klassiekers beluisteren',
-  untitled_music: 'Naamloze partituur',
+  untitled_music: 'Naamloos nummer',
   label_image: 'Afbeelding',
   action_image: 'Nieuwe afbeelding',
   description_image:
@@ -171,7 +171,7 @@ export default {
   saveFormat_wav24: 'WAV-audio, 24-bits (.wav)',
   saveFormat_mp3: 'MP3-audio (.mp3)',
   saveFormat_m4a: 'M4A-audio, AAC (.m4a)',
-  saveFormat_flac: 'FLAC-audio, verliesvrij (.flac)',
+  saveFormat_flac: 'FLAC-audio, 16-bits (.flac)',
   saveFormat_flac24: 'FLAC-audio, 24-bits (.flac)',
   saveFormat_ogg: 'Ogg Opus-audio (.ogg)',
   aiDialogTitle: 'AI met je eigen sleutel',

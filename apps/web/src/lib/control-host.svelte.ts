@@ -236,7 +236,9 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     async save(tabId, { saveAs, format, signal }) {
       const tab = tabOf(tabId)
       if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
+      // every save here is an AI's: the editor asks nothing (agent-rpc.md)
       const saved = await saveTab(tab, saveAs, {
+        agent: true,
         ...(format ? { format } : {}),
         ...(signal ? { signal } : {}),
       })
@@ -245,7 +247,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ? { saved, name: tab.title, ...(tab.saveMethod ? { method: tab.saveMethod } : {}) }
         : { saved }
     },
-    capture: (tabId, format) => captureTab(tabOf(tabId), format),
+    capture: (tabId, format) => captureTab(tabOf(tabId), format, true),
     revision: (tabId) => tabOf(tabId).generation,
     async markSaved(tabId, file, revision, path) {
       const tab = tabOf(tabId)

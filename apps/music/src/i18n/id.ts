@@ -22,7 +22,7 @@ export default {
   exportPdf: 'Partitur PDF…',
   exportSvg: 'Gambar partitur (SVG)…',
   exportPng: 'Gambar partitur (PNG)…',
-  exportAccompaniment: 'Sertakan trek iringan',
+  exportAccompaniment: 'Ekspor partitur menyertakan iringan',
   importFailed: 'Gagal mengimpor “{name}”: {reason}. Coba file MusicXML, MIDI, atau ABC lain.',
   notGladmusic: 'ini bukan file musik GladOffice.',
   nothingToPlay: 'Belum ada nada untuk diputar.',
@@ -581,4 +581,9 @@ export default {
   zoomLevel: 'Tingkat zoom',
   fitWidthHeight: 'Sesuaikan lebar dan tinggi',
   partTooLarge: 'salah satu bagiannya melebihi {limit} MB',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Masalah',
+  shortcutsHelp: 'Pintasan keyboard',
+  pasteAsNewBars: 'Tempel sebagai birama baru',
+  pasteNothing: 'Salin not atau birama terlebih dahulu, lalu tempel.',
 } satisfies MusicStrings

@@ -16,8 +16,17 @@ export class Player {
     return !!this.#source
   }
 
-  /** `channels` from frame `from`; with `loop`, round [start, end) again and again */
-  play(channels: Channels, rate: number, from: number, loop?: [number, number]): void {
+  /**
+   * `channels` from frame `from`; with `loop`, round [start, end) again and again; else,
+   * with `until`, it stops there (a selection played once)
+   */
+  play(
+    channels: Channels,
+    rate: number,
+    from: number,
+    loop?: [number, number],
+    until?: number,
+  ): void {
     this.stop()
     this.#context ??= new AudioContext()
     const context = this.#context
@@ -45,7 +54,9 @@ export class Player {
     this.#loop = source.loop ? loop : undefined
     this.#startedAt = context.currentTime
     this.#source = source
-    source.start(0, from / rate)
+    if (!source.loop && until !== undefined && until > from)
+      source.start(0, from / rate, (until - from) / rate)
+    else source.start(0, from / rate)
   }
 
   /** the frame playing now */

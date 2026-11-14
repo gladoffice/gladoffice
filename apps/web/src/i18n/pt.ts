@@ -52,7 +52,7 @@ export default {
   action_music: 'Nova partitura',
   description_music:
     'Compor, arranjar, acompanhar automaticamente, reproduzir música ou ouvir os clássicos',
-  untitled_music: 'Partitura sem título',
+  untitled_music: 'Música sem título',
   label_image: 'Imagem',
   action_image: 'Nova imagem',
   description_image: 'Editar fotos e imagens: camadas, pincel, texto, recorte e remendo',
@@ -169,7 +169,7 @@ export default {
   saveFormat_wav24: 'Áudio WAV, 24 bits (.wav)',
   saveFormat_mp3: 'Áudio MP3 (.mp3)',
   saveFormat_m4a: 'Áudio M4A, AAC (.m4a)',
-  saveFormat_flac: 'Áudio FLAC, sem perdas (.flac)',
+  saveFormat_flac: 'Áudio FLAC, 16 bits (.flac)',
   saveFormat_flac24: 'Áudio FLAC, 24 bits (.flac)',
   saveFormat_ogg: 'Áudio Ogg Opus (.ogg)',
   aiDialogTitle: 'IA com sua própria chave',
