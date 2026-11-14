@@ -113,7 +113,13 @@ whole fill at about 20 seconds with the page responsive
 taints that canvas, the visible cells laid out as printed), or, with `range` (A1
 on the active sheet) or `print`, the active sheet laid out as it prints through the
 Print/Export PDF layout in a frame of its own (`preparePictureFrame`: a print the
-user started keeps the shared print frame), its first four pages. See
+user started keeps the shared print frame), its first four pages. A tab in the
+background (the workspace hides its frame, so Univer's canvas is 0×0) cannot show its grid:
+there `render` without `range` or `print` lays the active sheet out as printed, and says so
+(owner decision #29, 2026-11-14: an AI that made a Sheets tab in the background was refused
+with "The grid is not on screen" and could not look at its own result;
+`a background tab renders its active sheet as printed instead of refusing`,
+`apps/sheets/tests/ai-render-background.test.ts`). See
 [agent-editors.md](agent-editors.md#render).
 
 ## Editor operations

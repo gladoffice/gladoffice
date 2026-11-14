@@ -1226,6 +1226,8 @@ export function createControlSkill(
           output: execution.output,
           ...(execution.isError ? { isError: true } : {}),
           summary: execution.summary,
+          // another tab's render reaches the model as pictures, as its own tab's does
+          ...(execution.images?.length ? { images: execution.images } : {}),
         }
       }
       return { output: JSON.stringify(reply.value), summary: call.name }
