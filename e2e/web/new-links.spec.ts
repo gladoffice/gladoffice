@@ -1,7 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links): /new/<type> opens a new, unsaved document.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, saveDownload } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  feature3d,
+  featureSvg,
+  featureVideo,
+  saveDownload,
+} from './helpers'
+import { listHomeCards } from '../../apps/web/src/home-layout'
+
+/** Home's create cards in this build (architecture.md, Feature switches) */
+const cardCount = listHomeCards(feature3d, featureSvg, featureVideo).length
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -64,17 +75,17 @@ test('a new link typed in the address bar opens a document in the open app', asy
 
 test('an unknown /new type opens Home', async ({ page }) => {
   await page.goto('/new/nothing')
-  await expect(page.locator('.create-card')).toHaveCount(14)
+  await expect(page.locator('.create-card')).toHaveCount(cardCount)
   await expect(page).toHaveURL(/\/#\/home$/)
   await expect(page.locator('.tab')).toHaveCount(0)
   // html is no alias any more
   await page.goto('/new/html')
-  await expect(page.locator('.create-card')).toHaveCount(14)
+  await expect(page.locator('.create-card')).toHaveCount(cardCount)
   await expect(page.locator('.tab')).toHaveCount(0)
 })
 
 test('/new opens Home', async ({ page }) => {
   await page.goto('/new')
-  await expect(page.locator('.create-card')).toHaveCount(14)
+  await expect(page.locator('.create-card')).toHaveCount(cardCount)
   await expect(page.locator('.tab')).toHaveCount(0)
 })
