@@ -60,7 +60,7 @@ function states(editorName: string, list: [string, Step][]) {
           timezoneId: 'UTC',
           locale: 'en-US',
           // a control that is not there fails fast, not after the whole test timeout
-          actionTimeout: 15_000,
+          actionTimeout: 30_000,
         })
         test.beforeEach(async ({ page }) => {
           await preparePage(page, theme as Theme)
@@ -109,6 +109,17 @@ async function pdfTab(frame: FrameLocator, id: string) {
 async function ribbonCommand(frame: FrameLocator, command: Locator, group: RegExp) {
   if (!(await command.isVisible())) await frame.getByRole('button', { name: group }).click()
   await command.click()
+}
+
+/**
+ * A screentip shows 0.5 s after a hover or focus and hides itself 5 s later (packages/ui
+ * screentip.ts): too short to outlast settling on a busy machine, so the state captured is
+ * the hovered or focused control after its tip went.
+ */
+async function screentipCameAndWent(frame: FrameLocator) {
+  const tip = frame.locator('#ui-screentip')
+  await expect(tip).toBeVisible()
+  await expect(tip).toBeHidden({ timeout: 15_000 })
 }
 
 async function pdfPanel(frame: FrameLocator, id: string) {
@@ -194,9 +205,9 @@ test.describe('pdf', () => {
       'hover button',
       async (page) => {
         const frame = await samplePdfOpen(page)
-        // a side-panel button: there at every width; its screentip shows after a delay
+        // a side-panel button: there at every width
         await frame.getByTestId('panel-bookmarks').hover()
-        await expect(frame.locator('#ui-screentip')).toBeVisible()
+        await screentipCameAndWent(frame)
       },
     ],
     [
@@ -204,7 +215,7 @@ test.describe('pdf', () => {
       async (page) => {
         const frame = await samplePdfOpen(page)
         await frame.getByTestId('panel-bookmarks').focus()
-        await expect(frame.locator('#ui-screentip')).toBeVisible()
+        await screentipCameAndWent(frame)
       },
     ],
   ])

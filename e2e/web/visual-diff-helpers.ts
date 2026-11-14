@@ -467,22 +467,34 @@ export async function capture(
   { mask = [] }: { mask?: Locator[] } = {},
 ): Promise<void> {
   await settle(page)
+  for (const locator of mask)
+    await locator.evaluateAll((nodes) =>
+      nodes.forEach((n) => n.setAttribute('data-visual-skip', '')),
+    )
+  // the styles, read until two reads a moment apart agree: a layout that a resize observer
+  // or a timer finishes late (the template preview's page strip) is read when done
+  const read = async () => {
+    await page.evaluate(settleAnimations)
+    return (await page.evaluate(dumpStyles, { props: PROPS, defaults: DEFAULTS })) as StyleDump
+  }
+  let now = await read()
+  for (const until = Date.now() + 15_000; Date.now() < until; ) {
+    await page.waitForTimeout(300)
+    const again = await read()
+    const same = JSON.stringify(again) === JSON.stringify(now)
+    now = again
+    if (same) break
+  }
+  for (const locator of mask)
+    await locator.evaluateAll((nodes) =>
+      nodes.forEach((n) => n.removeAttribute('data-visual-skip')),
+    )
   await expect.soft(page).toHaveScreenshot(`${name}.png`, {
     animations: 'disabled',
     caret: 'hide',
     mask,
     ...SCREENSHOT_TOLERANCE,
   })
-  for (const locator of mask)
-    await locator.evaluateAll((nodes) =>
-      nodes.forEach((n) => n.setAttribute('data-visual-skip', '')),
-    )
-  await page.evaluate(settleAnimations)
-  const now = (await page.evaluate(dumpStyles, { props: PROPS, defaults: DEFAULTS })) as StyleDump
-  for (const locator of mask)
-    await locator.evaluateAll((nodes) =>
-      nodes.forEach((n) => n.removeAttribute('data-visual-skip')),
-    )
 
   const json = JSON.stringify(now)
   writeFileSync(info.outputPath(`${name}.styles.json`), json)
