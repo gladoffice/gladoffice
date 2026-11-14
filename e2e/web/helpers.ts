@@ -154,6 +154,15 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
     : page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
+  // a new image opens with its start card (docs/spec/image-editor.md, Start card): Start
+  // drawing at the card's own size (1200 × 800, white) leaves the picture as it was and
+  // keeps the card's controls from catching the specs' presses on the canvas
+  if (kind === 'image' && (await (frame as Locator).locator('[data-image-editor][data-pe-starting]').count())) {
+    const draw = (frame as Locator).locator('[data-pe-start-draw]')
+    await expect(draw).toBeVisible()
+    await draw.click()
+    await expect(draw).toHaveCount(0)
+  }
   return frame
 }
 

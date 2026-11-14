@@ -27,6 +27,8 @@
     Trash2,
   } from './vendor/lucide/icons'
   import Icon from './Icon.svelte'
+  import LayerName from './LayerName.svelte'
+  import BrushSize from './tools/BrushSize.svelte'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import type { PictureDoc } from './doc'
   import type { Step, TileEdit } from './history'
@@ -36,7 +38,7 @@
   import { Adjustments, type Pending } from './pending'
   import { pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from './clipboard'
   import { Smoother, Stroke } from './paint'
-  import { BLEND_MODES, blank, fitInto, type BlendMode, type Pixels } from './pixels'
+  import { BLEND_MODES, blank, fitInto, type BlendMode, type Layer, type Pixels } from './pixels'
   import type { TextBox } from './text/commit'
   import type { Turn } from './size/turn'
   import {
@@ -83,7 +85,7 @@
     type Point,
     type Quad,
   } from './transform'
-  import { fit, handleReach, pinch, step, toPicture, zoomAbout, type Fingers, type View } from './view'
+  import { FIT_UP_TO, fit as fitTo, handleReach, pinch, step, toPicture, zoomAbout, type Fingers, type View } from './view'
 
   /**
    * The picture editor (docs/spec/image-editor.md): a grouped tool rail with the colours,
@@ -100,10 +102,13 @@
     onHistory = () => {},
     openPicture,
     packs = PACKS,
+    zoomUpTo = FIT_UP_TO,
+    start,
   }: {
     doc: PictureDoc
     lang: () => string
-    head?: Snippet
+    /** the host's head row; it places the menus (`menus`) beside its File menu or title */
+    head?: Snippet<[Snippet]>
     /** after every change (the tab's dirty state) */
     onChange?: () => void
     /**
@@ -115,7 +120,13 @@
     openPicture?: () => Promise<Pixels | null>
     /** the tools, commands and panels besides the editor's own (tests pass their own) */
     packs?: readonly Pack[]
+    /** the most the fit zooms a small picture in (800 %; tests that place points at 100 % pass 1) */
+    zoomUpTo?: number
+    /** a new, blank image: the start card, whose Open image is the host's File › Open (Start card) */
+    start?: { open(): void }
   } = $props()
+  /** the picture fitted in the viewport, a small one zoomed in (Zoom and pan) */
+  const fit = (width: number, height: number, vw: number, vh: number) => fitTo(width, height, vw, vh, 24, zoomUpTo)
   /** the picture and the packs stay the same for the editor's life */
   const doc = untrack(() => docProp)
   const added = untrack(() => packs)
@@ -209,6 +220,8 @@
 
   doc.onChange = () => {
     version++
+    // the start card goes for good at the first edit
+    if (starting && doc.history.steps.length) starting = false
     // a step that changed the picture's size (Crop, or its undo)
     if (composite.width !== doc.width || composite.height !== doc.height) {
       composite.width = doc.width
@@ -677,6 +690,8 @@
 
   function onPointerDown(e: PointerEvent) {
     if (busy || dialog || !canvas) return
+    // a press on the canvas starts the picture as it is: the start card goes
+    starting = false
     try {
       canvas.setPointerCapture(e.pointerId)
     } catch {
@@ -758,7 +773,7 @@
     if (tool === 'text') {
       // keep the focus from moving to the canvas, which would close the new text box
       e.preventDefault()
-      return startText(px, py)
+      return void textClick(px, py)
     }
     if (tool === 'move') {
       if (moving?.framed) {
@@ -999,6 +1014,8 @@
 
   // ---- text ----
   let text = $state<{ x: number; y: number; value: string } | null>(null)
+  /** the text layer the open box edits again (Text stays editable); plain, not a state proxy */
+  let textLayer: Layer | null = null
   let textArea = $state<HTMLTextAreaElement>()
   /** what a pack's Text options add (src/text/commit.ts) */
   const textBox = $state<TextBox>({ extra: {}, css: '' })
@@ -1009,12 +1026,50 @@
     void textCommit()
     requestAnimationFrame(() => textArea?.focus())
   }
+  /** a click with the Text tool: the text layer under it opens again, else a new box */
+  async function textClick(px: number, py: number) {
+    const texts = doc.layers.filter((l) => l.text && l.visible && !l.kind)
+    if (!texts.length) return startText(px, py)
+    const { textAt, textBoxOf } = await textCommit()
+    const reach = 4 / view.zoom
+    // the topmost text layer whose lettering is under the click
+    const hit = [...texts].reverse().find((l) => {
+      const [x0, y0, x1, y1] = textBoxOf(l)
+      return px >= x0 - reach && px <= x1 + reach && py >= y0 - reach && py <= y1 + reach
+    })
+    if (!hit) return startText(px, py)
+    const at = textAt(hit)
+    font = at.font
+    fontSize = at.size
+    bold = at.bold
+    colors.foreground = at.color
+    textBox.extra = at.box.extra
+    textBox.css = at.box.css
+    // the old lettering hides while its box is open
+    hit.visible = false
+    recomposite()
+    textLayer = hit
+    text = { x: at.x, y: at.y, value: at.value }
+    requestAnimationFrame(() => textArea?.focus())
+  }
+  /** closes the text box without a change; a text layer being edited shows again */
+  function dropText() {
+    if (textLayer) {
+      textLayer.visible = true
+      recomposite()
+    }
+    textLayer = null
+    text = null
+  }
   async function commitText() {
     const current = text
-    text = null
+    const layer = textLayer
+    dropText()
     if (!current || !current.value.trim()) return
-    const spec = { ...current, font, size: fontSize, bold, color: colors.foreground, box: $state.snapshot(textBox) }
-    await (await textCommit()).commitText(ctx, spec)
+    const spec = { x: current.x, y: current.y, value: current.value, font, size: fontSize, bold, color: colors.foreground, box: $state.snapshot(textBox) }
+    const commit = await textCommit()
+    if (layer) await commit.editText(ctx, layer, spec)
+    else await commit.commitText(ctx, spec)
   }
 
   // ---- transform (the Move tool) ----
@@ -1403,6 +1458,36 @@
     const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
     doc.addLayer(placeAt(picture, doc.width, doc.height, box), t('layerName', { n: doc.layers.length + 1 }), 'paste')
   }
+  // ---- a picture dropped on the canvas (docs/spec/image-editor.md, Menus beside File) ----
+  /** the one picture file of a drop; null when it holds anything else, which the shell opens */
+  function droppedPicture(e: DragEvent): File | null {
+    const files = [...(e.dataTransfer?.files ?? [])]
+    if (files.length !== 1 || busy || dialog || mode) return null
+    const [file] = files as [File]
+    return file.type.startsWith('image/') || /\.(heic|heif|tiff?|psd|tga|jxl|dng|cr2|cr3|nef|arw|orf|rw2|raf)$/i.test(file.name) ? file : null
+  }
+  function onDragOver(e: DragEvent) {
+    if (!e.dataTransfer?.types.includes('Files')) return
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+  }
+  /** as Add picture as layer: centred, scaled down to fit, one undo step */
+  async function onDrop(e: DragEvent) {
+    const file = droppedPicture(e)
+    if (!file) return
+    e.preventDefault()
+    if (text) await commitText()
+    finishPending()
+    const { decode } = await import('./codec')
+    let picture: Pixels
+    try {
+      picture = (await decode(file)).pixels
+    } catch {
+      notice = t('cannotOpen')
+      return
+    }
+    doc.addLayer(fitInto(picture, doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }), 'addPicture')
+  }
   /** Edit › Paste: the async Clipboard API; when refused, Ctrl/⌘+V (whose paste event needs no permission) */
   async function pasteFromMenu() {
     const found = await readClipboardPicture()
@@ -1707,7 +1792,7 @@
       return true
     }
     if (text) {
-      text = null
+      dropText()
       return true
     }
     if (moving) {
@@ -1723,6 +1808,19 @@
   let menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
   let popup = $state<HTMLDivElement>()
   let shortcutsOpen = $state(false)
+  /** on a phone, the Layers and History column as a sheet over the canvas (Look › On a phone) */
+  let layersOpen = $state(false)
+  const layersId = $props.id()
+
+  // ---- the start card of a new image (Start card and canvas size) ----
+  let starting = $state(untrack(() => Boolean(start) && !doc.history.steps.length))
+  /** Start drawing: the blank picture at the chosen size and background, not an undo step */
+  function startDrawing(width: number, height: number, transparent: boolean) {
+    starting = false
+    const first = blank(width, height)
+    if (!transparent) first.data.fill(255)
+    if (width !== doc.width || height !== doc.height || transparent) doc.restart(first)
+  }
   let press: { timer: ReturnType<typeof setTimeout>; fired: boolean } | null = null
 
   function closePopups() {
@@ -1845,6 +1943,12 @@
   const activeDef = $derived(toolDefs.get(tool)!)
   const activeGroup = $derived(activeDef.group)
   const zoomPercent = $derived(Math.round(view.zoom * 100))
+  /** the selection's bounds, while there is one (the status bar) */
+  const selectionSize = $derived.by(() => {
+    if (!selectionVersion || !doc.selection) return null
+    const box = bounds(doc.selection, doc.width, doc.height)
+    return box && { width: box[2] - box[0], height: box[3] - box[1] }
+  })
   const textStyle = $derived(
     text
       ? `left:${view.x + text.x * view.zoom}px;top:${view.y + text.y * view.zoom}px;font:${bold ? 'bold ' : ''}${fontSize * view.zoom}px "${font}";color:${colors.foreground};${textBox.css}`
@@ -1852,14 +1956,53 @@
   )
 </script>
 
-<div class="pe-root" bind:this={root} data-image-editor>
-  {#if head}<div class="pe-head">{@render head()}</div>{/if}
+{#snippet menus()}
+  <span class="pe-menubar">
+      <button
+        type="button"
+        class="pe-text-button"
+        aria-haspopup="menu"
+        aria-expanded={menu?.id === 'edit'}
+        onclick={(e) => openMenu('edit', e.currentTarget)}
+        data-pe-edit-menu>{t('editMenu')} <Icon icon={ChevronDown} size={12} /></button
+      >
+      <button
+        type="button"
+        class="pe-text-button"
+        aria-haspopup="menu"
+        aria-expanded={menu?.id === 'select'}
+        onclick={(e) => openMenu('select', e.currentTarget)}
+        data-pe-select-menu>{t('selectMenu')} <Icon icon={ChevronDown} size={12} /></button
+      >
+      <button
+        type="button"
+        class="pe-text-button"
+        aria-haspopup="menu"
+        aria-expanded={menu?.id === 'image'}
+        onclick={(e) => openMenu('image', e.currentTarget)}
+        data-pe-image-menu>{t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
+      >
+      {#if hasFilters}
+        <button
+          type="button"
+          class="pe-text-button"
+          aria-haspopup="menu"
+          aria-expanded={menu?.id === 'filter'}
+          onclick={(e) => openMenu('filter', e.currentTarget)}
+          data-pe-filter-menu>{t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
+        >
+      {/if}
+  </span>
+{/snippet}
+
+<div class="pe-root" bind:this={root} data-image-editor data-pe-starting={starting && start ? '' : undefined}>
+  <div class="pe-head">{#if head}{@render head(menus)}{:else}{@render menus()}{/if}</div>
   <div class="pe-options" role="toolbar" aria-label={t(activeDef.name)} data-pe-options>
     {#if handler?.options}
       {@const Options = handler.options}
       <Options {ctx} {handler} />
     {:else if tool === 'brush' || tool === 'eraser' || tool === 'smudge'}
-      <label>{t('size')} <input type="range" min="1" max="300" bind:value={brush.size} data-pe-size /><span class="pe-num">{brush.size}</span></label>
+      <BrushSize {brush} label={t('size')} />
       {#if tool !== 'smudge'}
         <label>{t('opacity')} <input type="range" min="1" max="100" bind:value={brush.opacity} data-pe-opacity /><span class="pe-num">{brush.opacity}</span></label>
         <label>{t('hardness')} <input type="range" min="0" max="100" bind:value={brush.hardness} data-pe-hardness /><span class="pe-num">{brush.hardness}</span></label>
@@ -1912,43 +2055,6 @@
         {/if}
       {/each}
     {/if}
-    <span class="pe-spacer"></span>
-    <span class="pe-options-end">
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={menu?.id === 'edit'}
-      onclick={(e) => openMenu('edit', e.currentTarget)}
-      data-pe-edit-menu>{t('editMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={menu?.id === 'select'}
-      onclick={(e) => openMenu('select', e.currentTarget)}
-      data-pe-select-menu>{t('selectMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={menu?.id === 'image'}
-      onclick={(e) => openMenu('image', e.currentTarget)}
-      data-pe-image-menu>{t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    {#if hasFilters}
-      <button
-        type="button"
-        class="pe-text-button"
-        aria-haspopup="menu"
-        aria-expanded={menu?.id === 'filter'}
-        onclick={(e) => openMenu('filter', e.currentTarget)}
-        data-pe-filter-menu>{t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
-      >
-    {/if}
-    </span>
   </div>
   <div class="pe-body">
     <div class="pe-rail" role="toolbar" aria-orientation="vertical" aria-label={t('tools')}>
@@ -2000,7 +2106,9 @@
         >
       </div>
     </div>
-    <div class="pe-viewport" bind:this={viewport}>
+    <!-- a picture dropped here becomes a layer (A picture dropped on the canvas) -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pe-viewport" bind:this={viewport} data-file-drop ondragover={onDragOver} ondrop={onDrop}>
       <canvas
         bind:this={canvas}
         data-pe-canvas
@@ -2019,6 +2127,22 @@
         style:height="{vh}px"
         style:cursor={cursor}
       ></canvas>
+      {#if starting && start}
+        {#await import('./StartCard.svelte') then card}
+          <card.default
+            {t}
+            onOpen={() => {
+              starting = false
+              start.open()
+            }}
+            onPaste={() => {
+              starting = false
+              void pasteFromMenu()
+            }}
+            onDraw={startDrawing}
+          />
+        {/await}
+      {/if}
       {#if text}
         <textarea
           bind:this={textArea}
@@ -2032,7 +2156,7 @@
               void commitText()
             } else if (e.key === 'Escape') {
               e.stopPropagation()
-              text = null
+              dropText()
             }
           }}
           onblur={() => void commitText()}
@@ -2054,7 +2178,7 @@
         {/if}
       </div>
     </div>
-    <aside class="pe-layers" aria-label={t('layers')}>
+    <aside class="pe-layers" class:pe-sheet-open={layersOpen} aria-label={t('layers')} id={layersId}>
       <h3>{t('layers')}</h3>
       {#if LayersPanel && advanced}
         <LayersPanel {ctx} onSelect={selectLayer} />
@@ -2070,13 +2194,12 @@
               onclick={() => doc.setLayer(index, { visible: !layer.visible })}
               ><Icon icon={layer.visible ? Eye : EyeOff} size={14} /></button
             >
-            <button
-              type="button"
-              class="pe-layer-name"
-              aria-pressed={index === active}
+            <LayerName
+              name={index === 0 && layer.name === 'Background' ? t('background') : layer.name}
+              pressed={index === active}
               onclick={(e) => (e.ctrlKey || e.metaKey ? layerSelection(index) : selectLayer(index))}
-              >{index === 0 && layer.name === 'Background' ? t('background') : layer.name}</button
-            >
+              onrename={(name) => doc.setLayer(index, { name })}
+            />
           </li>
         {/each}
       </ul>
@@ -2130,12 +2253,21 @@
   </div>
   <div class="pe-status">
     <span>{t('pictureSize', size)}</span>
+    {#if selectionSize}<span data-pe-selection-size>{t('selectionSize', selectionSize)}</span>{/if}
     <span class="pe-spacer"></span>
     <button type="button" aria-label={t('zoomOut')} title={`${t('zoomOut')} (${keyHint('zoomOut')})`} onclick={() => zoomBy(-1)}>−</button>
-    <span class="pe-num" data-pe-zoom>{zoomPercent}%</span>
+    <button type="button" class="pe-num pe-zoom" title={`${t('actualSize')} (${keyHint('actualSize')})`} onclick={() => (view = zoomAbout(view, 1, vw / 2, vh / 2))} data-pe-zoom>{zoomPercent}%</button>
     <button type="button" aria-label={t('zoomIn')} title={`${t('zoomIn')} (${keyHint('zoomIn')})`} onclick={() => zoomBy(1)}>+</button>
     <button type="button" class="pe-text-button" title={`${t('fit')} (${keyHint('fit')})`} onclick={() => (view = fit(doc.width, doc.height, vw, vh))}>{t('fit')}</button>
     <button type="button" aria-label={t('shortcuts')} title={`${t('shortcuts')} (?)`} onclick={() => (shortcutsOpen = true)} data-pe-shortcuts><Icon icon={Keyboard} size={14} /></button>
+    <button
+      type="button"
+      class="pe-text-button pe-layers-toggle"
+      aria-pressed={layersOpen}
+      aria-controls={layersId}
+      onclick={() => (layersOpen = !layersOpen)}
+      data-pe-layers-toggle>{t('layers')}</button
+    >
   </div>
 
   {#if flyout}
@@ -2239,6 +2371,9 @@
     flex: none;
     border-bottom: 1px solid var(--border);
   }
+  .pe-head > .pe-menubar {
+    padding: 4px 8px;
+  }
   /* the options bar: one row of a fixed height whatever the tool; it scrolls sideways when narrow */
   .pe-options {
     flex: none;
@@ -2255,17 +2390,15 @@
     border-bottom: 1px solid var(--border);
     background: var(--surface-subtle);
   }
-  /* on a narrow window the bar scrolls sideways: the menus stick to its end edge so they stay
-     in sight, and a pending Cancel and Apply stick there over them until it is applied */
-  .pe-options-end {
-    position: sticky;
-    inset-inline-end: 0;
-    display: flex;
+  /* the Edit, Select, Image and Filter menus, beside File (Menus beside File) */
+  .pe-menubar {
+    display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding-inline-start: 8px;
-    background: var(--surface-subtle);
+    gap: 4px;
   }
+  /* on a narrow window the bar scrolls sideways: a pending Cancel and Apply stick to its end
+     edge until it is applied */
   .pe-options :global(.pe-pending) {
     position: sticky;
     inset-inline-end: 0;
@@ -2328,7 +2461,7 @@
   .pe-spacer {
     flex: 1;
   }
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+  .pe-root :global(:where(.pe-options, .pe-menubar, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
     cursor: pointer;
     font: inherit;
     color: inherit;
@@ -2620,7 +2753,7 @@
   li.pe-active {
     background: var(--bg-selected, var(--bg-hover));
   }
-  .pe-layers .pe-layer-name {
+  .pe-layers :global(.pe-layer-name) {
     flex: 1;
     justify-content: flex-start;
     overflow: hidden;
@@ -2636,14 +2769,33 @@
     flex: 1;
     min-width: 0;
   }
+  .pe-status .pe-layers-toggle {
+    display: none;
+  }
+  /* on a phone the column is a sheet over the canvas, opened from the status bar */
   @media (max-width: 640px) {
+    .pe-body {
+      position: relative;
+    }
     .pe-layers {
       display: none;
+    }
+    .pe-layers.pe-sheet-open {
+      display: flex;
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      z-index: 5;
+      width: min(280px, 85%);
+      box-shadow: var(--shadow-menu);
+    }
+    .pe-status .pe-layers-toggle {
+      display: inline-flex;
     }
   }
   /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */
   @media (pointer: coarse) {
-    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+    .pe-root :global(:where(.pe-options, .pe-menubar, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
       min-width: 44px;
       height: 44px;
     }

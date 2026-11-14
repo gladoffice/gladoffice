@@ -57,6 +57,32 @@ describe('saving', () => {
     handle.dispose()
   })
 
+  it('an AI Save As JPEG takes the last quality without the dialog', async () => {
+    const { container, handle } = await open()
+    const convert = vi.spyOn(OffscreenCanvas.prototype as unknown as { convertToBlob(o?: object): Promise<Blob> }, 'convertToBlob')
+    // the default: no dialog, quality 90
+    const first = await handle.save({ format: 'jpeg', agent: true })
+    expect(first.name).toMatch(/\.jpg$/)
+    expect(container.querySelector('[data-pe-dialog]')).toBeNull()
+    expect(convert).toHaveBeenLastCalledWith({ type: 'image/jpeg', quality: 0.9 })
+    // the user's own Save As asks; it chooses 40
+    const saving = handle.save({ format: 'jpeg' })
+    const slider = await vi.waitFor(() => {
+      const found = container.querySelector<HTMLInputElement>('[data-pe-quality-slider]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    slider.value = '40'
+    slider.dispatchEvent(new Event('input', { bubbles: true }))
+    container.querySelector<HTMLButtonElement>('[data-pe-quality-ok]')!.click()
+    handle.saved!(await saving)
+    // the AI's next JPEG takes 40, again without the dialog
+    await handle.save({ format: 'jpeg', agent: true })
+    expect(container.querySelector('[data-pe-dialog]')).toBeNull()
+    expect(convert).toHaveBeenLastCalledWith({ type: 'image/jpeg', quality: 0.4 })
+    handle.dispose()
+  })
+
   it('a layered image saved to a flat format says the layers are not in the file', async () => {
     const { handle, notice } = await open()
     // one layer: nothing to say
