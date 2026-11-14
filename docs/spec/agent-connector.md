@@ -330,6 +330,13 @@ Every command, op, MCP tool and error code the skill names exists
 reverse of the existing check that every command appears in the skill
 (`help-sync.test.ts`).
 
+The skill and `packages/cli/README.md` describe the release build. A command, MCP tool,
+guide domain or resource behind a feature switch that the release turns off
+([architecture.md](architecture.md#feature-switches)) is not in the skill; in Alpha that
+is 3D (`model3d`, the `model3d_*` tools, `guide 3d`). The README says in one line that a
+CLI built with `GLADOFFICE_FEATURE_3D=on` adds them. Both skill checks run with the
+release switches (`the skill names no part a release switch turns off`).
+
 ## Alpha scope
 
 New work for the Alpha release (each a TODO.md line):

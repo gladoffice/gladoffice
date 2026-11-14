@@ -20,8 +20,9 @@ import type { GuideDomain } from '../src/op-catalog'
 import { IN_APP_TOOLS } from '../src/surface'
 import { tempDir } from './helpers'
 
-// the skill names the 3D commands and tools: checked with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+// the skill describes the release build (docs/spec/agent-connector.md#the-skill): checked with
+// the Alpha switches, 3D off, SVG and Video on (docs/spec/architecture.md, Feature switches)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: false, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 const REPO = resolve(__dirname, '../../..')
 const SKILL = readFileSync(join(REPO, 'skills/gladoffice/SKILL.md'), 'utf8')
@@ -32,7 +33,6 @@ const DOMAINS: GuideDomain[] = [
   'design',
   'text',
   'music',
-  '3d',
   'svg',
   'audio',
   'image',
@@ -190,6 +190,11 @@ describe('the skill', () => {
 
     expect(problems).toEqual([])
   }, 120_000)
+
+  it('the skill names no part a release switch turns off', () => {
+    // 3D is off in Alpha: no model3d command or tools, no 3D guide or resource
+    expect(SKILL).not.toMatch(/model3d|guide 3d|guide\("3d"|guide\/3d|\|3d\||\.glb/)
+  })
 
   it('the skill tells the agent to run setup and what to do with file_open_in_app', () => {
     const open = section('Working in the open app')

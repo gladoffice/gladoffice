@@ -97,13 +97,6 @@ gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24]
 
-gladoffice model3d create --out room.glb [--ops ops.json] [--force]   # a new 3D scene, empty or with a first batch
-gladoffice model3d read room.glb [--node n3] [--keys n3] [--limit 200] --json   # settings, the node tree and the animation (--keys: one node's keys)
-gladoffice model3d apply room.glb --ops ops.json [--dry-run] [--out copy.glb]   # every op of the 3D editor (`gladoffice guide 3d ops`)
-gladoffice model3d check room.glb --json                               # below the ground, stacked copies, no light or camera, too heavy
-gladoffice guide 3d recipe                                        # parametric objects; `guide 3d gallery` for the built-in ones
-gladoffice guide 3d animation                                     # keys of the scene clip, model clips, duration and frame rate
-
 gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG editor
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
 gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG editor (`gladoffice guide svg bones`); a plain SVG is imported
@@ -136,6 +129,10 @@ gladoffice mcp --http 3000 [--host 127.0.0.1] [--token secret]
 gladoffice mcp install all                                  # or one agent: claude-code, codex, cursor, gemini, copilot, opencode, windsurf
 gladoffice mcp list                                         # `mcp uninstall <agent>` removes the entry
 ```
+
+The Alpha build has no 3D commands: `model3d` and its MCP tools exist only in a CLI built
+with `GLADOFFICE_FEATURE_3D=on` (docs/spec/scene3d.md, Feature switch; `gladoffice help`
+lists what a build has).
 
 Every command prints a short human summary, or one JSON object with `--json`:
 `{ status, command, summary, output_path?, warnings?, detail? }`. Errors are
