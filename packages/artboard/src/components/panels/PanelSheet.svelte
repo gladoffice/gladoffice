@@ -64,9 +64,7 @@
     border-top-left-radius: 1rem;
     border-top-right-radius: 1rem;
     background-color: var(--color-surface);
-    /* raw shadow colour until theme.css has a token for it */
-    --sheet-shadow: rgba(31, 35, 45, 0.35);
-    box-shadow: 0 -12px 40px -12px var(--sheet-shadow);
+    box-shadow: 0 -12px 40px -12px var(--ab-drop-35);
   }
 
   .grip {

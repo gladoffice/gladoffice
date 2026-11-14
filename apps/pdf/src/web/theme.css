@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* The editor is styled with Tailwind's palette. In GladOffice its neutral and
-   accent scales point at the suite's chrome tokens (packages/ui/src/tokens.css),
+/* The editor's palette (white, slate, blue and the status colours its components name).
+   Its neutral and accent scales point at the suite's chrome tokens (packages/ui/src/tokens.css),
    so light and dark follow the shell's theme. The editor runs alone in its
    frame, so the whole document (portalled menus and dialogs included) is chrome.
    Document content (pages, signature pads) opts back out with .pdf-paper. */
@@ -84,7 +84,7 @@
   }
 }
 
-/* Paper keeps Tailwind's own colours in both themes. */
+/* Paper keeps the palette's own fixed colours in both themes. */
 .pdf-paper {
   --color-white: #ffffff;
   --color-slate-50: #f8fafc;

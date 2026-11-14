@@ -95,8 +95,6 @@
     border-width: 1px;
     border-color: var(--color-ink-100);
     background-color: var(--color-surface);
-    /* raw shadow colour until theme.css has a token for it */
-    --panel-shadow: rgba(31, 35, 45, 0.3);
-    box-shadow: 0 12px 40px -8px var(--panel-shadow);
+    box-shadow: 0 12px 40px -8px var(--ab-drop-30);
   }
 </style>

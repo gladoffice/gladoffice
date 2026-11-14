@@ -467,9 +467,7 @@
     border-color: var(--color-ink-100);
     background-color: var(--color-surface);
     padding-block: 0.25rem;
-    /* raw shadow colour until theme.css has a token for it */
-    --menu-shadow: rgba(31, 35, 45, 0.35);
-    box-shadow: 0 12px 40px -8px var(--menu-shadow);
+    box-shadow: 0 12px 40px -8px var(--ab-drop-35);
   }
 
   .menu-heading {

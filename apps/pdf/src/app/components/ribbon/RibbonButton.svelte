@@ -95,7 +95,7 @@
     padding-top: 0.375rem;
   }
 
-  /* Tailwind's order kept the base border and text colour on a pressed button. */
+  /* A pressed button keeps the base border and text colour; only its background changes. */
   .active {
     background-color: var(--accent-soft);
   }

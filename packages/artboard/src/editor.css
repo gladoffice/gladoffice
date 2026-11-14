@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Canvas-critical styles of the artboard editor. Colors come from the
-   tokens in theme.css; tools/build-css.mjs scopes every rule under .gladoffice-artboard. */
+/* Canvas-critical styles of the artboard editor and the shared classes its components and
+   TS modules use. Colors come from the tokens in theme.css. Every rule is scoped under
+   .gladoffice-artboard, so nothing styles the host page (src/styles.test.ts); keyframes are
+   named `ab-*` or `artboard-*` for the same reason. */
 
-.artboard-viewport {
+.gladoffice-artboard .artboard-viewport {
   position: relative;
   width: 100%;
   height: 100%;
@@ -15,31 +17,32 @@
   -webkit-user-select: none;
 }
 
-/* Tailwind's reset sets opacity 1 on every button and field, above the suite's disabled
+/* The reset (reset.css) sets opacity 1 on every button and field, above the suite's disabled
    look (packages/ui/src/tokens.css; docs/spec/shell.md, Disabled controls): restate it.
-   Scoped, it outranks the reset; utilities that hide a control still apply to its parent. */
-:where(
-  button,
-  [role='button'],
-  [role='menuitem'],
-  [role='menuitemcheckbox'],
-  [role='menuitemradio'],
-  [role='option'],
-  [role='tab'],
-  [role='switch'],
-  select,
-  input,
-  textarea
-):is(:disabled, [aria-disabled='true']) {
+   Scoped, it outranks the reset; a rule that hides a control still applies to its parent. */
+.gladoffice-artboard
+  :where(
+    button,
+    [role='button'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='tab'],
+    [role='switch'],
+    select,
+    input,
+    textarea
+  ):is(:disabled, [aria-disabled='true']) {
   opacity: var(--disabled-opacity);
 }
 
 /* focused from code (EditorHandle.focus) to take the keyboard; the selection shows focus */
-.artboard-viewport:focus {
+.gladoffice-artboard .artboard-viewport:focus {
   outline: none;
 }
 
-.artboard-page-shell {
+.gladoffice-artboard .artboard-page-shell {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ab-shadow) 6%, transparent),
     0 12px 40px -12px color-mix(in srgb, var(--ab-shadow) 28%, transparent),
@@ -47,50 +50,50 @@
   border-radius: 1px;
 }
 
-.artboard-world {
+.gladoffice-artboard .artboard-world {
   will-change: transform;
 }
 
 /* ───────── selection chrome */
 
-.artboard-selection-frame {
+.gladoffice-artboard .artboard-selection-frame {
   border: 1.5px solid var(--ab-accent);
   border-radius: 1px;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ab-handle) 65%, transparent);
 }
 
-.artboard-selection-frame.editing {
+.gladoffice-artboard .artboard-selection-frame.editing {
   border-style: dashed;
   border-color: var(--ab-accent-soft);
 }
 
-.artboard-selection-frame.multi {
+.gladoffice-artboard .artboard-selection-frame.multi {
   border-style: solid;
 }
 
-.artboard-selection-outline {
+.gladoffice-artboard .artboard-selection-outline {
   border: 1px solid color-mix(in srgb, var(--ab-accent) 55%, transparent);
 }
 
-.artboard-hover-outline {
+.gladoffice-artboard .artboard-hover-outline {
   border: 1.5px solid color-mix(in srgb, var(--ab-accent) 65%, transparent);
   pointer-events: none;
   border-radius: 1px;
 }
 
-.artboard-scope-outline {
+.gladoffice-artboard .artboard-scope-outline {
   border: 1px dashed color-mix(in srgb, var(--ab-accent) 45%, transparent);
   pointer-events: none;
 }
 
-.artboard-drop-target {
+.gladoffice-artboard .artboard-drop-target {
   border: 2.5px solid var(--ab-accent);
   background: color-mix(in srgb, var(--ab-accent) 12%, transparent);
   pointer-events: none;
   border-radius: 2px;
 }
 
-.artboard-placeholder-upload {
+.gladoffice-artboard .artboard-placeholder-upload {
   position: absolute;
   z-index: 3;
   transform: translate(-50%, -50%);
@@ -108,11 +111,11 @@
   cursor: pointer;
 }
 
-.artboard-placeholder-upload:hover {
+.gladoffice-artboard .artboard-placeholder-upload:hover {
   background: var(--ab-accent-stronger);
 }
 
-.artboard-handle {
+.gladoffice-artboard .artboard-handle {
   background: var(--ab-handle);
   border: 1.5px solid var(--ab-accent);
   border-radius: 999px;
@@ -122,12 +125,12 @@
   transition: transform 0.08s ease;
 }
 
-.artboard-handle:hover {
+.gladoffice-artboard .artboard-handle:hover {
   transform: scale(1.18);
   background: var(--ab-accent-tint);
 }
 
-.artboard-ink-preview {
+.gladoffice-artboard .artboard-ink-preview {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -136,7 +139,7 @@
   z-index: 10;
 }
 
-.artboard-adjust-handle {
+.gladoffice-artboard .artboard-adjust-handle {
   position: absolute;
   width: 10px;
   height: 10px;
@@ -149,18 +152,18 @@
   z-index: 3;
 }
 
-.artboard-connector-end {
+.gladoffice-artboard .artboard-connector-end {
   position: absolute;
   cursor: move;
 }
 
 /* a glued end: filled, as PowerPoint marks it */
-.artboard-connector-end.glued {
+.gladoffice-artboard .artboard-connector-end.glued {
   background: var(--ab-accent);
 }
 
 /* the connection site a dragged connector end will glue to */
-.artboard-glue-site {
+.gladoffice-artboard .artboard-glue-site {
   position: absolute;
   border: 2px solid var(--ab-accent);
   border-radius: 999px;
@@ -168,7 +171,7 @@
   z-index: 3;
 }
 
-.artboard-media-icon {
+.gladoffice-artboard .artboard-media-icon {
   display: flex;
   width: 100%;
   height: 100%;
@@ -179,7 +182,7 @@
   color: var(--color-ink-600);
 }
 
-.artboard-media-play {
+.gladoffice-artboard .artboard-media-play {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -196,16 +199,16 @@
   pointer-events: auto;
 }
 
-.artboard-media-play:hover {
+.gladoffice-artboard .artboard-media-play:hover {
   background: var(--ab-accent);
 }
 
 /* an embed's placeholder and its Preview button (docs/spec/editors.md, Embeds) */
-.artboard-embed > svg {
+.gladoffice-artboard .artboard-embed > svg {
   display: block;
 }
 
-.artboard-embed-preview {
+.gladoffice-artboard .artboard-embed-preview {
   position: absolute;
   left: 50%;
   display: flex;
@@ -222,12 +225,12 @@
   white-space: nowrap;
 }
 
-.artboard-embed-preview:hover,
-.artboard-embed-preview:focus-visible {
+.gladoffice-artboard .artboard-embed-preview:hover,
+.gladoffice-artboard .artboard-embed-preview:focus-visible {
   background: var(--ab-accent);
 }
 
-.artboard-embed-unsupported {
+.gladoffice-artboard .artboard-embed-unsupported {
   position: absolute;
   inset: auto 8px 8px;
   display: flex;
@@ -244,7 +247,7 @@
   pointer-events: auto;
 }
 
-.artboard-embed-unsupported a {
+.gladoffice-artboard .artboard-embed-unsupported a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -254,27 +257,27 @@
   cursor: pointer;
 }
 
-.artboard-chart-preview {
+.gladoffice-artboard .artboard-chart-preview {
   width: 100%;
 }
 
-.artboard-chart-preview svg {
+.gladoffice-artboard .artboard-chart-preview svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.artboard-track-border {
+.gladoffice-artboard .artboard-track-border {
   position: absolute;
   pointer-events: auto;
   z-index: 1;
 }
 
-.artboard-track-border:hover {
+.gladoffice-artboard .artboard-track-border:hover {
   background: color-mix(in srgb, var(--ab-accent) 35%, transparent);
 }
 
-.artboard-rotate-handle {
+.gladoffice-artboard .artboard-rotate-handle {
   position: absolute;
   width: 18px;
   height: 18px;
@@ -288,7 +291,7 @@
 }
 
 /* the rotate arrow, in the accent */
-.artboard-rotate-handle::before {
+.gladoffice-artboard .artboard-rotate-handle::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -298,11 +301,11 @@
   pointer-events: none;
 }
 
-.artboard-rotate-handle:active {
+.gladoffice-artboard .artboard-rotate-handle:active {
   cursor: grabbing;
 }
 
-.artboard-angle-badge {
+.gladoffice-artboard .artboard-angle-badge {
   position: absolute;
   transform: translateX(-50%);
   background: var(--ab-badge);
@@ -314,7 +317,7 @@
   white-space: nowrap;
 }
 
-.artboard-lock-hint {
+.gladoffice-artboard .artboard-lock-hint {
   position: absolute;
   top: -26px;
   right: -2px;
@@ -324,7 +327,7 @@
 
 /* ───────── snap guides & marquee */
 
-.artboard-gapline {
+.gladoffice-artboard .artboard-gapline {
   position: absolute;
   border-color: var(--ab-guide);
   border-style: dashed;
@@ -333,7 +336,7 @@
   z-index: 4;
 }
 
-.artboard-gap-label {
+.gladoffice-artboard .artboard-gap-label {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -346,7 +349,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.artboard-empty-hint {
+.gladoffice-artboard .artboard-empty-hint {
   position: absolute;
   left: 0;
   top: 0;
@@ -358,31 +361,31 @@
   z-index: 1;
 }
 
-.artboard-empty-title {
+.gladoffice-artboard .artboard-empty-title {
   font: 600 15px/1.4 var(--font-sans);
   color: var(--color-ink-500);
   margin-bottom: 6px;
 }
 
-.artboard-empty-sub {
+.gladoffice-artboard .artboard-empty-sub {
   font: 400 12.5px/1.5 var(--font-sans);
   color: var(--color-ink-400);
 }
 
 /* a new video's size chooser takes clicks inside the hint (docs/spec/video.md, 1) */
-.artboard-empty-action {
+.gladoffice-artboard .artboard-empty-action {
   margin-top: 14px;
   pointer-events: auto;
 }
 
 /* a video's empty scene names no keys on touch (docs/spec/video.md, 3) */
 @media (pointer: coarse) {
-  .artboard-empty-keys {
+  .gladoffice-artboard .artboard-empty-keys {
     display: none;
   }
 }
 
-.artboard-size-badge {
+.gladoffice-artboard .artboard-size-badge {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -397,7 +400,7 @@
 }
 
 /* drag to reorder in auto layout: where the dragged child will land */
-.artboard-flow-insert {
+.gladoffice-artboard .artboard-flow-insert {
   position: absolute;
   background: var(--ab-accent);
   border-radius: 999px;
@@ -405,7 +408,7 @@
   z-index: 5;
 }
 
-.artboard-snapline {
+.gladoffice-artboard .artboard-snapline {
   position: absolute;
   border-color: var(--ab-guide);
   border-style: solid;
@@ -414,7 +417,7 @@
   z-index: 4;
 }
 
-.artboard-marquee {
+.gladoffice-artboard .artboard-marquee {
   background: color-mix(in srgb, var(--ab-accent) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--ab-accent) 70%, transparent);
   border-radius: 2px;
@@ -424,18 +427,18 @@
 
 /* ───────── ruler guides */
 
-.artboard-guide {
+.gladoffice-artboard .artboard-guide {
   position: absolute;
   z-index: 4;
   touch-action: none;
 }
 
-.artboard-guide-line {
+.gladoffice-artboard .artboard-guide-line {
   position: absolute;
   border: 0 dashed var(--ab-ruler-guide);
 }
 
-.artboard-guide-label {
+.gladoffice-artboard .artboard-guide-label {
   position: absolute;
   transform-origin: 0 0;
   padding: 1px 4px;
@@ -449,13 +452,13 @@
 
 /* ───────── edit points */
 
-.artboard-points-frame path {
+.gladoffice-artboard .artboard-points-frame path {
   stroke: var(--ab-accent);
   stroke-width: 1px;
   stroke-dasharray: 4 3;
 }
 
-.artboard-point {
+.gladoffice-artboard .artboard-point {
   position: absolute;
   width: 10px;
   height: 10px;
@@ -469,12 +472,12 @@
 
 /* ───────── crop */
 
-.artboard-crop-frame {
+.gladoffice-artboard .artboard-crop-frame {
   border: 2px solid var(--ab-accent);
   box-shadow: 0 0 0 9999px var(--ab-crop-dim);
 }
 
-.artboard-crop-controls {
+.gladoffice-artboard .artboard-crop-controls {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -484,12 +487,12 @@
   box-shadow: 0 6px 24px -6px color-mix(in srgb, var(--ab-shadow) 35%, transparent);
 }
 
-.artboard-crop-controls input[type='range'] {
+.gladoffice-artboard .artboard-crop-controls input[type='range'] {
   width: 130px;
   accent-color: var(--ab-accent);
 }
 
-.artboard-btn-primary {
+.gladoffice-artboard .artboard-btn-primary {
   background: var(--ab-accent-strong);
   color: var(--color-on-brand);
   font: 600 12px/1 var(--font-sans);
@@ -499,11 +502,11 @@
   cursor: pointer;
 }
 
-.artboard-btn-primary:hover {
+.gladoffice-artboard .artboard-btn-primary:hover {
   background: var(--ab-accent-stronger);
 }
 
-.artboard-btn-ghost {
+.gladoffice-artboard .artboard-btn-ghost {
   background: transparent;
   color: var(--color-ink-600);
   font: 600 12px/1 var(--font-sans);
@@ -513,30 +516,30 @@
   cursor: pointer;
 }
 
-.artboard-btn-ghost:hover {
+.gladoffice-artboard .artboard-btn-ghost:hover {
   background: var(--color-ink-100);
 }
 
 /* ───────── scrollbars (panels) */
 
-.artboard-scroll {
+.gladoffice-artboard .artboard-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--ab-scrollbar) transparent;
 }
 
-.artboard-scroll::-webkit-scrollbar {
+.gladoffice-artboard .artboard-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-.artboard-scroll::-webkit-scrollbar-thumb {
+.gladoffice-artboard .artboard-scroll::-webkit-scrollbar-thumb {
   background: var(--ab-scrollbar);
   border-radius: 99px;
 }
 
 /* ───────── misc */
 
-.artboard-checker {
+.gladoffice-artboard .artboard-checker {
   background: repeating-conic-gradient(var(--ab-checker-a) 0% 25%, var(--ab-checker-b) 0% 50%) 0 0 /
     14px 14px;
 }
@@ -552,13 +555,13 @@
   }
 }
 
-.artboard-pop {
+.gladoffice-artboard .artboard-pop {
   animation: artboard-fade-up 0.14s ease;
 }
 
 /* a wait that shows only once it has lasted 200 ms (Present for websites and apps); an
    opacity animation, so it shows even while a build keeps the main thread */
-.artboard-wait {
+.gladoffice-artboard .artboard-wait {
   animation: artboard-wait 0.15s ease-out 0.2s both;
 }
 
@@ -573,26 +576,28 @@
 
 /* ───────── keyboard focus (never shown for mouse clicks) */
 
-.artboard-root :where(button, [role='button'], a, input, select, textarea):focus-visible {
+.gladoffice-artboard
+  .artboard-root
+  :where(button, [role='button'], a, input, select, textarea):focus-visible {
   outline: 2px solid var(--ab-accent);
   outline-offset: 2px;
 }
 
 /* Keep both ends of overflowing preview navigation reachable. */
-.template-preview-pages > :first-child {
+.gladoffice-artboard .template-preview-pages > :first-child {
   margin-inline-start: auto;
 }
-.template-preview-pages > :last-child {
+.gladoffice-artboard .template-preview-pages > :last-child {
   margin-inline-end: auto;
 }
 @media (max-width: 767px) {
-  .template-preview-stage {
+  .gladoffice-artboard .template-preview-stage {
     flex: none;
   }
 }
 
 /* Annotate for AI (docs/spec/editors.md): marks over the page, never in the document */
-.artboard-annotate-layer {
+.gladoffice-artboard .artboard-annotate-layer {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -602,17 +607,17 @@
   z-index: 15;
 }
 
-.artboard-annotate-layer[data-active] {
+.gladoffice-artboard .artboard-annotate-layer[data-active] {
   pointer-events: auto;
   cursor: crosshair;
   touch-action: none;
 }
 
-.artboard-annotate-layer[data-faded] {
+.gladoffice-artboard .artboard-annotate-layer[data-faded] {
   opacity: 0.45;
 }
 
-.artboard-annotate-pin-number {
+.gladoffice-artboard .artboard-annotate-pin-number {
   font: 700 12px/1 var(--font-sans);
   text-anchor: middle;
   dominant-baseline: central;
@@ -622,7 +627,7 @@
 /* ───────── shared toolbar classes (class strings built in TS, used by several components) */
 
 /* GHOST_BTN (components/toolbar/shared.ts): the outlined toolbar button */
-.ghost-btn {
+.gladoffice-artboard .ghost-btn {
   display: flex;
   height: 2rem;
   flex-shrink: 0;
@@ -644,7 +649,7 @@
 }
 
 @media (hover: hover) {
-  .ghost-btn:hover {
+  .gladoffice-artboard .ghost-btn:hover {
     background-color: var(--color-ink-50);
   }
 }
@@ -652,7 +657,7 @@
 /* ───────── shared classes for class strings built in TS (pptx) */
 
 /* pptx/conversionProgress.ts: the status line while a .ppt or .odp converts */
-.conversion-progress {
+.gladoffice-artboard .conversion-progress {
   position: absolute;
   inset-inline: 1rem;
   top: 1rem;
@@ -677,12 +682,12 @@
     0 2px 4px -2px var(--ab-black-10);
 }
 
-.conversion-progress-text {
+.gladoffice-artboard .conversion-progress-text {
   margin: 0;
   flex: 1;
 }
 
-.conversion-progress-cancel {
+.gladoffice-artboard .conversion-progress-cancel {
   border-radius: 0.5rem;
   border-style: solid;
   border-width: 1px;
@@ -696,7 +701,21 @@
 }
 
 @media (hover: hover) {
-  .conversion-progress-cancel:hover {
+  .gladoffice-artboard .conversion-progress-cancel:hover {
     background-color: var(--color-ink-50);
+  }
+}
+
+/* ───────── shared animations (components name them in their own rules) */
+
+@keyframes ab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ab-pulse {
+  50% {
+    opacity: 0.5;
   }
 }

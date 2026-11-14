@@ -944,11 +944,9 @@ preview worker, within its gzip budget`.
   `@public` tag with the reason; an intended second name for an export, `@alias`.
 - **Theme tokens only** in UI chrome: every stylesheet and Svelte `<style>` block under
   `apps/` and `packages/` except the engine packages (`check-theme-colors`, with a short
-  list of intended exceptions in the script). In the artboard editor's markup, a class
-  from Tailwind's default palette (`bg-red-600`, `text-white`, `bg-black/50`) counts as
-  a raw colour: its classes take the tokens of `packages/artboard/src/theme.css`
-  (`on-brand`, `scrim`/`on-scrim`, `danger`/`danger-strong`, `warning`, `success`, `note`,
-  `show`).
+  list of intended exceptions in the script). The artboard editor's components take the
+  tokens of `packages/artboard/src/theme.css` (`on-brand`, `scrim`/`on-scrim`,
+  `danger`/`danger-strong`, `warning`, `success`, `note`, `show`).
 - **English** in code and tracked docs (`check-english-comments`).
 - **Links to addresses** (owner decision, 2026-10-29). In the app and in the static pages
   we ship, every control whose action is to go to an address (a route such as `#/about`,

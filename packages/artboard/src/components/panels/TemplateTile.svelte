@@ -204,11 +204,9 @@
 
   @media (hover: hover) {
     .template-tile:hover .frame {
-      /* raw shadow colour until theme.css has a token for it */
-      --frame-shadow: rgba(31, 35, 45, 0.25);
       box-shadow:
         0 0 0 1px var(--color-brand-300),
-        0 4px 16px -4px var(--frame-shadow);
+        0 4px 16px -4px var(--ab-drop-25);
     }
   }
 

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* The PDF editor's base styles: elements start bare and take their look from component
    CSS. The editor runs alone in its frame, so these rules are global. They sit in the
-   `base` cascade layer (declared in styles.css), so every unlayered rule beats them,
+   `base` cascade layer, so every unlayered rule beats them,
    whatever its specificity. */
 
 @layer base {
