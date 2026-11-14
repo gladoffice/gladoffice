@@ -3,6 +3,10 @@
 // refuses a host that is on no list, and a provider's API host is still reached.
 import { expect, test } from '@playwright/test'
 
+// the routes below answer the page's own fetches: a service worker's fetch (after the
+// reload it controls the page) passes Playwright's WebKit routing by and reaches the network
+test.use({ serviceWorkers: 'block' })
+
 test('the page refuses an unlisted host and still reaches the provider', async ({ page }) => {
   let provider = 0
   let unlisted = 0
