@@ -405,6 +405,28 @@ describe('knowledge site', () => {
     expect(main).toContain(`<a href="/">${en.notFoundApp}</a>`)
   })
 
+  it('the logo wordmark is drawn once and the page script is one cached file', async () => {
+    const { chromeScriptPath, shareLogo } = await import('../src/knowledge/lib/chrome-files.mjs')
+    const word = '<path class="gladoffice-logo-word" transform="translate(1 2)" d="M0 0h9"/>'
+    const { parts, defs } = shareLogo(`<header>${word}</header>`, `<footer>${word}</footer>`)
+    expect(parts.join('')).not.toContain('d="M0 0h9"')
+    expect(parts[1]).toBe(
+      '<footer><use class="gladoffice-logo-word" transform="translate(1 2)" href="#gl-logo-word"/></footer>',
+    )
+    expect(defs).toContain('<path id="gl-logo-word" d="M0 0h9"/>')
+    expect(shareLogo('<p>no logo</p>').defs).toBe('')
+    expect(chromeScriptPath('x')).toMatch(/^\/_knowledge\/site\.[0-9a-f]{10}\.js$/)
+    // the built pages: one wordmark path each, the script as a file beside them
+    const out = join(REPO, 'dist-knowledge')
+    if (!existsSync(out)) return
+    const html = readFileSync(join(out, 'convert', 'heic-to-jpg.html'), 'utf8')
+    expect(html.match(/<path id="gl-logo-word"/g)).toHaveLength(1)
+    expect(html.match(/<path class="gladoffice-logo-word"/g)).toBeNull()
+    const src = /<script src="(\/_knowledge\/site\.[0-9a-f]{10}\.js)" defer><\/script>/.exec(html)?.[1]
+    expect(src).toBeDefined()
+    expect(existsSync(join(out, src!.slice(1)))).toBe(true)
+  })
+
   it('a knowledge page stays under its weight budget', () => {
     const out = join(REPO, 'dist-knowledge')
     if (!existsSync(out)) return

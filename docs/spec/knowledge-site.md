@@ -498,10 +498,16 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   pages and fails over these numbers; the test `a knowledge page stays under its weight
 budget` checks the built site when it is there. The target for the whole site is 250 MB:
   the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
-  the theme and page scripts inline) is about 38 KB of every page, about 230 MB over the
-  site's 6,000 files, so the site reaches 250 MB only once that chrome is lighter (for example
-  its scripts as cached files and the logo drawn once); that chrome is shared with the style
-  site and changes there.
+  the theme and page scripts inline) was about 38 KB of every page, about 230 MB over the
+  site's 6,000 files. On 2026-11-14 the site passed its budget (402 MB, the typical
+  conversion page 62.6 KB, after the diagrams and the intro landed), so the Knowledge layout
+  now draws two parts of that chrome once (`lib/chrome-files.mjs`): the main site's page
+  script (6.6 KB) is one content-hashed file, `/_knowledge/site.<hash>.js`, loaded with
+  `defer` and cached as immutable, and the logo's wordmark (4.5 KB) is one hidden path that
+  the top bar and the footer refer to with `<use>`. The head scripts (the theme, today's
+  palette) stay inline, because they must run before the first paint. The chrome itself is
+  shared with the style site and changes there. Test: `the logo wordmark is drawn once and
+the page script is one cached file`.
 - **Headers.** Its own Worker serves only the Knowledge pages, so `_headers` has one
   site-wide `/*` rule: the app's site-wide security headers and the site's own content
   security policy (inline scripts allowed by hash), built as the style site's

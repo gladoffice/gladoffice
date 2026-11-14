@@ -31,6 +31,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, relative } from 'node:path'
+import { chromeScriptPath } from '../src/knowledge/lib/chrome-files.mjs'
 import { REPO, SITE_ROOT } from '../src/lib/paths.mjs'
 import { pageWeights } from './knowledge-weight.mjs'
 import { siteHeaderRule } from './site-headers.mjs'
@@ -71,6 +72,12 @@ if (existsSync(MISSING)) {
   console.warn(`${byId.size} linked pages do not exist yet (shown as plain text):`)
   for (const [id, from] of [...byId].sort())
     console.warn(`  ${id}  (from ${[...from].sort().join(', ')})`)
+}
+
+// the main site's page script, which every page loads as this one cached file (chrome-files.mjs)
+{
+  const { script } = JSON.parse(readFileSync(join(SITE_ROOT, '.cache', 'knowledge.json'), 'utf8')).chrome
+  writeFileSync(join(OUT, chromeScriptPath(script).slice(1)), script)
 }
 
 // _redirects: Astro does not write a page whose name starts with `_`
