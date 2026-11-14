@@ -35,11 +35,63 @@
   {disabled}
   {onclick}
   {...hooks}
-  class="flex {small
-    ? 'h-7 w-7'
-    : 'h-8 w-8'} shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none {active
-    ? 'bg-brand-50 text-brand-600 hover:bg-brand-100'
-    : ''} {className}"
+  class="icon-btn {small ? 'small' : 'not-small'} {active ? 'active' : ''} {className}"
 >
   {@render children()}
 </button>
+
+<style>
+  .icon-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .icon-btn:disabled {
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .icon-btn:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .small {
+    height: 1.75rem;
+    width: 1.75rem;
+  }
+
+  .not-small {
+    height: 2rem;
+    width: 2rem;
+  }
+
+  .active {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .active:hover {
+      background-color: var(--color-brand-100);
+    }
+  }
+
+  .icon-btn.active {
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .icon-btn.active:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+</style>
