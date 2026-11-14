@@ -102,6 +102,19 @@ describe('file routing', () => {
       'design',
     )
   })
+  it("a deck's video clip does not make the deck a video", () => {
+    // a media element names its own kind ("video" or "audio"); only the document's counts
+    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
+    const deck = {
+      schema: 3,
+      pages: [{ elements: [{ type: 'media', kind: 'video' }] }],
+      kind: 'deck',
+    }
+    expect(gladKind(bytes(deck))).toBe('deck')
+    expect(kindForFile({ name: 'Media.glad', mimeType: '', bytes: bytes(deck) })).toBe('slides')
+    const design = { schema: 3, pages: [{ elements: [{ type: 'media', kind: 'video' }] }] }
+    expect(gladKind(bytes(design))).toBeUndefined()
+  })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
     expect(kindForFile({ name: 'settings.conf', mimeType: '', bytes: text })).toBe('code')
@@ -273,9 +286,7 @@ describe('the SVG and Video switches (architecture.md, Feature switches)', () =>
   it('are on by default (Vitest sets no GLADOFFICE_FEATURE_SVG or _VIDEO)', async () => {
     const kinds = await import('../src/file-kind')
     expect(kinds.editorKinds).toContain('svg')
-    expect(kinds.homeCategories.map((c) => c.id)).toEqual(
-      expect.arrayContaining(['svg', 'movie']),
-    )
+    expect(kinds.homeCategories.map((c) => c.id)).toEqual(expect.arrayContaining(['svg', 'movie']))
   })
 })
 

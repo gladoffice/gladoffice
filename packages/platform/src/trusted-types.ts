@@ -90,8 +90,12 @@ let defaultInstalled = false
 export function installDefaultPolicy(): void {
   if (defaultInstalled) return
   defaultInstalled = true
-  const factory = (globalThis as { trustedTypes?: PolicyFactory }).trustedTypes
+  const factory = (globalThis as { trustedTypes?: PolicyFactory & { defaultPolicy?: unknown } })
+    .trustedTypes
   if (typeof factory?.createPolicy !== 'function') return
+  // another bundle's copy of this module in the same document made it already: a second
+  // `default` throws (WebKit), and the first one is the same narrow policy
+  if (factory.defaultPolicy) return
   ;(factory.createPolicy as (name: string, rules: object) => unknown)('default', {
     createScriptURL: checkScriptUrl,
   })

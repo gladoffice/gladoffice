@@ -6574,8 +6574,10 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   outline-offset: 2px;
 }
 
+/* no border either: the selected block's 1px border would move the picture (a full-page
+   picture behind the text would no longer sit on the paper's edge) */
 .ProseMirror-focused .doc-protected[data-doc-protected='image'].ProseMirror-selectednode {
-  border-color: transparent;
+  border: 0;
   outline: none;
   background: none;
 }

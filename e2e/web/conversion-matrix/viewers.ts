@@ -12,7 +12,15 @@ import { readFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { decodeTextAs } from '@gladoffice/platform/text'
-import { dropFile, editor, fileMenuItem, repoRoot, saveDownload, type PageKind } from '../helpers'
+import {
+  dropFile,
+  editor,
+  featureSvg,
+  fileMenuItem,
+  repoRoot,
+  saveDownload,
+  type PageKind,
+} from '../helpers'
 import {
   epubInfo,
   fontInfo,
@@ -419,10 +427,11 @@ const pictures: ViewerCase[] = [
     expect: [],
     async run(page, info) {
       const svg = own('drawing.svg')
-      const code = await openIn(page, svg, 'code')
-      await code.locator('.gladoffice-file-menu-trigger').click()
-      await code.getByRole('menuitem', { name: 'Open with' }).click()
-      await code.getByRole('menuitemcheckbox', { name: 'Image' }).click()
+      // an .svg opens in the SVG editor when SVG is on, else in Code & Text (file-kind.ts)
+      const first = await openIn(page, svg, featureSvg ? 'svg' : 'code')
+      await first.locator('.gladoffice-file-menu-trigger').click()
+      await first.getByRole('menuitem', { name: 'Open with' }).click()
+      await first.getByRole('menuitemcheckbox', { name: 'Image', exact: true }).click()
       await editor(page, 'image')
       const { path, bytes } = await saveAs(page, info, svg, 'png')
       const png = pictureInfo(bytes)

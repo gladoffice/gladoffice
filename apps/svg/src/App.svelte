@@ -10,6 +10,7 @@
   import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.svelte'
   import { usePlayback } from './hooks/usePlayback.svelte'
   import { setEditor, type Editor } from './store/editor.svelte'
+  import { htmlLang, isLang } from '@gladoffice/i18n'
 
   let { editor, onImportLottie }: { editor: Editor; onImportLottie(): void } = $props()
 
@@ -25,7 +26,12 @@
 </script>
 
 <!-- Focusable, so a click anywhere in the editor keeps its shortcuts with this tab. -->
-<div class="gladoffice-svg" data-theme={editor.theme} lang={editor.locale} tabindex="-1">
+<div
+  class="gladoffice-svg"
+  data-theme={editor.theme}
+  lang={isLang(editor.locale) ? htmlLang(editor.locale) : editor.locale}
+  tabindex="-1"
+>
   <MenuBar {onImportLottie} />
   <Toolbar />
   <PanelErrorBoundary panelKey="panel.canvas" fallbackClassName="canvas-stage">

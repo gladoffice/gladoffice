@@ -445,7 +445,8 @@ test.describe('with downloads', () => {
 })
 
 test('Docs File › Export PDF cancelled at the destination writes nothing', async ({ page }) => {
-  // a save picker the user closes
+  // a save picker the user closes: after it showed (an abort within 500 ms is a broken
+  // picker and downloads instead; docs/spec/shell.md, Saving)
   await page.addInitScript(() => {
     const target = window as Window & { __gladofficeDebugHooks?: boolean; __pickers?: number }
     target.__gladofficeDebugHooks = true
@@ -454,6 +455,7 @@ test('Docs File › Export PDF cancelled at the destination writes nothing', asy
       configurable: true,
       value: async () => {
         target.__pickers = (target.__pickers ?? 0) + 1
+        await new Promise((resolve) => setTimeout(resolve, 800))
         throw new DOMException('The user aborted a request.', 'AbortError')
       },
     })

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onDestroy, onMount, untrack, type Snippet } from 'svelte'
+  import { onDestroy, onMount, tick, untrack, type Snippet } from 'svelte'
   import { openRemoveBackground } from '@gladoffice/cutout'
   import { createCommandRegistry } from '@gladoffice/docs-core/commands'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -445,9 +445,19 @@
     pictureDialog = null
   }
   function cancelPictureDialog() {
-    // Restore the model selection before native modal focus cleanup can collapse it.
-    if (pictureSession?.canApply()) pictureSession.editor.view.focus()
+    const session = pictureSession
+    const view = session?.canApply() ? session.editor.view : null
+    // the picture stays selected: the dialog's focus return to the document lets the
+    // browser collapse the selection, so it is put back once the dialog has closed
+    const bookmark = view?.state.selection.getBookmark()
+    const doc = view?.state.doc
     closePictureDialog()
+    if (!view || !bookmark) return
+    void tick().then(() => {
+      if (view.isDestroyed || view.state.doc !== doc) return
+      view.dispatch(view.state.tr.setSelection(bookmark.resolve(view.state.doc)))
+      view.focus()
+    })
   }
   $effect(() => {
     if (!canEdit) untrack(closePictureDialog)

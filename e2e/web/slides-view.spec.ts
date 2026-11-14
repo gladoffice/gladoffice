@@ -73,6 +73,7 @@ for (const size of [
 ]) {
   test(`Slides: a reloaded deck is fitted and centred at ${size.width}×${size.height}`, async ({
     page,
+    browserName,
   }) => {
     await page.setViewportSize({ width: 1400, height: 900 })
     await fallbackFileApis(page)
@@ -85,11 +86,12 @@ for (const size of [
 
     // another window size, and a slow layout while the deck comes back as the open tab
     await page.setViewportSize(size)
-    const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+    // the slow layout needs Chromium's DevTools protocol; other browsers reload at full speed
+    const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : undefined
+    await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 6 })
     await page.reload()
     let restored = await editor(page, 'slides')
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 1 })
     await expect.poll(() => offFit(restored), { timeout: 15_000 }).toBeLessThanOrEqual(2)
 
     // the deck comes back behind Home: its editor mounts hidden, with no size, and fits

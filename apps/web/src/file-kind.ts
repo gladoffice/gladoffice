@@ -611,13 +611,21 @@ export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
   }
 }
 
+const GLAD_KINDS = new Set(['deck', 'site', 'app', 'video'])
+
 /**
- * The kind of document a .glad file names (docs/spec/shell.md). Only the document's own
- * `kind` takes these values; inside a text value the quotes would be escaped.
+ * The kind of document a .glad file names (docs/spec/shell.md): the document's own `kind`,
+ * not an element's (a video clip's `kind` is "video" too).
  */
 export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
-  const match = /"kind"\s*:\s*"(deck|site|app|video)"/.exec(new TextDecoder().decode(bytes))
-  return match?.[1] as DesignBlank['kind']
+  try {
+    const kind = (JSON.parse(new TextDecoder().decode(bytes)) as { kind?: unknown } | null)?.kind
+    return typeof kind === 'string' && GLAD_KINDS.has(kind)
+      ? (kind as DesignBlank['kind'])
+      : undefined
+  } catch {
+    return undefined
+  }
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
 /** an OLE compound file (`D0 CF 11 E0`): how Publisher stores a .pub */

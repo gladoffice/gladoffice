@@ -42,7 +42,12 @@ test.beforeEach(async ({ page }) => {
       value: async (options?: { suggestedName?: string }) => {
         const name = options?.suggestedName ?? ''
         w.__shellPicks!.push(name)
-        if (w.__pickMode === 'cancel') throw aborted()
+        // the user closes the dialog after it showed: an abort within 500 ms is a broken
+        // picker, which downloads instead (docs/spec/shell.md, Saving)
+        if (w.__pickMode === 'cancel') {
+          await new Promise((resolve) => setTimeout(resolve, 800))
+          throw aborted()
+        }
         let size = 0
         return {
           kind: 'file',

@@ -5,7 +5,8 @@
 // on every platform's fonts.
 import { expect, test, type Page } from '@playwright/test'
 import { LANGS, htmlDir } from '../../packages/i18n/src/index'
-import { fallbackFileApis } from './helpers'
+import { listHomeCards } from '../../apps/web/src/home-layout'
+import { fallbackFileApis, feature3d, featureSvg, featureVideo } from './helpers'
 
 const viewports = [
   { name: 'desktop', width: 1280, height: 800 },
@@ -58,7 +59,10 @@ for (const viewport of viewports) {
         await fallbackFileApis(page)
         await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), lang)
         await page.goto('/')
-        await expect(page.locator('.create-card')).toHaveCount(14)
+        // the cards this build shows (docs/spec/architecture.md, Feature switches)
+        await expect(page.locator('.create-card')).toHaveCount(
+          listHomeCards(feature3d, featureSvg, featureVideo).length,
+        )
         await expect(page.locator('html')).toHaveAttribute('dir', htmlDir(lang))
         await page.evaluate(() => document.fonts.ready)
         expect(await problems(page)).toEqual([])
@@ -96,7 +100,14 @@ test.describe('Home on a desktop', () => {
     // at most seven a row (shell.md, Balanced create rows): fourteen cards make 7 + 7, rows
     // that differ by at most one card, the fuller rows first, never a lonely card
     const rows = [...new Set(cards)].map((top) => cards.filter((value) => value === top).length)
-    expect(rows, 'fourteen cards in two rows of seven').toEqual([7, 7])
+    // the build's card count (feature switches): 13 make 7 + 6, 14 make 7 + 7
+    const count = cards.length
+    const lines = Math.ceil(count / 7)
+    const balanced = Array.from(
+      { length: lines },
+      (_, i) => Math.floor(count / lines) + (i < count % lines ? 1 : 0),
+    )
+    expect(rows, `${count} cards in balanced rows of up to seven`).toEqual(balanced)
   })
 
   test('Templates show without scrolling on a laptop window', async ({ page }) => {

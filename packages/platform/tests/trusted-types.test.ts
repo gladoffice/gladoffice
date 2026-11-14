@@ -99,6 +99,22 @@ it('the default policy takes script URLs from the page origin or blob: only, and
   expect(Object.keys(created[0]!.rules)).toEqual(['createScriptURL'])
 })
 
+it('a document that has its default policy already is left as it is', async () => {
+  // another bundle's copy of this module in the same document made it first: a second
+  // createPolicy('default') throws (WebKit)
+  const created: string[] = []
+  vi.stubGlobal('trustedTypes', {
+    defaultPolicy: {},
+    createPolicy(name: string) {
+      created.push(name)
+      throw new TypeError(`Policy with name '${name}' already exists.`)
+    },
+  })
+  const { installDefaultPolicy } = await load()
+  expect(() => installDefaultPolicy()).not.toThrow()
+  expect(created).toEqual([])
+})
+
 it('without Trusted Types the default policy is not installed', async () => {
   vi.stubGlobal('trustedTypes', undefined)
   const { installDefaultPolicy } = await load()

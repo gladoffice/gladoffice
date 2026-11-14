@@ -2,7 +2,7 @@
 // Present for websites and apps (docs/spec/editors.md, Website & App design › Present):
 // the HTML export full screen, in a sandboxed frame that loads nothing.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
-import { fallbackFileApis } from './helpers'
+import { fallbackFileApis, isReportOnlyNotice } from './helpers'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -92,7 +92,7 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
 }, testInfo) => {
   const errors: string[] = []
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text())
+    if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
   })
   const frame = await fromTemplate(page, 'Kyoto Incense House')
   // the editor is on the second page

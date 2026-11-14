@@ -414,12 +414,8 @@ for (const viewport of [
       page,
     }) => {
       const notices = page.locator('#notices .notice')
-      await dropFile(
-        page,
-        'refused.bin',
-        Buffer.from([0, 1, 2, 0xff, 0]),
-        'application/octet-stream',
-      )
+      // an empty file of no known kind is refused (other unknown bytes open as hex)
+      await dropFile(page, 'refused.bin', Buffer.alloc(0), 'application/octet-stream')
       await expect(notices).toHaveCount(1)
       await expectLanguageMenuInside(page)
       await expect(notices).toHaveCount(1)
@@ -445,8 +441,9 @@ for (const viewport of [
     }) => {
       // a stack of notices takes at most a quarter of the phone's height and scrolls
       const notices = page.locator('#notices .notice')
+      // an empty file of no known kind is refused (other unknown bytes open as hex)
       const refuse = (name: string) =>
-        dropFile(page, name, Buffer.from([0, 1, 2, 0xff, 0]), 'application/octet-stream')
+        dropFile(page, name, Buffer.alloc(0), 'application/octet-stream')
       for (const name of ['first.bin', 'second.bin', 'third.bin']) await refuse(name)
       await expect(notices).toHaveCount(3)
       const strip = (await page.locator('#notices').boundingBox())!

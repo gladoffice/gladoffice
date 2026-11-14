@@ -357,7 +357,12 @@ test.describe('a download cut half-way', () => {
 
   test('the converter cut mid-download says the file could not open, keeps no partial piece, and Try again converts it', async ({
     page,
+    browserName,
   }) => {
+    test.skip(
+      browserName === 'webkit',
+      "Linux WebKit never reports the cut connection to the converter frame's worker: the download stalls until the converter's own 180 s quiet limit",
+    )
     await controlledShell(page)
     const hasConverter = await page.evaluate(async () => (await fetch('convert/manifest.json')).ok)
     test.skip(!hasConverter, 'built without GLADOFFICE_CONVERT_DIR')

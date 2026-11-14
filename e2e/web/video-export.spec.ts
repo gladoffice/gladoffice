@@ -172,7 +172,10 @@ async function openExport(page: Page, doc: ArtboardDocument) {
   )
   const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  // a video's File menu says Export video (video.md, scene wording)
+  await frame
+    .getByRole('menuitem', { name: doc.kind === 'video' ? /^Export video/ : /^Export design/ })
+    .click()
   return frame.getByRole('dialog', { name: 'Export' })
 }
 

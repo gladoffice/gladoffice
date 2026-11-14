@@ -3,7 +3,7 @@
 // document, made from the registry in the browser, and each presents to the end without
 // errors.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, isReportOnlyNotice } from './helpers'
 import {
   SHOWCASE_KEYS,
   motionShowcase,
@@ -17,7 +17,7 @@ function collectErrors(page: Page): string[] {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text())
+    if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
   })
   return errors
 }
