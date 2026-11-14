@@ -119,6 +119,12 @@ async function open(doc: MusicDoc, extra: Partial<EditorContext> = {}) {
   return { host, handle, saved, button, click, choose, tab, barNumbers }
 }
 
+/** Opens a track row's Track settings (Tracks in the panel › Mixer rows). */
+const settings = (row: Element) =>
+  flushSync(() =>
+    row.querySelector<HTMLButtonElement>(`button[aria-label="${en.trackSettings}"]`)!.click(),
+  )
+
 describe('music tracks in the panel', () => {
   it('music tracks: add, duplicate, reorder and delete as undoable steps', async () => {
     const ui = await open(starterScore('Song'))
@@ -137,12 +143,14 @@ describe('music tracks in the panel', () => {
     expect((await ui.saved()).tracks.at(-1)!.kind).toBe('notes')
     // the melody's copy goes right after it, then up above it
     const melody = () => ui.host.querySelector('[data-track="melody"]')!
+    settings(melody())
     flushSync(() =>
       melody().querySelector<HTMLButtonElement>(`[aria-label="${en.duplicateTrack}"]`)!.click(),
     )
     const id = (await ids())[1]!
     expect(id).toMatch(/^melody-/)
     const copy = () => ui.host.querySelector(`[data-track="${id}"]`)!
+    settings(copy())
     flushSync(() =>
       copy().querySelector<HTMLButtonElement>(`[aria-label="${en.moveTrackUp}"]`)!.click(),
     )
@@ -157,6 +165,16 @@ describe('music tracks in the panel', () => {
     // the Convert to notes (freeze) path is untouched: auto tracks still offer it
     doc = await ui.saved()
     expect(doc.tracks.some((t) => t.kind === 'auto')).toBe(true)
+    ui.handle.dispose()
+  })
+})
+
+describe('music add track placement', () => {
+  it('Add track sits at the top of the Tracks tab, above the tracks', async () => {
+    const ui = await open(starterScore('Song'))
+    const form = ui.host.querySelector('.music-add-track')!
+    const first = ui.host.querySelector('.music-track')!
+    expect(form.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     ui.handle.dispose()
   })
 })
@@ -199,6 +217,7 @@ describe('music track names and mix', () => {
         [...ui.host.querySelectorAll('.music-staff-name.muted')].map((n) => n.textContent),
       ).toEqual([en.track_melody]),
     )
+    for (const row of ui.host.querySelectorAll('.music-track')) settings(row)
     const register = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')].find(
       (l) => l.querySelector('span')?.textContent === en.register,
     )!
@@ -207,6 +226,168 @@ describe('music track names and mix', () => {
     expect(register.querySelector('output')?.textContent).toBe(
       `${names[low % 12]}${Math.floor(low / 12) - 1}`,
     )
+    ui.handle.dispose()
+  })
+})
+
+describe('music mixer rows', () => {
+  it('each track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest behind Track settings', async () => {
+    const ui = await open(starterScore('Song'))
+    const rows = [...ui.host.querySelectorAll('.music-track')]
+    expect(rows).toHaveLength(starterScore('Song').tracks.length)
+    for (const row of rows) {
+      expect(row.querySelector('.music-track-name')).not.toBeNull()
+      expect(row.querySelector(`select[aria-label="${en.instrument}"]`)).not.toBeNull()
+      expect(row.querySelector(`input[type="range"][aria-label="${en.gain}"]`)).not.toBeNull()
+      expect(row.querySelector(`input[type="range"][aria-label="${en.pan}"]`)).not.toBeNull()
+      expect(row.querySelector(`button[aria-label="${en.mute}"]`)).not.toBeNull()
+      expect(row.querySelector(`button[aria-label="${en.solo}"]`)).not.toBeNull()
+      // the rest starts closed
+      const toggle = row.querySelector(`button[aria-label="${en.trackSettings}"]`)!
+      expect(toggle.getAttribute('aria-expanded')).toBe('false')
+      expect(row.querySelector(`button[aria-label="${en.deleteTrack}"]`)).toBeNull()
+      expect(row.querySelector('.music-track-name-field')).toBeNull()
+    }
+    const melody = ui.host.querySelector('.music-track[data-track="melody"]')!
+    settings(melody)
+    expect(
+      melody
+        .querySelector(`button[aria-label="${en.trackSettings}"]`)!
+        .getAttribute('aria-expanded'),
+    ).toBe('true')
+    expect(melody.querySelector(`button[aria-label="${en.deleteTrack}"]`)).not.toBeNull()
+    expect(melody.querySelector('.music-track-name-field')).not.toBeNull()
+    // the row's level and pan are the song's mix
+    const level = melody.querySelector<HTMLInputElement>(`input[aria-label="${en.gain}"]`)!
+    flushSync(() => {
+      level.value = '-9'
+      level.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    const pan = melody.querySelector<HTMLInputElement>(`input[aria-label="${en.pan}"]`)!
+    flushSync(() => {
+      pan.value = '0.5'
+      pan.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    const mix = (await ui.saved()).tracks.find((t) => t.id === 'melody')!.mix
+    expect(mix).toMatchObject({ gainDb: -9, pan: 0.5 })
+    expect(level.title).toContain('-9')
+    ui.handle.dispose()
+  })
+
+  it("Mix for a section sets that section's level and mute, one undoable step each", async () => {
+    const doc = starterScore('Song')
+    doc.sections.push({ ...structuredClone(doc.sections[0]!), id: 'chorus', name: 'Chorus' })
+    doc.form.push('chorus')
+    const ui = await open(doc)
+    const scope = ui.host.querySelector<HTMLSelectElement>(`select[aria-label="${en.mixFor}"]`)!
+    expect(scope.value).toBe('')
+    expect([...scope.options].map((o) => o.textContent)).toEqual([
+      en.wholeSong,
+      doc.sections[0]!.name,
+      'Chorus',
+    ])
+    ui.choose(scope, 'chorus')
+    const row = () => ui.host.querySelector('.music-track[data-track="melody"]')!
+    const level = row().querySelector<HTMLInputElement>(`input[aria-label="${en.gain}"]`)!
+    // a section's level is an offset: 0 is the track's own level
+    expect(level.value).toBe('0')
+    flushSync(() => {
+      level.value = '-6'
+      level.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    flushSync(() =>
+      row().querySelector<HTMLButtonElement>(`button[aria-label="${en.mute}"]`)!.click(),
+    )
+    let saved = await ui.saved()
+    expect(saved.sections.find((s) => s.id === 'chorus')!.mix).toEqual({
+      melody: { gainDb: -6, mute: true },
+    })
+    // the song's own mix is untouched
+    expect(saved.tracks.find((t) => t.id === 'melody')!.mix).toEqual(
+      doc.tracks.find((t) => t.id === 'melody')!.mix,
+    )
+    expect(
+      row().querySelector(`button[aria-label="${en.mute}"]`)!.getAttribute('aria-pressed'),
+    ).toBe('true')
+    // back to the whole song: the row shows the song's level and mute again
+    ui.choose(scope, '')
+    expect(
+      row().querySelector(`button[aria-label="${en.mute}"]`)!.getAttribute('aria-pressed'),
+    ).toBe('false')
+    // one undo takes back the mute only
+    await ui.handle.undo!()
+    saved = await ui.saved()
+    expect(saved.sections.find((s) => s.id === 'chorus')!.mix).toEqual({ melody: { gainDb: -6 } })
+    ui.handle.dispose()
+  })
+})
+
+describe('music accompaniment styles', () => {
+  it("an accompaniment style sets the band's patterns in one undoable step", async () => {
+    const ui = await open(starterScore('Song'))
+    const style = ui.host.querySelector<HTMLSelectElement>(
+      `select[aria-label="${en.accompanimentStyle}"]`,
+    )!
+    expect([...style.options].map((o) => o.textContent)).toEqual([
+      en.chooseStyle,
+      en.style_pop,
+      en.style_ballad,
+      en.style_rock,
+      en.style_disco,
+      en.style_bossa,
+    ])
+    const before = await ui.saved()
+    ui.choose(style, 'rock')
+    const after = await ui.saved()
+    const bass = (doc: MusicDoc) =>
+      doc.tracks.find((t) => t.id === 'bass')!.pattern as { hits: unknown[] }
+    expect(bass(after).hits).toHaveLength(8)
+    expect(style.value).toBe('')
+    await ui.handle.undo!()
+    const undone = await ui.saved()
+    expect(undone.tracks.map((t) => t.pattern)).toEqual(before.tracks.map((t) => t.pattern))
+    ui.handle.dispose()
+  })
+})
+
+describe('music phone listen layout', () => {
+  /** a phone-sized window: (max-width: 639px) matches, nothing else does */
+  const phone = () =>
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('max-width: 639px'),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+  const keys = (ui: Awaited<ReturnType<typeof open>>, ...list: KeyboardEventInit[]) => {
+    const score = ui.host.querySelector<HTMLElement>('.music-score')!
+    for (const init of list)
+      flushSync(() => score.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init })))
+  }
+  const melodyNotes = (doc: MusicDoc) =>
+    doc.sections[0]!.bars.flatMap((b) => b.notes.melody ?? []).filter((e) => e.pitch !== null)
+      .length
+
+  it('a phone-sized window opens a score in the listen layout, which cannot edit it until Edit', async () => {
+    phone()
+    const ui = await open(twinkle())
+    const root = ui.host.querySelector('.gladoffice-music')!
+    expect(root.classList.contains('listening')).toBe(true)
+    // select every bar and clear them: refused while listening
+    keys(ui, { key: 'a', ctrlKey: true }, { key: 'Delete' })
+    expect(melodyNotes(await ui.saved())).toBe(14)
+    ui.click(en.editScore)
+    expect(root.classList.contains('listening')).toBe(false)
+    expect(ui.host.querySelector(`button[aria-label="${en.editScore}"]`)).toBeNull()
+    keys(ui, { key: 'a', ctrlKey: true }, { key: 'Delete' })
+    expect(melodyNotes(await ui.saved())).toBe(0)
+    ui.handle.dispose()
+  })
+
+  it('a new song on a phone opens for editing', async () => {
+    phone()
+    const ui = await open(starterScore('Song'))
+    expect(ui.host.querySelector('.gladoffice-music')!.classList.contains('listening')).toBe(false)
     ui.handle.dispose()
   })
 })

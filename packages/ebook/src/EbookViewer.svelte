@@ -9,6 +9,7 @@
    */
   import { onMount, untrack } from 'svelte'
   import type { FoliateBook, FoliateTocItem } from './foliate'
+  import { listenersRun, relayLinks, type LinkRelay } from './frame-relay'
   import { en, text, uiLang, type Key, type Strings } from './i18n'
   import {
     loadAppearance,
@@ -53,6 +54,7 @@
     addAnnotation(annotation: { value: string }, remove?: boolean): Promise<void>
     deleteAnnotation(annotation: { value: string }): Promise<void>
     renderer: HTMLElement & { setStyles?(css: string): void }
+    book?: FoliateBook
   }
 
   // page colours are document content: fixed values, never chrome tokens
@@ -65,6 +67,7 @@
   const SPACINGS = [1.2, 1.5, 1.8, 2.1]
 
   let host: HTMLDivElement
+  let shell: HTMLDivElement
   let view = $state<FoliateView | null>(null)
   let saved = $state<BookState>(loadBook(untrack(() => stateKey)))
   let appearance = $state<Appearance>(loadAppearance())
@@ -217,14 +220,35 @@
       doc.addEventListener('pointerup', read)
       doc.addEventListener('keyup', read)
       // WebKit runs no listener inside a frame sandboxed without scripts: the selection is
-      // also read from here, a few times a second while the book is open
+      // also read from here, a few times a second while the book is open, and so are the
+      // page's links and focus (frame-relay.ts)
       pages.set(index, doc)
+      if (listenersRun(doc)) relays.delete(index)
+      else relays.set(index, relayLinks(doc))
     })
     const pages = new Map<number, Document>()
+    const relays = new Map<number, LinkRelay>()
+    // a key pressed in a page where no listener runs reaches the viewer instead
+    const refocus = () => {
+      if (relays.size && document.activeElement === element) shell.focus({ preventScroll: true })
+    }
+    const blur = () => setTimeout(refocus)
+    window.addEventListener('blur', blur)
+    const follow = (index: number, raw: string) => {
+      const href = element.book?.sections?.[index]?.resolveHref?.(raw) ?? raw
+      if (element.book?.isExternal?.(href)) openExternal(raw)
+      else void element.goTo(href)
+    }
     const poll = setInterval(() => {
+      refocus()
+      for (const [index, relay] of relays) {
+        const link = relay.clicked()
+        if (link) follow(index, link.href)
+      }
       for (const [index, doc] of pages) {
         if (!doc.defaultView) {
           pages.delete(index)
+          relays.delete(index)
           continue
         }
         const sel = doc.getSelection()
@@ -263,6 +287,7 @@
     return () => {
       closed = true
       clearInterval(poll)
+      window.removeEventListener('blur', blur)
       clearTimeout(timer)
       observer.disconnect()
       media.removeEventListener('change', theme)
@@ -277,7 +302,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="eb" tabindex="-1" onkeydown={onKey}>
+<div class="eb" tabindex="-1" onkeydown={onKey} bind:this={shell}>
   <div class="eb-bar" role="toolbar">
     <button
       type="button"
