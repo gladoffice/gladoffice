@@ -12,6 +12,9 @@ describe('shared helpers in the svelte chunk', () => {
       'packages/ui/src/scroll-into-view.ts',
       'packages/platform/src/yield-to-main.ts',
       'packages/platform/src/trusted-types.ts',
+      // the worker task runner Audio, Music and Image open with: its own 1 KB chunk put
+      // Audio's first open one request over its budget once the Beta editors shared it
+      'packages/platform/src/worker-task.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)

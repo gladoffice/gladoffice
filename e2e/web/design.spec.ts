@@ -11,6 +11,9 @@ import {
   dropFile,
   editor,
   fallbackFileApis,
+  feature3d,
+  featureSvg,
+  featureVideo,
   keepColorScheme,
   openFile,
   repoRoot,
@@ -18,6 +21,7 @@ import {
   useTemplate,
 } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
+import { listHomeCards } from '../../apps/web/src/home-layout'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -148,7 +152,7 @@ test('resized copies open as new unsaved designs', async ({ page }, testInfo) =>
   const frame = await designReady(page)
   await frame.getByRole('button', { name: 'Resize', exact: true }).click()
   await frame.getByRole('button', { name: 'Create resized copies' }).click()
-  await frame.getByRole('button', { name: /1080 × 1920px/ }).click()
+  await frame.getByRole('button', { name: /^Instagram Story\b.*1080 × 1920px/ }).click()
   await frame.getByRole('button', { name: /Create copies \(1\)/ }).click()
   await expect(page.locator('.tab.design')).toHaveCount(2)
   const copy = page.locator('.tab.design[aria-selected="true"]')
@@ -409,21 +413,27 @@ test('mixed Chinese and Arabic or Thai text draws in the fallback fonts', async 
   expect(await independentlyReadPdfText(bytes)).toContain('请给我一份米饭')
 })
 
-test('home lists the eleven categories in order', async ({ page }) => {
-  // docs/spec/shell.md, Home, Create
-  await expect(page.locator('.create-card .card-title')).toHaveText([
-    'Document',
-    'Spreadsheet',
-    'Presentation',
-    'Design',
-    'Website & App',
-    'PDF',
-    'Code & Text',
-    'Music & Scores',
-    'Image',
-    'Audio',
-    'Other viewers',
-  ])
+test('home lists the categories in order', async ({ page }) => {
+  // docs/spec/shell.md, Home, Create: Video, SVG and 3D only with their switches on
+  const titles: Record<string, string> = {
+    docs: 'Document',
+    sheets: 'Spreadsheet',
+    slides: 'Presentation',
+    design: 'Design',
+    web: 'Website & App',
+    movie: 'Video',
+    pdf: 'PDF',
+    code: 'Code & Text',
+    music: 'Music & Scores',
+    picture: 'Image',
+    svg: 'SVG',
+    audio: 'Audio',
+    scene3d: '3D',
+    viewers: 'Other viewers',
+  }
+  const cards = listHomeCards(feature3d, featureSvg, featureVideo)
+  expect(cards).toHaveLength(11 + [feature3d, featureSvg, featureVideo].filter(Boolean).length)
+  await expect(page.locator('.create-card .card-title')).toHaveText(cards.map((id) => titles[id]))
 })
 
 test('the Design Templates panel offers designs in every language, by category and size', async ({
