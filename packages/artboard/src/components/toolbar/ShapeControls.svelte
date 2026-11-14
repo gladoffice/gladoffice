@@ -97,7 +97,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="max-h-80 overflow-y-auto pb-3" data-change-shape>
+    <div class="shapes" data-change-shape>
       <ShapeGrid
         current={s.shapeId}
         onPick={(shapeId) => {
@@ -165,7 +165,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="grid grid-cols-7 gap-1.5 p-3" data-shape-styles>
+    <div class="styles" data-shape-styles>
       {#each SHAPE_STYLES as style (style)}
         {#each STYLE_SLOTS as slot (slot)}
           {@const look = shapeStyle(style, slot, theme)}
@@ -174,7 +174,7 @@
             data-shape-style="{style}-{slot}"
             title={t(STYLE_NAMES[style])}
             aria-label={t(STYLE_NAMES[style])}
-            class="h-7 rounded-md transition-transform hover:scale-110"
+            class="style"
             style:background={fillToCss(look.fill)}
             style:border="{Math.max(1, look.strokeWidth / 2)}px {look.strokeStyle === 'dashed'
               ? 'dashed'
@@ -199,9 +199,9 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="flex flex-col gap-2.5 p-3">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-medium text-ink-500">{t('Color')}</span>
+    <div class="outline-panel">
+      <div class="field">
+        <span class="field-label">{t('Color')}</span>
         <ColorPickerPopover
           label="Border color"
           allowGradient
@@ -224,8 +224,8 @@
             )}
         />
       </div>
-      <div class="flex items-center justify-between" data-outline-width>
-        <span class="text-xs font-medium text-ink-500">{t('Width')}</span>
+      <div class="field" data-outline-width>
+        <span class="field-label">{t('Width')}</span>
         <NumberField
           value={s.strokeWidth}
           min={0}
@@ -235,8 +235,8 @@
           onCommit={(v) => set({ strokeWidth: v })}
         />
       </div>
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-medium text-ink-500">{t('Style')}</span>
+      <div class="field">
+        <span class="field-label">{t('Style')}</span>
         <Segmented
           options={STROKE_STYLES.map((o) => ({ ...o, label: t(o.label) }))}
           value={s.strokeStyle ?? 'solid'}
@@ -244,10 +244,10 @@
           disabled={isLayeredKind(s.strokeKind)}
         />
       </div>
-      <label class="flex items-center justify-between gap-2" data-outline="strokeKind">
-        <span class="text-xs font-medium text-ink-500">{t('Line kind')}</span>
+      <label class="select-field" data-outline="strokeKind">
+        <span class="field-label">{t('Line kind')}</span>
         <select
-          class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs"
+          class="kind-select"
           value={s.strokeKind ?? ''}
           onchange={(e) => {
             const value = e.currentTarget.value
@@ -262,10 +262,10 @@
         </select>
       </label>
       {#each OUTLINE as row (row.key)}
-        <label class="flex items-center justify-between gap-2" data-outline={row.key}>
-          <span class="text-xs font-medium text-ink-500">{t(row.label)}</span>
+        <label class="select-field" data-outline={row.key}>
+          <span class="field-label">{t(row.label)}</span>
           <select
-            class="w-28 rounded-md border border-ink-200 bg-surface px-1.5 py-1 text-xs"
+            class="kind-select"
             disabled={row.key === 'strokeCompound' && isLayeredKind(s.strokeKind)}
             value={s[row.key] ?? ''}
             onchange={(e) => setOutline(row.key, e.currentTarget.value)}
@@ -282,3 +282,72 @@
 
 <FlipButtons {ids} type="shape" />
 <EffectsPopover {els} />
+
+<style>
+  .shapes {
+    max-height: 20rem;
+    overflow-y: auto;
+    padding-bottom: 0.75rem;
+  }
+
+  .styles {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.375rem;
+    padding: 0.75rem;
+  }
+
+  .style {
+    height: 1.75rem;
+    border-radius: 0.375rem;
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .style:hover {
+      scale: 110% 110%;
+    }
+  }
+
+  .outline-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.75rem;
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .field-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
+
+  .select-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .kind-select {
+    width: 7rem;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+</style>

@@ -34,7 +34,7 @@
   const pageCount = $derived(editor.doc.pages.length)
 </script>
 
-<span class="shrink-0 text-xs font-semibold text-ink-400">{t('Background')}</span>
+<span class="caption">{t('Background')}</span>
 <ColorPickerPopover
   label="Page background color"
   allowGradient
@@ -51,9 +51,7 @@
       data-format-background
       title={t('Format background')}
       aria-label={t('Format background')}
-      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 text-ink-700 transition-colors hover:bg-ink-50 {open
-        ? 'ring-2 ring-brand-300'
-        : ''}"
+      class="format-bg {open ? 'open' : ''}"
     >
       <Icon icon={ImageIcon} size={14} />
     </button>
@@ -68,9 +66,7 @@
     <button
       type="button"
       title={t('Design colors — change a color everywhere')}
-      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 {open
-        ? 'ring-2 ring-brand-300'
-        : ''}"
+      class="tool {open ? 'open' : ''}"
     >
       <Icon icon={Palette} size={14} />
       {t('Colors')}
@@ -85,44 +81,32 @@
   <!-- Design › Themes: colours and fonts on every slide -->
   <Popover width={300}>
     {#snippet trigger(open)}
-      <button
-        type="button"
-        data-themes
-        title={t('Themes')}
-        class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 {open
-          ? 'ring-2 ring-brand-300'
-          : ''}"
-      >
+      <button type="button" data-themes title={t('Themes')} class="tool {open ? 'open' : ''}">
         <Icon icon={SwatchBook} size={14} />
         {t('Themes')}
       </button>
     {/snippet}
     {#snippet children(close)}
-      <div class="grid grid-cols-2 gap-2 p-3" data-theme-gallery>
+      <div class="themes" data-theme-gallery>
         {#each THEMES as theme (theme.name)}
           {@const current = themeOf(editor.doc).name === theme.name}
           <button
             type="button"
             data-theme={theme.name}
             aria-pressed={current}
-            class="flex flex-col gap-1 rounded-lg border p-2 text-left transition-colors hover:border-brand-300 {current
-              ? 'border-brand-400 bg-brand-50/60'
-              : 'border-ink-100'}"
+            class="theme {current ? 'current' : ''}"
             onclick={() => {
               editor.mapDocument((d) => applyTheme(d, theme))
               close()
             }}
           >
-            <span class="flex items-baseline justify-between gap-1">
-              <span
-                class="truncate text-sm text-ink-900"
-                style:font-family="'{theme.fonts.major}', sans-serif">Aa</span
-              >
-              <span class="truncate text-[11px] font-medium text-ink-600">{t(theme.name!)}</span>
+            <span class="theme-head">
+              <span class="sample" style:font-family="'{theme.fonts.major}', sans-serif">Aa</span>
+              <span class="theme-name">{t(theme.name!)}</span>
             </span>
-            <span class="flex overflow-hidden rounded">
+            <span class="accents">
               {#each ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const as slot (slot)}
-                <span class="h-3 flex-1" style:background={theme.colors[slot]}></span>
+                <span class="accent" style:background={theme.colors[slot]}></span>
               {/each}
             </span>
           </button>
@@ -137,9 +121,7 @@
         type="button"
         data-change-layout
         title={t('Layout')}
-        class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 {open
-          ? 'ring-2 ring-brand-300'
-          : ''}"
+        class="tool {open ? 'open' : ''}"
       >
         <Icon icon={LayoutTemplate} size={14} />
         {t('Layout')}
@@ -164,7 +146,7 @@
 {/if}
 
 <ToolbarDivider />
-<span class="shrink-0 text-xs font-medium tabular-nums text-ink-400">
+<span class="counter">
   {isVideo(editor.doc)
     ? t('Scene {n} / {total}', { n: editor.pageIndex + 1, total: pageCount })
     : t('Page {n} / {total}', { n: editor.pageIndex + 1, total: pageCount })}
@@ -186,7 +168,7 @@
   <Icon icon={Trash2} size={15} />
 </IconBtn>
 
-<div class="ms-auto flex shrink-0 items-center gap-1.5">
+<div class="end">
   {#if preview.kind === 'site' && preview.bp === 'desktop' && !editor.page.autoLayout}
     {#await import('../responsive/PageLayoutButton.svelte') then { default: PageLayoutButton }}
       <PageLayoutButton />
@@ -197,10 +179,190 @@
       type="button"
       title={t('Fill {{placeholders}} from a spreadsheet to make one page per row')}
       onclick={() => (ui.dialog = 'bulk')}
-      class="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+      class="bulk"
     >
       <Icon icon={Table2} size={14} />
       {t('Bulk create')}
     </button>
   {/if}
 </div>
+
+<style>
+  .caption {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-400);
+  }
+
+  .format-bg {
+    display: flex;
+    height: 2rem;
+    width: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .format-bg:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .open {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .tool {
+    display: flex;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .tool:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .themes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .theme {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.5rem;
+    text-align: left;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .theme:hover {
+      border-color: var(--color-brand-300);
+    }
+  }
+
+  .current {
+    border-color: var(--color-brand-400);
+    background-color: color-mix(in oklab, var(--color-brand-50) 60%, transparent);
+  }
+
+  .theme-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem;
+  }
+
+  .sample {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-900);
+  }
+
+  .theme-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-ink-600);
+  }
+
+  .accents {
+    display: flex;
+    overflow: hidden;
+    border-radius: 0.25rem;
+  }
+
+  .accent {
+    height: 0.75rem;
+    flex: 1;
+  }
+
+  .counter {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .end {
+    margin-inline-start: auto;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .bulk {
+    display: flex;
+    height: 2rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .bulk:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

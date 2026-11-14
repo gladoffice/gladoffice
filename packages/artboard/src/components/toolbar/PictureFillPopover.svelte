@@ -48,8 +48,7 @@
     setImage(next)
   }
 
-  const BUTTON =
-    'flex h-8 items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50'
+  const BUTTON = 'button'
 </script>
 
 <Popover width={248}>
@@ -59,9 +58,9 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="flex flex-col gap-3 p-3 text-xs" data-picture-fill>
-      <div class="flex gap-2">
-        <button type="button" class="{BUTTON} flex-1" onclick={() => input?.click()}>
+    <div class="panel" data-picture-fill>
+      <div class="row">
+        <button type="button" class="{BUTTON} wide" onclick={() => input?.click()}>
           <Icon icon={ImagePlus} size={14} />
           {t('Insert image')}
         </button>
@@ -83,7 +82,7 @@
         accept={PICTURE_TYPES}
         aria-label={t('Insert image')}
         data-picture-fill-file
-        class="hidden"
+        class="file"
         onchange={(e) => {
           void pick(e.currentTarget.files?.[0])
           e.currentTarget.value = ''
@@ -110,3 +109,54 @@
     </div>
   {/snippet}
 </Popover>
+
+<style>
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .wide {
+    flex: 1;
+  }
+
+  .file {
+    display: none;
+  }
+
+  .button {
+    display: flex;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

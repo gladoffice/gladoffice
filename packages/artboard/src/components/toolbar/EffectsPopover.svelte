@@ -117,18 +117,18 @@
 </script>
 
 {#snippet section(title: string, on: boolean, onToggle: (on: boolean) => void, body?: Snippet)}
-  <div class="p-3">
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-ink-800">{title}</span>
+  <div class="section">
+    <div class="spread">
+      <span class="section-title">{title}</span>
       <Switch {on} onChange={onToggle} label={title} />
     </div>
-    {#if on && body}<div class="mt-2.5 flex flex-col gap-2">{@render body()}</div>{/if}
+    {#if on && body}<div class="section-body">{@render body()}</div>{/if}
   </div>
 {/snippet}
 
 {#snippet colorRow(label: string, value: string, onChange: (c: string) => void)}
-  <div class="flex items-center justify-between">
-    <span class="text-xs text-ink-500">{label}</span>
+  <div class="spread">
+    <span class="row-label">{label}</span>
     <ColorPickerPopover
       {label}
       {value}
@@ -148,9 +148,9 @@
   step = 1,
 )}
   <div>
-    <div class="mb-1 flex items-center justify-between text-xs">
-      <span class="text-ink-500">{label}</span>
-      <span class="tabular-nums text-ink-400">{Math.round(value * 10) / 10}</span>
+    <div class="slider-head">
+      <span class="slider-label">{label}</span>
+      <span class="slider-value">{Math.round(value * 10) / 10}</span>
     </div>
     <GestureSlider {value} {min} {max} {step} {onChange} {label} />
   </div>
@@ -158,17 +158,17 @@
 
 {#snippet shadowBody()}
   {#if shadow}
-    <div class="flex flex-col gap-1.5" data-shadow-presets>
+    <div class="presets" data-shadow-presets>
       {#each GALLERY as group (group.label)}
-        <span class="text-[11px] text-ink-400">{t(group.label)}</span>
-        <div class="flex flex-wrap gap-1.5 text-ink-700">
+        <span class="preset-group">{t(group.label)}</span>
+        <div class="preset-row">
           {#each group.keys as key, i (key)}
             <button
               type="button"
               data-shadow-preset={key}
               title="{t(group.label)} {i + 1}"
               aria-label="{t(group.label)} {i + 1}"
-              class="h-6 w-6 rounded-sm border border-ink-200 bg-surface hover:border-brand-400"
+              class="preset"
               style:box-shadow={tileShadow(key)}
               onclick={() =>
                 patch<Styled>(
@@ -266,16 +266,14 @@
       type="button"
       data-toolbar-effects
       title={t('Effects: shadow, outline, highlight')}
-      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors hover:bg-ink-50 {active
-        ? 'border-brand-300 text-brand-700'
-        : 'border-ink-200 text-ink-700'} {open ? 'ring-2 ring-brand-300' : ''}"
+      class="trigger {active ? 'active' : ''} {open ? 'open' : ''}"
     >
       <Icon icon={Blend} size={14} />
       {t('Effects')}
     </button>
   {/snippet}
   {#snippet children()}
-    <div class="flex flex-col divide-y divide-ink-100">
+    <div class="sections">
       {@render section(
         t('Shadow'),
         !!shadow,
@@ -348,3 +346,137 @@
     </div>
   {/snippet}
 </Popover>
+
+<style>
+  .section {
+    padding: 0.75rem;
+  }
+
+  .spread {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .section-body {
+    margin-top: 0.625rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .row-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .slider-head {
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .slider-label {
+    color: var(--color-ink-500);
+  }
+
+  .slider-value {
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .presets {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .preset-group {
+    font-size: 11px;
+    color: var(--color-ink-400);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    color: var(--color-ink-700);
+  }
+
+  .preset {
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+  }
+
+  @media (hover: hover) {
+    .preset:hover {
+      border-color: var(--color-brand-400);
+    }
+  }
+
+  .trigger {
+    display: flex;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .trigger:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .active {
+    border-color: var(--color-brand-300);
+    color: var(--color-brand-700);
+  }
+
+  .open {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* divide-y; outranks the reset's border: 0 */
+  .sections > :global(:not(:last-child)) {
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-top-width: 0;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+</style>
