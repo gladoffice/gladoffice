@@ -593,4 +593,17 @@ export default {
   shortcutsHelp: 'Sneltoetsen',
   pasteAsNewBars: 'Plakken als nieuwe maten',
   pasteNothing: 'Kopieer eerst noten of maten en plak ze daarna.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Begin herhaling',
+  endRepeat: 'Einde herhaling',
+  repeatNone: 'Geen',
+  repeatPlays: '{n} keer afspelen',
+  ending: 'Volta (doorgangen)',
+  endingInvalid: 'Schrijf de doorgangen als getallen, zoals 1 of 1, 2.',
+  clef: 'Sleutel',
+  clefAuto: 'Automatisch',
+  clef_treble: 'Vioolsleutel',
+  clef_bass: 'Bassleutel',
+  clef_alto: 'Altsleutel',
+  clef_tenor: 'Tenorsleutel',
 } satisfies MusicStrings

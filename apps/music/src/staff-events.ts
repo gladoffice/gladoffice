@@ -5,8 +5,10 @@ import {
   drumKeyForPreset,
   VOICE_NUMBERS,
   eventPitches,
+  staffPitch,
   timeVoice,
   type InstrumentPreset,
+  type KeyInfo,
   type NoteEvent,
   type VoiceNo,
 } from '@gladoffice/music-core'
@@ -17,7 +19,26 @@ export interface StaffEvent extends Omit<NoteEvent, 'pitch' | 'chord' | 'vel'> {
   /** percussion: VexFlow keys of the strokes ("f/4", "g/5/x2") */
   perc?: string[]
 }
-export type Clef = 'treble' | 'bass' | 'percussion'
+export type Clef = 'treble' | 'bass' | 'alto' | 'tenor' | 'percussion'
+
+/**
+ * Each clef's top line as a diatonic index (octave × 7 + letter, C = 0): F5 treble, A3
+ * bass, G4 alto, E4 tenor; the percussion staff uses the treble's lines.
+ */
+export const CLEF_TOP: Record<Clef, number> = {
+  treble: 5 * 7 + 3,
+  bass: 3 * 7 + 5,
+  alto: 4 * 7 + 4,
+  tenor: 4 * 7 + 2,
+  percussion: 5 * 7 + 3,
+}
+
+/** The pitch `steps` lines and spaces below a clef's top line, with the key's accidental. */
+export function staffStepPitch(clef: Clef, steps: number, key: KeyInfo): number {
+  const diatonic = CLEF_TOP[clef] - steps
+  const letter = ((diatonic % 7) + 7) % 7
+  return staffPitch(letter, Math.floor(diatonic / 7), key)
+}
 
 export const fromNote = ({ pitch, chord, vel: _vel, ...marks }: NoteEvent): StaffEvent => ({
   ...marks,

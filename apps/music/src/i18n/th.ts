@@ -580,4 +580,17 @@ export default {
   shortcutsHelp: 'แป้นพิมพ์ลัด',
   pasteAsNewBars: 'วางเป็นห้องเพลงใหม่',
   pasteNothing: 'คัดลอกโน้ตหรือห้องเพลงก่อน แล้วจึงวาง',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'เริ่มการเล่นซ้ำ',
+  endRepeat: 'สิ้นสุดการเล่นซ้ำ',
+  repeatNone: 'ไม่มี',
+  repeatPlays: 'เล่น {n} ครั้ง',
+  ending: 'วอลตา (รอบ)',
+  endingInvalid: 'เขียนรอบเป็นตัวเลข เช่น 1 หรือ 1, 2',
+  clef: 'กุญแจ',
+  clefAuto: 'อัตโนมัติ',
+  clef_treble: 'กุญแจซอล',
+  clef_bass: 'กุญแจฟา',
+  clef_alto: 'กุญแจโด (อัลโต)',
+  clef_tenor: 'กุญแจโด (เทเนอร์)',
 } satisfies MusicStrings

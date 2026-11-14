@@ -591,4 +591,17 @@ export default {
   shortcutsHelp: 'Сочетания клавиш',
   pasteAsNewBars: 'Вставить как новые такты',
   pasteNothing: 'Сначала скопируйте ноты или такты, затем вставьте их.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Начало репризы',
+  endRepeat: 'Конец репризы',
+  repeatNone: 'Нет',
+  repeatPlays: 'Играть {n} раза',
+  ending: 'Вольта (проходы)',
+  endingInvalid: 'Запишите проходы числами, например 1 или 1, 2.',
+  clef: 'Ключ',
+  clefAuto: 'Автоматически',
+  clef_treble: 'Скрипичный ключ',
+  clef_bass: 'Басовый ключ',
+  clef_alto: 'Альтовый ключ',
+  clef_tenor: 'Теноровый ключ',
 } satisfies MusicStrings

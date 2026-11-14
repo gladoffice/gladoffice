@@ -18,6 +18,7 @@ import {
   SCHEMA_VERSIONS,
   SCHEMA4_ARTICULATIONS,
   SECTION_GAIN_RANGE,
+  TRACK_CLEFS,
   VOICE_NUMBERS,
   barTicks,
   durationTicks,
@@ -272,6 +273,7 @@ const trackSchema = z.strictObject({
     mute: z.boolean(),
     solo: z.boolean(),
   }),
+  clef: z.enum(TRACK_CLEFS).optional(),
 })
 
 const musicDocSchema = z.strictObject({
@@ -482,6 +484,8 @@ const EVENT_V4: (keyof NoteEvent)[] = ['arp', 'chordVel', 'pedalAt', 'lyric', 'b
 /** The JSON path of the first schema 4 field or value the score uses, or undefined. */
 export function schema4Path(doc: MusicDoc): string | undefined {
   if (doc.master.compression !== undefined) return 'master.compression'
+  const clef = doc.tracks.findIndex((t) => t.clef !== undefined)
+  if (clef >= 0) return `tracks[${clef}].clef`
   for (const [s, section] of doc.sections.entries()) {
     if (section.mix) return `sections[${s}].mix`
     const contexts = sectionContexts(doc, section)
@@ -553,6 +557,8 @@ export function validateReferences(doc: MusicDoc): void {
     tracks.set(track.id, track)
     if (track.kind === 'notes' && (track.role || track.pattern))
       throw new MusicFileError('a notes track has no role or pattern', at)
+    if (track.kind === 'auto' && track.clef)
+      throw new MusicFileError('only a notes track has a clef', `${at}.clef`)
     if (track.kind === 'auto') {
       if (!track.role || !track.pattern)
         throw new MusicFileError('an auto track needs a role and a pattern', at)
@@ -939,6 +945,7 @@ function canonical(doc: MusicDoc): MusicDoc {
         mute: t.mix.mute,
         solo: t.mix.solo,
       },
+      ...(t.clef ? { clef: t.clef } : {}),
     })),
     master: {
       reverb: {

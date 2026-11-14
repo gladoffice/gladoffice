@@ -40,6 +40,13 @@ describe('music agent prompt and labels', () => {
     expect(text).toMatch(/^Section id "a", name "[^"]+" \(\d+ bars\)$/m)
   })
 
+  it("a track's line names its clef when one is set", () => {
+    const doc = newScore()
+    expect(scoreText(doc)).not.toContain('; clef ')
+    doc.tracks.find((t) => t.id === 'melody')!.clef = 'alto'
+    expect(scoreText(doc)).toMatch(/^- melody .*; clef alto$/m)
+  })
+
   it('the prompt keeps batches short and the tempo global', () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain('at most 4 bars per music_apply')
     expect(MUSIC_SYSTEM_PROMPT).toContain('set_global')

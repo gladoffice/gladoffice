@@ -97,5 +97,5 @@ export {
   type Click,
   type MetronomeOptions,
 } from './metronome'
-export { DRUM_PARTS, TRACK_ROLES, type DrumPart, type TrackRoleName } from './tracks'
+export { DRUM_PARTS, TRACK_ROLES, trackClef, type DrumPart, type TrackRoleName } from './tracks'
 export { scoreText } from './score-text'
