@@ -27,6 +27,7 @@ import type {
   Shadow,
   TextParagraph,
 } from '../types'
+import { NEUTRAL_FILTERS } from '../types'
 import { replaceText, setParagraphs, setPlainText } from '../text/runs'
 import { createImage, createLine, createPage, createShape, createText } from '../utils/factory'
 import { fillFields, pageFields } from '../utils/bulk'
@@ -122,6 +123,8 @@ export interface ElementSummary {
   stroke?: string
   shape?: string
   src?: string
+  /** a picture's filters that change it */
+  filters?: Record<string, number>
   link?: unknown
   animations?: (Omit<ElementAnimation, 'sound'> & { sound?: ReturnType<typeof soundSummary> })[]
   shadow?: Shadow
@@ -216,9 +219,15 @@ function summarize(el: CanvasElement): ElementSummary {
     case 'line':
       out.stroke = el.stroke
       break
-    case 'image':
+    case 'image': {
       out.src = srcSummary(el.src)
+      // only the filters that change the picture
+      const filters = Object.entries(el.filters ?? {}).filter(
+        ([key, value]) => value !== NEUTRAL_FILTERS[key as keyof typeof NEUTRAL_FILTERS],
+      )
+      if (filters.length) out.filters = Object.fromEntries(filters)
       break
+    }
     case 'model3d':
       out.src = srcSummary(el.src)
       out.camera = el.camera
@@ -440,6 +449,19 @@ const SETTABLE = {
   cropX: z.number().min(0).max(1),
   cropY: z.number().min(0).max(1),
   cropScale: z.number().min(1),
+  filters: z
+    .object({
+      grayscale: z.number().min(0).max(100),
+      sepia: z.number().min(0).max(100),
+      brightness: z.number().min(0).max(200),
+      contrast: z.number().min(0).max(200),
+      saturate: z.number().min(0).max(200),
+      blur: z.number().min(0).max(20),
+      hueRotate: z.number().min(0).max(360),
+    })
+    .partial()
+    .strict()
+    .describe('the picture filters to change; the others stay'),
   borderColor: color,
   borderWidth: z.number().min(0).describe('px'),
   // tables
@@ -499,6 +521,7 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
     'cropScale',
     'flipH',
     'flipV',
+    'filters',
     'borderColor',
     'borderWidth',
   ],
@@ -549,8 +572,11 @@ function foreignFields(type: CanvasElement['type'], set: object): string | null 
 
 /** Write checked fields on an element: text and shape fills through the editor's own setters. */
 function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
-  const { text, fill: shapeFill, ...rest } = set
+  const { text, fill: shapeFill, filters, ...rest } = set
   Object.assign(el, rest)
+  // filters change only the ones named, as the Filters sliders do
+  if (filters !== undefined && el.type === 'image')
+    el.filters = { ...el.filters, ...(filters as Partial<typeof el.filters>) }
   // a picture's mask is a shape id, or none
   if (set.mask === null) delete (el as { mask?: string }).mask
   // another source is no longer the library picture it showed (editors.md, Library pictures)
@@ -616,6 +642,8 @@ export function newElementOf(raw: unknown): CanvasElement | string {
   if (foreign) return foreign
   if (runs && type !== 'text') return `a ${type} element takes no paragraphs`
   if (plain.mask === null) delete plain.mask
+  // a new picture's filters start neutral, with the ones named on top
+  if (plain.filters) plain.filters = { ...NEUTRAL_FILTERS, ...plain.filters }
   // a new element has no runs or picture fill yet: the factory takes the fields as they are
   const el = FACTORY[type](plain as never)
   if (runs && el.type === 'text') setParagraphs(el, runs)
@@ -1039,6 +1067,7 @@ export const designElementFields = (with3d = FEATURE_3D): string[] => [
   ),
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
+  '  image filters: {grayscale, sepia 0..100 (0 = none, 100 = full: grayscale 100 is black and white), brightness, contrast, saturate 0..200 (100 = unchanged), blur 0..20 px, hueRotate 0..360 degrees}; name only the ones to change, the others stay.',
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
   `  model3d: the fields of any element; ${with3d ? 'its model comes with addModel3d, ' : ''}its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).`,
 ]

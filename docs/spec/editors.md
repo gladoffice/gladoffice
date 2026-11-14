@@ -4860,6 +4860,27 @@ play and export as every animated SVG picture does; the AI has `svg_asset_search
   `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
 and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
+### Picture filters (Design, Website & App, Slides)
+
+A picture element has `filters` (`ImageFilters`, `packages/artboard/src/types.ts`):
+brightness, contrast and saturate (0 to 200 %, 100 unchanged), blur (0 to 20 px),
+grayscale and sepia (0 to 100 %, 0 none) and hue rotate (0 to 360 degrees). The picture's
+toolbar has a Filters popover with a slider for each and Reset (`ImageControls.svelte`);
+every change is one undoable `updateElements` step. Black and white is grayscale 100. The
+AI writes the same field through `updateElement` (owner decision #28, 2026-11-14; ai-eval
+proposal 4; agent-editors.md, Design and Slides), in the editor and through the CLI and MCP
+`design_apply`, which share the op list.
+
+The canvas draws them as a CSS `filter` on the picture (`imageFilterCss`,
+`utils/image-filters.ts`), and each export keeps them:
+
+- PNG, JPEG, PDF and DOCX capture the drawn page, so the filter is drawn in;
+- SVG writes the same CSS filter on the `<image>`, and the HTML export keeps it on the
+  `<img>`: browsers apply it, and it stays a filter;
+- video export draws it frame by frame (Video and animated GIF export);
+- PowerPoint has no such filters: the picture goes as a PNG with the filters drawn in by
+  the browser's canvas, and is no longer adjustable there (pptx-mapping.md, Export).
+
 ### Pictures cut to a shape (Design and Slides)
 
 - **Model (schema 3, optional):** `ImageElement.mask`, a shape id from the shape library
