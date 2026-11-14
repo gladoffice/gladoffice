@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { STYLE_FAVOURITES_KEY } from '../../../packages/ui/src/style-favourites'
+import { STYLE_FAVOURITES_KEY } from '@gladoffice/ui/style-favourites'
 import { startStars } from '../src/lib/stars'
 
 const star = (id: string) =>

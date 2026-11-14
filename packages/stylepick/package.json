@@ -12,7 +12,21 @@
     "./designmd": "./src/designmd/index.ts",
     "./designmd/import": "./src/designmd/import.ts",
     "./picker": "./src/picker/index.ts",
-    "./prompt": "./src/prompt/index.ts"
+    "./prompt": "./src/prompt/index.ts",
+    "./picker/brief": "./src/picker/brief.ts",
+    "./picker/browse": "./src/picker/browse.ts",
+    "./picker/pack": "./src/picker/pack.ts",
+    "./core/i18n": "./src/core/i18n.ts",
+    "./tools/picker/data": "./tools/picker/data.ts",
+    "./tools/prompts/data": "./tools/prompts/data.ts",
+    "./core/color": "./src/core/color.ts",
+    "./engine/dark": "./src/engine/dark.ts",
+    "./tools/prompts/translate-core": "./tools/prompts/translate-core.ts",
+    "./tools/prompts/translate": "./tools/prompts/translate.ts",
+    "./prompt/strings-fr": "./src/prompt/strings-fr.ts",
+    "./tools/engine/build-static": "./tools/engine/build-static.ts",
+    "./engine/resolve": "./src/engine/resolve.ts",
+    "./picker/subjects": "./src/picker/subjects.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -27,6 +41,7 @@
   },
   "devDependencies": {
     "@gladoffice/fonts": "*",
+    "@gladoffice/styles-site": "*",
     "@phosphor-icons/core": "2.1.1",
     "@types/node": "^24.10.1",
     "esbuild": "^0.25.12",

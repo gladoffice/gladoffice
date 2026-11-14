@@ -9,7 +9,19 @@
     ".": "./src/index.ts",
     "./pictures": "./src/pictures.ts",
     "./picture-library": "./src/picture-library.ts",
-    "./detect-lang": "./scripts/detect-lang.mjs"
+    "./detect-lang": "./scripts/detect-lang.mjs",
+    "./build-translations": "./scripts/build-translations.mjs",
+    "./translations-core": "./scripts/translations-core.mjs",
+    "./categories": "./src/categories.ts",
+    "./calendars/occasion-dates": "./src/calendars/occasion-dates.ts",
+    "./calendars/chinese-lunar": "./src/calendars/chinese-lunar.ts",
+    "./calendars/hijri-umalqura": "./src/calendars/hijri-umalqura.ts",
+    "./calendars/solar-terms": "./src/calendars/solar-terms.ts",
+    "./picture-sites": "./scripts/picture-sites.mjs",
+    "./validate-core": "./scripts/validate-core.mjs",
+    "./category-synonyms": "./src/category-synonyms.ts",
+    "./picture-records": "./scripts/picture-records.mjs",
+    "./picture-search": "./src/picture-search.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -29,8 +41,11 @@
   },
   "devDependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/fonts": "*",
+    "@gladoffice/stylepick": "*",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/svelte": "^5.4.2",
+    "gladoffice": "*",
     "jsdom": "^28.1.0",
     "minisearch": "^7.2.0",
     "opencc-js": "1.4.2",

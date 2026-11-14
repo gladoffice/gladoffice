@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Templates in this style, grouped by category (docs/spec/styles-site.md, Style page).
 import { describe, expect, it } from 'vitest'
-import { TEMPLATE_CATEGORIES } from '../../../packages/templates/src/categories'
+import { TEMPLATE_CATEGORIES } from '@gladoffice/templates/categories'
 import { CATEGORY_ORDER, galleryOrder, groupSize, templateGroups } from '../src/lib/template-groups'
 
 const card = (id: string, category: string, at: number, lang?: string) => ({
