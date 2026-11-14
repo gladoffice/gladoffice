@@ -52,6 +52,8 @@ const glad = '7b22'
 const zip = '504b0304'
 const pdf = '25504446'
 const png = '89504e47'
+/** an OLE compound file: .doc, .xls */
+const ole = 'd0cf11e0'
 const html = ['3c21', '3c68']
 
 const artboardShared: Target['entries'] = {
@@ -137,6 +139,10 @@ const targets: Record<string, Target> = {
           docm: { name: 'Untitled.docm', magic: zip },
           dotx: { name: 'Untitled.dotx', magic: zip },
           dotm: { name: 'Untitled.dotm', magic: zip },
+          // the converter's formats, offered while it can write them here (docs-format-entry.md)
+          doc: { name: 'Untitled.doc', magic: ole, slow: true },
+          odt: { name: 'Untitled.odt', magic: zip, slow: true },
+          rtf: { name: 'Untitled.rtf', magic: '7b5c727466', slow: true },
           txt: { name: 'Untitled.txt', magic: '' },
           md: { name: 'Untitled.md', magic: '' },
           html: { name: 'Untitled.html', magic: html },
@@ -182,6 +188,9 @@ const targets: Record<string, Target> = {
           // the active sheet as text, UTF-8 with a byte-order mark like Export CSV/TSV
           csv: { name: 'Untitled spreadsheet.csv', magic: 'efbbbf' },
           tsv: { name: 'Untitled spreadsheet.tsv', magic: 'efbbbf' },
+          // the converter's formats, offered while it can write them here
+          xls: { name: 'Untitled spreadsheet.xls', magic: ole, slow: true },
+          ods: { name: 'Untitled spreadsheet.ods', magic: zip, slow: true },
         },
       },
       'Rename…': { rename: true },
