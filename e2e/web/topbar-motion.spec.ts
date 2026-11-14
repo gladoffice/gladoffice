@@ -49,6 +49,14 @@ for (const { subject, path, javaScriptEnabled } of [
         'headless WebKit on Linux draws its first frame after the 0.2 s transition has ended',
       )
       await page.emulateMedia({ reducedMotion: 'no-preference' })
+      // Under load one long frame can still end the 0.2 s transition before transitionrun
+      // pauses it (Chromium, cold start); slow the page's animation clock there so it cannot.
+      // Every check below sets currentTime itself, so the rate changes nothing it measures.
+      if (browserName === 'chromium') {
+        const cdp = await page.context().newCDPSession(page)
+        await cdp.send('Animation.enable')
+        await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.05 })
+      }
       await page.goto(path)
       // Home draws its template strip shortly after load; a long frame then could end the
       // 0.2 s transition before transitionrun is dispatched, so open the menu after it.
