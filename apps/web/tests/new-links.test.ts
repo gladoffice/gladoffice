@@ -2,7 +2,7 @@
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
 import { listHomeCategories, readHashRoute, SCENE_LIST_ROUTE, viewerKinds } from '../src/file-kind'
-import { musicPieceRoute, newCardRoute, newRoute } from '../src/new-links'
+import { musicPieceRoute, newCardRoute, newRoute, SVG_ASSETS_ROUTE } from '../src/new-links'
 
 // with 3D on: every link (scene3d.md, Feature switch)
 const route = (hash: string, with3d = true) => newRoute(readHashRoute(hash), with3d)
@@ -121,6 +121,15 @@ it('a 3D new link may ask for the sample scene list (scene3d.md, New from templa
   // only 3D takes it
   expect(route('#/new/doc?scenes')).toEqual({ target: { category: 'docs' } })
   expect(route('#/new/3d')).toEqual({ target: { category: 'scene3d' } })
+})
+
+it('an SVG new link may ask for the SVG assets (svg-editor.md, SVG assets)', () => {
+  expect(SVG_ASSETS_ROUTE).toBe('#/new/svg?assets')
+  expect(route(SVG_ASSETS_ROUTE)).toEqual({ target: { category: 'svg', assets: true } })
+  expect(route('#/new/vector?assets=1')).toEqual({ target: { category: 'svg', assets: true } })
+  // only the SVG Vector editor takes it; with SVG off it falls back like an unknown type
+  expect(route('#/new/doc?assets')).toEqual({ target: { category: 'docs' } })
+  expect(newRoute(readHashRoute(SVG_ASSETS_ROUTE), true, false)).toEqual({})
 })
 
 it('with 3D off its links fall back like an unknown type (scene3d.md, Feature switch)', () => {

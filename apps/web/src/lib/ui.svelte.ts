@@ -10,6 +10,8 @@ export const ui = $state<{
   renaming: string | undefined
   /** the Other viewers page shows in Home's place (docs/spec/viewers.md, Shell) */
   viewers: boolean
+  /** the SVG assets dialog, which opens an asset in a new SVG tab (svg-editor.md, SVG assets) */
+  svgAssets: boolean
 }>({
   aiOpen: false,
   paletteOpen: false,
@@ -17,6 +19,7 @@ export const ui = $state<{
   templateLink: undefined,
   renaming: undefined,
   viewers: false,
+  svgAssets: false,
 })
 
 /** The Other viewers page's address (docs/spec/viewers.md, Shell) */

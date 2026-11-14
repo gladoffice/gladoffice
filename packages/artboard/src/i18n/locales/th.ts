@@ -2663,4 +2663,11 @@ export default {
   'Scene length is now {seconds} s': 'ความยาวฉากเป็น {seconds} วินาทีแล้ว',
   'Video length is now {seconds} s': 'ความยาววิดีโอเป็น {seconds} วินาทีแล้ว',
   'Rendering… {percent}': 'กำลังเรนเดอร์… {percent}',
+  'SVG assets': 'SVG assets',
+  'Search SVG assets': 'Search SVG assets',
+  'No SVG assets match your search': 'No SVG assets match your search',
+  'Could not load SVG assets': 'Could not load SVG assets',
+  'Loading SVG assets…': 'Loading SVG assets…',
+  'Found {count} SVG assets': 'Found {count} SVG assets',
+  'Inserted an SVG asset': 'Inserted an SVG asset',
 } satisfies Record<MessageKey, string>

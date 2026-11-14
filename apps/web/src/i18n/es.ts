@@ -556,4 +556,12 @@ export default {
   linkedCloseHost: '{name} tiene cambios que no se han guardado en {document}.',
   linkedCloseAnyway: 'Cerrar de todos modos',
   linkedUndo: 'Deshacer',
+  assetCount: '{n} assets',
+  openSvgAssets: 'Open the SVG assets',
+  svgAssets: 'SVG assets',
+  svgAssetsSearch: 'Search SVG assets',
+  svgAssetsEmpty: 'No SVG assets match your search',
+  svgAssetsFailed: 'Could not load SVG assets',
+  svgAssetsLoading: 'Loading SVG assets…',
+  svgAssetOpenFailed: 'Could not open {name}.',
 } satisfies ShellStrings

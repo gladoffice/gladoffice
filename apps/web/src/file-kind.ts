@@ -759,8 +759,6 @@ export function categoryGalleryRoute(id: string): string | undefined {
     design: undefined,
     web: 'website',
     movie: 'video',
-    // the SVG editor's samples (docs/spec/svg-editor.md, Samples)
-    svg: 'svg',
   }
   if (!(id in category)) return undefined
   return galleryRoute(category[id as keyof typeof category])

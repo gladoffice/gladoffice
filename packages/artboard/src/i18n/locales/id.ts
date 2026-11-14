@@ -2731,4 +2731,11 @@ export default {
   'Scene length is now {seconds} s': 'Durasi adegan sekarang {seconds} s',
   'Video length is now {seconds} s': 'Durasi video sekarang {seconds} s',
   'Rendering… {percent}': 'Merender… {percent}',
+  'SVG assets': 'SVG assets',
+  'Search SVG assets': 'Search SVG assets',
+  'No SVG assets match your search': 'No SVG assets match your search',
+  'Could not load SVG assets': 'Could not load SVG assets',
+  'Loading SVG assets…': 'Loading SVG assets…',
+  'Found {count} SVG assets': 'Found {count} SVG assets',
+  'Inserted an SVG asset': 'Inserted an SVG asset',
 } satisfies Record<MessageKey, string>

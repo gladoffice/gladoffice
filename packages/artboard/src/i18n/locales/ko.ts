@@ -2697,4 +2697,11 @@ export default {
   'Scene length is now {seconds} s': '장면 길이가 {seconds}초가 되었습니다',
   'Video length is now {seconds} s': '비디오 길이가 {seconds}초가 되었습니다',
   'Rendering… {percent}': '렌더링 중… {percent}',
+  'SVG assets': 'SVG assets',
+  'Search SVG assets': 'Search SVG assets',
+  'No SVG assets match your search': 'No SVG assets match your search',
+  'Could not load SVG assets': 'Could not load SVG assets',
+  'Loading SVG assets…': 'Loading SVG assets…',
+  'Found {count} SVG assets': 'Found {count} SVG assets',
+  'Inserted an SVG asset': 'Inserted an SVG asset',
 } satisfies Record<MessageKey, string>

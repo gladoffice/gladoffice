@@ -2572,8 +2572,7 @@ export default {
   'No captions found in {name}': '{name}中没有找到字幕',
   Plate: '底框',
   'Remove all captions': '删除所有字幕',
-  'Replace the captions of this video with those in {name}?':
-    '用{name}中的字幕替换此视频的字幕？',
+  'Replace the captions of this video with those in {name}?': '用{name}中的字幕替换此视频的字幕？',
   'Subtitle file (.srt)': '字幕文件(.srt)',
   'There is no room for a caption at the playhead.': '播放头处没有放置字幕的空间。',
   '{count, plural, one {Imported # caption} other {Imported # captions}}':
@@ -2603,4 +2602,11 @@ export default {
   'Scene length is now {seconds} s': '场景时长现为{seconds}秒',
   'Video length is now {seconds} s': '视频时长现为{seconds}秒',
   'Rendering… {percent}': '正在渲染… {percent}',
+  'SVG assets': 'SVG assets',
+  'Search SVG assets': 'Search SVG assets',
+  'No SVG assets match your search': 'No SVG assets match your search',
+  'Could not load SVG assets': 'Could not load SVG assets',
+  'Loading SVG assets…': 'Loading SVG assets…',
+  'Found {count} SVG assets': 'Found {count} SVG assets',
+  'Inserted an SVG asset': 'Inserted an SVG asset',
 } satisfies Record<MessageKey, string>

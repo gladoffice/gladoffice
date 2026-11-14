@@ -534,4 +534,12 @@ export default {
   linkedCloseHost: '{name}에 {document}에 저장되지 않은 변경 내용이 있습니다.',
   linkedCloseAnyway: '그래도 닫기',
   linkedUndo: '실행 취소',
+  assetCount: '{n} assets',
+  openSvgAssets: 'Open the SVG assets',
+  svgAssets: 'SVG assets',
+  svgAssetsSearch: 'Search SVG assets',
+  svgAssetsEmpty: 'No SVG assets match your search',
+  svgAssetsFailed: 'Could not load SVG assets',
+  svgAssetsLoading: 'Loading SVG assets…',
+  svgAssetOpenFailed: 'Could not open {name}.',
 } satisfies ShellStrings

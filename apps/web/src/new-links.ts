@@ -23,6 +23,8 @@ export interface NewTarget {
   piece?: string
   /** the 3D editor's sample scene list (`#/new/3d?scenes`; scene3d.md, New from template) */
   scenes?: true
+  /** the SVG assets dialog over Home (`#/new/svg?assets`; svg-editor.md, SVG assets) */
+  assets?: true
 }
 
 const table: [CategoryId, [string, NewFormat?][]][] = [
@@ -106,8 +108,13 @@ export function newRoute(
   if (piece) return { target: { ...target, piece } }
   if (target.category === 'scene3d' && params.has('scenes'))
     return { target: { ...target, scenes: true } }
+  if (target.category === 'svg' && params.has('assets'))
+    return { target: { ...target, assets: true } }
   return { target }
 }
+
+/** The SVG assets dialog's address (Home's SVG Vector card count; svg-editor.md, SVG assets) */
+export const SVG_ASSETS_ROUTE = '#/new/svg?assets'
 
 /** A music library piece's address: a copy of it in a new music tab (shell.md, New links). */
 export function musicPieceRoute(id: string): string {

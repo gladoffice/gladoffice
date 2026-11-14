@@ -42,7 +42,7 @@ import { errorDetails } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { fromTemplate, isTemplate } from '../templates'
 import { asComposition, isComposition, type CompositionNote } from '../hyperframes'
-import { FEATURE_VIDEO } from '@gladoffice/platform/features'
+import { FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
 import { currentKind } from '../renamed-kinds'
@@ -884,6 +884,8 @@ export function fileMenuState(
   const editors = (opened && editorChoiceFor(opened.name)?.editors) || []
   return {
     fromTemplate: hasTemplates(tileKind(tab.kind, tab.docKind)),
+    // the SVG Vector editor opens an SVG asset as a new document (svg-editor.md, SVG assets)
+    ...(FEATURE_SVG && tab.kind === 'svg' ? { fromAsset: true } : {}),
     openWith: editors.includes(tab.kind)
       ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
       : [],

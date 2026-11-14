@@ -1,11 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Clapperboard, Film, ImageUp, Music, Trash2 } from 'lucide'
+  import { Clapperboard, Film, ImageUp, Music, Shapes, Trash2 } from 'lucide'
   import type { MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import { createImage } from '../../utils/factory'
   import { importImageFile, importLottieFile } from '../../export/images'
   import { isJsonFile, isSvgFile } from '../../media/artwork'
@@ -140,6 +141,33 @@
     if (imported.length) save([...imported.reverse(), ...items].slice(0, MAX_UPLOADS))
   }
 
+  /**
+   * The SVG assets source (docs/spec/svg-editor.md, SVG assets): the picker and the
+   * manifest load when it first opens.
+   */
+  let assetsOpen = $state(false)
+  let placingAsset = $state<string | null>(null)
+  const loadAssets = () =>
+    Promise.all([import('@gladoffice/svg/asset-picker'), import('../../media/svgAssets')])
+  let assetsSource = $state<ReturnType<typeof loadAssets>>()
+  const toggleAssets = () => {
+    assetsOpen = !assetsOpen
+    assetsSource ??= loadAssets()
+  }
+  const placeAsset = async (
+    asset: { id: string; name: string; url: string },
+    place: (asset: { id: string; name: string; url: string }) => Promise<string>,
+  ) => {
+    placingAsset = asset.id
+    try {
+      await place(asset)
+    } catch (error) {
+      errorToast(t('Could not import {name}', { name: asset.name }), error)
+    } finally {
+      placingAsset = null
+    }
+  }
+
   const placeImage = (item: UploadItem) => {
     if (item.media) {
       insertElements([{ ...structuredClone($state.snapshot(item.media)), id: uid() }])
@@ -200,6 +228,35 @@
         e.currentTarget.value = ''
       }}
     />
+    <button
+      type="button"
+      aria-expanded={assetsOpen}
+      onclick={toggleAssets}
+      class="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+      data-svg-assets-toggle
+    >
+      <Icon icon={Shapes} size={14} />
+      {t('SVG assets')}
+    </button>
+    {#if assetsOpen && assetsSource}
+      <div class="mt-2">
+        {#await assetsSource then [{ default: AssetPicker }, { placeSvgAsset }]}
+          <AssetPicker
+            lang={locale.current}
+            labels={{
+              search: t('Search SVG assets'),
+              empty: t('No SVG assets match your search'),
+              failed: t('Could not load SVG assets'),
+              loading: t('Loading SVG assets…'),
+            }}
+            busy={placingAsset}
+            onpick={(asset) => void placeAsset(asset, placeSvgAsset)}
+          />
+        {:catch}
+          <p class="py-2 text-center text-xs text-ink-400">{t('Could not load SVG assets')}</p>
+        {/await}
+      </div>
+    {/if}
     {#if isVideo(editor.doc)}
       <button
         type="button"

@@ -2647,8 +2647,7 @@ export default {
   '{kind} {effect} at {start} s': '{kind} {effect}、{start}秒',
   '{name} from {start} s for {length} s': '{name}、{start}秒から{length}秒間',
   '{name}: shown from {start} s to {end} s': '{name}：{start}秒から{end}秒まで表示',
-  'A caption cannot start past the 30-minute end.':
-    '字幕は30分の終わりより後には開始できません。',
+  'A caption cannot start past the 30-minute end.': '字幕は30分の終わりより後には開始できません。',
   'A video holds at most 2000 captions.': '1つの動画に入れられる字幕は最大2000件です。',
   'Add a caption at the playhead': '再生ヘッドの位置に字幕を追加',
   'Behind the text': '文字の背面',
@@ -2699,4 +2698,11 @@ export default {
   'Scene length is now {seconds} s': 'シーンの長さが{seconds}秒になりました',
   'Video length is now {seconds} s': 'ビデオの長さが{seconds}秒になりました',
   'Rendering… {percent}': 'レンダリング中… {percent}',
+  'SVG assets': 'SVG assets',
+  'Search SVG assets': 'Search SVG assets',
+  'No SVG assets match your search': 'No SVG assets match your search',
+  'Could not load SVG assets': 'Could not load SVG assets',
+  'Loading SVG assets…': 'Loading SVG assets…',
+  'Found {count} SVG assets': 'Found {count} SVG assets',
+  'Inserted an SVG asset': 'Inserted an SVG asset',
 } satisfies Record<MessageKey, string>

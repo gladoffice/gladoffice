@@ -2749,4 +2749,11 @@ export default {
   'Scene length is now {seconds} s': 'La duración de la escena es ahora de {seconds} s',
   'Video length is now {seconds} s': 'La duración del vídeo es ahora de {seconds} s',
   'Rendering… {percent}': 'Generando audio… {percent}',
+  'SVG assets': 'SVG assets',
+  'Search SVG assets': 'Search SVG assets',
+  'No SVG assets match your search': 'No SVG assets match your search',
+  'Could not load SVG assets': 'Could not load SVG assets',
+  'Loading SVG assets…': 'Loading SVG assets…',
+  'Found {count} SVG assets': 'Found {count} SVG assets',
+  'Inserted an SVG asset': 'Inserted an SVG asset',
 } satisfies Record<MessageKey, string>

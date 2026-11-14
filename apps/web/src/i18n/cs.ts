@@ -546,4 +546,12 @@ export default {
   linkedCloseHost: '{name} obsahuje změny, které nejsou uloženy do {document}.',
   linkedCloseAnyway: 'Přesto zavřít',
   linkedUndo: 'Zpět',
+  assetCount: '{n} assets',
+  openSvgAssets: 'Open the SVG assets',
+  svgAssets: 'SVG assets',
+  svgAssetsSearch: 'Search SVG assets',
+  svgAssetsEmpty: 'No SVG assets match your search',
+  svgAssetsFailed: 'Could not load SVG assets',
+  svgAssetsLoading: 'Loading SVG assets…',
+  svgAssetOpenFailed: 'Could not open {name}.',
 } satisfies ShellStrings

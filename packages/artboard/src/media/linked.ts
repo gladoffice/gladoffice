@@ -67,12 +67,12 @@ export async function openLinkedPicture(
 }
 
 /**
- * Open the SVG editor picture `id` in a linked SVG editor tab: its own bytes as an `.svg`,
- * metadata (tracks, bones) included; Save writes the editor's file back.
+ * Open the SVG picture `id` in a linked SVG Vector editor tab: its own bytes as an `.svg`,
+ * metadata (tracks, bones) included when it has them; Save writes the editor's file back.
  */
 export async function openLinkedArtwork(openLinked: OpenLinked, id: string): Promise<void> {
   const element = elementById(id)
-  if (element?.type !== 'image' || !element.src || !svgArtworkOf(element.src)?.sampled) return
+  if (element?.type !== 'image' || !element.src || !svgArtworkOf(element.src)) return
   const mimeType = 'image/svg+xml'
   const blob = await blobOf(element.src)
   await openLink(openLinked, id, pictureFileName(element.name, mimeType), mimeType, blob)

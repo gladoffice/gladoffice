@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The SVG assets tools of the artboard agent (docs/spec/svg-editor.md, SVG assets).
+import { describe, expect, it, vi } from 'vitest'
+import type { Reply, ToolExecution } from '@gladoffice/platform'
+import { editor } from '../store/editorStore.svelte'
+import type { ArtboardDocument, ImageElement } from '../types'
+import { createDocument, createImage, createText } from '../utils/factory'
+import { createArtboardAgentSurface } from './surface'
+
+function design(): ArtboardDocument {
+  const doc = createDocument({ name: 'Poster', width: 1080, height: 1350 })
+  doc.pages[0]!.elements = [
+    Object.assign(createText({ text: 'Hello world', fontFamily: 'Inter', fontSize: 40 }), {
+      id: 'title',
+    }),
+    Object.assign(createImage({ src: '', x: 0, y: 400, width: 600, height: 400 }), {
+      id: 'photo',
+    }),
+  ]
+  return doc
+}
+
+function open() {
+  editor.loadDoc(design())
+  const agent = createArtboardAgentSurface({})
+  const value = <T>(reply: Reply<T>): T => {
+    if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+    return reply.value
+  }
+  let n = 0
+  const call = async (name: string, input: Record<string, unknown>) =>
+    value(await agent.execute({ runId: 'r', call: { id: `c${++n}`, name, input } }))
+  return { agent, value, call }
+}
+const out = (result: ToolExecution) => JSON.parse(result.output) as Record<string, any>
+
+describe('the SVG assets tools', () => {
+  it('svg_asset_search finds assets by name and tag', async () => {
+    const { agent, value, call } = open()
+    const names = value(await agent.inspect({})).manifest.tools.map((t) => t.name)
+    // offered in every build, with or without a picture library
+    expect(names).toEqual(expect.arrayContaining(['svg_asset_search', 'svg_asset_insert']))
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const found = out(await call('svg_asset_search', { query: 'bouncing ball' }))
+    expect(found.assets[0]).toMatchObject({ id: 'svg-bouncing-ball', animated: true })
+    expect(found.assets[0].aspect).toBeGreaterThan(0)
+    const icons = out(await call('svg_asset_search', { query: 'icons', limit: 2 }))
+    expect(icons.assets).toHaveLength(2)
+    expect((await call('svg_asset_search', {})).isError).toBe(true)
+  })
+
+  it('svg_asset_insert places an asset as one undo step', async () => {
+    const { agent, value, call } = open()
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect width="9" height="9"/></svg>'
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(svg))
+    try {
+      const steps = editor.past.length
+      const done = out(await call('svg_asset_insert', { asset: 'svg-bouncing-ball', width: 400 }))
+      expect(done).toMatchObject({ applied: true, asset: 'svg-bouncing-ball' })
+      const el = editor.doc.pages[0]!.elements.find((e) => e.id === done.id) as ImageElement
+      expect(el).toMatchObject({
+        type: 'image',
+        width: 400,
+        height: 200,
+        x: 340,
+        name: 'Bouncing ball',
+      })
+      expect(el.src).toMatch(/^data:image\/svg\+xml;base64,/)
+      expect(editor.past.length).toBe(steps + 1)
+      expect((await call('svg_asset_insert', { asset: 'svg-nope' })).isError).toBe(true)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('svg_asset_insert puts an asset into an image element', async () => {
+    const { agent, value, call } = open()
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="9" height="9"/></svg>'
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(svg))
+    try {
+      const count = editor.doc.pages[0]!.elements.length
+      const done = out(await call('svg_asset_insert', { asset: 'svg-icon-bell', id: 'photo' }))
+      expect(done).toMatchObject({ applied: true, id: 'photo' })
+      expect(editor.doc.pages[0]!.elements.length).toBe(count)
+      const photo = editor.doc.pages[0]!.elements.find((e) => e.id === 'photo') as ImageElement
+      expect(photo).toMatchObject({ naturalAspect: 1, cropScale: 1, width: 600, height: 400 })
+      expect(photo.src).toMatch(/^data:image\/svg\+xml;base64,/)
+      expect(
+        (await call('svg_asset_insert', { asset: 'svg-icon-bell', id: 'title' })).isError,
+      ).toBe(true)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+})
