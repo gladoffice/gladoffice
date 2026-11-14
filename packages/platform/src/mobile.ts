@@ -116,8 +116,6 @@ export interface BackgroundEnvironment {
   locks?: { request<T>(name: string, callback: () => Promise<T>): Promise<T> }
 }
 
-let lockCount = 0
-
 /** `visibilitychange` and `pagehide` for hiding; a Web Lock per task for keeping alive. */
 export function webBackground(
   env: BackgroundEnvironment = {
@@ -156,9 +154,10 @@ export function webBackground(
     },
     keepAlive(task) {
       // Chromium does not freeze a page that holds a lock; each task has its own name,
-      // so tasks never wait for each other.
+      // random because locks are shared by every tab and worker of the origin, so tasks
+      // never wait for each other.
       const locks = env.locks
-      return locks ? locks.request(`gladoffice-keep-alive-${++lockCount}`, task) : task()
+      return locks ? locks.request(`gladoffice-keep-alive-${crypto.randomUUID()}`, task) : task()
     },
   }
 }

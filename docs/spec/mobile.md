@@ -170,7 +170,7 @@ adds UI; a control that uses it is specced where it appears.
   `flush` once each time the page hides, on `visibilitychange` to hidden or `pagehide`,
   whichever comes first, and again only after `visibilitychange` to visible or
   `pageshow`; a flush that throws or rejects is ignored. `keepAlive` holds a Web Lock of
-  its own name while the task runs (Chromium does not freeze a page that holds one), and
+  its own name (a random UUID, since locks are shared by every tab of the origin) while the task runs (Chromium does not freeze a page that holds one), and
   without `navigator.locks` just runs the task. Android app: the web implementation;
   Android may still stop the WebView soon after the app leaves the screen. A future shell:
   `onHidden` from the app's lifecycle (`onPause`, `sceneDidEnterBackground`); `keepAlive`
