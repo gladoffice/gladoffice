@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { SITE_DICTIONARIES } from '../../apps/web/site'
 import { gladofficeLogo } from '../../apps/web/src/logo'
-import { WORDMARK_HTML } from '../../apps/web/src/wordmark'
+import { brandText, WORDMARK_HTML } from '../../apps/web/src/wordmark'
 import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 
 // Former and internal project names, built from parts so this file never spells them.
@@ -160,7 +160,8 @@ test('About, Privacy and Licences open in every page language with no third-part
     expect(response?.status(), path).toBe(200)
     expect(new URL(page.url()).pathname, path).toBe(`/${path}`)
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
-    if (heading) await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+    if (heading)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(brandText(heading))
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `https://gladoffice.com/${path}`,
@@ -1023,20 +1024,23 @@ test("the brand wordmark matches the logo's wordmark in both themes", async ({ p
     }
     const logo = await shot('svg')
     const text = await shot('div')
-    // the share of ink pixels that differ by more than a quarter of the range
+    // the share of ink pixels that differ by more than a quarter of the range, within a pixel
     const differ = (a: string, b: string) =>
       page.evaluate(
         async ([a, b]) => {
           const pixels = async (png: string) => {
-            const image = await createImageBitmap(
-              await (await fetch(`data:image/png;base64,${png}`)).blob(),
-            )
+            // an <img>: the page's policy allows data: pictures, not data: fetches
+            const element = new Image()
+            element.src = `data:image/png;base64,${png}`
+            await element.decode()
+            const image = await createImageBitmap(element)
             const canvas = new OffscreenCanvas(image.width, image.height)
             const context = canvas.getContext('2d')!
             context.drawImage(image, 0, 0)
             return context.getImageData(0, 0, image.width, image.height).data
           }
           const [p, q] = [await pixels(a!), await pixels(b!)]
+          const width = 420
           const ground = [p[0]!, p[1]!, p[2]!]
           let ink = 0
           let off = 0
@@ -1047,17 +1051,31 @@ test("the brand wordmark matches the logo's wordmark in both themes", async ({ p
                 Math.abs(data[i + 2]! - ground[2]!) >
               48
             if (inkHere(p) || inkHere(q)) ink++
-            const d =
-              Math.abs(p[i]! - q[i]!) + Math.abs(p[i + 1]! - q[i + 1]!) + Math.abs(p[i + 2]! - q[i + 2]!)
-            if (d > 192) off++
+            // a pixel is off when no pixel within one of it in the other picture is close:
+            // antialiasing on an edge moves by under a pixel, a wrong weight by several
+            const near = (j: number) =>
+              Math.abs(p[i]! - q[j]!) + Math.abs(p[i + 1]! - q[j + 1]!) + Math.abs(p[i + 2]! - q[j + 2]!) <=
+              192
+            const x = (i / 4) % width
+            let close = false
+            for (let dy = -1; dy <= 1 && !close; dy++)
+              for (let dx = -1; dx <= 1 && !close; dx++) {
+                const j = i + (dy * width + dx) * 4
+                if (j >= 0 && j < q.length && x + dx >= 0 && x + dx < width) close = near(j)
+              }
+            if (!close) off++
           }
           return off / ink
         },
         [a, b],
       )
-    expect(await differ(logo, text), scheme).toBeLessThan(0.03)
+    const off = await differ(logo, text)
+    test.info().annotations.push({ type: `${scheme} off`, description: off.toFixed(4) })
+    expect(off, scheme).toBeLessThan(0.03)
     // a wrong weight is caught: "Glad" at 400 differs far more
     await page.addStyleTag({ content: '#wordmark-check .gladoffice-wordmark-glad{font-weight:400}' })
-    expect(await differ(logo, await shot('div')), scheme).toBeGreaterThan(0.1)
+    const wrong = await differ(logo, await shot('div'))
+    test.info().annotations.push({ type: `${scheme} wrong weight off`, description: wrong.toFixed(4) })
+    expect(wrong, scheme).toBeGreaterThan(0.1)
   }
 })
