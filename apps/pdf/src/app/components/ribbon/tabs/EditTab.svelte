@@ -82,8 +82,8 @@
 </script>
 
 <RibbonGroup label={t('edit.groups.font')}>
-  <div class="edit-tab">
-    <div class="row">
+  <div class="font-group">
+    <div class="font-row">
       <FontFamilySelect
         value={ts.fontFamily}
         documentFamilies={c.documentFamilies}
@@ -107,7 +107,7 @@
         {/each}
       </select>
     </div>
-    <div class="edit-tab-row">
+    <div class="format-row">
       <RibbonButton
         size="small"
         icon={Bold}
@@ -365,14 +365,14 @@
 </RibbonGroup>
 
 <style>
-  .edit-tab {
+  .font-group {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
     padding-top: 0.125rem;
   }
 
-  .row {
+  .font-row {
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -390,7 +390,7 @@
     font-size: 12px;
   }
 
-  .edit-tab-row {
+  .format-row {
     display: flex;
     align-items: center;
     gap: 0.125rem;

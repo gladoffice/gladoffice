@@ -145,10 +145,10 @@
               menu!.hidePopover();
               entry.onSelect();
             }}
-            class="button"
+            class="item"
           >
             {#if entry.checked !== undefined}
-              <Icon icon={Check} size={14} class={entry.checked ? '' : 'invisible'} />
+              <Icon icon={Check} size={14} class={entry.checked ? '' : 'unchecked'} />
             {/if}
             {#if entry.icon}<Icon icon={entry.icon} size={16} />{/if}
             {entry.label}
@@ -174,8 +174,8 @@
     border-radius: var(--radius-md);
     border-style: solid;
     border-width: 1px;
-    border-color: var(--paper-slate-200);
-    background-color: var(--paper-white);
+    border-color: var(--color-slate-200);
+    background-color: var(--color-white);
     padding: 0.25rem;
     color: inherit;
     box-shadow:
@@ -186,10 +186,10 @@
   .separator {
     margin-block: 0.25rem;
     height: 1px;
-    background-color: var(--paper-slate-200);
+    background-color: var(--color-slate-200);
   }
 
-  .button {
+  .item {
     display: flex;
     width: 100%;
     cursor: pointer;
@@ -205,8 +205,12 @@
     user-select: none;
   }
 
-  .button:focus {
+  .action-menu :global(.unchecked) {
+    visibility: hidden;
+  }
+
+  .item:focus {
     background-color: var(--accent);
-    color: var(--paper-white);
+    color: var(--color-white);
   }
 </style>

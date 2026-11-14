@@ -43,33 +43,27 @@
   data-testid={testId}
   data-tip={label}
   data-tip-detail={hint}
-  class={[
-    'group ribbon-button',
-    '',
-    size === 'large' ? 'large' : 'not-large',
-    disabled ? 'disabled' : 'not-disabled',
-    !disabled && (active ? 'active' : 'not-active'),
-  ]}
+  class={['ribbon-button', size === 'large' && 'large', !disabled && (active ? 'active' : 'idle')]}
 >
-  <Icon {icon} size={size === 'large' ? 24 : 16} strokeWidth={1.75} class="shrink-0" /><span
-    class={size === 'large' ? 'text-large' : 'text-not-large'}
+  <Icon {icon} size={size === 'large' ? 24 : 16} strokeWidth={1.75} class="ribbon-icon" /><span
+    class={size === 'large' ? 'caption-wrap' : 'caption'}
   >
-    {label}{#if menu}<Icon
-        icon={ChevronDown}
-        size={10}
-        class="ml-0.5 inline-block align-middle"
-      />{/if}
+    {label}{#if menu}<Icon icon={ChevronDown} size={10} class="ribbon-chevron" />{/if}
   </span>
 </button>
 
 <style>
   .ribbon-button {
     display: flex;
+    height: 24px;
+    cursor: pointer;
     align-items: center;
+    gap: 0.375rem;
     border-radius: var(--radius-md);
     border-style: solid;
     border-width: 1px;
     border-color: transparent;
+    padding-inline: 0.375rem;
     font-size: 12px;
     line-height: 1.25;
     color: var(--text);
@@ -80,6 +74,10 @@
     outline-style: none;
     -webkit-user-select: none;
     user-select: none;
+  }
+
+  .ribbon-button:disabled {
+    cursor: default;
   }
 
   .ribbon-button:focus-visible {
@@ -97,46 +95,42 @@
     padding-top: 0.375rem;
   }
 
-  .not-large {
-    height: 24px;
-    gap: 0.375rem;
-    padding-inline: 0.375rem;
-  }
-
-  .disabled {
-    cursor: default;
-  }
-
-  .not-disabled {
-    cursor: pointer;
-  }
-
+  /* Tailwind's order kept the base border and text colour on a pressed button. */
   .active {
-    border-color: var(--accent);
     background-color: var(--accent-soft);
-    color: var(--accent-dark);
   }
 
-  .not-active:active {
+  .idle:active {
     background-color: var(--border);
   }
 
   @media (hover: hover) {
-    .not-active:hover {
+    .idle:hover {
       border-color: var(--border-strong);
       background-color: var(--surface);
     }
 
-    .not-active:hover:active {
+    .idle:hover:active {
       background-color: var(--border);
     }
   }
 
-  .text-large {
+  .ribbon-button :global(.ribbon-icon) {
+    flex-shrink: 0;
+  }
+
+  .ribbon-button :global(.ribbon-chevron) {
+    margin-left: 0.125rem;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .caption-wrap {
     overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     width: 100%;
     text-align: center;
     font-size: 11px;
@@ -147,12 +141,7 @@
     white-space: normal;
   }
 
-  .text-not-large {
+  .caption {
     white-space: nowrap;
-  }
-
-  .ribbon-button.active {
-    border-color: transparent;
-    color: var(--text);
   }
 </style>

@@ -121,8 +121,8 @@
   {@render btn('polyline', Waypoints, t('ribbon.review.polyline'))}
   {@render btn('ink', Pencil, t('ribbon.review.pencil'), 'tool-ink')}
   {@render btn('eraser', Eraser, t('ribbon.review.eraser'))}
-  <div class="review-tab">
-    <div class="row">
+  <div class="style-group">
+    <div class="line">
       <ColorButton
         label={t('review.stroke')}
         value={style.strokeColor}
@@ -136,16 +136,16 @@
         disabled={d}
       />
       {#if style.fillColor}
-        <button type="button" class="button" onclick={() => setStyle({ fillColor: null })}
+        <button type="button" class="no-fill" onclick={() => setStyle({ fillColor: null })}
           >{t('review.noFill')}
         </button>
       {/if}
     </div>
-    <div class="review-tab-row">
-      <label class="row"
+    <div class="stroke-row">
+      <label class="line"
         >{t('review.width')}
         <select
-          class="select"
+          class="stroke-select"
           value={style.strokeWidth}
           onchange={(e) => setStyle({ strokeWidth: Number(e.currentTarget.value) })}
           disabled={d}
@@ -155,10 +155,10 @@
           {/each}
         </select>
       </label>
-      <label class="row"
+      <label class="line"
         >{t('review.opacity')}
         <select
-          class="select"
+          class="stroke-select"
           value={style.opacity}
           onchange={(e) => setStyle({ opacity: Number(e.currentTarget.value) })}
           disabled={d}
@@ -196,31 +196,31 @@
 </RibbonGroup>
 
 <style>
-  .review-tab {
+  .style-group {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
     padding-top: 0.125rem;
   }
 
-  .row {
+  .line {
     display: flex;
     align-items: center;
     gap: 0.25rem;
   }
 
-  .button {
+  .no-fill {
     font-size: 11px;
     color: var(--text-muted);
   }
 
   @media (hover: hover) {
-    .button:hover {
+    .no-fill:hover {
       text-decoration-line: underline;
     }
   }
 
-  .review-tab-row {
+  .stroke-row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -228,7 +228,7 @@
     color: var(--text-secondary);
   }
 
-  .select {
+  .stroke-select {
     height: 1.25rem;
     border-radius: 0.25rem;
     border-style: solid;

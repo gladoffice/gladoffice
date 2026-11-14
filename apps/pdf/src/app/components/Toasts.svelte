@@ -12,10 +12,8 @@
       <button
         type="button"
         onclick={() => uiStore.getState().dismissToast(toast.id)}
-        class={[
-          'button',
-          toast.kind === 'error' ? 'error' : toast.kind === 'success' ? 'success' : 'not-success',
-        ]}>{toast.message}</button
+        class={['toast', toast.kind === 'error' && 'error', toast.kind === 'success' && 'success']}
+        >{toast.message}</button
       >
     {/each}
   </div>
@@ -43,7 +41,7 @@
     color: inherit;
   }
 
-  .button {
+  .toast {
     pointer-events: auto;
     max-width: 24rem;
     border-radius: var(--radius-md);
@@ -54,6 +52,8 @@
     box-shadow:
       0 10px 15px -3px var(--pdf-black-10),
       0 4px 6px -4px var(--pdf-black-10);
+    background-color: var(--text);
+    color: var(--surface);
   }
 
   .error {
@@ -62,12 +62,7 @@
   }
 
   .success {
-    background-color: oklch(59.6% 0.145 163.225);
+    background-color: var(--color-emerald-600);
     color: var(--pdf-on-accent);
-  }
-
-  .not-success {
-    background-color: var(--text);
-    color: var(--surface);
   }
 </style>

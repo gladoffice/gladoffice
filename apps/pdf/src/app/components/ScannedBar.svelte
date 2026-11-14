@@ -25,8 +25,8 @@
 
 {#if shown}
   <div role="status" data-testid="scanned-bar" class="scanned-bar">
-    <Icon icon={ScanText} size={16} class="shrink-0 text-blue-700" />
-    <span class="text">{t('ocrBar.text')}</span>
+    <Icon icon={ScanText} size={16} class="scanned-icon" />
+    <span class="message">{t('ocrBar.text')}</span>
     <button
       type="button"
       data-testid="scanned-bar-ocr"
@@ -60,9 +60,14 @@
     color: var(--text);
   }
 
-  .text {
+  .message {
     min-width: 0;
     flex: 1;
+  }
+
+  .scanned-bar :global(.scanned-icon) {
+    flex-shrink: 0;
+    color: var(--accent-dark);
   }
 
   .scanned-bar-ocr {

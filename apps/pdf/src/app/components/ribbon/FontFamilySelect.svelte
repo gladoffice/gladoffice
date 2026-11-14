@@ -59,7 +59,7 @@
   }}
   class="font-family"
 >
-  <span class="text">{current || (mixed ? t('edit.font.mixed') : t('edit.font.family'))}</span>
+  <span class="font-name">{current || (mixed ? t('edit.font.mixed') : t('edit.font.family'))}</span>
   <Icon icon={ChevronDown} size={12} />
 </button>
 {#if open}
@@ -118,7 +118,7 @@
     box-shadow: 0 0 0 2px var(--accent);
   }
 
-  .text {
+  .font-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

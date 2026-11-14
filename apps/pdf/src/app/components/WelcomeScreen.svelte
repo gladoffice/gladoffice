@@ -8,8 +8,8 @@
 
 <!-- Shown while no document is open (a new PDF tab before it has content). -->
 <div class="welcome-screen" data-testid="welcome">
-  <Icon icon={FileText} size={56} strokeWidth={1.25} class="text-slate-400" />
-  <div class="row">
+  <Icon icon={FileText} size={56} strokeWidth={1.25} class="welcome-icon" />
+  <div class="actions">
     <button
       type="button"
       data-testid="welcome-new"
@@ -24,7 +24,7 @@
       {t('welcome.open')}
     </button>
   </div>
-  <p class="text">{t('welcome.dropHint')}</p>
+  <p class="hint">{t('welcome.dropHint')}</p>
 </div>
 
 <style>
@@ -39,7 +39,11 @@
     color: var(--text);
   }
 
-  .row {
+  .welcome-screen :global(.welcome-icon) {
+    color: var(--text-tertiary);
+  }
+
+  .actions {
     display: flex;
     gap: 0.75rem;
   }
@@ -93,7 +97,7 @@
     }
   }
 
-  .text {
+  .hint {
     font-size: var(--text-xs);
     line-height: calc(1 / 0.75);
     color: var(--text-muted);

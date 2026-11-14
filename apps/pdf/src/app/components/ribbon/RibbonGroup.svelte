@@ -20,7 +20,7 @@
 
 <div class="ribbon-group" data-ribbon-group={label}>
   {#if folded}
-    <div class="row">
+    <div class="folded">
       <RibbonButton
         {icon}
         {label}
@@ -52,14 +52,14 @@
         if (button && !button.hasAttribute('aria-haspopup') && panel?.contains(button))
           panel.hidePopover();
       }}
-      class="group-box"
+      class="fold-panel"
     >
       {@render children()}
     </div>
-    <div class="box" aria-hidden="true">.</div>
+    <div class="label-spacer" aria-hidden="true">.</div>
   {:else}
-    <div class="ribbon-group-row">{@render children()}</div>
-    <div class="ribbon-group-box" title={label}>
+    <div class="controls">{@render children()}</div>
+    <div class="group-label" title={label}>
       {label}
     </div>
   {/if}
@@ -81,14 +81,14 @@
     border-right-width: 0;
   }
 
-  .row {
+  .folded {
     display: flex;
     flex: 1;
     align-items: flex-start;
     padding-top: 0.25rem;
   }
 
-  .group-box {
+  .fold-panel {
     position: fixed;
     inset: auto;
     z-index: 50;
@@ -111,11 +111,11 @@
       0 8px 10px -6px var(--pdf-black-10);
   }
 
-  .group-box:popover-open {
+  .fold-panel:popover-open {
     display: flex;
   }
 
-  .box {
+  .label-spacer {
     padding-bottom: 0.125rem;
     text-align: center;
     font-size: 11px;
@@ -123,7 +123,7 @@
     color: transparent;
   }
 
-  .ribbon-group-row {
+  .controls {
     display: flex;
     flex: 1;
     align-items: flex-start;
@@ -131,7 +131,7 @@
     padding-top: 0.25rem;
   }
 
-  .ribbon-group-box {
+  .group-label {
     width: 0;
     min-width: 100%;
     overflow: hidden;

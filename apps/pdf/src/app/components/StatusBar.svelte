@@ -20,12 +20,9 @@
   /** facing pages needs two pages or more (owner decision, 2026-11-09) */
   const canFace = $derived(pageCount > 1);
   const night = $derived(view.current.night);
-  const iconButton =
-    'flex h-5 w-5 cursor-pointer items-center justify-center rounded outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:hover:bg-transparent';
-  const toggleButton = (on: boolean) => [
-    iconButton,
-    on && 'bg-blue-100 text-blue-900 hover:bg-blue-100',
-  ];
+  /** status bar icon buttons, here and in the zoom group (global rules below) */
+  const iconButton = 'icon-button';
+  const toggleButton = (on: boolean) => [iconButton, on && 'pressed'];
   const badges = $derived.by(() => {
     const { doc, revision } = document.current;
     void revision;
@@ -51,12 +48,9 @@
   }
 </script>
 
-<div
-  data-testid="status-bar"
-  class="status-bar"
->
+<div data-testid="status-bar" class="status-bar">
   {#if pageCount > 0}
-    <span class="text">
+    <span class="page-nav">
       <button
         type="button"
         aria-label={t('status.previousPage')}
@@ -67,7 +61,7 @@
         onclick={() => viewStore.getState().goToPage(currentPage - 1)}
         ><Icon icon={ChevronUp} size={14} /></button
       >
-      <span class="text-text">{t('status.page')}</span>
+      <span class="page-label">{t('status.page')}</span>
       <input
         aria-label={t('status.page')}
         data-testid="page-input"
@@ -89,9 +83,7 @@
         ><Icon icon={ChevronDown} size={14} /></button
       >
     </span>
-    {#if document.current.dirty}<span class="status-bar-text"
-        >{t('status.modified')}</span
-      >{/if}
+    {#if document.current.dirty}<span class="modified">{t('status.modified')}</span>{/if}
     {#if badges.signed}
       <button
         type="button"
@@ -109,8 +101,8 @@
         {t('status.encrypted')}
       </span>
     {/if}
-    <span class="text-2"></span>
-    <span class="text">
+    <span class="spacer"></span>
+    <span class="view-toggles">
       <button
         type="button"
         aria-label={t('view.facingPages')}
@@ -129,8 +121,7 @@
         aria-pressed={night}
         data-testid="view-night"
         class={toggleButton(night)}
-        onclick={() => viewStore.getState().setNight(!night)}
-        ><Icon icon={Moon} size={14} /></button
+        onclick={() => viewStore.getState().setNight(!night)}><Icon icon={Moon} size={14} /></button
       >
     </span>
     <ZoomGroup
@@ -152,13 +143,13 @@
       onZoomIn={() => viewStore.getState().zoomIn()}
       onFitWidth={() => viewStore.getState().setZoomMode('fit-width')}
       onFitPage={() => viewStore.getState().setZoomMode('fit-page')}
-      class="flex shrink-0 items-center gap-1"
+      class="zoom-group"
       buttonClass={iconButton}
-      pressedClass="bg-blue-100 text-blue-900 hover:bg-blue-100"
-      sliderClass="hidden sm:flex"
-      optionalClass="max-[419px]:hidden"
-      percentClass="h-5 w-11 cursor-pointer rounded text-center tabular-nums outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500"
-      fieldClass="h-5 w-11 rounded border border-slate-300 bg-white px-1 text-center tabular-nums"
+      pressedClass="pressed"
+      sliderClass="zoom-slider-wide"
+      optionalClass="zoom-optional"
+      percentClass="zoom-percent"
+      fieldClass="zoom-field"
     />
   {/if}
 </div>
@@ -187,19 +178,20 @@
     }
   }
 
-  .text {
+  .page-nav,
+  .view-toggles {
     display: flex;
     flex-shrink: 0;
     align-items: center;
     gap: 0.25rem;
   }
 
-  .text-text {
+  .page-label {
     display: none;
   }
 
   @media (width >= 420px) {
-    .text-text {
+    .page-label {
       display: inline;
     }
   }
@@ -220,7 +212,7 @@
     white-space: nowrap;
   }
 
-  .status-bar-text {
+  .modified {
     display: none;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -229,7 +221,7 @@
   }
 
   @media (width >= 40rem) {
-    .status-bar-text {
+    .modified {
       display: inline;
     }
   }
@@ -254,7 +246,95 @@
     color: var(--text-secondary);
   }
 
-  .text-2 {
+  .spacer {
     flex: 1;
+  }
+
+  /* Icon buttons, the pressed toggles and the zoom group's controls (ZoomGroup takes their
+     classes as props). */
+  .status-bar :global(.icon-button) {
+    display: flex;
+    height: 1.25rem;
+    width: 1.25rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    outline-style: none;
+  }
+
+  .status-bar :global(.icon-button:focus-visible) {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .status-bar :global(.pressed) {
+    background-color: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+
+  @media (hover: hover) {
+    .status-bar :global(.icon-button:hover) {
+      background-color: var(--border);
+    }
+
+    .status-bar :global(.icon-button:hover:disabled) {
+      background-color: transparent;
+    }
+  }
+
+  .status-bar :global(.zoom-group) {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .status-bar :global(.zoom-slider-wide) {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .status-bar :global(.zoom-slider-wide) {
+      display: flex;
+    }
+  }
+
+  @media (width < 419px) {
+    .status-bar :global(.zoom-optional) {
+      display: none;
+    }
+  }
+
+  .status-bar :global(.zoom-percent) {
+    height: 1.25rem;
+    width: 2.75rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    outline-style: none;
+  }
+
+  .status-bar :global(.zoom-percent:focus-visible) {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  @media (hover: hover) {
+    .status-bar :global(.zoom-percent:hover) {
+      background-color: var(--border);
+    }
+  }
+
+  .status-bar :global(.zoom-field) {
+    height: 1.25rem;
+    width: 2.75rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding-inline: 0.25rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 </style>

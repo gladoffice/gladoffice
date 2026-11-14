@@ -17,12 +17,12 @@
 
 <!-- `relative` keeps the hidden input inside the scrolling ribbon band. -->
 <label title={label} class={['color-button', disabled && 'disabled']}>
-  <span class="text" class:no-colour={value === null} style:background={value ?? ''}></span>
-  <span class="color-button-text">{label}</span>
+  <span class="swatch" class:no-colour={value === null} style:background={value ?? ''}></span>
+  <span class="caption">{label}</span>
   <input
     data-testid={testId}
     type="color"
-    class="color-input"
+    class="sr-only"
     value={value ?? '#000000'}
     {disabled}
     oninput={(event) => onChange(event.currentTarget.value)}
@@ -52,7 +52,7 @@
     opacity: var(--disabled-opacity);
   }
 
-  .text {
+  .swatch {
     height: 0.875rem;
     width: 0.875rem;
     border-radius: var(--radius-sm);
@@ -61,11 +61,11 @@
     border-color: var(--text-tertiary);
   }
 
-  .color-button-text {
+  .caption {
     white-space: nowrap;
   }
 
-  .color-input {
+  .sr-only {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -18,13 +18,9 @@
 </script>
 
 {#if bitmap}
-  <canvas
-    bind:this={canvas}
-    aria-label={label}
-    class={['canvas', className]}
-  ></canvas>
+  <canvas bind:this={canvas} aria-label={label} class={['canvas', className]}></canvas>
 {:else}
-  <div class="box">{label}</div>
+  <div class="placeholder">{label}</div>
 {/if}
 
 <style>
@@ -34,7 +30,7 @@
     max-width: 100%;
   }
 
-  .box {
+  .placeholder {
     padding: 0.75rem;
     font-size: 12px;
     color: var(--text-muted);

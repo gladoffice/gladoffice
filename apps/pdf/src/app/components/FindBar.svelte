@@ -67,42 +67,42 @@
           ? t('find.none')
           : ''}</span
     >
-    <button type="button" aria-label={t('find.prev')} onclick={() => step(-1)} class="button"
+    <button type="button" aria-label={t('find.prev')} onclick={() => step(-1)} class="find-button"
       ><Icon icon={ChevronUp} size={14} /></button
     >
     <button
       type="button"
       aria-label={t('find.next')}
       onclick={() => step(1)}
-      class="button"
+      class="find-button"
       data-testid="find-next"><Icon icon={ChevronDown} size={14} /></button
     >
-    <label class="label">
+    <label class="option">
       <input
         type="checkbox"
-        class="checkbox-input"
+        class="option-check"
         checked={matchCase}
         onchange={(e) =>
           annotationStore.getState().setFindOptions({ matchCase: e.currentTarget.checked })}
       />
-      <span class="text">{t('find.matchCase')}</span>
+      <span class="option-text">{t('find.matchCase')}</span>
     </label>
-    <label class="label">
+    <label class="option">
       <input
         type="checkbox"
-        class="checkbox-input"
+        class="option-check"
         checked={wholeWord}
         onchange={(e) =>
           annotationStore.getState().setFindOptions({ wholeWord: e.currentTarget.checked })}
       />
-      <span class="text">{t('find.wholeWord')}</span>
+      <span class="option-text">{t('find.wholeWord')}</span>
     </label>
-    <span class="find-bar-text"></span>
+    <span class="spacer"></span>
     <button
       type="button"
       aria-label={t('common.close')}
       onclick={() => annotationStore.getState().setFindOpen(false)}
-      class="button"><Icon icon={X} size={14} /></button
+      class="find-button"><Icon icon={X} size={14} /></button
     >
   </div>
 {/if}
@@ -175,18 +175,18 @@
     }
   }
 
-  .button {
+  .find-button {
     border-radius: 0.25rem;
     padding: 0.125rem;
   }
 
   @media (hover: hover) {
-    .button:hover {
+    .find-button:hover {
       background-color: var(--border);
     }
   }
 
-  .label {
+  .option {
     display: flex;
     max-width: 100%;
     min-width: 0;
@@ -196,34 +196,34 @@
   }
 
   @media (width >= 40rem) {
-    .label {
+    .option {
       max-width: none;
     }
   }
 
-  .checkbox-input {
+  .option-check {
     flex-shrink: 0;
   }
 
   @media (width >= 40rem) {
-    .checkbox-input {
+    .option-check {
       flex-shrink: 1;
     }
   }
 
-  .text {
+  .option-text {
     min-width: 0;
     overflow-wrap: break-word;
   }
 
   @media (width >= 40rem) {
-    .text {
+    .option-text {
       overflow-wrap: normal;
       word-break: normal;
     }
   }
 
-  .find-bar-text {
+  .spacer {
     flex: 1;
   }
 </style>

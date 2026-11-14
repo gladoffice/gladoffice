@@ -43,7 +43,7 @@
 </script>
 
 <div
-  class="app"
+  class="pdf-app"
   onkeydowncapture={(event) => {
     if (uiStore.getState().busy === 'textFonts') {
       event.preventDefault();
@@ -56,12 +56,13 @@
 >
   <Ribbon />
   <div class="pdf-workspace" data-testid="pdf-workspace">
-    <div class="row">
+    <div class="workspace-main">
       {#if hasDoc || document.current.loading}<LeftPanel />{/if}
-      <main class="main">
+      <main class="document-column">
         {#if hasDoc}<ScannedBar /><FindBar />{/if}
-        <div class="box">
-          {#if hasDoc}<CommentedPageStage />{:else if !document.current.loading}<WelcomeScreen />{/if}
+        <div class="stage-slot">
+          {#if hasDoc}<CommentedPageStage />{:else if !document.current.loading}<WelcomeScreen
+            />{/if}
         </div>
       </main>
     </div>
@@ -77,7 +78,7 @@
 </div>
 
 <style>
-  .app {
+  .pdf-app {
     display: flex;
     height: 100%;
     flex-direction: column;
@@ -99,14 +100,14 @@
     }
   }
 
-  .row {
+  .workspace-main {
     display: flex;
     min-height: 0;
     min-width: 0;
     flex: 1;
   }
 
-  .main {
+  .document-column {
     position: relative;
     display: flex;
     min-width: 0;
@@ -114,7 +115,7 @@
     flex-direction: column;
   }
 
-  .box {
+  .stage-slot {
     position: relative;
     min-height: 0;
     flex: 1;

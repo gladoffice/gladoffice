@@ -163,13 +163,10 @@
 </script>
 
 <!-- one background for the File row and the panel, as in Docs (docs/spec/shell.md, Ribbon tabs) -->
-<div
-  class="ribbon"
-  onfocusin={revealFocused}
->
+<div class="ribbon" onfocusin={revealFocused}>
   <!-- the File row (docs/spec/shell.md) -->
   <div class="gladoffice-file-row">
-    <div class="box">
+    <div class="file-menu-slot">
       <PdfFileMenu
         lang={isLang(language) ? language : 'en'}
         hasDoc={documentState.current.doc !== null}
@@ -194,11 +191,7 @@
       onUndo={() => void undoEditorOp()}
       onRedo={() => void redoEditorOp()}
     />
-    <div
-      bind:this={strip}
-      class="tablist"
-      role="tablist"
-    >
+    <div bind:this={strip} class="tablist" role="tablist">
       {#each tabWidths ? visibleTabs : TABS as id (id)}
         {@const shrinks = !!tabWidths && tab === id}
         <!-- the current tab gives way so "…" is never cut off (editors.md, PDF ribbon) -->
@@ -211,8 +204,9 @@
           style:flex-shrink={shrinks ? 1 : undefined}
           style:min-width={shrinks ? 0 : undefined}
           class={['gladoffice-ribbon-tab', { active: tab === id && !collapsed }]}
-          >{#if shrinks}<span class="text">{t(`ribbon.tabs.${id}`)}</span
-            >{:else}{t(`ribbon.tabs.${id}`)}{/if}</button
+          >{#if shrinks}<span class="tab-label">{t(`ribbon.tabs.${id}`)}</span>{:else}{t(
+              `ribbon.tabs.${id}`,
+            )}{/if}</button
         >
       {/each}
       {#if tabWidths && hiddenTabs.length}
@@ -242,8 +236,8 @@
         />
       {/if}
     </div>
-    <div class="row"><PdfRibbonAiHost /></div>
-    <div class="row">
+    <div class="end-slot"><PdfRibbonAiHost /></div>
+    <div class="end-slot">
       <RibbonToggle lang={language} {collapsed} onToggle={() => setCollapsed(!collapsed)} />
     </div>
   </div>
@@ -278,7 +272,7 @@
     border-bottom-color: transparent;
   }
 
-  .box {
+  .file-menu-slot {
     flex-shrink: 0;
   }
 
@@ -290,7 +284,7 @@
     overflow: hidden;
   }
 
-  .text {
+  .tab-label {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -315,7 +309,7 @@
     }
   }
 
-  .row {
+  .end-slot {
     display: flex;
     flex-shrink: 0;
   }
