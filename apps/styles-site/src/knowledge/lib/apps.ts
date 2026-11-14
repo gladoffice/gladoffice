@@ -8,7 +8,8 @@ import { ALIASES, canonical } from './format-icon'
 /**
  * The one table of app slugs (the app's new-link types; viewers by kind id) → the editor kind
  * and the Home card whose name and formats the page takes. `site` is Design on a website
- * canvas (Home's `web` card).
+ * canvas (Home's `web` card). `link` is the new-link type when it is not the slug: `#/new/video`
+ * makes a new video in the Video editor, and the Video viewer's link is `player`.
  */
 export const APP_TABLE = {
   doc: { kind: 'docs', card: 'docs' },
@@ -27,12 +28,19 @@ export const APP_TABLE = {
   email: { kind: 'email', card: 'email' },
   calendar: { kind: 'calendar', card: 'calendar' },
   notebook: { kind: 'notebook', card: 'notebook' },
-  video: { kind: 'video', card: 'video' },
+  video: { kind: 'video', card: 'video', link: 'player' },
   model: { kind: 'model', card: 'model' },
 } as const
 export type AppSlug = keyof typeof APP_TABLE
 export const APP_SLUGS = Object.keys(APP_TABLE) as AppSlug[]
 export const isAppSlug = (slug: string): slug is AppSlug => Object.hasOwn(APP_TABLE, slug)
+/** the app's new-link type (`#/new/<type>`) */
+export const linkOf = (slug: AppSlug): string => {
+  const entry: { link?: string } = APP_TABLE[slug]
+  return entry.link ?? slug
+}
+/** every app's new-link type, in the slugs' order */
+export const APP_LINKS = APP_SLUGS.map(linkOf)
 
 /**
  * Names the owner decided before the shell dictionary has them (a Home card id → its name).
@@ -40,6 +48,14 @@ export const isAppSlug = (slug: string): slug is AppSlug => Object.hasOwn(APP_TA
  * `app names are the shell's names` fails until it is deleted.
  */
 export const NAMES_AHEAD_OF_SHELL: Record<string, string> = {}
+
+/**
+ * The viewers the app has that have no Knowledge page yet (the DjVu and XPS viewer, the DXF
+ * viewer: Beta, merged into next 2026-11-14). Their formats' pages simply do not name them.
+ * Delete a kind when its page and slug are added; the test
+ * `every app slug maps to an editor kind and a new link` checks the rest have pages.
+ */
+export const VIEWERS_WITHOUT_PAGE: readonly string[] = ['paged', 'cad']
 
 /** the kind's slug: an editor kind's own page (Design, not Website & App, for `.glad`) */
 const SLUG_OF_KIND: Record<string, AppSlug> = Object.fromEntries(
@@ -67,7 +83,7 @@ export function makeApps(data: AppData) {
       return NAMES_AHEAD_OF_SHELL[id] ?? data.labels[id] ?? slug
     },
     /** the app's new link, on the site's own origin (URLs, Buttons) */
-    newLink: (slug: AppSlug) => `/#/new/${slug}`,
+    newLink: (slug: AppSlug) => `/#/new/${linkOf(slug)}`,
     /** every format the app opens, in file-kind's order, other spellings folded in */
     opens: (slug: AppSlug): string[] => formats(data.editors[APP_TABLE[slug].kind]?.extensions ?? []),
     /**

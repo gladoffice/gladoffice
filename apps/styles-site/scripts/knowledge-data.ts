@@ -10,7 +10,7 @@ import { buildVersion } from '../../web/config/build-version'
 import { OG_IMAGE, knowledgeChrome } from '../../web/config/site-pages'
 import type { Strings } from '../src/i18n/types'
 import { readAppData } from '../src/knowledge/lib/app-data'
-import { APP_SLUGS } from '../src/knowledge/lib/apps'
+import { APP_LINKS, APP_SLUGS } from '../src/knowledge/lib/apps'
 import { knowledgeStrings } from '../src/knowledge/i18n/strings'
 import { CACHE, REPO } from '../src/lib/paths.mjs'
 import { buildToday } from '../src/lib/today-build'
@@ -84,7 +84,7 @@ mkdirSync(CACHE, { recursive: true })
 writeFileSync(
   join(CACHE, 'knowledge.json'),
   JSON.stringify({
-    app: readAppData(APP_SLUGS),
+    app: readAppData(APP_LINKS),
     chrome: { ...chrome, theme: code(chrome.theme), script: code(chrome.script) },
     fonts: fontFaces('Bricolage Grotesque', 'bricolagegrotesque'),
     // the main site's share picture until the site draws its own (Search engines)

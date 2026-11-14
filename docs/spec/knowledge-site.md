@@ -94,15 +94,17 @@ visual reference; this spec is what the built site must do.
   `site`, `text`, `music`, `image`, `audio`; viewers by kind id: `ebook`, `archive`, `font`,
   `email`, `calendar`, `notebook`, `video`, `model`. The map to `EditorKind` is one table in
   `src/knowledge/lib/apps.ts` (`doc` → `docs`, `sheet` → `sheets`, `text` → `code`, `image` →
-  `picture`, `site` → `design` on a website canvas; the others are the kind id).
+  `picture`, `site` → `design` on a website canvas; the others are the kind id). One slug's
+  new link has another name: the Video viewer's (`video`) is `player`, because `#/new/video`
+  makes a new video in the Video editor (`apps/web/src/new-links.ts`; the table's `link`).
 - **Format ids** are the lower-case extension without the dot, one page per format, not per
   spelling: `jpg` (not `jpeg`), `tiff`, `heic`, `html`, `md`, `mid`, `yaml`, `azw3`, `gz`. The
   other spellings (`ALIASES` in the icon module) are named on the page and get a redirect
   line in `_redirects` (`/formats/jpeg` → `/formats/jpg`).
 - **Conversion ids** are `<from>-to-<to>` with format ids (`heic-to-jpg`, `docx-to-pdf`).
 - **Buttons.** The main button of an app page and of a conversion page is "Open <App name>"
-  and goes to `https://gladoffice.com/#/new/<slug>` (the site's own origin at build time:
-  `/#/new/<slug>`). A format page's button opens the first app that opens the format.
+  and goes to `https://gladoffice.com/#/new/<link>` (the site's own origin at build time:
+  `/#/new/<link>`; the link is the slug but for `video`, above). A format page's button opens the first app that opens the format.
 - Files are written one per page (`apps/pdf.html`), as the styles site's
   (`build.format: 'preserve'`).
 
@@ -512,7 +514,10 @@ budget` checks the built site when it is there. The target for the whole site is
 
 ## Page list
 
-Apps: the 18 slugs above.
+Apps: the 18 slugs above. The apps merged from Beta on 2026-11-14 have no page yet: the
+SVG editor and the Video editor (both on in Alpha, Video as a Preview), the 3D editor (off in
+Alpha) and the DjVu/XPS and DXF viewers (`VIEWERS_WITHOUT_PAGE` in `src/knowledge/lib/apps.ts`);
+a format page names only the apps that have a page.
 
 Formats (one page each): `docx doc docm dotx odt rtf` · `xlsx xls xlsm xlsb xltx csv tsv ods` ·
 `pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic` ·
