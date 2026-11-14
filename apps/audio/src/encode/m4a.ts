@@ -14,9 +14,12 @@ export async function encodeM4a(
   const pcm = resample(remap(channels, config.numberOfChannels), rate, config.sampleRate)
   const frames = pcm[0]?.length ?? 0
   const { runEncoder } = await import('./webcodecs')
-  const { packets, description } = await runEncoder(config, pcm, 1024, 0, progress)
+  // an empty document is encoded as one frame of silence: WebKit's encoder gives no packet
+  // for no frames, and the file still says it holds none (docs/spec/audio.md, Formats)
+  const input = frames ? pcm : pcm.map(() => new Float32Array(1024))
+  const { packets, description } = await runEncoder(config, input, 1024, 0, progress)
   // an encoder that stamps its priming before zero says how much to skip; else none
-  const priming = Math.max(0, Math.round((-packets[0]!.timestamp * config.sampleRate) / 1e6))
+  const priming = Math.max(0, Math.round((-(packets[0]?.timestamp ?? 0) * config.sampleRate) / 1e6))
   // keep only the packets the heard frames need
   const needed = Math.ceil((frames + priming) / 1024)
   return muxM4a({
