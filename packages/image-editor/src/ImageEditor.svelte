@@ -2366,6 +2366,9 @@
      writing mode the wrapped lines widen the rail, which a column-wrap flexbox does not */
   .pe-rail {
     flex: none;
+    /* the body's height, given outright: Firefox does not stretch an orthogonal flex item, so
+       the rail laid its tools out across the window under the canvas */
+    height: 100%;
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
