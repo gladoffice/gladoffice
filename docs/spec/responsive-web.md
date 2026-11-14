@@ -5,7 +5,7 @@
 Status: **prototype** behind a flag (`responsive` export option, 2026-10-22), superseded by
 [auto-layout.md](auto-layout.md) (v2: auto layout and breakpoints in the editor), which
 reuses this converter as its migration and this spec's Motion and Nav rules. The default
-HTML export is still the fixed 1440 px page scaled to the window (docs/spec/editors.md,
+HTML export is still the fixed 1440 px page scaled to the window (docs/spec/editors/website-app.md,
 Website & App design › Export). This spec is the target; "Plan" at the end says what is
 built and what is left.
 

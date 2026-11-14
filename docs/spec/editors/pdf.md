@@ -1,0 +1,357 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Editors: PDF
+
+Part of [editors.md](../editors.md).
+
+## PDF (`.pdf`)
+
+- **Source:** the owner's PDF editor (React island), with its Tauri and LibreOffice desktop paths
+  removed.
+- **It gains from GenOffice:**
+  - Browser-only conversion to Word, PowerPoint and Excel through `pdf2docx`
+    (`rebuild`, `rebuild-pptx`, `rebuild-xlsx`). This replaces its
+    LibreOffice-only path.
+  - One PDFium WASM file, shared with `pdf2docx`.
+- **One document per editor.** The shell owns tabs, recent files and New, Open and Save.
+  A PDF made from the open one (from images, from HTML) opens in a new tab through the
+  shell's `openNew`; it never replaces the open document. Insert (the Add files dialog,
+  below) adds other files' pages to the open document as one undoable edit, through the
+  same pipeline as every other page operation, so a password-protected document keeps
+  its password.
+- **Conversion in the browser** runs in a worker. It cannot read system fonts, so the
+  converter skips line fitting and assumes the common Windows/macOS families. Word
+  and PowerPoint automatically recognize image-only pages on a temporary copy, using
+  the existing same-origin OCR. Recovered text replaces that page's images and artwork;
+  see [Scanned PDF to Office](../pdf-office-ocr.md) for image fallback and language rules.
+  Excel keeps its existing scan behavior.
+- **OCR:** tesseract with English bundled. Other languages are fetched on demand from
+  our origin (tessdata `fast`, the 21 UI languages).
+- **Languages:** the UI is translated from 4 languages to 21. The last requested
+  language wins: a slower locale load that a later switch superseded (including a
+  switch back to the current language) is discarded.
+  Error dialogs never show an engine's or browser's English message: a failure the
+  editor did not word for the user (a `UserFacingError`) reads a translated generic
+  sentence, and the raw error goes to the console. Dates and file sizes are formatted
+  in the UI language, not the browser's.
+- **Browser parity:** editing an existing text object keeps its embedded font whenever
+  that font contains the replacement glyphs. Redaction removes the underlying content;
+  saving and reopening must confirm the removal through text extraction. Form creation,
+  filling, flattening, sandboxed scripts, password protection, digital and visual
+  signatures, CJK font loading, page layout and the remaining imported browser flows
+  are exercised through the shell's file lifecycle. Scripted forms run only after the
+  user enables scripts. A failed CJK font fetch preserves the original text.
+  Downloaded font programs are hash-validated and persist across editor disposal and
+  page reload through injected durable storage. Storage refusal may fall back to a
+  network load; corrupted cached programs are discarded before retrying.
+  HTML-to-PDF conversion completes in Chromium, Firefox and WebKit. Sanitization and
+  a content security policy prohibit input scripts and external requests; the trusted
+  renderer can finish loading its temporary frames. A kept stylesheet escapes every
+  `<` it reads back from CSSOM, so an escaped `</style>` cannot end its element. Temporary frames are removed on
+  completion or failure.
+  A link annotation opens in a new browser tab only for an `http`, `https` or `mailto`
+  address; any other scheme in the file is ignored.
+  The PDF chrome maps Tailwind's white to the theme surface, so text on red and green
+  status colours (error and success toasts, the danger button) uses `--pdf-on-accent`
+  to stay light in the dark theme.
+  Search hits, the active hit outline, text and redaction selections, measurement
+  guides, page shadows and the no-colour checker use semantic tokens from
+  `packages/ui/src/tokens.css` in light, explicit dark and system dark themes.
+  Status palette classes map to semantic status tokens. Document colours, annotation
+  previews and text editing masks keep the document's own colours.
+  Filled auto-size form fields keep a valid default font and their text appearance
+  when flattened. Annotation rectangles use PDFium's native left/top/right/bottom
+  memory order while the document model exposes named coordinates.
+- **Acceptance:**
+  - `pdf opens, annotates, edits text and saves`
+  - `pdf edits existing text in place and saves`
+  - `pdf converts to docx, pptx and xlsx in the browser`
+  - `redaction removes content`
+  - `pdf selection replaces a word without substituting its font`
+  - `loads an embedded font missing OS/2 with its original glyph metrics`
+  - `pdf highlights, comments, draws and places visual signatures`
+  - `pdf forms fill, export and flatten without losing their values`
+  - `flattened auto-size text fields keep their filled value after save and reopen`
+  - `switching a filled field to auto-size keeps its flattened text`
+  - `moving and resizing an image stamp keeps its upright appearance`
+  - `pdf form scripts run only after explicit enablement`
+  - `pdf password protection survives save and rejects a wrong password`
+  - `pdf digital signatures survive save and validate against a trusted certificate`
+  - `pdf page layout operations survive save and reopen`
+  - `PDF Insert adds other files' pages to a password-protected document and keeps its password`
+  - `pdf CJK edits load self-hosted fonts and reuse their cache`
+  - `pdf failed CJK font download keeps the original text`
+  - `PDF font storage reuses validated programs across editor instances`
+  - `PDF font storage rejects corrupt bytes and tolerates storage failures`
+  - `pdf opens, paints pages, navigates and zooms`
+  - `pdf Bates numbering and comparison expose saved and original differences`
+  - `pdf calibrated measurements save annotations and labels`
+  - `pdf batch exports sequential Bates files and a report`
+  - `pdf HTML conversion paginates without executing scripts or requesting external resources`
+  - `PDF HTML conversion keeps a stylesheet that unescapes to a closing tag inside its style element`
+  - `PDF links open only http, https and mailto addresses`
+  - `PDF operation failures show a translated message, never the engine text`
+  - `PDF open failures show a translated message, never the engine text`
+  - `PDF trust store refusals are translated, never engine text`
+  - `PDF trust store moves certificates from the earlier storage key once` (the list lives
+    under `gladoffice-pdf-trusted-certificates-v1`; a list saved by an earlier build under the
+    editor's former key is read when the new key is empty, saved under the new key and removed)
+  - `PDF built-in stamp names follow a live language switch` (the names in the Stamp
+    menu are translated; the stamp text on the page stays English, because it is drawn in
+    a standard PDF font that has only Latin letters)
+  - `PDF dates in properties and comments follow the UI language`
+  - `PDF made from the open document opens in a new tab instead of replacing it`
+  - `pdf images convert to a new file, export and print`
+  - `pdf OCR adds a searchable text layer using self-hosted assets`
+  - `pdf tabs preserve edits and ask before discarding them`
+  - `pdf recent files reopen after reload without native file handles`
+  - `pdf language switches live without losing an edit`
+  - `PDF UI follows language and theme live`
+  - `PDF error and success toasts and the danger button keep light text in both themes`
+  - `PDF find highlights follow semantic colours, the current hit and page zoom`
+  - `PDF text and redaction selections use semantic colours while markup keeps its colour`
+  - `PDF no-colour checker follows the theme and choosing a colour updates the swatch`
+  - `PDF chrome defines its semantic colours for light, dark and system themes`
+  - `the last requested language wins when an earlier locale loads more slowly`
+  - `switching back to the current language cancels a pending locale load`
+
+### PDF ribbon and adding pages (owner decisions, 2026-11-02)
+
+**Tabs**, in this order: Home, Pages, Convert, Edit, Review, Forms, Protect. There is no
+New tab (File › New and Home's card make a new PDF). Pages was "Page Layout" (id
+`pages`, `tab-pages`). Edit is always shown, like the others: choosing it starts editing
+text and images (as Home › Edit does); choosing a tool
+outside it (Hand, Select, Highlight…) ends editing as before. Tabs that do not fit the
+strip go, from the end, into a "…" button at the strip's end whose menu lists them; the
+current tab always stays in the strip (it takes the last visible place). The "…" button is
+never cut off: where the current tab and "…" alone are wider than the strip (German at
+320 px, after the Save, Undo and Redo group took its room), the current tab's label is cut
+with an ellipsis and keeps its full name as its accessible name (E2E
+`e2e/web/pdf-mobile.spec.ts`: `PDF phone tabs and command groups remain reachable before
+and after resize`). The model is `fitTabs` (`apps/pdf/src/app/components/ribbon/ribbon-layout.ts`).
+
+**Panel.** The command panel has one fixed height and never scrolls vertically. Every
+large button is 64 px wide; its label wraps to at most two lines and is cut with an
+ellipsis after that, and its tooltip and accessible name carry the full label. When the
+groups do not fit the panel's width, groups collapse from the last one back: a collapsed
+group is one 64 px button with the group's icon and name that opens its commands in a
+menu panel (`collapseGroups` in the same module). Only when every group is collapsed and
+they still do not fit does the panel scroll sideways.
+
+**Home** holds the most common actions:
+
+| Group       | Commands                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps), Search (was "Find": the search bar) |
+| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                                         |
+| Create      | Combine files (the Add files dialog making a new PDF)                                                                                        |
+| Export      | Compress, To Word                                                                                                                            |
+| Edit        | Edit (opens the Edit tab and starts editing, exactly as choosing that tab does)                                                              |
+| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                                        |
+| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature)                         |
+
+The groups come in this order (owner decision, 2026-11-02); there is no separate Search
+group. Type Text is not on Home (it is on the Edit tab). Facing pages and night
+display move to the status bar, next to zoom; the status bar also has previous page,
+the page number field and next page.
+
+**Pages** groups: Add & remove (Insert, Delete, Extract, Replace), Adjust (Rotate, Crop,
+Split, Reverse), Layout (Page size, N-up, Split into grid), Decorate (Header & footer,
+Bates numbering, Page numbers, Watermark, Background), Navigation (Bookmarks, Links,
+Attachments), Optimize (Compress, Batch). **Convert** keeps only PDF to other formats
+(Word, Excel, PowerPoint, Images, Text), OCR and Extract (images, text); making a PDF
+from other files is the Add files dialog.
+
+**Extract images** (Convert › Extract) opens a dialog like Extract text: the pages (All
+(N), Current page, Selected when pages are selected, Range), then Skip tiny images (on
+by default: images under 64 px on both sides, such as icons and decorations), Keep only
+one of identical images (on by default: the same content, by hash, is saved once) and the
+format (Keep original, the default: JPEGs as they are, other images as PNG; or Convert
+all to PNG). The result is as before: one image is saved as itself, several as a ZIP.
+The filtering is in the engine (`extractImages(doc, pages, onProgress, options)`).
+
+**Select picks images too** (owner decision, 2026-11-02). With the Select tool and not
+editing, a click on an image where there is no text chooses that image and outlines its
+bounds (the engine's `imagePlacements`, topmost image first); it is never moved or
+changed (that stays in Edit). Its context menu has Copy image (PNG on the clipboard) and
+Save image as… (its own format); Ctrl/⌘+C copies it as PNG. A press on the menu belongs
+to the menu, never to the page under it: an item over empty paper does not clear the choice
+before it runs (the cause of a Save image as… that did nothing, 2026-11-02). Save image as…
+goes through the shell's export, so a picker that needs a fresh click after a slow
+extraction gets the shell's "file is ready" prompt; a save that fails for any reason other
+than the user closing the picker shows an error toast, never nothing (Extract images too).
+Escape, a click elsewhere or any edit of the document clears it. Select's tooltip says "Select text and pictures to
+copy".
+
+**Scanned PDFs.** When none of the first pages (up to five) has text and at least one
+has a picture, a bar above the pages says the PDF looks scanned and offers Recognize
+text (the OCR dialog). Its close button hides it for that document until it is opened
+again.
+
+**Add files dialog** (`apps/pdf/src/app/add-files/`): one dialog for every way pages
+come in. It takes any number of files of these kinds, mixed: PDF; pictures (PNG, JPEG,
+GIF, BMP, WebP); Word (`docx`, `docm`, `doc`, `odt`, `rtf`); Excel (`xlsx`, `xlsm`,
+`xls`, `ods`, `csv`); PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`); HTML (`html`,
+`htm`); Markdown (`md`, `markdown`); and blank pages (a count and a size: the current
+page's size when inserting, A4 or Letter). Other files are listed as skipped, by name.
+
+- Each entry shows a thumbnail (a PDF's first page, the picture itself, or the kind's
+  icon), its name, kind and page count (unknown for files that are converted first),
+  and a page range for anything that can have several pages ("1-3, 5"; empty is every
+  page; a range outside a known page count is an error on that row). Entries reorder by
+  dragging or with Alt+↑/↓ on the focused row, and each has Remove.
+- Options show only for kinds in the list: pictures choose the page size (fit the
+  picture, A4 or Letter) and a margin (mm, on A4/Letter); HTML and Markdown choose the
+  paper (A4 or Letter).
+- Empty, it shows the supported kinds with their icons and a drop zone. Files dragged
+  anywhere onto the dialog are added.
+- **Create** mode (Home › Create › Combine files) builds a new PDF from the list and
+  opens it in a new tab through the shell's `openNew`; it never replaces the open
+  document. The open document is the list's first entry, which can be removed.
+- **Insert** mode (Pages › Insert, Home › Pages › Insert) adds the pages to the open
+  document as one undoable edit, at the start, the end, or before or after page N
+  (after the current page by default).
+- A "+" between page thumbnails opens Insert mode at that place; files dropped between
+  thumbnails are inserted there at once with the default options. Files dropped on
+  Home's PDF card open a new PDF tab made from them (`EditorContext.sources`).
+- Conversion happens first, behind a busy bar with Cancel and "Converting name (2 of
+  5)"; the document changes only once everything converted. A file that fails stops
+  the whole action and says which file and why; nothing is added. PDFs use their pages;
+  pictures go through `imagesToPdf`; HTML through the HTML converter; Markdown is made
+  HTML (`marked`) and then converted the same way; Word, Excel and PowerPoint go to the
+  shell's `EditorContext.convertToPdf`, which opens the file in its own editor, out of
+  sight, in a frame inside the asking editor's frame, and returns that editor's PDF
+  export (the same export as File › Export PDF). Each converter loads on first use, so
+  the PDF editor's first download does not grow.
+- The dialog's list model (`add-files/model.ts`) holds the entries, their order,
+  ranges, blank pages, the options and the insert position, without the DOM.
+
+**Shell drops.** The shell's full-window drop overlay lets a drag through to an
+element marked `data-file-drop` (in the shell page or the active editor's frame) and
+does not open those files; the island runtime does not forward a drop that such an
+element took.
+
+- **Acceptance:**
+  - `PDF add-files model mixes kinds, skips unsupported files and keeps the order` (unit)
+  - `PDF add-files model reorders, removes and validates page ranges` (unit)
+  - `PDF add-files model adds blank pages with their size` (unit)
+  - `PDF add-files model resolves insert positions` (unit)
+  - `PDF add-files build keeps the list order, ranges and blank pages in a new PDF` (unit)
+  - `PDF add-files build names the file that fails and sends Office files to the shell` (unit)
+  - `PDF Add files dialog inserts blank pages and chosen file pages with undo` (unit)
+  - `PDF ribbon layout keeps the current tab and moves the rest into the overflow menu` (unit)
+  - `PDF ribbon layout collapses groups from the end until they fit` (unit)
+  - `PDF ribbon tabs are Home, Pages, Convert, Edit, Review, Forms and Protect` (unit)
+  - `PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign` (unit)
+  - `PDF Pages tab groups add, adjust and lay out pages` (unit)
+  - `PDF Convert tab keeps only PDF to other formats, OCR and Extract` (unit)
+  - `PDF creates a two-page PDF from two pictures in a new tab` (E2E)
+  - `PDF inserts a Word document's pages after page 1` (E2E)
+  - `PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px` (E2E)
+  - `PDF tabs that do not fit go into the overflow menu at 390 px` (E2E)
+  - `PDF Edit tab is shown on open` (E2E)
+  - `PDF Home Edit button opens the Edit tab and starts editing` (E2E)
+  - `PDF extract images skips tiny images, keeps one of identical images and converts to PNG` (unit)
+  - `PDF extract images reads only the chosen pages and objects` (unit)
+  - `PDF image hit-test picks the topmost image under the point` (unit)
+  - `PDF extracts images from the current page only` (E2E)
+  - `PDF Select chooses an image and saves it with Save image as` (E2E)
+  - `PDF Save image as saves a picture whose menu item lies over empty paper` (E2E)
+  - `PDF action menu keeps its presses from the page under it` (unit)
+  - `PDF Save image as shows an error toast when the save fails` (unit)
+  - `PDF scanned document offers OCR in a bar that can be closed` (unit)
+  - `PDF with text or without pictures shows no scanned bar` (unit)
+  - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
+  - `shell drop overlay lets a drop reach a file drop zone` (apps/web unit)
+
+### PDF status bar zoom group (owner request, 2026-11-09)
+
+The PDF status bar's zoom controls are the artboard editors' zoom group (Status bar zoom
+group, below), from the same shared component (`@gladoffice/ui/svelte/ZoomGroup.svelte`).
+After the facing-pages and night display buttons the bar reads **Zoom out**, **the zoom
+slider**, **Zoom in**, **the zoom percentage**, **Fit width** and
+**Fit width & height**; there is no Present button and no zoom drop-down any more (the
+Home › Zoom menu keeps its steps).
+
+- **Zoom out / Zoom in**, and the slider's arrow keys, step through the PDF zoom steps
+  (`ZOOM_STEPS`, 25 % to 800 %), as before.
+- **The slider** runs from the PDF minimum (10 %) at the left end to 100 % at the centre
+  tick and on to the PDF maximum (800 %) at the right end; Home and End go to 10 % and
+  800 %. Everything else (snap to 100 %, `role="slider"`, the editable percentage clamped to
+  10–800 %; no separate Reset to 100 % button) is as in the artboard editors.
+- **Fit width** and **Fit width & height** set the zoom mode `fit-width` and `fit-page`;
+  the button of the mode in force shows pressed (`aria-pressed`) and stays pressed while
+  the window resizes; any other zoom (a step, the slider, a typed percent, 100 %) makes the
+  mode custom and releases both.
+- Tooltips are the PDF editor's ScreenTips (`data-tip`), with the shortcut in
+  `data-tip-kbd` for the fits. Below `sm` the slider is hidden, as in the
+  artboard editors; below 420 px Fit width is hidden too, so the bar
+  still fits a 320 px window with page navigation, facing pages and night display (their
+  shortcuts keep working).
+- **Shortcuts** are the artboard editors' (owner decision, 2026-11-09): Ctrl/⌘+0 fit width
+  & height (it already was), Ctrl/⌘+Alt+0 fit width, Ctrl/⌘+Alt+1 100 %; the Alt ones match
+  `e.code` (`Digit0`, `Digit1`). The PDF editor's former Ctrl/⌘+1 (actual size) is
+  dropped, so 100 % has one shortcut in every editor and Ctrl/⌘+1 is left to the browser
+  (its first tab), as in the artboard editors. Ctrl/⌘+0 with Alt no longer fits the page.
+- **Facing pages** (owner decision, 2026-11-09) is disabled in a one-page PDF, its
+  tooltip saying "Facing pages needs two pages or more".
+
+- **Acceptance** (`apps/pdf/tests/app/pdf-status-zoom.test.ts`, unit):
+  - `PDF status bar zoom group reads zoom out, slider, zoom in, percentage, fit width, fit width & height`
+  - `PDF zoom slider runs from 10 % to 800 % with 100 % at the centre`
+  - `PDF zoom out and zoom in step through the zoom steps`
+  - `PDF zoom percentage is edited in place and clamped to 800 %`
+  - `PDF fit buttons set the zoom mode and show pressed while it holds`
+  - `PDF fit tooltips show their shortcuts`
+  - `PDF facing pages is disabled for a one-page PDF with a tooltip`
+  - (`apps/pdf/tests/app/pdf-keyboard-routing.test.ts`) `PDF Ctrl+0 fits width and height,
+Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
+  - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
+    percentage instead of the old drop-down.
+
+### Docs and Sheets status bar icons and zoom group (owner request, 2026-11-09)
+
+- **View icons.** The view switchers left of the zoom group are drawn like the artboard
+  editors' status bar icons, the same in both editors: lucide icons at 14 px (stroke 2) in
+  28 × 28 px buttons with a rounded hover background, 2 px apart; the view in force shows
+  pressed (the accent on its soft background). The bar is 32 px tall on a wide window.
+  Docs: Print Layout (FileText), Web Layout (Globe), Outline (ListTree), Read Mode
+  (BookOpen). Sheets: Normal (Grid3x3), Page Break Preview (PanelTopBottomDashed). What
+  each does, its name, tooltip and pressed or checked state stay as they were.
+- **Zoom group.** Both editors use the shared `@gladoffice/ui/svelte/ZoomGroup.svelte` (Status
+  bar zoom group, below) in place of their −, range input, + and percentage button, with
+  their own limits and steps: Docs 10–500 %, ten points per Zoom out / Zoom in; Sheets
+  10–400 %, ten points per step. The slider puts 100 % at its centre tick; the percentage is
+  edited in place (clamped); the Zoom dialog stays on the View tab (Sheets: the last
+  choice of View › Zoom, "Custom…", after the presets; test `the View tab Zoom menu ends
+with Custom… which opens the Zoom dialog`). Docs reads Zoom out,
+  slider, Zoom in, percentage, **Fit width** (fit the page width, as View › Page Width) and
+  **Fit width & height** (one whole page, as View › One Page). Sheets reads Zoom out, slider,
+  Zoom in and the percentage only, with no fit buttons (owner decision): the fits are
+  optional props of the component and a group without them shows none.
+  Below 640 px the slider is hidden in both, as in the artboard and PDF editors, so Docs'
+  phone row (views, Zoom out, Zoom in, percentage, both fits) fits a 320 px window.
+- **Shortcuts.** Sheets: Ctrl/⌘+Alt+1 zooms to 100 % (by key code `Digit1`), not while
+  editing a cell or typing in a field; Ctrl/⌘+0 stays Excel's Hide Columns. Docs keeps its
+  shortcuts for now, as each of the shared ones is taken (reported to the owner,
+  2026-11-09): Ctrl/⌘+0 is Zoom to 100 %, Ctrl/⌘+Alt+0 the Normal style and Ctrl/⌘+Alt+1
+  Heading 1 (Word's), so Docs' fit tooltips show no shortcut.
+- **Status bar checklist (Sheets).** The statistics checklist (Average, Count, Numerical
+  Count, Min, Max, Sum) opens only from a right-click, the context-menu key or Shift+F10
+  on the status bar itself (ours, or Univer's statistics strip right of the sheet tabs),
+  never from a cell or anything else in the grid (Univer's grid area is a
+  `section[data-range-selector]` too, so the footer is the one with no canvas). It closes
+  on a press outside it (pointer, captured before the grid can cancel it), Escape or any
+  other context menu; Escape gives focus back where it was. Its choices still set the
+  aggregates shown and their stored setting.
+- **Acceptance:**
+  - (`apps/docs/tests/svelte-status-bar.test.ts`) `Docs status bar view icons are lucide icons in 28 px buttons with the pressed view`,
+    `Docs status bar zoom group reads zoom out, slider, zoom in, percentage, fit width, fit width & height`,
+    `Docs status bar zoom steps ten points and the percentage is edited in place within 10–500 %`,
+    `Docs status bar fit buttons fit the page width and the whole page`
+  - (`apps/sheets/tests/chrome-a11y.test.ts`) `Sheets status bar view icons are lucide icons in 28 px buttons with the checked view`,
+    `Sheets status bar zoom group reads zoom out, slider, zoom in, percentage and no fits`,
+    `the zoom slider is named and reads its value as a percentage in the app language`,
+    `the status bar checklist opens only from the status bar and closes on an outside click`
+  - (`apps/sheets/tests/global-shortcuts.test.ts`) `Ctrl+Alt+1 zooms to 100 %, matched by key code`
+  - (`apps/sheets/tests/sheet-context-menu.test.ts`) `a cell right-click never opens the status bar checklist`

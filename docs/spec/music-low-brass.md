@@ -4,7 +4,7 @@
 
 The `low-brass.ts` family adds `trombone` (tenor trombone, MIDI 40–72) and
 `tuba` (MIDI 24–60), both sustained voices in the winds menu. Both use the
-spectral engine described in [Music: Realism](music.md#realism), with partial
+spectral engine described in [Music: Realism](music/synthesizer.md#realism), with partial
 and noise envelopes fitted to the University of Iowa MIS recordings. Each
 model is loaded through `Voice.data`, contains parameters only, and stays
 within 50,000 bytes. No recording is included in the application.

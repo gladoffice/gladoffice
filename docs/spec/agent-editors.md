@@ -431,7 +431,7 @@ keeps the flow order`).
     `tableStructure`, `tableMerge`, `setTableStyle`, `addChart` (Insert › Chart's
     size, the data given), `setChartData`. Both chart ops take the chart style fields
     (`lineWidth` 0.5–24, `barRadius` 0–0.5, `gridColor`, `fontSize` 8–120, `marker`;
-    [editors.md](editors.md) › Charts › Style fields) within the ranges `.glad` keeps;
+    [editors/design-objects.md](editors/design-objects.md) › Charts › Style fields) within the ranges `.glad` keeps;
     a value outside them is refused, and `setChartData` removes a field with null.
   - Animations (the Animations pane's edits, `animation/effects.ts`,
     `animation/timeline.ts`): `addAnimation` (after everything on the page; the
@@ -479,7 +479,7 @@ elements`, `write_design lays a website out as auto layout, as templates are`).
   accent can land on a headline over a dark band: `restyle_design accents mode keeps text
 readable`), and
   optionally sets one self-hosted font family. `items` (design item → option id) changes
-  those design items as the Design panel does (editors.md, Changing design items), before
+  those design items as the Design panel does (editors/design-styles.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is
   `fillFields`.
 - With a template library (the app passes the one the Templates panel uses):
@@ -576,7 +576,7 @@ output or E2E is required.
 
 ## Design items and the AI
 
-Owner decision, 2026-10-20: the editors change one design item at a time (editors.md,
+Owner decision, 2026-10-20: the editors change one design item at a time (editors/design-styles.md,
 Changing design items); the AI does the same. Only the user's own provider is called;
 every tool below is hidden with the rest of the AI until a provider is configured, and
 every edit is the same undoable operation the Design panel runs.
@@ -898,7 +898,7 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     another shape that is not a rectangle only by the middle 70 % of its box; pictures as anything from black to
     white under the scrims above them, a page's picture as a picture too (`text-on-picture`
     info "not measured"); a procedural texture, page or shape (`texture` on its picture
-    fill, editors.md, Shades and procedural textures), by the colours its settings give:
+    fill, editors/design-formatting.md, Shades and procedural textures), by the colours its settings give:
     `base` under marks from none to the strongest, blended as the tile was made; a turned
     fill by its turned outline, as for `crossing`, and under text turned with it by its own
     box, as a card and its text in a tilted group). Template scan 2026-11-10: none of 40
