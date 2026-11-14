@@ -306,10 +306,10 @@ describe('the exported deck', () => {
       }
     })
     // its opacity taken away before its start, made after its own effects so it covers the
-    // exit's first frame
-    const cover = made.findIndex((m) => m.kf.every((k) => Number(k.opacity) === -1))
+    // exit's first frame (a replace with 0: WebKit clamps an added -1 to 0)
+    const cover = made.findIndex((m) => m.kf.every((k) => k.opacity === '0'))
     expect(cover).toBeGreaterThan(0)
-    expect(made[cover]!.o).toMatchObject({ duration: 2000, composite: 'add' })
+    expect(made[cover]!.o).toMatchObject({ duration: 2000, composite: 'replace' })
     window.close()
   })
 

@@ -170,7 +170,7 @@ Acceptance (`packages/artboard/src/video/model.test.ts`, `export/gladoffice-file
 start and no entrance is hidden before its start`, `an element with a time start and a loop
 is hidden before its start`, `an element is hidden from its time end whatever its effects`, `the video export draws an element with a time start and no entrance
 only from its start` (`video/times.test.ts`), `a video element is hidden outside its time
-over every other effect` (`export/html/runtime.test.ts`), `an element's time is its clip
+over every other effect` (`export/html/runtime.test.ts`), `a video element's time hides it by replacing its opacity, which WebKit does not clamp` (`animation/player.test.ts`), `an element's time is its clip
 whatever its effects (no entrance)` (HyperFrames), `an element's time is its sequence
 whatever its effects (no entrance)` (Remotion), `a scene lasts its
 length exactly and a scene without one lasts five seconds`, `an element outside its time is
