@@ -330,6 +330,16 @@ inflates to at most 32 MB, a real font in full`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
   reflows under a selection; the viewer also reads the selection from outside the page,
   because WebKit runs no listener inside a frame sandboxed without scripts); a bookmark button marks the current page.
+- In-book links and the page keys work in WebKit too, with the sandbox, CSP and Trusted
+  Types unchanged. When no listener runs inside a page (the viewer dispatches a test event
+  into it), every link in it points at a fragment of the page itself
+  (`#gladoffice-link-N`), so a click goes nowhere and no request leaves; the viewer watches
+  the page's address from outside and follows the original link (in the book, or an
+  `http(s)`/`mailto` link in a new tab, as in other browsers), then clears the fragment.
+  Focus that lands in such a page goes back to the viewer, so the arrow and Page keys turn
+  pages; the selection stays (acceptance `a page where no listener runs gets its links
+relayed from outside`, `the relay hands back the clicked link once`; E2E `an in-book
+link and the arrow keys work from inside the page`).
 - **Appearance**: font size, line spacing, Light, Sepia or Night pages (the page
   colours are document content: fixed values, not chrome tokens; the default follows the
   theme), and paginated or scrolled. The appearance is remembered for every book, in the
