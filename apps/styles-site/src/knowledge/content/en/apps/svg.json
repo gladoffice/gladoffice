@@ -1,8 +1,8 @@
 {
-  "title": "SVG editor: draw and animate vector graphics | GladOffice",
+  "title": "SVG Vector editor: draw and animate vector graphics | GladOffice",
   "description": "Draw vector shapes and paths, animate them on a keyframe timeline, rig characters with bones, and export SVG, PNG, Lottie, MP4 or GIF in your browser.",
   "h1": "Draw and animate SVG graphics in your browser",
-  "lead": "Draw with shapes, paths and text, then animate them on a timeline. The saved file is an ordinary `.svg` that every browser shows and plays, and the SVG app opens it again with its keyframes.",
+  "lead": "Draw with shapes, paths and text, then animate them on a timeline. The saved file is an ordinary `.svg` that every browser shows and plays, and the SVG Vector editor opens it again with its keyframes.",
   "fan": [
     "png",
     "gif",
@@ -128,7 +128,7 @@
       "h2": "What the saved file holds",
       "paragraphs": [
         "Save writes a plain `.svg`. Its animation is CSS, so a browser, a web page or an `<img>` plays it without any script. The editor's own model, with keyframes, easing, layer names and bones, rides along inside the file's metadata.",
-        "If another program changes the drawing, the SVG app notices that the artwork no longer matches its model. It then reads the drawing as it is now and says so when timeline animation had to be dropped."
+        "If another program changes the drawing, the SVG Vector editor notices that the artwork no longer matches its model. It then reads the drawing as it is now and says so when timeline animation had to be dropped."
       ],
       "src": [
         "docs/spec/svg-editor.md › File format"
@@ -137,11 +137,11 @@
     {
       "h2": "With Design and Video",
       "paragraphs": [
-        "An SVG drawing can be placed in a [Design](apps/design) or [Video](apps/movie) document as a picture, and its animation plays there. Right-click it and choose **Edit in SVG editor** to change it in a tab of its own."
+        "An SVG drawing can be placed in a [Design](apps/design) or [Video](apps/movie) document as a picture, and its animation plays there. Right-click it and choose **Edit in the SVG Vector editor** to change it in a tab of its own."
       ],
       "src": [
         "docs/spec/svg-editor.md › Artwork in Design and Video",
-        "packages/artboard/src/components/canvas/contextMenu.ts Edit in SVG editor"
+        "packages/artboard/src/components/canvas/contextMenu.ts Edit in the SVG Vector editor"
       ]
     },
     {
@@ -171,7 +171,7 @@
   "faq": [
     {
       "q": "Why does my SVG open in Code & Text or Image instead?",
-      "a": "An `.svg` opens in the app you chose last time for SVG files, and in the SVG app the first time. File › Open with switches between the SVG app, [Code & Text](apps/text) for the source, and [Image](apps/image) for pixels.",
+      "a": "An `.svg` opens in the app you chose last time for SVG files, and in the SVG Vector editor the first time. File › Open with switches between the SVG Vector editor, [Code & Text](apps/text) for the source, and [Image](apps/image) for pixels.",
       "src": [
         "apps/web/src/file-kind.ts editorChoices svg, chosenEditor"
       ]

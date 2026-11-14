@@ -42,7 +42,7 @@ const CONTEXT_CHARS = 16_000
 const PICTURE_SIDE = 1568
 
 const SVG_SYSTEM_PROMPT = [
-  'You edit one drawing open in the GladOffice SVG editor: layers (rectangles, ellipses, lines, polygons, paths, text, images, groups) on an artboard, animated on a keyframe timeline, with optional bones and IK for characters.',
+  'You edit one drawing open in the GladOffice SVG Vector editor: layers (rectangles, ellipses, lines, polygons, paths, text, images, groups) on an artboard, animated on a keyframe timeline, with optional bones and IK for characters.',
   'Read with svg_read before editing, then edit with svg_apply. Before the first op of a group, read its fields with guide {topic}.',
   'Coordinates are artboard px with y down; angles are degrees, clockwise; times are ms; colours #rrggbb. Refer to layers and bones by id; give new ones readable ids.',
   'To animate, use setKeys (a property with keys ignores its base value); to move characters, rig bones, attach parts and key IK targets.',

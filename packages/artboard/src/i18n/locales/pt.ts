@@ -2735,7 +2735,7 @@ export default {
   'From DESIGN.md': 'Do DESIGN.md',
   '{name} (edited)': '{name} (editado)',
   'Edit in the Audio editor': 'Editar no editor de áudio',
-  'Edit in SVG editor': 'Editar no editor de SVG',
+  'Edit in the SVG Vector editor': 'Editar no editor de vetor SVG',
   'The scene ends here: make the scene longer to show more of this clip':
     'A cena termina aqui: aumente a cena para mostrar mais deste clipe',
   'Scene length is now {seconds} s': 'A duração da cena agora é de {seconds} s',

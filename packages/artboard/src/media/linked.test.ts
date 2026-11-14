@@ -119,12 +119,12 @@ it('saving the linked svg replaces the picture as one undoable change and keeps 
   expect(await link.save(saved)).toBe('gone')
 })
 
-it('the menu offers Edit in SVG editor only on SVG editor pictures with linked tabs', async () => {
+it('the menu offers Edit in the SVG Vector editor only on SVG Vector editor pictures with linked tabs', async () => {
   const entry = (id: string) => {
     editor.select([id])
     openCanvasMenu(10, 10, id)
     return overlays.menu!.items.find(
-      (item) => typeof item === 'object' && 'label' in item && item.label === 'Edit in SVG editor',
+      (item) => typeof item === 'object' && 'label' in item && item.label === 'Edit in the SVG Vector editor',
     ) as { onClick: () => void } | undefined
   }
   const artwork = createImage({ src: svgDataUrl(editorFile('#c00')), name: 'Mascot' })
@@ -158,6 +158,6 @@ it('the menu offers Edit in SVG editor only on SVG editor pictures with linked t
   const labels = overlays.menu!.items.map((item) =>
     typeof item === 'object' && 'label' in item ? item.label : undefined,
   )
-  expect(labels).not.toContain('Edit in SVG editor')
+  expect(labels).not.toContain('Edit in the SVG Vector editor')
   expect(labels).toContain('Edit image in a new tab')
 })

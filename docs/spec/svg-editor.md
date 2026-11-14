@@ -1,6 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# SVG editor (Beta)
+# SVG Vector editor (the SVG editor)
+
+**Name** (owner decision, 2026-11-14): the editor is called **SVG Vector** in the
+interface, "the SVG Vector editor" wherever an editor is named (Home, the New menu, Open
+with, the command palette, the design right-click menu, the template gallery's sample
+category, the CLI, MCP and skill descriptions, the Knowledge page). Other languages keep
+"SVG" and translate "Vector" (i18n.md, Glossary). The file format stays **SVG** wherever a
+format is meant. The URL and every internal name stay `svg`: the kind id, the new link
+`#/new/svg` (aliases `vector`, `drawing`), the Knowledge page `/apps/svg`, the package, the
+feature switch and the CLI and MCP tool names.
 
 Owner decisions, 2026-10-17 (first version), 2026-11-11 (Beta line) and 2026-11-12 (this
 file). A vector editor (Illustrator-like) that also animates its shapes on a keyframe
@@ -39,8 +48,9 @@ Alpha ships it on, with no Preview label. With it off:
 
 ## Shell
 
-- The editor kind is `svg` (`EditorKind`, `editorKinds`). Label **SVG**, new-file action
-  **New SVG**, description "Vector drawings and animations", untitled name "Untitled SVG";
+- The editor kind is `svg` (`EditorKind`, `editorKinds`). Label **SVG Vector**, new-file
+  action **New SVG Vector**, description "Vector drawings, icons and animations", untitled
+  name "Untitled drawing";
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
 - **Home:** an SVG card with the `.svg` tag and the export bubble
   `.png .json .lottie .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,

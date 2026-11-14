@@ -2692,7 +2692,7 @@ export default {
   'From DESIGN.md': 'Từ DESIGN.md',
   '{name} (edited)': '{name} (đã chỉnh sửa)',
   'Edit in the Audio editor': 'Chỉnh sửa trong trình chỉnh sửa âm thanh',
-  'Edit in SVG editor': 'Chỉnh sửa trong trình chỉnh sửa SVG',
+  'Edit in the SVG Vector editor': 'Chỉnh sửa trong trình chỉnh sửa vector SVG',
   'The scene ends here: make the scene longer to show more of this clip':
     'Cảnh kết thúc tại đây: hãy kéo dài cảnh để hiển thị thêm đoạn này',
   'Scene length is now {seconds} s': 'Độ dài cảnh hiện là {seconds} s',

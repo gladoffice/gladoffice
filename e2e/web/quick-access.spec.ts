@@ -80,7 +80,7 @@ const cases: Record<
     },
   },
   svg: {
-    name: 'SVG',
+    name: 'SVG Vector',
     async edit(root, page) {
       // a rectangle drawn on the blank artboard
       await root.getByRole('button', { name: 'Rectangle', exact: true }).click()

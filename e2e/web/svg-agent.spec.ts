@@ -40,7 +40,7 @@ test('the dock is available in an SVG tab once AI is configured', async ({ page 
     }),
     textReply('Added a rising sun.'),
   ])
-  await page.getByRole('link', { name: 'New SVG', exact: true }).click()
+  await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
   const svg = await editor(page, 'svg')
   // no AI control anywhere until a provider is configured
   await expect(page.locator('#agent-dock-button')).toBeHidden()
