@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { docKindFor, pageHeight, remapPageLinks, showOrder, stepShown } from './pages'
+import { categoryOfKind, docKindFor, pageHeight, remapPageLinks, showOrder, stepShown } from './pages'
 import { createDocument, createPage, createText, docFromTemplate } from './factory'
 import type { Page } from '../types'
 
@@ -19,6 +19,16 @@ describe('pages', () => {
     expect(docKindFor('website')).toBe('site')
     expect(docKindFor('mobile-app')).toBe('app')
     expect(docKindFor('poster')).toBe('design')
+  })
+  // owner decision, 2026-11-14 (docs/spec/video.md, 1)
+  it('the video categories belong to kind video alone', () => {
+    const video = ['video', 'mobile-video', 'social-story']
+    for (const category of video) {
+      expect(categoryOfKind(category, 'video')).toBe(true)
+      expect(categoryOfKind(category, 'design')).toBe(false)
+    }
+    expect(categoryOfKind('poster', 'design')).toBe(true)
+    expect(categoryOfKind('poster', 'video')).toBe(false)
   })
   it('rewrites page links when page ids change, including inside groups', () => {
     const pages = [

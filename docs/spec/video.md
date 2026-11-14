@@ -139,11 +139,22 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
   Acceptance (`components/video/SizeChooser.test.ts`): `a new video offers 16:9, 9:16 and
   1:1 with 16:9 chosen`, `choosing 9:16 makes the video vertical in one undo step`.
 - **Templates.** A template of the gallery categories `video`, `mobile-video` and
-  `social-story` opens as a video document; the Templates panel of a video document lists
-  those categories first, then the design templates; a design lists both as before.
+  `social-story` opens as a video document. The Templates panel of a video document lists
+  only those three categories (Landscape Video, Mobile Video, Story), and a design's lists
+  none of them: they belong to Video alone (owner decision, 2026-11-14). Home's template
+  shelf and the gallery open a template of these categories as a video, and show them only
+  while `FEATURE_VIDEO` is on (architecture.md, Feature switches).
   Taking a template keeps a design a design and a video a video (as a deck stays a deck),
   and keeping content works between the two. The AI's template search for kind `video`
-  finds the video categories only; for kind `design` it finds both.
+  finds the video categories only; for kind `design` it finds none of them.
+- **Every template of these categories moves** (owner decision, 2026-11-14): a Story
+  without animation gets its `motion` from Auto-animate (the family choreographer,
+  AUTHORING.md, Auto-animate), never from timings written by hand. Acceptance: `the Video
+  panel lists only the video categories and the Design panel none of them`
+  (`components/panels/panelTemplates.test.ts`), `the video categories belong to kind video
+  alone` (`utils/pages.test.ts`), `kind design finds none of the video categories and kind
+  video finds only them` (`agent/templates.test.ts`), `every video template has motion`
+  (`packages/templates/src/catalog.test.ts`).
 - **Templates with sound and captions** (2026-11-12). A video template may carry
   `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
   level, as a document does; the file format and its checks are in
@@ -863,7 +874,8 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     (not files); a frame at a time is the page sampled by `sampleTimeline` and written as
     the player writes it (`--time` on the video's clock, or with `--page` on that
     page's); pieces, segments, count ups and transitions show at rest there.
-  - Template search: `design search --kind design` finds the video categories too.
+  - Template search: `design search --kind video` finds the video categories only, and
+    `--kind design` finds none of them.
 
 Acceptance (`agent/video-ops.test.ts`, `agent/lazy.test.ts`,
 `packages/cli/tests/design-video.test.ts`): `the video ops change the document through undoable operations`,
