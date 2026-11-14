@@ -282,7 +282,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; whitespace inside the braces is tolerated; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when something other than text, such as a field, sits inside the braces; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error.',
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; spaces inside the braces are fine; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when something other than text, such as a field, sits inside the braces; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {
@@ -303,7 +303,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text clipped to 4000 characters with truncated: true) plus page count, encrypted flag and title/author/producer metadata; extracted locally with pdfium, no app process. Reads pages 1-20 by default and says how to get the rest: page or range narrows, full reads every page uncapped. Scanned pages come back with empty text (convert to docx runs OCR).',
+      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encrypted flag and title/author/producer metadata; read locally with pdfium, no app process. Reads pages 1-20 by default and says how to get the rest: page or range narrows, full reads every page uncapped. Scanned pages come back with empty text (convert to docx runs OCR).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: ['page', 'range', 'password', 'full', 'max-chars'],
   },
@@ -440,7 +440,7 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
+      "One PNG per page, written to a directory and returned as images, to check your output: a PDF via PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
     positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
