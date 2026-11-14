@@ -640,7 +640,10 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
     their own one more request for Docs, PDF and Music, 2026-11-12) and the Trusted Types
     policy (`@gladoffice/platform/trusted-types`; on its own one more request for the shell
     and eight first opens, 2026-11-12; no change to the shell's initial bytes, which already
-    loaded it) join it (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
+    loaded it) and the menu placement (`@gladoffice/ui`'s `menu-position.ts`, Menus stay in
+    the window, shell.md; on its own one more request for the shell and every first open
+    with a right-click menu, Slides, Design and Music over budget, 2026-11-14) join it
+    (`apps/web/config/shared-helpers.ts`; acceptance: `the Trusted Types
 policy joins the svelte chunk with the other shared helpers, and none of them imports
 anything`), since the
     shell and every first open load them all; so does Svelte's `MediaQuery`
