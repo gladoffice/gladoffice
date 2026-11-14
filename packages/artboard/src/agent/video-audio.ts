@@ -7,6 +7,7 @@
 import type { MusicDoc } from '@gladoffice/music-core'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { MUSIC_MIME, stereo } from '../media/backgroundMusic'
+import { tempoOf } from '../video/beats'
 import type { ResolvedAudio } from './op-common'
 
 export async function libraryPieceAudio(id: string): Promise<ResolvedAudio> {
@@ -27,6 +28,7 @@ export async function libraryPieceAudio(id: string): Promise<ResolvedAudio> {
       src: `data:${MUSIC_MIME};base64,${toBase64(bytes)}`,
       name: meta.name,
       duration: Math.round((left.length / sampleRate) * 1000),
+      ...tempoOf(meta),
     }
   } finally {
     player.dispose()

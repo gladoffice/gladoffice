@@ -77,6 +77,40 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     drops the camera's moves but keeps these steps (they are when an element shows, not
     motion), so a reduced show still hides an element outside its time.
   - A file's malformed `time` is dropped, the element kept.
+- **Absolute starts** (2026-11-14). `ElementAnimation.at?: number`, ms on the scene's
+  (page's) clock at which an automatic step starts, 0–1 800 000. A step with `at` starts at
+  `at` exactly, whatever its `order`, `delay`, the chain before it and its element's
+  `time.start` (an element whose time starts later is still not drawn before its start:
+  the time-window rules above hold). Steps without `at` keep the chain; a step without
+  `at` that follows one with `at` in the order counts its delay from that step's start
+  (the chain restarts there), then its element's start applies as before. `at` wins over
+  `sync` (the explicit time). It applies to `trigger: 'auto'` steps only: the parser drops
+  it from other triggers and a malformed one, keeping the step; the template validator
+  rejects it there. It is honoured wherever a timeline is built (`buildTimeline`, so the
+  player, the preview, `render --time`, the MP4 and GIF exports, the HTML export and the
+  HyperFrames and Remotion exports agree) in every document kind; the Video timeline and
+  video authors write it. PowerPoint has no absolute start: its export rewrites the page's
+  steps as a chain first (`toChain`, element times ignored as PowerPoint ignores them).
+  - **Reordering** (the Animations pane's move earlier or later, `moveStep`): on a page
+    whose automatic steps use `at`, the moved group and the group it passes swap their
+    starts (each group's steps keep their offsets from its start) and every automatic
+    step takes its start as `at`, so the list order is the play order and no other step
+    moves; a page without `at` reorders its chain as before. Acceptance
+    (`animation/timeline.test.ts`): `moving a step with at swaps its start with its
+    neighbour's`.
+  - Helpers (`video/retime.ts`, pure, for the timeline, template tools and the AI):
+    `toAbsolute(page)` writes `at` on every automatic step (a click step becomes
+    automatic, as a video plays it; a synced step keeps following) so each keeps its start;
+    `toChain(page, { times })` removes every `at` and rewrites `order` and `delay` so each
+    step keeps its start (`times: false`: element starts are not played, PowerPoint).
+  - Acceptance (`animation/timeline.test.ts`, `video/retime.test.ts`,
+    `export/gladoffice-file.test.ts`, `packages/templates/src/motion-validate.test.ts`,
+    `packages/pptx-artboard`): `a step with at starts at that time on the scene clock`, `at
+    ignores the element's time start and the chain`, `a chained step after an at step
+    counts from it`, `at wins over sync`, `at on a click or loop step is ignored`, `at
+    survives save and reopen`, `a malformed at or one on another trigger is dropped and the
+    step kept`, `the validator accepts at on auto steps`, `toAbsolute and toChain keep
+    every start`, `PowerPoint gets at steps as a chain`.
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
 
@@ -430,9 +464,11 @@ fitted with the preview stage margin, so Play does not resize it`).
   stage or any edit returns to the editing canvas, which always shows the scene's whole
   layout. Reduced motion does not stop a preview the user started.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
-  absolute start (the chain of `delay`s, motion.md 1.9) and writing a new start or
-  duration for one step rewrites `order` and `delay`s so every other step keeps its
-  absolute start. Snapping (on by default): to the playhead, to other bars' edges, to
+  absolute start (its `at`, else the chain of `delay`s, motion.md 1.9) and writing a new
+  start or duration for one step rewrites `order` and `delay`s so every other step keeps
+  its absolute start, and writes `at` on the scene's automatic steps (`toAbsolute`, 1:
+  the moved one at its new start, never before its element's start, every other at the
+  start it had), so no other step moves whatever followed the moved one. Snapping (on by default): to the playhead, to other bars' edges, to
   scene ends, to 100 ms. Every drag is one undo step.
 - **Keyboard:** rows and clips are focusable; arrow keys move the selected bar by 100 ms
   (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. The
@@ -451,6 +487,107 @@ fitted with the preview stage margin, so Play does not resize it`).
   (`components/video/drag.test.ts`, `Timeline.test.ts`): `a drag shows the time it sets
   beside the pointer until it is released`, `the panel draws the drag time beside the
   pointer`.
+- **Beat grid** (owner decision 2026-11-14, pro-motion item 5). A video whose Music lane
+  holds a clip with a tempo shows beat and bar marks on the ruler and behind the tracks,
+  and snapping takes beats as targets, so cuts land on the beat without arithmetic.
+  - **Tempo:** `AudioClip.bpm` (20–300) and `AudioClip.beatsPerBar` (1–16), written when a
+    library piece is added (the music library catalogue's `bpm` and the numerator of its
+    `meter`; a template's music gets them the same way). A clip with a `piece` and no `bpm`
+    (files made before) is looked up in the catalogue when the timeline opens; the
+    catalogue is loaded only then, and only for such a clip. An uploaded or recorded clip
+    has no tempo. The grid follows the earliest-starting Music clip with a tempo: beat 0 is
+    where its source starts (`start − offset`), so a trimmed piece keeps its beats; beats
+    run across the whole video at `60000 / bpm` ms, a bar every `beatsPerBar` beats.
+  - **Marks:** a bar mark is a full-height line in the ruler and a faint line behind the
+    rows; a beat mark is a short tick in the ruler only. Marks closer than 6 px are left
+    out (beats first, then bars), so a zoomed-out timeline stays clean. Colours are theme
+    tokens; the marks never take a pointer event.
+  - **Control:** a "Beat grid" toggle in the transport bar, next to snapping, shown only
+    when the video has a tempo (`aria-pressed`, a pointer cursor; on by default; the
+    choice is remembered in `localStorage` as the snapping choice is). With the grid on and
+    snapping on, every beat is a snap target for bars, edges, effect segments, keyframes,
+    clips, caption cues and scene edges, beside the existing targets.
+  - **Helpers** (`video/beats.ts`, pure, used by the timeline, the AI ops and the template
+    tools): `beatGrid(doc, lookup?)` (the grid or null; `lookup` gives the tempo of a piece
+    looked up in the catalogue), `beatsToMs(grid, beats)`, `msToBeats(grid, ms)`,
+    `beatTimes(grid, from, to)` (each beat with its number and whether it starts a bar,
+    whole ms), `nearestBeat(grid, ms)`, `beatTargets(grid, from, to, sceneStart)` (snap
+    targets on a scene's clock) and `rulerMarks(grid, from, to, pxPerSecond)` (the marks
+    left after the 6 px rule). `tempoOf(entry)` turns a catalogue entry into a clip's
+    tempo. The catalogue lookup is `video/piece-tempo.ts` (`piecesWithoutTempo(doc)`,
+    `loadPieceTempos(ids)`), which loads the catalogue only when called; the lane's `+`
+    looks a piece's tempo up the same way before it adds the clip
+    (`components/video/addClip.ts`). A piece trimmed at its start by the music picker is rendered from its trim point, so its
+    beats are off by the trim until the clip records it (open).
+  - **Files and the AI:** the `.glad` parser keeps a valid `bpm` and `beatsPerBar` and drops
+    an invalid one, keeping the clip; the CLI and the in-app agent write them for a piece
+    added by `addAudioClip` or a template's music; `design read` shows the grid as
+    `video.beats: { bpm, beatsPerBar, firstBeat }` (beat n at `firstBeat + n × 60000 / bpm`
+    ms on the video's clock). The template tools import `templateBeatGrid` and `beatsToMs`
+    from `packages/templates/tools/lib/beats.mjs`.
+  Acceptance (`video/beats.test.ts`, `components/video/Timeline.test.ts`): `a library piece
+  added as music keeps its tempo and bar length`, `the grid starts where the music's source
+  starts`, `beatsToMs and msToBeats invert each other`, `a bar snaps to the nearest beat
+  when the grid and snapping are on`, `marks closer than 6 px are left out`, `the Beat grid
+  toggle shows only when the video has a tempo`, `an uploaded clip gives no grid`.
+- **Keyframe lane** (owner decision 2026-11-14, pro-motion). The keyframes of an element's
+  Custom motion steps (`keyframes`, section 5) show on its row, and are edited there.
+  - **Diamonds:** each keyframe is a diamond on its step's segment, at
+    `segment start + offset × duration` on the scene's clock (10 px drawn, a 16 px hit
+    area; on touch 24 px), centred on the bar's height. A step's segment keeps its look;
+    the diamonds sit on it. The selected keyframe is filled with the video accent, the
+    others are outlined; a pointer cursor; the time label while dragging as for every drag.
+  - **Add at the playhead:** "Add keyframe" (a diamond-plus icon button in the selected
+    row's name column, labelled with its name) adds a keyframe at the playhead holding the values the step shows
+    there, so the motion does not change until the user edits it. It goes into the
+    element's Custom motion step that covers the playhead; else into the nearest one, whose
+    span grows to reach the playhead; else a new Custom motion step is made (`trigger:
+    'auto'`, `at` the playhead, 1000 ms long or to the element's end if shorter, one
+    keyframe at offset 0 with the element at rest). The new keyframe is selected.
+  - **Retime:** dragging a diamond moves its keyframe (snapping as other drags do, the
+    beat grid included); arrow keys on a focused diamond move it 100 ms (Shift 1 s). A
+    keyframe moved past its step's start or end grows the step (`at` and `duration`)
+    and rewrites the other keyframes' offsets so their times on the scene clock stay. A
+    keyframe never passes the scene's ends. Two keyframes may share a time (the later in
+    the list wins from there, as section 5 says).
+  - **Edit:** a click (or Enter on a focused diamond) selects it and opens a small popover
+    beside it with its time (the scene clock, `0:03.2`), X, Y (px), Scale (%), Rotation
+    (°), Opacity (%), Blur (px), Skew X and Skew Y (°), Clip (top, right, bottom, left, %)
+    and Easing (the named easings of the Animate panel, plus Linear). A field left empty
+    is a property the keyframe leaves out (interpolated, section 5); each field shows the
+    value the step has there as its placeholder. Esc or a click outside closes it.
+  - **Delete:** Delete or Backspace on a focused diamond, or Delete keyframe in the
+    popover, removes it; removing a step's last keyframe removes the step.
+  - **Undo:** every add, drag, field change (on commit) and delete is one undo step, through
+    `editor.mapDocument` (a drag between `beginGesture`/`endGesture`), as other timeline edits.
+  - **Keyboard and screen readers:** the diamonds of a row are one tab stop (roving
+    `tabindex`, Left/Right with Alt move between them, so plain arrows can move one), each
+    a button named "Keyframe at 0:03.2" with `aria-pressed` for the selected one.
+  - **Pure model** (`video/keyframe-lane.ts`): `laneKeyframes(page, elementId)` (each
+    keyframe with its step, index and time on the scene clock; a group's row shows its
+    children's too, as its segments), `addKeyframeAt`, `moveKeyframe`, `setKeyframe`,
+    `removeKeyframe`, all returning a new page (and the edited keyframe's new index), and
+    `stepValuesAt` (every property's value at a time, for the placeholders); the values
+    shown come from the effect's own sampler (`keyframesAt`). The editor's undoable edits
+    are in `video/ops.ts`. A step's start is where the timeline draws its segment
+    (`autoSteps`); its offsets map to time linearly. A keyframe added inside a segment
+    whose easing is not linear keeps the frame at its time exactly, the curve around it
+    approximately. A step that grows keeps its frames: a keyframe holding the old end's (or
+    start's) frame is added there first when none does. A step grows earlier through
+    `retime` (every automatic step takes its start as `at`), never before its element's
+    start; it grows later by its duration alone. A new step is last in the order with
+    `at`; a removed step that a chained step followed makes the page's steps absolute
+    first. So no other step moves.
+  - **Look:** as the timeline's: theme tokens, the video accent for the selected diamond,
+    plain component CSS (no utility classes).
+  Acceptance (`video/keyframe-lane.test.ts`, `components/video/ElementRows.test.ts`, E2E
+  `e2e/web/video-keyframes.spec.ts`): `a Custom motion step shows a diamond per keyframe at
+  its time`, `adding a keyframe at the playhead keeps the motion unchanged`, `adding a
+  keyframe with no Custom motion step makes one at the playhead`, `a keyframe dragged past
+  its step's end grows the step and keeps the other keyframes' times`, `editing a
+  keyframe's values and easing changes the frame at that time`, `deleting the last
+  keyframe removes the step`, `each keyframe edit is one undo step` (E2E), `the diamonds
+  are reachable and movable with the keyboard` (E2E).
 - **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
   pointer cursor on bars, clips and buttons, `ew-resize` on edges.
 - **Hit areas** (usability review, 2026-11-13): element rows 32 px with 24 px bars; trim
@@ -494,7 +631,7 @@ fitted with the preview stage margin, so Play does not resize it`).
   sound player.
 
 Acceptance (`video/retime.test.ts`, `video/rows.test.ts`, E2E `e2e/web/video-timeline.spec.ts`):
-`retiming one step keeps every other step's start`, `an effect segment is drawn within its
+`retiming one step keeps every other step's start`, `retiming a step in a video writes its at and moves no other step`, `an effect segment is drawn within its
 element's bar`, `a loop's segment sits in the bar and drags the bar`
 (`components/video/ElementRows.test.ts`), `a step dragged past another swaps
 their order`, `a bar snaps to the playhead, to edges and to 100 ms`, `rows list the scene's
@@ -694,14 +831,42 @@ document`; budget (`tools/tests/check-web-build.test.mjs`): `the HyperFrames imp
 loads only when a composition is opened`.
 - **Keyframes effect** (`animation/effects/keyframes.ts`, id `keyframes`, group
   `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
-  px, `scale`, `rotate` deg, `opacity`, an easing id) kept in `params.kf` as JSON; shown
-  in the Animate panel with its duration only. The HyperFrames import and later the AI
-  write it. A keyframe's easing eases the segment that starts at it (as in CSS); a
-  property a keyframe leaves out is interpolated between the keyframes naming it and is at
-  rest at the run's ends where none names it there; its first frame shows before it plays
-  and its last stays after (as `animation-fill-mode: both`). At most 64 keyframes; offsets
-  clamped and sorted, values clamped, unknown easings dropped. Reduced motion jumps to its
-  end; PowerPoint gets a motion path, listed as lossy.
+  px, `scale`, `rotate` deg, `opacity`, `blur` px 0–200, `skewX` and `skewY` deg −89–89,
+  `inset` a clip `[top, right, bottom, left]` in % of the box, each 0–100, as
+  MotionFrame's `inset`, and an easing id) kept in `params.kf` as JSON; shown in the
+  Animate panel with its duration only. The HyperFrames import, templates and the AI write
+  it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
+  keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
+  `inset` per side) and is at rest at the run's ends where none names it there (`blur` 0,
+  skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
+  (as `animation-fill-mode: both`). At most 64 keyframes; offsets clamped and sorted,
+  values clamped, unknown easings dropped. Reduced motion jumps to its end; PowerPoint gets
+  a motion path, listed as lossy. Every renderer carries the new properties: the player
+  and the HTML export (blur in the filter, skew after the element's own rotation, inset as
+  `clip-path`), the MP4/WebM export (blur and inset drawn from the layer's picture, a
+  skewed step shown by the player frame by frame, as other fields the compositor does not
+  draw), the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
+  as the player does); the Remotion writer lists an element that blurs, skews or clips as
+  lost, as it does every motion beyond opacity, position, scale and rotation (13).
+  - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
+    characters, except `kf`, which may be up to `KF_MAX_LENGTH` (49 152) characters: 64
+    keyframes with every property at its longest JSON form (25 characters a number, the
+    longest easing) take about 33 000, so a file written by any tool fits with room. A
+    step whose `kf` is longer, or any other parameter string over 200, is malformed and
+    dropped as other malformed steps are (motion.md, 1.9); the rest of the file is kept.
+    The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of
+    them long.
+  - **Templates:** the validator accepts `keyframes` with a `params.kf` that is JSON text
+    of a list of 1–64 keyframes whose fields are those above, in their ranges, with a
+    known easing, within `KF_MAX_LENGTH`; anything else is an error naming the keyframe
+    and the field.
+  - Acceptance (`animation/effects/keyframes.test.ts`, `export/gladoffice-file.test.ts`,
+    `packages/templates/src/motion-validate.test.ts`): `the keyframes effect samples blur,
+    skew and inset`, `a property missing at an end is at rest`, `64 maximal keyframes fit
+    the kf limit`, `64 maximal keyframes survive save and reopen byte for byte`, `a kf
+    over the limit drops its step and keeps the file`, `a long HyperFrames import survives
+    save and reopen`, `frameCss writes skew as the player does`, `the validator accepts
+    keyframes with a valid kf and rejects a malformed or long one`.
 - **Format facts checked** (2026-11-12, the public pages `reference/html-schema`,
   `concepts/data-attributes`, `concepts/compositions`): times are seconds; `data-start` is
   required on the root and every clip, `data-duration` on DOM clips (images default to
@@ -871,9 +1036,12 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     `video-silent` (info). `convert clip.glad --to zip` and `render --time <ms>` run in
     the local Chrome the CLI renders with: the composition is the editor's writer with
     the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
-    (not files); a frame at a time is the page sampled by `sampleTimeline` and written as
-    the player writes it (`--time` on the video's clock, or with `--page` on that
-    page's); pieces, segments, count ups and transitions show at rest there.
+    (not files); a frame at a time is the page played by the player and sought to that
+    moment (`--time` on the video's clock, or with `--page` on that page's), as the
+    preview stage shows it and as the MP4 export captures what it cannot draw from one
+    picture: text segments mid-rise, a count up's number, strokes drawn so far, pieces
+    (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest;
+    clicks of a page that is not a video's are not played.
   - Template search: `design search --kind video` finds the video categories only, and
     `--kind design` finds none of them.
 
@@ -884,7 +1052,9 @@ clips without bytes`, `write_design writes a video's scenes and design_check acc
 outside the scene is rejected with the allowed range`, `the video ops and guide load only
 for a video document`, `the agent's export asks before it starts`, `design_create makes a
 video document from a size preset`, `the CLI writes a HyperFrames composition and a frame
-at a time`.
+at a time`; `packages/cli/tests/render-time.test.ts`: `render --time draws text segments
+mid-rise`, `render --time draws a count-up's number at that time`, `render --time shows
+nothing of a decode before its step starts`.
 
 ## 7. Presenter view plays animations and sounds
 

@@ -718,8 +718,8 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   give a page more words and it stays longer. Re-run the tool on a template only after
   removing its animations.
 - Frames at a moment: `node tools/render.mjs <slug…> --time <ms[,ms…]> [--pages n]` draws
-  the template at each moment as the video export does (element times, motion and the
-  burned-in captions), through the CLI's own path: `gladoffice design create --template`
+  the template at each moment as the video export does (element times, motion with text
+  segments, count ups and strokes mid-way, and the burned-in captions), through the CLI's own path: `gladoffice design create --template`
   makes the document, `gladoffice render --time` draws each frame
   (`tools/lib/render-at-time.mjs`). `ms` is on the video's clock (the whole video), or on
   scene `n`'s with `--pages n`; one file a moment, `.render/<slug>/t<ms>.png` (with

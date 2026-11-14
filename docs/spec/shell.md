@@ -173,7 +173,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   this way has the placeholder `{brand}` instead of the name in every language, so a
   translation never touches it; plain uses (a page title, an accessible name) fill it with
   `GladOffice` (`brandText`). Inside "Open GladOffice"'s pill the word keeps the pill's text
-  colour, for contrast. The font is two tiny subsets of the hosted Outfit (`packages/ui/src/fonts/wordmark-*.woff2`:
+  colour, for contrast, and on the static pages (About) the word inside the page text keeps the text's own colour, only its letterforms are the logo's (owner, 2026-11-14; `apps/web/site/site.css`). The font is two tiny subsets of the hosted Outfit (`packages/ui/src/fonts/wordmark-*.woff2`:
   the glyphs of Glad at 700 and of Office at 400, under 1 KB each, `font-display: block`, so the word never
   swaps): the static pages inline them as data URLs in their inline style sheet, the style
   and Knowledge sites serve them as hashed files under their own asset folder with a

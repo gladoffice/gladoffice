@@ -362,6 +362,12 @@ export interface ElementAnimation {
   sync?: string
   /** a text effect's segments: lines, words or graphemes (docs/spec/motion.md, 1.9) */
   split?: 'line' | 'word' | 'grapheme'
+  /**
+   * an automatic step's start, ms on the page's (a video scene's) clock: it starts then
+   * whatever its order, delay, sync and its element's time; a later step without one
+   * counts its delay from it (docs/spec/video.md, 1, Absolute starts)
+   */
+  at?: number
   /** the sound it plays when it starts (docs/spec/sound-effects.md); automatic and click steps only */
   sound?: EffectSound
 }
@@ -497,6 +503,10 @@ export interface AudioClip {
   loop?: boolean
   /** background music from the library: the piece's id (as `MediaElement.music`) */
   piece?: string
+  /** the music's tempo, beats a minute (20–300): the timeline's beat grid (docs/spec/video.md, 3) */
+  bpm?: number
+  /** beats in a bar (1–16, absent 4): the meter's numerator */
+  beatsPerBar?: number
 }
 
 /** a caption on a video's clock, ms (docs/spec/video.md, 10) */

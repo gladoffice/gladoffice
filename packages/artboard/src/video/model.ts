@@ -172,10 +172,37 @@ export function validAudioClip(v: unknown): v is AudioClip {
   )
 }
 
-/** a file's audio clips: the well-formed ones, at most 64; undefined when none is left */
+/** a music clip's tempo (docs/spec/video.md, 3, Beat grid): beats a minute, beats in a bar */
+const BPM_MIN = 20
+const BPM_MAX = 300
+const BEATS_PER_BAR_MAX = 16
+
+export const validBpm = (v: unknown): v is number => finite(v) && v >= BPM_MIN && v <= BPM_MAX
+export const validBeatsPerBar = (v: unknown): v is number =>
+  Number.isInteger(v) && (v as number) >= 1 && (v as number) <= BEATS_PER_BAR_MAX
+
+/** `clip` without a malformed `bpm` or `beatsPerBar` (the clip itself when both are fine) */
+export function fitTempo<C extends AudioClip>(clip: C): C {
+  if (
+    (clip.bpm === undefined || validBpm(clip.bpm)) &&
+    (clip.beatsPerBar === undefined || validBeatsPerBar(clip.beatsPerBar))
+  )
+    return clip
+  const { bpm, beatsPerBar, ...rest } = clip
+  return {
+    ...rest,
+    ...(validBpm(bpm) ? { bpm } : {}),
+    ...(validBeatsPerBar(beatsPerBar) ? { beatsPerBar } : {}),
+  } as C
+}
+
+/**
+ * a file's audio clips: the well-formed ones (a malformed tempo dropped, the clip kept), at
+ * most 64; undefined when none is left
+ */
 export function sanitizeAudio(v: unknown): AudioClip[] | undefined {
   if (!Array.isArray(v)) return undefined
-  const clips = v.filter(validAudioClip).slice(0, MAX_CLIPS)
+  const clips = v.filter(validAudioClip).slice(0, MAX_CLIPS).map(fitTempo)
   return clips.length ? clips : undefined
 }
 

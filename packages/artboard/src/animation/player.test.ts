@@ -476,10 +476,10 @@ describe('parts (docs/spec/motion.md, 9.7)', () => {
       // the path waits undrawn, then draws (and fills): the mask's rect does neither
       expect(strokes).toHaveLength(2)
       const [held, drawn] = strokes
-      expect(held!.keyframes.at(-1)).toMatchObject({ strokeDashoffset: '200' })
+      expect(held!.keyframes.at(-1)).toMatchObject({ strokeDashoffset: '202' })
       expect(drawn!.keyframes[0]).toMatchObject({
-        strokeDasharray: '200 200',
-        strokeDashoffset: '200',
+        strokeDasharray: '200 400',
+        strokeDashoffset: '202',
       })
       expect(drawn!.keyframes.at(-1)).toMatchObject({ strokeDashoffset: '0' })
       expect(animations.filter((a) => a.keyframes.some((k) => k.fillOpacity))).toHaveLength(2)

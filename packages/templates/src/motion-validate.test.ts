@@ -621,3 +621,82 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
     expect(known).toEqual(listed)
   })
 })
+
+describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 and 5)', () => {
+  const kf = (list: unknown) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+  const invalid = (d: unknown) => errorsOf(d).filter((e) => /keyframes|kf|\bat\b/.test(e))
+
+  it('the validator accepts keyframes with a valid kf and rejects a malformed or long one', () => {
+    const long = Array.from({ length: 64 }, (_, i) => ({
+      offset: i / 63,
+      x: -1234.5678,
+      y: 99.25,
+      scale: 1.05,
+      rotate: -12,
+      opacity: 0.5,
+      blur: 8,
+      skewX: -10,
+      skewY: 4,
+      inset: [0, 12.5, 0, 0],
+      ease: 'reveal',
+    }))
+    expect(errorsOf(doc([shape('a', { animation: kf(long) })]))).toEqual([])
+    expect(
+      errorsOf(
+        doc([
+          shape('a', {
+            animation: kf([
+              { offset: 0, ease: 'cubic-bezier(0.2, 0, 0, 1)' },
+              { offset: 1, x: 5 },
+            ]),
+          }),
+        ]),
+      ),
+    ).toEqual([])
+    const bad = [
+      // not JSON, not a list, missing, empty, too many
+      fx({ effect: 'keyframes', params: { kf: '[{' } }),
+      fx({ effect: 'keyframes', params: { kf: '{}' } }),
+      fx({ effect: 'keyframes' }),
+      kf([]),
+      kf([...long, long[0]]),
+      // an offset out of range, an unknown field, a value out of range, an unknown easing,
+      // an inset of three
+      kf([{ offset: 1.5 }]),
+      kf([{ offset: 0, colour: 1 }]),
+      kf([{ offset: 0, blur: 500 }]),
+      kf([{ offset: 0, ease: 'bounce' }]),
+      kf([{ offset: 0, inset: [1, 2, 3] }]),
+      // longer than the limit
+      fx({ effect: 'keyframes', params: { kf: `[${' '.repeat(50000)}{"offset":0}]` } }),
+    ]
+    const errors = invalid(doc(bad.map((a, i) => shape(`k${i}`, { animation: a }))))
+    expect(errors).toHaveLength(bad.length)
+    // each names the keyframe and what is wrong
+    expect(errors.find((e) => e.includes('k5'))).toMatch(/keyframe 0: offset/)
+    expect(errors.find((e) => e.includes('k6'))).toMatch(/keyframe 0: unknown field "colour"/)
+    expect(errors.find((e) => e.includes('k9'))).toMatch(/keyframe 0: inset/)
+  })
+
+  it('the validator keeps the parser’s kf limit', async () => {
+    const { KF_MAX_LENGTH } = await import('../../artboard/src/animation/effects/keyframes')
+    const rules = readFileSync(new URL('../scripts/validate-rules.mjs', import.meta.url), 'utf8')
+    expect(Number(/const KF_MAX_LENGTH = ([\d_]+)/.exec(rules)![1]!.replace(/_/g, ''))).toBe(
+      KF_MAX_LENGTH,
+    )
+  })
+
+  it('the validator accepts at on auto steps', () => {
+    expect(errorsOf(doc([shape('a', { animation: fx({ at: 1500 }) })]))).toEqual([])
+    const errors = invalid(
+      doc([
+        shape('a', { animation: fx({ at: -1 }) }),
+        shape('b', { animation: fx({ at: 1_800_001 }) }),
+        shape('c', { animation: fx({ at: '100' }) }),
+        shape('d', { animation: fx({ trigger: 'click', at: 100 }) }),
+        shape('e', { animation: fx({ trigger: 'loop', effect: 'pulse', at: 100 }) }),
+      ]),
+    )
+    expect(errors).toHaveLength(5)
+  })
+})
