@@ -56,15 +56,11 @@ test('Home shows the SVG Vector card and it creates a blank drawing', async ({ p
   await expect(page.locator('.card-formats.svg[data-formats="opensAndSaves"]')).toContainText(
     '.svg',
   )
-  // after Picture, before Audio
+  // right after Image (the card order, shell.md)
   const ids = await page
     .locator('.create-card')
     .evaluateAll((cards) => cards.map((c) => (c as HTMLElement).dataset.kind))
-  expect(ids.slice(ids.indexOf('image'), ids.indexOf('image') + 3)).toEqual([
-    'image',
-    'svg',
-    'audio',
-  ])
+  expect(ids.slice(ids.indexOf('image'), ids.indexOf('image') + 2)).toEqual(['image', 'svg'])
   await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
   const svg = await editor(page, 'svg')
   // a blank 800 × 600 artboard (svg-editor.md, Shell)
