@@ -153,7 +153,7 @@ test.describe('video captions', () => {
     })
     const frame = await open(page, doc)
     await frame.locator('.gladoffice-file-menu-trigger').click()
-    await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+    await frame.getByRole('menuitem', { name: /^Export video/ }).click()
     const dialog = frame.getByRole('dialog', { name: 'Export' })
     await dialog.getByTitle('Export as Video').click()
     for (const label of ['WebM', '720p', '30 fps'])

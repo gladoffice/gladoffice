@@ -88,7 +88,7 @@ test('an exported composition opens and animates in a browser without errors', a
 }, testInfo) => {
   const frame = await openVideo(page, videoDoc())
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  await frame.getByRole('menuitem', { name: /^Export video/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as HyperFrames (HTML)').click()
   const next = page.waitForEvent('download')

@@ -50,7 +50,7 @@ test('the Export dialog downloads a Remotion project of a video', async ({ page 
   )
   const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  await frame.getByRole('menuitem', { name: /^Export video/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as Remotion project (.zip)').click()
   const next = page.waitForEvent('download')

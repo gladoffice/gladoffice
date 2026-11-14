@@ -142,7 +142,13 @@ test('trimming and splitting a video on the timeline', async ({ page }) => {
   await bar.click({ button: 'right' })
   const menu = frame.locator('[data-clip-menu]')
   await expect(menu).toBeVisible()
-  await expect(menu.locator('[data-clip-split]')).toHaveCSS('cursor', /pointer|default/)
+  // the playhead sits on the new cut, so Split is off here: a disabled control shows
+  // not-allowed (one shared rule, docs/spec/shell.md)
+  const split = menu.locator('[data-clip-split]')
+  await expect(split).toHaveCSS(
+    'cursor',
+    (await split.isDisabled()) ? 'not-allowed' : /pointer|default/,
+  )
   await menu.locator('[data-clip-speed]').selectOption('2')
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
@@ -187,7 +193,7 @@ test('a trimmed, sped-up clip exports with its sound', async ({
   )
   const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  await frame.getByRole('menuitem', { name: /^Export video/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as Video').click()
   for (const label of ['WebM', '720p', '30 fps'])
