@@ -362,13 +362,11 @@
     href={galleryHref({ ...filters, category: id })}
     onclick={(event) => chooseCategory(event, id)}
     aria-current={category === id ? 'page' : undefined}
-    class="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors {category ===
-    id
-      ? 'bg-brand-50 text-brand-700'
-      : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'}"
+    class="category-link"
+    class:current={category === id}
   >
-    <span class="min-w-0">{label}</span>{#if icon}<span
-        class="inline-flex h-4 w-4 shrink-0 [&>svg]:h-4 [&>svg]:w-4"
+    <span class="category-name">{label}</span>{#if icon}<span
+        class="category-icon"
         aria-hidden="true">{@html trustedHtml(icon)}</span
       >{/if}
   </a>
@@ -379,33 +377,32 @@
     href={galleryHref({ ...filters, category: id })}
     onclick={(event) => chooseCategory(event, id)}
     aria-current={category === id ? 'page' : undefined}
-    class="shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold {category === id
-      ? 'bg-brand-600 text-on-brand'
-      : 'bg-ink-100 text-ink-600'}"
+    class="category-chip"
+    class:current={category === id}
   >
     {label}
   </a>
 {/snippet}
 
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
-  <div class="flex gap-8">
+  <div class="gallery">
     <!-- category sidebar -->
-    <aside class="hidden w-48 shrink-0 lg:block">
-      <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+    <aside class="sidebar">
+      <p class="sidebar-title">
         {t('Categories')}
       </p>
       <nav>
-        <ul class="flex flex-col gap-0.5">
-          <li class="flex">{@render categoryButton(undefined, t('All'))}</li>
+        <ul class="category-list">
+          <li class="category-item">{@render categoryButton(undefined, t('All'))}</li>
           {#each tree as entry (entry.id)}
             {@const name = categoryName(entry.id)}
             <li>
-              <div class="flex items-center">
+              <div class="category-row">
                 {@render categoryButton(entry.id, name, entry.icon)}
                 {#if entry.children}
                   <button
                     type="button"
-                    class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-400 hover:bg-ink-50 hover:text-ink-900"
+                    class="fold"
                     aria-expanded={!folded[entry.id]}
                     aria-label={t(
                       folded[entry.id] ? 'Show {name} categories' : 'Hide {name} categories',
@@ -423,7 +420,7 @@
                   >
                     <svg
                       viewBox="0 0 16 16"
-                      class="h-3.5 w-3.5"
+                      class="chevron"
                       aria-hidden="true"
                       fill="none"
                       stroke="currentColor"
@@ -436,9 +433,9 @@
                 {/if}
               </div>
               {#if entry.children && !folded[entry.id]}
-                <ul class="ms-3 mt-0.5 flex flex-col gap-0.5 border-s border-ink-100 ps-1">
+                <ul class="subcategory-list">
                   {#each entry.children as id (id)}
-                    <li class="flex">{@render categoryButton(id, categoryName(id))}</li>
+                    <li class="category-item">{@render categoryButton(id, categoryName(id))}</li>
                   {/each}
                 </ul>
               {/if}
@@ -448,19 +445,17 @@
       </nav>
     </aside>
 
-    <main class="min-w-0 flex-1">
-      <h1 class="text-2xl font-extrabold tracking-tight text-ink-950">
+    <main class="results">
+      <h1 class="title">
         {category ? categoryName(category) : t('Template library')}
       </h1>
 
       <!-- search + filters -->
-      <div class="mt-4 flex flex-wrap items-center gap-2">
-        <div
-          class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-ink-200 px-3 focus-within:border-brand-400"
-        >
+      <div class="search-row">
+        <div class="search">
           <svg
             viewBox="0 0 24 24"
-            class="h-4 w-4 shrink-0 text-ink-400"
+            class="search-icon"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
@@ -472,13 +467,13 @@
             value={query}
             oninput={(event) => set({ query: event.currentTarget.value })}
             placeholder={t('Search by name, tag or style')}
-            class="min-w-0 w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
+            class="search-input"
           />
           {#if query}
             <button
               type="button"
               onclick={() => set({ query: '' })}
-              class="text-ink-400 hover:text-ink-700"
+              class="search-clear"
               title={t('Clear')}
             >
               ✕
@@ -488,7 +483,7 @@
       </div>
 
       <!-- the size, the host's facets in its order, then Made with, Style, Looks and Use -->
-      <div class="mt-2 flex flex-wrap items-center gap-2">
+      <div class="filters">
         <SizeFilter
           options={sizeChoices}
           bind:value={() => size, (value) => set({ size: value })}
@@ -500,22 +495,20 @@
               onchange={(event) => setChoice(id, event.currentTarget.value)}
               aria-label={t(filter.label)}
               title={t(filter.label)}
-              class="min-w-0 max-w-full rounded-xl border border-ink-200 bg-surface px-3 py-2 text-xs font-medium text-ink-700 outline-none focus:border-brand-400"
+              class="filter-select"
             >
               {#each options as option (option.value)}
                 <option value={option.value}>{option.raw ? option.label : t(option.label)}</option>
               {/each}
             </select>
           {:else if filter.control === 'toggle'}
-            <label
-              class="flex cursor-pointer items-center gap-2 rounded-xl border border-ink-200 px-3 py-2 text-xs font-medium text-ink-700"
-            >
+            <label class="filter-toggle">
               <input
                 type="checkbox"
                 checked={choice(id) !== filter.any}
                 onchange={(event) =>
                   setChoice(id, event.currentTarget.checked ? options[0]!.value : filter.any)}
-                class="accent-brand-600"
+                class="check"
               />
               {t(options[0]!.label)}
             </label>
@@ -523,16 +516,15 @@
         {/each}
         {#if scopeAuthors.length > 1}
           {#snippet modelGroups()}
-            <div class="mb-2 flex gap-1.5">
+            <div class="author-groups">
               {#each [[t('All old'), oldAuthors], [t('All new'), newAuthors]] as const as [label, group] (label)}
                 <button
                   type="button"
                   disabled={!group.length}
                   aria-pressed={chosenAre(group)}
                   onclick={() => set({ authors: [...group] })}
-                  class="flex-1 rounded-lg border px-2 py-1 text-xs font-semibold {chosenAre(group)
-                    ? 'border-brand-400 bg-brand-50 text-brand-700'
-                    : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{label}</button
+                  class="author-group"
+                  class:on={chosenAre(group)}>{label}</button
                 >
               {/each}
             </div>
@@ -552,15 +544,14 @@
             type="button"
             onclick={openPicker}
             aria-haspopup="dialog"
-            class="flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium {style
-              ? 'border-brand-400 text-brand-700'
-              : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+            class="style-filter"
+            class:on={!!style}
             data-style-filter
           >
             {t('Style|design style')}
             <svg
               viewBox="0 0 24 24"
-              class="h-3.5 w-3.5"
+              class="chevron"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -607,19 +598,15 @@
 
       {#if style || looks.length || uses.length || filters.tag || authors.length}
         <!-- the chosen tag, models, style and looks, each removable -->
-        <div class="mt-2 flex flex-wrap items-center gap-1.5" data-filter-chips>
+        <div class="filter-chips" data-filter-chips>
           {#snippet chip(label: string, clear: () => void, kind: string)}
-            <span
-              class="flex max-w-full items-center gap-1 rounded-full bg-brand-50 py-1 pr-1 pl-3 text-xs font-medium text-brand-700"
-              data-filter-chip={kind}
-            >
-              <span class="truncate">{label}</span>
+            <span class="chip" data-filter-chip={kind}>
+              <span class="chip-label">{label}</span>
               <button
                 type="button"
                 onclick={clear}
                 aria-label={t('Remove {name}', { name: label })}
-                class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full hover:bg-brand-100"
-                >✕</button
+                class="chip-remove">✕</button
               >
             </span>
           {/snippet}
@@ -658,7 +645,7 @@
       {/if}
 
       <!-- small screens: categories as chips -->
-      <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
+      <div class="category-chips" data-category-chips>
         {@render categoryChip(undefined, t('All'))}
         {#each tree as entry (entry.id)}
           {@render categoryChip(entry.id, categoryName(entry.id))}
@@ -668,7 +655,7 @@
         {/each}
       </div>
 
-      <p class="mt-4 text-xs font-medium text-ink-400" data-testid="template-count">
+      <p class="template-count" data-testid="template-count">
         {searching
           ? t('Searching…')
           : results.length === 1
@@ -677,17 +664,13 @@
       </p>
 
       {#if failed}
-        <div role="alert" class="mt-4 text-sm text-ink-600">
+        <div role="alert" class="load-failed">
           <p>{t('Could not load template')}</p>
-          <button
-            type="button"
-            class="mt-2 rounded-lg border border-ink-200 px-3 py-2"
-            onclick={() => retry++}>{t('Search')}</button
-          >
+          <button type="button" class="retry" onclick={() => retry++}>{t('Search')}</button>
         </div>
       {:else if !searching}
         {#if results.length}
-          <div class="mt-3 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 xl:grid-cols-4">
+          <div class="card-grid">
             {#each results.slice(0, shown) as meta (meta.id)}
               <TemplateCard {meta} {library} {onPreview} badges={view.badges} />
             {/each}
@@ -696,14 +679,14 @@
             <!-- grows the grid as the user scrolls: the DOM never holds thousands of cards -->
             <div
               {@attach inView(() => (shown += PAGE), { rootMargin: '800px', repeat: true })}
-              class="h-10"
+              class="more"
               aria-hidden="true"
             ></div>
           {/if}
         {:else}
-          <div class="mt-16 text-center text-ink-400">
-            <p class="text-lg font-semibold text-ink-600">{t('No templates found')}</p>
-            <p class="mt-1 text-sm">{t('Try a different keyword or category.')}</p>
+          <div class="no-results">
+            <p class="no-results-title">{t('No templates found')}</p>
+            <p class="no-results-hint">{t('Try a different keyword or category.')}</p>
           </div>
         {/if}
       {/if}
@@ -728,3 +711,450 @@
     />
   {/if}
 </div>
+
+<style>
+  .category-link {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 500;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .category-link.current {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .category-link:not(.current):hover {
+      color: var(--color-ink-900);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .category-name {
+    min-width: 0;
+  }
+
+  .category-icon {
+    display: inline-flex;
+    height: 1rem;
+    width: 1rem;
+    flex-shrink: 0;
+  }
+
+  .category-icon > :global(svg) {
+    height: 1rem;
+    width: 1rem;
+  }
+
+  .category-chip {
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: calc(infinity * 1px);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    background-color: var(--color-ink-100);
+    color: var(--color-ink-600);
+  }
+
+  .category-chip.current {
+    background-color: var(--color-brand-600);
+    color: var(--color-on-brand);
+  }
+
+  .gallery {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .sidebar {
+    display: none;
+    width: 12rem;
+    flex-shrink: 0;
+  }
+
+  @media (width >= 64rem) {
+    .sidebar {
+      display: block;
+    }
+  }
+
+  .sidebar-title {
+    margin-bottom: 0.5rem;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .category-item {
+    display: flex;
+  }
+
+  .category-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .fold {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .fold:hover {
+      color: var(--color-ink-900);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .chevron {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .subcategory-list {
+    margin-inline-start: 0.75rem;
+    margin-top: 0.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    border-inline-start-style: solid;
+    border-inline-start-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline-start: 0.25rem;
+  }
+
+  .results {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .title {
+    font-size: 1.5rem;
+    line-height: calc(2 / 1.5);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--color-ink-950);
+  }
+
+  .search-row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .search {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+  }
+
+  .search:focus-within {
+    border-color: var(--color-brand-400);
+  }
+
+  .search-icon {
+    height: 1rem;
+    width: 1rem;
+    flex-shrink: 0;
+    color: var(--color-ink-400);
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: 0;
+    background-color: transparent;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    outline-style: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .search-clear {
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .search-clear:hover {
+      color: var(--color-ink-700);
+    }
+  }
+
+  .filters {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .filter-select {
+    max-width: 100%;
+    min-width: 0;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-700);
+    outline-style: none;
+  }
+
+  .filter-select:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .filter-toggle {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  .check {
+    accent-color: var(--color-brand-600);
+  }
+
+  .author-groups {
+    margin-bottom: 0.5rem;
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .author-group {
+    flex: 1;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+  }
+
+  .author-group.on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  .style-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+  }
+
+  .style-filter.on {
+    border-color: var(--color-brand-400);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .author-group:not(.on):hover,
+    .style-filter:not(.on):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .filter-chips {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .chip {
+    display: flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-brand-50);
+    padding-block: 0.25rem;
+    padding-right: 0.25rem;
+    padding-left: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-brand-700);
+  }
+
+  .chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chip-remove {
+    display: flex;
+    height: 1.25rem;
+    width: 1.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(infinity * 1px);
+  }
+
+  @media (hover: hover) {
+    .chip-remove:hover {
+      background-color: var(--color-brand-100);
+    }
+  }
+
+  .category-chips {
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.375rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  @media (width >= 64rem) {
+    .category-chips {
+      display: none;
+    }
+  }
+
+  .template-count {
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-400);
+  }
+
+  .load-failed {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-600);
+  }
+
+  .retry {
+    margin-top: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .card-grid {
+    margin-top: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  @media (width >= 40rem) {
+    .card-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 80rem) {
+    .card-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .more {
+    height: 2.5rem;
+  }
+
+  .no-results {
+    margin-top: 4rem;
+    text-align: center;
+    color: var(--color-ink-400);
+  }
+
+  .no-results-title {
+    font-size: 1.125rem;
+    line-height: calc(1.75 / 1.125);
+    font-weight: 600;
+    color: var(--color-ink-600);
+  }
+
+  .no-results-hint {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+</style>

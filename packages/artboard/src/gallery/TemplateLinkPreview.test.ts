@@ -382,7 +382,7 @@ describe('TemplateLinkPreview', () => {
     const use = screen.getByRole('button', { name: 'Use this template' })
     await waitFor(() => expect(use.hasAttribute('disabled')).toBe(false))
     // nothing is loading any more
-    expect(container.querySelector('.animate-spin')).toBeNull()
+    expect(container.querySelector('[data-preview-loading]')).toBeNull()
     await fireEvent.click(use)
     expect(onOpen).toHaveBeenCalledWith(missing, 'und')
   })
