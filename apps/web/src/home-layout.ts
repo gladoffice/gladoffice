@@ -14,13 +14,14 @@ interface HomeLayout {
 const homeLayoutKey = 'gladoffice-home-layout'
 const sectionIds: HomeSection[] = ['templates', 'music', 'recent']
 /**
- * the create cards in their default order: the editors', then Other viewers last; the 3D
- * card only with 3D on (docs/spec/scene3d.md, Feature switch)
+ * the create cards in their default order: the editors', then Other viewers last; the 3D,
+ * SVG and Video cards only with their switches on (architecture.md, Feature switches)
  */
-export const listHomeCards = (with3d?: boolean): HomeCard[] => [
-  ...listHomeCategories(with3d).map(({ id }) => id),
-  'viewers',
-]
+export const listHomeCards = (
+  with3d?: boolean,
+  withSvg?: boolean,
+  withVideo?: boolean,
+): HomeCard[] => [...listHomeCategories(with3d, withSvg, withVideo).map(({ id }) => id), 'viewers']
 export const homeCards = listHomeCards()
 const itemIds = [...homeCards, ...sectionIds, 'install']
 const cardIds = homeCards
@@ -66,9 +67,11 @@ const withMusic = (sections: HomeSection[]): HomeSection[] =>
     ? sections
     : sections.flatMap((id) => (id === 'templates' ? ['templates', 'music'] : [id]))
 
-/** a layout saved by a build with 3D loses its 3D card in one without (scene3d.md, Feature switch) */
+/** the cards a switch can take out of a build (architecture.md, Feature switches) */
+const switchedCards: unknown[] = ['scene3d', 'svg', 'movie']
+/** a layout saved by a build with a part loses its card in one without it */
 const withoutHidden = (ids: unknown) =>
-  Array.isArray(ids) ? ids.filter((id) => id !== 'scene3d' || cardIds.includes(id)) : ids
+  Array.isArray(ids) ? ids.filter((id) => !switchedCards.includes(id) || cardIds.includes(id)) : ids
 
 export function readHomeLayout(): HomeLayout {
   try {

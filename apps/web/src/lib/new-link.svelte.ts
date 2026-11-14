@@ -13,6 +13,7 @@ import {
   tileKind,
 } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
+import { hiddenCategory } from '../template-counts'
 import type { NewFormat, NewTarget } from '../new-links'
 import { notify } from './notices.svelte'
 import { ui } from './ui.svelte'
@@ -152,7 +153,8 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
 export async function openTemplateLink(id: string): Promise<void> {
   history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
   const { templateLibrary } = await import('@gladoffice/templates')
-  if (!templateLibrary.index.some((meta) => meta.id === id)) {
+  // a template of a part whose switch is off is not known (architecture.md, Feature switches)
+  if (!templateLibrary.index.some((meta) => meta.id === id && !hiddenCategory(meta.category))) {
     notify(() => t('templateNotFound'), true)
     return activate('home', false)
   }

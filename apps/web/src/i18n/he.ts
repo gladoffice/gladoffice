@@ -267,6 +267,7 @@ export default {
   label_movie: 'וידאו',
   action_movie: 'וידאו חדש',
   description_movie: 'סרטוני וידאו מונפשים עם ציר זמן וצליל',
+  featurePreview: 'Preview',
   untitled_movie: 'וידאו ללא שם',
   templates: 'תבניות',
   templateCount: '{n} תבניות',

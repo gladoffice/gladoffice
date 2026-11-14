@@ -282,6 +282,7 @@ export default {
   label_movie: 'Video',
   action_movie: 'Neues Video',
   description_movie: 'Animierte Videos mit Zeitleiste und Ton',
+  featurePreview: 'Preview',
   untitled_movie: 'Unbenanntes Video',
   templates: 'Vorlagen',
   templateCount: '{n} Vorlagen',

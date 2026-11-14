@@ -216,6 +216,69 @@ describe('the 3D switch (scene3d.md, Feature switch)', () => {
   })
 })
 
+describe('the SVG and Video switches (architecture.md, Feature switches)', () => {
+  const drawing = { name: 'logo.svg', mimeType: 'image/svg+xml', bytes: new Uint8Array([0x3c]) }
+  const unnamed = { name: 'logo', mimeType: 'image/svg+xml', bytes: new Uint8Array([0x3c]) }
+
+  it('SVG off: no SVG editor, card or linked tab; an .svg opens in Code & Text or Image', () => {
+    expect(listEditorKinds(true, false)).not.toContain('svg')
+    expect(listHomeCategories(true, false).map((c) => c.id)).not.toContain('svg')
+    expect(editorChoiceFor('logo.svg', true, false)?.editors).toEqual(['code', 'picture'])
+    expect(kindForFile(drawing, true, false)).toBe('code')
+    expect(kindForFile(unnamed, true, false)).toBe('code')
+    expect(linkedKindFor(drawing, true, false)).toBeUndefined()
+  })
+
+  it('SVG on: the SVG editor first', () => {
+    expect(listEditorKinds(true, true)).toContain('svg')
+    expect(listHomeCategories(true, true).map((c) => c.id)).toContain('svg')
+    expect(editorChoiceFor('logo.svg', true, true)?.editors).toEqual(['svg', 'code', 'picture'])
+    expect(linkedKindFor(drawing, true, true)).toBe('svg')
+  })
+
+  it('Video off: no Video card; Video on: its card with the Preview label', () => {
+    expect(listHomeCategories(true, true, false).map((c) => c.id)).not.toContain('movie')
+    const on = listHomeCategories(true, true, true)
+    expect(on.find((c) => c.id === 'movie')?.preview).toBe(true)
+    // the only part shown as a preview
+    expect(on.filter((c) => c.preview).map((c) => c.id)).toEqual(['movie'])
+    // Video is the design editor: Design stays
+    expect(listEditorKinds(true, true)).toContain('design')
+  })
+
+  it('Home loses the SVG and Video cards when off, and a layout saved with them drops them', async () => {
+    const { listHomeCards, readHomeLayout } = await import('../src/home-layout')
+    expect(listHomeCards(true, false, false)).not.toContain('svg')
+    expect(listHomeCards(true, false, false)).not.toContain('movie')
+    expect(listHomeCards(true, true, true)).toEqual(expect.arrayContaining(['svg', 'movie']))
+    const cards = listHomeCards(true, true, true)
+    vi.stubGlobal('localStorage', {
+      getItem: () =>
+        JSON.stringify({
+          version: 1,
+          hidden: ['svg', 'movie'],
+          sections: ['templates', 'music', 'recent'],
+          cards,
+        }),
+      setItem: () => undefined,
+    })
+    try {
+      // Vitest's build: 3D off, SVG and Video on, so only the 3D card goes
+      expect(readHomeLayout()).toMatchObject({ hidden: ['svg', 'movie'], cards: listHomeCards() })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('are on by default (Vitest sets no GLADOFFICE_FEATURE_SVG or _VIDEO)', async () => {
+    const kinds = await import('../src/file-kind')
+    expect(kinds.editorKinds).toContain('svg')
+    expect(kinds.homeCategories.map((c) => c.id)).toEqual(
+      expect.arrayContaining(['svg', 'movie']),
+    )
+  })
+})
+
 describe('Home categories', () => {
   it('lists the twelve categories in the spec order; Website & App opens a website canvas', () => {
     expect(homeCategories.map((c) => c.id)).toEqual([

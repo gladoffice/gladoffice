@@ -270,6 +270,7 @@ export default {
   label_movie: 'วิดีโอ',
   action_movie: 'วิดีโอใหม่',
   description_movie: 'วิดีโอแอนิเมชันพร้อมไทม์ไลน์และเสียง',
+  featurePreview: 'Preview',
   untitled_movie: 'วิดีโอไม่มีชื่อ',
   templates: 'เทมเพลต',
   templateCount: '{n} เทมเพลต',

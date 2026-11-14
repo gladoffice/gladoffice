@@ -22,6 +22,7 @@ import {
   DECLINED,
   createControlSkill,
   createWorkspaceControl,
+  newKinds,
   type ControlTabInfo,
   type Json,
   type WorkspaceControlHost,
@@ -1049,4 +1050,11 @@ describe('workspace control', () => {
     const refused = await skill.executeTool({ id: 'c', name: 'tab_close', input: { tabId: 'a' } })
     expect(refused).toMatchObject({ isError: true })
   })
+})
+
+it('document_new makes an SVG only with SVG on (svg-editor.md, Feature switch)', () => {
+  expect(newKinds(false)).not.toContain('svg')
+  expect(newKinds(true)).toContain('svg')
+  // on by default
+  expect(newKinds()).toEqual(newKinds(true))
 })

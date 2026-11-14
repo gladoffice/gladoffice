@@ -29,11 +29,17 @@ const f = vi.hoisted(() => ({
   // the 3D switch, read when a link opens (scene3d.md, Feature switch); on unless a test
   // turns it off
   feature3d: true,
+  // the SVG switch likewise (svg-editor.md, Feature switch)
+  featureSvg: true,
 }))
 vi.mock('@gladoffice/platform/features', () => ({
   get FEATURE_3D() {
     return f.feature3d
   },
+  get FEATURE_SVG() {
+    return f.featureSvg
+  },
+  FEATURE_VIDEO: true,
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
@@ -280,6 +286,29 @@ it('with 3D off a linked 3D model opens no tab (scene3d.md, Feature switch)', as
     expect(workspace.workspace.tabs).toHaveLength(1)
   } finally {
     f.feature3d = true
+  }
+})
+
+it('a linked SVG editor picture opens in the SVG editor, and none with SVG off (svg-editor.md, Feature switch)', async () => {
+  const host = workspace.createTab('design', { ...docx, id: 'card', name: 'Card.glad' })
+  const { context } = await mount(host, () => docx)
+  const artwork = (id: string) => ({
+    id,
+    name: 'Mascot.svg',
+    bytes: new Uint8Array([0x3c]),
+    mimeType: 'image/svg+xml',
+    lastModified: 3,
+  })
+  context.openLinked!(artwork('svg-on'), { label: 'Mascot.svg', save: async () => 'saved' })
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  expect(workspace.workspace.tabs[1]!.kind).toBe('svg')
+  f.featureSvg = false
+  try {
+    context.openLinked!(artwork('svg-off'), { label: 'Mascot.svg', save: async () => 'saved' })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(workspace.workspace.tabs).toHaveLength(2)
+  } finally {
+    f.featureSvg = true
   }
 })
 

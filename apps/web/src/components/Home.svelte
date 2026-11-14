@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import { FEATURE_3D } from '@gladoffice/platform/features'
+  import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
   import { tick } from 'svelte'
   import {
     readHomeLayout,
@@ -135,12 +135,17 @@
       shelf = import('./TemplateShelf.svelte')
       musicStrip = import('./HomeMusic.svelte')
       // the catalogue the shelf loads also gives the cards their template counts
-      // with the SVG editor's samples (svg-editor.md, Samples)
-      void Promise.all([import('@gladoffice/templates'), import('../svg-samples')]).then(
-        ([{ templateLibrary }, { withSamples }]) =>
+      // with the SVG editor's samples (svg-editor.md, Samples), none with SVG off
+      void Promise.all([
+        import('@gladoffice/templates'),
+        FEATURE_SVG ? import('../svg-samples') : undefined,
+      ]).then(
+        ([{ templateLibrary }, samples]) =>
           (counts = {
             ...counts,
-            ...templateCounts(withSamples(templateLibrary, currentLang).index),
+            ...templateCounts(
+              (samples ? samples.withSamples(templateLibrary, currentLang) : templateLibrary).index,
+            ),
           }),
       )
       // the 3D card's: the sample scenes (scene3d.md, New from template); none with 3D off
@@ -450,9 +455,11 @@
               onclick={(event) =>
                 follow(event, () => (category ? createNew(category) : openViewersPage()))}
               ><span class="card-heading"
-                ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span><span
-                  class="card-title">{t(`label_${id}`)}</span
-                ></span
+                ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span
+                >{#if category?.preview}<span class="card-name"
+                    ><span class="card-title">{t(`label_${id}`)}</span>
+                    <span class="preview-label">{t('featurePreview')}</span></span
+                  >{:else}<span class="card-title">{t(`label_${id}`)}</span>{/if}</span
               ><span class="card-description">{t(`description_${id}`)}</span></a
             >
             {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'svg' && counts.svg) || (id === 'scene3d' && counts.scene3d)}

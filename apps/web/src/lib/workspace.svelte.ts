@@ -42,6 +42,7 @@ import { errorDetails } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { fromTemplate, isTemplate } from '../templates'
 import { asComposition, isComposition, type CompositionNote } from '../hyperframes'
+import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
 import {
@@ -1564,7 +1565,8 @@ export async function openFile(
   let file = opened
   try {
     if (template) file = await fromTemplate(opened)
-    else if (await isComposition(opened)) {
+    // a composition opens as a new video only with Video on (video.md, Feature switch)
+    else if (FEATURE_VIDEO && (await isComposition(opened))) {
       template = true
       // the design editor imports it as it opens and reports what it left out
       file = asComposition(opened)

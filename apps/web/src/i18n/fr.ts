@@ -284,6 +284,7 @@ export default {
   label_movie: 'Vidéo',
   action_movie: 'Nouvelle vidéo',
   description_movie: 'Vidéos animées avec chronologie et son',
+  featurePreview: 'Preview',
   untitled_movie: 'Vidéo sans titre',
   templates: 'Modèles',
   templateCount: '{n} modèles',

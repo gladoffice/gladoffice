@@ -131,3 +131,18 @@ it('with 3D off its links fall back like an unknown type (scene3d.md, Feature sw
   expect(route('#/new/model', false)).toEqual({ target: { category: 'model' } })
   expect(listHomeCategories(false).map(({ id }) => newCardRoute(id))).not.toContain('#/new/3d')
 })
+
+it('with SVG or Video off their links fall back like an unknown type (Feature switches)', () => {
+  const off = (hash: string, withSvg: boolean, withVideo: boolean) =>
+    newRoute(readHashRoute(hash), true, withSvg, withVideo)
+  for (const hash of ['#/new/svg', '#/new/vector', '#/new/drawing'])
+    expect(off(hash, false, true), hash).toEqual({})
+  for (const hash of ['#/new/video', '#/new/movie', '#/new/clip'])
+    expect(off(hash, true, false), hash).toEqual({})
+  // the Video viewer's link stays
+  expect(off('#/new/player', true, false)).toEqual({ target: { category: 'video' } })
+  expect(off('#/new/svg', true, true)).toEqual({ target: { category: 'svg' } })
+  expect(off('#/new/video', true, true)).toEqual({ target: { category: 'movie' } })
+  // on by default
+  expect(newRoute(readHashRoute('#/new/svg'))).toEqual({ target: { category: 'svg' } })
+})

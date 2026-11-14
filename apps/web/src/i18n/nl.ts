@@ -280,6 +280,7 @@ export default {
   label_movie: 'Video',
   action_movie: 'Nieuwe video',
   description_movie: 'Geanimeerde video’s met tijdlijn en geluid',
+  featurePreview: 'Preview',
   untitled_movie: 'Naamloze video',
   templates: 'Sjablonen',
   templateCount: '{n} sjablonen',

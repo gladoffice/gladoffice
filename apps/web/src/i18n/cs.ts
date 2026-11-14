@@ -276,6 +276,7 @@ export default {
   label_movie: 'Video',
   action_movie: 'Nové video',
   description_movie: 'Animovaná videa s časovou osou a zvukem',
+  featurePreview: 'Preview',
   untitled_movie: 'Video bez názvu',
   templates: 'Šablony',
   templateCount: 'Šablon: {n}',

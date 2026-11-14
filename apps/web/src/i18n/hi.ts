@@ -272,6 +272,7 @@ export default {
   label_movie: 'वीडियो',
   action_movie: 'नया वीडियो',
   description_movie: 'टाइमलाइन और ध्वनि के साथ एनिमेटेड वीडियो',
+  featurePreview: 'Preview',
   untitled_movie: 'बिना शीर्षक का वीडियो',
   templates: 'टेम्पलेट',
   templateCount: '{n} टेम्पलेट',

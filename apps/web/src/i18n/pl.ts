@@ -277,6 +277,7 @@ export default {
   label_movie: 'Wideo',
   action_movie: 'Nowe wideo',
   description_movie: 'Animowane wideo z osią czasu i dźwiękiem',
+  featurePreview: 'Preview',
   untitled_movie: 'Wideo bez tytułu',
   templates: 'Szablony',
   templateCount: 'Szablony: {n}',

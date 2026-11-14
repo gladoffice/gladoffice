@@ -273,6 +273,7 @@ export default {
   label_movie: '동영상',
   action_movie: '새 동영상',
   description_movie: '타임라인과 사운드를 갖춘 애니메이션 동영상',
+  featurePreview: 'Preview',
   untitled_movie: '제목 없는 동영상',
   templates: '템플릿',
   templateCount: '템플릿 {n}개',
