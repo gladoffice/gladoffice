@@ -67,13 +67,13 @@
 
 <!-- the trigger inside is a button: keyboard activation arrives here as a click -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={anchor} class="contents" onclick={() => (open = !open)}>
+<div bind:this={anchor} class="anchor" onclick={() => (open = !open)}>
   {@render trigger(open)}
 </div>
 {#if open}
   <div
     bind:this={panel}
-    class="artboard-pop fixed z-[80] rounded-xl border border-ink-100 bg-surface shadow-[0_12px_40px_-8px_rgba(31,35,45,0.3)]"
+    class="artboard-pop panel"
     style:left="{pos.left}px"
     style:top="{pos.top}px"
     style:width={width ? `${width}px` : undefined}
@@ -81,3 +81,22 @@
     {@render children(close)}
   </div>
 {/if}
+
+<style>
+  .anchor {
+    display: contents;
+  }
+
+  .panel {
+    position: fixed;
+    z-index: 80;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    /* raw shadow colour until theme.css has a token for it */
+    --panel-shadow: rgba(31, 35, 45, 0.3);
+    box-shadow: 0 12px 40px -8px var(--panel-shadow);
+  }
+</style>

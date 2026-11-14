@@ -37,10 +37,8 @@
   }
 </script>
 
-<label
-  class="flex items-center gap-1 rounded-lg border border-ink-200 bg-surface px-2 py-1 text-xs text-ink-700 focus-within:border-brand-400"
->
-  {#if label}<span class="text-ink-400">{label}</span>{/if}
+<label class="number-field">
+  {#if label}<span class="hint">{label}</span>{/if}
   <input
     type="text"
     inputmode="decimal"
@@ -64,7 +62,40 @@
         onCommit(Math.max(min, value - step))
       }
     }}
-    class="bg-transparent text-right font-medium outline-none"
+    class="value"
   />
-  {#if suffix}<span class="text-ink-400">{suffix}</span>{/if}
+  {#if suffix}<span class="hint">{suffix}</span>{/if}
 </label>
+
+<style>
+  .number-field {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .number-field:focus-within {
+    border-color: var(--color-brand-400);
+  }
+
+  .hint {
+    color: var(--color-ink-400);
+  }
+
+  .value {
+    background-color: transparent;
+    text-align: right;
+    font-weight: 500;
+    outline-style: none;
+  }
+</style>
