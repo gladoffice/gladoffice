@@ -10,7 +10,7 @@
     type HomeSection,
   } from '../home-layout'
   import HiddenHomeItems from './HiddenHomeItems.svelte'
-  import { roomColumns } from '../home-rows'
+  import { cardStart, roomColumns } from '../home-rows'
   import SiteFooter from './SiteFooter.svelte'
   import { siteFooterLinks } from '../site-footer'
   import HomeSectionTools from './HomeSectionTools.svelte'
@@ -423,7 +423,7 @@
     {/if}
     <div class="create-grid" style={roomColumns(cards.length)}>
       {#each cards as { id, category }, index (id)}
-        <div class="create-slot" animate:cardMove>
+        <div class="create-slot" style={cardStart(cards.length, index)} animate:cardMove>
           <div class="create-surface">
             <a
               class="create-card {id}"

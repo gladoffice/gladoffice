@@ -410,35 +410,54 @@ h2 {
 }
 /* Balanced rows (docs/spec/shell.md, Home › Balanced create rows): room for m columns
    is m × 199 px + (m - 1) × 12 px (src/home-rows.ts, cardMinimum); at most seven a row,
-   so no query past seven. */
+   so no query past seven. A card that starts a row after a shorter row has --start-m
+   (Home.svelte) and goes to the first column. */
 @container create (min-width: 410px) {
   .create-grid {
     --columns: var(--columns-2);
+  }
+  .create-slot {
+    grid-column-start: var(--start-2, auto);
   }
 }
 @container create (min-width: 621px) {
   .create-grid {
     --columns: var(--columns-3);
   }
+  .create-slot {
+    grid-column-start: var(--start-3, auto);
+  }
 }
 @container create (min-width: 832px) {
   .create-grid {
     --columns: var(--columns-4);
+  }
+  .create-slot {
+    grid-column-start: var(--start-4, auto);
   }
 }
 @container create (min-width: 1043px) {
   .create-grid {
     --columns: var(--columns-5);
   }
+  .create-slot {
+    grid-column-start: var(--start-5, auto);
+  }
 }
 @container create (min-width: 1254px) {
   .create-grid {
     --columns: var(--columns-6);
   }
+  .create-slot {
+    grid-column-start: var(--start-6, auto);
+  }
 }
 @container create (min-width: 1465px) {
   .create-grid {
     --columns: var(--columns-7);
+  }
+  .create-slot {
+    grid-column-start: var(--start-7, auto);
   }
 }
 .docs {

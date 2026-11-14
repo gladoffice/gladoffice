@@ -481,23 +481,30 @@ window` (`e2e/web/layout.spec.ts`).
   then the fewest balanced rows that fit. A card is at least 199 px wide (owner,
   2026-11-12: the largest minimum that still fits six columns with their 12 px gaps in
   the 1258 px create section of a 1366 × 657 laptop window, so eleven cards make 6 + 5
-  there; it was 212 px). With n shown cards and room for at most m columns (cards at
-  least 199 px wide, the usual column gap), let k = min(m, 7); the
-  grid takes the fewest rows r of at least ceil(n / k) for which c = ceil(n / r) leaves
-  a last row of at least c - 1 cards (n - (r - 1) × c >= c - 1), and has c equal
-  columns. For eleven cards: room for six or more columns (a window from 1362 px wide:
-  1366 and 1440 px windows and wider) gives 6 + 5, 4 or 5 (a 1100 px or a 900 px
-  window) gives 4 + 4 + 3, 3 gives 3 + 3 + 3 + 2, 2 gives 2 + 2 + 2 + 2 + 2 + 1 and 1
-  (phones) gives one column.
-  For fourteen: room for seven or more gives 7 + 7, 5 or 6 gives 5 + 5 + 4, 3 or 4
-  gives 3 + 3 + 3 + 3 + 2 (not 4 + 4 + 4 + 2). Cards still stretch to their column; a
-  shorter last row starts at the inline start (mirrored right to left). The room m
-  comes from a container query on the create section; the column count for each m
-  follows from the card count alone (Home sets it per m as custom properties,
-  `src/home-rows.ts`, no measuring), so it holds for any number of shown cards.
+  there; it was 212 px). The owner's rule is c = ceil(n / 2) columns, at most seven;
+  where that many do not fit, it is generalised in the same spirit (2026-11-14, after
+  thirteen cards fell to two columns on a window with room for six): with n shown cards
+  and room for at most m columns (cards at least 199 px wide, the usual column gap), let
+  k = min(m, 7); the grid takes the fewest rows r for which c = ceil(n / r) <= k (for
+  eight cards or more that is r >= 2, so c = ceil(n / 2) wherever it fits), and has c
+  equal columns. The n cards fill r rows that differ by at most one card, the fuller
+  rows (c cards) first and the others c - 1; each shorter row after the first starts at
+  the first column. For eleven cards: room for six or more columns (a window from
+  1362 px wide: 1366 and 1440 px windows and wider) gives 6 + 5, 4 or 5 (a 1100 px or a
+  900 px window) gives 4 + 4 + 3, 3 gives 3 + 3 + 3 + 2, 2 gives 2 + 2 + 2 + 2 + 2 + 1
+  and 1 (phones) gives one column. For thirteen: room for seven gives 7 + 6, 5 or 6
+  gives 5 + 4 + 4, 4 gives 4 + 3 + 3 + 3. For fourteen: room for seven gives 7 + 7, 5 or
+  6 gives 5 + 5 + 4, 4 gives 4 + 4 + 3 + 3. Cards still stretch to their column; a
+  shorter row starts at the inline start (mirrored right to left). The room m comes
+  from a container query on the create section; the column count and the row starts
+  for each m follow from the card count alone (Home sets them per m as custom
+  properties, `src/home-rows.ts`, no measuring), so it holds for any number of shown
+  cards.
   Acceptance: `Home create cards wrap into two balanced rows of up to seven (6 + 5 for
-eleven), never a lonely card` (`e2e/web/home-layout.spec.ts`), `balanced rows differ by
-at most one card for every count`, `the spec table for nine, eleven and fourteen cards`,
+eleven), never a lonely card`, `thirteen cards make 5 + 4 + 4 where six columns fit`
+  (`e2e/web/home-layout.spec.ts`), `balanced rows differ by at most one card for every
+count`, `the spec table for nine, eleven, thirteen and fourteen cards`, `every count
+from eight to eighteen takes ceil(n / r) columns for the fewest rows r that fit`,
   `eleven cards make 6 + 5 on a 1366 px laptop window (owner, 2026-11-12)`
   (`apps/web/tests/home-rows.test.ts`).
 - **Compact create cards on short windows** (owner, 2026-11-12). On a desktop-wide
