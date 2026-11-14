@@ -25,7 +25,16 @@ import { documentSeed } from '../../packages/artboard/src/animation/random'
 import { transitionFrame } from '../../packages/artboard/src/animation/transition-frame'
 import { frameCount, planVideo } from '../../packages/artboard/src/export/video/plan'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureVideo,
+  featureVideoOff,
+  repoRoot,
+} from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 /** Mediabunny's browser bundle, put into the test page to read the files back */
 const MEDIABUNNY = readFileSync(

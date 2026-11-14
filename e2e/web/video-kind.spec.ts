@@ -2,7 +2,9 @@
 // Video in the shell (docs/spec/video.md, 2): its Home card, tab tile, colour and new link.
 // The card's id is `movie`: `video` is the Video viewer's kind.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, keepColorScheme } from './helpers'
+import { editor, featureVideo, featureVideoOff, keepColorScheme } from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 const videoTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
 

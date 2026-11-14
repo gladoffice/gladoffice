@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis, feature3d } from './helpers'
+import { dropFile, editor, fallbackFileApis, feature3d, featureSvgAndVideo } from './helpers'
 import { listHomeCards } from '../../apps/web/src/home-layout'
 import { balancedColumns } from '../../apps/web/src/home-rows'
+
+// the cards and counts below have SVG and Video in them; feature-off.spec.ts checks a build
+// without (architecture.md, Feature switches)
+test.skip(!featureSvgAndVideo, 'SVG or Video is off')
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)

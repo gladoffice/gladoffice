@@ -13,7 +13,9 @@ import {
 } from '@playwright/test'
 import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 const RUNS = 20
 

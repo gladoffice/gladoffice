@@ -2,7 +2,9 @@
 // The video viewer (docs/spec/viewers.md, Video): a WebM recorded in the page from a canvas
 // opens, plays, gives a frame as a PNG and saves a marked part.
 import { expect, test, type Page } from '@playwright/test'
-import { dropFile, fallbackFileApis, saveDownload } from './helpers'
+import { dropFile, fallbackFileApis, featureVideo, featureVideoOff, saveDownload } from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 test.setTimeout(120_000)
 

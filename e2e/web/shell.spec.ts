@@ -2,8 +2,20 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { closeActive, dropFile, editor, fallbackFileApis, feature3d, repoRoot } from './helpers'
+import {
+  closeActive,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  feature3d,
+  featureSvgAndVideo,
+  repoRoot,
+} from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
+
+// the cards and counts below have SVG and Video in them; feature-off.spec.ts checks a build
+// without (architecture.md, Feature switches)
+test.skip(!featureSvgAndVideo, 'SVG or Video is off')
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)

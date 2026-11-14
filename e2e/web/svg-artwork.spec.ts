@@ -19,7 +19,18 @@ import type { Project, SceneNode } from '../../apps/svg/src/model/types'
 import { frameCount, planVideo } from '../../packages/artboard/src/export/video/plan'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
-import { dropFile, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureSvg,
+  featureSvgOff,
+  openFile,
+  repoRoot,
+  saveDownload,
+} from './helpers'
+
+test.skip(!featureSvg, featureSvgOff)
 
 test.setTimeout(240_000)
 

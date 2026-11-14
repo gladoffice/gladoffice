@@ -7,7 +7,9 @@ import { readFileSync } from 'node:fs'
 import { strFromU8, unzipSync } from 'fflate'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+
+test.skip(!featureVideo, featureVideoOff)
 
 test.setTimeout(120_000)
 

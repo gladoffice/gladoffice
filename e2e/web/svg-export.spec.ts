@@ -14,7 +14,9 @@ import {
 } from '../../apps/svg/src/model/geometry'
 import type { Project, SceneNode } from '../../apps/svg/src/model/types'
 import { planFrames } from '../../apps/svg/src/io/video-export'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff } from './helpers'
+
+test.skip(!featureSvg, featureSvgOff)
 
 test.setTimeout(240_000)
 
