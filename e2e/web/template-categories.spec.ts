@@ -81,8 +81,6 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
     await frame.getByRole('button', { name: 'Templates', exact: true }).click()
   // the video categories belong to Video alone (docs/spec/video.md, 1)
   const video = ['video', 'mobile-video', 'social-story']
-  // the video categories belong to Video alone (docs/spec/video.md, 1)
-  const video = ['video', 'mobile-video', 'social-story']
   const design = [...new Set(summary.map((meta) => meta.category))].filter(
     (id) => !['presentation', 'website', 'mobile-app', ...video].includes(id),
   )
