@@ -179,13 +179,15 @@ it('Home template count buttons open their categories without creating a documen
   )
   const target = showHome()
   runIdle()
-  for (const [id, params] of [
-    ['slides', 'category=presentation'],
-    ['design', ''],
-    ['web', 'category=website'],
+  // each opens its editor's entry in the gallery (docs/spec/shell.md, Category groups)
+  for (const [id, params, name] of [
+    ['slides', 'category=presentation', 'See 1 Presentation templates'],
+    ['design', 'category=designs', 'See 1 Design templates'],
+    ['web', 'category=website-app', 'See 1 Website & App templates'],
   ] as const) {
     const slot = target.querySelector(`.create-card.${id}`)!.closest('.create-slot')! as HTMLElement
-    const link = await within(slot).findByRole('link', { name: '1 templates' })
+    const link = await within(slot).findByRole('link', { name })
+    expect(link.textContent).toBe('1 templates')
     expect(link.title).toBe('Open the template library')
     expect(link.closest('.create-card')).toBeNull()
     await fireEvent.click(link)
@@ -213,10 +215,10 @@ it('Home create cards and template counts are links to their routes', async () =
         'site',
         'video',
         'pdf',
-        'text',
-        'music',
         'image',
         'svg',
+        'text',
+        'music',
         'audio',
         '3d',
       ].map((type) => `#/new/${type}`),
@@ -232,9 +234,9 @@ it('Home create cards and template counts are links to their routes', async () =
   })
   expect(counts.map((link) => link.getAttribute('href'))).toEqual([
     '#/templates?category=presentation',
-    '#/templates',
-    '#/templates?category=website',
-    '#/templates?category=video',
+    '#/templates?category=designs',
+    '#/templates?category=website-app',
+    '#/templates?category=videos',
   ])
   // a modified click is the browser's: no document, no gallery
   for (const link of [cards[3]!, counts[0]!]) {
@@ -828,7 +830,8 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   const ids = [...target.querySelectorAll<HTMLElement>('.create-card')].map(
     (card) => card.dataset.kind,
   )
-  expect(ids.slice(-5)).toEqual(['image', 'svg', 'audio', 'scene3d', 'viewers'])
+  // Image and SVG before Code & Text (owner, 2026-11-14)
+  expect(ids.slice(-7)).toEqual(['image', 'svg', 'code', 'music', 'audio', 'scene3d', 'viewers'])
   // one balanced grid: every card counts
   expect(
     target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
@@ -876,9 +879,9 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   expect(video.getAttribute('href')).toBe('#/new/video')
   expect(video.getAttribute('aria-label')).toBe('New Video')
   expect(video.querySelector('.card-title')?.textContent).toBe('Video')
-  // a preview with Video on (architecture.md, Feature switches); no other card has the label
-  expect(video.querySelector('.preview-label')?.textContent).toBe('Preview')
-  expect(target.querySelectorAll('.preview-label')).toHaveLength(1)
+  // no Preview label: Video ships in Alpha (architecture.md, Feature switches)
+  expect(video.querySelector('.card-heading')?.textContent?.trim()).toBe('Video')
+  expect(target.querySelector('.preview-label')).toBeNull()
   expect(video.textContent).toContain('Animated videos with a timeline and sound')
   // its own tile, never the Video viewer's
   expect(video.querySelector('.file-icon svg.movie')).not.toBeNull()
@@ -945,7 +948,16 @@ it('a Home layout saved before Audio, SVG, 3D and Video gets them in place and O
   expect(readHomeLayout()).toMatchObject({
     hidden: ['docs'],
     // Video after Website & App, wherever that was moved
-    cards: [...moved.slice(0, 5), 'movie', ...moved.slice(5), 'svg', 'audio', 'scene3d', 'viewers'],
+    cards: [
+      ...moved.slice(0, 5),
+      'movie',
+      ...moved.slice(5, 7),
+      'svg',
+      ...moved.slice(7),
+      'audio',
+      'scene3d',
+      'viewers',
+    ],
   })
 })
 
@@ -1042,7 +1054,7 @@ it('an empty Recent files list shows one quiet line', () => {
   const list = target.querySelector('#recent-list')!
   const line = list.querySelector('.empty-recents')!
   expect(line.tagName).toBe('P')
-  expect(line.textContent).toBe('Files you open will appear here.')
+  expect(line.textContent).toBe('Files you have opened will appear here.')
   expect(line.children).toHaveLength(0)
   expect(list.querySelector('svg, strong')).toBeNull()
 })
@@ -1088,15 +1100,15 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(13)
   click('Move Code & Text left')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'pdf', 'music', 'image'],
-    ...['svg', 'audio', 'scene3d', 'viewers'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'svg'],
+    ...['music', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hide Code & Text')
   click('Move Music & Scores left')
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hide Document')
@@ -1106,13 +1118,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   target.remove()
   target = showHome()
   expect(order()).toEqual([
-    ...['sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
+    ...['sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'pdf', 'image', 'code', 'music'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
 })

@@ -12,6 +12,7 @@ vi.mock('../../src/lib/workspace.svelte', async () => {
     activate: vi.fn(),
     createTab: vi.fn(),
     openFiles: vi.fn(),
+    openFilesIn: vi.fn(),
     saveTab: vi.fn(),
   }
 })
@@ -22,6 +23,9 @@ vi.mock('../../src/lib/theme.svelte', async () => ({
 
 import PaletteHarness from './PaletteHarness.svelte'
 import { ui } from '../../src/lib/ui.svelte'
+import { createTab } from '../../src/lib/workspace.svelte'
+import { homeCategories } from '../../src/file-kind'
+import { en } from '../../src/i18n/en'
 
 let component: ReturnType<typeof mount> | undefined
 afterEach(async () => {
@@ -32,6 +36,57 @@ afterEach(async () => {
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
   Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+})
+
+function stubDialog(): void {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = true
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false
+        this.dispatchEvent(new Event('close'))
+      },
+    },
+  })
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+    configurable: true,
+    value() {},
+  })
+}
+
+it('the command palette offers New for every Home card and New Website opens a website', () => {
+  stubDialog()
+  component = mount(PaletteHarness, { target: document.body })
+  flushSync()
+  const view = within(document.body)
+  fireEvent.click(view.getByRole('button', { name: 'Open commands' }))
+  flushSync()
+  const search = view.getByRole('searchbox', { name: 'Type a command' })
+  fireEvent.input(search, { target: { value: 'New ' } })
+  flushSync()
+  const names = view.getAllByRole('option').map((option) => option.textContent?.trim())
+  const cards = homeCategories.map(({ id }) => en[`action_${id}` as keyof typeof en])
+  expect(names.filter((name) => cards.includes(name as never))).toEqual(cards)
+  expect(names).toContain('New Website')
+  fireEvent.input(search, { target: { value: 'New Website' } })
+  flushSync()
+  expect(view.getAllByRole('option')).toHaveLength(1)
+  fireEvent.keyDown(search, { key: 'Enter' })
+  flushSync()
+  expect(createTab).toHaveBeenCalledWith(
+    'design',
+    undefined,
+    undefined,
+    true,
+    undefined,
+    expect.objectContaining({ kind: 'site' }),
+  )
 })
 
 it('the command palette builds commands when opened and runs the chosen command', () => {

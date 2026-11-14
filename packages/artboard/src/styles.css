@@ -1627,6 +1627,9 @@
 .gladoffice-artboard .py-12 {
     padding-block: calc(var(--spacing) * 12);
   }
+.gladoffice-artboard .ps-1 {
+    padding-inline-start: var(--spacing);
+  }
 .gladoffice-artboard .ps-2 {
     padding-inline-start: calc(var(--spacing) * 2);
   }
@@ -2596,6 +2599,12 @@
     .gladoffice-artboard .pointer-coarse\:opacity-100 {
       opacity: 100%;
     }
+  }
+.gladoffice-artboard .\[\&\>svg\]\:h-4 > svg {
+    height: calc(var(--spacing) * 4);
+  }
+.gladoffice-artboard .\[\&\>svg\]\:w-4 > svg {
+    width: calc(var(--spacing) * 4);
   }
 @media (hover:hover) {
     .gladoffice-artboard .\[\@media\(hover\:hover\)\]\:grid {
