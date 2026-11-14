@@ -164,6 +164,41 @@ describe('reordering in the Animations pane', () => {
     moveStep(p, 0, 1)
     expect(buildTimeline(p).clicks.map((g) => g.map((s) => s.id))).toEqual([[a.id, b.id], [c.id]])
   })
+
+  it("moving a step with at swaps its start with its neighbour's", () => {
+    const VIDEO = { width: 1920, height: 1080, seed: 'm', video: true }
+    const a = createShape({ id: 'a', animation: anim({ order: 0, at: 1000 }) })
+    const b = createShape({ id: 'b', animation: anim({ order: 1, at: 3000 }) })
+    // a timed element's chained step, and one more after it
+    const c = createShape({
+      id: 'c',
+      time: { start: 500 },
+      animation: anim({ order: 2, delay: 200 }),
+    })
+    const d = createShape({ id: 'd', animation: anim({ order: 3, delay: 100 }) })
+    const p = page([a, b, c, d])
+    const starts = () => {
+      let at = 0
+      return buildTimeline(p, VIDEO).auto.map((s) => [s.id, (at += s.delay)])
+    }
+    expect(starts()).toEqual(
+      [
+        ['a', 1000],
+        ['b', 3000],
+        ['c', 3700],
+        ['d', 3300],
+      ].sort((x, y) => (x[1] as number) - (y[1] as number)),
+    )
+    // b moves earlier: it takes a's start, a takes b's; c and d keep theirs
+    moveStep(p, 1, -1)
+    expect(starts()).toEqual([
+      ['b', 1000],
+      ['a', 3000],
+      ['d', 3300],
+      ['c', 3700],
+    ])
+    expect([a, b, c, d].map((e) => e.animation!.order)).toEqual([1, 0, 2, 3])
+  })
 })
 
 describe('absolute starts (docs/spec/video.md, 1, Absolute starts)', () => {

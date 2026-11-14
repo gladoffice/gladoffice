@@ -20,6 +20,14 @@ import { addClip, refusal, removeClip, updateClip } from './clips'
 import { clampSceneLength, clampTime, sceneLength } from './model'
 import { retime, type StepRef } from './retime'
 import {
+  addKeyframeAt,
+  moveKeyframe,
+  removeKeyframe,
+  setKeyframe,
+  type KeyframePatch,
+  type KeyframeRef,
+} from './keyframe-lane'
+import {
   addCue,
   cueSlot,
   clearCaptions,
@@ -94,6 +102,54 @@ export function retimeStep(ref: StepRef, change: { start?: number; duration?: nu
     const page = d.pages[index]
     if (page) retime(page, ref, change)
   })
+}
+
+/**
+ * The keyframe lane's edits (docs/spec/video.md, 3, Keyframe lane; keyframe-lane.ts) on the
+ * current scene, each one undo step (a drag: inside `beginGesture`/`endGesture`).
+ */
+function mapScene(fn: (page: Page) => Page): void {
+  const index = editor.pageIndex
+  const page = editor.doc.pages[index]
+  if (!page) return
+  const next = fn(page)
+  if (next !== page) editor.mapDocument((d) => void (d.pages[index] = next))
+}
+
+/** a keyframe at `t` (ms on the scene's clock) on the element `id`; the keyframe added */
+export function addKeyframe(id: string, t: number): KeyframeRef | null {
+  let ref: KeyframeRef | null = null
+  mapScene((page) => {
+    const added = addKeyframeAt(page, id, t)
+    if (added.ref.index >= 0) ref = added.ref
+    return added.page
+  })
+  return ref
+}
+
+/**
+ * the keyframe `ref` of `from` (the scene when the drag began; the current scene without
+ * it) moved to `t`, so a drag that grows the step and comes back gives it back; where the
+ * keyframe now is
+ */
+export function moveKeyframeTo(ref: KeyframeRef, t: number, from?: Page): KeyframeRef {
+  let now = ref
+  mapScene((page) => {
+    const moved = moveKeyframe(from ?? page, ref, t)
+    now = moved.ref
+    return moved.page
+  })
+  return now
+}
+
+/** the keyframe `ref`'s values and easing changed (null: the property left out) */
+export function editKeyframe(ref: KeyframeRef, patch: KeyframePatch): void {
+  mapScene((page) => setKeyframe(page, ref, patch))
+}
+
+/** the keyframe `ref` removed (its step with it when it was the last) */
+export function deleteKeyframe(ref: KeyframeRef): void {
+  mapScene((page) => removeKeyframe(page, ref))
 }
 
 /** the document's clips as `next` holds them (none: no `audio`) */

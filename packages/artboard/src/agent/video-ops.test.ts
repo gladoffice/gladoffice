@@ -259,6 +259,26 @@ describe('video ops', () => {
     )
   })
 
+  it('a piece added by the AI keeps its tempo and design read shows the beat grid', () => {
+    const result = applyDesignOps(
+      { ...video(), audio: [] },
+      [{ op: 'addAudioClip', piece: 'house-03', start: 1000, offset: 250 }],
+      {
+        audio: new Map([
+          [
+            'piece:house-03',
+            { src: MP3, name: 'Copper', duration: 20_000, bpm: 120, beatsPerBar: 4 },
+          ],
+        ]),
+      },
+    )
+    if ('failure' in result) throw new Error(result.failure.error)
+    expect(result.doc.audio![0]).toMatchObject({ piece: 'house-03', bpm: 120, beatsPerBar: 4 })
+    const read = describeDesign(result.doc).video as Record<string, unknown>
+    expect(read.beats).toEqual({ bpm: 120, beatsPerBar: 4, firstBeat: 750 })
+    expect(describeDesign(video()).video).not.toHaveProperty('beats')
+  })
+
   it('a local file is read by the host before the batch, never in the app', async () => {
     const result = applyDesignOps(
       video(),
