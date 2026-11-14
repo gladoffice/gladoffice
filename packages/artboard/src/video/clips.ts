@@ -6,7 +6,7 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import { isSfxId, sfxInfo, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { ArtboardDocument, AudioClip } from '../types'
 import { uid } from '../utils/id'
-import { CLIP_MAX_BYTES, MAX_CLIPS, VIDEO_MAX } from './model'
+import { CLIP_MAX_BYTES, MAX_CLIPS, VIDEO_MAX, fitTempo } from './model'
 
 export type AudioLane = AudioClip['track']
 
@@ -49,10 +49,11 @@ export function audioDataUrl(bytes: Uint8Array, mime: string): string {
 /**
  * A clip within the model's limits: start from 0 to 100 ms before the 30-minute end, at
  * least 100 ms long and never past that end, offset not negative, volume 0 to 1, fades
- * within the clip; defaults (offset 0, volume 1, no fade, no loop) are left out.
+ * within the clip, a tempo in its range (else dropped); defaults (offset 0, volume 1, no
+ * fade, no loop) are left out.
  */
 export function fitClip(clip: AudioClip): AudioClip {
-  const { offset: _o, volume: _v, fadeIn: _i, fadeOut: _f, loop: _l, ...rest } = clip
+  const { offset: _o, volume: _v, fadeIn: _i, fadeOut: _f, loop: _l, ...rest } = fitTempo(clip)
   const start = Math.round(clamp(clip.start, 0, VIDEO_MAX - CLIP_MIN))
   const duration = Math.round(clamp(clip.duration, CLIP_MIN, VIDEO_MAX - start, CLIP_MIN))
   const out: AudioClip = { ...rest, start, duration }
@@ -147,9 +148,10 @@ export function clipFromSound(
 
 /**
  * A music clip as the background music picker makes it: the piece rendered, trimmed and
- * faded into `src` (`seconds` long), its volume and loop, the library piece's id when it
- * came from the library. It ends with the video (`end`, ms, the video's length): a looped
- * clip fills the video from `at` to `end`, a longer piece is cut there with a short fade.
+ * faded into `src` (`seconds` long), its volume and loop, the library piece's id and tempo
+ * when it came from the library. It ends with the video (`end`, ms, the video's length): a
+ * looped clip fills the video from `at` to `end`, a longer piece is cut there with a short
+ * fade.
  */
 export function clipFromPiece(
   doc: Pick<ArtboardDocument, 'audio'>,
@@ -162,6 +164,9 @@ export function clipFromPiece(
     loop: boolean
     at: number
     end?: number
+    /** the piece's tempo from the library's catalogue (beats.ts `tempoOf`) */
+    bpm?: number
+    beatsPerBar?: number
   },
 ): ClipResult {
   if (!AUDIO_DATA.test(m.src) || !(m.seconds > 0)) return { ok: false, reason: 'not-audio' }
@@ -175,6 +180,8 @@ export function clipFromPiece(
     volume: m.volume,
     loop: m.loop,
     ...(m.piece ? { piece: m.piece } : {}),
+    ...(m.bpm !== undefined ? { bpm: m.bpm } : {}),
+    ...(m.beatsPerBar !== undefined ? { beatsPerBar: m.beatsPerBar } : {}),
   })
 }
 

@@ -23,7 +23,12 @@ import {
 import { loadDataFor, setDataSource } from '../../../music-core/src/synth/load-data'
 import { encodeFlacAudio } from '../../../music-core/src/flac'
 import { starterScore } from '../../../../apps/music/src/starter'
-import type { LibraryFiles, LibraryQuery, LibraryResult } from '../../../music-library/src/index'
+import type {
+  LibraryFiles,
+  LibraryPiece,
+  LibraryQuery,
+  LibraryResult,
+} from '../../../music-library/src/index'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
 import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
@@ -638,7 +643,7 @@ export async function searchLibrary(
 export async function libraryPiece(
   env: NodeJS.ProcessEnv,
   id: string,
-): Promise<{ text: string; doc: MusicDoc }> {
+): Promise<{ text: string; doc: MusicDoc; entry: LibraryPiece }> {
   const { files } = await libraryFiles(env)
   const catalog = await files.catalog()
   const ids = catalog.pieces.map((p) => p.id)
@@ -652,8 +657,8 @@ export async function libraryPiece(
     })
   }
   const text = await files.piece(id)
-  return { text, doc: parseMusic(text, `library piece ${id}`) }
+  const entry = catalog.pieces.find((p) => p.id === id)!
+  return { text, doc: parseMusic(text, `library piece ${id}`), entry }
 }
 
 // ── interchange ────────────────────────────────────────────────────────
-

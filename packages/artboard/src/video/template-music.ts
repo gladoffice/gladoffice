@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video template's library music rendered when the template is used (docs/spec/video.md,
 // 1, Templates with sound and captions): only through the lazy
-// components/video/template-music.ts in the app, and the CLI's own renderer in Node.
+// components/video/template-music.ts in the app, and the CLI's own renderer in Node. Each
+// clip takes its piece's tempo from the renderer.
 import type { AudioClip } from '../types'
 import type { ResolvedAudio } from '../agent/op-common'
 
@@ -18,8 +19,14 @@ export async function renderTemplateMusic(
   let failed = 0
   for (const clip of music) {
     try {
-      const { src } = await render(clip.piece!)
-      clips.push({ ...clip, src })
+      const { src, bpm, beatsPerBar } = await render(clip.piece!)
+      // the piece's tempo (the beat grid, video.md 3) unless the template gives one
+      clips.push({
+        ...(bpm !== undefined ? { bpm } : {}),
+        ...(beatsPerBar !== undefined ? { beatsPerBar } : {}),
+        ...clip,
+        src,
+      })
     } catch {
       failed++
     }

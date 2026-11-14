@@ -272,6 +272,9 @@ describe('gladoffice design: video', () => {
       piece: 'game-jingles-08',
       start: 0,
       duration: 4000,
+      // the piece's tempo from the catalogue: the beat grid (docs/spec/video.md, 3)
+      bpm: 160,
+      beatsPerBar: 3,
     })
     expect(jingle!.src).toMatch(/^data:audio\/mpeg;base64,/)
     expect(doc.captions?.cues.map((c) => c.text)).toEqual(['Good morning'])
