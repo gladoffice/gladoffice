@@ -1,0 +1,39 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# @gladoffice/pptx-artboard
+
+The bridge between PowerPoint files and the Slides editor's model (`@gladoffice/artboard`):
+import a pptx into an artboard document with an import report, export one to a new pptx,
+and save edits onto the original package so unknown parts survive. Built on
+`@gladoffice/pptx-engine` and `@gladoffice/pptx-render`; Svelte-free and loaded on demand,
+never in the initial bundle (`node tools/check-web-build.mjs`). The
+editor UI is `packages/artboard`; slide ops for AI and the CLI are `@gladoffice/pptx-ops`.
+
+## API
+
+Exports `.`, `./chart`, `./embedded-fonts`, `./model3d`, `./model3d-camera`:
+
+- `importPptx` (`ImportReport`), `exportPptx` (`ExportNotice`), `savePptxOnto`.
+- `compatReasons`: what Slides cannot edit yet in a deck (one reason per predicate).
+- `chartModel`, `chartToSvg`, `chartData` (`./chart`): editable charts, laid out by pptx-render.
+- `decodeEmbeddedFont` (`./embedded-fonts`): EOT/MTX fonts embedded in a deck.
+- `./model3d`, `./model3d-camera`: re-exports of `@gladoffice/scene3d-core/am3d`.
+
+## Layout
+
+- `src/`: `import.ts`, `export.ts`, `save.ts`, and one module per element kind or part
+  (tables, charts, media, transitions, comments, masters, themes, MTX decoding).
+- `data/table-styles/`: Microsoft's built-in table style definitions and their licence.
+- `scripts/generate-builtin-table-styles.mjs` writes `src/builtin-table-styles.generated.ts`
+  from it; never edit the generated file by hand. `tests/`: round trips and fixtures.
+
+## Test
+
+`bun run --filter @gladoffice/pptx-artboard test` and
+`bun run --filter @gladoffice/pptx-artboard typecheck`; E2E `e2e/web/slides-import.spec.ts`.
+Regenerate: `node packages/pptx-artboard/scripts/generate-builtin-table-styles.mjs`.
+
+## Spec
+
+[docs/spec/pptx-mapping.md](../../docs/spec/pptx-mapping.md) (Module layout),
+[docs/spec/pptx-embedded-fonts.md](../../docs/spec/pptx-embedded-fonts.md), [docs/spec/pptx-3d.md](../../docs/spec/pptx-3d.md).
