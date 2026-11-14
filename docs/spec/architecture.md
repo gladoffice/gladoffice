@@ -1594,7 +1594,9 @@ release versions and keep their own numbers.
   template, picture and font sites and with the office converter
   ([desktop.md](desktop.md)).
 - Native open and save go through `@gladoffice/platform`; the Tauri implementation of the
-  file API sits behind the same interface.
+  file API sits behind the same interface. Sharing, persistent storage and background
+  work, for the phone shells, are `@gladoffice/platform/mobile`
+  ([mobile.md](mobile.md#mobile-platform-layer)).
 - Bundles (owner decision 2026-11-10): Alpha ships Linux AppImage and `deb` and Windows
   `nsis`, without code signing; macOS `dmg` (arm64 and x64) is Beta. rpm is not built.
 - File associations: every format the shell opens ([desktop.md](desktop.md#native-integration)).

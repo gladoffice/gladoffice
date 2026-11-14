@@ -128,6 +128,73 @@ Android the shell saves and exports through the system's document picker instead
 - **Name.** A name the user changed to another extension is refused by the platform's
   extension check before anything is written; the empty document the picker made stays.
 
+## Mobile platform layer
+
+What a phone shell (this Tauri app now, Tauri Mobile or Capacitor for the Beta mobile
+shell) needs from `@gladoffice/platform`, so the page calls one interface and each shell
+brings its own implementation. Opening and saving are the existing `Platform.files`;
+sharing, persistent storage and background work are the subpath
+`@gladoffice/platform/mobile` (`packages/platform/src/mobile.ts`), which nothing in the
+initial bundle imports except the few lines `requestPersistentStorage` needs. None of it
+adds UI; a control that uses it is specced where it appears.
+
+- **Pick files to open**: `Platform.files.open({ accept, multiple, record })`, as today.
+  Web: `showOpenFilePicker` where the browser has it, else the file input. Android app:
+  the file input (the system picker through wry). A future shell: its native picker as
+  `pickers().showOpenFilePicker`, or keeps the file input.
+- **Save and export**: `Platform.files.save(file, { saveAs, extensions })` and
+  `Platform.files.export(file)`, as today; the suggested name is `file.name`, the type
+  `file.mimeType`. Web: `showSaveFilePicker`, else a download. Android app:
+  `pick_save_document` and `write_document` (Saving, above). A future shell: its save
+  picker as `pickers().showSaveFilePicker` returning a `BrowserFileHandle`; on iOS a
+  `UIDocumentPickerViewController` export.
+- **Share a file**: `PlatformShare.share(file, { title, text })` answers `'shared'`,
+  `'cancelled'`, or the `ExportMethod` of its fallback. Web: Web Share level 2,
+  `navigator.share({ files })` when `navigator.canShare({ files })` accepts the file; the
+  user closing the sheet (AbortError) is `'cancelled'`. When the browser has no file
+  sharing, refuses this file, or `share` fails otherwise (no user activation left, a type
+  it will not share), the fallback is `Platform.files.export(file)` (save picker or
+  download), whose cancellation is `'cancelled'` and whose failure rejects. Android app:
+  the WebView has no Web Share, so it falls back to the document picker export. A future
+  shell: the system share sheet (Android `ACTION_SEND`, iOS `UIActivityViewController`).
+- **Keep local copies**: `PlatformPersistence.persist()` answers `'persisted'` (it already
+  was), `'granted'`, `'denied'` or `'unsupported'`; `estimate()` answers `{ usage, quota }`,
+  or undefined where the browser does not tell. Web: `navigator.storage.persisted()`, then
+  `persist()`, a thrown error reading as `'denied'`; `navigator.storage.estimate()`. The
+  shell asks once, after the first recovery copy (`persistentStorageRequest` in
+  `apps/web/src/recovery.ts`, which calls `requestPersistentStorage`). Android app: the
+  WebView's own answer. A future shell: the same, or `'persisted'` when its storage is the
+  app's own.
+- **Work when backgrounded**: `PlatformBackground.onHidden(flush)` returns an unsubscribe;
+  `PlatformBackground.keepAlive(task)` answers the task's result. Web: `onHidden` runs
+  `flush` once each time the page hides, on `visibilitychange` to hidden or `pagehide`,
+  whichever comes first, and again only after `visibilitychange` to visible or
+  `pageshow`; a flush that throws or rejects is ignored. `keepAlive` holds a Web Lock of
+  its own name while the task runs (Chromium does not freeze a page that holds one), and
+  without `navigator.locks` just runs the task. Android app: the web implementation;
+  Android may still stop the WebView soon after the app leaves the screen. A future shell:
+  `onHidden` from the app's lifecycle (`onPause`, `sceneDidEnterBackground`); `keepAlive`
+  as a short background task (Android `WorkManager` or a foreground service, iOS
+  `beginBackgroundTask`).
+
+`webMobileServices(platform)` returns the three web implementations, sharing's fallback
+being that platform's `files.export`. The shell does not call `share`, `onHidden` or
+`keepAlive` yet: its hidden-page autosave stays on `visibilitychange`
+([quality.md](quality.md), Data safety) until the mobile shell moves it to `onHidden` with
+each recovery copy inside `keepAlive`.
+
+Acceptance (`packages/platform/tests/mobile.test.ts`): `shares a file through the system
+share sheet when the browser accepts files`, `a closed share sheet is cancelled, not
+exported`, `share falls back to export when navigator.canShare refuses files`, `share falls
+back to export when the browser has no Web Share`, `share falls back to export when share
+fails otherwise`, `a cancelled fallback export is cancelled`, `the persist request reports
+already persisted, granted, denied and unsupported`, `a failing persist request reads as
+denied`, `the storage estimate reports usage and quota, or nothing without the API`,
+`flush hooks run once on hiding, by visibilitychange or pagehide`, `flush hooks run again
+after the page shows and stop after unsubscribing`, `a failing flush hook does not stop the
+others`, `keepAlive holds a Web Lock while the task runs and returns its result`, `keepAlive
+runs the task without Web Locks`.
+
 ## In-app AI
 
 The same as the desktop app ([ai.md](ai.md#desktop)), with two differences:
@@ -191,6 +258,10 @@ allows the emulator's `10.0.2.2` alias for the host.
   iOS Keychain backend, the WebView's file input and the phone layout. The crate and the
   page are written for it (`cfg(mobile)`, the mobile capability lists iOS, the flag is set
   by the same plugin), and the iOS settings wording may need its own "clear storage" text.
+- **Mobile platform layer.** The native sharing, lifecycle and background-task
+  implementations of `@gladoffice/platform/mobile` (Mobile platform layer, above) belong to
+  the Beta mobile shell, with the shell's hidden-page autosave moved onto `onHidden` and
+  `keepAlive`.
 - **Files from other apps.** Opening files shared from other apps (intents) is not
   wired, and the iOS app has no save path yet (a download does nothing in WKWebView
   either; it needs `UIDocumentPickerViewController` export).
