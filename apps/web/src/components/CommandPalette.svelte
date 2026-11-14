@@ -2,7 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { LANGS } from '@gladoffice/i18n'
-  import { editorKinds, isViewer, type DocumentKind } from '../file-kind'
+  import { homeCategories } from '../file-kind'
   import { nativeLanguageNames } from '../language'
   import { t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
@@ -11,11 +11,11 @@
     workspace,
     activeTab,
     activate,
-    createTab,
     openFiles,
     saveTab,
     ai,
   } from '../lib/workspace.svelte'
+  import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { ui } from '../lib/ui.svelte'
   import { appUpdatesEntry, install, installEntry } from '../lib/install.svelte'
@@ -36,14 +36,13 @@
   const commands = $derived.by((): Command[] => {
     const tab = activeTab()
     return [
-      // a viewer makes no new document (docs/spec/viewers.md, The viewer frame)
-      ...editorKinds
-        .filter((kind): kind is DocumentKind => !isViewer(kind))
-        .map((kind) => ({
-          id: `new-${kind}`,
-          label: t(`action_${kind}`),
-          run: () => void createTab(kind),
-        })),
+      // Home's create cards, so New Website and New Video are here too (docs/spec/shell.md,
+      // Command palette)
+      ...homeCategories.map((category) => ({
+        id: `new-${category.id}`,
+        label: t(`action_${category.id}`),
+        run: () => createNew(category),
+      })),
       { id: 'open-pdf', label: t('openPdf'), run: () => void openFiles(['.pdf']) },
       { id: 'open', label: t('openFile'), run: () => void openFiles() },
       ...(tab

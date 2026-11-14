@@ -24,7 +24,7 @@ export default {
   exportPdf: 'Партитура в PDF…',
   exportSvg: 'Изображение партитуры (SVG)…',
   exportPng: 'Изображение партитуры (PNG)…',
-  exportAccompaniment: 'Включить дорожки аккомпанемента',
+  exportAccompaniment: 'Экспорт партитуры включает аккомпанемент',
   importFailed:
     'Не удалось импортировать «{name}»: {reason}. Попробуйте другой файл MusicXML, MIDI или ABC.',
   notGladmusic: 'это не музыкальный файл GladOffice.',
@@ -574,4 +574,9 @@ export default {
   zoomLevel: 'Уровень масштаба',
   fitWidthHeight: 'Вписать по ширине и высоте',
   partTooLarge: 'одна из его частей больше {limit} МБ',
+  // owner decisions #26, 2026-11-14
+  issuesList: 'Проблемы',
+  shortcutsHelp: 'Сочетания клавиш',
+  pasteAsNewBars: 'Вставить как новые такты',
+  pasteNothing: 'Сначала скопируйте ноты или такты, затем вставьте их.',
 } satisfies MusicStrings

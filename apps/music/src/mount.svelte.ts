@@ -130,6 +130,13 @@ export async function mountEditor(
   } else doc = starterScore(translate(strings, 'untitledTitle'))
   let name =
     importedName ?? original?.name ?? nameFor(doc.meta.title, translate(strings, 'untitledTitle'))
+  /**
+   * whether the song is a file of its own: an opened or saved .gladmusic file shows its file
+   * name in the tab, anything else (new, imported, a library piece) its name alone
+   * (docs/spec/music.md, New song › One name)
+   */
+  let ownFile = !!original && !context.unsaved
+  const tabName = () => (ownFile ? name : sourceBase(name))
   let untitledId: string = crypto.randomUUID()
   let edited = !!importedName
   /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
@@ -144,7 +151,10 @@ export async function mountEditor(
     context.onDirty(true)
     if (deriveName) {
       const derived = nameFor(next.meta.title, translate(strings, 'untitledTitle'))
-      if (derived !== name) context.onTitle((name = derived))
+      if (derived !== name) {
+        name = derived
+        context.onTitle(tabName())
+      }
     }
     player.render(next)
   }
@@ -351,8 +361,9 @@ export async function mountEditor(
           deriveName = false
           untitledId = file.id
           name = file.name
+          ownFile = false
           controller.replace(result.doc)
-          context.onTitle(name)
+          context.onTitle(tabName())
         }
         await showReport(result.report, result.mix)
       } catch (error) {
@@ -467,7 +478,7 @@ export async function mountEditor(
       )
     })
   })
-  context.onTitle(name)
+  context.onTitle(tabName())
   if (importedName) context.onDirty(true)
   if (initialReport.length || initialMix.length) {
     flushSync()
@@ -495,6 +506,7 @@ export async function mountEditor(
     saved(file: OfficeFile) {
       original = file
       name = file.name
+      ownFile = true
       deriveName = false
       // a change made while the shell wrote the file is not in it
       edited =

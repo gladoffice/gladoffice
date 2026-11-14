@@ -13,7 +13,15 @@
     filterByFacets,
     type TemplateView,
   } from './facets'
-  import { catalogCategories, lexiconLoader, loadCatalog, searchCatalog } from './catalogSearch'
+  import {
+    catalogCategories,
+    categoryScope,
+    categoryTree,
+    lexiconLoader,
+    loadCatalog,
+    searchCatalog,
+  } from './catalogSearch'
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import TemplateCard from './TemplateCard.svelte'
   import ChoiceFilter from './ChoiceFilter.svelte'
   import SizeFilter from './SizeFilter.svelte'
@@ -53,12 +61,20 @@
 
   let index = $state.raw<TemplateMeta[]>([])
   const byId = $derived(new Map(index.map((tpl) => [tpl.id, tpl])))
-  const categories = $derived(catalogCategories(library))
-  const categoryName = (id: string) => t(library.categoryLabel?.(id) ?? id)
+  /** the category list: categories and parents with their children (shell.md, Category groups) */
+  const tree = $derived(categoryTree(library))
+  const categoryName = (id: string) => {
+    const name = tree.find((entry) => entry.id === id)?.name
+    return name ? name() : t(library.categoryLabel?.(id) ?? id)
+  }
+  /** parents the user folded; every parent starts open */
+  let folded = $state<Record<string, boolean>>({})
 
   const PAGE = 48
 
   const category = $derived(filters.category)
+  /** the categories the chosen entry keeps: a parent's children, or the one */
+  const scope = $derived(category ? categoryScope(library, category) : undefined)
   const query = $derived(filters.query)
   const set = (patch: Partial<GalleryFilters>) => (filters = { ...filters, ...patch })
 
@@ -95,12 +111,12 @@
   let failed = $state(false)
   let retry = $state(0)
   $effect(() => {
-    const scope = category ? [category] : undefined
+    const categories = scope
     void retry
     let alive = true
     loading = true
     failed = false
-    void loadCatalog(library, scope)
+    void loadCatalog(library, categories)
       .then((metas) => {
         if (!alive) return
         index = metas
@@ -122,7 +138,7 @@
   let pending = $state(false)
   $effect(() => {
     const q = query.trim()
-    const scope = category ? [category] : undefined
+    const categories = scope
     const lang = locale.current
     void retry
     hits = null
@@ -132,7 +148,7 @@
     }
     let alive = true
     pending = true
-    void searchCatalog(library, q, lang, scope)
+    void searchCatalog(library, q, lang, categories)
       .then((ids) => {
         if (!alive) return
         hits = ids
@@ -156,7 +172,7 @@
       if (!hits) return []
       list = hits.map((id) => byId.get(id)).filter((meta): meta is TemplateMeta => !!meta)
     }
-    if (category) list = list.filter((meta) => meta.category === category)
+    if (scope) list = list.filter((meta) => scope.includes(meta.category))
     // the language order applies from an address too, without a control
     const ids = new Set([...facetFilters.map(({ id }) => id), 'language'])
     list = filterByFacets(list, Object.fromEntries([...ids].map((id) => [id, choice(id)])))
@@ -196,7 +212,7 @@
   $effect(() => {
     const tag = filters.tag
     const load = library.loadSearchResources
-    const scope = category ? [category] : catalogCategories(library)
+    const categories = scope ?? catalogCategories(library)
     void retry
     if (!tag || !load) {
       tagsPending = false
@@ -204,7 +220,7 @@
     }
     let alive = true
     tagsPending = true
-    void Promise.all(scope.map((id) => load(id)))
+    void Promise.all(categories.map((id) => load(id)))
       .then((parts) => {
         if (!alive) return
         const tags: Record<string, string[] | undefined> = {}
@@ -341,17 +357,20 @@
   })
 </script>
 
-{#snippet categoryButton(id: string | undefined, label: string)}
+{#snippet categoryButton(id: string | undefined, label: string, icon?: string)}
   <a
     href={galleryHref({ ...filters, category: id })}
     onclick={(event) => chooseCategory(event, id)}
     aria-current={category === id ? 'page' : undefined}
-    class="cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors {category ===
+    class="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors {category ===
     id
       ? 'bg-brand-50 text-brand-700'
       : 'text-ink-600 hover:bg-ink-50 hover:text-ink-900'}"
   >
-    {label}
+    <span class="min-w-0">{label}</span>{#if icon}<span
+        class="inline-flex h-4 w-4 shrink-0 [&>svg]:h-4 [&>svg]:w-4"
+        aria-hidden="true">{@html trustedHtml(icon)}</span
+      >{/if}
   </a>
 {/snippet}
 
@@ -375,11 +394,57 @@
       <p class="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-400">
         {t('Categories')}
       </p>
-      <nav class="flex flex-col gap-0.5">
-        {@render categoryButton(undefined, t('All'))}
-        {#each categories as id (id)}
-          {@render categoryButton(id, categoryName(id))}
-        {/each}
+      <nav>
+        <ul class="flex flex-col gap-0.5">
+          <li class="flex">{@render categoryButton(undefined, t('All'))}</li>
+          {#each tree as entry (entry.id)}
+            {@const name = categoryName(entry.id)}
+            <li>
+              <div class="flex items-center">
+                {@render categoryButton(entry.id, name, entry.icon)}
+                {#if entry.children}
+                  <button
+                    type="button"
+                    class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-400 hover:bg-ink-50 hover:text-ink-900"
+                    aria-expanded={!folded[entry.id]}
+                    aria-label={t(
+                      folded[entry.id] ? 'Show {name} categories' : 'Hide {name} categories',
+                      {
+                        name,
+                      },
+                    )}
+                    title={t(
+                      folded[entry.id] ? 'Show {name} categories' : 'Hide {name} categories',
+                      {
+                        name,
+                      },
+                    )}
+                    onclick={() => (folded[entry.id] = !folded[entry.id])}
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      class="h-3.5 w-3.5"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    >
+                      <path d="M3.5 8h9" />{#if folded[entry.id]}<path d="M8 3.5v9" />{/if}
+                    </svg>
+                  </button>
+                {/if}
+              </div>
+              {#if entry.children && !folded[entry.id]}
+                <ul class="ms-3 mt-0.5 flex flex-col gap-0.5 border-s border-ink-100 ps-1">
+                  {#each entry.children as id (id)}
+                    <li class="flex">{@render categoryButton(id, categoryName(id))}</li>
+                  {/each}
+                </ul>
+              {/if}
+            </li>
+          {/each}
+        </ul>
       </nav>
     </aside>
 
@@ -595,8 +660,11 @@
       <!-- small screens: categories as chips -->
       <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
         {@render categoryChip(undefined, t('All'))}
-        {#each categories as id (id)}
-          {@render categoryChip(id, categoryName(id))}
+        {#each tree as entry (entry.id)}
+          {@render categoryChip(entry.id, categoryName(entry.id))}
+          {#each entry.children ?? [] as id (id)}
+            {@render categoryChip(id, categoryName(id))}
+          {/each}
         {/each}
       </div>
 
@@ -645,7 +713,7 @@
     <Picker
       service={stylePicker}
       locale={locale.current}
-      docKind={docKindFor(category ?? '')}
+      docKind={docKindFor(scope?.[0] ?? '')}
       current={style
         ? { id: style, name: styleName?.id === style ? styleName.name : undefined }
         : undefined}

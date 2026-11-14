@@ -375,7 +375,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
 
   // export: a 16-bit stereo WAV as long as the piece
   const download = page.waitForEvent('download')
-  await fileMenuItem(page, /^WAV \(16-bit\)/)
+  await fileMenuItem(page, /^WAV \(16-bit\)/, /^Export$/)
   const wav = await download
   const path = testInfo.outputPath('song.wav')
   await wav.saveAs(path)
@@ -388,7 +388,7 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   expect(Math.abs(seconds - 71.25)).toBeLessThan(0.625)
 
   const mp3Download = page.waitForEvent('download')
-  await fileMenuItem(page, /^MP3/)
+  await fileMenuItem(page, /^MP3/, /^Export$/)
   const mp3 = await mp3Download
   const mp3Path = testInfo.outputPath('song.mp3')
   await mp3.saveAs(mp3Path)
@@ -500,6 +500,7 @@ test.describe('music score and lossless exports', () => {
       await expect(music.locator('.music-staff-name').first()).toHaveText('Piano (Violin I)')
       await music.locator('.music-paper').screenshot({ path: `${demos}/score-editor.png` })
       await music.locator('.gladoffice-file-menu-trigger').click()
+      await music.getByRole('menuitem', { name: /^Export$/ }).click()
       await expect(music.getByRole('menuitem', { name: /^Score image \(PNG\)/ })).toBeVisible()
       await page.screenshot({ path: `${demos}/export-menu.png` })
       await page.keyboard.press('Escape')
@@ -512,7 +513,7 @@ test.describe('music score and lossless exports', () => {
       [/^Score image \(PNG\)/, 'png'],
     ] as const) {
       const download = page.waitForEvent('download', { timeout: 240_000 })
-      await fileMenuItem(page, item)
+      await fileMenuItem(page, item, /^Export$/)
       const file = await download
       expect(file.suggestedFilename()).toBe(`${base}.${ext}`)
       const path = demos ? `${demos}/${base}.${ext}` : testInfo.outputPath(`${base}.${ext}`)

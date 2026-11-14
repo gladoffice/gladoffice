@@ -272,55 +272,74 @@ const targets: Record<string, Target> = {
   music: {
     open: { link: /^New Score$/ },
     entries: {
-      New: { newTab: /^Untitled score/ },
+      New: { newTab: /^Untitled song/ },
       'Open…': { chooser: true },
       Save: { download: true, name: 'Untitled song.gladmusic', magic: '7b' },
       'Save As…': { download: true, name: 'Untitled song.gladmusic', magic: '7b' },
       'Rename…': { rename: true },
       'Import…': { chooser: true },
-      Export: { disabled: 'the heading of the export group' },
-      'MusicXML…': {
+      'Export/MusicXML…': {
         download: true,
         name: 'Untitled song.musicxml',
         magic: '3c3f786d6c',
         slow: true,
       },
-      'MIDI…': { download: true, name: 'Untitled song.mid', magic: '4d546864', slow: true },
-      'ABC…': { download: true, name: 'Untitled song.abc', magic: '583a', slow: true },
-      'WAV (16-bit)…': { download: true, name: 'Untitled song.wav', magic: '52494646', slow: true },
-      'WAV (24-bit)…': { download: true, name: 'Untitled song.wav', magic: '52494646', slow: true },
-      'MP3…': {
+      'Export/MIDI…': { download: true, name: 'Untitled song.mid', magic: '4d546864', slow: true },
+      'Export/ABC…': { download: true, name: 'Untitled song.abc', magic: '583a', slow: true },
+      'Export/WAV (16-bit)…': {
+        download: true,
+        name: 'Untitled song.wav',
+        magic: '52494646',
+        slow: true,
+      },
+      'Export/WAV (24-bit)…': {
+        download: true,
+        name: 'Untitled song.wav',
+        magic: '52494646',
+        slow: true,
+      },
+      'Export/MP3…': {
         download: true,
         name: 'Untitled song.mp3',
         magic: ['fffb', 'fff3', '4944'],
         slow: true,
         optional: true,
       },
-      'Ogg (Opus)…': {
+      'Export/Ogg (Opus)…': {
         download: true,
         name: 'Untitled song.ogg',
         magic: '4f676753',
         slow: true,
         optional: true,
       },
-      'M4A (AAC)…': {
+      'Export/M4A (AAC)…': {
         download: true,
         name: 'Untitled song.m4a',
         magic: '0000',
         slow: true,
         optional: true,
       },
-      'FLAC (lossless)…': {
+      'Export/FLAC (lossless)…': {
         download: true,
         name: 'Untitled song.flac',
         magic: '664c6143',
         slow: true,
         optional: true,
       },
-      'PDF score…': { download: true, name: 'Untitled song.pdf', magic: pdf, slow: true },
-      'Score image (SVG)…': { download: true, name: 'Untitled song.svg', magic: '3c', slow: true },
-      'Score image (PNG)…': { download: true, name: 'Untitled song.png', magic: png, slow: true },
-      'Include accompaniment tracks': { toggle: true },
+      'Export/PDF score…': { download: true, name: 'Untitled song.pdf', magic: pdf, slow: true },
+      'Export/Score image (SVG)…': {
+        download: true,
+        name: 'Untitled song.svg',
+        magic: '3c',
+        slow: true,
+      },
+      'Export/Score image (PNG)…': {
+        download: true,
+        name: 'Untitled song.png',
+        magic: png,
+        slow: true,
+      },
+      'Export/Score exports include accompaniment': { toggle: true },
       'Open the example song': { newTab: /^Canon in D/ },
       'Music library…': { dialog: /^Music library/ },
     },
@@ -896,11 +915,27 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
       .toBe(true)
   else if ('toggle' in outcome) {
     // choose() clicked it: the menu shows it the other way round now
+    // a toggle in a submenu (Music's File › Export ▸) is read inside it
+    const [parent, child] = path.split('/') as [string, string | undefined]
     const state = async () => {
       await trigger(s.frame).click()
-      const item = s.frame.locator('[role=menuitemcheckbox]').filter({ hasText: path }).first()
+      if (child)
+        await openSubmenu(
+          s.frame,
+          s.frame
+            .locator('.gladoffice-file-menu-panel[role=menu]')
+            .first()
+            .locator('[role=menuitem][aria-haspopup=menu]')
+            .filter({ hasText: parent }),
+        )
+      const item = s.frame
+        .locator('[role=menuitemcheckbox]')
+        .filter({ hasText: child ?? parent })
+        .first()
       const checked = await item.getAttribute('aria-checked')
       await page.keyboard.press('Escape')
+      // the first Escape leaves a submenu for its parent, the second closes the menu
+      if (child) await page.keyboard.press('Escape')
       return checked
     }
     const after = await state()

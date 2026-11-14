@@ -75,17 +75,35 @@ async function editor(input?: OfficeFile, newTab = true) {
   const handle = await mountEditor(host, context)
   handles.push(handle)
   flushSync()
-  async function click(label: string) {
+  /** the File menu's items, those of File › Export with `submenu` */
+  function items(submenu = false): HTMLButtonElement[] {
     host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
-    const button = [...host.querySelectorAll<HTMLButtonElement>('[role=menuitem]')].find(
-      (button) => button.textContent?.trim() === label,
-    )
+    const list = () => [
+      ...host.querySelectorAll<HTMLButtonElement>('[role=menuitem], [role=menuitemcheckbox]'),
+    ]
+    if (!submenu) return list()
+    list()
+      .find((button) => button.textContent?.trim() === 'Export')!
+      .click()
+    flushSync()
+    return list()
+  }
+  /** a File menu item, or a File › Export item */
+  async function click(label: string) {
+    const find = (submenu: boolean) =>
+      items(submenu).find((button) => button.textContent?.trim() === label)
+    let button = find(false)
+    if (!button) {
+      host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+      flushSync()
+      button = find(true)
+    }
     expect(button, label).toBeDefined()
     button!.click()
     flushSync()
   }
-  return { host, context, handle, click }
+  return { host, context, handle, click, items }
 }
 
 it('music imports notation into a new gladmusic tab and shows its report', async () => {
@@ -189,9 +207,7 @@ it('music export menu writes every format through the shell', async () => {
     'svg',
     'png',
   ])
-  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
-  flushSync()
-  const items = [...app.host.querySelectorAll('[role=menuitem]')].map((b) => b.textContent?.trim())
+  const items = app.items(true).map((b) => b.textContent?.trim())
   expect(items).toContain('Ogg (Opus)…')
   expect(items).toContain('MP3…')
   app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
@@ -244,25 +260,56 @@ it('music export menu writes every format through the shell', async () => {
       format,
       expect.objectContaining({ lang: 'en', accompaniment: true }),
     )
-  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
-  flushSync()
-  const option = [...app.host.querySelectorAll<HTMLButtonElement>('[role=menuitemcheckbox]')].find(
-    (b) => b.textContent?.includes('Include accompaniment tracks'),
-  )!
+  const option = app
+    .items(true)
+    .find((b) => b.textContent?.includes('Score exports include accompaniment'))!
   expect(option.getAttribute('aria-checked')).toBe('true')
   option.click()
   flushSync()
-  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
-  flushSync()
-  expect(app.host.querySelector('[role=menuitemcheckbox]')!.getAttribute('aria-checked')).toBe(
-    'false',
-  )
+  expect(
+    app
+      .items(true)
+      .find((b) => b.getAttribute('role') === 'menuitemcheckbox')!
+      .getAttribute('aria-checked'),
+  ).toBe('false')
   await app.handle.exportAs!('pdf')
   expect(scoreExport.exportScore).toHaveBeenLastCalledWith(
     expect.anything(),
     'pdf',
     expect.objectContaining({ accompaniment: false }),
   )
+})
+
+it('File › Export is a submenu with every format and the accompaniment option', async () => {
+  const app = await editor()
+  const main = app.items()
+  const labels = main.map((b) => b.textContent?.trim())
+  // the formats live in the submenu: no disabled heading, no format in the main list
+  expect(labels).toContain('Import…')
+  expect(labels).not.toContain('MusicXML…')
+  expect(main.some((b) => b.disabled)).toBe(false)
+  const exportItem = main.find((b) => b.textContent?.trim() === 'Export')!
+  expect(exportItem.getAttribute('aria-haspopup')).toBe('menu')
+  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  flushSync()
+  const sub = app
+    .items(true)
+    .filter((b) => !main.includes(b))
+    .map((b) => b.textContent?.trim())
+  expect(sub).toEqual(
+    expect.arrayContaining([
+      'MusicXML…',
+      'MIDI…',
+      'ABC…',
+      'WAV (16-bit)…',
+      'WAV (24-bit)…',
+      'PDF score…',
+      'Score image (SVG)…',
+      'Score image (PNG)…',
+      expect.stringContaining('Score exports include accompaniment'),
+    ]),
+  )
+  expect(sub.at(-1)).toContain('Score exports include accompaniment')
 })
 
 it('music import cancellation and failure preserve the current score', async () => {
@@ -328,10 +375,9 @@ it('replaces the score when the host cannot open a new tab and displays export r
   const app = await editor(undefined, false)
   vi.mocked(app.context.platform.files.open).mockResolvedValue([file('Replacement.mid')])
   await app.click('Import…')
-  await vi.waitFor(
-    () => expect(app.context.onTitle).toHaveBeenCalledWith('Replacement.gladmusic'),
-    { timeout: 5000 },
-  )
+  await vi.waitFor(() => expect(app.context.onTitle).toHaveBeenCalledWith('Replacement'), {
+    timeout: 5000,
+  })
   expect((await app.handle.save()).id).not.toBe('source')
   await app.handle.exportAs!('mid')
   expect(app.context.platform.dialogs.alert).toHaveBeenCalledWith(
@@ -342,11 +388,8 @@ it('replaces the score when the host cannot open a new tab and displays export r
 it('leaves out audio formats this browser cannot encode and keeps the example song', async () => {
   audio.audioExportFormats.mockResolvedValueOnce([])
   const app = await editor()
-  app.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
-  flushSync()
-  const labels = [...app.host.querySelectorAll<HTMLButtonElement>('[role=menuitem]')].map(
-    (button) => button.textContent?.trim(),
-  )
+  const labels = app.items(true).map((button) => button.textContent?.trim())
+  expect(labels).toContain('MusicXML…')
   expect(labels).not.toContain('Ogg (Opus)…')
   expect(labels).not.toContain('FLAC (lossless)…')
   expect(app.host.querySelector('.music-toolbar [title*="WAV"]')).toBeNull()

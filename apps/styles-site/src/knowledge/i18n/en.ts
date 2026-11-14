@@ -87,8 +87,6 @@ export default {
   // index pages and the hub
   editors: 'Editors',
   viewers: 'Viewers',
-  /** after the name of an app that is released but not finished (Home's Preview label) */
-  preview: 'Preview',
   wayApps: 'Apps',
   wayAppsText: '{count} apps: what each one does and which files it opens',
   wayFormats: 'File formats',
