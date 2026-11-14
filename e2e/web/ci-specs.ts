@@ -14,6 +14,7 @@ export const NEEDS_PICTURES = [
   'remove-background.spec.ts',
   // copy a library picture into the document
   'picture-library.spec.ts',
+  'image-editor-library.spec.ts',
   // gallery previews and opened templates load their pictures
   'template-site.spec.ts',
   // cuts a template picture mid-download

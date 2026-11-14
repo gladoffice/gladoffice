@@ -836,13 +836,16 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
     const chooser = page.locator('#save-format-dialog')
     await chooser.locator('select').selectOption(choice!)
     const save = chooser.getByRole('button', { name: 'Save', exact: true })
-    // the Picture tab asks for the quality of a lossy type first
+    // the Picture tab asks for the quality of a lossy type first; the Audio tab asks the
+    // bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats): OK keeps the one shown
     const quality = page.locator('[data-pe-quality-ok]')
+    const bitrate = page.locator('[data-au-bitrate-save]')
     const file = outcome.types[choice!]!
     const start = async () => {
       await save.click()
       await Promise.race([
         quality.click({ timeout: 30_000 }).catch(() => {}),
+        bitrate.click({ timeout: 30_000 }).catch(() => {}),
         expect
           .poll(() => s.downloads.length, { timeout: 30_000 })
           .toBeGreaterThan(0)
