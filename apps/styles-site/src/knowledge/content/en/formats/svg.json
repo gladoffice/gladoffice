@@ -89,7 +89,7 @@
     {
       "h2": "Choosing the app",
       "paragraphs": [
-        "An SVG opens in the app you chose last time for SVG files, and in the SVG app the first time. File › Open with reopens it in one of the other two."
+        "An SVG opens in the app you chose last time for SVG files, and in the SVG Vector editor the first time. File › Open with reopens it in one of the other two."
       ],
       "src": [
         "apps/web/src/file-kind.ts editorChoices svg, chosenEditor, rememberEditor",

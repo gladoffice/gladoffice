@@ -112,6 +112,9 @@ describe('knowledge site', () => {
     expect(APPS.newLink('video')).toBe('/#/new/player')
     expect(APPS.newLink('movie')).toBe('/#/new/video')
     expect(APPS.newLink('doc')).toBe('/#/new/doc')
+    // the SVG editor is called SVG Vector; its slug and link stay svg (owner decision, 2026-11-14)
+    expect(APPS.nameOf('svg')).toBe('SVG Vector')
+    expect(APPS.newLink('svg')).toBe('/#/new/svg')
     // the editors of this build's Home cards (3D off), and every viewer
     expect(APPS.editors).toHaveLength(12)
     expect(APPS.viewers).toEqual(DATA.viewerKinds)

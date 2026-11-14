@@ -82,7 +82,7 @@ function refusalSuggestion(from: string, to: string, input: string): string {
     return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
   if (from === 'svg')
-    return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG editor's exports (PNG, video, Lottie) are in the GladOffice app"
+    return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG Vector editor's exports (PNG, video, Lottie) are in the GladOffice app"
   return 'pick a route from detail.supported'
 }
 

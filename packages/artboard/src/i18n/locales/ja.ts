@@ -2693,7 +2693,7 @@ export default {
   'From DESIGN.md': 'DESIGN.mdから',
   '{name} (edited)': '{name}（編集済み）',
   'Edit in the Audio editor': 'オーディオエディターで編集',
-  'Edit in SVG editor': 'SVGエディターで編集',
+  'Edit in the SVG Vector editor': 'SVGベクターエディターで編集',
   'The scene ends here: make the scene longer to show more of this clip':
     'シーンはここで終わります：シーンを長くすると、このクリップをより多く表示できます',
   'Scene length is now {seconds} s': 'シーンの長さが{seconds}秒になりました',

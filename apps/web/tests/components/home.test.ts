@@ -823,7 +823,7 @@ it('a Home layout saved with the picture card keeps the Image card', () => {
   expect(layout.hidden).toEqual(['image', 'recent'])
 })
 
-it('Home shows SVG, Audio and one Other viewers card after Picture', () => {
+it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => {
   const target = showHome()
   const ids = [...target.querySelectorAll<HTMLElement>('.create-card')].map(
     (card) => card.dataset.kind,
@@ -833,10 +833,12 @@ it('Home shows SVG, Audio and one Other viewers card after Picture', () => {
   expect(
     target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
   ).toBe('7')
-  // SVG (svg-editor.md, Shell): its card, tile and bubble
+  // the SVG Vector editor (svg-editor.md, Shell): its card, tile and bubble
   const svg = target.querySelector<HTMLAnchorElement>('.create-card.svg')!
-  expect(svg.getAttribute('aria-label')).toBe('New SVG')
-  expect(svg.textContent).toContain('Vector drawings and animations')
+  expect(svg.getAttribute('aria-label')).toBe('New SVG Vector')
+  expect(svg.getAttribute('href')).toBe('#/new/svg')
+  expect(svg.querySelector('.card-title')?.textContent).toBe('SVG Vector')
+  expect(svg.textContent).toContain('Vector drawings, icons and animations')
   expect(svg.querySelector('.file-icon svg.svg')).not.toBeNull()
   expect(
     target

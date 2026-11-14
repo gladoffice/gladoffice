@@ -36,7 +36,7 @@ const WORKFLOW_3D =
 // the SVG parts, only with the SVG switch on (docs/spec/svg-editor.md, Feature switch)
 const ABOUT_SVG = ' SVG drawings .svg,'
 const WORKFLOW_SVG =
-  'SVG drawings and animations (.svg): svg_read → guide("svg", <group>) → svg_apply (shapes, style, arrange, path and booleans, keyframes, bones and IK); a new drawing is svg_create. The file stays an SVG any browser shows and plays; a plain SVG from another tool is imported as the SVG editor imports it.'
+  'SVG drawings and animations (.svg): svg_read → guide("svg", <group>) → svg_apply (shapes, style, arrange, path and booleans, keyframes, bones and IK); a new drawing is svg_create. The file stays an SVG any browser shows and plays; a plain SVG from another tool is imported as the SVG Vector editor imports it.'
 
 const ABOUT = `GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic,${ABOUT_3D}${ABOUT_SVG} sound files .wav and .flac, plain text), and reads e-books, email, notebooks, calendars and contacts, archives and fonts (guide("viewers")). Everything runs in this process; nothing is sent anywhere.`
 const WORKFLOW = [

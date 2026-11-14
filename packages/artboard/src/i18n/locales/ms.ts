@@ -2733,7 +2733,7 @@ export default {
   'From DESIGN.md': 'Daripada DESIGN.md',
   '{name} (edited)': '{name} (disunting)',
   'Edit in the Audio editor': 'Sunting dalam editor audio',
-  'Edit in SVG editor': 'Sunting dalam editor SVG',
+  'Edit in the SVG Vector editor': 'Sunting dalam editor vektor SVG',
   'The scene ends here: make the scene longer to show more of this clip':
     'Adegan tamat di sini: panjangkan adegan untuk memaparkan lebih banyak klip ini',
   'Scene length is now {seconds} s': 'Panjang adegan kini {seconds} s',

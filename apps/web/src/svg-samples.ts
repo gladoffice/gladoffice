@@ -14,13 +14,15 @@ import {
 
 /**
  * `library` with the samples as one more category: listed by its count, in All, found
- * by search, its names in the interface language (`lang()`, read when a load starts).
+ * by search, its names in the interface language (`lang()`, read when a load starts),
+ * the category named after the SVG Vector editor (`label()`, the shell's `label_svg`).
  * The library itself without samples.
  */
 export function withSamples(
   library: TemplateLibrary,
   lang: () => string,
   samples: readonly SvgSample[] = SAMPLES,
+  label: () => string = () => 'SVG Vector',
 ): TemplateLibrary {
   if (!samples.length) return library
   const metas = new Map<string, Promise<TemplateMeta[]>>()
@@ -41,8 +43,8 @@ export function withSamples(
     ...(library.categories ? { categories: [...library.categories, SAMPLE_CATEGORY] } : {}),
     loadCategory: (category) =>
       category === SAMPLE_CATEGORY ? loadSamples(lang()) : library.loadCategory(category),
-    // the kind's label, the same in every language
-    categoryLabel: (id) => (id === SAMPLE_CATEGORY ? 'SVG' : (library.categoryLabel?.(id) ?? id)),
+    // the editor's name in the interface language
+    categoryLabel: (id) => (id === SAMPLE_CATEGORY ? label() : (library.categoryLabel?.(id) ?? id)),
     ...(ownSearch
       ? {
           loadSearchResources: (category: string) =>

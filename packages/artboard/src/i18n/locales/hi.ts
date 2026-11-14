@@ -2699,7 +2699,7 @@ export default {
   'From DESIGN.md': 'DESIGN.md से',
   '{name} (edited)': '{name} (संपादित)',
   'Edit in the Audio editor': 'ऑडियो संपादक में संपादित करें',
-  'Edit in SVG editor': 'SVG संपादक में संपादित करें',
+  'Edit in the SVG Vector editor': 'SVG वेक्टर संपादक में संपादित करें',
   'The scene ends here: make the scene longer to show more of this clip':
     'दृश्य यहीं समाप्त होता है: इस क्लिप का और हिस्सा दिखाने के लिए दृश्य की अवधि बढ़ाएँ',
   'Scene length is now {seconds} s': 'दृश्य की अवधि अब {seconds} सेकंड है',

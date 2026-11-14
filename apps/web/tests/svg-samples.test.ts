@@ -30,7 +30,10 @@ describe('the gallery with the samples', () => {
     const gallery = withSamples(library, () => 'en', [ball])
     expect(gallery.index).toEqual([...library.index, { id: 'svg-ball', category: 'svg' }])
     expect(gallery.categories).toEqual(['poster', 'svg'])
-    expect(gallery.categoryLabel!('svg')).toBe('SVG')
+    expect(gallery.categoryLabel!('svg')).toBe('SVG Vector')
+    expect(withSamples(library, () => 'fr', [ball], () => 'SVG vectoriel').categoryLabel!('svg')).toBe(
+      'SVG vectoriel',
+    )
     expect(gallery.categoryLabel!('poster')).toBe('Poster')
     const [meta] = await gallery.loadCategory('svg')
     expect(meta).toMatchObject({ id: 'svg-ball', category: 'svg', name: 'Bouncing ball' })

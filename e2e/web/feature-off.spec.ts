@@ -25,7 +25,7 @@ test.describe('SVG off', () => {
     await expect(palette).toBeVisible()
     await palette.getByRole('searchbox').fill('New')
     await expect(palette.getByRole('option', { name: 'New Doc' })).toBeVisible()
-    await expect(palette.getByRole('option', { name: 'New SVG' })).toHaveCount(0)
+    await expect(palette.getByRole('option', { name: 'New SVG Vector' })).toHaveCount(0)
   })
 
   test('the SVG new links fall back to Home like an unknown type', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('SVG off', () => {
     await code.locator('.gladoffice-file-menu-trigger').click()
     await code.getByRole('menuitem', { name: 'Open with' }).hover()
     await expect(code.getByRole('menuitemcheckbox', { name: 'Image' })).toBeVisible()
-    await expect(code.getByRole('menuitemcheckbox', { name: 'SVG' })).toHaveCount(0)
+    await expect(code.getByRole('menuitemcheckbox', { name: 'SVG Vector' })).toHaveCount(0)
   })
 })
 
