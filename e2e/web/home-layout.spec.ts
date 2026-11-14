@@ -651,7 +651,7 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
   const expected: [string[], number[][]][] = [
     ...(feature3d
       ? [
-          [[], [[7, 7], [5, 5, 4], [3, 3, 3, 3, 2], [3, 3, 3, 3, 2], Array(14).fill(1)]] as [
+          [[], [[7, 7], [5, 5, 4], [4, 4, 3, 3], [4, 4, 3, 3], Array(14).fill(1)]] as [
             string[],
             number[][],
           ],
