@@ -124,7 +124,8 @@ test("a Home template count opens the gallery on its editor's entry with the sam
     const gallery = page.locator('#template-gallery')
     await expect(gallery.getByRole('heading', { level: 1 })).toHaveText(name)
     await expect(gallery.locator('aside nav [aria-current="page"]')).toHaveText(name)
-    await expect(gallery.getByTestId('template-count')).toHaveText(`${shown} templates`)
+    // the gallery writes the number plainly
+    await expect(gallery.getByTestId('template-count')).toHaveText(`${n} templates`)
     await page.goBack()
     await expect(gallery).toBeHidden()
   }
