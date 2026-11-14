@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opening PowerPoint files (docs/spec/editors.md, 8b step 5): Slides imports every
 // .pptx, and the shell's strip lists what it shows differently or cannot edit yet.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Download, type Page } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { resolve } from 'node:path'
@@ -144,6 +144,8 @@ test('a pptx edited in Slides saves as pptx after asking where', async ({ page }
       configurable: true,
       value: async (options: { suggestedName: string }) => {
         w.suggested!.push(options.suggestedName)
+        // closed after it showed: an abort within 500 ms is a broken picker (shell.md, Saving)
+        await new Promise((resolve) => setTimeout(resolve, 800))
         throw new DOMException('The user aborted a request.', 'AbortError')
       },
     })
@@ -157,9 +159,14 @@ test('a pptx edited in Slides saves as pptx after asking where', async ({ page }
   await page.evaluate(() =>
     Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined }),
   )
-  const next = page.waitForEvent('download')
-  await page.keyboard.press('Control+s')
-  const download = await next
+  // a Save pressed while the cancelled one still ends joins it: press again until it downloads
+  let saved: Download | undefined
+  await expect(async () => {
+    const next = page.waitForEvent('download', { timeout: 5_000 })
+    await page.keyboard.press('Control+s')
+    saved = await next
+  }).toPass({ timeout: 60_000 })
+  const download = saved!
   expect(download.suggestedFilename()).toBe('01_standard_business.pptx')
   const path = testInfo.outputPath('saved.pptx')
   await download.saveAs(path)
