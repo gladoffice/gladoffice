@@ -562,6 +562,26 @@ describe('no editor before the first open', () => {
     ])
   })
 
+  it('editor use counted under picture counts for image', async () => {
+    // the Image editor's kind id was picture (shell.md, Stored data from older versions)
+    const storage = memoryStorage({
+      'gladoffice-editor-use': JSON.stringify({
+        picture: { n: 4, at: 500 },
+        image: { n: 1, at: 200 },
+        docs: { n: 3, at: 100 },
+      }),
+    })
+    vi.stubGlobal('localStorage', storage)
+    const use = await import('../src/editor-use')
+    expect(use.editorsUsedBefore()).toEqual(['image', 'docs'])
+    expect(use.usedEditors()).toEqual(['image'])
+    use.recordEditorUse('docs', 900)
+    expect(JSON.parse(storage.getItem('gladoffice-editor-use')!)).toEqual({
+      image: { n: 5, at: 500 },
+      docs: { n: 4, at: 900 },
+    })
+  })
+
   it('Save-Data, cellular and slow connections count as metered', async () => {
     const { isMetered } = await import('../src/prefetch')
     for (const coarse of [false, true]) {

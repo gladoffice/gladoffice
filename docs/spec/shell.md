@@ -2356,6 +2356,39 @@ takes it before it reports `mounted`, not a round trip later (`apps/web/src/edit
 `apps/web/tests/editor-runtime-focus.test.ts` `a focus asked while the editor loads is taken
 as it mounts, before mounted`).
 
+## Stored data from older versions
+
+The Image editor's kind id was `picture` until 2026-11-14 (image-editor.md). A browser keeps
+what an older version stored, so the shell reads the old id as the new one in one place,
+`currentKind` (`apps/web/src/renamed-kinds.ts`, the only table of renamed ids), and writes
+only the new id:
+
+- **Open tabs.** A session (`shell.session` in the IndexedDB settings) with a tab of kind
+  `picture` restores it in Image, with its file, name and unsaved state.
+- **Home layout.** A layout (`localStorage['gladoffice-home-layout']`) whose `cards` or
+  `hidden` list the card `picture` keeps the Image card in its place, hidden or not; the next
+  write stores `image`.
+- **Editor use.** `localStorage['gladoffice-editor-use']` counts kept under `picture` count
+  for `image` (added to any under `image`; the later time wins); the next use writes the
+  whole value again with `image` only.
+- **Open with choices.** A remembered editor (`localStorage['gladoffice-<format>-editor']`,
+  such as `gladoffice-svg-editor`) of `picture` opens the file in Image.
+- **New links.** `#/new/picture` and `#/new/photo` stay aliases of `#/new/image` (New links).
+
+Nothing else stored the kind id: recent files and recovery copies are files whose kind
+comes from their name and bytes, a `.glad` file's `kind` is `deck`, `site`, `app` or `video`,
+no localStorage key and no IndexedDB store was named after it, and the image editor itself
+stores nothing. Its agent tools were always `image_read` and `image_apply` (CLI `image`;
+`guide("image", …)`); `picture_search` is the template picture library, not this editor.
+`tab_list` reports such a tab's kind as `image`.
+
+Acceptance: `a session saved with a picture tab restores it in Image`
+(`apps/web/tests/workspace-recovery.test.ts`), `a Home layout saved with the picture card
+keeps the Image card` (`apps/web/tests/components/home.test.ts`), `editor use counted under
+picture counts for image` (`apps/web/tests/prefetch.test.ts`), `a remembered picture editor
+choice opens in Image` (`apps/web/tests/file-kind.test.ts`), `the old kind id picture reads
+as image and every other value as it is` (`apps/web/tests/renamed-kinds.test.ts`).
+
 ## Keys a browser keeps
 
 A page in a browser tab never receives Ctrl+N, Ctrl+Shift+N, Ctrl+W, Ctrl+T or

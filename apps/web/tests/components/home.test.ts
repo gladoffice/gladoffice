@@ -806,6 +806,23 @@ it('a hidden Home Music section is listed among the hidden items and restores', 
   expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
 })
 
+it('a Home layout saved with the picture card keeps the Image card', () => {
+  // the Image editor's kind id was picture (shell.md, Stored data from older versions)
+  const old = ['picture', ...homeCards.filter((id) => id !== 'image')]
+  localStorage.setItem(
+    'gladoffice-home-layout',
+    JSON.stringify({
+      version: 1,
+      hidden: ['picture', 'recent'],
+      sections: ['templates', 'music', 'recent'],
+      cards: old,
+    }),
+  )
+  const layout = readHomeLayout()
+  expect(layout.cards).toEqual(['image', ...homeCards.filter((id) => id !== 'image')])
+  expect(layout.hidden).toEqual(['image', 'recent'])
+})
+
 it('Home shows SVG, Audio and one Other viewers card after Picture', () => {
   const target = showHome()
   const ids = [...target.querySelectorAll<HTMLElement>('.create-card')].map(

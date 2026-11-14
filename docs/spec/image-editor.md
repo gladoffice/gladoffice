@@ -10,7 +10,8 @@ The app's name is **Image** and its New link slug is `image` (`#/new/image`; own
 2026-11-14): the kind id `image`, the package `@gladoffice/image-editor`, its CSS classes,
 the `--kind-image*` tokens, the shell's `label_image`, `action_image`, `description_image`
 and `untitled_image` keys, and the file and test names. `#/new/picture` and `#/new/photo`
-stay as aliases of `#/new/image`.
+stay as aliases of `#/new/image`. What a browser stored under the old kind id `picture`
+still works: shell.md, Stored data from older versions.
 
 1. **Edit image** on any picture in every editor (the picture's right-click menu in
    Docs, Sheets, Slides, Design, Website & App and PDF) opens the editor full screen as a

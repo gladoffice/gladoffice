@@ -749,3 +749,17 @@ it("the SVG editor's gallery is the svg category", async () => {
   // File › New from template… and the SVG card's count (docs/spec/svg-editor.md, Samples)
   expect(categoryGalleryRoute('svg')).toBe('#/templates?category=svg')
 })
+
+it('a remembered picture editor choice opens in Image', () => {
+  // the Image editor's kind id was picture (shell.md, Stored data from older versions)
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => (k === 'gladoffice-svg-editor' ? 'picture' : null),
+    setItem: () => {},
+  })
+  try {
+    const logo = { name: 'logo.svg', mimeType: 'image/svg+xml', bytes: new Uint8Array([60]) }
+    expect(kindForFile(logo)).toBe('image')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

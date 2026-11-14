@@ -194,6 +194,40 @@ it('session recovery follows the startup route or saved active tab without navig
   }
 })
 
+it('a session saved with a picture tab restores it in Image', async () => {
+  // the Image editor's kind id was picture (shell.md, Stored data from older versions)
+  await storage.write([
+    {
+      store: 'files',
+      key: 'photo',
+      value: { id: 'photo', file: officeFile('photo', 'Photo.png', 'png'), accessedAt: 1 },
+    },
+  ])
+  await platform.settings.set('shell.session', {
+    tabs: [
+      {
+        id: 'photo-tab',
+        kind: 'picture',
+        fileId: 'photo',
+        title: 'Holiday',
+        dirty: true,
+        renamed: true,
+      },
+    ],
+    active: 'photo-tab',
+  })
+  await workspace.restoreSession('photo-tab')
+  const restored = workspace.workspace.tabs.map((tab) => [
+    tab.id,
+    tab.kind,
+    tab.title,
+    tab.dirty,
+    tab.renamed,
+    text(tab.file),
+  ])
+  expect(restored).toEqual([['photo-tab', 'image', 'Holiday', true, true, 'png']])
+})
+
 it('a successful save removes an older recovery copy so a reload opens the saved file', async () => {
   let content = 'v0'
   const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
