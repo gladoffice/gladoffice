@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { CellValueType } from '@univerjs/core'
+import { functionDate } from '@univerjs/engine-formula'
+import { usesLocaleDependentFunction, containsUnresolvedNames } from '../formula-closure'
+import { extractFunctionNames } from '../formula-functions'
+
+/// Formulas that use defined names (or external refs) recalculate as #NAME?
+/// or blank while the engine races the name installation on open — Excel
+/// shows the cached value instantly. Keep such cells cache-only (the formula
+/// text still reaches the formula bar via formulaText).
+/// #ERROR! is not Excel's: it is IronCalc's parse/evaluation failure, and a
+/// file that carries it was polluted by an earlier save of that failure.
+export const EXCEL_ERROR_LITERALS = new Set([
+  '#NULL!',
+  '#DIV/0!',
+  '#VALUE!',
+  '#REF!',
+  '#NAME?',
+  '#NUM!',
+  '#N/A',
+  '#SPILL!',
+  '#CALC!',
+  '#ERROR!',
+])
+
+/// Sidecar results that must not displace the file's cached value. #NAME?
+/// flags a function IronCalc lacks. #ERROR! is IronCalc's own failure to
+/// parse or evaluate — external-workbook references (`[1]Sheet1!A1`) are the
+/// common source — and it cascades through every dependent, where Excel
+/// keeps showing the last cached values (public issue 235). Locale-dependent
+/// results the engine's en locale can never reproduce stay cached too.
+export function engineResultKeepsCache(
+  formatted: string,
+  formulaText: string | undefined,
+): boolean {
+  if (formatted === '#NAME?' || formatted === '#ERROR!') return true
+  return formulaText !== undefined && usesLocaleDependentFunction(formulaText)
+}
+
+/// The recalc overlay's verdict per cell. Before any edit, the file's cached
+/// value is Excel's own result, so a blank or error result over a usable
+/// cache is a capability gap, not news: IFERROR around a function the engine
+/// lacks yields the fallback literal, and array-context idioms
+/// (AGGREGATE/ROW division) collapse the same way. Once the user has edited,
+/// a blank or error may be the true result of the new inputs.
+const DATE_FUNCTIONS = new Set((functionDate as [unknown, string][]).map(([, name]) => name))
+
+export function recalcResultKeepsCache(
+  formatted: string,
+  formulaText: string | undefined,
+  cached: string | number | boolean | null | undefined,
+  hasEdits: boolean,
+  date1904 = false,
+): boolean {
+  if (engineResultKeepsCache(formatted, formulaText)) return true
+  // The sidecar engine (IronCalc) only knows the 1900 date system.
+  if (
+    date1904 &&
+    formulaText &&
+    extractFunctionNames(formulaText).some((n) => DATE_FUNCTIONS.has(n))
+  )
+    return true
+  if (hasEdits) return false
+  return (formatted === '' || EXCEL_ERROR_LITERALS.has(formatted)) && hasUsableCachedValue(cached)
+}
+
+/// A cached formula value installed as bare `{ f, v }` lets Univer coerce
+/// numeric-looking text ("1") into a number, which then picks up the cell's
+/// numeric format — a [h]:mm cell rendered 24:00 where Excel shows 1.
+export function cachedFormulaCellData(
+  formula: string,
+  value: string | number | boolean | null | undefined,
+): { f: string; v?: string | number | boolean; t?: CellValueType } {
+  if (value === null || value === undefined) return { f: formula }
+  return typeof value === 'string'
+    ? { f: formula, v: value, t: CellValueType.STRING }
+    : { f: formula, v: value }
+}
+
+interface KeepsCacheVerdict {
+  /// Keep the cache whether or not the file has one: the engine's result is
+  /// wrong by construction (locale, Google-only, unresolvable names).
+  readonly always: boolean
+  /// Keep the cache only when the file has one — with nothing to keep, the
+  /// engine's attempt (#NAME?, or a wrapped fallback) beats a blank cell.
+  readonly unsupportedFunction: boolean
+}
+
+const keepsCacheMemo = new Map<string, KeepsCacheVerdict>()
+
+/// Window onto the running formula engine's function registry. Installed
+/// once the Univer instance exists; without one every function counts as
+/// supported, so the decision below degrades to its pre-probe behaviour.
+export interface SupportedFunctionProbe {
+  /// False until the engine has registered its builtins — the registry says
+  /// nothing about support before that, so no verdict is memoised.
+  readonly ready: () => boolean
+  /// Whether the engine implements a function, by canonical name
+  /// (uppercase, storage markers stripped).
+  readonly supports: (name: string) => boolean
+}
+
+let supportedFunctionProbe: SupportedFunctionProbe | null = null
+
+export function setSupportedFunctionProbe(probe: SupportedFunctionProbe | null): void {
+  supportedFunctionProbe = probe
+  // Verdicts memoised under the previous registry are stale.
+  keepsCacheMemo.clear()
+}
+
+/// True when the formula calls a function the engine lacks. Recalculating
+/// such a formula yields #NAME? — or, when the author wrapped the call in
+/// IFERROR/ISERROR/IFNA/IFS/CHOOSE, the fallback literal (0, "") in place of
+/// the true value. The file's cached <v> is Excel's own result: keep it.
+function callsUnsupportedFunction(formula: string, probe: SupportedFunctionProbe): boolean {
+  return extractFunctionNames(formula).some((name) => !probe.supports(name))
+}
+
+export function formulaKeepsCache(formula: string, hasCachedValue = true): boolean {
+  let verdict = keepsCacheMemo.get(formula)
+  if (verdict === undefined) {
+    if (keepsCacheMemo.size > 20_000) keepsCacheMemo.clear()
+    // Google Sheets exports unevaluable functions as
+    // IFERROR(__xludf.DUMMYFUNCTION("..."), <literal>); recalculating turns
+    // the float-repr literal (46235.0) into a string that numfmt skips.
+    // The cached <v> IS the computed value — keep it, like Excel does.
+    const always =
+      formula.includes('__xludf.') ||
+      usesLocaleDependentFunction(formula) ||
+      containsUnresolvedNames(formula)
+    const probe = supportedFunctionProbe
+    const registryReady = probe === null || probe.ready()
+    verdict = {
+      always,
+      unsupportedFunction:
+        !always && probe !== null && registryReady && callsUnsupportedFunction(formula, probe),
+    }
+    // A verdict taken before the builtins landed would pin "supported" on
+    // every function for the rest of the session.
+    if (registryReady) keepsCacheMemo.set(formula, verdict)
+  }
+  return verdict.always || (hasCachedValue && verdict.unsupportedFunction)
+}
+
+/// Per-cell verdict shared by the cell installer and collectArrayFollowers,
+/// so a master and its followers never disagree. An array master (legacy CSE
+/// or dynamic array) with a usable cache always keeps it, like Excel showing
+/// the cached spill on open: the engine's array-context evaluation is
+/// unreliable (AGGREGATE/ROW-division idioms collapse to the IFERROR
+/// fallback), and a master re-spilling while a viewport install left its
+/// followers holding cached values reports #SPILL!.
+export function formulaCellKeepsCache(cell: {
+  readonly formula?: string | undefined
+  readonly arrayRef?: string | undefined
+  readonly value?: string | number | boolean | null | undefined
+}): boolean {
+  if (!cell.formula) return false
+  const usable = hasUsableCachedValue(cell.value)
+  if (cell.arrayRef && usable) return true
+  return formulaKeepsCache(cell.formula, usable)
+}
+
+/// A cached value worth keeping: present and not an error literal. An
+/// error cache means the last writer could not evaluate the formula either
+/// (LibreOffice caches #NAME? for functions it lacks) — nothing to preserve.
+export function hasUsableCachedValue(value: string | number | boolean | null | undefined): boolean {
+  if (value === null || value === undefined) return false
+  return !(typeof value === 'string' && EXCEL_ERROR_LITERALS.has(value))
+}
