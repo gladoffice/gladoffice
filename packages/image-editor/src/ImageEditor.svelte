@@ -27,6 +27,8 @@
     Trash2,
   } from './vendor/lucide/icons'
   import Icon from './Icon.svelte'
+  import LayerName from './LayerName.svelte'
+  import BrushSize from './tools/BrushSize.svelte'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import type { PictureDoc } from './doc'
   import type { Step, TileEdit } from './history'
@@ -1735,6 +1737,9 @@
   let menu = $state.raw<{ id: MenuId; x: number; y: number } | null>(null)
   let popup = $state<HTMLDivElement>()
   let shortcutsOpen = $state(false)
+  /** on a phone, the Layers and History column as a sheet over the canvas (Look › On a phone) */
+  let layersOpen = $state(false)
+  const layersId = $props.id()
 
   // ---- the start card of a new image (Start card and canvas size) ----
   let starting = $state(untrack(() => Boolean(start) && !doc.history.steps.length))
@@ -1887,7 +1892,7 @@
       {@const Options = handler.options}
       <Options {ctx} {handler} />
     {:else if tool === 'brush' || tool === 'eraser' || tool === 'smudge'}
-      <label>{t('size')} <input type="range" min="1" max="300" bind:value={brush.size} data-pe-size /><span class="pe-num">{brush.size}</span></label>
+      <BrushSize {brush} label={t('size')} />
       {#if tool !== 'smudge'}
         <label>{t('opacity')} <input type="range" min="1" max="100" bind:value={brush.opacity} data-pe-opacity /><span class="pe-num">{brush.opacity}</span></label>
         <label>{t('hardness')} <input type="range" min="0" max="100" bind:value={brush.hardness} data-pe-hardness /><span class="pe-num">{brush.hardness}</span></label>
@@ -2098,7 +2103,7 @@
         {/if}
       </div>
     </div>
-    <aside class="pe-layers" aria-label={t('layers')}>
+    <aside class="pe-layers" class:pe-sheet-open={layersOpen} aria-label={t('layers')} id={layersId}>
       <h3>{t('layers')}</h3>
       {#if LayersPanel && advanced}
         <LayersPanel {ctx} onSelect={selectLayer} />
@@ -2114,13 +2119,12 @@
               onclick={() => doc.setLayer(index, { visible: !layer.visible })}
               ><Icon icon={layer.visible ? Eye : EyeOff} size={14} /></button
             >
-            <button
-              type="button"
-              class="pe-layer-name"
-              aria-pressed={index === active}
+            <LayerName
+              name={index === 0 && layer.name === 'Background' ? t('background') : layer.name}
+              pressed={index === active}
               onclick={(e) => (e.ctrlKey || e.metaKey ? layerSelection(index) : selectLayer(index))}
-              >{index === 0 && layer.name === 'Background' ? t('background') : layer.name}</button
-            >
+              onrename={(name) => doc.setLayer(index, { name })}
+            />
           </li>
         {/each}
       </ul>
@@ -2181,6 +2185,14 @@
     <button type="button" aria-label={t('zoomIn')} title={`${t('zoomIn')} (${keyHint('zoomIn')})`} onclick={() => zoomBy(1)}>+</button>
     <button type="button" class="pe-text-button" title={`${t('fit')} (${keyHint('fit')})`} onclick={() => (view = fit(doc.width, doc.height, vw, vh))}>{t('fit')}</button>
     <button type="button" aria-label={t('shortcuts')} title={`${t('shortcuts')} (?)`} onclick={() => (shortcutsOpen = true)} data-pe-shortcuts><Icon icon={Keyboard} size={14} /></button>
+    <button
+      type="button"
+      class="pe-text-button pe-layers-toggle"
+      aria-pressed={layersOpen}
+      aria-controls={layersId}
+      onclick={() => (layersOpen = !layersOpen)}
+      data-pe-layers-toggle>{t('layers')}</button
+    >
   </div>
 
   {#if flyout}
@@ -2665,7 +2677,7 @@
   li.pe-active {
     background: var(--bg-selected, var(--bg-hover));
   }
-  .pe-layers .pe-layer-name {
+  .pe-layers :global(.pe-layer-name) {
     flex: 1;
     justify-content: flex-start;
     overflow: hidden;
@@ -2681,9 +2693,28 @@
     flex: 1;
     min-width: 0;
   }
+  .pe-status .pe-layers-toggle {
+    display: none;
+  }
+  /* on a phone the column is a sheet over the canvas, opened from the status bar */
   @media (max-width: 640px) {
+    .pe-body {
+      position: relative;
+    }
     .pe-layers {
       display: none;
+    }
+    .pe-layers.pe-sheet-open {
+      display: flex;
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      z-index: 5;
+      width: min(280px, 85%);
+      box-shadow: var(--shadow-menu);
+    }
+    .pe-status .pe-layers-toggle {
+      display: inline-flex;
     }
   }
   /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */

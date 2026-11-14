@@ -597,6 +597,12 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 
 ### Layer model
 
+- **Rename** (owner decision, 2026-11-14, #24; usability review I-N6): a double-click on a
+  layer's name, in either Layers list, turns it into a text field with the name selected;
+  Enter or leaving the field renames the layer (one undo step, Rename layer; an empty or
+  unchanged name changes nothing), Escape keeps the old name. On an adjustment layer a
+  double-click on the name renames it and a double-click elsewhere on its row opens its
+  dialog again, as before.
 - **Blend modes:** Normal, Multiply, Screen, Overlay, Darken, Lighten, Colour dodge, Colour
   burn, Hard light, Soft light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity
   (the W3C compositing formulas). A select in the Layers panel above the opacity.
@@ -1063,6 +1069,18 @@ sliders are 44 px, the options bar grows to fit, and the handles take a finger w
 side, so it can still be dragged from inside. Colours from the
 theme tokens only; the picture itself never uses chrome tokens. The modal's head has
 the title, Undo and Redo, Cancel and Apply; the tab's File row has File and Quick access.
+**On a phone** (owner decision, 2026-11-14, #24; usability review I-N3): under 640 px the
+Layers and History column is not beside the canvas; a **Layers** button in the status bar
+(shown only there) opens it as a sheet over the canvas at the inline end, and a second
+press closes it (the button is pressed while the sheet is open). Everything in it works as
+in the column. **Brush size** (#24, I-N8): beside the Size slider of the Brush, Eraser,
+Smudge, the brush-like tools (blur, sharpen, dodge, burn, clone stamp, healing brushes) and
+Quick selection, a number field (1–300 px) shows the size and takes a typed one; an empty
+or half-typed field changes nothing. Acceptance (`tests/layers-phone.test.ts`): `a
+double-click on a layer's name renames it in one undo step and Escape keeps the name`,
+`the full Layers panel renames a layer on a double-click`, `the status bar's Layers button
+opens the layers and history as a sheet and closes it`, `the brush size has a number field
+beside its slider`.
 Strings live in the package's own dictionaries (21 languages, English source,
 `satisfies` against it), switched live like Remove Background's.
 
