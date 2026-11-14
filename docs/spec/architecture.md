@@ -1496,7 +1496,7 @@ default until it is released. Three switches:
 | `FEATURE_SVG`   | `GLADOFFICE_FEATURE_SVG`   | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch) |
 | `FEATURE_VIDEO` | `GLADOFFICE_FEATURE_VIDEO` | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)      |
 
-- **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on as a preview. The dev
+- **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on. The dev
   preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG
   and Video on by default).
 - **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`,
@@ -1528,10 +1528,9 @@ default until it is released. Three switches:
   viewer, the SVG artwork reader `@gladoffice/svg/artwork`) is not behind the switch.
   Video is the design editor on a video document, so its code is shared and nothing is
   left out of an off build; only its entry points go.
-- **Preview label.** A part that is released but not finished shows a small **Preview**
-  label (shell key `featurePreview`) after its name wherever the editors are listed (Home's
-  card): Video, while `FEATURE_VIDEO` is on (`HomeCategory.preview`). SVG has no label. The
-  label uses theme tokens only and is not a control.
+- **No Preview label.** SVG Vector and Video ship in Alpha as finished parts, with their
+  switches on by default and no "Preview" label anywhere (owner decision, 2026-11-14; the
+  label and its `featurePreview` key were removed).
 - **Lists take the switches as parameters.** Pure entry lists (`listEditorKinds`,
   `listHomeCategories`, `listHomeCards`, `newRoute`, `editorChoiceFor`, `kindForFile`,
   `linkedKindFor`, the agent's tool lists, `resolveTools` and `defaultRegistry` of the CLI,

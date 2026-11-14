@@ -383,6 +383,8 @@ export default {
   'Opening…': 'Открытие…',
   Categories: 'Категории',
   'Template library': 'Библиотека шаблонов',
+  'Show {name} categories': 'Показать категории: {name}',
+  'Hide {name} categories': 'Скрыть категории: {name}',
   'Search by name, tag or style': 'Поиск по названию, тегу или стилю',
   Clear: 'Очистить',
   'No photos needed': 'Фото не нужны',
