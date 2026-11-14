@@ -442,7 +442,14 @@ keeps the flow order`).
     Media effects are for clips, `byParagraph` for text boxes, a motion path needs
     its path data. An effect's `params` keep their stored names: a wipe out's `to` is the
     side its edge starts from (`to: left` covers the element from the left, the
-    Animate panel's From left; motion.md 2.1).
+    Animate panel's From left; motion.md 2.1). `addAnimation` and `setAnimation` also
+    take the text effects (`text-rise`, `text-blur`, `text-pop`, `word-swap`, text boxes
+    only) and Custom motion (`keyframes`), `params` (they replace the effect's others,
+    `{}` removes them; checked by the `.glad` parser's own rule, `animation/params.ts`,
+    so a keyframes effect's `kf` may be long) and `at` (an automatic step's absolute
+    start, video.md 1, Absolute starts; `null` removes it). `guide animation` lists the
+    text parameters, the word swap's words and the keyframes' fields (motion.md 9.35;
+    test `animation ops write effect params and an absolute start`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setBackground` (Format Background: reset, fill, picture, hide background
     graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and

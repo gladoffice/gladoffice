@@ -6,7 +6,7 @@ import type { AnimationEffect, ArtboardDocument, ElementAnimation, Page } from '
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { pageTexts, planVideo } from './plan'
 import { frameScene } from './scene'
-import { splitLayers } from './split'
+import { glyphStep, sampledStep, splitLayers } from './split'
 
 const step = (effect: AnimationEffect, over: Partial<ElementAnimation> = {}): ElementAnimation => ({
   effect,
@@ -70,6 +70,36 @@ describe('before an entrance starts', () => {
       if (op) expect(op.sample === undefined && op.alpha === 0, `${t} ms`).toBe(true)
     }
     expect(at(1900)).toBeDefined()
+  })
+
+  it('word swap draws nothing before its start', () => {
+    const at = frames(
+      Object.assign(createText({ id: 'slot', text: 'Stories', width: 800, height: 120 }), {
+        animation: step('word-swap', { duration: 1200, params: { words: 'Ideas|Brands' } }),
+      }),
+    )
+    for (let t = 0; t < 600; t += 1000 / 30) expect(at(t), `${t} ms`).toBeUndefined()
+    // the player draws each frame while it plays, and the text stays afterwards
+    expect(at(700)?.sample).toBe(700)
+    expect(at(1900)).toBeDefined()
+  })
+
+  it('word swap is drawn by the player frame by frame in the video export', () => {
+    const el = Object.assign(createText({ id: 'slot', text: 'Stories' }), {
+      animation: step('word-swap', { params: { words: 'Ideas', split: 'grapheme' } }),
+    })
+    const pages: Page[] = [{ ...createPage(), elements: [el] }]
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+      pages,
+    }
+    const p = planVideo(doc, { pages: [0], perPage: 2000 }).pages[0]!
+    const s = p.timeline.auto[0]!
+    // segments with their own keyframes and the words' copies: never cut from glyph pictures
+    expect(s.seg?.sw?.[0]?.x).toBe('Ideas')
+    expect(glyphStep(s)).toBe(false)
+    expect(sampledStep(s, undefined, (id) => id === 'slot')).toBe(true)
   })
 
   it('a round-capped draw-on is not drawn before it starts', () => {

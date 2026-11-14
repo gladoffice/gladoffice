@@ -1763,6 +1763,14 @@ export const en = {
   'Words come into focus one after another.': 'Words come into focus one after another.',
   'Text pop': 'Text pop',
   'Words pop up with a springy bounce.': 'Words pop up with a springy bounce.',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': 'Tracking in',
   'Letter spacing closes up while it fades in.': 'Letter spacing closes up while it fades in.',
   Decode: 'Decode',
