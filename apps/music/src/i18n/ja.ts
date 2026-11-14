@@ -574,4 +574,17 @@ export default {
   shortcutsHelp: 'キーボードショートカット',
   pasteAsNewBars: '新しい小節として貼り付け',
   pasteNothing: '先に音符または小節をコピーしてから、貼り付けてください。',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'リピート開始',
+  endRepeat: 'リピート終了',
+  repeatNone: 'なし',
+  repeatPlays: '{n}回再生',
+  ending: '1番・2番括弧（回目）',
+  endingInvalid: '回目は1や1, 2のように数字で入力してください。',
+  clef: '音部記号',
+  clefAuto: '自動',
+  clef_treble: 'ト音記号',
+  clef_bass: 'ヘ音記号',
+  clef_alto: 'ハ音記号（アルト）',
+  clef_tenor: 'ハ音記号（テノール）',
 } satisfies MusicStrings

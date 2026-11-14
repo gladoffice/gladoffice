@@ -578,6 +578,19 @@ export const en = {
   shortcutsHelp: 'Keyboard shortcuts',
   pasteAsNewBars: 'Paste as new bars',
   pasteNothing: 'Copy notes or bars first, then paste them.',
+  // owner decision #5, 2026-11-14 (docs/spec/music.md, Song settings; Tracks › Clef)
+  startRepeat: 'Start repeat',
+  endRepeat: 'End repeat',
+  repeatNone: 'None',
+  repeatPlays: 'Play {n} times',
+  ending: 'Ending (passes)',
+  endingInvalid: 'Write the passes as numbers, such as 1 or 1, 2.',
+  clef: 'Clef',
+  clefAuto: 'Automatic',
+  clef_treble: 'Treble clef',
+  clef_bass: 'Bass clef',
+  clef_alto: 'Alto clef',
+  clef_tenor: 'Tenor clef',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */

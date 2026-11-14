@@ -85,6 +85,7 @@ interface Track {
   pattern?: AutoPattern // auto tracks only: the default for every bar
   instrument: { preset: InstrumentPreset; params: Record<string, number> }
   mix: { gainDb: number; pan: number; reverbSend: number; mute: boolean; solo: boolean }
+  clef?: 'treble' | 'bass' | 'alto' | 'tenor' // schema 4, notes tracks: none = chosen (Tracks › Clef)
 }
 interface Master {
   reverb: { decay: number; preDelayMs: number; damping: number; wet: number }
@@ -506,7 +507,7 @@ offered as plain text to rename.
   1 app refuses with its "unsupported schema version" message instead of a confusing
   unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
   refuses the same way; 4 when it uses a schema 4 field or value: `master.compression`,
-  a voice above 4, staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, `lyric`, `blend`, a `partial`
+  a track's `clef`, a voice above 4, staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, `lyric`, `blend`, a `partial`
   longer than the bar, more than 16 `tempoAt` changes in a bar or a tuplet above 16,
   which an app that reads up to 3 refuses the same way. The parser reads all four; a
   file that says a lower schema than a field or value it uses needs is refused with
@@ -654,6 +655,7 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
 | `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument and mix |
 | `move_track`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                  |
 | `set_track_name`  | `track`, `name`                                             | rename it; its id, notes and sound stay                          |
+| `set_track_clef`  | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor            |
 | `freeze_track`    | `track`                                                     | turn an auto track into a notes track that sounds the same       |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
@@ -674,6 +676,34 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   (MusicXML `part-name`, the MIDI track name, ABC `V:` names) use it, and the editor shows
   it as typed. Only the names new scores and the library give their tracks are shown
   translated (Tracks in the panel, Track names).
+- **Clef** (owner decision #5, M-N2, 2026-11-14). A notes track's staff shows the
+  treble, bass, alto or tenor clef its `clef` names. Without one the clef is chosen
+  (`trackClef` in `packages/music-core/src/tracks.ts`): the bass clef when most of its
+  notes lie below middle C, else the treble clef, and for a track with no note yet the
+  clef its instrument's range sits in (a range centred below middle C takes the bass
+  clef), so a new cello, double bass, bassoon, tuba or bass guitar track starts in the
+  bass clef. A track whose preset is a drum voice always has the percussion staff, and
+  `set_track_clef` on it, or on an auto track, is rejected. A clef moves no note: it
+  changes where notes are drawn, where a click writes and where a first typed letter
+  lands. Interchange:
+  - **MusicXML** writes every part's (or staff's) clef, set or chosen, in its first
+    measure (`<clef>` G 2, F 4, C 3, C 4) and reads the first clef of each part and staff
+    back; a read clef the automatic choice would give anyway is not stored. Other clefs
+    (G 1, F 3, C 1, C 2, C 5, octave clefs), clef changes inside the piece and TAB stay
+    unread, as before: the track's clef is then chosen.
+  - **ABC** reads `clef=` (and the bare words `treble`, `bass`, `alto`, `tenor`) on a
+    `V:` field, or on `K:` for a tune of one voice, and writes `clef=bass`, `clef=alto` or
+    `clef=tenor` on a voice's `V:` line (treble is ABC's default and is not written).
+  - **MIDI** has no clef: an import leaves every clef to be chosen, an export writes none.
+  - The score PDF and images draw the same clefs as the editor.
+
+  Tests (`packages/music-core/tests/tracks.test.ts`): `set_track_clef sets, clears and
+  rejects a clef`, `a track without a clef takes it from its notes or its instrument's
+  range`; (`packages/music-core/tests/musicxml.test.ts`) `MusicXML writes and reads each
+  track's clef`; (`packages/music-core/tests/abc.test.ts`) `ABC writes and reads a
+  voice's clef`; (`apps/music/tests/layout.test.ts`) `alto and tenor staves draw notes
+  and take clicks on their own lines`; (`apps/music/tests/ui2.test.ts`) `the track's
+  Clef choice sets and clears its clef`.
 - **Freeze** (`freeze_track`). The track becomes a notes track with the same id, name,
   instrument and mix, written from `arrange()`'s events for it: each event takes the
   lowest voice (1 to 8) that is free at its start, is cut at bar lines into notes tied
@@ -2814,6 +2844,10 @@ step (owner, 2026-10-25):
   back), `duplicate_track` and `move_track`. A grip (⠿) drags a track onto another
   one's header to put it there; the buttons are the keyboard way.
 - **Convert to notes** (`freeze_track`) stays on the accompaniment hint (One score).
+- **Clef** (owner decision #5, 2026-11-14): a notes track's settings have a **Clef**
+  choice under its Instrument: Automatic (chosen from the notes or the instrument,
+  Tracks › Clef), Treble, Bass, Alto and Tenor (`set_track_clef`, one undo step). A
+  drum voice's track has none.
 - **Mute and Solo** show M and S but are named Mute and Solo for assistive technology
   (`aria-label`); a muted track's name on the score is dimmed (opacity, no colour of
   its own). An accompaniment track's **Lowest note** shows the note's name ("A3")
@@ -2936,7 +2970,16 @@ those bars of every notes track (chords and keys stay).
 - **Pickup (anacrusis)**: None, or 1 to n−1 beats of the time signature ("1/4", "2/4",
   …) for the first bar of the first played section (`set_bar {partial}`).
 - **Changes at bar N**: with a bar selected, its key change, time signature change
-  (each "No change" or a value) and tempo change (empty is none), through `set_bar`.
+  (each "No change" or a value) and tempo change (empty is none), through `set_bar`;
+  and its repeat signs (owner decision #5, M-N2, 2026-11-14): **Start repeat** (a check
+  box, `repeatStart`), **End repeat** ("None", or the times the passage plays, 2 to 4:
+  `repeatEnd`) and **Ending** (the volta: the passes that play the bar, typed as "1" or
+  "1, 2"; empty is none: `ending`). A volta that is not a list of pass numbers 1 to 16
+  is refused with "Write the passes as numbers, such as 1 or 1, 2." (`endingInvalid`)
+  and the field shows the bar's ending again. Every change is one undo step, and the
+  score, playback and the exports follow (they already draw, play, import and export
+  repeats). Test (`apps/music/tests/ui2.test.ts`): `music song tab writes repeat signs
+  and voltas at the selected bar`.
 
 Tests (`apps/music/tests/ui2.test.ts`): `music tracks: add, duplicate, reorder and
 delete as undoable steps`, `music suggest chords previews in colour and accepts as one
@@ -3231,6 +3274,9 @@ changed in plain words, in the interface language`).
 - `scoreText` lives in `music-core` (`score-text.ts`), so the CLI's `music_read` gives the
   same text. A section's line names its id as such (`Section id "a", name "Verse" (8
   bars)`): models used the name where ops take the id.
+  A track's line ends with its clef when one is set (`; clef tenor`), so a model sees the
+  clef `set_track_clef` set (owner decision #5, 2026-11-14). Test
+  (`apps/music/tests/agent-read.test.ts`): `a track's line names its clef when one is set`.
 - The prompt (real-model review, 2026-11-05) also says: at most 4 bars per `music_apply`
   call, then the next call; the whole song's tempo is `set_global` (a `set_bar` tempo only
   for a change mid-song the user asked for); sections by id, never by name. The selection

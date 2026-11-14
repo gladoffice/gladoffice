@@ -570,4 +570,17 @@ export default {
   shortcutsHelp: 'Phím tắt',
   pasteAsNewBars: 'Dán thành ô nhịp mới',
   pasteNothing: 'Hãy sao chép nốt hoặc ô nhịp trước, rồi dán.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Bắt đầu lặp lại',
+  endRepeat: 'Kết thúc lặp lại',
+  repeatNone: 'Không có',
+  repeatPlays: 'Phát {n} lần',
+  ending: 'Volta (lần)',
+  endingInvalid: 'Hãy viết các lần bằng số, ví dụ 1 hoặc 1, 2.',
+  clef: 'Khóa',
+  clefAuto: 'Tự động',
+  clef_treble: 'Khóa Sol',
+  clef_bass: 'Khóa Fa',
+  clef_alto: 'Khóa Đô (alto)',
+  clef_tenor: 'Khóa Đô (tenor)',
 } satisfies MusicStrings

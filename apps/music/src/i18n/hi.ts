@@ -572,4 +572,17 @@ export default {
   shortcutsHelp: 'कीबोर्ड शॉर्टकट',
   pasteAsNewBars: 'नए बार के रूप में चिपकाएँ',
   pasteNothing: 'पहले नोट या बार कॉपी करें, फिर उन्हें चिपकाएँ।',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'दोहराव की शुरुआत',
+  endRepeat: 'दोहराव का अंत',
+  repeatNone: 'कोई नहीं',
+  repeatPlays: '{n} बार चलाएँ',
+  ending: 'वोल्टा (दौर)',
+  endingInvalid: 'दौर को संख्याओं में लिखें, जैसे 1 या 1, 2।',
+  clef: 'क्लेफ़',
+  clefAuto: 'स्वचालित',
+  clef_treble: 'ट्रेबल क्लेफ़',
+  clef_bass: 'बेस क्लेफ़',
+  clef_alto: 'ऑल्टो क्लेफ़',
+  clef_tenor: 'टेनर क्लेफ़',
 } satisfies MusicStrings

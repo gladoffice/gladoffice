@@ -583,4 +583,17 @@ export default {
   shortcutsHelp: 'Atajos de teclado',
   pasteAsNewBars: 'Pegar como compases nuevos',
   pasteNothing: 'Copia primero notas o compases y luego pégalos.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Inicio de repetición',
+  endRepeat: 'Fin de repetición',
+  repeatNone: 'Ninguno',
+  repeatPlays: 'Tocar {n} veces',
+  ending: 'Casilla (pasadas)',
+  endingInvalid: 'Escribe las pasadas como números, por ejemplo 1 o 1, 2.',
+  clef: 'Clave',
+  clefAuto: 'Automática',
+  clef_treble: 'Clave de sol',
+  clef_bass: 'Clave de fa',
+  clef_alto: 'Clave de do (alto)',
+  clef_tenor: 'Clave de do (tenor)',
 } satisfies MusicStrings

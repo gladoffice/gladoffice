@@ -384,6 +384,74 @@ describe('music transpose, piano and song settings', () => {
     ui.handle.dispose()
   })
 
+  it('music song tab writes repeat signs and voltas at the selected bar', async () => {
+    const ui = await open(twinkle(), {})
+    ui.tab(en.song)
+    const strip = await ui.barNumbers()
+    flushSync(() => strip[1]!.click())
+    const field = (label: string) =>
+      [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')].find(
+        (l) => l.querySelector('span')?.textContent === label,
+      )!
+    const bar = async (n: number) => (await ui.saved()).sections[0]!.bars[n - 1]!
+    // Start repeat at bar 2
+    flushSync(() => field(en.startRepeat).querySelector('input')!.click())
+    expect((await bar(2)).repeatStart).toBe(true)
+    // End repeat at bar 3, played three times
+    flushSync(() => strip[2]!.click())
+    ui.choose(field(en.endRepeat).querySelector('select')!, '3')
+    expect((await bar(3)).repeatEnd).toBe(3)
+    // the ending: "1, 2" are the passes that play bar 3; a bad list is refused
+    const ending = field(en.ending).querySelector('input')!
+    const type = (value: string) =>
+      flushSync(() => {
+        ending.value = value
+        ending.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+    type('1, 2')
+    expect((await bar(3)).ending).toEqual([1, 2])
+    type('first')
+    expect((await bar(3)).ending).toEqual([1, 2])
+    expect(ui.host.querySelector('.music-message')?.textContent).toBe(en.endingInvalid)
+    expect(ending.value).toBe('1, 2')
+    type('')
+    expect((await bar(3)).ending).toBeUndefined()
+    // None removes the repeat end; unticking removes the start
+    ui.choose(field(en.endRepeat).querySelector('select')!, '')
+    expect((await bar(3)).repeatEnd).toBeUndefined()
+    flushSync(() => strip[1]!.click())
+    flushSync(() => field(en.startRepeat).querySelector('input')!.click())
+    expect((await bar(2)).repeatStart).toBeUndefined()
+    ui.handle.dispose()
+  })
+
+  it("the track's Clef choice sets and clears its clef", async () => {
+    const ui = await open(twinkle(), {})
+    ui.tab(en.tracks)
+    const melody = ui.host.querySelector('.music-track[data-track="melody"]')!
+    const select = [...melody.querySelectorAll<HTMLLabelElement>('label')]
+      .find((l) => l.querySelector('span')?.textContent === en.clef)!
+      .querySelector('select')!
+    expect(select.value).toBe('')
+    expect([...select.options].map((o) => o.textContent)).toEqual([
+      en.clefAuto,
+      en.clef_treble,
+      en.clef_bass,
+      en.clef_alto,
+      en.clef_tenor,
+    ])
+    ui.choose(select, 'tenor')
+    expect((await ui.saved()).tracks.find((t) => t.id === 'melody')!.clef).toBe('tenor')
+    ui.choose(select, '')
+    expect((await ui.saved()).tracks.find((t) => t.id === 'melody')!.clef).toBeUndefined()
+    // an accompaniment track has no clef choice
+    const pad = ui.host.querySelector('.music-track[data-track="pad"]')
+    expect(
+      [...(pad?.querySelectorAll('label span') ?? [])].some((s) => s.textContent === en.clef),
+    ).toBe(false)
+    ui.handle.dispose()
+  })
+
   it('music score hides the tempo mark unless Show tempo is on', () => {
     const doc = twinkle()
     const marks = (tempo: boolean) =>

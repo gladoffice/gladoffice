@@ -568,4 +568,17 @@ export default {
   shortcutsHelp: 'קיצורי מקלדת',
   pasteAsNewBars: 'הדבקה כתיבות חדשות',
   pasteNothing: 'יש להעתיק תחילה תווים או תיבות ואז להדביק אותם.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'תחילת חזרה',
+  endRepeat: 'סוף חזרה',
+  repeatNone: 'ללא',
+  repeatPlays: 'נגן {n} פעמים',
+  ending: 'סיומת (פעמים)',
+  endingInvalid: 'יש לכתוב את הפעמים כמספרים, למשל 1 או 1, 2.',
+  clef: 'מפתח',
+  clefAuto: 'אוטומטי',
+  clef_treble: 'מפתח סול',
+  clef_bass: 'מפתח פה',
+  clef_alto: 'מפתח דו (אלט)',
+  clef_tenor: 'מפתח דו (טנור)',
 } satisfies MusicStrings

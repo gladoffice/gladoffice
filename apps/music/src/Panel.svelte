@@ -3,11 +3,13 @@
   import {
     BPM_RANGE,
     DEFAULT_COMPRESSION,
+    DRUM_PRESETS,
     TICKS_PER_WHOLE,
     MASTER_RANGES,
     MIX_RANGES,
     PRESET_GROUPS,
     REVERB_RANGES,
+    TRACK_CLEFS,
     effectiveParams,
     notesTracks,
     paramSpecs,
@@ -155,6 +157,15 @@
         }
       : null,
   )
+  /** End repeat's choices: the times the passage plays */
+  const REPEAT_PLAYS = [2, 3, 4]
+  /** "1, 2" → [1, 2]; empty → null (no ending); anything else → undefined (refused) */
+  function parseEnding(text: string): number[] | null | undefined {
+    const parts = text.split(/[,，、\s]+/u).filter(Boolean)
+    if (!parts.length) return null
+    const passes = parts.map(Number)
+    return passes.every((n) => Number.isInteger(n) && n >= 1 && n <= 16) ? passes : undefined
+  }
   const setBar = (fields: Record<string, unknown>) =>
     changeBar &&
     (fields.timeSig === undefined ? apply : changeTime)([
@@ -375,6 +386,28 @@
               {/each}
             </select>
           </label>
+          {#if track.kind === 'notes' && !DRUM_PRESETS.includes(track.instrument.preset)}
+            <!-- the staff's clef, or Automatic (docs/spec/music.md, Tracks › Clef) -->
+            <label class="music-field">
+              <span>{t('clef')}</span>
+              <select
+                value={track.clef ?? ''}
+                onchange={(event) =>
+                  apply([
+                    {
+                      op: 'set_track_clef',
+                      track: track.id,
+                      clef: (event.currentTarget as HTMLSelectElement).value || null,
+                    },
+                  ])}
+              >
+                <option value="">{t('clefAuto')}</option>
+                {#each TRACK_CLEFS as clef (clef)}
+                  <option value={clef}>{t(`clef_${clef}`)}</option>
+                {/each}
+              </select>
+            </label>
+          {/if}
           {#each [['gainDb', 'gain', MIX_RANGES.gainDb, 0.5], ['pan', 'pan', MIX_RANGES.pan, 0.05], ['reverbSend', 'reverbSend', MIX_RANGES.reverbSend, 0.05]] as const as [field, key, range, step] (field)}
             <label class="music-field">
               <span>{t(key)}</span>
@@ -716,6 +749,48 @@
             onchange={(event) => {
               const value = (event.currentTarget as HTMLInputElement).value
               setBar({ tempo: value ? Number(value) : null })
+            }}
+          />
+        </label>
+        <!-- repeat signs and the volta (Song settings, Changes at bar N) -->
+        <label class="music-check">
+          <input
+            type="checkbox"
+            checked={!!bar.repeatStart}
+            onchange={(event) =>
+              setBar({ repeatStart: (event.currentTarget as HTMLInputElement).checked })}
+          />
+          <span>{t('startRepeat')}</span>
+        </label>
+        <label class="music-field">
+          <span>{t('endRepeat')}</span>
+          <select
+            value={String(bar.repeatEnd ?? '')}
+            onchange={(event) => {
+              const value = (event.currentTarget as HTMLSelectElement).value
+              setBar({ repeatEnd: value ? Number(value) : null })
+            }}
+          >
+            <option value="">{t('repeatNone')}</option>
+            {#each REPEAT_PLAYS as n (n)}
+              <option value={String(n)}>{t('repeatPlays', { n })}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="music-field">
+          <span>{t('ending')}</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            placeholder="1, 2"
+            value={bar.ending?.join(', ') ?? ''}
+            onchange={(event) => {
+              const field = event.currentTarget as HTMLInputElement
+              const passes = parseEnding(field.value)
+              if (passes === undefined) {
+                field.value = bar.ending?.join(', ') ?? ''
+                say({ key: 'endingInvalid' })
+              } else if (!setBar({ ending: passes })) field.value = bar.ending?.join(', ') ?? ''
             }}
           />
         </label>

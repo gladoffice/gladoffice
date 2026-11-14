@@ -583,4 +583,17 @@ export default {
   shortcutsHelp: 'Raccourcis clavier',
   pasteAsNewBars: 'Coller comme nouvelles mesures',
   pasteNothing: 'Copiez d’abord des notes ou des mesures, puis collez-les.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Début de reprise',
+  endRepeat: 'Fin de reprise',
+  repeatNone: 'Aucune',
+  repeatPlays: 'Jouer {n} fois',
+  ending: 'Volta (passages)',
+  endingInvalid: 'Écrivez les passages en chiffres, par exemple 1 ou 1, 2.',
+  clef: 'Clé',
+  clefAuto: 'Automatique',
+  clef_treble: 'Clé de sol',
+  clef_bass: 'Clé de fa',
+  clef_alto: 'Clé d’ut (alto)',
+  clef_tenor: 'Clé d’ut (ténor)',
 } satisfies MusicStrings

@@ -574,4 +574,17 @@ export default {
   shortcutsHelp: 'Pintasan papan kekunci',
   pasteAsNewBars: 'Tampal sebagai bar baharu',
   pasteNothing: 'Salin not atau bar dahulu, kemudian tampal.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Mula ulangan',
+  endRepeat: 'Tamat ulangan',
+  repeatNone: 'Tiada',
+  repeatPlays: 'Main {n} kali',
+  ending: 'Volta (kali)',
+  endingInvalid: 'Tulis kali sebagai nombor, seperti 1 atau 1, 2.',
+  clef: 'Kunci',
+  clefAuto: 'Automatik',
+  clef_treble: 'Kunci treble',
+  clef_bass: 'Kunci bes',
+  clef_alto: 'Kunci alto',
+  clef_tenor: 'Kunci tenor',
 } satisfies MusicStrings

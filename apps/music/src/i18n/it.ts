@@ -582,4 +582,17 @@ export default {
   shortcutsHelp: 'Scorciatoie da tastiera',
   pasteAsNewBars: 'Incolla come nuove battute',
   pasteNothing: 'Copia prima note o battute, poi incollale.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Inizio ritornello',
+  endRepeat: 'Fine ritornello',
+  repeatNone: 'Nessuno',
+  repeatPlays: 'Suona {n} volte',
+  ending: 'Volta (passaggi)',
+  endingInvalid: 'Scrivi i passaggi come numeri, ad esempio 1 o 1, 2.',
+  clef: 'Chiave',
+  clefAuto: 'Automatica',
+  clef_treble: 'Chiave di violino',
+  clef_bass: 'Chiave di basso',
+  clef_alto: 'Chiave di contralto',
+  clef_tenor: 'Chiave di tenore',
 } satisfies MusicStrings

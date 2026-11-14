@@ -18,6 +18,7 @@ import {
   type TimeSig,
   type Track,
 } from '../model'
+import { trackClef } from '../tracks'
 import { parseMusicFile, serialize } from '../file'
 import { percussionPreset, presetForProgram } from './gm'
 import { applyImportMix } from './import-mix'
@@ -126,6 +127,7 @@ function assemble(
       kind: 'notes',
       instrument: { preset, params: defaultParams(preset) },
       mix: defaultMix(),
+      ...(v.clef && !v.percussion ? { clef: v.clef } : {}),
     }
   })
   // sections: the implicit one (before any P:) and each part, with bars
@@ -304,6 +306,12 @@ function assemble(
       ? []
       : applyImportMix(tracks.map((t) => ({ name: t.name, tracks: [t] })))
   // validate against the native schema and choose its canonical schema version
+  // a voice's clef is kept where the clef chosen from the notes would differ (Tracks › Clef)
+  for (const track of doc.tracks) {
+    const clef = track.clef
+    delete track.clef
+    if (clef && trackClef(doc, track.id) !== clef) track.clef = clef
+  }
   return { doc: parseMusicFile(serialize(doc)), mix }
 }
 

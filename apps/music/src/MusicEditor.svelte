@@ -44,6 +44,7 @@
   } from './entry'
   import { clipSelection, copyClip, pasteOp, readClip, writeClip } from './clipboard'
   import { clefFor } from './layout'
+  import { staffStepPitch } from './staff-events'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-encode'
@@ -410,8 +411,10 @@
     const preset = controller.doc.tracks.find((t) => t.id === track())?.instrument.preset
     const range = preset && PRESETS[preset]?.range
     const centre = range ? Math.round((range[0] + range[1]) / 2) : 71
-    if (centre < 60) return centre
-    return clefFor(controller.doc, track()) === 'bass' ? 50 : 71
+    const clef = clefFor(controller.doc, track())
+    // a clef set by the user: its middle line; else a low instrument's centre
+    if (centre < 60 && !controller.doc.tracks.find((t) => t.id === track())?.clef) return centre
+    return staffStepPitch(clef, 4, parseKey('C major')!)
   }
   /** A–G: the letter in the key, in the octave nearest the previous note. */
   function letter(index: number, chord: boolean): void {

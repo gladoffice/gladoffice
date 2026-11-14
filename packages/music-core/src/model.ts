@@ -298,7 +298,12 @@ export interface Track {
   pattern?: AutoPattern
   instrument: { preset: InstrumentPreset; params: Record<string, number> }
   mix: TrackMix
+  /** schema 4, notes tracks: the clef the staff shows; none = chosen (docs/spec/music.md, Tracks › Clef) */
+  clef?: TrackClef
 }
+/** The clefs a notes track can be given (docs/spec/music.md, Tracks › Clef). */
+export const TRACK_CLEFS = ['treble', 'bass', 'alto', 'tenor'] as const
+export type TrackClef = (typeof TRACK_CLEFS)[number]
 export interface Reverb {
   decay: number
   preDelayMs: number

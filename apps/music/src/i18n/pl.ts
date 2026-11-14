@@ -580,4 +580,17 @@ export default {
   shortcutsHelp: 'Skróty klawiszowe',
   pasteAsNewBars: 'Wklej jako nowe takty',
   pasteNothing: 'Najpierw skopiuj nuty lub takty, a potem je wklej.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Początek repetycji',
+  endRepeat: 'Koniec repetycji',
+  repeatNone: 'Brak',
+  repeatPlays: 'Odtwórz {n} razy',
+  ending: 'Volta (przebiegi)',
+  endingInvalid: 'Wpisz przebiegi jako liczby, na przykład 1 lub 1, 2.',
+  clef: 'Klucz',
+  clefAuto: 'Automatyczny',
+  clef_treble: 'Klucz wiolinowy',
+  clef_bass: 'Klucz basowy',
+  clef_alto: 'Klucz altowy',
+  clef_tenor: 'Klucz tenorowy',
 } satisfies MusicStrings
