@@ -5,7 +5,8 @@
 // on every platform's fonts.
 import { expect, test, type Page } from '@playwright/test'
 import { LANGS, htmlDir } from '../../packages/i18n/src/index'
-import { fallbackFileApis } from './helpers'
+import { listHomeCards } from '../../apps/web/src/home-layout'
+import { fallbackFileApis, feature3d, featureSvg, featureVideo } from './helpers'
 
 const viewports = [
   { name: 'desktop', width: 1280, height: 800 },
@@ -58,7 +59,10 @@ for (const viewport of viewports) {
         await fallbackFileApis(page)
         await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), lang)
         await page.goto('/')
-        await expect(page.locator('.create-card')).toHaveCount(14)
+        // the cards this build shows (docs/spec/architecture.md, Feature switches)
+        await expect(page.locator('.create-card')).toHaveCount(
+          listHomeCards(feature3d, featureSvg, featureVideo).length,
+        )
         await expect(page.locator('html')).toHaveAttribute('dir', htmlDir(lang))
         await page.evaluate(() => document.fonts.ready)
         expect(await problems(page)).toEqual([])
