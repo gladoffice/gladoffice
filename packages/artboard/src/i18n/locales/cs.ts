@@ -1751,6 +1751,14 @@ export default {
   'Words come into focus one after another.': 'Slova se zaostřují jedno po druhém.',
   'Text pop': 'Vyskočení textu',
   'Words pop up with a springy bounce.': 'Slova vyskakují s pružným odrazem.',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': 'Stahování znaků',
   'Letter spacing closes up while it fades in.':
     'Mezery mezi písmeny se zmenšují, jak se text objevuje.',

@@ -1735,6 +1735,14 @@ export default {
   'Words come into focus one after another.': 'تتضح الكلمات واحدة تلو الأخرى.',
   'Text pop': 'قفزة النص',
   'Words pop up with a springy bounce.': 'تقفز الكلمات بارتداد نابضي.',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': 'تضييق التباعد',
   'Letter spacing closes up while it fades in.': 'يضيق تباعد الأحرف أثناء الظهور التدريجي.',
   Decode: 'فك التشفير',

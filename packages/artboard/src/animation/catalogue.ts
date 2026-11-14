@@ -69,7 +69,12 @@ export type ParamSpec = { key: string; label: string } & (
   | { control: 'choice'; options: readonly ParamOption[] }
   | { control: 'toggle' }
   | { control: 'color' }
-  | { control: 'text'; placeholder?: string }
+  | {
+      control: 'text'
+      placeholder?: string
+      /** at most this many characters */
+      max?: number
+    }
 )
 
 export interface CatalogueRow {
@@ -165,6 +170,15 @@ const stop = range('stop', 'Stops after (0: never)', 0, 20000, 1000, 's', 0.001)
 const angle = (key = 'angle', label = 'Angle', min = -60, max = 60) =>
   range(key, label, min, max, 1, '°')
 const stagger = range('stagger', 'Stagger', 0, 300, 10, 'ms')
+/**
+ * the text parameters of text rise, focus and pop (docs/spec/motion.md, 9.35); the
+ * stagger's default depends on the split, so the registry has none for it
+ */
+const TEXT_PARAMS: readonly ParamSpec[] = [
+  range('stagger', 'Stagger', 0, 500, 2, 'ms'),
+  range('distance', 'Distance', 0, 300, 5, '%'),
+  range('blur', 'Blur', 0, 40, 1, 'px'),
+]
 const startSize = (min: number, max: number) => percent('from', 'Start size', min, max)
 /** a point in the box, in % of its width and height */
 const focus = [
@@ -305,15 +319,39 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   }),
   row('text-rise', 'text', 'Text rise', 'Each line rises into view from behind a baseline.', {
     preview: 'lines',
+    params: TEXT_PARAMS,
   }),
   row('text-blur', 'text', 'Text focus', 'Words come into focus one after another.', {
     preview: 'text',
-    params: [range('blur', 'Blur', 0, 30, 1, 'px')],
+    params: TEXT_PARAMS,
   }),
   row('text-pop', 'text', 'Text pop', 'Words pop up with a springy bounce.', {
     preview: 'text',
-    params: [startSize(0.2, 1)],
+    params: [startSize(0.2, 1), ...TEXT_PARAMS],
   }),
+  row(
+    'word-swap',
+    'text',
+    'Word swap',
+    'Shows other words in turn in its place, then its own text.',
+    {
+      preview: 'text',
+      params: [
+        {
+          key: 'words',
+          label: 'Words before the text, separated by a vertical bar',
+          control: 'text',
+          max: 200,
+        },
+        range('swap', 'Swap time', 100, 1000, 50, 'ms'),
+        choice('split', 'Split', [
+          { value: 'none', label: 'Whole word' },
+          { value: 'grapheme', label: 'Letter by letter' },
+        ]),
+        range('stagger', 'Stagger', 0, 500, 2, 'ms'),
+      ],
+    },
+  ),
   row('track-in', 'text', 'Tracking in', 'Letter spacing closes up while it fades in.', {
     preview: 'text',
     params: [range('from', 'Spacing', 0, 1, 0.05, 'em')],

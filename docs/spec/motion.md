@@ -5282,7 +5282,10 @@ shown as range rows in the Animate panel (`catalogue.ts`), each absent meaning t
 
 The stagger still shrinks so the last segment starts within the run (as now). Reduced motion
 and PowerPoint are unchanged. The blur is the filter cost `text-blur` already has (its budget
-of 12 blurred segments at once applies to all three).
+of 12 blurred segments at once applies to all three). In the video export blurred segments are drawn by
+the player frame by frame, as `text-blur`'s always were; unblurred ones stay cut from glyph
+pictures. The stagger's default depends on the split, so the registry holds none for it:
+the Animate panel shows the split's default.
 
 **Word swap** (`word-swap`, entrance, label "Word swap", group text). One text element
 shows several words in turn in the same place, each leaving upwards through a mask while
@@ -5301,8 +5304,8 @@ the next rises in, and ends on the element's own text.
   word wraps as the text would. The mask is the text box.
 - Default duration 2400 ms; reduced motion: a fade in of the element's own text; PowerPoint:
   fly in of the element's own text (lossy, listed); video: exact.
-- The Animate panel shows `words` as a text field ("Words before the text, separated by
-  |"), `swap` as a range and the split choice; the field is a new `text` parameter control
+- The Animate panel shows `words` as a text field ("Words before the text, separated by a
+  vertical bar": a `|` in a dictionary key marks its context, i18n.md), `swap` as a range and the split choice; the field is a new `text` parameter control
   (`ParamSpec` `control: 'text'`, at most 200 characters).
 
 Acceptance (`animation/effects/text-params.test.ts`, `animation/effects/word-swap.test.ts`,

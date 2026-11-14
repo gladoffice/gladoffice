@@ -90,6 +90,7 @@ import { polaroid } from './polaroid'
 import { spotlight } from './spotlight'
 import { textBlur } from './text-blur'
 import { textPop } from './text-pop'
+import { wordSwap } from './word-swap'
 import { textRise } from './text-rise'
 import { tornReveal } from './torn-reveal'
 import { trackIn } from './track-in'
@@ -255,6 +256,7 @@ const ALL: MotionEffect[] = [
   textRise,
   textBlur,
   textPop,
+  wordSwap,
   trackIn,
   odometer,
   flipBoard,

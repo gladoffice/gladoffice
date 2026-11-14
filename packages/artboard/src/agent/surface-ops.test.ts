@@ -420,6 +420,51 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(el('b').animation).toMatchObject({ effect: 'fly-up', duration: 600, delay: 200 }),
   ],
   [
+    'animation ops write effect params and an absolute start (docs/spec/motion.md, 9.35)',
+    [
+      {
+        op: 'addAnimation',
+        id: 't',
+        effect: 'word-swap',
+        params: { words: 'Ideas|Brands', split: 'grapheme' },
+        at: 1200,
+      },
+      { op: 'setAnimation', id: 't', index: 0, params: { words: 'Ideas', swap: 400 } },
+      {
+        op: 'addAnimation',
+        id: 't',
+        effect: 'text-rise',
+        trigger: 'click',
+        params: { stagger: 120, distance: 60, blur: 8 },
+      },
+      {
+        op: 'addAnimation',
+        id: 'a',
+        effect: 'keyframes',
+        trigger: 'auto',
+        params: {
+          kf: JSON.stringify(Array.from({ length: 64 }, (_, i) => ({ offset: i / 63, x: i }))),
+        },
+        at: 0,
+      },
+      { op: 'setAnimation', id: 'b', index: 0, at: 300 },
+      { op: 'setAnimation', id: 'b', index: 0, at: null, params: {} },
+    ],
+    () => {
+      expect(el('t').animation).toMatchObject({
+        effect: 'word-swap',
+        at: 1200,
+        params: { words: 'Ideas', swap: 400 },
+      })
+      expect(effectsOf(el('t'))[1]!.params).toEqual({ stagger: 120, distance: 60, blur: 8 })
+      const [custom] = effectsOf(el('a'))
+      expect(String(custom!.params?.kf).length).toBeGreaterThan(200)
+      expect(custom!.at).toBe(0)
+      expect(el('b').animation!.at).toBeUndefined()
+      expect(el('b').animation!.params).toBeUndefined()
+    },
+  ],
+  [
     'removeAnimation',
     [{ op: 'removeAnimation', id: 'b' }],
     () => expect(el('b').animation).toBeUndefined(),
@@ -873,6 +918,12 @@ describe('design ops refuse what the editor would not make', () => {
       [[{ op: 'addAnimation', id: 'a', effect: 'path' }], /needs path/],
       [[{ op: 'addAnimation', id: 'a', effect: 'fade', duration: 30000 }], /duration/],
       [[{ op: 'addAnimation', id: 'a', effect: 'fade', byParagraph: true }], /for text boxes/],
+      [
+        [{ op: 'addAnimation', id: 't', effect: 'word-swap', params: { words: 'x'.repeat(201) } }],
+        /params: at most 16 names/,
+      ],
+      [[{ op: 'addAnimation', id: 'c', effect: 'fade', trigger: 'click', at: 100 }], /automatic/],
+      [[{ op: 'addAnimation', id: 'a', effect: 'word-swap' }], /for text boxes/],
       [[{ op: 'groupElements', ids: ['a', 'g1'] }], /inside a group/],
       [[{ op: 'setLink', id: 'a', link: { url: 'javascript:alert(1)' } }], /not a web/],
       [[{ op: 'setImageFill', id: 'a', picture: { src: 'https://x.example/a.png' } }], /picture/],

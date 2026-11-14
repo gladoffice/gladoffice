@@ -1723,6 +1723,14 @@ export default {
   'Words come into focus one after another.': '文字逐个变清晰。',
   'Text pop': '文字弹出',
   'Words pop up with a springy bounce.': '文字带着弹性跳出。',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': '字距收拢',
   'Letter spacing closes up while it fades in.': '淡入的同时字距收紧。',
   Decode: '解码',

@@ -224,6 +224,8 @@ export type AnimationEffect =
   | 'text-rise'
   | 'text-blur'
   | 'text-pop'
+  /** one text showing several words in turn (docs/spec/motion.md, 9.35) */
+  | 'word-swap'
   | 'track-in'
   | 'odometer'
   | 'flip-board'
