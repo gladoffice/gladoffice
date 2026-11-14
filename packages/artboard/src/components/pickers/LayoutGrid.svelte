@@ -27,7 +27,7 @@
   const nameOf = (l: SlideLayout) => shownName(l.name, builtIn)
 </script>
 
-<div class="grid grid-cols-2 gap-2 p-2" data-layout-grid>
+<div class="layout-grid" data-layout-grid>
   {#each layouts as layout (layout.id)}
     <button
       type="button"
@@ -35,12 +35,10 @@
       aria-pressed={current === layout.id}
       title={nameOf(layout)}
       onclick={() => onPick(layout)}
-      class="flex flex-col gap-1 rounded-lg border p-1.5 text-left transition-colors {current ===
-      layout.id
-        ? 'border-brand-500 bg-brand-50'
-        : 'border-ink-200 hover:border-brand-300'}"
+      class="layout"
+      class:on={current === layout.id}
     >
-      <svg viewBox="0 0 {width} {height}" class="w-full rounded bg-surface ring-1 ring-ink-100">
+      <svg viewBox="0 0 {width} {height}" class="thumb">
         {#each layout.placeholders as ph, i (i)}
           <rect
             x={ph.x}
@@ -48,12 +46,68 @@
             width={ph.width}
             height={ph.height}
             rx={Math.min(width, height) * 0.01}
-            class="fill-ink-100 stroke-ink-300"
+            class="slot"
             stroke-width={width / 300}
           />
         {/each}
       </svg>
-      <span class="truncate text-[11px] text-ink-600">{nameOf(layout)}</span>
+      <span class="name">{nameOf(layout)}</span>
     </button>
   {/each}
 </div>
+
+<style>
+  .layout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    padding: 0.375rem;
+    text-align: left;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    border-color: var(--color-ink-200);
+  }
+
+  @media (hover: hover) {
+    .layout:not(.on):hover {
+      border-color: var(--color-brand-300);
+    }
+  }
+
+  .layout.on {
+    border-color: var(--color-brand-500);
+    background-color: var(--color-brand-50);
+  }
+
+  .thumb {
+    width: 100%;
+    border-radius: 0.25rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-ink-100);
+  }
+
+  .slot {
+    fill: var(--color-ink-100);
+    stroke: var(--color-ink-300);
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--color-ink-600);
+  }
+</style>

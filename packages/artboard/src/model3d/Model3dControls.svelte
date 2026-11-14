@@ -93,12 +93,12 @@
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="flex flex-col p-1">
+    <div class="views">
       {#each VIEWS as [view, label] (view)}
         <button
           type="button"
           data-model3d-view={view}
-          class="cursor-pointer rounded-md px-3 py-1.5 text-left text-sm text-ink-700 hover:bg-ink-100"
+          class="view"
           onclick={() => {
             setView(view)
             close()
@@ -115,21 +115,21 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="flex flex-col gap-2 p-3 text-sm text-ink-700">
-      <label class="flex cursor-pointer items-center gap-2">
+    <div class="web-options">
+      <label class="option">
         <input
           type="checkbox"
-          class="cursor-pointer"
+          class="check"
           data-model3d-interactive
           checked={!!el.interactive}
           onchange={(e) => setWeb('interactive', e.currentTarget.checked)}
         />{t('Interactive on the web')}</label
       >
       {#if el.interactive}
-        <label class="flex cursor-pointer items-center gap-2">
+        <label class="option">
           <input
             type="checkbox"
-            class="cursor-pointer"
+            class="check"
             data-model3d-autorotate
             checked={!!el.autoRotate}
             onchange={(e) => setWeb('autoRotate', e.currentTarget.checked)}
@@ -160,7 +160,7 @@
     bind:this={input}
     type="file"
     accept=".glb,.gltf,.obj,.stl"
-    class="hidden"
+    class="file-input"
     onchange={(e) => {
       const file = e.currentTarget.files?.[0]
       e.currentTarget.value = ''
@@ -168,3 +168,53 @@
     }}
   />
 {/if}
+
+<style>
+  .views {
+    display: flex;
+    flex-direction: column;
+    padding: 0.25rem;
+  }
+
+  .view {
+    cursor: pointer;
+    border-radius: 0.375rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .view:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .web-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-700);
+  }
+
+  .option {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .check {
+    cursor: pointer;
+  }
+
+  .file-input {
+    display: none;
+  }
+</style>

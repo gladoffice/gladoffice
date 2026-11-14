@@ -255,7 +255,7 @@
 </script>
 
 <div
-  class="flex flex-col gap-3 px-3 pb-4"
+  class="design-panel"
   data-design-panel
   role="region"
   aria-label={t('Design')}
@@ -264,7 +264,7 @@
 >
   <button
     type="button"
-    class="flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
+    class="back-to-template"
     aria-disabled={backUnavailable || busy || editor.masterView ? 'true' : undefined}
     aria-busy={busy ? 'true' : undefined}
     title={backUnavailable}
@@ -275,48 +275,40 @@
     {t('Back to the template’s design')}
   </button>
 
-  <ul class="flex flex-col" data-design-items>
+  <ul class="design-items" data-design-items>
     {#each DESIGN_ITEMS as item (item)}
       {@const expanded = open === item}
-      <li class="border-b border-ink-100" data-design-item={item}>
+      <li class="item" data-design-item={item}>
         <button
           type="button"
-          class="flex w-full items-center gap-2 py-2 text-left"
+          class="item-toggle"
           aria-expanded={expanded}
           onclick={() => toggle(item)}
         >
-          <Icon
-            icon={expanded ? ChevronDown : ChevronRight}
-            size={13}
-            class="shrink-0 text-ink-400"
-          />
-          <span class="min-w-0 flex-1">
-            <span class="block text-xs font-semibold text-ink-800">{t(ITEM_LABELS[item])}</span>
-            <span class="block truncate text-[11px] text-ink-500" data-option
+          <Icon icon={expanded ? ChevronDown : ChevronRight} size={13} class="chevron" />
+          <span class="item-head">
+            <span class="item-title">{t(ITEM_LABELS[item])}</span>
+            <span class="option" data-option
               >{chosen[item] ? optionName(item, chosen[item]) : t('As designed')}</span
             >
           </span>
         </button>
         {#if expanded && browse}
           {@const live = picker?.previews && !editor.masterView ? previewService() : undefined}
-          <div
-            class="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 pb-3"
-            data-design-options
-          >
+          <div class="design-options" data-design-options>
             {#each options.slice(0, shown) as option (option)}
               {@const current = chosen[item] === option}
               <button
                 type="button"
-                class="flex flex-col gap-1 rounded-lg border p-1 text-left hover:border-brand-300 {current
-                  ? 'border-brand-500 ring-1 ring-brand-500'
-                  : 'border-ink-100'}"
+                class="design-option"
+                class:current
                 aria-pressed={current}
                 disabled={busy || !!editor.masterView}
                 onclick={() => choose(item, option)}
                 data-design-option={option}
               >
                 {#if live}
-                  <div class="overflow-hidden rounded border border-ink-100">
+                  <div class="option-preview">
                     <StylePreview
                       doc={editor.doc}
                       page={editor.pageIndex}
@@ -326,22 +318,15 @@
                     />
                   </div>
                 {/if}
-                <span class="flex items-center gap-1 px-0.5">
-                  <span class="min-w-0 flex-1 truncate text-[11px] font-medium text-ink-700"
-                    >{optionName(item, option)}</span
-                  >
-                  {#if current}<Icon icon={Check} size={12} class="shrink-0 text-brand-600" />{/if}
+                <span class="option-caption">
+                  <span class="option-name">{optionName(item, option)}</span>
+                  {#if current}<Icon icon={Check} size={12} class="check" />{/if}
                 </span>
               </button>
             {/each}
           </div>
           {#if options.length > shown}
-            <button
-              type="button"
-              class="mb-3 w-full rounded-lg px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-ink-50"
-              onclick={() => (shown += PAGE)}
-              data-show-more
-            >
+            <button type="button" class="show-more" onclick={() => (shown += PAGE)} data-show-more>
               {t('Show more')}
             </button>
           {/if}
@@ -349,10 +334,10 @@
       </li>
     {/each}
     {#if canImport}
-      <li class="border-b border-ink-100 py-2" data-design-item="designmd">
+      <li class="section-item" data-design-item="designmd">
         <button
           type="button"
-          class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
+          class="import-designmd"
           disabled={busy || !!editor.masterView}
           onclick={() => fileInput?.click()}
           data-import-designmd
@@ -364,28 +349,26 @@
           bind:this={fileInput}
           type="file"
           accept=".md,.markdown,text/markdown,text/plain"
-          class="hidden"
+          class="designmd-file"
           onchange={picked}
           data-designmd-file
         />
         {#if result}
-          <p class="mt-1.5 text-[11px] text-ink-500" role="status" data-designmd-result>{result}</p>
+          <p class="designmd-result" role="status" data-designmd-result>{result}</p>
         {/if}
       </li>
     {/if}
     {#if scheme}
-      <li class="border-b border-ink-100 py-2" data-design-item="scheme">
-        <span class="block text-xs font-semibold text-ink-800">{t('Light and dark')}</span>
-        <div class="mt-1.5 flex items-center gap-2">
-          <span class="text-[11px] text-ink-500">{t('Preview')}</span>
-          <div class="flex rounded-lg border border-ink-200 p-0.5" data-scheme-preview>
+      <li class="section-item" data-design-item="scheme">
+        <span class="item-title">{t('Light and dark')}</span>
+        <div class="preview-row">
+          <span class="preview-label">{t('Preview')}</span>
+          <div class="scheme-preview" data-scheme-preview>
             {#each SETS as set (set)}
               <button
                 type="button"
-                class="flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-ink-700 hover:bg-ink-50 {previewed ===
-                set
-                  ? 'bg-ink-100 text-ink-900'
-                  : ''}"
+                class="scheme-set"
+                class:on={previewed === set}
                 aria-pressed={previewed === set}
                 disabled={!!editor.masterView}
                 onclick={() => editor.previewScheme(set)}
@@ -397,29 +380,26 @@
             {/each}
           </div>
         </div>
-        <div class="mt-2 grid grid-cols-4 gap-1.5" data-scheme-swatches={previewed}>
+        <div class="scheme-swatches" data-scheme-swatches={previewed}>
           {#each SCHEME_ROLES as role (role)}
-            <label
-              class="flex min-w-0 cursor-pointer flex-col gap-0.5"
-              title={t(ROLE_LABELS[role])}
-            >
+            <label class="role" title={t(ROLE_LABELS[role])}>
               <input
                 type="color"
-                class="h-7 w-full cursor-pointer rounded border border-ink-200 bg-transparent p-0"
+                class="color-input"
                 value={scheme[previewed][role]}
                 disabled={!!editor.masterView}
                 aria-label={t(ROLE_LABELS[role])}
                 onchange={(e) => editor.setSchemeColour(previewed, role, e.currentTarget.value)}
                 data-scheme-role={role}
               />
-              <span class="truncate text-[10px] text-ink-500">{t(ROLE_LABELS[role])}</span>
+              <span class="role-name">{t(ROLE_LABELS[role])}</span>
             </label>
           {/each}
         </div>
         {#if previewed !== editor.shownScheme}
           <button
             type="button"
-            class="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
+            class="use-scheme"
             disabled={!!editor.masterView}
             onclick={() => editor.useColorScheme(previewed)}
             data-use-scheme
@@ -428,7 +408,7 @@
           </button>
         {/if}
         {#if webExport}
-          <p class="mt-2 text-[11px] text-ink-500">
+          <p class="scheme-note">
             {t(
               'Exported websites and apps switch between light and dark with the visitor’s setting.',
             )}
@@ -436,18 +416,18 @@
         {/if}
       </li>
     {/if}
-    <li class="border-b border-ink-100 py-2" data-design-item="shades">
-      <span class="block text-xs font-semibold text-ink-800">{t('Shades')}</span>
+    <li class="section-item" data-design-item="shades">
+      <span class="item-title">{t('Shades')}</span>
       {#each ramps as ramp (ramp.base)}
-        <div class="mt-1.5 flex items-center gap-1" data-ramp={ramp.base}>
-          <div class="flex min-w-0 flex-1 gap-px">
+        <div class="ramp" data-ramp={ramp.base}>
+          <div class="ramp-shades">
             {#each ramp.colors as c, i (i)}
               <button
                 type="button"
                 title={c}
                 aria-label={c}
                 disabled={!editor.selection.length}
-                class="h-6 min-w-0 flex-1 border border-ink-200/70 first:rounded-l-md last:rounded-r-md"
+                class="shade"
                 style:background={c}
                 onclick={() => colourSelection(c)}
               ></button>
@@ -457,7 +437,7 @@
             type="button"
             title={t('Remove shades')}
             aria-label={t('Remove shades')}
-            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-400 hover:bg-ink-50 hover:text-ink-700"
+            class="remove-ramp"
             onclick={() => editor.removeRamp(ramp.base)}
           >
             <Icon icon={X} size={12} />
@@ -467,25 +447,20 @@
       <button
         type="button"
         data-make-shades
-        class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
+        class="make-shades"
         disabled={!selectionColour}
         onclick={() => selectionColour && editor.addRamp(selectionColour)}
       >
-        {#if selectionColour}<span
-            class="h-3 w-3 shrink-0 rounded-sm border border-ink-200"
-            style:background={selectionColour}
-          ></span>{/if}
+        {#if selectionColour}<span class="chip" style:background={selectionColour}></span>{/if}
         {t('Make shades from the selection')}
       </button>
     </li>
-    <li class="py-2" data-design-item="layout">
-      <span class="block text-xs font-semibold text-ink-800">{t('Layout')}</span>
-      <span class="mb-2 block text-[11px] text-ink-500"
-        >{t('Another template’s layout; your content stays.')}</span
-      >
+    <li class="layout-item" data-design-item="layout">
+      <span class="item-title">{t('Layout')}</span>
+      <span class="layout-note">{t('Another template’s layout; your content stays.')}</span>
       <button
         type="button"
-        class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-50"
+        class="change-layout"
         disabled={!!editor.masterView}
         onclick={() => (editor.activePanel = 'templates')}
         data-change-layout
@@ -496,3 +471,437 @@
     </li>
   </ul>
 </div>
+
+<style>
+  .design-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-inline: 0.75rem;
+    padding-bottom: 1rem;
+  }
+
+  .back-to-template {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .back-to-template:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .design-items {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
+  .item-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+    text-align: left;
+  }
+
+  .item-toggle :global(.chevron) {
+    flex-shrink: 0;
+    color: var(--color-ink-400);
+  }
+
+  .item-head {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .item-title {
+    display: block;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .option {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--color-ink-500);
+  }
+
+  .design-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .design-option {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.25rem;
+    text-align: left;
+  }
+
+  .design-option.current {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 1px var(--color-brand-500);
+  }
+
+  @media (hover: hover) {
+    .design-option:hover {
+      border-color: var(--color-brand-300);
+    }
+  }
+
+  .option-preview {
+    overflow: hidden;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
+  .option-caption {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-inline: 0.125rem;
+  }
+
+  .option-caption :global(.check) {
+    flex-shrink: 0;
+    color: var(--color-brand-600);
+  }
+
+  .option-name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  .show-more {
+    margin-bottom: 0.75rem;
+    width: 100%;
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .show-more:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .section-item {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-block: 0.5rem;
+  }
+
+  .import-designmd {
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .import-designmd:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .designmd-file {
+    display: none;
+  }
+
+  .designmd-result {
+    margin-top: 0.375rem;
+    font-size: 11px;
+    color: var(--color-ink-500);
+  }
+
+  .preview-row {
+    margin-top: 0.375rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .preview-label {
+    font-size: 11px;
+    color: var(--color-ink-500);
+  }
+
+  .scheme-preview {
+    display: flex;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding: 0.125rem;
+  }
+
+  .scheme-set {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  .scheme-set.on {
+    background-color: var(--color-ink-100);
+    color: var(--color-ink-900);
+  }
+
+  @media (hover: hover) {
+    .scheme-set:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .scheme-swatches {
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .role {
+    display: flex;
+    min-width: 0;
+    cursor: pointer;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .color-input {
+    height: 1.75rem;
+    width: 100%;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: transparent;
+    padding: 0;
+  }
+
+  .role-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+    color: var(--color-ink-500);
+  }
+
+  .use-scheme {
+    margin-top: 0.5rem;
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .use-scheme:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .scheme-note {
+    margin-top: 0.5rem;
+    font-size: 11px;
+    color: var(--color-ink-500);
+  }
+
+  .ramp {
+    margin-top: 0.375rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .ramp-shades {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    gap: 1px;
+  }
+
+  .shade {
+    height: 1.5rem;
+    min-width: 0;
+    flex: 1;
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-ink-200) 70%, transparent);
+  }
+
+  .shade:first-child {
+    border-top-left-radius: 0.375rem;
+    border-bottom-left-radius: 0.375rem;
+  }
+
+  .shade:last-child {
+    border-top-right-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+  }
+
+  .remove-ramp {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .remove-ramp:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .make-shades {
+    margin-top: 0.5rem;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .make-shades:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .chip {
+    height: 0.75rem;
+    width: 0.75rem;
+    flex-shrink: 0;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .layout-item {
+    padding-block: 0.5rem;
+  }
+
+  .layout-note {
+    margin-bottom: 0.5rem;
+    display: block;
+    font-size: 11px;
+    color: var(--color-ink-500);
+  }
+
+  .change-layout {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .change-layout:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

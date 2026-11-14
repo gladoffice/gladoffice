@@ -35,7 +35,9 @@
   {disabled}
   {onclick}
   {...hooks}
-  class="icon-btn {small ? 'small' : 'not-small'} {active ? 'active' : ''} {className}"
+  class="icon-btn {className}"
+  class:small
+  class:active
 >
   {@render children()}
 </button>
@@ -46,6 +48,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    height: 2rem;
+    width: 2rem;
     border-radius: 0.5rem;
     color: var(--color-ink-700);
     transition-property:
@@ -58,39 +62,18 @@
     pointer-events: none;
   }
 
-  @media (hover: hover) {
-    .icon-btn:hover {
-      background-color: var(--color-ink-100);
-    }
-  }
-
   .small {
     height: 1.75rem;
     width: 1.75rem;
   }
 
-  .not-small {
-    height: 2rem;
-    width: 2rem;
-  }
-
+  /* the tint shows at rest; the text stays ink and hover keeps the plain hover */
   .active {
     background-color: var(--color-brand-50);
-    color: var(--color-brand-600);
   }
 
   @media (hover: hover) {
-    .active:hover {
-      background-color: var(--color-brand-100);
-    }
-  }
-
-  .icon-btn.active {
-    color: var(--color-ink-700);
-  }
-
-  @media (hover: hover) {
-    .icon-btn.active:hover {
+    .icon-btn:hover {
       background-color: var(--color-ink-100);
     }
   }

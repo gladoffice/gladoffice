@@ -73,7 +73,7 @@
       role="status"
       popover="manual"
       {@attach (node) => node.showPopover()}
-      class="artboard-toast artboard-pop fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-full bg-scrim/90 py-2 pl-4 text-sm font-medium text-on-scrim shadow-lg"
+      class="artboard-toast artboard-pop"
       style:padding-right={action ? '6px' : '16px'}
       style:pointer-events={action ? 'auto' : 'none'}
     >
@@ -87,7 +87,7 @@
             overlays.toast = null
             run()
           }}
-          class="rounded-full bg-on-scrim/15 px-3 py-1 text-xs font-semibold text-on-scrim transition-colors hover:bg-on-scrim/25"
+          class="toast-action"
         >
           {action.label}
         </button>
@@ -104,7 +104,7 @@
     role="alertdialog"
     aria-modal="true"
     aria-label={dialog.title}
-    class="artboard-choice artboard-pop rounded-2xl bg-surface p-5 shadow-2xl"
+    class="artboard-choice artboard-pop"
     {@attach (node) => {
       node.showModal()
       // showModal focuses the first control; the default choice takes it back
@@ -120,36 +120,36 @@
       if (outside(e)) finishDialog(null)
     }}
   >
-    <h2 class="text-base font-bold text-ink-900">{dialog.title}</h2>
+    <h2 class="choice-title">{dialog.title}</h2>
     {#if dialog.message}
-      <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-500">
+      <p class="choice-message">
         {dialog.message}
       </p>
     {/if}
-    <div class="mt-5 flex gap-2 {stacked ? 'flex-col' : 'justify-end'}">
+    <div class="choices" class:stacked>
       {#each dialog.choices as c, i (c.id)}
         {#if dialog.picker && dialog.picker.before === c.id}
           {@const picker = dialog.picker}
           {#if i > 0}
-            <div class="my-1 h-px bg-ink-100" role="separator"></div>
+            <div class="separator" role="separator"></div>
           {/if}
-          <div class="flex items-center justify-between gap-3 text-sm" data-dialog-picker>
+          <div class="dialog-picker" data-dialog-picker>
             {#if picker.options.length > 1}
-              <label for={pickerId} class="text-ink-500">{picker.label}</label>
+              <label for={pickerId} class="picker-label">{picker.label}</label>
               <!-- its keys are the list's own: Escape still closes the dialog -->
               <select
                 id={pickerId}
                 value={picker.value}
                 onchange={(e) => pickInDialog(e.currentTarget.value)}
-                class="min-w-0 max-w-[60%] cursor-pointer rounded-md border border-ink-200 bg-surface px-1.5 py-1 font-medium text-ink-800 outline-none focus:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500"
+                class="picker-select"
               >
                 {#each picker.options as option (option.value)}
                   <option value={option.value}>{option.label}</option>
                 {/each}
               </select>
             {:else}
-              <span class="text-ink-500">{picker.label}</span>
-              <span class="font-medium text-ink-800">{picker.options[0]?.label}</span>
+              <span class="picker-label">{picker.label}</span>
+              <span class="picker-value">{picker.options[0]?.label}</span>
             {/if}
           </div>
         {/if}
@@ -158,34 +158,19 @@
           data-primary={c.primary || undefined}
           {@attach c.primary && ((node) => node.focus())}
           onclick={() => finishDialog(c.id)}
-          class="rounded-xl px-4 py-2 text-sm font-semibold transition-colors {stacked
-            ? 'text-left'
-            : ''} {c.primary
-            ? c.danger
-              ? 'bg-danger-strong text-on-danger hover:bg-danger-strong/90'
-              : 'bg-brand-600 text-on-brand hover:bg-brand-700'
-            : c.danger
-              ? 'border border-danger/40 text-danger hover:bg-danger/5'
-              : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
+          class="choice"
+          class:stacked
+          class:primary={c.primary}
+          class:danger={c.danger}
         >
           {c.label}
           {#if c.hint}
-            <span
-              class="mt-0.5 block text-xs font-normal {c.primary
-                ? c.danger
-                  ? 'text-on-danger/80'
-                  : 'text-on-brand/80'
-                : 'text-ink-400'}">{c.hint}</span
-            >
+            <span class="hint">{c.hint}</span>
           {/if}
         </button>
       {/each}
       {#if stacked}
-        <button
-          type="button"
-          onclick={() => finishDialog(null)}
-          class="mt-1 self-center text-xs font-medium text-ink-400 hover:text-ink-700"
-        >
+        <button type="button" onclick={() => finishDialog(null)} class="cancel">
           {t('Cancel')}
         </button>
       {/if}
@@ -198,18 +183,15 @@
     bind:this={menuNode}
     role="menu"
     tabindex="-1"
-    class="artboard-pop fixed z-[96] min-w-[220px] rounded-xl border border-ink-100 bg-surface py-1 shadow-[0_12px_40px_-8px_rgba(31,35,45,0.35)]"
+    class="artboard-pop menu"
     {@attach menuAt({ x: overlays.menu.x, y: overlays.menu.y })}
     oncontextmenu={(e) => e.preventDefault()}
   >
     {#each overlays.menu.items as item, i (item === 'divider' ? `d${i}` : 'heading' in item ? `h${i}` : item.label)}
       {#if item === 'divider'}
-        <div class="my-1 h-px bg-ink-100"></div>
+        <div class="separator"></div>
       {:else if 'heading' in item}
-        <div
-          class="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-400"
-          data-menu-heading
-        >
+        <div class="menu-heading" data-menu-heading>
           {item.heading}
         </div>
       {:else}
@@ -222,22 +204,19 @@
             closeContextMenu()
             item.onClick()
           }}
-          class="flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left text-[13px] transition-colors hover:bg-ink-50 disabled:pointer-events-none {item.danger
-            ? 'text-danger'
-            : 'text-ink-800'}"
+          class="menuitem"
+          class:danger={item.danger}
         >
           {#if item.hint}
-            <span class="flex flex-col" title={item.hint}>
+            <span class="item-with-hint" title={item.hint}>
               <span>{item.label}</span>
-              <span class="max-w-[240px] text-[11px] text-ink-400">{item.hint}</span>
+              <span class="item-hint">{item.hint}</span>
             </span>
           {:else}
             <span>{item.label}</span>
           {/if}
           {#if item.shortcut}
-            <span class="text-[11px] tabular-nums text-ink-400"
-              >{platformShortcuts(item.shortcut, locale.current)}</span
-            >
+            <span class="shortcut">{platformShortcuts(item.shortcut, locale.current)}</span>
           {/if}
         </button>
       {/if}
@@ -248,20 +227,307 @@
 <style>
   /* the browser's popover and dialog boxes, reset to what the editor draws */
   .artboard-toast {
+    position: fixed;
     top: auto;
     right: auto;
+    bottom: 5rem;
+    left: 50%;
+    z-index: 100;
+    display: flex;
+    translate: -50% 0;
+    align-items: center;
+    gap: 0.75rem;
     margin: 0;
     border: 0;
     overflow: visible;
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-scrim) 90%, transparent);
+    padding-block: 0.5rem;
+    padding-left: 1rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 500;
+    color: var(--color-on-scrim);
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
   }
+
+  .toast-action {
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-on-scrim) 15%, transparent);
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-on-scrim);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .toast-action:hover {
+      background-color: color-mix(in oklab, var(--color-on-scrim) 25%, transparent);
+    }
+  }
+
   .artboard-choice {
     width: calc(100vw - 32px);
     max-width: 420px;
     margin: auto;
     border: 0;
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+    padding: 1.25rem;
     color: inherit;
+    box-shadow: 0 25px 50px -12px var(--ab-black-25);
   }
+
   .artboard-choice::backdrop {
     background-color: color-mix(in oklab, var(--color-scrim) 40%, transparent);
+  }
+
+  .choice-title {
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+
+  .choice-message {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.625;
+    white-space: pre-line;
+    color: var(--color-ink-500);
+  }
+
+  .choices {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .choices.stacked {
+    flex-direction: column;
+  }
+
+  .choices:not(.stacked) {
+    justify-content: flex-end;
+  }
+
+  .separator {
+    margin-block: 0.25rem;
+    height: 1px;
+    background-color: var(--color-ink-100);
+  }
+
+  .dialog-picker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .picker-label {
+    color: var(--color-ink-500);
+  }
+
+  .picker-select {
+    max-width: 60%;
+    min-width: 0;
+    cursor: pointer;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-weight: 500;
+    color: var(--color-ink-800);
+    outline-style: none;
+  }
+
+  .picker-select:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .picker-select:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-500);
+  }
+
+  .picker-value {
+    font-weight: 500;
+    color: var(--color-ink-800);
+  }
+
+  /* a choice: primary (filled) or secondary (outlined), either of them danger */
+  .choice {
+    border-radius: 0.75rem;
+    padding-inline: 1rem;
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .choice.stacked {
+    text-align: left;
+  }
+
+  .choice.primary {
+    background-color: var(--color-brand-600);
+    color: var(--color-on-brand);
+  }
+
+  .choice.primary.danger {
+    background-color: var(--color-danger-strong);
+    color: var(--color-on-danger);
+  }
+
+  .choice:not(.primary) {
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+  }
+
+  .choice.danger:not(.primary) {
+    border-color: color-mix(in oklab, var(--color-danger) 40%, transparent);
+    color: var(--color-danger);
+  }
+
+  @media (hover: hover) {
+    .choice.primary:hover {
+      background-color: var(--color-brand-700);
+    }
+
+    .choice.primary.danger:hover {
+      background-color: color-mix(in oklab, var(--color-danger-strong) 90%, transparent);
+    }
+
+    .choice:not(.primary):hover {
+      background-color: var(--color-ink-50);
+    }
+
+    .choice.danger:not(.primary):hover {
+      background-color: color-mix(in oklab, var(--color-danger) 5%, transparent);
+    }
+  }
+
+  .hint {
+    margin-top: 0.125rem;
+    display: block;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 400;
+    color: var(--color-ink-400);
+  }
+
+  .primary .hint {
+    color: color-mix(in oklab, var(--color-on-brand) 80%, transparent);
+  }
+
+  .primary.danger .hint {
+    color: color-mix(in oklab, var(--color-on-danger) 80%, transparent);
+  }
+
+  .cancel {
+    margin-top: 0.25rem;
+    align-self: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .cancel:hover {
+      color: var(--color-ink-700);
+    }
+  }
+
+  .menu {
+    position: fixed;
+    z-index: 96;
+    min-width: 220px;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding-block: 0.25rem;
+    /* raw shadow colour until theme.css has a token for it */
+    --menu-shadow: rgba(31, 35, 45, 0.35);
+    box-shadow: 0 12px 40px -8px var(--menu-shadow);
+  }
+
+  .menu-heading {
+    padding-inline: 0.75rem;
+    padding-top: 0.375rem;
+    padding-bottom: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .menuitem {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    text-align: left;
+    font-size: 13px;
+    color: var(--color-ink-800);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .menuitem.danger {
+    color: var(--color-danger);
+  }
+
+  .menuitem:disabled {
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .menuitem:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .item-with-hint {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item-hint {
+    max-width: 240px;
+    font-size: 11px;
+    color: var(--color-ink-400);
+  }
+
+  .shortcut {
+    font-size: 11px;
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
   }
 </style>

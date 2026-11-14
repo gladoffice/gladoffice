@@ -43,9 +43,9 @@ it('a destructive choice that is not the default shows the danger colour without
   const button = [...document.querySelectorAll('button')].find((b) =>
     b.textContent?.includes('Replace the whole design'),
   )!
-  expect(button.className).toContain('text-danger')
-  expect(button.className).toContain('border-danger')
-  expect(button.className).not.toContain('bg-danger-strong')
+  // outlined in the danger colour (.choice.danger:not(.primary)), not filled
+  expect(button.classList.contains('danger')).toBe(true)
+  expect(button.classList.contains('primary')).toBe(false)
 
   // every destructive template choice looks like Design's "Replace the whole design" (docs/spec/template-semantics.md,
   // The choice in Design and Website & App): Design, Website & App and Slides
@@ -80,7 +80,9 @@ it('a destructive choice that is not the default shows the danger colour without
     const applying = chooseAndApply(template)
     flushSync()
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')]
-    const danger = buttons.filter((b) => b.className.includes('text-danger'))
+    const danger = buttons.filter(
+      (b) => b.classList.contains('danger') && !b.classList.contains('primary'),
+    )
     expect(
       danger.map((b) => b.firstChild?.textContent?.trim()),
       `${kind} ${category}`,
@@ -89,7 +91,8 @@ it('a destructive choice that is not the default shows the danger colour without
     expect(style(danger[0]!)).toEqual(designStyle)
     if (kind === 'deck') {
       const every = buttons.find((b) => b.textContent?.includes('Apply to every slide'))!
-      expect(every.className).toContain('bg-brand-600')
+      expect(every.classList.contains('primary')).toBe(true)
+      expect(every.classList.contains('danger')).toBe(false)
     }
     finishDialog(null)
     await applying

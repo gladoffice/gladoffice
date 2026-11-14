@@ -141,10 +141,10 @@
   data-kind={accentKind}
   style="display: contents"
 >
-  <div bind:this={root} class="artboard-root flex h-full min-h-0 flex-col bg-ink-50 text-ink-900">
+  <div bind:this={root} class="artboard-root">
     <TopBar />
     <ContextToolbar />
-    <div class="relative flex min-h-0 flex-1" bind:clientWidth={rowWidth}>
+    <div class="workspace" bind:clientWidth={rowWidth}>
       {#if !narrow.current}<PanelRail {kind} />{/if}
       {#if deck && !narrow.current && !ui.railCollapsed}<PagesBar vertical /><Splitter
           pane={RAIL}
@@ -154,15 +154,11 @@
           max={ui.railRoom}
           data-rail-resize
         />{/if}
-      <div class="flex min-w-0 flex-1 flex-col">
+      <div class="main">
         {#if editor.masterView}<MasterViewBar />{/if}
         <!-- the annotate bar sits beside the canvas (below it on a phone): never over the page -->
-        <div class="flex min-h-0 flex-1 {narrow.current ? 'flex-col' : ''}">
-          <div
-            class="relative min-h-0 min-w-0 flex-1"
-            data-canvas-area
-            bind:clientHeight={canvasHeight}
-          >
+        <div class="stage" class:narrow={narrow.current}>
+          <div class="canvas-area" data-canvas-area bind:clientHeight={canvasHeight}>
             {#if deck && ui.sorter}<SlideSorter />{:else if deck && ui.outline}<OutlineView
               />{:else}<CanvasViewport />{/if}
             {#if ui.find}<FindBar />{/if}
@@ -219,3 +215,45 @@
     <OverlayHost />
   </div>
 </div>
+
+<style>
+  .artboard-root {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    background-color: var(--color-ink-50);
+    color: var(--color-ink-900);
+  }
+
+  .workspace {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .stage {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+  }
+
+  .stage.narrow {
+    flex-direction: column;
+  }
+
+  .canvas-area {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    flex: 1;
+  }
+</style>

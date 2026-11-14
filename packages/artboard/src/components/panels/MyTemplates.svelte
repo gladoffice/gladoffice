@@ -34,17 +34,17 @@
   }
 </script>
 
-<section class="border-b border-ink-100 px-3 pb-3 pt-1" data-my-templates>
-  <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+<section class="my-templates" data-my-templates>
+  <div class="heading">
     {t('My templates')}
   </div>
-  <div class="flex gap-1.5">
+  <div class="save-row">
     <input
       type="text"
       bind:value={name}
       placeholder={editor.doc.name}
       aria-label={t('Template name')}
-      class="min-w-0 flex-1 rounded-lg border border-ink-200 bg-surface px-2 py-1 text-xs text-ink-700 outline-none focus:border-brand-400"
+      class="name"
     />
     <button
       type="button"
@@ -52,23 +52,23 @@
       title={t('Save this presentation’s design as one of your templates')}
       disabled={!!editor.masterView}
       onclick={() => void save()}
-      class="flex h-7 shrink-0 items-center gap-1 rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+      class="save"
     >
       <Icon icon={BookmarkPlus} size={13} />
       {t('Save')}
     </button>
   </div>
   {#if myTemplates.list.length}
-    <div class="mt-2 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
+    <div class="templates">
       {#each myTemplates.list as template (template.id)}
-        <div class="group/my relative min-w-0" data-my-template={template.id}>
+        <div class="template" data-my-template={template.id}>
           <TemplateTile meta={template} {template} {withContent} />
           <button
             type="button"
             aria-label={t('Delete template')}
             title={t('Delete template')}
             onclick={() => void deleteMyTemplate(storage, template.id)}
-            class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-surface/90 text-ink-500 opacity-100 shadow transition-opacity sm:opacity-0 hover:text-ink-900 focus:opacity-100 group-hover/my:opacity-100"
+            class="delete"
           >
             <Icon icon={X} size={12} />
           </button>
@@ -76,8 +76,145 @@
       {/each}
     </div>
   {:else}
-    <p class="mt-2 text-[11px] leading-relaxed text-ink-400">
+    <p class="empty">
       {t('Save this presentation’s design to reuse it in other presentations.')}
     </p>
   {/if}
 </section>
+
+<style>
+  .my-templates {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.75rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .heading {
+    margin-bottom: 0.375rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .save-row {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .name {
+    min-width: 0;
+    flex: 1;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+    outline-style: none;
+  }
+
+  .name:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .save {
+    display: flex;
+    height: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .save:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .templates {
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .template {
+    position: relative;
+    min-width: 0;
+  }
+
+  .delete {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: flex;
+    height: 1.25rem;
+    width: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
+    color: var(--color-ink-500);
+    opacity: 100%;
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (width >= 40rem) {
+    .delete {
+      opacity: 0%;
+    }
+  }
+
+  @media (hover: hover) {
+    .delete:hover {
+      color: var(--color-ink-900);
+    }
+  }
+
+  @media (width >= 40rem) {
+    .delete:focus {
+      opacity: 100%;
+    }
+  }
+
+  /* shown on hover of its template (wide windows; always shown on phones) */
+  @media (hover: hover) and (width >= 40rem) {
+    .template:hover .delete {
+      opacity: 100%;
+    }
+  }
+
+  .empty {
+    margin-top: 0.5rem;
+    font-size: 11px;
+    line-height: 1.625;
+    color: var(--color-ink-400);
+  }
+</style>

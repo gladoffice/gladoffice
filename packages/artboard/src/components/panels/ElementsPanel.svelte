@@ -142,8 +142,6 @@
     const { width, height } = editor.doc
     insertElements([smartArt(layout, width * 0.6, height * 0.55, t('Text'))])
   }
-  const ZOOM_BTN =
-    'rounded-lg border border-ink-200 px-1 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600'
 
   const FORM_LABELS = [
     ['text', 'Text input'],
@@ -163,20 +161,20 @@
 </script>
 
 {#snippet sectionLabel(text: string)}
-  <div class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+  <div class="section-label">
     {text}
   </div>
 {/snippet}
 
-<div class="pb-4">
+<div class="elements">
   <IconsSection />
   {#if resolveKind(editor.doc) === 'site' || resolveKind(editor.doc) === 'app'}
     {@render sectionLabel(t('Form controls'))}
-    <div class="grid grid-cols-2 gap-2 px-3">
+    <div class="pairs">
       {#each FORM_LABELS as [control, label] (control)}
         <button
           type="button"
-          class={ZOOM_BTN}
+          class="zoom-btn"
           data-insert-form={control}
           onclick={() => addForm(control, label)}>{t(label)}</button
         >
@@ -184,14 +182,14 @@
     </div>
   {/if}
   {@render sectionLabel(t('Video and audio'))}
-  <div class="grid grid-cols-2 gap-2 px-3">
+  <div class="pairs">
     <!-- a video adds sound on its timeline's lanes only (docs/spec/video.md, 3, One place for sound) -->
     {#each video ? ([['video', Film, 'Insert video']] as const) : MEDIA_KINDS as [kind, icon, label] (kind)}
       <button
         type="button"
         data-insert-media={kind}
         onclick={() => pickMedia(kind)}
-        class="flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+        class="insert-media"
       >
         <Icon {icon} size={16} />
         {t(label)}
@@ -201,7 +199,7 @@
       type="button"
       data-insert-embed
       onclick={() => (embedDialog = true)}
-      class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+      class="insert-embed"
     >
       <Icon icon={AppWindow} size={16} />
       {t('Embed')}
@@ -211,7 +209,7 @@
         type="button"
         data-background-music
         onclick={() => (ui.dialog = 'background-music')}
-        class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+        class="insert-embed"
       >
         <Icon icon={ListMusic} size={16} />
         {t('Add background music')}
@@ -224,7 +222,7 @@
         data-screen-recording
         disabled={!!ui.recording}
         onclick={() => void recordScreen()}
-        class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+        class="insert-embed"
       >
         <Icon icon={MonitorUp} size={16} />
         {t('Screen recording')}
@@ -234,7 +232,7 @@
       bind:this={mediaInput}
       type="file"
       accept={mediaAccept(mediaKind)}
-      class="hidden"
+      class="media-input"
       data-media-input
       onchange={(e) => {
         const file = e.currentTarget.files?.[0]
@@ -251,22 +249,22 @@
     {/await}
   {/if}
   {@render sectionLabel(t('SmartArt'))}
-  <div class="grid grid-cols-2 gap-2 px-3" data-insert-smartart>
+  <div class="pairs" data-insert-smartart>
     {#each SMARTART_LAYOUTS as layout (layout.id)}
       <button
         type="button"
         data-smartart={layout.id}
-        class={ZOOM_BTN}
+        class="zoom-btn"
         onclick={() => addSmartArt(layout.id)}>{t(layout.label)}</button
       >
     {/each}
   </div>
   {@render sectionLabel(t('Symbols'))}
-  <div class="px-3">
+  <div class="inset">
     <button
       type="button"
       data-insert-equation
-      class="{ZOOM_BTN} w-full"
+      class="zoom-btn insert-equation"
       onclick={() => {
         editor.clearSelection()
         ui.dialog = 'equation'
@@ -276,26 +274,26 @@
   {#if resolveKind(editor.doc) === 'deck'}
     <!-- Insert › Zoom: pictures of slides or sections the show zooms into -->
     {@render sectionLabel(t('Zoom'))}
-    <div class="grid grid-cols-3 gap-2 px-3" data-insert-zoom>
-      <button type="button" class={ZOOM_BTN} onclick={() => (ui.dialog = 'zoom-slide')}
+    <div class="insert-zoom" data-insert-zoom>
+      <button type="button" class="zoom-btn" onclick={() => (ui.dialog = 'zoom-slide')}
         >{t('Slide Zoom')}</button
       >
       <button
         type="button"
-        class={ZOOM_BTN}
+        class="zoom-btn"
         disabled={!editor.doc.sections?.length}
         onclick={() => (ui.dialog = 'zoom-section')}>{t('Section Zoom')}</button
       >
       <button
         type="button"
-        class={ZOOM_BTN}
+        class="zoom-btn"
         disabled={!editor.doc.sections?.length}
         onclick={() => void insertSummaryZoom()}>{t('Summary Zoom')}</button
       >
     </div>
   {/if}
   {@render sectionLabel(t('Chart'))}
-  <div class="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-1 px-3">
+  <div class="tiles">
     {#each CHART_TYPES as type (type)}
       <button
         type="button"
@@ -303,26 +301,21 @@
         title={t(CHART_TYPE_UI[type].name)}
         aria-label={t(CHART_TYPE_UI[type].name)}
         onclick={() => addChart(type)}
-        class="flex aspect-square items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-brand-50 hover:text-brand-600"
+        class="chart"
       >
         <Icon icon={CHART_TYPE_UI[type].icon} size={22} />
       </button>
     {/each}
   </div>
   {@render sectionLabel(t('Table'))}
-  <div class="px-3">
-    <button
-      type="button"
-      data-insert-table
-      onclick={() => addTable()}
-      class="flex w-full items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
-    >
+  <div class="inset">
+    <button type="button" data-insert-table onclick={() => addTable()} class="insert-table">
       <Icon icon={Table} size={16} />
       {t('Insert table')}
     </button>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
-      class="mt-2 grid gap-0.5"
+      class="table-grid"
       style:grid-template-columns="repeat({GRID.cols}, 1fr)"
       data-table-grid
       onpointerleave={() => (hovered = null)}
@@ -337,21 +330,18 @@
           onpointerenter={() => (hovered = { rows: row, cols: col })}
           onfocus={() => (hovered = { rows: row, cols: col })}
           onclick={() => addTable(row, col)}
-          class="aspect-square rounded-[3px] border transition-colors {hovered &&
-          row <= hovered.rows &&
-          col <= hovered.cols
-            ? 'border-brand-400 bg-brand-100'
-            : 'border-ink-200'}"
+          class="cell"
+          class:on={hovered && row <= hovered.rows && col <= hovered.cols}
         ></button>
       {/each}
     </div>
-    <div class="mt-1 h-4 text-center text-[11px] tabular-nums text-ink-500">
+    <div class="table-size">
       {hovered ? `${hovered.rows} × ${hovered.cols}` : ''}
     </div>
     <button
       type="button"
       data-open-table-dialog
-      class="w-full rounded px-1.5 py-1 text-xs text-brand-600 hover:bg-brand-50"
+      class="open-table-dialog"
       onclick={() => (tableDialog = true)}>{t('More rows and columns…')}</button
     >
     <InsertTableDialog
@@ -361,7 +351,7 @@
     />
   </div>
   {@render sectionLabel(t('Lines'))}
-  <div class="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-1 px-3">
+  <div class="tiles">
     {#each LINE_PRESETS as preset (preset.id)}
       {@const { startCap, endCap, strokeStyle, connector } = preset.partial}
       <button
@@ -371,9 +361,9 @@
         draggable="true"
         ondragstart={dragPayload({ kind: 'line', props: preset.partial })}
         onclick={() => addLine(preset)}
-        class="group aspect-square rounded-lg p-1.5 text-ink-400 transition-colors hover:bg-brand-50 hover:text-brand-600"
+        class="line"
       >
-        <svg viewBox="0 0 32 32" class="h-full w-full" preserveAspectRatio="xMidYMid meet">
+        <svg viewBox="0 0 32 32" class="line-art" preserveAspectRatio="xMidYMid meet">
           {#if connector}
             <path
               d={connector.kind === 'elbow' ? 'M4,8 H16 V24 H26' : 'M4,8 C16,8 16,24 26,24'}
@@ -430,3 +420,255 @@
 
   <ShapeGrid onPick={addShape} draggable current={ui.drawShape ?? undefined} />
 </div>
+
+<style>
+  .section-label {
+    padding-inline: 0.75rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .elements {
+    padding-bottom: 1rem;
+  }
+
+  .pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .insert-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .insert-media:hover {
+      border-color: var(--color-brand-300);
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .insert-embed {
+    grid-column: span 2 / span 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .insert-embed:hover {
+      border-color: var(--color-brand-300);
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .media-input {
+    display: none;
+  }
+
+  .inset {
+    padding-inline: 0.75rem;
+  }
+
+  .insert-equation {
+    width: 100%;
+  }
+
+  .insert-zoom {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 0.25rem;
+    padding-inline: 0.75rem;
+  }
+
+  .chart {
+    display: flex;
+    aspect-ratio: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-500);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .chart:hover {
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .insert-table {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .insert-table:hover {
+      border-color: var(--color-brand-300);
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .table-grid {
+    margin-top: 0.5rem;
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 3px;
+    border-style: solid;
+    border-width: 1px;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    border-color: var(--color-ink-200);
+  }
+
+  .cell.on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-100);
+  }
+
+  .table-size {
+    margin-top: 0.25rem;
+    height: 1rem;
+    text-align: center;
+    font-size: 11px;
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .open-table-dialog {
+    width: 100%;
+    border-radius: 0.25rem;
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .open-table-dialog:hover {
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .line {
+    aspect-ratio: 1 / 1;
+    border-radius: 0.5rem;
+    padding: 0.375rem;
+    color: var(--color-ink-400);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .line:hover {
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .line-art {
+    height: 100%;
+    width: 100%;
+  }
+
+  .zoom-btn {
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.25rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .zoom-btn:hover {
+      border-color: var(--color-brand-300);
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+</style>

@@ -168,21 +168,11 @@
     tilePreview = preview
     storeTilePreview(preview)
   }
-
-  const SELECT =
-    'min-w-0 rounded-lg border border-ink-200 bg-surface px-1.5 py-1 text-xs text-ink-700 outline-none focus:border-brand-400'
 </script>
 
 {#if contentDiffers}
-  <div
-    role="group"
-    aria-label={t('Preview')}
-    data-template-preview
-    class="flex items-center gap-2 px-3 pb-2 pt-1"
-  >
-    <span class="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-ink-400"
-      >{t('Preview')}</span
-    >
+  <div role="group" aria-label={t('Preview')} data-template-preview class="template-preview">
+    <span class="preview-label">{t('Preview')}</span>
     <Segmented
       options={[
         {
@@ -204,24 +194,22 @@
 <!-- Slides: the user's own templates first (Save as template) -->
 {#if kind === 'deck'}<MyTemplates {withContent} />{/if}
 {#if !summaries.length || !loadTemplate}
-  <div class="px-6 py-10 text-center text-xs text-ink-400">{t('No templates available.')}</div>
+  <div class="empty">{t('No templates available.')}</div>
 {:else}
-  <div class="flex flex-col">
-    <div class="px-3 pb-1 pt-1">
-      <label
-        class="flex items-center gap-2 rounded-lg border border-ink-200 bg-surface px-2.5 py-1.5 text-xs text-ink-700 focus-within:border-brand-400"
-      >
-        <Icon icon={Search} size={14} class="shrink-0 text-ink-400" />
+  <div class="templates">
+    <div class="search-bar">
+      <label class="search">
+        <Icon icon={Search} size={14} class="search-icon" />
         <input
           type="text"
           bind:value={query}
           placeholder={t('Search templates')}
-          class="w-full bg-transparent outline-none placeholder:text-ink-400"
+          class="search-input"
         />
       </label>
       {#if kind === 'deck'}
         {#if sizes.length > 1}
-          <div class="mt-2">
+          <div class="sizes">
             <Segmented
               options={[
                 { value: 'all', label: t('All sizes') },
@@ -237,7 +225,7 @@
         {/if}
       {:else if web}
         {#if webCategories.length > 1}
-          <div class="mt-2">
+          <div class="sizes">
             <Segmented
               options={webCategories.map(({ value, count }) => ({
                 value,
@@ -249,8 +237,8 @@
           </div>
         {/if}
       {:else}
-        <div class="mt-2 grid grid-cols-2 gap-1.5">
-          <select bind:value={category} aria-label={t('Category')} class={SELECT}>
+        <div class="filters">
+          <select bind:value={category} aria-label={t('Category')} class="select">
             <option value="all">{t('All categories')}</option>
             {#each categories as c (c)}
               <option value={c}>{label(c)}</option>
@@ -260,7 +248,7 @@
             value={sizeShown}
             onchange={(event) => (size = event.currentTarget.value)}
             aria-label={t('Size')}
-            class={SELECT}
+            class="select"
           >
             {#if sizeMatches}
               <option value="this">{t('This size ({count})', { count: sizeMatches })}</option>
@@ -274,22 +262,18 @@
       {/if}
     </div>
     {#if failed}
-      <div role="alert" class="px-6 py-4 text-xs text-ink-600">
+      <div role="alert" class="search-error">
         <p>{t('Could not load template')}</p>
-        <button
-          type="button"
-          class="mt-2 rounded-lg border border-ink-200 px-3 py-2"
-          onclick={() => retry++}>{t('Search')}</button
-        >
+        <button type="button" class="retry" onclick={() => retry++}>{t('Search')}</button>
       </div>
     {:else if loading || pending}
-      <p class="px-6 py-4 text-xs text-ink-400">{t('Searching…')}</p>
+      <p class="searching">{t('Searching…')}</p>
     {:else if filtered.length === 0}
-      <div class="px-6 py-10 text-center text-xs text-ink-400">
+      <div class="empty">
         {t('No templates match “{query}”.', { query: query.trim() })}
       </div>
     {:else}
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 p-3">
+      <div class="tiles">
         {#each filtered.slice(0, shown) as meta (meta.id)}
           <TemplateTile {meta} {withContent} />
         {/each}
@@ -297,9 +281,151 @@
       {#if shown < filtered.length}
         <div
           {@attach inView(() => (shown += PAGE), { rootMargin: '400px', repeat: true })}
-          class="h-8"
+          class="more"
         ></div>
       {/if}
     {/if}
   </div>
 {/if}
+
+<style>
+  .template-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .preview-label {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .empty {
+    padding-inline: 1.5rem;
+    padding-block: 2.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .templates {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .search-bar {
+    padding-inline: 0.75rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.625rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .search:focus-within {
+    border-color: var(--color-brand-400);
+  }
+
+  .search :global(.search-icon) {
+    flex-shrink: 0;
+    color: var(--color-ink-400);
+  }
+
+  .search-input {
+    width: 100%;
+    background-color: transparent;
+    outline-style: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .sizes {
+    margin-top: 0.5rem;
+  }
+
+  .filters {
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .search-error {
+    padding-inline: 1.5rem;
+    padding-block: 1rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .retry {
+    margin-top: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .searching {
+    padding-inline: 1.5rem;
+    padding-block: 1rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .more {
+    height: 2rem;
+  }
+
+  .select {
+    min-width: 0;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+    outline-style: none;
+  }
+
+  .select:focus {
+    border-color: var(--color-brand-400);
+  }
+</style>

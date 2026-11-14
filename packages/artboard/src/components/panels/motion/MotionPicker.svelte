@@ -144,10 +144,10 @@
   )
 </script>
 
-<div class="space-y-2" data-motion-picker={mode}>
+<div class="motion-picker" data-motion-picker={mode}>
   <input
     type="search"
-    class="h-8 w-full rounded-md border border-ink-200 bg-surface px-2 text-ink-800 placeholder:text-ink-400"
+    class="motion-search"
     placeholder={mode === 'transition' ? t('Search transitions') : t('Search effects')}
     aria-label={mode === 'transition' ? t('Search transitions') : t('Search effects')}
     data-motion-search
@@ -161,11 +161,11 @@
 
   {#if mode !== 'transition'}
     <!-- what the pointer or focus is on, played on a sample -->
-    <div class="flex items-center gap-2 rounded-lg border border-ink-100 p-1.5" aria-live="polite">
+    <div class="description-row" aria-live="polite">
       <MotionPreview page={previewPage} width={96} />
-      <p class="min-w-0 flex-1 text-ink-500" data-motion-description>
+      <p class="motion-description" data-motion-description>
         {#if active}
-          <span class="block font-semibold text-ink-800">{t(active.label)}</span>
+          <span class="description-title">{t(active.label)}</span>
           {t(active.row.description)}
         {:else}
           {t('Point at an effect to preview it.')}
@@ -175,16 +175,13 @@
   {/if}
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div bind:this={box} class="space-y-3" onkeydown={keydown}>
+  <div bind:this={box} class="groups" onkeydown={keydown}>
     {#each sections as s (s.id)}
-      <section class="space-y-1" aria-labelledby="motion-group-{mode}-{s.id}">
-        <h3
-          id="motion-group-{mode}-{s.id}"
-          class="text-[11px] font-semibold uppercase tracking-wide text-ink-400"
-        >
+      <section class="group" aria-labelledby="motion-group-{mode}-{s.id}">
+        <h3 id="motion-group-{mode}-{s.id}" class="group-heading">
           {t(s.label)}
         </h3>
-        <div class="grid gap-1 {mode === 'transition' ? 'grid-cols-3' : 'grid-cols-2'}">
+        <div class="entries" class:thumbs={mode === 'transition'}>
           {#each s.entries as e (e.key)}
             {@const on = isOn(e)}
             <button
@@ -210,12 +207,9 @@
               onpointerleave={() => {
                 if (active === e) active = null
               }}
-              class="min-w-0 rounded-lg border text-left font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 {mode ===
-              'transition'
-                ? 'space-y-1 p-1'
-                : 'px-2 py-1.5'} {on
-                ? 'border-brand-400 bg-brand-50 text-brand-700'
-                : 'border-ink-200 text-ink-700 hover:border-ink-300 hover:bg-ink-50'}"
+              class="entry"
+              class:thumbs={mode === 'transition'}
+              class:on
             >
               {#if mode === 'transition'}
                 <TransitionThumb
@@ -223,13 +217,141 @@
                   playing={active?.key === e.key}
                 />
               {/if}
-              <span class="block truncate">{t(e.label)}</span>
+              <span class="entry-text">{t(e.label)}</span>
             </button>
           {/each}
         </div>
       </section>
     {:else}
-      <p class="text-ink-400">{t('Nothing matches your search.')}</p>
+      <p class="no-match">{t('Nothing matches your search.')}</p>
     {/each}
   </div>
 </div>
+
+<style>
+  .motion-picker > :global(:not(:last-child)) {
+    margin-block-end: 0.5rem;
+  }
+
+  .motion-search {
+    height: 2rem;
+    width: 100%;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    color: var(--color-ink-800);
+  }
+
+  .motion-search::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .description-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.375rem;
+  }
+
+  .motion-description {
+    min-width: 0;
+    flex: 1;
+    color: var(--color-ink-500);
+  }
+
+  .description-title {
+    display: block;
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .groups > :global(:not(:last-child)) {
+    margin-block-end: 0.75rem;
+  }
+
+  .group > :global(:not(:last-child)) {
+    margin-block-end: 0.25rem;
+  }
+
+  .group-heading {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .entries.thumbs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .entry {
+    min-width: 0;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    text-align: left;
+    font-weight: 500;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  /* below the editor's own focus ring (editor.css), as before */
+  .entry:where(:focus-visible) {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: var(--color-brand-500);
+  }
+
+  /* a transition: its picture above its name */
+  .entry.thumbs {
+    padding: 0.25rem;
+  }
+
+  .entry.thumbs > :global(:not(:last-child)) {
+    margin-block-end: 0.25rem;
+  }
+
+  .entry.on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .entry:not(.on):hover {
+      border-color: var(--color-ink-300);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .entry-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .no-match {
+    color: var(--color-ink-400);
+  }
+</style>

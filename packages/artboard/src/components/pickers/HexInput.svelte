@@ -21,5 +21,26 @@
   onblur={() => {
     if (!valid(text)) text = clean(color)
   }}
-  class="w-full rounded-lg border border-ink-200 px-2 py-1 text-xs font-medium uppercase outline-none focus:border-brand-400"
+  class="hex-input"
 />
+
+<style>
+  .hex-input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    text-transform: uppercase;
+    outline-style: none;
+  }
+
+  .hex-input:focus {
+    border-color: var(--color-brand-400);
+  }
+</style>

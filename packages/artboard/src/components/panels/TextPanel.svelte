@@ -21,7 +21,6 @@
     /** in a video (docs/spec/video.md, 1, Text sizes) */
     videoSize: number
     fontWeight: number
-    previewClass: string
   }
 
   const TEXT_PRESETS: TextPreset[] = [
@@ -31,7 +30,6 @@
       fontSize: 64,
       videoSize: 192,
       fontWeight: 700,
-      previewClass: 'text-2xl font-bold text-ink-900',
     },
     {
       id: 'subheading',
@@ -39,7 +37,6 @@
       fontSize: 36,
       videoSize: 144,
       fontWeight: 600,
-      previewClass: 'text-lg font-semibold text-ink-800',
     },
     {
       id: 'body',
@@ -47,7 +44,6 @@
       fontSize: 18,
       videoSize: 96,
       fontWeight: 400,
-      previewClass: 'text-sm text-ink-700',
     },
   ]
 
@@ -139,12 +135,9 @@
     applyWordArt(el, wordArtLook(index, theme, fontSize))
     insertElements([el], { edit: true })
   }
-
-  const CARD =
-    'rounded-xl border border-ink-200 p-3 text-left transition-colors hover:border-brand-400 hover:bg-brand-50/40'
 </script>
 
-<div class="flex flex-col gap-2 p-3">
+<div class="text-panel">
   {#each TEXT_PRESETS as preset (preset.id)}
     <button
       type="button"
@@ -152,9 +145,9 @@
       draggable="true"
       ondragstart={(e) => dragPayload({ kind: 'text', props: presetProps(preset) })(e)}
       onclick={() => insertElements([createText(presetProps(preset))], { edit: true })}
-      class={CARD}
+      class="card"
     >
-      <span class={preset.previewClass}>{t(preset.text)}</span>
+      <span class="preview {preset.id}">{t(preset.text)}</span>
     </button>
   {/each}
 
@@ -163,51 +156,132 @@
     <button
       type="button"
       data-insert-slide-number
-      class={CARD}
+      class="card"
       onclick={() => insertElements([{ ...slideNumberBox(editor.doc), name: 'Slide number' }])}
     >
-      <span class="text-sm text-ink-700">{t('Slide number')}</span>
+      <span class="card-label">{t('Slide number')}</span>
     </button>
     <button
       type="button"
       data-open-header-footer
-      class={CARD}
+      class="card"
       onclick={() => (ui.dialog = 'footer')}
     >
-      <span class="text-sm text-ink-700">{t('Header & Footer…')}</span>
+      <span class="card-label">{t('Header & Footer…')}</span>
     </button>
   {/if}
 
-  <div class="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+  <div class="section">
     {t('WordArt')}
   </div>
   <WordArtGallery onPick={addWordArt} />
 
-  <div class="mt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+  <div class="section">
     {t('Font combinations')}
   </div>
-  <div class="flex flex-col gap-2">
+  <div class="combos">
     {#each FONT_COMBOS as combo (combo.heading)}
       <button
         type="button"
         title="{combo.heading} + {combo.body}"
         onclick={() => addCombo(combo)}
-        class={CARD}
+        class="card"
       >
         <div
-          class="truncate text-lg leading-snug text-ink-900"
+          class="combo-heading"
           style:font-family="'{combo.heading}', sans-serif"
           style:font-weight={combo.headingWeight}
         >
           {combo.heading}
         </div>
-        <div
-          class="mt-0.5 truncate text-xs text-ink-500"
-          style:font-family="'{combo.body}', sans-serif"
-        >
+        <div class="combo-body" style:font-family="'{combo.body}', sans-serif">
           {combo.body}
         </div>
       </button>
     {/each}
   </div>
 </div>
+
+<style>
+  .text-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .card-label,
+  .preview.body {
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-700);
+  }
+
+  .section {
+    margin-top: 0.5rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .combos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .combo-heading {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.125rem;
+    line-height: 1.375;
+    color: var(--color-ink-900);
+  }
+
+  .combo-body {
+    margin-top: 0.125rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .preview.heading {
+    font-size: 1.5rem;
+    line-height: calc(2 / 1.5);
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+
+  .preview.subheading {
+    font-size: 1.125rem;
+    line-height: calc(1.75 / 1.125);
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .card {
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding: 0.75rem;
+    text-align: left;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      border-color: var(--color-brand-400);
+      background-color: color-mix(in oklab, var(--color-brand-50) 40%, transparent);
+    }
+  }
+</style>
