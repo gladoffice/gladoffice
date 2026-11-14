@@ -37,8 +37,18 @@ async function notePoint(note: Locator) {
     const box = score.getBoundingClientRect()
     const before = point.matrixTransform(glyph.getScreenCTM()!)
     score.scrollTop += before.y - box.top - box.height / 2
-    const screen = point.matrixTransform(glyph.getScreenCTM()!)
-    return { x: screen.x, y: screen.y }
+    // Firefox's getScreenCTM leaves out the paper's CSS zoom: map the point through the
+    // glyph's own box, as the CTM places it and as the page lays it out
+    const ctm = glyph.getScreenCTM()!
+    const screen = point.matrixTransform(ctm)
+    const box2 = glyph.getBBox()
+    const a = new DOMPoint(box2.x, box2.y).matrixTransform(ctm)
+    const b = new DOMPoint(box2.x + box2.width, box2.y + box2.height).matrixTransform(ctm)
+    const shown = glyph.getBoundingClientRect()
+    return {
+      x: shown.x + ((screen.x - a.x) * shown.width) / (b.x - a.x),
+      y: shown.y + ((screen.y - a.y) * shown.height) / (b.y - a.y),
+    }
   })
 }
 
