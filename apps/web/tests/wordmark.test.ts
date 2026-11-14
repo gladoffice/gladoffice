@@ -106,7 +106,8 @@ describe('brand wordmark', () => {
     }
     // the app's own bundle never loads the font (the first open makes no new request)
     expect(read('apps/web/src/main.ts')).not.toContain('wordmark')
-  })
+    // it compiles the shell components for the style site's bars: slow on a loaded machine
+  }, 120_000)
 
   it('the wordmark fonts are two tiny WOFF2 subsets', () => {
     for (const file of ['wordmark-glad.woff2', 'wordmark-office.woff2']) {

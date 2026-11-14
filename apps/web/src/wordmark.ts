@@ -3,7 +3,7 @@
 // Brand wordmark): "Glad" bold, "Office" not, styled by packages/ui/src/wordmark.css. A string that shows
 // it has the placeholder {brand} where the name goes, in every language.
 
-export const BRAND = 'GladOffice'
+const BRAND = 'GladOffice'
 export const BRAND_TOKEN = '{brand}'
 
 /** the wordmark's markup; BrandText.svelte renders the same */
