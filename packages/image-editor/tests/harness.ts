@@ -46,7 +46,7 @@ export function stubBrowser(): void {
 export function mountEditor(options: { doc?: PictureDoc; packs?: readonly Pack[]; target?: HTMLElement } = {}) {
   const doc = options.doc ?? new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
   const result = render(ImageEditor, {
-    props: { doc, lang: () => 'en', packs: options.packs ?? [] },
+    props: { doc, lang: () => 'en', packs: options.packs ?? [], zoomUpTo: 1 },
     ...(options.target ? { target: options.target } : {}),
   })
   const root = result.container.querySelector<HTMLElement>('[data-image-editor]')!

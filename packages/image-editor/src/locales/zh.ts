@@ -369,4 +369,5 @@ export default {
   keepEditing: '继续编辑',
   patchingShare: '正在填充… {percent}',
   selectSubjectLoading: '正在加载模型… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

@@ -374,4 +374,5 @@ export default {
   keepEditing: 'Doorgaan met bewerken',
   patchingShare: 'Opvullen… {percent}',
   selectSubjectLoading: 'Model laden… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

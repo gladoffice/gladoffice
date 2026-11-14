@@ -373,4 +373,5 @@ export default {
   keepEditing: 'Kontynuuj edycję',
   patchingShare: 'Wypełnianie… {percent}',
   selectSubjectLoading: 'Wczytywanie modelu… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

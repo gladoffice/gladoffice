@@ -372,4 +372,5 @@ export default {
   keepEditing: 'संपादन जारी रखें',
   patchingShare: 'भरा जा रहा है… {percent}',
   selectSubjectLoading: 'मॉडल लोड हो रहा है… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

@@ -371,4 +371,5 @@ export default {
   keepEditing: 'Teruskan menyunting',
   patchingShare: 'Mengisi… {percent}',
   selectSubjectLoading: 'Memuatkan model… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

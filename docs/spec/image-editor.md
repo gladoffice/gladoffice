@@ -81,6 +81,17 @@ draws, takes input and calls it.
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
   zooms about the pointer (10 %–3200 %), the wheel scrolls, Space-drag or a middle-button
   drag pans; the status bar has −, the percentage, + and Fit. Past 200 % pixels draw sharp.
+  **A small picture opens zoomed in** (owner decision, 2026-11-14, #17; usability review
+  I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit and
+  Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so a 16 × 16
+  icon fills a good part of the window instead of being a speck; a picture that fits at
+  100 % but not at 200 % stays at 100 %, and a larger one is fitted below 100 % as before.
+  Whole factors keep every pixel the same size on screen. **Status bar** (#17, I-N7): the
+  percentage is a button that sets 100 % (as Ctrl/⌘+1), and while a selection exists the
+  size of its bounds shows beside the picture's size ("Selection 120 × 80 px").
+  Acceptance (`tests/status-bar.test.ts`): `a small picture fits at a whole zoom up to
+  800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `the
+  percentage sets 100 %`, `the status bar shows the selection's size while there is one`.
   On touch (usability review, 2026-11-13) a second finger drops what the first one started
   (a stroke leaves no trace and no undo step) and the two fingers pinch to zoom about their
   middle and pan; nothing is drawn until every finger has lifted.

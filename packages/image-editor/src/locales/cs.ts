@@ -370,4 +370,5 @@ export default {
   keepEditing: 'Pokračovat v úpravách',
   patchingShare: 'Vyplňování… {percent}',
   selectSubjectLoading: 'Načítání modelu… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

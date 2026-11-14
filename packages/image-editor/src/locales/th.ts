@@ -369,4 +369,5 @@ export default {
   keepEditing: 'แก้ไขต่อ',
   patchingShare: 'กำลังเติม… {percent}',
   selectSubjectLoading: 'กำลังโหลดโมเดล… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

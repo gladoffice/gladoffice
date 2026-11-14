@@ -370,4 +370,5 @@ export default {
   keepEditing: '編集を続ける',
   patchingShare: '補完中… {percent}',
   selectSubjectLoading: 'モデルを読み込み中… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

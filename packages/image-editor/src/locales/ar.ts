@@ -370,4 +370,5 @@ export default {
   keepEditing: 'متابعة التحرير',
   patchingShare: 'جارٍ الملء… {percent}',
   selectSubjectLoading: 'جارٍ تحميل النموذج… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

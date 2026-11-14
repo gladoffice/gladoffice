@@ -369,4 +369,5 @@ export default {
   keepEditing: 'Tiếp tục chỉnh sửa',
   patchingShare: 'Đang lấp đầy… {percent}',
   selectSubjectLoading: 'Đang tải mô hình… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

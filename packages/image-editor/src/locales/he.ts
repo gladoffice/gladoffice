@@ -369,4 +369,5 @@ export default {
   keepEditing: 'המשך עריכה',
   patchingShare: 'ממלא… {percent}',
   selectSubjectLoading: 'טוען את המודל… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

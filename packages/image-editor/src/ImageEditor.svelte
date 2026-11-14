@@ -83,7 +83,7 @@
     type Point,
     type Quad,
   } from './transform'
-  import { fit, handleReach, pinch, step, toPicture, zoomAbout, type Fingers, type View } from './view'
+  import { FIT_UP_TO, fit as fitTo, handleReach, pinch, step, toPicture, zoomAbout, type Fingers, type View } from './view'
 
   /**
    * The picture editor (docs/spec/image-editor.md): a grouped tool rail with the colours,
@@ -100,6 +100,7 @@
     onHistory = () => {},
     openPicture,
     packs = PACKS,
+    zoomUpTo = FIT_UP_TO,
   }: {
     doc: PictureDoc
     lang: () => string
@@ -115,7 +116,11 @@
     openPicture?: () => Promise<Pixels | null>
     /** the tools, commands and panels besides the editor's own (tests pass their own) */
     packs?: readonly Pack[]
+    /** the most the fit zooms a small picture in (800 %; tests that place points at 100 % pass 1) */
+    zoomUpTo?: number
   } = $props()
+  /** the picture fitted in the viewport, a small one zoomed in (Zoom and pan) */
+  const fit = (width: number, height: number, vw: number, vh: number) => fitTo(width, height, vw, vh, 24, zoomUpTo)
   /** the picture and the packs stay the same for the editor's life */
   const doc = untrack(() => docProp)
   const added = untrack(() => packs)
@@ -1845,6 +1850,12 @@
   const activeDef = $derived(toolDefs.get(tool)!)
   const activeGroup = $derived(activeDef.group)
   const zoomPercent = $derived(Math.round(view.zoom * 100))
+  /** the selection's bounds, while there is one (the status bar) */
+  const selectionSize = $derived.by(() => {
+    if (!selectionVersion || !doc.selection) return null
+    const box = bounds(doc.selection, doc.width, doc.height)
+    return box && { width: box[2] - box[0], height: box[3] - box[1] }
+  })
   const textStyle = $derived(
     text
       ? `left:${view.x + text.x * view.zoom}px;top:${view.y + text.y * view.zoom}px;font:${bold ? 'bold ' : ''}${fontSize * view.zoom}px "${font}";color:${colors.foreground};${textBox.css}`
@@ -2130,9 +2141,10 @@
   </div>
   <div class="pe-status">
     <span>{t('pictureSize', size)}</span>
+    {#if selectionSize}<span data-pe-selection-size>{t('selectionSize', selectionSize)}</span>{/if}
     <span class="pe-spacer"></span>
     <button type="button" aria-label={t('zoomOut')} title={`${t('zoomOut')} (${keyHint('zoomOut')})`} onclick={() => zoomBy(-1)}>−</button>
-    <span class="pe-num" data-pe-zoom>{zoomPercent}%</span>
+    <button type="button" class="pe-num pe-zoom" title={`${t('actualSize')} (${keyHint('actualSize')})`} onclick={() => (view = zoomAbout(view, 1, vw / 2, vh / 2))} data-pe-zoom>{zoomPercent}%</button>
     <button type="button" aria-label={t('zoomIn')} title={`${t('zoomIn')} (${keyHint('zoomIn')})`} onclick={() => zoomBy(1)}>+</button>
     <button type="button" class="pe-text-button" title={`${t('fit')} (${keyHint('fit')})`} onclick={() => (view = fit(doc.width, doc.height, vw, vh))}>{t('fit')}</button>
     <button type="button" aria-label={t('shortcuts')} title={`${t('shortcuts')} (?)`} onclick={() => (shortcutsOpen = true)} data-pe-shortcuts><Icon icon={Keyboard} size={14} /></button>

@@ -372,4 +372,5 @@ export default {
   keepEditing: 'Seguir editando',
   patchingShare: 'Rellenando… {percent}',
   selectSubjectLoading: 'Cargando el modelo… {percent}',
+  selectionSize: 'Selection {width} × {height} px',
 } satisfies Record<keyof typeof en, string>

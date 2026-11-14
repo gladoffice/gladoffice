@@ -372,4 +372,6 @@ export const en = {
   patchingShare: 'Filling… {percent}',
   // {percent}: how much of the Remove background model has downloaded, as 40% (Select subject)
   selectSubjectLoading: 'Loading the model… {percent}',
+  // the status bar while there is a selection: its bounds' size
+  selectionSize: 'Selection {width} × {height} px',
 }
