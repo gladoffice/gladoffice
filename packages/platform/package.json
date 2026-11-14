@@ -20,6 +20,7 @@
     "./text": "./src/text.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
+    "./mobile": "./src/mobile.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
     "./trusted-types": "./src/trusted-types.ts",
