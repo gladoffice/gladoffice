@@ -17,6 +17,7 @@ import {
   SCHEMA_VERSION,
   SCHEMA_VERSIONS,
   SCHEMA4_ARTICULATIONS,
+  SECTION_GAIN_RANGE,
   VOICE_NUMBERS,
   barTicks,
   durationTicks,
@@ -243,6 +244,15 @@ const sectionSchema = z.strictObject({
   name: z.string().max(80),
   bars: z.array(barSchema).min(1).max(MAX_BARS),
   patterns: overridesSchema.optional(),
+  mix: z
+    .record(
+      z.string(),
+      z.strictObject({
+        gainDb: z.number().min(SECTION_GAIN_RANGE.min).max(SECTION_GAIN_RANGE.max).optional(),
+        mute: z.literal(true).optional(),
+      }),
+    )
+    .optional(),
 })
 
 const trackSchema = z.strictObject({
@@ -473,6 +483,7 @@ const EVENT_V4: (keyof NoteEvent)[] = ['arp', 'chordVel', 'pedalAt', 'lyric', 'b
 export function schema4Path(doc: MusicDoc): string | undefined {
   if (doc.master.compression !== undefined) return 'master.compression'
   for (const [s, section] of doc.sections.entries()) {
+    if (section.mix) return `sections[${s}].mix`
     const contexts = sectionContexts(doc, section)
     for (const [b, bar] of section.bars.entries()) {
       const at = `sections[${s}].bars[${b}]`
@@ -578,6 +589,9 @@ export function validateReferences(doc: MusicDoc): void {
       throw new MusicFileError(`duplicate section id "${section.id}"`, `${at}.id`)
     sections.add(section.id)
     checkOverrides(section.patterns, at)
+    for (const trackId of Object.keys(section.mix ?? {}))
+      if (!tracks.has(trackId))
+        throw new MusicFileError(`unknown track "${trackId}"`, `${at}.mix.${trackId}`)
     const contexts = sectionContexts(doc, section)
     section.bars.forEach((bar, b) => {
       const barAt = `${at}.bars[${b}]`
@@ -896,6 +910,19 @@ function canonical(doc: MusicDoc): MusicDoc {
       name: s.name,
       bars: s.bars.map(bar),
       ...overrides(s.patterns),
+      ...(s.mix
+        ? {
+            mix: Object.fromEntries(
+              Object.entries(byTracks(s.mix)).map(([k, v]) => [
+                k,
+                {
+                  ...(v.gainDb !== undefined ? { gainDb: v.gainDb } : {}),
+                  ...(v.mute ? { mute: v.mute } : {}),
+                },
+              ]),
+            ),
+          }
+        : {}),
     })),
     form: [...doc.form],
     tracks: doc.tracks.map((t) => ({

@@ -7,11 +7,12 @@ import {
   musicOpCatalogBody,
   newScore,
   parseMusicFile,
+  scoreText,
   serialize,
   type MusicDoc,
 } from '../src'
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS } from '../src/file'
-import { sample } from './helpers'
+import { rejected, sample, undoable } from './helpers'
 
 function ok(doc: MusicDoc, ops: unknown[]): MusicDoc {
   const result = applyMusicOps(doc, ops)
@@ -281,5 +282,56 @@ describe('music ops', () => {
     const catalog = musicOpCatalogBody()
     expect(catalog.ops.map((o) => o.op).sort()).toEqual(catalog.groups.flatMap((g) => g.ops).sort())
     for (const entry of catalog.ops) expect(entry.schema?.properties?.op).toBeTruthy()
+  })
+})
+
+describe('music section mix', () => {
+  const sectionOf = (doc: MusicDoc, id: string) => doc.sections.find((s) => s.id === id)!
+
+  it("set_section_mix sets and clears a track's level and mute in one section", () => {
+    let doc = undoable(sample(), [
+      { op: 'set_section_mix', section: 'intro', track: 'kick', mute: true },
+      { op: 'set_section_mix', section: 'b', track: 'pad', gainDb: 4 },
+      { op: 'set_section_mix', section: 'b', track: 'melody', gainDb: -6, mute: true },
+    ])
+    expect(sectionOf(doc, 'intro').mix).toEqual({ kick: { mute: true } })
+    expect(sectionOf(doc, 'b').mix).toEqual({ pad: { gainDb: 4 }, melody: { gainDb: -6, mute: true } })
+    // the track's own mix is untouched
+    expect(doc.tracks.find((t) => t.id === 'pad')!.mix).toEqual(sample().tracks.find((t) => t.id === 'pad')!.mix)
+    // 0 dB and mute: false clear the entry, and an empty mix goes
+    doc = undoable(doc, [
+      { op: 'set_section_mix', section: 'intro', track: 'kick', mute: false },
+      { op: 'set_section_mix', section: 'b', track: 'melody', gainDb: 0 },
+    ])
+    expect(sectionOf(doc, 'intro').mix).toBeUndefined()
+    expect(sectionOf(doc, 'b').mix).toEqual({ pad: { gainDb: 4 }, melody: { mute: true } })
+    // out of range, unknown track or section, or nothing to set: rejected
+    expect(rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'pad', gainDb: 20 }])).toBeTruthy()
+    expect(rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'nope', mute: true }])).toBeTruthy()
+    expect(rejected(doc, [{ op: 'set_section_mix', section: 'zz', track: 'pad', mute: true }])).toBeTruthy()
+    expect(rejected(doc, [{ op: 'set_section_mix', section: 'b', track: 'pad' }])).toBeTruthy()
+    expect(musicOpCatalogBody().ops.some((o) => o.op === 'set_section_mix')).toBe(true)
+  })
+
+  it('a section mix follows its track when it is deleted, duplicated or frozen', () => {
+    const doc = ok(sample(), [
+      { op: 'set_section_mix', section: 'b', track: 'pad', gainDb: 4 },
+      { op: 'set_section_mix', section: 'b', track: 'melody', mute: true },
+    ])
+    const copied = ok(doc, [{ op: 'duplicate_track', track: 'pad' }])
+    const copy = copied.tracks[copied.tracks.findIndex((t) => t.id === 'pad') + 1]!.id
+    expect(sectionOf(copied, 'b').mix![copy]).toEqual({ gainDb: 4 })
+    expect(sectionOf(ok(doc, [{ op: 'delete_track', track: 'melody' }]), 'b').mix).toEqual({ pad: { gainDb: 4 } })
+    expect(sectionOf(ok(doc, [{ op: 'freeze_track', track: 'pad' }]), 'b').mix!.pad).toEqual({ gainDb: 4 })
+    const twice = ok(doc, [{ op: 'duplicate_section', section: 'b' }])
+    expect(sectionOf(twice, 'b-2').mix).toEqual(sectionOf(doc, 'b').mix)
+  })
+
+  it("the score text lists a section's mix", () => {
+    const doc = ok(sample(), [
+      { op: 'set_section_mix', section: 'intro', track: 'kick', mute: true },
+      { op: 'set_section_mix', section: 'intro', track: 'pad', gainDb: 4 },
+    ])
+    expect(scoreText(doc)).toContain('  mix in this section: kick muted, pad +4 dB')
   })
 })

@@ -76,6 +76,41 @@ describe('music synth', () => {
   })
 })
 
+describe('music section mix', () => {
+  const apply = (doc: MusicDoc, ops: unknown[]) => {
+    const result = applyMusicOps(doc, ops)
+    if ('failure' in result) throw new Error(JSON.stringify(result.failure))
+    return result.doc
+  }
+  it('a section mix mutes or lowers a track in that section only', () => {
+    const doc = short()
+    // two sections: the intro's two bars, then two bars of A
+    const split = apply(doc, [
+      { op: 'add_section', name: 'Next', bars: 2 },
+      { op: 'set_form', form: ['intro', 'next'] },
+    ])
+    split.sections.find((s) => s.id === 'next')!.bars = split.sections[0]!.bars.splice(2)
+    // muting the pad in the second section sounds as silencing its pattern there
+    const muted = renderScore(apply(split, [{ op: 'set_section_mix', section: 'next', track: 'pad', mute: true }]))
+    const silenced = renderScore(apply(split, [{ op: 'set_track_pattern', track: 'pad', section: 'next', pattern: null }]))
+    // (the muted render can be longer by the pad's silent ring-out)
+    const n = Math.min(muted.left.length, silenced.left.length)
+    expect(maxDiff(muted.left.subarray(0, n), silenced.left.subarray(0, n))).toBeLessThan(1e-6)
+    // a lower level changes nothing before the section starts, and the sound after it
+    const plain = renderScore(split)
+    const lower = apply(split, [{ op: 'set_section_mix', section: 'next', track: 'melody', gainDb: -12 }])
+    const quieter = renderScore(lower)
+    expect(maxDiff(quieter.left.slice(0, 1000), plain.left.slice(0, 1000))).toBe(0)
+    expect(maxDiff(quieter.left, plain.left)).toBeGreaterThan(1e-4)
+    // the incremental renderer gives the same, rendering nothing new for a mix change
+    const renderer = new MusicRenderer()
+    renderer.update(split)
+    const updated = renderer.update(lower)
+    expect(updated.stats).toMatchObject({ rendered: 0 })
+    expect(maxDiff(updated.left, quieter.left)).toBeLessThan(1e-4)
+  })
+})
+
 describe('music wav', () => {
   it('music wav encodes 16-bit and 24-bit headers correctly', () => {
     const left = new Float32Array([0, 1, -1, 0.5])

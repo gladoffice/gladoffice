@@ -40,6 +40,7 @@ interface Section {
   name: string
   bars: Bar[]
   patterns?: Record<string, AutoPattern | null> // per auto track: an override, null = silent
+  mix?: Record<string, { gainDb?: number; mute?: true }> // schema 4: per track, this section only
 }
 interface Bar {
   chords?: { beat: number; symbol: string }[] // beat: 1-based, whole beats of the bar
@@ -106,6 +107,15 @@ Decisions taken while building (change them if you disagree):
 - **Pattern overrides.** An auto track's pattern can be overridden per section and per
   bar (bar over section over track); `null` silences the track there. This expresses the
   sample's intro without drums, its busier B section and its ending with one kick.
+- **Section mix** (owner, 2026-11-14, #28; AI proposal 2: asked to mute the drums in the
+  intro or raise the pad in one section, models changed the whole song). A section can lower
+  or raise a track (`gainDb`, −24 to +12 dB, added to the track's own level) or mute it
+  (`mute`), notes and auto tracks alike; nothing stored means the track's own mix. A note
+  takes the level of the section its bar is in for its whole sound, so a note ringing into
+  the next section is not cut or stepped. Solo stays song-wide: a soloed track muted in a
+  section is silent there. Audio renders and playback follow it; MIDI, MusicXML and ABC
+  exports do not carry it (they have no per-section mix). A score with a section mix is
+  written as schema 4.
 - **Drums are three tracks** (Kick, Snare, Hat), each an auto track with role `drums`, a
   drum preset and a row of 16th-note steps, so each has its own level, pan and reverb send.
 - **Ticks.** A tick is 1/192 of a whole note (48 to the quarter): a 64th is 3 ticks, a 32nd 6,
@@ -329,8 +339,9 @@ interface ScoreSource {
 
 Schema 4 holds the additions of 2026-10-24 and 2026-10-25, none released before it: the
 fields the classical imports need (Import fidelity), the master's bus compressor (Master
-compression), and lyrics and blended chords (Lyrics and blended chords). A score that
-uses any of them is written as schema 4.
+compression), lyrics and blended chords (Lyrics and blended chords), and the section mix
+(Score model, Section mix; 2026-11-14). A score that uses any of them is written as
+schema 4.
 
 #### Import fidelity
 
@@ -556,7 +567,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | harmony    | `set_chord` (validated with tonal; `null` removes), `harmonize`                                                                                                                   |
 | structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
 | tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `set_track_name`, `freeze_track`                                                                                    |
-| sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
+| sound      | `set_track_instrument`, `set_track_mix`, `set_section_mix`, `set_track_pattern`, `set_master`                                                                                     |
 | song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
 - `duplicate_bar {section, bar, toBar?}` copies the bar (or the run of bars up to
@@ -602,6 +613,16 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
 - `set_track_pattern {track, pattern, section?, bar?}`: without `section` it sets the
   track's default; with it an override; `pattern: null` silences, `"inherit"` removes the
   override.
+- `set_section_mix {section, track, gainDb?, mute?}` sets a track's level and mute in one
+  section (Score model, Section mix): `gainDb` −24 to +12 dB, added to the track's level,
+  `0` removes it; `mute: false` removes the mute; at least one of the two is given. Deleting
+  a track removes its section mix, duplicating copies it, freezing keeps it; duplicating a
+  section copies its mix. Tests (`packages/music-core/tests/ops.test.ts`): `set_section_mix
+  sets and clears a track's level and mute in one section`, `a section mix follows its track
+  when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.test.ts`):
+  `a section mix mutes or lowers a track in that section only`;
+  (`packages/music-core/tests/file.test.ts`): `a section mix is schema 4 and names known
+  tracks`.
 - `set_note`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
   blended chords); a note without a chord cannot blend.
 - `move_notes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
@@ -871,7 +892,8 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
   hit's place in its bar), never from render order; equal events render once. A bar renders the same wherever it sits, so a
   render of part of the piece equals the same slice of a full render.
 - Mixing: constant-power pan, `gainDb`, a reverb send per track. Mute and solo as in a
-  desk: with any track soloed only soloed tracks play.
+  desk: with any track soloed only soloed tracks play. A section mix (Score model) adds
+  its `gainDb` to the track's in that section's bars, or mutes the track there.
 - Reverb: a feedback delay network (eight lines, Householder mix, two input all-passes
   per channel, a lowpass per line for `damping`, `preDelayMs` before it), each line's
   feedback giving −60 dB at `decay` seconds, scaled so its impulse response has unit
@@ -3165,12 +3187,14 @@ changed in plain words, in the interface language`).
   Acceptance (`apps/music/tests/agent-read.test.ts`): `the score text names each section by
 id so the model uses the id`, `the prompt keeps batches short and the tempo global`, `a
 selection reads as track, section and bars, once`.
-- The mix has no per-section level (real-model review, 2026-11-13: asked for a louder pad
-  in one section, models raised it for the whole song): the prompt and the `set_track_mix`
-  guide note say the mix applies to the whole song, in every section, and that for one
-  section only the model says so and asks before changing the whole song. Acceptance
-  (`apps/music/tests/agent-read.test.ts`): `the prompt and the guide say the mix applies to
-  the whole song`.
+- The mix per section (real-model review, 2026-11-13: asked for a louder pad in one
+  section, models raised it for the whole song; owner, 2026-11-14, #28): the prompt and the
+  `set_track_mix` guide note say that op applies to the whole song, and that for one section
+  `set_section_mix` lowers, raises or mutes a track there. `music_read` lists a section's
+  mix under its line (`  mix in this section: kick muted, pad +4 dB`). Acceptance
+  (`apps/music/tests/agent-read.test.ts`): `the prompt and the guide point one section's mix
+  to set_section_mix`; (`packages/music-core/tests/ops.test.ts`): `the score text lists a
+  section's mix`.
 - Acceptance: `music surface checks the score and suggests chords without
 editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers
