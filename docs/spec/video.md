@@ -555,7 +555,10 @@ fitted with the preview stage margin, so Play does not resize it`).
     (°), Opacity (%), Blur (px), Skew X and Skew Y (°), Clip (top, right, bottom, left, %)
     and Easing (the named easings of the Animate panel, plus Linear). A field left empty
     is a property the keyframe leaves out (interpolated, section 5); each field shows the
-    value the step has there as its placeholder. Esc or a click outside closes it.
+    value the step has there as its placeholder. Esc or a click outside closes it (Esc gives
+    the diamond its focus back). The click also selects the keyframe's element, as a
+    segment's click does, but leaves the side panel as it is: the popover is the editor here,
+    and the Animate panel does not open over it.
   - **Delete:** Delete or Backspace on a focused diamond, or Delete keyframe in the
     popover, removes it; removing a step's last keyframe removes the step.
   - **Undo:** every add, drag, field change (on commit) and delete is one undo step, through
