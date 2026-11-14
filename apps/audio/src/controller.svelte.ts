@@ -6,7 +6,7 @@
  * AI), as the agent's edits are.
  */
 import {
-  AudioDoc,
+  type AudioDoc,
   mix,
   remap,
   resample,
@@ -21,8 +21,10 @@ import {
   type AudioOpModules,
   type AudioOpsResult,
 } from '@gladoffice/audio-core/ops'
+import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { decodeAudio, decodeFailure } from './decode'
+import { effectOnPart, runEffect } from './effect-run'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
@@ -37,6 +39,19 @@ interface Selection {
 
 /** seconds of a preview */
 const PREVIEW = 10
+
+/** a long action under way (docs/spec/audio.md, Long actions) */
+interface Task {
+  /** its step, in the UI language */
+  label: () => string
+  /** the share done, where the work counts it */
+  progress?: number
+  /** stops it; none for work that must not be lost (a recording's decoding) */
+  cancel?: () => void
+}
+
+/** the user's own Cancel */
+const cancelled = (error: unknown) => (error as { name?: unknown } | null)?.name === 'AbortError'
 
 export class AudioController {
   /** the document; `version` changes whenever it does */
@@ -59,10 +74,8 @@ export class AudioController {
   elapsed = $state(0)
   level = $state(0)
   busy = $state(false)
-  /** a save encoding the sound: its share encoded where counted (docs/spec/audio.md, Save) */
-  saving = $state<{ progress?: number } | null>(null)
-  /** stops the running save */
-  cancelSave: (() => void) | null = null
+  /** the long action the toolbar's status shows, with its Cancel */
+  task = $state.raw<Task | null>(null)
   #message = $state('')
   /** the message is a note, not an error */
   note = $state(false)
@@ -86,6 +99,17 @@ export class AudioController {
     this.doc = doc
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
     this.player.onEnded = () => this.#stopped()
+  }
+
+  /** the running task's step and its share done, as the toolbar and a dialog show it */
+  get taskText(): string {
+    const task = this.task
+    if (!task) return ''
+    const share =
+      task.progress === undefined
+        ? ''
+        : ` ${new Intl.NumberFormat(this.lang, { style: 'percent', maximumFractionDigits: 0 }).format(task.progress)}`
+    return task.label() + share
   }
 
   /** the toolbar's line: what went wrong with the last command */
@@ -188,6 +212,33 @@ export class AudioController {
     }
   }
 
+  /**
+   * `work` behind its step in the toolbar's status, painted before it starts, with Cancel
+   * unless `cancellable` is false (docs/spec/audio.md, Long actions). Cancel aborts the
+   * signal and rejects with its AbortError at once, also for work that cannot stop.
+   */
+  async runTask<T>(
+    label: () => string,
+    work: (signal: AbortSignal, progress: (share: number) => void) => Promise<T>,
+    cancellable = true,
+  ): Promise<T> {
+    const abort = new AbortController()
+    const task: Task = { label, ...(cancellable ? { cancel: () => abort.abort() } : {}) }
+    this.busy = true
+    this.task = task
+    try {
+      await nextPaint()
+      abort.signal.throwIfAborted()
+      const progress = wholePercents((share) => {
+        if (this.task?.label === label) this.task = { ...task, progress: share }
+      })
+      return await untilAborted(work(abort.signal, progress), abort.signal)
+    } finally {
+      this.busy = false
+      this.task = null
+    }
+  }
+
   /** the range the edit commands act on, in seconds */
   #range(): { track: string; from: number; to: number } {
     const [a, b] = this.range()
@@ -266,20 +317,28 @@ export class AudioController {
   }
 
   /** a file decoded to the document's rate and channel count */
-  async #load(file: Blob): Promise<Channels | undefined> {
-    this.busy = true
+  /** "Decoding…" with Cancel, or without it for a recording, which must not be lost */
+  async #load(file: Blob, cancellable = true): Promise<Channels | undefined> {
     this.message = ''
     let bytes = new Uint8Array()
     try {
-      await nextPaint()
-      bytes = new Uint8Array(await file.arrayBuffer())
-      const decoded = await decodeAudio(bytes)
-      return remap(resample(decoded.channels, decoded.sampleRate, this.rate), this.doc.channelCount)
-    } catch {
-      this.message = this.t(decodeFailure(bytes), { name: (file as File).name ?? '' })
+      return await this.runTask(
+        () => this.t('decoding'),
+        async (signal) => {
+          bytes = new Uint8Array(await file.arrayBuffer())
+          const decoded = await decodeAudio(bytes, { signal })
+          signal.throwIfAborted()
+          return remap(
+            resample(decoded.channels, decoded.sampleRate, this.rate),
+            this.doc.channelCount,
+          )
+        },
+        cancellable,
+      )
+    } catch (error) {
+      if (!cancelled(error))
+        this.message = this.t(decodeFailure(bytes), { name: (file as File).name ?? '' })
       return undefined
-    } finally {
-      this.busy = false
     }
   }
 
@@ -346,10 +405,41 @@ export class AudioController {
     if (playing) void this.play()
   }
 
-  /** an effect on the selection (or the whole track), one undo step; false when it failed */
+  /**
+   * An effect on the selection (or the whole track), one undo step: its op on a copy of
+   * the part in a Worker, with its step, its share done and Cancel (docs/spec/audio.md,
+   * Long actions). False when it failed or was cancelled.
+   */
   async applyEffect(effect: Effect, values: number[]): Promise<boolean> {
-    if (this.range()[1] <= this.range()[0]) return true
-    return !('failure' in (await this.apply([{ ...effectOp(effect, values), ...this.#range() }])))
+    const track = this.selection.track
+    const end = this.#trackEnd(track)
+    const [a, b] = this.range().map((frame) => Math.min(frame, end)) as [number, number]
+    if (b <= a) return true
+    this.stop()
+    this.message = ''
+    const op = effectOp(effect, values)
+    try {
+      const out = await this.runTask(
+        () => this.t('applyingEffect', { effect: this.t(effect.id) }),
+        (signal, progress) =>
+          runEffect(
+            {
+              part: this.doc.renderTrack(track, a, b),
+              rate: this.rate,
+              op,
+              ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
+            },
+            { signal, progress },
+          ),
+      )
+      this.doc.replace(track, a, b, out)
+      this.#changed()
+      this.select({ track, start: a, end: a + (out[0]?.length ?? 0) })
+      return true
+    } catch (error) {
+      if (!cancelled(error)) this.message = error instanceof Error ? error.message : String(error)
+      return false
+    }
   }
 
   /** up to ten seconds of the selection with the effect, played once */
@@ -366,15 +456,15 @@ export class AudioController {
         Math.min(b, a + PREVIEW * this.rate),
       )
       // the same op on a copy of the part, outside the document and its history
-      const scratch = AudioDoc.fromChannels(part, this.rate, '')
-      // its own whole range: the document's selection is in the document's frames
-      const track = scratch.tracks[0]!.id
-      const result = await applyAudioOps(scratch, [effectOp(effect, values)], {
-        ...this.#env(),
-        selection: { track, start: 0, end: scratch.length },
+      const out = await effectOnPart({
+        part,
+        rate: this.rate,
+        op: effectOp(effect, values),
+        ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
       })
-      if ('failure' in result) this.message = result.failure.error
-      else this.#play(scratch.renderTrack(track, 0, scratch.length), 0)
+      this.#play(out, 0)
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : String(error)
     } finally {
       this.busy = false
     }
@@ -526,7 +616,7 @@ export class AudioController {
       this.#recording = undefined
       this.recording = false
       clearInterval(this.#clock)
-      const channels = await this.#load(await recording.stop())
+      const channels = await this.#load(await recording.stop(), false)
       if (channels) this.#recorded(channels)
       return
     }

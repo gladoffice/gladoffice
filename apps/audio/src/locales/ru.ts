@@ -75,6 +75,9 @@ export default {
   aiEdited: 'Звук изменён (операций: {count})',
   aiEditRejected: 'Изменение звука отклонено',
   saving: 'Сохранение…',
+  applyingEffect: 'Применение эффекта {effect}…',
+  decoding: 'Декодирование…',
+  openCancelled: 'Открытие файла {name} отменено.',
   transport: 'Воспроизведение',
   microphoneBlocked:
     'Браузер заблокировал микрофон. Разрешите его для этого сайта в адресной строке и снова нажмите «Запись».',

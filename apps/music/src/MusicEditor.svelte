@@ -84,7 +84,7 @@
     onSaveAs,
     unsaved = false,
     onExport,
-    onCancelExport,
+    onCancel,
     onImport,
     audioFormats,
     onOpenExample,
@@ -108,8 +108,8 @@
     /** a score no save holds yet: quick access's Save is enabled (docs/spec/shell.md) */
     unsaved?: boolean
     onExport: (format: string, bits?: 16 | 24) => Promise<void>
-    /** stops the running export: no file, no error (docs/spec/music.md, Interchange) */
-    onCancelExport?: () => void
+    /** stops the running export or import: no file, no change, no error (music.md, Interchange) */
+    onCancel?: () => void
     onImport: () => Promise<void>
     audioFormats: AudioFormat[]
     onOpenExample: () => Promise<void>
@@ -128,7 +128,7 @@
     onAi?: () => void
     /** a failed import, export or example from the host: shown in the status line */
     failure?: MusicMessage | null
-    /** an export in progress: the status line shows it until it ends (shell.md, Long actions) */
+    /** an export or import in progress: the status line shows it until it ends (shell.md, Long actions) */
     busy?: MusicMessage | null
   } = $props()
   /** an accompaniment note was clicked: its track ("drums" for the kit) */
@@ -1818,10 +1818,9 @@
         </span>
       {/if}
     </span>
-    {#if busy && onCancelExport}
+    {#if busy && onCancel}
       <!-- beside the live region, so the progress it reads is the status alone -->
-      <button type="button" class="music-tool music-cancel" onclick={onCancelExport}
-        >{t('cancel')}</button
+      <button type="button" class="music-tool music-cancel" onclick={onCancel}>{t('cancel')}</button
       >
     {/if}
     <span class="music-status-end">

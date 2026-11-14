@@ -33,6 +33,7 @@ export default {
   exporting: 'Eksportowanie do {format}…',
   exportEncoding: 'Kodowanie do {format}…',
   exportStill: 'Eksport do {format} nadal trwa…',
+  importing: 'Importowanie pliku „{name}”…',
   closeStopsExport:
     'Eksport do {format} nadal trwa. Zamknięcie karty zatrzyma go i żaden plik nie zostanie zapisany.',
   interchangeReport: 'Raport konwersji',

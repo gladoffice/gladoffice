@@ -23,6 +23,8 @@
   })
 
   function close() {
+    // a running Apply stops: the sound stays as it was
+    controller.task?.cancel?.()
     controller.stop()
     controller.message = ''
     onClose()
@@ -119,7 +121,12 @@
         type="button"
         class="au-button au-primary"
         disabled={controller.busy || needsProfile}
-        onclick={apply}>{controller.busy ? controller.t('working') : controller.t('apply')}</button
+        onclick={apply}
+        >{controller.task
+          ? controller.taskText
+          : controller.busy
+            ? controller.t('working')
+            : controller.t('apply')}</button
       >
       <button type="button" class="au-button" onclick={close}>{controller.t('cancel')}</button>
     </div>

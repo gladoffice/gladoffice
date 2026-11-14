@@ -81,4 +81,10 @@ export const en = {
   aiEditRejected: 'Sound edit rejected',
   // the toolbar's status while a save encodes the sound (docs/spec/audio.md, Save)
   saving: 'Saving…',
+  // the toolbar's status while an effect runs, with its name (docs/spec/audio.md, Long actions)
+  applyingEffect: 'Applying {effect}…',
+  // the toolbar's status while a sound file is decoded (Import, Join, opening)
+  decoding: 'Decoding…',
+  // the opening panel's message after Cancel while a file was decoded
+  openCancelled: 'Opening {name} was cancelled.',
 } as const

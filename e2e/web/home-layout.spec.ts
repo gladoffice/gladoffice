@@ -714,3 +714,45 @@ test('Home create cards wrap into two balanced rows of up to seven (6 + 5 for el
     .poll(() => createRows(page))
     .toEqual(feature3d ? Array(7).fill(2) : [...Array(6).fill(2), 1])
 })
+
+test('thirteen cards make 5 + 4 + 4 where six columns fit', async ({ page }) => {
+  // the owner's ceil(n / 2) columns, generalised where they do not fit (shell.md, Home)
+  await expect(page.locator('.create-slot').first()).toBeVisible()
+  const cards = await page
+    .locator('.create-card')
+    .evaluateAll((all) => all.map((card) => card.getAttribute('data-kind')!))
+  const show = async (count: number) => {
+    await page.evaluate(
+      ([key, cards, count]) =>
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            version: 1,
+            hidden: cards.slice(count),
+            sections: ['templates', 'music', 'recent'],
+            cards,
+          }),
+        ),
+      [hiddenKey, cards, count] as const,
+    )
+    await page.reload()
+    await expect(page.locator('.create-slot')).toHaveCount(count)
+  }
+  // ten cards with room for four: 4 + 3 + 3, not five rows of two
+  await show(10)
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await expect.poll(() => createRows(page)).toEqual([4, 3, 3])
+  // the shorter rows start at the first column
+  const left = () =>
+    page
+      .locator('.create-slot')
+      .evaluateAll((slots) => slots.map((slot) => Math.round(slot.getBoundingClientRect().left)))
+  const lefts = await left()
+  expect([lefts[4], lefts[7]]).toEqual([lefts[0], lefts[0]])
+  test.skip(cards.length < 13, 'this build has fewer than thirteen Home cards')
+  await show(13)
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await expect.poll(() => createRows(page)).toEqual([5, 4, 4])
+  const thirteen = await left()
+  expect([thirteen[5], thirteen[9]]).toEqual([thirteen[0], thirteen[0]])
+})

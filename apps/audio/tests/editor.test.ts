@@ -37,6 +37,7 @@ function context(file?: OfficeFile): EditorContext {
     onPlaying: vi.fn(),
     request: vi.fn(),
     exportFile: vi.fn(async () => true),
+    onOpeningProgress: vi.fn(),
   }
 }
 
@@ -427,19 +428,31 @@ describe('audio editor', () => {
     expect((await handle!.save({ format: 'ogg' })).name).toBe('talk.opus')
   })
 
-  it('Save As in another format leaves the editor\'s name and format for the next Save', async () => {
+  it("Save As in another format leaves the editor's name and format for the next Save", async () => {
     stubDecoder([new Float32Array(RATE).fill(0.25)])
-    await open({ id: 'w1', name: 'master.wav', bytes: new Uint8Array(8), mimeType: 'audio/wav', lastModified: 1 })
+    await open({
+      id: 'w1',
+      name: 'master.wav',
+      bytes: new Uint8Array(8),
+      mimeType: 'audio/wav',
+      lastModified: 1,
+    })
     doubleByPaste()
     const copy = await handle!.save({ format: 'flac' })
     expect(copy).toMatchObject({ name: 'master.flac', mimeType: 'audio/flac' })
     // the shell wrote a copy and never called saved: Save writes the WAV again
-    await expect(handle!.save()).resolves.toMatchObject({ name: 'master.wav', mimeType: 'audio/wav' })
+    await expect(handle!.save()).resolves.toMatchObject({
+      name: 'master.wav',
+      mimeType: 'audio/wav',
+    })
     // a file the shell adopts is the editor's format from then on
     const adopted = await handle!.save({ format: 'flac' })
     handle!.saved!(adopted)
     doubleByPaste()
-    await expect(handle!.save()).resolves.toMatchObject({ name: 'master.flac', mimeType: 'audio/flac' })
+    await expect(handle!.save()).resolves.toMatchObject({
+      name: 'master.flac',
+      mimeType: 'audio/flac',
+    })
   })
 
   it('a save shows Saving… with the share encoded before the file is written', async () => {
@@ -619,15 +632,15 @@ describe('audio editor usability', () => {
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
   })
 
-  it('an effect shows Working… before its work starts', async () => {
+  it('an effect shows its step before its work starts', async () => {
     const ctx = await open(wavFile())
     openEffect('Gain')
     button('Apply').click()
     // a task later the frame has not painted yet (no animation frames here: 100 ms)
     await new Promise((resolve) => setTimeout(resolve))
     flushSync()
-    // busy painted first: nothing has changed yet
-    expect(host.querySelector('.au-status')?.textContent).toBe('Working…')
+    // its step painted first: nothing has changed yet
+    expect(host.querySelector('.au-status')?.textContent).toBe('Applying Gain…')
     expect(ctx.onDirty).not.toHaveBeenCalled()
     await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     expect(host.querySelector('.au-status')).toBeNull()
@@ -975,5 +988,223 @@ describe('audio editor usability', () => {
     const adpcm = writeWav([new Float32Array(8)], RATE)
     new DataView(adpcm.buffer).setUint16(20, 2, true)
     await expect(opening(adpcm)).rejects.toThrow('This browser cannot decode voice.wav.')
+  })
+})
+
+/** a stand-in Worker: keeps what it is sent; the test answers for it, or never does */
+class FakeWorker {
+  static made: FakeWorker[] = []
+  onmessage: ((event: MessageEvent) => void) | null = null
+  onerror: ((event: ErrorEvent) => void) | null = null
+  onmessageerror: (() => void) | null = null
+  posted: unknown[] = []
+  terminated = false
+  constructor() {
+    FakeWorker.made.push(this)
+  }
+  postMessage(message: unknown) {
+    this.posted.push(message)
+  }
+  terminate() {
+    this.terminated = true
+  }
+  answer(data: unknown) {
+    this.onmessage?.({ data } as MessageEvent)
+  }
+}
+
+/** the browser's decoder: answers only when the test resolves it */
+function stubSlowDecoder(channels: Float32Array[], sampleRate = RATE) {
+  let resolve!: () => void
+  const answered = new Promise<void>((done) => (resolve = done))
+  vi.stubGlobal(
+    'OfflineAudioContext',
+    class {
+      decodeAudioData = async () => {
+        await answered
+        return {
+          numberOfChannels: channels.length,
+          sampleRate,
+          getChannelData: (c: number) => channels[c]!,
+        }
+      }
+    },
+  )
+  return resolve
+}
+
+/** the file the next file picker gives */
+function pickNext(file: File) {
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementationOnce(function (
+    this: HTMLInputElement,
+  ) {
+    Object.defineProperty(this, 'files', { value: [file] })
+    this.onchange?.(new Event('change'))
+  })
+}
+
+const status = () => host.querySelector('.au-live .au-status')?.textContent?.replace(/\s+/g, ' ')
+const mp3 = () => new File([ascii('ID3 not really an mp3')], 'take.mp3', { type: 'audio/mpeg' })
+
+describe('audio long actions', () => {
+  beforeEach(() => {
+    FakeWorker.made.length = 0
+  })
+
+  it('an effect shows Applying with the share done and its result is one undo step', async () => {
+    vi.stubGlobal('Worker', FakeWorker)
+    const ctx = await open(wavFile())
+    openEffect('Tempo')
+    button('Apply').click()
+    await vi.waitFor(() => expect(FakeWorker.made[0]?.posted).toHaveLength(1))
+    flushSync()
+    expect(status()).toBe('Applying Tempo…')
+    // the whole track, as a copy, with the effect's op
+    const sent = FakeWorker.made[0]!.posted[0] as { part: Float32Array[]; op: { op: string } }
+    expect(sent.op.op).toBe('tempo')
+    expect(sent.part.map((c) => c.length)).toEqual([2 * RATE, 2 * RATE])
+    FakeWorker.made[0]!.answer({ progress: 0.4 })
+    flushSync()
+    expect(status()).toBe('Applying Tempo… 40%')
+    // the dialog in front says the same on its Apply button
+    expect(
+      host.querySelector('[role="dialog"] .au-primary')?.textContent?.replace(/\s+/g, ' '),
+    ).toBe('Applying Tempo… 40%')
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    const half = new Float32Array(RATE).fill(0.1)
+    FakeWorker.made[0]!.answer({ channels: [half, half.slice()] })
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    flushSync()
+    expect(FakeWorker.made[0]!.terminated).toBe(true)
+    expect(host.querySelector('.au-live .au-status')).toBeNull()
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    // one undo step: undo once and nothing is left to undo
+    expect(button('Undo').disabled).toBe(false)
+    press('z', { ctrlKey: true })
+    flushSync()
+    expect(button('Undo').disabled).toBe(true)
+    expect(button('Redo').disabled).toBe(false)
+  })
+
+  it('Cancel during an effect terminates its Worker and leaves the sound and the history unchanged', async () => {
+    vi.stubGlobal('Worker', FakeWorker)
+    const ctx = await open(wavFile())
+    // a profile first: a stretch of the sound
+    press('a', { ctrlKey: true })
+    const dialog = openEffect('Noise reduction')
+    button('Take the noise profile from the selection').click()
+    flushSync()
+    button('Apply').click()
+    await vi.waitFor(() => expect(FakeWorker.made).toHaveLength(1))
+    flushSync()
+    expect(status()).toBe('Applying Noise reduction…')
+    const cancel = [...dialog.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === 'Cancel',
+    )!
+    cancel.click()
+    await vi.waitFor(() => expect(host.querySelector('.au-live .au-status')).toBeNull())
+    expect(FakeWorker.made[0]!.terminated).toBe(true)
+    // a late answer changes nothing
+    FakeWorker.made[0]!.answer({ channels: [new Float32Array(4), new Float32Array(4)] })
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    flushSync()
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    expect(button('Undo').disabled).toBe(true)
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+  })
+
+  it('Import shows Decoding… with Cancel, and Cancel adds no track', async () => {
+    const resolve = stubSlowDecoder([new Float32Array(RATE).fill(0.25)])
+    const ctx = await open(wavFile())
+    pickNext(mp3())
+    button('Import audio').click()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBe('Decoding…')
+    })
+    const tracks = host.querySelectorAll('canvas.au-wave').length
+    button('Cancel').click()
+    flushSync()
+    await vi.waitFor(() => expect(host.querySelector('.au-live .au-status')).toBeNull())
+    expect(button('Cancel')).toBeUndefined()
+    resolve()
+    await new Promise((done) => setTimeout(done, 150))
+    flushSync()
+    expect(host.querySelectorAll('canvas.au-wave')).toHaveLength(tracks)
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+  })
+
+  it('Join cancelled while decoding joins nothing and leaves the history unchanged', async () => {
+    const resolve = stubSlowDecoder([new Float32Array(RATE).fill(0.25)])
+    const ctx = await open(wavFile())
+    pickNext(mp3())
+    button('Join').click()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBe('Decoding…')
+    })
+    // the edits wait while it decodes
+    expect(button('Join').disabled).toBe(true)
+    button('Cancel').click()
+    resolve()
+    await new Promise((done) => setTimeout(done, 150))
+    flushSync()
+    expect(host.querySelector('.au-live .au-status')).toBeNull()
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    expect(button('Undo').disabled).toBe(true)
+    expect(button('Join').disabled).toBe(false)
+  })
+
+  it('opening a file the browser decodes shows Decoding… with Cancel in front of the loading screen', async () => {
+    const resolve = stubSlowDecoder([new Float32Array(RATE).fill(0.25)])
+    host = document.body.appendChild(document.createElement('div'))
+    const ctx = context({
+      id: 'm1',
+      name: 'take.mp3',
+      bytes: ascii('ID3 not really an mp3'),
+      mimeType: 'audio/mpeg',
+      lastModified: 1,
+    })
+    const mounting = mountEditor(host, ctx)
+    await vi.waitFor(() => {
+      flushSync()
+      expect(host.querySelector('[role="status"]')?.textContent).toBe('Decoding…')
+    })
+    expect(ctx.onOpeningProgress).toHaveBeenLastCalledWith(true)
+    expect(button('Cancel')).toBeDefined()
+    resolve()
+    handle = await mounting
+    flushSync()
+    expect(ctx.onOpeningProgress).toHaveBeenLastCalledWith(false)
+    expect(button('Cancel')).toBeUndefined()
+    expect(host.querySelector('.au-editor')).not.toBeNull()
+    expect(ctx.onTitle).toHaveBeenCalledWith('take.mp3')
+  })
+
+  it('Cancel while opening rejects as a cancellation that says the opening was cancelled', async () => {
+    const resolve = stubSlowDecoder([new Float32Array(RATE).fill(0.25)])
+    host = document.body.appendChild(document.createElement('div'))
+    const ctx = context({
+      id: 'm1',
+      name: 'take.mp3',
+      bytes: ascii('ID3 not really an mp3'),
+      mimeType: 'audio/mpeg',
+      lastModified: 1,
+    })
+    const mounting = mountEditor(host, ctx)
+    await vi.waitFor(() => {
+      flushSync()
+      expect(button('Cancel')).toBeDefined()
+    })
+    button('Cancel').click()
+    const error = await mounting.catch((e: unknown) => e)
+    expect(error).toMatchObject({ name: 'AbortError', message: 'Opening take.mp3 was cancelled.' })
+    resolve()
+    flushSync()
+    expect(ctx.onOpeningProgress).toHaveBeenLastCalledWith(false)
+    expect(host.childElementCount).toBe(0)
+    expect(ctx.onTitle).not.toHaveBeenCalled()
   })
 })

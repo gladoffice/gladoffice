@@ -46,14 +46,33 @@ function start(): Worker {
   return worker
 }
 
-/** the subject's alpha mask (0–255 a pixel) for the picture */
+/**
+ * the subject's alpha mask (0–255 a pixel) for the picture. Aborting `signal` rejects with
+ * its reason (a cancellation) and stops the model: the worker is terminated when no other
+ * request waits, and the next request starts a new one.
+ */
 export function findSubject(
   pixels: Pixels,
   progress?: (loaded: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<Uint8ClampedArray> {
+  if (signal?.aborted) return Promise.reject(signal.reason)
   const id = ++next
   return new Promise((resolve, reject) => {
-    waiting.set(id, { resolve, reject, progress })
+    const settle = <T>(done: (value: T) => void) => (value: T) => {
+      signal?.removeEventListener('abort', onAbort)
+      done(value)
+    }
+    const onAbort = () => {
+      waiting.delete(id)
+      if (!waiting.size) {
+        worker?.terminate()
+        worker = null
+      }
+      reject(signal!.reason)
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+    waiting.set(id, { resolve: settle(resolve), reject: settle(reject), progress })
     const request: CutRequest = {
       type: 'cut',
       id,

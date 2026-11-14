@@ -147,22 +147,46 @@ on import.
   entry and number field 44 px. Under 600 px wide a track's header sits above its
   waveform, which takes the whole width.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.
-- Long work (an effect and its preview, Join, Import, the mix before Play) shows
+- Long work (an effect's preview, the mix before Play, an agent's batch) shows
   "Working…" in the toolbar and waits for that frame to paint before it starts (shell.md,
   Long actions). The mix is made again only after an edit; a single track at volume 1 with
   one clip from the start plays its own samples, with no mix. A Stop while the mix is made
   wins.
-- Save and Save As show "Saving…" (`saving`) in the toolbar's status at once and let it
-  paint before the mix is encoded; the status is a live region (`role="status"`) that is
-  there before its first message. Where the encoder counts its work (FLAC in the Worker,
-  M4A and Ogg Opus in chunks on the page) it adds the share encoded ("Saving… 40%", the
-  UI language's number format); WAV is quick and the MP3 encoder is one call, so they
-  show the step alone. A **Cancel** button (`cancel`) beside it stops the save: the
-  encoder Worker is terminated (the page's encoders stop at their next chunk), the
-  editor's `save()` rejects with an `AbortError`, so the shell shows no error and writes
-  nothing, the tab stays unsaved and its name and save format stay as they were. The
-  effects' "Working…" uses the same live region; effects run on the page and have no
-  Cancel.
+- **Long actions with Cancel** (shell.md, Long actions; round 2, 2026-11-13). Applying an
+  effect, Import audio, Join, Save and Save As, and opening a file the browser decodes each
+  show their step in the toolbar's status at once and let it paint before the work; the
+  status is a live region (`role="status"`) that is there before its first message, and a
+  **Cancel** button (`cancel`) sits beside it while the action runs. A cancelled action
+  leaves the sound, the selection's track and the undo history as they were and writes
+  nothing.
+  - **Effects** (`applyingEffect`, "Applying {effect}…"): Apply runs the effect's op on a
+    copy of the selected part (or the whole track) in a Worker, as Preview runs it on the
+    page; its result replaces the range as one undo step and becomes the selection. Noise
+    reduction, Tempo and Pitch count their frames and add the share done ("Applying Noise
+    reduction… 40%", the UI language's number format); the quick effects show the step
+    alone. The dialog stays in front with Apply showing the same text, and its Cancel (or
+    Escape) stops the effect: the Worker is terminated and the dialog closes, as Cancel
+    always does. Without Workers (tests) the effect runs on the page.
+  - **Import audio and Join** (`decoding`, "Decoding…"): the browser's decoder cannot be
+    stopped and does not count its work, so the step is named alone; Cancel drops the
+    decoded sound when it arrives (`untilAborted`): no track is added and nothing is
+    joined. A recording that stopped decodes with the same step and no Cancel (cancelling
+    would lose it).
+  - **Save and Save As** (`saving`): "Saving…" at once, before the mix is encoded. Where
+    the encoder counts its work (FLAC in the Worker, M4A and Ogg Opus in chunks on the
+    page) it adds the share encoded ("Saving… 40%"); WAV is quick and the MP3 encoder is
+    one call, so they show the step alone. Cancel terminates the encoder Worker (the
+    page's encoders stop at their next chunk) and the editor's `save()` rejects with an
+    `AbortError`, so the shell shows no error and writes nothing; the tab stays unsaved
+    and its name and save format stay as they were.
+  - **Opening** (`decoding`): a WAV our own reader takes opens at once. A file the browser
+    decodes (MP3, FLAC, M4A, Ogg, a WAV in another encoding) shows "Decoding…" with Cancel
+    in the tab while it decodes, in front of the shell's loading screen
+    (`EditorContext.onOpeningProgress`). Cancel drops the decoded sound when it arrives and
+    the editor does not mount: the open rejects with an `AbortError` whose message is
+    `openCancelled` ("Opening {name} was cancelled."), so the tab shows its failure panel
+    with that sentence and Try again, which decodes the file again, as a cancelled Docs
+    conversion does (docs-format-entry.md). Nothing is saved or recovered for that tab.
 
 ## AI (owner-delegated decision, 2026-11-12)
 
@@ -307,10 +331,16 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `Preview runs the effect on the selected part, wherever it starts`
 - `focus returns to the editor when a command disables the focused button`
 - `Space presses a focused button and Play/Pause keeps the focus`
-- `an effect shows Working… before its work starts`
+- `an effect shows its step before its work starts`
 - `Play mixes several tracks after showing Working…, one plain track at once`
 - `a save shows Saving… with the share encoded before the file is written`
 - `Cancel during an audio save rejects as a cancellation and leaves the sound unsaved`
+- `an effect shows Applying with the share done and its result is one undo step`
+- `Cancel during an effect terminates its Worker and leaves the sound and the history unchanged`
+- `Import shows Decoding… with Cancel, and Cancel adds no track`
+- `Join cancelled while decoding joins nothing and leaves the history unchanged`
+- `opening a file the browser decodes shows Decoding… with Cancel in front of the loading screen`
+- `Cancel while opening rejects as a cancellation that says the opening was cancelled`
 - `a surround file plays mixed down to stereo`
 - `the effect dialog takes the keyboard: focus, Tab, Enter and Escape`
 - `the Effects menu takes the keyboard: arrows, Home, End and Escape`
@@ -332,4 +362,10 @@ Usability (review of 2026-11-13), `apps/audio/tests/editor.test.ts`:
 - `an empty or damaged file says so, a codec the browser lacks says the browser cannot decode it`
 
 E2E (`e2e/web/audio.spec.ts`): `Home's Audio card opens an empty editor`, `a WAV opens,
-cuts a part, undoes and saves as FLAC`.
+cuts a part, undoes and saves as FLAC`. E2E (`e2e/web/audio-long-actions.spec.ts`, Chromium
+with the CPU slowed): `an audio effect shows its share done and Cancel leaves the sound and
+undo unchanged`, `Import shows Decoding… and Cancel adds no track`, `opening a FLAC shows
+Decoding… and Cancel leaves the panel with Try again`.
+
+`packages/audio-core/tests/effects.test.ts`: `noise reduction, tempo and pitch report their
+share done up to 1`.

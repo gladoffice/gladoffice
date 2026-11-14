@@ -370,4 +370,6 @@ export const en = {
   keepEditing: 'Keep editing',
   // {percent}: how much of the fill is done, as 40% (the number formatted for the language)
   patchingShare: 'Filling… {percent}',
+  // {percent}: how much of the Remove background model has downloaded, as 40% (Select subject)
+  selectSubjectLoading: 'Loading the model… {percent}',
 }

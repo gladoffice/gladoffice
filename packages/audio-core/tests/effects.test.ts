@@ -14,6 +14,8 @@ import {
 import { reduceNoise } from '../src/noise'
 import { pitch, tempo } from '../src/stretch'
 import { frequency, noise, peak, rms, sine, tone } from './helpers'
+import { AudioDoc } from '../src/model'
+import { applyAudioOps } from '../src/ops'
 
 const RATE = 48000
 const db = (x: number) => 20 * Math.log10(x)
@@ -124,5 +126,31 @@ describe('effects', () => {
   it('reverse turns the samples round', () => {
     const [a] = reverse([Float32Array.of(1, 2, 3)])
     expect([...a!]).toEqual([3, 2, 1])
+  })
+
+  it('noise reduction, tempo and pitch report their share done up to 1', async () => {
+    const part = [sine(440, 0.5, RATE, 0.3), sine(440, 0.5, RATE, 0.3)]
+    const shares = (run: (progress: (share: number) => void) => unknown) => {
+      const seen: number[] = []
+      run((share) => seen.push(share))
+      return seen
+    }
+    for (const seen of [
+      shares((p) => reduceNoise(part, RATE, [noise(RATE / 5, 0.01)], 24, p)),
+      shares((p) => tempo(part, RATE, 1.25, p)),
+      shares((p) => pitch(part, RATE, 3, p)),
+    ]) {
+      expect(seen.length).toBeGreaterThan(2)
+      expect(seen.every((share, i) => share >= (seen[i - 1] ?? 0) && share <= 1)).toBe(true)
+      expect(seen.at(-1)).toBe(1)
+    }
+    // the ops pass the batch's progress on
+    const doc = AudioDoc.fromChannels(part, RATE, 'tone')
+    const seen: number[] = []
+    const result = await applyAudioOps(doc, [{ op: 'tempo', speed: 120 }], {
+      progress: (share) => seen.push(share),
+    })
+    expect('failure' in result).toBe(false)
+    expect(seen.at(-1)).toBe(1)
   })
 })

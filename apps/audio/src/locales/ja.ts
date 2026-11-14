@@ -75,6 +75,9 @@ export default {
   aiEdited: '音声を編集しました（操作：{count}件）',
   aiEditRejected: '音声の編集が拒否されました',
   saving: '保存しています…',
+  applyingEffect: '{effect}を適用しています…',
+  decoding: 'デコードしています…',
+  openCancelled: '{name}を開く操作はキャンセルされました。',
   transport: '再生',
   microphoneBlocked:
     'ブラウザーによってマイクがブロックされました。アドレスバーでこのサイトのマイクを許可してから、もう一度「録音」を押してください。',

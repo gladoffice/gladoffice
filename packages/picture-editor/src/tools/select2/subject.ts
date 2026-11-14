@@ -3,7 +3,11 @@
 // model (the shared cut-out's worker, loaded on first use as Remove background loads it)
 // finds the subject in the visible picture, and its mask becomes the selection. The picture
 // does not change. Like Remove background's dialog, the model sees at most 2048 px on the
-// longer side; the mask is scaled back up to the picture.
+// longer side; the mask is scaled back up to the picture. The notice names the step (the
+// model's download share while it loads); its Cancel and Escape stop the cut-out's worker.
+import { isPlatformCancellation } from '@gladoffice/platform'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { fitInto, type Pixels } from '../../pixels'
 import type { ToolContext } from '../context'
 
@@ -40,20 +44,29 @@ export async function selectSubject(ctx: ToolContext): Promise<void> {
   const { width, height } = doc
   ctx.busy = true
   ctx.notice(ctx.t('selectSubjectBusy'))
+  // the selection and the history stay as they were once cancelled
+  const signal = ctx.cancellable()
   try {
+    await nextPaint()
+    signal.throwIfAborted()
     const k = Math.min(1, MAX_SIDE / Math.max(width, height))
     const picture: Pixels =
       k < 1
         ? fitInto(ctx.snapshot(), Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)))
         : ctx.snapshot()
-    const { findSubject } = await import('@gladoffice/cutout/subject')
-    const found = await findSubject(picture)
+    const { findSubject } = await untilAborted(import('@gladoffice/cutout/subject'), signal)
+    // the model's download share while it loads, then the search again
+    const loading = wholePercents((share) =>
+      ctx.notice(share < 1 ? ctx.t('selectSubjectLoading', { percent: ctx.percent(share) }) : ctx.t('selectSubjectBusy')),
+    )
+    const found = await findSubject(picture, (loaded, total) => loading(total ? loaded / total : 1), signal)
+    signal.throwIfAborted()
     // the picture's size changed meanwhile (an undone crop): the mask no longer fits
     if (doc.width !== width || doc.height !== height) return ctx.notice('')
     ctx.select(scaleMask(found, picture.width, picture.height, width, height), 'replace')
     ctx.notice('')
-  } catch {
-    ctx.notice(ctx.t('selectSubjectFailed'))
+  } catch (error) {
+    ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('selectSubjectFailed'))
   } finally {
     ctx.busy = false
   }

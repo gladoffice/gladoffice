@@ -6,6 +6,7 @@ import { parseMusicFile, serialize } from '@gladoffice/music-core'
 import { starterScore } from '../src/starter'
 import { mountEditor } from '../src/mount.svelte'
 import { Player } from '../src/player.svelte'
+import { MusicController } from '../src/controller.svelte'
 import { en } from '../src/strings'
 import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
 
@@ -114,7 +115,8 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   const app = await editor()
   vi.mocked(app.context.platform.files.open).mockResolvedValue([file('Sonata.mxl')])
   await app.click('Import…')
-  await vi.waitFor(() => expect(app.context.openNew).toHaveBeenCalledOnce())
+  // the importing step paints first (Editor wiring)
+  await vi.waitFor(() => expect(app.context.openNew).toHaveBeenCalledOnce(), { timeout: 5000 })
   expect(app.context.platform.files.open).toHaveBeenCalledWith({
     accept: ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc'],
     record: false,
@@ -274,8 +276,9 @@ it('music import cancellation and failure preserve the current score', async () 
     throw new Error('Invalid MIDI header')
   })
   await app.click('Import…')
-  await vi.waitFor(() =>
-    expect(app.host.querySelector('.music-message')?.textContent).toContain('Try another'),
+  await vi.waitFor(
+    () => expect(app.host.querySelector('.music-message')?.textContent).toContain('Try another'),
+    { timeout: 5000 },
   )
   expect((await app.handle.save()).bytes).toEqual(before.bytes)
 })
@@ -293,13 +296,16 @@ it('a failed import shows its error in the status line with Report on GitHub', a
       throw failure
     })
     await app.click('Import…')
-    const copy = await vi.waitFor(() => {
-      const button = [
-        ...app.host.querySelectorAll<HTMLButtonElement>('.music-message button'),
-      ].find((candidate) => candidate.textContent === 'Report on GitHub')
-      expect(button).toBeDefined()
-      return button!
-    })
+    const copy = await vi.waitFor(
+      () => {
+        const button = [
+          ...app.host.querySelectorAll<HTMLButtonElement>('.music-message button'),
+        ].find((candidate) => candidate.textContent === 'Report on GitHub')
+        expect(button).toBeDefined()
+        return button!
+      },
+      { timeout: 5000 },
+    )
     expect(app.host.querySelector('.music-message')?.textContent).toContain('Invalid MIDI header')
     copy.click()
     expect(handler).toHaveBeenCalledWith({
@@ -322,7 +328,10 @@ it('replaces the score when the host cannot open a new tab and displays export r
   const app = await editor(undefined, false)
   vi.mocked(app.context.platform.files.open).mockResolvedValue([file('Replacement.mid')])
   await app.click('Import…')
-  await vi.waitFor(() => expect(app.context.onTitle).toHaveBeenCalledWith('Replacement.gladmusic'))
+  await vi.waitFor(
+    () => expect(app.context.onTitle).toHaveBeenCalledWith('Replacement.gladmusic'),
+    { timeout: 5000 },
+  )
   expect((await app.handle.save()).id).not.toBe('source')
   await app.handle.exportAs!('mid')
   expect(app.context.platform.dialogs.alert).toHaveBeenCalledWith(
@@ -587,6 +596,117 @@ it('Cancel during a music encode terminates the encoder and writes nothing', asy
   }
 })
 
+it('a music score export shows its percentage and Cancel stops it without writing', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    const status = () =>
+      app.host.querySelector('.music-message')?.textContent?.trim().replace(/\s+/g, ' ') ?? null
+    let drawing = false
+    let signal: AbortSignal | undefined
+    scoreExport.exportScore.mockImplementationOnce(((
+      _doc: unknown,
+      _format: unknown,
+      options: { progress?: (share: number) => void; signal?: AbortSignal },
+    ) => {
+      options.progress?.(0.4)
+      signal = options.signal
+      drawing = true
+      // the layout waits until the export is cancelled
+      return new Promise((_, reject) =>
+        options.signal?.addEventListener('abort', () => reject(options.signal!.reason)),
+      )
+    }) as never)
+    await app.click('PDF score…')
+    expect(status()).toBe('Exporting PDF…')
+    await vi.waitFor(
+      async () => {
+        await paint()
+        expect(drawing).toBe(true)
+      },
+      { timeout: 5000 },
+    )
+    flushSync()
+    expect(status()).toBe('Exporting PDF… 40%')
+    app.host.querySelector<HTMLButtonElement>('.music-status button.music-cancel')!.click()
+    expect(signal?.aborted).toBe(true)
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBeNull()
+    })
+    expect(app.context.exportFile).not.toHaveBeenCalled()
+    expect(app.host.querySelector('.music-status button.music-cancel')).toBeNull()
+    expect(app.context.onBusy).toHaveBeenLastCalledWith(null)
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('a music import shows its step and Cancel leaves the score and its history unchanged', async () => {
+  const paint = holdFrames()
+  const replace = vi.spyOn(MusicController.prototype, 'replace')
+  try {
+    // without a new tab the import replaces the score: the riskier case
+    const app = await editor(undefined, false)
+    const status = () =>
+      app.host.querySelector('.music-message')?.textContent?.trim().replace(/\s+/g, ' ') ?? null
+    // a first import, to reach the controller, then an edit: one history step
+    converters.importMidi.mockReturnValueOnce({ doc: score(), report: [], mix: [] })
+    vi.mocked(app.context.platform.files.open).mockResolvedValueOnce([file('first.mid')])
+    await app.click('Import…')
+    await vi.waitFor(
+      async () => {
+        await paint()
+        expect(replace).toHaveBeenCalledOnce()
+      },
+      { timeout: 5000 },
+    )
+    const controller = replace.mock.contexts[0] as MusicController
+    expect(controller.apply([{ op: 'set_global', bpm: 97 }])).not.toHaveProperty('failure')
+    flushSync()
+    const steps = controller.latestSteps(10)
+    const before = (await app.handle.save()).bytes
+    // the second import converts until it is cancelled
+    let converting = false
+    converters.importMidi.mockImplementationOnce(() => {
+      converting = true
+      return new Promise(() => {})
+    })
+    vi.mocked(app.context.platform.files.open).mockResolvedValueOnce([file('tune.mid')])
+    await app.click('Import…')
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBe('Importing “tune.mid”…')
+    })
+    // the step paints before the conversion starts
+    expect(converting).toBe(false)
+    await vi.waitFor(
+      async () => {
+        await paint()
+        expect(converting).toBe(true)
+      },
+      { timeout: 5000 },
+    )
+    flushSync()
+    expect(status()).toBe('Importing “tune.mid”…')
+    app.host.querySelector<HTMLButtonElement>('.music-status button.music-cancel')!.click()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBeNull()
+    })
+    await paint()
+    expect(app.host.querySelector('.music-status button.music-cancel')).toBeNull()
+    expect(replace).toHaveBeenCalledOnce()
+    expect(controller.latestSteps(10)).toEqual(steps)
+    expect((await app.handle.save()).bytes).toEqual(before)
+    expect(app.context.platform.dialogs.alert).not.toHaveBeenCalled()
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})
+
 it('the music status live region is there before its first message', async () => {
   const app = await editor()
   const live = app.host.querySelectorAll('.music-status [role="status"]')
@@ -601,10 +721,12 @@ it('an import failure names every import format and has one full stop', async ()
     throw new Error('MIDI header MThd is missing; choose a Standard MIDI File.')
   })
   await app.click('Import…')
-  await vi.waitFor(() =>
-    expect(app.host.querySelector('.music-message')?.textContent).toContain(
-      'Could not import “corrupt.mid”: MIDI header MThd is missing; choose a Standard MIDI File. Try another MusicXML, MIDI or ABC file.',
-    ),
+  await vi.waitFor(
+    () =>
+      expect(app.host.querySelector('.music-message')?.textContent).toContain(
+        'Could not import “corrupt.mid”: MIDI header MThd is missing; choose a Standard MIDI File. Try another MusicXML, MIDI or ABC file.',
+      ),
+    { timeout: 5000 },
   )
 })
 

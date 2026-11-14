@@ -368,4 +368,5 @@ export default {
   discardChanges: 'ביטול השינויים',
   keepEditing: 'המשך עריכה',
   patchingShare: 'ממלא… {percent}',
+  selectSubjectLoading: 'טוען את המודל… {percent}',
 } satisfies Record<keyof typeof en, string>

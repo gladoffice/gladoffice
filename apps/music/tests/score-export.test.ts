@@ -122,6 +122,37 @@ it('music score PDF lays the systems out on pages with title and page numbers', 
   )
 })
 
+it('music score export reports the share of systems drawn and stops when cancelled', async () => {
+  const score = long()
+  const systems = writtenSystems(score, true).length
+  expect(systems).toBeGreaterThan(2)
+  const shares: number[] = []
+  const svg = await exportScore(score, 'svg', {
+    ...options(),
+    progress: (share) => shares.push(share),
+    signal: new AbortController().signal,
+  })
+  expect(svg.length).toBeGreaterThan(0)
+  // one share a system drawn, rising, short of the whole until the file is written
+  expect(shares).toHaveLength(systems)
+  shares.forEach((share, i) => expect(share).toBeGreaterThan(i ? shares[i - 1]! : 0))
+  expect(shares.at(-1)!).toBeLessThan(1)
+  // cancelled after the first system: no more drawing, rejected as a cancellation
+  const abort = new AbortController()
+  const heard: number[] = []
+  await expect(
+    exportScore(score, 'pdf', {
+      ...options(),
+      progress: (share) => {
+        heard.push(share)
+        abort.abort()
+      },
+      signal: abort.signal,
+    }),
+  ).rejects.toMatchObject({ name: 'AbortError' })
+  expect(heard).toHaveLength(1)
+})
+
 it('music score exports lay the score out as written, with or without accompaniment', () => {
   const score = doc()
   const written = score.sections.reduce((n, section) => n + section.bars.length, 0)
