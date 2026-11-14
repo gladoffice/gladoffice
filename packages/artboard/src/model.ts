@@ -31,7 +31,7 @@ export { graphics, layoutGraphics, masterGraphicsFor, propagateMasters } from '.
 export { deriveTheme, mastersForExport, withMasters } from './masters/derive'
 export { sectionRanges } from './sections/sections'
 export { NUMBER_STYLES, paragraphMarkers } from './text/list'
-export { effectsOf } from './animation/effects'
+export { effectsOf, setEffects } from './animation/effects'
 export { buildTimeline, pageContext, paragraphBuild } from './animation/timeline'
 export { effectOf } from './animation/effects/index'
 export { slamSide } from './animation/effects/block-slam'
