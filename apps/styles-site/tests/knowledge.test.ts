@@ -29,6 +29,7 @@ import {
   glyphUse,
   iconSheet,
 } from '../src/knowledge/lib/format-icon'
+import en from '../src/knowledge/i18n/en'
 import { headLinks } from '../src/knowledge/lib/head'
 import { INDEX_IDS, allowMissing, makeLinks } from '../src/knowledge/lib/links'
 import { makeModel } from '../src/knowledge/lib/model'
@@ -381,6 +382,26 @@ describe('knowledge site', () => {
       expect(new Set(defined).size, file).toBe(defined.length)
       expect(new Set(defined), file).toEqual(refs)
     }
+  })
+
+  it('the Knowledge 404 page links to the hub and the app and is not indexed', () => {
+    const page = readFileSync(join(REPO, 'apps/styles-site/src/knowledge/pages/404.astro'), 'utf8')
+    // every visible word comes from the dictionary
+    for (const key of ['notFoundTitle', 'notFoundText', 'notFoundHub', 'notFoundApp'] as const) {
+      expect(page).toContain(`s.${key}`)
+      expect(en[key]).toBeTruthy()
+    }
+    const out = join(REPO, 'dist-knowledge')
+    if (!existsSync(out)) return
+    const html = readFileSync(join(out, '404.html'), 'utf8')
+    expect(html).toContain('<meta name="robots" content="noindex">')
+    expect(html).not.toContain('rel="canonical"')
+    expect(html).not.toContain('rel="alternate"')
+    expect(html).not.toContain('application/ld+json')
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'))
+    expect(main).toContain(`<h1>${en.notFoundTitle}</h1>`)
+    expect(main).toMatch(/<a class="btn" href="\/knowledge">/)
+    expect(main).toContain(`<a href="/">${en.notFoundApp}</a>`)
   })
 
   it('a knowledge page stays under its weight budget', () => {

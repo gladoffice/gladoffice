@@ -472,8 +472,18 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   style site's Workers on gladoffice.com. The app keeps its converter files under `/convert/`
   (`convert/manifest.json`, `convert/<module>.<hash>/`) by more specific routes, which no conversion
   slug (`<a>-to-<b>`) can match; the deploy check fails a file another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
-  sitemaps (`tools/sitemap-index.mjs`). It has no `404.html` yet: a missing page gets the
-  host's plain 404.
+  sitemaps (`tools/sitemap-index.mjs`).
+- **Not found.** A missing page under the Worker's routes answers with `dist-knowledge/404.html`
+  and status 404 (`not_found_handling = "404-page"`): the site's own layout (top bar, footer),
+  a heading, one line and two links, to the hub (`/knowledge`) and to the app (`/`). English
+  only for now; its words sit in `src/knowledge/i18n/en.ts` with the site's other strings, so
+  translation follows the rest. It is `noindex` and has no canonical, hreflang, JSON-LD or
+  sitemap entry; the top bar's language links lead to the hub in each language. The deploy check
+  lets a `404.html` sit outside the Worker's routes: it is the folder's not-found page, never
+  an address (`misroutedFiles`, `apps/web/config/site-workers.ts`). Acceptance:
+  `the Knowledge 404 page links to the hub and the app and is not indexed`
+  (`apps/styles-site/tests/knowledge.test.ts`, on the built site when it is there),
+  `a 404 page is no misrouted file` (`tools/tests/wrangler-config.test.mjs`).
 - **File count.** One HTML file per page and language, one stylesheet, no per-page assets:
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.
