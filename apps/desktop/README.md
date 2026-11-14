@@ -1,0 +1,44 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# @gladoffice/desktop
+
+The GladOffice desktop app: a Tauri 2 shell around the static web build, for Linux and
+Windows (macOS in Beta), carrying the office converter, OCR data and Remove Background so
+documents work offline. Every editor runs in the webview; native code only reads and writes
+the files the user picked, serves the bridge endpoint, keeps AI settings in the system
+keychain, sends the in-app AI's requests, updates the app and manages its storage; editors
+and UI belong in `apps/web` and the editor packages. The mobile app is the same crate.
+
+## Layout
+
+- `src-tauri/`: the Rust crate (`src/lib.rs`, atomic save, granted paths, documents,
+  bridge server, keychain, fetch, updates, storage, mobile), `tauri*.conf.json`,
+  `capabilities/`, `icons/`, `resources/`; `gen/android/`: the Android project, with the
+  mobile app's own Kotlin plugins.
+- `scripts/app-web.mjs`: builds the `dist/` the app embeds (Tauri's `beforeBuildCommand`).
+- `scripts/release-assets.mjs`, `latest-json.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`,
+  `verify-deb.mjs`, `preflight.mjs`, `smoke.mjs`: release, apt repository and checks.
+- `scripts/native-notices.mjs` and `scripts/native-notices/`: the Cargo licence inventory.
+- `converter.json`: the pinned converter package; `release-assets.json`: the release asset
+  names; `apt/`: the apt repository's key and maintainer scripts.
+
+## Tests
+
+- `bun run --filter @gladoffice/desktop test` (`cargo test` on `src-tauri`).
+- `node --test apps/desktop/scripts/*.test.mjs` for the scripts (CI lists them in
+  `.github/workflows/cross-platform.yml` and `desktop-release.yml`).
+- `bun run --filter @gladoffice/desktop build` (`tauri build`) takes the converter from
+  `GLADOFFICE_CONVERT_DIR` unless told to build without it; `dev` runs `tauri dev`.
+- No typecheck script; not part of the root `test:all`.
+
+## Rules
+
+- `src-tauri/icons/` is rendered from `scripts/app-icon.svg` by
+  `bun run --filter @gladoffice/desktop icons` (needs `resvg`); do not edit the icons.
+- Third-party licence texts under `scripts/native-notices/licenses/` stay as received.
+
+## Spec
+
+[docs/spec/desktop.md](../../docs/spec/desktop.md) and the `desktop-*.md` specs it links
+(file access, network, atomic save, verification, CI, native notices);
+[docs/spec/mobile.md](../../docs/spec/mobile.md) for the shared crate.

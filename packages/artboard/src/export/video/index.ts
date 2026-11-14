@@ -19,7 +19,7 @@ import {
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
 import { simplifiedEffects, stillArtwork } from './split'
-import { outputSize, pageTexts, placementIn, planVideo, type VideoPlan } from './plan'
+import { outputSize, pageFrames, pageTexts, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
@@ -222,6 +222,7 @@ export async function exportVideo(
           fonts,
           clicks: planned.clicks,
           video: isVideo(doc),
+          times: pageFrames(plan, i, opts.fps),
         }),
       )
       sessions.set(i, s)

@@ -222,7 +222,7 @@ transition: PageTransition, reduced }`, effects from `AnimationEffect`, `reduced
   SVG or PNG data in the colour of `role` (no tint field is needed) and written to the
   page's `deco: 'texture'` element; kinds include paper, grain, halftone, linen, kraft,
   risograph dots and others. A tile repeats its marks one tile away on every side, so it
-  is seamless. (The editors' procedural fill textures, editors.md, Shades and procedural
+  is seamless. (The editors' procedural fill textures, editors/design-formatting.md, Shades and procedural
   textures, are separate: bitmaps made for one fill, not colour-role grounds.)
 - **Ornaments**: `{ pieces: { corner?, divider?, sticker?, edge?, frame? } }`, each piece
   either `{ shape, role }` (an artboard shape id in a colour role) or `{ svg, aspect }`: plain
@@ -319,7 +319,7 @@ one undo step in the editor:
 7. Decks: the colour and font items are also written to `doc.theme` (colour roles to the
    theme slots dk1, lt1, dk2, lt2, accent1–6, hyperlink; heading and body fonts to the
    major and minor fonts), so PPTX export carries a real theme
-   (`packages/pptx-artboard/src/theme.ts`). The existing Themes (editors.md › Themes) and
+   (`packages/pptx-artboard/src/theme.ts`). The existing Themes (editors/design-formatting.md › Themes) and
    Design's Recolor become presets on this path (a colour and font option each), not a
    second engine; `applyTheme` keeps working for documents without `style`.
 
@@ -380,7 +380,7 @@ custom?: string[] // top-level properties set by hand ('fill', 'stroke', 'stroke
 // 'fontFamily', 'color', 'animation', 'filter', 'radius', 'shadow'…); 'runs' for text runs
 
 // shapes and lines
-strokeKind?: StrokeKind // the 7 drawn kinds plus the 16 layered kinds (LAYERED_STROKE_KINDS, editors.md › Drawn and compound lines)
+strokeKind?: StrokeKind // the 7 drawn kinds plus the 16 layered kinds (LAYERED_STROKE_KINDS, editors/design-formatting.md › Drawn and compound lines)
 strokeParams?: { wobble: number; pressure: number; grain: number; taper: number; segment: number } // 0–1 each
 strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri' // now on lines too
 
@@ -701,7 +701,7 @@ blank) and no `composeStyle`:
 
 #### 5.8.13 Start blank in a style
 
-Owner decision, 2026-11-02 (editors.md, Start blank in a style): a new blank document from the
+Owner decision, 2026-11-02 (editors/design-styles.md, Start blank in a style): a new blank document from the
 style site starts in a whole style, texture and ornaments included. Whole styles stay retired
 for documents being edited (5.8.11); this is their one use.
 
@@ -825,7 +825,7 @@ designOf(doc)   // the record (an older file's style becomes design at .glad loa
 
 ### 5.10 Light and dark schemes (owner decision, 2026-10-28)
 
-Exported websites and apps carry both colour sets (editors.md, Light and dark colours). The
+Exported websites and apps carry both colour sets (editors/design-styles.md, Light and dark colours). The
 engine gives a document its scheme, `{ light, dark, shown }` with the eight roles of 4.2:
 
 ```ts
@@ -856,7 +856,7 @@ schemeContrast(doc, scheme) → failures                          // body text b
   mirrors it (ground L 0.985).
 - **The contrast check** looks at every text that does not lie on a picture, in both schemes
   (the other one by editors.md's swap, so what keeps its colours is checked as it stays): its
-  colour and its run colours against its backdrop (the backdrop of editors.md, Light and dark
+  colour and its run colours against its backdrop (the backdrop of editors/design-styles.md, Light and dark
   colours, else the page background). Below 4.5:1 is a failure, 3:1 for large text (24 px, or
   18.66 px from weight 700). A text or backdrop with alpha below 1 is blended over what lies
   under it; a translucent backdrop over a picture skips the text.
@@ -954,7 +954,7 @@ follow.
 the styles the templates in scope have, with their counts, and "Any style" (the default)
 clears it; the templates stay as designed. A style card shows the style's still life,
 landscape and, where it exists, its person picture. In the editors a document changes
-one design item at a time (editors.md, Design panel).
+one design item at a time (editors/design-styles.md, Design panel).
 
 **While editing** (Tom, 2026-10-20; supersedes the Style panel). A Design panel lists the
 eight design items, each with options previewed on the current page; choosing one changes only
