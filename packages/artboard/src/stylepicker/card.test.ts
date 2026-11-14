@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // One style card in the picker (docs/spec/editors.md, Style card).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { cleanup, fireEvent, render } from '@testing-library/svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import StyleCardView from './StyleCardView.svelte'
 import { testCards } from './test-picker'
+
+const source = readFileSync(join(import.meta.dirname, 'StyleCardView.svelte'), 'utf8')
+/** the declarations of a rule in the card's <style> */
+const rule = (selector: string) => {
+  const open = source.indexOf(`  ${selector} {`)
+  return source.slice(open, source.indexOf('}', open))
+}
 
 beforeAll(() => {
   globalThis.ResizeObserver = class {
@@ -75,7 +84,8 @@ it('clicking the card body chooses the style and its controls do not', async () 
   const { root, props } = card()
   const choose = root.querySelector<HTMLButtonElement>('button[data-style-choose]')!
   // the choosing button covers the whole card, under the controls
-  expect(choose.className).toContain('inset-0')
+  expect(choose.classList.contains('style-choose')).toBe(true)
+  expect(rule('.style-choose')).toContain('inset: 0')
   expect(choose.title).toBe('Choose this style')
   expect(choose.getAttribute('aria-label')).toBe('Choose the style Woodcut')
   await fireEvent.click(choose)
@@ -90,7 +100,10 @@ it('clicking the card body chooses the style and its controls do not', async () 
   await fireEvent.click(details)
   expect(props.onPick).not.toHaveBeenCalled()
   // the controls sit above the choosing button
-  expect(root.querySelector('[data-style-controls]')!.className).toContain('relative')
+  expect(root.querySelector('[data-style-controls]')!.classList.contains('style-controls')).toBe(
+    true,
+  )
+  expect(rule('.style-controls')).toContain('position: relative')
 })
 
 it('the card chooses with Enter and Space and each control is its own tab stop', () => {

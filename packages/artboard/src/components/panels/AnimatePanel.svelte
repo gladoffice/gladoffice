@@ -430,31 +430,25 @@
 </svelte:head>
 
 {#snippet printNote()}
-  <div class="space-y-2 rounded-lg bg-ink-50 p-3 text-ink-600" data-print-note>
+  <div class="print-note" data-print-note>
     <p>
       {t(
         'This design is meant for print, so it does not move. Prints and exports show it as designed.',
       )}
     </p>
-    <button
-      type="button"
-      class="font-semibold text-brand-600 hover:underline"
-      onclick={() => (anyway = true)}>{t('Show effects anyway')}</button
+    <button type="button" class="show-anyway" onclick={() => (anyway = true)}
+      >{t('Show effects anyway')}</button
     >
   </div>
 {/snippet}
 
 {#if ids.length}
-  <div class="space-y-4 px-3 pb-4 text-xs" data-animate-selection>
+  <div class="animate-selection" data-animate-selection>
     {#if list.length}
       <!-- the element's effects in play order on it; the highlighted one is edited below -->
-      <ol class="space-y-1" data-effects>
+      <ol class="effects" data-effects>
         {#each list as a, i (i)}
-          <li
-            class="flex items-center gap-1 rounded-lg border px-2 py-1.5 {i === at && !adding
-              ? 'border-brand-400 bg-brand-50'
-              : 'border-ink-100'}"
-          >
+          <li class="effect" class:on={i === at && !adding}>
             <button
               type="button"
               data-effect={a.effect}
@@ -463,15 +457,15 @@
                 current = i
                 adding = false
               }}
-              class="min-w-0 flex-1 truncate text-left text-ink-700"
+              class="effect-name"
             >
-              <span class="mr-1 tabular-nums text-ink-400">{i + 1}.</span>{effectName(a.effect)}
+              <span class="step-number">{i + 1}.</span>{effectName(a.effect)}
             </button>
             <button
               type="button"
               aria-label={t('Remove animation')}
               onclick={() => remove(i)}
-              class="rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-danger"
+              class="remove-effect"
             >
               <Icon icon={Trash2} size={12} />
             </button>
@@ -487,9 +481,8 @@
           // an added effect waits for a click where clicks are offered
           if (adding) trigger = offered.includes('click') ? 'click' : (offered[0] ?? 'auto')
         }}
-        class="flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 font-semibold transition-colors {adding
-          ? 'border-brand-400 bg-brand-50 text-brand-700'
-          : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+        class="add-animation"
+        class:on={adding}
       >
         <Icon icon={Plus} size={13} />
         {t('Add animation')}
@@ -500,8 +493,8 @@
       {@render printNote()}
     {:else}
       {#if offered.length > 1}
-        <div class="space-y-2" data-trigger>
-          <span class="block font-semibold text-ink-500">{t('Starts')}</span>
+        <div class="stack" data-trigger>
+          <span class="stack-label">{t('Starts')}</span>
           <Segmented
             value={listTrigger}
             onChange={setTrigger}
@@ -526,8 +519,8 @@
     {#if anim && !adding}
       {#if paragraphed && animationKind(anim.effect) !== 'media' && anim.effect !== 'path'}
         <!-- PowerPoint's Effect Options › Sequence -->
-        <div class="space-y-2" data-sequence>
-          <span class="block font-semibold text-ink-500">{t('Sequence')}</span>
+        <div class="stack" data-sequence>
+          <span class="stack-label">{t('Sequence')}</span>
           <Segmented
             value={anim.byParagraph ? 'paragraph' : 'one'}
             onChange={(v) =>
@@ -543,7 +536,7 @@
           />
         </div>
       {/if}
-      <div class="flex flex-wrap gap-2">
+      <div class="timing">
         {#if animationKind(anim.effect) !== 'media'}
           <NumberField
             width={48}
@@ -575,50 +568,38 @@
           <m.MotionParams {row} params={anim.params} onChange={setParam} />
         {/await}
       {/if}
-      <button
-        type="button"
-        onclick={() => preview(ids, anim)}
-        class="flex items-center gap-1.5 rounded-lg bg-ink-100 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-200"
-      >
+      <button type="button" onclick={() => preview(ids, anim)} class="preview">
         <Icon icon={Play} size={13} />
         {t('Preview')}
       </button>
     {:else if adding}
-      <p class="text-ink-400">{t('Pick the effect to add.')}</p>
+      <p class="hint">{t('Pick the effect to add.')}</p>
     {:else if category !== 'print'}
-      <p class="text-ink-400">{t('Pick an effect to animate the selection.')}</p>
+      <p class="hint">{t('Pick an effect to animate the selection.')}</p>
     {/if}
   </div>
 {:else}
-  <div class="space-y-5 px-3 pb-4 text-xs">
-    <div class="space-y-2">
-      <button
-        type="button"
-        onclick={() => animateAll(false)}
-        class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 font-semibold text-on-brand hover:bg-brand-700"
-      >
+  <div class="page-motion">
+    <div class="stack">
+      <button type="button" onclick={() => animateAll(false)} class="auto-animate">
         <Icon icon={AnimateIcon} size={14} />
         {isVideo(editor.doc) ? t('Auto-animate this scene') : t('Auto-animate this page')}
       </button>
-      <button
-        type="button"
-        onclick={() => animateAll(true)}
-        class="w-full rounded-lg bg-ink-100 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-200"
-      >
+      <button type="button" onclick={() => animateAll(true)} class="auto-animate-all">
         {isVideo(editor.doc) ? t('Auto-animate all scenes') : t('Auto-animate all pages')}
       </button>
     </div>
 
-    <div class="space-y-2">
-      <div class="flex items-center justify-between">
-        <span class="font-semibold text-ink-500"
+    <div class="stack">
+      <div class="steps-head">
+        <span class="steps-title"
           >{isVideo(editor.doc) ? t('In this scene') : t('On this page')}</span
         >
         {#if steps.length > 0}
           <button
             type="button"
             onclick={() => previewOnCanvas(withSimulatedScroll(timeline, editor.doc.height))}
-            class="flex items-center gap-1 rounded-md px-2 py-1 font-semibold text-brand-600 hover:bg-brand-50"
+            class="preview-page"
           >
             <Icon icon={Play} size={12} />
             {isVideo(editor.doc) ? t('Preview scene') : t('Preview page')}
@@ -626,23 +607,18 @@
         {/if}
       </div>
       {#if steps.length === 0}
-        <p class="text-ink-400">
+        <p class="hint">
           {t('Nothing animates yet. Select an element to give it an entrance.')}
         </p>
       {:else}
-        <ol class="space-y-1">
+        <ol class="effects">
           {#each steps as s, i (`${s.id}:${s.index ?? 0}`)}
             {@const el = findElement(page, s.id)}
-            <li class="flex items-center gap-1 rounded-lg border border-ink-100 px-2 py-1.5">
-              <button
-                type="button"
-                onclick={() => editor.select([s.id])}
-                class="min-w-0 flex-1 truncate text-left text-ink-700 hover:text-brand-600"
-              >
+            <li class="step">
+              <button type="button" onclick={() => editor.select([s.id])} class="step-name">
                 <!-- inline: spaces between these would show -->
-                <span class="mr-1 tabular-nums text-ink-400">{i + 1}.</span>{el
-                  ? label(el)
-                  : s.id}<span class="ml-1 text-ink-400"
+                <span class="step-number">{i + 1}.</span>{el ? label(el) : s.id}<span
+                  class="step-effect"
                   >· {effectName(s.effect)}{s.click ? ` · ${t('On click')}` : ''}</span
                 >
               </button>
@@ -651,7 +627,7 @@
                 aria-label={t('Move up')}
                 onclick={() => move(i, -1)}
                 disabled={i === 0}
-                class="rounded p-1 text-ink-400 hover:bg-ink-100"
+                class="move"
               >
                 <Icon icon={ArrowUp} size={12} />
               </button>
@@ -660,7 +636,7 @@
                 aria-label={t('Move down')}
                 onclick={() => move(i, 1)}
                 disabled={i === steps.length - 1}
-                class="rounded p-1 text-ink-400 hover:bg-ink-100"
+                class="move"
               >
                 <Icon icon={ArrowDown} size={12} />
               </button>
@@ -670,8 +646,8 @@
       {/if}
     </div>
 
-    <div class="space-y-2">
-      <span class="block font-semibold text-ink-500"
+    <div class="stack">
+      <span class="stack-label"
         >{isVideo(editor.doc) ? t('Scene transition') : t('Page transition')}</span
       >
       {#if category === 'print' && !transition}
@@ -682,9 +658,8 @@
           aria-pressed={!transition}
           data-transition="none"
           onclick={() => pickTransition('none')}
-          class="w-full rounded-md border px-1.5 py-1.5 font-medium transition-colors {!transition
-            ? 'border-brand-400 bg-brand-50 text-brand-700'
-            : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{t('None')}</button
+          class="none-choice"
+          class:on={!transition}>{t('None')}</button
         >
         {#await motionUi then m}
           <m.MotionPicker
@@ -723,13 +698,13 @@
       <!-- Advance Slide: on a click, and after a time (seconds) when one is set; a video's
            scene length is the timeline's (docs/spec/video.md, 1) -->
       {#if !isVideo(editor.doc)}
-        <label class="flex items-center justify-between gap-2" data-advance-after>
-          <span class="text-ink-600">{t('Advance after (seconds)')}</span>
+        <label class="advance-after" data-advance-after>
+          <span class="advance-after-text">{t('Advance after (seconds)')}</span>
           <input
             type="number"
             min="0"
             step="0.5"
-            class="h-7 w-20 rounded-md border border-ink-200 bg-surface px-1.5 text-right tabular-nums"
+            class="advance-input"
             value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
             onchange={(e) => {
               const v = e.currentTarget.value.trim()
@@ -744,14 +719,14 @@
       <button
         type="button"
         data-transition-all
-        class="w-full rounded-lg border border-ink-200 py-1.5 font-medium text-ink-700 hover:border-ink-300 hover:bg-ink-50"
+        class="wide-action"
         onclick={() => editor.mapDocument((d) => transitionToAll(d, d.pages[editor.pageIndex]!))}
         >{isVideo(editor.doc) ? t('Apply to all scenes') : t('Apply to all pages')}</button
       >
       <button
         type="button"
         data-rehearse
-        class="w-full rounded-lg border border-ink-200 py-1.5 font-medium text-ink-700 hover:border-ink-300 hover:bg-ink-50"
+        class="wide-action"
         onclick={() => {
           ui.rehearse = true
           ui.presenting = true
@@ -761,16 +736,15 @@
 
     {#if cameraRows.length || camera}
       {@const camRow = camera ? cameraRow(camera.move) : undefined}
-      <div class="space-y-2" data-page-camera>
-        <span class="block font-semibold text-ink-500">{t('Camera')}</span>
+      <div class="stack" data-page-camera>
+        <span class="stack-label">{t('Camera')}</span>
         <button
           type="button"
           aria-pressed={!camera}
           data-camera="none"
           onclick={() => setCamera(null)}
-          class="w-full rounded-md border px-1.5 py-1.5 font-medium transition-colors {!camera
-            ? 'border-brand-400 bg-brand-50 text-brand-700'
-            : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{t('None')}</button
+          class="none-choice"
+          class:on={!camera}>{t('None')}</button
         >
         {#await motionUi then m}
           <m.MotionPicker
@@ -795,26 +769,21 @@
     {/if}
 
     {#if category !== 'print'}
-      <fieldset class="space-y-2" data-motion-policy>
-        <legend class="mb-2 font-semibold text-ink-500">{t('Animation for viewers')}</legend>
+      <fieldset class="stack" data-motion-policy>
+        <legend class="policy-legend">{t('Animation for viewers')}</legend>
         {#each POLICIES as o (o.value)}
-          <label
-            class="flex cursor-pointer items-start gap-2 rounded-md border px-2 py-1.5 {policy ===
-            o.value
-              ? 'border-brand-400 bg-brand-50'
-              : 'border-ink-200 hover:bg-ink-50'}"
-          >
+          <label class="policy" class:on={policy === o.value}>
             <input
               type="radio"
               name="motion-policy"
               value={o.value}
               checked={policy === o.value}
               onchange={() => setPolicy(o.value)}
-              class="mt-0.5 accent-brand-600"
+              class="policy-radio"
             />
-            <span class="min-w-0">
-              <span class="block font-medium text-ink-700">{t(o.label)}</span>
-              <span class="block text-ink-400">{t(o.hint)}</span>
+            <span class="policy-text">
+              <span class="policy-name">{t(o.label)}</span>
+              <span class="policy-hint">{t(o.hint)}</span>
             </span>
           </label>
         {/each}
@@ -822,3 +791,346 @@
     {/if}
   </div>
 {/if}
+
+<style>
+  .print-note > :global(:not(:last-child)) {
+    margin-block-end: 0.5rem;
+  }
+
+  .print-note {
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-50);
+    padding: 0.75rem;
+    color: var(--color-ink-600);
+  }
+
+  .show-anyway {
+    font-weight: 600;
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .show-anyway:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  /* the selection's effects */
+  .animate-selection > :global(:not(:last-child)) {
+    margin-block-end: 1rem;
+  }
+
+  .animate-selection,
+  .page-motion {
+    padding-inline: 0.75rem;
+    padding-bottom: 1rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .effects > :global(:not(:last-child)) {
+    margin-block-end: 0.25rem;
+  }
+
+  .effect,
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+  }
+
+  .effect.on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+  }
+
+  .effect-name,
+  .step-name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    color: var(--color-ink-700);
+  }
+
+  .step-number {
+    margin-right: 0.25rem;
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .remove-effect,
+  .move {
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .remove-effect:hover,
+    .move:hover {
+      background-color: var(--color-ink-100);
+    }
+
+    .remove-effect:hover {
+      color: var(--color-danger);
+    }
+  }
+
+  /* Add animation, and None for transitions and camera moves: pressed or not */
+  .add-animation,
+  .none-choice {
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .add-animation {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-weight: 600;
+  }
+
+  .none-choice {
+    width: 100%;
+    border-radius: 0.375rem;
+    padding-inline: 0.375rem;
+    padding-block: 0.375rem;
+    font-weight: 500;
+  }
+
+  .add-animation.on,
+  .none-choice.on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .add-animation:not(.on):hover,
+    .none-choice:not(.on):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .stack > :global(:not(:last-child)) {
+    margin-block-end: 0.5rem;
+  }
+
+  .stack-label {
+    display: block;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .timing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .preview {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  .hint {
+    color: var(--color-ink-400);
+  }
+
+  /* the page's motion: auto-animate, its steps, transition, camera, viewers */
+  .page-motion > :global(:not(:last-child)) {
+    margin-block-end: 1.25rem;
+  }
+
+  .auto-animate {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  .auto-animate-all {
+    width: 100%;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .preview:hover,
+    .auto-animate-all:hover {
+      background-color: var(--color-ink-200);
+    }
+
+    .auto-animate:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .steps-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .steps-title {
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .preview-page {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-weight: 600;
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .preview-page:hover {
+      background-color: var(--color-brand-50);
+    }
+
+    .step-name:hover {
+      color: var(--color-brand-600);
+    }
+  }
+
+  .step-effect {
+    margin-left: 0.25rem;
+    color: var(--color-ink-400);
+  }
+
+  .advance-after {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .advance-after-text {
+    color: var(--color-ink-600);
+  }
+
+  .advance-input {
+    height: 1.75rem;
+    width: 5rem;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wide-action {
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.375rem;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .wide-action:hover {
+      border-color: var(--color-ink-300);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  /* Animation for viewers */
+  .policy-legend {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .policy {
+    display: flex;
+    cursor: pointer;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+  }
+
+  .policy.on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+  }
+
+  @media (hover: hover) {
+    .policy:not(.on):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .policy-radio {
+    margin-top: 0.125rem;
+    accent-color: var(--color-brand-600);
+  }
+
+  .policy-text {
+    min-width: 0;
+  }
+
+  .policy-name {
+    display: block;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  .policy-hint {
+    display: block;
+    color: var(--color-ink-400);
+  }
+</style>

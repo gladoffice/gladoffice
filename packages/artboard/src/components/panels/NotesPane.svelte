@@ -19,7 +19,7 @@
 
 <section
   data-notes-pane
-  class="relative flex shrink-0 flex-col border-t border-ink-100 bg-surface"
+  class="notes-pane"
   style:height={open ? `${ui.notesShown}px` : undefined}
   bind:clientHeight={ui.notesMeasured}
   aria-label={t('Speaker notes')}
@@ -36,15 +36,15 @@
       data-notes-resize
     />
   {/if}
-  <div class="flex h-7 shrink-0 items-center justify-between px-3">
-    <span class="text-[11px] font-semibold text-ink-400">{t('Speaker notes')}</span>
+  <div class="header">
+    <span class="title">{t('Speaker notes')}</span>
     <button
       type="button"
       aria-expanded={open}
       title={open ? t('Hide notes') : t('Show notes')}
       aria-label={open ? t('Hide notes') : t('Show notes')}
       onclick={() => (open = !open)}
-      class="flex h-6 w-6 items-center justify-center rounded text-ink-400 hover:bg-ink-50 hover:text-ink-700"
+      class="close"
     >
       <Icon icon={open ? ChevronDown : ChevronUp} size={14} />
     </button>
@@ -58,7 +58,68 @@
       onfocus={() => editor.beginGesture()}
       onblur={() => editor.endGesture()}
       oninput={(e) => editor.setPageNotes(e.currentTarget.value)}
-      class="artboard-scroll min-h-0 flex-1 resize-none bg-transparent px-3 pb-2 text-sm leading-relaxed text-ink-800 outline-none placeholder:text-ink-300"
-    ></textarea>
+      class="artboard-scroll notes"></textarea>
   {/if}
 </section>
+
+<style>
+  .notes-pane {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+  }
+
+  .header {
+    display: flex;
+    height: 1.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 0.75rem;
+  }
+
+  .title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-400);
+  }
+
+  .close {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .close:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .notes {
+    min-height: 0;
+    flex: 1;
+    resize: none;
+    background-color: transparent;
+    padding-inline: 0.75rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.625;
+    color: var(--color-ink-800);
+    outline-style: none;
+  }
+
+  .notes::placeholder {
+    color: var(--color-ink-300);
+  }
+</style>

@@ -1219,7 +1219,7 @@
     transition-duration: 150ms;
   }
 
-  .round-side:focus-visible {
+  .round-side:where(:focus-visible) {
     outline-style: solid;
     outline-width: 2px;
     outline-color: var(--color-brand-500);

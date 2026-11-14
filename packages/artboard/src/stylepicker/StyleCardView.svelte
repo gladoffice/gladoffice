@@ -147,7 +147,7 @@
     border-radius: 0.75rem;
   }
 
-  .style-choose:focus-visible {
+  .style-choose:where(:focus-visible) {
     outline-style: solid;
     outline-width: 2px;
     outline-color: var(--color-brand-500);
