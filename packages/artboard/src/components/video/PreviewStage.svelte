@@ -22,17 +22,18 @@
    * the export's scenes, times and transitions), played on with its sound from there.
    * A click on it, Esc or any edit returns to the editing canvas.
    */
+  /** `full`: over the whole window (Play full screen), without the editing margin */
+  let { full = false }: { full?: boolean } = $props()
+
   const doc = $derived(editor.doc)
+  const margin = $derived(full ? 0 : VIDEO_FIT_MARGIN)
   const plan = $derived(planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: 5000 }))
   const moment = $derived(plan.pages.length ? videoAt(plan, timeline.playhead) : null)
 
   let box = $state({ width: 0, height: 0 })
   const scale = $derived(
     box.width && box.height
-      ? Math.min(
-          (box.width - VIDEO_FIT_MARGIN * 2) / doc.width,
-          (box.height - VIDEO_FIT_MARGIN * 2) / doc.height,
-        )
+      ? Math.min((box.width - margin * 2) / doc.width, (box.height - margin * 2) / doc.height)
       : 0,
   )
 
@@ -112,7 +113,9 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
-  class="stage absolute inset-0 z-20 flex items-center justify-center bg-ink-50"
+  class="stage absolute inset-0 z-20 flex items-center justify-center {full
+    ? 'bg-show'
+    : 'bg-ink-50'}"
   role="button"
   tabindex="-1"
   aria-label={t('Preview: click to return to editing')}

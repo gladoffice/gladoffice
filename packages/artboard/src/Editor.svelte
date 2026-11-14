@@ -178,6 +178,7 @@
         {#if kind === 'video' && !editor.masterView}
           {#await import('./components/video/index') then video}<video.Timeline
               {canvasHeight}
+              phone={narrow.current}
             />{/await}
         {/if}
         {#if deck}
@@ -209,8 +210,10 @@
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}
     <ShortcutsDialog />
     <!-- a website or an app presents its HTML export; decks and designs page by page -->
-    {#if ui.presenting}{#if kind === 'site' || kind === 'app'}<WebPresent />{:else}<PresentMode
-        />{/if}{/if}
+    <!-- a video plays full screen instead (docs/spec/video.md, 2), loaded only for a video -->
+    {#if ui.presenting}{#if kind === 'site' || kind === 'app'}<WebPresent
+        />{:else if kind === 'video'}{#await import('./components/video/index') then video}<video.PlayFullScreen
+          />{/await}{:else}<PresentMode />{/if}{/if}
     {#if ui.presenter}<PresenterView />{/if}
     <!-- toasts, confirmations and context menus -->
     <OverlayHost />

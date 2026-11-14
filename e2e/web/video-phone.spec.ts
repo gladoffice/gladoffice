@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// A video on a phone (docs/spec/video.md, 3, Hit areas): at 390 px with touch, every
-// transport control is on screen and the page is no wider than the window.
+// A video on a phone (docs/spec/video.md, 3, Hit areas and Phone layout): at 390 px with
+// touch, every transport control is on screen, the page is no wider than the window, and the
+// frame takes most of the width while the timeline's tracks open as a sheet.
 import { expect, test } from '@playwright/test'
 import { createDocument, createPage } from '../../packages/artboard/src/utils/factory'
 import { createMedia } from '../../packages/artboard/src/media/media'
@@ -46,6 +47,8 @@ test('every transport control is on screen on a 390 px phone', async ({ page }) 
   const frame = await editor(page, 'design')
   const timeline = frame.locator('[data-video-timeline]')
   await expect(timeline).toBeVisible()
+  // the tracks open as a sheet on a phone
+  await timeline.getByRole('button', { name: 'Show timeline' }).click()
   // a clip selected: Split shows in the transport bar too
   await timeline.locator('[data-time-bar="clip"]').click()
   const transport = timeline.locator('[data-transport]')
@@ -69,4 +72,29 @@ test('every transport control is on screen on a 390 px phone', async ({ page }) 
   // scene blocks are a touch target
   const block = (await timeline.locator('.scene').first().boundingBox())!
   expect(block.height).toBeGreaterThanOrEqual(44)
+})
+
+test('on a 390 px phone the frame takes most of the width', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(
+    page,
+    'Phone video.glad',
+    Buffer.from(JSON.stringify(video())),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, 'design')
+  const timeline = frame.locator('[data-video-timeline]')
+  await expect(timeline).toBeVisible()
+  // the timeline is its transport bar: the canvas keeps the height
+  await expect(timeline.getByRole('group', { name: 'Tracks' })).toHaveCount(0)
+  const scene = (await frame.locator('.artboard-page-shell').first().boundingBox())!
+  expect(scene.width).toBeGreaterThan(WIDTH * 0.8)
+  // the tracks open over the canvas, which keeps its size
+  await timeline.getByRole('button', { name: 'Show timeline' }).click()
+  await expect(timeline.locator('[data-timeline-sheet]')).toBeVisible()
+  const after = (await frame.locator('.artboard-page-shell').first().boundingBox())!
+  expect(after.width).toBeCloseTo(scene.width, 0)
+  await timeline.getByRole('button', { name: 'Hide timeline' }).click()
+  await expect(timeline.locator('[data-timeline-sheet]')).toHaveCount(0)
 })

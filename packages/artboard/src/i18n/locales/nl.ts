@@ -2735,4 +2735,10 @@ export default {
   'Scene length is now {seconds} s': 'De scènelengte is nu {seconds} s',
   'Video length is now {seconds} s': 'De videolengte is nu {seconds} s',
   'Rendering… {percent}': 'Renderen… {percent}',
+  'For developers': 'Voor ontwikkelaars',
+  'Video size': 'Videoformaat',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Voeg tekst toe of sleep een video hierheen. Scènes worden na elkaar afgespeeld; stel hun lengte in op de tijdlijn.',
+  'Play full screen': 'Afspelen op volledig scherm',
+  'Play full screen (Ctrl+Alt+P)': 'Afspelen op volledig scherm (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

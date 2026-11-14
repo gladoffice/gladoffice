@@ -2697,4 +2697,10 @@ export default {
   'Scene length is now {seconds} s': '장면 길이가 {seconds}초가 되었습니다',
   'Video length is now {seconds} s': '비디오 길이가 {seconds}초가 되었습니다',
   'Rendering… {percent}': '렌더링 중… {percent}',
+  'For developers': '개발자용',
+  'Video size': '비디오 크기',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    '텍스트를 추가하거나 비디오를 끌어다 놓으세요. 장면은 차례로 재생되며, 길이는 타임라인에서 설정합니다.',
+  'Play full screen': '전체 화면으로 재생',
+  'Play full screen (Ctrl+Alt+P)': '전체 화면으로 재생(Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

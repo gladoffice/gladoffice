@@ -2718,10 +2718,17 @@ export const en = {
   '{name} (edited)': '{name} (edited)',
   'Edit in the Audio editor': 'Edit in the Audio editor',
   'Edit in the SVG Vector editor': 'Edit in the SVG Vector editor',
-  'The scene ends here: make the scene longer to show more of this clip': 'The scene ends here: make the scene longer to show more of this clip',
+  'The scene ends here: make the scene longer to show more of this clip':
+    'The scene ends here: make the scene longer to show more of this clip',
   'Scene length is now {seconds} s': 'Scene length is now {seconds} s',
   'Video length is now {seconds} s': 'Video length is now {seconds} s',
   'Rendering… {percent}': 'Rendering… {percent}',
+  'For developers': 'For developers',
+  'Video size': 'Video size',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Add text or drop a video. Scenes play one after the other; set their length on the timeline.',
+  'Play full screen': 'Play full screen',
+  'Play full screen (Ctrl+Alt+P)': 'Play full screen (Ctrl+Alt+P)',
 }
 
 export type MessageKey = keyof typeof en

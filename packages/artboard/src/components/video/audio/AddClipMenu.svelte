@@ -14,11 +14,11 @@
   import type { AudioClip } from '../../../types'
   import {
     audioDataUrl,
+    CLIP_REFUSALS,
     clipFromAudio,
     clipFromPiece,
     clipFromSound,
     type AudioLane,
-    type ClipRefusal,
     type ClipResult,
   } from '../../../video/clips'
   import { CLIP_MAX_BYTES, videoLength } from '../../../video/model'
@@ -61,19 +61,12 @@
     onclose: () => void
   } = $props()
 
-  const REFUSALS: Record<ClipRefusal, string> = {
-    'too-big': 'An audio clip can be at most 50 MB.',
-    'too-many': 'A video holds at most 64 audio clips.',
-    'not-audio': 'This file is not audio that can be played.',
-    'past-end': 'There is no room after the playhead: a video is at most 30 minutes long.',
-  }
-
   let error = $state('')
 
   /** add the clip and close, or say why it cannot be added */
   function take(made: ClipResult): boolean {
     if (!made.ok) {
-      error = t(REFUSALS[made.reason])
+      error = t(CLIP_REFUSALS[made.reason])
       return false
     }
     add(made.clip)
@@ -100,7 +93,7 @@
       end: videoLength(editor.doc),
     })
     if (made.ok) add(made.clip)
-    else toast(t(REFUSALS[made.reason]))
+    else toast(t(CLIP_REFUSALS[made.reason]))
   }
 
   // ── Sound effects: the built-in sounds by their names in the UI language
@@ -118,8 +111,8 @@
     if (!file) return
     error = ''
     const type = mediaTypeOf(file)
-    if (type?.kind !== 'audio') return void (error = t(REFUSALS['not-audio']))
-    if (file.size > CLIP_MAX_BYTES) return void (error = t(REFUSALS['too-big']))
+    if (type?.kind !== 'audio') return void (error = t(CLIP_REFUSALS['not-audio']))
+    if (file.size > CLIP_MAX_BYTES) return void (error = t(CLIP_REFUSALS['too-big']))
     busy = true
     try {
       const bytes = new Uint8Array(await file.arrayBuffer())
@@ -133,7 +126,7 @@
         }),
       )
     } catch {
-      error = t(REFUSALS['not-audio'])
+      error = t(CLIP_REFUSALS['not-audio'])
     } finally {
       busy = false
     }

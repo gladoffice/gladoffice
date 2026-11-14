@@ -2698,4 +2698,10 @@ export default {
   'Scene length is now {seconds} s': 'Độ dài cảnh hiện là {seconds} s',
   'Video length is now {seconds} s': 'Độ dài video hiện là {seconds} s',
   'Rendering… {percent}': 'Đang kết xuất… {percent}',
+  'For developers': 'Dành cho lập trình viên',
+  'Video size': 'Kích thước video',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Thêm văn bản hoặc thả video vào đây. Các cảnh phát lần lượt, hết cảnh này đến cảnh khác; đặt độ dài của chúng trên dòng thời gian.',
+  'Play full screen': 'Phát toàn màn hình',
+  'Play full screen (Ctrl+Alt+P)': 'Phát toàn màn hình (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

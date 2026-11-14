@@ -2656,4 +2656,10 @@ export default {
   'Scene length is now {seconds} s': 'أصبحت مدة المشهد {seconds} ث',
   'Video length is now {seconds} s': 'أصبحت مدة الفيديو {seconds} ث',
   'Rendering… {percent}': 'جارٍ توليد الصوت… {percent}',
+  'For developers': 'للمطوّرين',
+  'Video size': 'حجم الفيديو',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'أضف نصًا أو أفلت فيديو. تُشغَّل المشاهد واحدًا تلو الآخر؛ اضبط مدة كل منها على الخط الزمني.',
+  'Play full screen': 'تشغيل بملء الشاشة',
+  'Play full screen (Ctrl+Alt+P)': 'تشغيل بملء الشاشة (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>
