@@ -52,6 +52,31 @@ const notesOf = (doc: MusicDoc) =>
     )
   })
 
+describe('music ABC clefs (owner decision #5)', () => {
+  it("ABC writes and reads a voice's clef", () => {
+    // read: V: clef=alto (kept), a bare word, K: for a one-voice tune; quoted names are names
+    const read = importAbc(
+      'X:1\nT:Clefs\nM:4/4\nL:1/4\nV:1 name="Bass voice" clef=alto\nV:2 tenor\nK:C\nV:1\nc d e f|\nV:2\nA, B, c d|\n',
+    ).doc
+    expect(read.tracks.map((t) => [t.name, t.clef])).toEqual([
+      ['Bass voice', 'alto'],
+      ['Voice 2', 'tenor'],
+    ])
+    const one = importAbc('X:1\nT:Low\nM:4/4\nL:1/4\nK:C clef=bass\nc d e f|\n').doc
+    expect(one.tracks[0]!.clef).toBe('bass')
+    // a bass clef the notes give anyway is not stored
+    const low = importAbc('X:1\nT:Low\nM:4/4\nL:1/4\nK:C bass\nC, D, E, F,|\n').doc
+    expect(low.tracks[0]!.clef).toBeUndefined()
+    // write: a set or chosen clef other than treble on the voice's V: line
+    const doc = newScore('Clefs')
+    doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
+    doc.tracks[0]!.clef = 'tenor'
+    const text = exportAbc(doc).text
+    expect(text).toMatch(/^V:melody name="[^"]*" clef=tenor$/m)
+    expect(importAbc(text).doc.tracks[0]!.clef).toBe('tenor')
+  })
+})
+
 describe('music ABC import', () => {
   it('music ABC refuses more than 200,000 notes before notating them', () => {
     // 202,000 notes in 2,000 bars (400 KB): about 1.2 KB of memory each once notated

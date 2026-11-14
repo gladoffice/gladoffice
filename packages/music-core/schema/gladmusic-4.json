@@ -1631,6 +1631,15 @@
               "solo"
             ],
             "additionalProperties": false
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass",
+              "alto",
+              "tenor"
+            ]
           }
         },
         "required": [

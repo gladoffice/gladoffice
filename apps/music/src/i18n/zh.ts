@@ -576,4 +576,17 @@ export default {
   shortcutsHelp: '键盘快捷键',
   pasteAsNewBars: '粘贴为新小节',
   pasteNothing: '请先复制音符或小节，再粘贴。',
+  // owner decision #5, 2026-11-14
+  startRepeat: '开始反复',
+  endRepeat: '结束反复',
+  repeatNone: '无',
+  repeatPlays: '演奏{n}次',
+  ending: '房子记号（遍）',
+  endingInvalid: '请用数字填写遍数，如1或1, 2。',
+  clef: '谱号',
+  clefAuto: '自动',
+  clef_treble: '高音谱号',
+  clef_bass: '低音谱号',
+  clef_alto: '中音谱号',
+  clef_tenor: '次中音谱号',
 } satisfies MusicStrings

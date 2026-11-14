@@ -2,11 +2,17 @@
 // Spacing from the content (docs/spec/music.md, Zoom and system spacing): each staff of a
 // system gets the room its own notes, lyrics and marks need, from the data, before drawing.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { newScore, parseKey, type MusicDoc, type NoteEvent } from '@gladoffice/music-core'
+import {
+  applyMusicOps,
+  newScore,
+  parseKey,
+  type MusicDoc,
+  type NoteEvent,
+} from '@gladoffice/music-core'
 import { layoutScore } from '../src/full-score'
 import { COARSE_HEADER, lowerStaves, staffSpacing } from '../src/layout'
 import { drawSystem, type DrawnBar, type SystemSpec } from '../src/notation'
-import { fromNote } from '../src/staff-events'
+import { fromNote, staffStepPitch } from '../src/staff-events'
 
 beforeAll(() => {
   HTMLCanvasElement.prototype.getContext = (() => ({
@@ -171,5 +177,36 @@ describe('music spacing', () => {
     // a changed drawing: the system is drawn again
     expect(lower.key).not.toBe(system!.key)
     expect(lowerStaves(system!, 0)).toBe(system)
+  })
+})
+
+describe('music clefs (owner decision #5)', () => {
+  it('alto and tenor staves draw notes and take clicks on their own lines', () => {
+    const C = parseKey('C major')!
+    // the middle line (four steps below the top line) of each clef
+    expect(staffStepPitch('treble', 4, C)).toBe(71)
+    expect(staffStepPitch('bass', 4, C)).toBe(50)
+    expect(staffStepPitch('alto', 4, C)).toBe(60)
+    expect(staffStepPitch('tenor', 4, C)).toBe(57)
+    // the top line
+    expect(staffStepPitch('alto', 0, C)).toBe(67)
+    expect(staffStepPitch('tenor', 0, C)).toBe(64)
+    // the score lays a track out in its own clef; a new cello starts in the bass clef
+    const doc = newScore('Clefs')
+    const result = applyMusicOps(doc, [
+      { op: 'set_track_clef', track: 'melody', clef: 'alto' },
+      { op: 'add_track', preset: 'cello', id: 'cello' },
+    ])
+    if ('failure' in result) throw new Error(result.failure.error)
+    const [first] = layoutScore(result.doc, 900, false)
+    const clefs = Object.fromEntries(first!.spec.staves.map((s) => [s.track, s.clef]))
+    expect(clefs).toMatchObject({ melody: 'alto', cello: 'bass' })
+    // and VexFlow draws an alto staff with a note on it
+    const spec = system([[q(60), q(62), q(64), q(65)]])
+    spec.staves[0]!.clef = 'alto'
+    const host = document.body.appendChild(document.createElement('div'))
+    const drawn = drawSystem(host, spec)
+    expect(drawn[0]!.staves[0]!.events.length).toBe(4)
+    host.remove()
   })
 })

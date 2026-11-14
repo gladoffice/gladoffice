@@ -586,4 +586,17 @@ export default {
   shortcutsHelp: 'Pintasan keyboard',
   pasteAsNewBars: 'Tempel sebagai birama baru',
   pasteNothing: 'Salin not atau birama terlebih dahulu, lalu tempel.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Awal pengulangan',
+  endRepeat: 'Akhir pengulangan',
+  repeatNone: 'Tidak ada',
+  repeatPlays: 'Putar {n} kali',
+  ending: 'Volta (pemutaran)',
+  endingInvalid: 'Tulis pemutaran sebagai angka, seperti 1 atau 1, 2.',
+  clef: 'Kunci',
+  clefAuto: 'Otomatis',
+  clef_treble: 'Kunci G (treble)',
+  clef_bass: 'Kunci F (bas)',
+  clef_alto: 'Kunci C (alto)',
+  clef_tenor: 'Kunci C (tenor)',
 } satisfies MusicStrings

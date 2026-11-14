@@ -589,4 +589,17 @@ export default {
   shortcutsHelp: 'Klávesové zkratky',
   pasteAsNewBars: 'Vložit jako nové takty',
   pasteNothing: 'Nejprve zkopírujte noty nebo takty, potom je vložte.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'Začátek repetice',
+  endRepeat: 'Konec repetice',
+  repeatNone: 'Žádný',
+  repeatPlays: 'Přehrát {n}krát',
+  ending: 'Volta (průchody)',
+  endingInvalid: 'Zapište průchody jako čísla, například 1 nebo 1, 2.',
+  clef: 'Klíč',
+  clefAuto: 'Automatický',
+  clef_treble: 'Houslový klíč',
+  clef_bass: 'Basový klíč',
+  clef_alto: 'Altový klíč',
+  clef_tenor: 'Tenorový klíč',
 } satisfies MusicStrings

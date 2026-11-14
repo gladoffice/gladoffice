@@ -582,4 +582,17 @@ export default {
   shortcutsHelp: 'اختصارات لوحة المفاتيح',
   pasteAsNewBars: 'لصق كموازير جديدة',
   pasteNothing: 'انسخ نوتات أو موازير أولًا، ثم ألصقها.',
+  // owner decision #5, 2026-11-14
+  startRepeat: 'بداية التكرار',
+  endRepeat: 'نهاية التكرار',
+  repeatNone: 'بلا',
+  repeatPlays: 'تشغيل {n} مرات',
+  ending: 'قوس النهاية (المرات)',
+  endingInvalid: 'اكتب المرات كأرقام، مثل 1 أو 1, 2.',
+  clef: 'المفتاح',
+  clefAuto: 'تلقائي',
+  clef_treble: 'مفتاح صول',
+  clef_bass: 'مفتاح فا',
+  clef_alto: 'مفتاح دو (ألتو)',
+  clef_tenor: 'مفتاح دو (تينور)',
 } satisfies MusicStrings

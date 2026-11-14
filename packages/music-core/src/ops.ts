@@ -66,6 +66,7 @@ import {
   voicesIn,
   notesTracks,
   DRUM_PRESETS,
+  TRACK_CLEFS,
   type AutoPattern,
   type Bar,
   type BarContext,
@@ -583,6 +584,16 @@ const OP_SCHEMAS = {
       name: z.string().trim().min(1).max(80).describe('trimmed; stored and exported as given'),
     })
     .describe('Rename a track; its id, notes and sound stay'),
+  set_track_clef: z
+    .strictObject({
+      op: z.literal('set_track_clef'),
+      track: z.string().min(1),
+      clef: z
+        .enum(TRACK_CLEFS)
+        .nullable()
+        .describe('null: chosen from the notes or the instrument again'),
+    })
+    .describe("A notes track's clef; it moves no note (a drum voice keeps the percussion staff)"),
   freeze_track: z
     .strictObject({ op: z.literal('freeze_track'), track: z.string().min(1) })
     .describe(
@@ -791,6 +802,7 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
       'duplicate_track',
       'move_track',
       'set_track_name',
+      'set_track_clef',
       'freeze_track',
     ],
   },
@@ -834,6 +846,7 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
     '{"op":"add_track","kind":"auto","role":"drums","drum":"snare"}',
   ],
   set_track_name: ['{"op":"set_track_name","track":"melody","name":"Violin I"}'],
+  set_track_clef: ['{"op":"set_track_clef","track":"cello","clef":"tenor"}'],
   freeze_track: ['{"op":"freeze_track","track":"arp"}'],
   move_notes: [
     '{"op":"move_notes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
@@ -2006,6 +2019,15 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       const before = track.name
       track.name = op.name
       return `track "${before}" (${track.id}) renamed "${op.name}"`
+    }
+    case 'set_track_clef': {
+      const track = findTrack(doc, op.track)
+      if (track.kind !== 'notes') throw rejected('only a notes track has a clef', op.op)
+      if (DRUM_PRESETS.includes(track.instrument.preset))
+        throw rejected("a drum voice's track keeps the percussion staff", op.op)
+      if (op.clef) track.clef = op.clef
+      else delete track.clef
+      return `track "${track.name}" (${track.id}): ${op.clef ?? 'clef chosen from its notes'}`
     }
     case 'freeze_track': {
       const track = findTrack(doc, op.track)

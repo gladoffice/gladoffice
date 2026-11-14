@@ -9,7 +9,6 @@
     notesTracks,
     pitchName,
     rests,
-    staffPitch,
     timeVoice,
     type ChordSlot,
     type Duration,
@@ -18,7 +17,7 @@
   } from '@gladoffice/music-core'
   import { sameAddress, type Address, type MusicController } from './controller.svelte'
   import { restClickWrites, voiceView } from './entry'
-  import { drumPitch } from './staff-events'
+  import { drumPitch, staffStepPitch } from './staff-events'
   import { layoutScore } from './full-score'
   import { COARSE_HEADER, cursorX, lowerStaves, tickAtX, type LaidSystem } from './layout'
   import { displayBars, playbackAt, secondsAtBar, type BarRange } from './loop'
@@ -505,11 +504,8 @@
       const preset = controller.doc.tracks.find((t) => t.id === staff.track)?.instrument.preset
       return preset ? drumPitch(preset) : 38
     }
-    const steps = stepAt(staff, y)
-    // the top line: F5 on the treble clef, A3 on the bass clef
-    const diatonic = (staff.clef === 'bass' ? 3 * 7 + 5 : 5 * 7 + 3) - steps
-    const letter = ((diatonic % 7) + 7) % 7
-    return Math.max(0, Math.min(127, staffPitch(letter, Math.floor(diatonic / 7), bar.key)))
+    // from the clef's top line (F5 treble, A3 bass, G4 alto, E4 tenor)
+    return Math.max(0, Math.min(127, staffStepPitch(staff.clef, stepAt(staff, y), bar.key)))
   }
 
   /** One event of the edited voice on a staff: a drawn one, or a rest of a voice not written yet. */

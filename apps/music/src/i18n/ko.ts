@@ -582,4 +582,17 @@ export default {
   shortcutsHelp: '키보드 단축키',
   pasteAsNewBars: '새 마디로 붙여넣기',
   pasteNothing: '먼저 음표나 마디를 복사한 다음 붙여넣으세요.',
+  // owner decision #5, 2026-11-14
+  startRepeat: '도돌이표 시작',
+  endRepeat: '도돌이표 끝',
+  repeatNone: '없음',
+  repeatPlays: '{n}번 재생',
+  ending: '1번·2번 괄호 (연주 회차)',
+  endingInvalid: '연주 회차를 1 또는 1, 2처럼 숫자로 입력하세요.',
+  clef: '음자리표',
+  clefAuto: '자동',
+  clef_treble: '높은음자리표',
+  clef_bass: '낮은음자리표',
+  clef_alto: '알토 음자리표',
+  clef_tenor: '테너 음자리표',
 } satisfies MusicStrings
