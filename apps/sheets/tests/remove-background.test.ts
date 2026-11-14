@@ -24,8 +24,8 @@ import type { WorkbookVisualObject } from '../src/shared/desktop-api'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 
-const pictureEditorMock = vi.hoisted(() => ({ openPictureEditor: vi.fn() }))
-vi.mock('@gladoffice/picture-editor', () => pictureEditorMock)
+const imageEditorMock = vi.hoisted(() => ({ openImageEditor: vi.fn() }))
+vi.mock('@gladoffice/image-editor', () => imageEditorMock)
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -177,14 +177,14 @@ it('Sheets picture right-click removes the background and undo restores the pict
 })
 it('Sheets picture right-click edits the picture and undo restores it', async () => {
   installCutoutCanvas()
-  pictureEditorMock.openPictureEditor.mockImplementation(async () => ({
+  imageEditorMock.openImageEditor.mockImplementation(async () => ({
     blob: new Blob([Buffer.from(cutoutPng.split(',')[1]!, 'base64')], { type: 'image/png' }),
     width: 1,
     height: 1,
   }))
   await rightClickReplacesPicture('Edit image', async () => {
-    await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalled())
-    expect(pictureEditorMock.openPictureEditor.mock.calls.at(-1)![0]).toMatchObject({
+    await vi.waitFor(() => expect(imageEditorMock.openImageEditor).toHaveBeenCalled())
+    expect(imageEditorMock.openImageEditor.mock.calls.at(-1)![0]).toMatchObject({
       src: 'data:image/png;base64,b3JpZ2luYWw=',
     })
   })

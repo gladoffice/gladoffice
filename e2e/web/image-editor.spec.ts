@@ -1,0 +1,262 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Picture editor kind (docs/spec/image-editor.md): a new picture from Home, a picture
+// file opening in it, drawing, undo, Save As writing a PNG, and the formats loaded on use.
+import { resolve } from 'node:path'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
+import { dropFile, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+
+test.setTimeout(120_000)
+const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
+const FIXTURES = resolve(repoRoot, 'packages/image-editor/tests/fixtures')
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+test('Home opens a new Picture tab and a picture file opens in it', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Image', exact: true }).click()
+  const pictureTab = await editor(page, 'image')
+  await expect(pictureTab.locator('[data-pe-canvas]')).toBeVisible()
+  await openFile(page, PICTURE)
+  const opened = await editor(page, 'image')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('g31243-jar')
+  await expect(opened.locator('[data-pe-layer]')).toHaveCount(1)
+})
+
+test('the picture editor draws, undoes and saves a PNG', async ({ page }, testInfo) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  const box = (await canvas.boundingBox())!
+  const undo = root.getByRole('button', { name: 'Undo', exact: true })
+  await expect(undo).toBeDisabled()
+  await page.mouse.move(box.x + box.width / 2 - 100, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 100, box.y + box.height / 2, { steps: 10 })
+  await page.mouse.up()
+  await expect(undo).toBeEnabled()
+  await undo.click()
+  await expect(root.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled()
+  await root.getByRole('button', { name: 'Redo', exact: true }).click()
+  const { bytes } = await saveDownload(page, testInfo, 'drawing.png', 'png')
+  expect([...bytes.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG')
+})
+
+/** a tool from its group's flyout (opened with a right-click) */
+async function chooseTool(root: Locator, group: string, tool: string) {
+  await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
+  await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', tool)
+}
+
+/** the colour of the editor's canvas at a point of it (fractions of its size) */
+async function pixel(canvas: Locator, fx = 0.5, fy = 0.5): Promise<number[]> {
+  return canvas.evaluate(
+    (node, [fx, fy]) => {
+      const c = node as HTMLCanvasElement
+      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * fx!), Math.floor(c.height * fy!), 1, 1).data
+      return [d[0]!, d[1]!, d[2]!]
+    },
+    [fx, fy],
+  )
+}
+
+/**
+ * a brush stroke across the middle of the canvas, after the brush size was changed (the
+ * slider keeps the focus); Control+Z takes it away, Control+Y puts it back
+ */
+async function undoRedoKeys(page: Page, root: Locator) {
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => pixel(canvas)).not.toEqual([0, 0, 0])
+  const before = await pixel(canvas)
+  await root.locator('[data-pe-size]').fill('30')
+  const box = (await canvas.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 10 })
+  await page.mouse.up()
+  await expect.poll(() => pixel(canvas)).not.toEqual(before)
+  const drawn = await pixel(canvas)
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => pixel(canvas)).toEqual(before)
+  await page.keyboard.press('Control+y')
+  await expect.poll(() => pixel(canvas)).toEqual(drawn)
+  await page.keyboard.press('Control+z')
+  await expect.poll(() => pixel(canvas)).toEqual(before)
+  await page.keyboard.press('Control+Shift+z')
+  await expect.poll(() => pixel(canvas)).toEqual(drawn)
+}
+
+test('Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab, with another picture open', async ({
+  page,
+}) => {
+  // the first tab's editor stays mounted, hidden: the keys belong to the one in view
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Image', exact: true }).click()
+  await editor(page, 'image')
+  await openFile(page, PICTURE)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('g31243-jar')
+  await undoRedoKeys(page, await editor(page, 'image'))
+})
+
+test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ page }) => {
+  await page.goto('/')
+  // a white picture, 200 × 150
+  const src = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 200
+    c.height = 150
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, 200, 150)
+    return c.toDataURL('image/png')
+  })
+  const doc = createDocument({ width: 800, height: 600 })
+  const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300 })
+  doc.pages[0]!.elements.push(picture)
+  await dropFile(page, 'Picture.glad', Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, { timeout: 30_000 })
+  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
+  await element.click()
+  await element.click({ button: 'right' })
+  await frame.getByRole('menuitem', { name: 'Edit image', exact: true }).click()
+  const modal = frame.locator('[data-image-editor-modal]')
+  await undoRedoKeys(page, modal)
+})
+
+test('a rectangle selection is filled by Content-aware fill and moved in by Patch', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  // the options row changes height with the tool, so points are kept from the canvas's top left
+  const first = (await canvas.boundingBox())!
+  const [ox, oy] = [first.width / 2, first.height / 2]
+  const at = async (dx = 0, dy = 0) => {
+    const box = (await canvas.boundingBox())!
+    return [box.x + ox + dx, box.y + oy + dy] as const
+  }
+  const centre = () =>
+    canvas.evaluate((node, [x, y]) => {
+      const c = node as HTMLCanvasElement
+      const k = c.width / c.getBoundingClientRect().width
+      const d = c.getContext('2d')!.getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
+      return [d[0]!, d[1]!, d[2]!]
+    }, [ox, oy])
+  await expect.poll(centre).toEqual([255, 255, 255])
+  // a dot in the foreground colour in the middle of the white picture
+  await page.mouse.click(...(await at()))
+  await expect.poll(centre).not.toEqual([255, 255, 255])
+  // the Content-aware fill tool's Fill selection needs a selection
+  await chooseTool(root, 'healing', 'contentAwareFill')
+  const fill = root.locator('[data-pe-fill]')
+  await expect(fill).toBeDisabled()
+  await root.locator('[data-pe-group="marquee"]').click()
+  await page.mouse.move(...(await at(-30, -30)))
+  await page.mouse.down()
+  await page.mouse.move(...(await at(30, 30)), { steps: 5 })
+  await page.mouse.up()
+  // the Healing group shows the tool used last
+  await root.locator('[data-pe-group="healing"]').click()
+  await expect(fill).toBeEnabled()
+  await fill.click()
+  await expect.poll(centre).toEqual([255, 255, 255])
+  // one undo step brings the dot back; Patch then takes the white from the right instead
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(centre).not.toEqual([255, 255, 255])
+  await chooseTool(root, 'healing', 'patch')
+  await page.mouse.move(...(await at()))
+  await page.mouse.down()
+  await page.mouse.move(...(await at(120, 0)), { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(centre).toEqual([255, 255, 255])
+})
+
+test("the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom", async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  const active = root.locator('[data-pe-group][aria-pressed="true"]')
+  const bar = root.locator('[data-pe-options]')
+  const height = (await bar.boundingBox())!.height
+  // the flyout from the group's corner arrow
+  await root.locator('[data-pe-more="marquee"]').click()
+  await root.locator('[data-pe-flyout-tool="selectEllipse"]').click()
+  await expect(active).toHaveAttribute('data-pe-tool', 'selectEllipse')
+  expect((await bar.boundingBox())!.height).toBe(height)
+  // a letter chooses its group's tool, Shift+letter the group's next one
+  await page.keyboard.press('e')
+  await expect(active).toHaveAttribute('data-pe-tool', 'eraser')
+  await page.keyboard.press('Shift+J')
+  await expect(active).toHaveAttribute('data-pe-tool', 'heal')
+  expect((await bar.boundingBox())!.height).toBe(height)
+  await page.keyboard.press('b')
+  await expect(active).toHaveAttribute('data-pe-tool', 'brush')
+  // [ makes the brush smaller
+  await expect(root.locator('[data-pe-size]')).toHaveValue('16')
+  await page.keyboard.press('[')
+  await expect(root.locator('[data-pe-size]')).toHaveValue('11')
+  // X swaps the colours, D resets them to black on white
+  const foreground = root.locator('[data-pe-foreground]')
+  await page.keyboard.press('x')
+  await expect(foreground).toHaveValue('#ffffff')
+  await page.keyboard.press('d')
+  await expect(foreground).toHaveValue('#000000')
+  // Alt+Backspace fills the picture (there is no selection) with the foreground
+  await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
+  await page.keyboard.press('Alt+Backspace')
+  await expect.poll(() => pixel(canvas)).toEqual([0, 0, 0])
+  // Ctrl+Alt+0 shows the picture at 100 %
+  await expect(root.locator('[data-pe-zoom]')).not.toHaveText('100%')
+  await page.keyboard.press('Control+Alt+0')
+  await expect(root.locator('[data-pe-zoom]')).toHaveText('100%')
+  // ? opens the shortcuts list, Escape closes it
+  await page.keyboard.press('?')
+  await expect(root.locator('[data-pe-shortcuts-list]')).toBeVisible()
+  await expect(root.locator('[data-pe-shortcuts-list]')).toContainText('Ctrl+Alt+0')
+  await page.keyboard.press('Escape')
+  await expect(root.locator('[data-pe-shortcuts-list]')).toHaveCount(0)
+})
+
+test('a PSD opens with its layers and saves as TIFF', async ({ page }, testInfo) => {
+  await page.goto('/#/new/image')
+  await editor(page, 'image')
+  await openFile(page, resolve(FIXTURES, 'layers.psd'))
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('layers.psd')
+  const root = await editor(page, 'image')
+  await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+  const { bytes } = await saveDownload(page, testInfo, 'layers.tif', 'tiff')
+  // a TIFF header, either byte order (UTIF.js writes big-endian)
+  expect(String.fromCharCode(...bytes.subarray(0, 4))).toMatch(/^(?:II\*\0|MM\0\*)$/)
+  // the other formats loaded on use write their own headers (AVIF's encoder is WebAssembly)
+  const avif = await saveDownload(page, testInfo, 'layers.avif', 'avif')
+  expect(String.fromCharCode(...avif.bytes.subarray(4, 12))).toBe('ftypavif')
+  const gif = await saveDownload(page, testInfo, 'layers.gif', 'gif')
+  expect(String.fromCharCode(...gif.bytes.subarray(0, 6))).toBe('GIF89a')
+  const psd = await saveDownload(page, testInfo, 'layers.psd', 'psd')
+  expect(String.fromCharCode(...psd.bytes.subarray(0, 4))).toBe('8BPS')
+})
+
+test('a HEIC opens where the browser decodes HEVC, and says why where it does not', async ({
+  page,
+}) => {
+  await page.goto('/#/new/image')
+  await editor(page, 'image')
+  const hevc = await page.evaluate(async () =>
+    typeof VideoDecoder === 'undefined'
+      ? false
+      : Boolean((await VideoDecoder.isConfigSupported({ codec: 'hvc1.3.E.L30' })).supported),
+  )
+  await openFile(page, resolve(FIXTURES, 'tiny.heic'))
+  if (hevc) {
+    const root = await editor(page, 'image')
+    await expect(page.locator('.tab[aria-selected="true"]')).toContainText('tiny.png')
+    await expect(root.getByText('64 × 48 px')).toBeVisible()
+  } else await expect(page.getByText('This browser cannot open HEIC images.', { exact: false })).toBeVisible()
+})

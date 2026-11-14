@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Linked tabs (docs/spec/shell.md, Linked tabs; docs/spec/picture-editor.md, Linked tab;
+// Linked tabs (docs/spec/shell.md, Linked tabs; docs/spec/image-editor.md, Linked tab;
 // docs/spec/audio.md, Linked tabs): a picture or a sound of a design edited in its own tab,
 // saved back into the design.
 import { expect, test, type Page } from '@playwright/test'
@@ -54,7 +54,7 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
   await frame.getByRole('menuitem', { name: 'Edit image in a new tab' }).click()
 
   // a Picture tab named after the design and the picture, with the chip back to the design
-  const root = await editor(page, 'picture')
+  const root = await editor(page, 'image')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Holiday')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Harbour.png')
   const chip = page.locator('.editor-panel:not([hidden]) [data-linked-chip]')

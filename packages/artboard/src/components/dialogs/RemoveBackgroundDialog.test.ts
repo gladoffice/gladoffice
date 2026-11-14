@@ -8,8 +8,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 const shared = vi.hoisted(() => ({ openRemoveBackground: vi.fn() }))
 vi.mock('@gladoffice/cutout', () => shared)
-const pictureEditor = vi.hoisted(() => ({ openPictureEditor: vi.fn() }))
-vi.mock('@gladoffice/picture-editor', () => pictureEditor)
+const imageEditor = vi.hoisted(() => ({ openImageEditor: vi.fn() }))
+vi.mock('@gladoffice/image-editor', () => imageEditor)
 
 import { editor, findElement } from '../../store/editorStore.svelte'
 import { createDocument, createImage } from '../../utils/factory'
@@ -21,7 +21,7 @@ import RemoveBackgroundDialog from './RemoveBackgroundDialog.svelte'
 afterEach(() => {
   ui.dialog = null
   shared.openRemoveBackground.mockReset()
-  pictureEditor.openPictureEditor.mockReset()
+  imageEditor.openImageEditor.mockReset()
   overlays.menu = null
   document.body.replaceChildren()
 })
@@ -80,29 +80,29 @@ it('artboard picture right-click edits the picture as one undoable change', asyn
   withPicture()
   render(RemoveBackgroundDialog)
   // Cancel changes nothing
-  pictureEditor.openPictureEditor.mockResolvedValueOnce(null)
+  imageEditor.openImageEditor.mockResolvedValueOnce(null)
   rightClick('Edit image')
   await vi.waitFor(() => expect(ui.dialog).toBe(null))
   expect(src()).toBe('data:image/png;base64,AA==')
   // Apply replaces the picture
-  pictureEditor.openPictureEditor.mockResolvedValueOnce({
+  imageEditor.openImageEditor.mockResolvedValueOnce({
     blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }),
     width: 1,
     height: 1,
   })
   rightClick('Edit image')
   await vi.waitFor(() => expect(src()).toBe('data:image/png;base64,AQID'))
-  expect(pictureEditor.openPictureEditor).toHaveBeenLastCalledWith(
+  expect(imageEditor.openImageEditor).toHaveBeenLastCalledWith(
     expect.objectContaining({ src: 'data:image/png;base64,AA==' }),
   )
   expect(ui.dialog).toBe(null)
   editor.undo()
   expect(src()).toBe('data:image/png;base64,AA==')
   // closing the editor aborts it
-  pictureEditor.openPictureEditor.mockReturnValueOnce(new Promise(() => {}))
+  imageEditor.openImageEditor.mockReturnValueOnce(new Promise(() => {}))
   rightClick('Edit image')
-  await vi.waitFor(() => expect(pictureEditor.openPictureEditor).toHaveBeenCalledTimes(3))
-  const { signal } = pictureEditor.openPictureEditor.mock.calls[2]![0] as { signal: AbortSignal }
+  await vi.waitFor(() => expect(imageEditor.openImageEditor).toHaveBeenCalledTimes(3))
+  const { signal } = imageEditor.openImageEditor.mock.calls[2]![0] as { signal: AbortSignal }
   ui.dialog = null
   flushSync()
   expect(signal.aborted).toBe(true)
@@ -120,11 +120,11 @@ it('Edit picture opens the picture in a linked tab from the menu and from the mo
   render(RemoveBackgroundDialog)
   // without linked tabs in the host: no entry, and the modal shows no button
   expect(menuItem('Edit image in a new tab')).toBeUndefined()
-  pictureEditor.openPictureEditor.mockResolvedValueOnce(null)
+  imageEditor.openImageEditor.mockResolvedValueOnce(null)
   menuItem('Edit image')!.onClick()
   flushSync()
   await vi.waitFor(() => expect(ui.dialog).toBe(null))
-  expect(pictureEditor.openPictureEditor.mock.calls[0]![0]).not.toHaveProperty('openInTab')
+  expect(imageEditor.openImageEditor.mock.calls[0]![0]).not.toHaveProperty('openInTab')
 
   const openLinked = vi.fn()
   linkHost.openLinked = openLinked
@@ -134,7 +134,7 @@ it('Edit picture opens the picture in a linked tab from the menu and from the mo
     await vi.waitFor(() => expect(openLinked).toHaveBeenCalledTimes(1))
     expect(openLinked.mock.calls[0]![1]).toMatchObject({ label: 'Image.png' })
     // the modal's Open in a new tab: its picture and changes, and the design is unchanged
-    pictureEditor.openPictureEditor.mockResolvedValueOnce({
+    imageEditor.openImageEditor.mockResolvedValueOnce({
       blob: new Blob([new Uint8Array([7])], { type: 'image/png' }),
       width: 1,
       height: 1,
@@ -144,7 +144,7 @@ it('Edit picture opens the picture in a linked tab from the menu and from the mo
     menuItem('Edit image')!.onClick()
     flushSync()
     await vi.waitFor(() => expect(openLinked).toHaveBeenCalledTimes(2))
-    expect(pictureEditor.openPictureEditor).toHaveBeenLastCalledWith(
+    expect(imageEditor.openImageEditor).toHaveBeenLastCalledWith(
       expect.objectContaining({ openInTab: 'Open in a new tab' }),
     )
     expect([...(openLinked.mock.calls[1]![0] as { bytes: Uint8Array }).bytes]).toEqual([7])

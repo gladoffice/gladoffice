@@ -762,7 +762,7 @@ function EditableShapeVisual({
   const cutoutAbort = useRef<AbortController | null>(null)
   useEffect(() => () => cutoutAbort.current?.abort(), [visual])
   // Remove Background and Edit picture: a modal on the picture, its result one undoable edit
-  // Edit picture in a new tab (docs/spec/picture-editor.md, Linked tab): the picture, or
+  // Edit picture in a new tab (docs/spec/image-editor.md, Linked tab): the picture, or
   // the modal's with its changes, in a linked tab whose Save replaces it by its id
   const openInTab = (src: string, from?: { blob: Blob; unsaved?: boolean }) => {
     const openLinked = linkHost.openLinked
@@ -1126,8 +1126,8 @@ function EditableShapeVisual({
           onRemoveBackground={(src) => replacePicture(src, openRemoveBackground)}
           onEditPicture={(src) =>
             replacePicture(src, async (options) => {
-              const { openPictureEditor } = await import('@gladoffice/picture-editor')
-              const result = await openPictureEditor(
+              const { openImageEditor } = await import('@gladoffice/image-editor')
+              const result = await openImageEditor(
                 linkHost.openLinked ? { ...options, openInTab: t('appOpenInNewTab') } : options,
               )
               if (result?.newTab) {

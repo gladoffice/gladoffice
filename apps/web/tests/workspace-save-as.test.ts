@@ -185,7 +185,7 @@ it('a Save As in an export format writes the file and leaves the tab as it was',
   expect(tab.dirty).toBe(true)
 })
 
-it.each(['picture', 'audio', 'music'] as const)(
+it.each(['image', 'audio', 'music'] as const)(
   'an Image, Audio or Music Save As in another format writes a copy and the tab keeps its document (%s)',
   async (kind) => {
     const tab = await mounted(source, kind)
@@ -206,7 +206,7 @@ it.each(['picture', 'audio', 'music'] as const)(
   },
 )
 
-it.each(['picture', 'audio', 'music'] as const)(
+it.each(['image', 'audio', 'music'] as const)(
   'an Image, Audio or Music Save As in another format writes its copy under a new id, so the tab’s next Save writes its own file (%s)',
   async (kind) => {
     const tab = await mounted(source, kind)
@@ -237,7 +237,7 @@ it('a music-library piece’s first Save As in another format takes the written 
 })
 
 it('a duplicated picture’s first Save As in another format takes the written file as the tab’s own', async () => {
-  const tab = await mounted(source, 'picture')
+  const tab = await mounted(source, 'image')
   const copy = (await workspace.duplicateTab(tab))!
   await workspace.mountInPage(copy, document.createElement('div'), loader())
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
@@ -250,7 +250,7 @@ it('a duplicated picture’s first Save As in another format takes the written f
 })
 
 it('a never-saved picture’s Save As in another format names the tab without reopening it', async () => {
-  const tab = await mounted(null, 'picture')
+  const tab = await mounted(null, 'image')
   const sent: unknown[] = []
   const send = tab.send.bind(tab)
   tab.send = (message) => {

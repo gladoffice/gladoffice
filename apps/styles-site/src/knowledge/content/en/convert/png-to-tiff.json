@@ -33,7 +33,7 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_tiff",
-        "docs/spec/picture-editor.md › Formats (loaded on use)"
+        "docs/spec/image-editor.md › Formats (loaded on use)"
       ]
     }
   ],
@@ -41,21 +41,21 @@
     {
       "text": "Every pixel exactly: the TIFF is uncompressed and lossless.",
       "src": [
-        "docs/spec/picture-editor.md › Formats (TIFF uncompressed RGBA)",
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff",
-        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels"
+        "docs/spec/image-editor.md › Formats (TIFF uncompressed RGBA)",
+        "packages/image-editor/src/formats/tiff.ts encodeTiff",
+        "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels"
       ]
     },
     {
       "text": "Transparency, stored as an alpha channel.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff (RGBA)"
+        "packages/image-editor/src/formats/tiff.ts encodeTiff (RGBA)"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
@@ -63,25 +63,25 @@
     {
       "text": "The TIFF is uncompressed, at 4 bytes a pixel, so it is much larger than the PNG. A 3000 × 2000 image becomes about 24 MB.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff (uncompressed RGBA)"
+        "packages/image-editor/src/formats/tiff.ts encodeTiff (uncompressed RGBA)"
       ]
     },
     {
       "text": "The file is written with 8 bits per channel; a 16-bit PNG is reduced to 8.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (getImageData)"
+        "packages/image-editor/src/codec.ts decode (getImageData)"
       ]
     },
     {
       "text": "Layers are flattened into one image. Use PSD to keep them.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (encode-tiff of the flattened picture)"
+        "packages/image-editor/src/codec.ts encodeLayers (encode-tiff of the flattened picture)"
       ]
     },
     {
       "text": "The TIFF always says 72 dpi, whatever the PNG said; set the print size in your print or layout program.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff",
+        "packages/image-editor/src/formats/tiff.ts encodeTiff",
         "node_modules/utif2/UTIF.js encodeImage t282 t283 [72, 1]"
       ]
     }
@@ -93,7 +93,7 @@
         "The TIFF is RGB with transparency. Some printers want CMYK; the Image app does not write CMYK, so the print shop or your layout program converts the colours."
       ],
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts encodeTiff (RGBA)",
+        "packages/image-editor/src/formats/tiff.ts encodeTiff (RGBA)",
         "general: CMYK print workflows"
       ]
     }

@@ -17,7 +17,7 @@ export type ImageToolEdit =
   | { kind: 'replace'; pixels: ImagePixels };
 
 export interface ImageToolsSession {
-  /** the picture it edits, for a linked tab (docs/spec/picture-editor.md, Linked tab) */
+  /** the picture it edits, for a linked tab (docs/spec/image-editor.md, Linked tab) */
   readonly target: { pageIndex: number; imageId: string };
   isCurrent(): boolean;
   load(): Promise<ImagePixels | null>;

@@ -214,25 +214,25 @@ const OPENERS = {
     const notebook = parseNotebook(new TextDecoder().decode(bytes))
     return `${notebook.cells?.length ?? 0} cells`
   },
-  // the Image editor's decoders (picture-editor formats.worker.ts and the open path)
+  // the Image editor's decoders (image-editor formats.worker.ts and the open path)
   async psd(bytes) {
-    const { decodePsd } = await import('../../packages/picture-editor/src/formats/psd')
+    const { decodePsd } = await import('../../packages/image-editor/src/formats/psd')
     const { width, height, layers } = decodePsd(bytes)
     return `${width}x${height}, ${layers.length} layers`
   },
   async tiff(bytes) {
-    const { decodeTiff } = await import('../../packages/picture-editor/src/formats/tiff')
+    const { decodeTiff } = await import('../../packages/image-editor/src/formats/tiff')
     const p = decodeTiff(bytes)
     return `${p.width}x${p.height}`
   },
   async heic(bytes) {
     // the container parse (the decode itself needs a canvas)
-    const { readHeif } = await import('../../packages/picture-editor/src/formats/heic')
+    const { readHeif } = await import('../../packages/image-editor/src/formats/heic')
     const image = readHeif(bytes)
     return `${image.width ?? '?'}x${image.height ?? '?'}`
   },
   async tga(bytes) {
-    const { decodeTga } = await import('../../packages/picture-editor/src/formats/tga')
+    const { decodeTga } = await import('../../packages/image-editor/src/formats/tga')
     const p = decodeTga(bytes)
     return `${p.width}x${p.height}`
   },
@@ -274,7 +274,7 @@ const OPENERS = {
     return `${clean.html.length} chars, ${found.files.size} files`
   },
   async raw(bytes) {
-    const { rawPreview } = await import('../../packages/picture-editor/src/formats/raw-preview')
+    const { rawPreview } = await import('../../packages/image-editor/src/formats/raw-preview')
     const preview = rawPreview(bytes)
     return preview ? `${preview.jpeg.length} bytes preview` : 'no preview'
   },

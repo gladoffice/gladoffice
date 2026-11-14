@@ -33,8 +33,8 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_bmp",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS (bmp)",
-        "e2e/web/picture-convert.spec.ts a picture saves as ICO and BMP"
+        "packages/image-editor/src/shell.svelte.ts FORMATS (bmp)",
+        "e2e/web/image-convert.spec.ts a picture saves as ICO and BMP"
       ]
     }
   ],
@@ -42,27 +42,27 @@
     {
       "text": "Every pixel exactly: the BMP is uncompressed and lossless.",
       "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-        "packages/picture-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (BMP out)"
+        "packages/image-editor/src/formats/bmp.ts encodeBmp",
+        "packages/image-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
+        "docs/spec/image-editor.md › Full picture editor › Formats (BMP out)"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {
       "text": "Transparency, stored in the BMP's alpha channel.",
       "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp (BGRA, alpha mask)"
+        "packages/image-editor/src/formats/bmp.ts encodeBmp (BGRA, alpha mask)"
       ]
     },
     {
       "text": "Your edits, with all visible layers flattened into one image.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (flattened)"
+        "packages/image-editor/src/codec.ts encodeLayers (flattened)"
       ]
     }
   ],
@@ -70,25 +70,25 @@
     {
       "text": "The BMP is uncompressed, 4 bytes a pixel, so it is much larger than the PNG: a 1920 × 1080 image is about 8 MB.",
       "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"
+        "packages/image-editor/src/formats/bmp.ts encodeBmp (HEADER + width × height × 4)"
       ]
     },
     {
       "text": "The Image app writes one kind of BMP: 32-bit with a version 4 header. It does not write 24-bit, 8-bit or compressed BMP.",
       "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp BITMAPV4HEADER"
+        "packages/image-editor/src/formats/bmp.ts encodeBmp BITMAPV4HEADER"
       ]
     },
     {
       "text": "A 16-bit PNG is written with 8 bits per channel.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (getImageData)"
+        "packages/image-editor/src/codec.ts decode (getImageData)"
       ]
     },
     {
       "text": "Text stored in the PNG (title, author, software) is not copied.",
       "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp (pixels only)"
+        "packages/image-editor/src/formats/bmp.ts encodeBmp (pixels only)"
       ]
     }
   ],
@@ -99,8 +99,8 @@
         "Not every program reads the alpha channel of a 32-bit BMP. One that ignores it shows the transparent areas in another colour, often black. If that happens, give the image a solid background before you save: for example a new layer filled with a colour and moved below the image."
       ],
       "src": [
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-        "packages/picture-editor/src/locales/en.ts newLayer moveDown fillForeground",
+        "packages/image-editor/src/formats/bmp.ts encodeBmp",
+        "packages/image-editor/src/locales/en.ts newLayer moveDown fillForeground",
         "general: alpha in 32-bit BMP is read by some programs only, Microsoft bitmap documentation"
       ]
     }

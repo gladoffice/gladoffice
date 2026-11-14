@@ -16,51 +16,51 @@
       "text": "`svg`, `heic`, `heif`, `jxl` and camera RAW files (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`) open, and Save writes a PNG beside the original.",
       "src": [
         "apps/web/src/file-kind.ts picture openOnly",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name SAVES",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor (formats it only opens)"
+        "packages/image-editor/src/shell.svelte.ts mountEditor name SAVES",
+        "packages/image-editor/src/shell.svelte.ts mountEditor (formats it only opens)"
       ]
     },
     {
       "label": "Quality",
       "text": "Save As JPEG, WebP or AVIF asks for a quality from 1 to 100 and shows the file size it makes. It starts at 90, or 60 for AVIF.",
       "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
       "label": "Largest image",
       "text": "4096 px on the longer side. A larger image is scaled down when it opens.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE",
-        "docs/spec/picture-editor.md › Document"
+        "packages/image-editor/src/doc.ts MAX_SIDE",
+        "docs/spec/image-editor.md › Document"
       ]
     },
     {
       "label": "New image",
       "text": "White, 1200 × 800 px.",
       "src": [
-        "packages/picture-editor/src/shell.svelte.ts blankDoc"
+        "packages/image-editor/src/shell.svelte.ts blankDoc"
       ]
     },
     {
       "label": "Undo",
       "text": "The last 100 steps, each listed by name in the History panel.",
       "src": [
-        "packages/picture-editor/src/history.ts maxSteps = 100",
-        "docs/spec/picture-editor.md › History panel"
+        "packages/image-editor/src/history.ts maxSteps = 100",
+        "docs/spec/image-editor.md › History panel"
       ]
     },
     {
       "label": "Also inside other apps",
       "text": "**Edit image** on an image in the Document, Spreadsheet, Presentation, Design, Website & App and PDF apps opens the same editor.",
       "src": [
-        "docs/spec/picture-editor.md › Picture editor (intro)",
-        "apps/sheets/src/renderer/WorkbookVisuals.tsx openPictureEditor",
+        "docs/spec/image-editor.md › Picture editor (intro)",
+        "apps/sheets/src/renderer/WorkbookVisuals.tsx openImageEditor",
         "apps/docs/src/web-svelte/Ribbon.svelte editPicture",
-        "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte openPictureEditor",
+        "packages/artboard/src/components/dialogs/RemoveBackgroundDialog.svelte openImageEditor",
         "apps/pdf/src/app/components/dialogs/ImageToolsHost.svelte"
       ]
     }
@@ -71,9 +71,9 @@
       "title": "Layers, masks and blend modes",
       "text": "Add, duplicate, reorder, hide and merge layers, each with its own opacity. Layers can have masks, 16 blend modes, groups and adjustment layers.",
       "src": [
-        "docs/spec/picture-editor.md › Document",
-        "docs/spec/picture-editor.md › Layer model",
-        "packages/picture-editor/tests/layers.test.ts"
+        "docs/spec/image-editor.md › Document",
+        "docs/spec/image-editor.md › Layer model",
+        "packages/image-editor/tests/layers.test.ts"
       ]
     },
     {
@@ -81,12 +81,12 @@
       "title": "Selections",
       "text": "Rectangle, ellipse, lasso, polygonal lasso, magnetic lasso, select by colour and quick selection, and Select › Select subject. The Pen tool draws a path that becomes a selection, a fill or a stroke. Shift adds to a selection, Alt subtracts.",
       "src": [
-        "docs/spec/picture-editor.md › Tools",
-        "docs/spec/picture-editor.md › Selection tools",
-        "packages/picture-editor/src/packs/select.ts",
-        "packages/picture-editor/src/packs/select2.ts",
-        "packages/picture-editor/src/packs/pen.ts",
-        "packages/picture-editor/src/locales/en.ts quickSelect selectSubject pen makeSelection fillPath strokePath"
+        "docs/spec/image-editor.md › Tools",
+        "docs/spec/image-editor.md › Selection tools",
+        "packages/image-editor/src/packs/select.ts",
+        "packages/image-editor/src/packs/select2.ts",
+        "packages/image-editor/src/packs/pen.ts",
+        "packages/image-editor/src/locales/en.ts quickSelect selectSubject pen makeSelection fillPath strokePath"
       ]
     },
     {
@@ -94,9 +94,9 @@
       "title": "Brushes and paint tools",
       "text": "Brush, eraser, smudge, paint bucket, gradient, shapes, blur, sharpen, dodge and burn. A pen's pressure changes the brush size.",
       "src": [
-        "docs/spec/picture-editor.md › Tools",
-        "docs/spec/picture-editor.md › Paint tools",
-        "packages/picture-editor/src/packs/paint.ts"
+        "docs/spec/image-editor.md › Tools",
+        "docs/spec/image-editor.md › Paint tools",
+        "packages/image-editor/src/packs/paint.ts"
       ]
     },
     {
@@ -104,10 +104,10 @@
       "title": "Retouch and remove objects",
       "text": "Clone stamp, healing brush, spot healing brush, Patch and Content-aware fill. Draw round something and it is filled from the rest of the image.",
       "src": [
-        "docs/spec/picture-editor.md › Retouch tools",
-        "docs/spec/picture-editor.md › Tools",
-        "packages/picture-editor/src/packs/retouch.ts",
-        "e2e/web/picture-editor.spec.ts"
+        "docs/spec/image-editor.md › Retouch tools",
+        "docs/spec/image-editor.md › Tools",
+        "packages/image-editor/src/packs/retouch.ts",
+        "e2e/web/image-editor.spec.ts"
       ]
     },
     {
@@ -115,10 +115,10 @@
       "title": "Crop, transform and warp",
       "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. Flip, rotate by 90°, scale, or drag the four corners to change perspective. Mesh warp bends the image with a grid of points, and Filter › Liquify pushes, twirls, puckers and bloats it.",
       "src": [
-        "docs/spec/picture-editor.md › Selection tools Crop",
-        "docs/spec/picture-editor.md › Tools Transform",
-        "packages/picture-editor/src/packs/warp.ts",
-        "packages/picture-editor/src/locales/en.ts meshWarp liquify push twirl pucker bloat"
+        "docs/spec/image-editor.md › Selection tools Crop",
+        "docs/spec/image-editor.md › Tools Transform",
+        "packages/image-editor/src/packs/warp.ts",
+        "packages/image-editor/src/locales/en.ts meshWarp liquify push twirl pucker bloat"
       ]
     },
     {
@@ -126,11 +126,11 @@
       "title": "Colour adjustments",
       "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds Gaussian blur, Unsharp mask, Add noise, Reduce noise and Pixelate.",
       "src": [
-        "packages/picture-editor/src/packs/adjust.ts commands",
-        "packages/picture-editor/src/adjust/registry.ts",
-        "packages/picture-editor/src/packs/filters.ts commands",
-        "packages/picture-editor/src/locales/en.ts",
-        "packages/picture-editor/tests/layers.test.ts"
+        "packages/image-editor/src/packs/adjust.ts commands",
+        "packages/image-editor/src/adjust/registry.ts",
+        "packages/image-editor/src/packs/filters.ts commands",
+        "packages/image-editor/src/locales/en.ts",
+        "packages/image-editor/tests/layers.test.ts"
       ]
     },
     {
@@ -138,8 +138,8 @@
       "title": "Remove the background",
       "text": "Image › Remove background cuts the subject out on your device. The colours keep their full resolution.",
       "src": [
-        "docs/spec/picture-editor.md › Tools Remove background",
-        "packages/picture-editor/src/locales/en.ts removeBackground"
+        "docs/spec/image-editor.md › Tools Remove background",
+        "packages/image-editor/src/locales/en.ts removeBackground"
       ]
     },
     {
@@ -147,9 +147,9 @@
       "title": "Text",
       "text": "Click to type with any font from the font list, in any size and colour, bold or not, across or top to bottom, with a stroke and a shadow. The text becomes a layer of its own.",
       "src": [
-        "docs/spec/picture-editor.md › Tools Text",
-        "packages/picture-editor/src/packs/text2.ts",
-        "packages/picture-editor/src/locales/en.ts textOrientation vertical stroke shadow"
+        "docs/spec/image-editor.md › Tools Text",
+        "packages/image-editor/src/packs/text2.ts",
+        "packages/image-editor/src/locales/en.ts textOrientation vertical stroke shadow"
       ]
     },
     {
@@ -157,8 +157,8 @@
       "title": "Photoshop files with their layers",
       "text": "A PSD opens with its layers, groups, masks and blend modes, and saves back the same way, with the flattened image included.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts decodePsd encodePsd",
-        "e2e/web/picture-editor-layers.spec.ts"
+        "packages/image-editor/src/formats/psd.ts decodePsd encodePsd",
+        "e2e/web/image-editor-layers.spec.ts"
       ]
     },
     {
@@ -166,10 +166,10 @@
       "title": "Image library",
       "text": "File › Open from image library searches the GladOffice image library by subject, style or colour and opens an image in a new tab. Image › Insert from image library adds one as a new layer.",
       "src": [
-        "docs/spec/picture-editor.md › Picture library",
-        "packages/picture-editor/src/shell.svelte.ts openFromLibrary",
-        "packages/picture-editor/src/packs/library.ts",
-        "packages/picture-editor/src/locales/en.ts libraryOpen libraryInsert"
+        "docs/spec/image-editor.md › Picture library",
+        "packages/image-editor/src/shell.svelte.ts openFromLibrary",
+        "packages/image-editor/src/packs/library.ts",
+        "packages/image-editor/src/locales/en.ts libraryOpen libraryInsert"
       ]
     },
     {
@@ -177,7 +177,7 @@
       "title": "History panel",
       "text": "Every change is a named step. Click a step to go back to it.",
       "src": [
-        "docs/spec/picture-editor.md › History panel"
+        "docs/spec/image-editor.md › History panel"
       ]
     },
     {
@@ -185,11 +185,11 @@
       "title": "Image size and quality",
       "text": "Image › Image size… sets the width and height in pixels or as a percent, with Keep proportions, and resizes every layer in one step. Save As JPEG, WebP and AVIF has a quality slider that shows the file size.",
       "src": [
-        "packages/picture-editor/src/packs/size.ts",
-        "packages/picture-editor/src/size/ImageSize.svelte",
-        "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions quality",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "e2e/web/picture-convert.spec.ts Image size halves a picture"
+        "packages/image-editor/src/packs/size.ts",
+        "packages/image-editor/src/size/ImageSize.svelte",
+        "packages/image-editor/src/locales/en.ts imageSize percent keepProportions quality",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "e2e/web/image-convert.spec.ts Image size halves a picture"
       ]
     }
   ],
@@ -200,54 +200,54 @@
         {
           "text": "[PNG](formats/png) keeps transparency and loses nothing.",
           "src": [
-            "packages/picture-editor/src/codec.ts encode"
+            "packages/image-editor/src/codec.ts encode"
           ]
         },
         {
           "text": "[JPEG](formats/jpg) is written on a white background, because JPEG has no transparency, at the quality you choose in Save As (90 to start).",
           "src": [
-            "packages/picture-editor/src/codec.ts encode",
-            "packages/picture-editor/src/codec.ts QUALITY_START",
-            "docs/spec/picture-editor.md › Formats"
+            "packages/image-editor/src/codec.ts encode",
+            "packages/image-editor/src/codec.ts QUALITY_START",
+            "docs/spec/image-editor.md › Formats"
           ]
         },
         {
           "text": "[WebP](formats/webp) is written with the browser's own encoder, which Chrome, Edge and Firefox have. Safari has none, so there the file gets PNG data under the `.webp` name. [AVIF](formats/avif) is written with GladOffice's own encoder in every browser. Both take a quality from the slider: WebP starts at 90, AVIF at 60.",
           "src": [
-            "packages/picture-editor/src/codec.ts encode",
-            "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
-            "packages/picture-editor/src/codec.ts QUALITY_START",
+            "packages/image-editor/src/codec.ts encode",
+            "packages/image-editor/src/formats/avif-encode.ts avifBytes",
+            "packages/image-editor/src/codec.ts QUALITY_START",
             "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
           ]
         },
         {
           "text": "[PSD](formats/psd) keeps the layers. Every other format saves the image as you see it, with the layers flattened.",
           "src": [
-            "packages/picture-editor/src/codec.ts encodeLayers"
+            "packages/image-editor/src/codec.ts encodeLayers"
           ]
         },
         {
           "text": "[GIF](formats/gif) turns each visible layer into a frame of an animation, 100 ms apart. An animated GIF you open comes in with one layer per frame, and File › Export frames… saves every layer as a PNG in one ZIP.",
           "src": [
-            "packages/picture-editor/src/formats/gif.ts encodeGif",
-            "docs/spec/picture-editor.md › Formats GIF out",
-            "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-            "packages/picture-editor/src/formats/frames.ts framesZip",
-            "packages/picture-editor/src/locales/en.ts exportFrames"
+            "packages/image-editor/src/formats/gif.ts encodeGif",
+            "docs/spec/image-editor.md › Formats GIF out",
+            "packages/image-editor/src/formats/gif-frames.ts gifFrames",
+            "packages/image-editor/src/formats/frames.ts framesZip",
+            "packages/image-editor/src/locales/en.ts exportFrames"
           ]
         },
         {
           "text": "[TIFF](formats/tiff) is written uncompressed, so the files are large.",
           "src": [
-            "packages/picture-editor/src/formats/tiff.ts encodeTiff"
+            "packages/image-editor/src/formats/tiff.ts encodeTiff"
           ]
         },
         {
           "text": "[ICO](formats/ico) holds the image at 16, 32, 48 and 256 px, each fitted into a square. [BMP](formats/bmp) is 32-bit and uncompressed. TGA is 32-bit, or 24-bit without transparency, run-length encoded.",
           "src": [
-            "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
-            "packages/picture-editor/src/formats/bmp.ts encodeBmp",
-            "packages/picture-editor/src/formats/tga.ts",
+            "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
+            "packages/image-editor/src/formats/bmp.ts encodeBmp",
+            "packages/image-editor/src/formats/tga.ts",
             "apps/web/src/i18n/en.ts saveFormat_tga saveFormat_bmp saveFormat_ico"
           ]
         }
@@ -259,38 +259,38 @@
         {
           "text": "The editor works with 8 bits a colour channel. A 16-bit PNG, TIFF or PSD opens at 8 bits.",
           "src": [
-            "packages/picture-editor/src/pixels.ts Pixels",
-            "packages/picture-editor/src/formats/psd.ts bytes"
+            "packages/image-editor/src/pixels.ts Pixels",
+            "packages/image-editor/src/formats/psd.ts bytes"
           ]
         },
         {
           "text": "A changed image is saved with its pixels only. Camera data, location and colour profiles are not written.",
           "src": [
-            "packages/picture-editor/src/codec.ts encode",
-            "packages/picture-editor/src/codec.ts encodeLayers"
+            "packages/image-editor/src/codec.ts encode",
+            "packages/image-editor/src/codec.ts encodeLayers"
           ]
         },
         {
           "text": "An animated WebP, PNG or AVIF opens as its first frame. An animated GIF opens with every frame, but the frame timing is not kept.",
           "src": [
-            "packages/picture-editor/src/codec.ts decode createImageBitmap sniff",
-            "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
+            "packages/image-editor/src/codec.ts decode createImageBitmap sniff",
+            "packages/image-editor/src/formats/gif-frames.ts gifFrames",
             "general: createImageBitmap takes the default or first frame of an animated image, HTML Living Standard"
           ]
         },
         {
           "text": "HEIC opens in Safari, and in Chrome or Edge on Windows or macOS. Firefox and most Linux browsers cannot open it.",
           "src": [
-            "docs/spec/picture-editor.md › Formats HEIC in",
-            "packages/picture-editor/src/locales/en.ts heicUnsupported"
+            "docs/spec/image-editor.md › Formats HEIC in",
+            "packages/image-editor/src/locales/en.ts heicUnsupported"
           ]
         },
         {
           "text": "A camera RAW file opens as the preview image the camera stored in it, not the full RAW data, and the editor says so. JPEG XL opens only where the browser decodes it, which today means Safari.",
           "src": [
-            "docs/spec/picture-editor.md › Full picture editor › Formats",
-            "packages/picture-editor/src/formats/raw-preview.ts",
-            "packages/picture-editor/src/locales/en.ts rawPreview jxlUnsupported"
+            "docs/spec/image-editor.md › Full picture editor › Formats",
+            "packages/image-editor/src/formats/raw-preview.ts",
+            "packages/image-editor/src/locales/en.ts rawPreview jxlUnsupported"
           ]
         }
       ]
@@ -307,7 +307,7 @@
     {
       "text": "Opening OpenEXR and Radiance HDR images is coming.",
       "src": [
-        "docs/spec/picture-editor.md › Full picture editor › Formats"
+        "docs/spec/image-editor.md › Full picture editor › Formats"
       ],
       "coming": true
     }
@@ -317,17 +317,17 @@
       "q": "Does saving keep the date and location of a photo?",
       "a": "No. When you change an image, the saved file holds the pixels only, so camera data and location are removed. If you have not changed it, Save keeps the original file as it was.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode",
-        "packages/picture-editor/src/shell.svelte.ts save"
+        "packages/image-editor/src/codec.ts encode",
+        "packages/image-editor/src/shell.svelte.ts save"
       ]
     },
     {
       "q": "Can I make an animated GIF?",
       "a": "Yes. Put each frame on its own layer and save as GIF: every visible layer becomes a frame, from the bottom up, 100 ms apart, and the animation loops. An animated GIF you open comes in with one layer per frame.",
       "src": [
-        "packages/picture-editor/src/formats/gif.ts encodeGif",
+        "packages/image-editor/src/formats/gif.ts encodeGif",
         "apps/web/src/i18n/en.ts saveFormat_gif",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames"
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames"
       ]
     }
   ],

@@ -83,10 +83,10 @@ it('each Home card has a new link', () => {
 })
 
 it('the Image app opens from #/new/image and from the old #/new/picture and #/new/photo links', () => {
-  // the app is called Image and its slug is image (owner decision 2026-11-11); its kind id stays picture
+  // the app is called Image and its slug and kind id are image (owner decisions 2026-11-11, 2026-11-14)
   for (const alias of ['image', 'picture', 'photo', 'Picture', 'IMAGE'])
-    expect(route(`#/new/${alias}`), alias).toEqual({ target: { category: 'picture' } })
-  expect(newCardRoute('picture')).toBe('#/new/image')
+    expect(route(`#/new/${alias}`), alias).toEqual({ target: { category: 'image' } })
+  expect(newCardRoute('image')).toBe('#/new/image')
 })
 
 it("a viewer's new link names its viewer", () => {

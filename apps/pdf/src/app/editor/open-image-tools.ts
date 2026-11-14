@@ -20,7 +20,7 @@ export function documentEditable(): () => boolean {
   };
 }
 
-/** `tab`: Edit picture in a new tab (docs/spec/picture-editor.md, Linked tab) */
+/** `tab`: Edit picture in a new tab (docs/spec/image-editor.md, Linked tab) */
 export function openImageTools(mode: 'crop' | 'cutout' | 'opacity' | 'edit' | 'tab'): boolean {
   if (uiStore.getState().busy) return false;
   const session = captureImageToolsSession(editorStore, { canEdit: documentEditable() });

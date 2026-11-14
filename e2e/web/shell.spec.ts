@@ -35,9 +35,9 @@ test('each create card names its file types in two bubbles, and the template edi
     12 + cards3d,
   )
   await expect(slot('viewers').locator('.card-formats')).toHaveCount(0)
-  // Picture and Audio export nothing they do not open: only the start bubble
+  // Image and Audio export nothing they do not open: only the start bubble
   await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(10 + cards3d)
-  for (const id of ['picture', 'audio']) await expect(bubble(id, 'exportsOnly')).toHaveCount(0)
+  for (const id of ['image', 'audio']) await expect(bubble(id, 'exportsOnly')).toHaveCount(0)
   await expect(bubble('svg', 'opensAndSaves')).toHaveAttribute('aria-label', /\.svg/)
   await expect(bubble('svg', 'exportsOnly')).toHaveAttribute(
     'aria-label',

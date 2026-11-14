@@ -25,7 +25,7 @@
       "text": "Choose File › Open… and pick the `.psd` file. Its layers, groups and masks open in the layer list.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "packages/picture-editor/src/formats/psd.ts decodePsd"
+        "packages/image-editor/src/formats/psd.ts decodePsd"
       ]
     },
     {
@@ -35,11 +35,11 @@
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
         "docs/spec/shell.md › Files, Save as type",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -47,20 +47,20 @@
     {
       "text": "The visible layers, combined with their opacity, blend modes, masks, groups and adjustment layers.",
       "src": [
-        "packages/picture-editor/src/codec.ts flatLayers (composite)",
-        "packages/picture-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"
+        "packages/image-editor/src/codec.ts flatLayers (composite)",
+        "packages/image-editor/tests/layers.test.ts PSD keeps blend modes, masks, groups and adjustment layers"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {
       "text": "Edits you make in the Image app before saving, such as a crop or added text.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers"
+        "packages/image-editor/src/codec.ts encodeLayers"
       ]
     }
   ],
@@ -68,36 +68,36 @@
     {
       "text": "Transparent areas become white, because JPEG has no transparency. A design on a clear background gets a white one.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (JPEG on white)"
+        "packages/image-editor/src/codec.ts encode (JPEG on white)"
       ]
     },
     {
       "text": "All layers are flattened into one lossy JPEG image, at the quality you choose.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/image-editor/src/codec.ts encodeLayers",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
       "text": "Layer effects (drop shadows, strokes, glows) are not kept.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts (effects are not kept)"
+        "packages/image-editor/src/formats/psd.ts (effects are not kept)"
       ]
     },
     {
       "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts bytes"
+        "packages/image-editor/src/formats/psd.ts bytes"
       ]
     },
     {
       "text": "Large documents are scaled down to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (PSD layers fitted)",
-        "docs/spec/picture-editor.md › Document"
+        "packages/image-editor/src/codec.ts decode (PSD layers fitted)",
+        "docs/spec/image-editor.md › Document"
       ]
     }
   ],
@@ -108,9 +108,9 @@
         "The Image app always puts a JPG on white. For another background colour, add a **New layer**, move it to the bottom, fill it with the colour, then save. For a transparent background, save as PNG instead: see [PSD to PNG](convert/psd-to-png)."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode (JPEG on white)",
-        "docs/spec/picture-editor.md › Document (the layer list adds and reorders)",
-        "packages/picture-editor/src/locales/en.ts newLayer fillBackground"
+        "packages/image-editor/src/codec.ts encode (JPEG on white)",
+        "docs/spec/image-editor.md › Document (the layer list adds and reorders)",
+        "packages/image-editor/src/locales/en.ts newLayer fillBackground"
       ]
     }
   ],

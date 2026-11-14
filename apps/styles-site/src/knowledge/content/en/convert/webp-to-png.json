@@ -25,7 +25,7 @@
       "text": "Choose File › Open… and pick the `.webp` file. Transparent areas show on a checkerboard.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "docs/spec/picture-editor.md › Look (the canvas on a checkerboard)"
+        "docs/spec/image-editor.md › Look (the canvas on a checkerboard)"
       ]
     },
     {
@@ -42,20 +42,20 @@
     {
       "text": "Transparency, including soft, half-transparent edges.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
     {
       "text": "Every pixel exactly as the WebP decodes. A lossless WebP becomes an identical PNG; a lossy one keeps the look it has.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "packages/image-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression, W3C PNG specification"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
@@ -63,7 +63,7 @@
     {
       "text": "An animated WebP opens as its first frame only, so the PNG is a still image.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
+        "packages/image-editor/src/codec.ts decode (createImageBitmap)",
         "general: createImageBitmap uses the first frame of an animated image, HTML Standard"
       ]
     },
@@ -76,7 +76,7 @@
     {
       "text": "Metadata in the WebP (EXIF, XMP, colour profile) is not copied.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (pixels only)"
+        "packages/image-editor/src/codec.ts encode (pixels only)"
       ]
     }
   ],
@@ -87,7 +87,7 @@
         "Choose PNG for graphics, screenshots and anything transparent. Choose JPG for photos, where it gives a much smaller file: see [WebP to JPG](convert/webp-to-jpg). JPG puts transparent areas on white."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode (JPEG on white)",
+        "packages/image-editor/src/codec.ts encode (JPEG on white)",
         "general: choosing between PNG and JPEG"
       ]
     }

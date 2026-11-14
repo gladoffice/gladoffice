@@ -89,13 +89,13 @@
         "WebP is saved with the browser's own encoder, which Chrome, Edge and Firefox have; the result can differ a little between them. Safari has no WebP encoder, so an image saved as WebP there gets PNG data under the `.webp` name. Save as WebP in another browser."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode decode",
-        "docs/spec/picture-editor.md › Formats",
-        "docs/spec/picture-editor.md › Full picture editor › Formats Quality",
+        "packages/image-editor/src/codec.ts encode decode",
+        "docs/spec/image-editor.md › Formats",
+        "docs/spec/image-editor.md › Full picture editor › Formats Quality",
         "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard",
         "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/formats/Quality.svelte"
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/formats/Quality.svelte"
       ]
     }
   ],
@@ -105,9 +105,9 @@
       "text": "Opens and edits WebP and saves it with transparency at the quality you choose. Saves a WebP as PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/codec.ts encode",
-        "packages/picture-editor/src/codec.ts QUALITY_START"
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/codec.ts encode",
+        "packages/image-editor/src/codec.ts QUALITY_START"
       ]
     }
   ],

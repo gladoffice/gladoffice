@@ -25,7 +25,7 @@
       "text": "Choose File › Open… and pick the `.tif` or `.tiff` file. The TIFF module loads the first time.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "docs/spec/picture-editor.md › Formats (loaded on use)"
+        "docs/spec/image-editor.md › Formats (loaded on use)"
       ]
     },
     {
@@ -42,21 +42,21 @@
     {
       "text": "Every pixel of the TIFF's largest page, without loss, at 8 bits per channel.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)",
-        "packages/picture-editor/src/codec.ts encode (image/png)"
+        "packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)",
+        "packages/image-editor/src/codec.ts encode (image/png)"
       ]
     },
     {
       "text": "Transparency, when the TIFF has an alpha channel.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff (RGBA)",
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+        "packages/image-editor/src/formats/tiff.ts decodeTiff (RGBA)",
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
@@ -64,26 +64,26 @@
     {
       "text": "Only the largest page of a multi-page TIFF is converted.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff"
+        "packages/image-editor/src/formats/tiff.ts decodeTiff"
       ]
     },
     {
       "text": "A 16-bit TIFF becomes an 8-bit PNG, so the extra tonal depth for photo editing is lost.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
+        "packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
       ]
     },
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
       "src": [
-        "docs/spec/picture-editor.md › Document",
-        "packages/picture-editor/src/codec.ts decode (capSize)"
+        "docs/spec/image-editor.md › Document",
+        "packages/image-editor/src/codec.ts decode (capSize)"
       ]
     },
     {
       "text": "TIFF tags such as resolution (dpi), EXIF and colour profiles are not copied.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (pixels only)"
+        "packages/image-editor/src/codec.ts encode (pixels only)"
       ]
     }
   ],
@@ -94,7 +94,7 @@
         "PNG is the right target for line art, text scans, screenshots and anything transparent, because it keeps every pixel. For colour photos and photo scans a JPG is many times smaller: see [TIFF to JPG](convert/tiff-to-jpg)."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode",
+        "packages/image-editor/src/codec.ts encode",
         "general: choosing between PNG and JPEG"
       ]
     }

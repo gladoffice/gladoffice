@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The conversion matrix, viewers section (docs/spec/conversions.md; docs/spec/viewers.md,
-// audio.md, picture-editor.md): one representative pair per viewer and target family,
+// audio.md, image-editor.md): one representative pair per viewer and target family,
 // from a real file, through the viewer's Save As (or Open with, a frame grab, Batch
 // convert), its output read again here independently (viewer-checks.ts) and, where the
 // app opens that format, opened again in the app. Each case checks its own outputs, so
@@ -370,19 +370,19 @@ const picture = (
   reopenIt = false,
 ) =>
   convert(
-    'picture',
+    'image',
     source,
     format,
     async (bytes, page, path) => {
       const out = pictureInfo(bytes)
       expect(out.format).toBe(format)
       expect([out.width, out.height]).toEqual(size)
-      if (reopenIt) await reopen(page, path, 'picture', `${size[0]} × ${size[1]} px`)
+      if (reopenIt) await reopen(page, path, 'image', `${size[0]} × ${size[1]} px`)
     },
     { ext, label: 'image' },
   )
-const tif = repo('packages/picture-editor/tests/fixtures/tiny-lzw.tif')
-const psd = repo('packages/picture-editor/tests/fixtures/layers.psd')
+const tif = repo('packages/image-editor/tests/fixtures/tiny-lzw.tif')
+const psd = repo('packages/image-editor/tests/fixtures/layers.psd')
 const sizeOf = (path: string): [number, number] => {
   const p = pictureInfo(bytesOf(path))
   return [p.width, p.height]
@@ -397,7 +397,7 @@ const pictures: ViewerCase[] = [
   picture(own('photo.png'), 'psd', 'psd', [16, 12], true),
   picture(own('photo.png'), 'tga', 'tga', [16, 12]),
   convert(
-    'picture',
+    'image',
     own('anim.gif'),
     'gif',
     (bytes) => {
@@ -406,7 +406,7 @@ const pictures: ViewerCase[] = [
     { label: 'image' },
   ),
   convert(
-    'picture',
+    'image',
     own('photo.jpg'),
     'ico',
     (bytes) => {
@@ -423,7 +423,7 @@ const pictures: ViewerCase[] = [
       await code.locator('.gladoffice-file-menu-trigger').click()
       await code.getByRole('menuitem', { name: 'Open with' }).click()
       await code.getByRole('menuitemcheckbox', { name: 'Image' }).click()
-      await editor(page, 'picture')
+      await editor(page, 'image')
       const { path, bytes } = await saveAs(page, info, svg, 'png')
       const png = pictureInfo(bytes)
       expect([png.format, png.width, png.height]).toEqual(['png', 80, 60])
@@ -434,14 +434,14 @@ const pictures: ViewerCase[] = [
     name: 'image: Batch convert of PNG, JPEG, BMP and GIF → a ZIP of WebP',
     expect: [],
     async run(page, info) {
-      await page.goto('/#/new/picture')
-      const root = await editor(page, 'picture')
+      await page.goto('/#/new/image')
+      const root = await editor(page, 'image')
       await fileMenuItem(page, /^Batch convert…/)
       const dialog = root.locator('[data-pe-dialog] [data-pe-batch]')
       const inputs = ['photo.png', 'photo.jpg', 'photo.bmp', 'anim.gif']
       await dialog.locator('[data-pe-batch-input]').setInputFiles(inputs.map(own))
       await expect(dialog.locator('[data-pe-batch-files] li')).toHaveCount(inputs.length)
-      // WebP where this browser writes it, else PNG (picture-editor.md, Never a wrong label)
+      // WebP where this browser writes it, else PNG (image-editor.md, Never a wrong label)
       const webp = (await dialog.locator('[data-pe-batch-format] option[value="webp"]').count()) > 0
       const format = webp ? 'webp' : 'png'
       await dialog.locator('[data-pe-batch-format]').selectOption(format)

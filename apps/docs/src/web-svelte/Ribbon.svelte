@@ -478,14 +478,14 @@
     const closed = new AbortController()
     pictureAbort = closed
     const options = { src: session.dataUrl, lang: () => props.lang, signal: closed.signal }
-    // the modal's Open in a new tab (docs/spec/picture-editor.md, Linked tab)
+    // the modal's Open in a new tab (docs/spec/image-editor.md, Linked tab)
     const linked = linkHost.openLinked
     const position = session.editor.state.selection.from
     const edited =
       kind === 'edit'
-        ? import('@gladoffice/picture-editor')
-            .then(({ openPictureEditor }) =>
-              openPictureEditor(
+        ? import('@gladoffice/image-editor')
+            .then(({ openImageEditor }) =>
+              openImageEditor(
                 linked ? { ...options, openInTab: t('ribbonOpenInNewTab') } : options,
               ),
             )

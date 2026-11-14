@@ -82,7 +82,7 @@ describe('sniffing', () => {
     expect(sniffFile(bytes('hello world'))).toBeUndefined()
     expect(sniffFile(bytes([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 52]))).toBeUndefined()
     // the label is the format's own name; the kind is whatever opens it on this build
-    expect(sniffFile(png)).toEqual({ id: 'png', label: 'PNG', kind: 'picture' })
+    expect(sniffFile(png)).toEqual({ id: 'png', label: 'PNG', kind: 'image' })
     expect(sniffFile(bytes([0x7f], 'ELF'))).toEqual({ id: 'elf', label: 'ELF' })
   })
 
@@ -117,8 +117,8 @@ describe('sniffing', () => {
 describe('routing', () => {
   it('a file with a wrong or missing extension opens in the editor its bytes name', async () => {
     expect(await routeFile(file('photo.dat', png))).toEqual({
-      kind: 'picture',
-      sniffed: { id: 'png', label: 'PNG', kind: 'picture' },
+      kind: 'image',
+      sniffed: { id: 'png', label: 'PNG', kind: 'image' },
     })
     expect(
       (await routeFile(file('report', zip({ '[Content_Types].xml': '', 'word/a.xml': '' }))))?.kind,
@@ -130,7 +130,7 @@ describe('routing', () => {
     // RTF is text, but its bytes name Docs before the text check
     expect((await routeFile(file('letter', bytes('{\\rtf1 hi}'))))?.kind).toBe('docs')
     // a name the shell knows wins, and says nothing
-    expect(await routeFile(file('photo.png', png))).toEqual({ kind: 'picture' })
+    expect(await routeFile(file('photo.png', png))).toEqual({ kind: 'image' })
     expect(await routeFile(file('notes.txt', png))).toEqual({ kind: 'code' })
   })
 

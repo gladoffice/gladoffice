@@ -612,7 +612,7 @@ artboard's first chunk; no new dependency.
   App and Video, the right-click menu of a placed picture that carries the editor's
   metadata (`svgArtworkOf(src).sampled`), not locked, offers "Edit in SVG editor" beside
   Edit image, when the host has linked tabs. It opens the picture in a linked SVG editor
-  tab (shell.md, Linked tabs; picture-editor.md, Linked tab): `openLinkedArtwork`
+  tab (shell.md, Linked tabs; image-editor.md, Linked tab): `openLinkedArtwork`
   (`media/linked.ts`, loaded on use) hands over the file's own bytes as `image/svg+xml`
   named `<picture name>.svg` (no rasterising), and `linkedKindFor` opens a linked `.svg`
   in the SVG editor whatever editor `.svg` files were last opened with. Save writes the

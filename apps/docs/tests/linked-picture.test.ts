@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Linked tab (docs/spec/picture-editor.md, Linked tab): a picture of the document edited in
+// Linked tab (docs/spec/image-editor.md, Linked tab): a picture of the document edited in
 // its own tab comes back as one undoable change.
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'

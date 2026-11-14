@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Linked tab (docs/spec/picture-editor.md, Linked tab): a picture of the PDF edited in its
+// Linked tab (docs/spec/image-editor.md, Linked tab): a picture of the PDF edited in its
 // own tab comes back as one undoable change.
 import { afterEach, expect, it } from 'vitest';
 import './helpers/pdfium';

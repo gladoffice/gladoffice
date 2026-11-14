@@ -53,11 +53,11 @@ export default {
   description_music:
     'Composition, arrangement, accompagnement automatique, lecture de musique ou écoute des classiques',
   untitled_music: 'Partition sans titre',
-  label_picture: 'Image',
-  action_picture: 'Nouvelle image',
-  description_picture:
+  label_image: 'Image',
+  action_image: 'Nouvelle image',
+  description_image:
     'Retoucher des photos et des images : calques, pinceau, texte, détourage et correction',
-  untitled_picture: 'Image sans titre',
+  untitled_image: 'Image sans titre',
   label_svg: 'SVG',
   action_svg: 'Nouveau SVG',
   description_svg: 'Dessins vectoriels et animations',

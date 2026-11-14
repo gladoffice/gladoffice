@@ -83,7 +83,7 @@ it('PDF add-files build says a HEIC needs a browser that decodes HEVC', async ()
   const { join } = await import('node:path');
   // the picture editor's own fixture, from the app's folder or the repository's
   const path = ['../../packages', 'packages']
-    .map((root) => join(process.cwd(), root, 'picture-editor/tests/fixtures/tiny.heic'))
+    .map((root) => join(process.cwd(), root, 'image-editor/tests/fixtures/tiny.heic'))
     .find((candidate) => existsSync(candidate))!;
   const heic = new Uint8Array(readFileSync(path));
   const entries = addFiles([], [{ name: 'photo.heic', bytes: heic }]).entries;

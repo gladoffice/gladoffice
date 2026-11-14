@@ -14,8 +14,8 @@ import { openForEditing, readPage, type EditSession } from '@/engine/text/sessio
 import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { captureImageToolsSession } from '@/app/editor/image-tools-session';
 import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
-const pictureEditor = vi.hoisted(() => ({ openPictureEditor: vi.fn() }));
-vi.mock('@gladoffice/picture-editor', () => pictureEditor);
+const imageEditor = vi.hoisted(() => ({ openImageEditor: vi.fn() }));
+vi.mock('@gladoffice/image-editor', () => imageEditor);
 const mounted: ReturnType<typeof mount>[] = [];
 const captured = vi.hoisted(() => ({
   target: undefined as unknown,
@@ -153,12 +153,12 @@ it('PDF picture right-click edits the picture and undo restores it', async () =>
       flushSync();
     };
     // Cancel changes nothing
-    pictureEditor.openPictureEditor.mockResolvedValueOnce(null);
+    imageEditor.openImageEditor.mockResolvedValueOnce(null);
     open();
     await vi.waitFor(() => expect(uiStore.getState().dialog).toBeNull());
     expect([...pixels()]).toEqual(before);
     // Apply replaces the picture in one undo step
-    pictureEditor.openPictureEditor.mockResolvedValueOnce({
+    imageEditor.openImageEditor.mockResolvedValueOnce({
       blob: new Blob([new Uint8Array([1])], { type: 'image/png' }),
       width: 2,
       height: 2,
@@ -166,7 +166,7 @@ it('PDF picture right-click edits the picture and undo restores it', async () =>
     const undoBefore = view.store.history.size().undo;
     open();
     await vi.waitFor(() => expect(uiStore.getState().dialog).toBeNull());
-    expect(pictureEditor.openPictureEditor).toHaveBeenLastCalledWith(
+    expect(imageEditor.openImageEditor).toHaveBeenLastCalledWith(
       expect.objectContaining({ src: 'data:image/png;base64,AA==' }),
     );
     expect([...pixels()]).toEqual([...edited]);

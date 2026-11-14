@@ -64,9 +64,9 @@
         {
           "text": "**Image** draws the SVG at its own size as an image you can retouch. Save writes a PNG beside it, and Save As offers PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP and ICO.",
           "src": [
-            "docs/spec/picture-editor.md › Formats",
-            "packages/picture-editor/src/shell.svelte.ts mountEditor name SAVES",
-            "packages/picture-editor/src/shell.svelte.ts FORMATS"
+            "docs/spec/image-editor.md › Formats",
+            "packages/image-editor/src/shell.svelte.ts mountEditor name SAVES",
+            "packages/image-editor/src/shell.svelte.ts FORMATS"
           ]
         },
         {
@@ -102,8 +102,8 @@
       "app": "image",
       "text": "Draws the SVG as an image to retouch and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
-        "docs/spec/picture-editor.md › Formats",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS"
+        "docs/spec/image-editor.md › Formats",
+        "packages/image-editor/src/shell.svelte.ts FORMATS"
       ]
     }
   ],

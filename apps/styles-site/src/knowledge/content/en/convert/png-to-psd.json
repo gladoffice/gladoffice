@@ -25,16 +25,16 @@
       "text": "Choose File › Open… and pick the `.png` file. It opens as one layer named **Background**.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "packages/picture-editor/src/doc.ts PictureDoc (first layer named Background)",
-        "packages/picture-editor/src/locales/en.ts background"
+        "packages/image-editor/src/doc.ts PictureDoc (first layer named Background)",
+        "packages/image-editor/src/locales/en.ts background"
       ]
     },
     {
       "title": "Add more images as layers",
       "text": "To combine images, use **Add image as layer** in the layer list. Each image becomes its own layer, centred and scaled down to fit. Rename, reorder and set opacity as you like.",
       "src": [
-        "packages/picture-editor/src/locales/en.ts addPicture",
-        "docs/spec/picture-editor.md › Document"
+        "packages/image-editor/src/locales/en.ts addPicture",
+        "docs/spec/image-editor.md › Document"
       ]
     },
     {
@@ -51,28 +51,28 @@
     {
       "text": "Every layer with its name, visibility, opacity and pixels.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts encodePsd",
-        "packages/picture-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity"
+        "packages/image-editor/src/formats/psd.ts encodePsd",
+        "packages/image-editor/tests/formats.test.ts PSD keeps the layers, their names, visibility and opacity"
       ]
     },
     {
       "text": "Blend modes, layer masks and groups you add in the Image app.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts encodePsd",
-        "e2e/web/picture-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"
+        "packages/image-editor/src/formats/psd.ts encodePsd",
+        "e2e/web/image-editor-layers.spec.ts a masked layer in a group with a blend mode saves as PSD and opens again the same"
       ]
     },
     {
       "text": "Transparency of each layer.",
       "src": [
-        "packages/picture-editor/src/formats/psd.ts encodePsd (layer imageData RGBA)"
+        "packages/image-editor/src/formats/psd.ts encodePsd (layer imageData RGBA)"
       ]
     },
     {
       "text": "A flattened copy of the whole image, for programs that read only that.",
       "src": [
-        "docs/spec/picture-editor.md › Formats (PSD saves the flattened picture)",
-        "packages/picture-editor/src/formats/psd.ts encodePsd (imageData: flat)"
+        "docs/spec/image-editor.md › Formats (PSD saves the flattened picture)",
+        "packages/image-editor/src/formats/psd.ts encodePsd (imageData: flat)"
       ]
     }
   ],
@@ -80,20 +80,20 @@
     {
       "text": "A single PNG gives a PSD with one layer; the PSD is not split into parts automatically.",
       "src": [
-        "packages/picture-editor/src/doc.ts docFrom (one layer for a flat picture)"
+        "packages/image-editor/src/doc.ts docFrom (one layer for a flat picture)"
       ]
     },
     {
       "text": "The PSD has 8 bits per channel in RGB, and a 16-bit PNG is reduced to 8.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (getImageData)",
-        "packages/picture-editor/src/formats/psd.ts encodePsd"
+        "packages/image-editor/src/codec.ts decode (getImageData)",
+        "packages/image-editor/src/formats/psd.ts encodePsd"
       ]
     },
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096 when they open.",
       "src": [
-        "docs/spec/picture-editor.md › Document"
+        "docs/spec/image-editor.md › Document"
       ]
     }
   ],
@@ -104,8 +104,8 @@
         "The PSD is written with ag-psd, an open-source PSD library, and the Image app reads it back with its layers. Each layer covers the whole image, at offset 0, so layers keep their place in any program that reads PSD layers."
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats (PSD with ag-psd)",
-        "packages/picture-editor/src/formats/psd.ts encodePsd (top 0, left 0)"
+        "docs/spec/image-editor.md › Formats (PSD with ag-psd)",
+        "packages/image-editor/src/formats/psd.ts encodePsd (top 0, left 0)"
       ]
     }
   ],
@@ -121,8 +121,8 @@
       "q": "Does the Image app separate my image into layers?",
       "a": "No. A flat PNG stays one layer. You can copy a selected part to its own layer with **Layer via copy** before saving.",
       "src": [
-        "packages/picture-editor/src/doc.ts docFrom",
-        "packages/picture-editor/src/locales/en.ts layerViaCopy"
+        "packages/image-editor/src/doc.ts docFrom",
+        "packages/image-editor/src/locales/en.ts layerViaCopy"
       ]
     }
   ]

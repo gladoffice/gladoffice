@@ -25,8 +25,8 @@
       "text": "Choose File › Open… and pick the `.bmp` file. Your browser's own decoder reads it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "docs/spec/picture-editor.md › Formats (In: BMP)",
-        "packages/picture-editor/src/codec.ts decode createImageBitmap"
+        "docs/spec/image-editor.md › Formats (In: BMP)",
+        "packages/image-editor/src/codec.ts decode createImageBitmap"
       ]
     },
     {
@@ -35,7 +35,7 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor"
+        "packages/image-editor/src/shell.svelte.ts SAVES typeFor"
       ]
     },
     {
@@ -50,21 +50,21 @@
     {
       "text": "Every pixel, without loss.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "packages/image-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression"
       ]
     },
     {
       "text": "Transparency, when the BMP has an alpha channel and your browser reads it.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+        "packages/image-editor/src/codec.ts decode (createImageBitmap)",
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
@@ -78,7 +78,7 @@
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
       "src": [
-        "docs/spec/picture-editor.md › Document"
+        "docs/spec/image-editor.md › Document"
       ]
     }
   ],
@@ -89,8 +89,8 @@
         "The Image app uses your browser's own BMP decoder. Chrome, Edge, Firefox and Safari all read the common kinds of BMP. A rare variant the browser cannot read does not open."
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats (In: what the browser decodes, BMP)",
-        "packages/picture-editor/src/codec.ts decode",
+        "docs/spec/image-editor.md › Formats (In: what the browser decodes, BMP)",
+        "packages/image-editor/src/codec.ts decode",
         "general: BMP support in current browsers"
       ]
     }

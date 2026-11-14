@@ -91,7 +91,7 @@ licenses/THIRD-PARTY-NOTICES.txt.
 
 Picture formats
 
-The Picture editor (packages/picture-editor) loads its extra formats only when a file
+The Picture editor (packages/image-editor) loads its extra formats only when a file
 of that format is opened or saved, each served from our own origin: TIFF with UTIF.js
 (utif2 4.1.0, https://github.com/photopea/UTIF.js, MIT, Copyright (c) 2017 Photopea,
 with pako, MIT AND Zlib), PSD with ag-psd 34.1.0 (https://github.com/Agamnentzar/ag-psd,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * `gladoffice image read|apply` (docs/spec/picture-editor.md, AI → CLI and MCP): the picture
+ * `gladoffice image read|apply` (docs/spec/image-editor.md, AI → CLI and MCP): the picture
  * editor's own read and ops on a picture file, everything local. Node has no browser picture
  * codecs, so the formats are those with a decoder in plain JavaScript: PNG (pngjs), PSD with
  * its layers (ag-psd), TIFF (UTIF.js) and TGA in and out, BMP out. Ops that need the app's
@@ -14,9 +14,9 @@ import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import type { OpFailure } from '../../../platform/src/op-catalog'
-import type { LayerData } from '../../../picture-editor/src/codec'
-import type { PictureDoc } from '../../../picture-editor/src/doc'
-import type { Need } from '../../../picture-editor/src/agent'
+import type { LayerData } from '../../../image-editor/src/codec'
+import type { PictureDoc } from '../../../image-editor/src/doc'
+import type { Need } from '../../../image-editor/src/agent'
 import { IMAGE_FORMATS } from './image'
 
 const VERBS = ['read', 'apply']
@@ -70,8 +70,8 @@ async function load(file: string | undefined, ctx: CommandContext): Promise<{ pa
   const bytes = readInput(path)
   const format = formatOf(bytes, path)
   const [{ docFrom }, { blank }] = await Promise.all([
-    import('../../../picture-editor/src/doc'),
-    import('../../../picture-editor/src/pixels'),
+    import('../../../image-editor/src/doc'),
+    import('../../../image-editor/src/pixels'),
   ])
   let layers: LayerData[] | undefined
   let pixels
@@ -79,13 +79,13 @@ async function load(file: string | undefined, ctx: CommandContext): Promise<{ pa
     if (format === 'png') {
       const png = PNG.sync.read(Buffer.from(bytes))
       pixels = { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length) }
-    } else if (format === 'tiff') pixels = (await import('../../../picture-editor/src/formats/tiff')).decodeTiff(bytes)
-    else if (format === 'tga') pixels = (await import('../../../picture-editor/src/formats/tga')).decodeTga(bytes)
+    } else if (format === 'tiff') pixels = (await import('../../../image-editor/src/formats/tiff')).decodeTiff(bytes)
+    else if (format === 'tga') pixels = (await import('../../../image-editor/src/formats/tga')).decodeTga(bytes)
     else if (format === 'psd') {
-      const psd = (await import('../../../picture-editor/src/formats/psd')).decodePsd(bytes)
+      const psd = (await import('../../../image-editor/src/formats/psd')).decodePsd(bytes)
       layers = psd.layers
       // PSD's adjustment layers as the editor's
-      if (layers.some((l) => l.psd)) layers = (await import('../../../picture-editor/src/layers/psd')).fromPsd(layers)
+      if (layers.some((l) => l.psd)) layers = (await import('../../../image-editor/src/layers/psd')).fromPsd(layers)
       pixels = blank(psd.width, psd.height)
     } else throw refused(format)
   } catch (err) {
@@ -111,12 +111,12 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
     png.data = Buffer.from(flat.data.buffer, flat.data.byteOffset, flat.data.length)
     return new Uint8Array(PNG.sync.write(png))
   }
-  if (format === 'tiff') return (await import('../../../picture-editor/src/formats/tiff')).encodeTiff(flat)
-  if (format === 'tga') return (await import('../../../picture-editor/src/formats/tga')).encodeTga(flat)
-  if (format === 'bmp') return (await import('../../../picture-editor/src/formats/bmp')).encodeBmp(flat)
+  if (format === 'tiff') return (await import('../../../image-editor/src/formats/tiff')).encodeTiff(flat)
+  if (format === 'tga') return (await import('../../../image-editor/src/formats/tga')).encodeTga(flat)
+  if (format === 'bmp') return (await import('../../../image-editor/src/formats/bmp')).encodeBmp(flat)
   const [{ encodePsd }, { forPsd }] = await Promise.all([
-    import('../../../picture-editor/src/formats/psd'),
-    import('../../../picture-editor/src/layers/psd'),
+    import('../../../image-editor/src/formats/psd'),
+    import('../../../image-editor/src/layers/psd'),
   ])
   const layers: LayerData[] = doc.layers.map((l) => ({
     id: l.id,
@@ -136,7 +136,7 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
 
 async function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const { path, doc, format } = await load(file, ctx)
-  const { readImage, READ_SECTIONS } = await import('../../../picture-editor/src/agent')
+  const { readImage, READ_SECTIONS } = await import('../../../image-editor/src/agent')
   const section = flagString(args, 'section')
   if (section !== undefined && !(READ_SECTIONS as readonly string[]).includes(section))
     throw new CliError(EXIT.usage, `--section must be one of ${READ_SECTIONS.join(', ')}`, { supported: [...READ_SECTIONS] }, {
@@ -181,7 +181,7 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       })
     target = wanted
   }
-  const { applyImageOps, needText } = await import('../../../picture-editor/src/agent')
+  const { applyImageOps, needText } = await import('../../../image-editor/src/agent')
   const result = await applyImageOps(doc, ops, { unavailable: (need) => elsewhere(need, needText) })
   if ('failure' in result) {
     const f = result.failure

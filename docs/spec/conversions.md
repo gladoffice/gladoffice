@@ -23,7 +23,7 @@ is the gap that section filled.
 |                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                             | 7                                                             |
 |                | PDF → PowerPoint                                                                                                                                               | have (PDF Export)                                             |
 | Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                  | have                                                          |
-|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                               | 3 (picture-editor.md, Formats)                                |
+|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                               | 3 (image-editor.md, Formats)                                |
 |                | batch convert, resize, compress                                                                                                                                | 4                                                             |
 | Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus (Audio Save As); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with)                                    | have (audio.md, viewers.md)                                   |
 | E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                | have (viewers.md, E-book)                                     |
@@ -213,7 +213,7 @@ hex with the notice`, `a text file with a binary extension opens in Code & Text`
 
 ## 3. Picture: size, quality and more formats
 
-Moved to [picture-editor.md](picture-editor.md) (Full picture editor › Formats: Image size,
+Moved to [image-editor.md](image-editor.md) (Full picture editor › Formats: Image size,
 Quality, ICO and BMP out, GIF frames, Export frames), 2026-11-11: they are built with the
 full picture editor's format work, so that one hand changes `src/codec.ts`. Batch images
 (below) is built after them and reuses the picture editor's public exports.
@@ -238,10 +238,10 @@ tool, when that page exists): a dialog over several chosen files.
 - Output: one ZIP (`fflate`) named `images.zip`, handed to the shell's export (it picks
   the destination); a single file is exported as itself.
 
-As built (2026-11-12), in `packages/picture-editor/src/batch/`: `batch.ts` (the plan and
-the run, with the codecs passed in: the editor's own from `@gladoffice/picture-editor/codec`
+As built (2026-11-12), in `packages/image-editor/src/batch/`: `batch.ts` (the plan and
+the run, with the codecs passed in: the editor's own from `@gladoffice/image-editor/codec`
 in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
-(`@gladoffice/picture-editor/batch`) for use outside the editor.
+(`@gladoffice/image-editor/batch`) for use outside the editor.
 
 - The dialog: Add images… (several at once; the picker accepts what the Image editor
   opens), the chosen files with a Remove button each, Format (Keep, PNG, JPEG, WebP, AVIF,
@@ -264,20 +264,20 @@ in the app), `BatchDialog.svelte`, and `open.ts` with `BatchModal.svelte`
   shell's export. The dialog, `batch.ts` and `fflate` load on use
   (`pictureBatchErrors` in `tools/check-web-build.mjs`).
 
-Acceptance (`packages/picture-editor/tests/batch.test.ts`):
+Acceptance (`packages/image-editor/tests/batch.test.ts`):
 
 - `several pictures convert to the chosen format into one ZIP`
 - `fit within never enlarges and keeps proportions`
 - `an unreadable file is skipped and reported`
 - `Cancel stops after the current file`
 
-The dialog (`packages/picture-editor/tests/batch-dialog.test.ts`): `the batch dialog lists
+The dialog (`packages/image-editor/tests/batch-dialog.test.ts`): `the batch dialog lists
 the chosen files and hands one ZIP to the export`, `WebP is not offered where the browser
 cannot write it`, `the batch dialog opens outside the editor in a modal and closes on
 Escape`, `the batch Convert shows each file's progress before that file is read`; the page's tool (`apps/web/tests/components/viewers-page.test.ts`): `Batch convert
 images opens the picture batch dialog without a Picture tab`.
 
-E2E (`e2e/web/picture-batch.spec.ts`): `Batch convert turns two PNG files into a ZIP of
+E2E (`e2e/web/image-batch.spec.ts`): `Batch convert turns two PNG files into a ZIP of
 WebP files` (PNG on WebKit, whose canvas does not write WebP).
 
 ## 5. Data and subtitle conversions (Code & Text Save As)
@@ -466,11 +466,11 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
 - **Images → PDF** also takes AVIF, TIFF, HEIC/HEIF and PSD (Add files, Create PDF
   and Combine: `apps/pdf/src/app/add-files/model.ts` lists them, so the file picker, drop
   and the empty state follow). Such a picture is decoded by the picture editor's `decode`
-  (`packages/picture-editor/src/codec.ts`: TIFF and PSD in its format worker, HEIC on the
+  (`packages/image-editor/src/codec.ts`: TIFF and PSD in its format worker, HEIC on the
   page, AVIF by the browser) into pixels, which `imagesToPdf` takes as they are
   (`apps/pdf/src/engine/convert/pictures.ts`, `pictureToImage`). The decoder loads with a
   dynamic `import()` only when such a file is added. HEIC needs the browser's HEVC
-  decoder (picture-editor.md, Formats); where there is none (Chromium and Firefox on Linux,
+  decoder (image-editor.md, Formats); where there is none (Chromium and Firefox on Linux,
   for one), the file is not added and the failure line says so, in the picture editor's
   words: "Couldn't add photo.heic. This browser cannot open HEIC images. …" (acceptance:
   `PDF add-files build says a HEIC needs a browser that decodes HEVC`,

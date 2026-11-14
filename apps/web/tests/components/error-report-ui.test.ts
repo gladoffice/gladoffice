@@ -59,7 +59,7 @@ afterEach(async () => {
 })
 
 it('a known browser limit shows the plain heading and no Try again or bug report', () => {
-  const tab = new Tab('t9', 'picture', 'shelf.heic', undefined, false)
+  const tab = new Tab('t9', 'image', 'shelf.heic', undefined, false)
   tab.failure = 'This browser cannot open HEIC images. Open the image in Safari.'
   tab.failureLimit = true
   workspace.active = tab.id

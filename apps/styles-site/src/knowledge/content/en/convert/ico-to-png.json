@@ -25,8 +25,8 @@
       "text": "Choose File › Open… and pick the `.ico` file. Your browser's own decoder reads it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "docs/spec/picture-editor.md › Formats (In: ICO)",
-        "packages/picture-editor/src/codec.ts decode createImageBitmap"
+        "docs/spec/image-editor.md › Formats (In: ICO)",
+        "packages/image-editor/src/codec.ts decode createImageBitmap"
       ]
     },
     {
@@ -35,7 +35,7 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor"
+        "packages/image-editor/src/shell.svelte.ts SAVES typeFor"
       ]
     }
   ],
@@ -43,20 +43,20 @@
     {
       "text": "Transparency: the clear parts around the icon stay clear.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
     {
       "text": "The pixels of the icon image your browser opens, without loss.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (createImageBitmap)",
-        "packages/picture-editor/src/codec.ts encode (image/png)"
+        "packages/image-editor/src/codec.ts decode (createImageBitmap)",
+        "packages/image-editor/src/codec.ts encode (image/png)"
       ]
     },
     {
       "text": "Its pixel size: the PNG is as large as that image in the icon, not enlarged.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (drawn at the source size)"
+        "packages/image-editor/src/codec.ts decode (drawn at the source size)"
       ]
     }
   ],
@@ -64,14 +64,14 @@
     {
       "text": "The PNG holds one image. An ICO with several sizes (for example 16, 32 and 256 pixels) gives only the one your browser chooses to decode.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (one picture per file)",
-        "docs/spec/picture-editor.md › Formats (In: ICO, what the browser decodes)"
+        "packages/image-editor/src/codec.ts decode (one picture per file)",
+        "docs/spec/image-editor.md › Formats (In: ICO, what the browser decodes)"
       ]
     },
     {
       "text": "To make an ICO again later, Save As **Windows Icon (.ico)** writes the image at 16, 32, 48 and 256 px; a small icon is enlarged for the bigger sizes.",
       "src": [
-        "packages/picture-editor/src/codec.ts icoBytes ICO_SIZES",
+        "packages/image-editor/src/codec.ts icoBytes ICO_SIZES",
         "apps/web/src/i18n/en.ts saveFormat_ico"
       ]
     }
@@ -83,9 +83,9 @@
         "Many favicons are only 16 or 32 pixels wide, and the PNG has the same size, which is too small for print or large buttons. Image › Image size… can enlarge it, but the enlarged pixels look soft or blocky; a larger source icon gives a better result."
       ],
       "src": [
-        "packages/picture-editor/src/packs/size.ts",
-        "packages/picture-editor/src/size/resize.ts",
-        "packages/picture-editor/src/locales/en.ts imageSize"
+        "packages/image-editor/src/packs/size.ts",
+        "packages/image-editor/src/size/resize.ts",
+        "packages/image-editor/src/locales/en.ts imageSize"
       ]
     }
   ],

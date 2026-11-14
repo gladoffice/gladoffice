@@ -15,7 +15,7 @@
     if (uiStore.getState().dialog === request) uiStore.getState().closeDialog();
   }
   /**
-   * A linked tab on the picture (docs/spec/picture-editor.md, Linked tab): as it is, or the
+   * A linked tab on the picture (docs/spec/image-editor.md, Linked tab): as it is, or the
    * modal's with its changes
    */
   async function openInTab(owner: ImageToolsSession, blob: Blob, unsaved = false) {
@@ -37,10 +37,10 @@
       canEdit: documentEditable(),
     });
   }
-  /** Edit picture (docs/spec/picture-editor.md, Hosts): the editor's PNG or JPEG as pixels */
+  /** Edit picture (docs/spec/image-editor.md, Hosts): the editor's PNG or JPEG as pixels */
   async function editPicture(src: string, signal: AbortSignal, owner: ImageToolsSession) {
-    const { openPictureEditor } = await import('@gladoffice/picture-editor');
-    const result = await openPictureEditor({
+    const { openImageEditor } = await import('@gladoffice/image-editor');
+    const result = await openImageEditor({
       src,
       lang,
       signal,

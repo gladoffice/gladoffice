@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: Apache-2.0
+// Selection transforms (docs/spec/image-editor.md, Tools › Transform): the selection's
+// box maps onto a quadrilateral through one homography, sampled bilinearly, so flip,
+// rotate, scale and four-corner warp are the same function with different corners.
+import { sample, type Pixels } from './pixels'
+
+export type Point = [number, number]
+/** corners in order: top-left, top-right, bottom-right, bottom-left */
+export type Quad = [Point, Point, Point, Point]
+export type Box = [number, number, number, number]
+type Matrix = number[] // 3 × 3, row-major
+
+export function boxQuad([x0, y0, x1, y1]: Box): Quad {
+  return [
+    [x0, y0],
+    [x1, y0],
+    [x1, y1],
+    [x0, y1],
+  ]
+}
+
+/** the unit square onto `q` (Heckbert's closed form) */
+function squareToQuad(q: Quad): Matrix {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q
+  const sx = x0 - x1 + x2 - x3
+  const sy = y0 - y1 + y2 - y3
+  if (Math.abs(sx) < 1e-9 && Math.abs(sy) < 1e-9)
+    return [x1 - x0, x2 - x1, x0, y1 - y0, y2 - y1, y0, 0, 0, 1]
+  const dx1 = x1 - x2
+  const dx2 = x3 - x2
+  const dy1 = y1 - y2
+  const dy2 = y3 - y2
+  const den = dx1 * dy2 - dx2 * dy1
+  const g = (sx * dy2 - dx2 * sy) / den
+  const h = (dx1 * sy - sx * dy1) / den
+  return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1]
+}
+
+function multiply(a: Matrix, b: Matrix): Matrix {
+  const out: number[] = []
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 3; c++)
+      out.push(a[r * 3]! * b[c]! + a[r * 3 + 1]! * b[3 + c]! + a[r * 3 + 2]! * b[6 + c]!)
+  return out
+}
+
+function inverse(m: Matrix): Matrix {
+  const [a, b, c, d, e, f, g, h, i] = m as [number, number, number, number, number, number, number, number, number]
+  const A = e * i - f * h
+  const B = -(d * i - f * g)
+  const C = d * h - e * g
+  const det = a * A + b * B + c * C
+  return [
+    A / det,
+    -(b * i - c * h) / det,
+    (b * f - c * e) / det,
+    B / det,
+    (a * i - c * g) / det,
+    -(a * f - c * d) / det,
+    C / det,
+    -(a * h - b * g) / det,
+    (a * e - b * d) / det,
+  ]
+}
+
+/** the homography taking `box` onto `quad` */
+export function homography(box: Box, quad: Quad): Matrix {
+  const [x0, y0, x1, y1] = box
+  const toSquare = [1 / (x1 - x0), 0, -x0 / (x1 - x0), 0, 1 / (y1 - y0), -y0 / (y1 - y0), 0, 0, 1]
+  return multiply(squareToQuad(quad), toSquare)
+}
+
+export function apply(m: Matrix, x: number, y: number): Point {
+  const w = m[6]! * x + m[7]! * y + m[8]!
+  return [(m[0]! * x + m[1]! * y + m[2]!) / w, (m[3]! * x + m[4]! * y + m[5]!) / w]
+}
+
+export const flipH = (q: Quad): Quad => [q[1], q[0], q[3], q[2]]
+export const flipV = (q: Quad): Quad => [q[3], q[2], q[1], q[0]]
+
+/** the corners turned by `degrees` (clockwise on screen) about their centre */
+export function rotate(q: Quad, degrees: number): Quad {
+  const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4
+  const cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4
+  const r = (degrees * Math.PI) / 180
+  const cos = Math.cos(r)
+  const sin = Math.sin(r)
+  return q.map(([x, y]) => [
+    cx + (x - cx) * cos - (y - cy) * sin,
+    cy + (x - cx) * sin + (y - cy) * cos,
+  ]) as Quad
+}
+
+/** the corners scaled by `k` about the point `about` */
+export function scale(q: Quad, kx: number, ky: number, about: Point): Quad {
+  return q.map(([x, y]) => [about[0] + (x - about[0]) * kx, about[1] + (y - about[1]) * ky]) as Quad
+}
+
+/** whether the picture point (x, y) is inside the quadrilateral (crossings of a ray to its right) */
+export function insideQuad(q: Quad, x: number, y: number): boolean {
+  let inside = false
+  q.forEach(([ax, ay], i) => {
+    const [bx, by] = q[(i + 1) % 4]!
+    if (ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay)) inside = !inside
+  })
+  return inside
+}
+
+/** the middles of the frame's sides (top, right, bottom, left): the edge handles */
+export const edgeHandles = (q: Quad): Point[] =>
+  q.map(([x, y], i) => [(x + q[(i + 1) % 4]![0]) / 2, (y + q[(i + 1) % 4]![1]) / 2])
+
+/** side `edge` (from corner `edge` to the next) moved by the part of the drag across it: scales one side */
+export function moveEdge(q: Quad, edge: number, dx: number, dy: number): Quad {
+  const [ax, ay] = q[edge]!
+  const [bx, by] = q[(edge + 1) % 4]!
+  const len = Math.hypot(bx - ax, by - ay) || 1
+  const nx = (by - ay) / len
+  const ny = (ax - bx) / len
+  const k = dx * nx + dy * ny
+  return q.map(([x, y], i) => (i === edge || i === (edge + 1) % 4 ? [x + nx * k, y + ny * k] : [x, y])) as Quad
+}
+
+/**
+ * Moves the selected pixels of `p` (all of them without a mask) from `box` onto `quad`,
+ * in place; returns the moved mask (the selection follows its pixels).
+ */
+export function transformPixels(
+  p: Pixels,
+  mask: Uint8Array | null,
+  box: Box,
+  quad: Quad,
+): Uint8Array {
+  const { width, height, data } = p
+  const [bx0, by0, bx1, by1] = box
+  const bw = bx1 - bx0
+  const bh = by1 - by0
+  // lift the selection out
+  const lifted: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
+  const liftedMask: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
+  for (let y = 0; y < bh; y++)
+    for (let x = 0; x < bw; x++) {
+      const q = (y + by0) * width + x + bx0
+      const m = mask ? mask[q]! : 255
+      const i = (y * bw + x) * 4
+      for (let c = 0; c < 3; c++) lifted.data[i + c] = data[q * 4 + c]!
+      lifted.data[i + 3] = (data[q * 4 + 3]! * m) / 255
+      data[q * 4 + 3] = (data[q * 4 + 3]! * (255 - m)) / 255
+      liftedMask.data[i] = 255
+      liftedMask.data[i + 3] = m
+    }
+  const back = inverse(homography([0, 0, bw, bh], quad))
+  const xs = quad.map((c) => c[0])
+  const ys = quad.map((c) => c[1])
+  const dx0 = Math.max(0, Math.floor(Math.min(...xs)))
+  const dy0 = Math.max(0, Math.floor(Math.min(...ys)))
+  const dx1 = Math.min(width, Math.ceil(Math.max(...xs)))
+  const dy1 = Math.min(height, Math.ceil(Math.max(...ys)))
+  const moved = new Uint8Array(width * height)
+  for (let y = dy0; y < dy1; y++)
+    for (let x = dx0; x < dx1; x++) {
+      const [sx, sy] = apply(back, x + 0.5, y + 0.5)
+      if (sx < 0 || sy < 0 || sx > bw || sy > bh) continue
+      const q = y * width + x
+      // sample() reuses its result array: read the mask first
+      // clamped to the box, so the moved pixels keep crisp outer edges
+      const cx = Math.min(bw - 1, Math.max(0, sx - 0.5))
+      const cy = Math.min(bh - 1, Math.max(0, sy - 0.5))
+      moved[q] = sample(liftedMask, cx, cy)[3]!
+      const s = sample(lifted, cx, cy)
+      const sa = s[3]! / 255
+      if (sa <= 0) continue
+      const i = q * 4
+      const da = data[i + 3]! / 255
+      const oa = sa + da * (1 - sa)
+      for (let c = 0; c < 3; c++) data[i + c] = (s[c]! * sa + data[i + c]! * da * (1 - sa)) / oa
+      data[i + 3] = oa * 255
+    }
+  return moved
+}

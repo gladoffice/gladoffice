@@ -1,0 +1,422 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Batch convert… (docs/spec/conversions.md, 4): several chosen pictures converted,
+     resized and compressed one at a time into one ZIP, handed to the shell's export.
+     Opened beside the canvas from the Picture tab's File menu, and in a modal from the
+     Other viewers page (./open.ts); loaded on use with ./batch.ts. -->
+<script lang="ts">
+  import type { OfficeFile } from '@gladoffice/platform'
+  import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
+  import Icon from '../Icon.svelte'
+  import type { Key } from '../i18n'
+  import type { ToolContext } from '../tools/context'
+  import { X } from '../vendor/lucide/icons'
+  import {
+    BATCH_ACCEPT,
+    BATCH_TARGETS,
+    batchOutput,
+    convertPictures,
+    hasQuality,
+    pictureCodec,
+    type BatchTarget,
+    type Resize,
+  } from './batch'
+
+  let {
+    ctx,
+    close,
+    exportFile,
+  }: {
+    ctx: Pick<ToolContext, 't'>
+    close: () => void
+    /** the shell's export: it picks the destination */
+    exportFile: (file: OfficeFile) => Promise<boolean>
+  } = $props()
+
+  const NAMES: Record<Exclude<BatchTarget, 'keep'>, string> = {
+    png: 'PNG',
+    jpeg: 'JPEG',
+    webp: 'WebP',
+    avif: 'AVIF',
+    tiff: 'TIFF',
+    bmp: 'BMP',
+    ico: 'ICO',
+  }
+  /** the messages of formats the browser cannot open, as the editor says them */
+  const REASONS: Record<string, Key> = {
+    HeicUnsupported: 'heicUnsupported',
+    JxlUnsupported: 'jxlUnsupported',
+    RawNoPreview: 'rawNoPreview',
+  }
+
+  let files = $state.raw<File[]>([])
+  let webp = $state(false)
+  void canEncode('webp').then((yes) => (webp = yes))
+  const targets = $derived(BATCH_TARGETS.filter((target) => target !== 'webp' || webp))
+  let target = $state<BatchTarget>('keep')
+  // the start of the chosen format's quality ("keep": JPEG's, for compress only)
+  const startQuality = (t: BatchTarget) =>
+    QUALITY_START[PICTURE_FORMATS[t === 'keep' ? 'jpeg' : t]] ?? 90
+  let quality = $state(startQuality('keep'))
+  let mode = $state<Resize['mode']>('none')
+  let percent = $state(50)
+  let fitWidth = $state(1920)
+  let fitHeight = $state(1080)
+
+  let running = $state(false)
+  let progress = $state<{ current: number; total: number } | null>(null)
+  let skipped = $state.raw<{ name: string; reason: string }[]>([])
+  let status = $state('')
+  let controller: AbortController | undefined
+  let input: HTMLInputElement
+
+  // closing the dialog cancels a run after the current file; nothing is exported then
+  $effect(() => () => controller?.abort())
+
+  function chooseTarget(next: BatchTarget) {
+    target = next
+    quality = startQuality(next)
+  }
+
+  function added() {
+    files = [...files, ...(input.files ?? [])]
+    input.value = ''
+  }
+
+  function reason(error: unknown): string {
+    const key = REASONS[(error as Error)?.name]
+    return ctx.t(key ?? 'batchUnreadable')
+  }
+
+  const whole = (n: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, Math.round(Number(n) || min)))
+
+  async function run() {
+    const signal = (controller = new AbortController()).signal
+    running = true
+    skipped = []
+    status = ''
+    const resize: Resize =
+      mode === 'percent'
+        ? { mode, percent: whole(percent, 1, 400) }
+        : mode === 'fit'
+          ? { mode, width: whole(fitWidth, 1, 16384), height: whole(fitHeight, 1, 16384) }
+          : { mode }
+    try {
+      const result = await convertPictures(
+        files,
+        {
+          target,
+          quality: whole(quality, 1, 100),
+          resize,
+          writes: (format) => format !== 'webp' || webp,
+          signal,
+          progress: (current, total) => (progress = { current, total }),
+          reason,
+        },
+        pictureCodec,
+      )
+      skipped = result.skipped
+      if (result.canceled) {
+        status = ctx.t('batchCanceled')
+        return
+      }
+      const out = await batchOutput(result.files)
+      if (!out || signal.aborted) return
+      const saved = await exportFile({ id: crypto.randomUUID(), lastModified: Date.now(), ...out })
+      if (saved && !skipped.length) close()
+    } catch (error) {
+      status = ctx.t('batchFailed', {
+        error: error instanceof Error ? error.message : String(error),
+      })
+    } finally {
+      running = false
+      controller = undefined
+    }
+  }
+
+  export function cancel() {
+    controller?.abort()
+  }
+
+  function onkeydown(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || !(e.target as Element).closest('input, select')) return
+    e.preventDefault()
+    e.stopPropagation()
+    close()
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="pe-batch" {onkeydown} data-pe-batch>
+  <h3>{ctx.t('batchConvert')}</h3>
+  <input
+    bind:this={input}
+    type="file"
+    multiple
+    accept={BATCH_ACCEPT}
+    hidden
+    onchange={added}
+    data-pe-batch-input
+  />
+  <button
+    type="button"
+    class="pe-text-button"
+    disabled={running}
+    onclick={() => input.click()}
+    data-pe-batch-add>{ctx.t('batchAdd')}…</button
+  >
+  {#if files.length}
+    <ul class="pe-batch-files" data-pe-batch-files>
+      {#each files as file, i (i)}
+        <li>
+          <span class="pe-batch-name">{file.name}</span>
+          <button
+            type="button"
+            class="pe-batch-remove"
+            disabled={running}
+            aria-label={ctx.t('batchRemove', { name: file.name })}
+            title={ctx.t('batchRemove', { name: file.name })}
+            onclick={() => (files = files.filter((_, j) => j !== i))}><Icon icon={X} /></button
+          >
+        </li>
+      {/each}
+    </ul>
+  {/if}
+  <label
+    ><span>{ctx.t('batchFormat')}</span>
+    <select
+      value={target}
+      disabled={running}
+      onchange={(e) => chooseTarget(e.currentTarget.value as BatchTarget)}
+      data-pe-batch-format
+    >
+      {#each targets as t (t)}
+        <option value={t}>{t === 'keep' ? ctx.t('batchKeep') : NAMES[t]}</option>
+      {/each}
+    </select></label
+  >
+  {#if hasQuality(target) || target === 'keep'}
+    <label
+      ><span>{ctx.t('quality')}</span>
+      <input
+        type="range"
+        min="1"
+        max="100"
+        bind:value={quality}
+        disabled={running}
+        data-pe-batch-quality
+      /><span class="pe-num">{quality}</span></label
+    >
+  {/if}
+  <label
+    ><span>{ctx.t('batchResize')}</span>
+    <select bind:value={mode} disabled={running} data-pe-batch-resize>
+      <option value="none">{ctx.t('batchNone')}</option>
+      <option value="percent">{ctx.t('percent')}</option>
+      <option value="fit">{ctx.t('batchFit')}</option>
+    </select></label
+  >
+  {#if mode === 'percent'}
+    <label class="pe-batch-sub"
+      ><input
+        type="number"
+        class="pe-number"
+        min="1"
+        max="400"
+        bind:value={percent}
+        disabled={running}
+        data-pe-batch-percent
+      /> %</label
+    >
+  {:else if mode === 'fit'}
+    <div class="pe-batch-sub pe-batch-fit">
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        aria-label={ctx.t('width')}
+        bind:value={fitWidth}
+        disabled={running}
+        data-pe-batch-width
+      />
+      ×
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        aria-label={ctx.t('height')}
+        bind:value={fitHeight}
+        disabled={running}
+        data-pe-batch-height
+      /> px
+    </div>
+  {/if}
+  {#if progress}
+    <p class="pe-batch-status" aria-live="polite" data-pe-batch-progress>
+      {ctx.t('batchProgress', progress)}
+    </p>
+  {/if}
+  {#if status}
+    <p class="pe-batch-status" role="status" data-pe-batch-message>{status}</p>
+  {/if}
+  {#if skipped.length}
+    <div data-pe-batch-skipped>
+      <h4>{ctx.t('batchSkipped')}</h4>
+      <ul class="pe-batch-files">
+        {#each skipped as entry, i (i)}
+          <li>
+            <span class="pe-batch-name">{entry.name}</span>
+            <span class="pe-batch-reason">{entry.reason}</span>
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
+  <div class="pe-batch-buttons">
+    {#if running}
+      <button type="button" class="pe-text-button" onclick={cancel} data-pe-batch-cancel
+        >{ctx.t('cancel')}</button
+      >
+    {:else}
+      <button type="button" class="pe-text-button" onclick={close} data-pe-batch-close
+        >{ctx.t('close')}</button
+      >
+    {/if}
+    <button
+      type="button"
+      class="pe-text-button pe-primary"
+      disabled={running || !files.length}
+      onclick={() => void run()}
+      data-pe-batch-run>{ctx.t('batchRun')}</button
+    >
+  </div>
+</div>
+
+<style>
+  /* the look of the editor's dialogs (ImageEditor.svelte), also outside it (the Other viewers page) */
+  .pe-batch {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(320px, calc(100vw - 64px));
+    font-size: 13px;
+    color: var(--text);
+  }
+  h3,
+  h4 {
+    margin: 0;
+    font-size: 13px;
+  }
+  h4 {
+    font-weight: 600;
+  }
+  label,
+  .pe-batch-fit {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  label > span:first-child {
+    min-width: 72px;
+  }
+  label input[type='range'] {
+    flex: 1;
+    min-width: 0;
+  }
+  select {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    height: 28px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .pe-batch-sub {
+    padding-inline-start: 78px;
+  }
+  .pe-number {
+    width: 5em;
+  }
+  .pe-num {
+    min-width: 2.5em;
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-6, 6px);
+    background: none;
+  }
+  button:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
+  .pe-text-button {
+    border-color: var(--border);
+  }
+  .pe-text-button[data-pe-batch-add] {
+    align-self: flex-start;
+  }
+  .pe-primary {
+    border: 0;
+    background: var(--color-btn-primary);
+    color: var(--color-btn-primary-text);
+  }
+  .pe-primary:hover:not(:disabled) {
+    background: var(--color-btn-primary-hover);
+  }
+  .pe-batch-files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 160px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-6, 6px);
+  }
+  .pe-batch-files li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 0 0 8px;
+  }
+  .pe-batch-files li + li {
+    border-top: 1px solid var(--border);
+  }
+  .pe-batch-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-pe-batch-skipped] li {
+    flex-wrap: wrap;
+    padding: 4px 8px;
+  }
+  .pe-batch-reason {
+    flex-basis: 100%;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+  }
+  .pe-batch-status {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .pe-batch-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+</style>

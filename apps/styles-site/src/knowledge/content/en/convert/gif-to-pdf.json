@@ -68,7 +68,7 @@
       "text": "An animated GIF becomes one still page; the other frames are not included.",
       "src": [
         "apps/pdf/src/app/add-files/model.ts addFiles (pageCount 1 for a picture)",
-        "docs/spec/picture-editor.md › Formats (browser decoding: GIF first frame)"
+        "docs/spec/image-editor.md › Formats (browser decoding: GIF first frame)"
       ]
     },
     {
@@ -91,12 +91,12 @@
       "a": "Not in one step: only the first frame goes into the PDF. The [Image app](apps/image) opens every frame of an animated GIF as a layer, and File › Export frames… saves them as PNG files in a ZIP. Unpack the ZIP and add those PNG files to a PDF.",
       "src": [
         "apps/pdf/src/engine/text/util/imagePicking.ts decodeToRgba (drawImage)",
-        "packages/picture-editor/src/codec.ts decode",
-        "packages/picture-editor/src/codec.ts decode sniff (gif)",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/frames.ts framesZip",
-        "packages/picture-editor/src/locales/en.ts exportFrames"
+        "packages/image-editor/src/codec.ts decode",
+        "packages/image-editor/src/codec.ts decode sniff (gif)",
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
+        "packages/image-editor/src/shell.svelte.ts exportFrames",
+        "packages/image-editor/src/formats/frames.ts framesZip",
+        "packages/image-editor/src/locales/en.ts exportFrames"
       ]
     },
     {

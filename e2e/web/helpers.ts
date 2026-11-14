@@ -15,7 +15,7 @@ import { resolve } from 'node:path'
 export type PageKind =
   | 'code'
   | 'music'
-  | 'picture'
+  | 'image'
   | 'svg'
   | 'audio'
   | 'ebook'
@@ -34,7 +34,7 @@ export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | PageKind
 /** React islands run in an iframe; Svelte editors mount directly in the page. */
 export type EditorRoot = FrameLocator | Locator
 const pageKinds: Kind[] = [
-  ...['code', 'music', 'picture', 'svg', 'audio', 'ebook', 'archive', 'font'],
+  ...['code', 'music', 'image', 'svg', 'audio', 'ebook', 'archive', 'font'],
   ...['email', 'calendar', 'notebook', 'video', 'model', 'paged', 'cad', 'scene3d', 'hex'],
 ] as PageKind[]
 export const repoRoot = resolve(__dirname, '../..')
@@ -175,7 +175,7 @@ export async function saveDownload(
     if (format) await chooser.locator('select').selectOption(format)
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
     // the Picture tab asks for the quality of a JPEG, WebP or AVIF before writing it
-    // (docs/spec/picture-editor.md, Full picture editor → Formats): OK keeps the value shown
+    // (docs/spec/image-editor.md, Full picture editor → Formats): OK keeps the value shown
     const quality = page.locator('[data-pe-quality-ok]')
     const first = await Promise.race([
       next.then(() => 'download' as const),
