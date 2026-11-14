@@ -17,7 +17,7 @@ import {
 import { createArtboardAgentSurface } from './surface'
 
 // these ops with the 3D switch on (docs/spec/scene3d.md, Feature switch); off: model3d-switch.test.ts
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true }))
+vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 /** a GLB whose JSON names a 2 m cube at x = 3 */
 function glb(extra: Record<string, unknown> = {}): string {

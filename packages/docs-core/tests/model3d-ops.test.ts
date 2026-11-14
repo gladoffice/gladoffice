@@ -9,7 +9,7 @@ import { isModel3dPosterStale } from '../src/model3d/poster'
 import { editorWith, firstPicture, model3d, pictureNode } from './model3d-helpers'
 
 // these ops with the 3D switch on (docs/spec/scene3d.md, Feature switch); off: model3d-switch.test.ts
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true }))
+vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 // first, while the 3D ops have not loaded (docs-model3d.md, Laziness and budgets)
 describe('3D picture ops load core on use', () => {

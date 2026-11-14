@@ -26,7 +26,7 @@ import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 import { linkHost } from '../../media/link-host'
 import { svgArtworkOf } from '../../media/artwork'
-import { FEATURE_3D } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -40,11 +40,18 @@ export function openCanvasMenu(
   targetId: string | null,
   /**
    * `save` hands a picture to the host (the editor's `saveExport`); `with3d` is the 3D
-   * switch (docs/spec/scene3d.md, Feature switch): without it, no Edit in 3D editor
+   * switch (docs/spec/scene3d.md, Feature switch): without it, no Edit in 3D editor;
+   * `withSvg` the SVG switch (docs/spec/svg-editor.md, Feature switch): without it, no Edit
+   * in SVG editor
    */
-  opts: { save?: (blob: Blob, filename: string) => Promise<boolean>; with3d?: boolean } = {},
+  opts: {
+    save?: (blob: Blob, filename: string) => Promise<boolean>
+    with3d?: boolean
+    withSvg?: boolean
+  } = {},
 ) {
   const with3d = opts.with3d ?? FEATURE_3D
+  const withSvg = opts.withSvg ?? FEATURE_SVG
   if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
   const ids = targetId ? editor.selection : []
   const els = targetId ? editor.selectedElements : []
@@ -168,7 +175,7 @@ export function openCanvasMenu(
       })
     // an SVG editor picture in a linked SVG editor tab (docs/spec/svg-editor.md, Artwork in
     // Design and Video)
-    if (single.src && openLinked && svgArtworkOf(single.src)?.sampled)
+    if (withSvg && single.src && openLinked && svgArtworkOf(single.src)?.sampled)
       items.push({
         label: t('Edit in SVG editor'),
         onClick: () =>
