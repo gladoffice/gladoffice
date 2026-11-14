@@ -196,6 +196,13 @@ export function esbuildOptions() {
       __GLADOFFICE_FEATURE_3D__: JSON.stringify(
         process.env.GLADOFFICE_FEATURE_3D === 'on' ? 'on' : 'off',
       ),
+      // the SVG and Video switches: on unless set to off
+      __GLADOFFICE_FEATURE_SVG__: JSON.stringify(
+        process.env.GLADOFFICE_FEATURE_SVG === 'off' ? 'off' : 'on',
+      ),
+      __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(
+        process.env.GLADOFFICE_FEATURE_VIDEO === 'off' ? 'off' : 'on',
+      ),
       'import.meta.env': '__cliImportMetaEnv',
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },

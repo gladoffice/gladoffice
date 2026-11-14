@@ -125,6 +125,9 @@ const templatePictures = resolve(repoRoot, 'packages/templates/assets/img')
 const sparse = sparseBuild(process.env)
 // the 3D editor's switch (docs/spec/architecture.md, Feature switches): off unless set to on
 const feature3d = process.env.GLADOFFICE_FEATURE_3D === 'on'
+// the SVG editor's and Video's switches: on unless set to off
+const featureSvg = process.env.GLADOFFICE_FEATURE_SVG !== 'off'
+const featureVideo = process.env.GLADOFFICE_FEATURE_VIDEO !== 'off'
 // the music library's served files (docs/spec/music-library.md, Served files), from their
 // own origin (an R2 bucket, written to dist-music/) when set, else beside the template files
 const musicLibrary = resolve(repoRoot, 'packages/music-library/library')
@@ -160,7 +163,8 @@ const editorSources: Record<string, string> = {
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
   picture: '/packages/picture-editor/src/shell.svelte.ts',
-  svg: '/apps/svg/src/index.ts',
+  // only in a build with SVG on: off, the SVG editor is in no chunk (Feature switches)
+  ...(featureSvg ? { svg: '/apps/svg/src/index.ts' } : {}),
   audio: '/apps/audio/src/index.ts',
   // only in a build with 3D on: off, the 3D editor is in no chunk (Feature switches)
   ...(feature3d ? { scene3d: '/apps/scene3d/src/index.ts' } : {}),
@@ -951,6 +955,8 @@ function staticOutput(): Plugin {
         pictureSites: imagesUrls ?? null,
         sparse,
         feature3d,
+        featureSvg,
+        featureVideo,
         musicSite: musicUrl ?? null,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
@@ -1093,6 +1099,8 @@ export default defineConfig(({ command }) => ({
     ),
     // the 3D editor's switch (docs/spec/architecture.md, Feature switches)
     __GLADOFFICE_FEATURE_3D__: JSON.stringify(feature3d ? 'on' : 'off'),
+    __GLADOFFICE_FEATURE_SVG__: JSON.stringify(featureSvg ? 'on' : 'off'),
+    __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(featureVideo ? 'on' : 'off'),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
     'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),
