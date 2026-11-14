@@ -1746,6 +1746,14 @@ export default {
   'Words come into focus one after another.': '단어가 차례로 선명해집니다.',
   'Text pop': '텍스트 팝',
   'Words pop up with a springy bounce.': '단어가 탄력 있게 튀어 오릅니다.',
+  'Word swap': 'Word swap',
+  'Shows other words in turn in its place, then its own text.':
+    'Shows other words in turn in its place, then its own text.',
+  'Words before the text, separated by a vertical bar':
+    'Words before the text, separated by a vertical bar',
+  'Swap time': 'Swap time',
+  'Whole word': 'Whole word',
+  'Letter by letter': 'Letter by letter',
   'Tracking in': '자간 모으기',
   'Letter spacing closes up while it fades in.': '페이드 인되면서 자간이 좁아집니다.',
   Decode: '디코딩',

@@ -48,6 +48,24 @@ export function segmentKeyframes(
   }
 }
 
+/**
+ * The text parameters of text rise, text focus and text pop (docs/spec/motion.md, 9.35),
+ * each else the effect's own default: ms between segments (0–500), how far a segment
+ * travels in % of its height (0–300), px of blur it starts with (0–40).
+ */
+export function textParams(
+  ctx: EffectContext,
+  defaults: { stagger: number; distance: number; blur: number },
+): { stagger: number; distance: number; blur: number } {
+  const p = ctx.params
+  const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v))
+  return {
+    stagger: clamp(num(p.stagger, defaults.stagger), 500),
+    distance: clamp(num(p.distance, defaults.distance), 300),
+    blur: clamp(num(p.blur, defaults.blur), 40),
+  }
+}
+
 /** how many segments a text effect plays (lines are counted at play time) */
 export const segmentCount = (ctx: EffectContext, by: string): number | undefined =>
   by === 'line' ? undefined : animatedSegments(ctx.text ?? '', by).length

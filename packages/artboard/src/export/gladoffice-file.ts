@@ -51,7 +51,7 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
-import { KF_MAX_LENGTH } from '../animation/effects/keyframes'
+import { AT_MAX, validParams } from '../animation/params'
 import { refreshEmbed } from '../embed/embed'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
@@ -406,6 +406,7 @@ const EFFECTS = new Set([
   'text-rise',
   'text-blur',
   'text-pop',
+  'word-swap',
   'track-in',
   'odometer',
   'flip-board',
@@ -564,9 +565,6 @@ function dropBadSound(v: unknown) {
     delete a.sound
 }
 
-/** ms on the scene's clock an automatic step may start at (docs/spec/video.md, 1) */
-const AT_MAX = 1_800_000
-
 /** a malformed `at`, or one on a step that is not automatic, is dropped, the step kept */
 function dropBadAt(v: unknown) {
   const a = v as Record<string, unknown> | null
@@ -596,26 +594,6 @@ function validAnimation(v: unknown): boolean {
     (a.easing === undefined || (typeof a.easing === 'string' && isEasingId(a.easing))) &&
     (a.sync === undefined || (typeof a.sync === 'string' && a.sync.length <= 200)) &&
     (a.split === undefined || SPLITS.has(a.split as string))
-  )
-}
-
-/**
- * an effect's parameters: a few names with plain values (docs/spec/motion.md, 1.9); a
- * string up to 200 characters, the keyframes effect's `kf` up to KF_MAX_LENGTH
- * (docs/spec/video.md, 5, Length)
- */
-function validParams(v: unknown): boolean {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
-  const entries = Object.entries(v)
-  return (
-    entries.length <= 16 &&
-    entries.every(
-      ([k, x]) =>
-        k.length <= 40 &&
-        (isFiniteNumber(x) ||
-          typeof x === 'boolean' ||
-          (typeof x === 'string' && x.length <= (k === 'kf' ? KF_MAX_LENGTH : 200))),
-    )
   )
 }
 
