@@ -418,6 +418,8 @@ test('music toolbar buttons are never blank at 390 px', async ({ page }) => {
   await openFile(page, sample)
   const music = await editor(page, 'music')
   await ready(music)
+  // a score with notes opens to listen on a phone (Phone listen layout): Edit shows the toolbar
+  await music.getByRole('button', { name: 'Edit', exact: true }).click()
   const buttons = music.locator('.music-toolbar button')
   expect(await buttons.count()).toBeGreaterThan(10)
   const blank = await buttons.evaluateAll((all) =>

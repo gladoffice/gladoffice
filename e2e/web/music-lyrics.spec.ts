@@ -94,6 +94,8 @@ test('music lyrics: the Marks tab button opens the field on a phone-sized window
   test.setTimeout(180_000)
   await page.setViewportSize({ width: 390, height: 844 })
   const music = await openSample(page)
+  // a score with notes opens to listen on a phone (Phone listen layout): Edit to write lyrics
+  await music.getByRole('button', { name: 'Edit', exact: true }).click()
   // the first event is the intro's rest: the field opens at the next sung note
   await music.locator('.music-score').focus()
   await page.keyboard.press('ArrowRight')
