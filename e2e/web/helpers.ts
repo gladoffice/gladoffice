@@ -112,9 +112,11 @@ async function activeEditor(page: Page): Promise<EditorRoot> {
   return page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]').last()
 }
 
-export async function fileMenuItem(page: Page, name: RegExp): Promise<void> {
+/** File › `name`, or File › `submenu` ▸ `name` (Music's File › Export ▸) */
+export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): Promise<void> {
   const frame = await activeEditor(page)
   await frame.locator('.gladoffice-file-menu-trigger').click()
+  if (submenu) await frame.getByRole('menuitem', { name: submenu }).click()
   await frame.getByRole('menuitem', { name }).click()
 }
 

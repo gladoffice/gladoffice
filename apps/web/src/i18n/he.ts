@@ -51,7 +51,7 @@ export default {
   label_music: 'מוזיקה ותווים',
   action_music: 'פרטיטורה חדשה',
   description_music: 'הלחנה, עיבוד, ליווי אוטומטי, ניגון מוזיקה או האזנה ליצירות מופת קלאסיות',
-  untitled_music: 'פרטיטורה ללא שם',
+  untitled_music: 'שיר ללא שם',
   label_image: 'תמונה',
   action_image: 'תמונה חדשה',
   description_image: 'עריכת תמונות: שכבות, מכחול, טקסט, הסרת רקע וטלאי',

@@ -51,7 +51,7 @@ export default {
   label_music: 'Âm nhạc và bản nhạc',
   action_music: 'Bản nhạc mới',
   description_music: 'Sáng tác, phối khí, đệm tự động, phát nhạc hoặc nghe các kiệt tác cổ điển',
-  untitled_music: 'Bản nhạc chưa đặt tên',
+  untitled_music: 'Bài hát chưa đặt tên',
   label_image: 'Hình ảnh',
   action_image: 'Hình ảnh mới',
   description_image: 'Chỉnh sửa ảnh và hình ảnh: lớp, cọ, văn bản, tách nền và vá',

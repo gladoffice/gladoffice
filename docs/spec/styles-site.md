@@ -199,7 +199,9 @@ and sharing data of Search engines, below.
   toggle, the choice in `localStorage['gladoffice-theme']`, shared with the app and its
   static pages on this origin), the language menu and the About dialog, which the About icon
   opens in place on a plain click. Its CSS is the app's `tokens.css`, `topbar.css`,
-  `dialog.css` and the static pages' `site/chrome.css`.
+  `dialog.css` and the static pages' `site/chrome.css` and `packages/ui/src/wordmark.css` (the brand
+  wordmark in Open GladOffice, shell.md, Brand wordmark: its two font files are hashed
+  assets under `_astro/` with a preload in the head, from the site's own origin).
   - _Site links:_ About, Privacy, Licenses (the short label, owner decision 2026-10-31; the
     page itself keeps its title Licences & credits), **Styles** (`aria-current="page"` on
     every style page), **Knowledge** (the Knowledge site's hub in the page's language,

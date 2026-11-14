@@ -51,7 +51,7 @@ export default {
   label_music: '音楽と楽譜',
   action_music: '新しい楽譜',
   description_music: '作曲、編曲、自動伴奏、音楽の再生、クラシックの名曲鑑賞',
-  untitled_music: '無題の楽譜',
+  untitled_music: '無題の曲',
   label_image: '画像',
   action_image: '新しい画像',
   description_image: '写真や画像を編集：レイヤー、ブラシ、テキスト、切り抜き、パッチ',

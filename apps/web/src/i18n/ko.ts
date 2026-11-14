@@ -51,7 +51,7 @@ export default {
   label_music: '음악 및 악보',
   action_music: '새 악보',
   description_music: '작곡, 편곡, 자동 반주, 음악 재생 또는 클래식 명곡 감상',
-  untitled_music: '제목 없는 악보',
+  untitled_music: '제목 없는 곡',
   label_image: '이미지',
   action_image: '새 이미지',
   description_image: '사진과 이미지 편집: 레이어, 브러시, 텍스트, 배경 제거, 패치',

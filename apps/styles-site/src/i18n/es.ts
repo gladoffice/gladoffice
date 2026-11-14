@@ -214,7 +214,7 @@ export default {
   termDaxue: 'Gran nevada',
   termDongzhi: 'Solsticio de invierno',
   templateCardPreview: '{name}, {category}: ver la vista previa de esta plantilla en GladOffice',
-  openGladOffice: 'Abrir GladOffice',
+  openGladOffice: 'Abrir {brand}',
   navAbout: 'Acerca de',
   navPrivacy: 'Privacidad',
   navStyles: 'Estilos',

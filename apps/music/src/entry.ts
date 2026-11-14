@@ -845,3 +845,24 @@ export function entryAction(event: KeyLike): EntryAction | undefined {
   if (lower === 'l' && !event.shiftKey) return { kind: 'lyrics' }
   return undefined
 }
+
+/** A click or tap at a rest of the edited track (docs/spec/music.md, Click to write). */
+interface RestClick {
+  touch: boolean
+  /** a single rest is selected (input mode) */
+  restSelected: boolean
+  /** ...and it is the rest clicked */
+  sameRest: boolean
+  /** the click is on another track's staff: it switches tracks */
+  trackChanged: boolean
+}
+
+/**
+ * Whether a click at a rest writes a note (owner decision #8, 2026-11-14): with the mouse
+ * once a rest is selected; on touch only a second tap on the selected rest, so a stray
+ * tap never writes. Otherwise the click selects the rest.
+ */
+export function restClickWrites(click: RestClick): boolean {
+  if (click.trackChanged) return false
+  return click.touch ? click.sameRest : click.restSelected
+}

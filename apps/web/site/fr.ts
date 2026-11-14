@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'Ouvrir GladOffice',
+  openApp: 'Ouvrir {brand}',
   navAbout: 'À propos',
   navPrivacy: 'Confidentialité',
   navLicenses: 'Licences',
@@ -16,10 +16,10 @@ export default {
   notFoundText: 'Il n’y a rien à cette adresse. Le lien est peut-être périmé ou mal saisi.',
 
   // About
-  aboutTitle: 'À propos de GladOffice',
+  aboutTitle: 'À propos de {brand}',
   aboutDescription:
     'GladOffice est une suite bureautique gratuite qui fonctionne dans votre navigateur, sans compte. Vos fichiers restent sur votre appareil.',
-  aboutIntro: 'GladOffice est une suite bureautique gratuite qui fonctionne dans votre navigateur.',
+  aboutIntro: '{brand} est une suite bureautique gratuite qui fonctionne dans votre navigateur.',
   aboutApps:
     'Elle propose des documents, des feuilles de calcul, des présentations, des PDF, du design, des maquettes de sites et d’applications, ainsi que du code et du texte.',
   aboutNoAccount: 'Aucun compte nécessaire.',

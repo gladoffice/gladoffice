@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'Buka GladOffice',
+  openApp: 'Buka {brand}',
   navAbout: 'Perihal',
   navPrivacy: 'Privasi',
   navLicenses: 'Lesen',
@@ -16,10 +16,10 @@ export default {
   notFoundText: 'Tiada apa-apa di alamat ini. Pautan mungkin sudah lapuk atau tersalah taip.',
 
   // About
-  aboutTitle: 'Perihal GladOffice',
+  aboutTitle: 'Perihal {brand}',
   aboutDescription:
     'GladOffice ialah suite pejabat percuma yang berjalan dalam pelayar anda tanpa akaun. Fail anda kekal pada peranti anda.',
-  aboutIntro: 'GladOffice ialah suite pejabat percuma yang berjalan dalam pelayar anda.',
+  aboutIntro: '{brand} ialah suite pejabat percuma yang berjalan dalam pelayar anda.',
   aboutApps:
     'Ia menyediakan dokumen, hamparan, persembahan, PDF, reka bentuk, model contoh laman web dan apl, serta kod dan teks.',
   aboutNoAccount: 'Akaun tidak diperlukan.',

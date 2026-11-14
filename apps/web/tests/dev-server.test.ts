@@ -54,7 +54,7 @@ it('site pages show current strings and renderer after source edits', async () =
   const changed = once(server!.watcher, 'change')
   writeFileSync(
     strings,
-    (await readFile(strings, 'utf8')).replace('Open GladOffice', 'Open latest app'),
+    (await readFile(strings, 'utf8')).replace('Open {brand}', 'Open latest app'),
   )
   await changed
   for (const page of pages)
