@@ -1747,14 +1747,14 @@ export default {
   'Words come into focus one after another.': 'Các từ lần lượt rõ nét dần.',
   'Text pop': 'Chữ bật lên',
   'Words pop up with a springy bounce.': 'Các từ bật lên với độ nảy đàn hồi.',
-  'Word swap': 'Word swap',
+  'Word swap': 'Hoán đổi từ',
   'Shows other words in turn in its place, then its own text.':
-    'Shows other words in turn in its place, then its own text.',
+    'Lần lượt hiện các từ khác tại vị trí của nó, rồi đến chữ của chính nó.',
   'Words before the text, separated by a vertical bar':
-    'Words before the text, separated by a vertical bar',
-  'Swap time': 'Swap time',
-  'Whole word': 'Whole word',
-  'Letter by letter': 'Letter by letter',
+    'Các từ đặt trước chữ, phân tách bằng dấu gạch đứng (|)',
+  'Swap time': 'Thời gian đổi',
+  'Whole word': 'Cả từ',
+  'Letter by letter': 'Từng chữ cái',
   'Tracking in': 'Giãn chữ vào',
   'Letter spacing closes up while it fades in.':
     'Khoảng cách chữ khép lại trong khi mờ dần xuất hiện.',
