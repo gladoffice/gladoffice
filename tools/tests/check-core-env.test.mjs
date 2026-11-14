@@ -103,7 +103,49 @@ test('reports a relative import that leaves the package for a non-core package',
   assert.deepEqual(problems, ['packages/a/src/index.ts:3 import ../../c/src/index'])
 })
 
-test('skips tests, allows listed uses and reports allow-list entries nobody needs', () => {
+test('accepts a typeof guard only where it holds that the global exists', () => {
+  const guarded = [
+    'if (typeof window !== "undefined") window.foo()',
+    'if (typeof window === "undefined") {} else window.foo()',
+    'if (!(typeof window === "undefined")) window.foo()',
+    'if (typeof window !== "undefined" && ok) window.foo()',
+    'const a = typeof window === "undefined" || window.x',
+    'const b = typeof window !== "undefined" && window.x',
+    'const c = typeof window === "undefined" ? 0 : window.x',
+    'const d = typeof window === "function" ? window.x : 0',
+    'function f() { if (typeof window === "undefined") return; window.foo() }',
+    'function g() { if (typeof window === "undefined" || bad) return; window.foo() }',
+  ]
+  for (const code of guarded) assert.deepEqual(names(code), [], code)
+  const unguarded = [
+    'if (typeof window === "undefined") window.foo()',
+    'if (typeof window !== "undefined") {} else window.foo()',
+    'if (typeof window !== "undefined" || ok) window.foo()',
+    'const a = typeof window === "undefined" && window.x',
+    'const b = typeof window !== "undefined" || window.x',
+    'const c = typeof window === "undefined" ? window.x : 0',
+    'const d = typeof x.window !== "undefined" && window.x',
+    'function f() { if (typeof window !== "undefined") return; window.foo() }',
+    'function g() { if (typeof window === "undefined" && bad) return; window.foo() }',
+  ]
+  for (const code of unguarded) assert.deepEqual(names(code), ['window'], code)
+})
+
+test('finds a global reached through globalThis or self and a template-literal import', () => {
+  const root = repo({
+    'a/src/storage.ts': 'export const s = () => globalThis.localStorage.getItem("k")',
+    'a/src/frame.ts': 'export const d = () => self.document.title',
+    'a/src/lazy.ts': 'export const ui = () => import(`@gladoffice/ui`)',
+  })
+  const { problems } = checkCore({ root, core: ['a'], allowed: {}, subpaths: new Set() })
+  assert.deepEqual(problems, [
+    'packages/a/src/frame.ts:1 global document',
+    'packages/a/src/lazy.ts:1 import @gladoffice/ui',
+    'packages/a/src/storage.ts:1 global localStorage',
+  ])
+})
+
+test('skips tests, allows listed uses and reports allowed names nobody uses', () => {
   const root = repo({
     'a/src/view.ts': 'export const h = () => document.body',
     'a/src/other.ts': 'export const w = () => window',
@@ -113,7 +155,7 @@ test('skips tests, allows listed uses and reports allow-list entries nobody need
   })
   const allowed = {
     a: [
-      { path: 'src/view.ts', names: ['document'], reason: 'test' },
+      { path: 'src/view.ts', names: ['document', 'navigator'], reason: 'test' },
       { path: 'src/gone.ts', names: ['window'], reason: 'test' },
     ],
   }
@@ -122,5 +164,5 @@ test('skips tests, allows listed uses and reports allow-list entries nobody need
     'packages/a/src/Button.svelte svelte component',
     'packages/a/src/other.ts:1 global window',
   ])
-  assert.deepEqual(stale, ['packages/a/src/gone.ts (window)'])
+  assert.deepEqual(stale, ['packages/a/src/view.ts (navigator)', 'packages/a/src/gone.ts (window)'])
 })

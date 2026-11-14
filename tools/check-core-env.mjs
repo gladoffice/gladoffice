@@ -118,30 +118,8 @@ const BROWSER_GLOBALS = new Set([
   'Worker',
 ])
 
-/**
- * The standard DOM that Node gets from jsdom: the CLI installs it before it loads an editor
- * (packages/cli/src/dom.ts, which also stubs the frame and observer calls).
- */
-const DOM = [
-  'window',
-  'document',
-  'navigator',
-  'Node',
-  'Element',
-  'HTMLElement',
-  'HTMLImageElement',
-  'Range',
-  'DOMParser',
-  'XMLSerializer',
-  'Image',
-  'FileReader',
-  'getComputedStyle',
-  'requestAnimationFrame',
-  'cancelAnimationFrame',
-  'MutationObserver',
-  'ResizeObserver',
-  'matchMedia',
-]
+// Node gets a standard DOM from jsdom: the CLI installs it before it loads an editor
+// (packages/cli/src/dom.ts, which also stubs the frame and observer calls)
 const EDITOR_DOM = 'needs a DOM: a ProseMirror editor view or its layout; jsdom in Node'
 const PAGE = 'runs inside the browser page the injected BrowserDriver owns'
 const WEBGL = 'draws with WebGL: needs a browser page or worker'
@@ -154,7 +132,20 @@ const ALLOWED = {
   'docs-core': [
     {
       path: 'src/editor/',
-      names: DOM,
+      names: [
+        'window',
+        'document',
+        'navigator',
+        'Node',
+        'Element',
+        'HTMLElement',
+        'DOMParser',
+        'Image',
+        'FileReader',
+        'getComputedStyle',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+      ],
       reason: `the editor's node views and plugins: ${EDITOR_DOM}`,
     },
     {
@@ -220,7 +211,15 @@ const ALLOWED = {
   'scene3d-core': [
     {
       path: 'src/view/scene-view.ts',
-      names: DOM,
+      names: [
+        'document',
+        'getComputedStyle',
+        'matchMedia',
+        'MutationObserver',
+        'ResizeObserver',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+      ],
       reason: 'the live 3D view on the page (TODO: a view subpath outside the core)',
     },
     {
@@ -251,7 +250,11 @@ const ALLOWED = {
     },
   ],
   html2docx: [
-    { path: 'src/browser/', names: DOM, reason: PAGE },
+    {
+      path: 'src/browser/',
+      names: ['window', 'document', 'Node', 'getComputedStyle'],
+      reason: PAGE,
+    },
     {
       path: 'src/convert.ts',
       names: ['window', 'document', 'getComputedStyle'],
@@ -366,10 +369,62 @@ function identifierRole(id) {
   return 'ref'
 }
 
-/** Does `cond` test the global with `typeof name` (or `'name' in globalThis`)? */
-function testsGlobal(cond, name) {
-  const re = new RegExp(`typeof\\s+(?:[\\w$]+\\.)?${name}\\b|['"]${name}['"]\\s+in\\s+globalThis`)
-  return re.test(cond.getSourceFile().text.slice(cond.pos, cond.end))
+/**
+ * What a `typeof name` comparison says when it holds: 'defined' (`typeof name !== 'undefined'`,
+ * `typeof name === 'function'`), 'undefined' (`=== 'undefined'`, `!== 'function'`), else null.
+ * Only a bare identifier counts: `typeof x.name` tests a property, not the global.
+ */
+function typeofSense(cond, name) {
+  if (!ts.isBinaryExpression(cond)) return null
+  const op = cond.operatorToken.kind
+  const equal = op === K.EqualsEqualsEqualsToken || op === K.EqualsEqualsToken
+  if (!equal && op !== K.ExclamationEqualsEqualsToken && op !== K.ExclamationEqualsToken)
+    return null
+  const [test, literal] = ts.isTypeOfExpression(cond.left)
+    ? [cond.left, cond.right]
+    : [cond.right, cond.left]
+  if (!ts.isTypeOfExpression(test) || !ts.isStringLiteralLike(literal)) return null
+  let operand = test.expression
+  while (ts.isParenthesizedExpression(operand)) operand = operand.expression
+  if (!ts.isIdentifier(operand) || operand.text !== name) return null
+  return equal === (literal.text === 'undefined') ? 'undefined' : 'defined'
+}
+
+const AND = K.AmpersandAmpersandToken
+const OR = K.BarBarToken
+
+/** Does `cond` being true mean the global `name` exists? */
+function definedWhenTrue(cond, name) {
+  if (ts.isParenthesizedExpression(cond)) return definedWhenTrue(cond.expression, name)
+  if (ts.isPrefixUnaryExpression(cond) && cond.operator === K.ExclamationToken)
+    return definedWhenFalse(cond.operand, name)
+  if (ts.isBinaryExpression(cond) && cond.operatorToken.kind === AND)
+    return definedWhenTrue(cond.left, name) || definedWhenTrue(cond.right, name)
+  if (ts.isBinaryExpression(cond) && cond.operatorToken.kind === OR)
+    return definedWhenTrue(cond.left, name) && definedWhenTrue(cond.right, name)
+  // 'name' in globalThis
+  if (
+    ts.isBinaryExpression(cond) &&
+    cond.operatorToken.kind === K.InKeyword &&
+    ts.isStringLiteralLike(cond.left) &&
+    cond.left.text === name &&
+    ts.isIdentifier(cond.right) &&
+    cond.right.text === 'globalThis'
+  )
+    return true
+  return typeofSense(cond, name) === 'defined'
+}
+
+/** Does `cond` being false mean the global `name` exists? */
+function definedWhenFalse(cond, name) {
+  if (ts.isParenthesizedExpression(cond)) return definedWhenFalse(cond.expression, name)
+  if (ts.isPrefixUnaryExpression(cond) && cond.operator === K.ExclamationToken)
+    return definedWhenTrue(cond.operand, name)
+  if (ts.isBinaryExpression(cond) && cond.operatorToken.kind === OR)
+    return definedWhenFalse(cond.left, name) || definedWhenFalse(cond.right, name)
+  if (ts.isBinaryExpression(cond) && cond.operatorToken.kind === AND)
+    return definedWhenFalse(cond.left, name) && definedWhenFalse(cond.right, name)
+  return typeofSense(cond, name) === 'undefined'
 }
 
 /** Exits the block (return, throw, continue, break) */
@@ -383,28 +438,29 @@ function exits(stmt) {
   )
 }
 
-/** Is this use guarded by a `typeof name` test around it or before it in the same block? */
+/**
+ * Is this use guarded by a `typeof name` test that holds only where the global exists: an
+ * if/else branch, a ?: branch, the right of && or ||, or after an early exit in the same block?
+ */
 function isGuarded(node, name) {
   let child = node
   for (let n = node.parent; n; child = n, n = n.parent) {
     if (ts.isTypeOfExpression(n)) return true
-    if (ts.isIfStatement(n) && child !== n.expression && testsGlobal(n.expression, name))
-      return true
-    if (ts.isConditionalExpression(n) && child !== n.condition && testsGlobal(n.condition, name))
-      return true
-    if (
-      ts.isBinaryExpression(n) &&
-      child === n.right &&
-      (n.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
-        n.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
-        n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) &&
-      testsGlobal(n.left, name)
-    )
-      return true
+    if (ts.isIfStatement(n) || ts.isConditionalExpression(n)) {
+      const cond = ts.isIfStatement(n) ? n.expression : n.condition
+      const yes = ts.isIfStatement(n) ? n.thenStatement : n.whenTrue
+      const no = ts.isIfStatement(n) ? n.elseStatement : n.whenFalse
+      if (child === yes && definedWhenTrue(cond, name)) return true
+      if (child === no && definedWhenFalse(cond, name)) return true
+    }
+    if (ts.isBinaryExpression(n) && child === n.right) {
+      if (n.operatorToken.kind === AND && definedWhenTrue(n.left, name)) return true
+      if (n.operatorToken.kind === OR && definedWhenFalse(n.left, name)) return true
+    }
     if (ts.isBlock(n) || ts.isSourceFile(n) || ts.isCaseClause(n) || ts.isDefaultClause(n)) {
       for (const s of n.statements) {
         if (s === child) break
-        if (ts.isIfStatement(s) && testsGlobal(s.expression, name) && exits(s.thenStatement))
+        if (ts.isIfStatement(s) && exits(s.thenStatement) && definedWhenFalse(s.expression, name))
           return true
       }
     }
@@ -503,7 +559,7 @@ export function scanSource(
 const COMMENT_LINE = /^[ \t]*(?:\/\/|\/?\*).*$/gm
 
 /** Module specifiers by text, a superset of the parsed ones (comments included). */
-const SPECIFIER = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"]([^'"\n]+)['"]/g
+const SPECIFIER = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"`]([^'"`\n]+)['"`]/g
 
 /**
  * Every finding in the core packages that ALLOWED does not permit, as `pkg/file:line kind name`,
@@ -519,9 +575,12 @@ export function checkCore({
   const coreSet = new Set(core)
   const isCoreImport = (spec) =>
     coreSet.has(/^@gladoffice\/([^/]+)/.exec(spec)?.[1]) || subpaths.has(spec)
-  const globalWord = new RegExp(`(?<![.\\w$])(?:${[...BROWSER_GLOBALS].join('|')})\\b`)
+  // a global's name, bare or as globalThis.name, self.name, window.name
+  const globalWord = new RegExp(
+    `(?:(?<![.\\w$])|(?<=(?<![.\\w$])(?:globalThis|self|window)\\.))(?:${[...BROWSER_GLOBALS].join('|')})\\b`,
+  )
   const problems = []
-  const used = new Set()
+  const used = new Map()
   const scanned = new Set()
 
   function checkFile(pkg, file) {
@@ -556,7 +615,7 @@ export function checkCore({
           (a.path.endsWith('/') ? rel.startsWith(a.path) : rel === a.path) &&
           a.names.includes(f.name),
       )
-      if (allow) used.add(allow)
+      if (allow) used.set(allow, (used.get(allow) ?? new Set()).add(f.name))
       else problems.push(`packages/${pkg}/${rel}:${f.line} ${f.kind} ${f.name}`)
     }
   }
@@ -572,8 +631,9 @@ export function checkCore({
   }
   const stale = [...scanned].flatMap((pkg) =>
     (allowed[pkg] ?? [])
-      .filter((a) => !used.has(a))
-      .map((a) => `packages/${pkg}/${a.path} (${a.names.join(', ')})`),
+      .map((a) => [a, a.names.filter((name) => !used.get(a)?.has(name))])
+      .filter(([, unused]) => unused.length)
+      .map(([a, unused]) => `packages/${pkg}/${a.path} (${unused.join(', ')})`),
   )
   return { problems, stale }
 }
@@ -581,7 +641,7 @@ export function checkCore({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { problems, stale } = checkCore()
   for (const p of problems) console.error(p)
-  for (const s of stale) console.error(`allow-list entry no longer needed: ${s}`)
+  for (const s of stale) console.error(`allowed but not used: ${s}`)
   if (problems.length || stale.length) {
     console.error(
       `\n${problems.length} browser or UI dependencies in core packages (docs/spec/architecture.md, Environment-free core packages).`,
