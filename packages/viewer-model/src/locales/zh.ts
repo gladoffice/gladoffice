@@ -13,7 +13,7 @@ export default {
   vertices: '顶点：{count}',
   missing: '未加载，位于此文件之外：{names}',
   errorOutside: '此模型需要不包含在其中的文件：{names}',
-  errorDecoder: '无法加载 {names} 解码器。',
+  errorDecoder: '无法加载{names}解码器。',
   errorUnreadable: '无法读取此模型',
   errorWebgl: '此浏览器无法显示3D模型(WebGL不可用)',
   saveFailed: '无法将此模型保存为该格式',
