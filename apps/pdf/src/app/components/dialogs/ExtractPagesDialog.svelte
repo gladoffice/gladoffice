@@ -36,18 +36,18 @@
 </script>
 
 <Modal title={t('dialogs.extract.title')} testId="extract-dialog" {onClose}>
-  <div class="column">
+  <div class="fields">
     <PageScopeField bind:value={scope} />
-    <label class="label">
-      <input type="checkbox" bind:checked={separate} class="checkbox-input" />
+    <label class="option">
+      <input type="checkbox" bind:checked={separate} class="checkbox" />
       {t('dialogs.extract.separate')}
     </label>
-    <label class="label">
-      <input type="checkbox" bind:checked={remove} class="checkbox-input" />
+    <label class="option">
+      <input type="checkbox" bind:checked={remove} class="checkbox" />
       {t('dialogs.extract.remove')}
     </label>
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit}>
       {t('dialogs.extract.submit')}
@@ -56,13 +56,13 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .label {
+  .option {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -70,12 +70,12 @@
     color: var(--text);
   }
 
-  .checkbox-input {
+  .checkbox {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

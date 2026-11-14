@@ -27,18 +27,14 @@
 </script>
 
 <Modal title={t('dialogs.extractText.title')} width="md" testId="extract-text-dialog" {onClose}>
-  <div class="column">
+  <div class="fields">
     {#if text === null}
       <PageScopeField bind:value={scope} />
     {:else}
-      <textarea
-        readonly
-        value={text}
-        data-testid="extract-text-output"
-        class="extract-text-output"></textarea>
+      <textarea readonly value={text} data-testid="extract-text-output" class="output"></textarea>
     {/if}
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
     {#if text === null}
       <Button
@@ -61,13 +57,13 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .extract-text-output {
+  .output {
     height: 16rem;
     width: 100%;
     resize: vertical;
@@ -76,11 +72,13 @@
     border-width: 1px;
     border-color: var(--border-strong);
     padding: 0.5rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+      monospace;
     font-size: 12px;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

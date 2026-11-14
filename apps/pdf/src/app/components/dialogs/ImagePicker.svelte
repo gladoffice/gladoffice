@@ -18,8 +18,8 @@
 </script>
 
 <label class={field}>
-  <span class="text">{label}</span>
-  <div class="row">
+  <span class="caption">{label}</span>
+  <div class="picker">
     <input
       class={input}
       readonly
@@ -31,12 +31,12 @@
 </label>
 
 <style>
-  .text {
+  .caption {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .row {
+  .picker {
     display: flex;
     gap: 0.5rem;
   }

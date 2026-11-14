@@ -24,23 +24,23 @@
   {onClose}
 >
   {#if count > 0}
-    <div class="column">
-      <p class="text">
+    <div class="options">
+      <p class="warning">
         {t('dialogs.applyRedactions.warning')}
       </p>
-      <label class="label">
+      <label class="option">
         <input
           type="checkbox"
           bind:checked={rasterize}
           data-testid="redact-rasterize"
-          class="redact-rasterize"
+          class="checkbox"
         />
         {t('dialogs.applyRedactions.rasterize')}
       </label>
-      <p class="column-text">{t('dialogs.applyRedactions.rasterizeHint')}</p>
+      <p class="hint">{t('dialogs.applyRedactions.rasterizeHint')}</p>
     </div>
   {/if}
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="danger"
@@ -54,25 +54,25 @@
 </Modal>
 
 <style>
-  .column {
+  .options {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .text {
+  .warning {
     border-radius: 0.25rem;
     border-style: solid;
     border-width: 1px;
-    border-color: oklch(87.9% 0.169 91.605);
-    background-color: oklch(98.7% 0.022 95.277);
+    border-color: var(--color-amber-300);
+    background-color: var(--color-amber-50);
     padding-inline: 0.75rem;
     padding-block: 0.5rem;
     font-size: 12px;
-    color: oklch(41.4% 0.112 45.904);
+    color: var(--color-amber-900);
   }
 
-  .label {
+  .option {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -80,17 +80,17 @@
     color: var(--text);
   }
 
-  .redact-rasterize {
+  .checkbox {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .column-text {
+  .hint {
     font-size: 12px;
     color: var(--text-muted);
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

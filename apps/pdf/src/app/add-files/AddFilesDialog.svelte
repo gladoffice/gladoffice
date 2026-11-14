@@ -102,7 +102,7 @@
 
   /** Read what a new entry needs: a PDF's pages and lock, a picture's preview. */
   async function inspect(entry: FileEntry) {
-    if (entry.kind === 'image') {
+    if (entry.kind === 'thumb-image') {
       const url = pictureUrl(entry.bytes);
       if (url) {
         urls.push(url);
@@ -221,55 +221,50 @@
       add(await readDropped(event.dataTransfer?.files));
     }}
   >
-    <div class="row">
+    <div class="add-buttons">
       <Button onclick={choose} testId="add-files-choose">{t('addFiles.addFiles')}</Button>
       <Button
-        onclick={() => (entries = addBlank(entries, 1, mode === 'insert' && hasDoc ? 'current' : 'a4'))}
+        onclick={() =>
+          (entries = addBlank(entries, 1, mode === 'insert' && hasDoc ? 'current' : 'a4'))}
         testId="add-files-blank">{t('addFiles.addBlank')}</Button
       >
     </div>
 
     {#if entries.length === 0}
-      <div
-        class="add-files-empty"
-        data-testid="add-files-empty"
-      >
-        <Icon icon={Upload} size={28} class="text-slate-400" />
+      <div class="add-files-empty" data-testid="add-files-empty">
+        <Icon icon={Upload} size={28} class="empty-icon" />
         <div>
-          <p class="text">{t('addFiles.emptyTitle')}</p>
-          <p class="box-text">{t('addFiles.emptyText')}</p>
+          <p class="empty-title">{t('addFiles.emptyTitle')}</p>
+          <p class="empty-text">{t('addFiles.emptyText')}</p>
         </div>
-        <ul class="list">
+        <ul class="kinds">
           {#each SOURCE_KINDS as kind (kind)}
-            <li class="item">
-              <Icon icon={KIND_ICONS[kind]} size={18} class="mt-0.5 shrink-0 text-slate-500" />
-              <span class="item-text">
-                <span class="item-text-text">
+            <li class="kind">
+              <Icon icon={KIND_ICONS[kind]} size={18} class="kind-icon" />
+              <span class="kind-text">
+                <span class="kind-name">
                   {t(`addFiles.kinds.${kind}`)}
                 </span>
-                <span class="text-2">
+                <span class="kind-extensions">
                   {SOURCE_EXTENSIONS[kind].join(', ')}
                 </span>
               </span>
             </li>
           {/each}
-          <li class="item">
-            <Icon icon={FilePlus} size={18} class="mt-0.5 shrink-0 text-slate-500" />
-            <span class="text-3">{t('addFiles.kinds.blank')}</span>
+          <li class="kind">
+            <Icon icon={FilePlus} size={18} class="kind-icon" />
+            <span class="kind-blank">{t('addFiles.kinds.blank')}</span>
           </li>
         </ul>
       </div>
     {:else}
-      <ol
-        class="add-files-list"
-        data-testid="add-files-list"
-      >
+      <ol class="add-files-list" data-testid="add-files-list">
         {#each entries as entry, i (entry.id)}
           <li
             class={[
               'add-files-row',
-              dropRow === i && 'add-files-row-on',
-              dropRow === entries.length && i === entries.length - 1 && 'add-files-list-add-files-row-on',
+              dropRow === i && 'drop-before',
+              dropRow === entries.length && i === entries.length - 1 && 'drop-after',
             ]}
             data-testid="add-files-row"
             ondragover={(event) => {
@@ -292,7 +287,7 @@
               draggable="true"
               aria-label={t('addFiles.reorder')}
               data-tip={t('addFiles.reorder')}
-              class="button"
+              class="grip"
               ondragstart={(event) => {
                 event.dataTransfer?.setData(ROW_MIME, String(i));
                 if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
@@ -307,48 +302,46 @@
                 entries = moveEntry(entries, i, to);
                 // keep focus on the moved row's handle
                 queueMicrotask(() =>
-                  (
-                    button
-                      .closest('ol')
-                      ?.querySelectorAll<HTMLButtonElement>('[draggable="true"]')
-                      [to]
-                  )?.focus(),
+                  button
+                    .closest('ol')
+                    ?.querySelectorAll<HTMLButtonElement>('[draggable="true"]')
+                    [to]?.focus(),
                 );
               }}><Icon icon={GripVertical} size={16} /></button
             >
-            <div
-              class="add-files-row-row"
-              aria-hidden="true"
-            >
+            <div class="thumb" aria-hidden="true">
               {#if thumbs[entry.id]}
-                <img src={thumbs[entry.id]} alt="" class="image" />
+                <img src={thumbs[entry.id]} alt="" class="thumb-image" />
               {:else}
                 <Icon
                   icon={entry.type === 'blank' ? FileIcon : KIND_ICONS[entry.kind]}
                   size={18}
-                  class="text-slate-400"
+                  class="thumb-icon"
                 />
               {/if}
             </div>
             {#if entry.type === 'blank'}
               {@const blank = entry as BlankEntry}
-              <div class="box">{t('addFiles.kinds.blank')}</div>
-              <label class="label">
-                <span class="label-text">{t('addFiles.blankCount')}</span>
+              <div class="blank-name">{t('addFiles.kinds.blank')}</div>
+              <label class="count">
+                <span class="sr-only">{t('addFiles.blankCount')}</span>
                 <NumberInput
                   min={1}
                   max={500}
                   data-testid="add-files-blank-count"
                   bind:value={
                     () => blank.count,
-                    (n) => (entries = updateEntry<BlankEntry>(entries, blank.id, { count: clampCount(n) }))
+                    (n) =>
+                      (entries = updateEntry<BlankEntry>(entries, blank.id, {
+                        count: clampCount(n),
+                      }))
                   }
                 />
               </label>
-              <label class="box-text">
-                <span class="label-text">{t('addFiles.blankSize')}</span>
+              <label class="size-label">
+                <span class="sr-only">{t('addFiles.blankSize')}</span>
                 <select
-                  class={[input, 'select']}
+                  class={input}
                   value={blank.size}
                   onchange={(event) =>
                     (entries = updateEntry<BlankEntry>(entries, blank.id, {
@@ -364,15 +357,15 @@
               </label>
             {:else}
               {@const file = entry as FileEntry}
-              <div class="add-files-row-box">
-                <div class="add-files-row-box-box" title={file.name}>
+              <div class="file">
+                <div class="file-name" title={file.name}>
                   {file.current ? t('addFiles.thisDocument') : file.name}
                 </div>
-                <div class="box-2">{describe(file)}</div>
+                <div class="file-info">{describe(file)}</div>
               </div>
               {#if file.locked}
-                <label class="add-files-row-label">
-                  <span class="label-text">{t('addFiles.password')}</span>
+                <label class="password">
+                  <span class="sr-only">{t('addFiles.password')}</span>
                   <input
                     type="password"
                     class={input}
@@ -388,10 +381,10 @@
                   />
                 </label>
               {:else if hasRange(file)}
-                <label class="label-2">
-                  <span class="label-text">{t('addFiles.range')}</span>
+                <label class="range">
+                  <span class="sr-only">{t('addFiles.range')}</span>
                   <input
-                    class={[input, rangeError(file) && 'range-error']}
+                    class={input}
                     value={file.range}
                     placeholder={t('addFiles.rangePlaceholder')}
                     aria-invalid={rangeError(file) !== null}
@@ -416,11 +409,11 @@
               ><Icon icon={X} size={16} /></button
             >
             {#if entry.type === 'file' && entry.locked}
-              <p id={`${entry.id}-lock`} class="add-files-row-text">
+              <p id={`${entry.id}-lock`} class="lock-note">
                 {entry.password ? t('addFiles.passwordWrong') : t('addFiles.passwordNeeded')}
               </p>
             {:else if rangeMessage(entry)}
-              <p class="alert" role="alert">
+              <p class="range-note" role="alert">
                 {rangeMessage(entry)}
               </p>
             {/if}
@@ -435,21 +428,25 @@
       </p>
     {/if}
 
-    {#if kinds.has('image') || kinds.has('html') || kinds.has('markdown')}
-      <div class="grid-box">
-        {#if kinds.has('image')}
-          <fieldset class="fieldset">
+    {#if kinds.has('thumb-image') || kinds.has('html') || kinds.has('markdown')}
+      <div class="options-grid">
+        {#if kinds.has('thumb-image')}
+          <fieldset class="picture-options">
             <legend class="legend">{t('addFiles.pictures')}</legend>
-            <label class={[field, 'fieldset-label']}>
-              <span class="fieldset-label-text">{t('addFiles.imagePage')}</span>
-              <select class={input} bind:value={options.imagePage} data-testid="add-files-image-page">
+            <label class={[field, 'image-page']}>
+              <span class="field-caption">{t('addFiles.imagePage')}</span>
+              <select
+                class={input}
+                bind:value={options.imagePage}
+                data-testid="add-files-image-page"
+              >
                 <option value="fit">{t('addFiles.imageFit')}</option>
                 <option value="a4">{t('addFiles.sizeA4')}</option>
                 <option value="letter">{t('addFiles.sizeLetter')}</option>
               </select>
             </label>
-            <label class={[field, 'label-3']}>
-              <span class="fieldset-label-text">{t('addFiles.margin')}</span>
+            <label class={[field, 'margin']}>
+              <span class="field-caption">{t('addFiles.margin')}</span>
               <NumberInput
                 min={0}
                 max={50}
@@ -463,10 +460,10 @@
           </fieldset>
         {/if}
         {#if kinds.has('html') || kinds.has('markdown')}
-          <fieldset class="item-text">
+          <fieldset class="options">
             <legend class="legend">{t('addFiles.webPages')}</legend>
             <label class={field}>
-              <span class="fieldset-label-text">{t('addFiles.paper')}</span>
+              <span class="field-caption">{t('addFiles.paper')}</span>
               <select class={input} bind:value={options.paper}>
                 <option value="a4">{t('addFiles.sizeA4')}</option>
                 <option value="letter">{t('addFiles.sizeLetter')}</option>
@@ -478,24 +475,24 @@
     {/if}
 
     {#if mode === 'insert'}
-      <fieldset class="item-text">
+      <fieldset class="options">
         <legend class="legend">{t('addFiles.position')}</legend>
-        <div class="fieldset-row">
+        <div class="positions">
           {#each [{ value: 'start', label: t('addFiles.atStart') }, { value: 'end', label: t('addFiles.atEnd') }, { value: 'before', label: t('addFiles.before') }, { value: 'after', label: t('addFiles.after') }] as option (option.value)}
-            <label class="fieldset-row-label">
+            <label class="position">
               <input
                 type="radio"
                 name="add-files-where"
                 value={option.value}
                 bind:group={where}
-                class="radio-input"
+                class="radio"
                 data-testid={`add-files-${option.value}`}
               />
               {option.label}
             </label>
           {/each}
-          <label class="label-4">
-            <span class="label-text">{t('status.page')}</span>
+          <label class="page">
+            <span class="sr-only">{t('status.page')}</span>
             <NumberInput
               min={1}
               max={Math.max(1, pageCount)}
@@ -511,7 +508,7 @@
       </fieldset>
     {/if}
   </div>
-  <div class="row-2">
+  <div class="footer">
     <span class="add-files-total" data-testid="add-files-total">
       {total !== null && entries.length ? t('addFiles.total', { count: total }) : ''}
     </span>
@@ -536,10 +533,21 @@
     outline-color: var(--accent);
   }
 
-  .row {
+  .add-buttons {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+
+  .file-drop :global(.empty-icon),
+  .file-drop :global(.thumb-icon) {
+    color: var(--text-tertiary);
+  }
+
+  .file-drop :global(.kind-icon) {
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+    color: var(--text-muted);
   }
 
   .add-files-empty {
@@ -556,18 +564,19 @@
     text-align: center;
   }
 
-  .text {
+  .empty-title {
     font-size: 14px;
     font-weight: 500;
     color: var(--text);
   }
 
-  .box-text {
+  .empty-text,
+  .size-label {
     font-size: 12px;
     color: var(--text-secondary);
   }
 
-  .list {
+  .kinds {
     display: grid;
     width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -576,12 +585,12 @@
   }
 
   @media (width >= 480px) {
-    .list {
+    .kinds {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
-  .item {
+  .kind {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
@@ -590,25 +599,26 @@
     padding: 0.5rem;
   }
 
-  .item-text {
+  .kind-text,
+  .options {
     min-width: 0;
   }
 
-  .item-text-text {
+  .kind-name {
     display: block;
     font-size: 12px;
     font-weight: 500;
     color: var(--text);
   }
 
-  .text-2 {
+  .kind-extensions {
     display: block;
     font-size: 11px;
     overflow-wrap: break-word;
     color: var(--text-muted);
   }
 
-  .text-3 {
+  .kind-blank {
     font-size: 12px;
     font-weight: 500;
     color: var(--text);
@@ -636,19 +646,19 @@
     padding: 0.375rem;
   }
 
-  .add-files-row-on {
+  .drop-before {
     border-top-style: solid;
     border-top-width: 2px;
     border-top-color: var(--accent);
   }
 
-  .add-files-list-add-files-row-on {
+  .drop-after {
     border-bottom-style: solid;
     border-bottom-width: 2px;
     border-bottom-color: var(--accent);
   }
 
-  .button {
+  .grip {
     cursor: grab;
     border-radius: 0.25rem;
     padding: 0.25rem;
@@ -656,13 +666,13 @@
   }
 
   @media (hover: hover) {
-    .button:hover {
+    .grip:hover {
       color: var(--text);
       background-color: var(--bg-hover-subtle);
     }
   }
 
-  .add-files-row-row {
+  .thumb {
     display: flex;
     height: 3rem;
     width: 2.25rem;
@@ -677,20 +687,20 @@
     background-color: var(--surface);
   }
 
-  .image {
+  .thumb-image {
     max-height: 100%;
     max-width: 100%;
     object-fit: contain;
   }
 
-  .box {
+  .blank-name {
     min-width: 0;
     flex: 1;
     font-size: 13px;
     color: var(--text);
   }
 
-  .label {
+  .count {
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -698,7 +708,7 @@
     color: var(--text-secondary);
   }
 
-  .label-text {
+  .sr-only {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -710,16 +720,12 @@
     border-width: 0;
   }
 
-  .select {
-    width: auto;
-  }
-
-  .add-files-row-box {
+  .file {
     min-width: 0;
     flex: 1;
   }
 
-  .add-files-row-box-box {
+  .file-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -727,7 +733,7 @@
     color: var(--text);
   }
 
-  .box-2 {
+  .file-info {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -735,20 +741,16 @@
     color: var(--text-muted);
   }
 
-  .add-files-row-label {
+  .password {
     width: 9rem;
     font-size: 12px;
     color: var(--text-secondary);
   }
 
-  .label-2 {
+  .range {
     width: 7rem;
     font-size: 12px;
     color: var(--text-secondary);
-  }
-
-  .range-error {
-    border-color: oklch(63.7% 0.237 25.331);
   }
 
   .add-files-remove {
@@ -765,14 +767,14 @@
     }
   }
 
-  .add-files-row-text {
+  .lock-note {
     width: 100%;
     padding-left: 3rem;
     font-size: 11px;
     color: var(--warning);
   }
 
-  .alert {
+  .range-note {
     width: 100%;
     padding-left: 3rem;
     font-size: 11px;
@@ -784,19 +786,19 @@
     color: var(--warning);
   }
 
-  .grid-box {
+  .options-grid {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
   @media (width >= 480px) {
-    .grid-box {
+    .options-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .fieldset {
+  .picture-options {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
@@ -810,20 +812,20 @@
     color: var(--text);
   }
 
-  .fieldset-label {
+  .image-page {
     flex: 1;
   }
 
-  .fieldset-label-text {
+  .field-caption {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .label-3 {
+  .margin {
     width: 6rem;
   }
 
-  .fieldset-row {
+  .positions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -833,25 +835,25 @@
     color: var(--text);
   }
 
-  .fieldset-row-label {
+  .position {
     display: flex;
     cursor: pointer;
     align-items: center;
     gap: 0.375rem;
   }
 
-  .radio-input {
+  .radio {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .label-4 {
+  .page {
     display: flex;
     align-items: center;
     gap: 0.375rem;
   }
 
-  .row-2 {
+  .footer {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

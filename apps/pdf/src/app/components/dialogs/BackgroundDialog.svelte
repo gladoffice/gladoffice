@@ -32,34 +32,34 @@
 </script>
 
 <Modal title={t('dialogs.background.title')} width="md" {onClose}>
-  <div class="column">
-    <div class="grid-box">
-      <label class="label">
-        <input type="checkbox" bind:checked={useColor} class="checkbox-input" />
+  <div class="fields">
+    <div class="pair">
+      <label class="option">
+        <input type="checkbox" bind:checked={useColor} class="checkbox" />
         {t('dialogs.background.useColor')}
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.text.color')}</span>
-        <input type="color" bind:value={color} class="color-input" />
+        <span class="caption">{t('dialogs.text.color')}</span>
+        <input type="color" bind:value={color} class="swatch" />
       </label>
     </div>
     <ImagePicker label={t('dialogs.background.image')} bind:value={image} />
-    <div class="grid-box">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('dialogs.background.fit')}</span>
+        <span class="caption">{t('dialogs.background.fit')}</span>
         <select class={input} bind:value={fit}>
           <option value="fit">{t('dialogs.background.fitKeep')}</option>
           <option value="fill">{t('dialogs.background.fitStretch')}</option>
         </select>
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.watermark.opacity')}</span>
+        <span class="caption">{t('dialogs.watermark.opacity')}</span>
         <NumberInput min={1} max={100} bind:value={opacity} />
       </label>
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit}>
       {t('common.apply')}
@@ -68,25 +68,25 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .grid-box {
+  .pair {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
   @media (width >= 480px) {
-    .grid-box {
+    .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .label {
+  .option {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -94,17 +94,17 @@
     color: var(--text);
   }
 
-  .checkbox-input {
+  .checkbox {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .text {
+  .caption {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .color-input {
+  .swatch {
     height: 1.75rem;
     width: 3.5rem;
     cursor: pointer;
@@ -116,7 +116,7 @@
     padding: 0.125rem;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

@@ -39,38 +39,38 @@
   description={t('dialogs.compress.currentSize', { size: fmtSize(size) })}
   {onClose}
 >
-  <div class="column">
+  <div class="options">
     {#each ['high', 'medium', 'low'] as value}
-      <label class="label">
-        <input type="radio" name="preset" {value} bind:group={preset} class="radio-input" />
+      <label class="option">
+        <input type="radio" name="preset" {value} bind:group={preset} class="choice" />
         {t(`dialogs.compress.${value}`)}
       </label>
     {/each}
-    <div class="column-column">
-      <label class="label">
-        <input type="checkbox" bind:checked={removeMeta} class="radio-input" />
+    <div class="extras">
+      <label class="option">
+        <input type="checkbox" bind:checked={removeMeta} class="choice" />
         {t('dialogs.compress.removeMetadata')}
       </label>
-      <label class="label">
-        <input type="checkbox" bind:checked={flatten} class="radio-input" />
+      <label class="option">
+        <input type="checkbox" bind:checked={flatten} class="choice" />
         {t('dialogs.compress.flatten')}
       </label>
     </div>
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" onclick={submit}>{t('dialogs.compress.submit')}</Button>
   </div>
 </Modal>
 
 <style>
-  .column {
+  .options {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
   }
 
-  .label {
+  .option {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -78,19 +78,19 @@
     color: var(--text);
   }
 
-  .radio-input {
+  .choice {
     height: 0.875rem;
     width: 0.875rem;
   }
 
-  .column-column {
+  .extras {
     margin-top: 0.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

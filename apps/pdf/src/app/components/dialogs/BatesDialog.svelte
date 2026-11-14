@@ -49,30 +49,30 @@
 </script>
 
 <Modal title={t('bates.title')} width="md" testId="bates-dialog" {onClose}>
-  <div class="box">
-    <div class="grid-box">
+  <div class="body">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('bates.prefix')}</span>
+        <span class="caption">{t('bates.prefix')}</span>
         <input class={input} bind:value={prefix} />
       </label>
       <label class={field}>
-        <span class="text">{t('bates.suffix')}</span>
+        <span class="caption">{t('bates.suffix')}</span>
         <input class={input} bind:value={suffix} />
       </label>
     </div>
-    <div class="grid-box">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('bates.start')}</span>
+        <span class="caption">{t('bates.start')}</span>
         <NumberInput min={0} step={1} bind:value={start} />
       </label>
       <label class={field}>
-        <span class="text">{t('bates.digits')}</span>
+        <span class="caption">{t('bates.digits')}</span>
         <NumberInput min={1} max={15} step={1} bind:value={digits} />
       </label>
     </div>
-    <div class="grid-box">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('dialogs.pageNumbers.position')}</span>
+        <span class="caption">{t('dialogs.pageNumbers.position')}</span>
         <select class={input} bind:value={position}>
           {#each ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] as option}
             <option value={option}>
@@ -82,20 +82,20 @@
         </select>
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.headerFooter.margin')}</span>
+        <span class="caption">{t('dialogs.headerFooter.margin')}</span>
         <NumberInput min={0} max={200} bind:value={margin} />
       </label>
     </div>
     <label class={field}>
-      <span class="text">{t('dialogs.text.size')}</span>
+      <span class="caption">{t('dialogs.text.size')}</span>
       <NumberInput min={4} max={72} bind:value={size} />
     </label>
     <PageScopeField bind:value={scope} />
-    <p class="bates-preview" data-testid="bates-preview">
+    <p class="preview" data-testid="bates-preview">
       {preview.first} → {preview.last}
     </p>
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -109,29 +109,29 @@
 </Modal>
 
 <style>
-  :where(.box > :global(:not(:last-child))) {
+  :where(.body > :global(:not(:last-child))) {
     margin-block-start: 0;
     margin-block-end: 0.75rem;
   }
 
-  .grid-box {
+  .pair {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
   @media (width >= 480px) {
-    .grid-box {
+    .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .text {
+  .caption {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .bates-preview {
+  .preview {
     border-radius: 0.25rem;
     background-color: var(--surface-subtle);
     padding: 0.5rem;
@@ -141,7 +141,7 @@
     font-size: 13px;
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

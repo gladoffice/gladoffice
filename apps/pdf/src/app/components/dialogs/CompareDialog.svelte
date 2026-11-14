@@ -90,8 +90,8 @@
 </script>
 
 <Modal {onClose} title={t('compare.title')} width="lg" testId="compare-dialog">
-  <div class="box">
-    <div class="row">
+  <div class="body">
+    <div class="source">
       <Button onclick={pick} disabled={running}>{file?.name ?? t('compare.choose')}</Button>
       <input
         class={input}
@@ -109,18 +109,18 @@
       <p role="status">{progress}</p>
     {/if}
     {#if error}
-      <p role="alert" class="alert">{error}</p>
+      <p role="alert" class="error">{error}</p>
     {/if}
     {#if reports.length}
-      <p class="text">
+      <p class="summary">
         {t('compare.summary', {
           changed: reports.filter((r) => r.status !== 'same').length,
           total: reports.length,
         })}
       </p>
-      <div class="grid-box">
+      <div class="pair">
         <label class={field}>
-          <span class="label-text">{t('compare.page')} </span>
+          <span class="caption">{t('compare.page')} </span>
           <select
             class={input}
             value={String(preview?.page ?? 0)}
@@ -134,9 +134,9 @@
           </select>
         </label>
         <label class={field}>
-          <span class="label-text">{t('compare.view')} </span>
+          <span class="caption">{t('compare.view')} </span>
           <select class={input} bind:value={mode}>
-            {#each ['difference', 'sideBySide', 'text'] as v}
+            {#each ['difference', 'sideBySide', 'summary'] as v}
               <option value={v}>
                 {t(`compare.${v}`)}
               </option>
@@ -144,16 +144,16 @@
           </select>
         </label>
       </div>
-      <p class="box-text">{t('compare.legend')}</p>
-      {#if mode === 'text'}
-        <div class="box-grid-box">
-          <pre class="pre">{preview?.textBefore}
+      <p class="legend">{t('compare.legend')}</p>
+      {#if mode === 'summary'}
+        <div class="texts">
+          <pre class="page-text">{preview?.textBefore}
 </pre>
-          <pre class="pre">{preview?.textAfter}
+          <pre class="page-text">{preview?.textAfter}
 </pre>
         </div>
       {:else}
-        <div class={['box-box', mode === 'sideBySide' && 'side-by-side']}>
+        <div class={['pictures', mode === 'sideBySide' && 'side-by-side']}>
           {#if mode === 'sideBySide'}
             <BitmapCanvas bitmap={preview?.before} label={t('compare.before')} />
             <BitmapCanvas bitmap={preview?.after} label={t('compare.after')} />
@@ -164,50 +164,50 @@
       {/if}
     {/if}
   </div>
-  <div class="row-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
   </div>
 </Modal>
 
 <style>
-  :where(.box > :global(:not(:last-child))) {
+  :where(.body > :global(:not(:last-child))) {
     margin-block-start: 0;
     margin-block-end: 0.75rem;
   }
 
-  .row {
+  .source {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .alert {
+  .error {
     font-size: 12px;
     color: var(--danger);
   }
 
-  .text {
+  .summary {
     font-size: 12px;
   }
 
-  .grid-box {
+  .pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
-  .label-text {
+  .caption {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .box-text {
+  .legend {
     font-size: 11px;
     color: var(--text-muted);
   }
 
-  .box-grid-box {
+  .texts {
     display: grid;
     max-height: 380px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -216,11 +216,11 @@
     font-size: 12px;
   }
 
-  .pre {
+  .page-text {
     white-space: pre-wrap;
   }
 
-  .box-box {
+  .pictures {
     max-height: 420px;
     overflow: auto;
     border-radius: 0.25rem;
@@ -236,7 +236,7 @@
     gap: 0.5rem;
   }
 
-  .row-2 {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

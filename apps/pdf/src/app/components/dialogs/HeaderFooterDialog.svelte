@@ -49,12 +49,12 @@
   description={t('dialogs.headerFooter.macros')}
   onClose={operation.close}
 >
-  <div class="column">
-    <div class="grid-box">
+  <div class="fields">
+    <div class="cells">
       {#each [{ label: 'header', cells: h }, { label: 'footer', cells: f }] as row}
         {#each ['left', 'center', 'right'] as column}
           <label class={field}>
-            <span class="text">
+            <span class="caption">
               {t(`dialogs.headerFooter.${row.label}${column[0]!.toUpperCase()}${column.slice(1)}`)}
             </span>
             <input class={input} bind:value={row.cells[column as keyof typeof h]} />
@@ -62,9 +62,9 @@
         {/each}
       {/each}
     </div>
-    <div class="column-grid-box">
-      <label class={[field, 'label']}>
-        <span class="text">{t('dialogs.text.font')}</span>
+    <div class="format">
+      <label class={[field, 'font']}>
+        <span class="caption">{t('dialogs.text.font')}</span>
         <select class={input} bind:value={font}>
           {#each BASE14_OPTIONS as option (option.value)}
             <option value={option.value}>
@@ -74,27 +74,27 @@
         </select>
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.text.size')}</span>
+        <span class="caption">{t('dialogs.text.size')}</span>
         <NumberInput min={4} max={72} bind:value={size} />
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.text.color')}</span>
-        <input type="color" bind:value={color} class="color-input" />
+        <span class="caption">{t('dialogs.text.color')}</span>
+        <input type="color" bind:value={color} class="swatch" />
       </label>
       <label class={field}>
-        <span class="text">{t('dialogs.headerFooter.margin')}</span>
+        <span class="caption">{t('dialogs.headerFooter.margin')}</span>
         <NumberInput min={0} max={200} bind:value={margin} />
       </label>
     </div>
-    <div class="grid-box-2">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('dialogs.headerFooter.start')}</span>
+        <span class="caption">{t('dialogs.headerFooter.start')}</span>
         <NumberInput min={0} bind:value={() => start, (n) => (start = Math.round(n))} />
       </label>
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={operation.close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -107,46 +107,46 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .grid-box {
+  .cells {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   @media (width >= 640px) {
-    .grid-box {
+    .cells {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .text {
+  .caption {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .column-grid-box {
+  .format {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   @media (width >= 640px) {
-    .column-grid-box {
+    .format {
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
-    .label {
+    .font {
       grid-column: span 2 / span 2;
     }
   }
 
-  .color-input {
+  .swatch {
     height: 1.75rem;
     width: 3.5rem;
     cursor: pointer;
@@ -158,19 +158,19 @@
     padding: 0.125rem;
   }
 
-  .grid-box-2 {
+  .pair {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
   @media (width >= 480px) {
-    .grid-box-2 {
+    .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

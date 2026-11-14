@@ -37,8 +37,8 @@
 
 {#if error}
   <Modal onClose={clear} title={error.title} testId="error-dialog">
-    <p class="text">{error.message}</p>
-    <p class="text-2">
+    <p class="message">{error.message}</p>
+    <p class="report">
       {t('dialogs.error.reportWhere')}
       <a class="link" href={BUG_REPORT_ISSUES} target="_blank" rel="noopener noreferrer"
         >{t('dialogs.error.githubIssues')}</a
@@ -51,7 +51,7 @@
         {copied ? t('dialogs.error.copied') : t('dialogs.error.copyFailed')}
       </p>
     {/if}
-    <div class="row">
+    <div class="actions">
       <Button onclick={() => void report()} testId="error-dialog-copy"
         >{t('dialogs.error.copyDetails')}</Button
       >
@@ -61,12 +61,12 @@
 {/if}
 
 <style>
-  .text {
+  .message {
     font-size: 13px;
     color: var(--text);
   }
 
-  .text-2 {
+  .report {
     margin-top: 0.75rem;
     font-size: 12px;
     color: var(--text-muted);
@@ -82,7 +82,7 @@
     color: var(--text);
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;

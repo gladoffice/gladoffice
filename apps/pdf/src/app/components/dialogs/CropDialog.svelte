@@ -42,24 +42,24 @@
 </script>
 
 <Modal title={t('dialogs.crop.title')} width="md" {onClose}>
-  <div class="column">
-    <div class="grid-box">
+  <div class="fields">
+    <div class="pair">
       <label class={field}>
-        <span class="text">{t('dialogs.crop.unit')}</span>
+        <span class="caption">{t('dialogs.crop.unit')}</span>
         <select class={input} bind:value={unit}>
           <option value="mm">mm</option>
           <option value="pt">pt</option>
           <option value="in">in</option>
         </select>
       </label>
-      <div class="box">
+      <div class="result">
         {t('dialogs.crop.result', { w: (w / f).toFixed(1), h: (h / f).toFixed(1), unit })}
       </div>
     </div>
-    <div class="column-grid-box">
+    <div class="margins">
       {#each ['top', 'right', 'bottom', 'left'] as const as k (k)}
         <label class={field}>
-          <span class="text">{t(`dialogs.crop.${k}`)}</span>
+          <span class="caption">{t(`dialogs.crop.${k}`)}</span>
           <NumberInput
             min={0}
             step={unit === 'pt' ? 1 : 0.5}
@@ -71,7 +71,7 @@
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="row">
+  <div class="actions">
     <Button onclick={reset}>{t('dialogs.crop.reset')}</Button>
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!valid} onclick={apply} testId="crop-submit">
@@ -81,48 +81,48 @@
 </Modal>
 
 <style>
-  .column {
+  .fields {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .grid-box {
+  .pair {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
     gap: 0.75rem;
   }
 
   @media (width >= 480px) {
-    .grid-box {
+    .pair {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .text {
+  .caption {
     margin-bottom: 0.25rem;
     display: block;
   }
 
-  .box {
+  .result {
     align-self: flex-end;
     font-size: 12px;
     color: var(--text-muted);
   }
 
-  .column-grid-box {
+  .margins {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   @media (width >= 640px) {
-    .column-grid-box {
+    .margins {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
-  .row {
+  .actions {
     margin-top: 1rem;
     display: flex;
     flex-wrap: wrap;
