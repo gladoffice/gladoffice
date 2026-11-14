@@ -107,7 +107,8 @@
   }: {
     doc: PictureDoc
     lang: () => string
-    head?: Snippet
+    /** the host's head row; it places the menus (`menus`) beside its File menu or title */
+    head?: Snippet<[Snippet]>
     /** after every change (the tab's dirty state) */
     onChange?: () => void
     /**
@@ -1417,6 +1418,36 @@
     const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
     doc.addLayer(placeAt(picture, doc.width, doc.height, box), t('layerName', { n: doc.layers.length + 1 }), 'paste')
   }
+  // ---- a picture dropped on the canvas (docs/spec/image-editor.md, Menus beside File) ----
+  /** the one picture file of a drop; null when it holds anything else, which the shell opens */
+  function droppedPicture(e: DragEvent): File | null {
+    const files = [...(e.dataTransfer?.files ?? [])]
+    if (files.length !== 1 || busy || dialog || mode) return null
+    const [file] = files as [File]
+    return file.type.startsWith('image/') || /\.(heic|heif|tiff?|psd|tga|jxl|dng|cr2|cr3|nef|arw|orf|rw2|raf)$/i.test(file.name) ? file : null
+  }
+  function onDragOver(e: DragEvent) {
+    if (!e.dataTransfer?.types.includes('Files')) return
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+  }
+  /** as Add picture as layer: centred, scaled down to fit, one undo step */
+  async function onDrop(e: DragEvent) {
+    const file = droppedPicture(e)
+    if (!file) return
+    e.preventDefault()
+    if (text) await commitText()
+    finishPending()
+    const { decode } = await import('./codec')
+    let picture: Pixels
+    try {
+      picture = (await decode(file)).pixels
+    } catch {
+      notice = t('cannotOpen')
+      return
+    }
+    doc.addLayer(fitInto(picture, doc.width, doc.height), t('layerName', { n: doc.layers.length + 1 }), 'addPicture')
+  }
   /** Edit › Paste: the async Clipboard API; when refused, Ctrl/⌘+V (whose paste event needs no permission) */
   async function pasteFromMenu() {
     const found = await readClipboardPicture()
@@ -1885,8 +1916,47 @@
   )
 </script>
 
+{#snippet menus()}
+  <span class="pe-menubar">
+      <button
+        type="button"
+        class="pe-text-button"
+        aria-haspopup="menu"
+        aria-expanded={menu?.id === 'edit'}
+        onclick={(e) => openMenu('edit', e.currentTarget)}
+        data-pe-edit-menu>{t('editMenu')} <Icon icon={ChevronDown} size={12} /></button
+      >
+      <button
+        type="button"
+        class="pe-text-button"
+        aria-haspopup="menu"
+        aria-expanded={menu?.id === 'select'}
+        onclick={(e) => openMenu('select', e.currentTarget)}
+        data-pe-select-menu>{t('selectMenu')} <Icon icon={ChevronDown} size={12} /></button
+      >
+      <button
+        type="button"
+        class="pe-text-button"
+        aria-haspopup="menu"
+        aria-expanded={menu?.id === 'image'}
+        onclick={(e) => openMenu('image', e.currentTarget)}
+        data-pe-image-menu>{t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
+      >
+      {#if hasFilters}
+        <button
+          type="button"
+          class="pe-text-button"
+          aria-haspopup="menu"
+          aria-expanded={menu?.id === 'filter'}
+          onclick={(e) => openMenu('filter', e.currentTarget)}
+          data-pe-filter-menu>{t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
+        >
+      {/if}
+  </span>
+{/snippet}
+
 <div class="pe-root" bind:this={root} data-image-editor data-pe-starting={starting && start ? '' : undefined}>
-  {#if head}<div class="pe-head">{@render head()}</div>{/if}
+  <div class="pe-head">{#if head}{@render head(menus)}{:else}{@render menus()}{/if}</div>
   <div class="pe-options" role="toolbar" aria-label={t(activeDef.name)} data-pe-options>
     {#if handler?.options}
       {@const Options = handler.options}
@@ -1945,43 +2015,6 @@
         {/if}
       {/each}
     {/if}
-    <span class="pe-spacer"></span>
-    <span class="pe-options-end">
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={menu?.id === 'edit'}
-      onclick={(e) => openMenu('edit', e.currentTarget)}
-      data-pe-edit-menu>{t('editMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={menu?.id === 'select'}
-      onclick={(e) => openMenu('select', e.currentTarget)}
-      data-pe-select-menu>{t('selectMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={menu?.id === 'image'}
-      onclick={(e) => openMenu('image', e.currentTarget)}
-      data-pe-image-menu>{t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    {#if hasFilters}
-      <button
-        type="button"
-        class="pe-text-button"
-        aria-haspopup="menu"
-        aria-expanded={menu?.id === 'filter'}
-        onclick={(e) => openMenu('filter', e.currentTarget)}
-        data-pe-filter-menu>{t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
-      >
-    {/if}
-    </span>
   </div>
   <div class="pe-body">
     <div class="pe-rail" role="toolbar" aria-orientation="vertical" aria-label={t('tools')}>
@@ -2033,7 +2066,8 @@
         >
       </div>
     </div>
-    <div class="pe-viewport" bind:this={viewport}>
+    <!-- a picture dropped here becomes a layer (A picture dropped on the canvas) -->
+    <div class="pe-viewport" bind:this={viewport} data-file-drop ondragover={onDragOver} ondrop={onDrop}>
       <canvas
         bind:this={canvas}
         data-pe-canvas
@@ -2296,6 +2330,9 @@
     flex: none;
     border-bottom: 1px solid var(--border);
   }
+  .pe-head > .pe-menubar {
+    padding: 4px 8px;
+  }
   /* the options bar: one row of a fixed height whatever the tool; it scrolls sideways when narrow */
   .pe-options {
     flex: none;
@@ -2312,17 +2349,15 @@
     border-bottom: 1px solid var(--border);
     background: var(--surface-subtle);
   }
-  /* on a narrow window the bar scrolls sideways: the menus stick to its end edge so they stay
-     in sight, and a pending Cancel and Apply stick there over them until it is applied */
-  .pe-options-end {
-    position: sticky;
-    inset-inline-end: 0;
-    display: flex;
+  /* the Edit, Select, Image and Filter menus, beside File (Menus beside File) */
+  .pe-menubar {
+    display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding-inline-start: 8px;
-    background: var(--surface-subtle);
+    gap: 4px;
   }
+  /* on a narrow window the bar scrolls sideways: a pending Cancel and Apply stick to its end
+     edge until it is applied */
   .pe-options :global(.pe-pending) {
     position: sticky;
     inset-inline-end: 0;
@@ -2385,7 +2420,7 @@
   .pe-spacer {
     flex: 1;
   }
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+  .pe-root :global(:where(.pe-options, .pe-menubar, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
     cursor: pointer;
     font: inherit;
     color: inherit;
@@ -2719,7 +2754,7 @@
   }
   /* a touch screen: buttons, rows, fields and sliders 44 px (usability review, 2026-11-13) */
   @media (pointer: coarse) {
-    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
+    .pe-root :global(:where(.pe-options, .pe-menubar, .pe-dialog, .pe-panel, .pe-rail, .pe-layers, .pe-status, .pe-popup) button) {
       min-width: 44px;
       height: 44px;
     }

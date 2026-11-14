@@ -278,12 +278,25 @@ Shift+letter steps through the group's tools.
   release; with a selection, the options bar's **Fill selection** button (or Enter) fills
   it. The same fill is in the Select menu.
 - **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
-  when the window is too narrow it scrolls sideways, and then the menus at its end stay in
-  sight at the end edge, with a pending Cancel and Apply (transform, crop, warp) stuck there
-  over them until applied; usability review, 2026-11-13). The tool's fields come first; at the
-  end are two menu buttons: **Select** (Select all, Deselect, Reselect, Invert selection,
-  Feather with its radius, Content-aware fill) and **Image** (the adjustments below,
-  Remove background).
+  when the window is too narrow it scrolls sideways, and then a pending Cancel and Apply
+  (transform, crop, warp) stay stuck at its end edge until applied; usability review,
+  2026-11-13). It holds the tool's fields only.
+- **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
+  **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Feather with its
+  radius, Content-aware fill), **Image** (the adjustments below, the size and turn rows,
+  Remove background) and **Filter** menu buttons sit in the head row, in menu-bar order: in
+  the Image tab right after File, before Quick access; in the Edit image modal after its
+  title. The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
+  were at the far end of the options bar, off screen on a phone (finding 9.2).
+- **A picture dropped on the canvas** (owner decision, 2026-11-14, #40; I-N10) becomes a new
+  layer, as Add picture as layer does: decoded by the editor's own decoder, centred and
+  scaled down to fit, the active layer, one undo step. The canvas area is a file drop zone
+  for pictures (shell.md, File drop zones): a drop of other files, or of more than one
+  picture, is left to the shell (each file opens in its own tab, as before). A file that
+  does not decode says the editor's cannot-open message. Acceptance (`tests/menus-drop.test.ts`):
+  `the Edit, Select, Image and Filter menus sit in the head row after File`, `a picture
+  dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
+  left to the shell`.
 - Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
   end of the row.
 
@@ -368,7 +381,7 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
 
 ## Adjustments (owner, 2026-11-11)
 
-The **Image** menu at the end of the options bar: Brightness/Contrast…, Hue/Saturation…
+The **Image** menu (beside File; Menus beside File): Brightness/Contrast…, Hue/Saturation…
 (Ctrl/⌘+U), Curves… (Ctrl/⌘+M; Ctrl/⌘+L too, there are no levels), Invert colours
 (Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background… (it opens a dialog). They change the active layer,
 inside the selection when there is one (weighted by the mask). Invert colours and
@@ -500,7 +513,7 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   `navigator.clipboard.write` inside that event (a user gesture: no permission prompt). A
   copy or cut in a text field, or with text selected on the page, stays the browser's.
   When the write fails the status bar says the image could not be copied.
-- **Edit menu** (owner, 2026-11-12): in the options bar, before Select: Undo, Redo, Cut,
+- **Edit menu** (owner, 2026-11-12): beside File, before Select (Menus beside File): Undo, Redo, Cut,
   Copy, Paste, each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
   every menu here). Undo and Redo run the editor's own undo and redo (the keys' and the
   QuickAccess buttons') and are disabled when there is nothing to undo or redo; while an
@@ -682,7 +695,7 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   Preserve luminosity), **Black and white** (six colour sliders, Tint), **Threshold** (a
   level over the histogram), **Gradient map** (the foreground-to-background gradient or a
   two-colour one, Reverse). Same dialog behaviour as Adjustments above.
-- **Filters** (a **Filter** menu in the options bar, after Image; Ctrl/⌘+Alt+F repeats the
+- **Filters** (a **Filter** menu beside File, after Image; Ctrl/⌘+Alt+F repeats the
   last one): **Gaussian blur** (radius 0.1–250 px), **Unsharp mask** (amount, radius,
   threshold), **Add noise** (amount, Uniform or Gaussian, Monochromatic), **Reduce noise**
   (strength, Preserve details: an edge-keeping smoothing), **Pixelate** (cell size). Each a
@@ -1054,7 +1067,7 @@ mirrored as its irot and imir say, once`.
 
 Full screen (the modal covers the window; the tab fills the editor area). A grouped tool
 rail on the inline-start side with the two colour swatches under it, the tool's options
-in a one-row bar above the canvas (ending in the Select and Image menus), the layers and
+in a one-row bar above the canvas (the Edit, Select, Image and Filter menus beside File), the layers and
 under them the history on the inline-end side, the canvas on a checkerboard, the status
 bar below. The notice line over the canvas is a standing `role="status"` live region,
 hidden while empty (shell.md, a live region that exists before its first message). Buttons,
@@ -1227,7 +1240,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `a PNG cut short opens and says the file is damaged`
 - `Ctrl+Z while drawing an outline removes its last corner, like Backspace` (`tests/select-tools.test.ts`; the pen in `tests/pen.test.ts`)
 - `the tool rail wraps into a second column when the window is short`, `a flyout near the bottom of the window opens inside it` (`tests/toolbar.test.ts`)
-- `the menus and a pending Apply stay in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
+- `a pending Apply stays in sight at the end of a scrolled options bar` (`tests/toolbar.test.ts`)
 - `a second finger cancels the stroke under way and pinches to zoom` (`tests/paint-tools.test.ts`)
 - `the selection outline joins its edges into closed polylines, so the dashes run along a slanted edge` (`tests/select-tools.test.ts`)
 - `every control of the editor is at least 24 px on a desktop`, `on a touch screen the buttons, rows and fields are 44 px` (`tests/hit-sizes.test.ts`)
