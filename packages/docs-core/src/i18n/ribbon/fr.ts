@@ -945,6 +945,13 @@ export const fr = {
   ribbonReadOnlyEdit:
     'Le document est en lecture seule ; les tableaux ne peuvent pas être modifiés',
   ribbonEditPictureInTab: 'Modifier l’image dans un nouvel onglet',
+  ribbonSvgAssets: 'SVG assets',
+  ribbonSvgAssetsTip: 'Insert a drawing or an icon from the SVG assets',
+  ribbonSvgAssetsSearch: 'Search SVG assets',
+  ribbonSvgAssetsEmpty: 'No SVG assets match your search.',
+  ribbonSvgAssetsFailed: 'The SVG assets could not be loaded.',
+  ribbonSvgAssetsLoading: 'Loading SVG assets…',
+  ribbonEditInSvgVector: 'Edit in the SVG Vector editor',
   ribbonOpenInNewTab: 'Ouvrir dans un nouvel onglet',
   ribbon3dModel: 'Modèle 3D',
   ribbon3dModelTip: 'Insérer un modèle 3D à partir d’un fichier (GLB, glTF, OBJ ou STL)',

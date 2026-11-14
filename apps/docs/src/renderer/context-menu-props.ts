@@ -37,6 +37,8 @@ export interface EditorContextMenuProps {
   onEditPicture: () => void
   /** Edit picture in a new tab (docs/spec/image-editor.md, Linked tab); hidden without it */
   onEditPictureInTab?: () => void
+  /** Edit in the SVG Vector editor (docs-insert-ui.md, SVG pictures); shown on SVG pictures only */
+  onEditSvgInTab?: () => void
   /** A trusted dock preset ID (docs-core/ai/agent-presets). */
   onAiPreset: (presetId: string) => void
   /** List items: restart numbering / continue numbering (shown when the cursor is on a docListItem) */
