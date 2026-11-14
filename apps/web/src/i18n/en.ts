@@ -95,7 +95,7 @@ export const en = {
   loadingFiles: 'Loading your files…',
   noMatches: 'No matching files',
   tryAnotherName: 'Try another name.',
-  recentEmpty: 'Files you open will appear here.',
+  recentEmpty: 'Files you have opened will appear here.',
   recentUnavailable: 'Recent files are unavailable. You can still create or open a file.',
   clearHistory: 'Clear history',
   clearHistoryTitle: 'Clear recent files?',
@@ -297,11 +297,11 @@ export const en = {
   label_movie: 'Video',
   action_movie: 'New Video',
   description_movie: 'Animated videos with a timeline and sound',
-  /** a part that is in the app but not finished yet: a small label beside its name (Home's Video card) */
-  featurePreview: 'Preview',
   untitled_movie: 'Untitled video',
   templates: 'Templates',
   templateCount: '{n} templates',
+  /** a Home card's template count link: {n} the count, {kind} the card's name (Design) */
+  seeEditorTemplates: 'See {n} {kind} templates',
   pieceCount: '{n} pieces',
   searchMusic: 'Search music',
   seeAllPieces: 'See all {n} pieces',

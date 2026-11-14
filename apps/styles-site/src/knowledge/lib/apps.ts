@@ -79,8 +79,6 @@ export function makeApps(data: AppData) {
       const id = APP_TABLE[slug].card
       return NAMES_AHEAD_OF_SHELL[id] ?? data.labels[id] ?? slug
     },
-    /** whether Home shows the app with a Preview label (architecture.md, Feature switches) */
-    isPreview: (slug: AppSlug): boolean => !!card(slug)?.preview,
     /** the app's new link, on the site's own origin (URLs, Buttons) */
     newLink: (slug: AppSlug) => `/#/new/${linkOf(slug)}`,
     /** every format the app opens, in file-kind's order, other spellings folded in */
