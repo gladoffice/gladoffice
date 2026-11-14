@@ -15,6 +15,9 @@ describe('shared helpers in the svelte chunk', () => {
       // the worker task runner Audio, Music and Image open with: its own 1 KB chunk put
       // Audio's first open one request over its budget once the Beta editors shared it
       'packages/platform/src/worker-task.ts',
+      // the menu placement every right-click menu uses: its own 3 KB chunk put Slides,
+      // Design and Music one request over their budgets (and cost the shell a request)
+      'packages/ui/src/menu-position.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -22,6 +25,7 @@ describe('shared helpers in the svelte chunk', () => {
     }
     expect(sharedHelpers.test('/repo/packages/platform/src/trusted-types.test.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/platform/src/timed-worker.ts')).toBe(false)
+    expect(sharedHelpers.test('/repo/packages/ui/tests/menu-position.test.ts')).toBe(false)
   })
 })
 

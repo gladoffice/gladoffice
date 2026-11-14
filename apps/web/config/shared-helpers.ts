@@ -3,12 +3,13 @@
 /**
  * Small shared modules that the shell and every first open load, kept in the `svelte` chunk
  * instead of a tiny chunk of their own (docs/spec/quality.md, Budgets): the gentle scroll,
- * the yield to the main thread, the Trusted Types policy (`svelte-html`) and the worker task
- * runner the Audio, Music and Image editors open with (about 1 KB). Each has no
+ * the yield to the main thread, the Trusted Types policy (`svelte-html`), the worker task
+ * runner the Audio, Music and Image editors open with (about 1 KB) and the menu placement
+ * every right-click menu uses (about 3 KB, the shell's tab menu included). Each has no
  * imports, so it takes nothing else into that chunk.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/scroll-into-view|platform\/src\/(?:yield-to-main|trusted-types|worker-task))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task))\.ts$/
 
 /**
  * `@gladoffice/ui`'s shape gallery and shape clip paths as one chunk: Sheets opens with both
