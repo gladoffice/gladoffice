@@ -4,13 +4,16 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { readAppData } from '../src/knowledge/lib/app-data'
 import {
+  APP_LINKS,
   APP_SLUGS,
   APP_TABLE,
   NAMES_AHEAD_OF_SHELL,
+  VIEWERS_WITHOUT_PAGE,
   isAppSlug,
+  linkOf,
   makeApps,
 } from '../src/knowledge/lib/apps'
 import { conversionFormats, makeContent, pagesOf } from '../src/knowledge/lib/content'
@@ -34,7 +37,7 @@ import { linkTargets, renderText, targetKind, TextError } from '../src/knowledge
 import { REPO } from '../src/lib/paths.mjs'
 import { WEIGHT_BUDGET, pageWeights } from '../scripts/knowledge-weight.mjs'
 
-const DATA = readAppData(APP_SLUGS)
+const DATA = readAppData(APP_LINKS)
 const APPS = makeApps(DATA)
 const MODEL = makeModel(CONTENT, APPS)
 const absolute = (path: string) => new URL(path, 'https://gladoffice.com/').href
@@ -67,6 +70,15 @@ ipynb glb gltf obj stl md txt html css js ts json xml yaml toml py sql srt vtt t
   )
 
 describe('knowledge site', () => {
+  // the page parts read .cache/knowledge.json, which a build writes: gather it from the app
+  // as it is now, so a checkout without a build tests the same data (scripts/knowledge-data.ts)
+  beforeAll(() => {
+    execFileSync('bun', [join(import.meta.dirname, '..', 'scripts', 'knowledge-data.ts')], {
+      cwd: join(import.meta.dirname, '..'),
+      stdio: 'ignore',
+    })
+  }, 120_000)
+
   it('every knowledge link names a page that exists', () => {
     const links = makeLinks((id) => CONTENT.byId.has(id))
     const missing = new Set<string>()
@@ -92,11 +104,19 @@ describe('knowledge site', () => {
     for (const slug of APP_SLUGS) {
       const { kind, card } = APP_TABLE[slug]
       expect(DATA.editors[kind], slug).toBeDefined()
-      // the slug is the app's own new link and opens this app's Home card or viewer
-      expect(DATA.newLinks[slug], slug).toBe(card)
+      // the app's own new link opens this app's Home card or viewer
+      expect(DATA.newLinks[linkOf(slug)], slug).toBe(card)
     }
+    // `#/new/video` makes a new video (the Video editor); the Video viewer's link is `player`
+    expect(APPS.newLink('video')).toBe('/#/new/player')
+    expect(APPS.newLink('doc')).toBe('/#/new/doc')
     expect(APPS.editors).toHaveLength(10)
-    expect(APPS.viewers).toEqual([...DATA.viewerKinds])
+    // every viewer has a page, but those listed as waiting for one
+    expect(APPS.viewers).toEqual(DATA.viewerKinds.filter((k) => !VIEWERS_WITHOUT_PAGE.includes(k)))
+    for (const kind of VIEWERS_WITHOUT_PAGE) {
+      expect(DATA.viewerKinds, kind).toContain(kind)
+      expect(APPS.viewers, kind).not.toContain(kind)
+    }
   })
 
   it('an app page lists the extensions file-kind gives its editor', () => {

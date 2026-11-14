@@ -64,7 +64,11 @@ describe('presenter view hints', () => {
   it('the audience window hints at F for full screen and then fades it', () => {
     const app = mount(AudienceSlide, {
       target: target(),
-      props: { show: { doc: deck(), index: 0 }, win: window, onKey: () => {} },
+      props: {
+        show: { doc: deck(), index: 0, nav: 'forward', clicks: 0 },
+        win: window,
+        onKey: () => {},
+      },
     })
     flushSync()
     expect(hint()?.textContent?.trim()).toBe('Press F for full screen')
@@ -78,7 +82,11 @@ describe('presenter view hints', () => {
   it('the hint comes back when the pointer moves', () => {
     const app = mount(AudienceSlide, {
       target: target(),
-      props: { show: { doc: deck(), index: 0 }, win: window, onKey: () => {} },
+      props: {
+        show: { doc: deck(), index: 0, nav: 'forward', clicks: 0 },
+        win: window,
+        onKey: () => {},
+      },
     })
     flushSync()
     vi.advanceTimersByTime(5000)
@@ -96,7 +104,11 @@ describe('presenter view hints', () => {
   it('full screen shows no hint', () => {
     const app = mount(AudienceSlide, {
       target: target(),
-      props: { show: { doc: deck(), index: 0 }, win: window, onKey: () => {} },
+      props: {
+        show: { doc: deck(), index: 0, nav: 'forward', clicks: 0 },
+        win: window,
+        onKey: () => {},
+      },
     })
     flushSync()
     setFullscreen(true)

@@ -2,8 +2,20 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { closeActive, editor, fallbackFileApis, dropFile, repoRoot } from './helpers'
+import {
+  closeActive,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  feature3d,
+  featureSvgAndVideo,
+  repoRoot,
+} from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
+
+// the cards and counts below have SVG and Video in them; feature-off.spec.ts checks a build
+// without (architecture.md, Feature switches)
+test.skip(!featureSvgAndVideo, 'SVG or Video is off')
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -17,22 +29,44 @@ test('each create card names its file types in two bubbles, and the template edi
     page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
   const bubble = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
     slot(id).locator(`.card-formats[data-formats="${which}"]`)
-  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(10)
-  // Picture and Audio export nothing they do not open: they show only the start bubble;
-  // the Other viewers card shows none
-  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(8)
-  await expect(bubble('picture', 'exportsOnly')).toHaveCount(0)
-  await expect(bubble('audio', 'exportsOnly')).toHaveCount(0)
+  // every editor card; Other viewers has no bubbles; no 3D card with 3D off (scene3d.md)
+  const cards3d = feature3d ? 1 : 0
+  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(
+    12 + cards3d,
+  )
+  await expect(slot('viewers').locator('.card-formats')).toHaveCount(0)
+  // Picture and Audio export nothing they do not open: only the start bubble
+  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(10 + cards3d)
+  for (const id of ['picture', 'audio']) await expect(bubble(id, 'exportsOnly')).toHaveCount(0)
+  await expect(bubble('svg', 'opensAndSaves')).toHaveAttribute('aria-label', /\.svg/)
+  await expect(bubble('svg', 'exportsOnly')).toHaveAttribute(
+    'aria-label',
+    /\.png \.json \.lottie \.mp4 \.webm \.gif/,
+  )
+  await expect(bubble('movie', 'opensAndSaves')).toHaveAttribute('aria-label', /\.glad/)
+  await expect(bubble('movie', 'exportsOnly')).toHaveAttribute(
+    'aria-label',
+    /\.mp4 \.webm \.gif \.html/,
+  )
+  if (feature3d)
+    await expect(bubble('scene3d', 'exportsOnly')).toHaveAttribute(
+      'aria-label',
+      /\.obj \.stl \.png/,
+    )
+  else await expect(slot('scene3d')).toHaveCount(0)
   expect(
     await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
   ).toBe('pointer')
-  for (const id of ['slides', 'design', 'web'])
+  for (const id of ['slides', 'design', 'web', 'movie'])
     await expect(slot(id).getByRole('link', { name: /templates$/ })).toHaveText(
       /^[\d,]+ templates$/,
     )
+  // the SVG and 3D cards count their samples (svg-editor.md, Samples; scene3d.md)
+  for (const id of feature3d ? ['svg', 'scene3d'] : ['svg'])
+    await expect(slot(id).locator('.card-templates')).toHaveCount(1)
   await expect(
     page.locator('.create-slot:not(:has(.create-card.music)) .card-templates'),
-  ).toHaveCount(3)
+  ).toHaveCount(5 + cards3d)
 })
 
 /** Layout problems of every Home format bubble (docs/spec/shell.md, Format bubbles). */
@@ -106,7 +140,8 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
   }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
-    await expect(page.locator('.card-formats')).toHaveCount(18)
+    // two bubbles a card; the 3D card's only with 3D on (scene3d.md, Feature switch)
+    await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 24 : 22)
     await expect(page.locator('.templates-section')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const problems = await bubbleProblems(page)
@@ -119,7 +154,7 @@ test('format bubble dots follow the last visible extension after resizing and in
 }) => {
   await page.setViewportSize({ width: 1366, height: 844 })
   await page.goto('/')
-  await expect(page.locator('.card-formats')).toHaveCount(18)
+  await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 24 : 22)
   await page.evaluate(() => document.fonts.ready)
   expect(await bubbleProblems(page)).toEqual([])
   for (const width of [700, 1920, 420]) {
@@ -129,7 +164,7 @@ test('format bubble dots follow the last visible extension after resizing and in
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ar'))
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-  await expect(page.locator('.card-formats')).toHaveCount(18)
+  await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 24 : 22)
   await expect.poll(() => bubbleProblems(page)).toEqual([])
   await page.setViewportSize({ width: 1100, height: 844 })
   await expect.poll(() => bubbleProblems(page)).toEqual([])
@@ -420,6 +455,7 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
       ['slides', /templates$/, 'Presentation', '#/templates?category=presentation'],
       ['design', /templates$/, 'Template library', '#/templates'],
       ['web', /templates$/, 'Website', '#/templates?category=website'],
+      ['movie', /templates$/, 'Landscape Video', '#/templates?category=video'],
       ['music', /pieces$/, 'Music library', '#/music-library'],
     ] as const) {
       const slot = page.locator(`.create-slot:has(.create-card.${id})`)

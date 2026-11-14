@@ -1,0 +1,206 @@
+{
+  "name": "Bookcase",
+  "params": [
+    {
+      "id": "width",
+      "label": "Width",
+      "value": 0.9,
+      "min": 0.4,
+      "max": 1.6,
+      "step": 0.05
+    },
+    {
+      "id": "height",
+      "label": "Height",
+      "value": 1.8,
+      "min": 1,
+      "max": 2.4,
+      "step": 0.05
+    },
+    {
+      "id": "depth",
+      "label": "Depth",
+      "value": 0.3,
+      "min": 0.22,
+      "max": 0.45,
+      "step": 0.01
+    },
+    {
+      "id": "shelves",
+      "label": "Shelves",
+      "value": 5,
+      "min": 2,
+      "max": 7,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "id": "fill",
+      "label": "Books",
+      "value": 0.75,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    {
+      "id": "board",
+      "label": "Board thickness",
+      "value": 0.02,
+      "min": 0.015,
+      "max": 0.035,
+      "step": 0.001
+    }
+  ],
+  "materials": {
+    "wood": {
+      "color": "#8a5a3b",
+      "roughness": 0.6
+    },
+    "back": {
+      "color": "#6e4730",
+      "roughness": 0.8
+    },
+    "book1": {
+      "color": "#8c2f39",
+      "roughness": 0.75
+    },
+    "book2": {
+      "color": "#2f5d8c",
+      "roughness": 0.75
+    },
+    "book3": {
+      "color": "#d9a441",
+      "roughness": 0.75
+    },
+    "book4": {
+      "color": "#3f7d5c",
+      "roughness": 0.75
+    }
+  },
+  "parts": [
+    {
+      "name": "Sides",
+      "repeat": 2,
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["board", "height", "depth"],
+        "position": ["(i * 2 - 1) * (width - board) / 2", "height / 2", 0],
+        "material": "wood"
+      }
+    },
+    {
+      "name": "Top",
+      "shape": "box",
+      "size": ["width - 2 * board", "board", "depth"],
+      "position": [0, "height - board / 2", 0],
+      "material": "wood"
+    },
+    {
+      "name": "Plinth",
+      "shape": "box",
+      "size": ["width - 2 * board", 0.06, "board"],
+      "position": [0, 0.03, "depth / 2 - board / 2 - 0.01"],
+      "material": "wood"
+    },
+    {
+      "name": "Shelves",
+      "repeat": "shelves",
+      "as": "i",
+      "part": {
+        "shape": "box",
+        "size": ["width - 2 * board", "board", "depth - 0.012"],
+        "position": [0, "0.06 + board / 2 + i * (height - 0.06 - board) / shelves", 0.006],
+        "material": "wood"
+      }
+    },
+    {
+      "name": "Back",
+      "shape": "box",
+      "size": ["width - 2 * board", "height - board", 0.008],
+      "position": [0, "(height - board) / 2", "0.004 - depth / 2"],
+      "material": "back"
+    },
+    {
+      "name": "Books",
+      "repeat": "shelves",
+      "as": "s",
+      "part": {
+        "group": [
+          {
+            "repeat": "floor((floor(fill * (width - 2 * board - 0.01) / 0.032) - 0 + 3) / 4)",
+            "as": "j",
+            "part": {
+              "shape": "box",
+              "size": [
+                0.027,
+                "min((height - 0.06 - board) / shelves - board - 0.03, 0.19 + 0.07 * abs(sin((4 * j + 0) * 73 + s * 31)))",
+                "0.24 * depth / 0.3 * 0.8"
+              ],
+              "position": [
+                "-width / 2 + board + 0.02 + (4 * j + 0) * 0.032",
+                "0.06 + board + s * (height - 0.06 - board) / shelves + min((height - 0.06 - board) / shelves - board - 0.03, 0.19 + 0.07 * abs(sin((4 * j + 0) * 73 + s * 31))) / 2",
+                "depth * 0.08"
+              ],
+              "material": "book1"
+            }
+          },
+          {
+            "repeat": "floor((floor(fill * (width - 2 * board - 0.01) / 0.032) - 1 + 3) / 4)",
+            "as": "j",
+            "part": {
+              "shape": "box",
+              "size": [
+                0.027,
+                "min((height - 0.06 - board) / shelves - board - 0.03, 0.19 + 0.07 * abs(sin((4 * j + 1) * 73 + s * 31)))",
+                "0.24 * depth / 0.3 * 0.8"
+              ],
+              "position": [
+                "-width / 2 + board + 0.02 + (4 * j + 1) * 0.032",
+                "0.06 + board + s * (height - 0.06 - board) / shelves + min((height - 0.06 - board) / shelves - board - 0.03, 0.19 + 0.07 * abs(sin((4 * j + 1) * 73 + s * 31))) / 2",
+                "depth * 0.08"
+              ],
+              "material": "book2"
+            }
+          },
+          {
+            "repeat": "floor((floor(fill * (width - 2 * board - 0.01) / 0.032) - 2 + 3) / 4)",
+            "as": "j",
+            "part": {
+              "shape": "box",
+              "size": [
+                0.027,
+                "min((height - 0.06 - board) / shelves - board - 0.03, 0.19 + 0.07 * abs(sin((4 * j + 2) * 73 + s * 31)))",
+                "0.24 * depth / 0.3 * 0.8"
+              ],
+              "position": [
+                "-width / 2 + board + 0.02 + (4 * j + 2) * 0.032",
+                "0.06 + board + s * (height - 0.06 - board) / shelves + min((height - 0.06 - board) / shelves - board - 0.03, 0.19 + 0.07 * abs(sin((4 * j + 2) * 73 + s * 31))) / 2",
+                "depth * 0.08"
+              ],
+              "material": "book3"
+            }
+          },
+          {
+            "repeat": "floor((floor(fill * (width - 2 * board - 0.01) / 0.032) - 3 + 3) / 4)",
+            "as": "j",
+            "part": {
+              "shape": "box",
+              "size": [
+                0.027,
+                "min((height - 0.06 - board) / shelves - board - 0.03, 0.19 + 0.07 * abs(sin((4 * j + 3) * 73 + s * 31)))",
+                "0.24 * depth / 0.3 * 0.8"
+              ],
+              "position": [
+                "-width / 2 + board + 0.02 + (4 * j + 3) * 0.032",
+                "0.06 + board + s * (height - 0.06 - board) / shelves + min((height - 0.06 - board) / shelves - board - 0.03, 0.19 + 0.07 * abs(sin((4 * j + 3) * 73 + s * 31))) / 2",
+                "depth * 0.08"
+              ],
+              "material": "book4"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

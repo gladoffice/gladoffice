@@ -164,7 +164,7 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   (File button, Export, primary buttons, badges, selection, focus rings). Tokens:
   `--kind-<kind>*` in `packages/ui/src/tokens.css`; the artboard editor repeats them as
   its accent scale in `packages/artboard/src/theme.css`, chosen by `data-kind` on the
-  editor root (`design`, `site` for websites and apps, `deck`), and template galleries
+  editor root (`design`, `site` for websites and apps, `deck`, `video`), and template galleries
   outside an editor keep the brand blue.
 
   | Kind          | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
@@ -176,26 +176,53 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   | Music         | `#C2185B`   | `#AD1457`     | `#880E4F`    | `#F06292`    | `#F48FB1`   |
   | Image         | `#8E24AA`   | `#7B1FA2`     | `#6A1B9A`    | `#CE93D8`    | `#E1BEE7`   |
   | Audio         | `#0097A7`   | `#007E8A`     | `#006064`    | `#4DD0E1`    | `#80DEEA`   |
+  | SVG           | `#795548`   | `#6D4C41`     | `#5D4037`    | `#BCAAA4`    | `#D7CCC8`   |
+  | Video         | `#4F52E5`   | `#4347D9`     | `#3337B8`    | `#9FA5FF`    | `#B9BDFF`   |
+  | 3D            | `#F57C00`   | `#B34A00`     | `#8F3B00`    | `#FFA94D`    | `#FFC078`   |
   | E-book        | `#DBB48F`   | `#8F5D2E`     | `#704924`    | `#DDB997`    | `#E7CEB6`   |
   | Archive       | `#C2CAD6`   | `#586983`     | `#48556B`    | `#C2CAD6`    | `#DADFE6`   |
   | Font          | `#9DBFE0`   | `#336BA2`     | `#295783`    | `#A5C4E2`    | `#C4D8EC`   |
   | Email         | `#A3DEEA`   | `#1D6F80`     | `#15525F`    | `#A3DEEA`    | `#C4EAF2`   |
   | Calendar      | `#EFDC8C`   | `#7A6611`     | `#56480C`    | `#EFDC8C`    | `#F4E7B0`   |
   | Notebook      | `#A8DCBF`   | `#2F754E`     | `#23583B`    | `#A8DCBF`    | `#C5E8D4`   |
-  | Video         | `#BCBDF3`   | `#5457E0`     | `#3135DA`    | `#BCBDF3`    | `#DFDFF9`   |
+  | Video viewer  | `#BCBDF3`   | `#5457E0`     | `#3135DA`    | `#BCBDF3`    | `#DFDFF9`   |
   | 3D model      | `#F6BF8C`   | `#9F530C`     | `#793F09`    | `#F6BF8C`    | `#F9D4B2`   |
   | Hex           | `#F0B7CF`   | `#C22869`     | `#A01F56`    | `#F0B7CF`    | `#F6D3E2`   |
+  | DjVu & XPS    | `#E0ACE3`   | `#8F5194`     | `#7A3D7F`    | `#E0ACE3`    | `#EFC7F0`   |
+  | CAD drawing   | `#FEACA1`   | `#A84C43`     | `#913831`    | `#FEACA1`    | `#FFC8BF`   |
   | AI controls   | —           | `#7C4DFF`     | `#6A32E6`    | `#A192FF`    | `#B4ABFE`   |
 
   Design's tile is amber with a white palette (no outline) and four dots in amber,
   red, green and blue (`--kind-design-tile-*`, `--kind-design-dot-*`; owner decision
   2026-10-20).
   Image is purple (owner decision 2026-11-11), redder than the AI violet so the two never read as one.
+  SVG is brown (owner decision, 2026-11-12, Beta palette;
+  [svg-editor.md](svg-editor.md)): white text on the light accent `#6D4C41` 7.61:1 and on
+  its hover `#5D4037` 9.32:1; the light accent as text on the grey panel 7.10:1; `#18191D`
+  text on the dark accent `#BCAAA4` 7.88:1 and on its hover 11.17:1.
+  **Beta palette (owner decision, 2026-11-12):** the three Beta kinds were checked
+  against every editor and viewer colour (CIELAB distance of tile and accent colours). SVG
+  moved from orange (`#EF6C00`, nearly the 3D editor's `#F57C00`) to brown `#795548`: no
+  other tile is dark and warm (nearest tile: Code, 32.6; nearest accent: the E-book
+  viewer's, 21.8; the suite's closest existing pair, Slides and PDF, is 13.0). The 3D editor
+  keeps its orange `#F57C00`, the saturated sibling of the 3D viewer's peach (nearest tiles:
+  Design 33.0, Slides 33.9), and the Video document keeps its indigo `#4F52E5`
+  (`--kind-movie*`), the saturated sibling of the Video viewer's lavender (nearest tile:
+  Docs 42.6; the AI violet, not a kind, is 18.9).
   Audio is teal (owner decision 2026-11-11): the owner's `#00838F` light accent reads
   4.22:1 on the grey panel, so the light accent is the smallest darker step of the same
   hue that passes, `#007E8A` (white text on it 4.83:1; as text on white 4.83:1, on
   `#F8FAFC` 4.61:1, on `#F6F7F9` 4.50:1); its hover `#006064` takes white text at 7.35:1;
-  the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1. The
+  the dark accent `#4DD0E1` takes `#18191D` text at 9.56:1 and its hover at 11.34:1.
+  Video is indigo (owner decision, 2026-11-12, Beta palette; [video.md](video.md), 2),
+  the saturated sibling of the viewers' soft indigo video tile (`#BCBDF3`): the light accent
+  `#4347D9` takes white text at 6.68:1 and reads 6.24:1 as text on `#F6F7F9`; the dark accent
+  `#9FA5FF` takes `#18191D` text at 7.78:1 (tokens `--kind-movie*`, `data-kind="video"` on
+  the editor root).
+  The 3D editor ([scene3d.md](scene3d.md)) is a saturated orange, the strong sibling of
+  the 3D viewer's soft tile (owner decision, 2026-11-12, Beta palette). Its values pass as given:
+  white on `#B34A00` 5.39:1 (as text on `#F6F7F9` 5.03:1) and on its hover `#8F3B00`
+  7.52:1; `#18191D` on `#FFA94D` 9.23:1 and on `#FFC078` 10.93:1. The
   viewers (owner decision 2026-11-12): each has a soft base tile with a dark glyph instead
   of a white one (`--kind-<kind>-ink`: E-book `#3E2814`, Archive `#2F3846`, Font `#173048`, Email `#12444E`, Calendar `#4E410B`, Notebook `#1C452E`, Video `#1B1D95`, 3D model `#582E07`, Hex `#651537`; every glyph at least 7:1 on its
   tile), and its accent on its File button and accents ([viewers.md](viewers.md), Kinds);
@@ -203,6 +230,15 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   passes as given (as text on `#F6F7F9` at least 5.1:1, white on it at least 5.5:1); the
   hovers, not given, are the same hue 8 lightness points darker (light) or lighter (dark).
   The hex viewer (conversions.md, Unknown files) has its own hovers, `#A01F56` and `#F6D3E2`.
+  **Beta viewers (owner decision, 2026-11-12: the lead's choice confirmed):** DjVu & XPS is a soft
+  orchid and CAD drawing a soft coral, the two hues the viewers' soft tiles left apart
+  (CIELAB distance of the tile to every other tile: orchid 17.1 to Hex and 18.5 to the Video
+  viewer; coral 20.9 to E-book and 21.9 to 3D model; of the light accent to every other
+  accent: 34.5 to Image, 24.1 to E-book). Glyphs (`--kind-<kind>-ink`): DjVu & XPS
+  `#471D4C` (7.22:1 on its tile), CAD drawing `#5C1D1A` (7.07:1). Light accents: white
+  text on `#8F5194` 5.57:1 and on `#A84C43` 5.56:1, as text on `#F6F7F9` 5.19:1 and
+  5.18:1; the hovers take white at 7.50:1 and 7.46:1. Dark accents (the tiles): `#18191D`
+  text 9.35:1 and 9.73:1, on their hovers 11.79:1 and 11.93:1.
   Docs, Sheets and PDF keep their colours. Text on an accent is white in the light theme
   and `#18191D` in the dark one; the shared File button instead keeps Docs' surface-colour
   text (Shared editor File menu below). The rule: the base colour is for tiles and graphics with
@@ -263,6 +299,15 @@ shared rule, a busy one wait` (`packages/ui/tests/disabled-look.test.ts`); accep
 entries look disabled` (the tab menu; Code & Text has no control that can be unavailable)
   — a disabled control is painted at no more than half an enabled one's opacity, its
   cursor is not-allowed, and hovering it does not change its background.
+
+- **Segmented choices** (UX review V-P9, 2026-11-13). In the editors' segmented control
+  (the artboard `Segmented`: the Export dialog's format, size and frame-rate rows, and
+  every other user) the chosen option stands out in both themes, not by its text alone:
+  it takes its own fill (`--color-segment-on`) and a border (`--color-segment-edge`), tokens
+  of `packages/artboard/src/theme.css`, and the border reaches 3:1 against the control's
+  track (`--color-ink-100`), as WCAG asks of a control's state. Test: `the chosen segment's
+border reaches 3:1 against the track in both themes`
+  (`packages/artboard/src/components/ui/Segmented.test.ts`).
 
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status and the kind (Page title and
@@ -344,7 +389,8 @@ closes`, `File › Rename renames the tab`, `Close tabs to the right closes only
     Spreadsheet, Presentation, PDF and Design are Home's card names (`label_*`); a
     website is Website (`kind_site`), an app App (`kind_app`), Code & Text Code
     (`kind_code`) and Music & Scores Music (`homeMusic`). A design or Slides tab follows
-    the kind of document it holds (a deck in Design is a Presentation). Tests: `the page
+    the kind of document it holds (a deck in Design is a Presentation, a video a Video,
+    `label_movie`). Tests: `the page
 title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc-name.test.ts`).
   - **Tab menu** (owner decisions, 2026-11-10). A right click on a tab, or the context
     menu key or Shift+F10 on a focused tab, opens its menu, in the shared File menu's
@@ -507,12 +553,12 @@ count`, `the spec table for nine, eleven, thirteen and fourteen cards`, `every c
 from eight to eighteen takes ceil(n / r) columns for the fewest rows r that fit`,
   `eleven cards make 6 + 5 on a 1366 px laptop window (owner, 2026-11-12)`
   (`apps/web/tests/home-rows.test.ts`).
-- **Compact create cards on short windows** (owner, 2026-11-12). On a desktop-wide
-  window (wider than 1050 px) that is at most 760 px tall, the create cards are compact:
-  the description is visually hidden (it stays in the accessibility tree), the card
-  padding is 10 px instead of 14 px and the row gap is 6 px tighter, so that with all
-  eleven kinds (6 + 5 on a 1366 × 657 window) the Templates heading still shows
-  without scrolling. The format bubbles, the template counts and the balanced rows stay as
+- **Compact create cards on short windows** (owner decision, 2026-11-12). On a desktop-wide window (wider
+  than 1050 px) that is at most 760 px tall, the create cards are compact: the
+  description is visually hidden (it stays in the accessibility tree), the card padding
+  is 10 px instead of 14 px and the row gap is 6 px tighter, so that with 14 kinds
+  (5 + 5 + 4 on a 1366 × 657 window) the Templates heading still shows without
+  scrolling. The format bubbles, the template counts and the balanced rows stay as
   they are. Taller windows and the tablet and phone layouts are unchanged. Pure CSS
   (a width and height media query).
   Acceptance: `create cards are compact on a short desktop window and full on a tall one`
@@ -542,7 +588,7 @@ without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
   that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like
   the controls they replace, with a hover state and `cursor: pointer`. On Home and the
   templates side these are links: each create card (to its New link, `#/new/<type>`), the
-  template count on Presentation, Design and Website & App (to the gallery on its
+  template count on Presentation, Design, Website & App and Video (to the gallery on its
   category), the category chips and See all (to the gallery's addresses), every template
   card (to `#/templates/<id>`), the gallery's category list, and the preview's size,
   author and tags (Links, below). Acceptance: `a plain primary click is the only click an
@@ -552,17 +598,25 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
-  kind id `picture`; owner decisions, 2026-11-11), Audio ([audio.md](audio.md)) and, last, Other viewers
-  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). All eleven are one
+  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
+  kind id `picture`; owner decisions, 2026-11-11), SVG ([svg-editor.md](svg-editor.md)), Audio ([audio.md](audio.md)),
+  3D ([scene3d.md](scene3d.md)) and, last, Other viewers
+  ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). Video, SVG and 3D are there
+  only with their feature switches on ([architecture.md](architecture.md), Feature switches),
+  so the Alpha build (3D off) shows thirteen cards and a build with every switch on fourteen.
+  Acceptance: `home lists the categories in order` (`e2e/web/design.spec.ts`). All cards are one
   balanced grid (every visible card counts; Balanced create rows above). Cards wrap into fewer columns as the
   window narrows, keeping room for both format bubbles. Each card is a link to its New
   link (`#/new/doc`, `#/new/sheet`, `#/new/slides`, `#/new/design`, `#/new/site`,
-  `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
+  `#/new/video`, `#/new/pdf`, `#/new/text`, `#/new/music`, `#/new/image` (with `#/new/picture` and
   `#/new/photo` as aliases), `#/new/audio`); a plain click
   makes the document in place. Other viewers is a link to the viewers page (`#/viewers`)
   and has no format bubbles and no count; a viewer's extensions are on no card. A layout
-  saved before Audio and Other viewers existed gets them after Image and last. The card's Hide and Move buttons, format bubbles and count
+  saved before Audio and Other viewers existed gets them after Image and last; one saved
+  before Video gets it after Website & App. Video's card id is `movie` (its i18n keys
+  `label_movie`, `action_movie`, `description_movie`, `untitled_movie`, its tile and CSS
+  class), because `video` is the Video viewer's kind; a design tab holding a video
+  (`docKind` `video`) takes that tile (`tileKind`). The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
   - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
     pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
@@ -593,15 +647,18 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
       (`aliases`: `.midi`, which saves back as `.midi`, is `.mid`). Document
       `.docx .docm .dotx .dotm .doc .odt .rtf`; Spreadsheet `.xlsx .xlsm .csv .tsv .xls .ods`;
       Presentation `.pptx .glad .pptm .ppsx .ppt .odp` (a new deck saves as `.glad`);
-      Design and Website & App `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
+      Design, Website & App and Video `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
       other text formats it lists; Music `.musicxml .gladmusic .mid .mxl .abc` (owner
       decision, 2026-10-26).
     - **End bubble, exports only**: formats the editor writes but does not open, true to its export menus
       and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
       `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
-      App `.html .png .pdf`; PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
+      App `.html .png .pdf`; Video `.mp4 .webm .gif .html` ([video.md](video.md), 2); PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
       `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
-      ([music.md](music.md)). Never one the start bubble names; the bubble shows those that
+      ([music.md](music.md)); SVG `.png .json .lottie .mp4 .webm .gif`, in the order of its
+      File › Export (PNG, Lottie JSON, dotLottie, MP4 or WebM video, animated GIF; the frame
+      sequence's `.zip` is a viewer's format, which no card shows; [svg-editor.md](svg-editor.md),
+      Export; owner decision, 2026-11-12). Never one the start bubble names; the bubble shows those that
       fit and the tooltip all of them. A category without such formats shows
       only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
@@ -662,9 +719,10 @@ extension after resizing and in right-to-left`,
     address on its category (`#/templates?category=presentation`, `#/templates`,
     `#/templates?category=website`), separate from the card's own link; Music's is a
     native button. Counts follow the editor each
-    template opens in: presentations; websites and app screens; every other category.
-    Presentation opens the Presentation category, Design opens the Template library,
-    and Website & App opens Website. Music's piece count opens the Music library.
+    template opens in: presentations; websites and app screens; videos (Landscape Video,
+    Mobile Video and Story, which open as video documents; [video.md](video.md), 2); every
+    other category. Presentation opens the Presentation category, Design opens the Template
+    library, Website & App opens Website and Video opens Landscape Video. Music's piece count opens the Music library.
     Enter and pointer activation open the library without creating a document;
     Back returns to Home. Native titles are "Open the template library" and "Open the
     music library". Buttons have a pointer cursor, a smooth token-based hover underline
@@ -1358,15 +1416,16 @@ interface language or else in English` (`apps/web/tests/site-links.test.ts`), `t
 in the interface language` (`e2e/web/site-pages.spec.ts`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 
-  | Types                                                              | Editor      |
-  | ------------------------------------------------------------------ | ----------- |
-  | docx, docm, dotx, dotm, doc, odt, rtf                              | Docs        |
-  | xlsx                                                               | Sheets      |
-  | pptx, pptm, ppsx, potx, ppt, odp                                   | Slides      |
-  | pdf                                                                | PDF         |
-  | gladoffice (`kind` deck)                                           | Slides      |
-  | gladoffice (any other kind: design, site, app)                     | Design      |
-  | md, txt, html, htm, svg, json, css, js, ts, xml, yaml, csv-as-text | Code & Text |
+  | Types                                                         | Editor      |
+  | ------------------------------------------------------------- | ----------- |
+  | docx, docm, dotx, dotm, doc, odt, rtf                         | Docs        |
+  | xlsx                                                          | Sheets      |
+  | pptx, pptm, ppsx, potx, ppt, odp                              | Slides      |
+  | pdf                                                           | PDF         |
+  | gladoffice (`kind` deck)                                      | Slides      |
+  | gladoffice (any other kind: design, site, app)                | Design      |
+  | md, txt, html, htm, json, css, js, ts, xml, yaml, csv-as-text | Code & Text |
+  | svg (the default of its editor choice)                        | SVG         |
 
   Any other text file opens in Code & Text. Binary files that no editor supports are
   rejected with a message.
@@ -1538,6 +1597,7 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
 | `pdf`    | PDF         |                                                        |
 | `design` | Design      |                                                        |
 | `site`   | Web & App   | `app`, `website`, `web`, `mobile`                      |
+| `video`  | Video       | `movie`, `clip` (the Video viewer is `player`)         |
 | `text`   | Code & Text | `txt`, `md`, `markdown`, `code` (no `html`)            |
 | `music`  | Music       | `sound`, `song`                                        |
 
@@ -1764,8 +1824,9 @@ never shows a download bar`.
   an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
   converted). A lossy type's caution names what it loses by the type's MIME family: a
   picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
-  (`video/*`), else a document's formatting. Acceptance: `a lossy type's notice names what
-it loses: text, picture, sound or video`. The chosen format travels in the capture
+  (`video/*`), a 3D scene's materials, lights, cameras, sliders and animation (`model/*`:
+  OBJ and STL from the 3D editor), else a document's formatting. Acceptance: `a lossy
+type's notice names what it loses: text, picture, sound, video or 3D scene`. The chosen format travels in the capture
   request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). **Media keep their document**
@@ -1941,8 +2002,9 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 ## Linked tabs (owner, 2026-11-11)
 
 A tab may be linked to a part of another tab's document: a picture (picture-editor.md,
-Linked tab), a page's background music in the Music editor, or a sound clip in the Audio
-editor (audio.md, Linked tabs). The editor of the host asks the shell through its context:
+Linked tab), a page's background music in the Music editor, a sound clip in the Audio
+editor (audio.md, Linked tabs), or an SVG editor picture in the SVG editor, as its `.svg`
+file (svg-editor.md, Artwork in Design and Video; a linked `.svg` always opens there). The editor of the host asks the shell through its context:
 
 ```ts
 openLinked?(file: OfficeFile, link: {
@@ -2461,13 +2523,15 @@ it starts with Open and Open with.
 1. **New**: a new, blank document of the tab's own kind in a new tab, made exactly as
    Home's create card of that kind makes it (`createNew`, `apps/web/src/lib/new-link.svelte.ts`).
    The kind is the tab's tile kind (`tileKind`): a deck in the design editor makes a new
-   presentation, a website or app a new Website & App canvas. PDF keeps its own New (a
+   presentation, a website or app a new Website & App canvas, a video a new 16:9 video. PDF keeps its own New (a
    blank page, only while nothing is loading); it is the shared item, not a second one.
    Its key, Ctrl+N (⌘N on a Mac), is listed and works only in a GladOffice app
    (`Platform.app`), never in a browser (Keys a browser keeps).
-2. **New from template…**, in the three editors with a template library (Slides, Design,
-   Website & App): the template gallery over Home, on that editor's category, as the
-   template count on its Home card opens it (`categoryGalleryRoute`).
+2. **New from template…**, in the editors with a template library (Slides, Design,
+   Website & App, Video, and SVG on beta, whose samples are the gallery's `svg` category,
+   [svg-editor.md](svg-editor.md), Samples): the template gallery over Home, on that
+   editor's category, as the template count on its Home card opens it
+   (`categoryGalleryRoute`).
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about
@@ -2478,15 +2542,22 @@ it starts with Open and Open with.
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors.md, Code & Text › Editor choice):
 
-| Format                          | Editors                                                                |
-| ------------------------------- | ---------------------------------------------------------------------- |
-| `.csv`, `.tsv`                  | Sheets, Code & Text                                                    |
-| `.md`, `.markdown`              | Code & Text, Docs                                                      |
-| `.html`, `.htm`                 | Code & Text, Docs (Docs converts the page into a document)             |
-| `.svg`                          | Code & Text, Image (rasterised); the future SVG editor joins this list |
-| `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                             |
-| `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets)          |
-| `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)                 |
+| Format                          | Editors                                                       |
+| ------------------------------- | ------------------------------------------------------------- |
+| `.csv`, `.tsv`                  | Sheets, Code & Text                                           |
+| `.md`, `.markdown`              | Code & Text, Docs                                             |
+| `.html`, `.htm`                 | Code & Text, Docs (Docs converts the page into a document)    |
+| `.svg`                          | SVG (edits it as a drawing), Code & Text, Image (rasterised)  |
+| `.txt`                          | Code & Text, Docs (conversions.md, 8. PDF)                    |
+| `.json`                         | Code & Text, Sheets (a JSON table; conversions.md, 6. Sheets) |
+| `.mp4`, `.webm`, `.mov`, `.m4v` | the Video viewer, Audio (its sound; viewers.md, Video)        |
+
+A HyperFrames composition is not an editor choice: an `.html`/`.htm` file with a
+`data-composition-id` root in its first 256 KiB, or a `.zip` whose index page (`index.html`
+at its top or one folder down, read from the zip's central directory) has one, opens as a
+new video document named after it, whose first save asks where, as a template does
+([video.md](video.md), 5, Import; `apps/web/src/hyperframes.ts`). Every other `.html` and
+`.zip` keeps the routing above and loads none of the import's code.
 
 Images (`.png`, `.jpg`, `.webp`, `.gif`, `.bmp`, `.avif`…) open in Image only: Code &
 Text is never offered for a binary format. Other plain text (`.css`, `.yaml`, `.xml`…)

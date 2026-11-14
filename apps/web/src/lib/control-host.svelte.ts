@@ -15,6 +15,7 @@ import {
 } from '../control'
 import { newDocumentTitle } from '../doc-name'
 import { homeCategories } from '../file-kind'
+import { hiddenCategory, shownLibrary } from '../template-counts'
 import { routeFile } from '../route-file'
 import { libraryPieceFile } from './music-library.svelte'
 import { currentLang, t } from '../i18n/runtime.svelte'
@@ -112,7 +113,11 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       }
       if (template !== undefined) {
         const { templateLibrary } = await import('@gladoffice/templates')
-        if (!templateLibrary.index.some((meta) => meta.id === template))
+        if (
+          !templateLibrary.index.some(
+            (meta) => meta.id === template && !hiddenCategory(meta.category),
+          )
+        )
           throw new ControlError(
             'invalid',
             'There is no template with this id; see templates_search.',
@@ -190,10 +195,13 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       return tab.id
     },
     async templates(query, limit) {
-      const [{ templateLibrary }, { searchCatalog, loadCatalog, localized }] = await Promise.all([
-        import('@gladoffice/templates'),
-        import('@gladoffice/artboard/template-search'),
-      ])
+      const [{ templateLibrary: library }, { searchCatalog, loadCatalog, localized }] =
+        await Promise.all([
+          import('@gladoffice/templates'),
+          import('@gladoffice/artboard/template-search'),
+        ])
+      // without the categories of a part whose switch is off (architecture.md, Feature switches)
+      const templateLibrary = shownLibrary(library)
       // Home's template search (names, descriptions, tags and categories in every
       // language); without a query, the catalog's own order
       const ids = query

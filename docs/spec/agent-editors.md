@@ -92,7 +92,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
 - **Prompts.** Each editor's system prompt tells the model to read the topic before the
   first op or tool of it.
 - **The CLI and MCP.** The MCP `docs_apply`, `sheet_apply`, `slides_apply`,
-  `design_apply`, `music_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
+  `design_apply`, `music_apply`, `model3d_apply`, `svg_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
   `gladoffice guide <domain> [group|op]` return each group's fields (design prints its
   typed signatures), and `guide <domain> --json` keeps each op's JSON schema. The
   `--compact-schemas` option is gone: the default is smaller than it was.
@@ -103,7 +103,9 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | ----------------------------------------------- | -------- | ------- | ---------- |
   | MCP tool list (35 tools)                        | 113.6 KB | 45.9 KB | 48 KiB     |
   | MCP tool list with music (2026-10-25, +8 tools) |          | 55.0 KB | 56 KiB     |
+  | MCP tool list with SVG (2026-11-12, +3 tools)   |          | 68.6 KB | 68 KiB     |
   | with audio, viewers and image (2026-11-12)      |          | 69.5 KB | 71 KiB     |
+  | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
@@ -125,6 +127,8 @@ Acceptance:
   `every registered op is documented in guide ops and named in the apply_ops tool description`,
   `the PDF guide spells out what the compact tools leave out; inputs are still checked in full`,
   Sheets `executeWorkbookTool: guide`
+- `every op's guide fields are its own schema's` (Design and Slides, also with the video
+  ops registered; `packages/artboard/src/agent/guide-fields.test.ts`)
 - `the artboard manifest stays within its byte budget`, `the Docs manifest stays within
 its byte budget`, `the PDF manifest stays within its byte budget`, `the Sheets manifest
 stays within its byte budget`
@@ -170,7 +174,7 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `gladoffice …` command the CLI sources write into a hint (each must turn into a tool
   call; a command outside backticks is not rewritten, so it fails). The text must not name
   a `gladoffice` command, a tool of an app assistant that no MCP tool or op shares (the
-  Docs, Sheets, Code & Text, artboard and music catalogs, plus the slides list above:
+  Docs, Sheets, Code & Text, artboard, music and SVG catalogs, plus the slides list above:
   `read_revisions` and `read_notes` read as `docs_read` with revisions or notes,
   `measure_text` is dropped), a tool-shaped name that is no tool or op, or an
   `"op": "…"` that no domain has (2026-10-28: the docs op schemas named `read_revisions`
@@ -199,7 +203,8 @@ too: `live_pages` and `live_connect` without an app, and the mirrored tools agai
 fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be listed).
 
 - **Op batches**: every op-batch tool (`docs_apply`, `sheet_apply`, `slides_apply`,
-  `design_apply`, `text_apply`, `music_apply`, and `create_pptx` with ops) refuses an
+  `design_apply`, `text_apply`, `music_apply`, `model3d_apply`, `svg_apply`, and
+  `create_pptx` with ops) refuses an
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
   usage hint on the failure itself, and writes nothing.
 - **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
@@ -229,7 +234,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   stay with the mount's save path. Its step summary, which the dock shows as given, is
   in the interface language and says what changed where ("Inserted 3 lines at line 12",
   "Deleted …", "Changed …"), as are the read and render summaries (`text step summaries
-  say which lines changed, in the interface language`).
+say which lines changed, in the interface language`).
 - Run undo: CodeMirror joins history events only by time, so each `text_apply` is
   one isolated history event and a run is that run's events. "Undo run" undoes them
   with the editor's own undo while the document and history still end with them;
@@ -242,13 +247,15 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   document context names the selection in a line of its own (page, ids and text) and
   says that "this", "it" or "the selected …" in the request mean those elements, so an
   edit changes only them unless the user asks for more (`the context names the selected
-  elements and scopes "this" to them`; "make this shorter" with the title selected
+elements and scopes "this" to them`; "make this shorter" with the title selected
   rewrote every text of the flyer, t03, 2026-11-05).
   `design_read {page?}` returns `describeDesign` (bounded at 48,000 characters). A
   document too large to read whole, read without a page, gives the page in view in full
   plus `pageIndex` (each page's index, name, role and element count) and a note to read
   another page with `page` (`gives the page in view in full and an index of the others`);
   only a single page over the bound is refused. Decks add each slide's layout, notes and hidden state and the layout list.
+  A video adds its timeline (`video`), and its op group `video`, prompt line and
+  `export_video` tool load only while a video is open ([video.md](video.md), 6).
   Each page shows its page role and each element its role (`title`, `subtitle`,
   `body`, …; template-semantics.md) when it has one, so the model can write the text of
   a role with `setText` without touching its look.
@@ -265,7 +272,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   bands, 2026-11-05); on a website or an app, links a new page from the navigation (and the
   footer nav when there is one) in the batch that adds it (`unlinked-page`, above;
   `the site prompt links a new page from the navigation`). One template per request was already a rule (`the prompt cites
-  pages by their name, bounds checks and flags invented facts`).
+pages by their name, bounds checks and flags invented facts`).
 - `write_content`, `apply_template` and `design_check` name the template's sample
   content left: `sampleText` (texts), `templateContacts` (its e-mail and web addresses
   and phone numbers in a text or a link) and `templatePictures` (its pictures still in
@@ -273,8 +280,8 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   `design_check` counts a picture the editor placed from the template or picture site as
   present, not as a remote address (every template photo was an error, so the model
   deleted them) (`design_check accepts the template's pictures and lists those still in
-  place`, `write_content and apply_template report the template's contacts and pictures
-  left`).
+place`, `write_content and apply_template report the template's contacts and pictures
+left`).
 - `design_apply {ops}` runs the shared ops atomically on an immer draft of the
   current document and installs the result with one `mapDocument` (one undo step).
   A batch that adds validator errors (a remote picture, a fill that is not a colour)
@@ -287,7 +294,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   shade or say why not (`design_apply tells the model which texts it made hard to read`).
   On a website, a fixed page (not laid out automatically) grows to hold what a batch
   places below its end (`design_apply grows a website's page to hold what it places below
-  its end`; a site built element by element on a blank page ran off its 1024 px and the
+its end`; a site built element by element on a blank page ran off its 1024 px and the
   model tried to resize the page as an element, 2026-11-05).
   On a page laid out automatically (every template website page), the elements a batch
   adds at the page's top level become one section in reading order instead of one
@@ -296,13 +303,13 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   group (their union box, the page's width), placed before the first section that
   starts below their top and never after the footer section (`section: 'footer'`);
   the result names it as `sectioned` (`design_apply adds a page's new elements as one
-  section in reading order, before the footer`; "add an FAQ at the bottom" stacked a
+section in reading order, before the footer`; "add an FAQ at the bottom" stacked a
   navy band, a rule and six texts as separate blocks after the footer, t06,
   2026-11-05).
   A batch that hides a text under an element drawn above it (half its glyphs or more, as
   `design_check`'s `overlap`), where it was not hidden before, lists it as `hidden`
   (`page`, `id`, `under`) with a `hiddenHint` to move the cover below it (`design_apply
-  names the texts a new element hides`; "make this deck look more modern" put cards over
+names the texts a new element hides`; "make this deck look more modern" put cards over
   the text of slides 3 and 4, 2026-11-05).
   An op that names an element by `id` (or `ids`) and is also given a `page` acts only
   when the element is on that page; otherwise it is refused (`target_not_found`) with
@@ -335,7 +342,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   checked by the op schema (`design-ops.ts`, `SETTABLE`): position and size,
   rotation, opacity, name, hidden, locked (a new line of height 0, as models write a rule,
   takes its stroke width as height: `a new line of zero height is a rule as thick as its
-  stroke`); text style and list fields; shape, line and
+stroke`); text style and list fields; shape, line and
   picture fields; a table's text style, padding and border; a clip's loop and volume.
   `text` and a shape's `fill` go through the editor's setters (runs cleared, picture
   and pattern fills replaced). Everything else is refused with the op that writes it:
@@ -387,8 +394,8 @@ later ops of the batch use it`).
     sibling had none. Before (live check 2026-11-07, run D) every element of a converted
     website page was refused as "inside a group" and ungrouping broke the layout, so the
     model's fixing turn was lost (`reorderElement orders an element inside an auto layout
-    without moving the layout`; `store/editorStore.test.ts`: `reordering in an auto layout
-    keeps the flow order`).
+without moving the layout`; `store/editorStore.test.ts`: `reordering in an auto layout
+keeps the flow order`).
   - Layout helper: `arrange {ids, layout, box?, gap?, columns?, fit?}` places elements in
     order in equal cells of a box: `row` (one row), `column` (one column) or `grid`
     (`columns` per row, default the square root of the count rounded up). `box` (page
@@ -403,6 +410,9 @@ later ops of the batch use it`).
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As
     (`renameDocument renames the document and its first save`).
+  - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
+    corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is
+    alone in its batch, one undo step.
   - Format: `setEffects {id, shadow?, glow?, softEdge?, reflection?}` (null removes
     one; shadow presets are the Shadow gallery's, sized to the page; text takes a
     shadow only), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
@@ -454,11 +464,11 @@ later ops of the batch use it`).
   does, listed as `fonts`. A website's or app's pages are converted to auto layout
   (auto-layout.md, Converter), as templates are, so the export reflows with CSS instead
   of shrinking the 1440 px page (`write_design keeps the ids the model gave its
-  elements`, `write_design lays a website out as auto layout, as templates are`).
+elements`, `write_design lays a website out as auto layout, as templates are`).
 - `restyle_design {items?, palette?, mode?, font?}` ("Restyle") maps the design onto a
   palette with the Recolor panel's mapping and its contrast repair, in both modes (an
   accent can land on a headline over a dark band: `restyle_design accents mode keeps text
-  readable`), and
+readable`), and
   optionally sets one self-hosted font family. `items` (design item → option id) changes
   those design items as the Design panel does (editors.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is
@@ -576,7 +586,7 @@ every edit is the same undoable operation the Design panel runs.
   `video` (stylepick.md 8.1, DESIGN.md and Video). It invokes
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
   the AI prompt as Markdown: the style only, the full design guide being `guide design
-  design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
+design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
   the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
   `guide style --kind video prints the video prompt`,
@@ -766,9 +776,9 @@ with the GladOffice fonts' own advances`, `packages/cli/tests/font-layouter.test
   is now for the run; `restore: true` puts that snapshot back as one step of the run (an
   edit: refused in Slide Master view; `restored: false` when there is none). Acceptance
   (`packages/artboard/src/agent/render.test.ts`): `design_check with a brief lists the facts
-  and draws a contact sheet first`, `design_check views draw pages with findings or lines near
-  text`, `design_check restores the run's snapshot as one undoable
-  step`.
+and draws a contact sheet first`, `design_check views draw pages with findings or lines near
+text`, `design_check restores the run's snapshot as one undoable
+step`.
 - **Result.** `issues`: `{n, check, severity, page, ids, box: [x, y, w, h], message,
 fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
   60 listed (`truncated` says how many more); `counts` by severity. The CLI lists them
@@ -958,7 +968,7 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     `page:` link), so the exported site cannot reach it (warn, boxed as the whole page; the
     first page, the home page, is exempt; a link from the page to itself does not count). The
     fix: link it from the navigation (copy a nav link with `addElement` and give it `setLink
-    {"link": {"page": <its id>}}`, and from the footer nav when there is one), in the same
+{"link": {"page": <its id>}}`, and from the footer nav when there is one), in the same
     batch that adds the page. Pages left out by `page` are still read for their links. Real-model
     evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
     model added a page in the site's style that no nav, footer or button linked to, and its own

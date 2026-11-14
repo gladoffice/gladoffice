@@ -5,7 +5,8 @@
   import { editor } from '../../store/editorStore.svelte'
   import { NEUTRAL_FILTERS, type ImageElement, type ImageFilters } from '../../types'
   import { t } from '../../i18n'
-  import { blobToDataUrl, importImageFile } from '../../export/images'
+  import { blobToDataUrl } from '../../export/images'
+  import { replaceImageFromFile } from '../canvas/placeholders'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
@@ -82,11 +83,6 @@
     } catch (error) {
       errorToast(t('Suggested images could not be loaded.'), error)
     }
-  }
-
-  const replaceImage = async (file: File) => {
-    const { src, aspect } = await importImageFile(file)
-    editor.setImageSource(ids, src, aspect)
   }
 </script>
 
@@ -248,7 +244,7 @@
     class="hidden"
     onchange={(e) => {
       const file = e.currentTarget.files?.[0]
-      if (file) void replaceImage(file)
+      if (file) void replaceImageFromFile(ids, file)
       e.currentTarget.value = ''
     }}
   />

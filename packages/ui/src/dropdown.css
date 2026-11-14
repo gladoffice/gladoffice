@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
 /* Shared select-replacement dropdown (Dropdown in dropdown.tsx): themed
  * trigger + anchored popover. Colors are chrome tokens only; apps size the
  * control via a class on the .gs-dd wrapper. */
@@ -50,26 +51,13 @@
   color: var(--text-dim);
 }
 
-/* fixed + anchored so scroll-container overflow never clips the popover or
- * its shadow; flips above the trigger near the viewport bottom */
+/* A browser without anchor positioning opens the list under its trigger (it may be
+ * clipped by a scrolling parent there). */
 .gs-dd-pop {
-  position: fixed;
-  position-anchor: --gs-dd;
-  top: calc(anchor(bottom) + 2px);
-  left: anchor(left);
-  min-width: anchor-size(width);
-  /* flip-inline: a popover wider than its trigger near the window's right edge would
-   * otherwise run offscreen and clip (fixed positioning clips at the viewport) —
-   * flipping right-aligns it to the trigger so it grows leftwards instead */
-  /* On a window too short for the list on either side of the
-   * trigger (a landscape phone) it keeps to the window's top edge instead of running
-   * off the bottom; its height never exceeds the window, so that always fits. */
-  position-try-fallbacks:
-    flip-block,
-    flip-inline,
-    flip-block flip-inline,
-    --gs-dd-window;
-  position-visibility: anchors-visible;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  min-width: 100%;
   z-index: 80;
   box-sizing: border-box;
   display: flex;
@@ -84,8 +72,32 @@
   box-shadow: var(--shadow-menu);
 }
 
-@position-try --gs-dd-window {
-  top: 8px;
+/* fixed + anchored so scroll-container overflow never clips the popover or
+ * its shadow; flips above the trigger near the viewport bottom */
+@supports (top: anchor(bottom)) {
+  .gs-dd-pop {
+    position: fixed;
+    position-anchor: --gs-dd;
+    top: calc(anchor(bottom) + 2px);
+    left: anchor(left);
+    min-width: anchor-size(width);
+    /* flip-inline: a popover wider than its trigger near the window's right edge would
+     * otherwise run offscreen and clip (fixed positioning clips at the viewport) —
+     * flipping right-aligns it to the trigger so it grows leftwards instead */
+    /* On a window too short for the list on either side of the
+     * trigger (a landscape phone) it keeps to the window's top edge instead of running
+     * off the bottom; its height never exceeds the window, so that always fits. */
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline,
+      --gs-dd-window;
+    position-visibility: anchors-visible;
+  }
+
+  @position-try --gs-dd-window {
+    top: 8px;
+  }
 }
 
 .gs-dd-item {

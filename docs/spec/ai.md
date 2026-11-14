@@ -22,6 +22,7 @@ Both use the same operation catalogs, so anything one can do the other can do.
 | Design, Website & App, Slides | Artboard ops: add/update/remove element, restyle, recolour, fill template fields, set text runs | `packages/artboard/src/agent` ([agent-editors.md](agent-editors.md))                                 |
 | Text                          | Replace a range, insert, apply a unified diff                                                   | `apps/code/src/agent` ([agent-editors.md](agent-editors.md))                                         |
 | Audio                         | Cut, trim, fades, gain, loudness, noise reduction, tempo, pitch, EQ, tracks, ducking (seconds)  | `packages/audio-core/src/ops.ts` ([audio.md](audio.md#ai-owner-delegated-decision-2026-11-12))       |
+| SVG                           | Shapes, style, arrange, path (boolean too), keyframes, bones and IK, artboard                   | `apps/svg/src/agent` ([svg-editor.md](svg-editor.md), AI)                                            |
 
 Every op has a JSON schema and a short description. Tools advertise op names and short
 descriptions; the fields of each op group are read on demand with a `guide` tool, in
@@ -56,8 +57,10 @@ Inputs are still validated against the full schema when they run.
     56,660.65) and a cleaning step was claimed verified when it was not; with it on both
     were right. Auto therefore thinks where accuracy matters and answers fast where it
     does not, by the editor's agent domain (`EDITOR_THINKS`):
-    - on: Sheets, Docs, PDF, and Code & Text (code and data edits need the same care),
-      and the viewers (the `viewer` domain: answers from a file's facts);
+    - on: Sheets, Docs, PDF, Code & Text (code and data edits need the same care), 3D
+      (`scene3d`: recipes are expressions and geometry, like code), SVG (`svg`: path
+      data, coordinates and keyframes are numbers) and the viewers (the `viewer` domain:
+      answers from a file's facts);
     - off: Design, Website & App and Slides (the `artboard` domain: quality was as good
       with it off), Music (composition works either way, so the faster setting) and
       Audio (its ops take numbers the read gives).
@@ -72,7 +75,8 @@ Inputs are still validated against the full schema when they run.
     echoes the turn's `reasoning_content` back on its assistant messages within the run,
     as DeepSeek requires with tools. Other endpoints get no thinking field; the model's
     default applies (`DeepSeek thinking follows the editor unless the configuration says
-    always`, `the dock tells the transport its editor's domain`).
+always`, `the dock tells the transport its editor's domain`).
+
   - **Test connection** (a button in the settings dialog; the dialog's only request, sent
     only on that click): one cheap request with the form's values, not saved: `GET
 /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
@@ -87,17 +91,17 @@ address and model problems in plain words`). Provider response text is never sho
     (`deepseek-flash` yes, `deepseek-v4-pro` no), Test connection sets it when the
     provider's model list says, and the user can tick it; a saved configuration without
     it falls back to the known ids, else counts as able (`modelReadsPictures`; `the configuration says
-    whether the model reads pictures`, `Test connection ticks the pictures box when the
-    provider says the model reads pictures`). The shell passes it to the dock and, with
+whether the model reads pictures`, `Test connection ticks the pictures box when the
+provider says the model reads pictures`). The shell passes it to the dock and, with
     the AI availability, to the editors (`EditorHandle.setAi(available, pictures)`). The
     dock warns under the attachments when one carries a picture and the model cannot
     read pictures (`the dock warns when a picture is attached for a model that cannot
-    read pictures`); the annotate bar says the marks go as text only (`the annotate bar
-    warns when the in-app model cannot read pictures`). Nothing is blocked: the text
+read pictures`); the annotate bar says the marks go as text only (`the annotate bar
+warns when the in-app model cannot read pictures`). Nothing is blocked: the text
     still goes, and the request carries a line saying how many pictures were not sent
     instead of the pictures (DeepSeek's text-only model drops them silently and then
     guesses what they show) (`a model that cannot read pictures gets a line instead of
-    them`).
+them`).
   - Help texts avoid protocol jargon; the saved line says that nothing is sent until
     Send or Test connection.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
@@ -141,7 +145,7 @@ with the failure, after a failed send`).
     coarse kind when no problem is known; any other failure a generic line), with Retry
     on the latest. Retry sends the request again in place of the failed one: its words
     and failure note leave the transcript (`Retry replaces the failed request in the
-    transcript`; it showed the prompt twice, 2026-11-05). An editor that does not answer a call in time (the RPC `timeout`)
+transcript`; it showed the prompt twice, 2026-11-05). An editor that does not answer a call in time (the RPC `timeout`)
     fails that call with a tool error ("The editor did not respond in time…"); the run
     goes on and is never recorded as stopped (`an editor that does not answer in time
 fails the call, and the run goes on`). Only an editor that closed ends the run.
@@ -167,8 +171,8 @@ with a final note listing its changes`).
 and emphasis`, `hostile markup, links and bidi tricks stay inert text`). A list starts at
     any indent, right under a paragraph line; a list item indented two or more columns
     past its list's own is a list nested in the item before it, at any depth (`nested
-    bullets stay nested under their item`); a backslash-escaped `[ ] * \` _` is that
-    character (`bullets under a paragraph line and nested under a numbered item render as
+bullets stay nested under their item`); a backslash-escaped `[ ] * \` _` is that
+character (`bullets under a paragraph line and nested under a numbered item render as
     lists`, `an escaped bracket or star is text, never a citation or emphasis`).
   - A prompt over 20 lines shows its first 20 until the user unfolds it.
   - Tool activity is one line, "Steps: N" or "Steps: N · failed: M", that opens to the
@@ -203,7 +207,7 @@ Discard`).
   panel (never from the editor). The transcript is a polite live region of additions
   only: a streaming answer is busy and announced once, when it is finished. On a phone
   the dock is a bottom sheet of 85% of the screen with the conversation first; on a
-  touch screen every control is at least 44 px. Music and Code & Text docks have no OCR
+  touch screen every control is at least 44 px. Music, Code & Text and SVG docks have no OCR
   toggle.
 - **Edits.**
   - Each tool call applies an edit through the editor's own undoable operations and
@@ -282,7 +286,7 @@ to values is asked about before anything changes`, T14 2026-11-05); Docs `apply_
     began counts: pages, elements and content the run made itself (a template it applied
     to a blank site, the pages it wrote) are not asked about, and nor are ids that do not
     exist or an unknown template, which the tool refuses (`the run's own output and calls
-    that name nothing are not asked about`; a site build on a blank document asked "Replace
+that name nothing are not asked about`; a site build on a blank document asked "Replace
     all content", 2026-11-05); Code & Text `text_apply`
     removing or rewriting 50 or more lines, counted from the text before and after the
     batch whatever its ops (`replaceLines`, `replaceText`, `applyDiff`)
@@ -328,7 +332,7 @@ the untrusted context, never in the system prompt`, `cannot run a destructive ca
 user did not allow`; `read_attachment marks the file text as untrusted data`).
 - **Instructions.** The settings dialog has an Instructions section (once a provider is
   configured): one text per editor (Documents, Spreadsheets, Presentations, PDF, Designs
-  with websites and apps, Code and text), at most 4,000 characters, such as number
+  with websites and apps, Code and text, Music, SVG, 3D), at most 4,000 characters, such as number
   formats or brand rules. It opens on the active tab's editor. They are stored like the
   other settings (`platform.settings`, IndexedDB key `gladoffice.ai.instructions.v1`,
   never with the key, whether or not Remember is ticked) and each Send of that editor's
@@ -382,7 +386,7 @@ user did not allow`; `read_attachment marks the file text as untrusted data`).
     reply in Chinese." (a script names its language; Latin text only English, by its
     common words; `reply-language.ts`; replies still flipped to Chinese at the end of tool
     runs, 2026-11-05) (`the reply-language line names the language of the latest
-    message`, `each request names the language of the latest message when it is plain`),
+message`, `each request names the language of the latest message when it is plain`),
     the user's standing instructions and last the
     date with its weekday in English and the year ("Today is Friday, 2026-11-13; the
     current year is 2026."), captured once per run (no time of day, no ids; the weekday
@@ -441,7 +445,7 @@ output limit goes back to the model to split`). It is never a provider error.
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
   (`provider failures are classified by status and body`, `an account out of balance is
-  the rate limit or quota, not a refused request`).
+the rate limit or quota, not a refused request`).
 - **Stream progress.** While an answer shows no text yet, the stream reports what it is
   doing, once per change: `thinking` (Anthropic thinking blocks, Gemini thought parts,
   DeepSeek `reasoning_content`) or `tool-input` with the tool's name. The transport
@@ -456,16 +460,16 @@ reports thinking and the tool being written`).
   A run that builds a document is not cut short while it builds: only the calls after its
   first full build count, and the limits there are 40 tool calls and 6 render/check/audit
   turns; the guides, measurements and the build itself are free (`a building run is not
-  cut short before its first version is checked`). A full build is judged by what the run
+cut short before its first version is checked`). A full build is judged by what the run
   added to the document, not by the tool that did it: a whole-document write (`write_*`,
   `apply_template`, `create_*`, `deck_build`), or edits whose results created at least 8
   elements or slides in all (`"created"` in the results of design or slides ops), so a
   page built with `design_apply` counts too (`a page built with design ops counts as the
-  first full build`). A document built page by page is still building while it has an
+first full build`). A document built page by page is still building while it has an
   empty page (no elements but blank placeholders): the design surface's edit results list
   them (`emptyPages`, one-based), and until an edit result lists none, each edit starts
   the count again under the build limits (`a deck with empty pages left is still
-  building`); a whole-document write ends the building as before.
+building`); a whole-document write ends the building as before.
   A review round's message (Style and self-review in the dock) is not a new user message:
   it starts the count again in build mode (`a review round restarts the count in build mode`).
   When the budget has fired on a run that changed the document and Review before finishing
@@ -778,7 +782,7 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   (c) **then design**: only on a page without defects, at most one small move (fill,
   hierarchy, variety, the chosen world); never rebuild a page's layout or add new objects in
   a review round. Then **one score line** in the answer (`Review: defects 3 found, 3 fixed;
-  fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: …`), and
+fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: …`), and
   the **safeguards**: fix only what the review names and do not restyle what works; never add a
   placeholder or an empty picture frame, never remove or change a fact the user gave, never put
   a line or shape through text; a line, drawing or shape crossing text is fixed by moving or
@@ -880,33 +884,33 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   line, drawing or shape crossing text is fixed by moving or scaling it or the text, never by
   deleting the drawing; when a fix empties an area, the main visual or the facts left are
   enlarged to use it again. Acceptance (`packages/ai-web/tests/agent-review.test.ts`): `a
-  crossing is fixed by moving or scaling, never by deleting the drawing`.
+crossing is fixed by moving or scaling, never by deleting the drawing`.
 - **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
-  errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors, and
+errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors, and
   every `overlap`, a warning too: text running into text is a defect at any size, `reviewErrors`;
   2026-11-10).
 - **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that
   removed 15 invented facts, badness 17 → 2, was vetoed for one more error). `keepFixes(before,
-  after, prefer?)` (`design-review.ts`; the design bench imports it, the dock's
+after, prefer?)` (`design-review.ts`; the design bench imports it, the dock's
   `agent-review.ts` applies the same rule) keeps the fixed
   version when its `badness` is lower and the earlier one when it is higher; only on equal
   badness does `prefer`, the vision model's blind A/B, decide, and without it the earlier
   version stays. The callers ask for `prefer` only when the round named a defect (A clean page
   is left alone above).
 - Acceptance (`packages/artboard/src/agent/design-review.test.ts`): `the fact check lists
-  numbers, dates, platforms and offers not in the brief`, `the fact check lists given facts
-  that appear on no page`, `the fact check matches values, not spellings, and skips page
-  counters`, `the fact check reads grouped thousands, decimal commas, spaced
-  percents and trailing currencies`, `the fact check keeps a number with a thousands comma in
-  one brief item`, `the fact check of a page in another language compares only
-  language-independent facts`, `the fact check of the repair brief finds nothing on a faithful
-  English or Portuguese deck and still catches invented facts`, `badness counts a missing fact twice`, `an overlap warning counts as an error in the badness`, `the lower total badness is kept, whatever
-  the errors`, `the vision preference decides only on equal badness`, `the leftover pattern
-  flags notes to the maker and passes a frame label that names its content`, `the leftover
-  pattern passes "todo" in Spanish and Portuguese and in capitals, and flags a TODO note`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
+numbers, dates, platforms and offers not in the brief`, `the fact check lists given facts
+that appear on no page`, `the fact check matches values, not spellings, and skips page
+counters`, `the fact check reads grouped thousands, decimal commas, spaced
+percents and trailing currencies`, `the fact check keeps a number with a thousands comma in
+one brief item`, `the fact check of a page in another language compares only
+language-independent facts`, `the fact check of the repair brief finds nothing on a faithful
+English or Portuguese deck and still catches invented facts`, `badness counts a missing fact twice`, `an overlap warning counts as an error in the badness`, `the lower total badness is kept, whatever
+the errors`, `the vision preference decides only on equal badness`, `the leftover pattern
+flags notes to the maker and passes a frame label that names its content`, `the leftover
+pattern passes "todo" in Spanish and Portuguese and in capitals, and flags a TODO note`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
   `the guide's section 11 is the review sheet and the rules point to it`, `the review sheet
-  asks for defects first and small fixes`, `no empty picture frames: without a real picture the
-  page is carried by type, colour or pattern`, `a removal tidies the space it leaves`.
+asks for defects first and small fixes`, `no empty picture frames: without a real picture the
+page is carried by type, colour or pattern`, `a removal tidies the space it leaves`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 
@@ -925,8 +929,8 @@ and, like every AI control, only while a provider is configured.
   picking another one unless the user asks. The transcript shows only the user's words.
   Without a chosen style nothing is added and the agent picks a style as before.
   Acceptance (`packages/ai-web/tests/agent-style-review.test.ts`): `a chosen style is
-  carried to the agent in the model-facing text only`, `without a style the request is
-  unchanged`.
+carried to the agent in the model-facing text only`, `without a style the request is
+unchanged`.
 - **Review before finishing.** A per-browser setting, on by default, stored with the
   other AI settings without the key (`gladoffice.ai.review.v1`; `getReview`,
   `setReview`). When it is on, a run in those editors reviews its own result before it
@@ -1007,32 +1011,32 @@ and, like every AI control, only while a provider is configured.
     the history when the next round or the next run starts. The review messages never
     appear in the transcript.
   - When the setting is off, or in any other editor, runs end exactly as before.
-  Acceptance (`packages/agent-core/tests/review.test.ts`): `a final answer after a change
-  starts a review round with the hook's message and pictures`, `a last review round allows
-  one fixing turn, then the run ends without tools`, `after the last round's fixes the hook
-  is asked once more before the run ends`, `a run that changed nothing
-  is never reviewed`, `review rounds stop when the hook returns null`, `a stopped run is
-  not reviewed`, `older review pictures leave the history`; (`packages/ai-web/tests/agent-review.test.ts`):
-  `the review runs design_check with overlays and renders the first page when it drew none`,
-  `a text-only model gets the findings without pictures`, `a clean check is skipped for a
-  text-only model`, `at most two review rounds run`, `over the budget one last round runs,
-  then none`, `the review sends the user's words and asks for the Review line`, `a text-only
-  model gets the vision sibling's critique of the contact sheet`, `a round whose fixes raise
-  the badness is restored`, `a round whose fixes lower the badness is kept`, `a fix that lowers
-  the badness is kept with one more error`, `on equal badness the blind comparison keeps the
-  version the vision model prefers`, `the vision sibling gets close views of pages with findings
-  or lines near text`, `the critique asks for defects first and at most one small move a page`, `the round and the
-  critique ask to tidy the space a removal leaves`, `the critique separates defects from
-  suggestions`, `with badness 0 and no defect named no fix turn is asked`, `with badness 0 a
-  named defect is fixed without design moves`, `on equal badness a fix that only rearranged a
-  clean page is not kept`, `a clean draft whose only issue is label-only boxes gets no fix turn`,
-  `an overlap left from the last round is named as an unresolved defect with its fix op`,
-  `after kept fixes the critique sees the version before them and counts a box they emptied as a
-  defect`; (`packages/ai-web/tests/provider-settings.test.ts`):
-  `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
-  in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
-  is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
-  Review step`, `review off ends the run as before`.
+    Acceptance (`packages/agent-core/tests/review.test.ts`): `a final answer after a change
+starts a review round with the hook's message and pictures`, `a last review round allows
+one fixing turn, then the run ends without tools`, `after the last round's fixes the hook
+is asked once more before the run ends`, `a run that changed nothing
+is never reviewed`, `review rounds stop when the hook returns null`, `a stopped run is
+not reviewed`, `older review pictures leave the history`; (`packages/ai-web/tests/agent-review.test.ts`):
+    `the review runs design_check with overlays and renders the first page when it drew none`,
+    `a text-only model gets the findings without pictures`, `a clean check is skipped for a
+text-only model`, `at most two review rounds run`, `over the budget one last round runs,
+then none`, `the review sends the user's words and asks for the Review line`, `a text-only
+model gets the vision sibling's critique of the contact sheet`, `a round whose fixes raise
+the badness is restored`, `a round whose fixes lower the badness is kept`, `a fix that lowers
+the badness is kept with one more error`, `on equal badness the blind comparison keeps the
+version the vision model prefers`, `the vision sibling gets close views of pages with findings
+or lines near text`, `the critique asks for defects first and at most one small move a page`, `the round and the
+critique ask to tidy the space a removal leaves`, `the critique separates defects from
+suggestions`, `with badness 0 and no defect named no fix turn is asked`, `with badness 0 a
+named defect is fixed without design moves`, `on equal badness a fix that only rearranged a
+clean page is not kept`, `a clean draft whose only issue is label-only boxes gets no fix turn`,
+    `an overlap left from the last round is named as an unresolved defect with its fix op`,
+    `after kept fixes the critique sees the version before them and counts a box they emptied as a
+defect`; (`packages/ai-web/tests/provider-settings.test.ts`):
+    `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
+in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
+is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
+Review step`, `review off ends the run as before`.
 
 ## Content first and template tools (2026-10-14)
 
@@ -1132,9 +1136,9 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     common words) answers without `recommended` and with a `hint`: the website templates
     are multi-page sites, so a landing page is written with `write_design` as one page
     (`a landing-page search steers to write_design instead of a multi-page site
-    template`); `gladoffice design search` and MCP `template_search` give the same hint,
+template`); `gladoffice design search` and MCP `template_search` give the same hint,
     naming one blank page (`design create --blank`) and `design apply` (`a landing-page
-    search steers to one blank page instead of a multi-page site template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
+search steers to one blank page instead of a multi-page site template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
     template website-local1000-saas-landing-hero-g20270, six mostly empty 4,324 px pages,
     showcase 06, 2026-11-05).
   - `apply_template {id, sampleContent?}`: applies a library template. A document with
@@ -1241,7 +1245,7 @@ also ships without Node as a standalone installer and inside the desktop app, an
   spreadsheet WASM, the skill, the design validator catalog, licenses and
   `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. A CommonJS package
   that a chunk loads with `import()` is bundled from its ES build (`pdf-lib`,
-  `@pdf-lib/fontkit`): split into a chunk of its own, a CommonJS module exports only
+  `@pdf-lib/fontkit`, `polygon-clipping`): split into a chunk of its own, a CommonJS module exports only
   `default`, and the score export found no `PDFDocument`
   (`loads no CommonJS-only chunk with import(), whose named exports would be missing`,
   `renders a score PDF from the built dist`). Spreadsheets run
@@ -1281,7 +1285,7 @@ also ships without Node as a standalone installer and inside the desktop app, an
     in a column follow. Before (live check 2026-11-07) the stored `x`/`y` changed, the
     layout put the element back and the result still said `applied`, so models moved the
     same overlapping text again and again (`a move inside an auto layout shifts the element
-    by its margin`).
+by its margin`).
     `reorderElement` takes an element at any depth and orders it among its siblings; in an
     auto layout the flow order stays and an in-flow element moves past its out-of-flow
     siblings (agent-editors.md, Arrange; run D of the same check lost its fixing turn to
@@ -1301,11 +1305,11 @@ also ships without Node as a standalone installer and inside the desktop app, an
     errors the result is `partial` (not `ok`), the summary says how many, and
     `detail.check` lists the first ten; the summary counts slides for a deck and pages
     otherwise (`design write reports partial, with the check errors, when the written
-    file does not validate`). Text that found no slot (`detail.unplaced`) makes the
+file does not validate`). Text that found no slot (`detail.unplaced`) makes the
     result `partial` too, and the summary says how many texts (`design write and
 apply-template report partial when content found no slot`).
   - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
-    [--orientation landscape|portrait|square] [--aspect r] [--limit n] [--previews]` and
+[--orientation landscape|portrait|square] [--aspect r] [--limit n] [--previews]` and
     MCP `picture_search {query, orientation?, aspect?, limit?, previews?}` search the
     GladOffice image library the in-app agent's `picture_search` searches
     ([agent-editors.md](agent-editors.md), Library pictures), with the same ranking
@@ -1338,6 +1342,10 @@ finds pictures for a topic in another language`).
     and reads it only inside `GLADOFFICE_ALLOWED_ROOTS`. A `src` that is neither a data URL,
     empty, a file nor a library picture is refused with the op's index (`a library picture
 path goes into a deck with addPicture and into a design as an image src`).
+  - `svg read|apply|create` for `.svg` drawings of the SVG editor; MCP `svg_read`,
+    `svg_apply`, `svg_create` and `guide("svg", <group>)` ([svg-editor.md](svg-editor.md),
+    AI: Outside agents). `info` describes an `.svg`; `render` and `convert` refuse it
+    with a hint.
   - **Without the picture library** (the npm package, a sparse checkout, a checkout before
     `bun run assets:fetch`; `pictureLibrary()` is null) nothing names it: there is no MCP
     `picture_search`, the server's instructions say only that pictures come from the
@@ -1354,12 +1362,13 @@ path goes into a deck with addPicture and into a design as an image src`).
     other inputs say so); MCP `audio_read`, `audio_apply`, `audio_check`,
     `audio_render` (WAV, FLAC, MP3) and `guide("audio", <group>)` (audio.md › AI).
   - **Viewers** (read-only; [viewers.md](viewers.md), AI): `ebook read`, `email read`,
-    `notebook read`, `calendar read`, `archive list` and `font info` on a file path, with
-    `--part`, `--offset` and `--limit` (20 000 characters by default; a cut read gives
-    `next`); MCP `ebook_read`, `email_read`, `notebook_read`, `calendar_read`,
-    `archive_list`, `font_info` and `guide("viewers")`. `convert` adds `epub→azw3`,
-    `md/docx→epub`, `msg→eml`, `ics/vcf→csv`, `ipynb→py/html` and `7z/tar/tgz/gz→zip`
-    (`packages/cli/tests/viewers.test.ts`).
+    `notebook read`, `calendar read`, `archive list`, `font info`, and in Beta `paged read`
+    (DjVu, XPS) and `cad read` (DXF) on a file path, with `--part`, `--offset` and
+    `--limit` (20 000 characters by default; a cut read gives `next`); MCP `ebook_read`,
+    `email_read`, `notebook_read`, `calendar_read`, `archive_list`, `font_info`,
+    `paged_read`, `cad_read` and `guide("viewers")`. `convert` adds `epub→azw3`,
+    `md/docx→epub`, `msg→eml`, `ics/vcf→csv`, `ipynb→py/html`, `7z/tar/tgz/gz→zip` and
+    `dxf→svg` (`packages/cli/tests/viewers.test.ts`).
   - **Fonts for a script.** When `design apply` refuses ops because a font cannot draw a
     script ("cannot render Han text"), its suggestion names the GladOffice families that
     draw it: the script's fallback first, then by the script's first catalogue tag
@@ -1489,9 +1498,9 @@ path goes into a deck with addPicture and into a design as an image src`).
   more, and keep the copy when the measures got worse or it looks worse; an agent that cannot
   see pictures has a model that can look at the sheet, or keeps to the text checks; two rounds
   at most. Acceptance (`packages/cli/tests/design-review.test.ts`): `design check with a brief
-  lists facts not in the brief and missing ones with the measures`, `slides audit with a brief
-  lists the facts of the slides' text`; (`packages/cli/tests/mcp.test.ts`): `the instructions
-  ask for the design review after the design rules`.
+lists facts not in the brief and missing ones with the measures`, `slides audit with a brief
+lists the facts of the slides' text`; (`packages/cli/tests/mcp.test.ts`): `the instructions
+ask for the design review after the design rules`.
 - **Audit suggestions.** A `slides audit` suggestion that brings a box back onto the
   slide puts it at the nearest place (8 px grid) where it overlaps no other content as
   the overlap check counts it (`moves an off-slide box to the nearest place that
@@ -1637,6 +1646,7 @@ user`, `a long answer without visible text reports thinking and the tool being w
 - `instructions are stored per editor apart from the key and empty text removes them`
 - `the settings dialog edits the active editor's instructions`
 - `each Send carries the editor's instructions in its system prompt`
+- `the SVG editor keeps its own instructions, listed in the settings dialog`
 - `a long conversation is summarized by the model at a Send, not cut`
 - `a conversation over the size budget is summarized by the model, not digested`
 - `a history over maxMessages folds its older half into the model summary at the run start`

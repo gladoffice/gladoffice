@@ -72,6 +72,8 @@ export default {
   editor_design: 'Designs, sites web et applications',
   editor_code: 'Code et texte',
   editor_music: 'Musique',
+  editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'Mémoriser mes clés dans le trousseau du système',
   rememberNoteDesktop:
     'Décoché : en mémoire uniquement, effacée à la fermeture de GladOffice ou au rechargement de cette fenêtre. Coché : stockée dans le trousseau du système (Keychain sur macOS, Gestionnaire d’informations d’identification sous Windows, Secret Service sous Linux) jusqu’à ce que vous l’oubliiez. N’utilisez jamais une clé partagée.',

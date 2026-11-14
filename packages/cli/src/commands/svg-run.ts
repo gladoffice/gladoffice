@@ -1,0 +1,347 @@
+// SPDX-License-Identifier: Apache-2.0
+import { basename, extname } from 'node:path'
+import { flagBool, flagString, type ParsedArgs } from '../args'
+import {
+  applySvgOps,
+  describeSvgObject,
+  drawingFile,
+  drawingSummary,
+  newDrawing,
+  openDrawing,
+  svgChanges,
+  UnknownIdError,
+  type OpenedDrawing,
+  type SvgProject,
+} from '../formats/svg'
+import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { findBrowser } from '../formats/diagrams'
+import { opSuggestion } from '../op-errors'
+import { parseOpsArray, readOpsInput } from '../ops-input'
+import type { CommandContext, CommandDef } from '../registry'
+import { CliError, EXIT, type CommandResult } from '../result'
+import {
+  SVG_EXPORT_EXTENSIONS,
+  SVG_EXPORT_FORMATS,
+  WEBP_QUALITY,
+  WEBP_QUALITY_STEPS,
+  animationFile,
+  browserFrameRasterizer,
+  exportSize,
+  firstThatFits,
+  frameMarkup,
+  qualityName,
+  type FrameRasterizer,
+  type SvgExportFormat,
+} from '../formats/svg-export'
+
+const VERBS = ['read', 'apply', 'create', 'export']
+
+export const run: CommandDef['run'] = async (args, ctx) => {
+  const [verb, file] = args.positionals
+  switch (verb) {
+    case 'read':
+      return read(file, args, ctx)
+    case 'apply':
+      return apply(file, args, ctx)
+    case 'create':
+      return create(args, ctx)
+    case 'export':
+      return exportFile(file, args, ctx)
+    default:
+      throw new CliError(
+        EXIT.usage,
+        `expected "svg ${VERBS.join('|')}"`,
+        { supported: VERBS },
+        {
+          reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
+          suggestion: 'run `gladoffice help svg`',
+        },
+      )
+  }
+}
+
+function svgPath(path: string, what: string): void {
+  if (extension(path) !== 'svg')
+    throw new CliError(EXIT.usage, `${basename(path)}: ${what}`, undefined, {
+      reason: 'invalid_argument',
+    })
+}
+
+async function load(
+  file: string | undefined,
+  ctx: CommandContext,
+): Promise<{ path: string; drawing: OpenedDrawing }> {
+  const path = resolveInput(file, ctx)
+  svgPath(path, 'a drawing is an .svg file')
+  const drawing = await openDrawing(readInput(path), path)
+  // what the import of another tool's SVG left out, said once in the result
+  for (const message of drawing.warnings.slice(0, 10)) ctx.warn({ code: 'svg_import', message })
+  if (drawing.warnings.length > 10)
+    ctx.warn({ code: 'svg_import', message: `and ${drawing.warnings.length - 10} more` })
+  return { path, drawing }
+}
+
+function head(name: string, drawing: OpenedDrawing): string {
+  const s = drawingSummary(drawing.project)
+  return `${name}: ${s.width}×${s.height} px, ${s.layers} layer(s), ${s.bones} bone(s), ${s.tracks} track(s), ${s.duration} ms at ${s.fps} fps${drawing.fromMetadata ? '' : ' (imported: no editor model in the file)'}`
+}
+
+function numberFlag(args: ParsedArgs, name: string, min: number): number | undefined {
+  const raw = flagString(args, name)
+  if (raw === undefined) return undefined
+  const n = Number(raw)
+  if (raw.trim() === '' || !Number.isFinite(n) || n < min)
+    throw new CliError(EXIT.usage, `--${name} must be a number, ${min} or more`, undefined, {
+      reason: 'invalid_argument',
+    })
+  return n
+}
+
+async function read(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const { path, drawing } = await load(file, ctx)
+  const idsFlag = flagString(args, 'ids')
+  const ids = idsFlag
+    ?.split(',')
+    .map((id) => id.trim())
+    .filter(Boolean)
+  const time = numberFlag(args, 'time', 0)
+  let outline: Record<string, unknown>
+  try {
+    outline = describeSvgObject(drawing.project, {
+      ...(ids?.length ? { ids } : {}),
+      ...(time !== undefined ? { time } : {}),
+    })
+  } catch (err) {
+    if (!(err instanceof UnknownIdError)) throw err
+    throw new CliError(EXIT.usage, err.message, undefined, {
+      reason: 'target_not_found',
+      suggestion: 'run `gladoffice svg read <file>` for the layer ids',
+    })
+  }
+  const summary = head(basename(path), drawing)
+  // the outline is the human output; --json carries the same object as detail
+  if (flagBool(args, 'json'))
+    return { summary, detail: { ...outline, imported: !drawing.fromMetadata } }
+  return { summary: `${summary}\n${JSON.stringify(outline)}` }
+}
+
+/** applies `ops`, or throws the shared op-batch error; nothing is written on a failure */
+async function applyBatch(project: SvgProject, ops: unknown[]) {
+  const result = await applySvgOps(project, ops)
+  if ('failure' in result) {
+    const f = result.failure
+    throw new CliError(
+      EXIT.usage,
+      `op ${f.index} (${f.op}) rejected: ${f.error}`,
+      {
+        failures: [f],
+        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
+      },
+      { reason: f.reason, suggestion: opSuggestion(f, 'svg') },
+    )
+  }
+  return {
+    project: result.project,
+    created: result.records.flatMap((record) => record.created ?? []),
+  }
+}
+
+async function apply(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const { path, drawing } = await load(file, ctx)
+  const { text, source } = readOpsInput(args, ctx)
+  const ops = parseOpsArray(text, source)
+  const { project, created } = await applyBatch(drawing.project, ops)
+  const detail = {
+    ops: ops.length,
+    ...(created.length ? { created } : {}),
+    changes: svgChanges(drawing.project, project),
+    ...(drawing.fromMetadata ? {} : { imported: true }),
+  }
+  if (flagBool(args, 'dry-run'))
+    return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+  const out = flagString(args, 'out')
+  const output = resolveOutput(out, ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    fresh: out !== undefined,
+  })
+  svgPath(output, 'a drawing is saved as .svg')
+  await writeChecked(output, await drawingFile(project))
+  return {
+    summary: `applied ${ops.length} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,
+    outputPath: output,
+    detail: { ...detail, next: 'run `gladoffice svg read` to confirm' },
+  }
+}
+
+async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+  const width = numberFlag(args, 'width', 1)
+  const height = numberFlag(args, 'height', 1)
+  if (width === undefined || height === undefined)
+    throw new CliError(EXIT.usage, 'missing --width <px> or --height <px>', undefined, {
+      reason: 'missing_argument',
+      suggestion:
+        'give the artboard size, such as `gladoffice svg create --out drawing.svg --width 800 --height 600`',
+    })
+  const output = resolveOutput(flagString(args, 'out'), ctx, {
+    force: flagBool(args, 'force'),
+    fresh: true,
+  })
+  svgPath(output, 'a new drawing is an .svg')
+  const background = flagString(args, 'background')
+  // the artboard op checks the size and the colour as svg apply would
+  const { project } = await applyBatch(newDrawing(), [
+    { op: 'setArtboard', width, height, ...(background !== undefined ? { background } : {}) },
+  ]).catch((err: unknown) => {
+    if (!(err instanceof CliError)) throw err
+    throw new CliError(
+      EXIT.usage,
+      err.message.replace(/^op 0 \(setArtboard\) rejected: /, ''),
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion: 'give --width and --height in px and --background as #rrggbb',
+      },
+    )
+  })
+  const named = { ...project, name: basename(output, extname(output)) }
+  await writeChecked(output, await drawingFile(named))
+  return {
+    summary: `created ${basename(output)} (${width}×${height} px, empty)`,
+    outputPath: output,
+    detail: {
+      width,
+      height,
+      background: named.background,
+      next: 'read `gladoffice guide svg`, then `gladoffice svg apply`',
+    },
+  }
+}
+
+/**
+ * `svg export` (docs/spec/svg-editor.md, Samples, (f)): one frame as PNG or WebP, or the
+ * animation as Lottie JSON or dotLottie. `rasterizer` is the test's seam for the browser.
+ */
+export async function exportFile(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+  rasterizer: () => FrameRasterizer | null = () =>
+    browserFrameRasterizer(() => findBrowser(ctx.env)),
+): Promise<CommandResult> {
+  const format = flagString(args, 'format') as SvgExportFormat | undefined
+  if (!format || !SVG_EXPORT_FORMATS.includes(format))
+    throw new CliError(
+      EXIT.usage,
+      `--format must be ${SVG_EXPORT_FORMATS.join(', ')}`,
+      { supported: [...SVG_EXPORT_FORMATS] },
+      { reason: format ? 'invalid_argument' : 'missing_argument' },
+    )
+  const out = flagString(args, 'out')
+  if (!out)
+    throw new CliError(EXIT.usage, 'missing --out <file>', undefined, {
+      reason: 'missing_argument',
+      suggestion: `name the output, such as --out frame.${SVG_EXPORT_EXTENSIONS[format]}`,
+    })
+  const wanted = SVG_EXPORT_EXTENSIONS[format]
+  if (extension(out) !== wanted)
+    throw new CliError(
+      EXIT.usage,
+      `${basename(out)}: a ${format} export is a .${wanted} file`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: `name the output *.${wanted}` },
+    )
+  const time = numberFlag(args, 'time', 0) ?? 0
+  const width = numberFlag(args, 'width', 1)
+  const height = numberFlag(args, 'height', 1)
+  const scale = numberFlag(args, 'scale', 0)
+  if ([width, height, scale].filter((n) => n !== undefined).length > 1)
+    throw new CliError(EXIT.usage, 'give one of --width, --height and --scale', undefined, {
+      reason: 'invalid_argument',
+    })
+  if (scale !== undefined && !(scale > 0 && scale <= 4))
+    throw new CliError(EXIT.usage, '--scale must be more than 0 and at most 4', undefined, {
+      reason: 'invalid_argument',
+    })
+  const maxBytes = numberFlag(args, 'max-bytes', 1)
+  const background = flagString(args, 'background')
+  if (background !== undefined && background !== 'none' && !/^#[\da-f]{6}$/i.test(background))
+    throw new CliError(EXIT.usage, '--background must be #rrggbb or none', undefined, {
+      reason: 'invalid_argument',
+    })
+  const { path, drawing } = await load(file, ctx)
+  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  const project = drawing.project
+  if (format === 'lottie' || format === 'dotlottie') {
+    const { bytes, warnings } = await animationFile(project, format)
+    // what the Lottie subset left out, as result warnings; the file is still written
+    for (const message of warnings) ctx.warn({ code: 'lottie_export', message })
+    await writeChecked(output, bytes)
+    return {
+      summary: `exported ${basename(path)} as ${format} to ${basename(output)}${warnings.length ? ` with ${warnings.length} warning(s)` : ''}`,
+      outputPath: output,
+      detail: { format, warnings: warnings.length },
+    }
+  }
+  const draw = rasterizer()
+  if (!draw)
+    throw new CliError(
+      EXIT.usage,
+      `exporting ${format} needs Chrome, Chromium or Edge, and none was found`,
+      undefined,
+      {
+        reason: 'unsupported',
+        suggestion: 'install Chrome or Chromium, or export lottie or dotlottie',
+      },
+    )
+  const size = exportSize(project, { width, height, scale })
+  const svg = await frameMarkup(project, time, background)
+  // with a cap a WebP steps its quality down, then tries lossless (Samples, (e))
+  const qualities =
+    format === 'webp' && maxBytes !== undefined ? [...WEBP_QUALITY_STEPS] : [WEBP_QUALITY]
+  const encodings = await draw(svg, size.width, size.height, `image/${format}`, qualities).catch(
+    (err: unknown) => {
+      throw new CliError(
+        EXIT.conversion,
+        `${basename(path)}: the frame could not be drawn (${err instanceof Error ? err.message : String(err)})`,
+        undefined,
+        { reason: 'conversion_failed' },
+      )
+    },
+  )
+  const fit = firstThatFits(encodings, maxBytes)
+  if (!fit) {
+    const smallest = Math.min(...encodings.map((bytes) => bytes.length))
+    throw new CliError(
+      EXIT.conversion,
+      `${basename(output)}: ${smallest} bytes at the smallest, more than --max-bytes ${maxBytes}; nothing was written`,
+      { smallest, maxBytes },
+      {
+        reason: 'resource_limit',
+        suggestion: 'simplify the drawing, export it smaller, or raise --max-bytes',
+      },
+    )
+  }
+  await writeChecked(output, fit.bytes)
+  const quality = format === 'webp' ? { quality: qualityName(qualities[fit.index]!) } : {}
+  return {
+    summary: `exported ${basename(path)} at ${time} ms as a ${size.width}×${size.height} ${format.toUpperCase()} to ${basename(output)} (${fit.bytes.length} bytes)`,
+    outputPath: output,
+    detail: {
+      format,
+      time,
+      width: size.width,
+      height: size.height,
+      bytes: fit.bytes.length,
+      ...quality,
+    },
+  }
+}

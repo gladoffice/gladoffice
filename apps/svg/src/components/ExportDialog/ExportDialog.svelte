@@ -1,0 +1,631 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script module lang="ts">
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { untrack } from 'svelte'
+  import { on } from 'svelte/events'
+  import { exportAnimatedSvg } from '../../io/animated-svg-export'
+  import { exportLottie } from '../../io/lottie-export'
+  import { exportPng, frameSize, frameSvg } from '../../io/png-export'
+  import { exportStaticSvg } from '../../io/svg-export'
+  import {
+    prepareSvgText,
+    readTextMode,
+    saveTextMode,
+    SVG_TEXT_MODES,
+    textNodes,
+    type PreparedSvgText,
+    type SvgTextMode,
+  } from '../../io/svg-text-export'
+  import { msg } from '../../i18n'
+  import type { Project } from '../../model/types'
+  import { getEditor } from '../../store/editor.svelte'
+  import { firstFamily } from '../../utils/text-fonts'
+
+  /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
+  type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
+  type ExportFormat = 'animated-svg' | 'static-svg' | 'png' | 'lottie' | 'dotlottie' | MediaFormat
+  type BackgroundMode = 'project' | 'transparent' | 'custom'
+
+  const FORMAT_DETAILS: Record<
+    ExportFormat,
+    { extension: string; mimeType: string; labelKey: string }
+  > = {
+    // the tabs in this order: the still formats, then the animated ones
+    'static-svg': { extension: '.svg', mimeType: 'image/svg+xml', labelKey: 'export.staticSvg' },
+    png: { extension: '.png', mimeType: 'image/png', labelKey: 'export.png' },
+    'animated-svg': {
+      extension: '.svg',
+      mimeType: 'image/svg+xml',
+      labelKey: 'export.animatedSvg',
+    },
+    lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
+    // players and hosts serve .lottie as a ZIP; the format has no registered type
+    dotlottie: { extension: '.lottie', mimeType: 'application/zip', labelKey: 'export.dotLottie' },
+    mp4: { extension: '.mp4', mimeType: 'video/mp4', labelKey: 'export.video.mp4' },
+    webm: { extension: '.webm', mimeType: 'video/webm', labelKey: 'export.video.webm' },
+    gif: { extension: '.gif', mimeType: 'image/gif', labelKey: 'export.gif' },
+    frames: { extension: '.zip', mimeType: 'application/zip', labelKey: 'export.frames' },
+  }
+
+  const MEDIA_FORMATS = new Set<ExportFormat>(['mp4', 'webm', 'gif', 'frames'])
+
+  /** The tabs showing the Lottie JSON, its warnings and its source preview. */
+  const LOTTIE_FORMATS = new Set<ExportFormat>(['lottie', 'dotlottie'])
+
+  /** The tabs with the Text choice (docs/spec/svg-editor.md, Text in exported SVGs). */
+  const SVG_FORMATS = new Set<ExportFormat>(['static-svg', 'animated-svg'])
+
+  const TEXT_MODE_KEYS: Record<SvgTextMode, { label: string; hint: string }> = {
+    embed: { label: 'export.text.embed', hint: 'export.text.embedHint' },
+    outline: { label: 'export.text.outline', hint: 'export.text.outlineHint' },
+    names: { label: 'export.text.names', hint: 'export.text.namesHint' },
+  }
+
+  function isMediaFormat(format: ExportFormat): format is MediaFormat {
+    return MEDIA_FORMATS.has(format)
+  }
+
+  /** Video and GIF frames have no transparency: a see-through ground is drawn as white. */
+  function isTransparent(color: string): boolean {
+    const text = color.trim()
+    return (
+      /^transparent$/i.test(text) ||
+      /^#(?:[\da-f]{3}0|[\da-f]{6}00)$/i.test(text) ||
+      /^rgba?\(.*[,/]\s*0*(?:\.0*)?%?\s*\)$/i.test(text)
+    )
+  }
+
+  function isAbort(error: unknown): boolean {
+    return error instanceof DOMException && error.name === 'AbortError'
+  }
+
+  const FORMATS = Object.keys(FORMAT_DETAILS) as ExportFormat[]
+
+  const PNG_SCALES = [1, 2, 3]
+
+  function filenameStem(name: string, untitled: string): string {
+    const cleaned = name
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/\s+/g, ' ')
+    return cleaned || untitled
+  }
+
+  function withoutExtension(filename: string): string {
+    return filename.trim().replace(/\.(json|lottie|svg|png|mp4|webm|gif|zip)$/i, '')
+  }
+
+  function filenameWithExtension(filename: string, extension: string, untitled: string): string {
+    return `${filenameStem(withoutExtension(filename), untitled)}${extension}`
+  }
+
+  /** The animated SVG is named apart, so it never replaces the static one. */
+  const ANIMATED_SUFFIX = '-animated'
+
+  function defaultFilename(stem: string, format: ExportFormat): string {
+    return `${stem}${format === 'animated-svg' ? ANIMATED_SUFFIX : ''}${FORMAT_DETAILS[format].extension}`
+  }
+
+  function escapeHtml(value: string): string {
+    return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  }
+
+  interface PreviewColors {
+    scheme: 'light' | 'dark'
+    text: string
+    background: string
+  }
+
+  /** The JSON source preview is chrome: it takes the editor's theme tokens. */
+  function jsonPreview(contents: string, colors: PreviewColors): string {
+    return `<!doctype html><html><head><meta charset="utf-8"><style>html{color-scheme:${colors.scheme}}body{margin:0;padding:20px;color:${colors.text};background:${colors.background};font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap}pre{margin:0}</style></head><body><pre>${escapeHtml(contents)}</pre></body></html>`
+  }
+
+  function svgPreview(contents: string): string {
+    return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#fff}body{display:grid;place-items:center}svg{display:block;width:100%;height:100%}</style></head><body>${contents}</body></html>`
+  }
+
+  async function copyText(contents: string): Promise<void> {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(contents)
+      return
+    }
+    const textarea = document.createElement('textarea')
+    textarea.value = contents
+    textarea.style.position = 'fixed'
+    textarea.style.opacity = '0'
+    document.body.appendChild(textarea)
+    textarea.select()
+    const copied = document.execCommand('copy')
+    textarea.remove()
+    if (!copied) throw new Error('Clipboard access is unavailable.')
+  }
+</script>
+
+<script lang="ts">
+  let {
+    project,
+    currentTime,
+    onClose,
+  }: { project: Project; currentTime: number; onClose(): void } = $props()
+
+  const editor = getEditor()
+  const { t, translateMessage } = editor
+
+  function byteSize(bytes: number): string {
+    if (bytes < 1024) return t('export.size.bytes', { size: bytes })
+    if (bytes < 1024 * 1024) return t('export.size.kilobytes', { size: (bytes / 1024).toFixed(1) })
+    return t('export.size.megabytes', { size: (bytes / (1024 * 1024)).toFixed(1) })
+  }
+
+  // Design mode has no animation on screen, so it opens on the static export.
+  let format = $state<ExportFormat>(editor.mode.mode === 'design' ? 'static-svg' : 'animated-svg')
+  // static SVG and PNG show what the canvas shows: Design mode keeps the setup pose
+  const setupPose = $derived(editor.mode.mode === 'design')
+  // the Animated SVG tab's Loop starts as the document's
+  let loop = $state(untrack(() => project.loop !== false))
+  // named as the document's tab ("Untitled SVG" for a new drawing)
+  let filename = $state(
+    untrack(() =>
+      defaultFilename(
+        filenameStem(editor.host.documentName?.() ?? '', t('export.untitledSvg')),
+        format,
+      ),
+    ),
+  )
+  let pngScale = $state(1)
+  let backgroundMode = $state<BackgroundMode>('project')
+  let customBackground = $state(untrack(() => project.background))
+  let busy = $state(false)
+  let fps = $state(untrack(() => project.fps))
+  /** The frame export in progress: the footer shows it with Cancel. */
+  let progress = $state<{ frame: number; total: number; realtime: boolean } | null>(null)
+  let cancelExport: AbortController | null = null
+
+  let textMode = $state<SvgTextMode>(readTextMode())
+  const svgFormat = $derived(SVG_FORMATS.has(format))
+  /** What the text export reads of the drawing: a change prepares the fonts again. */
+  const textKey = $derived(
+    JSON.stringify(
+      textNodes(project).map((node) => [
+        node.id,
+        node.text,
+        node.fontFamily,
+        node.fontWeight,
+        node.fontSize,
+        node.textAnchor,
+        !!node.preservedChildren,
+      ]),
+    ),
+  )
+  const hasText = $derived(textKey !== '[]')
+  /** Fonts and outlines per choice and text, loaded once each. */
+  const preparing = new Map<string, Promise<PreparedSvgText>>()
+  function textFor(mode: SvgTextMode): Promise<PreparedSvgText> | null {
+    if (mode === 'names' || !hasText) return null
+    const key = `${mode}|${textKey}`
+    let prepared = preparing.get(key)
+    if (!prepared) {
+      prepared = prepareSvgText(project, mode).catch(() => ({
+        missing: [...new Set(textNodes(project).map((node) => firstFamily(node.fontFamily)))],
+      }))
+      preparing.set(key, prepared)
+    }
+    return prepared
+  }
+  let readyText = $state<{ key: string; text: PreparedSvgText } | null>(null)
+  $effect(() => {
+    const key = `${textMode}|${textKey}`
+    const prepared = svgFormat ? textFor(textMode) : null
+    if (!prepared) return
+    let live = true
+    void prepared.then((text) => {
+      if (live) readyText = { key, text }
+    })
+    return () => {
+      live = false
+    }
+  })
+  /** The chosen text output once ready; until then the preview shows font names only. */
+  const svgText = $derived(
+    svgFormat && readyText?.key === `${textMode}|${textKey}` ? readyText.text : undefined,
+  )
+
+  function chooseTextMode(mode: SvgTextMode) {
+    textMode = mode
+    saveTextMode(mode)
+  }
+
+  /** Video, GIF and frame sequence need something that moves. */
+  const animated = $derived(project.tracks.some((track) => track.keyframes.length > 0))
+  const media = $derived(isMediaFormat(format))
+  const frameRate = $derived(
+    Number.isFinite(fps) && fps >= 1 ? Math.min(120, Math.round(fps)) : project.fps,
+  )
+
+  const lottieExport = $derived(exportLottie(project))
+  const pngBackground = $derived(
+    backgroundMode === 'transparent'
+      ? null
+      : backgroundMode === 'custom'
+        ? customBackground
+        : project.background,
+  )
+  function contentsWith(text: PreparedSvgText | undefined): string {
+    // video, GIF and frames preview as the animation they render
+    if (format === 'animated-svg') return exportAnimatedSvg(project, { loop, text })
+    if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: project.loop !== false })
+    if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose, text })
+    if (format === 'png') return frameSvg(project, currentTime, pngBackground, setupPose)
+    return JSON.stringify(lottieExport.lottie, null, 2)
+  }
+  const contents = $derived(contentsWith(svgText))
+  /** The SVG as saved or copied: with the chosen fonts or outlines, waited for. */
+  async function finalContents(): Promise<string> {
+    const prepared = svgFormat ? textFor(textMode) : null
+    return prepared ? contentsWith(await prepared) : contents
+  }
+  /** Raster frames carry the embedded fonts: an SVG drawn as an image sees no page fonts. */
+  const rasterText = () => textFor('embed') ?? Promise.resolve(undefined)
+  // A status message stays until the exported contents change.
+  let status = $derived.by(() => {
+    void contents
+    return ''
+  })
+  const details = $derived(FORMAT_DETAILS[format])
+  let dialogElement = $state<HTMLElement>()
+  const previewColors = $derived.by((): PreviewColors => {
+    const scheme = editor.theme
+    const style = dialogElement ? getComputedStyle(dialogElement) : undefined
+    return {
+      scheme,
+      text: style?.getPropertyValue('--text').trim() || 'CanvasText',
+      background: style?.getPropertyValue('--surface-subtle').trim() || 'Canvas',
+    }
+  })
+  const lottieFormat = $derived(LOTTIE_FORMATS.has(format))
+  const preview = $derived(
+    lottieFormat ? jsonPreview(contents, previewColors) : svgPreview(contents),
+  )
+  const size = $derived(new Blob([contents]).size)
+  const pngSize = $derived(frameSize(project, pngScale))
+
+  $effect(() =>
+    on(window, 'keydown', (event) => {
+      if (event.key === 'Escape' && !busy) onClose()
+    }),
+  )
+
+  function chooseFormat(nextFormat: ExportFormat) {
+    let stem = withoutExtension(filename)
+    if (format === 'animated-svg' && stem.endsWith(ANIMATED_SUFFIX))
+      stem = stem.slice(0, -ANIMATED_SUFFIX.length)
+    format = nextFormat
+    filename = defaultFilename(filenameStem(stem, t('export.untitledSvg')), nextFormat)
+  }
+
+  /**
+   * Video, GIF or frame sequence: the exporter loads on first use and renders frame by
+   * frame while the footer shows the progress; Cancel saves nothing.
+   */
+  async function saveMedia(chosen: MediaFormat) {
+    busy = true
+    status = ''
+    const abort = new AbortController()
+    cancelExport = abort
+    progress = { frame: 0, total: 0, realtime: false }
+    const onProgress = (frame: number, total: number, realtime = false) => {
+      if (!abort.signal.aborted) progress = { frame, total, realtime }
+    }
+    try {
+      let file: { bytes: Uint8Array; mimeType: string; extension: string }
+      let notice: string | undefined
+      if (chosen === 'frames') {
+        const { exportFrameSequence } = await import('../../io/frames-export')
+        const bytes = await exportFrameSequence(project, {
+          scale: pngScale,
+          fps: frameRate,
+          background: pngBackground,
+          signal: abort.signal,
+          onProgress,
+          text: await rasterText(),
+        })
+        file = { bytes, mimeType: FORMAT_DETAILS.frames.mimeType, extension: 'zip' }
+      } else {
+        const video = await import('../../io/video-export')
+        try {
+          const result = await video.exportVideo(project, {
+            format: chosen,
+            scale: pngScale,
+            fps: frameRate,
+            background: pngBackground && !isTransparent(pngBackground) ? pngBackground : null,
+            signal: abort.signal,
+            onProgress,
+            text: await rasterText(),
+          })
+          file = result
+          notice = result.notice
+        } catch (error) {
+          if (!(error instanceof video.VideoUnsupportedError)) throw error
+          status = t(error.key)
+          return
+        }
+      }
+      if (abort.signal.aborted) return
+      progress = null
+      const name = filenameWithExtension(filename, `.${file.extension}`, t('export.untitledSvg'))
+      const written = await editor.host.exportFile({
+        name,
+        bytes: file.bytes,
+        mimeType: file.mimeType,
+      })
+      status = written ? t('export.saved', { name }) : ''
+      if (written && notice) editor.showToast(msg(notice))
+    } catch (error) {
+      status = isAbort(error) ? '' : t('export.saveFailed')
+    } finally {
+      busy = false
+      progress = null
+      cancelExport = null
+    }
+  }
+
+  /** The dotLottie writer loads on first use; the animation is named as the file. */
+  async function dotLottieBytes(name: string): Promise<Uint8Array> {
+    const { dotLottieId, toDotLottie } = await import('../../dotlottie')
+    return toDotLottie([
+      {
+        id: dotLottieId(withoutExtension(name)),
+        json: lottieExport.lottie,
+        loop: project.loop !== false,
+      },
+    ])
+  }
+
+  /** Through the shell: its save picker, a download, or the desktop dialog. */
+  async function save() {
+    if (busy) return
+    if (isMediaFormat(format)) return saveMedia(format)
+    busy = true
+    const name = filenameWithExtension(filename, details.extension, t('export.untitledSvg'))
+    try {
+      const bytes =
+        format === 'png'
+          ? await exportPng(project, {
+              timeMs: currentTime,
+              setupPose,
+              scale: pngScale,
+              background: pngBackground,
+              text: await rasterText(),
+            })
+          : format === 'dotlottie'
+            ? await dotLottieBytes(name)
+            : new TextEncoder().encode(await finalContents())
+      const written = await editor.host.exportFile({ name, bytes, mimeType: details.mimeType })
+      status = written ? t('export.saved', { name }) : ''
+    } catch {
+      status = t('export.saveFailed')
+    } finally {
+      busy = false
+    }
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="export-dialog-backdrop"
+  onmousedown={(event) => {
+    if (event.target === event.currentTarget && !busy) onClose()
+  }}
+>
+  <!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
+  <section
+    class="export-dialog"
+    bind:this={dialogElement}
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="export-dialog-title"
+  >
+    <header class="export-dialog-header">
+      <div>
+        <h1 id="export-dialog-title">{t('export.title')}</h1>
+        <p>{t('export.description')}</p>
+      </div>
+      <button
+        class="export-dialog-close"
+        type="button"
+        aria-label={t('export.close')}
+        onclick={onClose}
+        {@attach (button) => button.focus()}>{t('export.closeButton')}</button
+      >
+    </header>
+
+    <div class="export-dialog-tabs" role="tablist" aria-label={t('export.format')}>
+      {#each FORMATS as option (option)}
+        {@const needsAnimation = MEDIA_FORMATS.has(option) && !animated}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={format === option}
+          class={format === option ? 'is-active' : undefined}
+          disabled={busy || needsAnimation}
+          title={needsAnimation ? t('export.animationNeeded') : undefined}
+          onclick={() => chooseFormat(option)}>{t(FORMAT_DETAILS[option].labelKey)}</button
+        >
+      {/each}
+    </div>
+
+    <div class="export-dialog-body">
+      <div class="export-dialog-options">
+        {#if !animated}
+          <p class="export-dialog-reason">{t('export.animationNeeded')}</p>
+        {/if}
+
+        <label class="export-filename-field">
+          <span>{t('export.filename')}</span>
+          <input type="text" bind:value={filename} spellcheck="false" disabled={busy} />
+        </label>
+
+        {#if format === 'png' || media}
+          <div class="export-video-field">
+            <span>{t('export.png.scale')}</span>
+            <div class="export-segmented" role="radiogroup" aria-label={t('export.png.scale')}>
+              {#each PNG_SCALES as option (option)}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={pngScale === option}
+                  class={pngScale === option ? 'is-active' : undefined}
+                  disabled={busy}
+                  onclick={() => {
+                    pngScale = option
+                  }}>{t('export.png.scaleOption', { scale: option })}</button
+                >
+              {/each}
+            </div>
+          </div>
+
+          <div class="export-video-field">
+            <span>{t('export.png.background')}</span>
+            <div class="export-video-background">
+              <select bind:value={backgroundMode} disabled={busy}>
+                <option value="project">{t('export.png.backgroundProject')}</option>
+                <option value="transparent">{t('export.png.backgroundTransparent')}</option>
+                <option value="custom">{t('export.png.backgroundCustom')}</option>
+              </select>
+              {#if backgroundMode === 'custom'}
+                <input
+                  type="color"
+                  aria-label={t('export.png.backgroundColorAria')}
+                  bind:value={customBackground}
+                  disabled={busy}
+                />
+              {/if}
+            </div>
+          </div>
+
+          {#if media}
+            <label class="export-filename-field">
+              <span>{t('export.fps')}</span>
+              <input type="number" min="1" max="120" step="1" bind:value={fps} disabled={busy} />
+            </label>
+          {/if}
+
+          <div class="export-file-meta">
+            <span>{t('export.png.output')}</span>
+            <output
+              >{t('export.png.outputSize', {
+                width: pngSize.width,
+                height: pngSize.height,
+              })}</output
+            >
+          </div>
+        {:else}
+          {#if svgFormat && hasText}
+            <div class="export-video-field" role="radiogroup" aria-label={t('export.text')}>
+              <span>{t('export.text')}</span>
+              {#each SVG_TEXT_MODES as mode (mode)}
+                <label class="export-loop-option export-text-option">
+                  <input
+                    type="radio"
+                    name="export-text"
+                    checked={textMode === mode}
+                    disabled={busy}
+                    onchange={() => chooseTextMode(mode)}
+                  />
+                  <span
+                    ><strong>{t(TEXT_MODE_KEYS[mode].label)}</strong><small
+                      >{t(TEXT_MODE_KEYS[mode].hint)}</small
+                    ></span
+                  >
+                </label>
+              {/each}
+              {#if svgText?.missing.length}
+                <p class="export-dialog-reason" role="status">
+                  {t('export.text.notCarried', { fonts: svgText.missing.join(', ') })}
+                </p>
+              {/if}
+            </div>
+          {/if}
+
+          {#if format === 'animated-svg'}
+            <label class="export-loop-option">
+              <input type="checkbox" bind:checked={loop} />
+              <span><strong>{t('export.loop')}</strong><small>{t('export.loopHint')}</small></span>
+            </label>
+          {/if}
+
+          <div class="export-file-meta">
+            <span>{t('export.fileSize')}</span>
+            <output>{byteSize(size)}</output>
+          </div>
+          {#if lottieFormat && lottieExport.warnings.length > 0}
+            <div class="export-warning-list" role="status">
+              <strong>{t('export.warnings')}</strong>
+              <ul>
+                {#each lottieExport.warningMessages as warning, index (`${warning.key}-${index}`)}
+                  <li>{translateMessage(warning)}</li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
+        {/if}
+      </div>
+
+      <div class="export-preview">
+        <div class="export-preview-heading">
+          <strong>{t('export.preview')}</strong>
+          <span>{t(lottieFormat ? 'export.source' : 'export.live')}</span>
+        </div>
+        <iframe title={t('export.previewAria')} sandbox="" srcdoc={trustedHtml(preview)}></iframe>
+      </div>
+    </div>
+
+    <footer class="export-dialog-footer">
+      {#if progress}
+        <!-- "Preparing…" until the exporter has loaded and planned the frames -->
+        <span class="export-dialog-status" role="status"
+          >{progress.total > 0
+            ? t(progress.realtime ? 'export.progressRealtime' : 'export.progress', {
+                n: progress.frame,
+                total: progress.total,
+              })
+            : t('export.preparing')}</span
+        >
+        <div>
+          <button
+            class="export-action-secondary"
+            type="button"
+            onclick={() => cancelExport?.abort()}>{t('export.cancel')}</button
+          >
+        </div>
+      {:else}
+        <span class="export-dialog-status" role="status">{status}</span>
+        <div>
+          {#if format !== 'png' && format !== 'dotlottie' && !media}
+            <button
+              class="export-action-secondary"
+              type="button"
+              onclick={() => {
+                void finalContents()
+                  .then(copyText)
+                  .then(() => {
+                    status = t('export.copied')
+                  })
+                  .catch(() => {
+                    status = t('export.copyFailed')
+                  })
+              }}>{t('export.copy')}</button
+            >
+          {/if}
+          <button
+            class="export-action-primary"
+            type="button"
+            disabled={busy}
+            onclick={() => void save()}>{t('export.download')}</button
+          >
+        </div>
+      {/if}
+    </footer>
+  </section>
+</div>

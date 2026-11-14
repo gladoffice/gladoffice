@@ -12,6 +12,7 @@ import { pickPicture } from './picture'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
 import { preview } from './responsive/preview.svelte'
+import { isVideo, videoFull } from '../video/model'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -23,6 +24,24 @@ const CASCADE = 24
 /** Size factor for defaults (type size, shape size) relative to a 1080px design */
 export function designScale(): number {
   return designScaleOf(editor.doc)
+}
+
+/**
+ * A new text's size: `design` px on a 1080 px page, or `video` px in a video (read on a
+ * phone: docs/spec/video.md, 1, Text sizes), both scaled with the page's short side.
+ */
+export function textSize(design: number, video: number): number {
+  return Math.round((isVideo(editor.doc) ? video : design) * designScale())
+}
+
+/**
+ * A new text box's width: `design` px on a 1080 px page, never past 0.7 of the page; in a
+ * video 0.8 of the frame, so its larger text keeps whole words (docs/spec/video.md, 1, Text sizes).
+ */
+export function textBoxWidth(design: number): number {
+  const { doc } = editor
+  if (isVideo(doc)) return Math.round(doc.width * 0.8)
+  return Math.round(Math.min(design * designScale(), doc.width * 0.7))
 }
 
 /** A new shape's side: a third of a 1080 px page's height, never past the page. */
@@ -114,8 +133,9 @@ export function resetDesignAction() {
 
 export function deletePageWithUndo(index: number) {
   if (editor.doc.pages.length <= 1) return
+  const scene = isVideo(editor.doc)
   editor.deletePage(index)
-  toast(t('Page deleted'), {
+  toast(scene ? t('Scene deleted') : t('Page deleted'), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
   })
 }
@@ -181,4 +201,17 @@ export function fitCanvas(mode: FitMode): void {
 export function startShow(from: 'beginning' | 'current'): void {
   if (from === 'beginning') editor.setPageIndex(0)
   ui.presenting = true
+}
+
+/**
+ * Add a page after `after`; in a video, a scene, unless the video is already 30 minutes
+ * long (docs/spec/video.md, 3), which a plain toast says. False when nothing was added.
+ */
+export function addScene(after = editor.pageIndex): boolean {
+  if (videoFull(editor.doc)) {
+    toast(t('A video is at most 30 minutes long.'))
+    return false
+  }
+  editor.addPage(after)
+  return true
 }

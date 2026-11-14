@@ -19,12 +19,14 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/ooxml-repair": "*",
-    "@gladoffice/pptx-render": "*",
-    "@gladoffice/ui": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/pptx-render": "*",
+    "@gladoffice/scene3d-core": "*",
+    "@gladoffice/ui": "*",
     "@tiptap/core": "3.31.0",
     "@tiptap/extensions": "3.31.0",
     "@tiptap/pm": "3.31.0",
+    "fflate": "^0.8.3",
     "marked": "^17.0.6"
   },
   "devDependencies": {

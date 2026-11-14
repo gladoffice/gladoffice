@@ -1,0 +1,984 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# SVG editor (Beta)
+
+Owner decisions, 2026-10-17 (first version), 2026-11-11 (Beta line) and 2026-11-12 (this
+file). A vector editor (Illustrator-like) that also animates its shapes on a keyframe
+timeline. It is the owner's own earlier vector editor (Apache-2.0), brought into GladOffice.
+
+- **Beta only.** The work lives on the long-lived `beta` branch. `beta` is never merged
+  into `next` or `main`; `next` is merged into `beta` regularly. The old `feat/svg` branch
+  is an archive and is never merged: `apps/svg` was copied from it on 2026-11-12 and the
+  shell integration was redone on today's shell.
+- **Package:** `apps/svg`, `@gladoffice/svg`, Apache-2.0, Svelte 5 runes. A page editor like Code
+  & Text, Music and Image: one mount per tab in the shell page, no iframe
+  (architecture.md, editor contract). Skeletal animation is in
+  [svg-bones.md](svg-bones.md).
+
+## Feature switch
+
+Owner decision, 2026-11-13 (Alpha scope): the SVG editor sits behind `FEATURE_SVG`
+(architecture.md, Feature switches), on unless the build sets `GLADOFFICE_FEATURE_SVG=off`.
+Alpha ships it on, with no Preview label. With it off:
+
+- Home has no SVG card and no sample count, the samples are not in the template gallery,
+  the command palette and File › New have no New SVG, and `#/new/svg`, `vector` and
+  `drawing` fall back like an unknown type.
+- An `.svg` (or an `image/svg+xml` file) opens as it did before the SVG editor came: in
+  Code & Text, with Image the other choice in Open with (`editorChoiceFor`); a remembered
+  choice of the SVG editor is ignored.
+- Design and Video offer no Edit in SVG editor and open no linked SVG tab
+  (`linkedKindFor` gives none); SVG artwork already in a document still places, plays,
+  renders and exports (the artwork reader `@gladoffice/svg/artwork` is shared).
+- The workspace control's `document_new` has no `svg` kind; the CLI has no `svg` command
+  and the MCP server no `svg_*` tools, no `svg` guide domain or resource and no SVG lines
+  in its instructions.
+- The editor (`pageEditors.svg`, `editorSources.svg`) and its samples manifest are in no
+  chunk; `tools/check-web-build.mjs` refuses them in an off build. The sample files are
+  still copied beside the template files (static files nothing links to).
+
+## Shell
+
+- The editor kind is `svg` (`EditorKind`, `editorKinds`). Label **SVG**, new-file action
+  **New SVG**, description "Vector drawings and animations", untitled name "Untitled SVG";
+  a new file is `Untitled.svg`, a blank 800 × 600 artboard.
+- **Home:** an SVG card with the `.svg` tag and the export bubble
+  `.png .json .lottie .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,
+  2026-11-12), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
+  `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
+  card does on narrow screens.
+- **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`). On
+  beta **SVG** is the default (edit as a drawing; owner decision, 2026-11-12), then
+  **Code & Text** (source with a preview), then **Image** (rasterised); `next`, which has
+  no SVG editor, keeps Code & Text first. File › Open with and Home's recent files offer
+  the three, and the choice is remembered per format (`gladoffice-svg-editor`), like
+  Markdown and CSV. `image/svg+xml` files without a `.svg` name follow the same choice
+  (`fileKind` maps the type to the default). No strip
+  above the tab (the strip stays for Markdown and CSV only).
+- **Tabs, icon:** the tile glyph and the tab icon are Lucide's `PenTool` (vendored like the
+  shell's other glyphs, white on the tile).
+- **Kind colour: brown** (owner decision, 2026-11-12, Beta palette). The first
+  choice, orange `#EF6C00`, was nearly the 3D editor's `#F57C00`; brown is the one dark,
+  warm tile in the suite (shell.md, Kind colours, Beta palette). Tokens `--kind-svg*` in
+  `packages/ui/src/tokens.css`:
+
+  | Kind | Base (tile) | Accent, light | Hover, light | Accent, dark | Hover, dark |
+  | ---- | ----------- | ------------- | ------------ | ------------ | ----------- |
+  | SVG  | `#795548`   | `#6D4C41`     | `#5D4037`    | `#BCAAA4`    | `#D7CCC8`   |
+
+  Text on the accent is white in the light theme and `#18191D` in the dark one; every pair
+  passes the checks of `apps/web/tests/kind-colours.test.ts`.
+
+- **Lazy:** the editor is a lazy chunk (`pageEditors.svg`, `editorSources.svg`); nothing of
+  it enters the shell's initial JS (`tools/check-web-build.mjs`). It is not in the idle
+  prefetch of the main editors; it is prefetched like Image (when used before, or on
+  intent). First-open request budget `FIRST_OPEN_REQUESTS.svg`: 14 (measured 13 on
+  2026-11-12, plus one). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
+  sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
+  list load on first use.
+- **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
+  shell owns the File menu, Quick access, the title bar, autosave and recovery, the close
+  guard, theme and language. The editor reports dirty state and title through
+  `EditorContext`, serialises for Save and recovery through the handle, asks for Save with
+  `request('save')` on Mod+S, exports through `context.exportFile`, and opens a derived
+  document (an imported Lottie file) through `context.openNew`.
+- **State:** all editor state is per instance (several SVG tabs at once), created by
+  `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
+  timers outlive a tab.
+
+## File format
+
+- A saved file is an ordinary `.svg` that every browser shows, and plays when it is
+  animated (CSS animations). It carries the editor's project model as JSON in `<metadata>`
+  in a GladOffice namespace, so keyframes, easing, layer names, locked or hidden layers
+  and bones survive save and reopen. The metadata holds a hash of the artwork (the file
+  without the metadata). Opening reads the metadata when the hash still matches; otherwise
+  it imports the markup, keeping what the editor does not model, so changes made in
+  another app win over a stale model (a notice says when timeline animation was dropped).
+  An opened file saved without edits returns its original bytes.
+- **Loop or play once:** the file's CSS animations repeat forever unless the document's
+  **Loop** is off (`loop: false` in the model; absent means on, so older files loop):
+  then each animation runs once and stops on its last frame
+  (`animation-iteration-count: 1`, `animation-fill-mode: forwards`), so a logo reveal or a
+  tick plays once wherever the file is shown (the gallery preview, a web page, an `<img>`).
+- **Clean markup:** a circle stays a `<circle>` (an ellipse with equal radii that came from
+  a `<circle>`, or was drawn with the Ellipse tool as a circle, is written as `<circle>`
+  with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
+  `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates; other
+  transforms leave out identity parts; default attributes (`opacity="1"`, `rx="0"`, an
+  initial `stroke="none"`) are not written. Ids the canvas renders are scoped to the tab;
+  saved and exported files keep their own stable ids.
+
+## Editing and animation
+
+- Two modes: **Design** (the static artwork; no timeline) and **Animate** (timeline,
+  playhead, auto-key). A document with animation opens in Animate. Entering Animate turns
+  auto-key on, so Animate records by default (the user may turn it off); Design turns it
+  off. Every mode change fits the artboard into the view again, as the canvas changes size.
+- **Loop** (play once): a **Loop** checkbox beside Duration and Frame rate in the
+  timeline's settings, on by default. It is part of the document: undoable, saved in the
+  metadata (File format, Loop or play once), set by the agent's `setTiming` op (`loop`).
+  It is not the transport's Loop playback button, which only repeats the preview while
+  editing. The exports follow it: the Animated SVG tab's Loop option starts as the
+  document's; the GIF loops forever, or plays once (no repeat); the dotLottie manifest
+  says `loop` for its animation; Lottie JSON has no loop field (the player chooses), nor
+  do MP4, WebM and frame sequences; placed artwork's clock (Artwork in Design and Video)
+  holds the last frame after one pass.
+- **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
+  creates a track at a time after 0, it also writes a key at 0 with the value before the
+  edit, so the change animates from the start (bones the same way, svg-bones.md).
+- **Fits a laptop:** the timeline is as tall as its rows, at least 120 px and at most a
+  third of the editor's height; its top edge drags (or takes the arrow keys) to resize it,
+  between 120 px and the editor's height less 240 px, kept per tab. The tool rail scrolls
+  when the window is short, so no tool is hidden. The Export dialog fits the window: at
+  most `100dvh - 32px` high and centred, its body scrolls and its footer (Download) stays
+  in sight.
+- Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
+  groups; fill (solid, linear gradient), stroke, opacity, transforms; align; layers with
+  lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
+  point: "Double-click the path to add a point".
+- **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in Help ›
+  Keyboard Shortcuts): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
+  (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
+  unlocked top-level layer, never the page's text; the Node tool keeps Ctrl/Cmd+A for
+  anchors), Group, Ungroup, and the stacking order: Bring Forward (Ctrl/Cmd+]), Send
+  Backward (Ctrl/Cmd+[), Bring to Front (Ctrl/Cmd+Shift+]), Send to Back (Ctrl/Cmd+Shift+[),
+  each within the layer's own group. The arrow keys move the selected unlocked layers by 1
+  unit, with Shift by 10; each press is one undo step.
+- **Snapping** (owner decision 4, below): while a move or a resize drags, the selection's
+  left, centre and right snap to the left, centre and right of every other visible shape
+  (locked ones too; not the moving shapes or their own parts) and of the artboard, and
+  its top, middle and bottom the same way, within 6 screen pixels (6 / zoom units). A
+  move snaps its box; a resize snaps the dragged edge (the handle's sides only). Each
+  edge or centre that lines up is shown by a guide line across the shapes it lines up
+  with (the artboard's full side for an artboard line), drawn over the canvas in the
+  `--svg-snap` token colour, the same in both themes; the guides go when the drag ends.
+  View › Snap turns it on and off: on by default, kept per tab for the session (a view
+  option like Show bones, never saved in the file). Holding Ctrl (Cmd on a Mac)
+  suspends snapping for as long as it is held, as in Design.
+- **Move modifiers** (as in Design): Shift constrains a move to the axis it has moved
+  most along (snapping then works on that axis only). Alt held when a move starts
+  duplicates the selection in place and moves the copies, leaving the originals; the
+  duplicate and the move are one undo step, and an Alt-click without a drag copies
+  nothing. Alt is the duplicate key and Ctrl/Cmd the snap-suspend key, so the two never
+  clash. The "Artboard · 800 × 600" label above the artboard takes no pointer events,
+  so a marquee can start on it.
+- **Boolean operations** (owner decision 1, below): Union, Subtract, Intersect and Exclude,
+  in the Edit menu (after Convert to Path) and as four icon buttons (Lucide
+  `squares-unite`, `squares-subtract`, `squares-intersect`, `squares-exclude`) in Align &
+  distribute, shown from two selected layers. They run the AI op's own `agent/boolean.ts`
+  (loaded with its clipper on first use, never in the editor's first chunk) as one undo
+  step (`store/boolean-actions.ts`). Rectangles, ellipses, polygons and paths take part;
+  lines, groups, text, images and kept markup do not and stay as they are (one list,
+  `model/boolean.ts`, which the menu and the AI op both read). The shapes
+  are taken in layer order, the bottom-most first, which is the AI op's "first shape":
+  Subtract takes every shape above it from the bottom-most one, and the result is one path
+  with the bottom-most shape's style, bone and place in the layer order (in its group);
+  the shapes used are removed with their keyframes, and the result alone is selected.
+  With fewer than two such shapes the menu items and the buttons are disabled (the shared
+  disabled look) and the buttons' tooltip says why; an empty result (Intersect of shapes
+  that do not overlap) changes nothing and says so in a toast. No shortcuts: the other
+  editors have none.
+- **Place image** (owner decision 3, below): File › Place image… (the first of the
+  editor's own entries in the shared File menu, before Import Lottie…), a picture file
+  dropped on the canvas, and a picture pasted with Ctrl/Cmd+V each add an image node
+  (`createImage`, `store/place-image.ts`). PNG, JPEG, WebP, GIF and SVG are accepted; an
+  SVG is placed as a picture, not as editable shapes. The picture is kept in the node as
+  a `data:` URL, so the document stays one self-contained file and saves and opens
+  unchanged. It takes its natural size, scaled down (aspect kept) to fit the artboard; a
+  picture without a natural size (an SVG with no width or height) gets 300 × 150. It is
+  centred on the drop point, or on the artboard for the menu and paste, goes on top of
+  the root layers as one undo step, and is selected. The canvas is a file drop zone
+  (shell.md, File drop zones): any other file dropped on it opens in the shell as
+  before. Paste takes the picture only when the editor's own clipboard holds no shapes
+  (copied shapes keep pasting as before) and the system clipboard holds a picture file.
+  A file that cannot be read shows "Unable to place that picture." Acceptance
+  (`store/place-image.test.ts`):
+  - `a placed picture is a data URL image node fitted into the artboard`
+  - `a placed picture centres on the drop point and is one undo step`
+  - `a placed picture saves and opens unchanged`
+  - `File › Place image adds the picked picture`
+  - `a picture dropped on the canvas is placed at the drop point`
+  - `Ctrl+V pastes a picture when no shapes are copied`
+  - `a picture that cannot be read shows a toast`
+- **Context menu:** a right-click on a layer row or on a shape on the canvas opens the same
+  menu (Duplicate, Delete, Group, Ungroup, the four stacking commands, the bone entries); a
+  shape is selected first unless it is already part of the selection. The menu stays inside
+  the window.
+- **Align** with two or more layers aligns them to each other; with one layer it aligns it
+  to the artboard. Distribute horizontally and vertically show beside Align with two or
+  more layers and act from three; with two they are disabled.
+- **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel zooms
+  at the pointer; Ctrl/Cmd+= and Ctrl/Cmd+- zoom in and out, Ctrl/Cmd+0 fits the artboard,
+  Ctrl/Cmd+1 shows it at 100 %.
+- **New documents** are white (`background` `#ffffff`). **Add stroke** gives a dark
+  neutral stroke (`#171a21`, 2 px), never the fill's blue, so the click shows.
+- **Artboard settings** (owner decision, 2026-11-12): with nothing selected, Properties
+  shows an **Artboard** section in place of "No selection": Width, Height and Background
+  (the colour picker with None and Solid only; None is transparent). Each change is one
+  undoable project command; typing in a field merges into one step. The canvas paints the
+  background, a checkerboard for None. Every export and the export preview agree with
+  it: the saved file, static and animated SVG write a background `<rect>` first
+  (`data-artboard-background`, which the importer reads back as the background, not as
+  a layer); PNG, frame sequence and video use it as the "Project color"; Lottie writes a
+  solid layer at the bottom. None writes nothing (transparent; video stays white).
+- **Empty canvas:** the "Empty canvas" card shows only while the document is empty, the
+  Select tool is active and nothing is being drawn; any other tool or a draft hides it.
+- **Properties layout:** the Transform section is two equal columns, X and Y, then W and
+  H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
+  collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
+  never symbols or cut words.
+- **Colour picker:** the popover stays inside the window and the panel: it opens below its
+  swatch, above it when there is more room there, and scrolls inside itself when neither
+  side has room. It draws above the later sections of the panel. Escape closes the
+  picker only (the selection stays) and returns focus to its swatch.
+- **Menus:** Edit, View and Help close on Escape (focus back on the menu's button, the
+  selection kept); while one is open, pointing at another opens that one.
+- **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
+- **Text:** a double-click on a text layer with the Select tool edits it in place: an input
+  over the text on the canvas, its words selected. Enter or a click elsewhere keeps the
+  change as one undo step; Escape, or an empty input, keeps the old text. Properties › Text
+  holds Content, **Font** (a button with the family's name that opens the suite's shared
+  font picker, fonts.md: On this device, GladOffice fonts, then the document's other
+  fonts, loaded on first open; it opens below the button, or above it when there is more
+  room there, as the colour popover; a GladOffice font is loaded from the font base for the
+  canvas when it is picked and when a document that names it opens), Size, **Weight**
+  (Regular 400 or Bold 700; another weight, from an imported file, shows as its number
+  until changed) and **Alignment** (Left, Center, Right, for `text-anchor` start, middle
+  and end) as a labelled segmented control.
+- **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
+  to right, 90 top to bottom) and presets every 45°, in place of From and To numbers. An
+  angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
+  centre of the shape's own box, as long as the box's extent in that direction; without
+  a box (the artboard background) it turns the current line about its middle.
+- **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
+  curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
+  labelled segmented control: Corner, Smooth, Symmetric.
+- **Shortcut labels:** menus and Help › Keyboard Shortcuts show the platform's modifier,
+  as the shared File menu does: Ctrl on Windows and Linux, ⌘ on macOS (`⇧⌘Z`), never
+  "Ctrl/Cmd". The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path;
+  Edit includes the move modifiers (Shift + drag constrains a move, Alt + drag duplicates,
+  Ctrl/Cmd + drag moves without snapping).
+  View shows Shift+A once, on the mode it would switch to.
+- **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
+  bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
+  last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
+  Backspace remove the last point instead of undoing the document.
+- Animated properties: position, rotation, scale, opacity, fill and stroke colour, stroke
+  width, dash offset (line drawing) and the path itself (morph: the editor's own
+  resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
+  every export, so they show the same numbers. No GSAP, no Remotion, no animation library.
+- **Export** (File › Export, through `context.exportFile`): static SVG at the playhead,
+  animated SVG without the metadata, PNG, Lottie JSON, **dotLottie** (below); **Video** (MP4 or WebM), **Animated
+  GIF** and **Frame sequence** (PNG frames in a ZIP) from the same sampler, encoded with
+  the Design editor's encoder module (editors.md, Encoding: WebCodecs, MediaRecorder
+  fallback, gifenc; loaded on export only; no new dependency; `io/video-export.ts`,
+  `io/frames-export.ts`). Frames are painted and encoded on the page, yielding between
+  frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
+  frames have even pixel sizes and a white ground when no background is chosen; the frame
+  sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
+  The tabs run Static SVG, PNG, then the animated ones (Animated SVG, Lottie, dotLottie,
+  Video, GIF, Frame sequence). Without animation the Video, GIF and Frame sequence tabs are disabled
+  and say why ("Add animation to export video or GIF."). Options that do not apply to a
+  tab are hidden, not disabled (Loop only for Animated SVG, starting as the document's
+  Loop; Copy not for PNG, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
+  the animated SVG adds "-animated", so it never replaces the static one. A frame export
+  says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
+  nothing of the editor runs in it.
+- **dotLottie** (owner decision, 2026-11-12; the SVG line owns Lottie): the `.lottie`
+  container of the public dotLottie format, **version 1** layout, which both the current
+  player (dotlottie-web and its runtime) and the older Lottie web players read (version 2
+  moves the files to `a/` and `i/` and is read by the new player only):
+  a ZIP with `manifest.json` (`{ version: "1", generator: "GladOffice", animations: [{ id, loop }] }`,
+  `loop` the document's Loop),
+  `animations/<id>.json` per animation and `images/<file>` per picture. The writer lives in
+  the lazy entry `@gladoffice/svg/dotlottie` (`apps/svg/src/dotlottie.ts`; fflate; no
+  Svelte, store or artboard module): `toDotLottie(animations, assets?)` builds the
+  container from Lottie JSON (DOM-free), `artworkToDotLottie(svgText)` takes an SVG editor
+  file through its metadata (the artwork entry's project reading) and the Lottie writer
+  (`exportLottie`) into it, null for an SVG without the editor's metadata, and
+  `dotLottieAnimation(bytes)` reads back the manifest's first animation, through
+  `@gladoffice/platform/unzip-capped` (at most 64 MB an entry, 256 MB in all, 1,000
+  entries declared: fflate allocates what an entry declares; security review 2026-11-13,
+  acceptance `a dotLottie whose entries declare more than the caps is refused before it is
+  unpacked`). The id is the file
+  name's letters, digits, `-` and `_`, else `animation`. The Export dialog's **dotLottie**
+  tab sits after Lottie: the same Lottie warnings and JSON source preview, no Copy (a binary
+  file), the file named `<tab>.lottie`, saved as `application/zip` (the type players and
+  hosts serve `.lottie` files with; the format has no registered type), the writer loaded
+  with `import()` on Download. **File › Import Lottie…** also opens a `.lottie` file: its
+  first animation (the manifest's first, else the first JSON under `animations/` or `a/`) is
+  imported as a Lottie JSON is; the other animations, themes and state machines are left
+  out. The shell does not route `.lottie` files (a Lottie `.json` is not routed to the
+  editor either; both come in through Import Lottie…). The manifest's `loop` is still
+  written, but dotlottie-web ignores a manifest's per-animation `loop` and `autoplay`
+  (the page embedding the player chooses looping).
+- **Lottie conventions** (checked in lottie-web 5 with expressions and dotlottie-web; the
+  writer `io/lottie-export.ts` and the reader `io/lottie-import.ts` follow them both ways,
+  so an export imports back in the same draw order):
+  - In a shape list the first item is on top: root layers and a group's children are
+    written top first (the reverse of SVG order), the group's transform (`tr`) last; the
+    reader reverses them back.
+  - A shape's items are `[geometry, stroke, fill]`, so the stroke is drawn over the whole
+    fill, as in SVG; the reader takes a node's one fill and one stroke in any order and
+    draws the stroke over the fill.
+  - Dash entries carry names as After Effects writes them (`n` `d`, `g`, `o` with `nm`
+    `dash`, `gap`, `dash2`, `gap2`, …, `offset`); lottie-web's expression builds draw
+    nothing for unnamed entries.
+  - Acceptance (`lottie-export.test.ts`, `lottie-import.test.ts`): `dash entries are
+named dash, gap and offset`, `a group's children are written top first with the
+transform last`, `a shape writes its stroke before its fill`, `a Lottie group's first
+item imports on top`, `export then import keeps the draw order and the stroke over the
+fill`.
+- **Text in exported SVGs** (owner decision, 2026-11-12): Static SVG and Animated SVG show
+  a **Text** choice, shown only for those two tabs and only for a drawing with text:
+  - **Embed fonts** (the default): the fonts go into the file as `@font-face` rules with
+    data URLs, in a `<style>` in `<defs>`; the text stays text. It is the Design and
+    Slides SVG export's own code (`collectFonts`, `embeddedFontCss`, `fontDataUrl` from
+    `@gladoffice/artboard/export-fonts`; fonts.md, Exports › HTML and SVG): of a GladOffice
+    font, the WOFF2 files of the faces the text needs, each a unicode-range slice, so
+    only the slices its characters fall in (Latin text never carries the Cyrillic or
+    Greek file); of a device font, a subset of the installed face cut to the text with
+    `sfntBytes`, when access is already granted and its license allows embedding. Script
+    fallbacks (fonts.md, Script fallback) are carried the same way.
+  - **Convert to outlines:** each text layer becomes one `<path>` of its glyphs (same
+    place, fill, stroke, opacity, id and animation; no longer editable as text). The
+    glyphs come from the same font files as Embed fonts, laid out with the suite's
+    fontkit (`@gladoffice/pdf-text`, as the PDF writers; kerning included), anchored as
+    the text's Left, Center or Right. An imported `letter-spacing` (the layer's own, else
+    its nearest group's; `normal`, a number, `px` or `em`) adds its space after every
+    character, as browsers do (ligatures off then); another unit keeps the layer as
+    `<text>`. Limits: an imported text's plain `<tspan>`s are joined into its text on
+    import (their own styling is not kept), so the outline draws that text; a text whose
+    `<tspan>`s carry their own positions is kept markup, not a text layer, and stays as
+    written; a text layer with kept child markup (a `<title>`, an animation) stays
+    `<text>`.
+  - **Font names only:** today's output, byte for byte: `font-family` names, smallest
+    file, may draw in another font where the font is not installed.
+  - A family the export cannot carry (a device font without granted access or whose
+    license forbids embedding, a file that cannot be fetched) stays a font name in both
+    Embed fonts and Convert to outlines, and the dialog says so under the choice: "Kept
+    as font names, so other devices may show another font: {fonts}". CSS generic
+    families (`sans-serif`) are never named. No canvas tracing: text in such a family
+    stays `<text>`.
+  - The fonts load with `import()` only when the choice is Embed fonts or Convert to
+    outlines and the drawing has text; the preview, the file size, Copy and Download all
+    show the chosen output (the preview shows Font names only until the fonts are ready).
+  - The choice is remembered per browser (`localStorage['gladoffice-svg-export-text']`),
+    for both SVG tabs.
+  - Other formats: **Lottie** has no text layers in this exporter: a text layer is
+    skipped with its warning, as before. **PNG, Video, GIF and Frame sequence** draw each
+    frame from an SVG in an image, which sees no page fonts, so they always carry the
+    embedded fonts (as Embed fonts, not shown as a choice) and draw the text in its font.
+- **Timeline:** a click or drag on the ruler moves the playhead to the nearest frame; times
+  in labels and tooltips are whole milliseconds; ruler labels read `0:00.5`, `0:01`. The
+  auto-key button shows its "Auto-key" label beside the dot; the snap-to-frames mark is a
+  plain icon, not a button. The easing name on a key segment is a button that opens the
+  key's menu (Delete, Easing) as a right-click does. "No keyframes yet…" shows once, in the
+  first layer row without keys. In Animate the shortcut hint (Space Play, `,` `.` Step
+  frame) sits in the transport bar, not on the canvas.
+
+## AI
+
+Owner-delegated decision, 2026-11-12: every editor integrates with AI. The SVG editor
+follows the existing agent surface and the `*_read` / `*_apply` / `guide` conventions
+([ai.md](ai.md), Operation catalogs; [agent-editors.md](agent-editors.md);
+[agent-rpc.md](agent-rpc.md)), like the artboard editor, Music and Code & Text.
+
+- **One catalog** in `apps/svg/src/agent/` (`svg-ops.ts`), DOM-free, Svelte-free and
+  Node-free, shared by the in-app agent and the CLI/MCP: every op has a name, a JSON
+  schema and a short description, is validated against its schema, and is a pure
+  `project → project` step. A rejected op names its index, reason and usage; a batch is
+  applied whole or not at all.
+- **Reading** (`describeSvg`): a compact outline of the document — artboard (size,
+  background, fps, duration), the layer tree (id, type, name, geometry, fill, stroke,
+  opacity, transform, hidden or locked, the bone it is attached to), bones (tree, setup
+  pose, length), IK constraints, and the tracks (target, property, each key's time, value
+  and easing) — with the current selection and playhead in the app. Path data is cut to a
+  length limit unless the node is asked for by id.
+- **Op groups** (the `guide` topics; fields are read on demand):
+  - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL) or
+    group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
+    group, ungroup, move into a group;
+  - `style`: fill (none, solid, linear gradient), stroke (paint, width, cap, join, dash),
+    opacity;
+  - `arrange`: transform (position, rotation, scale), align and distribute (the editor's
+    own `model/align.ts`);
+  - `path`: replace path data, convert a shape to a path, **boolean** (union, subtract,
+    intersect, exclude) of two or more shapes: curves are flattened within 0.1 px and
+    clipped with `polygon-clipping` (MIT), loaded only when a boolean op runs; the result
+    is one path with the first shape's style;
+  - `animate`: duration, fps and Loop (`setTiming`); set, move and remove keyframes of a
+    node's or a bone's animated properties with easing; remove a track;
+  - `bones`: add, change, remove and reparent bones, attach and detach parts, add and
+    remove IK, flip the bend ([svg-bones.md](svg-bones.md); the same pure edits as the
+    editor's commands);
+  - `document`: artboard size and background.
+- **In the app:** `EditorHandle.agent` is the shared `AgentSurface` with the tools
+  `svg_read`, `svg_apply` and `guide {topic}`. A batch of ops is ONE undo step through
+  the editor's command history, like the user's own edits; the selection and playhead are
+  kept where they still exist. When the configured model reads pictures, `svg_read` can
+  return a PNG of the artboard at a given time (the editor's own rasteriser). The surface
+  and the catalog are a lazy chunk loaded when the dock first asks; every AI control is
+  hidden until a provider is configured (the shell's rule; the editor adds none of its
+  own).
+  Each step's summary in the dock's change list is in the interface language from the
+  editor's dictionaries ("Edited the drawing (5 operations)", "Read the drawing"), never
+  the tool name ([ai.md](ai.md)); the prompt sends saving and exporting to the workspace
+  tools (`SAVE_THROUGH_WORKSPACE`).
+- **Outside agents** (`packages/cli`): MCP tools
+  `svg_read {file, ids?, time?}`, `svg_apply {file, ops, dry_run?, out?, force?}` and
+  `svg_create {out, width, height, background?, force?}` (`out`, as every create tool
+  names its output; `<domain>_create`, as `design_create` and `model3d_create`);
+  `guide {domain: "svg", topic}`; the same as `gladoffice svg read|apply|create` and
+  `gladoffice guide svg [group]`. They read and write the editor's own file format (the
+  project in `<metadata>`, the artwork playable in any browser), importing plain SVG
+  files as the editor does (the CLI's DOM). `svg_read` returns `describeSvg` (path data
+  in full for the `ids` asked); a rejected op names its index, reason and usage and
+  leaves the file's bytes alone. `info` describes an `.svg` (size, layers, bones,
+  tracks, and whether the editor's model was in it); `render` and `convert` take no
+  `.svg` and say to open it in a browser or edit it with `svg_apply`.
+- **Acceptance** (`apps/svg/src/agent/*.test.ts`, `packages/cli/tests/svg.test.ts`,
+  `apps/web/tests`): `every svg op has a schema, a description and a guide group`,
+  `svg_apply adds, styles, aligns and animates shapes in one undo step`,
+  `the change list names each step in the interface language, never by tool name`,
+  `a rejected op names its index and usage and changes nothing`,
+  `svg_apply rigs a two-bone leg with IK and keys it`,
+  `a boolean union of two overlapping circles is one path`,
+  `svg_read describes shapes, bones and keyframes within the token budget`,
+  `the CLI and the app apply the same ops to the same result`,
+  `svg create writes a blank drawing that the editor opens`,
+  `guide svg lists the op groups and a group's fields`,
+  `a plain SVG from another tool is imported, edited and saved`,
+  `the svg agent surface loads on first use and stays out of the editor's first chunk`,
+  `the dock is available in an SVG tab once AI is configured` (E2E).
+
+## Look
+
+- Chrome colours come from `packages/ui/src/tokens.css` and follow the theme live; the
+  editor's accent is the SVG kind colour (`--kind-svg-accent*`), as Image uses its own.
+  Bar heights, control sizes, radii and type sizes are the suite's shared tokens. All
+  editor CSS is scoped to the editor's root and never overrides suite tokens. Artwork, the
+  artboard and exports are document content and are the same in both themes.
+- **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
+  editor's own entries) above the editor, exactly as in Image and Code & Text
+  (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
+  switch or language picker of its own.
+- **Canvas focus:** the canvas takes focus on a press so its keys work, and shows no focus
+  ring for a pointer focus (as the timeline); a keyboard focus (Tab) shows the ring.
+- **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
+  takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
+  with no disabled styling of its own.
+- **Pointer cursor** on every button and dropdown.
+- **Hit areas:** what takes the pointer is at least 24 × 24 px with a mouse and 44 px with
+  a coarse pointer (`pointer: coarse`), as the suite's rows (editors.md). Canvas handles keep
+  their drawn size and sit on a larger transparent target with the same data attribute,
+  sized in screen pixels: selection resize handles a 24 px square and the rotate handle a
+  24 px circle; path anchors (drawn 9 px) r 11, Bézier handles (drawn 7 px) r 10, a path
+  segment a 16 px stroke (a double click within 8 px inserts a point); bone joint, tip and
+  IK target r 12, a bone body a 10 px stroke. With a coarse pointer every canvas target is
+  44 px (r 22, strokes 44 px). A selection under 40 px on a side hides the two edge handles
+  of that side (n and s for the width, e and w for the height); the corners stay. Panel and
+  timeline controls: timeline keyframes a 24 px button around the 10 px diamond, the
+  Properties keyframe button 24 px, stroke add/remove 28 px, layer and timeline
+  disclosures 24 × 28, layer eye and lock and the IK flip and remove 28 px, swatches 24 px
+  (two rows of five), gradient stops a 24 px button around the marker, hue and alpha
+  sliders a 10 px track in a 24 px input, checkbox rows 28 px high, None / Solid /
+  Gradient, the zoom controls, the timing fields and the export Close 28 px high, the
+  playhead head 16 px. With a coarse pointer the tool, transport, toggle and menu buttons
+  and the layer, bone and timeline rows are 44 px, and the timeline's transport row grows
+  to fit its buttons (one `@media (pointer: coarse)` block at the end of the editor
+  stylesheet). Layer eye and lock show on hover or focus with a
+  mouse (a hidden or locked layer keeps its mark) and always with a coarse pointer, as the
+  shell's hover controls (shell.md, Home choices).
+- **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
+  Layers, Bones) is a band under the canvas, as the annotate bar on a phone (editors.md),
+  so the canvas keeps the width beside the tool rail. An **Inspector** button
+  (`aria-expanded`) at the top of the band opens and closes it; it starts closed, and open
+  it is 40 % of the window's height, its panel scrolling. The File row wraps, so the mode
+  switch and Export stay in sight; the tool rail scrolls; in Animate the timeline spans the
+  width under the band and scrolls inside itself (its label column stays, narrowed from
+  264 to 160 px: the `--svg-timeline-label-width` property, which the timeline's pointer
+  and position maths read too), its transport
+  row scrolling sideways and with no shortcut hint. The editor never scrolls sideways, also after a drag (its root
+  clips). Wider windows keep the three columns and show no button. One
+  `@media (max-width: 720px)` block, before the coarse-pointer block.
+- **Language:** every string has a key in `apps/svg/src/i18n`, in all 21 languages; English
+  is in the editor chunk, the others load on demand, switching is live. zh-TW is generated.
+- **No third-party requests:** text uses GladOffice fonts and device fonts only.
+
+## Artwork in Design and Video
+
+Lead decisions, 2026-11-12 (Beta line; the `packages/artboard` parts are agreed with the
+Video lead). The SVG editor's artwork is placed in Design and Video documents as an ordinary
+picture (`ImageElement`, `src` the file as a `data:image/svg+xml` URL). Nothing new in the
+document model and the `.glad` schema; nothing new in the shell's initial JS or the
+artboard's first chunk; no new dependency.
+
+- **Found (2026-11-12, before this step):**
+  - Every way in (Uploads, canvas drop, paste, a placeholder's upload, Replace image) goes
+    through `importImageFile` (`packages/artboard/src/export/images.ts`), which starts with
+    `createImageBitmap(file)`. Browsers do not decode an SVG Blob there (Chromium rejects;
+    the others to be confirmed by the E2E below), so an `.svg` is not placed: Uploads shows
+    "Could not import"; drop and paste (`CanvasViewport.svelte`, `onDrop`, `pasteRest`)
+    have no catch and fail silently. Elements offers no file input.
+  - Where an SVG picture is in a document (a template's, a HyperFrames import's inline
+    `<svg>`, an equation, an icon): the canvas, show and thumbnails draw it as an `<img>`
+    (`ImageBody.svelte`), so its CSS and SMIL animation plays on the browser's own clock,
+    looping as the file says, ignoring the timeline. PNG, JPG, PDF, Word page pictures and
+    the video's still layers capture the page with modern-screenshot
+    (`export/rasterize.ts`, `mountRenderedPage`): one frame the browser chooses. The SVG
+    export writes an `<image href>` of the file; PowerPoint gets a PNG at 2× plus the
+    file as `asvg:svgBlip` (`island.ts`, `rasterizeSvg`). The website export writes the
+    file as its own asset (`export/html/assets.ts`), where it plays from page load.
+  - The video export (`export/video/split.ts`, `layers.ts`, `run.ts`) captures a picture
+    once as part of a still layer: an animated SVG is frozen. Only video clips
+    (`MediaElement`, decoded per frame by `clipReader`) and sampled steps change per frame.
+  - `choreograph.ts` `isSvg` tests `src` for an `.svg` name, which a data URL never has.
+  - A Lottie `.json` dropped on the canvas goes on to the window and opens as text.
+- **Placing:** `importImageFile` takes an SVG (`image/svg+xml`, or an `.svg` name) as it
+  is: its bytes unchanged as a base64 data URL (no rasterising, no downscaling; the
+  metadata stays), its aspect from the `viewBox`, else `width` and `height`, else 1.
+  Uploads, drop, paste, a placeholder and Replace image all take it so; a file that cannot
+  be read shows "Could not import {name}" on every path. An SVG in an `<img>` loads no
+  outside resources and runs no script, so the markup is not cleaned.
+- **Which artwork moves** (`media/artwork.ts`, a string test, no parse):
+  `svgArtworkOf(src)` is null for anything but an SVG data URL; otherwise
+  `{ animated, sampled }`: `animated` when the file has `@keyframes` or SMIL
+  (`<animate`, `<animateTransform`, `<animateMotion`, `<set`); `sampled` when it carries
+  the editor's metadata (namespace `https://gladoffice.com/ns/svg/1`), so this editor's
+  sampler can draw any moment of it.
+- **The artwork's clock:** it starts when the element first shows, the page's start in a
+  design, the element's `time.start` in a video (video.md, 1, Element time), and runs at
+  the document's speed; a file that loops (the editor's saved files do, unless their Loop
+  is off) repeats every `project.duration`, any other holds its last frame.
+- **Canvas, show and preview:** unchanged, an `<img>` the browser plays. The show and the
+  video preview mount a page when it shows, so the artwork starts with it. Frame-exact
+  scrubbing of artwork in the editor's timeline is not in this step.
+- **Still media** (PNG, JPG, PDF, Word, handouts, PowerPoint, the SVG export, page
+  pictures for the AI): `artworkStill(src)` takes the animation out of an animated SVG
+  picture (a closing `<style>*{animation:none!important}</style>` and the SMIL elements
+  removed), so every still shows the un-animated drawing, the same in every browser: for
+  the editor's files, the Design-mode artwork. It is applied to the page in
+  `mountRenderedPage` and to the document in the SVG export; it needs no sampler. In
+  PowerPoint an animated SVG picture is its still PNG only, with no `asvg:svgBlip` (whether
+  PowerPoint honours the file's `<style>` rules is unknown); a still SVG keeps both. Live
+  thumbnails stay `<img>` as now.
+- **Text in placed artwork:** an SVG picture drawn as an image sees none of the page's
+  fonts, so where Design, Slides and Video draw one into a picture (`mountRenderedPage`:
+  PNG, JPG, PDF and Word page pictures, thumbnails, the video's still layers; the video's
+  artwork frames, `layers.ts`; PowerPoint's PNG of an SVG picture, `island.ts`) its text's
+  fonts go into its markup first: `artworkFonts(src)` (`media/artwork.ts`) reads each
+  `<text>` and `<tspan>` (the first family of its `font-family`, its `font-weight` and
+  `font-style`, as attributes or inline `style`, inherited from its parents; rules in the
+  file's own `<style>` are not read) and embeds them with the SVG export's own code
+  (`@gladoffice/artboard/export-fonts`: `collectFonts`, `embeddedFontCss`, `fontDataUrl`;
+  fonts.md, Exports) as an `@font-face` `<style>` in the picture's `<defs>`. Device fonts
+  follow fonts.md (bytes only with access and a license that allows it; otherwise the
+  name stays and the machine draws it). A picture without text, or one that already
+  carries `@font-face` rules (the SVG editor's export with Embed fonts), is left as it is,
+  and the font code loads only for a picture with text. Each picture's result is kept
+  per `src`, so the pages and frames of one export embed it once. The document is not
+  changed; the website and SVG exports keep the file as it is.
+- **Website export:** unchanged: the file is its own asset in an `<img>` and plays from
+  page load, looping as the file says (no script added).
+- **Video export:** an animated, `sampled` picture is a layer of its own, as a playing
+  clip is (`split.ts`), drawn under the element's own effects by the compositor. For each
+  frame, the artwork's moment (its clock above) is asked of the page (the worker cannot
+  decode SVG), which draws it with the editor's sampler: `exportStaticSvg(project, ms)`
+  decoded through a Blob URL, as `paintSvg` does, at the layer's output size; a moment
+  already drawn is reused. An animated picture without the metadata (another app's, or
+  this editor's animated SVG export) is drawn still (`artworkStill`) and the export notice
+  says so ("An animated picture from another app is shown still in the video."; the
+  editor's saved `.svg` plays).
+- **The sampler, on demand:** `apps/svg/src/artwork.ts`, exported as
+  `@gladoffice/svg/artwork`, holds `artworkClock(svgText)`: the project from the metadata
+  (`readSvgFile`, only when `fromMetadata`) as `{ duration, loop, frameAt(ms) }` (`loop` the
+  document's Loop; when off, a moment after the end is the last frame), or
+  null; and `lottieToSvg(json)`: `importLottie`, then `serializeSvgFile`, with the import's
+  warnings. It imports no Svelte component, store or `@gladoffice/artboard` module. The
+  artboard loads it with `import()` only when an export or a drop needs it.
+  `@gladoffice/artboard` lists `@gladoffice/svg` as a dependency, as it already lists
+  `@gladoffice/docs` and `@gladoffice/music` (the two workspaces then name each other;
+  modules do not cycle, as the entry imports nothing of the artboard).
+- **Lottie:** a `.json` dropped or pasted on the canvas or picked in Uploads (its picker
+  also accepts `.json`) that is a Lottie animation (`isLottie`: an object with numeric
+  `fr`, `ip`, `op`, `w`, `h` and a `layers` array) is converted with `lottieToSvg` and
+  placed as an animated, `sampled` SVG picture; what the import left out is one toast
+  ("Some parts of {name} could not be imported."). Any other `.json` goes on to the
+  window, as now. A Lottie animation in a HyperFrames import (video.md, 5) can take the
+  same converter later; until the Video lead takes it, it stays left out with its note.
+- **Edit in SVG editor** (owner decision, Tom, 2026-11-12): in Design, Slides, Website &
+  App and Video, the right-click menu of a placed picture that carries the editor's
+  metadata (`svgArtworkOf(src).sampled`), not locked, offers "Edit in SVG editor" beside
+  Edit image, when the host has linked tabs. It opens the picture in a linked SVG editor
+  tab (shell.md, Linked tabs; picture-editor.md, Linked tab): `openLinkedArtwork`
+  (`media/linked.ts`, loaded on use) hands over the file's own bytes as `image/svg+xml`
+  named `<picture name>.svg` (no rasterising), and `linkedKindFor` opens a linked `.svg`
+  in the SVG editor whatever editor `.svg` files were last opened with. Save writes the
+  editor's saved file (its metadata, so its tracks and bones, included) back as the
+  picture's `src`, a base64 SVG data URL, as one undoable change, and the host shows its
+  usual "Image updated from its editing tab" note with Undo. A host that closed, a picture that was deleted
+  and a host edited meanwhile are handled as for every linked picture. Other SVG pictures
+  keep Edit image only.
+- **Not in this step:** frame-exact scrubbing of artwork in the editor's timeline.
+- **Acceptance** (`packages/artboard` unit, `apps/svg` unit, `tools/check-web-build.mjs`,
+  E2E `e2e/web/svg-artwork.spec.ts`): `an svg file becomes a picture with its own bytes
+and aspect`, `an svg that cannot be read shows the could-not-import toast on drop and
+paste`, `svgArtworkOf tells a still, an animated and an SVG editor file apart`,
+  `artworkStill takes CSS and SMIL animation out of an svg picture`,
+  `artworkClock samples an SVG editor file at a time and loops`,
+  `artworkClock is null for an svg without the editor's metadata`,
+  `the artwork entry imports neither Svelte nor the artboard`,
+  `lottieToSvg turns a Lottie file into an animated SVG editor file`,
+  `a Lottie file dropped on the canvas becomes an animated svg picture`,
+  `a video export draws an SVG editor picture at its clock for every frame`,
+  `an animated picture from another app is still in the video export with a notice`,
+  `the svg artwork code loads only when a document needs it`,
+  `an animated SVG from the SVG editor plays in a design and moves in its video export`
+  (E2E), `an animated svg picture goes to PowerPoint as its still PNG only`,
+  `artworkFonts embeds the fonts an svg picture's text names`,
+  `an svg picture without text loads no font code`,
+  `a page picture hands the rasteriser svg pictures carrying their text's fonts`,
+  `a text artwork placed in a design exports to PNG in its own font` (E2E),
+  `an SVG editor picture opens in a linked tab as its own svg file`,
+  `saving the linked svg replaces the picture as one undoable change and keeps its tracks
+and bones`, `the menu offers Edit in SVG editor only on SVG editor pictures with linked
+tabs`, `a linked svg opens in the SVG editor whatever editor svg files last used`
+  (`apps/web/tests/file-kind.test.ts`),
+  `Edit in SVG editor saves the artwork back into the design and undo restores it` (E2E).
+
+## Samples (File › New from template)
+
+File › New from template… is in every editor with a library (shell.md, New and Open
+with); the SVG editor's library is about 40 sample drawings and animations (some with
+bones), made on the Beta samples line (`feat/samples-svg`). Nothing new is built for
+them: they are one more category of the existing template gallery (`#/templates`), and
+their files are served beside the template files like the music and model libraries'.
+The contract below is what the samples line delivers and what the shell reads.
+
+- **Shell:** the gallery category id is `svg`, label **SVG** (the kind's label, the same in
+  every language: no dictionary key). `categoryGalleryRoute('svg')` is
+  `#/templates?category=svg`, so the SVG editor's File menu shows New from template… and
+  Home's SVG card shows the sample count, which leads there (`templateCounts` counts `svg`
+  for the SVG card, never for Design). The category is not in Home's template strip.
+  It is an ordinary category otherwise: listed in the sidebar by its count, its samples in
+  All, found by search in the reader's language (names and tags), by the Use and Made with
+  filters. A card shows the sample's thumbnail (`<img>`, lazy), never a live render; the
+  preview shows the sample file itself in an `<img>` (it plays: the saved file's own CSS
+  animation, no script) with its name and tags; **Use** fetches the file and opens it in a
+  new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where
+  (as a template's document). Links `#/templates/<id>` work as for templates.
+- **(a) Where the files go.** Everything is in `apps/svg/samples/`, in git:
+  - `samples.json`, the manifest (c);
+  - `files/<id>.svg`, one per sample (b);
+  - `files/thumbs/<id>.webp`, one per sample (e) (`tools/check-binaries.mjs` allows this
+    folder, like the app's own pictures);
+  - `translations/<lang>.json` and `translations/pending.json` (d).
+
+  The manifest is bundled into the gallery's lazy chunk (`@gladoffice/svg/samples`,
+  `apps/svg/src/samples.ts`; it is small and the gallery's category list needs its ids at
+  once); a translations file is a dynamic import per language. Every build copies
+  `files/` as it is (`writeMusicLibrary`) into the template files' `svg/` folder:
+  `dist-tmpl/svg/` on the template site (`https://tmpl0.gladoffice.com/svg/`) with
+  `GLADOFFICE_TEMPLATES_URL`, else `dist/templates/svg/` (`writeSvgSamples`,
+  `apps/web/config/music-library.ts`; nothing while there are none). The template site's
+  headers and the service worker's template cache apply as for templates; a build with a
+  template site always allows it as an image source (the samples, their thumbnails and the
+  model library's), also when picture sites serve the template pictures. Dev servers and unit tests read `apps/svg/samples/files/`
+  (a `/@fs/` URL). `sampleUrl(id)` and `sampleThumbUrl(id)` (`src/samples.ts`) are the one
+  place a build turns a sample into a URL; nothing names a third-party host.
+
+- **(b) A sample file** is the SVG editor's own saved `.svg` (File format, above), written
+  by the editor's Save or by `gladoffice svg create` / `svg apply`, never edited by hand
+  afterwards (its metadata hash must still match: `artworkProject(text)` is not null).
+  Required:
+  - artboard: width and height whole px, each 64–2048, the longer side at most 3 times
+    the shorter; it equals the manifest's `width` and `height`;
+  - frame rate 24, 30 or 60 fps; an animated sample (one track or more) lasts
+    500–30,000 ms; static samples (no track) are allowed, as many as wanted (the owner's
+    scope, 2026-11-12: about 25 stills, 10 animations and 5 with bones);
+  - bones as svg-bones.md makes them; every sample exports to dotLottie, and to Lottie
+    with **no export warning** when animated; a still may carry the one warning that a
+    linear gradient is drawn in its first stop (`io.lottie.gradientApproximation`), so
+    stills can use linear gradients, and no other;
+  - **vector only: no text node and no image node.** The Lottie export skips both with a
+    warning (2026-11-12, found while building the check), so the rule above leaves them
+    out: a word, a number or a monogram is drawn as paths (the artwork is never
+    translated anyway), and a picture is drawn, not placed;
+  - self-contained and safe, checked in the file itself (not only through the Lottie
+    warnings): no `<script>`, no `on*` attribute, no `<foreignObject>` or other markup the
+    editor keeps without drawing it (a foreign node), no clip (`<clipPath>`, `clip-path`),
+    mask, filter, `<pattern>` or `<use>`, no `@import`, no `@font-face`; every `href` and
+    `url()` is a `#id` fragment;
+  - at most 300 KB (307,200 bytes) per file, all files together at most 6 MB;
+  - the artwork is GladOffice's own (Apache-2.0, like the repository): drawn for the library,
+    nothing copied from elsewhere.
+- **(c) The manifest** `apps/svg/samples/samples.json`:
+  `{ "version": 1, "samples": [ … ] }`, the samples in gallery order. A sample:
+  - `id`: `svg-` then lower-case letters, digits and single `-` (`svg-bouncing-ball`),
+    unique, never changed (translations are keyed by it); the file paths follow from it
+    (`files/<id>.svg`, `files/thumbs/<id>.webp`), so there is no path field;
+  - `name`: English, sentence case, at most 40 characters;
+  - `tags`: 3–8 English search words, lower case, each at most 24 characters, no
+    repeats (template-semantics.md's tag sense: what a user types to find it);
+  - `width`, `height`: the artboard's (cards and the size filter read them without
+    fetching the file);
+  - `thumbTime`: the moment the thumbnail shows, in ms, 0 to the duration (0 for a static
+    sample);
+  - `author`: the model and effort that made it, as templates' `author`
+    (`Opus 5.5 high`), for the gallery's Made with filter;
+  - `uses` (optional): use-case ids from `packages/templates/uses/uses.json`
+    (template-semantics.md, Uses), most fitting first, at most 3;
+  - `styles` (optional): style picker ids (template-semantics.md, Styles and looks), at
+    most 2.
+
+  No other field. The loader (`loadSampleMetas`) turns each into a `TemplateMeta`
+  (`category: 'svg'`, `palette: []`, `i18n` from the reader's translations, `thumb` and
+  `artwork` the thumbnail's and the file's URLs: a card with `thumb` shows that picture, a
+  preview with `artwork` that file). The shell adds the samples to the gallery's library
+  (`withSamples`, `apps/web/src/svg-samples.ts`), only in the gallery, previews, links and
+  Home's counts; agents' template search does not see them.
+
+- **(d) Names and tags in 21 languages**, exactly as the model library's (scene3d.md,
+  Model library): the manifest is English; `apps/svg/samples/translations/<lang>.json`
+  for the 19 translated interface languages (`ar cs de es fr he hi id it ja ko ms nl pl
+pt ru th vi zh`), each `{ "license", "names": { "<id>": "…" }, "source": { "<id>":
+"<first 12 hex digits of the SHA-256 of the English name>" }, "tags": { "<English
+tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` (an
+  optional source, git-ignored), never translated. `translations/pending.json`
+  (`{ "pending": [ … ] }`) lists the languages not done yet. A missing name or tag falls
+  back to English. The samples line writes English only; the translations are delegated
+  (AGENTS.md, Who does what) through the model library's tool, which takes the samples
+  with `--samples` (`node tools/model-library/translate.mjs export|merge|check --samples
+[<dir>]`; the same checks, "an SVG drawing or animation" in its rules).
+- **(e) The thumbnail** `files/thumbs/<id>.webp`: one still frame at `thumbTime`, the
+  pose the animation has then (bones included), drawn over the sample's background, or
+  over white when it has none (`--background #ffffff`); 480 px on its longer side, the
+  other in proportion; WebP, at most 32 KB (32,768 bytes): lossy at quality 80, else the
+  first of quality 70, 60 and 50 that fits, else lossless if that fits (a flat pattern
+  can be smaller lossless), else the sample is too detailed and is simplified. Made with
+  (f): `gladoffice svg export files/<id>.svg --format webp --time <thumbTime>
+--width 480 --max-bytes 32768 --out files/thumbs/<id>.webp` (`--height 480` for a
+  portrait sample), which takes these steps itself. The check reads the size and the
+  pixel size, not the quality.
+- **(f) Headless render and export:** `gladoffice svg export` (run from a checkout as
+  `node packages/cli/bin/gladoffice svg export …`):
+
+  ```text
+  gladoffice svg export <file.svg> --format png|webp|lottie|dotlottie --out <file>
+    [--time <ms>] [--width <px> | --height <px> | --scale <n>]
+    [--background #rrggbb|none] [--max-bytes <n>] [--force] [--json]
+  ```
+
+  - `png`, `webp`: one frame at `--time` (default 0) in the animation's pose at that
+    time (`frameSvg`, as the editor's PNG export; drawn as an image, so text, which no
+    sample has, takes the browser's fonts);
+    the size is the artboard's times `--scale` (0 < n ≤ 4, default 1), or `--width` or
+    `--height` px with the other side in proportion; the background is the project's
+    (none: transparent), or `--background`. Drawn in a local Chrome, Chromium or Edge,
+    as `gladoffice render` (no browser: exit code 1, reason `unsupported`, as there). WebP is lossy at
+    quality 80 with alpha. `--max-bytes <n>` caps the file: a WebP steps down to quality
+    70, 60 and 50, then lossless, and the first that fits is written (`detail.quality`:
+    0.8 … 0.5, or `lossless`); a PNG must fit as it is; when none fits, nothing is written
+    (exit code 3, reason `resource_limit`, the smallest size in the message).
+  - `lottie`: the editor's Lottie JSON (`exportLottie`); `dotlottie`: the `.lottie`
+    container (`toDotLottie`). Each export warning is a result warning (code
+    `lottie_export`), listed under `warnings` with `--json`; the exit code stays 0.
+  - The input must be an SVG editor file or an SVG the editor imports (a notice as for
+    `svg read`); the output's extension must match the format; an existing output needs
+    `--force`.
+  - `gladoffice svg read <file.svg>` already prints the size, layers, bones, tracks,
+    duration and fps.
+
+- **The check:** `bunx vitest run src/samples.test.ts` in `apps/svg` checks every sample
+  against (a)–(e) (the manifest's fields and limits, a file and a thumbnail per sample
+  and nothing else in `files/`, the metadata, the artboard, fps and duration, the
+  content rules, the Lottie warnings, the sizes, the thumbnail's WebP header and size,
+  the translations outside `pending.json` complete and fresh). It passes with an empty
+  manifest; the samples line runs it before every commit.
+- Acceptance: (`apps/svg/src/samples.test.ts`) `every sample keeps the samples
+contract`, `sample URLs follow the template files in a build and the package otherwise`,
+  `samples load as gallery entries with names and tags in the reader's language`;
+  (`packages/cli/tests/svg-export.test.ts`) `svg export writes Lottie and dotLottie with
+the export warnings`, `svg export draws a frame at a time as PNG and WebP` (skipped
+  without a browser), `svg export refuses a format its output name does not have`,
+  `svg export steps the WebP quality down to fit --max-bytes, then lossless, else fails`;
+  (`apps/web/tests/file-kind.test.ts`) `the SVG editor's gallery is the svg category`;
+  (`apps/web/tests/template-counts.test.ts`) `svg samples count for the SVG card`;
+  (`apps/web/tests/template-site.test.ts`) `writes the svg samples beside the template
+files`; E2E (`e2e/web/svg.spec.ts`) `File › New from template in the SVG editor shows
+the samples and opens one in a new SVG tab`.
+
+## Owner decisions from the usability review (2026-11-12)
+
+The review (2026-11-12, Chromium, laptop and phone sizes) found the editor tidy but not
+yet easy for a first-time user. Everything it lists that needed no approval is being
+built; the owner decided the rest (Tom, 2026-11-12). Each item gets its own spec bullet
+and acceptance tests when it is built.
+
+- **Approved, to build on beta:**
+  1. **Boolean operations** (Union, Subtract, Intersect, Exclude) in the Edit menu and as
+     four buttons in the multi-selection section of Properties, beside Align, through the
+     existing `agent/boolean.ts` as one undoable command.
+  2. **Artboard settings:** with nothing selected, Properties shows the artboard's width,
+     height and background (a colour or None) in place of "No selection". New documents
+     are white, and the canvas, every export and the export preview agree on the
+     background.
+  3. **Place image:** File › Place image…, a picture file dropped on the canvas, and a
+     pasted picture become an image node (`createImage`).
+  4. **Snapping with guide lines:** while moving or resizing, edges and centres snap to
+     other objects' edges and centres and to the artboard's edges and centre, with guide
+     lines shown; View › Snap turns it on and off (on by default, per tab; Editing,
+     Snapping).
+  5. **Phone layout:** below about 720 px the inspector (Properties, Layers, Bones) becomes
+     a panel under the canvas, opened and closed by a button, so the canvas keeps the
+     width.
+  6. **Bones panel:** each bone lists its attached parts under it, and selecting a bone
+     highlights its parts on the canvas ([svg-bones.md](svg-bones.md)).
+  7. **`.svg` opens in the SVG editor by default** on beta (Shell, Editor choice).
+- **dotLottie** (owner decision, 2026-11-12): the SVG editor exports dotLottie (`.lottie`)
+  beside Lottie JSON; the SVG line owns Lottie and the container (`@gladoffice/svg/dotlottie`).
+  Design and Video get no dotLottie entry of their own, and a whole Design or Video document is
+  not exported as dotLottie. A placed SVG editor picture reaches that export through Edit in
+  SVG editor (Artwork in Design and Video; owner decision, 2026-11-12).
+- **Later (not built now; TODO Beta):** gradient handles on the canvas (the gradient gets
+  an angle field now); several artboards and export of the selection, for icon sets.
+
+## Acceptance
+
+Unit (`apps/svg`), shell (`apps/web/tests`), E2E (`e2e/web/svg.spec.ts`):
+
+- `svg opens, edits and saves` (E2E)
+- `an svg opened and saved without edits returns its original bytes`
+- `an animated svg round-trips through save and open`
+- Loop: `a drawing with Loop off saves an animation that plays once and holds its end`
+  (`io/svg-file.test.ts`), `Loop beside duration and fps toggles the document's loop as one
+undo step` (`Timeline.ux.test.ts`), `setTiming sets the loop` (`agent/svg-ops.test.ts`),
+  `the dotLottie manifest says whether the animation loops` (`dotlottie.test.ts`),
+  `artworkClock holds the last frame of a drawing that plays once` (`artwork.test.ts`),
+  `a GIF of a drawing that plays once does not repeat` (`io/video-export.test.ts`)
+- `two svg tabs keep separate documents and undo histories`
+- `a circle round-trips as a circle with no identity transforms`
+- `a drawn circle saves as a circle and a drawn ellipse as an ellipse`
+- `an svg edited outside the editor opens from its markup, not stale metadata`
+- `SVG editor follows language and theme live` (E2E)
+- `an svg opens in the SVG editor by default and File › Open with offers Code & Text and Picture`
+  (`apps/web/tests/file-kind.test.ts`; E2E
+  `an SVG opens in the SVG editor and Open with offers Code & Text and Image`)
+- `Home shows the SVG card and it creates a blank drawing` (E2E)
+- `the svg kind has its tile, tab icon and File button colour`
+  (`apps/web/tests/kind-colours.test.ts`, `e2e/web/kind-colours.spec.ts`)
+- `the SVG editor stays out of the initial shell` (`tools/check-web-build.mjs`)
+- `a disabled control takes the suite's disabled look`
+- Hit areas (Look): `canvas handles sit on transparent hit targets with their data attributes`
+- `a coarse pointer raises the canvas hit targets to 44 px`
+- `a small selection hides the edge handles of its short side`
+- `panel and timeline controls are 24 to 28 px`
+- `a coarse pointer raises buttons and rows to 44 px`
+- `a coarse pointer always shows layer eye and lock`
+- `a coarse pointer grows the transport row to fit its buttons`
+- Phone layout (Look): `below 720 px the inspector is a band under the canvas`,
+  `below 720 px the timeline label column is 160 px` (`styles/phone.test.ts`), `the
+timeline reads its label column width from CSS` (`Timeline.layout.test.ts`), `the Inspector button opens and closes the inspector`
+  (`SidePanel.test.ts`), `on a phone the canvas keeps the width and the inspector opens
+under it` (E2E)
+- `bring forward, send backward, to front and to back reorder within the parent`
+- `Ctrl+] and Ctrl+Shift+[ change the stacking order`
+- `Ctrl+X cuts the selection`
+- `Ctrl+A selects every visible unlocked top-level layer`
+- `the arrow keys nudge the selection by 1 and by 10 with Shift`
+- `Ctrl+Y redoes`
+- Snapping (`model/snap.test.ts`): `an edge or centre within the threshold snaps to the
+nearest target`, `nothing snaps beyond the threshold`, `a guide spans the shapes it lines
+up with`; (`hooks/CanvasInteraction.snap.svelte.test.ts`): `a move snaps to another shape's edge
+and shows a guide`, `a move snaps to the artboard centre`, `a resize snaps the dragged
+edge`, `Ctrl suspends snapping and View › Snap turns it off`, `the guides go when the drag
+ends`
+- Move modifiers (`hooks/CanvasInteraction.snap.svelte.test.ts`): `Shift constrains a move to its
+axis`, `Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
+drag copies nothing`
+- Place image: the seven tests listed under Editing (`store/place-image.test.ts`)
+- Boolean operations (`store/boolean-actions.test.ts`): `union of two overlapping shapes is
+one path with the bottom-most shape's style and place, as one undo step`, `subtract takes
+the upper shapes from the bottom-most one`, `text and images do not take part and stay`,
+  `the result alone is selected`, `an empty intersection changes nothing and says so`;
+  (`agent/boolean.test.ts`): `the menu and the AI op combine the same layer types`;
+  (`PropertiesPanel.test.ts`): `the boolean buttons are disabled with fewer than two shapes
+and say why`; (`MenuBar.svelte.test.ts`): `Edit offers Union, Subtract, Intersect and
+Exclude for two shapes`
+- `the shortcuts dialog lists the move modifiers`
+- `a right-click on a shape selects it and opens the layer menu`
+- `the context menu stays inside the window`
+- `one layer aligns to the artboard`
+- `the wheel pans and Ctrl+wheel zooms`
+- `Ctrl+0, Ctrl+1 and Ctrl+= set the zoom`
+- `the pen draws a line to the pointer between clicks`
+- `Ctrl+Z and Backspace remove the last pen or polygon point`
+- `the active drawing tool shows its hint`
+- `entering Animate turns auto-key on and Design turns it off`
+- `auto-key writes a start key at 0 with the old value when it creates a track later`
+- `a mode change fits the artboard into the view`
+- `the timeline is as tall as its rows, between 120 px and a third of the editor`
+- `dragging the timeline edge resizes it`
+- `the tool rail scrolls when the window is short`
+- `the export dialog fits the window with its footer in sight`
+- `export tabs run SVG, PNG, then the animated formats, and say why video is off`
+- `export options that do not apply are hidden`
+- `the export file name is the tab's name, with -animated for the animated SVG`
+- `a frame export says Preparing until its first frame`
+- `the export preview runs no script`
+- dotLottie (`dotlottie.test.ts`): `a dotLottie file holds the manifest, the animation and
+its images`, `toDotLottie round-trips the Lottie JSON`, `artworkToDotLottie writes an SVG
+editor file's animation`, `dotLottieAnimation reads a version 2 container and rejects
+other files`, `the id is the name in letters, digits, - and _`, `artworkToDotLottie is null for an svg without the editor's
+metadata`, `the dotlottie entry imports neither Svelte nor the artboard`;
+  (`ExportDialog.test.ts`): `the dotLottie tab saves a .lottie with the Lottie warnings`;
+  (`utils/file-operations.test.ts`): `Import Lottie opens the first animation of a .lottie
+file`; E2E (`e2e/web/svg-export.spec.ts`): `an SVG exports to dotLottie with its manifest`
+- Text in exported SVGs (`io/svg-text-export.test.ts`): `embedded fonts carry only the
+font slices the text needs`, `every character of the text is in an embedded face`,
+  `outlines leave no text element`, `outlines apply letter-spacing and keep other units as
+text`, `font names only equals the plain export`, `a family
+the export cannot carry stays a name and is reported`; (`ExportDialog.test.ts`): `the
+text choice shows only for the SVG tabs and is remembered`, `raster exports carry the
+embedded fonts`; E2E (`e2e/web/svg-export.spec.ts`): `an SVG export embeds fonts,
+converts text to outlines or keeps font names`
+- `the ruler seeks to the nearest frame`
+- `ruler labels read 0:00.5`
+- `keyframe labels give whole milliseconds`
+- `the auto-key button shows its label`
+- `the easing label on a segment opens the easing menu`
+- `No keyframes yet shows once`
+- `a disabled Add node says how to add a point`
+- `the playback shortcuts hint sits in the transport bar`
+- `a new document is white and Add stroke gives a dark stroke`
+- `with nothing selected Properties edits the artboard size and background in undoable steps`
+- `the artboard background is written to every export and read back on import`
+- `a background of None exports transparent and imports as None`
+- `the empty canvas card hides while a drawing tool is active`
+- `the transform section shows full labels with Skew and Scale under More`
+- `the colour popover flips above its swatch when there is no room below`
+- `Escape in the colour picker closes it and keeps the selection`
+- `Escape closes the Edit menu and hovering another menu opens it`
+- `renaming a layer selects its old name`
+- `a double-click on text edits it in place as one undo step`
+- `Escape or an empty input keeps the old text`
+- `the font button opens the shared font picker and picks a family`
+- `the font picker opens above its button when there is more room there`
+- `weight is Regular or Bold and alignment is Left, Center or Right`
+- `the gradient angle sets from and to across the shape's box`
+- `a gradient angle preset turns the line`
+- `the canvas shows no focus ring after a press`
+- `the Node tool wears the spline pointer and point types are labelled`
+- `distribute shows disabled with two layers`
+- `shortcut labels show Ctrl or ⌘ for the platform`
+- `the shortcuts dialog is grouped`
+- `View shows Shift+A once`
+- `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
+count`
+- Artwork in Design and Video (that section names the rest): `an svg file becomes a
+picture with its own bytes and aspect`, `artworkStill takes CSS and SMIL animation out
+of an svg picture`, `a video export draws an SVG editor picture at its clock for every
+frame`, `a Lottie file dropped on the canvas becomes an animated svg picture`, `an
+animated SVG from the SVG editor plays in a design and moves in its video export` (E2E)

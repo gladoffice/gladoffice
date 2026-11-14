@@ -7,6 +7,8 @@ import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
 import { docsCatalog } from '../formats/docx'
 import { musicGuideText, musicOpCatalog } from '../formats/music'
+import { sceneGuideText, sceneOpCatalog, sceneRecipeGuide } from '../formats/scene'
+import { svgGuideText, svgOpCatalog } from '../formats/svg'
 import { audioGuideText, audioOpCatalog } from '../formats/audio'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
@@ -27,6 +29,7 @@ import { viewersGuide } from './viewers'
 import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
+import { DESIGN_MD_NOTE } from '../formats/design-md'
 
 const DOMAINS: readonly GuideDomain[] = [
   'slides',
@@ -35,6 +38,8 @@ const DOMAINS: readonly GuideDomain[] = [
   'design',
   'text',
   'music',
+  '3d',
+  'svg',
   'audio',
   'image',
 ]
@@ -68,11 +73,12 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, audio, image, viewers',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|audio|image|viewers' },
+      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, viewers',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|viewers' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion: 'run `gladoffice guide slides|docs|sheets|design|text|music|audio|image`',
+        suggestion:
+          'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image`',
       },
     )
   }
@@ -83,6 +89,9 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (domain === 'design' && topic === 'check') {
     const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
     return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }
+  }
+  if (domain === '3d' && (topic === 'recipe' || topic === 'gallery')) {
+    return { summary: await sceneRecipeGuide(topic) }
   }
   if (domain === 'slides' && (topic === 'design' || topic === 'spec')) {
     const { SLIDES_GUIDES } = await import('@gladoffice/pipelines/slides')
@@ -146,6 +155,8 @@ async function load(
   if (domain === 'design') return { catalog: designOpCatalog(), text: designGuideText }
   if (domain === 'text') return { catalog: textOpCatalog(), text: () => textGuideText() }
   if (domain === 'music') return { catalog: musicOpCatalog(), text: musicGuideText }
+  if (domain === '3d') return { catalog: sceneOpCatalog(), text: sceneGuideText }
+  if (domain === 'svg') return { catalog: svgOpCatalog(), text: svgGuideText }
   if (domain === 'audio') return { catalog: audioOpCatalog(), text: audioGuideText }
   if (domain === 'image') {
     const { imageOpCatalog, imageGuideText } = await import('../formats/image')
@@ -169,6 +180,7 @@ async function load(
         'Building a new deck: `gladoffice guide slides design` (the staged workflow: style sheet, outline, one page file at a time, build, QC) and `gladoffice guide slides spec` (the outline and page spec JSON for `gladoffice slides check` and `gladoffice create --type pptx --spec`).',
         '',
         'Every op: { "op": "<name>", "target": { "slide": <index|"s_n">, "el"?: "e_*" }, ...fields }.',
+        "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (no target), or `create --type pptx --design-md <file>`.",
         'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `gladoffice slides read <file>` lists ids and geometry.',
         'Vocabulary:',
         docs.opVocabulary(),
@@ -187,6 +199,14 @@ function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
         ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }
         : { op, group: d.group, signature: d.sig, doc: d.body, examples: d.examples },
     )
+  // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1): the CLI turns it into applyTheme
+  const themeGroup = docs.OP_DOCS.applyTheme?.group ?? docs.OP_GROUPS[0]!
+  ops.push({
+    op: 'importDesignMd',
+    group: themeGroup,
+    signature: '{markdown}',
+    doc: `${DESIGN_MD_NOTE}. It becomes an applyTheme (colours, heading and body fonts).`,
+  })
   const groups = docs.OP_GROUPS.map((g) => ({
     name: g,
     summary: docs.OP_GUIDES[g].summary,
@@ -200,6 +220,7 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
     'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
     'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+    "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
     '',
     ...renderGroups(catalog, group),
   ]

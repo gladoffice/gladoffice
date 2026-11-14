@@ -10,6 +10,7 @@
     width = 64,
     label,
     ariaLabel,
+    blurOnEnter = false,
   }: {
     value: number
     onCommit: (v: number) => void
@@ -21,6 +22,9 @@
     label?: string
     /** the field's name when its visible name is elsewhere (a row heading) */
     ariaLabel?: string
+    /** Enter commits by leaving the field, so the next Ctrl+Z undoes the edit in the editor
+     *  rather than the text in the field */
+    blurOnEnter?: boolean
   } = $props()
 
   /** what the user is typing; null shows the value */
@@ -46,7 +50,11 @@
     oninput={(e) => (text = e.currentTarget.value)}
     onblur={(e) => commit(e.currentTarget.value)}
     onkeydown={(e) => {
-      if (e.key === 'Enter') commit(e.currentTarget.value)
+      if (e.key === 'Enter') {
+        // leaving commits (onblur)
+        if (blurOnEnter) e.currentTarget.blur()
+        else commit(e.currentTarget.value)
+      }
       if (e.key === 'ArrowUp') {
         e.preventDefault()
         onCommit(Math.min(max, value + step))

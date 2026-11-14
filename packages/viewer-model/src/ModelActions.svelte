@@ -1,13 +1,22 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  /** The 3D model viewer's buttons in the File row: Reset view, wireframe, grid and axes. */
+  /**
+   * The 3D model viewer's buttons in the File row: Edit in 3D editor (the same file in the 3D
+   * editor, as File › Open with does; docs/spec/scene3d.md), Reset view, wireframe, grid and
+   * axes. Edit in 3D editor only when 3D is on (docs/spec/scene3d.md, Feature switch).
+   */
+  import { FEATURE_3D } from '@gladoffice/platform/features'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import { Axis3d, Box, Grid3x3, RotateCcw } from 'lucide'
+  import { Axis3d, Box, Grid3x3, PencilRuler, RotateCcw } from 'lucide'
   import { text, type Key } from './i18n'
-  import type { ModelScene } from './scene'
+  import type { SceneView } from '@gladoffice/scene3d-core/view'
   import type { ModelUi } from './viewer.svelte'
 
-  let { ui, view }: { ui: ModelUi; view: ModelScene } = $props()
+  let {
+    ui,
+    view,
+    with3d = FEATURE_3D,
+  }: { ui: ModelUi; view: SceneView; with3d?: boolean } = $props()
 
   let wireframe = $state(false)
   let grid = $state(true)
@@ -15,6 +24,19 @@
   const t = (key: Key) => text(ui.strings, ui.lang, key)
 </script>
 
+{#if with3d}
+  <button
+    type="button"
+    class="ma-btn"
+    data-mv-edit
+    onclick={() =>
+      window.dispatchEvent(
+        new CustomEvent('gladoffice-open-with-request', { detail: { kind: 'scene3d' } }),
+      )}
+  >
+    <Icon icon={PencilRuler} size={16} />{t('editIn3d')}
+  </button>
+{/if}
 <button type="button" class="ma-btn" data-mv-reset onclick={() => view.resetView()}>
   <Icon icon={RotateCcw} size={16} />{t('resetView')}
 </button>

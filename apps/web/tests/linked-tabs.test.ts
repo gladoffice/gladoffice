@@ -26,6 +26,20 @@ const f = vi.hoisted(() => ({
   askClose: vi.fn(async (): Promise<string> => 'discard'),
   askConfirm: vi.fn(async () => false),
   notify: vi.fn(),
+  // the 3D switch, read when a link opens (scene3d.md, Feature switch); on unless a test
+  // turns it off
+  feature3d: true,
+  // the SVG switch likewise (svg-editor.md, Feature switch)
+  featureSvg: true,
+}))
+vi.mock('@gladoffice/platform/features', () => ({
+  get FEATURE_3D() {
+    return f.feature3d
+  },
+  get FEATURE_SVG() {
+    return f.featureSvg
+  },
+  FEATURE_VIDEO: true,
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
@@ -224,6 +238,78 @@ it('closing a host with an unsaved linked tab asks first', async () => {
   await workspace.closeTab(host)
   expect(workspace.findTab(host.id)).toBeUndefined()
   await vi.waitFor(() => expect(tab.link).toBeUndefined())
+})
+
+it('a linked 3D model opens in the 3D editor, not the viewer, and its notices name the 3D model', async () => {
+  const host = workspace.createTab('design', { ...docx, id: 'poster', name: 'Poster.glad' })
+  const { context } = await mount(host, () => docx)
+  let answer: 'saved' | 'gone' = 'saved'
+  const glb = (bytes: number[]): OfficeFile => ({
+    id: 'model-copy',
+    name: 'Teapot.glb',
+    bytes: new Uint8Array(bytes),
+    mimeType: 'model/gltf-binary',
+    lastModified: 3,
+  })
+  context.openLinked!(glb([1]), { label: 'Teapot.glb', save: async () => answer })
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  const tab = workspace.workspace.tabs[1]!
+  // the viewer is the format's first editor, but it does not save
+  expect(tab.kind).toBe('scene3d')
+  expect(tab.link).toMatchObject({ hostId: host.id, label: 'Teapot.glb' })
+  const editor = await mount(tab, () => glb([2]))
+  editor.context.onDirty(true)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.notify.mock.calls.some((c) => noticeText(c).startsWith('linkedModelUpdated'))).toBe(true)
+  answer = 'gone'
+  editor.context.onDirty(true)
+  expect(await workspace.saveTab(tab)).toBe(false)
+  expect(f.notify.mock.calls.some((c) => noticeText(c).startsWith('linkedModelGone'))).toBe(true)
+})
+
+it('with 3D off a linked 3D model opens no tab (scene3d.md, Feature switch)', async () => {
+  const host = workspace.createTab('design', { ...docx, id: 'poster', name: 'Poster.glad' })
+  const { context } = await mount(host, () => docx)
+  f.feature3d = false
+  try {
+    context.openLinked!(
+      {
+        id: 'model-copy',
+        name: 'Teapot.glb',
+        bytes: new Uint8Array([1]),
+        mimeType: 'model/gltf-binary',
+        lastModified: 3,
+      },
+      { label: 'Teapot.glb', save: async () => 'saved' },
+    )
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(workspace.workspace.tabs).toHaveLength(1)
+  } finally {
+    f.feature3d = true
+  }
+})
+
+it('a linked SVG editor picture opens in the SVG editor, and none with SVG off (svg-editor.md, Feature switch)', async () => {
+  const host = workspace.createTab('design', { ...docx, id: 'card', name: 'Card.glad' })
+  const { context } = await mount(host, () => docx)
+  const artwork = (id: string) => ({
+    id,
+    name: 'Mascot.svg',
+    bytes: new Uint8Array([0x3c]),
+    mimeType: 'image/svg+xml',
+    lastModified: 3,
+  })
+  context.openLinked!(artwork('svg-on'), { label: 'Mascot.svg', save: async () => 'saved' })
+  await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(2))
+  expect(workspace.workspace.tabs[1]!.kind).toBe('svg')
+  f.featureSvg = false
+  try {
+    context.openLinked!(artwork('svg-off'), { label: 'Mascot.svg', save: async () => 'saved' })
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(workspace.workspace.tabs).toHaveLength(2)
+  } finally {
+    f.featureSvg = true
+  }
 })
 
 it("a linked Audio tab's notices name the sound", async () => {

@@ -140,6 +140,10 @@
         "image/x-panasonic-rw2": [".rw2"],
         "image/x-fuji-raf": [".raf"],
         "application/vnd.apple.keynote": [".key"],
+        "application/vnd.apple.pages": [".pages"],
+        "application/vnd.apple.numbers": [".numbers"],
+        "application/vnd.ms-visio.drawing": [".vsdx"],
+        "application/vnd.visio": [".vsd"],
         "audio/mpeg": [".mp3"],
         "audio/wav": [".wav"],
         "audio/mp4": [".m4a"],
@@ -167,7 +171,11 @@
         "model/gltf-binary": [".glb"],
         "model/gltf+json": [".gltf"],
         "model/obj": [".obj"],
-        "model/stl": [".stl"]
+        "model/stl": [".stl"],
+        "image/vnd.djvu": [".djvu", ".djv"],
+        "application/vnd.ms-xpsdocument": [".xps"],
+        "application/oxps": [".oxps"],
+        "image/vnd.dxf": [".dxf"]
       },
       "launch_type": "multiple-clients"
     }

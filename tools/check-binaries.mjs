@@ -13,6 +13,8 @@ const OUTSIDE_GIT = {
     'the template pictures live in release packs (`bun run assets:pack`)',
   'packages/fonts/hosted/': 'the hosted fonts live in release packs (`bun run assets:pack`)',
   'packages/templates/assets/src/': 'the picture sources are not published',
+  'packages/model-library/files/':
+    "the model library's files live in release packs (`bun run assets:pack`)",
 }
 const FONT = /\.(woff2?|ttf|otf|ttc|eot)(\.gz|\.br)?$/i
 /** The editor-bundled fonts and test fonts that stay in git (owner decision, 2026-10-29) */
@@ -28,6 +30,8 @@ const PICTURE_FOLDERS = [
   'apps/desktop/src-tauri/gen/android/',
   'apps/desktop/src-tauri/icons/',
   'apps/extension/icons/',
+  // the SVG editor's sample thumbnails (docs/spec/svg-editor.md, Samples)
+  'apps/svg/samples/files/thumbs/',
   'apps/web/public/',
   'docs/assets/readme/',
   'packages/pdf2docx/ocr-helper/fixtures/',

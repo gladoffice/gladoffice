@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 import { editor, findElement } from '../../store/editorStore.svelte'
+import { isVideo } from '../../video/model'
 import { t } from '../../i18n'
 import { showContextMenu, toast, type MenuItem } from '../overlays.svelte'
 import { toggleText } from '../toolbar/textStyle'
@@ -24,6 +25,8 @@ import { safeFileName } from '../../export/gladoffice-file'
 import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 import { linkHost } from '../../media/link-host'
+import { svgArtworkOf } from '../../media/artwork'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = isMac ? '⌘' : 'Ctrl+'
@@ -35,9 +38,20 @@ export function openCanvasMenu(
   x: number,
   y: number,
   targetId: string | null,
-  /** `save` hands a picture to the host (the editor's `saveExport`) */
-  opts: { save?: (blob: Blob, filename: string) => Promise<boolean> } = {},
+  /**
+   * `save` hands a picture to the host (the editor's `saveExport`); `with3d` is the 3D
+   * switch (docs/spec/scene3d.md, Feature switch): without it, no Edit in 3D editor;
+   * `withSvg` the SVG switch (docs/spec/svg-editor.md, Feature switch): without it, no Edit
+   * in SVG editor
+   */
+  opts: {
+    save?: (blob: Blob, filename: string) => Promise<boolean>
+    with3d?: boolean
+    withSvg?: boolean
+  } = {},
 ) {
+  const with3d = opts.with3d ?? FEATURE_3D
+  const withSvg = opts.withSvg ?? FEATURE_SVG
   if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
   const ids = targetId ? editor.selection : []
   const els = targetId ? editor.selectedElements : []
@@ -159,6 +173,16 @@ export function openCanvasMenu(
             openLinkedPicture(openLinked, single.id),
           ),
       })
+    // an SVG editor picture in a linked SVG editor tab (docs/spec/svg-editor.md, Artwork in
+    // Design and Video)
+    if (withSvg && single.src && openLinked && svgArtworkOf(single.src)?.sampled)
+      items.push({
+        label: t('Edit in SVG editor'),
+        onClick: () =>
+          void import('../../media/linked').then(({ openLinkedArtwork }) =>
+            openLinkedArtwork(openLinked, single.id),
+          ),
+      })
   }
   // the page's background music with a score (stored or a library piece) in a linked Music
   // tab (docs/spec/picture-editor.md, Linked tab); an uploaded file has no score
@@ -175,6 +199,24 @@ export function openCanvasMenu(
           openLinkedMusic(openLinked, single.id),
         ),
     })
+  // a 3D model: turn it, or open it in a linked tab (docs/spec/scene3d-embed.md)
+  if (single?.type === 'model3d' && !locked) {
+    items.push({
+      label: t('Turn|3D model'),
+      onClick: () => void import('../../model3d/ui.svelte').then((m) => m.startOrbit(single.id)),
+    })
+    if (with3d && openLinked)
+      items.push({
+        label: t('Edit in 3D editor'),
+        // the off build drops the linked tab's code
+        onClick: () => {
+          if (FEATURE_3D)
+            void import('../../model3d/linked').then(({ openLinkedModel3d }) =>
+              openLinkedModel3d(openLinked, single.id),
+            )
+        },
+      })
+  }
   // any audio clip, background music or a voice clip: its sound in a linked Audio tab
   // (docs/spec/audio.md, Linked tabs)
   if (single?.type === 'media' && single.kind === 'audio' && !locked && openLinked)
@@ -256,6 +298,8 @@ export function newComment() {
  * slide's own commands; its background; a comment */
 function pageItems(): MenuItem[] {
   const deck = resolveKind(editor.doc) === 'deck'
+  /** a video's pages are its scenes (docs/spec/video.md, 2) */
+  const scene = isVideo(editor.doc)
   return [
     { label: t('Paste'), shortcut: `${MOD}V`, onClick: () => editor.paste() },
     { label: t('Select all'), shortcut: `${MOD}A`, onClick: () => editor.selectAll() },
@@ -283,7 +327,7 @@ function pageItems(): MenuItem[] {
       : []),
     'divider',
     {
-      label: deck ? t('New slide') : t('Add page'),
+      label: deck ? t('New slide') : scene ? t('Add scene') : t('Add page'),
       onClick: () =>
         editor.addPage(
           editor.pageIndex,
@@ -306,11 +350,11 @@ function pageItems(): MenuItem[] {
       ? [{ label: t('Reset slide'), onClick: () => void editor.resetSlide() }]
       : []),
     {
-      label: deck ? t('Duplicate slide') : t('Duplicate page'),
+      label: deck ? t('Duplicate slide') : scene ? t('Duplicate scene') : t('Duplicate page'),
       onClick: () => editor.duplicatePage(editor.pageIndex),
     },
     {
-      label: deck ? t('Delete slide') : t('Delete page'),
+      label: deck ? t('Delete slide') : scene ? t('Delete scene') : t('Delete page'),
       danger: true,
       disabled: editor.doc.pages.length <= 1,
       onClick: () => deletePageWithUndo(editor.pageIndex),
@@ -327,7 +371,12 @@ function pageItems(): MenuItem[] {
     { label: t('New comment'), onClick: newComment },
     'divider',
     ...(canResize(resolveKind(editor.doc))
-      ? [{ label: t('Resize design'), onClick: () => (ui.dialog = 'resize') }]
+      ? [
+          {
+            label: scene ? t('Resize video') : t('Resize design'),
+            onClick: () => (ui.dialog = 'resize'),
+          },
+        ]
       : []),
     { label: t('Present'), shortcut: `${MOD}${ALT}P`, onClick: () => (ui.presenting = true) },
     { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },

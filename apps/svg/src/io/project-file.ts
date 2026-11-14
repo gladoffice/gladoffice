@@ -1,0 +1,678 @@
+// SPDX-License-Identifier: Apache-2.0
+import type {
+  AnimTrack,
+  Bone,
+  BoneId,
+  Easing,
+  IkConstraint,
+  GradientStop,
+  Keyframe,
+  Paint,
+  PreservedSvg,
+  Project,
+  SceneNode,
+  Stroke,
+  SvgRect,
+  Transform,
+  Vec2,
+} from '../model/types'
+import type { TranslationMessage } from '../i18n'
+import { isUnsafeAttribute, sanitizeMarkup } from './svg-preserve'
+
+type JsonObject = Record<string, unknown>
+interface WarningList {
+  legacy: string[]
+  messages: TranslationMessage[]
+}
+
+function createWarningList(): WarningList {
+  return { legacy: [], messages: [] }
+}
+
+const BASE_NODE_FIELDS = [
+  'id',
+  'name',
+  'visible',
+  'locked',
+  'opacity',
+  'transform',
+  'fill',
+  'stroke',
+  'type',
+  'attrs',
+  'preservedChildren',
+  'boneId',
+] as const
+const ANIMATABLE_PROPERTIES = new Set([
+  'x',
+  'y',
+  'rotation',
+  'scaleX',
+  'scaleY',
+  'opacity',
+  'fillColor',
+  'strokeColor',
+  'strokeWidth',
+  'pathD',
+  'dashOffset',
+])
+const BONE_PROPERTIES = new Set(['x', 'y', 'rotation'])
+const EASING_PRESETS = new Set([
+  'easeInQuad',
+  'easeOutQuad',
+  'easeInOutQuad',
+  'easeInCubic',
+  'easeOutCubic',
+  'easeInOutCubic',
+  'easeInBack',
+  'easeOutBack',
+  'easeInOutBack',
+  'easeOutBounce',
+  'easeOutElastic',
+])
+
+function warnStripped(warnings: WarningList): void {
+  warnings.legacy.push('Scripts and event handlers were removed from the imported markup.')
+  warnings.messages.push({ key: 'io.svg.scriptStripped' })
+}
+
+/** Markup from a project file reaches the canvas verbatim, so it is sanitised too. */
+function sanitized(markup: string, warnings: WarningList): string {
+  const result = sanitizeMarkup(markup)
+  if (result.stripped) warnStripped(warnings)
+  return result.markup
+}
+
+/** `attrs` is spread onto the canvas element, so it is sanitised like markup. */
+function sanitizedAttrs(
+  attrs: Record<string, string>,
+  warnings: WarningList,
+): Record<string, string> {
+  const safe: Record<string, string> = {}
+  let stripped = false
+  for (const [name, value] of Object.entries(attrs)) {
+    if (isUnsafeAttribute(name, value)) stripped = true
+    else safe[name] = value
+  }
+  if (stripped) warnStripped(warnings)
+  return safe
+}
+
+function fail(detail: string): never {
+  throw new Error(`Unable to open project: ${detail}.`)
+}
+
+function objectAt(value: unknown, path: string): JsonObject {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    fail(`${path} must be an object`)
+  }
+  return value as JsonObject
+}
+
+function arrayAt(value: unknown, path: string): unknown[] {
+  if (!Array.isArray(value)) fail(`${path} must be an array`)
+  return value
+}
+
+function stringAt(value: unknown, path: string): string {
+  if (typeof value !== 'string') fail(`${path} must be a string`)
+  return value
+}
+
+function numberAt(value: unknown, path: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) fail(`${path} must be a finite number`)
+  return value
+}
+
+function booleanAt(value: unknown, path: string): boolean {
+  if (typeof value !== 'boolean') fail(`${path} must be true or false`)
+  return value
+}
+
+function stringArrayAt(value: unknown, path: string): string[] {
+  return arrayAt(value, path).map((item, index) => stringAt(item, `${path}[${index}]`))
+}
+
+function stringMapAt(value: unknown, path: string): Record<string, string> {
+  const object = objectAt(value, path)
+  const result: Record<string, string> = {}
+  for (const [key, entry] of Object.entries(object)) {
+    result[key] = stringAt(entry, `${path}.${key}`)
+  }
+  return result
+}
+
+function warnUnknown(
+  object: JsonObject,
+  fields: readonly string[],
+  path: string,
+  warnings: WarningList,
+): void {
+  const known = new Set(fields)
+  for (const field of Object.keys(object)) {
+    if (!known.has(field)) {
+      const unknownPath = `${path}.${field}`
+      warnings.legacy.push(`Ignored unknown field “${unknownPath}”.`)
+      warnings.messages.push({ key: 'io.project.unknownField', vars: { path: unknownPath } })
+    }
+  }
+}
+
+function readVec2(value: unknown, path: string, warnings: WarningList): Vec2 {
+  const object = objectAt(value, path)
+  warnUnknown(object, ['x', 'y'], path, warnings)
+  return { x: numberAt(object.x, `${path}.x`), y: numberAt(object.y, `${path}.y`) }
+}
+
+function readTransform(value: unknown, path: string, warnings: WarningList): Transform {
+  const object = objectAt(value, path)
+  warnUnknown(
+    object,
+    ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'anchorX', 'anchorY', 'skewX'],
+    path,
+    warnings,
+  )
+  return {
+    x: numberAt(object.x, `${path}.x`),
+    y: numberAt(object.y, `${path}.y`),
+    rotation: numberAt(object.rotation, `${path}.rotation`),
+    scaleX: numberAt(object.scaleX, `${path}.scaleX`),
+    scaleY: numberAt(object.scaleY, `${path}.scaleY`),
+    anchorX: numberAt(object.anchorX, `${path}.anchorX`),
+    anchorY: numberAt(object.anchorY, `${path}.anchorY`),
+    ...(object.skewX === undefined ? {} : { skewX: numberAt(object.skewX, `${path}.skewX`) }),
+  }
+}
+
+function readRect(value: unknown, path: string, warnings: WarningList): SvgRect {
+  const object = objectAt(value, path)
+  warnUnknown(object, ['x', 'y', 'width', 'height'], path, warnings)
+  return {
+    x: numberAt(object.x, `${path}.x`),
+    y: numberAt(object.y, `${path}.y`),
+    width: numberAt(object.width, `${path}.width`),
+    height: numberAt(object.height, `${path}.height`),
+  }
+}
+
+function readPreserved(value: unknown, path: string, warnings: WarningList): PreservedSvg {
+  const object = objectAt(value, path)
+  warnUnknown(object, ['rootAttributes', 'head', 'defs'], path, warnings)
+  return {
+    rootAttributes: stringMapAt(object.rootAttributes, `${path}.rootAttributes`),
+    // `head` is never rendered, so it keeps <script> as written.
+    head: stringArrayAt(object.head, `${path}.head`),
+    defs: sanitized(stringAt(object.defs, `${path}.defs`), warnings),
+  }
+}
+
+function readGradientStop(value: unknown, path: string, warnings: WarningList): GradientStop {
+  const object = objectAt(value, path)
+  warnUnknown(object, ['offset', 'color', 'opacity'], path, warnings)
+  return {
+    offset: numberAt(object.offset, `${path}.offset`),
+    color: stringAt(object.color, `${path}.color`),
+    opacity: numberAt(object.opacity, `${path}.opacity`),
+  }
+}
+
+function readPaint(value: unknown, path: string, warnings: WarningList): Paint {
+  const object = objectAt(value, path)
+  const kind = stringAt(object.kind, `${path}.kind`)
+  if (kind === 'none') {
+    warnUnknown(object, ['kind'], path, warnings)
+    return { kind: 'none' }
+  }
+  if (kind === 'solid') {
+    warnUnknown(object, ['kind', 'color'], path, warnings)
+    return { kind: 'solid', color: stringAt(object.color, `${path}.color`) }
+  }
+  if (kind === 'linear-gradient') {
+    warnUnknown(object, ['kind', 'from', 'to', 'stops'], path, warnings)
+    return {
+      kind: 'linear-gradient',
+      from: readVec2(object.from, `${path}.from`, warnings),
+      to: readVec2(object.to, `${path}.to`, warnings),
+      stops: arrayAt(object.stops, `${path}.stops`).map((stop, index) =>
+        readGradientStop(stop, `${path}.stops[${index}]`, warnings),
+      ),
+    }
+  }
+  fail(`${path}.kind is not supported`)
+}
+
+function readStroke(value: unknown, path: string, warnings: WarningList): Stroke | null {
+  if (value === null) return null
+  const object = objectAt(value, path)
+  warnUnknown(object, ['paint', 'width', 'cap', 'join', 'dash', 'dashOffset'], path, warnings)
+  const cap = stringAt(object.cap, `${path}.cap`)
+  const join = stringAt(object.join, `${path}.join`)
+  if (cap !== 'butt' && cap !== 'round' && cap !== 'square') fail(`${path}.cap is not supported`)
+  if (join !== 'miter' && join !== 'round' && join !== 'bevel')
+    fail(`${path}.join is not supported`)
+  return {
+    paint: readPaint(object.paint, `${path}.paint`, warnings),
+    width: numberAt(object.width, `${path}.width`),
+    cap,
+    join,
+    dash: arrayAt(object.dash, `${path}.dash`).map((item, index) =>
+      numberAt(item, `${path}.dash[${index}]`),
+    ),
+    dashOffset: numberAt(object.dashOffset, `${path}.dashOffset`),
+  }
+}
+
+function readBaseNode(object: JsonObject, path: string, warnings: WarningList) {
+  return {
+    id: stringAt(object.id, `${path}.id`),
+    name: stringAt(object.name, `${path}.name`),
+    visible: booleanAt(object.visible, `${path}.visible`),
+    locked: booleanAt(object.locked, `${path}.locked`),
+    opacity: numberAt(object.opacity, `${path}.opacity`),
+    transform: readTransform(object.transform, `${path}.transform`, warnings),
+    fill: readPaint(object.fill, `${path}.fill`, warnings),
+    stroke: readStroke(object.stroke, `${path}.stroke`, warnings),
+    ...(object.attrs === undefined
+      ? {}
+      : { attrs: sanitizedAttrs(stringMapAt(object.attrs, `${path}.attrs`), warnings) }),
+    ...(object.preservedChildren === undefined
+      ? {}
+      : { preservedChildren: stringAt(object.preservedChildren, `${path}.preservedChildren`) }),
+    // An unusable bone id is dropped later with the other unknown bone references.
+    ...(object.boneId === undefined ? {} : { boneId: textOr(object.boneId) }),
+  }
+}
+
+/** A string as is; anything else as '' (never a bone id, so the reference is dropped). */
+function textOr(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function readPoints(value: unknown, path: string, warnings: WarningList): Vec2[] {
+  return arrayAt(value, path).map((point, index) => readVec2(point, `${path}[${index}]`, warnings))
+}
+
+function readNode(value: unknown, path: string, warnings: WarningList): SceneNode {
+  const object = objectAt(value, path)
+  const type = stringAt(object.type, `${path}.type`)
+  const base = readBaseNode(object, path, warnings)
+
+  if (type === 'group') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'children'], path, warnings)
+    return { ...base, type, children: stringArrayAt(object.children, `${path}.children`) }
+  }
+  if (type === 'rect') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'width', 'height', 'rx'], path, warnings)
+    return {
+      ...base,
+      type,
+      width: numberAt(object.width, `${path}.width`),
+      height: numberAt(object.height, `${path}.height`),
+      rx: numberAt(object.rx, `${path}.rx`),
+    }
+  }
+  if (type === 'ellipse') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'rx', 'ry'], path, warnings)
+    return {
+      ...base,
+      type,
+      rx: numberAt(object.rx, `${path}.rx`),
+      ry: numberAt(object.ry, `${path}.ry`),
+    }
+  }
+  if (type === 'line') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'x2', 'y2'], path, warnings)
+    return {
+      ...base,
+      type,
+      x2: numberAt(object.x2, `${path}.x2`),
+      y2: numberAt(object.y2, `${path}.y2`),
+    }
+  }
+  if (type === 'polygon') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'points', 'closed'], path, warnings)
+    return {
+      ...base,
+      type,
+      points: readPoints(object.points, `${path}.points`, warnings),
+      closed: booleanAt(object.closed, `${path}.closed`),
+    }
+  }
+  if (type === 'path') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'd'], path, warnings)
+    return { ...base, type, d: stringAt(object.d, `${path}.d`) }
+  }
+  if (type === 'text') {
+    warnUnknown(
+      object,
+      [...BASE_NODE_FIELDS, 'text', 'fontFamily', 'fontSize', 'fontWeight', 'textAnchor'],
+      path,
+      warnings,
+    )
+    const textAnchor = stringAt(object.textAnchor, `${path}.textAnchor`)
+    if (textAnchor !== 'start' && textAnchor !== 'middle' && textAnchor !== 'end') {
+      fail(`${path}.textAnchor is not supported`)
+    }
+    return {
+      ...base,
+      type,
+      text: stringAt(object.text, `${path}.text`),
+      fontFamily: stringAt(object.fontFamily, `${path}.fontFamily`),
+      fontSize: numberAt(object.fontSize, `${path}.fontSize`),
+      fontWeight: numberAt(object.fontWeight, `${path}.fontWeight`),
+      textAnchor,
+    }
+  }
+  if (type === 'image') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'href', 'width', 'height'], path, warnings)
+    return {
+      ...base,
+      type,
+      href: stringAt(object.href, `${path}.href`),
+      width: numberAt(object.width, `${path}.width`),
+      height: numberAt(object.height, `${path}.height`),
+    }
+  }
+  if (type === 'foreign') {
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'tag', 'markup', 'bbox'], path, warnings)
+    return {
+      ...base,
+      type,
+      tag: stringAt(object.tag, `${path}.tag`),
+      markup: sanitized(stringAt(object.markup, `${path}.markup`), warnings),
+      bbox: object.bbox === null ? null : readRect(object.bbox, `${path}.bbox`, warnings),
+    }
+  }
+  fail(`${path}.type is not supported`)
+}
+
+function readEasing(value: unknown, path: string, warnings: WarningList): Easing {
+  const object = objectAt(value, path)
+  const kind = stringAt(object.kind, `${path}.kind`)
+  if (kind === 'linear' || kind === 'hold') {
+    warnUnknown(object, ['kind'], path, warnings)
+    return { kind }
+  }
+  if (kind === 'preset') {
+    warnUnknown(object, ['kind', 'name'], path, warnings)
+    const name = stringAt(object.name, `${path}.name`)
+    if (!EASING_PRESETS.has(name)) fail(`${path}.name is not supported`)
+    return { kind, name: name as Extract<Easing, { kind: 'preset' }>['name'] }
+  }
+  if (kind === 'bezier') {
+    warnUnknown(object, ['kind', 'p1', 'p2'], path, warnings)
+    return {
+      kind,
+      p1: readVec2(object.p1, `${path}.p1`, warnings),
+      p2: readVec2(object.p2, `${path}.p2`, warnings),
+    }
+  }
+  fail(`${path}.kind is not supported`)
+}
+
+function readKeyframe(value: unknown, path: string, warnings: WarningList): Keyframe {
+  const object = objectAt(value, path)
+  warnUnknown(object, ['id', 'time', 'value', 'easing'], path, warnings)
+  const keyframeValue = object.value
+  if (typeof keyframeValue !== 'number' && typeof keyframeValue !== 'string') {
+    fail(`${path}.value must be a number or string`)
+  }
+  if (typeof keyframeValue === 'number' && !Number.isFinite(keyframeValue)) {
+    fail(`${path}.value must be finite`)
+  }
+  return {
+    id: stringAt(object.id, `${path}.id`),
+    time: numberAt(object.time, `${path}.time`),
+    value: keyframeValue,
+    easing: readEasing(object.easing, `${path}.easing`, warnings),
+  }
+}
+
+function readTrack(value: unknown, path: string, warnings: WarningList): AnimTrack {
+  const object = objectAt(value, path)
+  warnUnknown(object, ['id', 'nodeId', 'boneId', 'property', 'keyframes'], path, warnings)
+  const property = stringAt(object.property, `${path}.property`)
+  if (!ANIMATABLE_PROPERTIES.has(property)) fail(`${path}.property is not supported`)
+  return {
+    id: stringAt(object.id, `${path}.id`),
+    nodeId: stringAt(object.nodeId, `${path}.nodeId`),
+    ...(object.boneId === undefined ? {} : { boneId: textOr(object.boneId) }),
+    property: property as AnimTrack['property'],
+    keyframes: arrayAt(object.keyframes, `${path}.keyframes`).map((keyframe, index) =>
+      readKeyframe(keyframe, `${path}.keyframes[${index}]`, warnings),
+    ),
+  }
+}
+
+function validateReferences(project: Project): void {
+  const hasNode = (id: string) => Object.prototype.hasOwnProperty.call(project.nodes, id)
+  for (const id of project.rootIds) {
+    if (!hasNode(id)) fail(`rootIds references missing node “${id}”`)
+  }
+  for (const [key, node] of Object.entries(project.nodes)) {
+    if (node.id !== key) fail(`nodes.${key}.id must match its record key`)
+    if (node.type === 'group') {
+      for (const childId of node.children) {
+        if (!hasNode(childId)) fail(`nodes.${key}.children references missing node “${childId}”`)
+      }
+    }
+  }
+  for (const track of project.tracks) {
+    if (track.boneId === undefined && !hasNode(track.nodeId))
+      fail(`track “${track.id}” references missing node “${track.nodeId}”`)
+  }
+}
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value)
+}
+
+/** Bones that are well formed; any other entry is dropped, never a throw. */
+function readBones(value: unknown, warnings: WarningList): Record<BoneId, Bone> {
+  const bones = Object.create(null) as Record<BoneId, Bone>
+  if (!isObject(value)) {
+    warnings.legacy.push('Ignored malformed “project.bones”.')
+    warnings.messages.push({ key: 'bones.load.malformedBones' })
+    return bones
+  }
+  for (const [key, entry] of Object.entries(value)) {
+    const valid =
+      isObject(entry) &&
+      entry.id === key &&
+      typeof entry.name === 'string' &&
+      (entry.parentId === null || typeof entry.parentId === 'string') &&
+      isFiniteNumber(entry.x) &&
+      isFiniteNumber(entry.y) &&
+      isFiniteNumber(entry.rotation) &&
+      isFiniteNumber(entry.length)
+    if (!valid) {
+      warnings.legacy.push(`Ignored malformed bone “${key}”.`)
+      warnings.messages.push({ key: 'bones.load.malformedBone', vars: { id: key } })
+      continue
+    }
+    bones[key] = {
+      id: key,
+      name: entry.name as string,
+      parentId: entry.parentId as BoneId | null,
+      x: entry.x as number,
+      y: entry.y as number,
+      rotation: entry.rotation as number,
+      length: entry.length as number,
+    }
+  }
+  return bones
+}
+
+function readIk(value: unknown, warnings: WarningList): IkConstraint[] {
+  if (!Array.isArray(value)) {
+    warnings.legacy.push('Ignored malformed “project.ik”.')
+    warnings.messages.push({ key: 'bones.load.malformedIk' })
+    return []
+  }
+  return value.flatMap((entry, index): IkConstraint[] => {
+    const valid =
+      isObject(entry) &&
+      typeof entry.id === 'string' &&
+      typeof entry.name === 'string' &&
+      Array.isArray(entry.boneIds) &&
+      (entry.boneIds.length === 1 || entry.boneIds.length === 2) &&
+      entry.boneIds.every((id) => typeof id === 'string') &&
+      typeof entry.targetId === 'string' &&
+      (entry.bend === 1 || entry.bend === -1)
+    if (!valid) {
+      warnings.legacy.push(`Ignored malformed IK constraint ${index}.`)
+      warnings.messages.push({ key: 'bones.load.malformedIkConstraint', vars: { index } })
+      return []
+    }
+    return [
+      {
+        id: entry.id as string,
+        name: entry.name as string,
+        boneIds: [...(entry.boneIds as string[])] as IkConstraint['boneIds'],
+        targetId: entry.targetId as BoneId,
+        bend: entry.bend as 1 | -1,
+      },
+    ]
+  })
+}
+
+/**
+ * Bone references that cannot be followed are dropped: unknown parents become roots, a
+ * parent link closing a cycle becomes a root, unknown bones on nodes are detached, bone
+ * tracks of unknown bones (or of properties a bone does not have) go, and so do IK
+ * constraints that name an unknown bone or reuse a bone of another constraint.
+ */
+function validateBones(project: Project): Project {
+  const bones = project.bones ?? {}
+  for (const bone of Object.values(bones)) {
+    if (bone.parentId !== null && !bones[bone.parentId]) bone.parentId = null
+  }
+  for (const start of Object.values(bones)) {
+    const seen = new Set<BoneId>([start.id])
+    let current = start
+    while (current.parentId !== null) {
+      if (seen.has(current.parentId)) {
+        current.parentId = null
+        break
+      }
+      seen.add(current.parentId)
+      current = bones[current.parentId]
+    }
+  }
+  const nodes = project.nodes
+  for (const [id, node] of Object.entries(nodes)) {
+    if (node.boneId !== undefined && !bones[node.boneId]) {
+      const { boneId: _unknown, ...rest } = node
+      nodes[id] = rest as SceneNode
+    }
+  }
+  const used = new Set<BoneId>()
+  const ik = (project.ik ?? []).filter((constraint) => {
+    const ids = [...constraint.boneIds, constraint.targetId]
+    if (!ids.every((id) => bones[id]) || constraint.boneIds.some((id) => used.has(id))) return false
+    constraint.boneIds.forEach((id) => used.add(id))
+    return true
+  })
+  const order = (project.boneOrder ?? []).filter((id) => bones[id])
+  return {
+    ...project,
+    tracks: project.tracks.filter(
+      (track) =>
+        track.boneId === undefined ||
+        (bones[track.boneId] !== undefined && BONE_PROPERTIES.has(track.property)),
+    ),
+    ...(project.bones === undefined ? {} : { bones }),
+    ...(project.boneOrder === undefined ? {} : { boneOrder: [...new Set(order)] }),
+    ...(project.ik === undefined ? {} : { ik }),
+  }
+}
+
+export function serializeProject(project: Project): string {
+  return JSON.stringify(project)
+}
+
+export function deserializeProject(json: string): {
+  project: Project
+  warnings: string[]
+  warningMessages: TranslationMessage[]
+} {
+  let value: unknown
+  try {
+    value = JSON.parse(json) as unknown
+  } catch {
+    fail('the file is not valid JSON')
+  }
+
+  const warnings = createWarningList()
+  const object = objectAt(value, 'project')
+  warnUnknown(
+    object,
+    [
+      'version',
+      'id',
+      'name',
+      'width',
+      'height',
+      'background',
+      'fps',
+      'duration',
+      'loop',
+      'nodes',
+      'rootIds',
+      'tracks',
+      'preserved',
+      'bones',
+      'boneOrder',
+      'ik',
+    ],
+    'project',
+    warnings,
+  )
+  if (object.version !== 1) fail('the project version is missing or unsupported')
+
+  const nodesValue = objectAt(object.nodes, 'project.nodes')
+  const nodes = Object.create(null) as Record<string, SceneNode>
+  for (const [id, node] of Object.entries(nodesValue)) {
+    nodes[id] = readNode(node, `project.nodes.${id}`, warnings)
+  }
+
+  const parsed: Project = {
+    version: 1,
+    id: stringAt(object.id, 'project.id'),
+    name: stringAt(object.name, 'project.name'),
+    width: numberAt(object.width, 'project.width'),
+    height: numberAt(object.height, 'project.height'),
+    background: stringAt(object.background, 'project.background'),
+    fps: numberAt(object.fps, 'project.fps'),
+    duration: numberAt(object.duration, 'project.duration'),
+    // only a saved `false` is kept: absent means loop, as in files before the setting
+    ...(object.loop === false ? { loop: false } : {}),
+    nodes,
+    rootIds: stringArrayAt(object.rootIds, 'project.rootIds'),
+    tracks: arrayAt(object.tracks, 'project.tracks').map((track, index) =>
+      readTrack(track, `project.tracks[${index}]`, warnings),
+    ),
+    ...(object.preserved === undefined
+      ? {}
+      : { preserved: readPreserved(object.preserved, 'project.preserved', warnings) }),
+    ...(object.bones === undefined ? {} : { bones: readBones(object.bones, warnings) }),
+    ...(object.boneOrder === undefined
+      ? {}
+      : {
+          boneOrder: Array.isArray(object.boneOrder)
+            ? object.boneOrder.filter((id): id is string => typeof id === 'string')
+            : [],
+        }),
+    ...(object.ik === undefined ? {} : { ik: readIk(object.ik, warnings) }),
+  }
+  const project = validateBones(parsed)
+  if (project.width <= 0 || project.height <= 0) fail('width and height must be greater than zero')
+  if (project.fps <= 0 || project.duration < 0)
+    fail('fps must be positive and duration cannot be negative')
+  validateReferences(project)
+  return { project, warnings: warnings.legacy, warningMessages: warnings.messages }
+}

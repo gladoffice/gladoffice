@@ -14,6 +14,8 @@ const OPENS: Record<ViewerKind, readonly string[]> = {
   calendar: ['ics', 'vcf'],
   archive: ['zip', '7z', 'tar', 'gz', 'tgz'],
   font: ['ttf', 'otf', 'woff', 'woff2'],
+  paged: ['djvu', 'djv', 'xps', 'oxps'],
+  cad: ['dxf'],
 }
 
 function count(args: ParsedArgs, name: string, fallback: number, min: number): number {

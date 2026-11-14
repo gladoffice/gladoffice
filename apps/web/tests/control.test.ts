@@ -22,6 +22,7 @@ import {
   DECLINED,
   createControlSkill,
   createWorkspaceControl,
+  newKinds,
   type ControlTabInfo,
   type Json,
   type WorkspaceControlHost,
@@ -444,6 +445,16 @@ describe('workspace control', () => {
       code: 'stale',
       message: 'The file is damaged.',
     })
+  })
+
+  it('document_new creates an SVG drawing, without a template or size', async () => {
+    const { host } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    expect(await bridge.call('document_new', { kind: 'svg' })).toMatchObject({ ok: true })
+    expect(host.create).toHaveBeenLastCalledWith({ kind: 'svg', activate: true })
+    expect(
+      await bridge.call('document_new', { kind: 'svg', width: 800, height: 600 }),
+    ).toMatchObject({ ok: false, code: 'invalid' })
   })
 
   it("control passes a new document's name and refuses one with folders", async () => {
@@ -1016,7 +1027,9 @@ describe('workspace control', () => {
     const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
     const prompt = createControlSkill(control, () => true, []).systemPrompt ?? ''
     expect(prompt).toContain('only when the user asked for exactly that')
-    expect(prompt).toMatch(/e-mailing or sharing is not something you can do.*never export a file instead/)
+    expect(prompt).toMatch(
+      /e-mailing or sharing is not something you can do.*never export a file instead/,
+    )
   })
 
   it('the dock skill answers workspace calls as tool results without changes', async () => {
@@ -1037,4 +1050,11 @@ describe('workspace control', () => {
     const refused = await skill.executeTool({ id: 'c', name: 'tab_close', input: { tabId: 'a' } })
     expect(refused).toMatchObject({ isError: true })
   })
+})
+
+it('document_new makes an SVG only with SVG on (svg-editor.md, Feature switch)', () => {
+  expect(newKinds(false)).not.toContain('svg')
+  expect(newKinds(true)).toContain('svg')
+  // on by default
+  expect(newKinds()).toEqual(newKinds(true))
 })

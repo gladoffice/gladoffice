@@ -23,6 +23,8 @@ import {
   type SaveOptions,
   type StyleUpsert,
   type PictureWatermarkSpec,
+  type ThemeColors,
+  type ThemeFonts,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
 import type { FloatSpec } from '@gladoffice/docs-core/ai/floating-ops'
@@ -42,6 +44,7 @@ import {
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 import { readImageSource } from './image-source'
+import { DESIGN_MD_NOTE, designMdDocx, designMdError } from './design-md'
 
 const UNSUPPORTED_IMAGE =
   'unsupported image format (png, jpg and gif embed; webp and avif need Chrome, Chromium or Edge to become png or jpg)'
@@ -131,6 +134,9 @@ interface SideState {
   styleUpserts: Map<string, StyleUpsert>
   /** set_watermark result; undefined = header untouched */
   watermark?: WatermarkSpec | PictureWatermarkSpec | null
+  /** importDesignMd: the theme part's fonts and colours, written on save */
+  themeFonts?: ThemeFonts
+  themeColors?: ThemeColors
   watermarkText: string | null
   footnotes: NoteInfo[]
   endnotes: NoteInfo[]
@@ -192,16 +198,22 @@ function sideStateOf(parsed: Parsed): SideState {
   }
 }
 
+/** docs-core's 3D picture passes (docs/spec/docs-model3d.md), loaded for a file with a model */
+const model3dPasses = () => import('@gladoffice/docs-core/model3d/docx')
+
 export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   const mods = await docsModules()
-  const parsed = await parseDocx(bytes)
+  const { mayHoldModel3d } = await import('@gladoffice/docs-core/model3d/picture')
+  const passes = mayHoldModel3d(bytes) ? await model3dPasses() : null
+  const pass = passes?.openModel3dDocx(bytes) ?? null
+  const parsed = await parseDocx(pass?.bytes ?? bytes)
   const editor = new mods.Editor({
     element: document.createElement('div'),
     extensions: mods.extensions.editorExtensions,
   })
-  editor.commands.setContent(
-    mods.convert.blocksToPmDoc(parsed.blocks, readSections(parsed)) as never,
-  )
+  const json = mods.convert.blocksToPmDoc(parsed.blocks, readSections(parsed))
+  if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
+  editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
   const numIds = {
     bullet: mods.protocol.findNumId(parsed.blocks, 'bullet') ?? BLANK_BULLET_NUM_ID,
@@ -232,11 +244,18 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     comments: side.commentsDirty ? side.comments : undefined,
     styleUpserts: side.styleUpserts.size > 0 ? [...side.styleUpserts.values()] : undefined,
     watermark: side.watermark,
+    ...(side.themeFonts ? { themeFonts: side.themeFonts } : {}),
+    ...(side.themeColors ? { themeColors: side.themeColors } : {}),
     footnotes: side.notesDirty ? side.footnotes : undefined,
     endnotes: side.notesDirty ? side.endnotes : undefined,
     ...(await chartPartPatches(doc, plan.chartPatches)),
   }
-  return saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
+  const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
+  // 3D pictures as Word 365's am3d:model3d; a camera set here is written stale (no rendering in Node)
+  const json = doc.editor.getJSON()
+  const { hasModel3dPictures } = await import('@gladoffice/docs-core/model3d/picture')
+  if (!hasModel3dPictures(json as never)) return bytes
+  return (await model3dPasses()).saveModel3dDocx(bytes, json as never)
 }
 
 /** edit_chart changes live in the chart's own part and its embedded workbook, not in the body XML */
@@ -290,6 +309,8 @@ interface BlockSummary {
   list?: { kind: string; level: number }
   /** the text was clipped to the preview length; `--full` or `--max-chars` returns the rest */
   truncated?: true
+  /** a 3D picture (docs/spec/docs-model3d.md): the GLB's size and the orbit camera */
+  model3d?: string
 }
 
 type PmNodeOf<T> = T extends { state: { doc: infer N } } ? N : never
@@ -362,6 +383,7 @@ export function describeDocument(
         : {}),
       ...(node.type.name === 'docProtected' ? { kind: protectedKind(node.attrs) } : {}),
       ...(node.type.name === 'docTable' ? { table: doc.mods.tableOps.describeTable(node) } : {}),
+      ...(node.attrs.model3d ? { model3d: model3dSummary(node.attrs) } : {}),
       text,
       ...(truncated ? { truncated } : {}),
     })
@@ -374,6 +396,18 @@ export function listTableStyles(doc: OpenDocument): Array<{ id: string; name: st
   return [...doc.parsed.styles.values()]
     .filter((s) => s.type === 'table')
     .map((s) => ({ id: s.styleId, name: s.name }))
+}
+
+/** a 3D picture for docs_read: its GLB's size and its camera (setModel3dCamera changes it) */
+function model3dSummary(attrs: Record<string, unknown>): string {
+  const m = attrs.model3d as {
+    src: string
+    camera: { azimuth: number; elevation: number; distance: number; fov: number }
+  }
+  const kb = Math.round((((m.src.length - m.src.indexOf(',') - 1) * 3) / 4 / 1024) * 10) / 10
+  const n = (v: number) => Math.round(v * 100) / 100
+  const c = m.camera
+  return `3D model (GLB, ${kb} KB; camera azimuth ${n(c.azimuth)}, elevation ${n(c.elevation)}, distance ${n(c.distance)}, fov ${n(c.fov)})`
 }
 
 /** native docx charts are passthrough blocks carrying chartDisplay; edit_chart targets them like AI-made ones */
@@ -608,6 +642,36 @@ const SIDE_TOOLS = new Set([
   'read_notes',
 ])
 
+/**
+ * A DESIGN.md as the document theme (docs/spec/stylepick.md 8.1): theme fonts and colours in
+ * the theme part, and Heading 1-4 and Normal at the file's sizes, all written on save.
+ */
+export function importDesignMdDocx(
+  doc: OpenDocument,
+  markdown: unknown,
+): { output?: string; error?: string } {
+  if (typeof markdown !== 'string' || !markdown)
+    return { error: "markdown must be the DESIGN.md file's text" }
+  let theme: ReturnType<typeof designMdDocx>
+  try {
+    theme = designMdDocx(markdown, doc.side.themeFonts ?? doc.parsed.themeFonts)
+  } catch (err) {
+    return { error: designMdError(err) }
+  }
+  doc.side.themeFonts = theme.fonts
+  doc.side.themeColors = theme.colors
+  for (const up of theme.styles) {
+    const prev = doc.side.styleUpserts.get(up.styleId)
+    doc.side.styleUpserts.set(
+      up.styleId,
+      prev ? { ...prev, ...up, rPr: { ...prev.rPr, ...up.rPr } } : up,
+    )
+  }
+  return {
+    output: `Theme ${theme.name}: headings ${theme.fonts.major}, body ${theme.fonts.minor}, accent ${theme.colors.accent1}${theme.styles.length ? `; sizes of ${theme.styles.map((s) => s.styleId).join(', ')}` : ''}.`,
+  }
+}
+
 interface ApplyOptions {
   ctx?: PathContext
   /** folder of the ops file, for relative image paths */
@@ -665,6 +729,10 @@ export async function applyDocOps(
       failed = rejected(fieldError)
     } else if (name === 'insert_image' || name === 'insert_picture') {
       const r = await insertImage(doc, op, opts, name === 'insert_picture')
+      if (r.error) failed = rejected(r.error)
+      else results.push({ index, op: name, output: r.output! })
+    } else if (name === 'importDesignMd') {
+      const r = importDesignMdDocx(doc, op.markdown)
       if (r.error) failed = rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (name === 'set_watermark' && typeof op.image === 'string') {
@@ -1513,6 +1581,22 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
       schema,
     }
   })
+  // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1)
+  const designMd: JsonSchema = {
+    type: 'object',
+    properties: {
+      op: { const: 'importDesignMd' },
+      markdown: { type: 'string', description: "the DESIGN.md file's text" },
+    },
+    required: ['op', 'markdown'],
+  }
+  content.push({
+    op: 'importDesignMd',
+    group: 'content',
+    signature: signatureFromSchema(designMd),
+    note: DESIGN_MD_NOTE,
+    schema: designMd,
+  })
   const groups = [
     {
       name: 'block',
@@ -1523,7 +1607,7 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
       name: 'content',
       summary:
         'new content, pictures, text boxes, charts, header/footer, page setup, watermark, styles, comments, tracked changes, footnotes',
-      ops: [...CONTENT_OPS],
+      ops: [...CONTENT_OPS, 'importDesignMd'],
     },
   ]
   return {

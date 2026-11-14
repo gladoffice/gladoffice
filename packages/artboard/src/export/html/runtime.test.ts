@@ -8,6 +8,8 @@ import type { Step, Timeline } from '../../animation/timeline'
 import { deckHtml, pageHtml } from './shells'
 import type { RevealItem } from '../../animation/reveal'
 import { singleHtmlFile } from './present'
+import { buildTimeline, pageContext } from '../../animation/timeline'
+import { createDocument, createPage, createShape } from '../../utils/factory'
 
 /** a page's window in jsdom (the package has no types of its own here) */
 type PageWindow = Window &
@@ -200,6 +202,115 @@ describe('the exported deck', () => {
     expect(first.length).toBeGreaterThan(0)
     key(window, 'ArrowRight')
     expect(first.every((a) => a.cancelled)).toBe(true)
+  })
+
+  it('a media clip plays from its offset at its rate', () => {
+    const html = deckHtml({
+      ...HEAD,
+      width: 800,
+      slides: [
+        {
+          markup:
+            '<div data-el-id="e0"><video src="a.webm" data-media-start="1.5" data-playback-rate="2" muted></video></div>',
+          height: 600,
+        },
+      ],
+      timelines: [{ auto: [], clicks: [] }],
+    })
+    const { window } = run(html)
+    const video = window.document.querySelector('video')!
+    expect(video.playbackRate).toBe(2)
+    expect(video.defaultPlaybackRate).toBe(2)
+    // the parser mutes a player with the attribute (jsdom only reflects it)
+    expect(video.defaultMuted).toBe(true)
+    // started from rest (the player puts a clip back at 0), it goes on from the offset
+    video.currentTime = 0
+    video.dispatchEvent(new window.Event('play'))
+    expect(video.currentTime).toBe(1.5)
+    // past the offset it goes on from where it is
+    video.currentTime = 4
+    video.dispatchEvent(new window.Event('play'))
+    expect(video.currentTime).toBe(4)
+    window.close()
+  })
+
+  it("a media clip's volume ramps over its fades", () => {
+    const html = deckHtml({
+      ...HEAD,
+      width: 800,
+      slides: [
+        {
+          markup:
+            '<div data-el-id="e0"><audio src="a.mp3" data-volume="0.8" data-media-start="1" data-playback-rate="2" data-fade-in="0.5" data-fade-out="1" data-media-end="9"></audio></div>',
+          height: 600,
+        },
+      ],
+      timelines: [{ auto: [], clicks: [] }],
+    })
+    const frames: FrameRequestCallback[] = []
+    const { window } = run(html, undefined, (w) => {
+      w.requestAnimationFrame = (f) => frames.push(f)
+    })
+    const audio = window.document.querySelector('audio')!
+    Object.defineProperty(audio, 'paused', { get: () => false })
+    const at = (t: number) => {
+      audio.currentTime = t
+      frames.splice(0).forEach((f) => f(0))
+      return Math.round(audio.volume * 1000) / 1000
+    }
+    audio.currentTime = 1
+    audio.dispatchEvent(new window.Event('play'))
+    // the fade in is 0.5 s of the clip, 1 s of the source at twice the speed
+    expect(at(1.5)).toBe(0.4)
+    expect(at(4)).toBe(0.8)
+    // the fade out ends at the clip's end, 2 s of the source before it
+    expect(at(8)).toBe(0.4)
+    expect(at(9.5)).toBe(0)
+    window.close()
+  })
+
+  it('a video element is hidden outside its time over every other effect (docs/spec/video.md, 1)', () => {
+    // a timed element with only a motion path and an exit: no entrance hides it
+    const el = createShape({
+      id: 'e0',
+      time: { start: 2000 },
+      animations: [
+        { effect: 'path', path: 'M0 0 L100 0', duration: 800, delay: 0, trigger: 'auto', order: 0 },
+        { effect: 'fade-out', duration: 400, delay: 0, trigger: 'auto', order: 1 },
+      ],
+    })
+    const page = { ...createPage(), elements: [el], advanceAfter: 5000 }
+    const doc = {
+      ...createDocument({ width: 800, height: 600 }),
+      kind: 'video' as const,
+      pages: [page],
+    }
+    const timeline = buildTimeline(page, pageContext(doc, page))
+    const html = deckHtml({
+      ...HEAD,
+      width: 800,
+      slides: [{ markup: '<div data-el-id="e0">x</div>', height: 600 }],
+      timelines: [timeline],
+    })
+    const made: { kf: Keyframe[]; o: KeyframeAnimationOptions }[] = []
+    const { window } = run(html, undefined, (w) => {
+      w.Element.prototype.animate = function (kf: Keyframe[], o?: KeyframeAnimationOptions) {
+        made.push({ kf, o: o ?? {} })
+        return {
+          cancel() {},
+          pause() {},
+          play() {},
+          finish() {},
+          effect: { getTiming: () => ({}) },
+        } as unknown as Animation
+      }
+    })
+    // its opacity taken away before its start, made after its own effects so it covers the
+    // exit's first frame
+    const cover = made.findIndex((m) => m.kf.every((k) => Number(k.opacity) === -1))
+    expect(cover).toBeGreaterThan(0)
+    expect(made[cover]!.o).toMatchObject({ duration: 2000, composite: 'add' })
+    window.close()
   })
 
   it('going back does not replay the forward transition', () => {

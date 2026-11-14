@@ -27,6 +27,8 @@ export const ROUTES: Record<string, readonly string[]> = {
   xml: ['gladmusic'],
   mid: ['gladmusic'],
   midi: ['gladmusic'],
+  // a design or video as a HyperFrames composition (docs/spec/video.md, 6), drawn in a local browser
+  glad: ['zip'],
   // the viewers' Save As (docs/spec/viewers.md, AI › CLI and MCP; formats/viewer-convert.ts)
   epub: ['azw3'],
   msg: ['eml'],
@@ -37,6 +39,7 @@ export const ROUTES: Record<string, readonly string[]> = {
   tar: ['zip'],
   tgz: ['zip'],
   gz: ['zip'],
+  dxf: ['svg'],
 }
 
 export function describeRoutes(): string {

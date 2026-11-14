@@ -58,7 +58,7 @@ for (const viewport of viewports) {
         await fallbackFileApis(page)
         await page.addInitScript((value) => localStorage.setItem('gladoffice-lang', value), lang)
         await page.goto('/')
-        await expect(page.locator('.create-card')).toHaveCount(11)
+        await expect(page.locator('.create-card')).toHaveCount(14)
         await expect(page.locator('html')).toHaveAttribute('dir', htmlDir(lang))
         await page.evaluate(() => document.fonts.ready)
         expect(await problems(page)).toEqual([])
@@ -93,8 +93,10 @@ test.describe('Home on a desktop', () => {
     const cards = await page
       .locator('.create-card')
       .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)))
-    // at most seven a row (shell.md, Balanced create rows): eleven cards make 6 + 5
-    expect(new Set(cards).size, 'eleven cards in two rows').toBe(2)
+    // at most seven a row (shell.md, Balanced create rows): fourteen cards make 7 + 7, rows
+    // that differ by at most one card, the fuller rows first, never a lonely card
+    const rows = [...new Set(cards)].map((top) => cards.filter((value) => value === top).length)
+    expect(rows, 'fourteen cards in two rows of seven').toEqual([7, 7])
   })
 
   test('Templates show without scrolling on a laptop window', async ({ page }) => {

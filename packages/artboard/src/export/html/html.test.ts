@@ -296,6 +296,33 @@ describe('renderPageMarkup', () => {
     expect(html).not.toContain('data-media-play')
   })
 
+  it("a video's media clip is exported with its offset, rate and mute", () => {
+    const d = doc()
+    const clip = (kind: 'video' | 'audio') => ({
+      ...createMedia({
+        kind,
+        src: `assets/1.${kind === 'video' ? 'webm' : 'wav'}`,
+        mimeType: kind === 'video' ? 'video/webm' : 'audio/wav',
+      }),
+      clip: { offset: 1500, rate: 2, muted: true as const, fadeIn: 500, fadeOut: 1000 },
+      time: { start: 1000, end: 4000 },
+    })
+    d.pages[0].elements = [clip('video'), clip('audio')]
+    const video = renderPageMarkup({ ...d, kind: 'video' }, 0, () => null)
+    for (const tag of ['video', 'audio']) {
+      expect(video).toMatch(new RegExp(`<${tag}[^>]* data-media-start="1\\.5"`))
+      expect(video).toMatch(new RegExp(`<${tag}[^>]* data-playback-rate="2"`))
+      expect(video).toMatch(new RegExp(`<${tag}[^>]* muted`))
+      // fades in seconds of the clip; the clip ends 3 s later at twice the speed
+      expect(video).toMatch(new RegExp(`<${tag}[^>]* data-fade-in="0\\.5"`))
+      expect(video).toMatch(new RegExp(`<${tag}[^>]* data-fade-out="1"`))
+      expect(video).toMatch(new RegExp(`<${tag}[^>]* data-media-end="7\\.5"`))
+    }
+    // other kinds ignore the clip
+    const design = renderPageMarkup(d, 0, () => null)
+    expect(design).not.toMatch(/data-media-start|data-playback-rate|muted|data-fade|data-media-end/)
+  })
+
   it('pictures load from files (no CORS mode, which file:// pages cannot satisfy)', () => {
     const d = doc()
     d.pages[0].elements = [createImage({ src: 'assets/1.png' })]

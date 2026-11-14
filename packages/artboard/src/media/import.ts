@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// A video or audio file as a media element (docs/spec/editors.md, Video and audio).
+// A video or audio file as a media element (docs/spec/editors.md, Video and audio), with its
+// length (docs/spec/video.md, 11).
 import type { MediaElement } from '../types'
 import { createMedia, MEDIA_TYPES } from './media'
 
@@ -11,13 +12,45 @@ const dataUrl = (file: Blob) =>
     reader.readAsDataURL(file)
   })
 
-/** A frame of a video (at `at` seconds) as a JPEG, with the video's aspect ratio. */
-function videoFrame(src: string, at = 0.1): Promise<{ poster: string; aspect: number } | null> {
+/** a media file's length, ms, from its metadata (undefined when it says none) */
+const lengthOf = (media: HTMLMediaElement) =>
+  Number.isFinite(media.duration) && media.duration > 0
+    ? Math.round(media.duration * 1000)
+    : undefined
+
+/** an audio file's length, ms (docs/spec/video.md, 11: a clip's source length) */
+function audioLength(src: string): Promise<number | undefined> {
+  return new Promise((resolve) => {
+    const audio = document.createElement('audio')
+    audio.preload = 'metadata'
+    let settled = false
+    const done = (v: number | undefined) => {
+      if (settled) return
+      settled = true
+      audio.removeAttribute('src')
+      audio.load()
+      resolve(v)
+    }
+    audio.onloadedmetadata = () => done(lengthOf(audio))
+    audio.onerror = () => done(undefined)
+    // a file whose metadata never comes (or a recording without a length) is added anyway
+    setTimeout(() => done(undefined), 3000)
+    audio.src = src
+  })
+}
+
+type Frame = { poster: string; aspect: number; duration?: number }
+
+/**
+ * A frame of a video (at `at` seconds) as a JPEG, with the video's aspect ratio and length;
+ * null when it has no picture, `'broken'` when the browser cannot read the file.
+ */
+function videoFrame(src: string, at = 0.1): Promise<Frame | 'broken' | null> {
   return new Promise((resolve) => {
     const video = document.createElement('video')
     video.muted = true
     video.preload = 'auto'
-    const done = (v: { poster: string; aspect: number } | null) => {
+    const done = (v: Frame | 'broken' | null) => {
       video.removeAttribute('src')
       video.load()
       resolve(v)
@@ -34,9 +67,14 @@ function videoFrame(src: string, at = 0.1): Promise<{ poster: string; aspect: nu
       canvas.width = Math.round(w * scale)
       canvas.height = Math.round(h * scale)
       canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
-      done({ poster: canvas.toDataURL('image/jpeg', 0.85), aspect: w / h })
+      const duration = lengthOf(video)
+      done({
+        poster: canvas.toDataURL('image/jpeg', 0.85),
+        aspect: w / h,
+        ...(duration ? { duration } : {}),
+      })
     }
-    video.onerror = () => done(null)
+    video.onerror = () => done('broken')
     video.src = src
   })
 }
@@ -51,18 +89,32 @@ export function mediaTypeOf(file: Pick<File, 'name' | 'type'>) {
   )
 }
 
-/** The media element for a file, sized for a page `pageWidth` wide; null if not media. */
+/** The media element for a file, sized for a page `pageWidth` wide; null if not media, or a
+ *  video the browser cannot read. */
 export async function mediaFromFile(file: File, pageWidth: number): Promise<MediaElement | null> {
   const type = mediaTypeOf(file)
   if (!type) return null
   const src = await dataUrl(file)
   const name = file.name.replace(/\.[^.]+$/, '')
-  if (type.kind === 'audio')
-    return createMedia({ kind: 'audio', src, mimeType: type.mime, name, width: 128, height: 128 })
-  const frame = await videoFrame(src)
+  if (type.kind === 'audio') {
+    const audio = createMedia({
+      kind: 'audio',
+      src,
+      mimeType: type.mime,
+      name,
+      width: 128,
+      height: 128,
+    })
+    const duration = await audioLength(src)
+    return duration ? { ...audio, duration } : audio
+  }
+  const probe = await videoFrame(src)
+  // a file the browser cannot read is no video (it would be a grey box until the export)
+  if (probe === 'broken') return null
+  const frame = probe
   const width = Math.round(pageWidth * 0.5)
   const height = Math.round(width / (frame?.aspect || 16 / 9))
-  return createMedia({
+  const media = createMedia({
     kind: 'video',
     src,
     mimeType: type.mime,
@@ -71,4 +123,5 @@ export async function mediaFromFile(file: File, pageWidth: number): Promise<Medi
     height,
     ...(frame ? { poster: frame.poster } : {}),
   })
+  return frame?.duration ? { ...media, duration: frame.duration } : media
 }

@@ -26,13 +26,26 @@ export interface PictureTabProps {
     | 'imageAlign'
     | 'imageFlipH'
     | 'imageFlipV'
+    | 'imageModel3d'
   >
   canEdit: boolean
   documentKey?: unknown
   sectionContentWidthPx: number
   onOpenPictureDialog(kind: 'crop' | 'cutout'): void
   onReplacePicture(): void | Promise<void>
+  /** a 3D picture's commands (docs/spec/docs-model3d.md, Editor); `edit` only with linked tabs */
+  onModel3d?(command: Model3dCommand): void
+  canEditModel3dInTab?: boolean
+  /**
+   * the 3D switch (docs/spec/scene3d.md, Feature switch), `FEATURE_3D` when not given:
+   * without it a 3D picture still turns, but Replace model and Edit in 3D editor are hidden
+   */
+  with3d?: boolean
 }
+
+/** what the Picture tab's 3D model group asks for */
+export type Model3dCommand =
+  'turn' | 'replace' | 'edit' | 'reset' | 'front' | 'left' | 'top' | 'threeQuarter'
 
 /** A field or menu retains its opening target; each immediate command captures afresh. */
 export function createPictureTabActions(context: () => PictureTabProps) {

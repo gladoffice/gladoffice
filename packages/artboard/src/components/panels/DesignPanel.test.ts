@@ -87,7 +87,15 @@ const optionButtons = (item: HTMLElement) => [
 function inkOnWhite() {
   editor.doc.pages[0]!.background = '#ffffff'
   editor.addElements([
-    createText({ id: 'ink', text: 'Hello', color: '#111111', x: 40, y: 40, width: 200, height: 40 }),
+    createText({
+      id: 'ink',
+      text: 'Hello',
+      color: '#111111',
+      x: 40,
+      y: 40,
+      width: 200,
+      height: 40,
+    }),
   ])
 }
 const inkColour = () => (editor.doc.pages[0]!.elements[0] as TextElement).color
@@ -112,6 +120,9 @@ describe('Design panel', () => {
     const items = [...view.querySelectorAll<HTMLElement>('[data-design-item]')]
     expect(items.map((i) => i.dataset.designItem)).toEqual([
       ...DESIGN_ITEMS,
+      // Import DESIGN.md… sits under the item list when the host can import one
+      // (docs/spec/stylepick.md 8.1, Importing a DESIGN.md as a theme)
+      'designmd',
       'scheme',
       'shades',
       'layout',
@@ -205,7 +216,7 @@ describe("Back to the template's design", () => {
   it("back to the template's design re-applies the source template keeping content in one undo step", async () => {
     // opening loads the template at once; going back waits until released
     let release = () => {}
-    let hold: Promise<void> | undefined
+    let hold = Promise.resolve()
     const load = vi.fn(async () => (await hold, poster()))
     const { panel } = await open({
       template: 't1',
@@ -325,5 +336,34 @@ describe("Back to the template's design", () => {
     expect(editor.past.length).toBe(history + 1)
     editor.undo()
     expect(inkColour()).toBe('#111111')
+  })
+})
+
+describe('Import DESIGN.md in the Design panel', () => {
+  it("the import's result line joins its parts the way the language does", async () => {
+    // "colors, fonts" in English; Chinese and Arabic separate a list with their own marks
+    const md = [
+      '# Acme — design system',
+      '```css',
+      ":root { --color-text: #10203A; --font-heading: 'inter'; }",
+      '```',
+    ].join('\n')
+    const line = async (lang: string) => {
+      const { panel } = await open({ ...both(), lang })
+      const view = await panel()
+      const input = view.querySelector<HTMLInputElement>('[data-designmd-file]')!
+      Object.defineProperty(input, 'files', {
+        value: [new File([md], 'DESIGN.md', { type: 'text/markdown' })],
+      })
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+      await settle()
+      const text = view.querySelector('[data-designmd-result]')?.textContent
+      dispose!()
+      dispose = undefined
+      return text
+    }
+    expect(await line('en')).toBe('Applied Acme: colors, fonts')
+    expect(await line('zh')).toBe('已应用Acme：颜色、字体')
+    expect(await line('ar')).toBe('تم تطبيق Acme: الألوان والخطوط')
   })
 })

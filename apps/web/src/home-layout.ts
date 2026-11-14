@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { homeCategories } from './file-kind'
+import { listHomeCategories, type HomeCategory } from './file-kind'
 
 export type HomeSection = 'templates' | 'music' | 'recent'
 /** a create card: an editor's, or Other viewers, which opens the viewers page (viewers.md) */
-export type HomeCard = (typeof homeCategories)[number]['id'] | 'viewers'
+export type HomeCard = HomeCategory['id'] | 'viewers'
 export type HomeItem = HomeCard | HomeSection | 'install'
 interface HomeLayout {
   version: 1
@@ -13,12 +13,20 @@ interface HomeLayout {
 }
 const homeLayoutKey = 'gladoffice-home-layout'
 const sectionIds: HomeSection[] = ['templates', 'music', 'recent']
-/** the create cards in their default order: the editors', then Other viewers last */
-export const homeCards: HomeCard[] = [...homeCategories.map(({ id }) => id), 'viewers']
+/**
+ * the create cards in their default order: the editors', then Other viewers last; the 3D,
+ * SVG and Video cards only with their switches on (architecture.md, Feature switches)
+ */
+export const listHomeCards = (
+  with3d?: boolean,
+  withSvg?: boolean,
+  withVideo?: boolean,
+): HomeCard[] => [...listHomeCategories(with3d, withSvg, withVideo).map(({ id }) => id), 'viewers']
+export const homeCards = listHomeCards()
 const itemIds = [...homeCards, ...sectionIds, 'install']
 const cardIds = homeCards
 /** cards added after layouts were first saved: one saved without them gets them (shell.md) */
-const laterCards: HomeCard[] = ['audio', 'viewers']
+const laterCards: HomeCard[] = ['audio', 'svg', 'scene3d', 'movie', 'viewers']
 const defaults = (): HomeLayout => ({
   version: 1,
   hidden: [],
@@ -27,8 +35,8 @@ const defaults = (): HomeLayout => ({
 })
 
 /**
- * every card once; a layout saved before Audio and Other viewers existed lacks only those
- * (`withLaterCards` puts them in)
+ * every card once; a layout saved before Audio, SVG, Video and Other viewers existed lacks
+ * only those (`withLaterCards` puts them in)
  */
 const validCards = (cards: unknown[]) =>
   new Set(cards).size === cards.length &&
@@ -59,9 +67,20 @@ const withMusic = (sections: HomeSection[]): HomeSection[] =>
     ? sections
     : sections.flatMap((id) => (id === 'templates' ? ['templates', 'music'] : [id]))
 
+/** the cards a switch can take out of a build (architecture.md, Feature switches) */
+const switchedCards: unknown[] = ['scene3d', 'svg', 'movie']
+/** a layout saved by a build with a part loses its card in one without it */
+const withoutHidden = (ids: unknown) =>
+  Array.isArray(ids) ? ids.filter((id) => !switchedCards.includes(id) || cardIds.includes(id)) : ids
+
 export function readHomeLayout(): HomeLayout {
   try {
-    const saved = JSON.parse(localStorage.getItem(homeLayoutKey) ?? 'null')
+    const stored = JSON.parse(localStorage.getItem(homeLayoutKey) ?? 'null')
+    const saved = stored && {
+      ...stored,
+      hidden: withoutHidden(stored.hidden),
+      cards: withoutHidden(stored.cards),
+    }
     if (
       saved?.version === 1 &&
       Array.isArray(saved.hidden) &&

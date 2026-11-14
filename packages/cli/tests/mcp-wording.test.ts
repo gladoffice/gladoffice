@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '../../../apps/code/src/agent/tools'
 import { musicTools } from '../../../apps/music/src/agent/surface'
@@ -21,6 +21,9 @@ import { IN_APP_TOOLS, outsideApp, surfaceVariant } from '../src/surface'
 import { tempDir } from './helpers'
 import { FAKE_TOOLS } from './live-helpers'
 
+// every guide and hint, the 3D ones too, with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+
 const registry = defaultRegistry()
 const tools = resolveTools(registry)
 
@@ -32,6 +35,8 @@ const GUIDES: [string, string?][] = [
   ['design'],
   ['text'],
   ['music'],
+  ['svg'],
+  ['svg', 'bones'],
   ['slides', 'design'],
   ['slides', 'spec'],
   ['design', 'design'],
@@ -46,14 +51,25 @@ const GUIDES: [string, string?][] = [
 const inApp = (text: string) =>
   IN_APP_TOOLS.filter((name) => new RegExp(`\\b${name}\\b`).test(text))
 
-const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music', 'audio', 'image']
+const DOMAINS: GuideDomain[] = [
+  'docs',
+  'sheets',
+  'slides',
+  'design',
+  'text',
+  'music',
+  '3d',
+  'svg',
+  'audio',
+  'image',
+]
 
 /** A gladoffice command named in prose (a URI such as gladoffice://guide/… is not one). */
 const COMMAND =
-  /\bgladoffice(?: --?[a-z]+)* (?:docs|sheet|slides|design|text|music|audio|guide|create|convert|render|merge|info|pdf|live|mcp|skill|setup|help|bridge-host)\b/
+  /\bgladoffice(?: --?[a-z]+)* (?:docs|sheet|slides|design|text|music|model3d|svg|audio|guide|create|convert|render|merge|info|pdf|live|mcp|skill|setup|help|bridge-host)\b/
 /** A word shaped like a tool name: it must be an MCP tool, an op or a mirrored live tool. */
 const TOOLISH =
-  /\b(?:docs|sheets?|slides|design|text|music|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web)_[a-z_]+\b/g
+  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web)_[a-z_]+\b/g
 
 interface Vocabulary {
   tools: Set<string>
@@ -263,7 +279,7 @@ describe('guides and hints per surface', () => {
     const src = join(__dirname, '../src')
     // the command line's own commands: help, installers, setup and the live relay never answer an MCP call
     // `help` answers a verb no MCP tool sends; the sheet transaction label is not shown to anyone
-    const unreachable = [/`gladoffice help [a-z]+`/, /summary: 'gladoffice sheet apply'/]
+    const unreachable = [/`gladoffice help [a-z0-9]+`/, /summary: 'gladoffice sheet apply'/]
     const cliOnly =
       /^(cli|launch|native-host|setup|agent-[a-z-]+|commands\/(mcp|skill|live|bridge-host|help|setup)|live\/.*|mcp\/.*)\.ts$/
     const files = (d: string): string[] =>

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { musicLibraryOut, writeMusicLibrary } from '../config/music-library'
+import { musicLibraryOut, writeMusicLibrary, writeSvgSamples } from '../config/music-library'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   allowSiteFetch,
@@ -41,6 +41,29 @@ describe('template site build', () => {
         'search.json',
       ])
     }
+  })
+
+  it('writes the svg samples beside the template files', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-samples-'))
+    const files = join(root, 'files')
+    mkdirSync(join(files, 'thumbs'), { recursive: true })
+    writeFileSync(join(files, 'svg-ball.svg'), '<svg/>')
+    writeFileSync(join(files, 'thumbs', 'svg-ball.webp'), 'RIFF')
+    // the template site (dist-tmpl/svg/) and a build's own folder (dist/templates/svg/)
+    for (const out of [join(root, 'dist-tmpl', 'svg'), join(root, 'dist', 'templates', 'svg')]) {
+      mkdirSync(out, { recursive: true })
+      writeFileSync(join(out, 'stale.svg'), '<svg/>')
+      expect(writeSvgSamples(files, out)).toBe(2)
+      expect(readdirSync(out, { recursive: true }).map(String).sort()).toEqual([
+        'svg-ball.svg',
+        'thumbs',
+        'thumbs/svg-ball.webp',
+      ])
+    }
+    // no samples yet: no folder
+    const none = join(root, 'dist', 'templates', 'svg')
+    expect(writeSvgSamples(join(root, 'missing'), none)).toBe(0)
+    expect(() => readdirSync(none)).toThrow()
   })
 
   it('writes the music library for its own origin into dist-music, else beside the template files', () => {

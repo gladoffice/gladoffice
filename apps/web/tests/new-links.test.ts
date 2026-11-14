@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
-import { homeCategories, readHashRoute, viewerKinds } from '../src/file-kind'
+import { listHomeCategories, readHashRoute, SCENE_LIST_ROUTE, viewerKinds } from '../src/file-kind'
 import { musicPieceRoute, newCardRoute, newRoute } from '../src/new-links'
 
-const route = (hash: string) => newRoute(readHashRoute(hash))
+// with 3D on: every link (scene3d.md, Feature switch)
+const route = (hash: string, with3d = true) => newRoute(readHashRoute(hash), with3d)
+const homeCategories = listHomeCategories(true)
 
 it('new links name a document and its first format', () => {
   const cases: [string, string, string | undefined][] = [
@@ -37,6 +39,10 @@ it('new links name a document and its first format', () => {
       'music',
       undefined,
     ]),
+    // the SVG editor (svg-editor.md, Shell)
+    ...['svg', 'vector', 'drawing'].map((a): [string, string, undefined] => [a, 'svg', undefined]),
+    // a new video document (video.md, 2)
+    ...['video', 'movie', 'clip'].map((a): [string, string, undefined] => [a, 'movie', undefined]),
   ]
   for (const [alias, category, format] of cases)
     expect(route(`#/new/${alias}`), alias).toEqual({
@@ -63,11 +69,14 @@ it('each Home card has a new link', () => {
     '#/new/slides',
     '#/new/design',
     '#/new/site',
+    '#/new/video',
     '#/new/pdf',
     '#/new/text',
     '#/new/music',
     '#/new/image',
+    '#/new/svg',
     '#/new/audio',
+    '#/new/3d',
   ])
   for (const { id } of homeCategories)
     expect(route(newCardRoute(id))).toEqual({ target: { category: id } })
@@ -81,11 +90,18 @@ it('the Image app opens from #/new/image and from the old #/new/picture and #/ne
 })
 
 it("a viewer's new link names its viewer", () => {
-  for (const kind of viewerKinds)
+  // the Video viewer is `player`: `video` makes a new video document (video.md, 2)
+  for (const kind of viewerKinds.filter((kind) => kind !== 'video'))
     expect(route(`#/new/${kind}`)).toEqual({ target: { category: kind } })
-  expect(route('#/new/Video')).toEqual({ target: { category: 'video' } })
+  expect(route('#/new/Player')).toEqual({ target: { category: 'video' } })
   // the hex viewer has no new link: only a file nothing else opens lands there
   expect(route('#/new/hex')).toEqual({})
+})
+
+it('/new/video opens a new video', () => {
+  expect(route('#/new/video')).toEqual({ target: { category: 'movie' } })
+  expect(route('#/new/Video/')).toEqual({ target: { category: 'movie' } })
+  expect(newCardRoute('movie')).toBe('#/new/video')
 })
 
 it('a music new link may name a library piece', () => {
@@ -97,4 +113,36 @@ it('a music new link may name a library piece', () => {
   // only music takes a piece; an empty one is a new song
   expect(route('#/new/doc?piece=x')).toEqual({ target: { category: 'docs' } })
   expect(route('#/new/music?piece=')).toEqual({ target: { category: 'music' } })
+})
+
+it('a 3D new link may ask for the sample scene list (scene3d.md, New from template)', () => {
+  expect(route(SCENE_LIST_ROUTE)).toEqual({ target: { category: 'scene3d', scenes: true } })
+  expect(route('#/new/scene?scenes=1')).toEqual({ target: { category: 'scene3d', scenes: true } })
+  // only 3D takes it
+  expect(route('#/new/doc?scenes')).toEqual({ target: { category: 'docs' } })
+  expect(route('#/new/3d')).toEqual({ target: { category: 'scene3d' } })
+})
+
+it('with 3D off its links fall back like an unknown type (scene3d.md, Feature switch)', () => {
+  for (const hash of ['#/new/3d', '#/new/scene', '#/new/glb', SCENE_LIST_ROUTE])
+    expect(route(hash, false), hash).toEqual({})
+  expect(newRoute(readHashRoute('#/new/3d'))).toEqual({})
+  // the viewer's link stays
+  expect(route('#/new/model', false)).toEqual({ target: { category: 'model' } })
+  expect(listHomeCategories(false).map(({ id }) => newCardRoute(id))).not.toContain('#/new/3d')
+})
+
+it('with SVG or Video off their links fall back like an unknown type (Feature switches)', () => {
+  const off = (hash: string, withSvg: boolean, withVideo: boolean) =>
+    newRoute(readHashRoute(hash), true, withSvg, withVideo)
+  for (const hash of ['#/new/svg', '#/new/vector', '#/new/drawing'])
+    expect(off(hash, false, true), hash).toEqual({})
+  for (const hash of ['#/new/video', '#/new/movie', '#/new/clip'])
+    expect(off(hash, true, false), hash).toEqual({})
+  // the Video viewer's link stays
+  expect(off('#/new/player', true, false)).toEqual({ target: { category: 'video' } })
+  expect(off('#/new/svg', true, true)).toEqual({ target: { category: 'svg' } })
+  expect(off('#/new/video', true, true)).toEqual({ target: { category: 'movie' } })
+  // on by default
+  expect(newRoute(readHashRoute('#/new/svg'))).toEqual({ target: { category: 'svg' } })
 })

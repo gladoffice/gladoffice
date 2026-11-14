@@ -1,0 +1,1238 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Video (`.glad`, kind `video`) — Beta
+
+Owner request, 2026-11-11 (TODO.md, "Video, a new kind on the artboard editor like Website
+& App"). Video is a kind of document of the artboard editor (`packages/artboard`), as
+Slides, Design and Website & App are: the same elements, templates, styles, Animate panel,
+auto-animate, AI and background music picker, with a timeline under the canvas, audio
+tracks and a video export with sound. It lives on the `beta` branch until the owner
+releases Beta.
+
+Rules that shape every part: KISS; nothing of Video is in the shell's initial JavaScript
+or in another editor's first open (the timeline, the audio tracks, the HyperFrames code
+and anime.js are dynamic imports made only by a video document); no new dependency
+without a licence check (MIT, Apache-2.0, BSD, ISC only; no GPL, LGPL, AGPL or MPL);
+theme tokens only; a pointer cursor on every control; no third-party request.
+
+## Feature switch
+
+Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE_VIDEO`
+(architecture.md, Feature switches), on unless the build sets
+`GLADOFFICE_FEATURE_VIDEO=off`. Alpha ships it on, with a small **Preview** label after
+the name on Home's Video card (`featurePreview`; the card's `preview` flag). With it off:
+
+- Home has no Video card; `#/new/video`, `movie` and `clip` fall back like an unknown type
+  (the Video viewer's `#/new/player` stays); the template gallery, the Home strip, template
+  links and the workspace control's template search leave out every category that opens
+  as a video (`video`, `mobile-video`, `social-story`); a HyperFrames composition opens as
+  the file it is (Code & Text, the archive viewer) instead of a new video; the CLI's
+  `design create --kind` and the MCP `design_create` have no `video` kind.
+- Existing video documents (`.glad` with kind `video`) still open in the design editor
+  with their timeline, play and export as before: Video is the design editor, so its code
+  is shared and stays in the build. File › New in such a tab makes a design (the Video
+  card is gone).
+
+## 1. The document
+
+- **Kind.** `DocKind` gains `'video'`. A video document is an `ArtboardDocument` whose
+  pages are **scenes**, played one after the other. It saves as `.glad` like every design.
+- **Scene length.** A scene's length is `Page.advanceAfter` (ms). In a video document it
+  is exact: the scene lasts that long and animations still running are cut (other kinds
+  keep their rule, editors.md, Video and animated GIF export). A scene without one lasts
+  5000 ms. Limits: 500 ms to 600 000 ms; the whole video at most 30 minutes.
+- **No clicks.** Triggers offered are With the page and Loop (the Animate panel's `video`
+  category, which a video document always takes whatever template it came from). A click
+  step in an opened file plays as an automatic step in its place in the order, with its
+  own delay after the step before it starts.
+- **Element time.** `ElementBase.time?: { start?: number; end?: number }`, ms on the
+  scene's clock: the element is shown from `start` (absent: 0) until `end` (absent: the
+  scene's end). Outside it the element is not drawn and makes no sound; its entrance
+  effects count from `start` (the element's automatic steps play on a clock that starts at
+  `start`), and an exit effect is unchanged. Only video documents read `time`; the other
+  kinds ignore and keep it. `0 ≤ start < end`, at least 100 ms apart.
+  - The clock that starts at `start`: each of the element's automatic steps starts `start`
+    ms after the moment the page's chain of delays gives it (motion.md, 1.9); every other
+    step keeps its own start (the timeline builder places the steps by start and chains
+    their delays again). A group's time holds for its children unless a child has its own.
+    `end` does not move an exit; the element is simply not drawn from `end` on.
+  - The engine: `buildTimeline` with `TimelineContext.video` (set by `pageContext` for a
+    video document) plays clicks as automatic steps, moves the timed elements' steps and
+    lists the timed elements in `Timeline.times`; the sampler (`sampleTimeline`) marks an
+    element outside its time not drawn (`ElementState.out`), so the video export's frames
+    leave it out. The camera and loops still start after the page's own sequence (a loop's
+    element is simply not drawn outside its time).
+  - The player: each timed element's time is compiled into steps of the camera's group
+    (effect `time`), so the show, the timeline's preview and the exported HTML hide it
+    with the player they have, which does not grow (it only makes these steps last). An
+    element shows only inside its time whatever its effects (2026-11-13): one step takes
+    its opacity away until `start` (it ends there and is gone), another from `end` on (it
+    holds); both add to the opacity (composite add, −1 times the element's own), so they
+    change nothing inside the time whatever their fill, and the player makes them after
+    every other step (`win`), so no exit's, emphasis's or loop's frame shows the element
+    outside its time (an exit's or an emphasis's first frame, held while it waits, and a
+    loop used to show an element without an entrance before its start). The sampler
+    skips them: it leaves the element out itself, so the video export, HyperFrames and
+    Remotion (a clip or a sequence from its start) already showed it only inside its time. Reduced motion
+    drops the camera's moves but keeps these steps (they are when an element shows, not
+    motion), so a reduced show still hides an element outside its time.
+  - A file's malformed `time` is dropped, the element kept.
+- **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
+  scenes):
+
+  ```ts
+  export interface AudioClip {
+    id: string
+    /** the lane it sits on */
+    track: 'music' | 'sfx' | 'voice'
+    /** a built-in sound's id (`@gladoffice/music-core/sfx`), or audio bytes as a data URL */
+    src: SfxId | string
+    name: string
+    /** ms on the video's clock when it starts */
+    start: number
+    /** ms played (after `offset`); a looped clip repeats its source to fill it */
+    duration: number
+    /** ms into the source where playing starts (trim) */
+    offset?: number
+    /** 0 to 1, absent 1 */
+    volume?: number
+    /** ms */
+    fadeIn?: number
+    fadeOut?: number
+    loop?: boolean
+    /** background music from the library: the piece's id (as `MediaElement.music`) */
+    piece?: string
+  }
+  ```
+
+  At most 64 clips; a clip's audio at most 50 MB. The three lanes are fixed (KISS: no
+  adding, renaming or reordering of lanes); clips on one lane may overlap and are mixed.
+  A page's background music (`MediaElement.music`), effect sounds (`ElementAnimation.sound`,
+  `Page.transitionSound`) and media elements keep working in a video document and are
+  heard in the preview and the export.
+
+- **Schema.** `.glad` stays schema 3; `kind: "video"`, `time` and `audio` are optional
+  fields (`export/glad-schema.ts`). An older build opens a video document as a design.
+- **Text sizes** (owner decision 2026-11-13, V-N1). New text in a video starts readable on a
+  phone: T (quick insert) and "Add a little body text" at 96 px, "Add a subheading" at 144 px
+  and "Add a heading" at 192 px, each at a 1080 px short side and scaled with the short side
+  (so the same on 1920 × 1080 and on 1080 × 1920); a font combination's heading and supporting
+  line take the heading's and the body's. The new text box in a video is 0.8 of the frame's
+  width, centred, so these sizes keep whole words. A design and a deck keep their sizes (48 px
+  for T at 1080) and their box widths.
+- **Sizes.** New video: 16:9 (1920 × 1080). The size presets (`data/presets.ts`, category
+  `Video`): 16:9 1920 × 1080, 9:16 1080 × 1920, 1:1 1080 × 1080, 4:5 1080 × 1350, 4:3
+  1440 × 1080, 21:9 2560 × 1080. Resize uses the editor's existing Resize, which offers a
+  video these six sizes (a design keeps every size, the video sizes among them).
+- **Templates.** A template of the gallery categories `video`, `mobile-video` and
+  `social-story` opens as a video document; the Templates panel of a video document lists
+  those categories first, then the design templates; a design lists both as before.
+  Taking a template keeps a design a design and a video a video (as a deck stays a deck),
+  and keeping content works between the two. The AI's template search for kind `video`
+  finds the video categories only; for kind `design` it finds both.
+- **Templates with sound and captions** (2026-11-12). A video template may carry
+  `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
+  level, as a document does; the file format and its checks are in
+  template-semantics.md, Sound and captions. A sound effect is named by its built-in id
+  (`src`, `@gladoffice/music-core/sfx-ids`); library music by its `piece` id with `src`
+  `""`, never as bytes. Every element keeps its `time` (section 1, element times).
+  - **New from template**, and taking a template whole (Templates panel, Design) into a
+    video document without audio or captions of its own: the template's clips and cues come
+    with fresh ids (`utils/template-sound.ts`, `templateSound`: light, in every design's
+    first open, as New from template needs it at once). A library piece is rendered on
+    use as the background music picker renders it (the music library's preview
+    synthesizer, MP3, `agent/video-audio.ts`, through `video/template-music.ts` and
+    `components/video/template-music.ts`), loaded only when the template has one, never
+    in Design's or Slides' first open (2, Budgets); until it is ready the clip is not in the document, and when it cannot be
+    rendered it stays out and the editor says "The music could not be added." The
+    rendered clip joins the step that applied the template (2026-11-13): that state and
+    every state after it in the history take it, each clip once, so undoing the apply
+    takes it away too and an edit undone meanwhile keeps it; it is dropped when the apply
+    was undone before it arrived, or another template was applied since (a token from
+    `templateApplied`, `editor.amendFrom`); the document is then unsaved.
+  - **Keeping content**, and a video that already has audio or captions: the document's
+    own audio and captions stay; the template's are not added.
+  - The in-app agent's `apply_template` (taking the template whole) and the CLI's
+    `design create --template` and `design apply-template` (MCP `design_create`,
+    `apply_template`) take a template's sound effects and captions the same way, and its
+    library music too (2026-11-12): the agent through the editor's own path above (the
+    template is applied in one undoable step, the music joins when it is rendered, without
+    an undo step of its own); the CLI renders each piece with its music renderer (the one
+    `music render` and `addAudioClip` use, MP3) before it writes the file, so the clip is
+    in the file with its bytes. A piece the CLI cannot render is left out, the command
+    warns `music_missing` and its `detail.musicLeftOut` names the pieces.
+  - **In a language:** a template used in a language takes its translated caption cues
+    from the template translations (template-semantics.md, Translations, Storage:
+    `captions`), as its element texts; a cue without a translation stays in English.
+
+Acceptance (`packages/artboard/src/video/model.test.ts`, `export/gladoffice-file.test.ts`):
+`a video document round-trips kind, element times and audio clips`, `an element with a time
+start and no entrance is hidden before its start`, `an element with a time start and a loop
+is hidden before its start`, `an element is hidden from its time end whatever its effects`, `the video export draws an element with a time start and no entrance
+only from its start` (`video/times.test.ts`), `a video element is hidden outside its time
+over every other effect` (`export/html/runtime.test.ts`), `an element's time is its clip
+whatever its effects (no entrance)` (HyperFrames), `an element's time is its sequence
+whatever its effects (no entrance)` (Remotion), `a scene lasts its
+length exactly and a scene without one lasts five seconds`, `an element outside its time is
+not in the frame`, `an element's entrance counts from its start`, `the other kinds ignore
+element times`, `a video template opens as a video document`, `a click step plays as an
+automatic step in a video`; `a video template brings its sound and captions to a new
+video`, `a template's library music is rendered when the template is used`, `element times
+survive using a template`, `taking a template keeps a video's own sound and captions`,
+`joins the step that applied the template, and one undo takes both away`, `an edit undone
+before the music arrives keeps the music, and so does its redo`, `an apply undone before
+the music arrives gets none`, `a second template applied before the first one's music
+arrives keeps only its own` (`components/video/template-music.test.ts`)
+(`packages/artboard/src/utils/template-sound.test.ts`); `the agent's apply_template brings
+a video template's library music` (`agent/surface-templates.test.ts`); `the CLI renders a
+video template's library music into the file` (`packages/cli/tests/design-video.test.ts`).
+
+## 2. The shell
+
+- **Home card** "Video" after Website & App (`homeCategories`, id `movie`, kind `design`,
+  blank `{ kind: 'video', width: 1920, height: 1080 }`), start bubble `.glad`, end bubble
+  `.mp4`, `.webm`, `.gif`, `.html`. New link `/new/video` (aliases `video`, `movie`,
+  `clip`). The viewers' Video tile (playing a file) is a different thing and stays: the
+  shell's id `video` (its tile, CSS class, `label_video`, Open with) is the Video viewer's
+  kind, so the card, its tile and its strings use `movie`, and the viewer's New link is
+  `/new/player` (viewers.md). Like Website & App, the card counts its templates (the
+  `video`, `mobile-video` and `social-story` categories, which open as videos) and its
+  count, like File › New from template… in a video tab, opens the gallery on Landscape
+  Video (`category=video`; shell.md, Home › Create).
+- **Names.** Kind name and card title "Video" (`label_movie`), New "New Video"
+  (`action_movie`), description "Animated videos with a timeline and sound"
+  (`description_movie`), a new one "Untitled video" (`untitled_movie`). A design tab
+  holding a video shows Video's tile (`tileKind` gives `movie`), as a deck shows Slides'.
+- **Words.** A video's pages are its scenes, and the editor says so where a design says
+  page: the status bar ("Scene 1 / 3", "Hide scenes" / "Show scenes"), the page toolbar
+  and the pages bar ("Add scene", "Duplicate scene", "Delete scene", "Scene 2"), the
+  canvas menu, the toast "Scene deleted", the empty scene ("Your scene is empty"), the
+  Animate panel ("Auto-animate this scene", "Auto-animate all scenes", "In this scene",
+  "Preview scene", "Scene transition", "Apply to all scenes"), the Export dialog
+  ("Scenes": "Current scene" or All) and "Export video", "Resize video" (File menu, top
+  bar, canvas menu, the Resize dialog's title). Other kinds keep their words
+  (`components/video/wording.test.ts` `a video says scene where a design says page`).
+- **The pages bar starts folded** in a video document (owner decision 2026-11-13, V-N2):
+  the timeline's scene strip is the scene list, so the canvas gets the bar's 100 px. The
+  status bar's "Show scenes" unfolds it, and that choice is kept in this browser for videos
+  apart from the pages bar of the other kinds, which keep theirs as before
+  (`components/uiState.test.ts` `a video starts with its pages bar folded, a design and a
+  deck do not`).
+- **Auto-animate says the new length** (UX review V-P6). Auto-animate times a scene that
+  has no length of its own (`advanceAfter`; Auto-animate, editors.md) and gives it a
+  transition, so the length in the Scene length field changes. When it does, the Animate
+  panel shows a toast: "Scene length is now {seconds} s" after "Auto-animate this scene",
+  "Video length is now {seconds} s" after "Auto-animate all scenes" (the seconds with one
+  decimal, in the interface language's digits). A run that leaves the length as it was
+  shows no toast. Acceptance (`components/panels/AnimatePanel.test.ts`): `auto-animate in
+a video says the scene's new length`, `auto-animate that keeps the length says nothing`.
+- **Slide-show controls are left out** in a video document: the Animate panel's "Advance
+  after (seconds)" (the scene length is the timeline's, section 1), the Text panel's
+  "Slide number" and "Header & Footer…", and the media toolbar's "Start automatically in
+  a show" (a clip plays by itself while it shows, section 11)
+  (`components/video/wording.test.ts` `a video leaves out Advance after, Slide number,
+  Header & Footer and the show autoplay`).
+- **Kind colour** (owner decision, 2026-11-12, Beta palette; recorded in shell.md, Kind
+  colours): indigo, the saturated sibling of the viewers' soft indigo video tile
+  (`#BCBDF3`). Base `#4F52E5`, light accent `#4347D9` (white text 6.68:1; as text on
+  `#F6F7F9` 6.24:1), light hover `#3337B8`, dark accent `#9FA5FF` (`#18191D` text 7.78:1),
+  dark hover `#B9BDFF`. Tokens `--kind-movie*` (`--kind-video*` is the Video viewer's); `data-kind="video"` on the editor root.
+- **Budgets.** `tools/check-web-build.mjs` stays green: the shell's initial JS grows only
+  by the card, its strings and its icon; the Design, Slides and Website & App first-open
+  chunks do not contain the timeline, audio, captions or HyperFrames modules (a test names
+  the chunks: `the video modules load only for a video document`,
+  `tools/tests/check-web-build.test.mjs`). A first-open helper that a part loaded from
+  outside the artboard also imports (the SVG editor's exports) becomes a chunk of its own
+  and a request more; such parts import no more than they use.
+- **First key.** The shell asks the open tab's editor for the focus with its first
+  message after `initialize`, and the editor takes it as it mounts, before it reports
+  `mounted` (`apps/web/src/editor-runtime.ts`): a focus handed over only after `mounted`
+  came a round trip and the editor's first tasks (the video timeline's) late, so the first
+  key pressed on the shown editor (T for text) went to the shell. E2E
+  `e2e/web/video-shortcuts.spec.ts` `T as soon as the editor shows opens a text box`, `T
+  after a click on the canvas opens a text box` (20 cold starts each).
+
+Acceptance (`apps/web/tests/file-kind.test.ts`, `kind-colours.test.ts`, `new-links.test.ts`,
+E2E `e2e/web/video-kind.spec.ts`): `Home has a Video card that opens a 16:9 video
+document`, `a video tab takes the video tile and colour`, `/new/video opens a new video`,
+`text on the video accent reaches 4.5:1 in both themes`.
+
+## 3. The timeline
+
+A panel under the canvas (`components/video/Timeline.svelte`, loaded on use), shown in
+video documents; its height is dragged and remembered (`localStorage`), it collapses to
+its transport bar. A video opens with its whole frame visible above the timeline (the
+canvas's long-page width fit, editors.md, never applies to a video), fitted with the
+preview stage's 24 px margin (`VIDEO_FIT_MARGIN`, other kinds keep 56 px), so the frame
+keeps its size when Play shows the preview (`store/editorStore.test.ts` `a video frame is
+fitted with the preview stage margin, so Play does not resize it`).
+
+- **Transport bar:** Play/Pause (Space when the canvas has no text caret), back to start,
+  the time `0:03.2 / 0:24.0`, zoom ("Zoom timeline in" / "Zoom timeline out", named apart
+  from the canvas's zoom: `Timeline.test.ts` `the timeline zoom buttons are named apart from
+  the canvas zoom`; px per second, Ctrl+wheel; 0.5 to 640 px a second, so
+  a 30-minute video fits in 900 px), "Fit timeline" (owner decision 2026-11-13, V-N3: the
+  status bar's Fit width icon, as the other editors' zoom group draws it; it zooms the
+  timeline so the whole video and the Add scene button after it fit the tracks' width,
+  and scrolls to the start; the canvas keeps the status bar's own Fit, as in every
+  editor), snapping on/off, the scene's length field (Enter
+  keeps the length and leaves the field, so the next Ctrl+Z undoes the edit:
+  `components/video/Timeline.test.ts` `Enter in the Scene length field leaves it, so
+  Ctrl+Z undoes the edit`). The
+  ruler's labels read `1.5s` and `45s` under a minute and `m:ss` from a minute on. The
+  panel's height leaves the canvas at least 240 px (`components/video/state.test.ts`:
+  `the timeline zooms out to half a pixel a second`, `ruler labels read m:ss from a minute
+  on`, `the timeline leaves the canvas at least 240 px`). The timeline fits once by
+  itself when a scene is added and the video then ends past the tracks' visible width
+  (`Timeline.test.ts` `Fit timeline shows the whole video, and a scene added past the
+  window fits it once`).
+- **Scene strip:** the scenes in order as blocks, each as wide as its length, with its
+  number and thumbnail; a click selects the scene (the canvas shows it); dragging a
+  block's right edge sets its length (the length field and the edge's arrows too; each
+  element's time is fitted to the new length in the same undo step, from the times the
+  drag started with, so an element past a shortened scene's end still shows in its last
+  100 ms: `video/ops.test.ts` `shortening a scene fits each element's time to it in the
+  same undo step`); dragging a block reorders; Delete or Backspace on a focused block
+  deletes that scene, with Undo in the toast, as the pages bar does (never the last one:
+  `components/video/SceneStrip.test.ts` `Delete on a focused scene block deletes the
+  scene, with Undo`); `+` adds a scene after
+  the selected one (it and the pages bar's Add refuse, with a plain toast "A video is at
+  most 30 minutes long.", once the shown scenes reach 30 minutes: `components/
+  actions.test.ts` `a video 30 minutes long takes no more scenes, with a plain toast`); a transition shows as a wedge on the block's left edge (click opens
+  the Animate panel's transition).
+- **Element rows** of the selected scene, one row per element (groups as one row), top
+  row the front element, each with its name and type icon:
+  - the **time bar** from `time.start` to `time.end`; drag the bar to move it, an edge to
+    trim it;
+  - on it, a **segment per effect** (entrance, emphasis, exit, loop) from its start to its
+    end; drag a segment to move its start (`delay`), drag its edge to change its
+    `duration`; a click selects the element and opens the effect in the Animate panel;
+    loops show hatched to the scene's end. Segments are drawn within the element's bar
+    (a loop, or an effect longer than the element, is cut at the bar's edges: what lies
+    outside never shows).
+  - Clicking a row selects the element on the canvas and the reverse; multi-selection
+    moves the selected bars together.
+- **Audio rows:** Music, Sound effects, Voice. Each clip is a block with its name and
+  waveform (`@gladoffice/audio-core` `peaks`); drag to move, an edge to trim (a looped clip
+  to lengthen), Delete removes; clips that overlap on a lane are drawn the longer below,
+  so a short clip that starts with a long one stays in sight, each with a solid edge
+  (`video/rows.test.ts` `clips that overlap on a lane: the shorter one is drawn on top,
+  both marked`); the selected clip's volume, fades and loop are in a small
+  popover. `+` on a lane: Music opens the background music picker (the library or an
+  upload; it adds a clip instead of a page element), Sound effects lists the built-in
+  sounds (preview on hover button) and takes an upload, Voice records from the microphone
+  (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays
+  muted from the playhead) or takes an upload.
+  - **Adding a clip** (`components/video/audio/`, loaded on the first `+`; the timeline calls
+    `openAddClip(lane, { at, add, anchor, onRecordStart, onRecordStop })` from
+    `open.ts`): every new clip starts at the playhead at full volume and goes to `add`,
+    which the timeline applies as one undo step (`video/ops.ts` `addAudioClip`; it and
+    `setAudioClip`, `removeAudioClip` use the pure `addClip`, `updateClip`, `removeClip` of
+    `video/clips.ts`, which fit a clip to the limits: at least 100 ms, never past 30
+    minutes, fades within the clip). A clip that cannot be added says why inline
+    (over 50 MB, the 65th clip, not decodable audio, no room before 30 minutes).
+  - Music: the background music picker in its clip mode (`onclip`): the same library,
+    preview, upload, trim, fades, volume and loop; Apply adds the trimmed, faded MP3 as a
+    Music clip with the library piece's id. A looped piece fills the video from the playhead
+    to its end (at least once); one not looped plays once. It opens with nothing chosen,
+    even on a page with background music: the lane adds a clip, it does not edit the page's
+    music.
+  - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
+    the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
+    the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
+  - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
+    MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time; the
+    timeline is told `onRecordStart(at)` when the recording starts (after the count-in, so
+    the take and the muted preview start together at the playhead) and `onRecordStop()`;
+    the timeline then plays the preview from there with `timeline.play({ muted: true })`
+    (no clips, effect sounds or media sound) and pauses it.
+    Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
+    permission, no microphone or an empty take is said inline. While recording, a click
+    outside does not close the popover.
+- **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
+  area shows the frame at that time on a preview stage over the editing canvas (the show's
+  renderer and the player's `seek`, the same frames the export draws); Play plays from
+  there with sound (Web Audio, clips scheduled from the playhead). Esc, a click on the
+  stage or any edit returns to the editing canvas, which always shows the scene's whole
+  layout. Reduced motion does not stop a preview the user started.
+- **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
+  absolute start (the chain of `delay`s, motion.md 1.9) and writing a new start or
+  duration for one step rewrites `order` and `delay`s so every other step keeps its
+  absolute start. Snapping (on by default): to the playhead, to other bars' edges, to
+  scene ends, to 100 ms. Every drag is one undo step.
+- **Keyboard:** rows and clips are focusable; arrow keys move the selected bar by 100 ms
+  (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. The
+  ruler is a focusable slider (a press on it focuses it): arrows move the playhead 100 ms
+  (Shift 1 s), Home and End to the start and the end. A
+  bar, clip, caption or scene pressed with the pointer (or its edge) takes the focus, so
+  Delete and the arrow keys act on it and not on the canvas selection; Space still plays
+  after such a press (only a block reached with the keyboard takes Space itself).
+- **Look:** theme tokens, the video kind accent for the playhead and selected bars, a
+  pointer cursor on bars, clips and buttons, `ew-resize` on edges.
+- **Hit areas** (usability review, 2026-11-13): element rows 32 px with 24 px bars; trim
+  edges 10 px (an element bar's reach 4 px past it), an effect segment the bar's full
+  height and at least 12 px wide, its duration edge 8 px, the scene's length edge 10 px,
+  the transition wedge 16 px; in the clip popover, the clip fields and the 3D turn speed,
+  number fields and the speed menu 28 px high, sliders 24 px, a checkbox's row 28 px. On
+  touch (`pointer: coarse`, one block in `Timeline.svelte`): buttons and rows 44 px, edges
+  16 px, scene blocks 44 px high; a video's empty scene leaves out its keyboard hints.
+  A phone (2026-11-13, usability check of 390 px): the transport row wraps onto a second
+  line rather than run past the screen, the clock stays on one line, and under 480 px the
+  scene length field shows its unit ("s") in place of "Scene length (s)", which stays its
+  name for screen readers; so every transport control, Split and Fit timeline included,
+  is on screen at 390 px and the page is no wider than the window (E2E
+  `e2e/web/video-phone.spec.ts` `every transport control is on screen on a 390 px
+  phone`). The page toolbar above the canvas scrolls sideways, as in every kind. Not done: an icon-only name
+  column on narrow screens (the column's width is the timeline's clock origin).
+
+- **As built** (`components/video/`, `video/retime.ts`, `rows.ts`, `ops.ts`,
+  `preview-audio.ts`): the ruler is the video's clock; the selected scene's rows sit at
+  its start on it, and while previewing the canvas follows the scene under the playhead.
+  The strip shows the scenes that play (hidden ones are not on the clock; the pages bar
+  under the timeline still holds every scene and its menu). Loops are not retimed: a
+  drag on a loop's segment moves the bar it covers, a click opens it. A segment's right edge sets its duration. Edits go through
+  `editor.mapDocument`, a drag between `beginGesture`/`endGesture`. Until the lanes'
+  pickers arrive, `+` on any lane uploads an audio file (`onAddClip`, one hook). The
+  preview plays the plan's timelines (`planVideo`, `videoAt`), the clips from the
+  playhead with a gain node each, and effect and transition sounds through the show's
+  sound player.
+
+Acceptance (`video/retime.test.ts`, `video/rows.test.ts`, E2E `e2e/web/video-timeline.spec.ts`):
+`retiming one step keeps every other step's start`, `an effect segment is drawn within its
+element's bar`, `a loop's segment sits in the bar and drags the bar`
+(`components/video/ElementRows.test.ts`), `a step dragged past another swaps
+their order`, `a bar snaps to the playhead, to edges and to 100 ms`, `rows list the scene's
+elements front first with their effects' times`, `dragging a time bar's edge trims the
+element` (E2E), `dragging a scene's edge sets its length` (E2E), `the playhead shows the
+frame the export draws` (E2E), `Play plays the scenes with their sound and stops at the
+end` (E2E), `one drag is one undo step` (E2E), `the timeline is not loaded in a design`
+(E2E).
+Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`, E2E
+`e2e/web/video-audio.spec.ts`): `an upload or a recording is a clip at the playhead as long
+as its audio`, `a clip over 50 MB, past the 64th or not audio is refused with a reason`,
+`a clip never runs past the 30-minute limit`, `a library piece keeps its id, volume and
+loop; a looped piece fills the video`, `a built-in sound added on the Sound effects lane is
+a clip at the playhead` (unit and E2E), `the Music lane opens the music picker with nothing
+selected` (unit), `an uploaded file becomes a Music clip` (E2E),
+`Record asks for the microphone only when pressed` (unit and E2E).
+Keyboard (`components/video/drag.test.ts`, `Timeline.test.ts`): `a pressed clip or caption
+takes the keyboard focus, from its block or its edge`, `the ruler takes the focus on a press
+and moves the playhead with arrows, Home and End`.
+
+## 4. Sound in the preview and in the export
+
+This also closes TODO.md "Video export with an audio track and sound effects" for decks
+and designs.
+
+- **One list of sounds** (`export/video/audio-plan.ts`, pure): from the video plan, every
+  sound with its time on the video's clock: effect sounds at their steps' starts,
+  transition sounds at their pages' starts, a page's background music from the page's
+  start to its end (its volume, loop), media elements with a Play command (video and
+  audio clips' sound; Pause and Stop as in the show), and a video document's audio clips.
+  In a video document an element outside its time (its own, else its group's) makes no
+  sound: its effect sounds are planned only inside it, its media only while it shows.
+  The HyperFrames export takes its sounds from this list too (`export/hyperframes/
+sounds.ts`), a video element's own sound staying on its clip.
+- **Mix**: each source read once (`export/video/audio-read.ts`): decoded with
+  `decodeAudioData`, built-in sounds rendered by `@gladoffice/music-core/sfx`, at 48 kHz
+  stereo (resampled with `@gladoffice/audio-core`); then mixed (`export/video/audio-mix.ts`):
+  gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
+  The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
+  video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
+  list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
+  Budgets).
+- **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`: AAC
+  in MP4 where `AudioEncoder.isConfigSupported` accepts it, else Opus (MP4 or WebM). No
+  encoder is bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
+  the video is written without sound and the notice says so. The MediaRecorder fallback
+  and the animated images (GIF, APNG, WebP: editors.md, Video and animated GIF export)
+  have no sound; the notice says so. The Export dialog has **Sound** (on by
+  default when the document has any sound).
+- **Pages:** choosing Video or GIF in a video document's Export dialog picks all its scenes
+  (All); Current page then exports only the scene on screen
+  (`components/dialogs/ExportDialog.test.ts`).
+- **The Export dialog in a video document** opens on Video with all its scenes chosen (a
+  format the user picks stays theirs for the dialog's life). It has no "Seconds per page"
+  (each scene has its own length). In every kind, the progress row, the Export button and
+  a failure line sit in the dialog's fixed footer under the options, so they stay in view
+  however many options a format shows.
+- **Closing does not cancel an export** (shell.md, Closing never cancels silently):
+  while a video or GIF is being made, Escape, ✕ and a click beside the dialog are
+  ignored; the progress row's Cancel is the one way to stop it, and a toast then says
+  "Export cancelled".
+- A sound that cannot be decoded is skipped and named in the notice.
+
+Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
+Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
+offered for a design but not in a video document`, `the Export button sits in the dialog
+fixed footer`, `closing the dialog while a video exports does not cancel it`.
+
+Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.test.ts`, E2E
+`e2e/web/video-export.spec.ts`): `the audio plan lists effect, transition, music, media and
+track sounds at their times`, `an element outside its time makes no sound in a video`, `the mix places a clip at its start with its gain and
+fades`, `the mix is cut at the video's end and never clips`, `the audio codec is AAC in MP4
+when supported, else Opus, else none with a notice`, `a deck with sound effects exports to
+MP4 with an audio track of the planned length` (E2E), `a video document's music clip is in
+the exported WebM` (E2E).
+
+## 5. HyperFrames
+
+HyperFrames (HeyGen, Apache-2.0) renders HTML compositions to video: a root element with
+`data-composition-id`, `data-width`, `data-height`, `data-start="0"` and `data-duration`
+(seconds); timed clips with `class="clip"`, `data-start`, `data-duration`,
+`data-track-index` (a number, or `clip-id`, `clip-id + s`, `clip-id - s` for "when that
+clip ends"); `<video>`/`<audio>`/`<img>` clips with `data-media-start`
+(`data-playback-start`), `data-volume`, `data-fade-in`, `data-fade-out`,
+`data-has-audio`; animation from GSAP timelines registered on `window.__timelines`, or
+from CSS animations and the Web Animations API, which its runtime seeks at the time
+local to the closest `[data-start]` ancestor (CSS) or the composition (WAAPI); finite
+durations and iteration counts. We copy no HyperFrames code: the format is written and
+read from its public documentation, and the page credits it by name only where the
+export is described (no licence text needed for a format).
+
+- **Export** (Export dialog, video documents, decks and designs: "HyperFrames (HTML)",
+  `export/hyperframes/write.ts`): one `index.html` in a zip with its media files
+  (`media/…`), no remote URL and no script except the 3D viewer of a video with a moving 3D
+  model (section 12):
+  - the root composition with the document's size and the planned duration;
+  - each scene a clip `div` (`data-start`, `data-duration`, track 0, `z-index` by order),
+    its background and elements as absolutely placed HTML from the HTML export's
+    renderer; an element with a time is a clip inside it;
+  - motion as CSS `@keyframes` sampled from our sampler (`sampleTimeline`, motion.md 1.7)
+    at 30 keyframes a second for the fields CSS carries (opacity, transform, clip-path,
+    filter), `animation-fill-mode: both`, delays local to the scene, finite iterations
+    (a loop repeats the whole number of times that fits the scene); the root carries
+    `data-no-timeline`;
+  - transitions as keyframes on the two scene clips (the scene before stays for the
+    transition's length);
+  - audio clips, background music and effect sounds as `<audio>` clips with
+    `data-volume`, `data-media-start`, fades; video elements as `<video muted>` clips, or
+    `data-has-audio="true"` when their sound plays;
+  - fonts as the HTML export writes them (embedded, our own files; no font request).
+  - What CSS keyframes cannot carry (text segments, generated pieces, masks drawn per
+    frame, count ups, strokes drawn along their length) is exported at its end state and
+    listed in the notice.
+  - As built (`export/hyperframes/`: `write.ts` the composition, `motion.ts` the
+    keyframes, `sounds.ts` the sounds, `index.ts` the DOM steps): the zip holds
+    `index.html`, `media/…` and `fonts/…` (the fonts as `@font-face` rules in the page's
+    `<style>`, files as the HTML export writes them). Each scene clip is also an inline
+    composition (`data-composition-id="scene-n"`, `data-no-timeline`, its own size), because
+    the documentation states only that times inside a composition are local to it; the
+    times of an element's clip and of a video inside a scene are on the scene's clock. An
+    element's clip is a full-frame `div class="clip"` wrapped round the element (the
+    runtime's `.clip` rule gives clips the full frame, so the element itself is not the
+    clip). Every animated element gets one `@keyframes` sampled over its clip (the scene's,
+    or its own time's), 30 a second, identical runs of keyframes dropped, played as
+    `animation: <name> <clip length>ms linear 0ms 1 both`; a hidden moment is `opacity: 0`.
+    A By Paragraph step targets `[data-para-index]`. Sounds are `<audio>` clips of the root
+    on the video's clock (lanes 2–4 by `data-track-index`): the video's audio clips, the
+    pages' background music, transition and effect sounds, and audio elements from their
+    Play to their Pause or Stop; a video element is muted unless it has a Play step. A loop
+    on an audio clip is written as the `loop` attribute, which the documentation does not
+    name. Decks and designs use 5 s for a page without its own time.
+- **Import** (File › Open and drop of `.html`/`.zip` that holds a
+  `[data-composition-id]` root; `export/hyperframes/read.ts`): the composition is laid
+  out in a sandboxed, script-less frame (`sandbox=""`, CSP `default-src 'none'` plus
+  inline style and the file's own media as blobs; remote URLs are never loaded), and read
+  into one scene:
+  - the root's size and duration; each clip's box, time and track order;
+  - text clips as text elements (font, size, weight, colour, alignment from computed
+    style), `img` as pictures, `video`/`audio` as media elements or audio clips with
+    their volume, media start and fades, other boxes with a background or border as
+    shapes;
+  - CSS animations and declarative timing on opacity and transform as a **keyframes
+    effect** (below); a Lottie animation is left out with a note (its first frame and
+    playback arrive with the SVG line's Lottie code);
+  - scripts are not run: GSAP timelines, anime.js, three.js and frame adapters are not
+    imported, and the report (a notice after the import) names what was left out.
+  - As built (`export/hyperframes/read.ts` pure, `import.ts` the DOM): the page is
+    cleaned before it is mounted (scripts, frames, `<base>`, `http-equiv` metas and `on…`
+    attributes removed; the zip's own files as data URLs, a style sheet of its own
+    inlined; any other address removed and counted). The frame is `sandbox="allow-same-origin"`
+    (no `allow-scripts`, so nothing runs; same origin so the editor can measure it — a
+    `sandbox=""` frame could not be read at all) with the CSP above as a meta. Clip times:
+    a numeric start, or `clip-id ± s` resolved to the end of that clip in the same
+    composition (an unknown clip, one without a duration or a cycle: 0), local to the
+    composition holding the clip; a DOM clip without a duration lasts to the end of the
+    composition, an image 3 s, media their own length. The CSS animations are read from
+    the computed style and the page's `@keyframes` rules, then stopped so boxes are
+    measured at rest; iterations and directions are unrolled into one keyframes effect (an
+    endless one as many whole runs as fit its clip, at most 64 keyframes); the steps are
+    chained in time order so each starts where its clip and delay start it. An inline SVG
+    becomes a picture. A container's animation plays on what it holds when that has none of
+    its own. Audio clips go on the Music lane.
+  - In the editor: a video document's Uploads panel has **Import HyperFrames
+    composition**, and a composition dropped on it imports too; the scene is added after
+    the last scene, fitted to the document's size, its sounds moved to the scene's start.
+    The shell's File › Open and drop (`openFile`) route a composition to a new video
+    document: `apps/web/src/hyperframes.ts` sniffs without loading editor code (an
+    `.html`/`.htm` file's first 256 KiB for a `data-composition-id` root (a `.zip` is read
+    through `@gladoffice/platform/unzip-capped`: at most 256 MB an entry, 512 MB in all,
+    2,000 entries declared; acceptance `a composition zip whose entries declare more than the
+    caps is refused before it is unpacked`, security review 2026-11-13); for a `.zip`,
+    its central directory for `index.html` at the top or one folder down, and only that
+    entry's first 256 KiB, inflated with the browser's `DecompressionStream`), then opens it
+    in the design editor as a new, unnamed `.glad` video named after the file (the tab a
+    video from the start), whose first save asks where: the file keeps the composition's
+    bytes and its type (`text/html` or `application/zip`), and the editor's file opening
+    (`mount.ts`) imports it with `importHyperFrames`. The shell loads none of the import:
+    code the shell and the editor both import would be split out of every artboard
+    editor's first open (section 2, Budgets). The editor reports what was left out
+    (`onCompositionNotes`, the `composition-notes` message), listed in the shell's notice ("Opened “…” as a
+    new video. Left out: …"; the pptx import strip is per slide and does not fit). Every
+    other `.html` and `.zip` keeps its routing (Code & Text, the archive viewer) and loads
+    none of the import. Acceptance (`apps/web/tests/workspace-hyperframes.test.ts`): `an
+html file with a composition root opens as a video document`, `an ordinary html file
+opens as before`, `a zip with a composition index opens as a video document`; E2E
+    (`e2e/web/hyperframes.spec.ts`): `File › Open of a composition opens a new video
+document`; budget (`tools/tests/check-web-build.test.mjs`): `the HyperFrames import
+loads only when a composition is opened`.
+- **Keyframes effect** (`animation/effects/keyframes.ts`, id `keyframes`, group
+  `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
+  px, `scale`, `rotate` deg, `opacity`, an easing id) kept in `params.kf` as JSON; shown
+  in the Animate panel with its duration only. The HyperFrames import and later the AI
+  write it. A keyframe's easing eases the segment that starts at it (as in CSS); a
+  property a keyframe leaves out is interpolated between the keyframes naming it and is at
+  rest at the run's ends where none names it there; its first frame shows before it plays
+  and its last stays after (as `animation-fill-mode: both`). At most 64 keyframes; offsets
+  clamped and sorted, values clamped, unknown easings dropped. Reduced motion jumps to its
+  end; PowerPoint gets a motion path, listed as lossy.
+- **Format facts checked** (2026-11-12, the public pages `reference/html-schema`,
+  `concepts/data-attributes`, `concepts/compositions`): times are seconds; `data-start` is
+  required on the root and every clip, `data-duration` on DOM clips (images default to
+  3 s, media to their length); `data-track-index` is only the editor's lane (clips on a
+  track may overlap, paint order is CSS `z-index`); every timed `<video>` needs `muted` or
+  `data-has-audio="true"`; `data-media-start` is the source offset (`data-playback-start`
+  on nested composition hosts); `data-volume` 0–3.98; fades in seconds, linear;
+  `data-no-timeline` marks a composition without a timeline; times inside a nested
+  composition are local to it. The pages do not describe how CSS animations are sought;
+  this export relies on the runtime's CSS adapter seeking at the time local to the
+  closest `[data-start]` ancestor (the lead's note).
+- **Fidelity** (owner decision, 2026-11-12): the HyperFrames export renders in HeyGen's
+  own renderer as our MP4 export does. The harness `tools/hyperframes-fidelity/run.mjs`
+  (its header says how to run it) builds `page.ts`, which makes five 640 × 360 sample
+  videos in code and exports each with the Export dialog's code as our MP4
+  (`export/video`) and as our HyperFrames zip; the HyperFrames CLI (npm `hyperframes`
+  0.9.39, Apache-2.0) renders the zip to MP4 at 30 fps. The CLI is test-only: its own
+  `package.json` and `package-lock.json` in that folder (installed with `npm ci`, its
+  `node_modules/` untracked), not a workspace member, imported by nothing in `apps/` or
+  `packages/`; it runs with telemetry and update checks off and drives Playwright's headless
+  shell. Every 0.25 s the same frame (by index: seeking by time picked neighbouring frames
+  in the two files) is compared with ffmpeg's SSIM over the whole frame, the mean absolute
+  RGB difference and the share of pixels where a channel differs by more than 48 of 255;
+  the sound by its loudness every 0.25 s. Outputs go under `../tmp/video-hf/` next to the
+  checkout.
+  - Samples: `fade` (a disc fades in and out, a title fades in; 3 s), `move` (fly-left and
+    fly-up entrances, then a 500 ms fade into a second scene; 2 + 1.5 s), `captions` (two
+    cues over a still scene; 3 s), `audio` (a 440 Hz tone on the music lane from 0.5 to
+    2.5 s with fades; 3 s), `model3d` (the moving cube of `e2e/web/scripts/moving-cube.ts`,
+    made by the 3D core, as a 3D clip with a blank poster; 2 s).
+  - Threshold: SSIM ≥ 0.985 per frame. Matching frames score 0.987–0.998 (two lossy
+    encodes, two rasterisers); a frame without its disc and title scores 0.948, the same
+    fade 250 ms apart 0.955, a caption wrapped onto two lines 0.969. Whole-frame SSIM
+    forgives a small region, so the table also gives the changed pixels: at most 0.6 % for
+    the samples that match.
+  - Results (2026-11-12, after the caption fix and the 3D clip's lighting fix below):
+
+    | Sample   | Frames | Min SSIM | Mean SSIM | Max changed | Failures | Video s (ours / HF) | Audio s (ours / HF) |
+    | -------- | ------ | -------- | --------- | ----------- | -------- | ------------------- | ------------------- |
+    | fade     | 12     | 0.9948   | 0.9956    | 0.21 %      | none     | 3.00 / 3.00         | –                   |
+    | move     | 14     | 0.9922   | 0.9956    | 0.39 %      | none     | 3.50 / 3.50         | –                   |
+    | captions | 12     | 0.9887   | 0.9921    | 0.55 %      | none     | 3.00 / 3.00         | –                   |
+    | audio    | 12     | 0.9983   | 0.9985    | 0.15 %      | none     | 3.00 / 3.00         | 3.02 / 3.00         |
+    | model3d  | 8      | 0.9988   | 0.9993    | 0.00 %      | none     | 2.00 / 2.00         | –                   |
+
+    The tone starts and ends in the same 0.25 s windows in both, within 0.1 dB while it
+    plays.
+
+  - Fixed: a caption's lines wrapped again in HyperFrames (5 of 12 frames failed, 0.969),
+    because its renderer sets `text-rendering: geometricPrecision` on every element, which
+    widens text past the measured plate; a caption now keeps the measurer's lines
+    (section 10, Layout).
+  - Fixed: a 3D clip was lit differently (the cube lighter in HyperFrames, 3.99 % of pixels
+    changed, SSIM 0.9876): our MP4 drew it with the 3D core's clip (the GLB's own lights),
+    the composition with the exported websites' viewer and lights of its own. The 3D line
+    lit the viewer as the clip (ad6e041df1); the cube now matches (0.00 %, SSIM 0.9988).
+  - Fixed: HyperFrames' renderer logged `THREE.Object3D.add: object not an instance of
+THREE.Object3D` three times while it rendered a 3D clip: the viewer added an empty
+    light rig to the scene (the cube's GLB brings its own light). The viewer no longer adds
+    it (b4046249f7); no light was dropped, so the frames are unchanged.
+  - Known differences: (1) Text antialiasing and colour conversion differ slightly (mean
+    absolute difference ≤ 2.1 of 255). (2) The sound's edges: HyperFrames' AAC adds faint
+    encoder tails below −90 dBFS; its sound track is 3.00 s where ours is 3.02 s (encoder
+    padding). (3) The CLI's compiler fetches Google Fonts faces for the families our font
+    stacks name as fallbacks without an `@font-face` (its own behaviour, at render time;
+    the zip names no remote address, and our embedded fonts win for every glyph they
+    hold). (4) The viewer script exists only in a build, so the harness builds its page; a
+    dev server's viewer imports dev modules and leaves the poster.
+
+Acceptance (`export/hyperframes/write.test.ts`, `read.test.ts`, `animation/effects/
+keyframes.test.ts`, E2E `e2e/web/hyperframes.spec.ts`): `a two-scene video exports a
+composition with root size and duration and a clip per scene`, `an element's time becomes
+a nested clip`, `motion is finite CSS keyframes local to its scene`, `audio clips export
+with volume, media start and fades`, `the export holds no script and no remote URL`,
+`what CSS cannot carry is listed`, `a composition with CSS animations imports as a scene
+with timed elements and keyframes effects`, `scripts in an imported composition never
+run`, `a relative data-start resolves to the end of the clip it names`, `the keyframes
+effect samples its keyframes`, `an exported composition imports back with the same
+times` (round trip), `an exported composition opens and animates in a browser without
+errors` (E2E).
+
+## 6. AI, the CLI and MCP
+
+Owner-delegated decision, 2026-11-12: every editor integrates with AI. Video is an
+artboard kind, so it reuses the artboard agent surface (`packages/artboard/src/agent`)
+and the existing `design_*` tools; there is no second agent and no `video_*` tool set
+(KISS). Every AI control is hidden until the user configures a provider, and the video
+ops and their guide text are loaded on use (`agent/lazy.ts`), never in the shell's
+initial JS or another kind's first open.
+
+- **Read.** The agent's view of a video document (`design read`, the in-app surface)
+  shows the timeline: the video's size and length; each scene with its length,
+  transition and transition sound; each element with its time (`start`, `end`) and its
+  motions (effect, trigger, absolute start on the scene's clock, duration, sound); the
+  audio lanes with every clip (id, lane, name, start, duration, offset, volume, fades,
+  loop, library piece or built-in sound id). Bytes are never shown, only names.
+- **Ops**, each an undoable operation through the same store operations as the user's
+  own edits (one undo step per op batch, as the other design ops):
+  - scenes: `addScene`, `removeScene`, `moveScene` (the existing page ops), and
+    `setSceneLength` (page, ms);
+  - elements: the existing design ops add, move, restyle and remove elements;
+    `setElementTime` (element, start, end) trims and moves an element on the timeline;
+  - motions: the existing `addAnimation`, `setAnimation`, `removeAnimation`,
+    `setTransition`, auto-animate; `retimeAnimation` (element, effect index, start,
+    duration) on the scene's clock;
+  - audio: `addAudioClip` (lane `music` with a music library piece id, lane `sfx` with a
+    built-in sound id, lane `voice` or any lane with a local audio file path in the CLI;
+    the in-app agent may use audio the user attached to the chat), `setAudioClip` (start,
+    duration, offset, volume, fades, loop: move and trim), `removeAudioClip`; no audio
+    bytes from the model;
+  - export: in the app, `exportVideo` (format MP4, WebM, GIF or HyperFrames; resolution,
+    frame rate, sound) starts the same export the dialog runs and saves through the usual
+    save prompt; it is not undoable and counts as an action the user confirms (the
+    surface's rule for exports). The CLI and MCP have no encoder: `render` writes a frame
+    at `--time` (PNG) and `convert` writes a HyperFrames composition from a `.glad` video.
+  - An op with an unknown sound id or piece id is rejected with the list; times outside
+    the scene or the limits of section 1 are rejected with the allowed range.
+- **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
+  section 1, or a video template, whose sound, captions and rendered library music come
+  with it: section 1, Templates with sound and captions); the system prompt of a video document tells the agent
+  it edits a video: scenes, lengths, element times, With the page and Loop triggers only.
+  `write_design` writes a video's scenes too: the template validator (`validate-rules.mjs`)
+  takes kind `video` as it takes the other kinds, where it answered `unknown kind "video"`
+  to every `write_design` and `design_check` in a video (real-model evaluation,
+  2026-11-13) (`write_design writes a video's scenes and design_check accepts its kind`).
+  The video's size is the design op `resizeDocument {width, height}` (Resize this design,
+  agent-editors.md, Design and Slides; from `next`): asked for a vertical 1080 × 1920
+  video the model had said its tools could not change the size.
+- **Guide.** `guide("design", "video")` describes the read shape and the ops;
+  `guide animation` already lists effects and sounds.
+- **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
+  `design_create` cover video documents with the fields and ops above; `design_check`
+  reports elements whose time lies outside their scene, clips past the video's end and
+  silent videos longer than 10 s without any audio as a hint.
+
+- **As built** (`agent/video-ops.ts`, `video-audio.ts`, `design-ops.ts` `DesignOpGroup`;
+  `packages/cli/src/formats/design-video.ts`, `design-audio.ts`):
+  - The video ops are an op group (`video`) registered on use: `agent/lazy.ts` imports
+    `video-ops.ts` while a video document is open, the CLI registers it on start. Other
+    kinds refuse its ops, and the in-app catalog drops them again when another kind is
+    open. Each op runs on the batch's draft with the timeline's own helpers (`clampTime`,
+    `clampSceneLength`, `retime`, and `clips.ts`: `clipFromSound`, `clipFromPiece`,
+    `clipFromAudio`, `fitClip`, `addClip`, `updateClip`, `removeClip`), so a batch is one
+    undo step.
+  - Scenes use the existing `addPage`, `removePage` and `moveSlide` (no new names).
+    `setElementTime {id, start?, end?}` sets the whole time (absent: 0 and the scene's
+    end; the whole scene removes it). `retimeAnimation` takes With the page steps (and
+    clicks, which play as such); a loop is refused. `addAudioClip {lane?, sound | piece |
+file, start?, duration?, offset?, volume?, fadeIn?, fadeOut?, loop?, name?, id?}`:
+    the lane defaults to sfx, music or voice by source; the duration to the source's
+    length (a loop: to the video's end). A piece in the app is rendered as the background
+    music picker renders it (MP3); in the CLI by its synthesizer (`music render`; needs
+    the library and the synthesizer's data, a checkout). A file is the CLI's only: WAV is
+    measured, other formats need `duration`. Hosts read pieces and files before the batch
+    (`OpContext.audio`); the op never takes bytes.
+  - Read: `design read` adds `video: { length, scenes: [{ page, id, start | hidden,
+length, transition?, transitionSound?, elements: [{ id, name?, type, start, end,
+motions: [{ id? (a child's), index, effect, trigger, start, duration | until (a loop),
+sound? }] }] }], audio: { music, sfx, voice } }`, each clip with `sound` (a built-in
+    id) or `piece`, never `src`.
+  - Export: no destructive-action kind fits an export, so `export_video {format, resolution,
+fps, sound}` (an in-app tool of a video document, not an op) opens the Export dialog
+    set as asked (`ui.exportPreset`), the whole video chosen; the user presses Export and
+    picks where to save. Nothing is written by the AI.
+  - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
+    4:3, 21:9 or WxH. `design check` adds `video-time` and `video-audio` (warnings) and
+    `video-silent` (info). `convert clip.glad --to zip` and `render --time <ms>` run in
+    the local Chrome the CLI renders with: the composition is the editor's writer with
+    the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
+    (not files); a frame at a time is the page sampled by `sampleTimeline` and written as
+    the player writes it (`--time` on the video's clock, or with `--page` on that
+    page's); pieces, segments, count ups and transitions show at rest there.
+  - Template search: `design search --kind design` finds the video categories too.
+
+Acceptance (`agent/video-ops.test.ts`, `agent/lazy.test.ts`,
+`packages/cli/tests/design-video.test.ts`): `the video ops change the document through undoable operations`,
+`design read shows scene lengths, element times, motions with absolute starts and audio
+clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the list`, `a time
+outside the scene is rejected with the allowed range`, `the video ops and guide load only
+for a video document`, `the agent's export asks before it starts`, `design_create makes a
+video document from a size preset`, `the CLI writes a HyperFrames composition and a frame
+at a time`.
+
+## 7. Presenter view plays animations and sounds
+
+TODO.md (2026-10-23). The presenter view's current slide plays the same animations as
+the audience window, step by step with it, and the sounds play once (in the audience
+window when one is open, else in the presenter view), never twice. The next-slide
+preview stays still. Acceptance (`e2e/web/presenter-view.spec.ts`, unit tests beside the
+show's code): `the presenter's slide plays each build with the audience window`, `a
+sound plays once whichever window is open`, `the next-slide preview stays still`.
+
+## 8. Not in this step
+
+- anime.js (MIT, v4): not needed yet. Shape morphs in a video use the engine's own
+  `morph`; anime.js arrives with the SVG line and a video then plays that artwork's
+  motion. Nothing of it is bundled before. As drafted on the SVG line (2026-11-12), a
+  video plays SVG editor artwork without anime.js: the picture's frames come from the SVG
+  editor's own sampler, loaded on export, and a Lottie file is placed through its Lottie
+  import ([svg-editor.md](svg-editor.md), Artwork in Design and Video).
+- Video clips on a track of their own with cuts and speed; keyframing arbitrary
+  properties on the canvas; chroma key; multiple simultaneous scenes; importing GSAP
+  compositions. (Captions, SRT/VTT, are section 10.)
+- 3D scenes in a video beyond a 3D model element as a clip (section 12).
+- The in-app agent using audio attached to the chat (`addAudioClip`): the artboard surface
+  has no attachment port yet (the shell's `readAttachment` is not wired to it).
+
+## 9. Order of work
+
+1. Model: kind, `time`, `audio`, scene length rule, schema, presets (section 1).
+2. In parallel: the shell (2); the engine (element times in the timeline builder, the
+   player and the frame compositor; `retime.ts`); sound in the export (4); presenter
+   view (7).
+3. The timeline panel and preview (3); audio rows, pickers and recording (3).
+4. HyperFrames export, the keyframes effect, import (5); AI and CLI (6).
+5. Translations (Sonnet; zh-TW generated), one build, budgets, Chromium E2E, then the
+   other engines once.
+6. Captions (10), after the first step is on `beta`.
+
+## 10. Captions
+
+Second step (2026-11-12). A video has one caption track: lines of text shown at the
+bottom of the frame at their times, as subtitles are, burned into the exported video
+and also written as a subtitle file.
+
+- **Model.** `ArtboardDocument.captions?: { cues: CaptionCue[]; style?: CaptionStyle }`,
+  on the video's clock like the audio clips. `CaptionCue` is `{ id, start, end, text }`
+  (ms; `end > start`, at least 200 ms; text at most 500 characters, line breaks kept; at
+  most 2000 cues; cues are kept sorted by start and do not overlap: a cue that would
+  overlap the next one is cut at its start). `CaptionStyle` is `{ font?, size?, color?,
+background?, position? }`: the font family (absent: the document's body font), the size
+  as a share of the frame's short side (0.02 to 0.12, absent 0.05), the text colour
+  (absent `#FFFFFF`), the plate behind the text (`'plate'` a dark translucent plate,
+  `'outline'` a dark outline, `'none'`; absent `'plate'`), and `'bottom'` (absent) or
+  `'top'`. Captions are document content: they never take chrome tokens and look the same
+  in both themes. `.glad` stays schema 3; other kinds ignore and keep the field.
+- **Drawing.** One function lays a cue out for a frame size (`video/captions.ts`,
+  `captionAt(doc, t)` and `captionBox`): centred, at most 90 % of the frame's width,
+  wrapped with the editor's text measuring, a safe margin of 5 % from the edge. The
+  preview stage, the video export's frames (a layer over the scenes and their transitions,
+  never animated), and the HyperFrames export (one clip per cue on the root composition,
+  above the scenes) all use it. GIF export draws them too.
+- **Timeline.** A **Captions** row above the audio rows: each cue a block with its text;
+  drag to move, an edge to trim, double-click or Enter to edit the text in place, Delete
+  removes, `+` adds a two-second cue at the playhead (cut at the next cue). Snapping and
+  the keyboard as for clips. The row's menu: Import subtitles (`.srt`, `.vtt`), Export
+  subtitles (`.srt`, `.vtt`), Caption style (the fields above, in a small popover with a
+  live preview on the stage), Remove all captions. Every change is one undo step.
+- **Subtitle files** (`video/subtitles.ts`, pure): reads and writes SubRip (`.srt`) and
+  WebVTT (`.vtt`): times, text, line breaks; inline tags and cue settings are dropped on
+  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. The conversion
+  spec's SRT↔VTT (conversions.md) may reuse it. Dropping an `.srt` or `.vtt` on a video
+  document imports it (replacing the captions after a confirmation when there are any).
+- **Export.** The Export dialog's Video format has **Captions** (on by default when the
+  video has any): burned into the frames. **Subtitle file** (off by default) also saves
+  an `.srt` beside the video. The HyperFrames export writes the cue clips and a
+  `captions.vtt` in the zip.
+- **AI and CLI.** `design read` shows the cues (start, end, text) and the style; ops
+  `setCaptions` (replace all cues: the natural way for the model to write or translate
+  them), `addCaption`, `setCaption`, `removeCaption`, `setCaptionStyle`; the CLI's
+  `design apply` also takes a subtitle file path in `setCaptions`. `design check` warns
+  about a cue past the video's end and a cue faster than 25 characters a second (hint).
+- **As built** (`video/captions.ts`, `video/subtitles.ts`, `video/ops.ts`;
+  `components/video/CaptionRow.svelte`, `CaptionStyle.svelte`, `CaptionLayer.svelte`,
+  `captions-io.ts`; `export/video/captions.ts`, `caption-frames.ts`;
+  `export/hyperframes/captions.ts`; `agent/video-captions.ts`; the CLI's
+  `formats/design-captions.ts`):
+  - Fitting: a cue shorter than 200 ms is lengthened to 200 ms; after sorting, a cue cut
+    at the next one's start to less than 200 ms is dropped. Text without anything but
+    spaces is kept in the file and drawn as no caption. The style's font, when absent, is
+    the theme's body font, else Inter (the editor's default text face). Captions with no
+    cue but a style keep the style; Remove all captions removes both.
+  - Layout: the text 600 weight, line height 1.25, wrapped greedily at spaces, else
+    between characters; the plate pads 0.4 em left and right, 0.15 em above and below,
+    `rgba(0, 0, 0, 0.62)`; the outline a black text stroke of 1/14 em. The cue is drawn as
+    a text element (the canvas renderer's own) on a transparent page of the document's
+    size: its box runs to the far safe margin and holds the text against the near one. Its
+    lines are the measurer's, each kept on one line (`wrap: false`, `white-space: pre`), so
+    a browser whose text runs a little wider never breaks them again: HyperFrames renders
+    with `text-rendering: geometricPrecision`, which widened "The first caption" past its
+    plate and wrapped it (the fidelity test, section 5). A line a hair wider than measured
+    runs into the plate's padding instead.
+  - Video export: the page pictures each cue once (captured as the exports capture pages,
+    with the page-picture fonts) over the whole frame; the worker draws it over each
+    frame it shows in (`PageSource.caption`, answered with the `sampled` message). Cues
+    are placed on the scenes the export plays (a page subset: on its own clock). GIF draws
+    them too; the dialog shows Captions for Video and GIF when the video has captions, and
+    Subtitle file (.srt) for Video only, saved after the video through the same save.
+  - Loading: the captions code (the row, the style popover, subtitle files in and out,
+    the captions' export and AI modules) loads with the timeline or on use, never in
+    Design's or Slides' first open (2, Budgets).
+  - Timeline: a new cue is added at the playhead, or right after the cue the playhead is
+    in; where that place has under 200 ms free, in the next later gap of at least 200 ms
+    (`cueSlot` `onward`; the AI's `addCaption` is still refused there). It opens its text;
+    Enter keeps it (Shift+Enter a new line) and moves the playhead into the cue's last
+    100 ms, so the preview shows it and the next `+` follows it; Esc leaves it, a cue
+    left without text is removed. A cue that starts at or after the video's end never
+    shows: it is drawn muted (half opacity, dashed). A refused cue (2000 cues, past the
+    30-minute end) and a subtitle file without cues say so in a plain toast, without
+    "Copy error details": they are refusals, not errors (`components/video/
+    CaptionRow.test.ts` `a refused caption and a file without captions say so in a plain
+    toast`). A move or a trim stops at the neighbouring cues (never
+    over another cue). Arrow keys move by 100 ms (Shift 1 s), Alt+arrows trim the end.
+    The style popover opens from the row's menu and moves the preview to a cue showing at
+    the playhead, else the first cue, after each change. Import asks before it replaces
+    captions; it is also the drop target for `.srt`/`.vtt` on the row and on the canvas.
+  - HyperFrames: each cue's clip (`class="clip caption"`, `data-track-index="5"`, above
+    every scene) holds the caption page as the HTML export draws it; a cue across a cut is
+    one clip. The caption font is carried with the fonts the export carries. The CLI's
+    composition writes the clips too (laid out with the estimate measurer).
+  - AI: `setCaptions {cues | file}` (a file only in the CLI, read into `cues` before the
+    batch), `addCaption {start, end?, text, id?}` (refused when it overlaps a cue),
+    `setCaption {id, start?, end?, text?}`, `removeCaption {id}`, `setCaptionStyle {font?,
+size?, color? (#RRGGBB), background?, position?}`; `design read` adds
+    `video.captions: { cues, style? }`. `design check`: `video-caption` (warning) and
+    `video-caption-fast` (info). The CLI's `render --time` frame draws the cue showing at
+    that moment over the scene (`design-page.ts`, the caption page the preview stage
+    draws, laid out with Pretext in the CLI's browser); the caption font is declared with
+    the document's fonts.
+- Not here: speech recognition (a later step may fill captions from the Voice lane with
+  the user's own AI provider), several caption tracks or languages, karaoke-style word
+  highlighting, per-cue styles.
+
+Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/captions.test.ts`,
+`export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
+CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
+`e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue added at a
+taken playhead goes to the next gap of at least 200 ms`, `+ at a taken playhead adds the cue
+in the next gap, and a kept cue is shown`, `a cue starting at or after the video end is drawn
+muted`, `a cue is laid out
+centred within the safe margin and wraps`, `a caption keeps the measurer's lines in the
+browser`, `SRT and VTT read and write the same cues`, `a
+subtitle file with a byte-order mark, CRLF and tags reads cleanly`, `the caption at a time
+is drawn over the scene and its transition in the export's frame`, `the HyperFrames
+export writes a clip per cue and a VTT file`, `the caption ops change the document
+through undoable operations`, `render --time draws the caption showing at that moment`
+(CLI), `adding, editing and trimming a cue on the Captions row`
+(E2E), `an imported SRT shows in the preview at its times` (E2E), `a video exports with
+burned-in captions and an SRT file` (E2E).
+
+## 11. Video and audio elements as clips
+
+Third step (2026-11-12). In a video document a video or audio element placed on a scene
+(Elements › Video and audio, Uploads, drop, a screen recording) behaves as a clip: it
+plays by itself while it is shown, and can be trimmed, slowed, sped up and muted. No
+Play command is needed (other kinds keep theirs, editors.md, Video and audio).
+
+- **Model.** `MediaElement` gains `clip?: { offset?: number; rate?: number; muted?: true;
+fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (absent
+  0), the playback rate (0.25 to 4, absent 1), no sound, and sound fades in ms. With the
+  element's `time` (section 1) this gives the part played: from `offset`, for the
+  element's shown time times `rate`; past the source's end a clip with `loop` starts
+  again, another holds its last frame and is silent. Only video documents read `clip`;
+  the other kinds ignore and keep it. `.glad` stays schema 3.
+- **Autoplay.** In a video document a media element without media commands in the Animate
+  panel plays from the moment it is shown (`time.start`, else the scene's start) until it
+  is hidden or the scene ends. One with media commands (Play, Pause, Stop) keeps them, as
+  a deck does.
+- **Adding.** A video or audio element added to a scene gets `time` from the playhead for
+  the source's length (cut at the scene's end; when the scene is shorter than a video
+  dropped on an empty scene, the scene takes the video's length, up to the limit). An
+  audio file dropped on the timeline's audio rows is an audio clip (section 3), on the
+  canvas an audio element. A video file the browser cannot read is refused with "Could
+  not import {name}" (in every kind: it would only be a grey box), and so is a file of a
+  kind Uploads does not take (an `.avi`, a document), instead of being skipped silently.
+  Both are refusals, not errors: a plain toast, without "Copy error details"
+  (`media/import.test.ts` `a video file that cannot be decoded is not a video`,
+  `components/panels/UploadsPanel.test.ts` `an unsupported file says it could not be
+  imported`, `a video the browser cannot read is refused with a plain toast`).
+- **Timeline.** A media element's time bar shows the source's length as a lighter
+  extent behind it and, for video, thumbnails of frames along the bar (decoded lazily,
+  at most one per 80 px, cached). Dragging the bar's left edge moves `time.start` and
+  `offset` together (a trim, as video editors do); the right edge trims the end; with Alt
+  the left edge moves the start only (a slip). When the right edge stops at the scene's
+  end while the source goes on (or loops), its hover title says "The scene ends here: make
+  the scene longer to show more of this clip" (`video/media-clip.test.ts` `a clip whose end
+  edge stops at the scene end while its source goes on is cut by the scene`). **Split** (S, or the bar's menu) at the
+  playhead makes two elements, the second starting where the first stops. The bar's menu
+  and the Format panel have Speed (0.25×, 0.5×, 1×, 1.5×, 2×, 4×, or a number), Mute,
+  Volume, Fade in, Fade out, Loop. Every change is one undo step.
+- **Preview and export.** The preview stage plays the element's own `<video>`/`<audio>`
+  at its rate, seeked to the frame for the time shown, muted when `muted`. The video
+  export decodes the clip's frames from `offset` at `rate` (WebCodecs; a clip that cannot
+  be decoded shows its poster, with the notice); the audio plan plays its sound from
+  `offset`, with the volume and fades, resampled for the rate (pitch follows the speed,
+  as in simple editors; no time-stretching in this step) and silent when muted. The
+  HyperFrames export writes `data-media-start`, `data-playback-rate`, `data-volume`,
+  `data-fade-in`/`-out` and `muted`/`data-has-audio`; its import reads them back.
+- **AI and CLI.** `design read` shows a media element's clip (offset, rate, muted, fades)
+  and its source length; ops `setMediaClip` (element, offset, rate, muted, fadeIn,
+  fadeOut, volume, loop) and `splitElement` (element, at). `design check` warns when a
+  clip plays past its source's end without `loop`.
+- **As built** (`video/media-clip.ts` pure, `video/model.ts` the first-open part,
+  `video/ops.ts`; `components/video/ClipFields.svelte`, `ClipMenu.svelte`,
+  `ClipThumbs.svelte`, `thumbs.ts`, `stage-media.ts`; `agent/video-clips.ts`):
+  - Model: the source's length is `MediaElement.duration` (ms, measured from the file's
+    metadata when it is added, `media/import.ts`; absent: unknown, and such a clip never
+    ends). The file reader keeps a clip's fields in range and drops the rest
+    (`sanitizeMediaClip`). A looped clip starts again from the source's start, not from
+    its offset.
+  - Engine: `buildTimeline` in a video (`clipSteps`) gives every media step the clip's
+    offset, rate and mute (`Step.clip`) and adds, for a clip without media commands, a Play
+    step at its start and a Pause at its end. The export's frames read them (`clipState`
+    in `export/video/scene.ts`: a Play after a Pause goes on from where it stopped, from
+    the offset at the earliest); the sound is the source read as if recorded at its rate
+    times `rate` (`sourceKey` in `audio-mix.ts`). The show's player runtime is unchanged
+    (its 14 KB budget): the show's `<video>`/`<audio>` (`MediaBody`) seeks to the offset
+    when it starts playing, at the rate, muted when muted; the preview stage seeks every
+    clip to the moment the export draws (`stage-media.ts`). The HTML export does the same
+    outside the player: in a video document its players carry `data-media-start` (s),
+    `data-playback-rate` and `muted` (`export/html/render.ts`), and the page's media
+    runtime (`MEDIA_RUNTIME`, `shells.ts`, beside the volume) sets the rate and seeks a clip
+    that starts below its offset to it.
+  - Adding: the timeline sets `editor.placeAdded` while it is open, so any video or audio
+    element added without a time (Insert, Uploads, drop, paste, a recording) is placed in
+    the same undo step. On an empty scene it starts at 0 (the scene took its length), else
+    at the playhead (at 0 when the playhead is on another scene).
+  - Timeline: the extent is a dashed lighter box behind the bar; thumbnails come from one
+    hidden `<video>` seeking one frame at a time, cached by source and 100 ms. A trim stops
+    where the offset reaches 0. The bar's menu opens on a right-click, the context-menu
+    key or Shift+F10, and from a `⋯` button ("Clip menu") at the end of the selected
+    clip's bar (owner decision 2026-11-13, V-N6). While one video or audio element is
+    selected the transport bar shows Split (scissors, "Split at the playhead (S)"), the
+    same action as S; it is disabled while the playhead is not at least 100 ms inside the
+    clip. Split: the first part keeps its effects and fade in, the second has
+    no effects (it plays by itself) and keeps the fade out. The Format panel is the media
+    toolbar (`MediaControls`), which loads `ClipFields` only in a video document: Speed,
+    Mute, Fade in, Fade out (Volume and Loop are already on it).
+  - HyperFrames: `data-playback-rate` on video and audio clips, `data-volume` only when
+    set. On import, an `<audio>` clip with a rate other than 1 becomes an audio element of
+    the scene (the audio lanes have no rate); a video's `muted` becomes the clip's mute.
+  - AI: `setMediaClip {id, offset?, rate?, muted?, fadeIn?, fadeOut?, volume?, loop?}`
+    and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
+    100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
+    and `clip` to a media element's entry; `design check` warns `video-clip`.
+  - HTML export: a clip's fades ramp its volume in the page's media script (`shells.ts`,
+    outside the player runtime): `data-fade-in`/`-out` in seconds of the clip, and
+    `data-media-end` (seconds into the source) when the element's time has an end. While
+    the clip plays, each frame sets the volume to its own volume times a linear ramp
+    from `data-media-start` over the fade in and down to the clip's end (else the
+    source's end) over the fade out, both scaled by the rate; silent past the end.
+  - Not yet: the CLI's `render --time` shows a video element's poster (it cannot decode
+    video without new dependencies).
+- Not here: transitions between two clips on one scene, time-stretching that keeps the
+  pitch, reverse playback, cropping and colour correction of video (the Format panel's
+  existing picture tools apply where they already do), proxies for large files.
+
+Acceptance (`video/media-clip.test.ts`, `export/video/audio-plan.test.ts`,
+`export/video/*.test.ts`, `export/hyperframes/*.test.ts`, `agent/video-ops.test.ts`, E2E
+`e2e/web/video-clips.spec.ts`): `a media element in a video plays from when it is shown
+without a Play command`, `the source time for a frame follows offset and rate and loops
+or holds at the end`, `trimming the left edge moves start and offset together and Alt
+slips`, `splitting at the playhead makes two elements that play on without a jump`, `a
+muted clip is silent and a faster clip's sound is resampled`, `the export draws the
+clip's frame for each time`, `HyperFrames keeps media start, rate, volume and fades both
+ways`, `the media clip ops change the document through undoable operations`, `a video's
+media clip is exported with its offset, rate and mute` and `a media clip plays from its
+offset at its rate` (`export/html/html.test.ts`, `runtime.test.ts`), `a dropped
+video becomes a clip the scene's length` (E2E), `trimming and splitting a video on the
+timeline` (E2E), `a trimmed, sped-up clip exports with its sound` (E2E).
+
+## 12. 3D clips
+
+Fourth step (2026-11-12, the 3D line; [scene3d.md](scene3d.md), Phase 2: 3D in the other
+editors › Video, which defines the clip and its drawing). A 3D model element
+([scene3d-embed.md](scene3d-embed.md)) on a scene of a video document is a **3D clip**:
+its model's animation plays and its camera turns while it is shown.
+
+- **Adding.** Elements › 3D models (Insert 3D model, From the model library), as in Design
+  and Slides; no new control. It takes no time of its own: it shows for the whole scene
+  until its time bar is trimmed (section 3). Which animation plays is chosen in the 3D
+  editor (Edit in 3D editor); `turn` is set by the AI (`setModel3dCamera`, `turn`) or in
+  the toolbar.
+- **Turn speed** (owner decision, 2026-11-12): selected in a video document, a 3D model's
+  toolbar (`Model3dControls`) shows a number field "Turn speed (°/s)"
+  (`components/video/TurnField.svelte`, loaded only in a video document): the element's
+  `turn` in degrees a second, −360 to 360 (`clampTurn`; a value beyond is clamped), 0 for
+  no turn (the field then removes `turn`). A change is one undo step, through the AI's own
+  op (`applyModel3dOp`, `setModel3dCamera` with `turn`, loaded when the value changes).
+  Every output follows it: the preview stage, the MP4, WebM and GIF exports and the HTML
+  and HyperFrames exports; a model with turn 0 and no animation stays its poster in all of
+  them.
+- **Clock.** Its motion runs from its `time.start` (else its group's, else the scene's
+  start); an entrance still plays over it, as over any element. A 3D model that neither
+  animates nor turns (`modelMoves`) is its poster, as in a deck.
+- **Timeline.** Its row is an element row (time bar and effects); nothing more.
+- **Preview** (`components/video/stage-model3d.ts`, used by `StageScene.svelte`): while
+  the stage shows a scene with a moving 3D model, the stage loads
+  `@gladoffice/scene3d-core/embed/clip` with `import()`, opens one clip per such element
+  at the element's size on the stage (times the device pixel ratio, at most 2048 pixels a
+  side) and puts the clip's canvas over the poster, drawn at the element's clock for the
+  stage's time on every seek and while it plays. The clips close when the stage closes or
+  the scene leaves it; a clip that cannot open (no WebGL) leaves the poster.
+- **Export** (`export/video/`): a moving 3D model is a layer of its own, as a playing
+  video clip is (`split.ts`, `LayerMeta.media`, with `LayerMeta.clock` its clock's start
+  in ms); `sampleAt` gives it its seconds on its clock (none before it starts), and the
+  frame loop (`run.ts`) draws `openModelClip`'s frame at the element's size in output
+  pixels in its box, in the worker (WebGL on an OffscreenCanvas) or on the page. A clip
+  that cannot open draws its poster and the export's notice says so (`poster`, as for a
+  video clip that cannot be decoded). The GIF export draws it too.
+- **HTML and HyperFrames exports** (decided 2026-11-12): a moving 3D model plays live there
+  too, with the exported websites' own viewer (`js/model-viewer.js`, the same file as
+  scene3d-embed.md's Live 3D on exported websites, `model3d/site/viewer.ts`; three.js
+  inside, no outside request). Only an export with a moving 3D model carries the viewer and
+  the GLBs (`model3d/site/clips.ts`, loaded on use): the HTML folder as `js/model-viewer.js`
+  and `assets/model-n.glb`, the single HTML file with the viewer inlined and the GLB as its
+  data URL, the HyperFrames zip as `js/model-viewer.js` and `media/model-n.glb` (the
+  composition's only script). The model's box keeps its poster, which shows before the
+  clock starts and without WebGL or script; the page's layout is unchanged (CSS).
+  - **Clock.** The box carries a CSS animation, `artboard-model3d-clock` (600 s, linear,
+    `both`), and the viewer reads its time: no clock of its own. In the HTML export the
+    deck runtime shows a scene by making its slide visible, which starts the animation, so
+    its time is the scene's; its delay is the model's clock start (`time.start`, else its
+    group's, else 0), as in the preview. In HyperFrames, which seeks CSS animations at the
+    time local to the closest `data-start` ancestor (the element's clip, else the scene's),
+    the delay is 0. Pausing the page's motion pauses it too. The clock runs 600 s (`CLOCK_MS`): a 3D
+    clip on a scene longer than 10 minutes holds its last pose after that.
+  - **Pose.** For `s` seconds on the clock the viewer plays what the 3D editor plays,
+    planned from the GLB (`model3d/site/clip-plan.ts`, checked against core's
+    `openModelClip`): the scene clip when it has keys, else the playing model clips (a plain
+    GLB its first), each trimmed, at its speed, looped or held, at `s` modulo the loop; the
+    camera is the element's turned by `turn` · `s` degrees (`turnedCamera`), or, when the
+    GLB's active scene camera is a perspective camera with keys in the scene clip on the
+    camera or any of its ancestors, that camera posed at the same time, `turn` ignored (scene3d.md, Phase 2 › Video, The scene's
+    camera; the `camera` of `clip-plan.ts`'s plan, checked against `openModelClip`). The clip takes
+    no pointer input (a deck's click still turns the slide).
+  - **Look** (the HyperFrames fidelity test, 2026-11-12): the clip is lit as core's stage
+    lights the preview and the MP4 (`openModelClip` on `openStage`): the GLB's own lights,
+    else core's neutral rig with its key light placed for each frame's camera
+    (`neutralRig`, `placeKeyLight`, `sceneSphere` of `@gladoffice/scene3d-core/view/rig`,
+    the same code, not a copy; `model3d/site/clip-lights.ts`), every mesh casting and
+    receiving the soft shadow, PCF shadow maps, Neutral tone mapping, no light of the
+    website viewer's own (the rig joins the scene only when the GLB has no light: an empty
+    `add()` makes three.js log an error). The website's interactive mode keeps its own light. While the
+    model is drawn, its poster picture, or the stand-in of a model without one, is hidden.
+  - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
+    with the folder served locally and its CSS animations seeked as the runtime seeks them);
+    where it cannot (or has no WebGL), the frame shows the poster, as before.
+- **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
+  open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
+  `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy
+  (`model3d/moves.ts`: `glbBytes`, `modelMoves`, checked against core's).
+
+Acceptance (`export/video/model3d.test.ts`, `components/video/stage-model3d.test.ts`,
+`tools/tests/check-web-build.test.mjs`): `a moving 3D model in a video is a layer of its
+own with its clock`, `a still 3D model and a 3D model in a deck stay in their layer`,
+`a 3D clip's frame is drawn at its seconds on its clock and its poster before`,
+`the Turn speed field sets a 3D clip's turn in one undo step and only in a video`
+(`components/video/turn-field.test.ts`), `every export follows a 3D clip's turn speed`,
+`a 3D clip that cannot open draws its poster with the notice`, `the preview stage draws
+a moving 3D model's frame at the stage's time over its poster`, `three.js and the 3D clip
+stay out of a video's first open`, `the exported viewer plays what the 3D editor plays, with
+the same loop`, `a model clip's time follows its trim, speed and loop`, `the clip's clock is its box's CSS
+animation, less its delay` (`model3d/site/clip-plan.test.ts`), `the clip's lights are core's stage lights for the same frame`, `a
+model without a poster hides its stand-in while it is drawn` (`model3d/site/clip-lights.test.ts`), `a moving 3D model plays in the HTML export on the
+scene's clock and a still one stays its poster` (`model3d/site/clips.test.ts`), `the
+HyperFrames export carries the viewer and the GLB only for a moving 3D model`
+(`export/hyperframes/model3d.test.ts`); in the browser (`e2e/web/video-model3d.spec.ts`): `a 3D
+model in a video plays its animation and the exported MP4's frames change`;
+(`e2e/web/video-model3d-html.spec.ts`): `a 3D model in a video plays live in the exported HTML
+file`, `the HyperFrames export of a moving 3D model loads its GLB from its folder and draws the
+model after a seek`.
+
+## 13. Remotion project export
+
+Owner request (TODO Beta, 2026-11-12); the decisions below are the implementer's. A video
+document exports as a ready-to-run [Remotion](https://www.remotion.dev) project: a zip the
+user unpacks, installs and runs with Remotion themselves. We never run Remotion, never
+depend on it and copy no Remotion code; the project is written from Remotion's public
+documentation (remotion.dev/docs: `brownfield`, `composition`, `sequence`, `absolute-fill`,
+`use-current-frame`, `interpolate`, `html5-audio`, `html5-video`, `img`, `static-file`,
+`register-root`, `delay-render`, `react-19`, read 2026-11-12). Remotion's licence
+(remotion.dev/license) is free for individuals and companies of up to three people and
+needs a company licence otherwise; the generated README says so first.
+
+- **Where.** Export dialog, video documents only: "Remotion project (.zip)"
+  (`export/remotion/`, loaded with `import()` when chosen, as HyperFrames; nothing of it in
+  any first open). The CLI does not offer it yet: its `glad → zip` route is HyperFrames,
+  and a second `.glad` target needs a target name, an output name and a page-script entry,
+  more than a few lines.
+- **Files.** `package.json` (scripts `studio` and `render`; dependencies of the generated
+  project only, pinned exactly: `remotion` 4.0.543 and `@remotion/cli` 4.0.543 as the
+  docs' brownfield page installs them, `react` and `react-dom` 19.0.0 as its React 19
+  page lists them), `tsconfig.json`, `src/index.ts` (`registerRoot`), `src/Root.tsx` (one
+  `Composition`, id `Video`, the document's size, 30 fps, `durationInFrames` the sum of the
+  scenes' frames), `src/Video.tsx` (the scenes chained as `<Sequence from durationInFrames>`,
+  the sounds, the captions, the fonts' `@font-face` rules), `src/scenes/Scene<n>.tsx` per
+  scene, `public/media/…` (pictures, posters, clips, sounds) and `public/fonts/…` (as the
+  HTML export carries them, with their licences), `README.md` (what it is, `npm i`,
+  `npx remotion studio`, `npx remotion render`, the licence note, what is approximated and
+  what was left out).
+- **Frames.** A time `ms` is frame `round(ms · 30 / 1000)`. A scene starts at the sum of the
+  frames of the scenes before it; its `Sequence` lasts its own frames plus the next scene's
+  transition (it stays under it, as in HyperFrames).
+- **Scenes.** Each scene is the HTML export's page markup (`renderPageMarkup`) turned into
+  real JSX by walking the parsed markup (no `dangerouslySetInnerHTML`; the markup is parsed
+  through the svelte-html Trusted Types policy): `style` strings become style objects,
+  attributes their React names, text a string literal, pictures `<Img src={staticFile(…)}>`,
+  any `url(…)` of a carried file a `staticFile` call. An element with a time is wrapped in
+  `<Sequence from durationInFrames layout="none">`.
+- **Motion.** Each scene's timeline is sampled with the sampler (`sampleTimeline`) at every
+  frame, as the HyperFrames writer samples it. An element whose motion moves only opacity,
+  position (px or %), scale and rotation gets those as `interpolate(frame, [frames…],
+[values…], clamp)` on the scene's `useCurrentFrame()` (points on a straight line between
+  their neighbours dropped), written as the same `opacity`, `translate`, `scale` and
+  `rotate` properties the keyframes write. Anything else (clip paths, filters, turns in
+  perspective, squash, text by segments, pieces, parts, count ups) shows the element
+  statically for its window, as the markup draws it, and is listed as left out. A scene's
+  transition is interpolated on its scene the same way when it maps (fade, dissolve, push,
+  parallax push, cover, zoom, newsflash, shared axis, fade through),
+  else the scene cuts in and the transition is listed.
+- **Sounds.** The HyperFrames writer's list (`compositionSounds`: audio clips, background
+  music, effect and transition sounds, audio elements' plays) as `<Html5Audio>` (the
+  documented name of what was `<Audio>`) in a `<Sequence>` at the sound's start for its
+  length: `trimBefore` the offset in frames (`startFrom`/`endAt` are deprecated since
+  4.0.319; the `Sequence` ends the clip), `playbackRate`, `loop`, `volume` a number, or with
+  fades an `interpolate` of the composition's frame.
+- **Video clips.** A video element is `<Html5Video>` in a `<Sequence>` over the window it
+  plays (from its Play to its Pause or Stop, else its time) with `trimBefore` its offset,
+  `playbackRate` its rate, `muted` when its clip is muted or it never plays, `volume` its
+  volume with its fades interpolated, `loop`.
+- **Captions.** Each cue (`cueClips`) is a `<Sequence>` over its window holding the caption
+  page the HTML export draws (`captionPage`): absolutely positioned text with its plate.
+- **3D clips.** A 3D model shows its poster picture; a moving one is listed as left out.
+- **Fonts.** The `@font-face` rules in a `<style>` of the video, their files in
+  `public/fonts/`; the video holds its first frame (`delayRender`) until
+  `document.fonts.ready`.
+- **Notice.** The dialog's toast names the elements left out ("Exported. Some motion is
+  left out: …"), as the HyperFrames export's does.
+
+Acceptance (`export/remotion/write.test.ts`): `a video exports a Remotion project with its
+files`, `the composition lasts the sum of the scene frames and the scenes chain as
+sequences`, `a fade and a move become interpolate ranges on the scene's frame`, `an
+element's time becomes a sequence`, `audio clips become Html5Audio with trim, volume and
+fades`, `a video clip keeps its offset, rate and mute`, `captions show for their cue
+windows`, `what does not map is left out and listed`, `media and fonts are copied into
+public`, `the generated TSX parses`; E2E (`e2e/web/video-remotion.spec.ts`, Chromium): `the Export dialog downloads a
+Remotion project of a video` (its files, the composition's length, and the page root's size
+and background in the scene, which jsdom does not serialise).

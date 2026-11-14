@@ -1,0 +1,168 @@
+{
+  "name": "Lighthouse",
+  "params": [
+    {
+      "id": "height",
+      "label": "Height",
+      "value": 16,
+      "min": 6,
+      "max": 40,
+      "step": 0.5
+    },
+    {
+      "id": "stripes",
+      "label": "Stripes",
+      "value": 3,
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "id": "taper",
+      "label": "Taper",
+      "value": 0.25,
+      "min": 0,
+      "max": 0.45,
+      "step": 0.05
+    },
+    {
+      "id": "lantern",
+      "label": "Lantern size",
+      "value": 1,
+      "min": 0.6,
+      "max": 1.6,
+      "step": 0.05
+    }
+  ],
+  "materials": {
+    "paint": {
+      "color": "#f2efe8",
+      "roughness": 0.6
+    },
+    "stripe": {
+      "color": "#c23b32",
+      "roughness": 0.55
+    },
+    "iron": {
+      "color": "#2b2f36",
+      "metalness": 0.5,
+      "roughness": 0.45
+    },
+    "glass": {
+      "color": "#fff4cf",
+      "roughness": 0.15,
+      "emissive": "#ffd77a",
+      "emissiveIntensity": 1.2
+    },
+    "stone": {
+      "color": "#8e8a83",
+      "roughness": 0.95
+    }
+  },
+  "parts": [
+    {
+      "name": "Plinth",
+      "shape": "prism",
+      "sides": 8,
+      "radius": "height * 0.11 * 1.4",
+      "height": "height * 0.05",
+      "position": [0, "height * 0.025", 0],
+      "material": "stone"
+    },
+    {
+      "name": "Tower",
+      "shape": "cylinder",
+      "radius": "height * 0.11",
+      "radiusTop": "height * 0.11 * (1 - taper)",
+      "height": "height * 0.72",
+      "segments": 16,
+      "position": [0, "height * 0.41", 0],
+      "material": "paint"
+    },
+    {
+      "name": "Stripes",
+      "repeat": "stripes",
+      "as": "k",
+      "part": {
+        "shape": "cylinder",
+        "radius": "height * 0.11 * (1 - taper * (2 * k + 1) / (2 * max(stripes, 1) + 1)) + height * 0.003",
+        "radiusTop": "height * 0.11 * (1 - taper * (2 * k + 2) / (2 * max(stripes, 1) + 1)) + height * 0.003",
+        "height": "height * 0.72 / (2 * max(stripes, 1) + 1)",
+        "segments": 16,
+        "position": [
+          0,
+          "height * 0.05 + height * 0.72 * (2 * k + 1.5) / (2 * max(stripes, 1) + 1)",
+          0
+        ],
+        "material": "stripe"
+      }
+    },
+    {
+      "name": "Door",
+      "shape": "box",
+      "size": ["height * 0.11 * 0.4", "height * 0.075", "height * 0.11 * 0.2"],
+      "position": [0, "height * 0.05 + height * 0.0375", "height * 0.11 * 0.95"],
+      "material": "iron"
+    },
+    {
+      "name": "Gallery",
+      "shape": "cylinder",
+      "radius": "height * 0.11 * (1 - taper) * 1.5",
+      "height": "height * 0.025",
+      "segments": 16,
+      "position": [0, "height * 0.7825", 0],
+      "material": "iron"
+    },
+    {
+      "name": "Railing",
+      "shape": "torus",
+      "radius": "height * 0.11 * (1 - taper) * 1.45",
+      "tube": "height * 0.004",
+      "segments": 16,
+      "position": [0, "height * 0.83", 0],
+      "material": "iron"
+    },
+    {
+      "name": "Posts",
+      "repeat": 8,
+      "as": "p",
+      "part": {
+        "shape": "box",
+        "size": ["height * 0.006", "height * 0.04", "height * 0.006"],
+        "position": [
+          "sin(p * 45) * height * 0.11 * (1 - taper) * 1.45",
+          "height * 0.815",
+          "cos(p * 45) * height * 0.11 * (1 - taper) * 1.45"
+        ],
+        "material": "iron"
+      }
+    },
+    {
+      "name": "Lantern",
+      "shape": "prism",
+      "sides": 8,
+      "radius": "height * 0.11 * (1 - taper) * 0.78 * lantern",
+      "height": "height * 0.08 * lantern",
+      "position": [0, "height * (0.795 + 0.04 * lantern)", 0],
+      "material": "glass"
+    },
+    {
+      "name": "Roof",
+      "shape": "cone",
+      "radius": "height * 0.11 * (1 - taper) * 0.98 * lantern",
+      "height": "height * 0.06 * lantern",
+      "segments": 8,
+      "position": [0, "height * (0.795 + 0.11 * lantern)", 0],
+      "material": "stripe"
+    },
+    {
+      "name": "Finial",
+      "shape": "sphere",
+      "radius": "height * 0.008 * lantern",
+      "segments": 8,
+      "position": [0, "height * (0.795 + 0.145 * lantern)", 0],
+      "material": "iron"
+    }
+  ]
+}

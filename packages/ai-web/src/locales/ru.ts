@@ -70,6 +70,8 @@ export default {
   editor_design: 'Дизайны, сайты и приложения',
   editor_code: 'Код и текст',
   editor_music: 'Музыка',
+  editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'Запомнить мои ключи в системной связке ключей',
   rememberNoteDesktop:
     'Не отмечено: только в памяти, ключ стирается при закрытии GladOffice или перезагрузке этого окна. Отмечено: хранится в системной связке ключей (Keychain в macOS, Диспетчер учётных данных в Windows, Secret Service в Linux), пока вы его не забудете. Никогда не используйте общий ключ.',

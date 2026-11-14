@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
   import type { MusicDoc } from '@gladoffice/music-core'
@@ -39,7 +39,24 @@
    * Applying makes a new element, so a score edited in the Music editor (`music.score`,
    * media/linkedMusic.ts) goes with the clip it replaces, unless the page's own music is
    * still the one chosen: the dialog reopens with it when it has a stored `trim`.
+   *
+   * A video's Music lane (docs/spec/video.md, 3. Audio rows) opens it with `onclip`: Apply
+   * hands over the shaped clip instead of adding a page element, and `onclose` closes it.
    */
+  let {
+    onclip,
+    onclose,
+  }: {
+    onclip?: (clip: {
+      src: string
+      mimeType: string
+      source: MusicSource
+      options: MusicOptions
+      /** the clip's length after the trim */
+      seconds: number
+    }) => void
+    onclose?: () => void
+  } = $props()
 
   const files = new LibraryFiles()
   const player = new PreviewPlayer()
@@ -75,8 +92,9 @@
     | { kind: 'library'; piece: LibraryResult }
     | { kind: 'upload'; name: string; file: File; buffer: AudioBuffer }
     | { kind: 'current'; music: MusicSource & { trim: MusicTrim } }
-  /** the page's own music when the dialog can render it again: a score and its trim */
-  const current = editor.page.elements.find(isBackgroundMusic)
+  /** the page's own music when the dialog can render it again: a score and its trim; the
+   * Music lane adds a clip, so it starts with nothing chosen */
+  const current = untrack(() => onclip) ? undefined : editor.page.elements.find(isBackgroundMusic)
   const music = current?.music
   const reopened =
     current && music?.trim && (music.score || music.piece)
@@ -99,6 +117,15 @@
       : defaultMusicOptions(0),
   )
   let busy = $state(false)
+  /** the share of the piece rendered so far while Apply renders a score, else null */
+  let done = $state<number | null>(null)
+  const progressText = $derived(
+    busy && done !== null
+      ? t('Rendering… {percent}', {
+          percent: new Intl.NumberFormat(locale.current, { style: 'percent' }).format(done),
+        })
+      : '',
+  )
   /** the chosen music's name; an edited score says so */
   const chosenName = (pick: Chosen) =>
     pick.kind === 'library'
@@ -153,23 +180,35 @@
 
   /**
    * The clip's bytes: a score rendered by `renderMusicClip` (the Music tab's Save uses it
-   * too), or the file, cut and faded as the options ask; and the music record it gets.
+   * too), or the file, cut and faded as the options ask; the music record it gets, and its
+   * length after the trim.
    */
   async function clip(
     pick: Chosen,
     o: MusicOptions,
-  ): Promise<{ src: string; mimeType: string; source: MusicSource }> {
+  ): Promise<{ src: string; mimeType: string; source: MusicSource; seconds: number }> {
     if (pick.kind !== 'upload') {
       // the page's own music keeps its record (an edited score with it); a piece starts one
       const record: MusicSource =
         pick.kind === 'library' ? { piece: pick.piece.id, name: pick.piece.name } : pick.music
       const score = new TextDecoder().decode((await backgroundMusicScore(record))!)
-      const { trim, ...bytes } = await renderMusicClip(JSON.parse(score) as MusicDoc, o, player)
-      return { ...bytes, source: { ...record, trim } }
+      // the synthesizer's progress, for the status line (shell.md, Long actions)
+      const progressive = { render: (doc: MusicDoc) => player.render(doc, (d) => (done = d)) }
+      const { trim, ...bytes } = await renderMusicClip(
+        JSON.parse(score) as MusicDoc,
+        o,
+        progressive,
+      )
+      return { ...bytes, source: { ...record, trim }, seconds: trim.end - trim.start }
     }
     const source = { name: pick.name }
     if (!shapesSamples(o, pick.buffer.duration))
-      return { src: await dataUrl(pick.file), mimeType: mediaTypeOf(pick.file)!.mime, source }
+      return {
+        src: await dataUrl(pick.file),
+        mimeType: mediaTypeOf(pick.file)!.mime,
+        source,
+        seconds: pick.buffer.duration,
+      }
     const channels = Array.from({ length: pick.buffer.numberOfChannels }, (_, i) =>
       pick.buffer.getChannelData(i),
     )
@@ -180,6 +219,7 @@
       ),
       mimeType: MUSIC_MIME,
       source,
+      seconds: o.end - o.start,
     }
   }
 
@@ -190,27 +230,31 @@
     player.stop()
     try {
       const o = clampMusicOptions(options, duration)
-      const { source, ...bytes } = await clip(pick, o)
-      editor.setBackgroundMusic(
-        backgroundMusicElement({
-          ...bytes,
-          source,
-          options: o,
-          pageWidth: editor.doc.width,
-          page: editor.page.elements,
-        }),
-      )
+      const { source, seconds, ...bytes } = await clip(pick, o)
+      if (onclip) onclip({ ...bytes, source, options: o, seconds })
+      else
+        editor.setBackgroundMusic(
+          backgroundMusicElement({
+            ...bytes,
+            source,
+            options: o,
+            pageWidth: editor.doc.width,
+            page: editor.page.elements,
+          }),
+        )
       close()
     } catch (error) {
       errorToast(t('The music could not be added.'), error)
     } finally {
       busy = false
+      done = null
     }
   }
 
   function close() {
     player.stop()
-    ui.dialog = null
+    if (onclose) onclose()
+    else ui.dialog = null
   }
 
   const clock = (s: number) => {
@@ -221,7 +265,12 @@
     'w-20 rounded border border-ink-200 bg-surface px-2 py-1 text-right text-sm text-ink-800'
 </script>
 
-<Modal open onClose={close} title={t('Add background music')} width={640}>
+<Modal
+  open
+  onClose={close}
+  title={onclip ? t('Add music to the video') : t('Add background music')}
+  width={640}
+>
   <div class="flex flex-col gap-3 text-sm" data-music-dialog>
     <div class="flex items-center gap-2">
       <input
@@ -311,7 +360,6 @@
           >
           <span class="text-xs text-ink-500 tabular-nums">{clock(duration)}</span>
           {#if upload}
-            <!-- svelte-ignore a11y_media_has_caption -->
             <audio class="ml-auto h-8" controls src={upload.url}></audio>
           {/if}
         </div>
@@ -399,12 +447,17 @@
       </p>
     {/if}
 
-    <p class="text-xs text-ink-400">
-      {t('The music starts with the page in Present and in the exported site.')}
-    </p>
+    {#if !onclip}
+      <p class="text-xs text-ink-400">
+        {t('The music starts with the page in Present and in the exported site.')}
+      </p>
+    {/if}
   </div>
   {#snippet footer()}
-    <div class="flex justify-end gap-2 text-sm" data-music-actions>
+    <div class="flex items-center justify-end gap-2 text-sm" data-music-actions>
+      <span role="status" class="min-w-0 flex-1 text-xs text-ink-500 tabular-nums" data-music-progress
+        >{progressText}</span
+      >
       <button
         type="button"
         class="cursor-pointer rounded-lg px-3 py-1.5 text-ink-600 hover:bg-ink-100"

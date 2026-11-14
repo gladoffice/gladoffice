@@ -6,9 +6,12 @@ import {
   Astroid,
   AudioLines,
   Binary,
+  BookCopy,
   BookOpen,
   Box,
   CalendarDays,
+  Clapperboard,
+  DraftingCompass,
   Eye,
   FileArchive,
   Film,
@@ -25,6 +28,7 @@ import {
   List,
   Minus,
   Palette,
+  PenTool,
   Moon,
   Image,
   Music,
@@ -66,6 +70,7 @@ const paths: Record<
   code: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/>',
   music: stroked(Music),
   picture: stroked(Image),
+  svg: stroked(PenTool),
   audio: stroked(AudioLines),
   ebook: stroked(BookOpen),
   archive: stroked(FileArchive),
@@ -75,6 +80,9 @@ const paths: Record<
   notebook: stroked(NotebookText),
   video: stroked(Film),
   model: stroked(Box),
+  paged: stroked(BookCopy),
+  cad: stroked(DraftingCompass),
+  scene3d: stroked(Box),
   hex: stroked(Binary),
   design: stroked(Palette),
   pdf: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 16v-5h2a2 2 0 0 1 0 4h-2"/>',
@@ -115,20 +123,23 @@ function stroked(node: IconNode): string {
 }
 
 // White glyphs centred on a rounded square in each editor's colour. Docs,
-// Sheets, Slides, Design, Code & Text, Music, Picture, Audio, the viewers and the Other
+// Sheets, Slides, Design, Code & Text, Music, Picture, SVG, Video, Audio, the viewers and the Other
 // viewers card use vendored Lucide glyphs (ISC, see
 // vendor/lucide/LICENSE). PDF is lettered from Poppins Bold (OFL) outlines,
 // the font bundled with Docs.
 const strokeGlyph = (node: IconNode) =>
   `<g transform="translate(3.6 3.6) scale(0.7)" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${stroked(node)}</g>`
-const tileGlyphs: Record<EditorKind | 'web' | 'viewers', string> = {
+const tileGlyphs: Record<EditorKind | 'web' | 'movie' | 'viewers', string> = {
   web: strokeGlyph(AppWindow),
+  // a video document (video.md, 2); the Video viewer's tile is Film
+  movie: strokeGlyph(Clapperboard),
   docs: strokeGlyph(FileText),
   sheets: strokeGlyph(Sheet),
   slides: strokeGlyph(Presentation),
   code: strokeGlyph(CodeXml),
   music: strokeGlyph(Music),
   picture: strokeGlyph(Image),
+  svg: strokeGlyph(PenTool),
   audio: strokeGlyph(AudioLines),
   ebook: strokeGlyph(BookOpen),
   archive: strokeGlyph(FileArchive),
@@ -138,6 +149,9 @@ const tileGlyphs: Record<EditorKind | 'web' | 'viewers', string> = {
   notebook: strokeGlyph(NotebookText),
   video: strokeGlyph(Film),
   model: strokeGlyph(Box),
+  paged: strokeGlyph(BookCopy),
+  cad: strokeGlyph(DraftingCompass),
+  scene3d: strokeGlyph(Box),
   hex: strokeGlyph(Binary),
   // the Other viewers card (docs/spec/viewers.md, Shell)
   viewers: strokeGlyph(Eye),
@@ -150,7 +164,7 @@ const tileGlyphs: Record<EditorKind | 'web' | 'viewers', string> = {
 const designTile = (className: string) =>
   `<svg class="icon file-tile design design-tile ${className}" viewBox="0 0 24 24" aria-hidden="true"><rect class="design-tile-bg" width="24" height="24" rx="4.8"/><g transform="translate(3.6 3.6) scale(0.7)"><path class="design-tile-line" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle class="design-tile-dot-1" cx="13.5" cy="6.5" r="1.7"/><circle class="design-tile-dot-2" cx="8.5" cy="7.5" r="1.7"/><circle class="design-tile-dot-3" cx="6.5" cy="12.5" r="1.7"/><circle class="design-tile-dot-4" cx="17.5" cy="10.5" r="1.7"/></g></svg>`
 
-export function fileTile(kind: EditorKind | 'web' | 'viewers', className = ''): string {
+export function fileTile(kind: EditorKind | 'web' | 'movie' | 'viewers', className = ''): string {
   if (kind === 'design') return designTile(className)
   return `<svg class="icon file-tile ${kind} ${className}" viewBox="0 0 24 24" aria-hidden="true"><rect class="file-tile-bg" width="24" height="24" rx="4.8"/>${tileGlyphs[kind]}</svg>`
 }

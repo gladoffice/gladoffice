@@ -81,6 +81,8 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   if (from === 'gladmusic' && MUSIC_RENDER.includes(to))
     return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
+  if (from === 'svg')
+    return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG editor's exports (PNG, video, Lottie) are in the GladOffice app"
   return 'pick a route from detail.supported'
 }
 
@@ -102,6 +104,18 @@ async function produce(
 ): Promise<Produced> {
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
+  if (from === 'glad') {
+    const { designToHyperFrames } = await import('../formats/design-render')
+    const made = await designToHyperFrames(input, ctx)
+    return {
+      bytes: made.bytes,
+      detail: {
+        format: 'HyperFrames composition (index.html and media/ in a zip)',
+        fonts: made.fonts,
+        ...(made.lossy.length ? { lossy: made.lossy } : {}),
+      },
+    }
+  }
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {
     try {

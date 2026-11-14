@@ -29,6 +29,19 @@ function workspaceRoot(): string | null {
   return existsSync(join(root, 'packages', 'cli', 'package.json')) ? root : null
 }
 
+/**
+ * The fetched model library's files (`packages/model-library/files/` of the checkout this
+ * runs in; docs/spec/scene3d.md, AI and outside agents), found from the package root, so
+ * the sources in `src/` and the bundle's chunks in `dist/` agree; undefined outside a
+ * checkout. `from` is the running module's folder (a test passes either layout).
+ */
+export function modelLibraryDir(from = scriptDir()): string | undefined {
+  const root = resolve(from, '..', '..', '..')
+  return existsSync(join(root, 'packages', 'cli', 'package.json'))
+    ? join(root, 'packages', 'model-library', 'files')
+    : undefined
+}
+
 function firstExisting(candidates: (string | null)[]): string | null {
   return candidates.find((p): p is string => !!p && existsSync(p)) ?? null
 }
@@ -137,6 +150,25 @@ export function musicModelsDir(): string | null {
     join(scriptDir(), 'music-models'),
     root ? join(root, 'packages', 'music-core', 'models') : null,
   ])
+}
+
+/**
+ * The Draco decoder's files (three's glTF build: wrapper and WebAssembly) as file URLs:
+ * `dist/draco/` beside the bundle, or three's own in the checkout (docs/spec/scene3d.md,
+ * CLI packaging).
+ */
+export function dracoDecoderFiles(): { js: string; wasm: string } | null {
+  const NAMES = { js: 'draco_wasm_wrapper.js', wasm: 'draco_decoder.wasm' }
+  const root = workspaceRoot()
+  const dir = firstExisting([
+    join(scriptDir(), 'draco'),
+    root ? join(root, 'node_modules', 'three', 'examples', 'jsm', 'libs', 'draco', 'gltf') : null,
+  ])
+  if (!dir || !existsSync(join(dir, NAMES.wasm))) return null
+  return {
+    js: pathToFileURL(join(dir, NAMES.js)).href,
+    wasm: pathToFileURL(join(dir, NAMES.wasm)).href,
+  }
 }
 
 /** The music editor's MP3 encoder (rusty_mp3 WASM), beside the bundle or in the checkout. */

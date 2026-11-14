@@ -19,7 +19,10 @@ Options: `--kinds a,b`, `--random N` (byte-flip cases per seed, default 6), `--s
 - `fuzz-smoke.mjs` holds the seeds (`SEEDS`) and the mutations: generic byte damage for
   every kind, then structure-aware cases per kind (zip, PDF, XML, JSON, Markdown, HTML,
   CSV, MIDI, ABC, tar and gzip bombs, fonts, MIME, iCalendar, vCard, notebooks, PSD,
-  TIFF, HEIF, TGA).
+  TIFF, HEIF, TGA; on `beta` also 3D models, SVG, Lottie and dotLottie, HyperFrames).
+- The SVG editor's and the HyperFrames import's openers run in jsdom: its HTMLCollection
+  and its HTML parser (no nesting cap) are far slower than a browser's, so a hang there
+  on many or deeply nested elements needs a browser check before it counts.
 - `open.mjs` opens one file the way the app does (`OPENERS`); it is bundled with the CLI's
   esbuild and run once per case.
 - Add a kind: a seed in `SEEDS`, an opener in `OPENERS`, and its mutations in

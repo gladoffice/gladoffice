@@ -33,10 +33,14 @@ the project's own mark, provided by the owner.
 - Docs, Sheets, Slides and HTML: Lucide `file-text`, `sheet`, `presentation` and `code-xml` (ISC), vendored in `apps/web/src/vendor/lucide/` with their license, which ships in `licenses/`.
 - Design and Website & App: Lucide `palette` and `app-window` (ISC), vendored the same way.
 - Music: Lucide `music` (ISC, lucide-static 1.41.0), vendored the same way.
+- SVG: Lucide `pen-tool` (ISC, lucide 1.53.0), vendored the same way.
+- Video: Lucide `clapperboard` (ISC, lucide 1.53.0), vendored the same way.
+- The DjVu & XPS and CAD drawing viewers' tiles: Lucide `book-copy` and `drafting-compass` (ISC, lucide 1.53.0), vendored the same way.
 - The tab's speaker while a document plays: Lucide `volume-2` (ISC, lucide 1.53.0), vendored the same way.
 - The style pages' table-of-contents button: Lucide `list` (ISC, lucide 1.53.0), vendored the same way.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
 - The picture editor's tool, layer, head and menu icons: 53 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/picture-editor/src/vendor/lucide/` with their license.
+- The SVG editor's tool, panel and menu icons: 45 Lucide icons (ISC, lucide 1.53.0), vendored in `apps/svg/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
 - The Background music dialog's upload button: Lucide `upload` (ISC, lucide 1.53.0), vendored in `packages/artboard/src/vendor/lucide/` with its license.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
@@ -707,6 +711,45 @@ demo UI are left out. Changed: `view.js` no longer opens PDFs and its `search()`
 `fixed-layout.js` sandbox the book's frames without `allow-scripts`, so a book's scripts
 never run; `comic-book.js` takes a comic's pages by their extension in any case
 (`PAGE01.JPG`). The folder's `README.md` repeats this record for the notices.
+
+## Model library (packages/model-library)
+
+The 3D editor's model library (docs/spec/scene3d.md, Model library) takes CC0 models from
+Kenney kits and Poly Haven, listed per pack with their licence texts in
+`packages/model-library/SOURCES.md` and `licences/`. `tools/model-library/import.mjs`
+converts each one, and changes nothing else:
+
+- Each model becomes one self-contained GLB (`files/models/<id>.glb`): the kit's GLB or the
+  glTF with its `.bin` and pictures packed into one binary buffer, the pictures embedded as
+  they came (PNG or JPEG, no re-encoding), with our own packer (`lib/glb.mjs`). Meshes,
+  materials, animations and skins are kept as they are.
+- Kenney kits are drawn at toy scale; the models of a kit are put under one new root node
+  scaled by the kit's factor in `tools/model-library/picks.mjs` (for example 2 for the
+  Furniture Kit, 0.4 for the Food Kit), so they come near real size in metres.
+- Poly Haven models are taken at their 1k texture resolution, as the API serves them.
+- Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.
+- The sample scene `scene-character-hello` (`files/scenes/`, listed in `scenes.json`) embeds
+  the library model `kenney-people-character-female-c` from Kenney Mini Characters
+  (https://kenney.nl/assets/mini-characters, CC0 1.0, licence text
+  `licences/kenney-mini-characters.txt`). Its mesh, skin and clips are unchanged; the scene
+  places, turns and lights it and plays its `emote-yes` clip in a loop.
+
+## DjVu test fixtures (packages/djvu/tests/fixtures)
+
+Small DjVu files and reference bitmaps made by GladOffice on 2026-11-12 with
+`packages/djvu/tools/make-fixtures.ts`, which documents every step. The pictures are our own,
+drawn in code (`packages/djvu/tests/pictures.ts`: a bitmap font, shapes and gradients), and Apache-2.0.
+DjVuLibre 3.5.29's command-line programs (GPL; the Ubuntu packages djvulibre-bin and
+libdjvulibre21, unpacked without root and run as programs only, never read, linked or shipped)
+encoded them (`c44`, `cjb2`, `djvumake`, `djvused`, `djvm`, `djvmcvt`, `bzz`) and rendered the
+reference bitmaps (`ddjvu`; the larger ones BZZ-packed with `bzz`). The shared-dictionary
+document is encoded by our own fixture encoder (`packages/djvu/tools/jb2-encoder.ts`) and
+rendered by `ddjvu` like the others. The `edge-*` IW44 pictures (odd sizes, detail up to the
+right and top edges), `half-47x61c` (half-resolution chroma) and the `colour-pm44`/`grey-bm44`
+files (the colour and grey pictures' chunks rewrapped as legacy FORM:PM44/BM44 files) and
+`many.djvu` (24 pages bundled from the fixtures' own pages) were added the same way on
+2026-11-13. No third-party content is in the
+files.
 
 ## tiptap stylesheet
 

@@ -431,7 +431,7 @@ describe('the camera: push and 2.5D', () => {
     expect(at(p, 0, title.id)?.x).toBeUndefined()
     expect(isRest(at(p, 1000, ground.id)!, 1e-6)).toBe(true)
     // reduced motion: no layers
-    expect(reduceTimeline(t, 'reduced').camera).toBeUndefined()
+    expect(reduceTimeline(t, 'reduced').camera ?? []).toEqual([])
   })
 })
 

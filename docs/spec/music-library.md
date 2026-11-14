@@ -410,6 +410,10 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   renders its first chunk; the click then starts from there. A spinner shows until sound
   starts. ▶ becomes ■ on the playing row; another row's ▶ switches to it; closing the view
   stops it.
+- **Whole renders** (background music, editors.md): `PreviewPlayer.render(doc, onProgress?)`
+  renders a piece whole in the same Worker, in time order (`MusicRenderer.progressive`
+  from the start, 8 s chunks, equal to the full render sample for sample), and reports
+  the share done after each chunk (`render-progress`, 0 to 1) to `onProgress`.
 - **Open** fetches the piece and opens a copy in a new music tab, named after the
   piece, not yet saved anywhere (its first save asks where, as a template does).
 - **Look:** theme tokens only, the music kind colour for accents; no movement on hover;
@@ -802,6 +806,7 @@ Preview (`packages/music-library/tests/preview.test.ts`):
 - `a late chunk waits and the preview goes on from where it stopped`
 - `pointing at ▶ prepares the piece without sound and the click reuses it`
 - `a prepared piece plays from the render begun while pointing at it`
+- `a whole render reports rising progress`
 
 View (`packages/music-library/tests/view.test.ts`, jsdom):
 

@@ -34,6 +34,11 @@ import {
   searchLibrary,
 } from '../formats/pictures'
 import { outputDirectory } from '../formats/render'
+import { AudioSourceError, addTemplateMusic, readAudioSources } from '../formats/design-audio'
+import { templateMusic } from '../../../artboard/src/utils/template-sound'
+import type { AudioClip } from '../../../artboard/src/types'
+import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
+import { videoHints, videoOutline, videoSize } from '../formats/design-video'
 import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { pictureLibrary } from '../resources'
@@ -42,6 +47,7 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { KINDS } from './design'
 import { styleText } from './guide-run'
+import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
@@ -108,7 +114,7 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
   // the outline is the human output; --json carries the same as detail
   if (flagBool(args, 'json')) return { summary: head, detail: { ...summary } }
-  return { summary: [head, ...outline(summary.pages)].join('\n') }
+  return { summary: [head, ...outline(summary.pages), ...videoOutline(summary)].join('\n') }
 }
 
 function outline(pages: PageSummary[]): string[] {
@@ -137,7 +143,11 @@ function outline(pages: PageSummary[]): string[] {
   return lines
 }
 
-async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function apply(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const parsed = parseOpsArray(text, source)
@@ -161,7 +171,48 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       },
     )
   }
-  const result = applyDesignOps(doc, ops)
+  try {
+    // a video's subtitle files, read into their setCaptions ops (docs/spec/video.md, 10)
+    ops = readSubtitleFiles(ops, ctx)
+  } catch (err) {
+    if (!(err instanceof SubtitleSourceError)) throw err
+    const total = ops.length
+    throw new CliError(
+      EXIT.usage,
+      `op ${err.index} (setCaptions) rejected: ${err.message}`,
+      {
+        failures: [
+          { index: err.index, op: 'setCaptions', error: err.message, reason: 'file_not_found' },
+        ],
+        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
+      },
+      { reason: 'file_not_found', suggestion: 'give the path of an .srt or .vtt file, or cues' },
+    )
+  }
+  let audio
+  try {
+    // a video's audio files and library pieces, read before the batch runs
+    audio = await readAudioSources(ops, ctx)
+  } catch (err) {
+    if (!(err instanceof AudioSourceError)) throw err
+    const total = ops.length
+    throw new CliError(
+      EXIT.usage,
+      `op ${err.index} (addAudioClip) rejected: ${err.message}`,
+      {
+        failures: [
+          { index: err.index, op: 'addAudioClip', error: err.message, reason: 'file_not_found' },
+        ],
+        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
+      },
+      {
+        reason: 'file_not_found',
+        suggestion:
+          'give the path of an audio file, a piece id from `gladoffice music search`, or a built-in sound',
+      },
+    )
+  }
+  const result = applyDesignOps(doc, ops, { audio, designMd: designMdDesign })
   if ('failure' in result) {
     const f = result.failure
     throw new CliError(
@@ -215,7 +266,11 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
   }
 }
 
-async function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function check(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   let doc: ArtboardDocument
   try {
@@ -236,6 +291,10 @@ async function check(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     ...(only === undefined ? {} : { pages: [only] }),
   })
   const drafts = [
+    // a video's timeline (docs/spec/video.md, 6)
+    ...videoHints(doc).filter(
+      (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
+    ),
     // with a page, the validator's findings of other pages stay out
     ...checkDesign(doc).filter(
       (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
@@ -286,14 +345,18 @@ const CRITIC_NOTE =
 
 async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const template = flagString(args, 'template')
-  const blank = flagString(args, 'blank')
+  const kind = flagString(args, 'kind')
+  // a new video without a size is 16:9 (docs/spec/video.md, 1)
+  const blank =
+    kind === 'video' && template === undefined
+      ? videoSize(flagString(args, 'blank') ?? '16:9')
+      : flagString(args, 'blank')
   if ((template === undefined) === (blank === undefined)) {
     throw new CliError(EXIT.usage, 'give exactly one of --template or --blank', undefined, {
       reason: template === undefined ? 'missing_argument' : 'invalid_argument',
     })
   }
-  const kind = flagString(args, 'kind')
-  if (kind !== undefined && !(KINDS as readonly string[]).includes(kind)) {
+  if (kind !== undefined && !KINDS.includes(kind)) {
     throw new CliError(EXIT.usage, `--kind must be one of ${KINDS.join(', ')}`, undefined, {
       reason: 'invalid_argument',
     })
@@ -308,6 +371,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
           { prompt: true, lang: 'en', kind: kind === 'deck' ? 'deck' : undefined },
           ctx,
         )
+  const designMd = readDesignMd(args, ctx)
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     force: flagBool(args, 'force'),
     fresh: true,
@@ -326,6 +390,8 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     if (name) doc.name = name
     if (kind) doc.kind = kind as ArtboardDocument['kind']
     detail.template = t.id
+    // a video template's library music, rendered into the file (docs/spec/video.md, 1)
+    if (doc.kind === 'video') await withTemplateMusic(doc, templateMusic(t), detail, ctx)
     if (made.missingAssets.length) {
       detail.missingAssets = made.missingAssets
       ctx.warn({
@@ -336,6 +402,17 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     }
   } else {
     doc = blankDesign(blank!, name, kind as ArtboardDocument['kind'] | undefined)
+  }
+  // a project's DESIGN.md as the design (docs/spec/stylepick.md 8.1)
+  if (designMd !== undefined) {
+    try {
+      doc = designMdDesign(doc, designMd)
+    } catch (err) {
+      throw new CliError(EXIT.usage, `--design-md: ${designMdError(err)}`, undefined, {
+        reason: 'invalid_argument',
+      })
+    }
+    detail.designMd = doc.design?.items
   }
   await writeChecked(output, serializeDesign(doc))
   const s = describeDesign(doc)
@@ -521,6 +598,24 @@ function aspectOf(text: string): number | null {
   return Number.isFinite(value) && value > 0 ? value : null
 }
 
+/** a template's library music rendered into `doc`; a piece left out warns and is named */
+async function withTemplateMusic(
+  doc: ArtboardDocument,
+  music: readonly AudioClip[],
+  detail: Record<string, unknown>,
+  ctx: CommandContext,
+) {
+  const leftOut = await addTemplateMusic(doc, music, ctx.env)
+  if (!leftOut.length) return
+  detail.musicLeftOut = leftOut
+  ctx.warn({
+    code: 'music_missing',
+    message: `${leftOut.length} music library piece(s) of the template could not be rendered and were left out`,
+    suggestion:
+      'add music with addAudioClip { "track": "music", "piece": "<id>" } (music search lists pieces)',
+  })
+}
+
 async function applyTemplate(
   file: string | undefined,
   args: ParsedArgs,
@@ -533,6 +628,7 @@ async function applyTemplate(
       reason: 'missing_argument',
     })
   const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
+  await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
   const { output, errors, check } = await save(path, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
   return {
@@ -543,7 +639,11 @@ async function applyTemplate(
   }
 }
 
-async function write(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function write(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx, 'content')
   let input: unknown
@@ -577,5 +677,7 @@ async function write(file: string | undefined, args: ParsedArgs, ctx: CommandCon
 /** A finding of a font that cannot draw a script names the families that can (set fontFamily). */
 function withFontHint(suggestion: string, messages: readonly string[]): string {
   const hint = scriptFontHint(messages)
-  return hint ? `set fontFamily on those texts to a family that draws the script; ${hint}` : suggestion
+  return hint
+    ? `set fontFamily on those texts to a family that draws the script; ${hint}`
+    : suggestion
 }

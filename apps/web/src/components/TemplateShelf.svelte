@@ -4,6 +4,7 @@
   // Loaded after first paint: the template catalogue and gallery never weigh on
   // the shell's initial bundle.
   import type { Snippet } from 'svelte'
+  import type { OfficeFile } from '@gladoffice/platform'
   import { untrack } from 'svelte'
   import '@gladoffice/artboard/styles.css'
   import {
@@ -24,7 +25,7 @@
     CATALOGUE_COUNTS,
     FEATURED,
     SHELF_CANDIDATES,
-    SHELF_CATEGORIES as categories,
+    SHELF_CATEGORIES as shelfCategories,
     SHELF_POOL,
   } from '@gladoffice/templates'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
@@ -37,23 +38,36 @@
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
   import { activate, createTab } from '../lib/workspace.svelte'
+  import { FEATURE_SVG } from '@gladoffice/platform/features'
+  import { sampleFile, withSamples } from '../svg-samples'
+  import { hiddenCategory, shownLibrary } from '../template-counts'
 
   let { visible = true, sectionTools }: { visible?: boolean; sectionTools?: Snippet } = $props()
+
+  // the gallery, previews and links also hold the SVG editor's samples (svg-editor.md, Samples),
+  // none with SVG off; with Video off no category that opens as a video (Feature switches)
+  const galleryLibrary = shownLibrary(
+    FEATURE_SVG ? withSamples(templateLibrary, currentLang) : templateLibrary,
+  )
+  const categories = shelfCategories.filter((category) => !hiddenCategory(category))
 
   // One template from each of the featured categories, one scrolling row, taking turns
   // by the local date (docs/spec/shell.md, Home › Templates › Home strip); the same
   // categories are chips, ordered by catalogue counts. The date is the day Home loaded.
   const today = new Date()
   const curated = Object.values(FEATURED).flat()
-  const chips = catalogCategories({ index: templateLibrary.index, categories })
+  const chips = catalogCategories({ index: shownLibrary(templateLibrary).index, categories })
   const items = $derived(
-    pickOnePerCategory(SHELF_CANDIDATES, {
-      categories,
-      locale: currentLang(),
-      curated,
-      pool: SHELF_POOL,
-      date: today,
-    }),
+    pickOnePerCategory(
+      SHELF_CANDIDATES.filter(({ category }) => !hiddenCategory(category)),
+      {
+        categories,
+        locale: currentLang(),
+        curated,
+        pool: SHELF_POOL,
+        date: today,
+      },
+    ),
   )
   // Browsing and full-page previews load when asked for; the strip starts with cards only.
   let dialogs = $state<Promise<typeof import('@gladoffice/artboard/gallery')>>()
@@ -101,14 +115,14 @@
           galleryFilters = filters
         return
       }
-      const summary = templateLibrary.index.find((meta) => meta.id === link.id)
+      const summary = galleryLibrary.index.find((meta) => meta.id === link.id)
       if (!summary) {
         notify(() => t('templateNotFound'), true)
         leaveLink()
       } else {
         // through loadCatalog, so the card gets its name in the reader's language too
         void loadDialogs()
-          .then(({ loadCatalog }) => loadCatalog(templateLibrary, [summary.category]))
+          .then(({ loadCatalog }) => loadCatalog(galleryLibrary, [summary.category]))
           .then((metas) => {
             if (templateRoute(readHashRoute(location.hash))?.id === link.id)
               linked = metas.find((meta) => meta.id === link.id)
@@ -138,7 +152,7 @@
   function knownFilters(params = ''): GalleryFilters {
     const filters = decodeGalleryFilters(params)
     const { category } = filters
-    if (category && !templateLibrary.index.some((meta) => meta.category === category))
+    if (category && !galleryLibrary.index.some((meta) => meta.category === category))
       delete filters.category
     return filters
   }
@@ -194,7 +208,21 @@
    * opened leaves Home's or the gallery's address under the design's. Back from the
    * design never reopens the preview, and no Back is a step that changes nothing.
    */
-  function open(meta: TemplateMeta, lang: string): void {
+  async function open(meta: TemplateMeta, lang: string): Promise<void> {
+    // a sample opens in the SVG editor as a new document (svg-editor.md, Samples)
+    let sample: OfficeFile | undefined
+    if (FEATURE_SVG && meta.artwork) {
+      try {
+        sample = await sampleFile(meta, currentLang())
+      } catch (error) {
+        notify(
+          () =>
+            `${t('openNamedFailed', { name: meta.name, error: String(error) })} ${t('tryAgain')}`,
+          true,
+        )
+        return
+      }
+    }
     const named = !!templateRoute(readHashRoute(location.hash))?.id
     const ownEntry = named && previewEntry
     if (named && !ownEntry)
@@ -203,7 +231,11 @@
     linked = undefined
     previewEntry = false
     // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
-    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, lang)
+    const tab = sample
+      ? createTab('svg', sample, undefined, !ownEntry)
+      : createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, lang)
+    // a sample has no place on disk yet: its first save asks where
+    if (sample) tab.saveAsFirst = true
     if (ownEntry) {
       history.replaceState(null, '', `#/${tab.id}`)
       activate(tab.id)
@@ -226,7 +258,7 @@
       {#if module}
         <module.TemplateLinkPreview
           {meta}
-          library={templateLibrary}
+          library={galleryLibrary}
           onOpen={open}
           onClose={closePreview}
           {stylePicker}
@@ -313,7 +345,7 @@
       {#await dialogs then module}
         {#if module}
           <module.TemplateGallery
-            library={templateLibrary}
+            library={galleryLibrary}
             onPreview={showPreview}
             bind:filters={galleryFilters}
             {stylePicker}

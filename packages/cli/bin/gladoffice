@@ -28,6 +28,8 @@ const SOURCES = [
   'packages/pptx-artboard/src',
   'packages/templates/scripts',
   'packages/docs-core/src',
+  // svg read, apply, create and export use the SVG editor's model and exporters
+  'apps/svg/src',
   'skills/gladoffice',
   'skills/gladoffice-design',
 ]

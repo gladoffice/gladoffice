@@ -21,16 +21,17 @@ export interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
 }
 import {
-  categoryGalleryRoute,
   editors,
   isViewer,
   editorKinds,
   fileKind,
   gladKind,
+  hasTemplates,
   kindForFile,
   editorChoiceFor,
   NEW_DECK,
   rememberEditor,
+  SCENE_LIST,
   supportedExtensions,
   tileKind,
   type ViewerKind,
@@ -40,6 +41,8 @@ import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../doc-name'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { fromTemplate, isTemplate } from '../templates'
+import { asComposition, isComposition, type CompositionNote } from '../hyperframes'
+import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
 import {
@@ -77,7 +80,12 @@ import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
 import { isStaleChunkError, STALE_BUILD_EVENT } from '../stale-build'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
-import type { AgentLaunchRequest, EditorCapture, ExportMethod, SaveResult } from '@gladoffice/platform'
+import type {
+  AgentLaunchRequest,
+  EditorCapture,
+  ExportMethod,
+  SaveResult,
+} from '@gladoffice/platform'
 
 interface SessionTab {
   id: string
@@ -469,10 +477,7 @@ function saveWithUserGesture(
   return askSaveGesture(file, options, signal)
 }
 
-function exportWithUserGesture(
-  file: OfficeFile,
-  signal?: AbortSignal,
-): Promise<ExportMethod> {
+function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<ExportMethod> {
   const nativePicker =
     typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
   if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
@@ -877,7 +882,7 @@ export function fileMenuState(
   const opened = tab.source ?? tab.file
   const editors = (opened && editorChoiceFor(opened.name)?.editors) || []
   return {
-    fromTemplate: !!categoryGalleryRoute(tileKind(tab.kind, tab.docKind)),
+    fromTemplate: hasTemplates(tileKind(tab.kind, tab.docKind)),
     openWith: editors.includes(tab.kind)
       ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
       : [],
@@ -1048,8 +1053,9 @@ export function createTab(
       : undefined)
   if (tab.blank?.name && !saved) tab.title = tab.blank.name
   tab.docKind = tab.blank?.kind ?? (kind === 'design' && file ? gladKind(file.bytes) : undefined)
-  // an opened file or a template has a real name; a blank document keeps "Untitled …"
-  tab.named = (!!file || !!template) && !saved
+  // an opened file or a template has a real name; a blank document keeps "Untitled …", as
+  // does the 3D editor's scene list until a scene is chosen
+  tab.named = (!!file || (!!template && template !== SCENE_LIST)) && !saved
   tab.fromFile = !!file && !template
   if (file && !saved)
     tab.openedAs = {
@@ -1239,6 +1245,10 @@ function receive(tab: Tab, data: EditorToShell): void {
     void linkedTabs().then((linked) => linked.receive(tab, data))
   } else if (data.type === 'save-formats') {
     tab.saveFormats = saveFormatList(data.formats)
+  } else if (data.type === 'composition-notes') {
+    const id = tab.file?.id ?? ''
+    notifyComposition(compositionNames.get(id) ?? tab.title, data.notes)
+    compositionNames.delete(id)
   } else if (data.type === 'import-report') {
     tab.importSummary = data.summary
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
@@ -1444,6 +1454,7 @@ export async function mountInPage(
       agentSessionId: sessionId,
       agentHost: agentMount.host,
       file: tab.file,
+      ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ...(tab.file && (tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
       platform,
       lang: currentLang(),
@@ -1456,6 +1467,7 @@ export async function mountInPage(
       onOpenFailed: (message, limit) =>
         receiveMounted({ type: 'failed', message, ...(limit ? { limit } : {}) }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
+      onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
       // a derived or example document opens in its own tab, as from an island
       openNew: (file, options) =>
@@ -1516,17 +1528,50 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
   return undefined
 }
 
+/** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */
+/** the name a composition had, by the id of the video file it opened as (its notice names it) */
+const compositionNames = new Map<string, string>()
+
+function notifyComposition(name: string, notes: CompositionNote[]): void {
+  const text = (n: CompositionNote): string =>
+    n.kind === 'script'
+      ? t(n.gsap ? 'compositionScriptedMotion' : 'compositionScripts')
+      : n.kind === 'lottie'
+        ? t('compositionLottie', { name: n.name })
+        : n.kind === 'canvas'
+          ? t('compositionCanvas', { name: n.name })
+          : n.kind === 'remote'
+            ? t('compositionRemote', { count: String(n.count) })
+            : n.kind === 'cut'
+              ? t('compositionRepeats', { name: n.name })
+              : `${n.name}: ${n.what}`
+  notify(() => {
+    const items = [...new Set(notes.map(text))]
+    return items.length
+      ? t('compositionLeftOut', { name, items: items.join(', ') })
+      : t('compositionOpened', { name })
+  })
+}
+
 /** Open a file in a tab, or show the tab it is in; `background` leaves the active tab. */
 export async function openFile(
   opened: OfficeFile,
   options: { background?: boolean } = {},
 ): Promise<Tab | undefined> {
   const show = !options.background
-  // a template opens as a new, unnamed document
-  const template = isTemplate(opened.name)
+  // a template opens as a new, unnamed document; so does a HyperFrames composition, as a
+  // new video (docs/spec/video.md, 5, Import)
+  let template = isTemplate(opened.name)
   let file = opened
   try {
     if (template) file = await fromTemplate(opened)
+    // a composition opens as a new video only with Video on (video.md, Feature switch)
+    else if (FEATURE_VIDEO && (await isComposition(opened))) {
+      template = true
+      // the design editor imports it as it opens and reports what it left out
+      file = asComposition(opened)
+      compositionNames.set(file.id, opened.name)
+    }
   } catch (error) {
     notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
     return
@@ -1544,7 +1589,9 @@ export async function openFile(
   const { kind, sniffed } = route
   // the bytes, not the name, chose the editor (docs/spec/conversions.md, Unknown files)
   if (sniffed)
-    notify(() => t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }))
+    notify(() =>
+      t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }),
+    )
   try {
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
@@ -1573,6 +1620,8 @@ export async function openFile(
       tab.named = false
       tab.saveAsFirst = true
     }
+    // a composition is a video before the editor has imported it (its tile and colour)
+    if (compositionNames.has(file.id)) tab.docKind = 'video'
     return tab
   } catch (error) {
     notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)

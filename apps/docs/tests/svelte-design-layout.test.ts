@@ -157,7 +157,8 @@ it('Svelte Design retains every theme, font, palette and page-background option'
   const view = design()
   for (const [index, preset] of THEME_PRESETS.entries()) {
     menu(view.target, 'theme')
-    expect(choices(view.target)).toHaveLength(4)
+    // the four themes and Import DESIGN.md… last (docs/spec/stylepick.md 8.1)
+    expect(choices(view.target)).toHaveLength(5)
     expect(view.target.querySelectorAll('.theme-accent-dot')).toHaveLength(16)
     click(choices(view.target)[index])
     expect(view.props.onTheme).toHaveBeenLastCalledWith(preset.fonts, preset.colors)

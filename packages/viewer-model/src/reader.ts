@@ -6,7 +6,7 @@
  */
 import type { Material, Mesh, Object3D } from 'three'
 import type { ViewerReader } from '@gladoffice/viewer-kit'
-import type { ModelStats } from './stats'
+import type { ModelStats } from '@gladoffice/scene3d-core/io'
 
 const UNNAMED = '(unnamed)'
 

@@ -20,6 +20,7 @@ import { TRACK_IGNORE, type RevisionRange } from '../editor/revisions'
 import { countWords } from '../word-count'
 import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { opSignatures } from './ops'
+import { DESIGN_MD_OP_SIGNATURE } from './design-tool'
 import { pageSetupContextLines, type AiSectionState } from './page-setup'
 import { listRevisionEntries } from './revision-ops'
 import { HTML_RULES } from './doc-writer-request'
@@ -64,6 +65,7 @@ export const OPS_GUIDE = [
   'Ops:',
   '```',
   ...opSignatures(),
+  DESIGN_MD_OP_SIGNATURE,
   '```',
   '',
   'Common recipes:',
@@ -123,7 +125,7 @@ export const AGENT_SYSTEM_PROMPT = [
   '- When the user has text selected, the message includes the selection block indexes and content; rewrite-style requests apply to the selection by default;',
   '- When only part of a block is selected, the selected span is delimited by <sel>…</sel> and repeated as "Selected text": "this"/"the selected text" means exactly that span. Restyle it with apply_ops and target {"scope":"selection"} (run-level ops then touch only the selected characters); rewrite it with replace_selection. Never restyle or rewrite the whole block for a partial selection;',
   '- Tracked deletions (struck-through revision text) are not part of the current content and are hidden from the block list/read_blocks/stats; when a [tracked deletion] tag or a skipped-deletion notice appears, that text is already deleted — never try to delete or rewrite it again (the user accepts/rejects revisions in the Review tab);',
-  '- Page look: set_page_setup (paper, orientation, margins, columns, page border, page numbering), set_design (page color, theme fonts and colors), set_watermark;',
+  '- Page look: set_page_setup (paper, orientation, margins, columns, page border, page numbering), set_design (page color, theme fonts and colors; a DESIGN.md the user gives becomes the theme with the apply_ops op importDesignMd), set_watermark;',
   '- Breaks inside a paragraph (page, column, text wrapping, line) use insert_break; a block that should start a new page gets setParagraphFormat pageBreakBefore; sections use insert_section_break;',
   '- Pictures: setImageProperties in apply_ops resizes, aligns, rotates, flips and sets text wrapping; crop_picture crops; replace_picture swaps the image for one the user attached;',
   '- Charts: use insert_chart for data visualization (bar/line/pie; saved as native Word charts); use edit_chart to change the data of an existing chart block in the block list; data must be real, from the document or the user;',

@@ -22,6 +22,7 @@ import type {
   SaveFormat,
 } from '@gladoffice/platform'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { FEATURE_SVG } from '@gladoffice/platform/features'
 
 export const CONTROL_VERSION = 1
 /** The largest file a call takes or returns. */
@@ -87,8 +88,21 @@ export interface MusicLibraryRequest {
   limit: number
 }
 /** Home's create cards (docs/spec/shell.md, Create). */
-const NEW_KINDS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'web', 'code', 'music'] as const
+const NEW_KINDS = [
+  'docs',
+  'sheets',
+  'slides',
+  'pdf',
+  'design',
+  'web',
+  'code',
+  'music',
+  'svg',
+] as const
 export type NewKind = (typeof NEW_KINDS)[number]
+/** what document_new makes in this build: no SVG with SVG off (svg-editor.md, Feature switch) */
+export const newKinds = (withSvg = FEATURE_SVG): NewKind[] =>
+  NEW_KINDS.filter((kind) => withSvg || kind !== 'svg')
 export interface SaveOutcome {
   saved: boolean
   name?: string
@@ -385,10 +399,9 @@ const TOOLS: ToolSpec[] = [
   {
     name: 'document_new',
     effect: 'edit',
-    description:
-      'Create a new document in a new tab, as the Home page does, and wait until its editor has started. kind: docs (Word document), sheets (spreadsheet), slides (presentation), pdf (blank PDF), design (graphic design), web (website or app design), code (Markdown, text or HTML), music (a song score). Then use tab_inspect and tab_execute with the returned tabId to fill it.',
+    description: `Create a new document in a new tab, as the Home page does, and wait until its editor has started. kind: docs (Word document), sheets (spreadsheet), slides (presentation), pdf (blank PDF), design (graphic design), web (website or app design), code (Markdown, text or HTML), music (a song score)${FEATURE_SVG ? ', svg (an SVG drawing or animation)' : ''}. Then use tab_inspect and tab_execute with the returned tabId to fill it.`,
     properties: {
-      kind: { type: 'string', enum: NEW_KINDS, description: 'What to create.' },
+      kind: { type: 'string', enum: newKinds(), description: 'What to create.' },
       template: id('A template id from templates_search; starts a design from that template.'),
       width: { type: 'integer', minimum: 50, maximum: 8000, description: 'Design width in px.' },
       height: { type: 'integer', minimum: 50, maximum: 8000, description: 'Design height in px.' },

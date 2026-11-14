@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '../../../apps/code/src/agent/tools'
 import { musicTools } from '../../../apps/music/src/agent/surface'
@@ -20,13 +20,27 @@ import type { GuideDomain } from '../src/op-catalog'
 import { IN_APP_TOOLS } from '../src/surface'
 import { tempDir } from './helpers'
 
+// the skill names the 3D commands and tools: checked with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+
 const REPO = resolve(__dirname, '../../..')
 const SKILL = readFileSync(join(REPO, 'skills/gladoffice/SKILL.md'), 'utf8')
-const DOMAINS: GuideDomain[] = ['docs', 'sheets', 'slides', 'design', 'text', 'music', 'audio', 'image']
+const DOMAINS: GuideDomain[] = [
+  'docs',
+  'sheets',
+  'slides',
+  'design',
+  'text',
+  'music',
+  '3d',
+  'svg',
+  'audio',
+  'image',
+]
 
 /** A word shaped like a tool name (as in mcp-wording.test.ts). */
 const TOOLISH =
-  /\b(?:docs|sheets?|slides|design|text|music|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
+  /\b(?:docs|sheets?|slides|design|text|music|model3d|svg|audio|deck|create|pdf|live|template|style|apply|write|read|get|generate|regenerate|execute|insert|replace|web|tab)_[a-z_]+\b/g
 
 /** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
 function sheetsAppTools(): string[] {
@@ -110,7 +124,7 @@ describe('the skill', () => {
 
     // commands, and the subcommand word after them when the usage line has it
     for (const [, name, sub] of SKILL.matchAll(
-      /`gladoffice ([a-z][a-z-]*)(?: ([a-z][a-z-]*)(?=[\s`|\\]))?/g,
+      /`gladoffice ([a-z][a-z0-9-]*)(?: ([a-z][a-z-]*)(?=[\s`|\\]))?/g,
     )) {
       if (name === 'help') continue
       const def = registry.get(name!)

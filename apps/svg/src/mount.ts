@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: Apache-2.0
+import { mount, unmount } from 'svelte'
+import {
+  decodeText,
+  isPlatformCancellation,
+  type EditorContext,
+  type EditorHandle,
+  type OfficeFile,
+} from '@gladoffice/platform'
+import App from './App.svelte'
+import { createLazySvgAgentSurface } from './agent/lazy'
+import { serializeSvgFile } from './io/svg-file'
+import { createBlankProject } from './model/factories'
+import { Editor as SvgEditor } from './store/editor.svelte'
+import { enterMode } from './store/mode'
+import { importLottieDocument, openSvgText } from './utils/file-operations'
+import './styles/theme.css'
+import './styles/global.css'
+
+const newFileName = 'Untitled.svg'
+const SVG_MIME = 'image/svg+xml'
+
+function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
+  if (left === right) return true
+  if (left.byteLength !== right.byteLength) return false
+  return left.every((byte, index) => byte === right[index])
+}
+
+/** The SVG editor, mounted directly in the shell page; one editor state per tab. */
+export async function mountEditor(
+  container: HTMLElement,
+  context: EditorContext,
+): Promise<EditorHandle> {
+  // what is on disk: replaced by each save, which may also rename the file
+  let original = context.file
+  let name = original?.name ?? newFileName
+  // what the tab is called: exports start from it (docs/spec/svg-editor.md, Export)
+  let tabName = original?.name.replace(/\.svg$/i, '')
+  // an untitled file keeps one id, so each capture replaces the same recovery copy
+  const untitledId = crypto.randomUUID()
+
+  const editor = new SvgEditor({
+    keyTarget: container,
+    host: {
+      request: (command) => context.request?.(command),
+      exportFile: (file) =>
+        context.exportFile({
+          id: crypto.randomUUID(),
+          name: file.name,
+          bytes: file.bytes,
+          mimeType: file.mimeType,
+          lastModified: Date.now(),
+        }),
+      ...(context.openNew
+        ? {
+            openNew: (file: { name: string; bytes: Uint8Array; mimeType: string }) =>
+              context.openNew!({
+                id: crypto.randomUUID(),
+                name: file.name,
+                bytes: file.bytes,
+                mimeType: file.mimeType,
+                lastModified: Date.now(),
+              }),
+          }
+        : {}),
+      documentName: () => tabName,
+      async pickFile(accept) {
+        try {
+          const [picked] = await context.platform.files.open({ accept, record: false })
+          return picked ? { name: picked.name, bytes: picked.bytes } : null
+        } catch (error) {
+          if (isPlatformCancellation(error)) return null
+          throw error
+        }
+      },
+    },
+  })
+  await editor.setLang(context.lang)
+
+  if (original) {
+    const decoded = decodeText(original.bytes)
+    if (!decoded) throw new Error(editor.t('toast.openFailed'))
+    openSvgText(editor, decoded.text, name)
+  } else {
+    // A new document: a blank artboard, ready to draw on.
+    editor.document.replaceProject(createBlankProject(), true)
+    enterMode(editor, 'design')
+  }
+  editor.document.onDirty = (dirty) => context.onDirty(dirty)
+
+  const app = mount(App, {
+    target: container,
+    props: { editor, onImportLottie: () => void importLottieDocument(editor) },
+  })
+  context.onTitle(name)
+
+  // The agent surface exists only for a shell-minted mount session; it loads when the dock
+  // first asks (docs/spec/svg-editor.md, AI). The editor adds no AI control of its own.
+  let aiPictures = false
+  const agent = context.agentSessionId
+    ? createLazySvgAgentSurface({ editor, pictures: () => aiPictures })
+    : undefined
+
+  // The bytes the last save produced, and the revision they hold.
+  let captured: { bytes: Uint8Array; revision: number } | null = null
+
+  return {
+    async save(options?: { background?: boolean }): Promise<OfficeFile> {
+      // An unedited file goes back byte for byte.
+      if (original && !editor.document.isDirty()) return original
+      const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
+      // A recovery capture is no save: it must not replace the receipt of a pending one.
+      if (!options?.background) captured = { bytes, revision: editor.document.historyRevision }
+      return {
+        id: original?.id ?? untitledId,
+        name,
+        bytes,
+        mimeType: SVG_MIME,
+        lastModified: Date.now(),
+      }
+    },
+    saved(file: OfficeFile) {
+      original = file
+      name = file.name
+      tabName = file.name.replace(/\.svg$/i, '')
+      // Edits made while the shell wrote the file are not in it: they stay dirty.
+      if (captured && sameBytes(captured.bytes, file.bytes))
+        editor.document.markSaved(captured.revision)
+      captured = null
+    },
+    // the tab's own history, as Quick access and the shortcuts step it
+    undo() {
+      if (!editor.document.canUndo()) return false
+      editor.document.undo()
+      return true
+    },
+    redo() {
+      if (!editor.document.canRedo()) return false
+      editor.document.redo()
+      return true
+    },
+    focus() {
+      container.querySelector<HTMLElement>('.canvas-viewport')?.focus({ preventScroll: true })
+    },
+    // the user renamed the tab: no edit, only the name exports start from
+    rename(next: string) {
+      tabName = next
+    },
+    setLang(lang: string) {
+      void editor.setLang(lang)
+    },
+    setTheme(theme: 'light' | 'dark') {
+      editor.theme = theme
+    },
+    // whether svg_read offers a picture; the dock itself shows only once AI is configured
+    setAi(_available: boolean, pictures?: boolean) {
+      aiPictures = pictures ?? false
+    },
+    ...(agent ? { agent } : {}),
+    dispose() {
+      agent?.dispose()
+      editor.document.onDirty = null
+      void unmount(app)
+    },
+  }
+}

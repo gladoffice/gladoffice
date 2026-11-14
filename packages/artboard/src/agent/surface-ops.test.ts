@@ -21,6 +21,7 @@ import { createDocument, createImage, createPage, createShape, createText } from
 import { elementAabb } from '../utils/geometry'
 import { createTable } from '../utils/table'
 import { designOpCatalogBody } from './design-ops'
+import { fakeDesignService } from '../restyle/test-engine'
 import { createArtboardAgentSurface } from './surface'
 import { checkDesign } from './validate'
 
@@ -105,6 +106,11 @@ function deck(): ArtboardDocument {
 
 function open(doc: ArtboardDocument) {
   editor.loadDoc(doc)
+  // importDesignMd runs through the design service (stylepick.md 8.1)
+  editor.setDesignService(fakeDesignService(), {
+    loadFonts: async () => {},
+    measurer: async () => undefined,
+  })
   const agent = createArtboardAgentSurface()
   const value = <T>(reply: Reply<T>): T => {
     if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
@@ -488,6 +494,14 @@ const CASES: [string, unknown[], () => void][] = [
       expect(doc().theme!.fonts.minor).toBe('Lora')
       // the old theme's accent 1 (Office blue) took the new one
       expect(el<ShapeElement>('a').fill).toBe('#123456')
+    },
+  ],
+  [
+    'importDesignMd',
+    [{ op: 'importDesignMd', markdown: ':root { --color-text: #10203A; }' }],
+    () => {
+      expect(el<TextElement>('t').color).toBe('#10203A')
+      expect(doc().design?.items.colour).toBe('designmd:c')
     },
   ],
   [

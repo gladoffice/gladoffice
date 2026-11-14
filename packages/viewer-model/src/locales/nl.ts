@@ -3,6 +3,7 @@ import type { en } from './en'
 
 export default {
   model: '3D-model',
+  editIn3d: 'Bewerken in 3D-editor',
   resetView: 'Weergave herstellen',
   wireframe: 'Draadmodel',
   grid: 'Raster',
@@ -12,7 +13,7 @@ export default {
   vertices: 'Hoekpunten: {count}',
   missing: 'Niet geladen, buiten dit bestand: {names}',
   errorOutside: 'Dit model heeft bestanden nodig die er niet in zitten: {names}',
-  errorDecoder: 'Dit model heeft een decoder nodig die niet is meegeleverd: {names}',
+  errorDecoder: 'De decoder {names} kan niet worden geladen.',
   errorUnreadable: 'Dit model kan niet worden gelezen',
   errorWebgl: 'Deze browser kan geen 3D-modellen weergeven (WebGL is niet beschikbaar)',
   saveFailed: 'Dit model kan niet in dit formaat worden opgeslagen',

@@ -4,6 +4,7 @@
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { editor, findElement, FIT_MARGIN } from '../../store/editorStore.svelte'
+  import { isVideo } from '../../video/model'
   import { t } from '../../i18n'
   import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
@@ -12,17 +13,19 @@
   import { clickTarget, doubleClick, enteredGroup } from '../../utils/deep-select'
   import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
-  import { importImageFile } from '../../export/images'
+  import { importImageFile, importLottieFile } from '../../export/images'
+  import { isJsonFile, isSvgFile } from '../../media/artwork'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
+  import { startOrbit } from '../../model3d/ui.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
-  import { errorToast } from '../overlays.svelte'
+  import { errorToast, toast } from '../overlays.svelte'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
@@ -707,6 +710,7 @@
       editor.select([el.id])
       ui.chartData = el.id
     } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
+    else if (el.type === 'model3d') startOrbit(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
   }
 
@@ -727,6 +731,47 @@
     const types = e.dataTransfer?.types ?? []
     const carriesImage = types.includes('Files') || types.includes(IMAGE_DRAG_MIME)
     dropTargetId = carriesImage ? placeholderAt(e.target) : null
+  }
+
+  /** a picture file: an image type, or an SVG known by its name */
+  const isPicture = (file: File) => file.type.startsWith('image/') || isSvgFile(file)
+
+  /** the file as a picture, or null after the could-not-import toast */
+  const pictureOf = async (file: File) => {
+    try {
+      return await importImageFile(file)
+    } catch (error) {
+      errorToast(t('Could not import {name}', { name: file.name }), error)
+      return null
+    }
+  }
+
+  /**
+   * a `.json` file as a Lottie animation's picture (docs/spec/svg-editor.md, Lottie): null
+   * when it is none, false after the could-not-import toast; what the import left out is
+   * told once
+   */
+  const lottieOf = async (file: File) => {
+    try {
+      const picture = await importLottieFile(file)
+      if (picture?.warnings)
+        toast(t('Some parts of {name} could not be imported.', { name: file.name }))
+      return picture
+    } catch (error) {
+      errorToast(t('Could not import {name}', { name: file.name }), error)
+      return false
+    }
+  }
+
+  /** the placeholder filled with the file; false after the could-not-import toast */
+  const fillPlaceholder = async (id: string, file: File) => {
+    try {
+      await fillImageFromFile(id, file)
+      return true
+    } catch (error) {
+      errorToast(t('Could not import {name}', { name: file.name }), error)
+      return false
+    }
   }
 
   const onDrop = async (e: DragEvent) => {
@@ -766,10 +811,20 @@
       }
     }
 
-    const dropped = [...(e.dataTransfer?.files ?? [])]
+    let dropped = [...(e.dataTransfer?.files ?? [])]
+    // a video takes a subtitle file as its captions (docs/spec/video.md, 10)
+    const subtitles =
+      editor.doc.kind === 'video' && dropped.find((f) => /\.(srt|vtt)$/i.test(f.name))
+    if (subtitles) {
+      dropped = dropped.filter((f) => f !== subtitles)
+      void import('../video/captions-io').then((m) => m.importSubtitles(subtitles))
+    }
     // the canvas is a file drop zone for pictures and clips (docs/spec/shell.md, File drop
     // zones); any other file goes on to the window, which opens it as a document
-    const others = dropped.filter((f) => !f.type.startsWith('image/') && !mediaTypeOf(f))
+    const lotties = new Map<File, Awaited<ReturnType<typeof lottieOf>>>()
+    for (const file of dropped.filter((f) => isJsonFile(f) && !isPicture(f)))
+      lotties.set(file, await lottieOf(file))
+    const others = dropped.filter((f) => !isPicture(f) && !mediaTypeOf(f) && lotties.get(f) == null)
     if (others.length) {
       const rest = new DataTransfer()
       for (const f of others) rest.items.add(f)
@@ -788,14 +843,18 @@
       media.y = Math.round(point.y - media.height / 2)
       editor.addElements([media])
     }
-    const files = dropped.filter((f) => f.type.startsWith('image/') && !mediaTypeOf(f))
+    const files = dropped.filter((f) => isPicture(f) && !mediaTypeOf(f))
     if (placeholderId && files.length) {
       // the first image fills the frame; any extras land as new images
-      await fillImageFromFile(placeholderId, files.shift()!)
-      editor.select([placeholderId])
+      if (await fillPlaceholder(placeholderId, files.shift()!)) editor.select([placeholderId])
     }
+    const placed: { src: string; aspect: number }[] = []
+    for (const picture of lotties.values()) if (picture) placed.push(picture)
     for (const file of files) {
-      const { src, aspect } = await importImageFile(file)
+      const picture = await pictureOf(file)
+      if (picture) placed.push(picture)
+    }
+    for (const { src, aspect } of placed) {
       const width = 480
       editor.addElements([
         createImage({
@@ -851,12 +910,17 @@
           else errorToast(t('Could not import {name}', { name: clip.name }))
           return
         }
-        const file = clip?.type.startsWith('image/') ? clip : null
+        const lottie = clip && isJsonFile(clip) && !isPicture(clip)
+        const file = clip && (lottie || isPicture(clip)) ? clip : null
         if (!file) continue
         e?.preventDefault()
         const placeholderId = selectedPlaceholderId()
-        if (placeholderId) return fillImageFromFile(placeholderId, file)
-        const { src, aspect } = await importImageFile(file)
+        if (placeholderId && !lottie) return void (await fillPlaceholder(placeholderId, file))
+        const picture = lottie ? await lottieOf(file) : await pictureOf(file)
+        // a .json that is no Lottie animation: the rest of the clipboard
+        if (picture === null) continue
+        if (!picture) return
+        const { src, aspect } = picture
         editor.addElements([
           createImage({
             src,
@@ -1001,11 +1065,16 @@
         aria-hidden="true"
       >
         <div style:transform="scale({1 / editor.zoom})">
-          <p class="artboard-empty-title">{t('Your page is empty')}</p>
-          <p class="artboard-empty-sub">
+          <p class="artboard-empty-title">
+            {isVideo(editor.doc) ? t('Your scene is empty') : t('Your page is empty')}
+          </p>
+          <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
+          <p class="artboard-empty-sub" class:artboard-empty-keys={isVideo(editor.doc)}>
             {t('Press T for text, R for a rectangle — or drop an image here')}
           </p>
-          <p class="artboard-empty-sub">{t('Right-click or press Ctrl+K for every command')}</p>
+          <p class="artboard-empty-sub" class:artboard-empty-keys={isVideo(editor.doc)}>
+            {t('Right-click or press Ctrl+K for every command')}
+          </p>
         </div>
       </div>
     {/if}

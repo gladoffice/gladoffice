@@ -10,6 +10,7 @@
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
+  import { isVideo } from '../../video/model'
 
   /**
    * The media toolbar (docs/spec/editors.md, Video and audio): play here, loop, start
@@ -44,9 +45,12 @@
 <IconBtn label={t('Loop')} active={!!el.loop} onclick={toggleLoop}>
   <Icon icon={Repeat} size={15} />
 </IconBtn>
-<IconBtn label={t('Start automatically in a show')} active={autoplay} onclick={toggleAutoplay}>
-  <Icon icon={Zap} size={15} />
-</IconBtn>
+<!-- a video's clip plays by itself while it shows (docs/spec/video.md, 11) -->
+{#if !isVideo(editor.doc)}
+  <IconBtn label={t('Start automatically in a show')} active={autoplay} onclick={toggleAutoplay}>
+    <Icon icon={Zap} size={15} />
+  </IconBtn>
+{/if}
 <span class="flex items-center gap-1 text-ink-500" title={t('Volume')}>
   <Icon icon={Volume2} size={15} />
   <NumberField
@@ -74,4 +78,11 @@
   >
     <Icon icon={ImagePlus} size={15} />
   </IconBtn>
+{/if}
+{#if isVideo(editor.doc)}
+  <!-- a video's clip settings (docs/spec/video.md, 11), loaded only in a video document -->
+  {#await import('../video/ClipFields.svelte') then fields}
+    <ToolbarDivider />
+    <fields.default {el} />
+  {/await}
 {/if}

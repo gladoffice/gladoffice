@@ -2,9 +2,11 @@
 <script lang="ts">
   import { ChevronDown, ChevronRight, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
+  import { isVideo } from '../../video/model'
   import { shownName, t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import {
+    addScene,
     clickFormatBackground,
     deletePageWithUndo,
     insertElements,
@@ -89,12 +91,19 @@
           delete: t('Delete slide'),
           add: t('New slide'),
         }[key]
-      : {
-          item: t('Page {n}', { n }),
-          duplicate: t('Duplicate page'),
-          delete: t('Delete page'),
-          add: t('Add page'),
-        }[key]
+      : isVideo(editor.doc)
+        ? {
+            item: t('Scene {n}', { n }),
+            duplicate: t('Duplicate scene'),
+            delete: t('Delete scene'),
+            add: t('Add scene'),
+          }[key]
+        : {
+            item: t('Page {n}', { n }),
+            duplicate: t('Duplicate page'),
+            delete: t('Delete page'),
+            add: t('Add page'),
+          }[key]
 
   /** paste the copied slide's look as a picture on the current slide */
   async function pasteAsPicture() {
@@ -520,7 +529,7 @@
         data-add-slide
         title={label('add')}
         aria-label={label('add')}
-        onclick={() => editor.addPage()}
+        onclick={() => addScene()}
         class="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-ink-200 text-ink-400 transition-colors hover:border-brand-400 hover:text-brand-600"
       >
         <Icon icon={Plus} size={16} />

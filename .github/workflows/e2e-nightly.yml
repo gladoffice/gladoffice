@@ -3,7 +3,7 @@
 # picture packs, then every e2e/web spec but the ones needing other servers (e2e/web/ci-specs.ts,
 # set `full`) on Chromium, Firefox and WebKit on Linux in eight shards each, on Chromium and
 # WebKit on macOS and Chromium on Windows in eight; the template-site, picture-site and
-# font-site modes and flow-export with the artboard render harness, each with its own build
+# font-site modes, flow-export and video-glyphs with the artboard render harness, each with its own build
 # and servers (AGENTS.md, Commands); and the style site. One merged HTML report per OS.
 name: Nightly browser round trips
 on:
@@ -215,6 +215,12 @@ jobs:
             waits: http://127.0.0.1:4400/render.html
             test-env: GLADOFFICE_RENDER_URL=http://127.0.0.1:4400/
             specs: e2e/web/flow-export.spec.ts
+          - mode: video-glyphs
+            build-env: ''
+            servers: cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1
+            waits: http://127.0.0.1:4400/render.html
+            test-env: GLADOFFICE_RENDER_URL=http://127.0.0.1:4400/
+            specs: e2e/web/video-glyphs.spec.ts
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

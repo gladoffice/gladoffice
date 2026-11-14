@@ -21,6 +21,13 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
 | [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project       |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                           |
+| [video.md](video.md)                           | The Video kind (Beta): scenes, element times, audio tracks, timeline, sound, HyperFrames                        |
+| [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                              |
+| [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation (Beta): bones, binding, IK, exports                                               |
+| [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                             |
+| [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                             |
+| [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                          |
+| [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                   |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                          |
 | [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate                                        |
 | [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                             |

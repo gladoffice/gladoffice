@@ -51,7 +51,12 @@ interface AgentProgress {
   waiting?: true // the tool waits on the user; this time is not counted toward the cap
 }
 interface AgentContext {
-  manifest: { domain: AgentDomain; tools: AgentToolDef[]; readTools?: string[]; systemPrompt: string }
+  manifest: {
+    domain: AgentDomain
+    tools: AgentToolDef[]
+    readTools?: string[]
+    systemPrompt: string
+  }
   document: string // bounded, untrusted document data
   selection: { id: string; summary: string } | null
 }
@@ -295,7 +300,7 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `tab_undo_run`         | edit   | `{ tabId }`                                                                            | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                                                      |
 
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
-  `design`, `web` (a blank site) and `code`; `width`/`height` (50 to 8,000 px) size a
+  `design`, `web` (a blank site), `code`, `music` and `svg`; `width`/`height` (50 to 8,000 px) size a
   new design; `template` (an id from `templates_search`) starts a design from that template.
   `name` (a file name, no folders, checked as `file_open`'s) names the new tab as a rename
   of the tab does (docs/spec/shell.md, Header › Tabs › Names): a `code` tab takes the whole
@@ -445,6 +450,8 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control lists tabs and recent files as plain JSON`
 - `control refuses to close a tab with unsaved changes unless told to discard`
 - `control creates and opens documents in the background for the dock`
+- `document_new creates an SVG drawing, without a template or size`,
+  `the shell control creates an SVG drawing as Home does`
 - `control passes a new document's name and refuses one with folders`
 - `a new document's name fits its kind` (`apps/web/tests/doc-name.test.ts`)
 - `the shell control names a new document as a rename of its tab`

@@ -32,6 +32,7 @@ import {
   type TxnResult,
 } from '@gladoffice/pptx-ops'
 import { CliError, EXIT } from '../result'
+import { designMdError, designMdSlidesTheme } from './design-md'
 import { clipText } from '../preview'
 import { fromEmu, type ReadUnit } from '../length-units'
 
@@ -100,9 +101,30 @@ export function parseOps(text: string, source: string): Op[] {
   return ops as Op[]
 }
 
+/** `importDesignMd { markdown }` as the `applyTheme` op it stands for */
+function designMdOp(op: Op, index: number): Op {
+  const markdown = (op as { markdown?: unknown }).markdown
+  const reject = (error: string) =>
+    new CliError(
+      EXIT.usage,
+      `op ${index} (importDesignMd) rejected: ${error}`,
+      { failures: [{ index, op: 'importDesignMd', error, reason: 'op_rejected' }] },
+      { reason: 'op_rejected' },
+    )
+  if (typeof markdown !== 'string' || !markdown)
+    throw reject("markdown must be the DESIGN.md file's text")
+  try {
+    return designMdSlidesTheme(markdown) as Op
+  } catch (err) {
+    throw reject(designMdError(err))
+  }
+}
+
 /** Resolves `bytes`-style fields that name a local file into the bytes the ops expect. */
 export function inlineLocalFiles(ops: Op[], ctx: PathContext): Op[] {
-  return ops.map((op) => {
+  return ops.map((op, index) => {
+    // a DESIGN.md is the theme it names (docs/spec/stylepick.md 8.1)
+    if (op.op === 'importDesignMd') return designMdOp(op, index)
     const fields = Object.hasOwn(BYTES_FIELDS, op.op) ? BYTES_FIELDS[op.op] : undefined
     if (!fields) return op
     const next = structuredClone(op) as Op

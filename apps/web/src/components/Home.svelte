@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
   import { tick } from 'svelte'
   import {
     readHomeLayout,
@@ -30,6 +31,7 @@
     categoryGalleryRoute,
     templateRoute,
     MUSIC_LIBRARY_ROUTE,
+    SCENE_LIST_ROUTE,
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
@@ -53,7 +55,7 @@
   import FormatBubble from './FormatBubble.svelte'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
-  import { createNew, createNewFrom } from '../lib/new-link.svelte'
+  import { createNew, createNewFrom, openSceneList } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { openViewersPage, ui, VIEWERS_ROUTE } from '../lib/ui.svelte'
 
@@ -133,9 +135,25 @@
       shelf = import('./TemplateShelf.svelte')
       musicStrip = import('./HomeMusic.svelte')
       // the catalogue the shelf loads also gives the cards their template counts
-      void import('@gladoffice/templates').then(
-        ({ templateLibrary }) => (counts = templateCounts(templateLibrary.index)),
+      // with the SVG editor's samples (svg-editor.md, Samples), none with SVG off
+      void Promise.all([
+        import('@gladoffice/templates'),
+        FEATURE_SVG ? import('../svg-samples') : undefined,
+      ]).then(
+        ([{ templateLibrary }, samples]) =>
+          (counts = {
+            ...counts,
+            ...templateCounts(
+              (samples ? samples.withSamples(templateLibrary, currentLang) : templateLibrary).index,
+            ),
+          }),
       )
+      // the 3D card's: the sample scenes (scene3d.md, New from template); none with 3D off
+      if (FEATURE_3D)
+        void import('@gladoffice/model-library/scenes')
+          .then(({ loadScenes }) => loadScenes())
+          .then(({ scenes }) => (counts = { ...counts, scene3d: scenes.length }))
+          .catch(() => undefined)
       musicFiles = newLibraryFiles()
       void musicFiles
         .then((files) => files.catalog())
@@ -347,8 +365,9 @@
     }))
   }
 
-  /** the gallery a card's template count leads to */
-  const libraryRoute = (id: HomeCard) => categoryGalleryRoute(id) ?? galleryRoute()
+  /** the gallery a card's template count leads to; the 3D card's, its sample scene list */
+  const libraryRoute = (id: HomeCard) =>
+    id === 'scene3d' ? SCENE_LIST_ROUTE : (categoryGalleryRoute(id) ?? galleryRoute())
 
   async function moveCard(id: HomeCard, direction: -1 | 1): Promise<void> {
     const other = visibleCards[visibleCards.indexOf(id) + direction]
@@ -436,20 +455,23 @@
               onclick={(event) =>
                 follow(event, () => (category ? createNew(category) : openViewersPage()))}
               ><span class="card-heading"
-                ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span><span
-                  class="card-title">{t(`label_${id}`)}</span
-                ></span
+                ><span class="file-icon">{@html trustedHtml(fileTile(id))}</span
+                >{#if category?.preview}<span class="card-name"
+                    ><span class="card-title">{t(`label_${id}`)}</span>
+                    <span class="preview-label">{t('featurePreview')}</span></span
+                  >{:else}<span class="card-title">{t(`label_${id}`)}</span>{/if}</span
               ><span class="card-description">{t(`description_${id}`)}</span></a
             >
-            {#if id === 'slides' || id === 'design' || id === 'web'}
+            {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'svg' && counts.svg) || (id === 'scene3d' && counts.scene3d)}
               <a
                 class="card-templates {id}"
                 href={libraryRoute(id)}
                 title={t('openTemplateLibrary')}
                 onclick={(event) =>
-                  follow(
-                    event,
-                    () => (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
+                  follow(event, () =>
+                    id === 'scene3d'
+                      ? openSceneList()
+                      : (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
                   )}
                 >{counts[id] !== undefined
                   ? t('templateCount', { n: number.format(counts[id]) })

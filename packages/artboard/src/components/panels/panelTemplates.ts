@@ -1,18 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which templates the editor's Templates panel offers (docs/spec/editors.md, Templates).
 import type { DocKind, TemplateMeta } from '../../types'
-import { docKindFor } from '../../utils/pages'
+import { docKindFor, kindFamily } from '../../utils/pages'
 
-/** Slides offers presentations; Website & App websites and app screens; Design the rest. */
+/**
+ * Slides offers presentations; Website & App websites and app screens; Design and Video
+ * the rest, a video its video templates first (docs/spec/video.md, 1).
+ */
 export function panelTemplates<T extends Pick<TemplateMeta, 'category'>>(
   all: T[],
   kind: DocKind,
 ): T[] {
   const web = (k: DocKind) => k === 'site' || k === 'app'
-  return all.filter((meta) => {
-    const own = docKindFor(meta.category)
-    return web(kind) ? web(own) : own === kind
+  const own = all.filter((meta) => {
+    const of = kindFamily(docKindFor(meta.category))
+    return web(kind) ? web(of) : of === kindFamily(kind)
   })
+  if (kind !== 'video') return own
+  const video = (meta: T) => docKindFor(meta.category) === 'video'
+  return [...own.filter(video), ...own.filter((meta) => !video(meta))]
 }
 
 /** the page sizes among the templates ("1920×1080"), most common first */

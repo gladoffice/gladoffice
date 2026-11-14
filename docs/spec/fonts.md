@@ -542,9 +542,10 @@ script fallbacks).
   - xlsx stores the name (unchanged).
   - The print frame carries `@font-face` rules for the GladOffice fonts the printed range
     uses, and the grid's aliases for Calibri and Aptos (the installed face, else the
-    bundled Carlito, 2026-11-12): the same face the grid measures and draws with.
-    Without them a machine lacking Calibri laid the page out in Arial's wider metrics,
-    and Export PDF stretched Carlito to Arial's widths.
+    bundled Carlito, 2026-11-12). The printed text then has the widths the grid draws
+    and the print layout measures with (Text running past the last column); without
+    them a machine lacking Calibri laid the page out in Arial's wider metrics, so a
+    run-on tail lost its last letters and Export PDF stretched Carlito to Arial's widths.
   - Export PDF takes each family's bytes from `sfntBytes` (a GladOffice font, or a
     device font once access is granted and its license allows embedding). A family
     without bytes keeps its metric-compatible face, and the status message names it.
@@ -736,7 +737,9 @@ Acceptance:
   rules), past WebKit's limit for a data URL (it refuses the picture; the limit lies
   between 32 and 64 MB). A Blob URL is no way out: a
   foreignObject SVG loaded from one taints the canvas in every engine. Docs builds its
-  own, subset picture fonts ([docs-pdf-export.md](docs-pdf-export.md)). Acceptance:
+  own, subset picture fonts ([docs-pdf-export.md](docs-pdf-export.md)). An SVG picture
+  on the page is an image that sees neither, so its text's fonts go into its own markup
+  ([svg-editor.md](svg-editor.md), Text in placed artwork). Acceptance:
   `a page picture inlines only the font slices its characters use`, `the pages of one
 picture export share their fonts`, `render draws its pages with one set of picture
 fonts`, `text render inlines only the font slices the preview draws`,

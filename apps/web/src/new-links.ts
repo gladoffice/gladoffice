@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links): `#/new/<type>` names a kind of new document.
+import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { homeCategories, viewerKinds, type ViewerKind } from './file-kind'
 
 /**
@@ -20,6 +21,8 @@ export interface NewTarget {
   format?: NewFormat
   /** a music library piece to open a copy of (`#/new/music?piece=<id>`) */
   piece?: string
+  /** the 3D editor's sample scene list (`#/new/3d?scenes`; scene3d.md, New from template) */
+  scenes?: true
 }
 
 const table: [CategoryId, [string, NewFormat?][]][] = [
@@ -50,11 +53,18 @@ const table: [CategoryId, [string, NewFormat?][]][] = [
   ['pdf', [['pdf']]],
   ['design', [['design']]],
   ['web', [['site'], ['app'], ['website'], ['web'], ['mobile']]],
+  // a new video document (video.md, 2); the Video viewer's link is `player`
+  ['movie', [['video'], ['movie'], ['clip']]],
   ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
   ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
   ['picture', [['image'], ['picture'], ['photo']]],
+  ['svg', [['svg'], ['vector'], ['drawing']]],
   ['audio', [['audio'], ['wav'], ['recording']]],
-  ...viewerKinds.map((kind): [CategoryId, [string][]] => [kind, [[kind]]]),
+  ['scene3d', [['3d'], ['scene'], ['glb']]],
+  ...viewerKinds.map((kind): [CategoryId, [string][]] => [
+    kind,
+    [[kind === 'video' ? 'player' : kind]],
+  ]),
 ]
 const aliases = new Map<string, NewTarget>(
   table.flatMap(([category, names]) =>
@@ -71,16 +81,32 @@ export function newCardRoute(category: CategoryId): string {
  * What a hash route (`readHashRoute`) asks of the new-link feature: `undefined` for a route
  * that is not a new link, `{}` for `new` or a type nobody knows (Home), else the target.
  */
-export function newRoute(route: string): { target?: NewTarget } | undefined {
+export function newRoute(
+  route: string,
+  with3d = FEATURE_3D,
+  withSvg = FEATURE_SVG,
+  withVideo = FEATURE_VIDEO,
+): { target?: NewTarget } | undefined {
   const match = /^new(?:\/(.*))?$/i.exec(route)
   if (!match) return undefined
   // only `<type>`, a slash and a query may follow `new/`
   const parts = /^([^/?]*)\/?(?:\?(.*))?$/.exec(match[1] ?? '')
   const type = parts?.[1]
   const target = type === undefined ? undefined : aliases.get(type.toLowerCase())
-  if (!target) return {}
-  const piece = target.category === 'music' && new URLSearchParams(parts?.[2] ?? '').get('piece')
-  return { target: piece ? { ...target, piece } : target }
+  // a part whose switch is off has unknown types (architecture.md, Feature switches)
+  if (
+    !target ||
+    (!with3d && target.category === 'scene3d') ||
+    (!withSvg && target.category === 'svg') ||
+    (!withVideo && target.category === 'movie')
+  )
+    return {}
+  const params = new URLSearchParams(parts?.[2] ?? '')
+  const piece = target.category === 'music' && params.get('piece')
+  if (piece) return { target: { ...target, piece } }
+  if (target.category === 'scene3d' && params.has('scenes'))
+    return { target: { ...target, scenes: true } }
+  return { target }
 }
 
 /** A music library piece's address: a copy of it in a new music tab (shell.md, New links). */

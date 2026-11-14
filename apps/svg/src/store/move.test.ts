@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+// Moving layers by a drag or the arrow keys (docs/spec/svg-bones.md, Attaching parts).
+import { describe, expect, it } from 'vitest'
+import { bone, boneTrack, expectPoint, makeProject, rect } from '../bones/testing'
+import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
+import type { Project } from '../model/types'
+import { SetNodePropsCommand } from './commands'
+import { nudgeSelection } from './editor-actions'
+import { Editor } from './editor.svelte'
+import { enterMode } from './mode'
+import { movePatches, transformSnapshots } from './move'
+
+const corner = { x: 0, y: 0 }
+const at = (project: Project, id: string) => applyMatrix(getNodeWorldMatrix(project, id), corner)
+
+/** An arm turned 90° at the playhead by its rotation key, with a part on it. */
+function posedEditor(): Editor {
+  const editor = new Editor()
+  editor.document.replaceProject(
+    makeProject({
+      bones: [bone('arm', null, 100, 100, 0, 50)],
+      nodes: [rect('upper', { x: 100, y: 90 }, 'arm')],
+      tracks: [boneTrack('arm', 'rotation', [[0, 90]])],
+    }),
+    true,
+  )
+  enterMode(editor, 'animate')
+  editor.selection.select(['upper'])
+  return editor
+}
+
+describe('moving layers', () => {
+  it('the arrow keys move an attached part as a drag does', () => {
+    const editor = posedEditor()
+    const start = at(editor.displayProject, 'upper')
+    nudgeSelection(editor, { x: 10, y: 0 })
+    const nudged = at(editor.displayProject, 'upper')
+    expectPoint(nudged, { x: start.x + 10, y: start.y })
+
+    // a drag by the same distance lands on the same place
+    const dragged = posedEditor()
+    const snapshots = transformSnapshots(dragged.displayProject, ['upper'])
+    dragged.document.execute(
+      SetNodePropsCommand(['upper'], movePatches(snapshots, { x: 10, y: 0 })),
+    )
+    expectPoint(at(dragged.displayProject, 'upper'), nudged)
+    expect(dragged.document.project.nodes.upper.transform).toEqual(
+      editor.document.project.nodes.upper.transform,
+    )
+  })
+})

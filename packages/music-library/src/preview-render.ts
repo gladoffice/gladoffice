@@ -43,6 +43,8 @@ export type PreviewReply =
   | { id: number; kind: 'error'; error: string }
   /** a whole render (`render` requests) */
   | { id: number; kind: 'rendered'; sampleRate: number; left: Float32Array; right: Float32Array }
+  /** a whole render's share done so far, 0 to 1, after each chunk */
+  | { id: number; kind: 'render-progress'; done: number }
   | { id: number; kind: 'render-error'; error: string }
 
 /** Hands a request to the service; resolves once it has handled it (or dropped it). */
@@ -95,7 +97,16 @@ export function previewService(
       try {
         await loadData(doc)
         const renderer = new MusicRenderer()
-        const { left, right } = renderer.update(doc)
+        // in time order, so it can say how far it is; from the start it equals `update`
+        const pass = renderer.progressive(doc, 0)
+        const left = new Float32Array(pass.length)
+        const right = new Float32Array(pass.length)
+        const size = LONGEST_CHUNK_SECONDS * renderer.sampleRate
+        for (let chunk = pass.next(size); chunk; chunk = pass.next(size)) {
+          left.set(chunk.left, chunk.from)
+          right.set(chunk.right, chunk.from)
+          post({ id, kind: 'render-progress', done: pass.position / pass.length })
+        }
         post({ id, kind: 'rendered', sampleRate: renderer.sampleRate, left, right }, [
           left.buffer,
           right.buffer,

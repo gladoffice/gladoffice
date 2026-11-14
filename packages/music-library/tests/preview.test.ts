@@ -288,4 +288,21 @@ describe('a library piece renders whole for background music', () => {
     expect(rendered.right[1000]).toBe(whole.right[1000])
     player.dispose()
   })
+
+  it('a whole render reports rising progress', async () => {
+    const doc = piece(shortPiece.id)
+    const player = new PreviewPlayer((receive) => {
+      const handle = previewService(loadData, receive, racing())
+      return { post: (r: PreviewRequest) => void handle(r), dispose() {} }
+    })
+    const progress: number[] = []
+    const rendered = await player.render(doc, (done) => progress.push(done))
+    // a piece of 15 s or more takes two chunks of 8 s at least
+    expect(progress.length).toBeGreaterThan(1)
+    expect(progress.every((p, i) => p > (progress[i - 1] ?? 0) && p <= 1)).toBe(true)
+    expect(progress.at(-1)).toBe(1)
+    // the samples equal the full render: the test above compares them
+    expect(rendered.left.length).toBeGreaterThan(15 * SAMPLE_RATE)
+    player.dispose()
+  }, 180_000)
 })

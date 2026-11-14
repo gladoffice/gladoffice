@@ -55,6 +55,9 @@ const viewers = {
   video: ['#bcbdf3', '#1b1d95'],
   model: ['#f6bf8c', '#582e07'],
   hex: ['#f0b7cf', '#651537'],
+  // Beta: DjVu & XPS, CAD drawing (lead's choice, 2026-11-12; the owner confirms)
+  paged: ['#e0ace3', '#471d4c'],
+  cad: ['#feaca1', '#5c1d1a'],
 } as const
 const kinds = [
   'design',
@@ -63,12 +66,15 @@ const kinds = [
   'code',
   'music',
   'audio',
+  'svg',
+  'scene3d',
+  'movie',
   ...(Object.keys(viewers) as (keyof typeof viewers)[]),
 ] as const
 
 describe('kind colours', () => {
   it('the owner-chosen base colours are the tiles', () => {
-    expect(kinds.slice(0, 6).map((k) => light[`--kind-${k}`])).toEqual([
+    expect(kinds.slice(0, 9).map((k) => light[`--kind-${k}`])).toEqual([
       '#f4b400',
       '#65af06',
       '#d33922',
@@ -76,6 +82,12 @@ describe('kind colours', () => {
       '#c2185b',
       // Audio is teal (audio.md; owner decision 2026-11-11)
       '#0097a7',
+      // SVG is orange (svg-editor.md; lead's choice 2026-11-12, owner to confirm)
+      '#795548',
+      // the 3D editor is a saturated orange (scene3d.md; to be confirmed by the owner)
+      '#f57c00',
+      // Video is indigo (video.md, 2; proposed 2026-11-12, owner to confirm)
+      '#4f52e5',
     ])
     expect(light['--color-ai-action']).toBe('#7c4dff')
   })
@@ -119,6 +131,45 @@ describe('kind colours', () => {
     expect(contrast(light['--kind-audio-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
   })
 
+  it("the 3D editor's orange reads as text on the editor's grey panel", () => {
+    expect(contrast(light['--kind-scene3d-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('the svg kind has its tile, tab icon and File button colour', () => {
+    expect([light, dark, systemDark].map((t) => t['--kind-svg-accent'])).toEqual([
+      '#6d4c41',
+      '#bcaaa4',
+      '#bcaaa4',
+    ])
+    expect(block(shellCss, '.svg {')).toEqual({
+      '--file-color': 'var(--kind-svg-accent)',
+      '--file-tile': 'var(--kind-svg)',
+      '--file-on': 'var(--kind-svg-on-accent)',
+    })
+    expect(read('../src/icons.ts')).toMatch(/\bsvg: strokeGlyph\(PenTool\)/)
+  })
+
+  it('text on the video accent reaches 4.5:1 in both themes', () => {
+    expect([light, dark, systemDark].map((t) => t['--kind-movie-accent'])).toEqual([
+      '#4347d9',
+      '#9fa5ff',
+      '#9fa5ff',
+    ])
+    expect([light, dark].map((t) => t['--kind-movie-accent-hover'])).toEqual(['#3337b8', '#b9bdff'])
+    // white on the light accent, #18191D on the dark one, and the light accent as text on
+    // the editor's grey panel (shell.md, Kind colours)
+    expect(contrast('#ffffff', light['--kind-movie-accent']!)).toBeGreaterThanOrEqual(6.6)
+    expect(contrast('#18191d', dark['--kind-movie-accent']!)).toBeGreaterThanOrEqual(7.7)
+    expect(contrast(light['--kind-movie-accent']!, '#f6f7f9')).toBeGreaterThanOrEqual(4.5)
+    // a video tab's tile: the video document's own class, never the Video viewer's neutral one
+    expect(block(shellCss, '.movie {')).toEqual({
+      '--file-color': 'var(--kind-movie-accent)',
+      '--file-tile': 'var(--kind-movie)',
+      '--file-on': 'var(--kind-movie-on-accent)',
+    })
+    expect(read('../src/icons.ts')).toMatch(/\bmovie: strokeGlyph\(Clapperboard\)/)
+  })
+
   it("tile glyphs are white on every editor's tile", () => {
     // Glyph colour is fixed white by owner decision (2026-10-20), even where it falls
     // below 3:1 (Design's amber, Code's lime), so no glyph contrast is asserted; only the
@@ -159,6 +210,7 @@ describe('the artboard accent per kind', () => {
         ['design', 'design'],
         ['site', 'web'],
         ['deck', 'slides'],
+        ['video', 'movie'],
       ] as const
     ).map(([kind, token]) => ({
       kind,

@@ -108,7 +108,9 @@ const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
   ((el.type === 'image' &&
     was.type === 'image' &&
     !(el.mask && (el.width !== was.width || el.height !== was.height))) ||
-    (el.type === 'group' && el.width === was.width && el.height === was.height)) &&
+    (el.type === 'group' && el.width === was.width && el.height === was.height) ||
+    // a 3D model's block takes the new frame in both branches (docs/spec/pptx-3d.md)
+    (el.type === 'model3d' && was.type === 'model3d')) &&
   same(
     { ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
     { ...was, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
@@ -432,6 +434,10 @@ export async function savePptxOnto(
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   const opened = await openPptx(base.bytes)
+  // a PowerPoint 365 3D model keeps its own frame; its code loads only for a deck with a
+  // GLB part (scene3d-embed.md, Budgets)
+  if (!model3dFrames && [...opened.archive.entries.keys()].some((path) => /\.glb$/i.test(path)))
+    model3dFrames = await import('./model3d')
   // a deck saved with no slides has none to insert new ones after: export afresh
   if (!opened.deck.slides.length) return exportPptx(doc, options)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
@@ -522,7 +528,7 @@ export async function savePptxOnto(
       else if (was && Array.isArray(mapped) && mapped.length === 1 && frameOnly(el, was)) {
         const live = findBySpid(opened, index, mapped[0]!)
         if (live) {
-          moveFrame(live, el, was)
+          if (moveFrame(live, el, was)) opened.deck.slides[index]!.structureDirty = true
           kept.add(el.id)
         }
       }
@@ -790,8 +796,13 @@ async function writeMasters(
 const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]
 
 /** Moves a shape's frame in place by the element's change, so whatever its own box adds
- * (and its exact EMU values) stays as it was; the shape's XML is otherwise untouched. */
-function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): void {
+ * (and its exact EMU values) stays as it was; the shape's XML is otherwise untouched.
+ * True when the XML was rewritten here (a 3D model's two branches, docs/spec/pptx-3d.md),
+ * so the slide must be written again. */
+/** the 3D model frame code, loaded by the first save of a deck with a GLB part */
+let model3dFrames: typeof import('./model3d') | null = null
+
+function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): boolean {
   const o = live.transform.offset
   live.transform = {
     ...live.transform,
@@ -803,7 +814,16 @@ function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): v
     },
     rot: (live.transform.rot ?? 0) + Math.round((el.rotation - was.rotation) * 60000),
   }
+  if (model3dFrames?.isModel3d(live.anchor.originalXml)) {
+    const { offset, rot } = live.transform
+    live.anchor.originalXml = model3dFrames.setModel3dFrame(live.anchor.originalXml, {
+      ...offset,
+      rot,
+    })
+    return true
+  }
   live.dirtyTransform = true
+  return false
 }
 
 /** An element apart from its place, size and turn; a group's children relative to its

@@ -35,13 +35,29 @@ const kinds: { id: string; editor: Kind; tile: string; light: string; dark: stri
     light: 'rgb(36, 41, 47)',
     dark: 'rgb(208, 215, 222)',
   },
+  // the svg kind has its tile, tab icon and File button colour (svg-editor.md, Shell)
+  {
+    id: 'svg',
+    editor: 'svg',
+    tile: 'svg',
+    light: 'rgb(109, 76, 65)',
+    dark: 'rgb(188, 170, 164)',
+  },
+  // a video tab takes the video tile and colour (video.md, 2)
+  {
+    id: 'movie',
+    editor: 'design',
+    tile: 'movie',
+    light: 'rgb(67, 71, 217)',
+    dark: 'rgb(159, 165, 255)',
+  },
 ]
 
 for (const scheme of ['light', 'dark'] as const)
   test(`each kind's tab tile and File button take its colour (${scheme})`, async ({ page }) => {
-    // after a first load: Firefox drops a scheme emulated on about:blank (keepColorScheme)
+    // after a first load: Firefox drops a scheme emulated on about:blank (keepColorScheme);
+    // that load is Home, and a second one races it in Firefox
     await keepColorScheme(page, scheme)
-    await page.goto('/')
     for (const kind of kinds) {
       await home(page)
       await card(page, kind.id).click()

@@ -26,6 +26,8 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const SOURCES = [
   'apps/code/src/i18n/zh.ts',
   'apps/music/src/i18n/zh.ts',
+  'apps/scene3d/src/locales/zh.ts',
+  'apps/svg/src/i18n/zh.ts',
   'packages/music-library/src/i18n/zh.ts',
   'apps/pdf/src/locales/zh.json',
   'apps/sheets/src/chrome/i18n/zh.ts',
@@ -44,6 +46,9 @@ export const SOURCES = [
   'packages/artboard/src/i18n/locales/zh.ts',
   'packages/cutout/src/locales/zh.ts',
   'packages/picture-editor/src/locales/zh.ts',
+  'packages/viewer-model/src/locales/zh.ts',
+  'packages/viewer-paged/src/locales/zh.ts',
+  'packages/viewer-cad/src/locales/zh.ts',
   'packages/docs-core/src/i18n/ai/zh.ts',
   'packages/docs-core/src/i18n/app/zh.ts',
   'packages/docs-core/src/i18n/editor/zh.ts',
@@ -55,8 +60,14 @@ export const SOURCES = [
 /**
  * zh files that exist only once translated; each one's zh-TW sibling is generated (and
  * git-ignored) when it is there: the styles site's design guide (styles-site.md, Prompt)
+ * the model library's names and tags (scene3d.md, Model library) and the SVG samples'
+ * (svg-editor.md, Samples)
  */
-export const OPTIONAL_SOURCES = ['apps/styles-site/src/guides/zh.json']
+export const OPTIONAL_SOURCES = [
+  'apps/styles-site/src/guides/zh.json',
+  'packages/model-library/translations/zh.json',
+  'apps/svg/samples/translations/zh.json',
+]
 
 /**
  * Interface dictionaries whose zh file comes with their first translation (the viewers

@@ -68,6 +68,16 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
   400 MB cannot be inserted; Linux WebKit has no HTML clipboard, no MediaStream and no
   offline navigation in Playwright; CPU-heavy unit tests can time out under high load.
 
+### 1.2 Alpha integration (2026-11-14)
+
+- `beta` was merged into `next` on 2026-11-14 and is retired: it stays as a historical ref and
+  is never merged into again. All work, Beta features included, lands on `next` behind the
+  build-time feature switches (`docs/spec/architecture.md` → Feature switches). A part not yet
+  released is off by default; `node tools/check-web-build.mjs` proves an off part stays out of
+  the build.
+- Alpha settings: 3D off (`GLADOFFICE_FEATURE_3D` unset), SVG on, Video on with a "Preview"
+  label on its Home card. The dev preview on port 4180 builds `next` with every switch on.
+
 ## 2. Owner decisions
 
 The full list is in `docs/spec/README.md` → "Decided by the user". The ones that

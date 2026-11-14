@@ -181,6 +181,8 @@ const MIME: Record<string, string> = {
   svg: 'image/svg+xml',
 }
 const RASTERIZE = new Set(['emf', 'wmf', 'emz', 'wmz', 'tif', 'tiff'])
+/** a data URL of a picture the browser cannot draw: its extension */
+const RASTER_URL = /^data:image\/(?:x-)?(emf|wmf|emz|wmz|tiff?);base64,/
 const extOf = (path: string) => path.split('.').pop()!.toLowerCase()
 
 /** engine colours are `#RRGGBB(AA)`; artboard documents write lower case */
@@ -203,9 +205,13 @@ interface SlideContext {
   byId: Map<string, SlideElement>
   pageIds: string[]
   report: Map<string, ImportReportItem>
-  /** metafiles to rasterize once every page exists, shared by slides and master pages; a
-   * miss is noted in the report of the page's own context */
-  pictures: Array<{ el: ImageElement; mediaRef: string; ctx: SlideContext }>
+  /** metafiles to rasterize once every page exists, shared by slides and master pages: a
+   * picture's bytes and extension, and what to do with the raster (null: a miss) */
+  pictures: Array<{
+    bytes: () => Uint8Array | undefined
+    ext: string
+    done: (url: string | null) => void
+  }>
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
   /** the children of a slide's groups by element id: their shape id in the group */
@@ -215,6 +221,15 @@ interface SlideContext {
   media: Map<string, Uint8Array>
   /** the chartex part a chart frame points at, as text */
   chartExXml?: (el: SlideElement) => string | null
+  /** a PowerPoint 365 3D model block as the 3D model element over its frame (scene3d-embed.md, Files) */
+  model3d?: (
+    el: SlideElement,
+  ) =>
+    | ((
+        box: { x: number; y: number; width: number; height: number },
+        poster: string | undefined,
+      ) => CanvasElement)
+    | null
   /** the deck's theme accents, for charts drawn here */
   palette?: string[]
   /** Theme and custom definitions for this slide's tables. */
@@ -264,6 +279,9 @@ function pictureFill(
   ctx: SlideContext,
   what: 'background' | 'fill',
 ): BackgroundImage | undefined {
+  // a shape's metafile or TIFF fill waits for the raster callback, with no picture yet
+  const raster = what === 'fill' && bg.dataUrl ? RASTER_URL.exec(bg.dataUrl)?.[1] : undefined
+  if (raster) return { src: '', mode: bg.mode }
   if (!bg.dataUrl || !/^data:image\/(png|jpeg|gif|webp|bmp|svg\+xml);/.test(bg.dataUrl)) {
     note(ctx, `${what}.picture`, 'lost')
     return undefined
@@ -803,6 +821,20 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
       ? { adjust: { ...adjustable.defaults, ...pick(src?.adjust, adjustable.defaults) } }
       : {}),
   })
+  if (picture && !picture.src) {
+    const url = (node.fill as Extract<RenderFill, { kind: 'image' }>).dataUrl!
+    ctx.pictures.push({
+      bytes: () => fromBase64(url.slice(url.indexOf(',') + 1)),
+      ext: RASTER_URL.exec(url)![1]!,
+      done: (raster) => {
+        if (raster) shape.fillImage = { ...picture, src: raster }
+        else {
+          delete shape.fillImage
+          note(ctx, 'fill.picture', 'lost')
+        }
+      },
+    })
+  }
   const sh = shadow(node.shadow)
   if (sh) shape.shadow = sh
   Object.assign(shape, fxOf(node))
@@ -1049,6 +1081,17 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   const src = (ole ? ole.previewPicture : found) as PptxPicture | undefined
   const name = found?.name
   if (ole) note(ctx, 'object.ole', 'approx')
+  // a 3D model becomes the 3D model element over its picture (scene3d-embed.md, Files)
+  const model3d = found ? ctx.model3d?.(found) : null
+  if (model3d) {
+    const { x, y, w, h } = node.box
+    const poster =
+      node.dataUrl && /^data:image\/(png|jpeg|webp);/.test(node.dataUrl) ? node.dataUrl : undefined
+    return placed(
+      model3d({ x: round(x), y: round(y), width: round(w), height: round(h) }, poster),
+      node,
+    )
+  }
   // an embedded clip the browser plays becomes a media element over its poster
   const clip = src?.media
   if (clip && !clip.external && clip.target) {
@@ -1093,8 +1136,14 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     ...(recolor ? { recolor } : {}),
     ...(name ? { name } : {}),
   })
-  if (!el.src && src?.mediaRef && RASTERIZE.has(extOf(src.mediaRef)))
-    ctx.pictures.push({ el, mediaRef: src.mediaRef, ctx })
+  const mediaRef = src?.mediaRef
+  if (!el.src && mediaRef && RASTERIZE.has(extOf(mediaRef)))
+    ctx.pictures.push({
+      bytes: () => ctx.media.get(mediaRef),
+      ext: extOf(mediaRef),
+      // a miss is noted in the report of the page's own context
+      done: (url) => (url ? (el.src = url) : note(ctx, 'picture.metafile', 'lost')),
+    })
   // PowerPoint stretches the visible part over the box. When that part already has the
   // box's shape, the editable cover-fit crop draws the same; otherwise it is a stretch
   // crop (schema 3). Negative fractions (a letterbox) are stretch crops too.
@@ -1745,6 +1794,13 @@ function transitionParams(effect: string, xml: string): Record<string, string> |
   return from && from !== own ? { from } : undefined
 }
 
+/** the reader of PowerPoint 365 3D models, loaded on use */
+async function model3dReader() {
+  const { isModel3d, readModel3d } = await import('./model3d')
+  const { model3dElementOf } = await import('./model3d-element')
+  return { isModel3d, readModel3d, model3dElementOf }
+}
+
 export async function importPptx(
   bytes: Uint8Array,
   opts: ImportOptions = {},
@@ -1759,6 +1815,11 @@ export async function importPptx(
   const opened = await openPptx(bytes)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
+  // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
+  // deck's code in Slides' first open holds none of it (scene3d-embed.md, Budgets)
+  const model3dCode = [...archive.entries.keys()].some((path) => /\.glb$/i.test(path))
+    ? await model3dReader()
+    : null
   const width = Math.round(deck.size.cx / EMU_PER_PX)
   const height = Math.round(deck.size.cy / EMU_PER_PX)
   const doc = createDocument({ width, height, name: opts.name ?? 'Presentation' })
@@ -1800,6 +1861,16 @@ export async function importPptx(
       links: new Map(),
       frames,
       size: { width, height },
+      model3d: (el) => {
+        if (!model3dCode) return null
+        const { isModel3d, readModel3d, model3dElementOf } = model3dCode
+        const xml = el.anchor?.originalXml ?? ''
+        if (!isModel3d(xml)) return null
+        const relsXml = archive.readText(slide.path.replace(/([^/]+)$/, '_rels/$1.rels')) ?? ''
+        const model = readModel3d(xml, { slidePath: slide.path, relsXml })
+        const glb = model && archive.entries.get(model.glbPartPath)
+        return model && glb ? (box, poster) => model3dElementOf(model, glb, box, poster) : null
+      },
       chartExXml: (el) => {
         const rid = /<cx:chart\b[^>]*\br:id="([^"]+)"/.exec(el.anchor?.originalXml ?? '')?.[1]
         const rel = rid ? archive.readRels(slide.path).get(rid) : undefined
@@ -1973,11 +2044,9 @@ export async function importPptx(
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
 
-  for (const { el, mediaRef, ctx } of pictures) {
-    const data = archive.entries.get(mediaRef)
-    const url = data && opts.rasterize ? await opts.rasterize(data, extOf(mediaRef)) : null
-    if (url) el.src = url
-    else note(ctx, 'picture.metafile', 'lost')
+  for (const { bytes, ext, done } of pictures) {
+    const data = bytes()
+    done(data && opts.rasterize ? await opts.rasterize(data, ext) : null)
   }
   return {
     doc,

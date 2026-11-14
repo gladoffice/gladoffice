@@ -1,0 +1,224 @@
+// SPDX-License-Identifier: Apache-2.0
+// The SVG editor in the shell (docs/spec/svg-editor.md, Shell): a new drawing from Home,
+// opening, editing and saving a .svg, live language and theme, and the editor choice
+// (Code & Text by default, then SVG and Picture).
+import { readFileSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  featureSvg,
+  featureSvgOff,
+  openFile,
+  saveDownload,
+} from './helpers'
+
+test.skip(!featureSvg, featureSvgOff)
+
+test.setTimeout(120_000)
+
+const drawing = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">\n' +
+    '  <circle cx="60" cy="60" r="30" fill="#3276cd"/>\n' +
+    '</svg>\n',
+)
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+async function chooseLanguage(page: Page, name: string): Promise<void> {
+  await page.locator('#language-button').click()
+  await page.getByRole('menuitemradio', { name, exact: true }).click()
+}
+
+/** drags a shape with the named tool across the middle of the artboard */
+async function drawWith(page: Page, root: Locator, tool: string): Promise<void> {
+  await root.getByRole('button', { name: tool, exact: true }).click()
+  const artboard = root.getByRole('img', { name: /artboard/ })
+  const box = (await artboard.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.3)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.7, { steps: 8 })
+  await page.mouse.up()
+}
+
+test('Home shows the SVG card and it creates a blank drawing', async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('.create-card[data-kind="svg"]')
+  await expect(card).toContainText('SVG')
+  await expect(card).toContainText('Vector drawings and animations')
+  await expect(page.locator('.card-formats.svg[data-formats="opensAndSaves"]')).toContainText(
+    '.svg',
+  )
+  // after Picture, before Audio
+  const ids = await page
+    .locator('.create-card')
+    .evaluateAll((cards) => cards.map((c) => (c as HTMLElement).dataset.kind))
+  expect(ids.slice(ids.indexOf('picture'), ids.indexOf('picture') + 3)).toEqual([
+    'picture',
+    'svg',
+    'audio',
+  ])
+  await page.getByRole('link', { name: 'New SVG', exact: true }).click()
+  const svg = await editor(page, 'svg')
+  // a blank 800 × 600 artboard (svg-editor.md, Shell)
+  await expect(svg.getByRole('img', { name: '800 by 600 artboard' })).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled')
+  await expect(page.locator('.tab[aria-selected="true"] .file-tile')).toHaveClass(/\bsvg\b/)
+})
+
+test('svg opens, edits and saves', async ({ page }, testInfo) => {
+  // the SVG editor is the default for .svg (svg-editor.md, Shell)
+  await page.goto('/')
+  const path = testInfo.outputPath('drawing.svg')
+  await writeFile(path, drawing)
+  await openFile(page, path)
+  const svg = await editor(page, 'svg')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('drawing')
+  await drawWith(page, svg, 'Rectangle')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  const saved = (await saveDownload(page, testInfo, 'drawn.svg')).bytes.toString('utf8')
+  expect(saved).toContain('<circle')
+  expect(saved).toContain('<rect')
+  // the editor's project model rides along in a GladOffice namespace
+  expect(saved).toMatch(/<metadata><gladoffice:svg /)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})
+
+test('SVG editor follows language and theme live', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/#/new/svg')
+  const svg = await editor(page, 'svg')
+  const tools = svg.getByRole('complementary', { name: 'Drawing tools' })
+  await expect(tools).toBeVisible()
+  const light = await tools.evaluate((node) => getComputedStyle(node).backgroundColor)
+  await page.locator('#theme-button').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect
+    .poll(() => tools.evaluate((node) => getComputedStyle(node).backgroundColor))
+    .not.toBe(light)
+  await chooseLanguage(page, 'Français')
+  await expect(svg.locator('.gladoffice-file-menu-trigger')).toHaveText('Fichier')
+  await expect(svg.getByRole('complementary', { name: 'Outils de dessin' })).toBeVisible()
+  // the tab is the same one: no reload
+  await expect(page.locator('.tab')).toHaveCount(1)
+})
+
+test('an SVG opens in the SVG editor and Open with offers Code & Text and Image', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await dropFile(page, 'logo.svg', drawing, 'image/svg+xml')
+  // the SVG editor is the default on beta (svg-editor.md, Shell), with no strip above the tab
+  const svg = await editor(page, 'svg')
+  await expect(svg.getByRole('img', { name: /artboard/ })).toBeVisible()
+  await expect(page.locator('[data-editor-strip]')).toHaveCount(0)
+  await svg.locator('.gladoffice-file-menu-trigger').click()
+  await svg.getByRole('menuitem', { name: 'Open with' }).click()
+  // accessible names, not raw text: the items also render a check mark (aria-hidden)
+  const choices = svg.getByRole('menuitemcheckbox')
+  await expect(choices).toHaveCount(3)
+  for (const [index, name] of ['SVG', 'Code & Text', 'Image'].entries()) {
+    await expect(choices.nth(index)).toHaveAccessibleName(name)
+  }
+  await expect(choices.nth(0)).toHaveAttribute('aria-checked', 'true')
+  await expect(choices.nth(1)).toHaveAttribute('aria-checked', 'false')
+  await svg.getByRole('menuitemcheckbox', { name: 'Code & Text', exact: true }).click()
+  await editor(page, 'code')
+  await expect(page.locator('.tab')).toHaveCount(1)
+  expect(await page.evaluate(() => localStorage.getItem('gladoffice-svg-editor'))).toBe('code')
+  // Home's recent files offer the three editors too
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  const file = page.locator('.recent-file', { hasText: 'logo.svg' })
+  await file.click({ button: 'right' })
+  await expect(page.getByRole('menu', { name: 'logo.svg' }).getByRole('menuitem')).toHaveText([
+    'Open with SVG',
+    'Open with Code & Text',
+    'Open with Image',
+  ])
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+
+  test('on a phone the canvas keeps the width and the inspector opens under it', async ({
+    page,
+  }) => {
+    // svg-editor.md, Look: Phone layout
+    await page.goto('/#/new/svg')
+    const svg = await editor(page, 'svg')
+    const canvas = svg.locator('.canvas-stage')
+    const inspector = svg.getByRole('complementary', { name: 'Inspector' })
+    const toggle = inspector.getByRole('button', { name: 'Inspector' })
+    // closed at first: the canvas takes the width beside the tool rail
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(inspector.getByRole('tab', { name: 'Properties' })).toBeHidden()
+    expect((await canvas.boundingBox())!.width).toBeGreaterThan(300)
+    // Export stays in sight
+    const exportBox = (await svg.locator('.export-button').boundingBox())!
+    expect(exportBox.x + exportBox.width).toBeLessThanOrEqual(390)
+
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(inspector.getByRole('tab', { name: 'Properties' })).toBeVisible()
+    const canvasBox = (await canvas.boundingBox())!
+    expect(canvasBox.width).toBeGreaterThan(300)
+    expect((await inspector.boundingBox())!.y).toBeGreaterThanOrEqual(
+      canvasBox.y + canvasBox.height - 1,
+    )
+
+    // no sideways scroll after a drag
+    await drawWith(page, svg, 'Rectangle')
+    const root = svg.locator('.gladoffice-svg')
+    expect(await root.evaluate((node) => node.scrollLeft)).toBe(0)
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true)
+
+    // the timeline fits under the canvas in Animate
+    await svg.getByRole('radio', { name: 'Animate' }).click()
+    const timeline = (await svg.getByRole('region', { name: 'Timeline' }).boundingBox())!
+    expect(timeline.x + timeline.width).toBeLessThanOrEqual(390)
+    expect(timeline.y).toBeGreaterThanOrEqual(canvasBox.y)
+  })
+})
+
+/** the samples the build serves (docs/spec/svg-editor.md, Samples) */
+const samples = (
+  JSON.parse(
+    readFileSync(join(__dirname, '../../apps/svg/samples/samples.json'), 'utf8'),
+  ) as { samples: { id: string; name: string }[] }
+).samples
+
+test('File › New from template in the SVG editor shows the samples and opens one in a new SVG tab', async ({
+  page,
+}) => {
+  test.skip(!samples.length, 'no samples in apps/svg/samples/samples.json yet')
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New SVG', exact: true }).click()
+  const svg = await editor(page, 'svg')
+  await svg.locator('.gladoffice-file-menu-trigger').click()
+  await svg.getByRole('menuitem', { name: /^New from template/ }).click()
+  // the gallery over Home, on the svg category
+  await expect(page).toHaveURL(/#\/templates\?category=svg$/)
+  const gallery = page.locator('#template-gallery')
+  const cards = gallery.getByTestId('template-card')
+  await expect(cards.first()).toBeVisible()
+  await expect(cards).toHaveCount(Math.min(samples.length, 48))
+  // a card shows the sample's thumbnail, never a live render
+  await expect(cards.first().locator('img[data-card-thumb]')).toHaveJSProperty('complete', true)
+  await cards.first().click()
+  const preview = page.getByRole('dialog', { name: samples[0]!.name })
+  await expect(preview.locator('img[data-preview-artwork]')).toBeVisible()
+  await preview.getByRole('button', { name: 'Use this template' }).click()
+  await editor(page, 'svg')
+  await expect(page.locator('.tab .file-tile.svg')).toHaveCount(2)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(samples[0]!.name)
+  await expect(page.locator('.tab[aria-selected="true"] .file-tile')).toHaveClass(/\bsvg\b/)
+})

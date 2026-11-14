@@ -25,6 +25,7 @@ const KIND_PAGE_ROLES: Record<DocKind, readonly PageRole[]> = {
   site: SITE_PAGE_ROLES,
   app: APP_PAGE_ROLES,
   design: [],
+  video: [],
 }
 
 /** One page's content (a slide, a design page, a website page, an app screen), by role. */
@@ -227,7 +228,7 @@ export function ruleRole(
   count: number,
   kind: DocKind = 'deck',
 ): PageRole | undefined {
-  if (kind === 'design') return undefined
+  if (kind === 'design' || kind === 'video') return undefined
   if (kind === 'site') {
     if (index === 0) return 'home'
     if (slide.items?.some((i) => i.price)) return 'pricing'
@@ -292,12 +293,14 @@ const CRITERIA: Record<DocKind, Record<string, string> | null> = {
   site: SITE_CRITERIA,
   app: APP_CRITERIA,
   design: null,
+  video: null,
 }
 const KIND_NAMES: Record<DocKind, string> = {
   deck: 'presentation slide',
   site: 'website page',
   app: 'app screen',
   design: 'design',
+  video: 'video scene',
 }
 
 /** a slide's content as a decision's state: its text by role, the notes left out */

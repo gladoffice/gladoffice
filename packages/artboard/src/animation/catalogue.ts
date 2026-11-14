@@ -408,6 +408,13 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
 
   // emphasis
   row('pulse', 'emphasis', 'Pulse', 'Grows a little and back.'),
+  // its keyframes come from an import or the AI; the panel shows its duration only
+  row(
+    'keyframes',
+    'emphasis',
+    'Custom motion',
+    'Plays its own keyframes: moves, scales, turns and fades.',
+  ),
   row('spin', 'emphasis', 'Spin', 'Turns around once.'),
   row('grow', 'emphasis', 'Grow/Shrink', 'Grows larger, then returns to its size.'),
   row('teeter', 'emphasis', 'Teeter', 'Rocks from side to side.'),
@@ -1476,13 +1483,15 @@ const TEMPLATE_CATEGORIES: Readonly<Record<string, MotionCategory>> = {
 }
 
 /**
- * The document's motion category: its template's gallery category when known, else its
+ * The document's motion category: a video document's is always video
+ * (docs/spec/video.md, 1); else its template's gallery category when known, else its
  * kind (a design with timed pages is a video).
  */
 export function motionCategory(
   doc: Pick<ArtboardDocument, 'kind' | 'pages' | 'width' | 'height'>,
   templateCategory?: string,
 ): MotionCategory {
+  if (doc.kind === 'video') return 'video'
   if (templateCategory) return TEMPLATE_CATEGORIES[templateCategory] ?? 'print'
   const kind = doc.kind ?? (doc.pages.length > 1 && doc.width > doc.height ? 'deck' : 'design')
   if (kind === 'deck') return 'presentation'

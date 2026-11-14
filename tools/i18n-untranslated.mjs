@@ -56,7 +56,7 @@ export const TARGETS = [
   'ms',
 ]
 
-const NAMES = {
+export const NAMES = {
   zh: 'Simplified Chinese',
   ja: 'Japanese',
   ko: 'Korean',
@@ -85,6 +85,7 @@ export const SETS = [
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
   { en: 'apps/code/src/strings.ts', dir: 'apps/code/src/i18n' },
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
+  { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },
   { en: 'apps/pdf/src/locales/en.json', dir: 'apps/pdf/src/locales' },
   { en: 'apps/sheets/src/chrome/strings.ts', dir: 'apps/sheets/src/chrome/i18n' },
@@ -128,8 +129,36 @@ export const SETS = [
   { en: 'packages/viewer-notebook/src/locales/en.ts', dir: 'packages/viewer-notebook/src/locales' },
   { en: 'packages/viewer-video/src/locales/en.ts', dir: 'packages/viewer-video/src/locales' },
   { en: 'packages/viewer-model/src/locales/en.ts', dir: 'packages/viewer-model/src/locales' },
+  // Beta viewers: no language has a file yet (`--apply` starts each from English)
+  ...['viewer-paged', 'viewer-cad'].map((name) => ({
+    en: `packages/${name}/src/locales/en.ts`,
+    dir: `packages/${name}/src/locales`,
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
+      tail: ' satisfies Record<keyof typeof en, string>\n',
+    },
+  })),
   { en: 'apps/audio/src/locales/en.ts', dir: 'apps/audio/src/locales' },
+  {
+    en: 'apps/scene3d/src/locales/en.ts',
+    dir: 'apps/scene3d/src/locales',
+    // no language has a file yet: `--apply` starts each from English (see `NEW_FILE`)
+    newFile: {
+      head: "// SPDX-License-Identifier: Apache-2.0\nimport type { Strings } from '../i18n'\n\nexport default ",
+      tail: ' satisfies Strings\n',
+    },
+  },
 ]
+
+/**
+ * A set with `newFile` may lack a language's file: every value counts as untranslated
+ * there, and `--apply` writes the file (head, every English value, tail) before the
+ * translations go in.
+ */
+function newFileText(set, english) {
+  const body = [...english].map(([key, { value }]) => `  ${key}: ${quote(value)},`).join('\n')
+  return `${set.newFile.head}{\n${body}\n}${set.newFile.tail}`
+}
 
 /**
  * Values that are correctly the same as English (a brand, a unit, a word the language
@@ -140,7 +169,7 @@ export const SETS = [
 export const ALLOW_FILE = 'tools/i18n-same-as-english.json'
 const readAllow = () => JSON.parse(readFileSync(join(ROOT, ALLOW_FILE), 'utf8'))
 
-const RULES = [
+export const RULES = [
   'Each entry is a UI string whose value in this language is still the English text.',
   "Set `translation` to the text for this language. If the English text is already the right one in this language (a brand or product name, a file format, a unit, or a word the language's usual office software keeps in English), set `translation` to exactly the English text; it is then recorded as correct.",
   'Keep every placeholder exactly: `{name}` (and `{{name}}` in PDF strings), same names, no translation inside the braces. You may move them.',
@@ -155,7 +184,7 @@ const RULES = [
 ]
 
 /** The glossary table of docs/spec/i18n.md, as [English, notes] rows. */
-function glossary() {
+export function glossary() {
   const text = readFileSync(join(ROOT, 'docs/spec/i18n.md'), 'utf8')
   const part = text.slice(
     text.indexOf('## Glossary'),
@@ -294,7 +323,13 @@ export function scan() {
     const english = parse(join(ROOT, set.en))
     for (const lang of TARGETS) {
       const file = fileOf(set, lang)
-      if (!existsSync(join(ROOT, file))) continue
+      if (!existsSync(join(ROOT, file))) {
+        if (set.newFile)
+          for (const [key, { value: en }] of english)
+            if (hasWords(en) && !allowed(allow, set.dir, key, en, lang))
+              untranslated.push({ set, file, lang, key, en })
+        continue
+      }
       const dict = parse(join(ROOT, file))
       for (const key of dict.keys())
         if (!english.has(key)) problems.push(`${file}: extra key ${JSON.stringify(key)}`)
@@ -460,6 +495,10 @@ function apply(paths) {
       }
       if (!edits.has(e.file)) edits.set(e.file, new Map())
       edits.get(e.file).set(e.key, t)
+      // a language's first translations of a set with `newFile`: start the file from English
+      const set = SETS.find((one) => e.file === fileOf(one, batch.lang))
+      if (set?.newFile && !existsSync(join(ROOT, e.file)))
+        writeFileSync(join(ROOT, e.file), newFileText(set, parse(join(ROOT, set.en))))
     }
   }
   for (const [file, changes] of edits) {

@@ -71,7 +71,7 @@ const fail = (code: 'stale' | 'disposed', message: string): LaunchReply => ({
 })
 
 /** Editors whose attachments are never pictures to read (no OCR toggle). */
-const NO_OCR = new Set(['music', 'code', 'audio'])
+const NO_OCR = new Set(['music', 'code', 'svg', 'audio'])
 /** The visual editors: Design (with Website & App) and Slides get Style and Review before finishing. */
 export const VISUAL_KINDS: ReadonlySet<string> = new Set(['design', 'slides'])
 

@@ -4,7 +4,7 @@
 // agent share it.
 import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
 import type { DocKind, Template, TemplateMeta } from '../types'
-import { docKindFor } from '../utils/pages'
+import { categoryOfKind } from '../utils/pages'
 
 const DEFAULT_HITS = 8
 const MAX_HITS = 20
@@ -33,7 +33,7 @@ export interface TemplateHit {
   pageRoles?: (string | null)[]
 }
 
-const KINDS: readonly DocKind[] = ['deck', 'design', 'site', 'app']
+const KINDS: readonly DocKind[] = ['deck', 'design', 'site', 'app', 'video']
 
 /** A tool input as a query; null with a message when it is not one. */
 export function templateQuery(input: Record<string, unknown>): TemplateQuery | string {
@@ -66,7 +66,7 @@ export function templateHits(
     .filter(
       (m) =>
         (!q.category || m.category === q.category) &&
-        (!q.kind || docKindFor(m.category) === q.kind),
+        (!q.kind || categoryOfKind(m.category, q.kind)),
     )
     .slice(0, q.limit ?? DEFAULT_HITS)
 }
@@ -144,7 +144,7 @@ export const TEMPLATE_SEARCH_INPUT = {
       type: 'string',
       description: 'a catalogue category such as presentation, website, mobile-app, poster',
     },
-    kind: { enum: [...KINDS], description: 'deck, design, site or app' },
+    kind: { enum: [...KINDS], description: 'deck, design, site, app or video' },
     limit: { type: 'integer', description: `hits (default ${DEFAULT_HITS}, at most ${MAX_HITS})` },
   },
 } as const

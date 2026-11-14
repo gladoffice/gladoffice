@@ -16,6 +16,8 @@
       | 'AlignLeft'
       | 'AlignCenter'
       | 'AlignRight'
+      | 'Cube'
+      | 'Turn'
     size?: number
   } = $props()
   const stroke = $derived(((size >= 20 ? 1.5 : size >= 13 ? 1.25 : 1.1) * 16) / size)
@@ -32,7 +34,14 @@
   stroke-linejoin="round"
   aria-hidden="true"
 >
-  {#if kind === 'RemoveBg'}
+  {#if kind === 'Cube'}
+    <path d="M 8 2.4 L 13 5.2 V 10.8 L 8 13.6 L 3 10.8 V 5.2 Z" />
+    <path d="M 3 5.2 L 8 8 L 13 5.2 M 8 8 V 13.6" />
+  {:else if kind === 'Turn'}
+    <ellipse cx="8" cy="8" rx="5.6" ry="2.4" />
+    <path d="M 12.2 4.6 l 1.4 1.7 -2.1 0.5" />
+    <path d="M 8 3 V 13" stroke-dasharray="1.4 1.3" />
+  {:else if kind === 'RemoveBg'}
     <rect x="3.02" y="3.85" width="9.96" height="8.3" rx="0.66" stroke-dasharray="2.2 1.6" />
     <circle cx="8" cy="6.92" r="1.41" />
     <path d="M 5.43 12.15 c 0.33 -1.91 1.41 -2.9 2.57 -2.9 s 2.24 1 2.57 2.91" />

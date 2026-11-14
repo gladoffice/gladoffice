@@ -360,7 +360,7 @@ parses as the placeholder, never its address`.
   - `Docs HTML export handles thrown picker cancellation and IO failure`
   - `Docs commands used while opening do not dirty the document`
   - `Docs dirty reporting preserves edits made before the serializer is ready`
-  - `Docs dialogs trap focus, close on Escape and restore the opener`
+  - `Docs dialogs are native modal dialogs, close on cancel (Escape) and restore the opener`
   - `Docs phone formatting and preferences retain usable controls`
   - `Docs Paste Special accepts a keyboard paste when clipboard access is denied`
   - `Docs Paste Special accepts a keyboard paste when clipboard access is pending`
@@ -866,6 +866,30 @@ passes the strict metadata check`.
       (one step is `INDENT_STEP_PX`, as on screen). A rich-text cell prints its runs
       with their colour, weight, slant, size, family, underline, strike-through and
       superscript or subscript.
+    - **Text running past the last column** (2026-11-12, checked against Excel 2024's
+      PDF of `fixtures/sheets/02`): with no print area, the printed range does not stop
+      at the last column with content. When a row's last text cell runs on to the right
+      (the run-on rule above: not wrapped, not a number, not fill, justify or
+      distributed, not rotated, in a row without merges; left-aligned, general or centred), the range's last
+      column moves right until it covers that text: the text's right end is the cell's
+      left edge plus the left padding (3pt), the indent and the text's width, or for
+      centred text the cell's centre plus half the width; widths come from the grid's
+      own measure (`FontCache`, each rich-text run in its own font). The added columns
+      are ordinary print columns: they paginate down then over like the others, so the
+      text is clipped at the page's last whole column and its tail prints at the same
+      place on the page to the right (02's 20 pt row: `lazy dog` on Excel's second page
+      across). Fit-to-width scales the extended range. The used range always starts at
+      column A, so text running on to the left (right-aligned or centred) never extends
+      it. A print area is printed as set: text is clipped at its edge. Excel 2024
+      itself drops the tails of 02's Georgia and Note rows from its second page while
+      printing the 20 pt row's; we print every tail.
+      Acceptance (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `text running past the last column extends the printed columns to cover it`,
+      `a print area is not extended for text running past it`;
+      (`apps/sheets/tests/print-pages.test.ts`)
+      `text running past the page prints its tail on the page to the right`;
+      (E2E Chromium, `e2e/web/sheets-output.spec.ts`)
+      `Export PDF prints fixture 02's overflowing text on a second page across`.
     - Horizontal `fill` repeats complete copies of the displayed text within the cell;
       horizontal `justify` wraps even without `wrapText` and justifies all but the last
       line. Empty list-validation cells permit neighbouring text to overflow, as Excel
@@ -1313,6 +1337,22 @@ website or app`).
 projector`, `the audience window hints at F for full screen and then fades it`,
       `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
       (queued): `the audience window hint shows on open and hides after a few seconds`.
+    - the presenter's current slide plays the show as the audience window does, step by
+      step with it: the same page transition, automatic steps and click builds from the
+      same key, click or Advance Slide › After, on the same timeline and `random` seed
+      (each window runs the show's player on its own copy of the slide); going back shows
+      the slide finished in both. Morph fades in both windows. Media play commands play
+      in both, the presenter's copy without sound while the audience window is open. The
+      motion level follows Motion (motion.md, 1.5 and 9.26), read when the show starts.
+      The next-slide preview stays still: the slide finished, no transition, no builds,
+      clips as posters (TODO.md, 2026-10-23);
+    - the transition and effect sounds (sound-effects.md, Playing in Present) play once:
+      in the audience window while it is open (its own `AudioContext`), else in the
+      presenter view, never in both. The presenter view's toolbar has the show's Mute
+      toggle; its choice lasts for the session, shared with Present.
+    - Acceptance: `the presenter's slide plays each build with the audience window`,
+      `a sound plays once whichever window is open`, `the next-slide preview stays still`
+      (unit tests beside the show's code and E2E `e2e/web/presenter-view.spec.ts`).
 - **Dragging pages to reorder** (owner, 2026-11-10). The page thumbnails of every artboard
   editor (Design and Website & App's bottom strip, Slides' rail, the Slide Sorter) move
   pages by dragging, as PowerPoint and Figma:
@@ -1409,8 +1449,23 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     deck uses that the app has no face for ("Fonts shown in a similar font":
     PowerPoint's missing-font notice); Office fonts with a metric-compatible face
     (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
-    not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
-lacks are named` (e2e/web/slides-import.spec.ts).
+    not listed. A file the office converter turned into a presentation from another
+    product's format names that product instead: "Imported from Keynote." (a `.key` in
+    Slides), "Imported from Visio." (a `.vsdx` or `.vsd`) and "Imported from Publisher."
+    (a `.pub`), the last two above the new design in Design ([viewers.md](viewers.md),
+    More formats), each followed by the same second sentence; the product name is not
+    translated. The strip's accessible name names it too ("About this Visio file"; "About
+    this PowerPoint file" otherwise). Above a design, Details give page numbers ("Pages 1
+    and 3"), above a deck slide numbers whatever the source. A `.ppt` or `.odp` keeps the
+    PowerPoint wording. Acceptance: `Office fonts
+draw in metric-compatible faces; fonts the app lacks are named`
+    (e2e/web/slides-import.spec.ts), `the strip names the product a converted file came
+from` (`apps/web/tests/import-report.test.ts`), `a Keynote, Visio or Publisher import
+reports the product it came from` (`packages/artboard/src/mount.test.ts`), `the region label
+names the product a converted file came from`, `a design lists pages, a deck slides,
+whatever the source` (`apps/web/tests/import-report.test.ts`), `a design converted from
+Visio sends its import report to the shell`
+    (`apps/web/tests/editor-runtime-import-report.test.ts`).
   - Opening a deck requests nothing from another origin (checked 2026-10-15 on the dev
     server, without the app's headers): linked pictures (`r:link`, or `r:embed` on an
     external relationship), linked video and audio, and an SVG picture whose own
@@ -2501,7 +2556,9 @@ its webm clip and comes back`, `a recorder that cannot start stops the shared sc
   2026-11-03). The canvas and the Uploads panel are file drop zones
   ([shell.md](shell.md), File drop zones): pictures and clips dropped there go into the
   design, and any other file dropped on the canvas goes on to the window, which opens it
-  as a document as before. Acceptance: `a webm and a wav dropped on the canvas become two media
+  as a document as before. An `.svg` picture (kept as it is, animation and all) and a
+  Lottie `.json` go in as [svg-editor.md](svg-editor.md), Artwork in Design and Video,
+  says. Acceptance: `a webm and a wav dropped on the canvas become two media
 elements` (E2E), `uploads list a clip with its badge and insert it as media` (E2E). The element shows its poster with a play button: clicking the button selects
   the clip and plays it in place with the browser's controls (it stops when another
   element is selected); clicking elsewhere selects it. Thumbnails (the rail, the sorter,
@@ -2555,13 +2612,23 @@ page settings) opens a dialog that gives the page a piece of music to play under
   `{ start, end, fadeIn, fadeOut, length }` in seconds, `length` the whole piece's; volume
   and Loop need no copy there, since they are the element's own `volume` and `loop` and
   nothing re-renders them.
+- **Progress** (UX review V-P3; shell.md, Long actions give immediate, visible progress).
+  Rendering a library piece or a stored score takes up to half a minute for a long piece.
+  While it runs, Apply reads "Rendering…" and is busy, and a status line in the dialog's
+  actions row (`role="status"`, there before its first message) reads "Rendering…
+  {percent}" with the synthesizer's progress (`PreviewPlayer.render`'s `onProgress`,
+  fed by the Worker's `render-progress` replies, music-library.md, Preview), rising
+  as the piece renders; an upload, which needs no synthesizer, shows no percentage.
+  Acceptance (`components/dialogs/BackgroundMusicDialog.test.ts`): `rendering library
+music shows its progress as a percentage`.
 - **Reopening the dialog** on a page whose music is a library piece with a stored `trim`
   shows that music chosen, with its trim, fades, volume and Loop; Apply then renders its
   score (the stored one first, as below) with the options as they are now. The chosen
   name reads "{name} (edited)" while the music has a stored score; choosing another piece
   or a file shows that one's plain name. Without a stored `trim` (an upload, whose clip
   is already cut, or a clip made before 2026-11-12) the dialog opens with nothing chosen,
-  as before.
+  as before. A video's Music lane opens it with nothing chosen too ([video.md](video.md),
+  Audio rows).
 - **Playing and export** are the existing audio rules (Video and audio above): it plays
   in Present and the show with the page and stops when the page changes, a website
   export has its `<audio>` player (looping, at its volume), PowerPoint export embeds the
@@ -5092,7 +5159,8 @@ its order` (E2E).
   (Next, Previous, Last Viewed, See All Slides, black or white screen, End Show); after
   the last slide a black screen says the show has ended, and one more click or key leaves.
 - **Presenter view:** the same tools on the presenter's slide; the audience window shows
-  the ink, the laser and the blank screen. The timer pauses, resumes and restarts; the
+  the ink, the laser and the blank screen. Both windows play the builds together, and the
+  sounds play once (Presentation › presenter view). The timer pauses, resumes and restarts; the
   time of day shows next to it; a filmstrip of every slide jumps to one.
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
   `the pen draws in the show and B blanks the screen` (E2E), `the show and presenter
@@ -5421,7 +5489,10 @@ deck, a design or a video template exports as a video or an animated GIF that pl
 the show plays.
 
 - **Where:** the Export dialog of decks and designs (not websites and apps) has two more
-  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**.
+  formats, **Video** (MP4 or WebM, chosen in the dialog; MP4 first) and **Animated GIF**,
+  whose Export as also writes **APNG** (an animated PNG: full colour and alpha, larger) and
+  **WebP** (an animated WebP: full colour, smaller; offered only where the browser can
+  encode WebP, not in Safari), with the GIF's options (owner decision, 2026-11-12).
   Options: resolution (720p or 1080p: the short side of the frame, the long side follows
   the page's shape; designs also have **Page size**, the page's own pixels capped at
   3840 × 2160), frame rate (30 or 60 fps; a GIF 10 or 15 fps), seconds per page (3, 5, 8
@@ -5448,7 +5519,11 @@ the show plays.
   with the renderer every export uses and split into layers in paint order: the background
   and the still elements between animated ones, and every animated element, paragraph
   of a By Paragraph build, chart part, moving part (`data-motion-part`: tape, a route's
-  follower, a sheen) or camera layer on its own (an animated group carries its children).
+  follower, a sheen, a picture inside its frame) or camera layer on its own (an animated
+  group carries its children). A picture that moves inside its frame (Ken Burns, a pan or
+  zoom of the `picture` part, motion.md 2.4) is drawn from one picture of it clipped to its
+  frame, when the frame is a plain rectangle without a shadow; a rounded, circular or
+  masked frame or a shadow keeps it captured frame by frame.
   Each layer is rasterised once through the PNG export's path (the page's DOM as SVG, then
   a picture; fonts and pictures as the PNG has them), cropped to what it draws; a count
   up's layer once per number it shows, a hand-drawn boil's once per filter frame. A frame
@@ -5467,6 +5542,32 @@ the show plays.
   - generated pieces (dots, sparks, paper, leaves, petals, bubbles and ghost copies) drawn
     beside their element from their own frames.
 
+  Text effects are drawn from pictures of the text taken once (`export/video/glyphs.ts`,
+  2026-11-12: they were captured frame by frame, the slowest part of a
+  video's export. Measured on the mobile-video template, 720p at 30 fps, before: its
+  five tracking-in titles and one text rise took 109 captures, 0.26 s each in Chromium
+  (28 of the export's 34 s) and 0.55 s in Firefox (60 of 84 s); after: the whole export
+  18 s in Chromium (0.10 s a frame, was 0.19) and 40 s in Firefox (0.23, was 0.47)).
+  A segmented effect whose segments only move, turn, scale and fade (text rise, text pop:
+  lines, words or graphemes, each on its own clock) has its text wrapped as the player wraps
+  it and captured a few times, each time with a group of segments whose pictures never meet
+  shown (at twice the output size, so that a piece moved or scaled by a fraction of a pixel
+  looks like the player's text); each segment is then cut out and moved by its own frame (the sampler's timing and
+  easing, `segmentFrames`), inside its line's clip when the effect clips; a segment only
+  moved lands on whole pixels as the browser puts moved text (the nearest pixel in Blink,
+  the one below in Gecko). In Gecko, which draws scaled text crisper than a scaled
+  picture of it, segments that scale or turn (text pop) stay captured. Tracking in has
+  each grapheme captured once at a wide letter spacing (in four groups, by line and place)
+  and set, frame by frame, where the browser lays it out at that moment's spacing: the
+  layout is measured, not captured, so line breaks and alignment follow the player's. The
+  text element's own moves, fade and clips are drawn as for any layer. This holds for an
+  unturned text element (it and its groups without a rotation) whose effect has no other
+  piece (character strips, a caret, overlays, a mask); the rest stay captured frame by frame.
+  A text whose layer is captured frame by frame at any moment one of these effects plays
+  (another step of it, such as a sheen or a line drawn under it, or a light sweep over its
+  group, while it plays or waits) is captured for these effects too: the player's picture
+  carries every effect, the glyphs only their own (code review 2026-11-13, B1).
+
   What one picture cannot carry (text segments and character strips, overlays, a style
   moved to its own value, a stroke drawn along its length, an outline morph, a text mark,
   any frame field the compositor does not know) is drawn as the live player shows it: while
@@ -5477,8 +5578,9 @@ the show plays.
 
 - **Video and audio elements:** a video clip with a Play command shows its own frames from
   that moment (decoded with WebCodecs; Pause holds the frame, Stop goes back to the
-  poster); a clip that cannot be decoded shows its poster and the notice says so. **No
-  sound** in this step: no audio track is written; a document with clips gets the notice.
+  poster); a clip that cannot be decoded shows its poster and the notice says so. Their
+  sound is in the video's sound track with every other sound of the document: see
+  docs/spec/video.md, section 4 (Sound in the preview and in the export).
 - **Encoding** (`export/video/encoder.ts`): WebCodecs through Mediabunny (MPL-2.0, used
   unmodified; its LGPL MP3 and AAC encoder packages are not used) writes MP4 with H.264
   when `VideoEncoder.isConfigSupported` accepts it, else WebM with VP9, AV1 or VP8; a
@@ -5487,9 +5589,16 @@ the show plays.
   MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
   progress says it is real time). Without either the dialog says the browser cannot
   export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
-  merge identical frames into one longer frame. No encoder is bundled (no x264,
-  OpenH264, fdk-aac or ffmpeg.wasm), and the encoder code is loaded only when a video
-  or GIF is exported.
+  merge identical frames into one longer frame. An APNG or animated WebP is written by our
+  own writer (`export/video/animated-image.ts`, loaded only for those formats) from the
+  browser's own PNG or WebP encoding of each frame (`convertToBlob`, `toBlob`): an APNG
+  from the frames' PNG chunks with `acTL`, `fcTL` and `fdAT` (delays in frames over the
+  frame rate), a WebP as a RIFF with `VP8X`, `ANIM` and one `ANMF` per frame around each
+  frame's `VP8`, `VP8L` or `ALPH` data (durations in ms, rounded so they add up to the
+  length); both loop forever and merge identical frames, like a GIF, and have no sound
+  (the notice says so). No encoder is bundled (no x264, OpenH264, fdk-aac or
+  ffmpeg.wasm), and the encoder code is loaded only when a video, GIF, APNG or WebP is
+  exported.
 - **Responsive and bounded:** the frames are composited and encoded in a worker on an
   `OffscreenCanvas` where the browser has both (the page asks the main thread for each
   page's layers, one page ahead); otherwise on the page, yielding between frames. Frames
@@ -5503,13 +5612,22 @@ the show plays.
 transitions`, `the seconds per page apply only to pages without their own time`,
   `the same document gives the same frames twice and out of order`, `a frame composites
 the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
-MediaRecorder, else none`, `a GIF merges identical frames and loops`, `a 3-slide animated
+MediaRecorder, else none`, `a GIF merges identical frames and loops`, `an APNG has a frame
+per change with its delay, loops and keeps the size`, `an animated WebP has a frame per change
+with its duration, loops and keeps the size`, `an animated deck exports to APNG and animated
+WebP of the planned length` (E2E), `a 3-slide animated
 deck exports to MP4 and WebM with the planned duration, frame count and the sampler's
 frames` (E2E), `a mobile-video template exports to video` (E2E), `Cancel stops a video
 export and saves nothing` (E2E), `a frame draws filters, polygon clips, soft masks, pieces and
 squash as the sampler says`, `3-D turns are drawn flat and named`, `every transition is drawn
 from its keyframes`, `an effect one picture cannot carry is captured as the player shows it`
-  (E2E).
+  (E2E), `a picture moving inside a plain frame is drawn from one picture, clipped to its
+  frame`, `a text effect is drawn from its glyphs while it plays, not captured frame by
+  frame`, `a text's glyphs give way to the player's picture while a captured effect overlaps
+  them`, `pieces of text are captured in groups whose pieces never meet`, `text rise by
+  line drawn from its glyphs matches the frames captured as the player shows it` and the
+  same for text rise by word, text pop by word and tracking in (E2E with the render
+  harness, `e2e/web/video-glyphs.spec.ts`: SSIM ≥ 0.99 over the text at five moments).
 
 ### Paragraph controls (Slides P2)
 
@@ -6278,7 +6396,9 @@ grows the frame as you type`.
     preview).
   - `.html`, `.htm`: Code & Text, then Docs, which opens the page's semantic content as a
     document and saves it back as semantic HTML (docs-format-entry.md).
-  - `.svg`: Code & Text, then Image, which rasterises it (the future SVG editor joins here).
+  - `.svg`: SVG, which edits it as a drawing (on beta; `next` keeps Code & Text first),
+    then Code & Text, then Image, which rasterises it ([svg-editor.md](svg-editor.md),
+    Editor choice).
 
   For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the
   file in the other in the same place (asking about unsaved changes first); for every

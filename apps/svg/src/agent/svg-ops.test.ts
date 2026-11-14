@@ -1,0 +1,341 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readGuide } from '@gladoffice/platform/op-catalog'
+import { describe, expect, it } from 'vitest'
+import { poseAt } from '../bones/pose'
+import { getNodeWorldBBox } from '../model/geometry'
+import { createBlankProject } from '../model/factories'
+import type { Project } from '../model/types'
+import {
+  applySvgOps,
+  applySvgOpsWith,
+  SVG_OP_NAMES,
+  svgChanges,
+  svgGuide,
+  svgOpCatalogBody,
+  type SvgOpsResult,
+} from './svg-ops'
+
+const blank = (): Project => createBlankProject()
+
+function ok(result: SvgOpsResult): Project {
+  if ('failure' in result) throw new Error(JSON.stringify(result.failure))
+  return result.project
+}
+const run = (project: Project, ops: unknown[]) => ok(applySvgOpsWith(project, ops))
+
+describe('svg op catalog', () => {
+  it('every svg op has a schema, a description and a guide group', () => {
+    const catalog = svgOpCatalogBody()
+    expect(catalog.domain).toBe('svg')
+    const groups = catalog.groups.map((group) => group.name)
+    expect(groups).toEqual(['shapes', 'style', 'arrange', 'path', 'animate', 'bones', 'document'])
+    expect(catalog.ops.map((entry) => entry.op)).toEqual(SVG_OP_NAMES)
+    const topics = svgGuide()
+    for (const entry of catalog.ops) {
+      expect(entry.note, entry.op).toMatch(/\w/)
+      expect(entry.schema?.type, entry.op).toBe('object')
+      expect(entry.schema?.properties?.op, entry.op).toEqual({ const: entry.op })
+      expect(groups, entry.op).toContain(entry.group)
+      const group = catalog.groups.find((candidate) => candidate.name === entry.group)!
+      expect(group.ops, entry.op).toContain(entry.op)
+      // the group's guide topic spells out the op's fields
+      const topic = readGuide(topics, { topic: entry.group })
+      expect(topic.isError, entry.op).toBeUndefined()
+      expect(topic.output, entry.op).toContain(`${entry.op}: ${entry.note}`)
+    }
+    // every op is in exactly one group
+    expect(catalog.groups.flatMap((group) => group.ops).sort()).toEqual([...SVG_OP_NAMES].sort())
+    // each topic says how to use its ops, not only their fields
+    for (const name of groups) expect(readGuide(topics, { topic: name }).output).toContain('How to')
+    expect(readGuide(topics, { topic: 'bone' })).toMatchObject({ isError: true })
+    expect(readGuide(topics, { topic: 'bone' }).output).toContain('did you mean "bones"')
+  })
+
+  it('a rejected op names its index and usage and changes nothing', async () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'box', x: 10, y: 10, width: 50, height: 40 },
+    ])
+    const ops = [
+      { op: 'setStyle', ids: ['box'], fill: '#ff0000' },
+      { op: 'addRect', id: 'other', x: 0, y: 0, widht: 10, height: 10 },
+    ]
+    const result = await applySvgOps(project, ops)
+    expect(result).toEqual({
+      failure: expect.objectContaining({
+        index: 1,
+        op: 'addRect',
+        reason: 'op_rejected',
+        did_you_mean: 'width',
+        usage: expect.stringMatching(/^Usage: addRect \{.*width.*\} \(fields: guide shapes\)$/),
+      }),
+    })
+    // nothing of the batch is in the project
+    expect(project.nodes.box!.fill).toEqual({ kind: 'solid', color: '#4f8cff' })
+    expect(project.nodes.other).toBeUndefined()
+
+    const unknown = applySvgOpsWith(project, [{ op: 'adRect', x: 0 }])
+    expect(unknown).toEqual({
+      failure: expect.objectContaining({ index: 0, reason: 'unknown_op', did_you_mean: 'addRect' }),
+    })
+    const missing = applySvgOpsWith(project, [{ op: 'remove', ids: ['boks'] }])
+    expect(missing).toEqual({
+      failure: expect.objectContaining({ reason: 'target_not_found', did_you_mean: 'box' }),
+    })
+    const wrongType = applySvgOpsWith(project, [{ op: 'update', id: 'box', ry: 4 }])
+    expect('failure' in wrongType && wrongType.failure.error).toMatch(
+      /ry does not apply to a rect \(its fields: width, height, rx\)/,
+    )
+  })
+
+  it('shapes: adds every kind, updates, duplicates, orders, groups and removes layers', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    let project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 10, y: 20, width: 100, height: 50, rx: 4 },
+      { op: 'addEllipse', id: 'e', cx: 200, cy: 100, rx: 30, ry: 30 },
+      { op: 'addLine', id: 'l', x1: 0, y1: 0, x2: 50, y2: 50 },
+      {
+        op: 'addPolygon',
+        id: 'p',
+        points: [
+          { x: 100, y: 100 },
+          { x: 140, y: 100 },
+          { x: 120, y: 60 },
+        ],
+      },
+      { op: 'addPath', d: 'M0 0 L10 10', x: 5 },
+      { op: 'addText', id: 't', text: 'Hi', x: 10, y: 300, align: 'middle' },
+      { op: 'addImage', id: 'i', href: png, x: 0, y: 0, width: 20, height: 20 },
+      { op: 'addGroup', id: 'g' },
+    ])
+    // each new layer goes on top, and a path without an id gets a free one
+    expect(project.rootIds).toEqual(['r', 'e', 'l', 'p', 'path1', 't', 'i', 'g'])
+    expect(project.nodes.l).toMatchObject({ type: 'line', x2: 50, y2: 50, fill: { kind: 'none' } })
+    expect(project.nodes.p).toMatchObject({
+      transform: { x: 100, y: 60, anchorX: 20, anchorY: 20 },
+      points: [
+        { x: 0, y: 40 },
+        { x: 40, y: 40 },
+        { x: 20, y: 0 },
+      ],
+    })
+    expect(project.nodes.t).toMatchObject({ textAnchor: 'middle' })
+
+    project = run(project, [
+      { op: 'update', id: 'r', width: 120 },
+      { op: 'update', id: 'l', x2: 80 },
+      { op: 'rename', id: 'r', name: 'Card' },
+      { op: 'duplicate', id: 'r', newId: 'r2', dx: 5, dy: 0 },
+      { op: 'setHidden', ids: ['e'], hidden: true },
+      { op: 'setLocked', ids: ['t'], locked: true },
+      { op: 'moveInto', ids: ['r', 'r2'], parent: 'g' },
+      { op: 'reorder', id: 'r2', to: 'back' },
+      { op: 'group', ids: ['e', 't'], id: 'pair', name: 'Pair' },
+      { op: 'ungroup', id: 'pair' },
+      { op: 'remove', ids: ['i'] },
+    ])
+    expect(project.nodes.r).toMatchObject({ name: 'Card', width: 120 })
+    expect(project.nodes.l).toMatchObject({ x2: 80, y2: 50 })
+    expect(project.nodes.r2).toMatchObject({ name: 'Card copy', transform: { x: 15, y: 20 } })
+    expect(project.nodes.e!.visible).toBe(false)
+    expect(project.nodes.t!.locked).toBe(true)
+    expect(project.nodes.g).toMatchObject({ children: ['r2', 'r'] })
+    expect(project.nodes.pair).toBeUndefined()
+    expect(project.nodes.i).toBeUndefined()
+    // a new id may not take one in use
+    expect(applySvgOpsWith(project, [{ op: 'addGroup', id: 'r' }])).toEqual({
+      failure: expect.objectContaining({ error: 'the id "r" is already used' }),
+    })
+  })
+
+  it('style: sets fill, gradient, stroke and opacity', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      {
+        op: 'setStyle',
+        ids: ['r'],
+        fill: {
+          from: { x: 0, y: 0 },
+          to: { x: 10, y: 0 },
+          stops: [
+            { offset: 1, color: '#FFFFFF' },
+            { offset: 0, color: '#000000' },
+          ],
+        },
+        stroke: { paint: '#112233', width: 3, dash: [4, 2] },
+        opacity: 0.5,
+      },
+      { op: 'setStyle', ids: ['r'], stroke: { width: 5 } },
+    ])
+    expect(project.nodes.r).toMatchObject({
+      opacity: 0.5,
+      fill: {
+        kind: 'linear-gradient',
+        stops: [
+          { offset: 0, color: '#000000', opacity: 1 },
+          { offset: 1, color: '#ffffff', opacity: 1 },
+        ],
+      },
+      stroke: { paint: { kind: 'solid', color: '#112233' }, width: 5, dash: [4, 2] },
+    })
+    expect(
+      run(project, [{ op: 'setStyle', ids: ['r'], stroke: 'none' }]).nodes.r!.stroke,
+    ).toBeNull()
+  })
+
+  it('arrange: moves, turns, aligns and distributes with the editor’s own align', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'a', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'addRect', id: 'b', x: 50, y: 30, width: 20, height: 10 },
+      { op: 'addRect', id: 'c', x: 200, y: 60, width: 10, height: 10 },
+      { op: 'transform', ids: ['c'], dx: 10, rotation: 45, scaleX: 2 },
+      { op: 'align', ids: ['a', 'b'], to: 'top' },
+      { op: 'transform', ids: ['c'], rotation: 0, scaleX: 1 },
+      { op: 'distribute', ids: ['a', 'b', 'c'], axis: 'horizontal' },
+    ])
+    expect(project.nodes.b!.transform.y).toBe(0)
+    expect(project.nodes.c!.transform.x).toBe(210)
+    const centre = (id: string) => {
+      const box = getNodeWorldBBox(project, id)
+      return box.x + box.width / 2
+    }
+    expect(centre('b') - centre('a')).toBeCloseTo(centre('c') - centre('b'), 6)
+  })
+
+  it('path: replaces data, converts shapes and refuses what cannot become a path', async () => {
+    const project = run(blank(), [
+      { op: 'addEllipse', id: 'e', cx: 0, cy: 0, rx: 10, ry: 10 },
+      { op: 'toPath', ids: ['e'] },
+      { op: 'addPath', id: 'p', d: 'M0 0 L1 1' },
+      { op: 'setPath', id: 'p', d: 'M0 0 L5 5 Z' },
+    ])
+    expect(project.nodes.e!.type).toBe('path')
+    expect(project.nodes.p).toMatchObject({ d: 'M0 0 L5 5 Z' })
+    const text = run(project, [{ op: 'addText', id: 't', text: 'x', x: 0, y: 0 }])
+    expect(applySvgOpsWith(text, [{ op: 'toPath', ids: ['t'] }])).toEqual({
+      failure: expect.objectContaining({ error: expect.stringContaining('"t" is a text') }),
+    })
+    expect(applySvgOpsWith(project, [{ op: 'setPath', id: 'p', d: 'nonsense' }])).toEqual({
+      failure: expect.objectContaining({ error: expect.stringContaining('not SVG path data') }),
+    })
+    const boolean = await applySvgOps(
+      run(text, [{ op: 'addRect', id: 'r', x: 0, y: 0, width: 5, height: 5 }]),
+      [{ op: 'boolean', ids: ['r', 't'], mode: 'union' }],
+    )
+    expect(boolean).toEqual({
+      failure: expect.objectContaining({ error: expect.stringContaining('"t" is text') }),
+    })
+  })
+
+  it('setTiming sets the loop', () => {
+    const once = run(blank(), [{ op: 'setTiming', loop: false }])
+    expect(once.loop).toBe(false)
+    expect(once.duration).toBe(blank().duration)
+    expect(run(once, [{ op: 'setTiming', loop: true }]).loop).toBeUndefined()
+    expect(svgChanges(blank(), once).artboard).toBe(true)
+  })
+
+  it('animate: timing, keys with easing, moving and removing keys and tracks', () => {
+    let project = run(blank(), [
+      { op: 'addEllipse', id: 'ball', cx: 100, cy: 100, rx: 10, ry: 10, fill: '#ff0000' },
+      { op: 'setTiming', duration: 2000, fps: 24 },
+      {
+        op: 'setKeys',
+        node: 'ball',
+        property: 'y',
+        keys: [
+          { time: 0, value: 100, easing: 'easeInQuad' },
+          { time: 1000, value: 400, easing: [0.2, 0, 0.4, 1] },
+          { time: 2000, value: 100 },
+        ],
+      },
+      {
+        op: 'setKeys',
+        node: 'ball',
+        property: 'fillColor',
+        keys: [
+          { time: 0, value: '#ff0000' },
+          { time: 500, value: '#0000FF' },
+        ],
+      },
+      { op: 'moveKey', node: 'ball', property: 'fillColor', time: 500, to: 800 },
+    ])
+    expect(project).toMatchObject({ duration: 2000, fps: 24 })
+    const y = project.tracks.find((track) => track.property === 'y')!
+    expect(y.keyframes.map((key) => [key.time, key.value, key.easing.kind])).toEqual([
+      [0, 100, 'preset'],
+      [1000, 400, 'bezier'],
+      [2000, 100, 'linear'],
+    ])
+    const color = project.tracks.find((track) => track.property === 'fillColor')!
+    expect(color.keyframes.map((key) => [key.time, key.value])).toEqual([
+      [0, '#ff0000'],
+      [800, '#0000ff'],
+    ])
+    project = run(project, [
+      { op: 'removeKeys', node: 'ball', property: 'y', times: [1000] },
+      { op: 'removeTrack', node: 'ball', property: 'fillColor' },
+    ])
+    expect(project.tracks).toHaveLength(1)
+    expect(project.tracks[0]!.keyframes.map((key) => key.time)).toEqual([0, 2000])
+    // keys past the end and properties a layer cannot take are refused
+    expect(
+      applySvgOpsWith(project, [
+        { op: 'setKeys', node: 'ball', property: 'x', keys: [{ time: 5000, value: 1 }] },
+      ]),
+    ).toEqual({ failure: expect.objectContaining({ reason: 'out_of_range' }) })
+    expect(
+      applySvgOpsWith(project, [
+        { op: 'setKeys', node: 'ball', property: 'pathD', keys: [{ time: 0, value: 'M0 0' }] },
+      ]),
+    ).toEqual({
+      failure: expect.objectContaining({ error: expect.stringContaining('animates a path') }),
+    })
+  })
+
+  it('bones: adds, changes, reparents and removes bones, attaches parts and edits IK', () => {
+    let project = run(blank(), [
+      { op: 'addBone', id: 'hip', from: { x: 100, y: 100 } },
+      { op: 'addBone', id: 'arm', from: { x: 100, y: 100 }, to: { x: 150, y: 100 } },
+      {
+        op: 'addBone',
+        id: 'hand',
+        parent: 'arm',
+        from: { x: 150, y: 100 },
+        to: { x: 180, y: 100 },
+      },
+      { op: 'reparentBone', id: 'arm', parent: 'hip' },
+      { op: 'setBone', id: 'arm', name: 'Upper arm', rotation: 90 },
+      { op: 'addRect', id: 'sleeve', x: 100, y: 95, width: 50, height: 10 },
+      { op: 'attach', ids: ['sleeve'], bone: 'arm' },
+      { op: 'addIk', bone: 'hand', id: 'reach', target: 'goal' },
+      { op: 'flipBend', id: 'reach' },
+    ])
+    expect(project.bones!.arm).toMatchObject({ name: 'Upper arm', parentId: 'hip', rotation: 90 })
+    expect(project.nodes.sleeve!.boneId).toBe('arm')
+    expect(project.ik).toEqual([
+      expect.objectContaining({ id: 'reach', boneIds: ['arm', 'hand'], targetId: 'goal' }),
+    ])
+    expect(project.ik![0]!.bend).toBe(-run(project, [{ op: 'flipBend', id: 'reach' }]).ik![0]!.bend)
+    expect(applySvgOpsWith(project, [{ op: 'reparentBone', id: 'hip', parent: 'hand' }])).toEqual({
+      failure: expect.objectContaining({ error: expect.stringContaining('under itself') }),
+    })
+    project = run(project, [
+      { op: 'removeIk', id: 'reach' },
+      { op: 'detach', ids: ['sleeve'] },
+      { op: 'removeBone', id: 'arm' },
+    ])
+    expect(project.ik).toEqual([])
+    expect(project.bones!.hand!.parentId).toBe('hip')
+    expect(project.nodes.sleeve!.boneId).toBeUndefined()
+    expect(poseAt(project, 0).goal).toBeDefined()
+  })
+
+  it('document: sets the artboard size and background', () => {
+    const before = blank()
+    const project = run(before, [
+      { op: 'setArtboard', width: 1080, height: 1080, background: '#FFFFFF' },
+    ])
+    expect(project).toMatchObject({ width: 1080, height: 1080, background: '#ffffff' })
+    expect(svgChanges(before, project)).toEqual({ artboard: true })
+  })
+})

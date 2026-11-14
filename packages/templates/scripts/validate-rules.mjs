@@ -848,6 +848,21 @@ function checkLayoutFields(errors, el, where, cat, isPage = false) {
   }
 }
 
+// Template texts that ask the maker to add or replace photos, or call a frame empty or a
+// placeholder (IMAGES.md, No empty frames), in the catalogue's languages. Page content about
+// photos (a photo exhibition, a FAQ, "a picture frame" as an object) does not match.
+const PHOTO_HINTS = [
+  /\b(replace|swap)\b[^.\n]{0,40}\b(photos?|photographs?|portraits?|pictures?|images?|frames?)\b/i,
+  /\badd\b[^.\n]{0,30}\b(permitted|approved|authori[sz]ed|your own|your team.s|actual)\b[^.\n]{0,25}\b(photos?|photographs?|portraits?|images?)\b/i,
+  /\b(empty|blank)\s+(photo|portrait|picture|image)s?\b|\b(empty|blank)\b[^.\n]{0,25}\b(photo|portrait|image) ?(frames?|slots?|fields?|placeholders?)\b/i,
+  /\b(photo|portrait|image) (frames?|slots?|fields?|placeholders?)\b/i,
+  /\b(photos?|portraits?|images?|pictures?)\b[^.\n]{0,20}\bplaceholders?\b|\bplaceholders?\b[^.\n]{0,20}\b(photos?|portraits?|images?|pictures?)\b/i,
+  /(替换|换成|放入|插入)[^。\n]{0,12}(照片|相片|人像|肖像)|(照片|相片|人像|肖像)[^。\n]{0,6}(可替换|占位)|照片(框|栏|空位|位置)|相框|空白照片/,
+  /写真(枠|欄)|写真[^。\n]{0,12}(差し替え|置き換え)|写真を(追加|入れ)(して|て)ください|空の(写真)?枠/,
+  /사진 ?(틀|자리|칸)|사진[^.\n]{0,6}(넣으세요|추가하세요|바꾸세요|바꿔 주세요|교체)/,
+  /molduras? vazias?|Substitua por uma imagem|Insira apenas imagens/i,
+]
+
 function checkElement(errors, el, W, H, path, cat) {
   const where = `${path}#${el.id ?? '?'}`
   checkStyle(errors, el, where)
@@ -967,6 +982,12 @@ function checkElement(errors, el, W, H, path, cat) {
       // an empty layout placeholder shows its prompt; a field box draws its value
       if (typeof el.text !== 'string' || (!el.text.length && !el.placeholder && !el.field))
         errors.push(`${where}: empty text`)
+      // every template frame holds a picture (IMAGES.md, No empty frames), so no text asks
+      // the maker for photos; an app's own button (role cta) may still offer to add one
+      else if (cat.noEmptyFrames && el.role !== 'cta' && PHOTO_HINTS.some((r) => r.test(el.text)))
+        errors.push(
+          `${where}: text asks for photos to add or calls a frame empty (IMAGES.md, No empty frames): write what the page shows instead`,
+        )
       checkFont(errors, el.fontFamily, where, cat)
       checkAxes(errors, el.fontFamily, el, where, cat)
       if (typeof el.fontSize !== 'number' || el.fontSize < 6 || el.fontSize > 600)
@@ -1186,6 +1207,18 @@ function checkElement(errors, el, W, H, path, cat) {
         !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp|gif);/i.test(el.poster))
       )
         errors.push(`${where}: media poster must be an embedded picture`)
+      break
+    }
+    // a 3D model carries its GLB and a picture of it (docs/spec/scene3d-embed.md)
+    case 'model3d': {
+      if (typeof el.src !== 'string' || !/^data:model\/gltf-binary;base64,/.test(el.src))
+        errors.push(`${where}: model3d src must be a GLB data URL`)
+      if (!el.camera || typeof el.camera !== 'object') errors.push(`${where}: model3d needs a camera`)
+      if (
+        el.poster !== undefined &&
+        !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp);/i.test(el.poster))
+      )
+        errors.push(`${where}: model3d poster must be an embedded picture`)
       break
     }
     case 'group': {
@@ -1683,7 +1716,7 @@ export function validateDocument(doc, cat) {
     doc.height < 1
   )
     errors.push('bad dimensions')
-  if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design'].includes(doc.kind))
+  if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design', 'video'].includes(doc.kind))
     errors.push(`unknown kind "${doc.kind}"`)
   // the design items the user chose (template-semantics.md, Visual styles); an old
   // whole-style `style` becomes `design` when the file loads

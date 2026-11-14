@@ -6,7 +6,8 @@
  * initial bundle never carries it (import `@gladoffice/platform/op-catalog`).
  */
 
-export type GuideDomain = 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | 'audio' | 'image'
+export type GuideDomain =
+  'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg' | 'audio' | 'image'
 
 /** The subset of JSON Schema the op catalogs use (zod's output and the docs tool schemas). */
 export interface JsonSchema {

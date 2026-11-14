@@ -9,5 +9,12 @@ export default defineConfig({
   resolve: { conditions: ['browser'] },
   // a test's first import of a big module (charts, icons, the style picker) is transformed
   // inside the test; on a loaded machine that alone passes the 5 s default
-  test: { setupFiles: ['../ui/tests/setup-popover.ts'], testTimeout: 30_000 },
+  test: {
+    setupFiles: ['../ui/tests/setup-popover.ts'],
+    testTimeout: 30_000,
+    // the icon chunks import Phosphor's SVG files with ?raw. The Svelte plugin lists the
+    // dependencies of a Svelte package that depends on this one (@gladoffice/svg) as external,
+    // and Node cannot import an external .svg, so Vite has to load them
+    server: { deps: { inline: [/@phosphor-icons\/core\/assets\//] } },
+  },
 })

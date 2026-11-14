@@ -66,6 +66,11 @@ export interface TargetGeom {
   color?: string
   /** a material reveal's generated mask (pieces.ts MaskPlan), which `mk` steps through */
   mask?: MaskPlan
+  /**
+   * a picture inside its frame (split.ts, `picture`): clipped to its own box at rest, which
+   * its moves do not move (the frame stays, the picture moves inside it)
+   */
+  frame?: true
 }
 
 /** a layer: what it draws (page px) and which targets move it, outermost first */
@@ -75,8 +80,12 @@ export interface LayerMeta {
   rect: { x: number; y: number; w: number; h: number }
   /** a count up's layer: its pictures by the text it shows */
   texts?: string[]
-  /** a video clip played from its Play command (element id) */
+  /** a video clip played from its Play command, or a 3D clip (element id) */
   media?: string
+  /** a 3D clip (docs/spec/video.md, 12) or an artwork: ms into the page its clock starts */
+  clock?: number
+  /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
+  artwork?: true
   /**
    * page-clock windows [from, to) in which the layer is drawn as the player shows it (an
    * effect canvas 2D cannot draw from one picture: text segments, overlays, a computed
@@ -84,6 +93,12 @@ export interface LayerMeta {
    * moment, or at `at` throughout (an entrance waiting at its first frame)
    */
   sampled?: { from: number; to: number; at?: number }[]
+  /**
+   * page-clock windows [from, to) in which the layer's picture is its text drawn from its
+   * glyphs as step `step` (split.ts `allSteps`) lays them out at that moment (layers.ts);
+   * its targets' moves, opacity and clips are drawn as usual
+   */
+  glyphs?: { from: number; to: number; step: number }[]
   /** a hand-drawn boil's frames, each captured once */
   boil?: number[]
 }
@@ -159,6 +174,8 @@ export interface DrawOp {
   masks?: SoftMask[]
   /** drawn as the player shows it at this page-clock time (LayerMeta.sampled) */
   sample?: number
+  /** its picture: its text's glyphs laid out at this page-clock time (LayerMeta.glyphs) */
+  glyphs?: number
   /** a hand-drawn boil's frame (LayerMeta.boil) */
   boil?: number
   /** pieces drawn right after the layer */
@@ -324,6 +341,8 @@ export function pageOps(
 ): DrawOp[] {
   const ops: DrawOp[] = []
   meta.layers.forEach((layer, i) => {
+    // a video's element outside its time is not drawn (docs/spec/video.md, 1)
+    if (layer.chain.some((key) => states.get(key)?.out)) return
     const sample = sampledAt(layer.sampled, local)
     if (sample !== undefined) {
       // the player's picture has every move in it; the pieces are drawn here
@@ -351,6 +370,7 @@ export function pageOps(
       const g = meta.targets[key]
       if (g) {
         const outer = matrix
+        if (g.frame) shapes.push({ matrix: mul(outer, g.box), shape: { rect: [0, 0, g.w, g.h] } })
         matrix = mul(matrix, motionMatrix(st, g))
         const box = mul(matrix, g.box)
         const shape = clipOf(st, g.w, g.h)
@@ -380,6 +400,7 @@ export function pageOps(
     if (pieces.length) op.pieces = pieces
     if (text !== undefined && layer.texts) op.text = text
     if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
+    if (layer.glyphs?.some((w) => local >= w.from && local < w.to)) op.glyphs = local
     const clip = layer.media ? clips.get(layer.media) : undefined
     const g = layer.media ? meta.targets[layer.media] : undefined
     if (clip != null && g) {
@@ -394,7 +415,8 @@ export function pageOps(
 /**
  * When a clip shows which of its seconds at `t` ms on its page's clock: from its Play
  * command on (PowerPoint's play from the start), held at a Pause, back to its poster
- * (null) at a Stop; null before it plays.
+ * (null) at a Stop; null before it plays. A video's clip (`Step.clip`, docs/spec/video.md,
+ * 11) plays on from where a Pause left it, from its offset at the earliest, at its rate.
  */
 export function clipTime(
   timeline: Pick<Timeline, 'auto' | 'clicks'>,
@@ -402,12 +424,22 @@ export function clipTime(
   id: string,
   t: number,
 ): number | null {
-  const commands: { at: number; effect: string }[] = []
+  return clipState(timeline, clicks, id, t)?.seconds ?? null
+}
+
+/** `clipTime`, and whether the clip is playing then (a preview's own players follow it) */
+export function clipState(
+  timeline: Pick<Timeline, 'auto' | 'clicks'>,
+  clicks: number[],
+  id: string,
+  t: number,
+): { seconds: number; running: boolean } | null {
+  const commands: { at: number; s: Step }[] = []
   const group = (steps: Step[], at: number) => {
     let start = 0
     for (const s of steps) {
       start += s.delay
-      if (s.id === id && s.kind === 'media') commands.push({ at: at + start, effect: s.effect })
+      if (s.id === id && s.kind === 'media') commands.push({ at: at + start, s })
     }
   }
   group(timeline.auto, 0)
@@ -416,20 +448,24 @@ export function clipTime(
     if (at !== undefined) group(steps, at)
   })
   commands.sort((a, b) => a.at - b.at)
+  /** ms of the source shown, and the play that runs */
   let shown: number | null = null
-  let playingFrom: number | null = null
-  for (const c of commands) {
-    if (c.at > t) break
-    if (playingFrom !== null) shown = (c.at - playingFrom) / 1000
-    if (c.effect === 'play') {
-      playingFrom = c.at
-      shown = 0
+  let playing: { at: number; from: number; rate: number } | null = null
+  const position = (at: number) => playing!.from + (at - playing!.at) * playing!.rate
+  for (const { at, s } of commands) {
+    if (at > t) break
+    if (playing) shown = position(at)
+    if (s.effect === 'play') {
+      const from: number = s.clip ? Math.max(shown ?? 0, s.clip.offset) : 0
+      if (!playing || !s.clip) playing = { at, from, rate: s.clip?.rate ?? 1 }
+      shown = from
     } else {
-      playingFrom = null
-      if (c.effect === 'stop') shown = null
+      playing = null
+      if (s.effect === 'stop') shown = null
     }
   }
-  return playingFrom !== null ? (t - playingFrom) / 1000 : shown
+  if (playing) return { seconds: position(t) / 1000, running: true }
+  return shown === null ? null : { seconds: shown / 1000, running: false }
 }
 
 /** a page drawn in a frame */
@@ -456,7 +492,15 @@ export function sampleAt(plan: VideoPlan, i: number, input: PageInput, local: nu
   const states = sampleTimeline(p.timeline, local, { clicks: p.clicks, texts: input.texts })
   const clips = new Map<string, number | null>()
   for (const layer of input.meta.layers)
-    if (layer.media) clips.set(layer.media, clipTime(p.timeline, p.clicks, layer.media, local))
+    if (layer.media)
+      clips.set(
+        layer.media,
+        layer.clock !== undefined
+          ? local >= layer.clock
+            ? (local - layer.clock) / 1000
+            : null
+          : clipTime(p.timeline, p.clicks, layer.media, local),
+      )
   const draw: PageDraw = { page: i, ops: pageOps(input.meta, states, clips, local) }
   // the page moves with every shake (the player adds them on the page's root)
   let sx = 0

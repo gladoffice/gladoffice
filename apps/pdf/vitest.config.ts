@@ -21,6 +21,10 @@ export default defineConfig({
     ],
   },
   test: {
+    // the PDFium WASM comes in as `?url` (src/web/index.ts). The Svelte plugin lists the
+    // dependencies of the Svelte packages here (@gladoffice/picture-editor uses PDFium too) as
+    // external, and Node cannot import an external .wasm, so Vite has to load it
+    server: { deps: { inline: [/@embedpdf\/pdfium\/.*\.wasm/] } },
     projects: [
       {
         extends: true,

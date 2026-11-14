@@ -327,6 +327,8 @@ export type AnimationEffect =
   | 'wiggle'
   | 'shake'
   | 'glow-up'
+  /** a video's custom motion: keyframes in `params.kf` (docs/spec/video.md, 5) */
+  | 'keyframes'
 
 /** an animation effect, played in present mode and exported HTML */
 export interface ElementAnimation {
@@ -467,8 +469,68 @@ interface PageTransition {
   params?: Record<string, number | string | boolean>
 }
 
+/** when an element shows on its scene's clock, ms (docs/spec/video.md, 1) */
+export interface ElementTime {
+  start?: number
+  end?: number
+}
+
+/** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */
+export interface AudioClip {
+  id: string
+  /** the lane it sits on */
+  track: 'music' | 'sfx' | 'voice'
+  /** a built-in sound's id (`@gladoffice/music-core/sfx`), or audio bytes as a data URL */
+  src: SfxId | string
+  name: string
+  /** ms on the video's clock when it starts */
+  start: number
+  /** ms played (after `offset`); a looped clip repeats its source to fill it */
+  duration: number
+  /** ms into the source where playing starts (trim) */
+  offset?: number
+  /** 0 to 1, absent 1 */
+  volume?: number
+  /** ms */
+  fadeIn?: number
+  fadeOut?: number
+  loop?: boolean
+  /** background music from the library: the piece's id (as `MediaElement.music`) */
+  piece?: string
+}
+
+/** a caption on a video's clock, ms (docs/spec/video.md, 10) */
+export interface CaptionCue {
+  id: string
+  start: number
+  /** after `start`, at least 200 ms */
+  end: number
+  /** at most 500 characters; \n breaks a line */
+  text: string
+}
+
+/** how a video's captions look (docs/spec/video.md, 10); document content, never chrome */
+export interface CaptionStyle {
+  /** the font family; absent: the document's body font */
+  font?: string
+  /** a share of the frame's short side, 0.02 to 0.12; absent 0.05 */
+  size?: number
+  /** the text colour; absent #FFFFFF */
+  color?: string
+  /** behind the text: a dark translucent plate (absent), a dark outline, or nothing */
+  background?: 'plate' | 'outline' | 'none'
+  /** where the captions sit; absent bottom */
+  position?: 'bottom' | 'top'
+}
+
+/** a video's one caption track, sorted by start and never overlapping (docs/spec/video.md, 10) */
+export interface Captions {
+  cues: CaptionCue[]
+  style?: CaptionStyle
+}
+
 /** what the document is, which decides how it exports and presents */
-export type DocKind = 'deck' | 'site' | 'app' | 'design'
+export type DocKind = 'deck' | 'site' | 'app' | 'design' | 'video'
 
 /**
  * What a decoration element (one without a `role`) is, so a visual style can restyle it
@@ -657,6 +719,11 @@ interface ElementBase {
   custom?: string[]
   /** how it sits in its parent: sizing, margin, constraints (docs/spec/auto-layout.md) */
   layout?: LayoutChild
+  /**
+   * when it shows on its scene's clock, ms, in a video document (docs/spec/video.md, 1):
+   * from `start` (absent: 0) until `end` (absent: the scene's end); other kinds keep it
+   */
+  time?: ElementTime
   /** what the tablet and phone widths change (websites; docs/spec/auto-layout.md) */
   responsive?: Responsive
   /**
@@ -1431,6 +1498,23 @@ export interface MediaElement extends ElementBase {
    * the trim and fades baked into the clip
    */
   music?: { piece?: string; name: string; score?: string; trim?: MusicTrim }
+  /** the source's length, ms, measured when it was added (docs/spec/video.md, 11) */
+  duration?: number
+  /** a video document's clip settings (docs/spec/video.md, 11); other kinds keep and ignore it */
+  clip?: MediaClip
+}
+
+/** how a video document plays a media element (docs/spec/video.md, 11) */
+export interface MediaClip {
+  /** ms into the source where playing starts (absent: 0) */
+  offset?: number
+  /** the playback rate, 0.25 to 4 (absent: 1) */
+  rate?: number
+  /** no sound */
+  muted?: true
+  /** sound fades, ms */
+  fadeIn?: number
+  fadeOut?: number
 }
 
 /** background music's trim and fades over the piece's whole `length`, in seconds */
@@ -1459,6 +1543,44 @@ export interface EmbedElement extends ElementBase {
   title?: string
   /** width / height of the code's own size */
   aspect?: number
+}
+
+/** a 3D model's orbit camera (docs/spec/scene3d-embed.md, The element); up is always +Y */
+export interface Model3dCamera {
+  /** degrees about +Y; 0 looks from +Z (the front), 90 from +X (the right) */
+  azimuth: number
+  /** degrees above the horizon, -89 to 89 */
+  elevation: number
+  /** metres from the target, > 0 */
+  distance: number
+  /** vertical field of view, degrees, 5 to 120 */
+  fov: number
+  /** the point looked at, metres */
+  target: [number, number, number]
+}
+
+/** a 3D model: a GLB, its camera and a poster picture (docs/spec/scene3d-embed.md) */
+export interface Model3dElement extends ElementBase {
+  type: 'model3d'
+  /** the GLB, `data:model/gltf-binary;base64,…` */
+  src: string
+  camera: Model3dCamera
+  /** the model's bounding sphere, metres */
+  bounds: { center: [number, number, number]; radius: number }
+  /** a transparent PNG drawn from `camera`: what every page shows where WebGL is not running */
+  poster?: string
+  /** the view the poster was drawn for (`posterKey`); another view: the poster is stale */
+  posterOf?: string
+  /** 16 numbers, column-major: the GLB's coordinates to the scene (PowerPoint's am3d:trans) */
+  matrix?: number[]
+  /** the PowerPoint block's other parts, written back as they came */
+  pptx?: Record<string, unknown>
+  /** Interactive on the web: the exported website turns it (scene3d-embed.md, Live 3D) */
+  interactive?: boolean
+  /** with `interactive`: it turns by itself on the web */
+  autoRotate?: boolean
+  /** a video's 3D clip: degrees a second about the target, -360 to 360 (scene3d.md, Video) */
+  turn?: number
 }
 
 /** Native HTML controls designed on a website or app canvas (editors.md, Form controls). */
@@ -1505,6 +1627,7 @@ export type CanvasElement =
   | GroupElement
   | TableElement
   | ChartElement
+  | Model3dElement
 
 export type ElementType = CanvasElement['type']
 
@@ -1578,6 +1701,11 @@ export interface DocDesign {
   version: number
   /** photos take the palette's colour */
   photoColour?: true
+  /**
+   * options imported from a DESIGN.md, with their values, so the file carries them and later
+   * item changes still know them (docs/spec/stylepick.md 8.1)
+   */
+  imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
 export interface ArtboardDocument {
@@ -1604,6 +1732,10 @@ export interface ArtboardDocument {
   /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
   customShows?: CustomShow[]
   kind?: DocKind
+  /** a video's audio clips, at most 64 (docs/spec/video.md, Audio tracks) */
+  audio?: AudioClip[]
+  /** a video's captions, at most 2000 cues (docs/spec/video.md, 10) */
+  captions?: Captions
   /**
    * the design items chosen (docs/spec/template-semantics.md, Visual styles): each
    * chosen item's option, the item data's version, and whether photos take the colour.
@@ -1672,6 +1804,13 @@ export interface TemplateMeta {
   occasions?: string[]
   /** ids of the use cases it is made for, most fitting first (template-semantics.md, Uses) */
   uses?: string[]
+  /**
+   * a gallery entry another editor opens (an SVG editor sample, svg-editor.md, Samples):
+   * its card shows this picture instead of a live render
+   */
+  thumb?: string
+  /** that entry's file: the preview shows it, Use opens it */
+  artwork?: string
 }
 
 /**
@@ -1696,6 +1835,13 @@ export interface Template extends TemplateMeta {
    * (docs/spec/template-semantics.md, Light and dark)
    */
   colorScheme?: ColorScheme
+  /**
+   * a video template's sound: built-in sounds by id, library music by `piece` with `src`
+   * "" (docs/spec/template-semantics.md, Sound and captions)
+   */
+  audio?: AudioClip[]
+  /** a video template's captions (docs/spec/video.md, 10) */
+  captions?: Captions
 }
 
 export type SizePreset = {

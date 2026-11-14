@@ -334,7 +334,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(message.sources?.length ? { sources: message.sources } : {}),
       ...(design ? { design } : {}),
       ...(stylePicker ? { stylePicker } : {}),
-      ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
+      // a Visio or Publisher file opens as a design with the same report (viewers.md)
+      ...(design ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
+      ...(design
+        ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
+        : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),

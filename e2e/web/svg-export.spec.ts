@@ -1,0 +1,330 @@
+// SPDX-License-Identifier: Apache-2.0
+// The SVG editor's exports (docs/spec/svg-editor.md, Export; docs/spec/svg-bones.md, Save
+// and export): a small animated drawing on two bones opens in the SVG editor through Open
+// with, exports to video, GIF and a frame sequence with the planned frame count, and its
+// animated SVG plays the parts where the sampler puts them.
+import { readFile } from 'node:fs/promises'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { strFromU8, unzipSync } from 'fflate'
+import { partMatrices } from '../../apps/svg/src/bones/pose'
+import {
+  applyMatrix,
+  matrixForTransform,
+  multiplyMatrices,
+} from '../../apps/svg/src/model/geometry'
+import type { Project, SceneNode } from '../../apps/svg/src/model/types'
+import { planFrames } from '../../apps/svg/src/io/video-export'
+import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff } from './helpers'
+
+test.skip(!featureSvg, featureSvgOff)
+
+test.setTimeout(240_000)
+
+const TRANSFORM = { rotation: 0, scaleX: 1, scaleY: 1 }
+
+function part(id: string, x: number, y: number, size: number, color: string, boneId: string) {
+  return {
+    id,
+    name: id,
+    visible: true,
+    locked: false,
+    opacity: 1,
+    transform: { x, y, ...TRANSFORM, anchorX: size / 2, anchorY: size / 2 },
+    fill: { kind: 'solid', color },
+    stroke: null,
+    type: 'rect',
+    width: size,
+    height: size,
+    rx: 0,
+    boneId,
+  } satisfies SceneNode
+}
+
+/** An arm on a hip: the hip turns linearly, the arm with easing; one part on each. */
+const project: Project = {
+  version: 1,
+  id: 'svg-export-fixture',
+  name: 'rig',
+  width: 120,
+  height: 80,
+  background: '#ffffff',
+  fps: 10,
+  duration: 1000,
+  nodes: {
+    body: part('body', 30, 30, 20, '#3276cd', 'hip'),
+    hand: part('hand', 65, 35, 10, '#e01010', 'arm'),
+  },
+  rootIds: ['body', 'hand'],
+  tracks: [
+    {
+      id: 'hip-rotation',
+      nodeId: '',
+      boneId: 'hip',
+      property: 'rotation',
+      keyframes: [
+        { id: 'h0', time: 0, value: 0, easing: { kind: 'linear' } },
+        { id: 'h1', time: 1000, value: 90, easing: { kind: 'linear' } },
+      ],
+    },
+    {
+      id: 'arm-rotation',
+      nodeId: '',
+      boneId: 'arm',
+      property: 'rotation',
+      keyframes: [
+        { id: 'a0', time: 0, value: 0, easing: { kind: 'preset', name: 'easeInOutQuad' } },
+        { id: 'a1', time: 1000, value: -60, easing: { kind: 'linear' } },
+      ],
+    },
+  ],
+  bones: {
+    hip: { id: 'hip', name: 'hip', parentId: null, x: 40, y: 40, rotation: 0, length: 30 },
+    arm: { id: 'arm', name: 'arm', parentId: 'hip', x: 30, y: 0, rotation: 0, length: 20 },
+  },
+  boneOrder: ['hip', 'arm'],
+  ik: [],
+}
+
+/**
+ * The fixture as the editor's file: its model in the GladOffice metadata. Without the
+ * artwork hash the metadata is trusted (docs/spec/svg-editor.md, File format).
+ */
+const fixture = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">' +
+    '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
+    JSON.stringify(project) +
+    '</gladoffice:svg></metadata>' +
+    '<rect x="30" y="30" width="20" height="20" fill="#3276cd"/>' +
+    '<rect x="65" y="35" width="10" height="10" fill="#e01010"/></svg>',
+)
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+})
+
+/** drops the fixture, which opens in the SVG editor (the default); returns the Export dialog */
+async function openExport(page: Page) {
+  await page.goto('/')
+  await dropFile(page, 'rig.svg', fixture, 'image/svg+xml')
+  const svg = await editor(page, 'svg')
+  await svg.getByRole('button', { name: 'Export…', exact: true }).first().click()
+  return svg.getByRole('dialog', { name: 'Export' })
+}
+
+type Dialog = Awaited<ReturnType<typeof openExport>>
+
+/** exports the chosen tab and returns the downloaded file */
+async function exportAs(page: Page, dialog: Dialog, tab: string, testInfo: TestInfo) {
+  await dialog.getByRole('tab', { name: tab, exact: true }).click()
+  const next = page.waitForEvent('download', { timeout: 200_000 })
+  await dialog.getByRole('button', { name: 'Download', exact: true }).click()
+  const download = await next
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  expect(await download.failure()).toBeNull()
+  await expect(dialog.getByRole('button', { name: 'Download', exact: true })).toBeEnabled()
+  return { name: download.suggestedFilename(), bytes: await readFile(path) }
+}
+
+const isMp4 = (bytes: Buffer) => bytes.subarray(4, 8).toString('latin1') === 'ftyp'
+const isWebm = (bytes: Buffer) => bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))
+
+/** The image frames of a GIF, read block by block. */
+function gifFrameCount(bytes: Buffer): number {
+  expect(bytes.subarray(0, 6).toString('latin1')).toMatch(/^GIF8[79]a$/)
+  const skipSubBlocks = (at: number) => {
+    while (bytes[at]! !== 0) at += bytes[at]! + 1
+    return at + 1
+  }
+  const flags = bytes[10]!
+  let at = 13 + (flags & 0x80 ? 3 * 2 ** ((flags & 7) + 1) : 0)
+  let frames = 0
+  while (at < bytes.length && bytes[at] !== 0x3b) {
+    if (bytes[at] === 0x21) {
+      at = skipSubBlocks(at + 2)
+    } else if (bytes[at] === 0x2c) {
+      frames += 1
+      const local = bytes[at + 9]!
+      at += 10 + (local & 0x80 ? 3 * 2 ** ((local & 7) + 1) : 0)
+      at = skipSubBlocks(at + 1)
+    } else {
+      throw new Error(`unexpected GIF block ${bytes[at]} at ${at}`)
+    }
+  }
+  return frames
+}
+
+/** The entries of a ZIP, from its end-of-central-directory record. */
+function zipEntryCount(bytes: Buffer): number {
+  const end = bytes.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
+  expect(end).toBeGreaterThan(0)
+  return bytes.readUInt16LE(end + 10)
+}
+
+test('an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame count', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  const planned = planFrames(project, { scale: 1, fps: project.fps }).count
+  expect(planned).toBe(10)
+  const dialog = await openExport(page)
+
+  const gif = await exportAs(page, dialog, 'Animated GIF', testInfo)
+  expect(gif.name).toBe('rig.gif')
+  expect(gifFrameCount(gif.bytes)).toBe(planned)
+
+  const frames = await exportAs(page, dialog, 'Frame sequence (ZIP)', testInfo)
+  expect(frames.name).toBe('rig.zip')
+  expect(zipEntryCount(frames.bytes)).toBe(planned)
+  expect(frames.bytes.includes(Buffer.from(`frame-${String(planned).padStart(4, '0')}.png`))).toBe(
+    true,
+  )
+
+  // Playwright's WebKit has no video encoder; the dialog says so (docs/spec/svg-editor.md)
+  if (browserName === 'webkit') return
+  // a browser without H.264 writes WebM instead, and the other way round, with a notice
+  for (const tab of ['Video (MP4)', 'Video (WebM)']) {
+    const video = await exportAs(page, dialog, tab, testInfo)
+    expect(video.name).toMatch(/^rig\.(mp4|webm)$/)
+    expect(video.name.endsWith('.mp4') ? isMp4(video.bytes) : isWebm(video.bytes)).toBe(true)
+  }
+})
+
+test('an SVG exports to dotLottie with its manifest', async ({ page }, testInfo) => {
+  const dialog = await openExport(page)
+  const exported = await exportAs(page, dialog, 'dotLottie', testInfo)
+  expect(exported.name).toBe('rig.lottie')
+  const files = unzipSync(new Uint8Array(exported.bytes))
+  expect(JSON.parse(strFromU8(files['manifest.json']!))).toMatchObject({
+    version: '1',
+    animations: [{ id: 'rig' }],
+  })
+  const lottie = JSON.parse(strFromU8(files['animations/rig.json']!)) as Record<string, unknown>
+  expect(lottie).toMatchObject({ fr: project.fps, w: project.width, h: project.height })
+})
+
+test("the exported animated SVG's computed part matrices match the sampler at several times", async ({
+  page,
+}, testInfo) => {
+  const dialog = await openExport(page)
+  const exported = await exportAs(page, dialog, 'Animated SVG', testInfo)
+  expect(exported.name).toBe('rig-animated.svg')
+  const markup = exported.bytes.toString('utf8')
+  expect(markup).toContain('data-gladoffice-bone')
+  expect(markup).not.toContain('<metadata>')
+
+  const viewer = await page.context().newPage()
+  await viewer.setContent(`<!doctype html><html><body style="margin:0">${markup}</body></html>`)
+  for (const time of [0, 250, 400, 730, 990]) {
+    const measured = await viewer.evaluate((at) => {
+      for (const animation of document.getAnimations()) {
+        animation.pause()
+        animation.currentTime = at
+      }
+      const result: Record<string, { matrix: number[]; x: number; y: number }> = {}
+      for (const element of document.querySelectorAll<SVGRectElement>('rect[data-name]')) {
+        const m = element.getCTM()!
+        result[element.getAttribute('data-name')!] = {
+          matrix: [m.a, m.b, m.c, m.d, m.e, m.f],
+          x: Number(element.getAttribute('x') ?? 0),
+          y: Number(element.getAttribute('y') ?? 0),
+        }
+      }
+      return result
+    }, time)
+    const bones = partMatrices(project, time)
+    for (const id of ['body', 'hand']) {
+      const node = project.nodes[id]!
+      const own = matrixForTransform(node.transform)
+      const expected = multiplyMatrices(
+        bones.get(id) ?? { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 },
+        own,
+      )
+      const [a, b, c, d, e, f] = measured[id]!.matrix
+      const size = node.type === 'rect' ? node.width : 0
+      for (const point of [
+        { x: 0, y: 0 },
+        { x: size, y: size },
+      ]) {
+        // a pure move of the node is written as the element's own x and y
+        const actual = applyMatrix(
+          { a: a!, b: b!, c: c!, d: d!, e: e!, f: f! },
+          { x: point.x + measured[id]!.x, y: point.y + measured[id]!.y },
+        )
+        const wanted = applyMatrix(expected, point)
+        expect(Math.abs(actual.x - wanted.x), `${id} at ${time} ms`).toBeLessThan(1e-2)
+        expect(Math.abs(actual.y - wanted.y), `${id} at ${time} ms`).toBeLessThan(1e-2)
+      }
+    }
+  }
+  await viewer.close()
+})
+
+/** One text layer in a GladOffice font (docs/spec/svg-editor.md, Text in exported SVGs). */
+const textFixture = (() => {
+  const words: Project = {
+    ...project,
+    id: 'svg-text-fixture',
+    name: 'words',
+    nodes: {
+      title: {
+        id: 'title',
+        name: 'title',
+        visible: true,
+        locked: false,
+        opacity: 1,
+        transform: { x: 10, y: 50, ...TRANSFORM, anchorX: 0, anchorY: 0 },
+        fill: { kind: 'solid', color: '#172033' },
+        stroke: null,
+        type: 'text',
+        text: 'Hello',
+        fontFamily: 'Inter',
+        fontSize: 32,
+        fontWeight: 400,
+        textAnchor: 'start',
+      },
+    },
+    rootIds: ['title'],
+    tracks: [],
+    bones: {},
+    boneOrder: [],
+  }
+  return Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">' +
+      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">' +
+      JSON.stringify(words) +
+      '</gladoffice:svg></metadata>' +
+      '<text x="10" y="50" font-family="Inter" font-size="32">Hello</text></svg>',
+  )
+})()
+
+test('an SVG export embeds fonts, converts text to outlines or keeps font names', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  await dropFile(page, 'words.svg', textFixture, 'image/svg+xml')
+  const svg = await editor(page, 'svg')
+  await svg.getByRole('button', { name: 'Export…', exact: true }).first().click()
+  const dialog = svg.getByRole('dialog', { name: 'Export' })
+  await dialog.getByRole('tab', { name: 'Static SVG', exact: true }).click()
+  const choice = (name: string) => dialog.getByRole('radio', { name: new RegExp(`^${name}`) })
+  // Embed fonts is the default
+  await expect(choice('Embed fonts')).toBeChecked()
+
+  const embedded = (await exportAs(page, dialog, 'Static SVG', testInfo)).bytes.toString('utf8')
+  expect(embedded).toContain('@font-face{font-family:"Inter"')
+  expect(embedded).toContain('data:font/woff2;base64,')
+  expect(embedded).toContain('<text')
+
+  await choice('Convert to outlines').check()
+  const outlined = (await exportAs(page, dialog, 'Static SVG', testInfo)).bytes.toString('utf8')
+  expect(outlined).not.toContain('<text')
+  expect(outlined).not.toContain('@font-face')
+  expect(outlined).toMatch(/<path[^>]* d="M/)
+
+  await choice('Font names only').check()
+  const named = (await exportAs(page, dialog, 'Static SVG', testInfo)).bytes.toString('utf8')
+  expect(named).toContain('font-family="Inter"')
+  expect(named).not.toContain('@font-face')
+  expect(named).toContain('<text')
+})

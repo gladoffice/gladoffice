@@ -130,8 +130,7 @@ export function artboardPlayer(
     const r = (n: number) => Math.round(n * 1e4) / 1e4
     /** a factor, 1 when unset */
     const one = (v?: number) => (v === undefined ? 1 : v)
-    if (f.opacity !== undefined)
-      out.opacity = String(r(f.opacity * one(s.base)))
+    if (f.opacity !== undefined) out.opacity = String(r(f.opacity * one(s.base)))
     const len = (px?: number, pct?: number) =>
       pct ? (px ? 'calc(' + r(pct) + '% + ' + r(px) + 'px)' : r(pct) + '%') : r(px || 0) + 'px'
     if (f.x !== undefined || f.y !== undefined || f.xp !== undefined || f.yp !== undefined)
@@ -571,12 +570,14 @@ export function artboardPlayer(
     if (!raf) tick()
     return end
   }
-  function clips(pausing: boolean) {
+  /** back at rest: no element moved along its paths, every clip paused at its start */
+  function rest() {
+    pathEnds().forEach((_, el) => (el.style.translate = ''))
     for (const s of all)
       if (s.kind === 'media')
         for (const el of nodes(s)) {
           const media = el.querySelector('video, audio') as HTMLMediaElement | null
-          if (media && pausing) {
+          if (media) {
             media.pause()
             media.currentTime = 0
           }
@@ -600,8 +601,7 @@ export function artboardPlayer(
       runs = []
       clickIndex = 0
       pausedAt = null
-      pathEnds().forEach((_, el) => (el.style.translate = ''))
-      clips(true)
+      rest()
       hideAll()
     },
     playAuto() {
@@ -614,7 +614,8 @@ export function artboardPlayer(
       // what plays under the elements' other effects is made first, as the browser stacks
       // animations by when they were made (loops, the camera's clip; 9.26); after a reset
       // these are all the runs there are
-      runs.sort((a, b) => +!a.s.under - +!b.s.under).forEach(mount)
+      // and a video element's time over all of them (`win`: video.md, 1)
+      runs.sort((a, b) => (a.s.win ? 2 : +!a.s.under) - (b.s.win ? 2 : +!b.s.under)).forEach(mount)
       until = ms
       return new Promise((resolve) => {
         waiting.push(resolve)
@@ -631,9 +632,8 @@ export function artboardPlayer(
       stop()
       settle()
       runs = []
-      pathEnds().forEach((_, el) => (el.style.translate = ''))
       for (const s of all) for (const el of nodes(s)) el.classList.remove(HIDDEN)
-      clips(true)
+      rest()
     },
     finish() {
       stop()

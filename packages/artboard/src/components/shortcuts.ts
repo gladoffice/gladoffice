@@ -16,6 +16,8 @@ import {
   nextPlaceholder,
   pasteStyleAction,
   startShow,
+  textBoxWidth,
+  textSize,
 } from './actions'
 import { stepFont } from './toolbar/textStyle'
 import { resolveKind } from '../export/html/kind'
@@ -395,13 +397,13 @@ export function bindShortcuts(
       const key = e.key.toLowerCase()
       if (key === 't') {
         e.preventDefault()
-        const fontSize = Math.round(48 * k)
+        const fontSize = textSize(48, 96)
         insertElements(
           [
             createText({
               text: t('Add your text'),
               fontSize,
-              width: Math.round(Math.min(editor.doc.width * 0.7, 640 * k)),
+              width: textBoxWidth(640),
               height: Math.round(fontSize * 1.25),
             }),
           ],

@@ -10,7 +10,8 @@ export type MotionLevel = 'full' | 'reduced' | 'off'
 /**
  * The timeline as it plays at `level`. Reduced: an entrance or an exit that has a fade
  * form becomes a 200 ms fade (staggers at most 40 ms), the rest jump to their end state
- * or do not play; the camera, loops, hover and scroll steps are off; a count up shows its
+ * or do not play; the camera, loops, hover and scroll steps are off (a video's element
+ * times, kept in the camera's group, stay); a count up shows its
  * number. Off: everything at its end state at once; clicks still reveal their steps.
  *
  * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
@@ -36,12 +37,12 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     delete out.lens
     if (s.kind === 'media') return out
     if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
-      const exit = s.kind === 'exit'
       out.duration = 200
       out.ease = 'linear'
+      // an exit fades from 1 to 0, an entrance from 0 to 1
       out.kf = [
-        { o: 0, opacity: exit ? 1 : 0 },
-        { o: 1, opacity: exit ? 0 : 1 },
+        { o: 0, opacity: +(s.kind === 'exit') },
+        { o: 1, opacity: +(s.kind !== 'exit') },
       ]
       return out
     }
@@ -50,9 +51,12 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     if (!s.hold || s.rm === 'none') delete out.kf
     return out
   }
+  // a video's element times (in the camera's group) are when an element shows, not
+  // motion (docs/spec/video.md, 1)
   return {
     auto: timeline.auto.map(one),
     clicks: timeline.clicks.map((group) => group.map(one)),
+    camera: timeline.camera?.filter((s) => s.effect === 'time'),
   }
 }
 

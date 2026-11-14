@@ -25,6 +25,10 @@
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import { capturePictureTarget } from './picture-edit-target'
   import { linkHost } from './link-host'
+  import { pickModelFile } from './model3d-pick'
+  import { loadModel3dActions } from './model3d-load'
+  import { FEATURE_3D } from '@gladoffice/platform/features'
+  import type { Model3dCommand } from '../renderer/picture-tab-actions'
   import { createRibbonLayout } from './ribbon-layout.svelte'
   import DocumentMenu from './DocumentMenu.svelte'
   import Clipboard from './Clipboard.svelte'
@@ -519,6 +523,28 @@
       ...(from ? { from } : {}),
     })
   }
+  /** a 3D picture's command (docs/spec/docs-model3d.md, Editor); the 3D code loads now */
+  function model3dCommand(command: Model3dCommand) {
+    // making or editing 3D content only with the 3D switch on (scene3d.md, Feature switch)
+    if (!FEATURE_3D && (command === 'replace' || command === 'edit')) return
+    const editor = props.editor
+    const key = props.documentKey
+    const pos = editor.state.selection.from
+    // Replace model's picker opens in the click itself
+    const file = command === 'replace' ? pickModelFile() : undefined
+    void loadModel3dActions()
+      .then(({ runModel3dCommand }) =>
+        runModel3dCommand(command, {
+          editor,
+          pos,
+          canEdit: () => !disposed && canEdit && props.documentKey === key && !editor.isDestroyed,
+          ...(linkHost.openLinked ? { openLinked: linkHost.openLinked } : {}),
+          ...(file ? { file } : {}),
+          report,
+        }),
+      )
+      .catch(report)
+  }
   function blobToDataUrl(blob: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
@@ -847,6 +873,8 @@
           {sectionContentWidthPx}
           onOpenPictureDialog={openPictureDialog}
           onReplacePicture={() => void replacePicture()}
+          onModel3d={model3dCommand}
+          canEditModel3dInTab={FEATURE_3D && !!linkHost.openLinked}
         />
       {:else if tab === 'shapeFormat' && fs.textboxSelected && ShapeFormatTab}
         <ShapeFormatTab {...props} mainEditor={props.editor} {canEdit} />

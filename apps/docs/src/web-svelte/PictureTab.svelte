@@ -8,6 +8,7 @@
     createPictureTabActions,
     PICTURE_TWIPS_MIN,
     PICTURE_TWIPS_MAX,
+    type Model3dCommand,
     type PictureTabProps,
     type PictureTarget,
   } from '../renderer/picture-tab-actions'
@@ -17,6 +18,7 @@
   import Dropdown from './DialogDropdown.svelte'
   import LengthInput from './LengthInput.svelte'
   import Icon from './PictureTabIcon.svelte'
+  import { FEATURE_3D } from '@gladoffice/platform/features'
 
   let props: PictureTabProps & { lang: Lang } = $props()
   const actions = createPictureTabActions(() => props)
@@ -30,6 +32,12 @@
     void ribbonState.revision
     return !actions.canEdit()
   })
+  // a 3D picture's poster is drawn again from its model: picture edits would not last
+  const model3d = $derived(props.formatState.imageModel3d)
+  const pictureDisabled = $derived(disabled || model3d)
+  function model3dCommand(command: Model3dCommand) {
+    if (actions.canEdit()) props.onModel3d?.(command)
+  }
   let lockAspect = $state(true)
   let resetting = $state(false)
   let widthTarget: PictureTarget | undefined
@@ -86,11 +94,23 @@
 </script>
 
 <div class="table-ribbon-body" data-testid="docs-picture-format">
+  {#if model3d}
+    <!-- the 3D model group loads with the first 3D picture selected (docs-model3d.md) -->
+    {#await import('./PictureTab3d.svelte') then { default: Model3dGroup }}
+      <Model3dGroup
+        {disabled}
+        {t}
+        with3d={props.with3d ?? FEATURE_3D}
+        canEditInTab={!!props.canEditModel3dInTab}
+        onCommand={model3dCommand}
+      />
+    {/await}
+  {/if}
   <div class="ribbon-group">
     <div class="ribbon-group-items">
       <button
         class="rb-big"
-        {disabled}
+        disabled={pictureDisabled}
         data-tip={t('ribbonRemoveBg')}
         onclick={() => open('cutout')}
       >
@@ -98,20 +118,30 @@
           >{t('ribbonRemoveBg')}</span
         >
       </button>
-      <button class="rb-big" {disabled} data-tip={t('ribbonCropTip')} onclick={() => open('crop')}>
+      <button
+        class="rb-big"
+        disabled={pictureDisabled}
+        data-tip={t('ribbonCropTip')}
+        onclick={() => open('crop')}
+      >
         <span class="rb-big-icon"><Icon kind="Crop" size={28} /></span><span>{t('ribbonCrop')}</span
         >
       </button>
-      <button class="rb-big" {disabled} data-tip={t('ribbonReplacePictureTip')} onclick={replace}>
+      <button
+        class="rb-big"
+        disabled={pictureDisabled}
+        data-tip={t('ribbonReplacePictureTip')}
+        onclick={replace}
+      >
         <span class="rb-big-icon"><Icon kind="ReplacePicture" size={28} /></span><span
           >{t('ribbonReplacePicture')}</span
         >
       </button>
       <div class="rb-col">
-        <button class="rb-small" {disabled} onclick={() => actions.rotate(90)}
+        <button class="rb-small" disabled={pictureDisabled} onclick={() => actions.rotate(90)}
           ><Icon kind="RotateRight" size={18} /><span>{t('ribbonRotateRight')}</span></button
         >
-        <button class="rb-small" {disabled} onclick={() => actions.rotate(-90)}
+        <button class="rb-small" disabled={pictureDisabled} onclick={() => actions.rotate(-90)}
           ><Icon kind="RotateLeft" size={18} /><span>{t('ribbonRotateLeft')}</span></button
         >
       </div>
@@ -120,7 +150,7 @@
           class="rb-small"
           class:active={props.formatState.imageFlipH}
           aria-pressed={props.formatState.imageFlipH}
-          {disabled}
+          disabled={pictureDisabled}
           onclick={() => actions.flip('h')}
           ><Icon kind="FlipH" size={18} /><span>{t('ribbonFlipH')}</span></button
         >
@@ -128,7 +158,7 @@
           class="rb-small"
           class:active={props.formatState.imageFlipV}
           aria-pressed={props.formatState.imageFlipV}
-          {disabled}
+          disabled={pictureDisabled}
           onclick={() => actions.flip('v')}
           ><Icon kind="FlipV" size={18} /><span>{t('ribbonFlipV')}</span></button
         >

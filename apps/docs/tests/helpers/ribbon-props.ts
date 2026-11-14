@@ -31,6 +31,7 @@ export function ribbonProps(editor: Editor, formatState: RibbonFormatState) {
     themeColors: null,
     onThemeColors: noop,
     onTheme: noop,
+    onImportDesignMd: noop,
     inkTool: 'select' as const,
     onInkTool: noop,
     inkPen: { color: 'C00000', width: 2 },

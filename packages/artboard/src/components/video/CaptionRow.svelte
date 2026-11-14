@@ -1,0 +1,444 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { tick } from 'svelte'
+  import { Captions, Ellipsis, Plus, X } from 'lucide'
+  import { t } from '../../i18n'
+  import { editor } from '../../store/editorStore.svelte'
+  import type { CaptionCue } from '../../types'
+  import { captionAt, CUE_MIN, type CueRefusal } from '../../video/captions'
+  import { addCaption, removeAllCaptions, removeCaption, setCaption } from '../../video/ops'
+  import { snapBar, snapTime } from '../../video/retime'
+  import { getEditorConfig } from '../config'
+  import { showContextMenu, toast } from '../overlays.svelte'
+  import Icon from '../ui/Icon.svelte'
+  import CaptionStyle from './CaptionStyle.svelte'
+  import { importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
+  import { drag } from './drag'
+  import { timeline } from './state.svelte'
+
+  /**
+   * The Captions row (docs/spec/video.md, 10), above the audio rows: each cue a block with
+   * its text; drag to move, an edge to trim, double-click or Enter to edit the text in
+   * place, Delete removes, `+` adds a two-second cue at the playhead. Snapping and the
+   * keyboard as for clips. The row's menu imports and exports subtitle files, opens the
+   * caption style and removes every caption. Every change is one undo step.
+   */
+  let {
+    px,
+    label,
+    ends,
+  }: {
+    px: (ms: number) => number
+    label: number
+    /** times on the video's clock a cue snaps to (scene ends) */
+    ends: number[]
+  } = $props()
+
+  const HEIGHT = 34
+  const config = getEditorConfig()
+  const cues = $derived(editor.doc.captions?.cues ?? [])
+
+  /** the cue selected, and the one whose text is being edited */
+  let selected = $state<string | null>(null)
+  let editing = $state<string | null>(null)
+  let draft = $state('')
+  let styleOpen = $state(false)
+  /** where the style popover opens: above the timeline panel, in the window */
+  let styleAt = $state({ left: 0, bottom: 0 })
+  let styleBox = $state<HTMLElement>()
+  let picker = $state<HTMLInputElement>()
+
+  // a cue deleted or undone away is not selected
+  $effect(() => {
+    if (selected && !cues.some((c) => c.id === selected)) selected = null
+    if (editing && !cues.some((c) => c.id === editing)) editing = null
+  })
+
+  const msOf = (dx: number) => (dx * 1000) / timeline.zoom
+  /** every cue edge but those of `except`, the scene ends and the playhead */
+  const snapping = (except: string) => ({
+    on: timeline.snap,
+    targets: [
+      ...ends,
+      timeline.playhead,
+      ...cues.filter((c) => c.id !== except).flatMap((c) => [c.start, c.end]),
+    ],
+    tolerance: msOf(6),
+  })
+
+  const REFUSALS: Record<CueRefusal, string> = {
+    'too-many': 'A video holds at most 2000 captions.',
+    'past-end': 'A caption cannot start past the 30-minute end.',
+    'no-room': 'There is no room for a caption at the playhead.',
+  }
+
+  async function add() {
+    const made = addCaption(timeline.playhead)
+    if ('refusal' in made) {
+      // a refusal, not an error: no "Copy error details"
+      toast(t(REFUSALS[made.refusal]))
+      return
+    }
+    selected = made.id
+    await startEdit(made.id)
+  }
+
+  async function startEdit(id: string) {
+    const cue = cues.find((c) => c.id === id)
+    if (!cue) return
+    selected = id
+    draft = cue.text
+    editing = id
+    await tick()
+    const box = document.querySelector<HTMLTextAreaElement>(`[data-cue-editor="${id}"]`)
+    box?.focus()
+    box?.select()
+  }
+  /** the edit kept; a cue left without text goes. `show` (Enter): the playhead goes into the
+   *  cue's last tenth of a second, so the preview shows it and the next `+` follows it */
+  function commit(show = false) {
+    const id = editing
+    if (!id) return
+    editing = null
+    const cue = cues.find((c) => c.id === id)
+    if (!cue) return
+    const kept = !!draft.trim()
+    if (!kept) removeCaption(id)
+    else if (draft !== cue.text) setCaption(id, { text: draft })
+    void tick().then(() => {
+      document.querySelector<HTMLElement>(`[data-cue="${id}"]`)?.focus({ preventScroll: true })
+      // after the edit, which returns the canvas to editing (Timeline)
+      const now = kept && show ? cues.find((c) => c.id === id) : undefined
+      if (now) timeline.seek(Math.max(now.start, now.end - 100))
+    })
+  }
+
+  function onCueDown(e: PointerEvent, cue: CaptionCue) {
+    if (e.button !== 0 || editing === cue.id) return
+    const { start, end } = cue
+    const length = end - start
+    drag(e, {
+      move: (dx) => {
+        selected = cue.id
+        const at = Math.max(0, snapBar(start + msOf(dx), length, snapping(cue.id)))
+        setCaption(cue.id, { start: at, end: at + length })
+      },
+      end: (moved) => {
+        if (!moved) selected = cue.id
+      },
+    })
+  }
+
+  function onTrimDown(e: PointerEvent, cue: CaptionCue, side: 'start' | 'end') {
+    e.stopPropagation()
+    if (e.button !== 0) return
+    const { start, end } = cue
+    drag(e, {
+      move: (dx) => {
+        selected = cue.id
+        if (side === 'end') setCaption(cue.id, { end: snapTime(end + msOf(dx), snapping(cue.id)) })
+        else
+          setCaption(cue.id, {
+            start: Math.min(end - CUE_MIN, snapTime(start + msOf(dx), snapping(cue.id))),
+          })
+      },
+    })
+  }
+
+  function onCueKey(e: KeyboardEvent, cue: CaptionCue) {
+    if (editing === cue.id) return
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault()
+      e.stopPropagation()
+      selected = null
+      removeCaption(cue.id)
+      return
+    }
+    if (e.key === 'Enter' || e.key === 'F2') {
+      e.preventDefault()
+      e.stopPropagation()
+      void startEdit(cue.id)
+      return
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    e.stopPropagation()
+    selected = cue.id
+    const by = (e.shiftKey ? 1000 : 100) * (e.key === 'ArrowLeft' ? -1 : 1)
+    if (e.altKey) setCaption(cue.id, { end: Math.max(cue.start + CUE_MIN, cue.end + by) })
+    else {
+      const start = Math.max(0, cue.start + by)
+      setCaption(cue.id, { start, end: start + cue.end - cue.start })
+    }
+  }
+
+  function onEditKey(e: KeyboardEvent) {
+    e.stopPropagation()
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      commit(true)
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      const id = editing
+      editing = null
+      // a new cue left empty goes
+      const cue = cues.find((c) => c.id === id)
+      if (cue && !cue.text.trim()) removeCaption(cue.id)
+    }
+  }
+
+  /** the caption style on the preview stage: a cue showing at the playhead, else the first */
+  async function showStyle() {
+    await tick()
+    const doc = editor.doc
+    const at = captionAt(doc, timeline.playhead)
+      ? timeline.playhead
+      : doc.captions?.cues.find((c) => c.text.trim())?.start
+    if (at !== undefined) timeline.seek(at)
+  }
+
+  async function save(format: 'srt' | 'vtt') {
+    const { blob, name } = subtitleFile(format)
+    await config.saveExport(blob, name)
+  }
+
+  /** the style popover lives in the editor's root, as the audio lanes' menu does: inside the
+   *  sticky name column it would sit under the canvas, which covers its top half */
+  function toRoot(node: HTMLElement) {
+    ;(node.closest<HTMLElement>('.artboard-root') ?? document.body).appendChild(node)
+    return () => node.remove()
+  }
+
+  function openMenu(e: MouseEvent) {
+    const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    const none = !cues.length
+    // above the timeline panel, so that its transport (Play, the clock) stays in view
+    const panel = (e.currentTarget as HTMLElement).closest('[data-video-timeline]')
+    const top = panel?.getBoundingClientRect().top ?? box.top
+    styleAt = { left: Math.max(8, box.left - 40), bottom: window.innerHeight - top + 4 }
+    showContextMenu(box.left, box.bottom + 4, [
+      { label: t('Import subtitles…'), onClick: () => picker?.click() },
+      { label: t('Export subtitles (.srt)'), onClick: () => void save('srt'), disabled: none },
+      { label: t('Export subtitles (.vtt)'), onClick: () => void save('vtt'), disabled: none },
+      'divider',
+      {
+        label: t('Caption style…'),
+        onClick: () => {
+          styleOpen = true
+          void showStyle()
+        },
+      },
+      'divider',
+      {
+        label: t('Remove all captions'),
+        danger: true,
+        disabled: none && !editor.doc.captions,
+        onClick: () => {
+          selected = null
+          removeAllCaptions()
+        },
+      },
+    ])
+  }
+
+  // the style popover closes on a press outside it or Esc
+  $effect(() => {
+    if (!styleOpen) return
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Element
+      // the font picker's own popover is inside it
+      if (styleBox?.contains(target) || target.closest?.('.artboard-pop')) return
+      styleOpen = false
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      styleOpen = false
+    }
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  })
+
+  function onDrop(e: DragEvent) {
+    const file = [...(e.dataTransfer?.files ?? [])].find(isSubtitleFile)
+    if (!file) return
+    e.preventDefault()
+    e.stopPropagation()
+    void importSubtitles(file)
+  }
+
+  const seconds = (ms: number) => Math.round(ms / 100) / 10
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="flex"
+  style:height="{HEIGHT}px"
+  data-caption-row
+  ondragover={(e) => {
+    if (e.dataTransfer?.types.includes('Files')) e.preventDefault()
+  }}
+  ondrop={onDrop}
+>
+  <div
+    class="sticky left-0 z-[3] flex shrink-0 items-center gap-1.5 border-r border-b border-ink-100 bg-surface px-2 text-xs text-ink-600"
+    style:width="{label}px"
+  >
+    <Icon icon={Captions} size={13} class="shrink-0 opacity-70" />
+    <span class="flex-1 truncate">{t('Captions')}</span>
+    <button
+      type="button"
+      class="flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:bg-ink-50 hover:text-ink-800"
+      title={t('Add a caption at the playhead')}
+      aria-label={t('Add a caption at the playhead')}
+      data-add-caption
+      onclick={add}
+    >
+      <Icon icon={Plus} size={13} />
+    </button>
+    <button
+      type="button"
+      class="flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:bg-ink-50 hover:text-ink-800"
+      title={t('Captions menu')}
+      aria-label={t('Captions menu')}
+      aria-haspopup="menu"
+      data-caption-menu
+      onclick={openMenu}
+    >
+      <Icon icon={Ellipsis} size={13} />
+    </button>
+    <input
+      bind:this={picker}
+      type="file"
+      accept=".srt,.vtt,text/vtt,application/x-subrip"
+      class="hidden"
+      data-caption-import
+      onchange={(e) => {
+        const file = e.currentTarget.files?.[0]
+        e.currentTarget.value = ''
+        if (file) void importSubtitles(file)
+      }}
+    />
+    {#if styleOpen}
+      <div
+        bind:this={styleBox}
+        {@attach toRoot}
+        class="pop fixed z-[60] rounded-lg border border-ink-200 bg-surface p-3 shadow-lg"
+        style:left="{styleAt.left}px"
+        style:bottom="{styleAt.bottom}px"
+        role="dialog"
+        aria-label={t('Caption style')}
+      >
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-semibold text-ink-700">{t('Caption style')}</span>
+          <button
+            type="button"
+            class="flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:bg-ink-50 hover:text-ink-800"
+            title={t('Close')}
+            aria-label={t('Close')}
+            onclick={() => (styleOpen = false)}
+          >
+            <Icon icon={X} size={13} />
+          </button>
+        </div>
+        <CaptionStyle onChange={showStyle} />
+      </div>
+    {/if}
+  </div>
+  <div class="relative flex-1 border-b border-ink-100">
+    {#each cues as cue (cue.id)}
+      {@const on = selected === cue.id}
+      <!-- a cue from the video's end on never shows: drawn muted -->
+      {@const past = timeline.length > 0 && cue.start >= timeline.length}
+      <div
+        class="cue absolute top-1 bottom-1 overflow-hidden rounded {on ? 'on' : ''}"
+        class:past
+        data-cue-past={past || undefined}
+        style:left="{px(cue.start)}px"
+        style:width="{Math.max(6, px(cue.end - cue.start))}px"
+        role="button"
+        tabindex="0"
+        aria-pressed={on}
+        aria-label={t('Caption from {start} s to {end} s: {text}', {
+          start: seconds(cue.start),
+          end: seconds(cue.end),
+          text: cue.text,
+        })}
+        data-cue={cue.id}
+        data-cue-start={cue.start}
+        data-cue-end={cue.end}
+        onpointerdown={(e) => onCueDown(e, cue)}
+        ondblclick={() => void startEdit(cue.id)}
+        onkeydown={(e) => onCueKey(e, cue)}
+      >
+        {#if editing === cue.id}
+          <textarea
+            class="absolute inset-0 resize-none bg-surface px-1.5 py-0.5 text-[11px] leading-tight text-ink-900"
+            rows="1"
+            aria-label={t('Caption text')}
+            data-cue-editor={cue.id}
+            bind:value={draft}
+            onkeydown={onEditKey}
+            onblur={() => commit()}
+            onpointerdown={(e) => e.stopPropagation()}></textarea>
+        {:else}
+          <span
+            class="pointer-events-none absolute inset-x-1.5 top-1/2 -translate-y-1/2 truncate text-[11px] text-ink-700"
+            >{cue.text.replace(/\n/g, ' ')}</span
+          >
+          <div
+            class="edge absolute top-0 bottom-0 left-0"
+            aria-hidden="true"
+            data-cue-trim="start"
+            onpointerdown={(e) => onTrimDown(e, cue, 'start')}
+          ></div>
+          <div
+            class="edge absolute top-0 right-0 bottom-0"
+            aria-hidden="true"
+            data-cue-trim="end"
+            onpointerdown={(e) => onTrimDown(e, cue, 'end')}
+          ></div>
+        {/if}
+      </div>
+    {/each}
+  </div>
+</div>
+
+<style>
+  .cue {
+    cursor: pointer;
+    touch-action: none;
+    background: color-mix(in srgb, var(--color-brand-500) 10%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--color-brand-500) 35%, transparent);
+  }
+  .cue.on {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 1px var(--color-brand-500);
+  }
+  .cue.past {
+    opacity: 0.5;
+    border-style: dashed;
+  }
+  .cue:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 1px;
+  }
+  .edge {
+    cursor: ew-resize;
+    touch-action: none;
+    width: 10px;
+  }
+  .edge:hover {
+    background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);
+  }
+  .pop button {
+    cursor: pointer;
+  }
+  textarea {
+    cursor: text;
+  }
+</style>

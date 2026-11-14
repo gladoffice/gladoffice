@@ -8,6 +8,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { editor } from '../../store/editorStore.svelte'
+  import { isVideo } from '../../video/model'
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
   import { getEditorConfig } from '../config'
@@ -48,13 +49,18 @@
       onSaveAs={() => request('save-as')}
       extraItems={[
         {
-          label: t('Export design'),
+          label: isVideo(editor.doc) ? t('Export video') : t('Export design'),
           separatorBefore: true,
           onSelect: () => (ui.dialog = 'export'),
         },
         { label: t('Print…'), shortcut: '⌘P', onSelect: () => (ui.dialog = 'print') },
         ...(canResize(resolveKind(editor.doc))
-          ? [{ label: t('Resize design'), onSelect: () => (ui.dialog = 'resize') }]
+          ? [
+              {
+                label: isVideo(editor.doc) ? t('Resize video') : t('Resize design'),
+                onSelect: () => (ui.dialog = 'resize'),
+              },
+            ]
           : []),
         ...(canBulk(resolveKind(editor.doc))
           ? [{ label: t('Bulk create'), onSelect: () => (ui.dialog = 'bulk') }]
@@ -141,7 +147,7 @@
     {#if canResize(resolveKind(editor.doc))}
       <button
         type="button"
-        title={t('Resize design')}
+        title={isVideo(editor.doc) ? t('Resize video') : t('Resize design')}
         onclick={() => (ui.dialog = 'resize')}
         class="hidden h-7 shrink-0 rounded-lg border border-ink-200 px-3 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 sm:block"
       >
@@ -225,7 +231,7 @@
 
     <button
       type="button"
-      title={t('Export design')}
+      title={isVideo(editor.doc) ? t('Export video') : t('Export design')}
       aria-label={t('Export')}
       onclick={() => (ui.dialog = 'export')}
       class="flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700"

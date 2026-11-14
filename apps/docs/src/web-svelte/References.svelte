@@ -125,7 +125,7 @@
       buttons[props.dropdown === 'citation' ? 'ribbonCitation' : 'ribbonIndex'],
     )
   function keepFocus(event: PointerEvent | MouseEvent) {
-    if (!(event.target instanceof Element) || event.target.closest('.modal-backdrop')) return
+    if (!(event.target instanceof Element) || event.target.closest('dialog')) return
     keepDocumentFocus(props.editor, event)
   }
 </script>

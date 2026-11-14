@@ -148,6 +148,18 @@ describe('fit', () => {
     expect(store().zoom).toBeCloseTo(2)
   })
 
+  it('a video frame is fitted with the preview stage margin, so Play does not resize it', () => {
+    store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+    store().viewportSize = { width: 1072, height: 308 }
+    store().fit()
+    // 24 px on each side, as the preview stage draws it: (308 - 48) / 1080
+    expect(store().zoom).toBeCloseTo(260 / 1080)
+    // a design keeps the page fit's margins: the tight one along the height that limits it
+    store().loadDoc(createDocument({ width: 1920, height: 1080 }))
+    store().fit('page')
+    expect(store().zoom).toBeCloseTo((308 - 2 * FIT_TIGHT_MARGIN) / 1080)
+  })
+
   it('fit page keeps the whole page in view', () => {
     store().loadDoc(createDocument({ width: 1000, height: 800 }))
     store().viewportSize = { width: 1712, height: 1112 }
@@ -164,6 +176,26 @@ describe('fit', () => {
     expect(store().zoom).toBeCloseTo(1074 / 4000)
     store().fit()
     expect(store().zoom).toBeCloseTo(1.6)
+    // a video in a wide, short canvas (its frame above the timeline) shows all of it
+    store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+    store().viewportSize = { width: 1072, height: 352 }
+    store().fit()
+    // with the preview stage's 24 px margin
+    expect(store().zoom).toBeCloseTo((352 - 48) / 1080)
+    // a deck always shows its whole slide, with the tight margin along the limiting height
+    store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' })
+    store().viewportSize = { width: 1072, height: 352 }
+    store().fit()
+    expect(store().zoom).toBeCloseTo((352 - 2 * FIT_TIGHT_MARGIN) / 1080)
+    // every other kind keeps the long-page rule there: a landscape design and a website
+    // page fit their width, from the top
+    for (const kind of [undefined, 'design', 'site'] as const) {
+      store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), ...(kind && { kind }) })
+      store().viewportSize = { width: 1072, height: 352 }
+      store().fit()
+      expect(store().zoom).toBeCloseTo((1072 - 112) / 1920)
+      expect(store().pan.y).toBe(56)
+    }
     // the slider and the percentage zoom to a value, clamped to the editor's range
     store().zoomTo(1.5)
     expect(store().zoom).toBe(1.5)
@@ -389,12 +421,19 @@ describe('alignment & ordering', () => {
     const group: GroupElement = {
       ...createShape({ id: 'frame', width: 400, height: 400 }),
       type: 'group',
-      autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      autoLayout: {
+        direction: 'column',
+        gap: 0,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
       children: [out('ground'), flow('a'), flow('b'), out('deco'), flow('c')],
     } as unknown as GroupElement
     group.children[2]!.responsive = { phone: { order: 9 } }
     store().addElements([group])
-    const order = () => (findElement(store().doc.pages[0], 'frame') as GroupElement).children.map((e) => e.id)
+    const order = () =>
+      (findElement(store().doc.pages[0], 'frame') as GroupElement).children.map((e) => e.id)
     // an in-flow child goes past the out-of-flow ones; its flow siblings keep their side of it
     store().reorderElements(['a'], 'front')
     expect(order()).toEqual(['ground', 'deco', 'a', 'b', 'c'])
@@ -412,10 +451,17 @@ describe('alignment & ordering', () => {
     expect(kids.find((e) => e.id === 'b')!.responsive?.phone?.order).toBe(9)
     expect(kids.find((e) => e.id === 'c')!.responsive?.phone?.order).toBeTypeOf('number')
     // a free group's children reorder among themselves
-    const free = { ...group, id: 'free', autoLayout: undefined, children: [flow('x'), flow('y')] } as GroupElement
+    const free = {
+      ...group,
+      id: 'free',
+      autoLayout: undefined,
+      children: [flow('x'), flow('y')],
+    } as GroupElement
     store().addElements([free])
     store().reorderElements(['x'], 'front')
-    expect((findElement(store().doc.pages[0], 'free') as GroupElement).children.map((e) => e.id)).toEqual(['y', 'x'])
+    expect(
+      (findElement(store().doc.pages[0], 'free') as GroupElement).children.map((e) => e.id),
+    ).toEqual(['y', 'x'])
   })
 
   it('setElementOrder applies an explicit order', () => {
@@ -670,7 +716,16 @@ describe('auto layout', () => {
     const doc = createDocument({ width: 1440, height: 900 })
     doc.kind = 'site'
     const say = (id: string, x: number, text: string) =>
-      createText({ id, x, y: 0, width: 200, height: 40, text, autoHeight: false, layout: { width: 'fixed', height: 'fixed' } })
+      createText({
+        id,
+        x,
+        y: 0,
+        width: 200,
+        height: 40,
+        text,
+        autoHeight: false,
+        layout: { width: 'fixed', height: 'fixed' },
+      })
     // a row laid out right to left: its first child at the right edge
     const row: GroupElement = {
       id: 'row',
@@ -682,13 +737,25 @@ describe('auto layout', () => {
       rotation: 0,
       opacity: 1,
       children: [say('a', 1240, 'مرحبا بكم في موقعنا'), say('b', 1030, 'نحن نخبز الخبز كل صباح')],
-      autoLayout: { direction: 'row', gap: 10, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      autoLayout: {
+        direction: 'row',
+        gap: 10,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
       layout: { width: 'fill', height: 'hug' },
     }
     doc.pages[0] = {
       ...doc.pages[0]!,
       height: 900,
-      autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      autoLayout: {
+        direction: 'column',
+        gap: 0,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
       elements: [row],
     }
     store().loadDoc(doc)
@@ -703,12 +770,31 @@ describe('auto layout', () => {
   it('an edit on a page not on show lays that page out too: a section added at the end grows it', () => {
     const doc = createDocument({ width: 1440, height: 900 })
     doc.kind = 'site'
-    const column = { direction: 'column' as const, gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start' as const, justify: 'start' as const }
+    const column = {
+      direction: 'column' as const,
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start' as const,
+      justify: 'start' as const,
+    }
     const band = (id: string, y: number): ShapeElement =>
-      createShape({ id, x: 0, y, width: 1440, height: 400, layout: { width: 'fill', height: 'fixed' } })
+      createShape({
+        id,
+        x: 0,
+        y,
+        width: 1440,
+        height: 400,
+        layout: { width: 'fill', height: 'fixed' },
+      })
     doc.pages = [
       { ...doc.pages[0]!, id: 'p1', height: 400, autoLayout: column, elements: [band('a', 0)] },
-      { ...doc.pages[0]!, id: 'p2', height: 800, autoLayout: column, elements: [band('b', 0), band('c', 400)] },
+      {
+        ...doc.pages[0]!,
+        id: 'p2',
+        height: 800,
+        autoLayout: column,
+        elements: [band('b', 0), band('c', 400)],
+      },
     ]
     store().loadDoc(doc)
     const first = store().doc.pages[0]

@@ -6,7 +6,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { PNG } from 'pngjs'
 import { defaultRegistry } from '../src/cli'
 import { findBrowser } from '../src/formats/diagrams'
@@ -16,6 +16,9 @@ import { createMcpServer } from '../src/mcp/server'
 import { pictureLibrary } from '../src/resources'
 import { tempDir, writeMinimalPdf } from './helpers'
 import { FAKE_TOOLS, liveEnv, shortHome, startFakeApp } from './live-helpers'
+
+// every tool, the 3D ones too, with the 3D switch on (docs/spec/scene3d.md, Feature switch)
+vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 const REPO = resolve(__dirname, '../../..')
 const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')
@@ -48,7 +51,7 @@ const COVERED: Record<string, string> = {
   design_apply: 'mcp-workflows-office.test.ts',
   design_check: 'mcp-workflows-office.test.ts',
   design_create: 'mcp-workflows-office.test.ts',
-  style_prompt: 'agent-catalog-parity.test.ts',
+  style_prompt: 'catalog-parity.ts',
   template_search: 'mcp-workflows-office.test.ts',
   picture_search: 'mcp-workflows-office.test.ts',
   apply_template: 'mcp-workflows-office.test.ts',
@@ -65,6 +68,14 @@ const COVERED: Record<string, string> = {
   music_harmonize: 'mcp-workflows-music.test.ts',
   music_library_search: 'mcp-workflows-music.test.ts',
   music_library_open: 'mcp-workflows-music.test.ts',
+  model3d_read: 'mcp-workflows-model3d.test.ts',
+  model3d_apply: 'mcp-workflows-model3d.test.ts',
+  model3d_check: 'mcp-workflows-model3d.test.ts',
+  model3d_create: 'mcp-workflows-model3d.test.ts',
+  model3d_library_search: 'mcp-workflows-model3d.test.ts',
+  svg_read: 'svg.test.ts',
+  svg_apply: 'svg.test.ts',
+  svg_create: 'svg.test.ts',
   audio_read: 'audio.test.ts',
   audio_apply: 'audio.test.ts',
   audio_check: 'audio.test.ts',
@@ -82,6 +93,8 @@ const COVERED: Record<string, string> = {
   calendar_read: 'viewers.test.ts',
   archive_list: 'viewers.test.ts',
   font_info: 'viewers.test.ts',
+  paged_read: 'viewers.test.ts',
+  cad_read: 'viewers.test.ts',
 }
 
 /** The mirrored live tools (one per control tool of the fake app), and where each is called. */
@@ -395,6 +408,18 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       misspelt: { op: 'set_chord', section: 'a', bar: 1, beat: 1, symbl: 'F' },
       misspeltGuess: 'symbol',
     },
+    {
+      tool: 'svg_apply',
+      setup: async () => {
+        const f = join(dir, 'bad.svg')
+        await ok('svg_create', { out: f, width: 200, height: 100 })
+        return f
+      },
+      unknown: { op: 'addRec', x: 0, y: 0, width: 10, height: 10 },
+      unknownGuess: 'addRect',
+      misspelt: { op: 'addRect', x: 0, y: 0, width: 10, heigth: 10 },
+      misspeltGuess: 'height',
+    },
   ]
 
   it.each(cases)('$tool', async (c) => {
@@ -449,6 +474,8 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
         return { op: 'setBackground', page: 0, fill: '#FFFFFF' }
       case 'text_apply':
         return { op: 'replaceText', find: 'two', replace: 'TWO' }
+      case 'svg_apply':
+        return { op: 'addEllipse', cx: 50, cy: 50, rx: 10, ry: 10 }
       default:
         return { op: 'set_chord', section: 'a', bar: 1, beat: 1, symbol: 'Am' }
     }

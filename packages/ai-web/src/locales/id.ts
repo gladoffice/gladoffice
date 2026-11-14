@@ -69,6 +69,8 @@ export default {
   editor_design: 'Desain, situs web, dan aplikasi',
   editor_code: 'Kode dan teks',
   editor_music: 'Musik',
+  editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'Ingat kunci saya di keychain sistem',
   rememberNoteDesktop:
     'Tidak dicentang: hanya di memori, dihapus saat GladOffice ditutup atau jendela ini dimuat ulang. Dicentang: disimpan di keychain sistem (Keychain di macOS, Credential Manager di Windows, Secret Service di Linux) sampai Anda melupakannya. Jangan pernah menggunakan kunci bersama.',

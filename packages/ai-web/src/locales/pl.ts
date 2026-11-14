@@ -70,6 +70,8 @@ export default {
   editor_design: 'Projekty, strony internetowe i aplikacje',
   editor_code: 'Kod i tekst',
   editor_music: 'Muzyka',
+  editor_svg: 'SVG',
+  editor_scene3d: '3D',
   rememberDesktop: 'Zapamiętaj moje klucze w systemowym pęku kluczy',
   rememberNoteDesktop:
     'Niezaznaczone: tylko w pamięci, usuwany po zamknięciu GladOffice lub przeładowaniu tego okna. Zaznaczone: przechowywany w systemowym pęku kluczy (Keychain w macOS, Menedżer poświadczeń w Windows, Secret Service w systemie Linux), dopóki go nie zapomnisz. Nigdy nie używaj wspólnego klucza.',

@@ -88,7 +88,15 @@
     editor.commands.focus()
   }
   function portal(node: HTMLDivElement) {
+    const focused = node.ownerDocument.activeElement as HTMLElement | null
     node.ownerDocument.body.append(node)
+    // Moving a modal <dialog> takes it out of the top layer (no Escape, no inert page):
+    // make it modal again where it now lives. Removing `open` fires no close event.
+    for (const dialog of node.querySelectorAll<HTMLDialogElement>('dialog[open]')) {
+      dialog.removeAttribute('open')
+      dialog.showModal()
+    }
+    if (focused && node.contains(focused)) focused.focus({ preventScroll: true })
     return { destroy: () => node.remove() }
   }
   // loads when it first opens (editors.md, Docs, First open)

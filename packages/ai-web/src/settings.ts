@@ -140,6 +140,10 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   text: true,
   artboard: false,
   music: false,
+  // recipes are expressions and geometry: accuracy matters (docs/spec/scene3d.md)
+  scene3d: true,
+  // path data, coordinates and keyframes are numbers, like code (docs/spec/svg-editor.md)
+  svg: true,
   audio: false,
   image: false,
   // answers from a file's facts (docs/spec/viewers.md, AI)
@@ -329,6 +333,8 @@ export const INSTRUCTION_EDITORS = [
   'design',
   'code',
   'music',
+  'svg',
+  'scene3d',
 ] as const
 export type InstructionEditor = (typeof INSTRUCTION_EDITORS)[number]
 /** The longest instructions one editor keeps. */
