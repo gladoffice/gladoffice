@@ -65,6 +65,40 @@ test('an EPUB opens, turns pages and remembers its place', async ({ page }) => {
   await expect(root.locator('.eb-panel')).toContainText('Chapter One')
 })
 
+test('an in-book link and the arrow keys work from inside the page', async ({ page }) => {
+  // WebKit runs no listener inside the page's script-less sandboxed frame; the viewer relays
+  // links and keys from outside (docs/spec/viewers.md, E-book)
+  await page.goto('/')
+  const book = sampleBook()
+  book.chapters[0]!.xhtml = book.chapters[0]!.xhtml.replace(
+    '<h1>Chapter One</h1>',
+    '<h1>Chapter One</h1><p><a id="jump" href="chapter-2.xhtml#end">Jump to the end</a></p>',
+  )
+  await dropFile(page, 'link-book.epub', Buffer.from(writeEpub(book)), 'application/epub+zip')
+  const root = await viewer(page)
+  const frame = async () => {
+    await expect.poll(() => page.frames().some((f) => f.url().startsWith('blob:'))).toBe(true)
+    return page.frames().find((f) => f.url().startsWith('blob:'))!
+  }
+  await expect(root.locator('.eb-chapter')).toHaveText('Chapter One')
+  // a key pressed after clicking into the page turns it
+  await (await frame()).locator('p').nth(1).click()
+  const start = await progress(root)
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(() => progress(root)).toBeGreaterThan(start)
+  // the paginator ignores a key while its turn still animates: press again only then
+  await expect(async () => {
+    if ((await progress(root)) !== start) await page.keyboard.press('ArrowLeft')
+    await expect.poll(() => progress(root), { timeout: 2_000 }).toBe(start)
+  }).toPass({ timeout: 30_000 })
+  // the link goes to the place it names, and the page frame stays in the book
+  await (await frame()).locator('#jump').click()
+  await expect(root.locator('.eb-chapter')).toHaveText('Chapter Two')
+  expect(page.frames().every((f) => !/^https?:\/\/(?!127\.0\.0\.1|localhost)/.test(f.url()))).toBe(
+    true,
+  )
+})
+
 test('Save As AZW3 writes a file that opens again as the same book', async ({ page }, testInfo) => {
   await page.goto('/')
   await dropFile(
