@@ -38,6 +38,8 @@ async function openHome(
   page.on('request', (request) => requested.push(new URL(request.url()).pathname))
   await page.goto('/')
   await expect(page.locator('main')).toBeVisible()
+  /** what the shell page itself loaded, before any idle preload */
+  const shell = [...requested]
   const editors = await page.evaluate(
     async () =>
       ((await (await fetch('editor-preload.json')).json()) as { editors: Record<string, string[]> })
@@ -61,7 +63,7 @@ async function openHome(
   }
   const openingOf = (kind: string) =>
     (opening[kind] ?? []).map((file) => new URL(file, page.url()).pathname)
-  return { requested, files, own, openingOf }
+  return { requested, shell, files, own, openingOf }
 }
 
 /** Wait until the page has made no new request for a second. */
@@ -148,9 +150,10 @@ test.describe(() => {
     page.on('requestfinished', (request) => finished.add(new URL(request.url()).pathname))
     const sheets = home.openingOf('sheets')
     // the preload's files that Sheets itself never asks for
+    // (a chunk the shell page loaded itself, such as connect-meta, is no preload file)
     const preload = ['docs', 'pdf', 'slides']
       .flatMap((kind) => home.openingOf(kind))
-      .filter((file) => !home.files('sheets').includes(file))
+      .filter((file) => !home.files('sheets').includes(file) && !home.shell.includes(file))
     // the idle preload has begun: a file only Docs or PDF uses was asked for
     const started = [...home.own('docs'), ...home.own('pdf')]
     await expect
