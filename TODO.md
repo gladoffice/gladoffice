@@ -12,8 +12,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] After the release: break the 9 package cycles around artboard and the 37 relative cross-package imports; add checks (owner, 2026-11-14)
-- [ ] After the release: split the largest own files (univer-sync.ts, docs-core editor/extensions.ts, document-controller.svelte.ts, WorkbookVisuals.tsx, sheets App.tsx, choreograph.ts, ImageEditor.svelte, workspace.svelte.ts) (owner, 2026-11-14)
+- [ ] Break the 9 package cycles around artboard and the 37 relative cross-package imports; add checks (owner, 2026-11-14)
+- [ ] Split the largest own files (univer-sync.ts, docs-core editor/extensions.ts, document-controller.svelte.ts, WorkbookVisuals.tsx, sheets App.tsx, choreograph.ts, ImageEditor.svelte, workspace.svelte.ts) (owner, 2026-11-14)
 ### In progress
 
 - [ ] Professional motion engine (owner decision 2026-11-14, report ../tmp/pro-motion/REPORT.md section 4): (1) `keyframes` usable in templates, the `.glad` parser keeps 64 keyframes, blur/skew/clip keyframe properties; (2) MP4 export captures layers in full (off-page content) and sharp at the scale they reach; (3) absolute `at` start times for steps in videos; (4) text stagger, distance and blur parameters and a word-swap effect; (5) beat grid and snapping on the Video timeline; (6) decode before its start, draw-on artefacts, `render --time` matching the export; plus a keyframe lane on the Video timeline (add at the playhead, drag, edit values and easing, delete; undoable, keyboard). Blend modes and masks not in scope. Then the 3 proof reels re-exported and a motion design guide in AUTHORING.md / TASTE.md
@@ -571,7 +571,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
-- [ ] Shared-code restructure: artboard model/runtime/UI layers, environment-free core packages with a check, build step for publishable packages, platform layer for mobile + mobile shell prototype, shell registry as data (owner, 2026-11-14)
+- [ ] Shared-code restructure: artboard model/runtime/UI layers, environment-free core packages with a check, build step for publishable packages, platform layer for mobile, shell registry as data (owner, 2026-11-14)
 - [ ] Consider removing Tailwind (owner, 2026-11-14): only the PDF editor (`@tailwindcss/vite`) and the artboard editors (`@tailwindcss/cli` builds `packages/artboard/src/styles.css`) use it, about 1,260 utility uses in some 270 components; the rest of the suite is plain CSS with the tokens in packages/ui/src/tokens.css. Converting would leave one way of styling and drop two dev dependencies and the artboard CSS build step; users see no size or speed change. If done: editor by editor, each with light and dark screenshot comparisons that must match before merging; never during a release's final testing
 - [ ] Image editor: text layers stay editable after saving and reopening (owner, 2026-11-14): today a text layer keeps its source only while the picture is open (image-editor.md, Text stays editable) and every format saves pixels; write the text source into PSD type layers (TySh) and/or a GladOffice image document format so a reopened picture's texts are editable again; spec first
 - [ ] Grow the SVG assets library (icons, illustrations, animated stickers; owner, 2026-11-14)
