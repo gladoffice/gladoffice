@@ -77,6 +77,33 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     drops the camera's moves but keeps these steps (they are when an element shows, not
     motion), so a reduced show still hides an element outside its time.
   - A file's malformed `time` is dropped, the element kept.
+- **Absolute starts** (2026-11-14). `ElementAnimation.at?: number`, ms on the scene's
+  (page's) clock at which an automatic step starts, 0–1 800 000. A step with `at` starts at
+  `at` exactly, whatever its `order`, `delay`, the chain before it and its element's
+  `time.start` (an element whose time starts later is still not drawn before its start:
+  the time-window rules above hold). Steps without `at` keep the chain; a step without
+  `at` that follows one with `at` in the order counts its delay from that step's start
+  (the chain restarts there), then its element's start applies as before. `at` wins over
+  `sync` (the explicit time). It applies to `trigger: 'auto'` steps only: the parser drops
+  it from other triggers and a malformed one, keeping the step; the template validator
+  rejects it there. It is honoured wherever a timeline is built (`buildTimeline`, so the
+  player, the preview, `render --time`, the MP4 and GIF exports, the HTML export and the
+  HyperFrames and Remotion exports agree) in every document kind; the Video timeline and
+  video authors write it. PowerPoint has no absolute start: its export rewrites the page's
+  steps as a chain first (`toChain`, element times ignored as PowerPoint ignores them).
+  - Helpers (`video/retime.ts`, pure, for the timeline, template tools and the AI):
+    `toAbsolute(page)` writes `at` on every automatic step (a click step becomes
+    automatic, as a video plays it; a synced step keeps following) so each keeps its start;
+    `toChain(page, { times })` removes every `at` and rewrites `order` and `delay` so each
+    step keeps its start (`times: false`: element starts are not played, PowerPoint).
+  - Acceptance (`animation/timeline.test.ts`, `video/retime.test.ts`,
+    `export/gladoffice-file.test.ts`, `packages/templates/src/motion-validate.test.ts`,
+    `packages/pptx-artboard`): `a step with at starts at that time on the scene clock`, `at
+    ignores the element's time start and the chain`, `a chained step after an at step
+    counts from it`, `at wins over sync`, `at on a click or loop step is ignored`, `at
+    survives save and reopen`, `a malformed at or one on another trigger is dropped and the
+    step kept`, `the validator accepts at on auto steps`, `toAbsolute and toChain keep
+    every start`, `PowerPoint gets at steps as a chain`.
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
 
@@ -430,9 +457,11 @@ fitted with the preview stage margin, so Play does not resize it`).
   stage or any edit returns to the editing canvas, which always shows the scene's whole
   layout. Reduced motion does not stop a preview the user started.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
-  absolute start (the chain of `delay`s, motion.md 1.9) and writing a new start or
-  duration for one step rewrites `order` and `delay`s so every other step keeps its
-  absolute start. Snapping (on by default): to the playhead, to other bars' edges, to
+  absolute start (its `at`, else the chain of `delay`s, motion.md 1.9) and writing a new
+  start or duration for one step rewrites `order` and `delay`s so every other step keeps
+  its absolute start, and writes `at` on the scene's automatic steps (`toAbsolute`, 1:
+  the moved one at its new start, never before its element's start, every other at the
+  start it had), so no other step moves whatever followed the moved one. Snapping (on by default): to the playhead, to other bars' edges, to
   scene ends, to 100 ms. Every drag is one undo step.
 - **Keyboard:** rows and clips are focusable; arrow keys move the selected bar by 100 ms
   (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. The
@@ -569,7 +598,7 @@ fitted with the preview stage margin, so Play does not resize it`).
   sound player.
 
 Acceptance (`video/retime.test.ts`, `video/rows.test.ts`, E2E `e2e/web/video-timeline.spec.ts`):
-`retiming one step keeps every other step's start`, `an effect segment is drawn within its
+`retiming one step keeps every other step's start`, `retiming a step in a video writes its at and moves no other step`, `an effect segment is drawn within its
 element's bar`, `a loop's segment sits in the bar and drags the bar`
 (`components/video/ElementRows.test.ts`), `a step dragged past another swaps
 their order`, `a bar snaps to the playhead, to edges and to 100 ms`, `rows list the scene's
@@ -769,14 +798,42 @@ document`; budget (`tools/tests/check-web-build.test.mjs`): `the HyperFrames imp
 loads only when a composition is opened`.
 - **Keyframes effect** (`animation/effects/keyframes.ts`, id `keyframes`, group
   `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
-  px, `scale`, `rotate` deg, `opacity`, an easing id) kept in `params.kf` as JSON; shown
-  in the Animate panel with its duration only. The HyperFrames import and later the AI
-  write it. A keyframe's easing eases the segment that starts at it (as in CSS); a
-  property a keyframe leaves out is interpolated between the keyframes naming it and is at
-  rest at the run's ends where none names it there; its first frame shows before it plays
-  and its last stays after (as `animation-fill-mode: both`). At most 64 keyframes; offsets
-  clamped and sorted, values clamped, unknown easings dropped. Reduced motion jumps to its
-  end; PowerPoint gets a motion path, listed as lossy.
+  px, `scale`, `rotate` deg, `opacity`, `blur` px 0–200, `skewX` and `skewY` deg −89–89,
+  `inset` a clip `[top, right, bottom, left]` in % of the box, each 0–100, as
+  MotionFrame's `inset`, and an easing id) kept in `params.kf` as JSON; shown in the
+  Animate panel with its duration only. The HyperFrames import, templates and the AI write
+  it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
+  keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
+  `inset` per side) and is at rest at the run's ends where none names it there (`blur` 0,
+  skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
+  (as `animation-fill-mode: both`). At most 64 keyframes; offsets clamped and sorted,
+  values clamped, unknown easings dropped. Reduced motion jumps to its end; PowerPoint gets
+  a motion path, listed as lossy. Every renderer carries the new properties: the player
+  and the HTML export (blur in the filter, skew after the element's own rotation, inset as
+  `clip-path`), the MP4/WebM export (blur and inset drawn from the layer's picture, a
+  skewed step shown by the player frame by frame, as other fields the compositor does not
+  draw), the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
+  as the player does); the Remotion writer lists an element that blurs, skews or clips as
+  lost, as it does every motion beyond opacity, position, scale and rotation (13).
+  - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
+    characters, except `kf`, which may be up to `KF_MAX_LENGTH` (49 152) characters: 64
+    keyframes with every property at its longest JSON form (25 characters a number, the
+    longest easing) take about 33 000, so a file written by any tool fits with room. A
+    step whose `kf` is longer, or any other parameter string over 200, is malformed and
+    dropped as other malformed steps are (motion.md, 1.9); the rest of the file is kept.
+    The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of
+    them long.
+  - **Templates:** the validator accepts `keyframes` with a `params.kf` that is JSON text
+    of a list of 1–64 keyframes whose fields are those above, in their ranges, with a
+    known easing, within `KF_MAX_LENGTH`; anything else is an error naming the keyframe
+    and the field.
+  - Acceptance (`animation/effects/keyframes.test.ts`, `export/gladoffice-file.test.ts`,
+    `packages/templates/src/motion-validate.test.ts`): `the keyframes effect samples blur,
+    skew and inset`, `a property missing at an end is at rest`, `64 maximal keyframes fit
+    the kf limit`, `64 maximal keyframes survive save and reopen byte for byte`, `a kf
+    over the limit drops its step and keeps the file`, `a long HyperFrames import survives
+    save and reopen`, `frameCss writes skew as the player does`, `the validator accepts
+    keyframes with a valid kf and rejects a malformed or long one`.
 - **Format facts checked** (2026-11-12, the public pages `reference/html-schema`,
   `concepts/data-attributes`, `concepts/compositions`): times are seconds; `data-start` is
   required on the root and every clip, `data-duration` on DOM clips (images default to

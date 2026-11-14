@@ -319,6 +319,11 @@ and PowerPoint import are untouched.
   view" (v1).
 - `ElementAnimation.sync?: string`: the id of another element whose effect this one
   follows in time (a stat's count-up and its progress bar; a route's nodes).
+- `ElementAnimation.at?: number`: ms on the page's clock at which an automatic step
+  starts, instead of its place in the chain of delays (2026-11-14; docs/spec/video.md, 1,
+  Absolute starts). Automatic steps only; it wins over `order`, `delay`, `sync` and a
+  video element's time start; a step without `at` after one with it counts its delay from
+  that step's start.
 - `CanvasElement.depth?: number` from −1 (far) to 1 (near), 0 the page plane; inferred
   when absent (section 5.2).
 - `Page.camera?: { move: CameraMove, amount?: number, duration?: number, direction? }`
