@@ -1751,6 +1751,14 @@ export default {
   'Words come into focus one after another.': 'शब्द एक के बाद एक फ़ोकस में आते हैं।',
   'Text pop': 'टेक्स्ट पॉप',
   'Words pop up with a springy bounce.': 'शब्द स्प्रिंग जैसे उछाल के साथ उभरते हैं।',
+  'Word swap': 'शब्द अदला-बदली',
+  'Shows other words in turn in its place, then its own text.':
+    'अपनी जगह पर बारी-बारी से दूसरे शब्द दिखाता है, फिर अपना टेक्स्ट।',
+  'Words before the text, separated by a vertical bar':
+    'टेक्स्ट से पहले के शब्द, ऊर्ध्वाधर रेखा (|) से अलग किए गए',
+  'Swap time': 'अदला-बदली का समय',
+  'Whole word': 'पूरा शब्द',
+  'Letter by letter': 'अक्षर-दर-अक्षर',
   'Tracking in': 'ट्रैकिंग इन',
   'Letter spacing closes up while it fades in.': 'धीरे-धीरे उभरते समय अक्षरों की दूरी सिमटती है।',
   Decode: 'डिकोड',

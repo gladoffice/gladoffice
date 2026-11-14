@@ -1736,6 +1736,14 @@ export default {
   'Words come into focus one after another.': 'คำต่างๆ ค่อยๆ ชัดขึ้นทีละคำ',
   'Text pop': 'ข้อความเด้ง',
   'Words pop up with a springy bounce.': 'คำต่างๆ เด้งขึ้นด้วยแรงสปริง',
+  'Word swap': 'สลับคำ',
+  'Shows other words in turn in its place, then its own text.':
+    'แสดงคำอื่นทีละคำในตำแหน่งเดิม แล้วจึงแสดงข้อความของตัวเอง',
+  'Words before the text, separated by a vertical bar':
+    'คำที่อยู่ก่อนข้อความ คั่นด้วยเส้นแนวตั้ง (|)',
+  'Swap time': 'เวลาในการสลับ',
+  'Whole word': 'ทั้งคำ',
+  'Letter by letter': 'ทีละตัวอักษร',
   'Tracking in': 'ระยะห่างหดเข้า',
   'Letter spacing closes up while it fades in.': 'ระยะห่างตัวอักษรแคบลงขณะค่อยๆ ปรากฏ',
   Decode: 'ถอดรหัส',

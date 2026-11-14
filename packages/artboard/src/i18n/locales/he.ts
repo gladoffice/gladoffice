@@ -1733,6 +1733,13 @@ export default {
   'Words come into focus one after another.': 'מילים נכנסות לפוקוס זו אחר זו.',
   'Text pop': 'קפיצת טקסט',
   'Words pop up with a springy bounce.': 'מילים קופצות עם ניתור קפיצי.',
+  'Word swap': 'החלפת מילים',
+  'Shows other words in turn in its place, then its own text.':
+    'מציג בזו אחר זו מילים אחרות במקומו, ואז את הטקסט שלו.',
+  'Words before the text, separated by a vertical bar': 'מילים לפני הטקסט, מופרדות בקו אנכי (|)',
+  'Swap time': 'זמן החלפה',
+  'Whole word': 'מילה שלמה',
+  'Letter by letter': 'אות אחר אות',
   'Tracking in': 'הידוק מרווחים',
   'Letter spacing closes up while it fades in.': 'מרווח האותיות מצטמצם תוך הופעה בהדרגה.',
   Decode: 'פענוח',

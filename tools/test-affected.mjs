@@ -1,0 +1,280 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Prints, and with --run runs, the checks a change needs: the unit tests and typechecks of
+ * the touched workspaces and of every workspace that depends on them, check:theme-colors
+ * when CSS changed, check:english-comments, the tool tests of touched tools, and the E2E
+ * spec files that cover the touched workspaces.
+ *
+ *   bun run test:affected                 changes against `next` (committed and uncommitted)
+ *   bun run test:affected -- --base main  another base
+ *   bun run test:affected -- --run        run the unit checks one after another; stop at the first failure
+ *   bun run test:affected -- --json       the plan as JSON
+ *
+ * E2E is printed, never run (it needs a preview on 4174; AGENTS.md › Commands). The E2E
+ * mapping is best effort: a spec covers a workspace when it imports from it (directly or
+ * through a local helper), when a word of its file name names it (ALIASES below), or when
+ * the spec or one of its helpers changed. Markdown files never touch a workspace. Only directly touched workspaces get E2E specs,
+ * not their dependents; a change to a shared package (ui, i18n, platform, artboard) needs
+ * judgement about which flows to run.
+ */
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { dirname, join, posix } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+/** File-name words of e2e/web specs → the workspace folders they exercise. */
+export const ALIASES = {
+  docs: ['apps/docs', 'packages/docs-core'],
+  docx: ['apps/docs', 'packages/docs-core'],
+  markdown: ['apps/code', 'packages/markdown-docx'],
+  sheets: ['apps/sheets'],
+  xlsx: ['apps/sheets', 'packages/xlsx-gateway'],
+  pdf: ['apps/pdf'],
+  slides: ['packages/pptx-artboard', 'packages/artboard'],
+  slide: ['packages/pptx-artboard', 'packages/artboard'],
+  presenter: ['packages/artboard'],
+  pptx: ['packages/pptx-artboard'],
+  design: ['packages/artboard'],
+  layers: ['packages/artboard'],
+  textures: ['packages/artboard'],
+  ornament: ['packages/artboard'],
+  motion: ['packages/artboard'],
+  video: ['packages/artboard'],
+  image: ['packages/image-editor'],
+  picture: ['packages/image-editor'],
+  music: ['apps/music', 'packages/music-core'],
+  svg: ['apps/svg'],
+  scene3d: ['apps/scene3d', 'packages/scene3d-core'],
+  model3d: ['apps/scene3d', 'packages/scene3d-core'],
+  code: ['apps/code'],
+  audio: ['apps/audio', 'packages/audio-core'],
+  viewer: ['packages/viewer-kit'],
+  viewers: ['packages/viewer-kit'],
+  template: ['packages/templates'],
+  style: ['packages/stylepick'],
+  font: ['packages/fonts'],
+  agent: ['packages/agent-core', 'packages/ai-web'],
+  ai: ['packages/ai-web'],
+  convert: ['packages/office-convert'],
+  converter: ['packages/office-convert'],
+  i18n: ['packages/i18n', 'apps/web'],
+  shell: ['apps/web'],
+  home: ['apps/web'],
+  topbar: ['apps/web'],
+  theme: ['apps/web', 'packages/ui'],
+  startup: ['apps/web'],
+  site: ['apps/web'],
+}
+
+const ROOT_WIDE = new Set([
+  'package.json',
+  'bun.lock',
+  'tsconfig.base.json',
+  'vitest.config.ts',
+  'knip.ts',
+])
+const isCss = (f) => /\.(css|scss|svelte)$/.test(f)
+const isSource = (f) => /\.(ts|tsx|js|mjs|cjs|svelte|css|md)$/.test(f)
+
+/** Workspace folders of the repository: { dir, name, deps, scripts }. */
+export function readWorkspaces(root = ROOT) {
+  const out = []
+  for (const group of ['apps', 'packages']) {
+    for (const entry of readdirSync(join(root, group), { withFileTypes: true })) {
+      const file = join(root, group, entry.name, 'package.json')
+      if (!entry.isDirectory() || !existsSync(file)) continue
+      const pkg = JSON.parse(readFileSync(file, 'utf8'))
+      const deps = Object.keys({
+        ...pkg.dependencies,
+        ...pkg.devDependencies,
+        ...pkg.peerDependencies,
+        ...pkg.optionalDependencies,
+      })
+      out.push({ dir: `${group}/${entry.name}`, name: pkg.name, deps, scripts: pkg.scripts ?? {} })
+    }
+  }
+  return out
+}
+
+/** The import specifiers of every .ts file in e2e/web: { 'e2e/web/x.spec.ts': ['./helpers', …] }. */
+export function readE2eImports(root = ROOT) {
+  const dir = 'e2e/web'
+  const out = {}
+  for (const file of readdirSync(join(root, dir))) {
+    if (!file.endsWith('.ts')) continue
+    const text = readFileSync(join(root, dir, file), 'utf8')
+    out[`${dir}/${file}`] = [...text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)].map(
+      (m) => m[1],
+    )
+  }
+  return out
+}
+
+/** The workspace folder a repository path belongs to, or null. */
+export function workspaceOf(path, workspaces) {
+  return workspaces.find((w) => path === w.dir || path.startsWith(`${w.dir}/`))?.dir ?? null
+}
+
+/** Workspace folders each e2e file reaches through its imports (local helpers followed). */
+export function e2eCoverage(e2eImports, workspaces) {
+  const byName = new Map(workspaces.map((w) => [w.name, w.dir]))
+  const memo = new Map()
+  const visit = (file, seen) => {
+    if (memo.has(file)) return memo.get(file)
+    const found = { dirs: new Set(), files: new Set([file]) }
+    for (const spec of e2eImports[file] ?? []) {
+      if (spec.startsWith('.')) {
+        const target = posix.normalize(posix.join(posix.dirname(file), spec))
+        const local = [target, `${target}.ts`].find((t) => t in e2eImports)
+        if (local && !seen.has(local)) {
+          const sub = visit(local, new Set([...seen, local]))
+          sub.dirs.forEach((d) => found.dirs.add(d))
+          sub.files.forEach((f) => found.files.add(f))
+        } else if (!local) {
+          const dir = workspaceOf(target, workspaces)
+          if (dir) found.dirs.add(dir)
+        }
+      } else {
+        const name = spec.startsWith('@')
+          ? spec.split('/').slice(0, 2).join('/')
+          : spec.split('/')[0]
+        if (byName.has(name)) found.dirs.add(byName.get(name))
+      }
+    }
+    memo.set(file, found)
+    return found
+  }
+  const out = {}
+  for (const file of Object.keys(e2eImports)) {
+    if (!file.endsWith('.spec.ts')) continue
+    const { dirs, files } = visit(file, new Set([file]))
+    const words = file.slice(file.lastIndexOf('/') + 1, -'.spec.ts'.length).split(/[-.]/)
+    for (const word of words) for (const dir of ALIASES[word] ?? []) dirs.add(dir)
+    out[file] = { dirs: [...dirs].sort(), files: [...files].sort() }
+  }
+  return out
+}
+
+/** Workspace folders that depend, directly or not, on any of `dirs` (including `dirs`). */
+export function withDependents(dirs, workspaces) {
+  const nameOf = new Map(workspaces.map((w) => [w.dir, w.name]))
+  const result = new Set(dirs)
+  let grew = true
+  while (grew) {
+    grew = false
+    const names = new Set([...result].map((d) => nameOf.get(d)))
+    for (const w of workspaces) {
+      if (!result.has(w.dir) && w.deps.some((d) => names.has(d))) {
+        result.add(w.dir)
+        grew = true
+      }
+    }
+  }
+  return [...result].sort()
+}
+
+/** The plan for a list of changed paths. Pure: everything it reads is passed in. */
+export function planChecks({ changed, workspaces, e2eImports, toolTests = [] }) {
+  // a README or other Markdown file in a workspace needs no unit run
+  const code = changed.filter((f) => !f.endsWith('.md'))
+  const touched = [...new Set(code.map((f) => workspaceOf(f, workspaces)).filter(Boolean))].sort()
+  const affected = withDependents(touched, workspaces)
+  const byDir = new Map(workspaces.map((w) => [w.dir, w]))
+  const commands = []
+  if (code.some((f) => f.includes('/i18n/'))) commands.push('node tools/zh-tw.mjs')
+  for (const dir of affected) {
+    const w = byDir.get(dir)
+    if (w.scripts.test) commands.push(`bun run --filter ${w.name} test`)
+    if (w.scripts.typecheck) commands.push(`bun run --filter ${w.name} typecheck`)
+  }
+  const tools = new Set()
+  for (const f of changed) {
+    const m = /^tools\/(?:(.+)\/)?([^/]+)\.m?js$/.exec(f)
+    if (!m) continue
+    if (f.startsWith('tools/tests/') && f.endsWith('.test.mjs')) tools.add(f)
+    const guess = `tools/tests/${m[2]}.test.mjs`
+    if (toolTests.includes(guess)) tools.add(guess)
+    const nested = m[1] ? `tools/${m[1]}/tests/${m[2]}.test.mjs` : null
+    if (nested && toolTests.includes(nested)) tools.add(nested)
+  }
+  if (tools.size) commands.push(`node --test ${[...tools].sort().join(' ')}`)
+  if (changed.some(isCss)) commands.push('bun run check:theme-colors')
+  if (changed.some(isSource)) commands.push('bun run check:english-comments')
+
+  const coverage = e2eCoverage(e2eImports, workspaces)
+  const touchedSet = new Set(touched)
+  const changedSet = new Set(changed)
+  const e2e = Object.entries(coverage)
+    .filter(
+      ([, c]) => c.dirs.some((d) => touchedSet.has(d)) || c.files.some((f) => changedSet.has(f)),
+    )
+    .map(([spec]) => spec)
+    .sort()
+  const rootWide = changed.filter((f) => ROOT_WIDE.has(f))
+  return { touched, affected, commands, e2e, rootWide }
+}
+
+function git(args) {
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)
+}
+
+function changedFiles(base) {
+  const files = new Set([
+    ...git(['diff', '--name-only', `${base}...HEAD`]),
+    ...git(['diff', '--name-only', 'HEAD']),
+    ...git(['ls-files', '--others', '--exclude-standard']),
+  ])
+  return [...files].sort()
+}
+
+function toolTestFiles() {
+  return git(['ls-files', 'tools/*.test.mjs', 'tools/**/*.test.mjs'])
+}
+
+function main(argv) {
+  const baseAt = argv.indexOf('--base')
+  const base = baseAt >= 0 ? argv[baseAt + 1] : 'next'
+  const changed = changedFiles(base)
+  const plan = planChecks({
+    changed,
+    workspaces: readWorkspaces(),
+    e2eImports: readE2eImports(),
+    toolTests: toolTestFiles(),
+  })
+  if (argv.includes('--json')) {
+    console.log(JSON.stringify({ base, changed, ...plan }, null, 2))
+    return 0
+  }
+  console.log(`${changed.length} changed file(s) against ${base}.`)
+  console.log(`Touched: ${plan.touched.join(', ') || 'no workspace'}`)
+  const extra = plan.affected.filter((d) => !plan.touched.includes(d))
+  if (extra.length) console.log(`Dependents: ${extra.join(', ')}`)
+  if (plan.rootWide.length)
+    console.log(
+      `Root files changed (${plan.rootWide.join(', ')}): run bun run test:all and bun run typecheck:all.`,
+    )
+  console.log('\nChecks:')
+  for (const c of plan.commands) console.log(`  ${c}`)
+  if (plan.e2e.length) {
+    console.log('\nE2E (best effort; against a preview on 4174, AGENTS.md › Commands):')
+    console.log(
+      `  GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --workers=1 \\\n    ${plan.e2e.join(' \\\n    ')}`,
+    )
+  }
+  if (!argv.includes('--run')) return 0
+  for (const c of plan.commands) {
+    console.log(`\n$ ${c}`)
+    const r = spawnSync(c, { cwd: ROOT, stdio: 'inherit', shell: true })
+    if (r.status !== 0) {
+      console.error(`\nFailed: ${c}`)
+      return r.status ?? 1
+    }
+  }
+  return 0
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1])
+  process.exit(main(process.argv.slice(2)))

@@ -30,7 +30,7 @@ its body. The body stays mounted while collapsed so command state survives;
 choosing another tab expands it, including the Edit commands.
 
 On narrow screens the tabs that do not fit go into the strip's "…" menu
-(docs/spec/editors.md, PDF ribbon and adding pages); every tab keeps its complete
+(docs/spec/editors/pdf.md, PDF ribbon and adding pages); every tab keeps its complete
 label and stays reachable by pointer and keyboard. File, provider-gated agent
 controls and the collapse toggle remain outside that strip, so tab overflow cannot
 clip their menus or remove the exit controls. The command band collapses groups

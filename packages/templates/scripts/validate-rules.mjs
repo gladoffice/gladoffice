@@ -118,6 +118,8 @@ const ANIMATION_EFFECTS = new Set([
   'text-rise',
   'text-blur',
   'text-pop',
+  // one text showing several words in turn (docs/spec/motion.md, 9.35)
+  'word-swap',
   'track-in',
   'odometer',
   'flip-board',
@@ -322,6 +324,32 @@ const KEYFRAME_LIMITS = {
 // a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
 const CSS_EASE =
   /^(cubic-bezier\(\s*-?[\d.]+(\s*,\s*-?[\d.]+){3}\s*\)|steps\(\d{1,3}(\s*,\s*(start|end|jump-start|jump-end))?\)|ease|ease-in|ease-out|ease-in-out|linear)$/
+
+/** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
+const TEXT_PARAM_RANGES = { stagger: [0, 500], distance: [0, 300], blur: [0, 40] }
+
+/** what is wrong with a text effect's parameters, or with a word swap, or null (9.35) */
+function textMotionProblem(a, type) {
+  const p = a.params ?? {}
+  const inRange = (v, lo, hi) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi)
+  if (a.effect === 'text-rise' || a.effect === 'text-blur' || a.effect === 'text-pop') {
+    for (const [k, [lo, hi]] of Object.entries(TEXT_PARAM_RANGES))
+      if (!inRange(p[k], lo, hi)) return `${a.effect} params.${k} must be a number in ${lo}–${hi}`
+    return null
+  }
+  if (a.effect !== 'word-swap') return null
+  if (type !== 'text') return 'word-swap is for text boxes'
+  if (p.words !== undefined) {
+    if (typeof p.words !== 'string') return 'word-swap params.words must be text'
+    if (p.words.split('|').filter((w) => w.trim()).length > 12)
+      return 'word-swap params.words: at most 12 words, separated by |'
+  }
+  if (!inRange(p.swap, 100, 1000)) return 'word-swap params.swap must be ms in 100–1000'
+  if (!inRange(p.stagger, 0, 500)) return 'word-swap params.stagger must be ms in 0–500'
+  if (p.split !== undefined && p.split !== 'none' && p.split !== 'grapheme')
+    return 'word-swap params.split must be none or grapheme'
+  return null
+}
 
 /** what is wrong with a keyframes effect's `params.kf`, or null */
 function keyframesProblem(kf) {
@@ -1030,6 +1058,9 @@ function checkElement(errors, el, W, H, path, cat) {
     else if (a.effect === 'keyframes') {
       const problem = keyframesProblem(a.params?.kf)
       if (problem) errors.push(`${where}: keyframes ${problem}`)
+    } else {
+      const problem = textMotionProblem(a, el.type)
+      if (problem) errors.push(`${where}: ${problem}`)
     }
     // an absolute start on the scene's clock (docs/spec/video.md, 1, Absolute starts)
     if (
