@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The name GladOffice drawn like the logo's wordmark (docs/spec/shell.md, Brand wordmark):
+   Outfit, "Glad" at 700 and "Office" at 400 on one baseline, letter-spacing -0.022em, no
+   kerning or ligatures, in the wordmark colour; fitted against the logo's outlines
+   (tools/build-wordmark-font.py). The two fonts are tiny subsets of the hosted Outfit with
+   only these glyphs (fonts/wordmark-*.woff2). The static pages (apps/web/config/site-pages.ts) inline them as data URLs; the
+   style and Knowledge sites' builds emit them as hashed files. */
+@font-face {
+  font-family: 'GladOffice Wordmark';
+  font-weight: 700;
+  font-display: block;
+  src: url('./fonts/wordmark-glad.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'GladOffice Wordmark';
+  font-weight: 400;
+  font-display: block;
+  src: url('./fonts/wordmark-office.woff2') format('woff2');
+}
+.gladoffice-wordmark {
+  font-family: 'GladOffice Wordmark', Outfit, system-ui, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-stretch: normal;
+  font-synthesis: none;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  letter-spacing: -0.022em;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--brand-wordmark);
+}
+.gladoffice-wordmark-glad {
+  font-weight: 700;
+}
+/* the pill's own text colour, for contrast (shell.md, Top bar) */
+.site-nav-open .gladoffice-wordmark {
+  color: inherit;
+}

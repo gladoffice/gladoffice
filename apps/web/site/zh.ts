@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: '打开GladOffice',
+  openApp: '打开{brand}',
   navAbout: '关于',
   navPrivacy: '隐私',
   navLicenses: '许可证',
@@ -16,10 +16,10 @@ export default {
   notFoundText: '此地址下没有内容。链接可能已过期，或者输入有误。',
 
   // About
-  aboutTitle: '关于GladOffice',
+  aboutTitle: '关于{brand}',
   aboutDescription:
     'GladOffice是在浏览器中运行的免费办公套件，无需账号。你的文件始终留在你的设备上。',
-  aboutIntro: 'GladOffice是在浏览器中运行的免费办公套件。',
+  aboutIntro: '{brand}是在浏览器中运行的免费办公套件。',
   aboutApps: '提供文档、表格、幻灯片、PDF、设计、网页和App原型、代码和文本功能。',
   aboutNoAccount: '无需账号。',
   aboutOffline: '可离线使用。',

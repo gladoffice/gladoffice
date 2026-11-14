@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'GladOffice 열기',
+  openApp: '{brand} 열기',
   navAbout: '소개',
   navPrivacy: '개인정보 보호',
   navLicenses: '라이선스',
@@ -16,10 +16,10 @@ export default {
   notFoundText: '이 주소에는 아무것도 없습니다. 링크가 오래되었거나 잘못 입력되었을 수 있습니다.',
 
   // About
-  aboutTitle: 'GladOffice 소개',
+  aboutTitle: '{brand} 소개',
   aboutDescription:
     'GladOffice는 계정 없이 브라우저에서 실행되는 무료 오피스 제품군입니다. 파일은 사용자 기기에 그대로 남습니다.',
-  aboutIntro: 'GladOffice는 브라우저에서 실행되는 무료 오피스 제품군입니다.',
+  aboutIntro: '{brand}는 브라우저에서 실행되는 무료 오피스 제품군입니다.',
   aboutApps:
     '문서, 스프레드시트, 프레젠테이션, PDF, 디자인, 웹 및 앱 목업, 코드와 텍스트를 다룰 수 있습니다.',
   aboutNoAccount: '계정이 필요하지 않습니다.',

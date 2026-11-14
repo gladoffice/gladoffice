@@ -52,6 +52,10 @@ visual reference; this spec is what the built site must do.
   4. "AI only with your key": "AI stays off until you add your own provider's key, and then it
      talks only to that provider."
 
+  In the lead sentence the name is the brand wordmark (shell.md, Brand wordmark; owner,
+  2026-11-14): the string has `{brand}` where the name goes, in every language, and
+  `GladLine.astro` fills it with `brandHtml`. The wordmark's two font files are hashed assets
+  under `_knowledge/`, preloaded in the head, as are "Open GladOffice"'s in the top bar.
   The words are site-wide strings (`introLead`, `intro<Card>` and `intro<Card>Text` in
   `src/knowledge/i18n/en.ts`) and the glyphs one list in `components/GladLine.astro`; the
   intro is the only place the suite's promises are stated. Where it sits and how much it shows

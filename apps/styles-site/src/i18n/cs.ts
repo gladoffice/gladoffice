@@ -201,7 +201,7 @@ export default {
   termDaxue: 'Velký sníh',
   termDongzhi: 'Zimní slunovrat',
   templateCardPreview: '{name}, {category}: zobrazit náhled této šablony v GladOffice',
-  openGladOffice: 'Otevřít GladOffice',
+  openGladOffice: 'Otevřít {brand}',
   navAbout: 'O aplikaci',
   navPrivacy: 'Soukromí',
   navStyles: 'Styly',

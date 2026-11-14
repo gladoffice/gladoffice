@@ -5,6 +5,8 @@
   import { githubMark, icon } from '../icons'
   import type { TopBarProps } from '../topbar'
   import LanguageMenu from './LanguageMenu.svelte'
+  import BrandText from './BrandText.svelte'
+  import { brandText } from '../wordmark'
   // the brand, AI settings and About are links to their routes: the app handles only a
   // plain primary click, a Ctrl, ⌘ or middle click opens the route in a new tab
   import { plainClick } from '@gladoffice/ui/plain-click'
@@ -91,7 +93,7 @@
           class="icon-button site-navigation-button"
           role="button"
           aria-controls="site-navigation-list"
-          aria-label={siteLinks.map((link) => link.label).join(', ')}
+          aria-label={siteLinks.map((link) => brandText(link.label)).join(', ')}
         >
           <svg
             class="icon"
@@ -111,8 +113,10 @@
             class={link.className}
             href={link.href}
             data-file-href={link.fileHref}
-            data-label={link.label}
-            aria-current={link.current ? 'page' : undefined}>{link.label}</a
+            data-label={brandText(link.label)}
+            aria-current={link.current ? 'page' : undefined}
+            ><!-- one grid item: the link is an inline grid with its hidden bold copy
+            --><span><BrandText text={link.label} /></span></a
           >
         {/each}
         <!-- on a phone the bar's About, theme switch and GitHub link move into this menu
