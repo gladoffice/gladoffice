@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { TEMPLATE_CATEGORIES } from '../../packages/templates/src/categories'
 import { SHELF_CATEGORIES } from '../../packages/templates/scripts/shelf-core.mjs'
+import { galleryEntries } from '../../apps/web/src/template-counts'
 import { editor, fallbackFileApis, featureSvg, featureVideo, repoRoot } from './helpers'
 
 const summary = JSON.parse(
@@ -21,6 +22,19 @@ const labels = (categories: readonly string[]) =>
     (id) => TEMPLATE_CATEGORIES.find((category) => category.id === id)!.label.split('|')[0],
   )
 
+/** the gallery's list: each editor's entry, then a parent's children (shell.md, Category groups) */
+const galleryLabels = (categories: string[]) =>
+  galleryEntries(categories).flatMap(({ id, editor, categories: children }) =>
+    children.length === 1 && children[0] === id
+      ? labels(children)
+      : [EDITOR_NAMES[editor], ...labels(children)],
+  )
+const EDITOR_NAMES: Record<string, string> = {
+  web: 'Website & App',
+  movie: 'Video',
+  design: 'Design',
+}
+
 test('category lists follow catalogue counts on Home, in the gallery, in Design and in Video', async ({
   page,
 }) => {
@@ -32,9 +46,10 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
   )
   await home.getByRole('link', { name: 'Story', exact: true }).click()
   const gallery = page.locator('#template-gallery')
-  // with SVG on, the SVG editor's samples close the list (svg-editor.md, Samples)
+  // every category under the editor that opens it (shell.md, Category groups); with SVG on,
+  // the SVG editor's samples close the list (svg-editor.md, Samples)
   const categoryLabels = [
-    ...labels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id))),
+    ...galleryLabels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id))),
     ...(featureSvg ? ['SVG Vector'] : []),
   ]
   await expect(gallery.locator('aside nav a')).toHaveText(['All', ...categoryLabels])
@@ -64,6 +79,8 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
   const category = frame.getByRole('combobox', { name: 'Category', exact: true })
   if (!(await category.isVisible()))
     await frame.getByRole('button', { name: 'Templates', exact: true }).click()
+  // the video categories belong to Video alone (docs/spec/video.md, 1)
+  const video = ['video', 'mobile-video', 'social-story']
   // the video categories belong to Video alone (docs/spec/video.md, 1)
   const video = ['video', 'mobile-video', 'social-story']
   const design = [...new Set(summary.map((meta) => meta.category))].filter(

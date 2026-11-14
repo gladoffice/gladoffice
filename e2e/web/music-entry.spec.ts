@@ -243,3 +243,37 @@ test("a click on a chord's head selects that note, the stem the chord; an empty 
   await music.getByRole('button', { name: /^Loop/ }).click()
   await expect(band).toHaveCount(0)
 })
+
+test.describe('on touch', () => {
+  test.use({ hasTouch: true })
+
+  test('the first tap on a rest selects it and a second tap on it writes', async ({
+    page,
+  }, testInfo) => {
+    const path = testInfo.outputPath('touch.gladmusic')
+    await emptySong(path)
+    await openFile(page, path)
+    const music = await editor(page, 'music')
+    await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+    const status = music.locator('.music-status')
+    const notes = music
+      .locator('.music-system-svg')
+      .first()
+      .locator('[data-track="melody"] .vf-stavenote')
+    const tap = async (n: number, pitch: keyof typeof STEP) => {
+      const { top, half } = await staff(music)
+      await page.touchscreen.tap(await eventX(music, n), top + STEP[pitch] * half)
+    }
+    // the first tap selects bar 1's whole rest and writes nothing
+    await tap(0, 'E5')
+    await expect(status).toContainText('A, bar 1, note 1: Rest, Whole note')
+    // a tap on another rest (bar 2's) only selects that one
+    await tap(1, 'E5')
+    await expect(status).toContainText('A, bar 2, note 1: Rest, Whole note')
+    // a second tap on the selected rest writes there
+    await tap(1, 'E5')
+    await expect(status).not.toContainText('bar 2, note 1: Rest')
+    await expect(notes.nth(1)).toBeAttached()
+    await expect(music.locator('.music-banner')).toHaveCount(0)
+  })
+})
