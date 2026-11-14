@@ -5605,6 +5605,43 @@ the show plays.
   group, while it plays or waits) is captured for these effects too: the player's picture
   carries every effect, the glyphs only their own (code review 2026-11-13, B1).
 
+  **Capture extent and scale** (`export/video/capture.ts`, pro-motion item 2, 2026-11-14).
+  Before 2026-11-14 every layer was captured clipped to the page at the output size, so a
+  camera move lost whatever rested outside the page (blank panels, a clipped disc) and a
+  zoom drew an enlarged bitmap (a soft dive). Now each layer's picture is planned from the
+  frames the export draws (every frame time of the page, through the same sampler):
+  - **Extent:** a moving layer is captured over its own drawn box (the rendered nodes'
+    boxes, 64 px of overscan around them for shadows, strokes and glows), cut to the part
+    any frame shows: the page mapped back through the layer's matrix at each frame, plus
+    the overscan. A layer resting partly or wholly outside the page is captured in full
+    where a camera or its own move brings it in; the background and still layers keep the
+    page. Each page is drawn clipped to its own rectangle, as the player clips it.
+  - **Scale:** a layer is captured at the largest scale its steps and its groups' steps
+    reach on screen (the matrix's largest stretch, never below the output size), so a
+    push-in or a moderate zoom stays sharp at no cost per frame.
+  - **Cap:** a layer's picture is at most 16,777,216 px (4096 × 4096) and 16,384 px a side,
+    and a page's pictures (a count up's and a boil's copies included) at most 67,108,864 px
+    (256 MB); over the page cap the largest zooms are lowered first, then every layer
+    alike. A huge or hostile element therefore costs at most the cap, whatever its size.
+  - **Deep zoom:** where a layer is on screen at more than 1.15 × the scale its picture
+    was captured at (a camera diving 30-40× into a dot, a word or a chart point), it is
+    captured as the player shows it for those frames (the `sampled` path: the page is
+    still mounted, the player seeks, the browser draws the vector content at that scale,
+    clipped to the page). While the layer's whole frame state holds still, one capture
+    serves the hold. Video clips, 3D clips and animated SVG pictures are not re-captured,
+    and text while it is drawn from its glyphs keeps its pictures at twice the output size.
+  - **Cost** (measured 2026-11-14, 1080p at 30 fps, Chromium on the dev server, the same
+    machine and load): the kinetic-intro proof reel 315 s before, 293 s after; the
+    data-explainer reel 906 s before, 791 s after (no growth beyond noise: the page-sized
+    captures became captures of each layer's own part, which offsets the dive's frames).
+  - Everything stays in `export/video`, loaded only on export.
+  - **Acceptance** (`export/video/capture.test.ts`): `a layer resting outside the page is
+    captured in full`, `a layer's capture scale is the largest scale its steps and its
+    groups' steps reach, within the cap`, `a deep zoom captures the visible part at the
+    frame's scale`, `the capture never exceeds the pixel cap`, `a page's pictures stay
+    within the page cap, the largest zooms lowered first`, `a deep zoom held still is
+    captured once`, `the frame times of a page are the ones the export draws`.
+
   What one picture cannot carry (text segments and character strips, overlays, a style
   moved to its own value, a stroke drawn along its length, an outline morph, a text mark,
   any frame field the compositor does not know) is drawn as the live player shows it: while
