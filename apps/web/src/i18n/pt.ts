@@ -279,7 +279,7 @@ export default {
   label_movie: 'Vídeo',
   action_movie: 'Novo vídeo',
   description_movie: 'Vídeos animados com linha do tempo e som',
-  featurePreview: 'Preview',
+  featurePreview: 'Prévia',
   untitled_movie: 'Vídeo sem título',
   templates: 'Modelos',
   templateCount: '{n} modelos',

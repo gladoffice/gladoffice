@@ -277,7 +277,7 @@ export default {
   label_movie: 'Видео',
   action_movie: 'Новое видео',
   description_movie: 'Анимированные видео с таймлайном и звуком',
-  featurePreview: 'Preview',
+  featurePreview: 'Предварительная версия',
   untitled_movie: 'Видео без названия',
   templates: 'Шаблоны',
   templateCount: 'Шаблонов: {n}',

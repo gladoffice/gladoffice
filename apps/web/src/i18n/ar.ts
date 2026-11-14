@@ -270,7 +270,7 @@ export default {
   label_movie: 'فيديو',
   action_movie: 'فيديو جديد',
   description_movie: 'فيديوهات متحركة مع خط زمني وصوت',
-  featurePreview: 'Preview',
+  featurePreview: 'معاينة',
   untitled_movie: 'فيديو بلا عنوان',
   templates: 'قوالب',
   templateCount: '{n} قالب',

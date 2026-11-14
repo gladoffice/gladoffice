@@ -277,7 +277,7 @@ export default {
   label_movie: 'Video',
   action_movie: 'Nuovo video',
   description_movie: 'Video animati con timeline e audio',
-  featurePreview: 'Preview',
+  featurePreview: 'Anteprima',
   untitled_movie: 'Video senza titolo',
   templates: 'Modelli',
   templateCount: '{n} modelli',

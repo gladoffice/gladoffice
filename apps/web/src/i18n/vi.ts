@@ -273,7 +273,7 @@ export default {
   label_movie: 'Video',
   action_movie: 'Video mới',
   description_movie: 'Video hoạt hình với dòng thời gian và âm thanh',
-  featurePreview: 'Preview',
+  featurePreview: 'Bản xem trước',
   untitled_movie: 'Video chưa đặt tên',
   templates: 'Mẫu',
   templateCount: '{n} mẫu',
