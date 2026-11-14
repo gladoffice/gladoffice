@@ -505,6 +505,10 @@ export interface AudioClip {
   loop?: boolean
   /** background music from the library: the piece's id (as `MediaElement.music`) */
   piece?: string
+  /** the music's tempo, beats a minute (20–300): the timeline's beat grid (docs/spec/video.md, 3) */
+  bpm?: number
+  /** beats in a bar (1–16, absent 4): the meter's numerator */
+  beatsPerBar?: number
 }
 
 /** a caption on a video's clock, ms (docs/spec/video.md, 10) */

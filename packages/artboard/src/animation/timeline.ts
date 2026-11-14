@@ -1303,17 +1303,24 @@ export function listedSteps(page: Page): (Step & { click: boolean; effect: Anima
 /**
  * Move the listed step `i` one place earlier (`-1`) or later (`1`) in the play order,
  * together with the steps it plays with (one click reveals the steps that share an
- * order), past the neighbouring group. Orders are renumbered, one per group.
+ * order), past the neighbouring group. Orders are renumbered, one per group. On a page
+ * whose automatic steps use `at` (docs/spec/video.md, 1, Absolute starts), two automatic
+ * groups also swap their starts and every automatic step takes its start as `at`, so no
+ * other step moves.
  */
 export function moveStep(page: Page, i: number, dir: -1 | 1): void {
   const effects = new Map<string, ElementAnimation[]>()
-  const walk = (els: CanvasElement[]) => {
+  /** the start each element's chained steps count from (its time's, else its group's) */
+  const shifts = new Map<string, number>()
+  const walk = (els: CanvasElement[], from: number) => {
     for (const el of els) {
       effects.set(el.id, effectsOf(el))
-      if (el.type === 'group') walk(el.children)
+      const shift = el.time?.start ?? from
+      shifts.set(el.id, shift)
+      if (el.type === 'group') walk(el.children, shift)
     }
   }
-  walk(page.elements)
+  walk(page.elements, 0)
   // effectsOf returns the element's own effect objects: setting `order` edits the page
   const groups: { effect: ElementAnimation; click: boolean }[][] = []
   for (const s of listedSteps(page)) {
@@ -1328,6 +1335,34 @@ export function moveStep(page: Page, i: number, dir: -1 | 1): void {
   const from = groups.findIndex((group) => group.some((step) => step === moved))
   const to = from + dir
   if (from < 0 || to < 0 || to >= groups.length) return
+  const auto = (g: (typeof groups)[number]) => !g[0]!.click
+  if (
+    auto(groups[from]!) &&
+    auto(groups[to]!) &&
+    groups.some((g) => auto(g) && g.some(({ effect }) => startAt(effect) !== undefined))
+  ) {
+    // each automatic step's start: on the page's clock, plus its element's start when chained
+    const starts = new Map<ElementAnimation, number>()
+    let clock = 0
+    for (const s of buildTimeline(page).auto) {
+      clock += s.delay
+      const a = effects.get(s.id)?.[s.index ?? 0]
+      if (s.more || s.chartPart || s.member || !a || starts.has(a)) continue
+      starts.set(a, startAt(a) ?? clock + (shifts.get(s.id) ?? 0))
+    }
+    // a synced step keeps following its element
+    for (const [a, start] of starts) if (a.sync === undefined || a.at !== undefined) a.at = start
+    const first = (g: (typeof groups)[number]) =>
+      Math.min(...g.map(({ effect }) => starts.get(effect) ?? Infinity))
+    const [f, t] = [first(groups[from]!), first(groups[to]!)]
+    if (Number.isFinite(f) && Number.isFinite(t))
+      for (const [g, by] of [
+        [groups[from]!, t - f],
+        [groups[to]!, f - t],
+      ] as const)
+        for (const { effect } of g)
+          if (effect.at !== undefined) effect.at = Math.max(0, effect.at + by)
+  }
   ;[groups[from], groups[to]] = [groups[to]!, groups[from]!]
   groups.forEach((group, order) => {
     for (const { effect } of group) effect.order = order
