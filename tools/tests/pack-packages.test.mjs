@@ -1,12 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Publishable packages
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
-import { packOrder, packPackages, publishedManifest } from '../pack-packages.mjs'
+import { bundle, packOrder, packPackages, publishedManifest } from '../pack-packages.mjs'
 
 const files = (dir) =>
   readdirSync(dir).flatMap((name) => {
@@ -66,6 +75,49 @@ describe('pack-packages manifests', () => {
 
   it('a package that is not publishable, or depends on one, is refused', () => {
     assert.throws(() => packOrder(['docs-core']), /not publishable/)
+    const root = mkdtempSync(join(tmpdir(), 'pack-packages-order-'))
+    try {
+      const write = (dir, pkg) => {
+        mkdirSync(join(root, dir))
+        writeFileSync(join(root, dir, 'package.json'), JSON.stringify(pkg))
+      }
+      write('a', { name: '@gladoffice/a', dependencies: { '@gladoffice/b': '*' } })
+      write('b', { name: '@gladoffice/b' })
+      assert.throws(
+        () => packOrder(['a'], { root, publishable: ['a'] }),
+        /@gladoffice\/b is not publishable \(a dependency of @gladoffice\/a\)/,
+      )
+      assert.deepEqual(packOrder(['a'], { root, publishable: ['a', 'b'] }), ['b', 'a'])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  it('a bare import the package does not declare is refused; Node built-ins are not', async () => {
+    const pkgDir = mkdtempSync(join(tmpdir(), 'pack-packages-imports-'))
+    try {
+      mkdirSync(join(pkgDir, 'src'))
+      const entry = join(pkgDir, 'src', 'index.ts')
+      writeFileSync(
+        entry,
+        [
+          "import pad from 'left-pad'",
+          "import { readFileSync } from 'node:fs'",
+          "import { join } from 'path'",
+          'export const used = [pad, readFileSync, join]',
+        ].join('\n'),
+      )
+      const dist = join(pkgDir, 'dist')
+      await assert.rejects(
+        bundle({ name: '@gladoffice/fixture' }, pkgDir, [entry], dist),
+        /imports left-pad but does not depend on left-pad/,
+      )
+      const pkg = { name: '@gladoffice/fixture', dependencies: { 'left-pad': '1.3.0' } }
+      await bundle(pkg, pkgDir, [entry], dist)
+      assert.ok(existsSync(join(dist, 'index.js')))
+    } finally {
+      rmSync(pkgDir, { recursive: true, force: true })
+    }
   })
 
   it('dependencies are packed before the packages that use them', () => {

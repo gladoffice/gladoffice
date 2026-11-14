@@ -21,6 +21,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { builtinModules } from 'node:module'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -47,30 +48,34 @@ export const PUBLISHABLE = [
 
 const SCOPE = '@gladoffice/'
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
-const manifest = (dir) => readJson(join(repo, 'packages', dir, 'package.json'))
-const folderOf = (name) => {
+const PACKAGES = join(repo, 'packages')
+const manifest = (dir, root = PACKAGES) => readJson(join(root, dir, 'package.json'))
+const folderOf = (name, root = PACKAGES) => {
   const dir = name.startsWith(SCOPE) ? name.slice(SCOPE.length) : name
-  if (!existsSync(join(repo, 'packages', dir, 'package.json')))
+  if (!existsSync(join(root, dir, 'package.json')))
     throw new Error(`${name}: no such package under packages/`)
-  if (manifest(dir).name !== SCOPE + dir) throw new Error(`${name}: folder and name differ`)
+  if (manifest(dir, root).name !== SCOPE + dir) throw new Error(`${name}: folder and name differ`)
   return dir
 }
 const workspaceDeps = (pkg) =>
   Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies }).filter((d) => d.startsWith(SCOPE))
 
-/** the listed folders and their workspace dependencies, dependencies first */
-export function packOrder(names) {
+/**
+ * the listed folders and their workspace dependencies, dependencies first (`root` and
+ * `publishable` are for tests)
+ */
+export function packOrder(names, { root = PACKAGES, publishable = PUBLISHABLE } = {}) {
   const order = []
   const visit = (dir, from) => {
     if (order.includes(dir)) return
-    if (!PUBLISHABLE.includes(dir))
+    if (!publishable.includes(dir))
       throw new Error(
         `${SCOPE}${dir} is not publishable${from ? ` (a dependency of ${SCOPE}${from})` : ''}`,
       )
-    for (const dep of workspaceDeps(manifest(dir))) visit(folderOf(dep), dir)
+    for (const dep of workspaceDeps(manifest(dir, root))) visit(folderOf(dep, root), dir)
     order.push(dir)
   }
-  for (const name of names) visit(folderOf(name), null)
+  for (const name of names) visit(folderOf(name, root), null)
   return order
 }
 
@@ -139,8 +144,22 @@ const BUNDLER_ONLY = [
   [/new URL\([^)]*import\.meta\.url/, 'an asset URL (new URL(…, import.meta.url))'],
 ]
 
-async function bundle(dir, pkgDir, entries, distDir) {
+/** a bare import's package name: `a` for `a/b`, `@s/a` for `@s/a/b` */
+const packageOf = (path) =>
+  path
+    .split('/')
+    .slice(0, path.startsWith('@') ? 2 : 1)
+    .join('/')
+
+const NODE_BUILTINS = new Set(builtinModules)
+
+/**
+ * bundles `entries` of the package `pkg` in `pkgDir` into `distDir`; refuses files of other
+ * packages, bundler-only features and bare imports the package does not declare
+ */
+export async function bundle(pkg, pkgDir, entries, distDir) {
   const result = await build({
+    absWorkingDir: repo,
     entryPoints: entries,
     outbase: join(pkgDir, 'src'),
     outdir: distDir,
@@ -161,17 +180,18 @@ async function bundle(dir, pkgDir, entries, distDir) {
   for (const input of Object.keys(result.metafile.inputs)) {
     const path = resolve(repo, input.replace(/^raw-text:/, ''))
     if (!path.startsWith(pkgDir + sep))
-      throw new Error(`${SCOPE}${dir} imports ${relative(repo, path)}, a file of another package`)
+      throw new Error(`${pkg.name} imports ${relative(repo, path)}, a file of another package`)
   }
   for (const [file, output] of Object.entries(result.metafile.outputs)) {
     const code = readFileSync(resolve(repo, file), 'utf8')
     for (const [pattern, what] of BUNDLER_ONLY)
-      if (pattern.test(code)) throw new Error(`${SCOPE}${dir} uses ${what} (${file})`)
+      if (pattern.test(code)) throw new Error(`${pkg.name} uses ${what} (${file})`)
+    const declared = { ...pkg.dependencies, ...pkg.peerDependencies }
     for (const imp of output.imports) {
-      if (!imp.external || !imp.path.startsWith(SCOPE)) continue
-      const dep = imp.path.split('/').slice(0, 2).join('/')
-      if (!workspaceDeps(manifest(dir)).includes(dep))
-        throw new Error(`${SCOPE}${dir} imports ${imp.path} but does not depend on ${dep}`)
+      if (!imp.external || imp.path.startsWith('node:') || NODE_BUILTINS.has(imp.path)) continue
+      const dep = packageOf(imp.path)
+      if (!(dep in declared))
+        throw new Error(`${pkg.name} imports ${imp.path} but does not depend on ${dep}`)
     }
   }
 }
@@ -304,7 +324,7 @@ export async function packPackages(names, { out = join(repo, 'dist-packages') } 
           .flatMap((t) => sourceFiles(pkgDir, t)),
       ),
     ]
-    await bundle(dir, pkgDir, entries, distDir)
+    await bundle(pkg, pkgDir, entries, distDir)
     writeFileSync(
       join(target, 'package.json'),
       `${JSON.stringify(publishedManifest(dir, pkg), null, 2)}\n`,
