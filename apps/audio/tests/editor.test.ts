@@ -504,6 +504,11 @@ describe('audio editor', () => {
     press('Save')
     await saving
     expect(encodeOpus.mock.calls.at(-1)).toContain(96000)
+    // an AI's Save As asks nothing and takes the last choice (agent-rpc.md, #20)
+    encodeMp3.mockClear()
+    await handle!.save({ format: 'mp3', agent: true })
+    expect(dialog()).toBeNull()
+    expect(encodeMp3.mock.calls.at(-1)).toContain(128)
     // the agent's export asks nothing and takes the last choice
     encodeMp3.mockClear()
     await (handle as EditorHandle & { exportAs(id: string): Promise<OfficeFile> }).exportAs('mp3')

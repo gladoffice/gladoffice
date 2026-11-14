@@ -252,8 +252,9 @@ export async function mountEditor(
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
       if (original && !doc.dirty && !converted && !chosen) return original
-      // Save As MP3 or Opus asks the bitrate; Save and a recovery copy take the last one
-      if (chosen && BITRATES[chosen.id] && !options?.background) {
+      // Save As MP3 or Opus asks the bitrate; Save, a recovery copy and an AI's save take
+      // the last one (docs/spec/agent-rpc.md, No editor dialog on an AI save)
+      if (chosen && BITRATES[chosen.id] && !options?.background && !options?.agent) {
         const kbps = await askBitrate(chosen.id, options?.onProgress)
         if (kbps === null) throw new DOMException('Save canceled', 'AbortError')
         bitrates[chosen.id] = kbps

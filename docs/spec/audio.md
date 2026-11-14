@@ -76,7 +76,8 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   128, 160, 192 or 256 kbit/s. The first preselected is today's fixed rate, 192 for MP3
   and 160 for Opus; then the one chosen last in that format in the tab. Cancel writes
   nothing (an `AbortError`, as a cancelled save). Save in the tab's own MP3 or Opus format,
-  a recovery copy and the agent's export ask nothing and take that rate. The MP3 WASM takes
+  a recovery copy, an AI's save or Save As (`EditorSaveOptions.agent`, agent-rpc.md › No
+  editor dialog on an AI save) and the agent's export ask nothing and take that rate. The MP3 WASM takes
   the rate as `encode_mp3`'s fourth argument (0 is 192: tools/mp3-wasm/README.md); the
   dialog is a lazy chunk. Acceptance: `Save As MP3 and Opus asks the bitrate, 192 and 160
   kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bitrate is
