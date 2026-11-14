@@ -155,6 +155,16 @@ describe('music tracks in the panel', () => {
   })
 })
 
+describe('music add track placement', () => {
+  it('Add track sits at the top of the Tracks tab, above the tracks', async () => {
+    const ui = await open(starterScore('Song'))
+    const form = ui.host.querySelector('.music-add-track')!
+    const first = ui.host.querySelector('.music-track')!
+    expect(form.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    ui.handle.dispose()
+  })
+})
+
 describe('music new notes tracks', () => {
   it("a new notes track gets a numbered name, is selected and starts in its instrument's octave", async () => {
     const ui = await open(starterScore('Song'))

@@ -2726,7 +2726,8 @@ instead of pushing it down` (`apps/music/tests/ui2.test.ts`).
 The Tracks tab manages the tracks with the core track ops (Tracks), each one undoable
 step (owner, 2026-10-25):
 
-- **Add**: under the tracks, "New track" (Notes, or an accompaniment role: Pad,
+- **Add**: at the top of the tab, above the tracks (owner, 2026-11-14, #27: a long track
+  list no longer hides it at the bottom), "New track" (Notes, or an accompaniment role: Pad,
   Arpeggio, Bass line, Kick, Snare, Hi-hat) and "Instrument" (Default instrument, or any
   preset) and **Add track** run `add_track` (`kind`, `role`, `drum`, `preset`). A new
   Notes track gets the next free numbered name ("Melody 2", "Melody 3": the stored
@@ -2735,7 +2736,8 @@ step (owner, 2026-10-25):
   whose instrument's range centres below middle C (cello, bass instruments) starts near
   that centre rather than in the treble octave. Test (`apps/music/tests/ui2.test.ts`):
   `a new notes track gets a numbered name, is selected and starts in its instrument's
-  octave`.
+  octave`. Test (`apps/music/tests/ui2.test.ts`): `Add track sits at the top of the
+  Tracks tab, above the tracks`.
 - **Delete**, **Duplicate**, **Move up** and **Move down** buttons on every track run
   `delete_track` (refused for the last track; the status bar says that undo brings it
   back), `duplicate_track` and `move_track`. A grip (⠿) drags a track onto another

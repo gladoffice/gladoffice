@@ -210,6 +210,40 @@
 
   {#if tab === 'tracks'}
     <div class="music-panel-body" role="tabpanel">
+      <form
+        class="music-add-track"
+        onsubmit={(event) => {
+          event.preventDefault()
+          addTrack()
+        }}
+      >
+        <h2>{t('addTrack')}</h2>
+        <label class="music-field wide">
+          <span>{t('newTrackKind')}</span>
+          <select bind:value={newKind}>
+            <option value="notes">{t('kindNotes')}</option>
+            <optgroup label={t('trackKindAccompaniment')}>
+              {#each NEW_KINDS as kind (kind.id)}
+                <option value={kind.id}>{t(kind.key)}</option>
+              {/each}
+            </optgroup>
+          </select>
+        </label>
+        <label class="music-field wide">
+          <span>{t('instrument')}</span>
+          <select bind:value={newPreset}>
+            <option value="">{t('defaultInstrument')}</option>
+            {#each PRESET_GROUPS as { group, presets } (group)}
+              <optgroup label={groupLabel(group, strings)}>
+                {#each presets as preset (preset)}
+                  <option value={preset}>{presetLabel(preset, strings)}</option>
+                {/each}
+              </optgroup>
+            {/each}
+          </select>
+        </label>
+        <button type="submit" class="music-primary">{t('addTrack')}</button>
+      </form>
       {#each doc.tracks as track, index (track.id)}
         {@const specs = paramSpecs(track.instrument.preset)}
         {@const params = effectiveParams(track)}
@@ -487,40 +521,6 @@
           {/if}
         </section>
       {/each}
-      <form
-        class="music-add-track"
-        onsubmit={(event) => {
-          event.preventDefault()
-          addTrack()
-        }}
-      >
-        <h2>{t('addTrack')}</h2>
-        <label class="music-field wide">
-          <span>{t('newTrackKind')}</span>
-          <select bind:value={newKind}>
-            <option value="notes">{t('kindNotes')}</option>
-            <optgroup label={t('trackKindAccompaniment')}>
-              {#each NEW_KINDS as kind (kind.id)}
-                <option value={kind.id}>{t(kind.key)}</option>
-              {/each}
-            </optgroup>
-          </select>
-        </label>
-        <label class="music-field wide">
-          <span>{t('instrument')}</span>
-          <select bind:value={newPreset}>
-            <option value="">{t('defaultInstrument')}</option>
-            {#each PRESET_GROUPS as { group, presets } (group)}
-              <optgroup label={groupLabel(group, strings)}>
-                {#each presets as preset (preset)}
-                  <option value={preset}>{presetLabel(preset, strings)}</option>
-                {/each}
-              </optgroup>
-            {/each}
-          </select>
-        </label>
-        <button type="submit" class="music-primary">{t('addTrack')}</button>
-      </form>
     </div>
   {:else if tab === 'master'}
     {@const reverb = doc.master.reverb}
