@@ -3,7 +3,7 @@
 # Reed winds realism
 
 The `WINDS` family (`clarinet`, `saxophone`, `harmonica`) uses the sustained
-spectral engine described in [Music: Realism](music.md#realism). Each preset loads
+spectral engine described in [Music: Realism](music/synthesizer.md#realism). Each preset loads
 its own model on demand. Only partial and noise envelopes, tuning and modulation
 parameters ship; no recorded audio ships. Each instrument's total model data is
 at most 50,000 bytes. Randomness comes from the note event's seeded generator.

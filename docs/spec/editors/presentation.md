@@ -1,0 +1,282 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Editors: Presentation (Slides)
+
+Part of [editors.md](../editors.md).
+
+## Presentation (Slides)
+
+- **New Slides (phase 8).** A Svelte editor on the `packages/artboard` canvas.
+  - The design editor's presentation templates are its starting points. It has its own
+    presenter view, transitions and speaker notes.
+  - Text has per-run styling: bold, italic, colour, size and font for any span. This
+    fills the design editor's missing rich text and changes the document schema (see
+    [Rich text](design.md#rich-text-phase-8a) under Design).
+  - **PPTX import:** `pptx-engine` maps slides, shapes, text runs, images, tables (as
+    groups) and backgrounds into the artboard model (`importPptx` in
+    `packages/pptx-artboard`). Anything it cannot represent is listed in an import
+    report. Opening a `.pptx` in Slides is step 5.
+  - **PPTX export:** maps back through `pptx-engine` (`packages/pptx-artboard`, mapping
+    in [pptx-mapping.md](../pptx-mapping.md)); `.glad` stays the lossless format. A deck's
+    Export dialog starts on PowerPoint. Export writes the slide size and order,
+    backgrounds, text boxes with every run's style, pictures with crop, flips and
+    rotation (webp re-encoded as PNG; SVG rasterised by the browser, with the SVG itself
+    beside it as `asvg:svgBlip`), library shapes (presets, or custom geometry from the
+    shape's path), lines with their arrowheads,
+    groups (flattened into their children), links, entrance animations (typewriter
+    becomes a wipe), transitions and speaker notes. Anything it cannot write is
+    counted in a notice, never dropped silently.
+- **Resize by kind** (owner decision, 2026-11-09). Design's Resize (the top bar button,
+  File › Resize design, the canvas menu and the command palette) offers every size; in
+  Slides it offers only slide sizes (16:9, 4:3 and a custom size); Website & App have no
+  Resize at all, since the width preview shows other screens and a resize would only scale
+  the page (`resize offers every size in a design, slide sizes in a deck and nothing on a
+website or app`).
+- **Slides layout (8b step 1).** A deck (a multi-page landscape design, `kind: 'deck'`)
+  uses PowerPoint's arrangement inside the artboard editor:
+  - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
+    reorder, duplicate, delete, add a slide) instead of the bottom page strip;
+  - the rail is resizable on its inner edge (see Resizable panes below; 120–480 px,
+    default 196, "Resize slide thumbnails"), and the thumbnails scale to the width.
+    Designs and websites keep their bottom page strip, and phones the strip, with no
+    rail handle;
+  - the status bar's "Page n / total" button hides and shows the rail as it does the
+    strip; the rail keeps its own setting (`artboard:rail-collapsed`), open by default
+    whatever the window's height, unlike the strip, which starts folded on a short
+    window (owner report, 2026-11-09: it changed state but the rail stayed;
+    `the status bar's page button hides and shows the slide rail`);
+  - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable on its
+    top edge (Resizable panes) and collapsible; notes are `Page.notes` (plain text) and
+    travel in `.glad`;
+  - the asset panels (templates, elements, text…) stay on the far left, closed when a
+    deck opens;
+  - Present shows the notes in a presenter view: current and next slide, notes, slide
+    number and elapsed time, with the audience view in its own window. The audience
+    window goes full screen with F pressed in that window (browsers allow full screen only
+    from a gesture in the window itself), so both windows say so (owner request,
+    2026-11-09):
+    - the presenter view's top bar, after the time of day, has one quiet line in muted
+      text, "Drag the audience window to the projector and press F there for full
+      screen"; it is not a control and hides on a narrow window;
+    - the audience window shows "Press F for full screen" small in its bottom corner for
+      a few seconds when it opens and again for a few seconds whenever the pointer moves,
+      then fades out (no fade when the reader asks for reduced motion); never while the
+      window is full screen, never in print or exports (it is chrome, not slide content).
+    - Acceptance: `the presenter view says how to put the audience window on the
+projector`, `the audience window hints at F for full screen and then fades it`,
+      `the hint comes back when the pointer moves`, `full screen shows no hint`; E2E
+      (queued): `the audience window hint shows on open and hides after a few seconds`.
+    - the presenter's current slide plays the show as the audience window does, step by
+      step with it: the same page transition, automatic steps and click builds from the
+      same key, click or Advance Slide › After, on the same timeline and `random` seed
+      (each window runs the show's player on its own copy of the slide); going back shows
+      the slide finished in both. Morph fades in both windows. Media play commands play
+      in both, the presenter's copy without sound while the audience window is open. The
+      motion level follows Motion (motion.md, 1.5 and 9.26), read when the show starts.
+      The next-slide preview stays still: the slide finished, no transition, no builds,
+      clips as posters (TODO.md, 2026-10-23);
+    - the transition and effect sounds (sound-effects.md, Playing in Present) play once:
+      in the audience window while it is open (its own `AudioContext`), else in the
+      presenter view, never in both. The presenter view's toolbar has the show's Mute
+      toggle; its choice lasts for the session, shared with Present.
+    - Acceptance: `the presenter's slide plays each build with the audience window`,
+      `a sound plays once whichever window is open`, `the next-slide preview stays still`
+      (unit tests beside the show's code and E2E `e2e/web/presenter-view.spec.ts`).
+- **Dragging pages to reorder** (owner, 2026-11-10). The page thumbnails of every artboard
+  editor (Design and Website & App's bottom strip, Slides' rail, the Slide Sorter) move
+  pages by dragging, as PowerPoint and Figma:
+  - While dragging, an **insertion line** (2 px, the brand colour, `data-page-drop`)
+    shows where the pages will land: between two thumbnails (in the middle of their gap),
+    or before the first or after the last; across the rail in the vertical rail, and
+    upright in the horizontal strip and in the sorter's grid. The slot is taken from the
+    thumbnail nearest the pointer: its first half drops before it, its second half after
+    it (a right-to-left strip runs right to left). No line shows, and a drop does
+    nothing, where the drop would change nothing (the page onto its own place), nor in
+    Slide Master view, nor for a drag that is not of pages (files from outside).
+  - Dragging a chosen page (Shift- or Ctrl/⌘-click) moves **every chosen page**, keeping
+    their order, together at the line; dragging a page that is not chosen moves only it
+    and chooses it. The move is one undo step, and the moved pages stay chosen with the
+    dragged page's slide on show. The Slide Sorter chooses pages with the same clicks.
+  - Sections follow as for one slide: a section whose first slide leaves starts at its
+    next slide that stays (`moving a section's first slide out keeps the section on its
+other slides`).
+  - Touch: the browser's own drag (a long press on the thumbnail) drives the same events;
+    there is no separate touch code.
+  - There is no keyboard reordering of slides (the rail's arrow keys change the slide).
+  - Acceptance: `movedOrder moves one page to a slot`, `movedOrder gathers chosen pages,
+contiguous or not, at the slot in their order`, `movedOrder moves to the start and to
+the end`, `movedOrder is null for a drop that changes nothing`, `dropSlot takes the
+nearest thumbnail's half`, `movePages is one undo step and keeps the moved pages
+chosen` (unit); `dragging a slide shows the insertion line and moves it there`,
+    `dragging a chosen slide moves every chosen slide and Undo restores the order`,
+    `the page strip shows the insertion line between pages` (e2e/web/page-drag.spec.ts).
+- **Resizable panes.** Every desktop artboard editor (Design, Website & App, Slides) has
+  one splitter component (`packages/artboard/src/components/panels/Splitter.svelte`) on
+  each resizable pane, so all of them look and work alike:
+  - Panes: the side panel that shows the Templates, Design, Elements, Text, Uploads, Draw,
+    Animate, Layers and Comments tabs (inner edge; 260–560 px, default 300, "Resize side
+    panel"), the slide rail in Slides (inner edge; 120–480 px, default 196, "Resize slide
+    thumbnails") and the speaker notes in Slides (top edge; 64–400 px, default 112,
+    "Resize speaker notes"). In Slides the side panel and the rail each have their own
+    handle. The bottom page strip of designs and websites has none: it is one row of
+    fixed-size thumbnails, and it collapses instead.
+  - Look: an 8 px band across the edge with the resize cursor and a small centred grip
+    line, always faintly shown (`ink-300`); hover tints the band and the grip, keyboard
+    focus fills it with the accent.
+  - Keyboard and assistive technology: a focusable `role="separator"`
+    (`aria-orientation` vertical for an edge between columns, horizontal for the notes)
+    with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. ←/→ step a width by 16 px
+    (towards the canvas widens it, also right to left), ↑/↓ step the notes' height by
+    16 px (↑ grows), Home and End go to the bounds, a double-click returns to the
+    default, and Escape cancels a drag.
+  - Each size is kept per pane and per document kind in `localStorage`
+    (`artboard:rail-width:<kind>`, `artboard:panel-width:<kind>`,
+    `artboard:notes-height:<kind>`); a stored value is clamped, and storage that throws
+    falls back to the default. A document that changes kind in place (a template of
+    another kind) takes that kind's sizes (`a document that changes kind takes that
+kind's size, and keeps the old kind's`, `panels/Splitter.test.ts`).
+  - The canvas keeps at least 240 px beside the panes and 120 px above the notes: each
+    pane shows its chosen size only as far as the window leaves room (the side panel
+    before the rail), also when the window shrinks; `aria-valuemax` and End are that
+    room, and a kept size larger than the room is shown smaller but not overwritten
+    (`the side panel and the rail never take the canvas: each is bounded by the room
+left`, `End stops at the room the window leaves, and the handle says so`).
+  - The side panel's tile grids (templates, uploads, my templates, shapes, icons, design
+    options) fill the width with as many columns as fit, so a wider panel shows more
+    tiles per row.
+  - The editor ships a prebuilt stylesheet (`packages/artboard/src/styles.css`); CI fails
+    when it is out of date with the components (`bun run check:artboard-css`).
+  - Acceptance: `the rail width is clamped and remembered per kind`, `the side panel
+width and the notes height are clamped and remembered per kind`, `blocked storage falls
+back to the default and never throws` (`panels/paneSize.test.ts`); `the rail handle
+resizes with the arrow keys and a double-click resets it`, `the notes handle resizes by
+drag, arrow keys, Home and End, and a double-click resets it`, `the side panel resizes on
+its inner edge and keeps its width per kind` (`panels/deck.test.ts`); the same three
+    in the browser, with `the side panel widens towards the canvas, to the left` in Arabic
+    (`e2e/web/pane-splitters.spec.ts`).
+- **Opening PowerPoint files (8b step 5).**
+  - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
+    deck saves as `.glad`; Export writes PowerPoint. However it was started (Home,
+    the command palette), it is named as the shell's tab is, "Untitled presentation" in
+    the interface language, so its first save suggests `Untitled presentation.glad`.
+    Taking a template whole names a document that still has its untitled name after the
+    template, as it does a design. Acceptance: `a new deck saves as Untitled
+presentation.glad` (`e2e/web/design.spec.ts`), `a new Slides tab starts a named
+16:9 deck` (`apps/web/tests/workspace-tabs.test.ts`), `taking a template renames only
+an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
+  - A `.pptx` opens in a Slides tab, in the Slides editor. What the editor cannot edit
+    yet (`compatReasons`, [pptx-mapping.md](../pptx-mapping.md), Not yet editable: charts
+    it cannot draw, SmartArt without a stored drawing, embedded objects, unknown
+    objects, clips the browser cannot play, bevelled or vertical table cells) shows as
+    its stored picture or a placeholder, and saving keeps it byte for byte while it is
+    left alone. Layout and master placeholders are flattened on import.
+  - The shell draws a strip above the editor when the import changed how something
+    looks: "Imported from PowerPoint. Some things look a little different." with
+    **Details** (the report grouped by kind, with slide numbers; what the editor cannot
+    edit yet is under "Charts (now pictures) and unsupported objects") and a close
+    button. A deck that imports as it is gets no strip. Details also name the fonts the
+    deck uses that the app has no face for ("Fonts shown in a similar font":
+    PowerPoint's missing-font notice); Office fonts with a metric-compatible face
+    (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
+    not listed. A file the office converter turned into a presentation from another
+    product's format names that product instead: "Imported from Keynote." (a `.key` in
+    Slides), "Imported from Visio." (a `.vsdx` or `.vsd`) and "Imported from Publisher."
+    (a `.pub`), the last two above the new design in Design ([viewers.md](../viewers.md),
+    More formats), each followed by the same second sentence; the product name is not
+    translated. The strip's accessible name names it too ("About this Visio file"; "About
+    this PowerPoint file" otherwise). Above a design, Details give page numbers ("Pages 1
+    and 3"), above a deck slide numbers whatever the source. A `.ppt` or `.odp` keeps the
+    PowerPoint wording. Acceptance: `Office fonts
+draw in metric-compatible faces; fonts the app lacks are named`
+    (e2e/web/slides-import.spec.ts), `the strip names the product a converted file came
+from` (`apps/web/tests/import-report.test.ts`), `a Keynote, Visio or Publisher import
+reports the product it came from` (`packages/artboard/src/mount.test.ts`), `the region label
+names the product a converted file came from`, `a design lists pages, a deck slides,
+whatever the source` (`apps/web/tests/import-report.test.ts`), `a design converted from
+Visio sends its import report to the shell`
+    (`apps/web/tests/editor-runtime-import-report.test.ts`).
+  - Opening a deck requests nothing from another origin (checked 2026-10-15 on the dev
+    server, without the app's headers): linked pictures (`r:link`, or `r:embed` on an
+    external relationship), linked video and audio, and an SVG picture whose own
+    references point elsewhere load nothing. Acceptance: `an opened presentation
+requests nothing from another origin` (`e2e/web/remote-content-privacy.spec.ts`).
+  - **`.ppt` and `.odp`** open through the office converter's Impress module
+    (`@gladoffice/office-convert`, [architecture.md](../architecture.md), The converter),
+    loaded only when such a file is opened, and stay themselves, as Docs keeps a `.doc`
+    (docs-format-entry.md) and as PowerPoint and Impress do: the deck keeps the file's
+    id, name and handle, the tab is `x.ppt`, Save writes `x.ppt` (the deck's `.pptx`
+    converted back), and Save As preselects `.ppt`. Like every PowerPoint file Slides
+    rebuilds, its first save asks where, suggesting the file's own name; later saves
+    write there. Keeping the format needs the converter to write it back here (asked
+    while the editor mounts, at most 5 s): where it can only read it, the converted
+    `.pptx` opens as a new file (`<name>.pptx`, a new id), so its first save asks where
+    and the original stays as it was. While it converts, the editor shows the phase
+    (downloading the converter with its percentage, starting it, converting) with
+    Cancel, and tells the shell (`onOpeningProgress`) so its loading screen does not
+    cover them. Cancelling fails the opening with "The presentation conversion was
+    cancelled."; without the converter (not deployed, or the page is not cross-origin
+    isolated) the opening fails with "Opening .ppt and .odp files needs the office
+    converter, which is not available here.", both in the interface language. `.key`
+    opens the same way, always as a new `.pptx` ([viewers.md](../viewers.md), More formats).
+    Recovery copies hold what Save writes (the `.ppt` or `.odp`, converted without the
+    progress box), as Docs' recovery copies of a `.doc` do: a recovery copy is a file of
+    its own name and format and reopens through the converter like the file itself,
+    with every edit the format holds. Acceptance: `a .ppt opens through the converter
+and keeps its name, id and format`, `a .ppt the converter cannot write back opens as a
+new .pptx`, `a recovery capture of a .ppt is a .ppt that reopens with the edit`, `a
+cancelled conversion fails the opening`, `without the converter a .ppt says so in the
+interface language` (`packages/artboard/src/mount.test.ts`), and (E2E, with the
+    converter, `e2e/web/slides-convert.spec.ts`) `a .ppt opens in Slides through the
+converter`, `a .ppt edited and saved stays a .ppt and reopens with the edit`.
+  - **Save as type** (a deck opened from a PowerPoint file, [shell.md](../shell.md), Save as
+    type): the current PowerPoint package type (`.pptx`, `.pptm` or `.ppsx`), and,
+    through the office converter, PowerPoint
+    97–2003 Presentation (`.ppt`) and OpenDocument Presentation (`.odp`), with the
+    converter caution. The last two are listed only when the converter can write them
+    here (asked once while the editor mounts, at most 5 s); a deck saved as `.ppt` or
+    `.odp` keeps saving in that format, and so does the tab the shell reopens on the
+    saved file. The converter's download and conversion keep the save alive
+    (`onProgress`); without the converter the save fails with the same message as
+    opening. Save and Save As preserve the package type and extension of macro-enabled
+    presentations and slide shows; selecting their native format never labels their
+    unchanged package as `.pptx`. Acceptance: `a PowerPoint tab and Save As keep the
+extension of its own file`, `a ppsx keeps its slideshow type when edited`,
+    `Save as type offers .ppt and .odp only when the converter can
+write them`, `saving as .ppt converts the deck and later saves keep .ppt`, `a .ppt
+saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that keeps saving
+.ppt` (`packages/artboard/src/mount.test.ts`).
+  - **Saving.** A `.pptx` edited in Slides saves as `.pptx` **onto the original
+    file** (pptx-mapping.md, Saving onto the original): untouched slides and elements
+    keep their XML byte for byte, so masters, layouts, theme, charts, SmartArt, media and
+    embedded objects survive; only what the user changed is rewritten. The first save
+    asks where, suggesting the original name, so the original file is never overwritten
+    unless the user picks it; later saves write there (user decision, 2026-10-09).
+    Export still offers `.glad`, the lossless format.
+    The last step of every PowerPoint save and export is the Office compatibility
+    repair (architecture.md, Office compatibility on save); a conformant deck keeps its
+    bytes.
+  - Acceptance: `saving a pptx keeps untouched slides byte-identical`,
+    `an unchanged deck saves every part unchanged`, `deleting and moving slides edits the
+original deck`, `a changed element keeps its place in the stacking order`.
+  - Page transitions are fade, push, zoom, wipe and split, PowerPoint's most used ones
+    (split alone covered 304 of 776 slides in the local corpus); other kinds import as
+    fade.
+  - **One Slides editor** (user decision, 2026-10-10): it replaced GenOffice Slides,
+    whose compatibility mode was deleted on 2026-10-11 with the owner's agreement once
+    the corpus sweep sent no deck to it (the pptx engines stay). Every
+    `parity/slides.md` row lands in this editor (`parity/slides-replacement.md`; parity
+    with PowerPoint).
+  - Protocol: editors send `{ type: 'import-report', compat, items }` once after
+    mounting a `.pptx`.
+- **Acceptance:**
+  - `a template becomes a deck and exports a valid pptx`
+  - `pptx corpus imports with a report and no crash`
+  - `complex pptx lists what the editor cannot edit yet`
+  - `placeholder-only deck opens in Slides`
+  - `a pptx with features the editor cannot edit yet opens in Slides and lists them`
+  - `a pptx edited in Slides saves as pptx after asking where`
+  - `New Slides opens a blank deck in Slides`
+  - `per-run text styles survive save and export`
+  - `a deck shows a slide rail and speaker notes, and notes survive save`
+  - `a deck exports as PowerPoint`
+  - `export uses 6350 EMU per px`

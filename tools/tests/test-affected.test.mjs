@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: Apache-2.0
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { e2eCoverage, planChecks, withDependents, workspaceOf } from '../test-affected.mjs'
+
+const ws = (dir, name, deps = [], scripts = { test: 'vitest run', typecheck: 'tsc' }) => ({
+  dir,
+  name,
+  deps,
+  scripts,
+})
+const workspaces = [
+  ws('packages/i18n', '@gladoffice/i18n'),
+  ws('packages/ui', '@gladoffice/ui', ['@gladoffice/i18n']),
+  ws('packages/music-core', '@gladoffice/music-core'),
+  ws('apps/music', '@gladoffice/music', ['@gladoffice/music-core', '@gladoffice/ui']),
+  ws('apps/pdf', '@gladoffice/pdf', ['@gladoffice/ui']),
+  ws('packages/no-tests', '@gladoffice/no-tests', [], {}),
+]
+const e2eImports = {
+  'e2e/web/helpers.ts': ['@playwright/test'],
+  'e2e/web/pdf-helpers.ts': ['./helpers', '../../apps/pdf/src/engine/pdfium/text'],
+  'e2e/web/pdf-forms.spec.ts': ['./pdf-helpers'],
+  'e2e/web/music.spec.ts': ['./helpers'],
+  'e2e/web/score-import.spec.ts': ['@gladoffice/music-core'],
+  'e2e/web/shell.spec.ts': ['./helpers'],
+}
+
+test('workspaceOf finds the workspace folder of a path, not a folder with the same prefix', () => {
+  assert.equal(workspaceOf('apps/music/src/App.svelte', workspaces), 'apps/music')
+  assert.equal(workspaceOf('apps/musicbox/x.ts', workspaces), null)
+  assert.equal(workspaceOf('docs/spec/music.md', workspaces), null)
+})
+
+test('withDependents follows the dependency graph transitively', () => {
+  assert.deepEqual(withDependents(['packages/i18n'], workspaces), [
+    'apps/music',
+    'apps/pdf',
+    'packages/i18n',
+    'packages/ui',
+  ])
+  assert.deepEqual(withDependents(['packages/music-core'], workspaces), [
+    'apps/music',
+    'packages/music-core',
+  ])
+})
+
+test('e2eCoverage maps specs by imports through helpers and by file-name words', () => {
+  const c = e2eCoverage(e2eImports, workspaces)
+  assert.deepEqual(c['e2e/web/pdf-forms.spec.ts'].dirs, ['apps/pdf'])
+  assert.ok(c['e2e/web/pdf-forms.spec.ts'].files.includes('e2e/web/helpers.ts'))
+  assert.deepEqual(c['e2e/web/music.spec.ts'].dirs, ['apps/music', 'packages/music-core'])
+  assert.deepEqual(c['e2e/web/score-import.spec.ts'].dirs, ['packages/music-core'])
+  assert.equal(c['e2e/web/helpers.ts'], undefined)
+})
+
+test('planChecks runs tests and typechecks of touched workspaces and their dependents', () => {
+  const plan = planChecks({ changed: ['packages/music-core/src/score.ts'], workspaces, e2eImports })
+  assert.deepEqual(plan.touched, ['packages/music-core'])
+  assert.deepEqual(plan.commands, [
+    'bun run --filter @gladoffice/music test',
+    'bun run --filter @gladoffice/music typecheck',
+    'bun run --filter @gladoffice/music-core test',
+    'bun run --filter @gladoffice/music-core typecheck',
+    'bun run check:english-comments',
+  ])
+  assert.deepEqual(plan.e2e, ['e2e/web/music.spec.ts', 'e2e/web/score-import.spec.ts'])
+})
+
+test('planChecks adds the theme check for CSS, zh-TW for dictionaries, and skips missing scripts', () => {
+  const plan = planChecks({
+    changed: ['packages/ui/src/i18n/fr.ts', 'packages/ui/src/tokens.css', 'packages/no-tests/a.ts'],
+    workspaces,
+    e2eImports,
+  })
+  assert.equal(plan.commands[0], 'node tools/zh-tw.mjs')
+  assert.ok(plan.commands.includes('bun run check:theme-colors'))
+  assert.ok(!plan.commands.some((c) => c.includes('no-tests')))
+  // ui is not named by any spec here, so only its direct E2E would show: none
+  assert.deepEqual(plan.e2e, [])
+})
+
+test('planChecks maps tools to their tests, changed specs and helpers to their specs, root files to a full run', () => {
+  const plan = planChecks({
+    changed: ['tools/zh-tw.mjs', 'e2e/web/helpers.ts', 'package.json'],
+    workspaces,
+    e2eImports,
+    toolTests: ['tools/tests/zh-tw.test.mjs'],
+  })
+  assert.ok(plan.commands.includes('node --test tools/tests/zh-tw.test.mjs'))
+  assert.deepEqual(plan.e2e, [
+    'e2e/web/music.spec.ts',
+    'e2e/web/pdf-forms.spec.ts',
+    'e2e/web/shell.spec.ts',
+  ])
+  assert.deepEqual(plan.rootWide, ['package.json'])
+})
+
+test('docs-only changes ask only for the English-comments check', () => {
+  const plan = planChecks({
+    changed: ['docs/spec/music.md', 'packages/music-core/README.md'],
+    workspaces,
+    e2eImports,
+  })
+  assert.deepEqual(plan.commands, ['bun run check:english-comments'])
+  assert.deepEqual(plan.e2e, [])
+})

@@ -39,12 +39,13 @@ const MODE_KEY = 'gladoffice-docs.pasteFromOtherApps'
 /** The user's default mode for pasting from other programs (Word's
  *  "Pasting from other programs" option; factory default = keep source). */
 export function defaultPasteMode(): PasteMode {
-  const stored = localStorage.getItem(MODE_KEY)
+  // no storage outside a browser (the CLI): the factory default
+  const stored = typeof localStorage === 'undefined' ? null : localStorage.getItem(MODE_KEY)
   return stored === 'merge' || stored === 'text' ? stored : 'source'
 }
 
 export function setDefaultPasteMode(mode: PasteMode): void {
-  localStorage.setItem(MODE_KEY, mode)
+  if (typeof localStorage !== 'undefined') localStorage.setItem(MODE_KEY, mode)
 }
 
 // ── per-paste handshake ────────────────────────────────────────────────────

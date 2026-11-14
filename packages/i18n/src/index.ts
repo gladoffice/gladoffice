@@ -234,53 +234,31 @@ export function format(template: string, params?: Params, lang: Lang = 'en'): st
     )
 }
 
-/** per-language dictionaries; zh defines the key set, all others must match it */
-export type LangDicts<D extends Record<string, string>> = { zh: D } & {
-  [L in Exclude<Lang, 'zh'>]: Record<keyof D, string>
+/** per-language dictionaries; English defines the key set, all others must match it */
+export type LangDicts<D extends Record<string, string>> = { en: D } & {
+  [L in Exclude<Lang, 'en'>]: Record<keyof D, string>
 }
 
 /**
  * Identity helper for dictionary shards: keeps literal key inference while
- * type-checking that every other language covers exactly the zh key set.
+ * type-checking that every other language covers exactly the English key set.
  */
 export function defineStrings<D extends Record<string, string>>(dicts: LangDicts<D>): LangDicts<D> {
   return dicts
 }
 
-// ---- process-wide current language ----
-// Used by Electron main-process code (shell + editor main modules share one
-// bundle, so one holder). Renderers get the language over IPC instead.
-
-let uiLang: Lang = 'zh'
-const langListeners = new Set<(lang: Lang) => void>()
-
-export function getUiLang(): Lang {
-  return uiLang
-}
-
-export function setUiLang(lang: Lang): void {
-  if (lang === uiLang) return
-  uiLang = lang
-  for (const listener of langListeners) listener(lang)
-}
-
-export function onUiLangChange(listener: (lang: Lang) => void): () => void {
-  langListeners.add(listener)
-  return () => langListeners.delete(listener)
-}
-
 /**
- * Build a translator over per-language dictionaries. The zh dictionary defines
+ * Build a translator over per-language dictionaries. The English dictionary defines
  * the key set; every other language must cover exactly the same keys
  * (compile-time checked), so a missing translation is a type error, not a
  * runtime fallback.
  */
 export function createI18n<D extends Record<string, string>>(dicts: LangDicts<D>) {
   return (lang: Lang, key: keyof D, params?: Params): string => {
-    // zh defines the key set, but a partial runtime dictionary (a shard that
-    // predates a new key) must degrade to the zh string or the key itself
+    // English defines the key set, but a partial runtime dictionary (a shard that
+    // predates a new key) must degrade to the English string or the key itself
     // instead of throwing inside format()
-    const text = dicts[lang]?.[key] ?? dicts.zh[key] ?? String(key)
+    const text = dicts[lang]?.[key] ?? dicts.en[key] ?? String(key)
     return format(platformShortcuts(text, lang), params)
   }
 }

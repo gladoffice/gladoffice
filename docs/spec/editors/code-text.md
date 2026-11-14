@@ -1,0 +1,195 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Editors: Code & Text
+
+Part of [editors.md](../editors.md).
+
+## Code & Text
+
+- **Editor choice (shell):** a format two editors open goes to the first editor of its
+  list in `apps/web/src/file-kind.ts` (`editorChoices`):
+  - `.md`, `.markdown` (`markdownEditors`): Code & Text, which edits the source, then
+    Docs for WYSIWYG editing (native Markdown sessions, `docs-format-entry.md`).
+  - `.csv`, `.tsv` (`delimitedEditors`): Sheets, then Code & Text (text with a table
+    preview).
+  - `.html`, `.htm`: Code & Text, then Docs, which opens the page's semantic content as a
+    document and saves it back as semantic HTML (docs-format-entry.md).
+  - `.svg`: SVG, which edits it as a drawing (on beta; `next` keeps Code & Text first),
+    then Code & Text, then Image, which rasterises it ([svg-editor.md](../svg-editor.md),
+    Editor choice).
+
+  For Markdown and CSV/TSV a strip above the tab names the current editor and reopens the
+  file in the other in the same place (asking about unsaved changes first); for every
+  format in the list, File › Open with and Home's recent-file menu do the same
+  (shell.md, Shared editor File menu › New and Open with). The choice is
+  remembered per format in `localStorage['gladoffice-<format>-editor']`. Acceptance:
+  `Markdown opens in the chosen editor`, `a Markdown tab switches between source and
+document editing`, `a CSV opens in Sheets and switches to text with a table preview`.
+
+- **Editor:** CodeMirror 6, with syntax modes for common languages (the list and
+  `Dockerfile`/`Makefile` by name: [viewers.md](../viewers.md), More formats; each loaded on
+  use), search, line numbers, soft wrap and the theme tokens.
+- **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle
+  buttons for Find, Wrap lines, Check spelling (off by default) and Preview (icons only
+  on phones), an Outline of a Markdown file's headings that jumps to one, and a syntax
+  picker for files whose name does not tell. Saving under a new name (Untitled.txt →
+  notes.md) switches the syntax and preview to the new type. The status bar shows line and column, syntax,
+  encoding with its byte-order mark, and LF or CRLF.
+- **Preview:** Markdown, HTML, SVG, CSV and TSV get a split preview, which can be turned off.
+  CSV and TSV show a table (the first 2,000 rows; the first row as the header; quoted
+  fields, semicolon CSV).
+  Previews run in a sandboxed iframe with scripts disabled and request nothing from
+  another origin (Remote content, below). SVG is sanitised before display. Markdown front matter is
+  not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,
+  fonts self-hosted); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
+  as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a
+  block that does not parse shows its error above its source). ` ```wavedrom ` blocks
+  render as timing diagrams the same way (WaveDrom loaded on the first one; its JSON5
+  source is parsed as data, never run). Diagrams and formulas
+  are document content and keep their own colours in both themes.
+- **Remote content:** previews, printing and HTML to Word request nothing from another
+  origin, whatever the host serves (AGENTS.md: no third-party requests). The HTML of an
+  HTML file, and the HTML a Markdown file renders to, is made inert first
+  (`apps/code/src/inert-html.ts`):
+  - removed: `meta` (a meta refresh would navigate the frame), `base`, `link`
+    (stylesheets, preloads, and preconnect and DNS prefetch, which no CSP covers),
+    scripts, frames, objects, embeds and forms (their fields stay);
+  - URL attributes (`src`, `srcset`, `poster`, `background`, `data`, `action`, `ping`,
+    SVG `href` and `xlink:href`, …) keep only inline `data:` values and in-page `#`
+    references (a `srcset` always goes; the `src` beside it is enough); any other
+    attribute naming a `url()` that is not inline goes;
+  - CSS in style elements and attributes is read with the browser's own parser, so
+    escapes cannot hide a URL: `@import`s, and every declaration or rule that still
+    names a `url()`, `image-set()` or `src()` other than inline data, are dropped. What
+    the parser keeps as written (custom properties, values with `var()`, SVG
+    presentation attributes) is read with the CSS tokenizer's rules, so `--p: u\72l(…)`
+    used through `var(--p)` goes too; anything unexpected inside a `url()` counts as a
+    load;
+  - in the preview, links open nowhere: a link to anywhere but `#…` loses its address
+    (kept in `data-href` and, when the link has no tooltip, shown as one; it still looks
+    like a link unless the page styles it), since clicking even a link the sandbox
+    refuses to follow makes WebKit open a connection to its host; `#…` links still
+    scroll the preview. HTML to Word keeps links: they become hyperlinks.
+
+  The frames' own CSP (only inline pictures and media, inline styles and our own fonts)
+  stays as a second wall. A remote picture shows its alternative text. When anything was
+  removed, a line above the preview says "Content from other sites is not loaded in this
+  preview." An `@import` counts however it is escaped (`@\69mport`), read with the same
+  tokenizer, not one in a comment or a string. Acceptance: `an escaped @import is reported
+as removed too; one in a comment or string is not`. Finding (2026-10-14): the requests the browser's network panel showed were
+  ones the CSP refused (Chromium lists them as `blocked:csp`; they never left), but
+  without the app's response headers (the dev server, a host that drops `_headers`) the
+  meta CSP alone let Firefox fetch `srcset` pictures, WebKit open a preconnect, and a
+  link click navigate the frame to the remote page in every engine; HTML to Word let
+  Firefox fetch SVG pictures, `poster`s and `background`s. Acceptance (E2E
+  `e2e/web/preview-privacy.spec.ts`: a local server on another port counts every request
+  and connection, in all three engines):
+  - `the HTML preview requests nothing from another origin`
+  - `the Markdown preview requests nothing from another origin`
+  - `a preview without remote content shows no notice`
+  - `Export as Word of an HTML page requests nothing from another origin`
+  - `Markdown edited as a document requests nothing from another origin`
+  - Unit (`apps/code/tests/inert-html.test.ts`): `keeps inline data and drops every
+remote reference`, `reads CSS with the browser's parser`, `reads what the parser keeps as written with
+the CSS tokenizer`, `outside links open
+nowhere and in-page links still scroll`, `reports whether anything was removed`.
+
+- **Export as Word:** File › Export as Word (Markdown files; HTML files below) builds a .docx through
+  `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and hands
+  it to the shell's export (`EditorContext.exportFile`; shell.md, Exports): picker,
+  download or desktop dialog, never a recent file, and closing the dialog is not an
+  error. Display and inline formulas become Word equations (inline ones within their
+  line); LaTeX the converter cannot read keeps its source; inline (`data:`) images are embedded,
+  linked ones become their alt text, so nothing is fetched. ` ```mermaid ` and
+  ` ```wavedrom ` blocks become centred pictures, drawn as in the preview
+  (`@gladoffice/markdown-docx/diagrams`): the SVG as the Office 2016 `asvg:svgBlip` extension
+  over a PNG fallback at twice the picture's pixels (at most 4096 on a side), at most 620 px
+  (the page width) wide. A block that does not draw stays a code block. Drawings are
+  sanitised; `<use>` may only point inside the drawing (WaveDrom draws its waves with it).
+  The CLI does the same in a local Chrome, Chromium or Edge (`packages/cli/README.md`).
+- **Export as EPUB:** File › Export as EPUB (Markdown files) writes the Markdown's HTML as an
+  EPUB through `@gladoffice/ebook/html-epub`, loaded on use, and hands it to the shell's export
+  like Export as Word (viewers.md, E-book › Docs and Markdown export to EPUB). Acceptance:
+  `File › Export as EPUB hands an .epub of a Markdown file to the shell export`
+  (`apps/code/tests/chrome.test.ts`).
+- **HTML to Word:** File › Export as Word on an `.html` or `.htm` file converts the page's
+  layout with html2docx (`packages/html2docx`): headings, paragraphs, lists, tables,
+  cards, KPI rows and page backgrounds become native Word content, and what Word cannot
+  express (gradients, icons, decorated boxes) becomes a picture. html2docx drives a
+  browser page, so the app runs it inside one: a hidden same-origin frame of
+  `html2docx.html` (`apps/web/src/html2docx-host.ts`) gets the source over a MessagePort,
+  replaces its own document with the sanitised page, runs the converter there, takes
+  screenshots with html2canvas and sends back the .docx, which goes to the shell's
+  export like the Markdown one. The app's CSP forbids eval, so the extractor html2docx
+  would inject as text is assembled into code at build time
+  (`apps/web/config/html2docx-extractor.ts`; a unit test keeps it identical to
+  html2docx's `EXTRACTOR_SOURCE`). The page is made inert exactly as for the preview
+  (above), so the conversion loads nothing, with or without the app's CSP: html2canvas
+  copies the page, and without it the copy would load what the page names. Acceptance: `an HTML file exports as a Word document through
+html2docx, loading nothing`; unit `assembles the same extractor and helpers html2docx
+injects`.
+  - **Decision (2026-10-14, revised 2026-11-11):** `.html` has two editors, Code & Text
+    first, then Docs (Editor choice above; shell.md, New and Open with; owner approved
+    Open with for HTML). Docs opens the page through its HTML session
+    (`apps/docs/src/renderer/html-import.ts`, through the Markdown import; not html2docx):
+    headings, paragraphs, lists, tables, links and `data:` pictures become the document,
+    the page's styling and active content do not (reported as conversion notes; a page
+    with merged table cells is refused with a reason), and Save
+    writes standalone semantic HTML back, the clean file unchanged (docs-format-entry.md).
+    The page's layout reaches Word only through Code & Text's Export as Word. The CLI's
+    `convert` still answers `unsupported` for HTML to Word (its `create docx --from
+page.html` reads HTML semantically); a layout conversion there would need a browser
+    driven like the diagram renderer and is not built.
+- **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
+  or the text itself from a hidden script-less frame; in a browser this is also the way
+  to a PDF.
+- **Fallback:** this editor opens any text file that no other editor claims. Encoding is
+  detected (UTF-8, UTF-16 with BOM). A file that is not text is refused.
+- **Naming a new document:** a new document (not opened from a file, never saved) is
+  called `Untitled.txt` until its first non-blank line, after an optional front matter
+  block, is an ATX heading (`#` to `######`, then a space). It is then named
+  `<heading>.md`, so it becomes Markdown: the syntax and preview switch to Markdown, Save
+  suggests the name and Export as Word uses it. The heading text loses its closing `#`s,
+  its inline Markdown (emphasis and code marks; a link or picture keeps its text), the
+  characters file systems refuse (`\ / : * ? " < > |` and control characters) and
+  surrounding spaces and dots; runs of spaces become one; it is cut to 60 characters. The
+  name follows the heading while the user types and returns to `Untitled.txt` when the
+  heading goes. Saving gives the document its real name and ends this. The tab keeps
+  the shell's "Untitled text" until the first save (the shell ignores titles editors
+  send for a tab that has no file yet, `apps/web/src/lib/workspace.svelte.ts`). A pasted script whose first line is a `# comment` is named the same way;
+  Save As picks any other name. Changing only the base name keeps the user's syntax
+  and preview choices; a new file type resets them. A rename of the tab
+  (`EditorHandle.rename`, or `document_new`'s `name`) to a name with an extension names
+  a new document for good: the syntax and Save follow that name and its heading no longer
+  renames it; a name without an extension leaves the heading naming on. Acceptance (unit,
+  `apps/code/tests/auto-name.test.ts`, `apps/code/tests/mount.test.ts`): `names a new
+document from its first heading`, `leaves a document without a leading heading
+untitled`, `a new document is named from its first heading until it is saved`, `a new
+document renamed with an extension keeps that name`.
+- **Saving:** an unedited file is saved as the bytes it was opened with. When the shell
+  reports a finished write, the file counts as edited again if its text differs from
+  the editor's, so text typed while the write ran goes into the next save. An untitled
+  file keeps one id for the whole session, so autosave replaces one recovery copy.
+- **Acceptance:**
+  - `a text file opens, edits and saves byte-identically when unchanged`
+  - `markdown preview renders and can be turned off`
+  - `html preview cannot run scripts`
+  - `svg preview is sanitised`
+  - `binary files are refused`
+  - `Ctrl+P prints the rendered Markdown, not the app`
+  - `markdown formulas render with self-hosted fonts`
+  - `mermaid diagrams render as images; a broken one shows its error`
+  - `wavedrom timing diagrams render as images`
+  - `a Markdown file exports as a Word document with editable equations`
+  - `markdown diagrams export to Word as SVG pictures with a PNG fallback`
+  - Unit: `a new image with an SVG keeps it as an svgBlip over the PNG` (docx-engine),
+    `diagram fences become pictures when a renderer draws them and stay code otherwise`
+    (markdown-docx), `keeps a drawing's own <use> references and drops ones to other files`,
+    and in the CLI `gladoffice convert md→docx draws diagrams in a local Chrome as SVG with a PNG
+fallback`, `diagrams stay code with a warning when no browser is found`.
+  - `Code Export as Word goes through the shell and stays out of recent files`
+  - `Markdown Word conversion uses image alt text without contacting remote hosts`
+  - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.
+  - Unit (`apps/code/tests/mount.test.ts`): `an edit typed while a save is written is
+kept by the next save`, `a save that matches the text leaves the file unedited`,
+    `an untitled file keeps one id across captures`.

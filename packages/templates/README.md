@@ -1,0 +1,40 @@
+<!-- SPDX-License-Identifier: MIT -->
+
+# @gladoffice/templates
+
+The design template library: about 11,700 templates (`templates/<id>.json`) with their
+categories, search data, translations, styles, looks, occasions and uses, the picture
+library, and the validator, render and import tools. The document format and search engine
+are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick`.
+
+## Public API
+
+- `.`: `TEMPLATE_INDEX`, `templateLibrary`, `loadTemplate`, `loadCategory`, `loadSearchResources`,
+  `TEMPLATE_CATEGORIES`, `FEATURED`, `loadNames`, `loadLookNames`, `loadUseNames`, `pictureUrl`.
+- `./pictures`: file URLs; `./picture-library`: the picture library (on use); `./detect-lang`.
+
+## Layout
+
+- `templates/`: one JSON per template. `styles/`, `looks/`, `occasions/`, `uses/`, `lexicon/`: vocabularies.
+- `translations/<en|fr|zh|es|ja|ko>/`: template text translations (zh-TW generated).
+- `assets/manifest.json`, `assets/library.json`: picture records. The pictures (`assets/img/`, `assets/src/`)
+  are left out of sparse worktrees; `bun run assets:fetch` fetches the pinned ones (`tools/packs/`).
+- `src/`: the runtime, generated catalogue data (`index.json`, `catalog/`, `search/`, …) and tests.
+- `scripts/`: validator, builders; `tools/`: render, audit, images, imports. `AUTHORING.md`, `IMAGES.md`,
+  `TASTE.md`, `IMPORT.md`: how templates and pictures are made (read first).
+
+## Test
+
+- `bun run --filter @gladoffice/templates test` and `bun run --filter @gladoffice/templates typecheck`
+- `bun run --filter @gladoffice/templates validate` (all templates); also `render`, `audit`, `lexicon`, `img:*`
+- E2E: `e2e/web/template-*.spec.ts`, `picture-library.spec.ts`
+
+## Rules
+
+- Generated, never edited by hand: `src/index.json`, `src/catalog/`, `src/search/`, `src/counts.json`,
+  `src/lexicon-shards.json` (`scripts/build-index.mjs`, run once at the end by the orchestrator),
+  `assets/library.json` (`scripts/build-library.mjs`), `generated/` (`scripts/build-translations.mjs`).
+- Template text is translated by the delegated translators, never by coding agents. Only CC0 or
+  self-generated pictures go into the store (`IMAGES.md`).
+
+Spec: [docs/spec/template-semantics.md](../../docs/spec/template-semantics.md); [docs/spec/architecture.md](../../docs/spec/architecture.md) (Templates).
