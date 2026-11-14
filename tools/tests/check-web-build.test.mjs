@@ -2039,7 +2039,7 @@ test('the picture batch dialog loads only on Batch convert', () => {
   const inPicture = pictureBatchErrors(report, {
     opening: { image: ['assets/picture.js', 'assets/batch.js'] },
   })
-  assert.match(inPicture.join('\n'), /picture first open: .*src\/batch\/BatchDialog\.svelte/)
+  assert.match(inPicture.join('\n'), /image first open: .*src\/batch\/BatchDialog\.svelte/)
   report.firstOpen.image.push('assets/batch.js')
   report.initialJavaScript.push({ file: 'assets/batch-open.js' })
   const errors = pictureBatchErrors(report)
