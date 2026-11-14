@@ -125,21 +125,30 @@ describe('GLADOFFICE_ALLOWED_ROOTS', () => {
   })
 
   it('applies to image files referenced from slide ops', async () => {
+    // a picture outside the roots is never read: it answers like a missing file
+    // (docs/spec/ai.md, path checks before probing; tests/roots-probe.test.ts)
     const inside = tempDir()
     const outside = tempDir()
     writeFileSync(join(outside, 'pic.png'), Buffer.from('89504e470d0a1a0a', 'hex'))
-    const ops = join(inside, 'ops.json')
-    writeFileSync(
-      ops,
-      JSON.stringify([{ op: 'addPicture', target: { slide: 0 }, bytes: join(outside, 'pic.png') }]),
-    )
     const e = env({ GLADOFFICE_ALLOWED_ROOTS: inside })
-    const r = await run(
-      ['create', '--type', 'pptx', '--ops', ops, '--out', join(inside, 'deck.pptx'), '--json'],
-      { env: e },
-    )
-    expect(r.code).toBe(2)
-    expect(r.json().message).toContain('refusing to read')
+    const create = async (picture: string) => {
+      const ops = join(inside, 'ops.json')
+      const offset = { x: 0, y: 0, cx: 914400, cy: 914400 }
+      writeFileSync(
+        ops,
+        JSON.stringify([{ op: 'addPicture', target: { slide: 0 }, bytes: picture, offset }]),
+      )
+      return run(
+        ['create', '--type', 'pptx', '--ops', ops, '--out', join(inside, 'deck.pptx'), '--json'],
+        { env: e },
+      )
+    }
+    const there = await create(join(outside, 'pic.png'))
+    const missing = await create(join(outside, 'missing.png'))
+    expect(there.code).not.toBe(0)
+    expect(there.code).toBe(missing.code)
+    expect(there.json().message.replace('pic.png', 'missing.png')).toBe(missing.json().message)
+    expect(existsSync(join(inside, 'deck.pptx'))).toBe(false)
   })
 
   it('does not create the output folder on a dry run', async () => {
