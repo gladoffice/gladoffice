@@ -316,10 +316,10 @@
   options: { id: string; name: string }[],
   set: (v: string | undefined) => void,
 )}
-  <label class="flex flex-col gap-1 text-[11px] font-semibold text-ink-500">
+  <label class="facet">
     {label}
     <select
-      class="rounded-lg border border-ink-200 bg-surface px-2 py-1.5 text-xs font-medium text-ink-800 outline-none focus:border-brand-400"
+      class="facet-select"
       value={value ?? ''}
       onchange={(e) => set(e.currentTarget.value || undefined)}
     >
@@ -334,7 +334,7 @@
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
   <div
     role="presentation"
-    class="fixed inset-0 z-[90] flex items-stretch justify-center bg-scrim/40 sm:items-center sm:p-4"
+    class="scrim"
     onpointerdown={(e) => {
       if (e.target === e.currentTarget) onClose()
     }}
@@ -346,17 +346,15 @@
       aria-labelledby={headingId}
       tabindex="-1"
       data-style-picker
-      class="artboard-pop flex h-full w-full max-w-[1120px] flex-col overflow-hidden bg-surface text-ink-900 shadow-2xl outline-none sm:h-[86vh] sm:rounded-2xl"
+      class="artboard-pop picker"
     >
       <!-- header: title, search, Not sure?, close -->
-      <div class="flex flex-wrap items-center gap-2 border-b border-ink-100 px-4 py-3">
-        <h2 id={headingId} class="mr-2 text-base font-bold text-ink-900">
+      <div class="header">
+        <h2 id={headingId} class="title">
           {t('Choose a style')}
         </h2>
-        <div
-          class="order-last flex min-w-0 basis-full items-center gap-2 rounded-xl border border-ink-200 px-3 focus-within:border-brand-400 sm:order-none sm:basis-auto sm:flex-1"
-        >
-          <Icon icon={Search} size={15} class="shrink-0 text-ink-400" />
+        <div class="search">
+          <Icon icon={Search} size={15} class="search-icon" />
           <input
             type="search"
             bind:value={query}
@@ -366,68 +364,57 @@
             }}
             placeholder={t('Search styles')}
             aria-label={t('Search styles')}
-            class="w-full min-w-0 bg-transparent py-2 text-sm outline-none placeholder:text-ink-400"
+            class="search-input"
             style:outline="none"
           />
         </div>
-        <div class="ml-auto flex items-center gap-1 sm:ml-0">
+        <div class="header-actions">
           <button
             type="button"
-            class="rounded-lg px-3 py-2 text-xs font-semibold text-ink-700 hover:bg-ink-100 lg:hidden"
+            class="filters-toggle"
             aria-expanded={filtersOpen}
             onclick={() => (filtersOpen = !filtersOpen)}
           >
-            <span class="flex items-center gap-1.5"
+            <span class="filters-label"
               ><Icon icon={SlidersHorizontal} size={14} />{t('Filters')}</span
             >
           </button>
           <button
             type="button"
-            class="rounded-lg bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100"
+            class="not-sure"
             onclick={startSession}
             disabled={!browse}
             data-not-sure
           >
             {t('Not sure?')}
           </button>
-          <button
-            type="button"
-            onclick={onClose}
-            class="flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
-            aria-label={t('Close')}
-          >
+          <button type="button" onclick={onClose} class="close" aria-label={t('Close')}>
             <Icon icon={X} size={16} />
           </button>
         </div>
       </div>
 
-      <div class="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div class="body">
         <!-- the category tree and facets -->
-        <aside
-          class="artboard-scroll shrink-0 overflow-y-auto border-ink-100 px-4 py-3 lg:block lg:w-60 lg:border-r {filtersOpen
-            ? 'block max-h-[45%] border-b'
-            : 'hidden'}"
-          aria-label={t('Filters')}
-        >
-          <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+        <aside class="artboard-scroll filters" class:open={filtersOpen} aria-label={t('Filters')}>
+          <p class="filters-heading">
             {t('Categories')}
           </p>
-          <nav class="flex flex-col gap-0.5" data-style-categories>
+          <nav class="categories" data-style-categories>
             <button
               type="button"
-              class="rounded-lg px-2 py-1.5 text-left text-xs font-medium {!filter.category
-                ? 'bg-brand-50 text-brand-700'
-                : 'text-ink-600 hover:bg-ink-50'}"
+              class="all-styles"
+              class:chosen={!filter.category}
               aria-pressed={!filter.category}
               onclick={() => (filter = { ...filter, category: undefined })}
               >{t('All styles')}</button
             >
             {#each tree as group (group.id)}
               <div>
-                <div class="flex items-center">
+                <div class="category-row">
                   <button
                     type="button"
-                    class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-400 hover:bg-ink-50"
+                    class="expand"
                     aria-label={expanded === group.id ? t('Collapse') : t('Expand')}
                     aria-expanded={expanded === group.id}
                     onclick={() => (expanded = expanded === group.id ? null : group.id)}
@@ -436,10 +423,8 @@
                   </button>
                   <button
                     type="button"
-                    class="min-w-0 flex-1 truncate rounded-lg px-1.5 py-1.5 text-left text-xs font-medium {filter.category ===
-                    group.id
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'text-ink-700 hover:bg-ink-50'}"
+                    class="category"
+                    class:chosen={filter.category === group.id}
                     aria-pressed={filter.category === group.id}
                     onclick={() => {
                       filter = { ...filter, category: group.id }
@@ -448,15 +433,13 @@
                   >
                 </div>
                 {#if expanded === group.id}
-                  <div class="ml-6 flex flex-col gap-0.5">
+                  <div class="subcategories" data-style-subcategories>
                     {#each group.children ?? [] as child (child.id)}
                       {@const id = categoryId(group.id, child.id)}
                       <button
                         type="button"
-                        class="truncate rounded-lg px-1.5 py-1 text-left text-xs {filter.category ===
-                        id
-                          ? 'bg-brand-50 font-semibold text-brand-700'
-                          : 'text-ink-600 hover:bg-ink-50'}"
+                        class="subcategory"
+                        class:chosen={filter.category === id}
                         aria-pressed={filter.category === id}
                         onclick={() => (filter = { ...filter, category: id })}>{child.name}</button
                       >
@@ -468,7 +451,7 @@
           </nav>
 
           {#if defs}
-            <div class="mt-4 flex flex-col gap-2.5" data-style-facets>
+            <div class="style-facets" data-style-facets>
               {@render facetSelect(
                 t('Era'),
                 filter.era,
@@ -496,13 +479,13 @@
                 }),
                 (v) => (filter = { ...filter, complexity: v ? Number(v) : undefined }),
               )}
-              <p class="mt-1 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+              <p class="facets-heading">
                 {t('Mood')}
               </p>
               {#each defs.axes as axis (axis.id)}
                 {@const value = filter.temperament?.[axis.id] ?? 0}
-                <label class="flex flex-col gap-0.5" data-axis={axis.id}>
-                  <span class="sr-only">{axis.name}</span>
+                <label class="axis" data-axis={axis.id}>
+                  <span class="visually-hidden">{axis.name}</span>
                   <input
                     type="range"
                     min="-2"
@@ -513,19 +496,17 @@
                       ? t('Any')
                       : `${value < 0 ? axis.low : axis.high} ${Math.abs(value)}`}
                     oninput={(e) => setAxis(axis.id, Number(e.currentTarget.value))}
-                    class="w-full accent-brand-600"
+                    class="axis-range"
                   />
-                  <span class="flex justify-between text-[10px] text-ink-500">
-                    <span class={value < 0 ? 'font-semibold text-ink-800' : ''}>{axis.low}</span>
-                    <span class={value > 0 ? 'font-semibold text-ink-800' : ''}>{axis.high}</span>
+                  <span class="axis-ends">
+                    <span class:lean={value < 0}>{axis.low}</span>
+                    <span class:lean={value > 0}>{axis.high}</span>
                   </span>
                 </label>
               {/each}
               {#if filtering}
-                <button
-                  type="button"
-                  class="mt-1 self-start rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50"
-                  onclick={() => (filter = {})}>{t('Clear filters')}</button
+                <button type="button" class="clear-filters" onclick={() => (filter = {})}
+                  >{t('Clear filters')}</button
                 >
               {/if}
             </div>
@@ -533,61 +514,51 @@
         </aside>
 
         <!-- the lists -->
-        <section class="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div
-            class="flex min-h-11 items-center gap-1 overflow-x-auto px-4 pt-2 pb-1 artboard-scroll"
-          >
+        <section class="lists">
+          <div class="list-bar artboard-scroll">
             {#if mode !== 'similar' && mode !== 'session'}
               <!-- Any style: no style filter -->
               <button
                 type="button"
-                class="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap {!current
-                  ? 'border-brand-500 bg-brand-50 text-brand-700'
-                  : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+                class="any-style"
+                class:on={!current}
                 aria-pressed={!current}
                 onclick={pickAny}
                 data-any-style
               >
                 <Icon icon={RotateCcw} size={13} />{t('Any style')}
               </button>
-              <span class="mx-1 h-5 w-px shrink-0 bg-ink-200" aria-hidden="true"></span>
+              <span class="divider" aria-hidden="true"></span>
             {/if}
             {#if mode === 'similar'}
-              <button
-                type="button"
-                class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-100"
-                onclick={() => (similarTo = null)}
+              <button type="button" class="back" onclick={() => (similarTo = null)}
                 ><Icon icon={ArrowLeft} size={14} />{t('Back')}</button
               >
-              <p class="truncate text-sm font-semibold text-ink-800">
+              <p class="list-title">
                 {t('More like {name}', { name: similarTo!.name })}
               </p>
             {:else if mode === 'session'}
-              <button
-                type="button"
-                class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-100"
-                onclick={closeSession}><Icon icon={ArrowLeft} size={14} />{t('Back')}</button
+              <button type="button" class="back" onclick={closeSession}
+                ><Icon icon={ArrowLeft} size={14} />{t('Back')}</button
               >
-              <p class="truncate text-sm font-semibold text-ink-800">
+              <p class="list-title">
                 {sessionResult ? t('Styles for you') : t('Which do you like more?')}
               </p>
             {:else if mode === 'search' || mode === 'filtered'}
-              <p class="px-1 text-xs font-medium text-ink-500" data-style-count>
+              <p class="style-count" data-style-count>
                 {entries.length === 1
                   ? t('1 style')
                   : t('{count} styles', { count: entries.length })}
               </p>
             {:else}
-              <div role="tablist" class="flex gap-1" aria-label={t('Styles')}>
+              <div role="tablist" class="tablist" aria-label={t('Styles')}>
                 {#each TABS as item (item.id)}
                   <button
                     type="button"
                     role="tab"
                     aria-selected={tab === item.id}
-                    class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap {tab ===
-                    item.id
-                      ? 'bg-ink-900 text-surface'
-                      : 'bg-ink-100 text-ink-600 hover:bg-ink-200'}"
+                    class="tab"
+                    class:on={tab === item.id}
                     onclick={() => setTab(item.id)}>{t(item.label)}</button
                   >
                 {/each}
@@ -596,35 +567,32 @@
           </div>
 
           {#if loadFailed}
-            <p role="alert" class="p-6 text-sm text-ink-600">
+            <p role="alert" class="load-error">
               {t('The styles could not be loaded.')}
             </p>
           {:else if !browse}
-            <p class="p-6 text-sm text-ink-400">{t('Loading styles…')}</p>
+            <p class="loading">{t('Loading styles…')}</p>
           {:else if mode === 'session' && round}
             <!-- Not sure?: one round, two pictures -->
-            <div
-              class="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-4"
-              data-style-round
-            >
-              <p class="text-xs font-semibold text-ink-500">
+            <div class="style-round" data-style-round>
+              <p class="round-number">
                 {t('Round {n}', { n: roundNumber })}
               </p>
-              <div class="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="round-sides">
                 {#each ['a', 'b'] as const as side (side)}
                   <button
                     type="button"
-                    class="overflow-hidden rounded-xl border border-ink-100 bg-ink-50 transition-transform hover:scale-[1.01] hover:shadow-lg focus-visible:outline-2 focus-visible:outline-brand-500"
+                    class="round-side"
                     aria-label={side === 'a' ? t('The first image') : t('The second image')}
                     onclick={() => choose(side)}
                     data-round-side={side}
                   >
-                    <span class="block" style:aspect-ratio="3 / 2">
+                    <span class="round-frame" style:aspect-ratio="3 / 2">
                       <img
                         crossorigin="anonymous"
                         src={thumb(roundPicture(round[side]))}
                         alt=""
-                        class="block h-full w-full"
+                        class="round-picture"
                         style:object-fit="contain"
                       />
                     </span>
@@ -638,13 +606,11 @@
               bind:clientWidth={gridWidth}
               bind:clientHeight={viewport}
               onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)}
-              class="artboard-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4"
+              class="artboard-scroll grid-scroll"
             >
               {#if mode === 'session' && sessionResult}
-                <button
-                  type="button"
-                  class="mb-3 rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50"
-                  onclick={startSession}>{t('Start again')}</button
+                <button type="button" class="start-again" onclick={startSession}
+                  >{t('Start again')}</button
                 >
               {/if}
               {#if entries.length}
@@ -656,13 +622,13 @@
                   style:padding-bottom="{Math.max(0, layout.rows - range.end) * layout.rowHeight}px"
                 >
                   <div
-                    class="grid"
+                    class="style-grid"
                     style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
                     style:grid-auto-rows="{layout.rowHeight - GAP}px"
                     style:gap="{GAP}px"
                   >
                     {#each visible as entry (entry.key)}
-                      <div role="presentation" class="relative min-w-0">
+                      <div role="presentation" class="grid-cell">
                         <StyleCardView
                           card={entry.card}
                           choice={entry.choice}
@@ -687,7 +653,7 @@
                   {#if visible.length}<div style:height="{GAP}px" aria-hidden="true"></div>{/if}
                 </div>
               {:else}
-                <p class="py-12 text-center text-sm text-ink-400" data-style-empty>{emptyText}</p>
+                <p class="style-empty" data-style-empty>{emptyText}</p>
               {/if}
             </div>
           {/if}
@@ -696,3 +662,638 @@
     </div>
   </div>
 </div>
+
+<style>
+  .facet {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .facet-select {
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-800);
+    outline-style: none;
+  }
+
+  .facet-select:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    background-color: color-mix(in oklab, var(--color-scrim) 40%, transparent);
+  }
+
+  .picker {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    max-width: 1120px;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+    outline-style: none;
+  }
+
+  @media (width >= 40rem) {
+    .scrim {
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .picker {
+      height: 86vh;
+      border-radius: 1rem;
+    }
+  }
+
+  /* header: title, search, Filters, Not sure?, close */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 1rem;
+    padding-block: 0.75rem;
+  }
+
+  .title {
+    margin-right: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+
+  .search {
+    order: 9999;
+    display: flex;
+    min-width: 0;
+    flex-basis: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+  }
+
+  .search:focus-within {
+    border-color: var(--color-brand-400);
+  }
+
+  @media (width >= 40rem) {
+    .search {
+      order: 0;
+      flex-basis: auto;
+      flex: 1;
+    }
+  }
+
+  .search :global(.search-icon) {
+    flex-shrink: 0;
+    color: var(--color-ink-400);
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: 0;
+    background-color: transparent;
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    outline-style: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .header-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  @media (width >= 40rem) {
+    .header-actions {
+      margin-left: 0;
+    }
+  }
+
+  .filters-toggle {
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (width >= 64rem) {
+    .filters-toggle {
+      display: none;
+    }
+  }
+
+  .filters-label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .not-sure {
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-50);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-brand-700);
+  }
+
+  .close {
+    display: flex;
+    height: 2rem;
+    width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .filters-toggle:hover {
+      background-color: var(--color-ink-100);
+    }
+
+    .not-sure:hover {
+      background-color: var(--color-brand-100);
+    }
+
+    .close:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  @media (width >= 64rem) {
+    .body {
+      flex-direction: row;
+    }
+  }
+
+  /* the category tree and facets: a drawer below lg, a column from lg up */
+  .filters {
+    display: none;
+    flex-shrink: 0;
+    overflow-y: auto;
+    border-color: var(--color-ink-100);
+    padding-inline: 1rem;
+    padding-block: 0.75rem;
+  }
+
+  .filters.open {
+    display: block;
+    max-height: 45%;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+  }
+
+  @media (width >= 64rem) {
+    .filters {
+      display: block;
+      width: 15rem;
+      border-right-style: solid;
+      border-right-width: 1px;
+    }
+  }
+
+  .filters-heading,
+  .facets-heading {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .filters-heading {
+    margin-bottom: 0.375rem;
+  }
+
+  .facets-heading {
+    margin-top: 0.25rem;
+  }
+
+  .categories,
+  .axis {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .all-styles,
+  .category,
+  .subcategory {
+    border-radius: 0.5rem;
+    text-align: left;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .all-styles {
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-weight: 500;
+    color: var(--color-ink-600);
+  }
+
+  .category-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .expand {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    color: var(--color-ink-400);
+  }
+
+  .category {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: 0.375rem;
+    padding-block: 0.375rem;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  .subcategories {
+    margin-left: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .subcategory {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    color: var(--color-ink-600);
+  }
+
+  .chosen {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  .subcategory.chosen {
+    font-weight: 600;
+  }
+
+  @media (hover: hover) {
+    .expand:hover,
+    .all-styles:not(.chosen):hover,
+    .category:not(.chosen):hover,
+    .subcategory:not(.chosen):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .style-facets {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .axis-range {
+    width: 100%;
+    accent-color: var(--color-brand-600);
+  }
+
+  .axis-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--color-ink-500);
+  }
+
+  .lean {
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .clear-filters {
+    margin-top: 0.25rem;
+    align-self: flex-start;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  /* the lists */
+  .lists {
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .list-bar {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+    padding-inline: 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .any-style {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-ink-700);
+  }
+
+  .any-style.on {
+    border-color: var(--color-brand-500);
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  .divider {
+    margin-inline: 0.25rem;
+    height: 1.25rem;
+    width: 1px;
+    flex-shrink: 0;
+    background-color: var(--color-ink-200);
+  }
+
+  .back {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  .list-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .style-count {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
+
+  .tablist {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .tab {
+    flex-shrink: 0;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-100);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-ink-600);
+  }
+
+  .tab.on {
+    background-color: var(--color-ink-900);
+    color: var(--color-surface);
+  }
+
+  .load-error,
+  .loading {
+    padding: 1.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-600);
+  }
+
+  .loading {
+    color: var(--color-ink-400);
+  }
+
+  /* Not sure?: one round, two pictures */
+  .style-round {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .round-number {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .round-sides {
+    display: grid;
+    width: 100%;
+    max-width: 48rem;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (width >= 40rem) {
+    .round-sides {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .round-side {
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-ink-50);
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .round-side:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: var(--color-brand-500);
+  }
+
+  .round-frame,
+  .round-picture {
+    display: block;
+  }
+
+  .round-picture {
+    height: 100%;
+    width: 100%;
+  }
+
+  .grid-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding-inline: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .start-again {
+    margin-bottom: 0.75rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  .style-grid {
+    display: grid;
+  }
+
+  .grid-cell {
+    position: relative;
+    min-width: 0;
+  }
+
+  .style-empty {
+    padding-block: 3rem;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .clear-filters:hover,
+    .any-style:not(.on):hover,
+    .start-again:hover {
+      background-color: var(--color-ink-50);
+    }
+
+    .back:hover {
+      background-color: var(--color-ink-100);
+    }
+
+    .tab:not(.on):hover {
+      background-color: var(--color-ink-200);
+    }
+
+    .round-side:hover {
+      scale: 1.01;
+      box-shadow:
+        0 10px 15px -3px var(--ab-black-10),
+        0 4px 6px -4px var(--ab-black-10);
+    }
+  }
+</style>

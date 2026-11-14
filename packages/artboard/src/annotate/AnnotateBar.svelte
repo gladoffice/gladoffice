@@ -156,16 +156,12 @@
       sending = false
     }
   }
-
-  const BTN =
-    'flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-100'
 </script>
 
 <div
   bind:this={root}
-  class="z-20 flex shrink-0 flex-col gap-2 border-ink-100 bg-surface p-2 text-xs text-ink-700 {side
-    ? 'w-72 border-s'
-    : 'max-h-[45%] border-t'}"
+  class="annotate-bar"
+  class:side
   role="toolbar"
   tabindex="-1"
   aria-label={t('Annotate for AI')}
@@ -177,26 +173,27 @@
     annotate.close()
   }}
 >
-  <div class="flex flex-wrap items-center gap-1">
-    <span class="px-1.5 font-semibold text-ink-800" role="status">
+  <div class="bar-row">
+    <span class="status" role="status">
       {t('Annotating · Esc to finish')}
     </span>
-    <span class="mx-1 h-5 w-px bg-ink-100" aria-hidden="true"></span>
+    <span class="divider" aria-hidden="true"></span>
     {#each TOOLS as tool (tool.id)}
       <button
         type="button"
-        class="{BTN} {annotate.tool === tool.id ? 'bg-brand-50 text-brand-700' : ''}"
+        class="bar-btn"
+        class:on={annotate.tool === tool.id}
         aria-pressed={annotate.tool === tool.id}
         title={tool.label()}
         data-annotate-tool={tool.id}
         onclick={(e) => pick(tool.id, e)}
       >
         <Icon icon={tool.icon} size={14} />
-        <span class="hidden sm:inline">{tool.label()}</span>
+        <span class="tool-label">{tool.label()}</span>
       </button>
     {/each}
-    <span class="mx-1 h-5 w-px bg-ink-100" aria-hidden="true"></span>
-    <div class="flex items-center gap-1" role="radiogroup" aria-label={t('Markup colour')}>
+    <span class="divider" aria-hidden="true"></span>
+    <div class="colours" role="radiogroup" aria-label={t('Markup colour')}>
       {#each COLORS as color (color.id)}
         <button
           type="button"
@@ -205,18 +202,17 @@
           aria-label={color.label()}
           title={color.label()}
           data-annotate-color={color.id}
-          class="h-6 w-6 rounded-full border-2 transition-transform {annotate.color === color.id
-            ? 'scale-110 border-ink-800'
-            : 'border-surface'}"
+          class="colour"
+          class:on={annotate.color === color.id}
           style:background={MARK_COLORS[color.id]}
           onclick={() => (annotate.color = color.id)}
         ></button>
       {/each}
     </div>
-    <div class="ms-auto flex items-center gap-1">
+    <div class="bar-actions">
       <button
         type="button"
-        class={BTN}
+        class="bar-btn"
         disabled={!annotate.set && !annotate.sent}
         data-annotate-clear
         onclick={() => annotate.clear()}
@@ -224,26 +220,21 @@
         <Icon icon={Trash} size={14} />
         {t('Clear')}
       </button>
-      <button type="button" class={BTN} data-annotate-done onclick={() => annotate.close()}>
+      <button type="button" class="bar-btn" data-annotate-done onclick={() => annotate.close()}>
         <Icon icon={Check} size={14} />
         {t('Done')}
       </button>
     </div>
   </div>
   {#if set?.pins.length}
-    <ol
-      class="flex min-h-0 flex-col gap-1 overflow-y-auto {side ? 'flex-1' : 'max-h-24'}"
-      data-annotate-pins
-    >
+    <ol class="annotate-pins" class:side data-annotate-pins>
       {#each set.pins as pin, i (i)}
-        <li class="flex items-center gap-1.5">
-          <span
-            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-on-brand"
-            style:background={MARK_COLORS[pin.color]}
-            aria-hidden="true">{i + 1}</span
+        <li class="pin">
+          <span class="pin-number" style:background={MARK_COLORS[pin.color]} aria-hidden="true"
+            >{i + 1}</span
           >
           <input
-            class="h-7 min-w-0 flex-1 rounded-md border border-ink-200 bg-surface px-2 text-xs text-ink-900 outline-none focus:border-brand-400"
+            class="pin-note"
             placeholder={t('Note for pin {n}', { n: i + 1 })}
             aria-label={t('Note for pin {n}', { n: i + 1 })}
             maxlength={MAX_NOTE}
@@ -252,7 +243,7 @@
           />
           <button
             type="button"
-            class="flex h-7 w-7 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100"
+            class="pin-remove"
             aria-label={t('Remove pin {n}', { n: i + 1 })}
             title={t('Remove pin {n}', { n: i + 1 })}
             onclick={() => annotate.removePin(i)}
@@ -264,16 +255,16 @@
     </ol>
   {/if}
   {#if annotate.app && !annotate.pictures}
-    <p class="text-ink-500" role="note" data-annotate-no-pictures>
+    <p class="annotate-no-pictures" role="note" data-annotate-no-pictures>
       {t(
         'The model in your AI settings cannot read images: it gets your marks and notes as text only.',
       )}
     </p>
   {/if}
-  <div class="mt-auto flex items-end gap-2 {side ? 'flex-col items-stretch' : ''}">
+  <div class="compose" class:side>
     <textarea
       rows="1"
-      class="min-h-8 min-w-0 flex-1 resize-y rounded-lg border border-ink-200 bg-surface px-2 py-1.5 text-xs text-ink-900 outline-none focus:border-brand-400"
+      class="annotate-comment"
       placeholder={t('Comment for the AI (optional)')}
       aria-label={t('Comment for the AI')}
       maxlength={MAX_COMMENT}
@@ -281,15 +272,260 @@
       value={set?.comment ?? ''}
       oninput={(e) => annotate.setComment(editor.page.id, e.currentTarget.value, view?.width)}
     ></textarea>
-    <button
-      type="button"
-      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700"
-      disabled={!ready}
-      data-annotate-send
-      onclick={send}
-    >
+    <button type="button" class="annotate-send" disabled={!ready} data-annotate-send onclick={send}>
       <Icon icon={Send} size={13} />
       {target ? t('Send to {name}', { name: target }) : t('Send to AI')}
     </button>
   </div>
 </div>
+
+<style>
+  .annotate-bar {
+    z-index: 20;
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  /* below the canvas, or beside it (wide windows) */
+  .annotate-bar:not(.side) {
+    max-height: 45%;
+    border-top-style: solid;
+    border-top-width: 1px;
+  }
+
+  .annotate-bar.side {
+    width: 18rem;
+    border-inline-start-style: solid;
+    border-inline-start-width: 1px;
+  }
+
+  .bar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .status {
+    padding-inline: 0.375rem;
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .divider {
+    margin-inline: 0.25rem;
+    height: 1.25rem;
+    width: 1px;
+    background-color: var(--color-ink-100);
+  }
+
+  /* the chosen tool is tinted; its text stays ink and hover keeps the plain hover */
+  .bar-btn {
+    display: flex;
+    height: 2rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .bar-btn.on {
+    background-color: var(--color-brand-50);
+  }
+
+  @media (hover: hover) {
+    .bar-btn:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .tool-label {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .tool-label {
+      display: inline;
+    }
+  }
+
+  .colours {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .colour {
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--color-surface);
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .colour.on {
+    scale: 110% 110%;
+    border-color: var(--color-ink-800);
+  }
+
+  .bar-actions {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .annotate-pins {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-y: auto;
+  }
+
+  .annotate-pins:not(.side) {
+    max-height: 6rem;
+  }
+
+  .annotate-pins.side {
+    flex: 1;
+  }
+
+  .pin {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .pin-number {
+    display: flex;
+    height: 1.25rem;
+    width: 1.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(infinity * 1px);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-on-brand);
+  }
+
+  .pin-note {
+    height: 1.75rem;
+    min-width: 0;
+    flex: 1;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-900);
+    outline-style: none;
+  }
+
+  .pin-note:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .pin-remove {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .pin-remove:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .annotate-no-pictures {
+    color: var(--color-ink-500);
+  }
+
+  .compose {
+    margin-top: auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .compose.side {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .annotate-comment {
+    min-height: 2rem;
+    min-width: 0;
+    flex: 1;
+    resize: vertical;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-900);
+    outline-style: none;
+  }
+
+  .annotate-comment:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .annotate-send {
+    display: flex;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-on-brand);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .annotate-send:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+</style>
