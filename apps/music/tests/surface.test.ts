@@ -145,6 +145,32 @@ describe('music agent surface', () => {
     handle.dispose()
   })
 
+  it('music_apply lists the bars still to write after the written notes', async () => {
+    const { run, handle } = await open()
+    const [started, mixed, last] = await run('compose', [
+      {
+        name: 'music_apply',
+        input: {
+          ops: [
+            { op: 'add_track', kind: 'notes', id: 'lead', name: 'Lead' },
+            { op: 'set_note', section: 'intro', bar: 1, note: 1, track: 'lead', pitch: 'C5' },
+          ],
+        },
+      },
+      { name: 'music_apply', input: { ops: [{ op: 'set_track_mix', track: 'lead', gainDb: -3 }] } },
+      {
+        name: 'music_apply',
+        input: { ops: [{ op: 'set_note', section: 'a2', bar: 9, note: 1, track: 'lead', pitch: 'C5' }] },
+      },
+    ])
+    // 27 bars: the lead has its first bar written, 26 left after it
+    expect(JSON.parse(started!.output)).toMatchObject({ applied: true, emptyBars: 26 })
+    // a batch that writes no notes, and one that reaches the score's end, list nothing
+    expect(JSON.parse(mixed!.output)).not.toHaveProperty('emptyBars')
+    expect(JSON.parse(last!.output)).not.toHaveProperty('emptyBars')
+    handle.dispose()
+  })
+
   it('music surface rejects a bad batch without changing the score', async () => {
     const { run, handle, score, undoRun } = await open()
     const [result] = await run('bad', [

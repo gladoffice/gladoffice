@@ -134,7 +134,7 @@ export class MusicRenderer {
       next.set(`${spec.track.id}:${spec.start}`, {
         key: spec.key,
         start: spec.start,
-        gains: trackGains(doc, spec.track),
+        gains: trackGains(doc, spec.track, spec.section),
       })
     const prepared: Prepared = {
       doc,

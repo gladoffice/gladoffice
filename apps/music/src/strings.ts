@@ -242,6 +242,21 @@ export const en = {
   arpRate: 'Speed',
   register: 'Lowest note',
   soundParameters: 'Sound',
+  // the Tracks tab's mixer rows and their scope (docs/spec/music.md, Tracks in the panel)
+  trackSettings: 'Track settings',
+  mixFor: 'Mix for',
+  wholeSong: 'Whole song',
+  // accompaniment styles (docs/spec/music.md, Accompaniment styles)
+  accompanimentStyle: 'Accompaniment style',
+  chooseStyle: 'Choose a style…',
+  style_pop: 'Pop',
+  style_ballad: 'Ballad',
+  style_rock: 'Rock',
+  style_disco: 'Disco',
+  style_bossa: 'Bossa nova',
+  style_waltz: 'Waltz',
+  // the phone listen layout's switch to editing (docs/spec/music.md, Phone listen layout)
+  editScore: 'Edit',
   reverb: 'Reverb',
   reverbDecay: 'Decay',
   reverbPreDelay: 'Pre-delay',
