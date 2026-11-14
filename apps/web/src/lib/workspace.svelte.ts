@@ -45,6 +45,7 @@ import { asComposition, isComposition, type CompositionNote } from '../hyperfram
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
+import { currentKind } from '../renamed-kinds'
 import {
   captureFailure,
   captureFailureError,
@@ -1887,7 +1888,9 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     )
     let recovered = 0
-    for (const saved of session.tabs) {
+    for (const stored of session.tabs) {
+      // a tab an older version saved under a renamed kind id (shell.md, Stored data)
+      const saved = { ...stored, kind: currentKind(stored.kind) }
       if (!editorKinds.includes(saved.kind)) continue
       const original = await platform.files.get(saved.fileId)
       const recovery = await platform.autosave.get(saved.fileId)

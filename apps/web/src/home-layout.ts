@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { listHomeCategories, type HomeCategory } from './file-kind'
+import { currentKind } from './renamed-kinds'
 
 export type HomeSection = 'templates' | 'music' | 'recent'
 /** a create card: an editor's, or Other viewers, which opens the viewers page (viewers.md) */
@@ -71,7 +72,12 @@ const withMusic = (sections: HomeSection[]): HomeSection[] =>
 const switchedCards: unknown[] = ['scene3d', 'svg', 'movie']
 /** a layout saved by a build with a part loses its card in one without it */
 const withoutHidden = (ids: unknown) =>
-  Array.isArray(ids) ? ids.filter((id) => !switchedCards.includes(id) || cardIds.includes(id)) : ids
+  Array.isArray(ids)
+    ? ids
+        // a card an older version saved under a renamed id (shell.md, Stored data)
+        .map(currentKind)
+        .filter((id) => !switchedCards.includes(id) || cardIds.includes(id))
+    : ids
 
 export function readHomeLayout(): HomeLayout {
   try {

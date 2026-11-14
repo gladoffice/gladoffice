@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
+import { currentKind } from './renamed-kinds'
 import {
   isTextFile,
   type DesignBlank,
@@ -593,7 +594,8 @@ const choiceKey = (choice: EditorChoice) => `gladoffice-${choice.id}-editor`
 /** the editor a file of this format opens in: the last one chosen, else the default */
 function chosenEditor(choice: EditorChoice): EditorKind {
   try {
-    const chosen = localStorage.getItem(choiceKey(choice)) as EditorKind | null
+    // a choice an older version stored under a renamed kind id (shell.md, Stored data)
+    const chosen = currentKind(localStorage.getItem(choiceKey(choice))) as EditorKind | null
     if (chosen && choice.editors.includes(chosen)) return chosen
   } catch {
     // storage blocked: the default
