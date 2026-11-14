@@ -1481,7 +1481,13 @@ and transitions GladOffice has`.
   the bundle leaves
   external (`jsdom`), never a workspace package, which is private and not on npm
   (`packages/cli/tests/package-manifest.test.ts`: `declares only the runtime
-dependencies the bundle leaves external`).
+dependencies the bundle leaves external`). Build-time tools stay out of the bundle: the
+  design validator's vocabulary readers (`packages/templates/scripts/style-names.mjs`,
+  `use-names.mjs`) import the Traditional Chinese converter `tools/zh-tw.mjs` (OpenCC and
+  the TypeScript compiler, about 12 MB) for names the CLI never computes, so the build
+  replaces that module with a stub that refuses to run (2026-11-14: the package was
+  57.9 MB unpacked with it). `packages/cli/tests/dist.test.ts`: `the bundle carries no
+TypeScript compiler and no OpenCC`.
 
 ### Feature switches
 

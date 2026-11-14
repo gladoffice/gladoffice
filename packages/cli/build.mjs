@@ -68,6 +68,33 @@ const rawText = {
   },
 }
 
+// The Traditional Chinese converters (tools/zh-tw.mjs and opencc-js; with the TypeScript
+// compiler zh-tw.mjs loads, about 12 MB) are build tools. The design validator's vocabulary
+// readers and the template translation helpers import them for names and texts the CLI
+// never computes, so the bundle gets stubs that refuse to run (docs/spec/architecture.md,
+// The gladoffice npm package; tests/dist.test.ts).
+const ZH_TW = resolve(repo, 'tools', 'zh-tw.mjs')
+const NOT_IN_CLI =
+  "const missing = () => { throw new Error('Traditional Chinese conversion is a build tool, not part of the gladoffice CLI') }"
+const noZhTw = {
+  name: 'no-zh-tw',
+  setup(b) {
+    b.onResolve({ filter: /zh-tw\.mjs$/ }, (args) =>
+      resolve(args.resolveDir, args.path) === ZH_TW
+        ? { path: 'zh-tw', namespace: 'no-zh-tw' }
+        : undefined,
+    )
+    b.onResolve({ filter: /^opencc-js(\/.*)?$/ }, () => ({ path: 'opencc', namespace: 'no-zh-tw' }))
+    b.onLoad({ filter: /.*/, namespace: 'no-zh-tw' }, (args) => ({
+      contents:
+        args.path === 'zh-tw'
+          ? `${NOT_IN_CLI}\nexport const toTraditional = missing\nexport const s2twp = missing`
+          : `${NOT_IN_CLI}\nexport const Converter = missing`,
+      loader: 'js',
+    }))
+  },
+}
+
 // Vite's `?url` asset imports: the CLI reads those files from disk (src/resources.ts)
 const assetUrl = {
   name: 'asset-url',
@@ -234,7 +261,7 @@ export function esbuildOptions() {
       // the picture editor's dialogs, which the adjustments load in the app only
       '.svelte': 'empty',
     },
-    plugins: [rawText, assetUrl, eagerGlobs],
+    plugins: [rawText, assetUrl, eagerGlobs, noZhTw],
   }
 }
 

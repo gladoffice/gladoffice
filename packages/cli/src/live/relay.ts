@@ -8,7 +8,6 @@
  */
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { rm } from 'node:fs/promises'
 import { createServer, type Server, type Socket } from 'node:net'
 import {
   chunkMessage,
@@ -27,9 +26,9 @@ import {
   type ParseResult,
 } from '@gladoffice/bridge-protocol'
 import {
-  endpointAddress,
   ensureEndpointDirectory,
   listEndpoints,
+  prepareEndpointAddress,
   removeEndpoint,
   writeEndpointManifest,
 } from '@gladoffice/bridge-protocol/node'
@@ -72,8 +71,8 @@ export async function runBridgeHost(options: RelayOptions): Promise<void> {
   await ensureEndpointDirectory(dir)
   // removes the files of relays that died without cleaning up
   await listEndpoints(dir)
-  const address = endpointAddress(dir, 'web', pid)
-  if (process.platform !== 'win32') await rm(address, { force: true })
+  // a short socket folder when the directory's path is too long (browser-bridge.md)
+  const address = await prepareEndpointAddress(dir, 'web', pid)
 
   const clients = new Map<string, Socket>()
   let closing = false
