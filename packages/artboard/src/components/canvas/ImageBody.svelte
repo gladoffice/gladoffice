@@ -7,6 +7,7 @@
   import { getRenderBridge, hasRenderBridge, shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { recolorFilter } from '../../utils/recolor-filter'
+  import { imageFilterCss } from '../../utils/image-filters'
   import { maskClipPath, maskOutline } from '../../utils/mask'
   import { effectParams } from '../../animation/parts'
   import { zoomCopies } from '../../animation/effects/infinite-zoom'
@@ -40,15 +41,8 @@
   )
 
   const filter = $derived.by(() => {
-    const f = el.filters
-    const parts: string[] = []
-    if (f.brightness !== 100) parts.push(`brightness(${f.brightness}%)`)
-    if (f.contrast !== 100) parts.push(`contrast(${f.contrast}%)`)
-    if (f.saturate !== 100) parts.push(`saturate(${f.saturate}%)`)
-    if (f.blur > 0) parts.push(`blur(${f.blur}px)`)
-    if (f.grayscale > 0) parts.push(`grayscale(${f.grayscale}%)`)
-    if (f.sepia > 0) parts.push(`sepia(${f.sepia}%)`)
-    if (f.hueRotate !== 0) parts.push(`hue-rotate(${f.hueRotate}deg)`)
+    const css = imageFilterCss(el.filters)
+    const parts = css ? [css] : []
     if (recolor) parts.unshift(`url(#${recolorId})`)
     return parts.length ? parts.join(' ') : undefined
   })

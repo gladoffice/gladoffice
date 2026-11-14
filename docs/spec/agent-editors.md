@@ -344,6 +344,13 @@ names the texts a new element hides`; "make this deck look more modern" put card
   takes its stroke width as height: `a new line of zero height is a rule as thick as its
 stroke`); text style and list fields; shape, line and
   picture fields; a table's text style, padding and border; a clip's loop and volume.
+  A picture's `filters` (grayscale, sepia 0..100; brightness, contrast, saturate 0..200 with
+  100 unchanged; blur 0..20 px; hueRotate 0..360) change only the filters named, as the
+  Filters sliders do, and `design_read` shows the ones that change the picture (owner
+  decision #28, 2026-11-14: "make a black-and-white version" had no op;
+  `design_apply updateElement sets a picture's filters, keeping the ones it does not name
+  changes the document and undo run restores it`). The CLI and MCP `design_apply` run the
+  same op list.
   `text` and a shape's `fill` go through the editor's setters (runs cleared, picture
   and pattern fills replaced). Everything else is refused with the op that writes it:
   animations (`addAnimation`, `setAnimation`, `removeAnimation`), effects

@@ -7,6 +7,7 @@ import { serializeDoc } from '../export/gladoffice-file'
 import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { sectionRanges } from '../sections/sections'
 import { editor } from '../store/editorStore.svelte'
+import { NEUTRAL_FILTERS } from '../types'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -272,6 +273,30 @@ const CASES: [string, unknown[], () => void][] = [
       expect((el('img') as ImageElement).mask).toBe('blob-1')
       expect('mask' in el('img2')).toBe(false)
       expect('mask' in el('img3')).toBe(false)
+    },
+  ],
+  [
+    "updateElement sets a picture's filters, keeping the ones it does not name",
+    [
+      { op: 'updateElement', id: 'img', set: { filters: { grayscale: 100 } } },
+      { op: 'updateElement', id: 'img', set: { filters: { contrast: 120 } } },
+      {
+        op: 'addElement',
+        page: 1,
+        element: { type: 'image', id: 'img4', src: '', filters: { sepia: 60, blur: 2 } },
+      },
+    ],
+    () => {
+      expect((el('img') as ImageElement).filters).toEqual({
+        ...NEUTRAL_FILTERS,
+        grayscale: 100,
+        contrast: 120,
+      })
+      expect((el('img4') as ImageElement).filters).toEqual({
+        ...NEUTRAL_FILTERS,
+        sepia: 60,
+        blur: 2,
+      })
     },
   ],
   [
@@ -833,6 +858,14 @@ describe('design ops refuse what the editor would not make', () => {
       ],
       [[{ op: 'updateElement', id: 'img', set: { mask: 'nope' } }], /not a shape of the library/],
       [
+        [{ op: 'updateElement', id: 'img', set: { filters: { grayscale: 300 } } }],
+        /set\.filters\.grayscale/,
+      ],
+      [
+        [{ op: 'updateElement', id: 'a', set: { filters: { sepia: 50 } } }],
+        /a shape element takes no filters/,
+      ],
+      [
         [{ op: 'addElement', page: 0, element: { type: 'text', text: 'x', animations: [fade] } }],
         /use addAnimation/,
       ],
@@ -978,6 +1011,7 @@ describe('design ops refuse what the editor would not make', () => {
       { op: 'setEffects', id: 'a', glow: { color: '#ff0000', size: 6 } },
       { op: 'setImageFill', id: 'b', picture: { image: 'img' } },
       { op: 'setTableCell', id: 'tbl', row: 0, col: 1, text: 'Q1' },
+      { op: 'updateElement', id: 'img', set: { filters: { grayscale: 100 } } },
     ])
     expect(result.isError).toBeFalsy()
     // a surface of its own reads what the run left
@@ -999,6 +1033,8 @@ describe('design ops refuse what the editor would not make', () => {
     ])
     expect(byId('a').glow).toEqual({ color: '#ff0000', size: 6 })
     expect(byId('b').pictureFill).toMatch(/image\/png data URL/)
+    // only the filters that change the picture
+    expect(byId('img').filters).toEqual({ grayscale: 100 })
     expect(byId('b').animations).toHaveLength(1)
     expect(byId('tbl').table).toMatchObject({
       rows: 2,
