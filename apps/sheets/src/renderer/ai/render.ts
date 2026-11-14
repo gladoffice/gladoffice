@@ -53,7 +53,17 @@ export async function renderSheet(
     let canvas: HTMLCanvasElement
     let image: AgentImage
     try {
-      canvas = fitCanvas(await visibleGrid(ctx), scale)
+      const grid = await visibleGrid(ctx)
+      if (!grid) {
+        // a background tab's frame is hidden, so its grid has no size: the active sheet
+        // is laid out as printed instead (an AI that made the tab can still look at it)
+        const printed = await printedPages(ctx, worksheet, name, undefined, scale)
+        return {
+          ...printed,
+          output: `This tab is in the background, so its grid is not on screen; the active sheet is shown as printed. ${printed.output}`,
+        }
+      }
+      canvas = fitCanvas(grid, scale)
       image = await canvasImage(canvas)
     } catch (error) {
       // WebKit taints the grid canvas (Univer draws SVG pictures into it): the visible
@@ -83,8 +93,11 @@ export async function renderSheet(
   )
 }
 
-/** Univer's canvas, with the floating charts and pictures it shows drawn over it. */
-async function visibleGrid(ctx: OpExecutorContext): Promise<HTMLCanvasElement> {
+/**
+ * Univer's canvas, with the floating charts and pictures it shows drawn over it; null
+ * when the grid has no size (the tab is in the background).
+ */
+async function visibleGrid(ctx: OpExecutorContext): Promise<HTMLCanvasElement | null> {
   let grid: HTMLCanvasElement | undefined
   try {
     grid = ctx.runtime.univer
@@ -95,8 +108,8 @@ async function visibleGrid(ctx: OpExecutorContext): Promise<HTMLCanvasElement> {
   } catch {
     // no renderer: a workbook without a view
   }
-  if (!grid || !grid.width || !grid.height)
-    throw new AgentSurfaceError('unsupported', 'The grid is not on screen.')
+  if (!grid) throw new AgentSurfaceError('unsupported', 'The grid is not on screen.')
+  if (!grid.width || !grid.height) return null
   const out = document.createElement('canvas')
   out.width = grid.width
   out.height = grid.height
