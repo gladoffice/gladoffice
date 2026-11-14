@@ -195,7 +195,6 @@ describe('artboard agent helpers for outside harnesses', () => {
     expect(guide.output).toMatch(/^Chinese: .*Noto Sans SC/m)
     expect(guide.output).toMatch(/^Latin, sans: .*Inter/m)
   })
-
 })
 
 // docs/spec/agent-editors.md, design_read: a long multi-page site read whole fails
@@ -241,11 +240,21 @@ describe('design_check and the pictures a template brought', () => {
     const doc = design()
     const picture = (id: string, y: number) =>
       Object.assign(
-        createImage({ src: 'https://tmpl0.gladoffice.com/img/boat.webp', x: 0, y, width: 300, height: 200 }),
+        createImage({
+          src: 'https://tmpl0.gladoffice.com/img/boat.webp',
+          x: 0,
+          y,
+          width: 300,
+          height: 200,
+        }),
         { id, picture: 'boat.webp', pictureOrigin: 'boat.webp' },
       )
     doc.pages[0]!.elements.push(picture('boat1', 900))
-    doc.pages.push({ ...structuredClone(doc.pages[0]!), id: 'p2', elements: [picture('boat2', 100)] })
+    doc.pages.push({
+      ...structuredClone(doc.pages[0]!),
+      id: 'p2',
+      elements: [picture('boat2', 100)],
+    })
     editor.loadDoc(doc)
     const agent = createArtboardAgentSurface({})
     const value = <T>(reply: Reply<T>): T => {
@@ -254,7 +263,9 @@ describe('design_check and the pictures a template brought', () => {
     }
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const check = out(
-      value(await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_check', input: {} } })),
+      value(
+        await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_check', input: {} } }),
+      ),
     )
     expect(check.errors.filter((e: string) => /image src/.test(e))).toEqual([])
     expect(check.templatePictures).toMatchObject({
@@ -288,7 +299,11 @@ describe('design_apply and text it hides', () => {
       value(
         await agent.execute({
           runId: 'r',
-          call: { id: 'c', name: 'design_apply', input: { ops: [{ op: 'addElement', page: 0, element: card }] } },
+          call: {
+            id: 'c',
+            name: 'design_apply',
+            input: { ops: [{ op: 'addElement', page: 0, element: card }] },
+          },
         }),
       ),
     )
@@ -310,11 +325,23 @@ describe('a website page and what is placed below it', () => {
       return reply.value
     }
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
-    const element = { type: 'shape', id: 'band', x: 0, y: 1800, width: 1440, height: 600, fill: '#eeeeee' }
+    const element = {
+      type: 'shape',
+      id: 'band',
+      x: 0,
+      y: 1800,
+      width: 1440,
+      height: 600,
+      fill: '#eeeeee',
+    }
     value(
       await agent.execute({
         runId: 'r',
-        call: { id: 'c', name: 'design_apply', input: { ops: [{ op: 'addElement', page: 0, element }] } },
+        call: {
+          id: 'c',
+          name: 'design_apply',
+          input: { ops: [{ op: 'addElement', page: 0, element }] },
+        },
       }),
     )
     expect(editor.doc.pages[0]!.height).toBe(2400)
@@ -335,16 +362,36 @@ describe('new elements on a page laid out automatically', () => {
     height,
     rotation: 0,
     opacity: 1,
-    autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+    autoLayout: {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    },
     layout: { width: 'fill', height: 'hug', minHeight: height },
-    children: [Object.assign(createText({ text: `${id} text`, x: 40, y: 20, width: 600 }), { id: `${id}-text` })],
+    children: [
+      Object.assign(createText({ text: `${id} text`, x: 40, y: 20, width: 600 }), {
+        id: `${id}-text`,
+      }),
+    ],
   })
   async function site(ops: unknown[]) {
     const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
     doc.kind = 'site'
     doc.pages[0]!.height = 1400
-    doc.pages[0]!.autoLayout = { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' }
-    doc.pages[0]!.elements = [section('hero', 0, 600), section('body', 600, 500), section('footer', 1100, 300, true)]
+    doc.pages[0]!.autoLayout = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
+    doc.pages[0]!.elements = [
+      section('hero', 0, 600),
+      section('body', 600, 500),
+      section('footer', 1100, 300, true),
+    ]
     editor.loadDoc(doc)
     const agent = createArtboardAgentSurface({})
     const value = <T>(reply: Reply<T>): T => {
@@ -360,9 +407,36 @@ describe('new elements on a page laid out automatically', () => {
 
   it("design_apply adds a page's new elements as one section in reading order, before the footer", async () => {
     const out = await site([
-      { op: 'addElement', page: 0, element: { type: 'shape', id: 'faqBand', x: 0, y: 1400, width: 1440, height: 400, fill: '#233B4B' } },
-      { op: 'addElement', page: 0, element: { type: 'text', id: 'faqTitle', x: 70, y: 1430, width: 600, text: 'Quick answers' } },
-      { op: 'addElement', page: 0, element: { type: 'text', id: 'faqQ1', x: 70, y: 1520, width: 600, text: 'Is it free?' } },
+      {
+        op: 'addElement',
+        page: 0,
+        element: {
+          type: 'shape',
+          id: 'faqBand',
+          x: 0,
+          y: 1400,
+          width: 1440,
+          height: 400,
+          fill: '#233B4B',
+        },
+      },
+      {
+        op: 'addElement',
+        page: 0,
+        element: {
+          type: 'text',
+          id: 'faqTitle',
+          x: 70,
+          y: 1430,
+          width: 600,
+          text: 'Quick answers',
+        },
+      },
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'text', id: 'faqQ1', x: 70, y: 1520, width: 600, text: 'Is it free?' },
+      },
     ])
     const elements = editor.doc.pages[0]!.elements
     expect(elements.map((el) => el.id).slice(0, 2)).toEqual(['hero', 'body'])
@@ -376,11 +450,19 @@ describe('new elements on a page laid out automatically', () => {
       ['faqTitle', 30],
       ['faqQ1', 120],
     ])
-    expect(out.sectioned).toEqual([{ page: 0, section: added.id, ids: ['faqBand', 'faqTitle', 'faqQ1'], before: 'footer' }])
+    expect(out.sectioned).toEqual([
+      { page: 0, section: added.id, ids: ['faqBand', 'faqTitle', 'faqQ1'], before: 'footer' },
+    ])
   })
 
   it('an element placed inside a section joins it, out of its layout', async () => {
-    await site([{ op: 'addElement', page: 0, element: { type: 'text', id: 'note', x: 900, y: 650, width: 300, text: 'Free entry' } }])
+    await site([
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'text', id: 'note', x: 900, y: 650, width: 300, text: 'Free entry' },
+      },
+    ])
     const body = editor.doc.pages[0]!.elements.find((el) => el.id === 'body') as GroupElement
     expect(editor.doc.pages[0]!.elements).toHaveLength(3)
     const note = body.children.find((el) => el.id === 'note')!

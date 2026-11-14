@@ -2068,8 +2068,10 @@ it`. A template applied to a document with content keeps the content when the
       size (today 1920 × 1080, 1600 × 900 and 1280 × 720).
     - Website & App: websites and mobile-app screens, switched by a two-way control that
       starts on the open document's kind. No size filter: each kind has one size.
-    - Design: every other category, with a category menu and a size menu (the open
-      design's shape, all sizes, or one of the sizes ten or more templates share).
+    - Design: every other category except the video ones, with a category menu and a
+      size menu (the open design's shape, all sizes, or one of the sizes ten or more
+      templates share).
+    - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
     - Category controls follow catalogue counts, largest first, with their previous
       order breaking ties (shell.md, Home, Category order). Website & App keeps the
       open document's kind selected regardless of its position in the control.
@@ -4820,6 +4822,16 @@ library that cannot load says so` (`packages/artboard/src/components/toolbar/Sty
   End to end (Chromium, `e2e/web/picture-library.spec.ts`): `replace picture suggests
 pictures for the template`.
 
+### SVG assets (Design, Slides, Website & App, Video)
+
+Owner decision, 2026-11-14: the Uploads panel has an **SVG assets** button under the
+upload button; it opens the SVG assets picker in the panel (a search field over a grid of
+thumbnails with names and tags), and choosing an asset places it as an SVG picture, as an
+upload is placed (the selected empty placeholder, else a new picture). Animated assets
+play and export as every animated SVG picture does; the AI has `svg_asset_search` and
+`svg_asset_insert`. The source stays with `FEATURE_SVG` off. Everything is in
+[svg-editor.md](svg-editor.md), SVG assets.
+
 ### Shape and picture effects (Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`
@@ -4847,6 +4859,27 @@ pictures for the template`.
 - **Acceptance:** `glow, soft edges and reflection round-trip through PowerPoint`,
   `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
 and distance and angle`, `a perspective shadow draws a transformed silhouette`.
+
+### Picture filters (Design, Website & App, Slides)
+
+A picture element has `filters` (`ImageFilters`, `packages/artboard/src/types.ts`):
+brightness, contrast and saturate (0 to 200 %, 100 unchanged), blur (0 to 20 px),
+grayscale and sepia (0 to 100 %, 0 none) and hue rotate (0 to 360 degrees). The picture's
+toolbar has a Filters popover with a slider for each and Reset (`ImageControls.svelte`);
+every change is one undoable `updateElements` step. Black and white is grayscale 100. The
+AI writes the same field through `updateElement` (owner decision #28, 2026-11-14; ai-eval
+proposal 4; agent-editors.md, Design and Slides), in the editor and through the CLI and MCP
+`design_apply`, which share the op list.
+
+The canvas draws them as a CSS `filter` on the picture (`imageFilterCss`,
+`utils/image-filters.ts`), and each export keeps them:
+
+- PNG, JPEG, PDF and DOCX capture the drawn page, so the filter is drawn in;
+- SVG writes the same CSS filter on the `<image>`, and the HTML export keeps it on the
+  `<img>`: browsers apply it, and it stays a filter;
+- video export draws it frame by frame (Video and animated GIF export);
+- PowerPoint has no such filters: the picture goes as a PNG with the filters drawn in by
+  the browser's canvas, and is no longer adjustable there (pptx-mapping.md, Export).
 
 ### Pictures cut to a shape (Design and Slides)
 
@@ -5592,7 +5625,10 @@ the show plays.
   written the other one is, and the notice says so. Without WebCodecs, the browser's
   MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
   progress says it is real time). Without either the dialog says the browser cannot
-  export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
+  export video. Before its first probe the export asks a media element what it plays
+  (`canPlayType`): Linux WebKit browsers (WebKitGTK and WPE, such as Epiphany) start their
+  media stack only then, and until it has started `VideoEncoder.isConfigSupported`
+  answers no to every codec (2026-11-13). GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
   merge identical frames into one longer frame. An APNG or animated WebP is written by our
   own writer (`export/video/animated-image.ts`, loaded only for those formats) from the
   browser's own PNG or WebP encoding of each frame (`convertToBlob`, `toBlob`): an APNG
@@ -5609,14 +5645,15 @@ the show plays.
   stream into the encoder (its back-pressure is awaited), so memory holds at most three
   pages' layers and the encoded file. The Export button becomes a progress bar with
   "Frame n of total" and Cancel, which stops the export and saves nothing.
-- **Browsers:** Chromium (Chrome, Edge), Firefox desktop and Safari 26 encode with
-  WebCodecs; others record with MediaRecorder or are told they cannot.
+- **Browsers:** Chromium (Chrome, Edge), Firefox desktop, Safari 26 and Linux WebKit
+  browsers encode with WebCodecs; others record with MediaRecorder or are told they cannot.
 - **Acceptance** (`export/video/*.test.ts`; E2E `e2e/web/video-export.spec.ts`):
   `a deck's timeline becomes frame times: auto, timed clicks, fixed-interval clicks,
 transitions`, `the seconds per page apply only to pages without their own time`,
   `the same document gives the same frames twice and out of order`, `a frame composites
 the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
-MediaRecorder, else none`, `a GIF merges identical frames and loops`, `an APNG has a frame
+MediaRecorder, else none`, `the encoder probe wakes the media stack first`, `a deck
+exports to video in Linux WebKit` (E2E), `a GIF merges identical frames and loops`, `an APNG has a frame
 per change with its delay, loops and keeps the size`, `an animated WebP has a frame per change
 with its duration, loops and keeps the size`, `an animated deck exports to APNG and animated
 WebP of the planned length` (E2E), `a 3-slide animated

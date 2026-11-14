@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Endpoint discovery on disk (docs/spec/browser-bridge.md, Hop B).
 import { mkdtemp, readdir, readFile, rm, stat, writeFile, chmod } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { createConnection, createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -11,6 +13,7 @@ import {
   isProcessAlive,
   listEndpoints,
   pickEndpoint,
+  prepareEndpointAddress,
   removeEndpoint,
   writeEndpointManifest,
 } from '../src/node'
@@ -56,6 +59,46 @@ describe('endpoint directory', () => {
       '\\\\.\\pipe\\gladoffice-Ann_Lee-desktop-42',
     )
   })
+
+  it('a socket path too long for the system moves to a short per-user folder', () => {
+    const long = `/home/a/${'x'.repeat(90)}/gladoffice`
+    const hash = createHash('sha256').update(long).digest('hex').slice(0, 12)
+    for (const platform of ['linux', 'darwin'] as const)
+      expect(endpointAddress(long, 'web', 42, { platform, uid: 1000 })).toBe(
+        `/tmp/gladoffice-1000-${hash}/web-42.sock`,
+      )
+    // a path that fits keeps its place
+    const fits = `/home/a/${'x'.repeat(60)}`
+    expect(endpointAddress(fits, 'desktop', 4194304, { platform: 'linux', uid: 1000 })).toBe(
+      `${fits}/desktop-4194304.sock`,
+    )
+  })
+
+  it.runIf(posix)(
+    'a relay in a long endpoint directory listens, is found and cleans up',
+    async () => {
+      const dir = join(root, 'y'.repeat(120))
+      const address = await prepareEndpointAddress(dir, 'web', process.pid)
+      expect(Buffer.byteLength(address)).toBeLessThanOrEqual(100)
+      expect((await stat(join(address, '..'))).mode & 0o777).toBe(0o700)
+      const server = createServer((socket) => socket.end('hi\n'))
+      await new Promise<void>((done) => server.listen(address, done))
+      await writeEndpointManifest(dir, { kind: 'web', pid: process.pid, startedAt: 1, label: 'L' })
+      const [found] = await listEndpoints(dir)
+      expect(found!.address).toBe(address)
+      const text = await new Promise<string>((done) => {
+        const socket = createConnection(found!.address)
+        socket.on('data', (data) => done(String(data)))
+      })
+      expect(text).toBe('hi\n')
+      await new Promise((done) => server.close(done))
+      await writeFile(address, '')
+      await removeEndpoint(dir, 'web', process.pid)
+      await expect(stat(address)).rejects.toThrow()
+      // the short folder goes with its last socket
+      await expect(stat(join(address, '..'))).rejects.toThrow()
+    },
+  )
 
   it.runIf(posix)(
     'endpoint directory is created user-only and a loose mode is tightened',

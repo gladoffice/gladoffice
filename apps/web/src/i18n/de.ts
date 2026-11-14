@@ -561,4 +561,12 @@ export default {
   linkedCloseHost: '{name} hat Änderungen, die nicht in {document} gespeichert sind.',
   linkedCloseAnyway: 'Trotzdem schließen',
   linkedUndo: 'Rückgängig',
+  assetCount: '{n} Assets',
+  openSvgAssets: 'SVG-Assets öffnen',
+  svgAssets: 'SVG-Assets',
+  svgAssetsSearch: 'SVG-Assets durchsuchen',
+  svgAssetsEmpty: 'Keine passenden SVG-Assets gefunden',
+  svgAssetsFailed: 'Die SVG-Assets konnten nicht geladen werden',
+  svgAssetsLoading: 'SVG-Assets werden geladen…',
+  svgAssetOpenFailed: '{name} konnte nicht geöffnet werden.',
 } satisfies ShellStrings

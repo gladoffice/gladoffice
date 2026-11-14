@@ -232,6 +232,7 @@ import { CheckboxToggleExtension } from './checkbox-toggle'
 import { PageGapNavExtension } from './page-gap-nav'
 import { TrailingTableExitExtension } from './trailing-table-exit'
 import { moveBlocks } from './move-block'
+import { svgPictureSrc } from './svg-picture'
 import {
   foldQuarterTurnMargins,
   pictureTransformFns,
@@ -3859,6 +3860,19 @@ export const NativeTableSupport = Extension.create({
 /** formats pmDocToSavePlan can rebuild into the docx (see imageFromProtectedAttrs) */
 const PERSISTABLE_IMAGE_URL = /^data:image\/(?:png|jpeg|gif);base64,/
 
+/** an SVG picture's SVG and PNG from a copied picture's meta payload; null for any other */
+function svgPictureOfMeta(
+  meta: Record<string, unknown>,
+): { imageSvg: string; imageDataUrl: string } | null {
+  const { imageSvg, imagePng } = meta
+  return typeof imageSvg === 'string' &&
+    imageSvg.startsWith('data:image/svg+xml;base64,') &&
+    typeof imagePng === 'string' &&
+    PERSISTABLE_IMAGE_URL.test(imagePng)
+    ? { imageSvg, imageDataUrl: imagePng }
+    : null
+}
+
 let lazyMediaHashes = new Set<string>()
 /** pictures served lazily from the open document persist by part reference */
 export function setLazyMediaHashes(hashes: Iterable<string>): void {
@@ -3936,6 +3950,8 @@ const imageMetaJson = (attrs: Record<string, unknown>): string =>
     imageWrap: attrs.imageWrap ?? null,
     // a 3D picture keeps its model through copy and paste (docs/spec/docs-model3d.md)
     ...(attrs.model3d ? { model3d: attrs.model3d } : {}),
+    // an SVG picture shows its SVG: the PNG fallback travels beside it (docs-insert-ui.md, SVG pictures)
+    ...(attrs.imageSvg ? { imageSvg: attrs.imageSvg, imagePng: attrs.imageDataUrl } : {}),
   })
 
 export const ImageCopyExtension = Extension.create({
@@ -4022,6 +4038,8 @@ export const DocProtected = Node.create({
       label: { default: '' },
       previewText: { default: '' },
       imageDataUrl: { default: null as string | null },
+      /** an SVG picture's SVG (base64 data URL); imageDataUrl is its PNG fallback (docs-insert-ui.md, SVG pictures) */
+      imageSvg: { default: null as string | null },
       oleProgId: { default: null as string | null },
       /** display size in CSS px (blockType === 'image'), editable via drag handles */
       imageWidthPx: { default: null as number | null },
@@ -4108,7 +4126,14 @@ export const DocProtected = Node.create({
       genXml: { default: null as string | null },
       /** new image awaiting embedding at save time */
       genImage: {
-        default: null as { base64: string; mime: string; widthPx: number; heightPx: number } | null,
+        default: null as {
+          base64: string
+          mime: string
+          widthPx: number
+          heightPx: number
+          /** an SVG picture's SVG, base64: saved as an svgBlip over the PNG */
+          svg?: string
+        } | null,
       },
       /** picture rotation (deg clockwise, 0-359) and mirror flips (a:xfrm rot/flipH/flipV) */
       imageRotDeg: { default: null as number | null },
@@ -4118,7 +4143,7 @@ export const DocProtected = Node.create({
       imageBorder: { default: null as { color: string; widthPt: number } | null },
       /** replacement bytes for an original image (crop/background removal/replace):
        *  the drawing XML — and with it docxIndex, wrap and position — survives */
-      imageReplace: { default: null as { base64: string; mime: string } | null },
+      imageReplace: { default: null as { base64: string; mime: string; svg?: string } | null },
       /** a 3D picture's model, camera and poster key (docs/spec/docs-model3d.md) */
       model3d: { default: null as DocModel3d | null },
       /** new chart awaiting embedding at save time (data snapshot; edits live in chartDisplay) */
@@ -4131,16 +4156,17 @@ export const DocProtected = Node.create({
      *  through HTML) — r136 */
     const imageAttrsFrom = (el: HTMLElement): Record<string, unknown> | null => {
       const img = el.querySelector?.('img.doc-protected-img') as HTMLImageElement | null
-      const src = img?.getAttribute('src') ?? ''
-      // persistable formats only: a bmp/webp/svg picture would display and
-      // then silently vanish on save — the placeholder shell is honest
-      if (!persistableImage(src)) return null
       let meta: Record<string, unknown> = {}
       try {
         meta = JSON.parse(el.getAttribute('data-image-meta') ?? '{}') as Record<string, unknown>
       } catch {
         /* stripped payload: size falls back below */
       }
+      const svg = svgPictureOfMeta(meta)
+      const src = svg?.imageDataUrl ?? img?.getAttribute('src') ?? ''
+      // persistable formats only: a bmp/webp/svg picture would display and
+      // then silently vanish on save — the placeholder shell is honest
+      if (!persistableImage(src)) return null
       const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
       const str = (v: unknown) => (typeof v === 'string' && v ? v : null)
       return {
@@ -4152,6 +4178,7 @@ export const DocProtected = Node.create({
         imageAlign: str(meta.imageAlign),
         imageWrap: str(meta.imageWrap),
         model3d: cleanModel3d(meta.model3d),
+        imageSvg: svg?.imageSvg ?? null,
       }
     }
     return [
@@ -4950,7 +4977,7 @@ function protectedDomSpec(node: PmNode): DomSpec {
       }
     }
     const imgAttrs: Record<string, string> = {
-      src: String(imageDataUrl),
+      src: node.attrs.imageSvg ? svgPictureSrc(String(node.attrs.imageSvg)) : String(imageDataUrl),
       class: 'doc-protected-img',
     }
     const filterCss = pictureFilterCss(node.attrs.imageEffects as ImageEffects | null)

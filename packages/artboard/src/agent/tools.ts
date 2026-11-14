@@ -29,6 +29,8 @@ interface ArtboardTools {
   common: AgentToolCapability[]
   /** with a picture library */
   pictures: AgentToolCapability[]
+  /** the SVG assets (docs/spec/svg-editor.md, SVG assets): in every build */
+  svgAssets: AgentToolCapability[]
   /** with the same picker data as the gallery Style filter */
   styles: AgentToolCapability[]
   slides: AgentToolCapability[]
@@ -188,6 +190,39 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
       effect: 'edit',
     },
   ]
+  const svgAssets: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'svg_asset_search',
+        'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit): every query word matches names or tags. Each hit: id, name, tags, animated (it moves: plays in shows, videos and websites, still in other exports), aspect. Then svg_asset_insert.',
+        {
+          type: 'object',
+          properties: {
+            query: { type: 'string' },
+            limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
+          },
+          required: ['query'],
+        },
+      ),
+      effect: 'read',
+    },
+    {
+      tool: tool(
+        'svg_asset_insert',
+        'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture centred on the current page, width px wide (default 40 % of the page). One undo step.',
+        {
+          type: 'object',
+          properties: {
+            asset: { type: 'string' },
+            id: { type: 'string', description: 'an image element to put it in' },
+            width: { type: 'number', description: 'px, a new picture only' },
+          },
+          required: ['asset'],
+        },
+      ),
+      effect: 'edit',
+    },
+  ]
   const slides: AgentToolCapability[] = [
     {
       tool: tool(
@@ -220,7 +255,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
     {
       tool: tool(
         'template_search',
-        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, the first hits with their page roles, and the recommended hit. category or kind (deck, design, site, app) narrows it.',
+        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, the first hits with their page roles, and the recommended hit. category or kind (deck, design, site, app, video) narrows it; the video categories belong to kind video alone.',
         TEMPLATE_SEARCH_INPUT,
       ),
       effect: 'read',
@@ -292,6 +327,6 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
       effect: 'edit',
     },
   ]
-  cache = { common, pictures, slides, templates, styles, video }
+  cache = { common, pictures, svgAssets, slides, templates, styles, video }
   return cache
 }

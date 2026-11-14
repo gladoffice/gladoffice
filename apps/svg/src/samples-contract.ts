@@ -56,6 +56,7 @@ const FIELDS = new Set([
   'width',
   'height',
   'thumbTime',
+  'animated',
   'author',
   'uses',
   'styles',
@@ -143,6 +144,7 @@ export function manifestProblems(
       )
     if (typeof s.thumbTime !== 'number' || !(s.thumbTime >= 0))
       problems.push(`${at}: thumbTime must be 0 or more ms`)
+    if (typeof s.animated !== 'boolean') problems.push(`${at}: animated must be true or false`)
     if (typeof s.author !== 'string' || !s.author.trim()) problems.push(`${at}: author is missing`)
     if (s.uses !== undefined) {
       if (!Array.isArray(s.uses) || s.uses.length > LIMITS.uses)
@@ -168,7 +170,7 @@ export function manifestProblems(
  * with no warning, a still with none but the gradient approximation.
  */
 export function fileProblems(
-  sample: Pick<SvgSample, 'id' | 'width' | 'height' | 'thumbTime'>,
+  sample: Pick<SvgSample, 'id' | 'width' | 'height' | 'thumbTime'> & { animated?: boolean },
   text: string,
   bytes: number,
 ): { problems: string[]; animated: boolean } {
@@ -196,6 +198,8 @@ export function fileProblems(
     problems.push(
       `${at}: lasts ${project.duration} ms; an animation lasts ${LIMITS.duration[0]}–${LIMITS.duration[1]} ms`,
     )
+  if (sample.animated !== undefined && sample.animated !== animated)
+    problems.push(`${at}: the manifest says animated ${sample.animated}, the file is ${animated}`)
   if (sample.thumbTime > (animated ? project.duration : 0))
     problems.push(`${at}: thumbTime ${sample.thumbTime} is after the end`)
   const { warnings, warningMessages } = exportLottie(project)

@@ -55,8 +55,7 @@ export default {
   untitled_music: 'Naamloos nummer',
   label_image: 'Afbeelding',
   action_image: 'Nieuwe afbeelding',
-  description_image:
-    'Foto’s en afbeeldingen bewerken: lagen, penseel, tekst, uitsnijden en patch',
+  description_image: 'Foto’s en afbeeldingen bewerken: lagen, penseel, tekst, uitsnijden en patch',
   untitled_image: 'Naamloze afbeelding',
   label_svg: 'SVG-vector',
   action_svg: 'Nieuwe SVG-vector',
@@ -557,4 +556,12 @@ export default {
   linkedCloseHost: '{name} heeft wijzigingen die niet in {document} zijn opgeslagen.',
   linkedCloseAnyway: 'Toch sluiten',
   linkedUndo: 'Ongedaan maken',
+  assetCount: '{n} assets',
+  openSvgAssets: 'SVG-assets openen',
+  svgAssets: 'SVG-assets',
+  svgAssetsSearch: 'SVG-assets zoeken',
+  svgAssetsEmpty: 'Geen SVG-assets gevonden voor deze zoekopdracht',
+  svgAssetsFailed: 'De SVG-assets konden niet worden geladen',
+  svgAssetsLoading: 'SVG-assets laden…',
+  svgAssetOpenFailed: '{name} kan niet worden geopend.',
 } satisfies ShellStrings

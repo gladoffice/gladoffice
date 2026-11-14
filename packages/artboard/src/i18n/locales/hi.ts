@@ -2707,6 +2707,13 @@ export default {
   'Scene length is now {seconds} s': 'दृश्य की अवधि अब {seconds} सेकंड है',
   'Video length is now {seconds} s': 'वीडियो की अवधि अब {seconds} सेकंड है',
   'Rendering… {percent}': 'रेंडर हो रहा है… {percent}',
+  'SVG assets': 'SVG एसेट',
+  'Search SVG assets': 'SVG एसेट खोजें',
+  'No SVG assets match your search': 'आपकी खोज से कोई SVG एसेट मेल नहीं खाता',
+  'Could not load SVG assets': 'SVG एसेट लोड नहीं हो सके',
+  'Loading SVG assets…': 'SVG एसेट लोड हो रहे हैं…',
+  'Found {count} SVG assets': '{count} SVG एसेट मिले',
+  'Inserted an SVG asset': 'एक SVG एसेट डाला गया',
   'For developers': 'डेवलपर्स के लिए',
   'Video size': 'वीडियो का आकार',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

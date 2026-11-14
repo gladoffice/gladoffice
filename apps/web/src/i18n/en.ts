@@ -531,6 +531,15 @@ export const en = {
   linkedCloseHost: '{name} has changes that are not saved into {document}.',
   linkedCloseAnyway: 'Close anyway',
   linkedUndo: 'Undo',
+  // the SVG assets (docs/spec/svg-editor.md, SVG assets)
+  assetCount: '{n} assets',
+  openSvgAssets: 'Open the SVG assets',
+  svgAssets: 'SVG assets',
+  svgAssetsSearch: 'Search SVG assets',
+  svgAssetsEmpty: 'No SVG assets match your search',
+  svgAssetsFailed: 'Could not load SVG assets',
+  svgAssetsLoading: 'Loading SVG assets…',
+  svgAssetOpenFailed: 'Could not open {name}.',
 }
 
 export type ShellKey = keyof typeof en

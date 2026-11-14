@@ -317,3 +317,22 @@ it("the catalogue carries uses and the gallery's use names per language", () => 
   }
   expect(names('zh-TW').groups['real-estate-architecture']).toBe('地產與建築')
 })
+
+// owner decision, 2026-11-14 (docs/spec/video.md, 1): every video template is a real video
+it('every video template has motion', () => {
+  const still: string[] = []
+  const moves = (els: { animation?: unknown; animations?: unknown[]; children?: unknown[] }[]) =>
+    els.some(
+      (el): boolean =>
+        !!el.animation ||
+        !!el.animations?.length ||
+        moves((el.children ?? []) as Parameters<typeof moves>[0]),
+    )
+  for (const category of ['video', 'mobile-video', 'social-story']) {
+    for (const { id } of json(`./catalog/${category}.json`) as { id: string }[]) {
+      const t = json(`../templates/${id}.json`) as { pages: { elements: [] }[] }
+      if (!t.pages.some((p) => moves(p.elements))) still.push(id)
+    }
+  }
+  expect(still).toEqual([])
+})

@@ -5,7 +5,18 @@
  * listens on `endpointAddress(...)` and publishes `<kind>-<pid>.json` beside it; clients
  * list the live ones, newest first. The user-only directory is the authentication.
  */
-import { chmod, lstat, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import {
+  chmod,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  rmdir,
+  writeFile,
+} from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { homedir, userInfo } from 'node:os'
 import path from 'node:path'
 import { ENDPOINT_KINDS, type EndpointKind } from './constants'
@@ -31,6 +42,8 @@ export interface EndpointOptions {
   home?: string
   /** Default `os.userInfo().username`; names Windows pipes. */
   user?: string
+  /** Default `process.getuid()`; names the short socket folder. */
+  uid?: number
 }
 
 const pathsFor = (platform: NodeJS.Platform) => (platform === 'win32' ? path.win32 : path.posix)
@@ -81,10 +94,15 @@ export async function ensureEndpointDirectory(
 
 const safeUser = (user: string) => user.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 64) || 'user'
 
+/** The longest socket path used: Linux allows 107 bytes, macOS 103. */
+const SOCKET_PATH_MAX = 100
+
 /**
  * Where an endpoint listens: `<dir>/<kind>-<pid>.sock`, or on Windows the pipe
- * `\\.\pipe\gladoffice-<user>-<kind>-<pid>`. Unix socket paths are limited to about
- * 100 bytes; the directories above stay well within that.
+ * `\\.\pipe\gladoffice-<user>-<kind>-<pid>`. A socket path longer than 100 bytes (a long
+ * `XDG_RUNTIME_DIR` or home folder) moves to `/tmp/gladoffice-<uid>-<hash>/`, `<hash>` the
+ * first 12 hex digits of the directory's SHA-256, so every process finds it from the
+ * directory alone (docs/spec/browser-bridge.md, Short socket paths).
  */
 export function endpointAddress(
   dir: string,
@@ -95,7 +113,33 @@ export function endpointAddress(
   const platform = options.platform ?? process.platform
   if (platform === 'win32')
     return `\\\\.\\pipe\\gladoffice-${safeUser(options.user ?? userInfo().username)}-${kind}-${pid}`
-  return pathsFor(platform).join(dir, `${kind}-${pid}.sock`)
+  const { join } = pathsFor(platform)
+  const plain = join(dir, `${kind}-${pid}.sock`)
+  if (Buffer.byteLength(plain) <= SOCKET_PATH_MAX) return plain
+  const hash = createHash('sha256').update(dir).digest('hex').slice(0, 12)
+  const uid = options.uid ?? process.getuid?.() ?? 0
+  return join('/tmp', `gladoffice-${uid}-${hash}`, `${kind}-${pid}.sock`)
+}
+
+/**
+ * The address an endpoint listens on, with the folder that holds it made and checked
+ * (`ensureEndpointDirectory`): the endpoint directory, and the short socket folder when
+ * the address moved there. A socket file left behind is removed.
+ */
+export async function prepareEndpointAddress(
+  dir: string,
+  kind: EndpointKind,
+  pid: number,
+  options: EndpointOptions = {},
+): Promise<string> {
+  const platform = options.platform ?? process.platform
+  await ensureEndpointDirectory(dir, { platform })
+  const address = endpointAddress(dir, kind, pid, options)
+  if (platform === 'win32') return address
+  const folder = pathsFor(platform).dirname(address)
+  if (folder !== dir) await ensureEndpointDirectory(folder, { platform })
+  await rm(address, { force: true })
+  return address
 }
 
 const manifestPath = (dir: string, kind: EndpointKind, pid: number, platform: NodeJS.Platform) =>
@@ -129,8 +173,12 @@ export async function removeEndpoint(
 ): Promise<void> {
   const platform = options.platform ?? process.platform
   await rm(manifestPath(dir, kind, pid, platform), { force: true })
-  if (platform !== 'win32')
-    await rm(pathsFor(platform).join(dir, `${kind}-${pid}.sock`), { force: true })
+  if (platform === 'win32') return
+  const address = endpointAddress(dir, kind, pid, { platform })
+  await rm(address, { force: true })
+  // the short socket folder goes with its last socket (another relay may still use it)
+  const folder = pathsFor(platform).dirname(address)
+  if (folder !== dir) await rmdir(folder).catch(() => {})
 }
 
 /** Whether a process with this id runs (one of another user counts: it exists). */

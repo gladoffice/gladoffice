@@ -236,6 +236,20 @@ describe('gladoffice bridge-host', () => {
     expect(readdirSync(relay.dir)).toEqual([])
   })
 
+  it('bridge host in a long endpoint directory listens on a short socket path', async () => {
+    // a long XDG_RUNTIME_DIR or home made listen fail with EINVAL (browser-bridge.md, Short socket paths)
+    const home = join(shortHome(), 'h'.repeat(110))
+    const relay = await startRelay([], home)
+    const [endpoint] = await listEndpoints(relay.dir)
+    if (process.platform !== 'win32')
+      expect(Buffer.byteLength(endpoint!.address)).toBeLessThanOrEqual(100)
+    const client = await connectClient(relay)
+    relay.child.stdin.end()
+    await client.closed
+    expect(await relay.exited).toBe(0)
+    if (process.platform !== 'win32') expect(existsSync(endpoint!.address)).toBe(false)
+  })
+
   it('bridge host chunks long messages both ways through the real process', async () => {
     const relay = await startRelay()
     const client = await connectClient(relay)

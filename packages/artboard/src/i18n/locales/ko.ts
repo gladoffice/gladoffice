@@ -2699,6 +2699,13 @@ export default {
   'Scene length is now {seconds} s': '장면 길이가 {seconds}초가 되었습니다',
   'Video length is now {seconds} s': '비디오 길이가 {seconds}초가 되었습니다',
   'Rendering… {percent}': '렌더링 중… {percent}',
+  'SVG assets': 'SVG 에셋',
+  'Search SVG assets': 'SVG 에셋 검색',
+  'No SVG assets match your search': '검색과 일치하는 SVG 에셋이 없습니다',
+  'Could not load SVG assets': 'SVG 에셋을 불러올 수 없습니다',
+  'Loading SVG assets…': 'SVG 에셋 불러오는 중…',
+  'Found {count} SVG assets': 'SVG 에셋 {count}개를 찾았습니다',
+  'Inserted an SVG asset': 'SVG 에셋을 삽입했습니다',
   'For developers': '개발자용',
   'Video size': '비디오 크기',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

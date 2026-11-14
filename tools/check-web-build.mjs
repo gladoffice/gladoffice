@@ -1296,12 +1296,13 @@ export function feature3dOffErrors(report) {
 }
 
 /**
- * the SVG editor's own code (its entry, mount, components and samples manifest): in no chunk
- * of a build with SVG off; the artwork reader Design and Video share stays (architecture.md,
- * Feature switches)
+ * the SVG editor's own code (its entry, mount and components) and the shell's way to open
+ * an SVG asset in it: in no chunk of a build with SVG off; the artwork reader Design and Video
+ * share and the SVG assets source (its manifest and picker) stay (architecture.md, Feature
+ * switches; svg-editor.md, SVG assets)
  */
 const featureSvgOnly =
-  /apps\/svg\/src\/(?:index\.ts|mount\.ts|App\.svelte|samples\.ts|components\/)|apps\/web\/src\/svg-samples\.ts/
+  /apps\/svg\/src\/(?:index\.ts|mount\.ts|App\.svelte|components\/)|apps\/web\/src\/(?:svg-assets\.ts|components\/SvgAssetsDialog\.svelte)/
 
 /** A build with SVG off (`featureSvg: false`) emits no chunk holding the SVG editor. */
 export function featureSvgOffErrors(report) {

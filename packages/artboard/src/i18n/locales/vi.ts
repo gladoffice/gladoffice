@@ -2700,6 +2700,13 @@ export default {
   'Scene length is now {seconds} s': 'Độ dài cảnh hiện là {seconds} s',
   'Video length is now {seconds} s': 'Độ dài video hiện là {seconds} s',
   'Rendering… {percent}': 'Đang kết xuất… {percent}',
+  'SVG assets': 'Tài nguyên SVG',
+  'Search SVG assets': 'Tìm tài nguyên SVG',
+  'No SVG assets match your search': 'Không có tài nguyên SVG nào khớp với tìm kiếm',
+  'Could not load SVG assets': 'Không thể tải tài nguyên SVG',
+  'Loading SVG assets…': 'Đang tải tài nguyên SVG…',
+  'Found {count} SVG assets': 'Đã tìm thấy {count} tài nguyên SVG',
+  'Inserted an SVG asset': 'Đã chèn một tài nguyên SVG',
   'For developers': 'Dành cho lập trình viên',
   'Video size': 'Kích thước video',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

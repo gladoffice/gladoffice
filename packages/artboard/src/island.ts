@@ -108,8 +108,14 @@ const stillPngs = new Map<string, Promise<string | null>>()
  * Still media).
  */
 async function withStills(doc: ArtboardDocument): Promise<ArtboardDocument> {
-  const { withArtworkStills } = await import('./media/artwork')
-  return withArtworkStills(doc, (still) => {
+  const [{ withArtworkStills }, { withBakedFilters, bakeFilterInBrowser }] = await Promise.all([
+    import('./media/artwork'),
+    import('./export/filter-bake'),
+  ])
+  // PowerPoint has no picture filters: a filtered picture goes with them drawn in
+  // (docs/spec/pptx-mapping.md, Export)
+  const filtered = await withBakedFilters(doc, bakeFilterInBrowser)
+  return withArtworkStills(filtered, (still) => {
     let png = stillPngs.get(still)
     if (!png) {
       png = rasterizeSvg(still).then((picture) =>

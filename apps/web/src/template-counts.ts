@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // How many templates each template editor offers (docs/spec/shell.md, Home › Create):
-// the counts on Home's Presentation, Design, Website & App, Video and SVG cards.
+// the counts on Home's Presentation, Design, Website & App and Video cards; the SVG Vector
+// card counts its SVG assets instead (svg-editor.md, SVG assets).
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 
 /** the editors templates open in */
-type TemplateEditor = 'slides' | 'web' | 'movie' | 'design' | 'svg'
+type TemplateEditor = 'slides' | 'web' | 'movie' | 'design'
 /**
  * the editors with an entry in the gallery's category list, in its order (docs/spec/shell.md,
- * Category groups); the SVG editor's samples stay a plain category
+ * Category groups); the SVG assets are not templates (svg-editor.md, SVG assets)
  */
 const GALLERY_EDITORS = ['slides', 'web', 'movie', 'design'] as const
 type TemplateCounts = Record<TemplateEditor, number>
@@ -39,34 +40,31 @@ export function shownLibrary<
 
 /**
  * A template opens where its category says: decks in Slides, sites and apps in Website & App,
- * videos in Video, the SVG editor's samples in the SVG editor (svg-editor.md, Samples), every
- * other category in Design (the artboard's docKindFor, then the shell's tileKind).
+ * videos in Video, every other category in Design (the artboard's docKindFor, then the shell's
+ * tileKind).
  */
 function editorOf(category: string): TemplateEditor {
   if (category === 'presentation') return 'slides'
   if (category === 'website' || category === 'mobile-app') return 'web'
   if (VIDEO_CATEGORIES.has(category)) return 'movie'
-  if (category === 'svg') return 'svg'
   return 'design'
 }
 
 export function templateCounts(index: readonly { category: string }[]): TemplateCounts {
-  const counts: TemplateCounts = { slides: 0, design: 0, web: 0, movie: 0, svg: 0 }
+  const counts: TemplateCounts = { slides: 0, design: 0, web: 0, movie: 0 }
   for (const { category } of index) counts[editorOf(category)]++
   return counts
 }
 
 /**
  * Each editor's entry in the gallery's category list and its address (`category=`): one
- * category itself, or a parent of several (docs/spec/shell.md, Category groups); the SVG
- * editor's is its samples' category.
+ * category itself, or a parent of several (docs/spec/shell.md, Category groups).
  */
 export const EDITOR_ENTRY: Record<TemplateEditor, string> = {
   slides: 'presentation',
   web: 'website-app',
   movie: 'videos',
   design: 'designs',
-  svg: 'svg',
 }
 /** children listed in this order inside their parent; the rest follow in the list's order */
 const CHILD_ORDER = ['website', 'mobile-app', 'video', 'mobile-video', 'social-story']

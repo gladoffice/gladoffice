@@ -552,4 +552,12 @@ export default {
   linkedCloseHost: '{name} ma zmiany niezapisane w {document}.',
   linkedCloseAnyway: 'Zamknij mimo to',
   linkedUndo: 'Cofnij',
+  assetCount: 'Zasoby: {n}',
+  openSvgAssets: 'Otwórz zasoby SVG',
+  svgAssets: 'Zasoby SVG',
+  svgAssetsSearch: 'Szukaj zasobów SVG',
+  svgAssetsEmpty: 'Żaden zasób SVG nie pasuje do wyszukiwania',
+  svgAssetsFailed: 'Nie można wczytać zasobów SVG',
+  svgAssetsLoading: 'Wczytywanie zasobów SVG…',
+  svgAssetOpenFailed: 'Nie można otworzyć: {name}.',
 } satisfies ShellStrings

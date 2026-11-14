@@ -92,3 +92,66 @@ Acceptance tests:
 - `Docs Blank Page helper ignores read-only and destroyed editors`
 - `Docs Svelte Blank Page preserves the active textbox and inserts exactly in the main document`
 - `Docs Svelte Blank Page rejects activation when editing is unavailable`
+
+## SVG pictures
+
+Owner decisions, 2026-11-14 (docs/spec/svg-editor.md, SVG assets and Edit in the SVG
+Vector editor). Docs keeps an SVG picture as SVG, the way Word does.
+
+- **The picture.** A picture block (`docProtected`, `blockType: 'image'`) whose picture is
+  an SVG carries it in `imageSvg`, an `image/svg+xml` base64 data URL of the file as it
+  is; `imageDataUrl` stays its PNG fallback (twice the picture's size, at most 4096 px a
+  side), so every raster path (Crop, Edit picture, Remove background, the PDF and HTML
+  exports, copy to other apps) keeps working on PNG bytes. The page shows the SVG
+  (`svgPictureSrc`); a picture whose raster bytes are replaced (Crop, Edit picture, Change
+  picture, Remove background, Edit image in a new tab) loses its `imageSvg` and is a raster
+  picture from then on. Pictures inside text lines (run images) keep their drawing XML,
+  svgBlip included, through save, and show the PNG.
+- **Animated SVGs** show still: Word has no SVG animation. The page shows the drawing
+  with its SMIL elements removed and every CSS animation stopped (`svgStill`, the same
+  string treatment as the artboard's `artworkStill`), and the PNG fallback is drawn from
+  that still. `imageSvg` and the saved svgBlip keep the file as it is, animation included,
+  so Edit in the SVG Vector editor gets the drawing back with its tracks.
+- **Inserting.** An `.svg` file from Insert › Picture, a drop or a paste
+  (`insertImageFromDataUrl` with an `image/svg+xml` data URL) becomes an SVG picture,
+  sized from its `width`/`height` (else its `viewBox`) scaled down to the text column
+  (620 px) like every inserted picture. Before 2026-11-14 it was refused.
+- **Saving.** A new SVG picture is written as Word writes one: an `a:blip` on the PNG with
+  the Office 2016 `asvg:svgBlip` extension on the SVG (`NewImage.svg`). A copy pasted
+  inside Docs keeps its SVG (the clipboard HTML carries `imageSvg` and the PNG).
+- **Opening.** A docx picture block whose `a:blip` has an `asvg:svgBlip` opens as an SVG
+  picture (`Block.imageSvgDataUrl`, read by docx-engine); untouched, resized or moved, its
+  drawing XML and with it the svgBlip are saved as they were. When its SVG is replaced
+  (Edit in the SVG Vector editor) the save re-points `a:blip` at the new PNG and writes a
+  new svgBlip on the new SVG (`replaceImage.svg`); a raster replacement drops the svgBlip,
+  as before.
+- **SVG assets.** The Insert ribbon's Illustrations group has an **SVG assets** button
+  after Picture. It opens a ribbon panel (like the Shapes gallery) holding the shared
+  picker (`@gladoffice/svg/asset-picker`, loaded with `import()` when the panel first
+  opens; nothing of it is in Docs' first open, `tools/check-web-build.mjs`). Choosing an
+  asset fetches its file (`fetchSvgAsset`), closes the panel and inserts it at the caret
+  as an SVG picture named after the asset; an animated asset is a still picture (above).
+  It is offered in every build, `FEATURE_SVG` on or off (svg-editor.md, Feature switch),
+  and like Picture it needs an editable document.
+- **Edit in the SVG Vector editor.** The right-click menu of an SVG picture offers it after
+  Edit image in a new tab, when the document can be edited, the host has linked tabs
+  (`linkHost.openLinked`) and `FEATURE_SVG` is on; raster pictures do not offer it. It
+  opens the picture's `imageSvg` bytes as `<Picture>.svg`, `image/svg+xml`, in a linked
+  tab (the shell opens a linked `.svg` in the SVG Vector editor). Its Save puts the saved
+  SVG in the picture as one undo step: the new `imageSvg`, a PNG fallback drawn from it,
+  the height following the new aspect, the drawing XML of an opened picture kept. A
+  picture that was deleted or a document that can no longer be edited answers the save as
+  for every linked picture.
+- **Acceptance:** (`packages/docx-engine/tests/svg-image.test.ts`) `a picture with an
+svgBlip opens with its SVG beside the PNG`, `a replaced picture with an SVG writes a new
+svgBlip over the new PNG`, `a resized picture keeps its svgBlip`; (`apps/docs/tests/svg-picture.test.ts`)
+  `an svg data URL is inserted as an svg picture over a PNG fallback`,
+  `an svg picture saves as an svgBlip over its PNG`, `an opened svgBlip picture keeps its
+SVG through open and save`, `an animated svg picture shows and rasterises still`,
+  `a raster replacement drops the picture's SVG`, `a copied svg picture pastes with its
+SVG`, `an SVG asset is inserted as an svg picture fitted to the column`,
+  `the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and
+the SVG switch`, `saving the linked svg replaces the picture's SVG and PNG as one undo
+step`; E2E (`e2e/web/docs-svg.spec.ts`) `an SVG asset inserted in Docs appears as an svg
+picture`, `a plain SVG icon in Docs is edited in the SVG Vector editor and the page shows
+the change`.

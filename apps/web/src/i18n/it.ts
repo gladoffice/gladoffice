@@ -553,4 +553,12 @@ export default {
   linkedCloseHost: '{name} ha modifiche non salvate in {document}.',
   linkedCloseAnyway: 'Chiudi comunque',
   linkedUndo: 'Annulla',
+  assetCount: '{n} risorse',
+  openSvgAssets: 'Apri le risorse SVG',
+  svgAssets: 'Risorse SVG',
+  svgAssetsSearch: 'Cerca risorse SVG',
+  svgAssetsEmpty: 'Nessuna risorsa SVG corrisponde alla ricerca',
+  svgAssetsFailed: 'Impossibile caricare le risorse SVG',
+  svgAssetsLoading: 'Caricamento risorse SVG…',
+  svgAssetOpenFailed: 'Impossibile aprire {name}.',
 } satisfies ShellStrings

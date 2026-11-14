@@ -44,6 +44,7 @@
   } from './entry'
   import { clipSelection, copyClip, pasteOp, readClip, writeClip } from './clipboard'
   import { clefFor } from './layout'
+  import { staffStepPitch } from './staff-events'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-encode'
@@ -411,8 +412,10 @@
     const preset = controller.doc.tracks.find((t) => t.id === track())?.instrument.preset
     const range = preset && PRESETS[preset]?.range
     const centre = range ? Math.round((range[0] + range[1]) / 2) : 71
-    if (centre < 60) return centre
-    return clefFor(controller.doc, track()) === 'bass' ? 50 : 71
+    const clef = clefFor(controller.doc, track())
+    // a clef set by the user: its middle line; else a low instrument's centre
+    if (centre < 60 && !controller.doc.tracks.find((t) => t.id === track())?.clef) return centre
+    return staffStepPitch(clef, 4, parseKey('C major')!)
   }
   /** A–G: the letter in the key, in the octave nearest the previous note. */
   function letter(index: number, chord: boolean): void {
@@ -465,6 +468,7 @@
   }
   /** Copy, cut and paste (docs/spec/music.md, Clipboard): the system clipboard's events. */
   function clipboardEvent(event: ClipboardEvent): void {
+    if (listening) return
     const target = event.target as HTMLElement
     if (
       target !== clipboardTarget &&
@@ -567,6 +571,17 @@
     writePlayOnEntry(on)
   }
 
+  /**
+   * The phone listen layout (docs/spec/music.md, Phone listen layout): a phone-sized window
+   * opens a score with notes for listening; Edit switches to editing for the session.
+   */
+  let listening = $state(
+    typeof matchMedia === 'function' &&
+      matchMedia('(max-width: 639px)').matches &&
+      // decided once, when the editor opens
+      !untrack(() => melodyIsEmpty(controller.doc)),
+  )
+
   /** narrow screens: the panel's bottom sheet starts collapsed, so the score gets the room */
   let panelSheet = $state(false)
   let panelTab = $state<'tracks' | 'master' | 'song' | 'marks'>('tracks')
@@ -591,6 +606,14 @@
     )
       return
     if (!target.closest('.music-score') && !target.matches('.gladoffice-music, .music-body')) return
+    // listening: only Space (play and pause) works
+    if (listening) {
+      if (event.key === ' ') {
+        event.preventDefault()
+        togglePlay()
+      }
+      return
+    }
     // an open popover (Transpose, the chord editor) takes Escape itself, even with focus back
     // on the score after a toolbar click: preventing it here would keep the popover open
     if (event.key === 'Escape' && editor.querySelector('.music-popover:popover-open')) return
@@ -1267,6 +1290,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
   class="gladoffice-music"
+  class:listening
   bind:this={editor}
   onkeydown={keydown}
   onclick={backToScore}
@@ -1370,7 +1394,21 @@
         <span class="music-tool-label">{t('showAccompaniment')}</span>
       </button>
     </div>
-    <div class="music-group" role="group" aria-label={t('transport')}>
+    {#if listening}
+      <button
+        type="button"
+        class="music-tool music-edit-score"
+        aria-label={t('editScore')}
+        title={t('editScore')}
+        onclick={() => (listening = false)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M10.5 2.5l3 3-8 8H2.5v-3z" /><path d="M9 4l3 3" /></svg
+        >
+        <span class="music-tool-label">{t('editScore')}</span>
+      </button>
+    {/if}
+    <div class="music-group music-transport" role="group" aria-label={t('transport')}>
       <button
         type="button"
         class="music-tool music-play"
@@ -1845,12 +1883,21 @@
         {controller}
         {player}
         {strings}
-        onChord={(section, bar, beat, at) => (chord = { section, bar, beat, at })}
-        onBarMenu={(section, bar, at) => (menu = { section, bar, at })}
-        onWrite={(address, pitch) => write(address, pitch)}
-        onChordNote={(address, pitch) => run(addChordNote(controller.doc, track(), address, pitch))}
-        onMove={(address, steps, pitch) =>
-          run(movePitch(controller.doc, track(), address, steps, pitch), [address])}
+        onChord={(section, bar, beat, at) => {
+          if (!listening) chord = { section, bar, beat, at }
+        }}
+        onBarMenu={(section, bar, at) => {
+          if (!listening) menu = { section, bar, at }
+        }}
+        onWrite={(address, pitch) => {
+          if (!listening) write(address, pitch)
+        }}
+        onChordNote={(address, pitch) => {
+          if (!listening) run(addChordNote(controller.doc, track(), address, pitch))
+        }}
+        onMove={(address, steps, pitch) => {
+          if (!listening) run(movePitch(controller.doc, track(), address, steps, pitch), [address])
+        }}
         voice={inputVoice}
         onVoice={(v) => (inputVoice = v)}
         {inputDur}
@@ -1866,6 +1913,7 @@
         bind:zoom
         bind:fitted
         onAccompaniment={(track) => {
+          if (listening) return
           message = null
           hint = { track }
         }}

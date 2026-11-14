@@ -1429,11 +1429,13 @@ async function buildBlock(
             meta.imageBand = true
           }
           const sideWrapped = /^(?:square|tight|through)-(?:left|right)$/.test(meta.imageWrap ?? '')
+          const svg = await extractSvgBlip(detect, ctx)
           return {
             ...base,
             type: 'image',
             label: 'Image',
             imageDataUrl: image,
+            ...(svg ? { imageSvgDataUrl: svg } : {}),
             ...meta,
             ...(sideWrapped && !meta.imageBand ? { anchorLine: anchorLineOf(xml) } : {}),
           }
@@ -7607,6 +7609,18 @@ async function extractImage(xml: string, ctx: BuildContext): Promise<string | nu
 
   const path = resolveRelationshipTargetPath(ctx.sourcePath ?? 'word/document.xml', rel.target)
   return path ? mediaPartDataUrl(ctx.zip, path) : null
+}
+
+/** the first picture's Office 2016 SVG (`asvg:svgBlip` inside its a:blip) as a data URL, or null */
+async function extractSvgBlip(xml: string, ctx: BuildContext): Promise<string | null> {
+  // the first a:blip with content (a self-closing one has no extensions)
+  const blip = /<a:blip\b[^>]*(?<!\/)>([\s\S]*?)<\/a:blip>/.exec(xml)?.[1]
+  const path = relPartPath(
+    ctx,
+    blip ? /<\w+:svgBlip\b[^>]*r:embed="([^"]+)"/.exec(blip)?.[1] : undefined,
+  )
+  const src = path && /\.svg$/i.test(path) ? await mediaPartDataUrl(ctx.zip, path) : null
+  return src?.startsWith('data:image/svg+xml;base64,') ? src : null
 }
 
 /** resolve a document rel to its zip path ("word/…"), or null for external targets */

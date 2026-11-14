@@ -2,6 +2,15 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { t } from '../i18n/locale'
+import {
+  svgBase64,
+  svgDataUrl,
+  svgFit,
+  svgPictureAttrs,
+  svgPng,
+  svgTextOf,
+  type SvgRasterizer,
+} from './svg-picture'
 
 const MAX_IMAGE_WIDTH_PX = 620 // ~content width of a US Letter page at 96dpi
 
@@ -22,23 +31,34 @@ export async function imageSizeOf(dataUrl: string): Promise<{ width: number; hei
  */
 export function replacedPictureAttrs(
   attrs: Record<string, unknown>,
-  image: { base64: string; mime: 'image/png' | 'image/jpeg' | 'image/gif' },
+  image: {
+    base64: string
+    mime: 'image/png' | 'image/jpeg' | 'image/gif'
+    /** the picture's new SVG (markup), the bytes above its PNG fallback; without it the picture is raster */
+    svg?: string
+  },
   natural: { width: number; height: number },
 ): Record<string, unknown> {
   const currentW = Number(attrs.imageWidthPx) || Math.min(natural.width, MAX_IMAGE_WIDTH_PX)
   const width = Math.max(1, Math.round(currentW))
   const height = Math.max(1, Math.round((currentW * natural.height) / natural.width))
   const isOriginal = attrs.docxIndex !== null && attrs.docxIndex !== undefined
+  const bytes = {
+    base64: image.base64,
+    mime: image.mime,
+    ...(image.svg !== undefined ? { svg: svgBase64(image.svg) } : {}),
+  }
   return {
     imageDataUrl: `data:${image.mime};base64,${image.base64}`,
+    imageSvg: image.svg !== undefined ? svgDataUrl(image.svg) : null,
     imageWidthPx: width,
     imageHeightPx: height,
     imageCrop: null,
     imageFillRect: null,
     ...(isOriginal
-      ? { imageReplace: { base64: image.base64, mime: image.mime } }
+      ? { imageReplace: bytes }
       : // a fresh genImage: an SVG twin or other payload of the old bytes must not survive
-        { genImage: { base64: image.base64, mime: image.mime, widthPx: width, heightPx: height } }),
+        { genImage: { ...bytes, widthPx: width, heightPx: height } }),
   }
 }
 
@@ -112,6 +132,10 @@ export async function insertImageFromDataUrl(
     if (!converted || editor.isDestroyed || !isCurrent()) return false
     ;({ dataUrl, mime, base64 } = converted)
   }
+  if (mime === 'image/svg+xml') {
+    const text = svgTextOf(dataUrl)
+    return text !== null && insertSvgPicture(editor, text, label, isCurrent)
+  }
   if (!/^image\/(png|jpeg|gif)$/.test(mime)) return false
   try {
     const natural = extra
@@ -119,48 +143,71 @@ export async function insertImageFromDataUrl(
       : await imageSizeOf(dataUrl)
     if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
     const scale = Math.min(1, MAX_IMAGE_WIDTH_PX / natural.width)
-    editor
-      .chain()
-      .focus()
-      .insertContent({
-        type: 'docProtected',
-        attrs: {
-          docxIndex: null,
-          blockType: 'image',
-          label,
-          imageDataUrl: dataUrl,
-          imageWidthPx: Math.round(natural.width * scale),
-          imageHeightPx: Math.round(natural.height * scale),
-          genImage: {
-            base64,
-            mime,
-            widthPx: Math.round(natural.width * scale),
-            heightPx: Math.round(natural.height * scale),
-          },
-          ...extra?.attrs,
-        },
-      })
-      .run()
-    // Pasting into an empty document leaves the image as the ONLY node with a
-    // node-selection on it: there is no text position to type at, and the
-    // next keystroke REPLACES the picture. Ensure a
-    // paragraph follows the image and put a text caret there — also what
-    // Word does after inserting a picture.
-    // A mid-paragraph insert already leaves the caret in the split-off rest
-    // of the paragraph; only a doc-level landing needs the paragraph check.
-    {
-      const { doc, selection, schema } = editor.state
-      const $after = doc.resolve(Math.min(selection.to, doc.content.size))
-      if (!$after.parent.isTextblock) {
-        const chain = editor.chain()
-        if ($after.nodeAfter?.isTextblock !== true && schema.nodes.docParagraph) {
-          chain.insertContentAt($after.pos, { type: 'docParagraph' })
-        }
-        chain.setTextSelection($after.pos + 1).run()
-      }
-    }
+    placePicture(editor, {
+      label,
+      imageDataUrl: dataUrl,
+      imageWidthPx: Math.round(natural.width * scale),
+      imageHeightPx: Math.round(natural.height * scale),
+      genImage: {
+        base64,
+        mime,
+        widthPx: Math.round(natural.width * scale),
+        heightPx: Math.round(natural.height * scale),
+      },
+      ...extra?.attrs,
+    })
     return true
   } catch {
     return false
+  }
+}
+
+/**
+ * Insert an SVG picture at the cursor (docs/spec/docs-insert-ui.md, SVG pictures): the SVG
+ * kept as it is beside a PNG fallback drawn from its still, sized to the text column.
+ */
+export async function insertSvgPicture(
+  editor: Editor,
+  text: string,
+  label = t('ribbonPicture'),
+  isCurrent: () => boolean = () => true,
+  rasterize: SvgRasterizer = svgPng,
+): Promise<boolean> {
+  if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
+  try {
+    const attrs = await svgPictureAttrs(text, svgFit(text, MAX_IMAGE_WIDTH_PX), rasterize)
+    if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
+    placePicture(editor, { ...attrs, label })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** a new picture block at the cursor, then a text caret after it */
+function placePicture(editor: Editor, attrs: Record<string, unknown>) {
+  editor
+    .chain()
+    .focus()
+    .insertContent({
+      type: 'docProtected',
+      attrs: { docxIndex: null, blockType: 'image', ...attrs },
+    })
+    .run()
+  // Pasting into an empty document leaves the image as the ONLY node with a
+  // node-selection on it: there is no text position to type at, and the
+  // next keystroke REPLACES the picture. Ensure a
+  // paragraph follows the image and put a text caret there — also what
+  // Word does after inserting a picture.
+  // A mid-paragraph insert already leaves the caret in the split-off rest
+  // of the paragraph; only a doc-level landing needs the paragraph check.
+  const { doc, selection, schema } = editor.state
+  const $after = doc.resolve(Math.min(selection.to, doc.content.size))
+  if (!$after.parent.isTextblock) {
+    const chain = editor.chain()
+    if ($after.nodeAfter?.isTextblock !== true && schema.nodes.docParagraph) {
+      chain.insertContentAt($after.pos, { type: 'docParagraph' })
+    }
+    chain.setTextSelection($after.pos + 1).run()
   }
 }

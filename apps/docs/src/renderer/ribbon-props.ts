@@ -32,6 +32,8 @@ export interface RibbonActions {
   editPicture(): void
   /** Edit picture in a new tab; absent where the host has no linked tabs */
   editPictureInTab?(): void
+  /** Edit in the SVG Vector editor; absent without linked tabs or with the SVG switch off */
+  editSvgInTab?(): void
   stepFontSize(direction: 1 | -1): void
   nudgeFontSize(direction: 1 | -1): void
 }

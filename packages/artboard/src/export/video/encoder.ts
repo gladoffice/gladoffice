@@ -93,6 +93,15 @@ export function soundNote(
   return choice.kind === 'webcodecs' && audio ? null : 'no-sound'
 }
 
+/**
+ * Linux WebKit browsers (WebKitGTK, WPE) start their media stack on its first use and until
+ * then answer no to every `VideoEncoder.isConfigSupported`; asking a media element what it
+ * plays starts it, with no file and no request
+ */
+function wakeMediaStack() {
+  if (typeof document !== 'undefined') document.createElement('video').canPlayType('video/mp4')
+}
+
 /** what this browser can encode at `width` × `height` and `fps` */
 export async function browserEncoders(
   width: number,
@@ -110,6 +119,7 @@ export async function browserEncoders(
     webcodecs,
     canEncode: async (codec) => {
       if (!webcodecs) return false
+      wakeMediaStack()
       const { canEncodeVideo, QUALITY_HIGH } = await import('./media')
       return canEncodeVideo(codec, { width, height, bitrate: QUALITY_HIGH, frameRate: fps })
     },
@@ -117,6 +127,7 @@ export async function browserEncoders(
     ...(typeof AudioEncoder !== 'undefined'
       ? {
           canEncodeAudio: async (codec: AudioCodecId) => {
+            wakeMediaStack()
             const { canEncodeAudio, QUALITY_HIGH } = await import('./media')
             return canEncodeAudio(codec, {
               numberOfChannels: 2,

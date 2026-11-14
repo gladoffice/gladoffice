@@ -11,6 +11,7 @@ import {
   type Bar,
   type NoteEvent,
   type TimeSig,
+  type TrackClef,
 } from '../model'
 import {
   LETTERS,
@@ -21,6 +22,7 @@ import {
   parseAbcTempo,
   parseFraction,
   transposition,
+  abcClef,
   type AbcKey,
 } from './abc-keys'
 import { MAX_BARS } from '../file'
@@ -62,6 +64,8 @@ export interface VoiceBar {
 export interface Voice {
   id: string
   name?: string
+  /** the clef its V: field (or a tune's K:) names (Tracks › Clef) */
+  clef?: TrackClef
   program?: number
   percussion?: boolean
   bars: VoiceBar[]
@@ -95,6 +99,8 @@ export interface Section {
 }
 export interface Tune {
   x?: number
+  /** the clef the header's K: names: the voices' unless their V: names one */
+  clef?: TrackClef
   title: string
   composer?: string
   bpm?: number
@@ -198,7 +204,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
   let titleCount = 0
   let notes = 0
   const midiDefault: { program?: number; percussion?: boolean } = {}
-  const declared = new Map<string, { name?: string }>()
+  const declared = new Map<string, { name?: string; clef?: TrackClef }>()
   const shorthands: Record<string, string> = { ...DEFAULT_SHORTHANDS }
   let voice: Voice | undefined
   let lastField = ''
@@ -215,6 +221,9 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     const v: Voice = {
       id,
       ...(declared.get(id)?.name ? { name: declared.get(id)!.name } : {}),
+      ...((declared.get(id)?.clef ?? tune.clef)
+        ? { clef: declared.get(id)?.clef ?? tune.clef }
+        : {}),
       ...midiDefault,
       bars: [],
       key: structuredClone(tune.key),
@@ -299,6 +308,8 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
   }
 
   function setKey(v: Voice, text: string, mid: boolean) {
+    const clef = abcClef(text)
+    if (clef) v.clef = clef
     const key = parseAbcKey(text)
     const moved = transposition(text)
     if (moved) report('dropped', `clef transposition ${moved} not applied`, v)
@@ -365,9 +376,12 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     const name = /\b(?:name|nm)\s*=\s*(?:"([^"]*)"|(\S+))/.exec(props)
     const entry = declared.get(id) ?? {}
     if (name) entry.name = (name[1] ?? name[2])!.trim()
+    const clef = abcClef(props)
+    if (clef) entry.clef = clef
     declared.set(id, entry)
     const existing = tune.voices.find((v) => v.id === id)
     if (existing && name) existing.name = entry.name
+    if (existing && clef) existing.clef = clef
     const moved = transposition(props)
     if (!inBody) {
       if (moved) report('dropped', `clef transposition ${moved} not applied`)
@@ -445,6 +459,8 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
           const key = parseAbcKey(value)
           const moved = transposition(value)
           if (moved) report('dropped', `clef transposition ${moved} not applied`)
+          const clef = abcClef(value)
+          if (clef) tune.clef = clef
           if (key) {
             for (const note of key.notes) report('approximated', note)
             tune.key = key

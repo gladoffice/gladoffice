@@ -6,7 +6,10 @@ import {
   defaultTracks,
   musicOpCatalogBody,
   newScore,
+  parseMusicFile,
   renderScore,
+  serialize,
+  trackClef,
   type MusicDoc,
 } from '../src'
 import { MAX_TRACKS } from '../src/file'
@@ -305,5 +308,57 @@ describe('music editing ops', () => {
         const result = applyMusicOps(sample(), [JSON.parse(example)])
         expect('failure' in result ? `${example}: ${result.failure.error}` : 'ok').toBe('ok')
       }
+  })
+})
+
+describe('music track clefs (owner decision #5)', () => {
+  it('set_track_clef sets, clears and rejects a clef', () => {
+    const doc = undoable(newScore(), [{ op: 'set_track_clef', track: 'melody', clef: 'alto' }])
+    expect(track(doc, 'melody').clef).toBe('alto')
+    expect(trackClef(doc, 'melody')).toBe('alto')
+    // stored as schema 4 and read back
+    const bytes = serialize(doc)
+    expect(parseMusicFile(bytes).tracks.find((t) => t.id === 'melody')!.clef).toBe('alto')
+    expect(JSON.parse(new TextDecoder().decode(bytes)).schema).toBe(4)
+    const cleared = undoable(doc, [{ op: 'set_track_clef', track: 'melody', clef: null }])
+    expect(track(cleared, 'melody').clef).toBeUndefined()
+    // an auto track, a drum voice and an unknown clef are refused
+    expect(rejected(doc, [{ op: 'set_track_clef', track: 'pad', clef: 'bass' }]).reason).toBe(
+      'op_rejected',
+    )
+    const drums = undoable(newScore(), [{ op: 'add_track', preset: 'snare', id: 'kit' }])
+    expect(rejected(drums, [{ op: 'set_track_clef', track: 'kit', clef: 'bass' }]).reason).toBe(
+      'op_rejected',
+    )
+    expect(trackClef(drums, 'kit')).toBe('percussion')
+    expect(
+      'failure' in
+        applyMusicOps(newScore(), [{ op: 'set_track_clef', track: 'melody', clef: 'soprano' }]),
+    ).toBe(true)
+    expect(musicOpCatalogBody().ops.some((o) => o.op === 'set_track_clef')).toBe(true)
+    // a clef on an auto track does not open
+    const bad = JSON.parse(new TextDecoder().decode(serialize(newScore())))
+    bad.schema = 4
+    bad.tracks.find((t: { id: string }) => t.id === 'pad').clef = 'bass'
+    expect(() => parseMusicFile(JSON.stringify(bad))).toThrow(/only a notes track has a clef/)
+  })
+
+  it("a track without a clef takes it from its notes or its instrument's range", () => {
+    // no notes: the instrument's range decides; a cello starts in the bass clef
+    const doc = undoable(newScore(), [
+      { op: 'add_track', preset: 'cello', id: 'cello' },
+      { op: 'add_track', preset: 'violin', id: 'violin' },
+    ])
+    expect(trackClef(doc, 'cello')).toBe('bass')
+    expect(trackClef(doc, 'violin')).toBe('treble')
+    // with notes, most of them below middle C: bass; else treble
+    const low = undoable(doc, [
+      { op: 'set_note', section: doc.sections[0]!.id, bar: 1, note: 1, track: 'violin', pitch: 48 },
+    ])
+    expect(trackClef(low, 'violin')).toBe('bass')
+    const high = undoable(doc, [
+      { op: 'set_note', section: doc.sections[0]!.id, bar: 1, note: 1, track: 'cello', pitch: 72 },
+    ])
+    expect(trackClef(high, 'cello')).toBe('treble')
   })
 })

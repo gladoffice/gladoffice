@@ -546,4 +546,12 @@ export default {
   linkedCloseHost: '{name}に、{document}に保存されていない変更があります。',
   linkedCloseAnyway: 'このまま閉じる',
   linkedUndo: '元に戻す',
+  assetCount: '素材{n}件',
+  openSvgAssets: 'SVG素材を開く',
+  svgAssets: 'SVG素材',
+  svgAssetsSearch: 'SVG素材を検索',
+  svgAssetsEmpty: '検索に一致するSVG素材はありません',
+  svgAssetsFailed: 'SVG素材を読み込めませんでした',
+  svgAssetsLoading: 'SVG素材を読み込み中…',
+  svgAssetOpenFailed: '{name}を開けませんでした。',
 } satisfies ShellStrings

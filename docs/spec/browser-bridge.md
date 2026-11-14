@@ -132,6 +132,16 @@ disconnect forgets it`).
   writes `<kind>-<pid>.json` = `{ kind, pid, startedAt, label }` (mode 0600,
   `writeEndpointManifest`) and removes both on exit (`removeEndpoint`). `kind` is `web`
   or `desktop`.
+- **Short socket paths.** A Unix socket path holds at most 107 bytes on Linux and 103 on
+  macOS; a long `XDG_RUNTIME_DIR` or home folder made the relay fail with `listen EINVAL`
+  (2026-11-14). When `<dir>/<kind>-<pid>.sock` is longer than 100 bytes, the socket goes to
+  `/tmp/gladoffice-<uid>-<hash>/<kind>-<pid>.sock` instead, `<hash>` the first 12 hex
+  digits of the endpoint directory's SHA-256, so the relay and every client compute the
+  same address from the directory alone; that folder is made and checked like the
+  endpoint directory (0700, owned by this user), and the manifest stays in the endpoint
+  directory (`endpointAddress`; `packages/bridge-protocol/tests/endpoints.test.ts`:
+  `a socket path too long for the system moves to a short per-user folder`). The desktop
+  app's listener (`apps/desktop/src-tauri/src/bridge.rs`) keeps the plain path for now.
 - **Discovery.** `listEndpoints()` answers the live endpoints, newest first, and removes
   the files of dead processes. A client picks the newest unless told otherwise
   (`--app <kind|pid>`, `pickEndpoint`). A refused connection (a reused pid) is treated as

@@ -30,9 +30,10 @@ export function docKindFor(category: string): DocKind {
 /** a video shares its templates and content rules with a design (docs/spec/video.md, 1) */
 export const kindFamily = (kind: DocKind): DocKind => (kind === 'video' ? 'design' : kind)
 
-/** whether a search for templates of `kind` finds this category: a design's finds videos too */
+/** whether a search for templates of `kind` finds this category: the video categories
+ * belong to kind `video` alone (docs/spec/video.md, 1) */
 export const categoryOfKind = (category: string, kind: DocKind): boolean =>
-  kind === 'video' ? docKindFor(category) === 'video' : kindFamily(docKindFor(category)) === kind
+  docKindFor(category) === kind
 
 function visit(els: CanvasElement[], fn: (el: CanvasElement) => void) {
   for (const el of els) {
