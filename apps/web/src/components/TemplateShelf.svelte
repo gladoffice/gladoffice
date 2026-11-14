@@ -4,7 +4,6 @@
   // Loaded after first paint: the template catalogue and gallery never weigh on
   // the shell's initial bundle.
   import type { Snippet } from 'svelte'
-  import type { OfficeFile } from '@gladoffice/platform'
   import { untrack } from 'svelte'
   import '@gladoffice/artboard/styles.css'
   import {
@@ -38,19 +37,13 @@
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
   import { activate, createTab } from '../lib/workspace.svelte'
-  import { FEATURE_SVG } from '@gladoffice/platform/features'
-  import { sampleFile, withSamples } from '../svg-samples'
   import { galleryEntries, hiddenCategory, shownLibrary } from '../template-counts'
 
   let { visible = true, sectionTools }: { visible?: boolean; sectionTools?: Snippet } = $props()
 
-  // the gallery, previews and links also hold the SVG editor's samples (svg-editor.md, Samples),
-  // none with SVG off; with Video off no category that opens as a video (Feature switches)
-  const shown = shownLibrary(
-    FEATURE_SVG
-      ? withSamples(templateLibrary, currentLang, undefined, () => t('label_svg'))
-      : templateLibrary,
-  )
+  // with Video off no category that opens as a video (Feature switches); the SVG assets are
+  // not templates (svg-editor.md, SVG assets)
+  const shown = shownLibrary(templateLibrary)
   // every category under the editor that opens it, each top-level entry with that editor's
   // Home tile; a parent named like its Home card (docs/spec/shell.md, Category groups)
   const galleryLibrary = {
@@ -225,20 +218,6 @@
    * design never reopens the preview, and no Back is a step that changes nothing.
    */
   async function open(meta: TemplateMeta, lang: string): Promise<void> {
-    // a sample opens in the SVG editor as a new document (svg-editor.md, Samples)
-    let sample: OfficeFile | undefined
-    if (FEATURE_SVG && meta.artwork) {
-      try {
-        sample = await sampleFile(meta, currentLang())
-      } catch (error) {
-        notify(
-          () =>
-            `${t('openNamedFailed', { name: meta.name, error: String(error) })} ${t('tryAgain')}`,
-          true,
-        )
-        return
-      }
-    }
     const named = !!templateRoute(readHashRoute(location.hash))?.id
     const ownEntry = named && previewEntry
     if (named && !ownEntry)
@@ -247,11 +226,7 @@
     linked = undefined
     previewEntry = false
     // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
-    const tab = sample
-      ? createTab('svg', sample, undefined, !ownEntry)
-      : createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, lang)
-    // a sample has no place on disk yet: its first save asks where
-    if (sample) tab.saveAsFirst = true
+    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, lang)
     if (ownEntry) {
       history.replaceState(null, '', `#/${tab.id}`)
       activate(tab.id)

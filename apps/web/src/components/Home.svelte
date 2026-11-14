@@ -35,7 +35,7 @@
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
-  import { newCardRoute, newRoute } from '../new-links'
+  import { newCardRoute, newRoute, SVG_ASSETS_ROUTE } from '../new-links'
   import { templateCounts } from '../template-counts'
   import { orderRecent } from '../recent-order'
   import { designThumbnails, hasThumbnail } from '../thumbnails'
@@ -135,19 +135,14 @@
       shelf = import('./TemplateShelf.svelte')
       musicStrip = import('./HomeMusic.svelte')
       // the catalogue the shelf loads also gives the cards their template counts
-      // with the SVG editor's samples (svg-editor.md, Samples), none with SVG off
-      void Promise.all([
-        import('@gladoffice/templates'),
-        FEATURE_SVG ? import('../svg-samples') : undefined,
-      ]).then(
-        ([{ templateLibrary }, samples]) =>
-          (counts = {
-            ...counts,
-            ...templateCounts(
-              (samples ? samples.withSamples(templateLibrary, currentLang) : templateLibrary).index,
-            ),
-          }),
+      void import('@gladoffice/templates').then(
+        ({ templateLibrary }) => (counts = { ...counts, ...templateCounts(templateLibrary.index) }),
       )
+      // the SVG Vector card's: its SVG assets (svg-editor.md, SVG assets); none with SVG off
+      if (FEATURE_SVG)
+        void import('@gladoffice/svg/samples')
+          .then(({ SAMPLES }) => (counts = { ...counts, svg: SAMPLES.length }))
+          .catch(() => undefined)
       // the 3D card's: the sample scenes (scene3d.md, New from template); none with 3D off
       if (FEATURE_3D)
         void import('@gladoffice/model-library/scenes')
@@ -365,9 +360,16 @@
     }))
   }
 
-  /** the gallery a card's template count leads to; the 3D card's, its sample scene list */
+  /**
+   * the gallery a card's template count leads to; the 3D card's, its sample scene list; the
+   * SVG Vector card's, its SVG assets
+   */
   const libraryRoute = (id: HomeCard) =>
-    id === 'scene3d' ? SCENE_LIST_ROUTE : (categoryGalleryRoute(id) ?? galleryRoute())
+    id === 'scene3d'
+      ? SCENE_LIST_ROUTE
+      : id === 'svg'
+        ? SVG_ASSETS_ROUTE
+        : (categoryGalleryRoute(id) ?? galleryRoute())
 
   async function moveCard(id: HomeCard, direction: -1 | 1): Promise<void> {
     const other = visibleCards[visibleCards.indexOf(id) + direction]
@@ -464,8 +466,8 @@
               <a
                 class="card-templates {id}"
                 href={libraryRoute(id)}
-                title={t('openTemplateLibrary')}
-                aria-label={counts[id] !== undefined
+                title={id === 'svg' ? t('openSvgAssets') : t('openTemplateLibrary')}
+                aria-label={counts[id] !== undefined && id !== 'svg'
                   ? t('seeEditorTemplates', {
                       n: number.format(counts[id]),
                       kind: t(`label_${id}`),
@@ -475,10 +477,14 @@
                   follow(event, () =>
                     id === 'scene3d'
                       ? openSceneList()
-                      : (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
+                      : id === 'svg'
+                        ? (ui.svgAssets = true)
+                        : (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
                   )}
                 >{counts[id] !== undefined
-                  ? t('templateCount', { n: number.format(counts[id]) })
+                  ? t(id === 'svg' ? 'assetCount' : 'templateCount', {
+                      n: number.format(counts[id]),
+                    })
                   : t('templateGallery')}</a
               >
             {:else if id === 'music'}

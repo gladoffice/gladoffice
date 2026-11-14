@@ -89,6 +89,24 @@ it('an SVG editor picture opens in a linked tab as its own svg file', async () =
   expect(link.unsaved).toBeFalsy()
 })
 
+it('a plain svg picture opens in a linked tab as its own svg file', async () => {
+  const markup =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20"/></svg>'
+  const picture = createImage({ src: svgDataUrl(markup), name: 'Bell' })
+  editor.addElements([picture])
+  const openLinked = vi.fn<(file: OfficeFile, link: EditorLink) => void>()
+  await openLinkedArtwork(openLinked, picture.id)
+  const [file, link] = openLinked.mock.calls[0]!
+  expect(file).toMatchObject({ name: 'Bell.svg', mimeType: 'image/svg+xml' })
+  expect(text(file.bytes)).toBe(markup)
+  // Save writes the editor's file back, as for an SVG Vector editor picture
+  const saved = editorFile('#0a0')
+  expect(await link.save({ ...file, bytes: new TextEncoder().encode(saved) })).toBe('saved')
+  expect((findElement(editor.doc.pages[0]!, picture.id) as ImageElement).src).toBe(
+    svgDataUrl(saved),
+  )
+})
+
 it('saving the linked svg replaces the picture as one undoable change and keeps its tracks and bones', async () => {
   const before = svgDataUrl(editorFile('#c00'))
   const picture = createImage({ src: before, name: 'Mascot', x: 40 })
@@ -119,12 +137,15 @@ it('saving the linked svg replaces the picture as one undoable change and keeps 
   expect(await link.save(saved)).toBe('gone')
 })
 
-it('the menu offers Edit in the SVG Vector editor only on SVG Vector editor pictures with linked tabs', async () => {
+it('the menu offers Edit in the SVG Vector editor on every svg picture with linked tabs', async () => {
   const entry = (id: string) => {
     editor.select([id])
     openCanvasMenu(10, 10, id)
     return overlays.menu!.items.find(
-      (item) => typeof item === 'object' && 'label' in item && item.label === 'Edit in the SVG Vector editor',
+      (item) =>
+        typeof item === 'object' &&
+        'label' in item &&
+        item.label === 'Edit in the SVG Vector editor',
     ) as { onClick: () => void } | undefined
   }
   const artwork = createImage({ src: svgDataUrl(editorFile('#c00')), name: 'Mascot' })
@@ -138,7 +159,7 @@ it('the menu offers Edit in the SVG Vector editor only on SVG Vector editor pict
 
   const openLinked = vi.fn()
   linkHost.openLinked = openLinked
-  expect(entry(plainSvg.id)).toBeUndefined()
+  expect(entry(plainSvg.id)).toBeDefined()
   expect(entry(png.id)).toBeUndefined()
   expect(overlays.menu!.items).toContainEqual(
     expect.objectContaining({ label: 'Edit image in a new tab' }),

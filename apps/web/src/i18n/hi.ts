@@ -539,4 +539,12 @@ export default {
   linkedCloseHost: '{name} में ऐसे बदलाव हैं जो {document} में सहेजे नहीं गए हैं।',
   linkedCloseAnyway: 'फिर भी बंद करें',
   linkedUndo: 'पूर्ववत करें',
+  assetCount: '{n} एसेट',
+  openSvgAssets: 'SVG एसेट खोलें',
+  svgAssets: 'SVG एसेट',
+  svgAssetsSearch: 'SVG एसेट खोजें',
+  svgAssetsEmpty: 'आपकी खोज से कोई SVG एसेट मेल नहीं खाता',
+  svgAssetsFailed: 'SVG एसेट लोड नहीं हो सके',
+  svgAssetsLoading: 'SVG एसेट लोड हो रहे हैं…',
+  svgAssetOpenFailed: '{name} नहीं खुल सका।',
 } satisfies ShellStrings

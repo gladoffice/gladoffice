@@ -2641,6 +2641,13 @@ export default {
   'Scene length is now {seconds} s': 'אורך הסצנה הוא עכשיו {seconds} שנ׳',
   'Video length is now {seconds} s': 'אורך הסרטון הוא עכשיו {seconds} שנ׳',
   'Rendering… {percent}': 'מעבד… {percent}',
+  'SVG assets': 'משאבי SVG',
+  'Search SVG assets': 'חיפוש משאבי SVG',
+  'No SVG assets match your search': 'אין משאבי SVG התואמים את החיפוש',
+  'Could not load SVG assets': 'לא ניתן לטעון את משאבי SVG',
+  'Loading SVG assets…': 'טוען משאבי SVG…',
+  'Found {count} SVG assets': 'נמצאו {count} משאבי SVG',
+  'Inserted an SVG asset': 'משאב SVG הוכנס',
   'For developers': 'למפתחים',
   'Video size': 'גודל הסרטון',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

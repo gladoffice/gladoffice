@@ -505,4 +505,12 @@ export default {
   linkedCloseHost: '{name}有尚未保存到{document}的更改。',
   linkedCloseAnyway: '仍然关闭',
   linkedUndo: '撤销',
+  assetCount: '{n}个素材',
+  openSvgAssets: '打开SVG素材',
+  svgAssets: 'SVG素材',
+  svgAssetsSearch: '搜索SVG素材',
+  svgAssetsEmpty: '没有与搜索匹配的SVG素材',
+  svgAssetsFailed: '无法加载SVG素材',
+  svgAssetsLoading: '正在加载SVG素材…',
+  svgAssetOpenFailed: '无法打开{name}。',
 } satisfies ShellStrings

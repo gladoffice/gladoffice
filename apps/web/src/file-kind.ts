@@ -752,8 +752,7 @@ export function galleryRoute(category?: string): string {
  * template… in its editor; docs/spec/shell.md, New and Open with); none for the others.
  */
 export function categoryGalleryRoute(id: string): string | undefined {
-  // the editor's entry in the gallery's category list (docs/spec/shell.md, Category groups);
-  // the SVG editor's are its samples (docs/spec/svg-editor.md, Samples)
+  // the editor's entry in the gallery's category list (docs/spec/shell.md, Category groups)
   if (!Object.hasOwn(EDITOR_ENTRY, id)) return undefined
   return galleryRoute(EDITOR_ENTRY[id as keyof typeof EDITOR_ENTRY])
 }

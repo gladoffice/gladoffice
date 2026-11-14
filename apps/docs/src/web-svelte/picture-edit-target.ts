@@ -21,6 +21,8 @@ export function capturePictureTarget(
       : null
   const attrs = node?.attrs
   const dataUrl: string | null = typeof attrs?.imageDataUrl === 'string' ? attrs.imageDataUrl : null
+  /** an SVG picture's SVG (docs-insert-ui.md, SVG pictures) */
+  const svg: string | null = typeof attrs?.imageSvg === 'string' ? attrs.imageSvg : null
   let disposed = false
   let applying = false
   function canApply() {
@@ -55,6 +57,7 @@ export function capturePictureTarget(
       return !applying && update(changes)
     },
     dataUrl,
+    svg,
     canApply,
     dispose() {
       disposed = true

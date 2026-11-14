@@ -28,7 +28,11 @@ const f = vi.hoisted(() => ({
   notify: vi.fn(),
 }))
 // with 3D on, as the 3D tab's File menu needs it (scene3d.md, Feature switch)
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+}))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
   platform: { settings: f.settings, autosave: f.autosave, files: f.files },
@@ -41,7 +45,7 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveGesture: vi.fn(),
   askSaveFormat: vi.fn(),
 }))
-const ui = vi.hoisted(() => ({ templateLink: undefined as unknown }))
+const ui = vi.hoisted(() => ({ templateLink: undefined as unknown, svgAssets: false }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui }))
 vi.mock('../src/i18n/runtime.svelte', () => ({
   t: (key: string) => key,
@@ -196,4 +200,21 @@ it('File New from template opens the scene list in a new 3D tab', async () => {
   expect(ui.templateLink).toBeUndefined()
   // the editor mounted in the page is told to show the list
   expect((await mount(list)).template).toBe('scenes')
+})
+
+it('File New from asset in an SVG tab opens the SVG assets dialog (svg-editor.md, SVG assets)', async () => {
+  // the SVG Vector editor offers New from asset… in place of New from template…
+  const drawing = workspace.createTab('svg')
+  const context = await mount(drawing)
+  expect(workspace.fileMenuState(drawing)).toEqual({
+    fromTemplate: false,
+    fromAsset: true,
+    openWith: [],
+  })
+  ui.svgAssets = false
+  context.request!('new-from-template')
+  await vi.waitFor(() => expect(ui.svgAssets).toBe(true))
+  // no new tab and never the gallery over Home
+  expect(workspace.workspace.tabs).toHaveLength(1)
+  expect(ui.templateLink).toBeUndefined()
 })

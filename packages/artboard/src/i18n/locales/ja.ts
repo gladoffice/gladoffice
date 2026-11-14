@@ -2700,6 +2700,13 @@ export default {
   'Scene length is now {seconds} s': 'シーンの長さが{seconds}秒になりました',
   'Video length is now {seconds} s': 'ビデオの長さが{seconds}秒になりました',
   'Rendering… {percent}': 'レンダリング中… {percent}',
+  'SVG assets': 'SVG素材',
+  'Search SVG assets': 'SVG素材を検索',
+  'No SVG assets match your search': '検索に一致するSVG素材はありません',
+  'Could not load SVG assets': 'SVG素材を読み込めませんでした',
+  'Loading SVG assets…': 'SVG素材を読み込み中…',
+  'Found {count} SVG assets': '{count}件のSVG素材が見つかりました',
+  'Inserted an SVG asset': 'SVG素材を挿入しました',
   'For developers': '開発者向け',
   'Video size': 'ビデオのサイズ',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

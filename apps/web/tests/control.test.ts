@@ -876,6 +876,25 @@ describe('workspace control', () => {
     expect(rows).toEqual([['row-1', { done: 2, total: 5 }]])
   })
 
+  it("the dock gets another tab's render pictures through tab_execute", async () => {
+    const { host, surfaces } = setup()
+    const picture = { base64: 'iVBORw0KGgo=', mime: 'image/png' }
+    vi.mocked(surfaces.get('b')!.execute).mockImplementationOnce(async () => ({
+      ok: true,
+      value: { output: 'Rendered the grid', summary: 'Rendered', images: [picture] },
+    }))
+    const skill = createControlSkill(
+      createWorkspaceControl(host, { caller: 'dock', tabId: 'a' }),
+      () => true,
+    )
+    const result = await skill.executeTool({
+      id: 'render-1',
+      name: 'tab_execute',
+      input: { tabId: 'b', tool: 'render', input: {} },
+    })
+    expect(result).toEqual({ output: 'Rendered the grid', summary: 'Rendered', images: [picture] })
+  })
+
   it('control asks the dock before a destructive call and never asks a bridge caller', async () => {
     const { host, surfaces } = setup([
       info('a'),

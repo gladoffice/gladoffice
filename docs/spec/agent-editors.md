@@ -344,6 +344,13 @@ names the texts a new element hides`; "make this deck look more modern" put card
   takes its stroke width as height: `a new line of zero height is a rule as thick as its
 stroke`); text style and list fields; shape, line and
   picture fields; a table's text style, padding and border; a clip's loop and volume.
+  A picture's `filters` (grayscale, sepia 0..100; brightness, contrast, saturate 0..200 with
+  100 unchanged; blur 0..20 px; hueRotate 0..360) change only the filters named, as the
+  Filters sliders do, and `design_read` shows the ones that change the picture (owner
+  decision #28, 2026-11-14: "make a black-and-white version" had no op;
+  `design_apply updateElement sets a picture's filters, keeping the ones it does not name
+  changes the document and undo run restores it`). The CLI and MCP `design_apply` run the
+  same op list.
   `text` and a shape's `fill` go through the editor's setters (runs cleared, picture
   and pattern fills replaced). Everything else is refused with the op that writes it:
   animations (`addAnimation`, `setAnimation`, `removeAnimation`), effects
@@ -505,6 +512,11 @@ larger run`).
   generated; outside harnesses that cannot make pictures swap a template's topic-bound
   art this way, and the system prompt says so (`picture_search finds library pictures by
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
+- **SVG assets** (owner decision, 2026-11-14; svg-editor.md, SVG assets). In every
+  build, `svg_asset_search {query, limit?}` (read) finds the SVG assets by name and tag
+  (`id`, `name`, `tags`, `animated`, `aspect`), and `svg_asset_insert {asset, id?, width?}`
+  (edit) places one as an SVG picture, into an image element or as a new centred picture,
+  one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`).
 - **Fonts.** The context names the fonts the document uses; `guide fonts` lists the
   self-hosted families by script (Latin, Chinese, Japanese, Korean, others), most used
   first, so the context stays short (`the context names the document's fonts and guide
@@ -649,7 +661,7 @@ its own file.
 | Design, Website & App, Slides | `pages`: 0-based, up to 4 (default the current page)                   | `rasterizePageToCanvas` (the image export's `PageRenderer` capture), `packages/artboard/src/agent/render.ts`                                                                                                                                                                                                                                                                 |
 | PDF                           | `pages`: one-based, up to 4 (default the page in view)                 | PDFium `renderPage` with annotations and forms; needs the copy permission like `pdf_read_pages` (`apps/pdf/src/app/ai/render-executor.ts`)                                                                                                                                                                                                                                   |
 | Docs                          | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                                                                                                                                                                  |
-| Sheets                        | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
+| Sheets                        | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead; a background tab, whose grid has no size, lays the active sheet out as printed); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
 | Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                    |
 
 **The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test

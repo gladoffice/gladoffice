@@ -46,6 +46,7 @@ import { maskOutline } from '../utils/mask'
 import { drawnGeometry, drawnSvg } from '../utils/drawn'
 import { embedPlaceholderSvg } from '../embed/embed'
 import { createText } from '../utils/factory'
+import { imageFilterCss } from '../utils/image-filters'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -312,17 +313,8 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
 }
 
 function filterCss(el: ImageElement): string {
-  const f = el.filters
-  if (!f) return ''
-  const parts: string[] = []
-  if (f.brightness !== 100) parts.push(`brightness(${n(f.brightness)}%)`)
-  if (f.contrast !== 100) parts.push(`contrast(${n(f.contrast)}%)`)
-  if (f.saturate !== 100) parts.push(`saturate(${n(f.saturate)}%)`)
-  if (f.blur > 0) parts.push(`blur(${n(f.blur)}px)`)
-  if (f.grayscale > 0) parts.push(`grayscale(${n(f.grayscale)}%)`)
-  if (f.sepia > 0) parts.push(`sepia(${n(f.sepia)}%)`)
-  if (f.hueRotate !== 0) parts.push(`hue-rotate(${n(f.hueRotate)}deg)`)
-  return parts.length ? ` style="filter:${parts.join(' ')}"` : ''
+  const css = el.filters ? imageFilterCss(el.filters, n) : ''
+  return css ? ` style="filter:${css}"` : ''
 }
 
 function imageSvg(el: ImageElement, defs: Defs): string {

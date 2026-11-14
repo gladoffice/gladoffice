@@ -530,4 +530,12 @@ export default {
   linkedCloseHost: '{name} มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกลงใน {document}',
   linkedCloseAnyway: 'ปิดต่อไป',
   linkedUndo: 'เลิกทำ',
+  assetCount: '{n} แอสเซ็ต',
+  openSvgAssets: 'เปิดแอสเซ็ต SVG',
+  svgAssets: 'แอสเซ็ต SVG',
+  svgAssetsSearch: 'ค้นหาแอสเซ็ต SVG',
+  svgAssetsEmpty: 'ไม่มีแอสเซ็ต SVG ที่ตรงกับการค้นหา',
+  svgAssetsFailed: 'ไม่สามารถโหลดแอสเซ็ต SVG ได้',
+  svgAssetsLoading: 'กำลังโหลดแอสเซ็ต SVG…',
+  svgAssetOpenFailed: 'เปิด {name} ไม่ได้',
 } satisfies ShellStrings

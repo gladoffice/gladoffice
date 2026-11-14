@@ -106,6 +106,15 @@
           },
         ]
       : []),
+    // the SVG assets open as new documents through the same request (svg-editor.md, SVG assets)
+    ...(!viewer && offer.fromAsset
+      ? [
+          {
+            label: labels.newFromAsset,
+            onSelect: shellRequest('gladoffice-new-template-request'),
+          },
+        ]
+      : []),
     { label: labels.open, shortcut: '⌘O', separatorBefore: !viewer, onSelect: onOpen },
     ...(offer.openWith.length > 1
       ? [

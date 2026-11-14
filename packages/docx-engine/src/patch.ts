@@ -362,7 +362,8 @@ export type SaveBlock = (
       kind: 'xml'
       xml: string
       docxIndex?: number
-      replaceImage?: { base64: string; mime: NewImage['mime'] }
+      /** `svg` (base64): the picture's new Office 2016 svgBlip over the new bytes */
+      replaceImage?: { base64: string; mime: NewImage['mime']; svg?: string }
     }
   /** a new inline image; bytes become word/media/... + relationship */
   | { kind: 'image'; image: NewImage }
@@ -579,6 +580,9 @@ const IMAGE_EXT: Record<NewImage['mime'] | 'image/svg+xml', string> = {
 }
 /** Office 2016 SVG picture extension of a:blip */
 const SVG_BLIP_EXT_URI = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}'
+/** the Office 2016 extension that puts an SVG beside a picture's raster bytes */
+const svgBlipExt = (rId: string) =>
+  `<a:ext uri="${SVG_BLIP_EXT_URI}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="${rId}"/></a:ext>`
 
 const EMU_PER_PX = 9525
 
@@ -828,7 +832,7 @@ export async function saveDocx(
   const embedImage = (image: NewImage): string => {
     const rId = embedImageMedia(image)
     const svgExt = image.svg
-      ? `<a:extLst><a:ext uri="${SVG_BLIP_EXT_URI}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="${embedImageMedia({ base64: image.svg, mime: 'image/svg+xml' })}"/></a:ext></a:extLst>`
+      ? `<a:extLst>${svgBlipExt(embedImageMedia({ base64: image.svg, mime: 'image/svg+xml' }))}</a:extLst>`
       : ''
     const cx = Math.max(1, Math.round(image.widthPx * EMU_PER_PX))
     const cy = Math.max(1, Math.round(image.heightPx * EMU_PER_PX))
@@ -1528,7 +1532,14 @@ export async function saveDocx(
     } else if (fb.kind === 'xml') {
       xml = fb.xml
       fbDocxIndex = fb.docxIndex
-      if (fb.replaceImage) xml = retargetImageBlip(xml, embedImageMedia(fb.replaceImage))
+      if (fb.replaceImage) {
+        const { svg, ...raster } = fb.replaceImage
+        xml = retargetImageBlip(
+          xml,
+          embedImageMedia(raster),
+          svg ? embedImageMedia({ base64: svg, mime: 'image/svg+xml' }) : undefined,
+        )
+      }
     } else if (fb.kind === 'chart') {
       xml = await embedChart(fb.chart, fb.extentPx)
     } else if (fb.kind === 'images') {
@@ -2645,7 +2656,7 @@ function nextDocPrSeq(zip: JSZip, documentXml: string): number {
  * editor shows the full image, so a Word-authored crop window applied to the
  * swapped bytes would show an arbitrary region.
  */
-function retargetImageBlip(xml: string, rId: string): string {
+function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
   const blip = /<a:blip\b[^>]*\/?>/.exec(xml)
   if (!blip) return xml
   let tag = blip[0]
@@ -2665,5 +2676,17 @@ function retargetImageBlip(xml: string, rId: string): string {
       // <asvg:svgBlip> extension over the retargeted r:embed — drop the extension
       .replace(/<a:ext\b[^>]*>\s*<\w+:svgBlip\b[\s\S]*?<\/a:ext>/, '')
       .replace(/<a:extLst>\s*<\/a:extLst>/, '')
+      // a replacement with an SVG puts a new svgBlip on the re-pointed blip (extLst comes last)
+      .replace(
+        /<a:blip\b([^>]*?)(\/?)>([\s\S]*?)(?=<\/a:blip>|$)/,
+        (whole, attrs, empty, inner) => {
+          if (!svgRId) return whole
+          const ext = svgBlipExt(svgRId)
+          if (empty) return `<a:blip${attrs}><a:extLst>${ext}</a:extLst></a:blip>${inner}`
+          return inner.includes('</a:extLst>')
+            ? `<a:blip${attrs}>${inner.replace('</a:extLst>', `${ext}</a:extLst>`)}`
+            : `<a:blip${attrs}>${inner}<a:extLst>${ext}</a:extLst>`
+        },
+      )
   )
 }

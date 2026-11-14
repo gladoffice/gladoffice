@@ -2751,6 +2751,13 @@ export default {
   'Scene length is now {seconds} s': 'Die Szenenlänge beträgt jetzt {seconds} s',
   'Video length is now {seconds} s': 'Die Videolänge beträgt jetzt {seconds} s',
   'Rendering… {percent}': 'Wird gerendert… {percent}',
+  'SVG assets': 'SVG-Assets',
+  'Search SVG assets': 'SVG-Assets durchsuchen',
+  'No SVG assets match your search': 'Keine passenden SVG-Assets gefunden',
+  'Could not load SVG assets': 'Die SVG-Assets konnten nicht geladen werden',
+  'Loading SVG assets…': 'SVG-Assets werden geladen…',
+  'Found {count} SVG assets': '{count} SVG-Assets gefunden',
+  'Inserted an SVG asset': 'Ein SVG-Asset eingefügt',
   'For developers': 'Für Entwickler',
   'Video size': 'Videogröße',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

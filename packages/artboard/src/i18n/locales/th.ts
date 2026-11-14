@@ -2665,6 +2665,13 @@ export default {
   'Scene length is now {seconds} s': 'ความยาวฉากเป็น {seconds} วินาทีแล้ว',
   'Video length is now {seconds} s': 'ความยาววิดีโอเป็น {seconds} วินาทีแล้ว',
   'Rendering… {percent}': 'กำลังเรนเดอร์… {percent}',
+  'SVG assets': 'แอสเซ็ต SVG',
+  'Search SVG assets': 'ค้นหาแอสเซ็ต SVG',
+  'No SVG assets match your search': 'ไม่มีแอสเซ็ต SVG ที่ตรงกับการค้นหา',
+  'Could not load SVG assets': 'ไม่สามารถโหลดแอสเซ็ต SVG ได้',
+  'Loading SVG assets…': 'กำลังโหลดแอสเซ็ต SVG…',
+  'Found {count} SVG assets': 'พบ {count} แอสเซ็ต SVG',
+  'Inserted an SVG asset': 'แทรกแอสเซ็ต SVG แล้ว',
   'For developers': 'สำหรับนักพัฒนา',
   'Video size': 'ขนาดวิดีโอ',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

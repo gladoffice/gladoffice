@@ -544,4 +544,12 @@ export default {
   linkedCloseHost: '{name} memiliki perubahan yang belum disimpan ke {document}.',
   linkedCloseAnyway: 'Tetap tutup',
   linkedUndo: 'Urungkan',
+  assetCount: '{n} aset',
+  openSvgAssets: 'Buka aset SVG',
+  svgAssets: 'Aset SVG',
+  svgAssetsSearch: 'Cari aset SVG',
+  svgAssetsEmpty: 'Tidak ada aset SVG yang cocok dengan pencarian',
+  svgAssetsFailed: 'Tidak dapat memuat aset SVG',
+  svgAssetsLoading: 'Memuat aset SVG…',
+  svgAssetOpenFailed: 'Tidak dapat membuka {name}.',
 } satisfies ShellStrings

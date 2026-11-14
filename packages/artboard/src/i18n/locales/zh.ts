@@ -2604,6 +2604,13 @@ export default {
   'Scene length is now {seconds} s': '场景时长现为{seconds}秒',
   'Video length is now {seconds} s': '视频时长现为{seconds}秒',
   'Rendering… {percent}': '正在渲染… {percent}',
+  'SVG assets': 'SVG素材',
+  'Search SVG assets': '搜索SVG素材',
+  'No SVG assets match your search': '没有与搜索匹配的SVG素材',
+  'Could not load SVG assets': '无法加载SVG素材',
+  'Loading SVG assets…': '正在加载SVG素材…',
+  'Found {count} SVG assets': '找到{count}个SVG素材',
+  'Inserted an SVG asset': '已插入一个SVG素材',
   'For developers': '面向开发者',
   'Video size': '视频尺寸',
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':

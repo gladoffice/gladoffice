@@ -546,4 +546,12 @@ export default {
   linkedCloseHost: '{name} obsahuje změny, které nejsou uloženy do {document}.',
   linkedCloseAnyway: 'Přesto zavřít',
   linkedUndo: 'Zpět',
+  assetCount: 'Grafiky: {n}',
+  openSvgAssets: 'Otevřít SVG grafiky',
+  svgAssets: 'SVG grafiky',
+  svgAssetsSearch: 'Hledat SVG grafiky',
+  svgAssetsEmpty: 'Hledání neodpovídají žádné SVG grafiky',
+  svgAssetsFailed: 'SVG grafiky se nepodařilo načíst',
+  svgAssetsLoading: 'Načítají se SVG grafiky…',
+  svgAssetOpenFailed: 'Nelze otevřít {name}.',
 } satisfies ShellStrings

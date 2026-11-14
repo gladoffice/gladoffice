@@ -24,7 +24,7 @@
   } from '../renderer/format-painter'
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import { capturePictureTarget } from './picture-edit-target'
-  import { linkHost } from './link-host'
+  import { linkHost, svgEditing } from './link-host'
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
   import { FEATURE_3D } from '@gladoffice/platform/features'
@@ -288,6 +288,20 @@
           },
         }
       : {}),
+    // Edit in the SVG Vector editor (docs-insert-ui.md, SVG pictures)
+    ...(svgEditing()
+      ? {
+          editSvgInTab: () => {
+            const session = capturePicture()
+            if (!session.canApply() || !session.svg) return
+            void openSvgInTab(session)
+              .catch(report)
+              .finally(() => {
+                if (pictureSession === session) closePictureDialog()
+              })
+          },
+        }
+      : {}),
     stepFontSize: (direction) =>
       applyFontStep((base) => stepSizeInList(base, direction, props.lang)),
     nudgeFontSize: (direction) =>
@@ -531,6 +545,22 @@
       name: t('ribbonPicture'),
       canEdit: () => !disposed && canEdit && props.documentKey === key,
       ...(from ? { from } : {}),
+    })
+  }
+  /** Edit in the SVG Vector editor: the selected SVG picture's own file in a linked tab */
+  async function openSvgInTab(session: ReturnType<typeof capturePicture>) {
+    const openLinked = linkHost.openLinked
+    if (!openLinked || !session.svg) return
+    const key = props.documentKey
+    const position = session.editor.state.selection.from
+    const { openLinkedSvgPicture } = await import('./linked-picture')
+    await openLinkedSvgPicture({
+      openLinked,
+      editor: session.editor,
+      position,
+      svg: session.svg,
+      name: t('ribbonPicture'),
+      canEdit: () => !disposed && canEdit && props.documentKey === key,
     })
   }
   /** a 3D picture's command (docs/spec/docs-model3d.md, Editor); the 3D code loads now */

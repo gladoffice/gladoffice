@@ -51,6 +51,9 @@ const IN_APP_ONLY = {
     // measured with the browser's fonts; a picture goes into a file with its path instead
     'measure_text',
     'picture_replace',
+    // the SVG assets source of the open editor (docs/spec/svg-editor.md, SVG assets)
+    'svg_asset_search',
+    'svg_asset_insert',
     // the app's Export dialog; the CLI converts and renders instead (docs/spec/video.md, 6)
     'export_video',
   ],

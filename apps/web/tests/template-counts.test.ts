@@ -13,19 +13,14 @@ it('template counts follow the editor each template opens in', () => {
   const index = ['presentation', 'presentation', 'website', 'mobile-app', 'poster', 'resume'].map(
     (category) => ({ category }),
   )
-  expect(templateCounts(index)).toEqual({ slides: 2, web: 2, movie: 0, design: 2, svg: 0 })
+  expect(templateCounts(index)).toEqual({ slides: 2, web: 2, movie: 0, design: 2 })
 })
 
 it('the Video card counts the templates that open as videos (video.md, 2)', () => {
   const index = ['video', 'mobile-video', 'social-story', 'poster'].map((category) => ({
     category,
   }))
-  expect(templateCounts(index)).toEqual({ slides: 0, web: 0, movie: 3, design: 1, svg: 0 })
-})
-
-it('svg samples count for the SVG card', () => {
-  const index = ['svg', 'svg', 'poster'].map((category) => ({ category }))
-  expect(templateCounts(index)).toEqual({ slides: 0, web: 0, movie: 0, design: 1, svg: 2 })
+  expect(templateCounts(index)).toEqual({ slides: 0, web: 0, movie: 3, design: 1 })
 })
 
 it('with Video off the gallery has no category that opens as a video (video.md, Feature switch)', () => {
@@ -50,7 +45,7 @@ it('with Video off the gallery has no category that opens as a video (video.md, 
 })
 
 // docs/spec/shell.md, Category groups
-const everyCategory = [...TEMPLATE_CATEGORIES.map(({ id }) => id), 'svg']
+const everyCategory = TEMPLATE_CATEGORIES.map(({ id }) => id)
 
 it('every category sits under the editor that opens it; Video only with its switch', () => {
   const entries = galleryEntries(everyCategory)
@@ -59,19 +54,17 @@ it('every category sits under the editor that opens it; Video only with its swit
   expect(byId.presentation).toEqual(['presentation'])
   expect(byId['website-app']).toEqual(['website', 'mobile-app'])
   expect(byId.videos).toEqual(['video', 'mobile-video', 'social-story'])
-  // the SVG editor's samples stay a plain category, outside every entry
-  expect(entries.some((entry) => entry.categories.includes('svg'))).toBe(false)
+  // the SVG assets are not templates (svg-editor.md, SVG assets)
+  expect(everyCategory).not.toContain('svg')
   // Design keeps the list's own order for the rest, Doc and Worksheet & Sheet included
   expect(byId.designs).toEqual(
     everyCategory.filter(
-      (id) => id !== 'svg' && !entries.some((e) => e.id !== 'designs' && e.categories.includes(id)),
+      (id) => !entries.some((e) => e.id !== 'designs' && e.categories.includes(id)),
     ),
   )
   expect(byId.designs).toEqual(expect.arrayContaining(['doc', 'worksheet', 'poster']))
   // each category once
-  expect(entries.flatMap((entry) => entry.categories).sort()).toEqual(
-    everyCategory.filter((id) => id !== 'svg').sort(),
-  )
+  expect(entries.flatMap((entry) => entry.categories).sort()).toEqual([...everyCategory].sort())
   // with Video off the shown library has no video category, so no Video entry
   const library = shownLibrary(
     { index: everyCategory.map((category) => ({ category })), categories: everyCategory },
@@ -87,7 +80,7 @@ it('every category sits under the editor that opens it; Video only with its swit
 it("each Home card's template count is its gallery entry's count", () => {
   const index = [
     ...['presentation', 'presentation', 'website', 'mobile-app', 'video', 'social-story'],
-    ...['poster', 'resume', 'doc', 'worksheet', 'svg'],
+    ...['poster', 'resume', 'doc', 'worksheet'],
   ].map((category) => ({ category }))
   const counts = templateCounts(index)
   const entries = galleryEntries([...new Set(index.map(({ category }) => category))])
