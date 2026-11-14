@@ -1812,7 +1812,7 @@ export default {
   'Flies out through the top.': 'Vliegt naar boven weg.',
   'Flies out to the left.': 'Vliegt naar links weg.',
   'Flies out to the right.': 'Vliegt naar rechts weg.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'Wordt vanaf één kant bedekt door een rechte rand.',
   'Shrinks away while fading out.': 'Krimpt weg terwijl het vervaagt.',
   'Shrinks and turns as it leaves.': 'Krimpt en draait terwijl het vertrekt.',
   Float: 'Zweven',

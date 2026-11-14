@@ -1817,7 +1817,7 @@ export default {
   'Flies out through the top.': 'Sort en volant par le haut.',
   'Flies out to the left.': 'Sort en volant vers la gauche.',
   'Flies out to the right.': 'Sort en volant vers la droite.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'Recouvert par un bord droit depuis un côté.',
   'Shrinks away while fading out.': 'Rétrécit en disparaissant en fondu.',
   'Shrinks and turns as it leaves.': 'Rétrécit et pivote en partant.',
   Float: 'Flottement',

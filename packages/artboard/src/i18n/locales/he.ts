@@ -1783,7 +1783,7 @@ export default {
   'Flies out through the top.': 'עף החוצה דרך החלק העליון.',
   'Flies out to the left.': 'עף החוצה שמאלה.',
   'Flies out to the right.': 'עף החוצה ימינה.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'מכוסה בקצה ישר מצד אחד.',
   'Shrinks away while fading out.': 'מתכווץ ונעלם בהדרגה.',
   'Shrinks and turns as it leaves.': 'מתכווץ ומסתובב תוך כדי יציאה.',
   Float: 'ציפה',

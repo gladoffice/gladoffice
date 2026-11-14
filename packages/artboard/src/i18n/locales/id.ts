@@ -1808,7 +1808,7 @@ export default {
   'Flies out through the top.': 'Terbang keluar lewat atas.',
   'Flies out to the left.': 'Terbang keluar ke kiri.',
   'Flies out to the right.': 'Terbang keluar ke kanan.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'Tertutup oleh tepi lurus dari satu sisi.',
   'Shrinks away while fading out.': 'Mengecil sambil menghilang perlahan.',
   'Shrinks and turns as it leaves.': 'Mengecil dan berputar saat keluar.',
   Float: 'Melayang',

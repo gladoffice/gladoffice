@@ -1809,7 +1809,7 @@ export default {
   'Flies out through the top.': 'Вылетает вверх.',
   'Flies out to the left.': 'Вылетает влево.',
   'Flies out to the right.': 'Вылетает вправо.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'Закрывается прямым краем с одной стороны.',
   'Shrinks away while fading out.': 'Уменьшается, плавно исчезая.',
   'Shrinks and turns as it leaves.': 'Уменьшается и поворачивается, уходя.',
   Float: 'Парение',

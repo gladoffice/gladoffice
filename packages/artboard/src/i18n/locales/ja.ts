@@ -1798,7 +1798,7 @@ export default {
   'Flies out through the top.': '上から飛び出します。',
   'Flies out to the left.': '左へ飛び出します。',
   'Flies out to the right.': '右へ飛び出します。',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': '一方向から直線の縁で隠れます。',
   'Shrinks away while fading out.': '縮小しながらフェードアウトします。',
   'Shrinks and turns as it leaves.': '縮小しながら回転して消えます。',
   Float: '浮遊',

@@ -1788,7 +1788,7 @@ export default {
   'Flies out through the top.': 'บินออกทางด้านบน',
   'Flies out to the left.': 'บินออกไปทางซ้าย',
   'Flies out to the right.': 'บินออกไปทางขวา',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'ถูกปิดทับด้วยขอบตรงจากด้านหนึ่ง',
   'Shrinks away while fading out.': 'หดเล็กลงพร้อมค่อยๆ หายไป',
   'Shrinks and turns as it leaves.': 'หดและหมุนขณะออกไป',
   Float: 'ลอย',

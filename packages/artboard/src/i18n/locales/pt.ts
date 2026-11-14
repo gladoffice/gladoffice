@@ -1819,7 +1819,7 @@ export default {
   'Flies out through the top.': 'Sai voando por cima.',
   'Flies out to the left.': 'Sai voando para a esquerda.',
   'Flies out to the right.': 'Sai voando para a direita.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'Coberto por uma borda reta vinda de um lado.',
   'Shrinks away while fading out.': 'Encolhe enquanto desaparece gradualmente.',
   'Shrinks and turns as it leaves.': 'Encolhe e gira ao sair.',
   Float: 'Flutuar',

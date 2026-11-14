@@ -1815,7 +1815,7 @@ export default {
   'Flies out through the top.': 'Esce volando dall’alto.',
   'Flies out to the left.': 'Esce volando verso sinistra.',
   'Flies out to the right.': 'Esce volando verso destra.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'Coperto da un bordo dritto che parte da un lato.',
   'Shrinks away while fading out.': 'Si rimpicciolisce mentre scompare in dissolvenza.',
   'Shrinks and turns as it leaves.': 'Si rimpicciolisce e ruota mentre esce.',
   Float: 'Galleggiamento',

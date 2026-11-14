@@ -1787,7 +1787,7 @@ export default {
   'Flies out through the top.': 'يطير للخارج من الأعلى.',
   'Flies out to the left.': 'يطير للخارج إلى اليسار.',
   'Flies out to the right.': 'يطير للخارج إلى اليمين.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': 'يُغطّى بحافة مستقيمة من جانب واحد.',
   'Shrinks away while fading out.': 'ينكمش مبتعدًا مع التلاشي.',
   'Shrinks and turns as it leaves.': 'ينكمش ويدور أثناء مغادرته.',
   Float: 'طفو',

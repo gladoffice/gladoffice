@@ -1799,7 +1799,7 @@ export default {
   'Flies out through the top.': '위로 날아갑니다.',
   'Flies out to the left.': '왼쪽으로 날아갑니다.',
   'Flies out to the right.': '오른쪽으로 날아갑니다.',
-  'Covered by a straight edge from one side.': 'Covered by a straight edge from one side.',
+  'Covered by a straight edge from one side.': '한쪽에서 직선 가장자리로 가려집니다.',
   'Shrinks away while fading out.': '작아지며 페이드 아웃됩니다.',
   'Shrinks and turns as it leaves.': '작아지고 회전하며 사라집니다.',
   Float: '둥둥 떠다니기',
