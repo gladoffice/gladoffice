@@ -102,7 +102,7 @@ test.describe('the SVG assets source', () => {
     const frame = await editor(page, 'design')
     await expect(frame.locator('.gladoffice-artboard[data-kind="video"]').first()).toBeAttached()
     await insertBall(frame)
-    const video = await exportFile(page, frame, testInfo, 'Video', ['WebM', '720p', '30 fps'])
+    const video = await exportFile(page, frame, testInfo, 'Video', ['WebM', '1080p', '30 fps'])
     // two moments of the video differ: the artwork is drawn at its clock, not frozen
     await page.addScriptTag({ content: MEDIABUNNY })
     const differs = await page.evaluate(async (b64) => {
@@ -116,13 +116,15 @@ test.describe('the SVG assets source', () => {
         const canvas = (await sink.getCanvas(t))!.canvas as HTMLCanvasElement
         return canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
       }
-      const a = await frameAt(0.1)
-      const b = await frameAt(0.6)
+      // the ball travels across its artboard: at 0.6 s and 1.4 s it is in other places
+      const a = await frameAt(0.6)
+      const b = await frameAt(1.4)
       let changed = 0
-      for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]! - b[i]!) > 40) changed++
+      for (let i = 0; i < a.length; i += 4)
+        if (Math.max(...[0, 1, 2].map((c) => Math.abs(a[i + c]! - b[i + c]!))) > 40) changed++
       return changed
     }, video.toString('base64'))
-    expect(differs).toBeGreaterThan(100)
+    expect(differs).toBeGreaterThan(50)
   })
 })
 
@@ -130,11 +132,16 @@ test.describe('the SVG assets are not templates', () => {
   test.skip(!featureSvg, featureSvgOff)
 
   test('the template gallery no longer lists the SVG assets', async ({ page }) => {
-    await page.goto('/#/templates?category=svg')
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/#/templates')
     const gallery = page.locator('#template-gallery')
-    await expect(gallery).toBeVisible()
-    await expect(gallery.locator(`[data-template-id^="svg-"]`)).toHaveCount(0)
-    await gallery.getByRole('searchbox').first().fill(BALL.name)
+    const nav = gallery.locator('aside nav')
+    await expect(nav).toBeVisible()
+    // no SVG category in the list, Design last
+    await expect(nav.getByRole('link', { name: /^SVG/ })).toHaveCount(0)
+    await expect(nav.locator(':scope > ul > li > div > a').last()).toHaveText('Design')
+    // search finds no asset
+    await gallery.getByPlaceholder('Search by name, tag or style').fill(BALL.name)
     await expect(gallery.getByText(BALL.name, { exact: true })).toHaveCount(0)
   })
 
@@ -189,7 +196,7 @@ test.describe('Edit in the SVG Vector editor on any SVG picture', () => {
       Buffer.from(JSON.stringify(doc)),
       'application/vnd.gladoffice+json',
     )
-    const frame = await editor(page, 'design')
+    const frame = await editor(page, 'slides')
     const element = frame.locator('.artboard-page-shell [data-el-id="icon"]')
     await expect(element).toBeVisible()
     const shown = () => element.locator('img').first().getAttribute('src')

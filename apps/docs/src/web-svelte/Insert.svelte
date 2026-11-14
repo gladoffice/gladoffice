@@ -261,8 +261,9 @@
     try {
       await nextPaint()
       const { insertSvgAsset } = await import('./svg-assets')
-      if (valid()) await insertSvgAsset(props.editor, asset, valid)
-      if (valid()) close()
+      // the insert itself changes the document, so the panel closes on its result
+      const inserted = valid() && (await insertSvgAsset(props.editor, asset, valid))
+      if (inserted || valid()) close()
     } catch (error) {
       if (valid()) props.onError?.(error)
     } finally {
