@@ -5259,3 +5259,49 @@ from content and keeps decoration, the other effects and the file's formatting`,
 clean-up drops scroll-fade from the palette when nothing keeps it`; choreographer
 (`animation/choreograph.test.ts`): `a website's scroll fade goes to a hero decoration, never
 the hero picture or the title`.
+
+### 9.35 Professional motion: text parameters and word swap (owner decision, 2026-11-14)
+
+From the professional-motion audit (pro-motion item 4): kinetic type needs its own rhythm,
+and a rotating word slot needs one element, not one text per word with hand-made times.
+
+**Text parameters.** `text-rise`, `text-blur` and `text-pop` take three more parameters,
+shown as range rows in the Animate panel (`catalogue.ts`), each absent meaning today's look:
+
+| Parameter | Meaning | Range | Default |
+|---|---|---|---|
+| `stagger` | ms between one segment's start and the next | 0–500 | `text-rise`: 90 by line, 60 by word, 24 by grapheme; `text-blur` 60; `text-pop` 50 |
+| `distance` | how far each segment travels, % of its own height | 0–300 | `text-rise` 115; `text-blur` and `text-pop` 0 |
+| `blur` | px of blur each segment starts with, sharp at its end | 0–40 | `text-blur` 10 (its existing parameter); `text-rise` and `text-pop` 0 |
+
+The stagger still shrinks so the last segment starts within the run (as now). Reduced motion
+and PowerPoint are unchanged. The blur is the filter cost `text-blur` already has (its budget
+of 12 blurred segments at once applies to all three).
+
+**Word swap** (`word-swap`, entrance, label "Word swap", group text). One text element
+shows several words in turn in the same place, each leaving upwards through a mask while
+the next rises in, and ends on the element's own text.
+
+- `words`: the words shown before the element's own text, separated by `|` (at most 12
+  words and 200 characters; empty: the effect is a `text-rise`). So a slot "Ideas →
+  Brands → Stories" is a text "Stories" with `words` "Ideas|Brands", and every static
+  export, PowerPoint and print show "Stories" (1.6).
+- The run is split evenly between the words and the element's text. The first rises in
+  at the start; each change is a swap of `swap` ms (default 300, 100–1000): the old word
+  rises out with `leave` while the new one rises in with the step's easing (`reveal`).
+  With `split: 'grapheme'` each word's graphemes swap `stagger` ms apart (default 24);
+  else the word moves as one.
+- Each word is laid out as the element's text (its style, box and alignment); a longer
+  word wraps as the text would. The mask is the text box.
+- Default duration 2400 ms; reduced motion: a fade in of the element's own text; PowerPoint:
+  fly in of the element's own text (lossy, listed); video: exact.
+- The Animate panel shows `words` as a text field ("Words before the text, separated by
+  |"), `swap` as a range and the split choice; the field is a new `text` parameter control
+  (`ParamSpec` `control: 'text'`, at most 200 characters).
+
+Acceptance (`animation/effects/text-params.test.ts`, `animation/effects/word-swap.test.ts`,
+`components/panels` tests): `stagger sets the time between segments`, `distance sets how
+far a segment rises`, `blur starts each segment blurred and ends sharp`, `absent parameters
+keep today's look`, `word swap shows each word in turn and ends on the element's text`,
+`word swap with no words is a text rise`, `a static export shows the element's own text`,
+`the Animate panel shows the words field for word swap`.
