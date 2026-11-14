@@ -1630,6 +1630,30 @@ release versions and keep their own numbers.
   `peerDependencies` from every workspace, so this split is what keeps a build tool's
   licence (sharp's LGPL libvips, lightningcss's MPL-2.0, both under Astro) out of the
   shipped-code check and a shipped package's licence in it.
+- A workspace imports another only through its package exports
+  (`@gladoffice/<pkg>/<subpath>`, listed in that package's `exports`; a package without an
+  `exports` field is imported by its file path under the package name), never by a relative
+  path that leaves its own directory. This covers static, dynamic and re-exporting imports,
+  `require()`, `vi.mock()` and `import.meta.glob()`, with `?raw` and `?url` suffixes.
+  `bun run check:imports` (`tools/check-imports.mjs`, in CI) refuses the rest; its
+  `ALLOWED` list names each exception with its reason, grouped by what it reaches: imports
+  into `packages/artboard` and `apps/pdf` until the Tailwind merge, the internals of the
+  upstream engines (whose `exports` stay as upstream has them) and repository-level
+  `tools/` and `fixtures/`, which are not workspaces. Acceptance
+  (`tools/tests/check-imports.test.mjs`):
+  `a relative import that leaves its workspace is refused`,
+  `a package import through exports is accepted`,
+  `dynamic imports, mocks, globs and query suffixes are checked`,
+  `svelte and astro files are checked`, `an import in a comment is ignored`,
+  `an allow-listed import is reported as allowed with its reason`.
+- Packages form no dependency cycles, neither in their import statements (static and
+  dynamic imports of `@gladoffice/*`) nor in their `package.json` dependencies.
+  `bun run check:cycles` (`tools/check-imports.mjs --cycles`) prints every cycle and fails
+  on one that is not in its temporary `KNOWN_CYCLES` list; that list holds the cycles
+  around `@gladoffice/artboard` and is emptied when the artboard inversion lands, and
+  `check:cycles` then joins CI. Acceptance (`tools/tests/check-imports.test.mjs`):
+  `a package cycle is reported`, `an acyclic package graph has no cycles`,
+  `every elementary cycle of a component is listed once`.
 
 ### React-free subpaths of `@gladoffice/ui`
 
