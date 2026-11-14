@@ -13,6 +13,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | Spec                                           | Covers                                                                                                          |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging                                                   |
+| [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                |
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                 |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                  |
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                |
