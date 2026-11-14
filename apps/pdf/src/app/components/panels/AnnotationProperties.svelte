@@ -29,14 +29,14 @@
 
 {#if info && selected}
   <div class="annotation-properties" data-testid="annotation-properties">
-    <div class="box">
+    <div class="kind">
       {t('review.annotation')}
     </div>
-    <label class="label">
-      <span class="text">{t('comments.author')}</span>
+    <label class="prop">
+      <span class="key">{t('comments.author')}</span>
       {#key `a${info.name}`}
         <input
-          class="input"
+          class="text-input"
           defaultValue={info.author}
           onblur={(e) =>
             e.currentTarget.value !== info.author && update({ author: e.currentTarget.value })}
@@ -44,29 +44,29 @@
       {/key}
     </label>
     {#if ![ANNOT.TEXT, ANNOT.STAMP].includes(info.subtype as 1)}
-      <label class="label">
-        <span class="text">{t('review.stroke')}</span>
+      <label class="prop">
+        <span class="key">{t('review.stroke')}</span>
         <input
           type="color"
           value={rgbToHex(info.color) ?? '#000000'}
           oninput={(e) => update({ color: hexToRgb(e.currentTarget.value) })}
-          class="prop-stroke"
+          class="color-input"
           data-testid="prop-stroke"
         />
       </label>
     {/if}
     {#if [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.POLYGON, ANNOT.FREETEXT, ANNOT.LINE].includes(info.subtype as 5)}
-      <label class="label">
-        <span class="text">{t('review.fill')}</span>
-        <span class="label-text">
+      <label class="prop">
+        <span class="key">{t('review.fill')}</span>
+        <span class="swatches">
           <input
             type="color"
             value={rgbToHex(info.interiorColor) ?? '#ffffff'}
             oninput={(e) => update({ interiorColor: hexToRgb(e.currentTarget.value) })}
-            class="prop-stroke"
+            class="color-input"
           />
           {#if info.interiorColor}
-            <button type="button" class="button" onclick={() => update({ interiorColor: null })}>
+            <button type="button" class="clear" onclick={() => update({ interiorColor: null })}>
               {t('review.noFill')}
             </button>
           {/if}
@@ -74,8 +74,8 @@
       </label>
     {/if}
     {#if [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.LINE, ANNOT.POLYGON, ANNOT.POLYLINE, ANNOT.INK, ANNOT.FREETEXT].includes(info.subtype as 5)}
-      <label class="label">
-        <span class="text">{t('review.width')}</span>
+      <label class="prop">
+        <span class="key">{t('review.width')}</span>
         {#key `w${info.name}${info.strokeWidth}`}
           <input
             type="number"
@@ -91,8 +91,8 @@
         {/key}
       </label>
     {/if}
-    <label class="label">
-      <span class="text">{t('review.opacity')}</span>
+    <label class="prop">
+      <span class="key">{t('review.opacity')}</span>
       <input
         type="range"
         min={5}
@@ -103,8 +103,8 @@
       />
     </label>
     {#if info.subtype === ANNOT.FREETEXT}
-      <label class="label">
-        <span class="text">{t('dialogs.text.size')}</span>
+      <label class="prop">
+        <span class="key">{t('dialogs.text.size')}</span>
         {#key `f${info.name}${info.fontSize}`}
           <input
             type="number"
@@ -119,12 +119,12 @@
         {/key}
       </label>
     {/if}
-    <div class="annotation-properties-box">
+    <div class="contents-label">
       {t('comments.contents')}
     </div>
     {#key `c${info.name}${info.contents}`}
       <textarea
-        class="prop-contents"
+        class="contents-input"
         defaultValue={info.contents}
         data-testid="prop-contents"
         onblur={(e) =>
@@ -133,7 +133,7 @@
     {/key}
     <button
       type="button"
-      class="annotation-properties-button"
+      class="delete"
       onclick={() => void annotationActions.remove(selected.pageIndex, info.index)}
     >
       {t('comments.delete')}
@@ -147,7 +147,7 @@
     padding-block: 0.5rem;
   }
 
-  .box {
+  .kind {
     margin-bottom: 0.25rem;
     font-size: 11px;
     letter-spacing: 0.025em;
@@ -155,7 +155,7 @@
     text-transform: uppercase;
   }
 
-  .label {
+  .prop {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -164,11 +164,11 @@
     font-size: 12px;
   }
 
-  .text {
+  .key {
     color: var(--text-muted);
   }
 
-  .input {
+  .text-input {
     height: 1.5rem;
     width: 8rem;
     border-radius: 0.25rem;
@@ -179,24 +179,24 @@
     font-size: 12px;
   }
 
-  .prop-stroke {
+  .color-input {
     height: 1.5rem;
     width: 2.5rem;
   }
 
-  .label-text {
+  .swatches {
     display: flex;
     align-items: center;
     gap: 0.25rem;
   }
 
-  .button {
+  .clear {
     font-size: 11px;
     color: var(--text-muted);
   }
 
   @media (hover: hover) {
-    .button:hover {
+    .clear:hover {
       text-decoration-line: underline;
     }
   }
@@ -217,13 +217,13 @@
     width: 6rem;
   }
 
-  .annotation-properties-box {
+  .contents-label {
     margin-top: 0.25rem;
     font-size: 12px;
     color: var(--text-muted);
   }
 
-  .prop-contents {
+  .contents-input {
     margin-top: 0.25rem;
     height: 6rem;
     width: 100%;
@@ -235,14 +235,14 @@
     font-size: 12px;
   }
 
-  .annotation-properties-button {
+  .delete {
     margin-top: 0.5rem;
     font-size: 12px;
     color: var(--danger);
   }
 
   @media (hover: hover) {
-    .annotation-properties-button:hover {
+    .delete:hover {
       text-decoration-line: underline;
     }
   }

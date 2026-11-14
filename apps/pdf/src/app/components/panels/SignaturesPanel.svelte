@@ -54,35 +54,35 @@
     !r.intact ? 'invalid' : !r.coversWholeDocument ? 'modified' : r.trusted ? 'valid' : 'untrusted';
 </script>
 
-{#if !doc}<div class="box">{t('panels.empty')}</div>
-{:else if !ready}<div class="box">{t('signatures.verifying')}</div>
+{#if !doc}<div class="note">{t('panels.empty')}</div>
+{:else if !ready}<div class="note">{t('signatures.verifying')}</div>
 {:else if cache?.error}<div role="alert" class="alert">{cache.error}</div>
-{:else if reports.length === 0}<div class="box">
+{:else if reports.length === 0}<div class="note">
     {t('signatures.none')}
   </div>
 {:else}
-  <div class="signatures-panel" data-testid="signatures-panel">
+  <div class="signatures" data-testid="signatures-panel">
     {#each reports as r (r.index)}
       {@const status = statusOf(r)}
       {@const warning = status === 'modified' || status === 'untrusted'}
-      <div class="signatures-panel-box" data-testid={`signature-${r.index}`} data-status={status}>
-        <div class={['row', status === 'valid' ? 'valid' : warning ? 'warning' : 'not-warning']}>
+      <div class="card" data-testid={`signature-${r.index}`} data-status={status}>
+        <div class={['status', status === 'valid' ? 'valid' : warning ? 'warning' : 'invalid']}>
           <Icon
             icon={status === 'valid' ? ShieldCheck : warning ? TriangleAlert : CircleX}
             size={15}
           />
           <span>{t(`signatures.status.${status}`)}</span>
           {#if r.docMdp > 0}
-            <span class="text"
+            <span class="certified"
               ><Icon icon={BadgeCheck} size={12} /> {t('signatures.certified')}</span
             >
           {/if}
         </div>
-        <div class="signatures-panel-box-box">{r.signer || t('signatures.unknownSigner')}</div>
-        {#if r.signingTime}<div class="box-2">
+        <div class="signer">{r.signer || t('signatures.unknownSigner')}</div>
+        {#if r.signingTime}<div class="muted">
             {r.signingTime.toLocaleString(lang())}
           </div>{/if}
-        {#if r.reason}<div class="box-3">
+        {#if r.reason}<div class="reason">
             {t('signatures.reason', { reason: r.reason })}
           </div>{/if}
         <ul class="list">
@@ -90,7 +90,7 @@
             <Icon
               icon={r.intact ? ShieldCheck : CircleX}
               size={12}
-              class={r.intact ? 'text-green-600' : 'text-red-600'}
+              class={r.intact ? 'icon-ok' : 'icon-bad'}
             />
             {r.intact ? t('signatures.intact') : (r.error ?? t('signatures.notIntact'))}
           </li>
@@ -98,7 +98,7 @@
             <Icon
               icon={r.coversWholeDocument ? ShieldCheck : TriangleAlert}
               size={12}
-              class={r.coversWholeDocument ? 'text-green-600' : 'text-amber-600'}
+              class={r.coversWholeDocument ? 'icon-ok' : 'icon-warn'}
             />
             {r.coversWholeDocument ? t('signatures.unchanged') : t('signatures.changedAfter')}
           </li>
@@ -106,7 +106,7 @@
             <Icon
               icon={r.certificateValid ? ShieldCheck : CircleAlert}
               size={12}
-              class={r.certificateValid ? 'text-green-600' : 'text-amber-600'}
+              class={r.certificateValid ? 'icon-ok' : 'icon-warn'}
             />
             {r.certificateValid ? t('signatures.certValid') : t('signatures.certExpired')}
           </li>
@@ -114,7 +114,7 @@
             <Icon
               icon={r.trusted ? ShieldCheck : CircleAlert}
               size={12}
-              class={r.trusted ? 'text-green-600' : 'text-amber-600'}
+              class={r.trusted ? 'icon-ok' : 'icon-warn'}
             />
             {r.selfSigned
               ? t('signatures.selfSigned')
@@ -123,7 +123,7 @@
           <li class={r.trusted ? 'valid' : 'warning'}>
             {t(r.trusted ? 'signatures.trustedChain' : 'signatures.untrustedChain')}
           </li>
-          {#if r.chainError}<li class="list-item">{r.chainError}</li>{/if}
+          {#if r.chainError}<li class="chain-error">{r.chainError}</li>{/if}
           {#if r.timestamp}
             <li class={r.timestamp.trusted ? 'valid' : 'warning'}>
               {t(
@@ -133,11 +133,11 @@
               )}
               {#if r.timestamp.time}
                 · {r.timestamp.time.toLocaleString(lang())}{/if}
-              {#if r.timestamp.error}<div class="box-2">{r.timestamp.error}</div>{/if}
+              {#if r.timestamp.error}<div class="muted">{r.timestamp.error}</div>{/if}
             </li>
           {/if}
           <li>{t(`signatures.ltv.${r.ltv ?? 'absent'}`)}</li>
-          {#if r.docMdp > 0}<li class="box-2">
+          {#if r.docMdp > 0}<li class="muted">
               {t(`signatures.docMdp.${r.docMdp}`)}
             </li>{/if}
         </ul>
@@ -147,7 +147,7 @@
 {/if}
 
 <style>
-  .box {
+  .note {
     padding: 0.75rem;
     font-size: 12px;
     color: var(--text-muted);
@@ -159,7 +159,7 @@
     color: var(--danger);
   }
 
-  .signatures-panel {
+  .signatures {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -167,7 +167,7 @@
     padding: 0.5rem;
   }
 
-  .signatures-panel-box {
+  .card {
     border-radius: 0.25rem;
     border-style: solid;
     border-width: 1px;
@@ -177,7 +177,7 @@
     font-size: 12px;
   }
 
-  .row {
+  .status {
     display: flex;
     align-items: center;
     gap: 0.375rem;
@@ -192,11 +192,11 @@
     color: var(--warning);
   }
 
-  .not-warning {
+  .invalid {
     color: var(--danger);
   }
 
-  .text {
+  .certified {
     margin-left: auto;
     display: flex;
     align-items: center;
@@ -209,16 +209,16 @@
     color: var(--accent-dark);
   }
 
-  .signatures-panel-box-box {
+  .signer {
     margin-top: 0.25rem;
     color: var(--text);
   }
 
-  .box-2 {
+  .muted {
     color: var(--text-muted);
   }
 
-  .box-3 {
+  .reason {
     color: var(--text-secondary);
   }
 
@@ -227,8 +227,7 @@
     color: var(--text-secondary);
   }
 
-  :where(.list > :global(:not(:last-child))) {
-    margin-block-start: 0;
+  .list > li:not(:last-child) {
     margin-block-end: 0.125rem;
   }
 
@@ -238,12 +237,20 @@
     gap: 0.25rem;
   }
 
-  .list-item {
-    overflow-wrap: break-word;
-    color: var(--text-muted);
+  .item :global(.icon-ok) {
+    color: var(--success);
   }
 
-  .row.valid.warning {
-    color: var(--success);
+  .item :global(.icon-warn) {
+    color: var(--color-amber-600);
+  }
+
+  .item :global(.icon-bad) {
+    color: var(--danger);
+  }
+
+  .chain-error {
+    overflow-wrap: break-word;
+    color: var(--text-muted);
   }
 </style>

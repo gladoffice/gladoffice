@@ -27,7 +27,7 @@
   <div class="find-layer">
     {#each rects as r, i (i)}
       <div
-        class="box"
+        class="match"
         style:left={`${r.left - 1}px`}
         style:top={`${r.top - 1}px`}
         style:width={`${r.width + 2}px`}
@@ -46,7 +46,7 @@
     inset: 0;
   }
 
-  .box {
+  .match {
     position: absolute;
     border-radius: var(--radius-sm);
   }

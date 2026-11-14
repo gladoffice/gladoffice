@@ -218,7 +218,7 @@
   {/if}
   {#if imageRect && imageSelection}
     <div
-      class="box"
+      class="mark"
       data-testid={`image-selection-${pageIndex}`}
       style:left={`${imageRect.left}px`}
       style:top={`${imageRect.top}px`}
@@ -253,7 +253,7 @@
   {/if}
   {#each showRects as r, i (i)}
     <div
-      class="box"
+      class="mark"
       style:left={`${r.left}px`}
       style:top={`${r.top}px`}
       style:width={`${r.width}px`}
@@ -276,7 +276,7 @@
     user-select: none;
   }
 
-  .box {
+  .mark {
     pointer-events: none;
     position: absolute;
   }

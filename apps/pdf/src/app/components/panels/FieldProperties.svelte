@@ -6,7 +6,6 @@
   import { hexToRgb, rgbToHex } from '@/app/annotations/annotationActions';
   import { t, watch } from '@/web-svelte/reactive';
 
-  const input = 'h-6 w-32 rounded border border-slate-300 px-1 text-[12px]';
   const document = watch(documentStore);
   const form = watch(formStore);
   const selected = $derived(form.current.selected);
@@ -60,14 +59,14 @@
 
 {#if f && selected}
   <div class="field-properties" data-testid="field-properties">
-    <div class="box">
+    <div class="kind">
       {t(`ribbon.forms.${typeLabel}`)}
     </div>
-    <label class="label">
-      <span class="text">{t('forms.name')}</span>
+    <label class="prop">
+      <span class="key">{t('forms.name')}</span>
       {#key `n${f.name}`}
         <input
-          class={input}
+          class="text-input"
           defaultValue={f.name}
           data-testid="field-name"
           onblur={(e) =>
@@ -77,11 +76,11 @@
         />
       {/key}
     </label>
-    <label class="label">
-      <span class="text">{t('forms.tooltip')}</span>
+    <label class="prop">
+      <span class="key">{t('forms.tooltip')}</span>
       {#key `t${f.name}${f.alternateName}`}
         <input
-          class={input}
+          class="text-input"
           defaultValue={f.alternateName}
           onblur={(e) =>
             e.currentTarget.value !== f.alternateName &&
@@ -90,11 +89,11 @@
       {/key}
     </label>
     {#if isText || isChoice}
-      <label class="label">
-        <span class="text">{t('forms.value')}</span>
+      <label class="prop">
+        <span class="key">{t('forms.value')}</span>
         {#key `v${f.name}${f.value}`}
           <input
-            class={input}
+            class="text-input"
             defaultValue={f.value}
             onblur={(e) =>
               e.currentTarget.value !== f.value &&
@@ -104,13 +103,13 @@
       </label>
     {/if}
     {#if isChoice}
-      <div class="field-properties-box">
-        <div class="text">
+      <div class="options">
+        <div class="key">
           {t('forms.options')}
         </div>
         {#key `o${f.name}${f.options?.length}`}
           <textarea
-            class="textarea"
+            class="options-input"
             defaultValue={f.options?.map((o) => o.label).join('\n')}
             onblur={(e) => {
               const options = e.currentTarget.value
@@ -125,15 +124,15 @@
     {/if}
     {#if f.type === FIELD.CHECKBOX || f.type === FIELD.RADIOBUTTON}
       <!-- svelte-ignore a11y_label_has_associated_control -->
-      <label class="label">
-        <span class="text">{t('forms.exportValue')}</span>
+      <label class="prop">
+        <span class="key">{t('forms.exportValue')}</span>
         {f.exportValue || 'Yes'}
       </label>
     {/if}
-    <div class="column">
+    <div class="flags">
       {#each flags as [key, bit, visible, checked] (bit)}
         {#if visible}
-          <label class="column-label">
+          <label class="flag">
             <input type="checkbox" {checked} onchange={(e) => flag(bit, e.currentTarget.checked)} />
             {t(`forms.${key}`)}
           </label>
@@ -141,8 +140,8 @@
       {/each}
     </div>
     {#if isText}
-      <label class="label">
-        <span class="text">{t('forms.maxLen')}</span>
+      <label class="prop">
+        <span class="key">{t('forms.maxLen')}</span>
         {#key `m${f.name}${f.maxLen}`}
           <input
             type="number"
@@ -157,8 +156,8 @@
       </label>
     {/if}
     {#if isText || isChoice}
-      <label class="label">
-        <span class="text">{t('dialogs.text.size')}</span>
+      <label class="prop">
+        <span class="key">{t('dialogs.text.size')}</span>
         {#key `s${f.name}${f.fontSize}`}
           <input
             type="number"
@@ -172,8 +171,8 @@
           />
         {/key}
       </label>
-      <label class="label">
-        <span class="text">{t('dialogs.text.color')}</span>
+      <label class="prop">
+        <span class="key">{t('dialogs.text.color')}</span>
         <input
           type="color"
           value={rgbToHex(f.textColor ?? null) ?? '#000000'}
@@ -182,9 +181,9 @@
         />
       </label>
     {/if}
-    <label class="label">
-      <span class="text">{t('forms.border')}</span>
-      <span class="label-text">
+    <label class="prop">
+      <span class="key">{t('forms.border')}</span>
+      <span class="swatches">
         <input
           type="color"
           value={rgbToHex(f.borderColor) ?? '#000000'}
@@ -192,15 +191,15 @@
           class="color-input"
         />
         {#if f.borderColor}
-          <button type="button" class="button" onclick={() => update({ borderColor: null })}>
+          <button type="button" class="clear" onclick={() => update({ borderColor: null })}>
             {t('forms.none')}
           </button>
         {/if}
       </span>
     </label>
-    <label class="label">
-      <span class="text">{t('forms.background')}</span>
-      <span class="label-text">
+    <label class="prop">
+      <span class="key">{t('forms.background')}</span>
+      <span class="swatches">
         <input
           type="color"
           value={rgbToHex(f.backgroundColor) ?? '#ffffff'}
@@ -208,7 +207,7 @@
           class="color-input"
         />
         {#if f.backgroundColor}
-          <button type="button" class="button" onclick={() => update({ backgroundColor: null })}>
+          <button type="button" class="clear" onclick={() => update({ backgroundColor: null })}>
             {t('forms.none')}
           </button>
         {/if}
@@ -230,7 +229,7 @@
     padding-block: 0.5rem;
   }
 
-  .box {
+  .kind {
     margin-bottom: 0.25rem;
     font-size: 11px;
     letter-spacing: 0.025em;
@@ -238,7 +237,7 @@
     text-transform: uppercase;
   }
 
-  .label {
+  .prop {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -247,16 +246,16 @@
     font-size: 12px;
   }
 
-  .text {
+  .key {
     color: var(--text-muted);
   }
 
-  .field-properties-box {
+  .options {
     padding-block: 0.25rem;
     font-size: 12px;
   }
 
-  .textarea {
+  .options-input {
     margin-top: 0.25rem;
     height: 5rem;
     width: 100%;
@@ -268,7 +267,7 @@
     font-size: 12px;
   }
 
-  .column {
+  .flags {
     margin-top: 0.25rem;
     display: flex;
     flex-direction: column;
@@ -276,10 +275,21 @@
     font-size: 12px;
   }
 
-  .column-label {
+  .flag {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .text-input {
+    height: 1.5rem;
+    width: 8rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding-inline: 0.25rem;
+    font-size: 12px;
   }
 
   .number-input {
@@ -299,19 +309,19 @@
     width: 2.5rem;
   }
 
-  .label-text {
+  .swatches {
     display: flex;
     align-items: center;
     gap: 0.25rem;
   }
 
-  .button {
+  .clear {
     font-size: 11px;
     color: var(--text-muted);
   }
 
   @media (hover: hover) {
-    .button:hover {
+    .clear:hover {
       text-decoration-line: underline;
     }
   }

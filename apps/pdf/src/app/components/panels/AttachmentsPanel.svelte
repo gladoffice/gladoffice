@@ -44,35 +44,31 @@
     void runDocumentOp('detach', (d) => deleteAttachment(d, a.index));
 </script>
 
-<div class="attachments-panel" data-testid="attachments-panel">
-  <div class="row">
+<div class="attachments" data-testid="attachments-panel">
+  <div class="toolbar">
     <button
       type="button"
       title={t('panels.attachmentAdd')}
       aria-label={t('panels.attachmentAdd')}
       onclick={() => void add()}
       disabled={!doc}
-      class="button"
-      ><Icon icon={Plus} size={14} /></button
+      class="add"><Icon icon={Plus} size={14} /></button
     >
   </div>
-  <div class="box">
+  <div class="list">
     {#if items.length === 0}
-      <p class="text">{t('panels.attachmentsEmpty')}</p>
+      <p class="empty">{t('panels.attachmentsEmpty')}</p>
     {:else}
       {#each items as a (a.index)}
-        <div
-          class="group box-row"
-          data-testid={`attachment-${a.index}`}
-        >
-          <Icon icon={Paperclip} size={12} class="shrink-0 text-slate-500" />
-          <span class="box-row-text" title={a.description || a.name}>{a.name}</span>
-          <span class="text-2">{fmtSize(a.size)}</span>
+        <div class="item" data-testid={`attachment-${a.index}`}>
+          <Icon icon={Paperclip} size={12} class="clip" />
+          <span class="name" title={a.description || a.name}>{a.name}</span>
+          <span class="file-size">{fmtSize(a.size)}</span>
           <button
             type="button"
             title={t('panels.attachmentSave')}
             onclick={() => void save(a)}
-            class="box-row-button"
+            class="action"
           >
             <Icon icon={Download} size={12} />
           </button>
@@ -80,7 +76,7 @@
             type="button"
             title={t('panels.attachmentDelete')}
             onclick={() => remove(a)}
-            class="box-row-button"
+            class="action"
           >
             <Icon icon={Trash2} size={12} />
           </button>
@@ -91,13 +87,13 @@
 </div>
 
 <style>
-  .attachments-panel {
+  .attachments {
     display: flex;
     height: 100%;
     flex-direction: column;
   }
 
-  .row {
+  .toolbar {
     display: flex;
     align-items: center;
     gap: 0.125rem;
@@ -108,31 +104,31 @@
     padding-block: 0.125rem;
   }
 
-  .button {
+  .add {
     border-radius: 0.25rem;
     padding: 0.25rem;
     color: var(--text-secondary);
   }
 
   @media (hover: hover) {
-    .button:hover {
+    .add:hover {
       background-color: var(--border);
     }
   }
 
-  .box {
+  .list {
     flex: 1;
     overflow-y: auto;
     padding: 0.25rem;
   }
 
-  .text {
+  .empty {
     padding: 0.5rem;
     font-size: 12px;
     color: var(--text-muted);
   }
 
-  .box-row {
+  .item {
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -143,31 +139,36 @@
   }
 
   @media (hover: hover) {
-    .box-row:hover {
+    .item:hover {
       background-color: var(--border);
     }
   }
 
-  .box-row-text {
+  .item :global(.clip) {
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .name {
     flex: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .text-2 {
+  .file-size {
     font-size: 10px;
     color: var(--text-tertiary);
   }
 
-  .box-row-button {
+  .action {
     border-radius: 0.25rem;
     padding: 0.125rem;
     color: var(--text-secondary);
   }
 
   @media (hover: hover) {
-    .box-row-button:hover {
+    .action:hover {
       background-color: var(--surface);
     }
   }

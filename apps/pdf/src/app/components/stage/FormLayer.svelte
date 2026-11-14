@@ -156,7 +156,7 @@
 >
   {#if band}
     <div
-      class="box"
+      class="band"
       style:left={`${Math.min(band.x0, band.x1)}px`}
       style:top={`${Math.min(band.y0, band.y1)}px`}
       style:width={`${Math.abs(band.x1 - band.x0)}px`}
@@ -175,7 +175,7 @@
       <div
         data-testid={`field-${pageIndex}-${field.index}`}
         data-field-type={field.type}
-        class={['form-layer-box', isSel ? 'sel' : 'not-sel']}
+        class={['field', isSel && 'selected']}
         {style}
         title={field.name}
         onpointerdown={(e) => {
@@ -217,12 +217,12 @@
         }}
         onpointerup={commitDrag}
       >
-        <span class="text">{field.name}</span>
+        <span class="name">{field.name}</span>
         {#if isSel}
           {#each HANDLES as h (h)}
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <span
-              class="form-layer-box-text"
+              class="handle"
               style:left={h.includes('w') ? '-4px' : 'calc(100% - 4px)'}
               style:top={h.includes('n') ? '-4px' : 'calc(100% - 4px)'}
               style:cursor={`${h}-resize`}
@@ -280,7 +280,7 @@
     cursor: crosshair;
   }
 
-  .box {
+  .band {
     pointer-events: none;
     position: absolute;
     border-style: dashed;
@@ -289,30 +289,27 @@
     background-color: color-mix(in oklab, var(--accent) 10%, transparent);
   }
 
-  .form-layer-box {
+  .field {
     position: absolute;
     cursor: move;
-    border-style: solid;
+    border-style: dashed;
     border-width: 1px;
+    border-color: color-mix(in oklab, var(--accent) 70%, transparent);
   }
 
-  .sel {
+  .selected {
+    border-style: solid;
     border-color: var(--accent);
     background-color: color-mix(in oklab, var(--accent) 10%, transparent);
   }
 
-  .not-sel {
-    border-style: dashed;
-    border-color: color-mix(in oklab, var(--accent) 70%, transparent);
-  }
-
   @media (hover: hover) {
-    .not-sel:hover {
+    .field:hover {
       background-color: color-mix(in oklab, var(--accent) 10%, transparent);
     }
   }
 
-  .text {
+  .name {
     position: absolute;
     top: -1rem;
     left: 0;
@@ -325,7 +322,7 @@
     color: var(--paper-white);
   }
 
-  .form-layer-box-text {
+  .handle {
     position: absolute;
     height: 0.5rem;
     width: 0.5rem;

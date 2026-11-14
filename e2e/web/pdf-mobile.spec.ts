@@ -150,7 +150,7 @@ async function canceledMouseRectangle(page: Page, frame: FrameLocator) {
   await page.mouse.down()
   try {
     await page.mouse.move(left + dx, top + dy, { steps: 4 })
-    const preview = stage.locator('.pointer-events-none.absolute.z-20')
+    const preview = stage.getByTestId('stage-preview')
     await expect(preview).toHaveCount(1)
     await stage.evaluate((element) => {
       const id = element.getAttribute('data-mobile-pointer-id')

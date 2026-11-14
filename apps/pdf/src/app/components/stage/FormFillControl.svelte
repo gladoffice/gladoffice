@@ -143,7 +143,6 @@
       rejected = false;
     },
   });
-  const base = 'button';
 </script>
 
 {#if field.type === FIELD.SIGNATURE}
@@ -151,7 +150,7 @@
     bind:this={control}
     {...fillProps}
     type="button"
-    class={[base, 'button-2']}
+    class="control pressable"
     {style}
     aria-label={target
       ? `${t('quickSign.fillField')}: ${field.alternateName || field.name}`
@@ -175,7 +174,7 @@
     <textarea
       bind:this={control}
       {...fillProps}
-      class={[base, 'textarea']}
+      class="control multiline"
       style={`${style}; ${font}`}
       defaultValue={field.value}
       maxlength={field.maxLen || undefined}
@@ -187,7 +186,7 @@
       bind:this={control}
       {...fillProps}
       type={field.flags & (1 << 13) ? 'password' : 'text'}
-      class={[base, 'input']}
+      class="control padded"
       style={`${style}; ${font}`}
       defaultValue={field.value}
       maxlength={field.maxLen || undefined}
@@ -204,7 +203,7 @@
     {...fillProps}
     type="button"
     aria-pressed={field.checked}
-    class={[base, 'button-2']}
+    class="control pressable"
     {style}
     title={field.alternateName || field.name}
     onclick={() => commit(field.type === FIELD.RADIOBUTTON ? true : !field.checked)}
@@ -213,7 +212,7 @@
   <select
     bind:this={control}
     {...fillProps}
-    class={[base, 'select']}
+    class="control dropdown"
     style={`${style}; ${font}`}
     {@attach (element) => untrack(() => setControlValue(element, field.value))}
     onchange={(e) => commit(e.currentTarget.value, e.currentTarget)}
@@ -231,7 +230,7 @@
     {...fillProps}
     multiple={multi}
     size={Math.max(2, field.options?.length ?? 2)}
-    class={[base, 'input']}
+    class="control padded"
     style={`${style}; ${font}`}
     {@attach (element) => {
       untrack(() => {
@@ -252,44 +251,44 @@
     {/each}
   </select>
 {:else}
-  <div class="box" {style} style:pointer-events="none"></div>
+  <div class="placeholder" {style} style:pointer-events="none"></div>
 {/if}
 
 <style>
-  .button-2 {
-    cursor: pointer;
-  }
-
-  .textarea {
-    resize: none;
-    padding: 0.125rem;
-  }
-
-  .input {
-    padding-inline: 0.125rem;
-  }
-
-  .select {
-    appearance: none;
-    padding-inline: 0.125rem;
-  }
-
-  .box {
-    position: absolute;
-  }
-
-  .button {
+  .control {
     position: absolute;
     box-sizing: border-box;
     background-color: transparent;
     color: transparent;
-    caret-color: var(--pdf-black);
+    caret-color: var(--color-black);
     outline-style: none;
   }
 
-  .button:focus {
+  .control:focus {
     background-color: var(--paper-white);
     color: var(--fill-color);
     box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .pressable {
+    cursor: pointer;
+  }
+
+  .multiline {
+    resize: none;
+    padding: 0.125rem;
+  }
+
+  .padded {
+    padding-inline: 0.125rem;
+  }
+
+  .dropdown {
+    appearance: none;
+    padding-inline: 0.125rem;
+  }
+
+  .placeholder {
+    position: absolute;
   }
 </style>

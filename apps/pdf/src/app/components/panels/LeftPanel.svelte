@@ -23,7 +23,7 @@
 </script>
 
 <div class="left-panel">
-  <div class="column">
+  <div class="tabs">
     {#each PANELS as { id, icon, key } (id)}
       <button
         type="button"
@@ -33,27 +33,26 @@
         data-tip={t(key)}
         data-tip-place="right"
         onclick={() => viewStore.getState().toggleLeftPanel(id)}
-        class={['button', panel === id ? 'button-on' : 'button-off']}
-        ><Icon {icon} size={17} /></button
+        class={['side-tab', panel === id && 'active']}><Icon {icon} size={17} /></button
       >
     {/each}
   </div>
   {#if panel}
     <div
-      class="pdf-sidebar-content"
+      class="content"
       style:width={`${view.current.sidebarWidth}px`}
       data-testid="pdf-sidebar-content"
     >
-      <div class="box">
+      <div class="title">
         {t(PANELS.find((p) => p.id === panel)?.key ?? 'panels.pages')}
       </div>
-      <div class="pdf-sidebar-content-box">
+      <div class="body">
         {#if panel === 'pages'}<PagesPanel />
         {:else if panel === 'bookmarks'}<BookmarksPanel />
         {:else if panel === 'attachments'}<AttachmentsPanel />
         {:else if panel === 'comments'}<CommentsPanel />
         {:else if panel === 'signatures'}<SignaturesPanel />
-        {:else}<div class="pdf-sidebar-content-box-box">{t('panels.empty')}</div>{/if}
+        {:else}<div class="empty">{t('panels.empty')}</div>{/if}
       </div>
     </div>
     <SidebarResize
@@ -75,7 +74,7 @@
     background-color: var(--bg-hover-subtle);
   }
 
-  .column {
+  .tabs {
     display: flex;
     width: 2.25rem;
     flex-direction: column;
@@ -87,21 +86,28 @@
     padding-block: 0.25rem;
   }
 
-  .button {
+  .side-tab {
     display: flex;
     height: 2rem;
     width: 2rem;
     align-items: center;
     justify-content: center;
     border-radius: 0.25rem;
+    color: var(--text-secondary);
     outline-style: none;
   }
 
-  .button:focus-visible {
+  .side-tab:focus-visible {
     box-shadow: 0 0 0 2px var(--accent);
   }
 
-  .button-on {
+  @media (hover: hover) {
+    .side-tab:not(.active):hover {
+      background-color: var(--border);
+    }
+  }
+
+  .active {
     background-color: var(--surface);
     color: var(--accent-dark);
     box-shadow:
@@ -109,23 +115,20 @@
       0 1px 2px -1px var(--pdf-black-10);
   }
 
-  .button-off {
-    color: var(--text-secondary);
+  .active:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 1px 3px 0 var(--pdf-black-10),
+      0 1px 2px -1px var(--pdf-black-10);
   }
 
-  @media (hover: hover) {
-    .button-off:hover {
-      background-color: var(--border);
-    }
-  }
-
-  .pdf-sidebar-content {
+  .content {
     display: flex;
     min-width: 0;
     flex-direction: column;
   }
 
-  .box {
+  .title {
     border-bottom-style: solid;
     border-bottom-width: 1px;
     border-color: var(--border);
@@ -136,21 +139,14 @@
     color: var(--text);
   }
 
-  .pdf-sidebar-content-box {
+  .body {
     min-height: 0;
     flex: 1;
   }
 
-  .pdf-sidebar-content-box-box {
+  .empty {
     padding: 0.75rem;
     font-size: 12px;
     color: var(--text-muted);
-  }
-
-  .button.button-on:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--accent),
-      0 1px 3px 0 var(--pdf-black-10),
-      0 1px 2px -1px var(--pdf-black-10);
   }
 </style>

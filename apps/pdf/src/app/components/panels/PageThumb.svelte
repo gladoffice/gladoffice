@@ -85,7 +85,7 @@
     data-testid={`thumb-${info.index}`}
     data-selected={selected || undefined}
     aria-current={current ? 'page' : undefined}
-    class={['button', selected ? 'selected' : current ? 'current' : 'not-current']}
+    class={['thumb', selected ? 'selected' : current && 'current']}
   >
     <canvas
       bind:this={canvas}
@@ -96,17 +96,13 @@
           rootMargin: '300px 0px',
         })(element);
       }}
-      class={[
-        'canvas',
-        (selected || current) && 'canvas-on',
-        selected ? 'canvas-selected' : current ? 'canvas-current' : '',
-      ]}
+      class="canvas"
       style:width={`${THUMB_WIDTH}px`}
       style:max-width="100%"
       style:height="auto"
       style:aspect-ratio={`${info.width} / ${info.height}`}
     ></canvas>
-    <span class="text">{info.label ?? info.index + 1}</span>
+    <span class="label">{info.label ?? info.index + 1}</span>
   </button>
 </div>
 
@@ -135,7 +131,7 @@
     background-color: var(--accent);
   }
 
-  .button {
+  .thumb {
     display: flex;
     width: 100%;
     flex-direction: column;
@@ -146,7 +142,7 @@
     outline-style: none;
   }
 
-  .button:focus-visible {
+  .thumb:focus-visible {
     box-shadow: 0 0 0 2px var(--accent);
   }
 
@@ -159,7 +155,7 @@
   }
 
   @media (hover: hover) {
-    .not-current:hover {
+    .thumb:not(.selected, .current):hover {
       background-color: var(--border);
     }
   }
@@ -171,33 +167,22 @@
       0 1px 2px -1px var(--pdf-black-10);
   }
 
-  .canvas-on {
-    box-shadow: 0 0 0 2px currentcolor;
-  }
-
-  .text {
-    font-size: 11px;
-    color: var(--text-secondary);
-  }
-
-  .canvas.canvas-on {
-    box-shadow:
-      0 0 0 2px currentcolor,
-      0 1px 3px 0 var(--pdf-black-10),
-      0 1px 2px -1px var(--pdf-black-10);
-  }
-
-  .canvas.canvas-on.canvas-selected {
+  .selected .canvas {
     box-shadow:
       0 0 0 2px var(--accent),
       0 1px 3px 0 var(--pdf-black-10),
       0 1px 2px -1px var(--pdf-black-10);
   }
 
-  .canvas.canvas-on.canvas-current {
+  .current .canvas {
     box-shadow:
       0 0 0 2px var(--text-tertiary),
       0 1px 3px 0 var(--pdf-black-10),
       0 1px 2px -1px var(--pdf-black-10);
+  }
+
+  .label {
+    font-size: 11px;
+    color: var(--text-secondary);
   }
 </style>

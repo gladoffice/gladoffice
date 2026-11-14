@@ -150,7 +150,7 @@
 <div
   data-page={info.index}
   data-testid={`page-${info.index}`}
-  class="pdf-paper page-view"
+  class="pdf-paper page"
   style:width={`${cssWidth}px`}
   style:height={`${cssHeight}px`}
 >
@@ -162,12 +162,12 @@
     aria-label={t('view.pageLabel', { page: info.index + 1 })}
   ></canvas>
   {#if active && !rendered}
-    <div class="overlay" aria-hidden="true"></div>
+    <div class="loading" aria-hidden="true"></div>
   {/if}
   {#if decorationProps}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
-      class="page-view-overlay"
+      class="decorations"
       style:pointer-events="none"
       onpointerdown={(event) => event.stopPropagation()}
     >
@@ -204,7 +204,7 @@
 </div>
 
 <style>
-  .page-view {
+  .page {
     position: relative;
     margin-inline: auto;
     background-color: var(--paper-white);
@@ -219,14 +219,14 @@
     width: 100%;
   }
 
-  .overlay {
+  .loading {
     position: absolute;
     inset: 0;
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     background-color: var(--paper-slate-100);
   }
 
-  .page-view-overlay {
+  .decorations {
     position: absolute;
     inset: 0;
   }

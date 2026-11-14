@@ -49,15 +49,15 @@
 </script>
 
 {#snippet row(label: string, value: string | number)}
-  <div class="row">
-    <span class="text">{label}</span>
-    <span class="row-text">{value}</span>
+  <div class="prop">
+    <span class="key">{label}</span>
+    <span class="value">{value}</span>
   </div>
 {/snippet}
 
 <!-- Contextual properties of the current editor selection (right-hand panel). -->
 <div
-  class="properties-panel"
+  class="properties"
   data-testid="properties-panel"
   {@attach (element) => {
     const onKey = (event: KeyboardEvent) => {
@@ -78,12 +78,12 @@
     return () => element.removeEventListener('keydown', onKey);
   }}
 >
-  <div class="properties-panel-row">
+  <div class="header">
     <span>{t('panels.properties')}</span>
     <button
       bind:this={toggle}
       type="button"
-      class="properties-toggle"
+      class="toggle"
       aria-label={t(collapsed ? 'panels.properties' : 'common.close')}
       aria-expanded={!collapsed}
       aria-controls={bodyId}
@@ -95,13 +95,13 @@
   <div
     id={bodyId}
     data-testid="properties-body"
-    class={['properties-body', mode === 'editor' && 'editor', collapsed && 'collapsed']}
+    class={['content', mode === 'editor' && 'padded', collapsed && 'collapsed']}
   >
     {#if mode === 'field'}<FieldProperties />
     {:else if mode === 'annotation'}<AnnotationProperties />
     {:else}
-      {#if total === 0}<p class="properties-body-text">{t('edit.properties.nothing')}</p>{/if}
-      {#if total > 1}<p class="text-2">
+      {#if total === 0}<p class="nothing">{t('edit.properties.nothing')}</p>{/if}
+      {#if total > 1}<p class="many">
           {t('edit.properties.many', { count: total })}
         </p>{/if}
       {#if selected.runs.length === 1 && selected.images.length === 0}
@@ -109,11 +109,9 @@
         <div>
           {@render row(t('edit.properties.type'), t('edit.properties.text'))}
           {@render row(t('edit.properties.page'), pageIndex + 1)}
-          <div class="row">
-            <span class="text">{t('edit.properties.font')}</span>
-            <span class="row-text"
-              ><span class="text-text">{run.fontId.split(':').pop()}</span></span
-            >
+          <div class="prop">
+            <span class="key">{t('edit.properties.font')}</span>
+            <span class="value"><span class="font-name">{run.fontId.split(':').pop()}</span></span>
           </div>
           {@render row(t('edit.properties.size'), `${fmt(run.fontSize)} pt`)}
           {#if run.fontSubset}{@render row(t('edit.properties.subset'), t('common.yes'))}{/if}
@@ -134,11 +132,11 @@
           {@render row(t('edit.properties.page'), pageIndex + 1)}
           {#each ['x', 'y', 'width', 'height'] as k}
             {@const key = k as keyof typeof image.bounds}
-            <div class="row">
-              <span class="text"
+            <div class="prop">
+              <span class="key"
                 >{k === 'x' ? 'X' : k === 'y' ? 'Y' : t(`edit.properties.${k}`)}</span
               >
-              <span class="row-text">
+              <span class="value">
                 {#key image.bounds[key]}
                   <input
                     type="number"
@@ -170,7 +168,7 @@
 </div>
 
 <style>
-  .row {
+  .prop {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -179,16 +177,16 @@
     font-size: 12px;
   }
 
-  .text {
+  .key {
     color: var(--text-muted);
   }
 
-  .row-text {
+  .value {
     text-align: right;
     color: var(--text);
   }
 
-  .properties-panel {
+  .properties {
     display: flex;
     max-height: 40%;
     min-height: 0;
@@ -202,7 +200,7 @@
   }
 
   @media (width >= 40rem) {
-    .properties-panel {
+    .properties {
       max-height: none;
       width: 240px;
       border-top-width: 0;
@@ -212,7 +210,7 @@
     }
   }
 
-  .properties-panel-row {
+  .header {
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -227,7 +225,7 @@
     color: var(--text);
   }
 
-  .properties-toggle {
+  .toggle {
     display: flex;
     min-height: 2rem;
     min-width: 2rem;
@@ -236,31 +234,31 @@
     border-radius: 0.25rem;
   }
 
-  .properties-toggle:focus-visible {
+  .toggle:focus-visible {
     outline-style: solid;
     outline-width: 2px;
     outline-offset: -2px;
   }
 
   @media (width >= 40rem) {
-    .properties-toggle {
+    .toggle {
       display: none;
     }
   }
 
   @media (hover: hover) {
-    .properties-toggle:hover {
+    .toggle:hover {
       background-color: var(--border);
     }
   }
 
-  .properties-body {
+  .content {
     min-height: 0;
     flex: 1;
     overflow-y: auto;
   }
 
-  .editor {
+  .padded {
     padding-inline: 0.75rem;
     padding-block: 0.5rem;
   }
@@ -275,17 +273,17 @@
     }
   }
 
-  .properties-body-text {
+  .nothing {
     font-size: 12px;
     color: var(--text-muted);
   }
 
-  .text-2 {
+  .many {
     font-size: 12px;
     color: var(--text-secondary);
   }
 
-  .text-text {
+  .font-name {
     word-break: break-all;
   }
 

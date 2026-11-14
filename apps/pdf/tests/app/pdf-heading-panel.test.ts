@@ -47,7 +47,7 @@ it('PDF narrow bookmark toolbar retains every action without changing the outlin
   const view = setup();
   const add = view.getByRole('button', { name: 'Add bookmark for the current page' });
   const toolbar = add.parentElement!;
-  expect(toolbar).toHaveClass('flex-wrap', 'sm:flex-nowrap');
+  expect(toolbar).toHaveClass('toolbar');
   expect(toolbar.querySelectorAll('button')).toHaveLength(6);
   fireEvent.click(view.getByTestId('bookmark-0.0'));
   flushSync();

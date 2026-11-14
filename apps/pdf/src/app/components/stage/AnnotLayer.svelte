@@ -131,10 +131,10 @@
         data-testid={`annot-${pageIndex}-${info.index}`}
         data-subtype={info.subtype}
         class={[
-          'box',
+          'annot',
           interactive && 'interactive',
-          isSel && 'sel',
-          MOVABLE.has(info.subtype) && isSel && 'box-on',
+          isSel && 'selected',
+          MOVABLE.has(info.subtype) && isSel && 'movable',
           isRedact && 'redact',
         ]}
         style:left={`${box.left}px`}
@@ -181,7 +181,7 @@
         title={info.contents || undefined}
       >
         {#if isNote}
-          <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" class="note" aria-hidden="true">
             <path
               d="M2 3.5A1.5 1.5 0 0 1 3.5 2h13A1.5 1.5 0 0 1 18 3.5v9a1.5 1.5 0 0 1-1.5 1.5H8l-4 4v-4H3.5A1.5 1.5 0 0 1 2 12.5z"
               fill={rgbToHex(info.color) ?? '#ffd200'}
@@ -218,7 +218,7 @@
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <span
               data-handle={h}
-              class="text"
+              class="handle"
               style:left={h.includes('w')
                 ? '-6px'
                 : h.includes('e')
@@ -277,22 +277,23 @@
     inset: 0;
   }
 
-  .box {
+  .annot {
     position: absolute;
   }
 
-  .interactive {
-    cursor: pointer;
-  }
-
-  .sel {
+  .selected {
     outline-style: solid;
     outline-width: 2px;
     outline-color: var(--accent);
   }
 
-  .box-on {
+  /* Before .interactive: a movable selection under an interactive tool shows the pointer. */
+  .movable {
     cursor: move;
+  }
+
+  .interactive {
+    cursor: pointer;
   }
 
   .redact {
@@ -304,11 +305,11 @@
 
   @media (hover: hover) {
     .redact:hover {
-      background-color: var(--pdf-black);
+      background-color: var(--color-black);
     }
   }
 
-  .icon {
+  .note {
     height: 100%;
     width: 100%;
     filter: drop-shadow(0 1px 2px var(--pdf-black-10)) drop-shadow(0 1px 1px var(--pdf-black-6));
@@ -326,7 +327,7 @@
     outline-color: var(--accent);
   }
 
-  .text {
+  .handle {
     position: absolute;
     height: 0.625rem;
     width: 0.625rem;
@@ -335,9 +336,5 @@
     border-width: 1px;
     border-color: var(--accent);
     background-color: var(--paper-white);
-  }
-
-  .box.interactive.box-on {
-    cursor: pointer;
   }
 </style>

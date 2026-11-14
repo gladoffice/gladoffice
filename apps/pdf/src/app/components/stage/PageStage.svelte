@@ -293,8 +293,7 @@
       const onAnnot = (e.target as HTMLElement).closest(
         '[data-testid^="annot-"], [data-testid^="field-"], textarea, input, select',
       );
-      if (!onAnnot && annotationStore.getState().selected)
-        annotationStore.getState().select(null);
+      if (!onAnnot && annotationStore.getState().selected) annotationStore.getState().select(null);
       if (!onAnnot && formStore.getState().selected) formStore.getState().select(null);
     }
     if (editing) {
@@ -388,15 +387,11 @@
   data-testid="page-stage"
   tabindex={0}
   data-pdf-night={night}
-  class={[
-    'page-stage',
-    tool === 'hand' && (panning ? 'panning' : 'not-panning'),
-    rectTool && 'rect-tool',
-  ]}
+  class={['stage', tool === 'hand' && (panning ? 'grabbing' : 'grab'), rectTool && 'crosshair']}
 >
   {#if editing}<MarqueeSelector store={editorStore} />{/if}
   <div
-    class="box"
+    class="pages"
     style:height={`${layout.total}px`}
     style:width={`${layout.width}px`}
     style:min-width="100%"
@@ -407,7 +402,7 @@
       {@const visible = top + h >= scrollTop && top <= scrollTop + viewportHeight}
       {@const active = top + h >= windowTop && top <= windowBottom}
       <div
-        class="box-box"
+        class="slot"
         style:top={`${top}px`}
         style:left={`${layout.lefts[i]}px`}
         style:width={`${Math.round(info.width * zoom)}px`}
@@ -415,12 +410,8 @@
       >
         {#if bandRect && bandRect.page === info.index}
           <div
-            class={[
-              'box-box-box',
-              tool === 'redact-area'
-                ? 'redact-area'
-                : 'not-redact-area',
-            ]}
+            data-testid="stage-preview"
+            class={['band', tool === 'redact-area' && 'redact']}
             style:left={`${bandRect.left}px`}
             style:top={`${bandRect.top}px`}
             style:width={`${bandRect.width}px`}
@@ -443,7 +434,7 @@
 </div>
 
 <style>
-  .page-stage {
+  .stage {
     position: relative;
     height: 100%;
     width: 100%;
@@ -451,49 +442,38 @@
     background-color: color-mix(in oklab, var(--border-strong) 70%, transparent);
   }
 
-  .panning {
-    cursor: grabbing;
-  }
-
-  .not-panning {
+  .grab {
     cursor: grab;
   }
 
-  .rect-tool {
+  .grabbing {
+    cursor: grabbing;
+  }
+
+  .crosshair {
     cursor: crosshair;
   }
 
-  .box {
+  .pages {
     position: relative;
   }
 
-  .box-box {
+  .slot {
     position: absolute;
   }
 
-  .box-box-box {
+  .band {
     pointer-events: none;
     position: absolute;
     z-index: 20;
     border-style: solid;
     border-width: 2px;
-  }
-
-  .redact-area {
-    border-color: var(--danger);
-    background-color: color-mix(in oklab, var(--danger) 10%, transparent);
-  }
-
-  .not-redact-area {
     border-color: var(--accent);
     background-color: color-mix(in oklab, var(--accent) 10%, transparent);
   }
 
-  .page-stage.panning.rect-tool {
-    cursor: grabbing;
-  }
-
-  .page-stage.not-panning.rect-tool {
-    cursor: grab;
+  .redact {
+    border-color: var(--danger);
+    background-color: color-mix(in oklab, var(--danger) 10%, transparent);
   }
 </style>

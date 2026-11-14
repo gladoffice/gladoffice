@@ -51,17 +51,17 @@
 </script>
 
 <!-- Every annotation in the document, grouped by page, with replies. -->
-<div class="comments-panel" data-testid="comments-panel">
-  <div class="box">
+<div class="comments" data-testid="comments-panel">
+  <div class="count">
     {t('comments.count', { count: total })}
   </div>
-  <div class="comments-panel-box">
-    {#if groups.length === 0}<p class="text">
+  <div class="list">
+    {#if groups.length === 0}<p class="empty">
         {t('comments.empty')}
       </p>{/if}
     {#each groups as g (g.pageIndex)}
       <div>
-        <div class="box-box">
+        <div class="page-head">
           {t('status.page')}
           {g.pageIndex + 1}
         </div>
@@ -71,7 +71,7 @@
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div
             data-testid={`comment-${g.pageIndex}-${a.index}`}
-            class={['box-2', isSel ? 'sel' : 'not-sel']}
+            class={['comment', isSel && 'selected']}
             onclick={() => {
               annotationStore
                 .getState()
@@ -79,11 +79,11 @@
               viewStore.getState().goToPage(g.pageIndex);
             }}
           >
-            <div class="row">
-              <span class="row-text">{a.author || t('comments.anonymous')}</span>
-              <span class="text-2">{t(`ribbon.review.${LABEL[a.subtype] ?? 'note'}`)}</span>
-              <span class="text-3"></span>
-              <span class="text-4">{when(a.modified)}</span>
+            <div class="meta">
+              <span class="author">{a.author || t('comments.anonymous')}</span>
+              <span class="kind">{t(`ribbon.review.${LABEL[a.subtype] ?? 'note'}`)}</span>
+              <span class="spacer"></span>
+              <span class="date">{when(a.modified)}</span>
             </div>
             {#if editing === a.name}
               <textarea
@@ -101,7 +101,7 @@
                 }}></textarea>
             {:else}
               <p
-                class={['box-2-text', !a.contents && 'not-contents']}
+                class={['note-text', !a.contents && 'placeholder']}
                 ondblclick={(event) => {
                   event.stopPropagation();
                   editing = a.name;
@@ -111,27 +111,27 @@
               </p>
             {/if}
             {#each replies as r (r.index)}
-              <div class="box-2-box">
-                <div class="row">
-                  <span class="box-text">{r.author || t('comments.anonymous')}</span>
-                  <span class="text-3"></span>
-                  <span class="text-4">{when(r.modified)}</span>
+              <div class="reply">
+                <div class="meta">
+                  <span class="author">{r.author || t('comments.anonymous')}</span>
+                  <span class="spacer"></span>
+                  <span class="date">{when(r.modified)}</span>
                   <button
                     type="button"
                     title={t('comments.delete')}
-                    class="button"
+                    class="delete-reply"
                     onclick={(event) => {
                       event.stopPropagation();
                       void annotationActions.remove(g.pageIndex, r.index);
                     }}><Icon icon={Trash2} size={11} /></button
                   >
                 </div>
-                <p class="box-2-box-text">{r.contents}</p>
+                <p class="reply-body">{r.contents}</p>
               </div>
             {/each}
             {#if replyTo === a.name}
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-              <div class="box-2-row" onclick={(event) => event.stopPropagation()}>
+              <div class="reply-form" onclick={(event) => event.stopPropagation()}>
                 <input
                   {@attach (input) => input.focus()}
                   data-testid="reply-input"
@@ -152,10 +152,10 @@
                 >
               </div>
             {:else}
-              <div class="row-2">
+              <div class="actions">
                 <button
                   type="button"
-                  class="row-2-button"
+                  class="reply-link"
                   onclick={(event) => {
                     event.stopPropagation();
                     replyTo = a.name;
@@ -164,7 +164,7 @@
                 >
                 <button
                   type="button"
-                  class="button-2"
+                  class="delete"
                   onclick={(event) => {
                     event.stopPropagation();
                     void annotationActions.remove(g.pageIndex, a.index);
@@ -180,13 +180,13 @@
 </div>
 
 <style>
-  .comments-panel {
+  .comments {
     display: flex;
     height: 100%;
     flex-direction: column;
   }
 
-  .box {
+  .count {
     border-bottom-style: solid;
     border-bottom-width: 1px;
     border-color: var(--border);
@@ -196,18 +196,18 @@
     color: var(--text-muted);
   }
 
-  .comments-panel-box {
+  .list {
     flex: 1;
     overflow-y: auto;
   }
 
-  .text {
+  .empty {
     padding: 0.75rem;
     font-size: 12px;
     color: var(--text-muted);
   }
 
-  .box-box {
+  .page-head {
     background-color: color-mix(in oklab, var(--border) 60%, transparent);
     padding-inline: 0.75rem;
     padding-block: 0.125rem;
@@ -216,7 +216,7 @@
     color: var(--text-secondary);
   }
 
-  .box-2 {
+  .comment {
     cursor: pointer;
     border-bottom-style: solid;
     border-bottom-width: 1px;
@@ -226,38 +226,38 @@
     font-size: 12px;
   }
 
-  .sel {
+  .selected {
     background-color: var(--accent-soft);
   }
 
   @media (hover: hover) {
-    .not-sel:hover {
+    .comment:not(.selected):hover {
       background-color: var(--bg-hover-subtle);
     }
   }
 
-  .row {
+  .meta {
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .row-text {
+  .author {
     font-weight: 500;
     color: var(--text);
   }
 
-  .text-2 {
+  .kind {
     font-size: 10px;
     color: var(--text-tertiary);
     text-transform: uppercase;
   }
 
-  .text-3 {
+  .spacer {
     flex: 1;
   }
 
-  .text-4 {
+  .date {
     font-size: 10px;
     color: var(--text-tertiary);
   }
@@ -273,17 +273,17 @@
     font-size: 12px;
   }
 
-  .box-2-text {
+  .note-text {
     margin-top: 0.25rem;
     white-space: pre-wrap;
   }
 
-  .not-contents {
+  .placeholder {
     color: var(--text-tertiary);
     font-style: italic;
   }
 
-  .box-2-box {
+  .reply {
     margin-top: 0.25rem;
     margin-left: 0.75rem;
     border-left-style: solid;
@@ -292,29 +292,24 @@
     padding-left: 0.5rem;
   }
 
-  .box-text {
-    font-weight: 500;
-    color: var(--text);
-  }
-
-  .button {
+  .delete-reply {
     border-radius: 0.25rem;
     padding: 0.125rem;
     color: var(--text-tertiary);
   }
 
   @media (hover: hover) {
-    .button:hover {
+    .delete-reply:hover {
       color: var(--danger);
       background-color: var(--surface);
     }
   }
 
-  .box-2-box-text {
+  .reply-body {
     white-space: pre-wrap;
   }
 
-  .box-2-row {
+  .reply-form {
     margin-top: 0.25rem;
     display: flex;
     gap: 0.25rem;
@@ -337,14 +332,14 @@
     color: var(--surface);
   }
 
-  .row-2 {
+  .actions {
     margin-top: 0.25rem;
     display: flex;
     gap: 0.5rem;
     font-size: 11px;
   }
 
-  .row-2-button {
+  .reply-link {
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -352,12 +347,12 @@
   }
 
   @media (hover: hover) {
-    .row-2-button:hover {
+    .reply-link:hover {
       text-decoration-line: underline;
     }
   }
 
-  .button-2 {
+  .delete {
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -365,7 +360,7 @@
   }
 
   @media (hover: hover) {
-    .button-2:hover {
+    .delete:hover {
       color: var(--danger);
     }
   }

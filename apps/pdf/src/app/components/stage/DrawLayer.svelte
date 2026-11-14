@@ -237,7 +237,7 @@
   }}
   tabindex={-1}
 >
-  <svg class="icon" style:opacity={style.opacity}>
+  <svg class="sketch" style:opacity={style.opacity}>
     {#if band && (tool === 'rect' || tool === 'textbox' || tool === 'callout')}
       <rect
         x={Math.min(band.start.x, band.end.x)}
@@ -299,7 +299,7 @@
     cursor: crosshair;
   }
 
-  .icon {
+  .sketch {
     pointer-events: none;
     position: absolute;
     inset: 0;

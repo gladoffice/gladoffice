@@ -51,7 +51,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={list}
-  class="pages-panel"
+  class="pages"
   data-testid="pages-panel"
   data-file-drop
   oncontextmenu={(event) => {
@@ -64,14 +64,14 @@
   }}
 >
   {#snippet gap(at: number)}
-    <div class="group/gap row">
+    <div class="insert-gap">
       <button
         type="button"
         aria-label={t('addFiles.insertHere')}
         data-tip={t('addFiles.insertHere')}
         data-testid={`insert-gap-${at}`}
         onclick={() => insertAt(at)}
-        class="button"
+        class="insert"
       >
         <Icon icon={Plus} size={12} />
       </button>
@@ -102,8 +102,7 @@
               i,
               event.ctrlKey || event.metaKey ? 'toggle' : event.shiftKey ? 'range' : 'single',
             );
-          if (!event.ctrlKey && !event.metaKey && !event.shiftKey)
-            viewStore.getState().goToPage(i);
+          if (!event.ctrlKey && !event.metaKey && !event.shiftKey) viewStore.getState().goToPage(i);
         }}
         ondragstart={(event) => {
           event.dataTransfer!.setData(DRAG_MIME, JSON.stringify(draggedPages(i)));
@@ -182,7 +181,7 @@
 />
 
 <style>
-  .pages-panel {
+  .pages {
     display: flex;
     height: 100%;
     flex-direction: column;
@@ -190,7 +189,7 @@
     padding: 0.5rem;
   }
 
-  .row {
+  .insert-gap {
     position: relative;
     display: flex;
     height: 1rem;
@@ -199,7 +198,7 @@
     justify-content: center;
   }
 
-  .button {
+  .insert {
     display: flex;
     height: 1rem;
     width: 1rem;
@@ -216,19 +215,19 @@
     outline-style: none;
   }
 
-  .button:focus-visible {
+  .insert:focus-visible {
     opacity: 100%;
     box-shadow: 0 0 0 2px var(--accent);
   }
 
-  @media (hover:none) {
-    .button {
+  @media (hover: none) {
+    .insert {
       opacity: 60%;
     }
   }
 
   @media (hover: hover) {
-    .button:is(:global(:where(.group\/gap):hover *)) {
+    .insert-gap:hover .insert {
       opacity: 100%;
     }
   }
