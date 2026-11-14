@@ -26,6 +26,7 @@ export interface LanguageLink {
   fileHref?: string
 }
 export interface SiteLink {
+  /** `{brand}` in it is drawn as the brand wordmark (shell.md, Brand wordmark) */
   label: string
   href: string
   fileHref: string

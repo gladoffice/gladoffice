@@ -75,6 +75,8 @@ class TimelineState {
   muted = $state(false)
   /** the preview stage shows the frame at the playhead over the editing canvas */
   previewing = $state(false)
+  /** Play full screen shows the preview stage over the whole window (docs/spec/video.md, 2) */
+  fullscreen = $state(false)
   /** px a second */
   zoom = $state(clampZoom(Number(read(ZOOM_KEY) ?? ZOOM_DEFAULT)))
   snap = $state(true)
@@ -84,6 +86,8 @@ class TimelineState {
   clip = $state<string | null>(null)
   /** the video's length, ms, which playing stops at (the panel keeps it current) */
   length = $state(0)
+  /** the time a drag sets (ms on the video's clock) and the pointer, while it goes (drag.ts) */
+  dragTime = $state<{ ms: number; x: number; y: number } | null>(null)
 
   #frame = 0
   #origin = 0

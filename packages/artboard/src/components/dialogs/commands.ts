@@ -155,6 +155,17 @@ export function buildCommands(): Command[] {
       group: 'Design',
       shortcut: 'Ctrl+Alt+P',
       keywords: 'slideshow fullscreen play',
+      when: () => !isVideo(editor.doc),
+      run: () => (ui.presenting = true),
+    },
+    // a video plays full screen, not as a slide show (docs/spec/video.md, 2)
+    {
+      id: 'play-full-screen',
+      label: 'Play full screen',
+      group: 'Design',
+      shortcut: 'Ctrl+Alt+P',
+      keywords: 'present fullscreen play video',
+      when: () => isVideo(editor.doc),
       run: () => (ui.presenting = true),
     },
     {

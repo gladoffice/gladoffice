@@ -51,3 +51,18 @@ it('a video the browser cannot read is refused with a plain toast', async () => 
   expect(overlays.toast!.action).toBeUndefined()
   panel.unmount()
 })
+
+it('Import HyperFrames composition sits under For developers', () => {
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+  const panel = render(UploadsPanel)
+  flushSync()
+  const group = panel.container.querySelector('[data-developer-formats]')!
+  expect(group.textContent).toContain('For developers')
+  expect(group.querySelector('[data-import-hyperframes]')).toBeTruthy()
+  // after the upload button and the uploads
+  const nodes = [
+    ...panel.container.querySelectorAll('[data-import-hyperframes], [data-uploads-input]'),
+  ]
+  expect(nodes.map((n) => n.hasAttribute('data-import-hyperframes'))).toEqual([false, true])
+  panel.unmount()
+})

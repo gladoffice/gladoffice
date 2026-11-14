@@ -3,11 +3,13 @@
      loaded when a document first has a blend mode, a mask, a group or an adjustment layer:
      groups that fold and indent their layers, a thumbnail a layer and its mask (a click makes
      the mask the paint target, Shift-click turns it off or on, Alt-click shows it alone,
-     Ctrl/⌘-click loads it as the selection), a double-click on an adjustment layer opens its
-     dialog again, and Delete mask and Apply mask for the active layer's mask. -->
+     Ctrl/⌘-click loads it as the selection), a double-click on a name renames the layer and
+     elsewhere on an adjustment layer's row opens its dialog again, and Delete mask and Apply
+     mask for the active layer's mask. -->
 <script lang="ts">
   import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
+  import LayerName from '../LayerName.svelte'
   import type { Layer, Pixels } from '../pixels'
   import type { ToolContext } from '../tools/context'
   import { editAdjustment } from './adjustment.svelte'
@@ -154,12 +156,12 @@
           data-pe-mask-thumb><canvas use:thumb={() => mask.pixels}></canvas></button
         >
       {/if}
-      <button
-        type="button"
-        class="pe-layer-name"
-        aria-pressed={row.index === active.index}
-        onclick={(e) => clickLayer(e, row)}>{row.index === 0 && row.name === 'Background' ? ctx.t('background') : row.name}</button
-      >
+      <LayerName
+        name={row.index === 0 && row.name === 'Background' ? ctx.t('background') : row.name}
+        pressed={row.index === active.index}
+        onclick={(e) => clickLayer(e, row)}
+        onrename={(name) => doc.setLayer(row.index, { name })}
+      />
     </li>
   {/each}
 </ul>
@@ -188,7 +190,7 @@
   li.pe-active {
     background: var(--bg-selected, var(--bg-hover));
   }
-  .pe-layer-name {
+  .pe-full-layers :global(.pe-layer-name) {
     flex: 1;
     min-width: 0;
     justify-content: flex-start;

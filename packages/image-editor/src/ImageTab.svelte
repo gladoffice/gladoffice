@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte'
   import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import type { PictureDoc } from './doc'
@@ -21,6 +22,7 @@
     onHistory,
     openPicture,
     fileItems = [],
+    start,
     editor = $bindable(),
   }: {
     doc: PictureDoc
@@ -37,6 +39,8 @@
     openPicture: () => Promise<Pixels | null>
     /** the File menu's own rows (Open from picture library) */
     fileItems?: FileMenuItem[]
+    /** a new, blank image: the start card (docs/spec/image-editor.md, Start card) */
+    start?: { open(): void }
     editor?: {
       undo(): void
       redo(): void
@@ -47,9 +51,11 @@
   } = $props()
 </script>
 
-{#snippet head()}
+{#snippet head(menus: Snippet)}
   <div class="gladoffice-file-row pe-file-row">
     <FileMenu {lang} {onOpen} {onSave} {onSaveAs} extraItems={fileItems} />
+    <!-- Edit, Select, Image and Filter beside File (docs/spec/image-editor.md, Menus beside File) -->
+    {@render menus()}
     <QuickAccess
       {lang}
       canSave={unsaved}
@@ -64,7 +70,7 @@
 {/snippet}
 
 <div class="pe-tab">
-  <ImageEditor bind:this={editor} {doc} lang={() => lang} {head} {onChange} {onHistory} {openPicture} />
+  <ImageEditor bind:this={editor} {doc} lang={() => lang} {head} {onChange} {onHistory} {openPicture} {start} />
 </div>
 
 <style>
@@ -75,6 +81,7 @@
   }
   .pe-file-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
     border-bottom-color: transparent;

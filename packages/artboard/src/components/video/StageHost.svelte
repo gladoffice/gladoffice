@@ -6,4 +6,5 @@
   /** the preview stage, over the canvas while the timeline previews (docs/spec/video.md, 3) */
 </script>
 
-{#if timeline.previewing}<PreviewStage />{/if}
+<!-- Play full screen has its own (PlayFullScreen): one stage, one sound -->
+{#if timeline.previewing && !timeline.fullscreen}<PreviewStage />{/if}

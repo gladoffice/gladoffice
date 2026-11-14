@@ -374,6 +374,15 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   File › Export's standalone page; Save As HTML stays with `document_save_as`). The
   file goes through the shell's export path (picker or download, with the same prompt)
   or, for a bridge, `deliver: "bytes"`.
+- **No editor dialog on an AI save** (owner decision, 2026-11-14, #20): `document_save`,
+  `document_save_as` and `document_export` (and their `deliver: "bytes"` forms) tell the
+  editor the save is an AI's (`EditorSaveOptions.agent`, carried by the shell's
+  `serialize` message). The editor then asks nothing: a setting a user Save As would ask
+  for (the Image tab's JPEG, WebP and AVIF quality) takes the value used last for that
+  file and type, or the format's default, and the file is written at once. Acceptance
+  (`apps/web/tests/control-host.test.ts`): `an AI save, Save As or export tells the editor
+  it is the AI's`; (`apps/web/tests/capture-editor.test.ts`): `editor capture forwards an
+  AI save`.
 - **`undo`/`redo`** run the editor's own history (`EditorHandle.undo`/`redo`, the
   same as its toolbar buttons), not only a run's group. They are refused (`busy`)
   while a dock conversation runs in that tab; the control first ends a run it began

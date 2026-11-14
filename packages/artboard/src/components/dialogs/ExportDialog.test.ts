@@ -131,3 +131,19 @@ it('closing the dialog while a video exports does not cancel it', async () => {
   // and says so
   await vi.waitFor(() => expect(overlays.toast?.message).toBe('Export cancelled'))
 })
+
+it('HyperFrames and Remotion sit under For developers at the end of the formats', async () => {
+  await openOn('video')
+  const titles = [...document.querySelectorAll<HTMLElement>('[data-export-format]')].map(
+    (b) => b.dataset.exportFormat,
+  )
+  const dev = [
+    ...document.querySelectorAll<HTMLElement>('[data-developer-formats] [data-export-format]'),
+  ].map((b) => b.dataset.exportFormat)
+  expect(dev).toEqual(['hyperframes', 'remotion'])
+  expect(titles.slice(-2)).toEqual(['hyperframes', 'remotion'])
+  expect(titles).toContain('png')
+  expect(document.querySelector('[data-developer-formats]')?.textContent).toContain(
+    'For developers',
+  )
+})

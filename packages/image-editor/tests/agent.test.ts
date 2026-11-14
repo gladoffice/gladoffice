@@ -193,6 +193,62 @@ describe('picture agent ops', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
+  it('editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it', async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'addMask' }])
+    const layer = doc.layers[0]!
+    const grey = (x: number, y: number) => at(layer.mask!.pixels, x, y)[0]
+    expect(grey(5, 5)).toBe(255)
+    // hide the left half: black inside the selection only; the pixels stay
+    await ok(doc, [{ op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }])
+    await ok(doc, [{ op: 'editMask', fill: 0 }])
+    expect(doc.history.steps.at(-1)!.label).toBe('editMask')
+    expect([grey(5, 5), grey(30, 5)]).toEqual([0, 255])
+    expect(at(layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
+    expect(at(doc.flatten(), 5, 5)[3]).toBe(0)
+    // half-way grey, then inverted there
+    await ok(doc, [{ op: 'editMask', fill: 50, invert: true }])
+    expect(grey(5, 5)).toBe(127)
+    expect(grey(30, 5)).toBe(255)
+    // off and on again, as the panel's Disable and Enable
+    await ok(doc, [{ op: 'editMask', enabled: false }])
+    expect(layer.mask!.visible).toBe(false)
+    expect(at(doc.flatten(), 5, 5)[3]).toBe(255)
+    await ok(doc, [{ op: 'editMask', enabled: true }])
+    expect(layer.mask!.visible).toBe(true)
+    // each batch is one undo step
+    doc.undo()
+    expect(layer.mask!.visible).toBe(false)
+    doc.redo()
+    // apply: the mask goes into the alpha
+    await ok(doc, [{ op: 'selectAll' }])
+    await ok(doc, [{ op: 'deleteMask', apply: true }])
+    expect(layer.mask).toBeUndefined()
+    expect(doc.history.steps.at(-1)!.label).toBe('applyMask')
+    expect(Math.abs(at(layer.pixels, 5, 5)[3]! - 127)).toBeLessThanOrEqual(1)
+    expect(at(layer.pixels, 30, 5)[3]).toBe(255)
+    doc.undo()
+    expect(layer.mask).toBeDefined()
+    // delete: the mask goes, the pixels stay as they were
+    await ok(doc, [{ op: 'deleteMask' }])
+    expect(layer.mask).toBeUndefined()
+    expect(doc.history.steps.at(-1)!.label).toBe('deleteMask')
+    expect(at(layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
+  })
+
+  it('the mask ops reject a layer without a mask', async () => {
+    const doc = picture()
+    for (const op of [{ op: 'editMask', fill: 0 }, { op: 'deleteMask' }]) {
+      const result = await applyImageOps(doc, [op])
+      expect('failure' in result && result.failure.error).toMatch(/has no mask/)
+    }
+    // nothing to do
+    await ok(doc, [{ op: 'addMask' }])
+    const empty = await applyImageOps(doc, [{ op: 'editMask' }])
+    expect('failure' in empty && empty.failure.error).toMatch(/fill, invert or enabled/)
+    expect(doc.history.size).toBe(1)
+  })
+
   it('a library picture is inserted as a layer by its name', async () => {
     const doc = picture()
     const library: ApplyEnv['library'] = async (name) =>
@@ -252,9 +308,11 @@ describe('transparency and masks through the agent', () => {
     }
     const layer = readGuide(topics, { topic: 'layer' }).output
     const mask = layer.split('\n').find((l) => l.trimStart().startsWith('addMask:'))
-    // how a mask is shaped with today's ops: the selection first
+    // how a mask is shaped: the selection first, then addMask or editMask
     expect(mask).toMatch(/selection first/)
-    expect(mask).toMatch(/no op (paints|changes)/i)
+    expect(mask).toMatch(/editMask/)
+    const edit = layer.split('\n').find((l) => l.trimStart().startsWith('editMask:'))
+    expect(edit).toMatch(/selection/)
   })
 
   it('remove background that changes nothing is rejected with that reason', async () => {

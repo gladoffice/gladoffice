@@ -19,6 +19,7 @@ export const en = {
   importAudio: 'Import audio',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
+  zoomFit: 'Zoom to fit',
   transport: 'Playback',
   play: 'Play',
   pause: 'Pause',
@@ -42,6 +43,10 @@ export const en = {
   normalize: 'Normalize',
   fadeIn: 'Fade in',
   fadeOut: 'Fade out',
+  crossfade: 'Crossfade',
+  crossfadeLength: 'Length (s)',
+  crossfadeNote:
+    'Place the cursor where two parts meet: the sound before it fades into the sound after it, and the track gets shorter by the length.',
   loudness: 'Loudness match',
   noise: 'Noise reduction',
   removeSilence: 'Remove silence',
@@ -55,7 +60,9 @@ export const en = {
   reductionDb: 'Reduction (dB)',
   takeProfile: 'Take the noise profile from the selection',
   profileTaken: 'Noise profile taken.',
-  noProfile: 'Select a stretch of noise alone, then take the profile.',
+  // the noise reduction dialog's two steps (A-N5)
+  noiseStep1: '1. Select a stretch of noise alone, then take its profile.',
+  noiseStep2: '2. Select the part to clean, or nothing for the whole track, then apply.',
   thresholdDb: 'Threshold (dB)',
   minLength: 'Minimum length (s)',
   speed: 'Speed (%)',
@@ -87,4 +94,17 @@ export const en = {
   decoding: 'Decoding…',
   // the opening panel's message after Cancel while a file was decoded
   openCancelled: 'Opening {name} was cancelled.',
+  // the line in an empty track's waveform (A-N1)
+  emptyTrack: 'Open a sound file, import one into a track, or record.',
+  // beside the transport's time (A-N3)
+  totalLength: 'Length {time}',
+  selectionRange: 'Selection {from} – {to} ({length})',
+  // Save As MP3 or Ogg Opus: the bitrate dialog (A-N6)
+  bitrateTitle: 'Save as {format}',
+  bitrate: 'Bitrate',
+  kbps: '{n} kbit/s',
+  save: 'Save',
+  // a save's note: muted tracks (and, with a solo, the others) are not in the file (A-N10)
+  mutedLeftOut:
+    '{count, plural, one {# muted track was left out of the saved file.} other {# muted tracks were left out of the saved file.}}',
 } as const

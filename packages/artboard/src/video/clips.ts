@@ -13,6 +13,14 @@ export type AudioLane = AudioClip['track']
 /** why a clip cannot be added: too large, one too many, not audio, no room before 30 minutes */
 export type ClipRefusal = 'too-big' | 'too-many' | 'not-audio' | 'past-end'
 
+/** what a refusal says (English; the caller translates it) */
+export const CLIP_REFUSALS: Record<ClipRefusal, string> = {
+  'too-big': 'An audio clip can be at most 50 MB.',
+  'too-many': 'A video holds at most 64 audio clips.',
+  'not-audio': 'This file is not audio that can be played.',
+  'past-end': 'There is no room after the playhead: a video is at most 30 minutes long.',
+}
+
 export type ClipResult = { ok: true; clip: AudioClip } | { ok: false; reason: ClipRefusal }
 
 /** the shortest clip, ms */
@@ -67,6 +75,25 @@ export function refusal(doc: Pick<ArtboardDocument, 'audio'>, at: number): ClipR
   return null
 }
 
+/** ms a music clip cut at the video's end fades out over (at most half the clip) */
+const MUSIC_END_FADE = 1000
+
+/**
+ * A music clip's length and fade out when it ends with the video (docs/spec/video.md, 3,
+ * V-N5): from `at` to `end` when the source (`ms` long) is longer or looped, else the
+ * source once; a clip cut at the end fades out over its last second. No room before the
+ * end (or no end known): the source whole.
+ */
+function toVideoEnd(
+  ms: number,
+  o: { at: number; end?: number; loop?: boolean; fadeOut?: number },
+): { ms: number; fadeOut?: number } {
+  const room = (o.end ?? 0) - o.at
+  if (!(room > 0) || (!o.loop && ms <= room))
+    return { ms, ...(o.fadeOut ? { fadeOut: o.fadeOut } : {}) }
+  return { ms: room, fadeOut: Math.max(o.fadeOut ?? 0, Math.min(MUSIC_END_FADE, room / 2)) }
+}
+
 /** a new clip on `lane` at `at` (ms, the playhead), as long as `ms`, fitted to the limits */
 function made(
   doc: Pick<ArtboardDocument, 'audio'>,
@@ -84,16 +111,25 @@ function made(
  */
 export function clipFromAudio(
   doc: Pick<ArtboardDocument, 'audio'>,
-  a: { lane: AudioLane; name: string; src: string; seconds: number; at: number },
+  a: {
+    lane: AudioLane
+    name: string
+    src: string
+    seconds: number
+    at: number
+    /** the video's length: a Music clip ends with it */
+    end?: number
+  },
 ): ClipResult {
   if (!AUDIO_DATA.test(a.src) || !(a.seconds > 0)) return { ok: false, reason: 'not-audio' }
   if (dataBytes(a.src) > CLIP_MAX_BYTES) return { ok: false, reason: 'too-big' }
+  const fit = a.lane === 'music' ? toVideoEnd(a.seconds * 1000, a) : { ms: a.seconds * 1000 }
   return made(doc, {
     track: a.lane,
     src: a.src,
     name: a.name,
     at: a.at,
-    ms: a.seconds * 1000,
+    ...fit,
   })
 }
 
@@ -112,8 +148,8 @@ export function clipFromSound(
 /**
  * A music clip as the background music picker makes it: the piece rendered, trimmed and
  * faded into `src` (`seconds` long), its volume and loop, the library piece's id when it
- * came from the library. A looped clip fills the video from `at` to `end` (ms, the video's
- * length) when that is longer than the piece.
+ * came from the library. It ends with the video (`end`, ms, the video's length): a looped
+ * clip fills the video from `at` to `end`, a longer piece is cut there with a short fade.
  */
 export function clipFromPiece(
   doc: Pick<ArtboardDocument, 'audio'>,
@@ -128,7 +164,6 @@ export function clipFromPiece(
     end?: number
   },
 ): ClipResult {
-  const ms = m.loop ? Math.max(m.seconds * 1000, (m.end ?? 0) - m.at) : m.seconds * 1000
   if (!AUDIO_DATA.test(m.src) || !(m.seconds > 0)) return { ok: false, reason: 'not-audio' }
   if (dataBytes(m.src) > CLIP_MAX_BYTES) return { ok: false, reason: 'too-big' }
   return made(doc, {
@@ -136,7 +171,7 @@ export function clipFromPiece(
     src: m.src,
     name: m.name,
     at: m.at,
-    ms,
+    ...toVideoEnd(m.seconds * 1000, m),
     volume: m.volume,
     loop: m.loop,
     ...(m.piece ? { piece: m.piece } : {}),

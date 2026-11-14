@@ -54,7 +54,6 @@ export default {
   reductionDb: 'Pengurangan (dB)',
   takeProfile: 'Ambil profil hingar daripada pilihan',
   profileTaken: 'Profil hingar telah diambil.',
-  noProfile: 'Pilih bahagian yang mengandungi hingar sahaja, kemudian ambil profil.',
   thresholdDb: 'Ambang (dB)',
   minLength: 'Panjang minimum (s)',
   speed: 'Kelajuan (%)',
@@ -84,4 +83,21 @@ export default {
   savedAsWav:
     'Pelayar ini tidak dapat menyimpan fail {format}; audio akan disimpan sebagai {name}.',
   damaged: '{name} kosong atau rosak.',
+  mutedLeftOut:
+    '{count, plural, other {# trek yang diredam tidak disertakan dalam fail yang disimpan.}}',
+  emptyTrack: 'Buka fail bunyi, import audio ke dalam trek, atau rakam.',
+  totalLength: 'Panjang {time}',
+  selectionRange: 'Pilihan {from} – {to} ({length})',
+  zoomFit: 'Muat pada lebar',
+  crossfade: 'Pudar silang',
+  crossfadeLength: 'Panjang (s)',
+  crossfadeNote:
+    'Letakkan kursor di tempat dua bahagian bertemu: bunyi sebelumnya beransur-ansur bersatu dengan bunyi selepasnya, dan trek menjadi lebih pendek sebanyak panjang itu.',
+  noiseStep1: '1. Pilih bahagian yang mengandungi hingar sahaja, kemudian ambil profilnya.',
+  noiseStep2:
+    '2. Pilih bahagian yang hendak dibersihkan, atau tiada pilihan untuk keseluruhan trek, kemudian tekan Gunakan.',
+  bitrateTitle: 'Simpan sebagai {format}',
+  bitrate: 'Kadar bit',
+  kbps: '{n} kbps',
+  save: 'Simpan',
 } satisfies Record<keyof typeof en, string>
