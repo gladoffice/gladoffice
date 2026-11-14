@@ -507,7 +507,7 @@ window.__resolveBoxes = async (t, pageIndex, width, opts = {}) => {
 }
 
 window.__videoFrames = async (doc, opts) => {
-  const { planVideo, placementIn, pageTexts, frameTime } = await import(
+  const { planVideo, placementIn, pageTexts, frameTime, pageFrames } = await import(
     '../../src/export/video/plan'
   )
   const { openPage } = await import('../../src/export/video/layers')
@@ -521,6 +521,7 @@ window.__videoFrames = async (doc, opts) => {
     scale: placement.scale,
     clicks: plan.pages[0]!.clicks,
     glyphs: opts.glyphs,
+    times: pageFrames(plan, 0, 30),
   })
   const canvas = document.createElement('canvas')
   canvas.width = opts.width

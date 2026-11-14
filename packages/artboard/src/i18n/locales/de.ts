@@ -1760,14 +1760,14 @@ export default {
   'Words come into focus one after another.': 'Wörter werden nacheinander scharf.',
   'Text pop': 'Text-Pop',
   'Words pop up with a springy bounce.': 'Wörter springen mit federndem Nachwippen auf.',
-  'Word swap': 'Word swap',
+  'Word swap': 'Wortwechsel',
   'Shows other words in turn in its place, then its own text.':
-    'Shows other words in turn in its place, then its own text.',
+    'Zeigt an seiner Stelle nacheinander andere Wörter und dann den eigenen Text.',
   'Words before the text, separated by a vertical bar':
-    'Words before the text, separated by a vertical bar',
-  'Swap time': 'Swap time',
-  'Whole word': 'Whole word',
-  'Letter by letter': 'Letter by letter',
+    'Wörter vor dem Text, getrennt durch einen senkrechten Strich (|)',
+  'Swap time': 'Wechselzeit',
+  'Whole word': 'Ganzes Wort',
+  'Letter by letter': 'Buchstabe für Buchstabe',
   'Tracking in': 'Zusammenrücken',
   'Letter spacing closes up while it fades in.':
     'Der Buchstabenabstand schließt sich, während es einblendet.',
