@@ -25,6 +25,7 @@ import {
   type MeasuredComposition,
 } from './read'
 import { writeComposition } from './write'
+import { parseGladOfficeFile, serializeDoc } from '../gladoffice-file'
 
 const FIXTURE = readFileSync(
   join(import.meta.dirname, '../../../../../fixtures/hyperframes/harbour-title.html'),
@@ -464,5 +465,50 @@ describe('composition zip limits', () => {
       if (view.getUint32(at, true) === 0x02014b50) view.setUint32(at + 24, 1 << 30, true)
     }
     expect(() => compositionFiles(lying)).toThrow(/zip rejected/)
+  })
+
+  it('a long HyperFrames import survives save and reopen', () => {
+    // a wobble of 40 keyframes: far over the 200 characters other parameters keep
+    const frames = Array.from({ length: 40 }, (_, i) => ({
+      offset: i / 39,
+      style: {
+        opacity: String(0.5 + (i % 2) / 2),
+        transform: `translateX(${(i % 7) * 13.5}px) rotate(${i}deg)`,
+      },
+    }))
+    const measured: MeasuredComposition = {
+      width: 1280,
+      height: 720,
+      duration: 4000,
+      name: 'Wobble',
+      keyframes: { wobble: frames },
+      notes: [],
+      nodes: [
+        {
+          kind: 'box',
+          name: 'disc',
+          box: { x: 100, y: 100, width: 200, height: 200, rotation: 0 },
+          fill: '#f2b134',
+          animations: [
+            {
+              name: 'wobble',
+              duration: 3000,
+              delay: 0,
+              iterations: 1,
+              direction: 'normal',
+              easing: 'linear',
+            },
+          ],
+        },
+      ],
+    }
+    const { doc } = compositionDocument(measured)
+    const kf = doc.pages[0]!.elements[0]!.animation!.params!.kf as string
+    expect(parseKeyframes(kf)).toHaveLength(40)
+    expect(kf.length).toBeGreaterThan(1000)
+    const text = serializeDoc(doc)
+    const back = parseGladOfficeFile(text)
+    expect(back.pages[0]!.elements[0]!.animation!.params!.kf).toBe(kf)
+    expect(serializeDoc(back)).toBe(text)
   })
 })

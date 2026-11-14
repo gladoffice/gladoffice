@@ -40,6 +40,7 @@ const CARRIED = new Set<string>([
   'hue',
   'lift',
   'plates',
+  'skew',
 ])
 /** fields of a sampled state that are not motion */
 const STATE = new Set(['visible', 'out', 'base', 'text', 'pieces', 'segments'])

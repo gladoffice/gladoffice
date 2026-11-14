@@ -16,7 +16,9 @@ import { takeTemplate } from '../utils/take-template'
 import { createTable } from '../utils/table'
 import { styleRange } from '../text/runs'
 import { createMedia } from '../media/media'
+import { KF_MAX_LENGTH, keyframesParam } from '../animation/effects/keyframes'
 import type {
+  ElementAnimation,
   ImageElement,
   LineElement,
   MediaElement,
@@ -1091,5 +1093,67 @@ describe('.glad auto layout (docs/spec/auto-layout.md)', () => {
     ) as unknown as Record<string, unknown>
     expect(g.responsive).toEqual({ phone: { hidden: true } })
     expect(g.layout).toEqual({ grow: 1 })
+  })
+})
+
+describe('long keyframes and absolute starts (docs/spec/video.md, 1 and 5)', () => {
+  const maximal = () => {
+    const n = -0.0000012345678901234567
+    const k = {
+      offset: 0.0000012345678901234567,
+      x: n,
+      y: n,
+      scale: 0.0000012345678901234567,
+      rotate: n,
+      opacity: 0.0000012345678901234567,
+      blur: 0.0000012345678901234567,
+      skewX: n,
+      skewY: n,
+      inset: Array(4).fill(0.0000012345678901234567),
+      ease: 'cubic-bezier(0.1234567890123, -0.1234567890123, 0.1234567890123, -0.12345678)',
+    }
+    return keyframesParam(Array.from({ length: 64 }, () => k))
+  }
+  const withSteps = (...animations: ElementAnimation[]) => {
+    const doc = createDocument({ name: 'Motion', width: 1920, height: 1080 })
+    const [first, ...more] = animations
+    doc.pages[0].elements.push(
+      createShape({ id: 's', animation: first, ...(more.length ? { animations: more } : {}) }),
+    )
+    return doc
+  }
+  const step = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
+    effect: 'keyframes',
+    duration: 1000,
+    delay: 0,
+    trigger: 'auto',
+    order: 0,
+    ...over,
+  })
+
+  it('64 maximal keyframes survive save and reopen byte for byte', () => {
+    const kf = maximal()
+    expect(kf.length).toBeGreaterThan(200)
+    const text = serializeDoc(withSteps(step({ params: { kf } })))
+    const back = parseGladOfficeFile(text)
+    expect(back.pages[0].elements[0]!.animation!.params!.kf).toBe(kf)
+    expect(serializeDoc(back)).toBe(text)
+  })
+
+  it('a kf over the limit drops its step and keeps the file', () => {
+    const long = `[${' '.repeat(KF_MAX_LENGTH)}]`
+    const doc = withSteps(step({ effect: 'fade' }), step({ order: 1, params: { kf: long } }))
+    // another parameter string stays at 200 characters
+    doc.pages[0].elements.push(
+      createShape({
+        id: 't',
+        animation: step({ effect: 'fade', params: { from: 'x'.repeat(201) } }),
+      }),
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    const [s, t] = back.pages[0].elements
+    expect(s!.animation!.effect).toBe('fade')
+    expect(s!.animations).toBeUndefined()
+    expect(t!.animation).toBeUndefined()
   })
 })

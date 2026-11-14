@@ -694,14 +694,42 @@ document`; budget (`tools/tests/check-web-build.test.mjs`): `the HyperFrames imp
 loads only when a composition is opened`.
 - **Keyframes effect** (`animation/effects/keyframes.ts`, id `keyframes`, group
   `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
-  px, `scale`, `rotate` deg, `opacity`, an easing id) kept in `params.kf` as JSON; shown
-  in the Animate panel with its duration only. The HyperFrames import and later the AI
-  write it. A keyframe's easing eases the segment that starts at it (as in CSS); a
-  property a keyframe leaves out is interpolated between the keyframes naming it and is at
-  rest at the run's ends where none names it there; its first frame shows before it plays
-  and its last stays after (as `animation-fill-mode: both`). At most 64 keyframes; offsets
-  clamped and sorted, values clamped, unknown easings dropped. Reduced motion jumps to its
-  end; PowerPoint gets a motion path, listed as lossy.
+  px, `scale`, `rotate` deg, `opacity`, `blur` px 0–200, `skewX` and `skewY` deg −89–89,
+  `inset` a clip `[top, right, bottom, left]` in % of the box, each 0–100, as
+  MotionFrame's `inset`, and an easing id) kept in `params.kf` as JSON; shown in the
+  Animate panel with its duration only. The HyperFrames import, templates and the AI write
+  it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
+  keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
+  `inset` per side) and is at rest at the run's ends where none names it there (`blur` 0,
+  skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
+  (as `animation-fill-mode: both`). At most 64 keyframes; offsets clamped and sorted,
+  values clamped, unknown easings dropped. Reduced motion jumps to its end; PowerPoint gets
+  a motion path, listed as lossy. Every renderer carries the new properties: the player
+  and the HTML export (blur in the filter, skew after the element's own rotation, inset as
+  `clip-path`), the MP4/WebM export (blur and inset drawn from the layer's picture, a
+  skewed step shown by the player frame by frame, as other fields the compositor does not
+  draw), the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
+  as the player does); the Remotion writer lists an element that blurs, skews or clips as
+  lost, as it does every motion beyond opacity, position, scale and rotation (13).
+  - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
+    characters, except `kf`, which may be up to `KF_MAX_LENGTH` (49 152) characters: 64
+    keyframes with every property at its longest JSON form (25 characters a number, the
+    longest easing) take about 33 000, so a file written by any tool fits with room. A
+    step whose `kf` is longer, or any other parameter string over 200, is malformed and
+    dropped as other malformed steps are (motion.md, 1.9); the rest of the file is kept.
+    The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of
+    them long.
+  - **Templates:** the validator accepts `keyframes` with a `params.kf` that is JSON text
+    of a list of 1–64 keyframes whose fields are those above, in their ranges, with a
+    known easing, within `KF_MAX_LENGTH`; anything else is an error naming the keyframe
+    and the field.
+  - Acceptance (`animation/effects/keyframes.test.ts`, `export/gladoffice-file.test.ts`,
+    `packages/templates/src/motion-validate.test.ts`): `the keyframes effect samples blur,
+    skew and inset`, `a property missing at an end is at rest`, `64 maximal keyframes fit
+    the kf limit`, `64 maximal keyframes survive save and reopen byte for byte`, `a kf
+    over the limit drops its step and keeps the file`, `a long HyperFrames import survives
+    save and reopen`, `frameCss writes skew as the player does`, `the validator accepts
+    keyframes with a valid kf and rejects a malformed or long one`.
 - **Format facts checked** (2026-11-12, the public pages `reference/html-schema`,
   `concepts/data-attributes`, `concepts/compositions`): times are seconds; `data-start` is
   required on the root and every clip, `data-duration` on DOM clips (images default to
