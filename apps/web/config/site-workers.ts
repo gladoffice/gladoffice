@@ -99,6 +99,7 @@ export function servedPath(path: string): string | undefined {
 /**
  * Files of `worker`'s folder (`paths`, relative to it) whose address another Worker's route
  * would answer, or none: a file no visitor could reach, or a path taken from another site.
+ * A `404.html` is the folder's not-found page (`not_found_handling`), never an address.
  */
 export function misroutedFiles<T extends Pick<SiteWorker, 'routes'>>(
   worker: T,
@@ -106,6 +107,7 @@ export function misroutedFiles<T extends Pick<SiteWorker, 'routes'>>(
   workers: readonly T[],
 ): string[] {
   return paths.filter((path) => {
+    if (path === '404.html' || path.endsWith('/404.html')) return false
     const served = servedPath(path)
     return served !== undefined && workerFor(served, workers) !== worker
   })

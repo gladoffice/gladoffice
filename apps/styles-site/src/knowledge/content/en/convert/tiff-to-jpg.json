@@ -25,8 +25,8 @@
       "text": "Choose File › Open… and pick the `.tif` or `.tiff` file. If you installed GladOffice as an app, you can also open TIFF files from your computer's file manager.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "packages/picture-editor/src/shell.svelte.ts ACCEPT",
-        "docs/spec/picture-editor.md › Formats (From the system)",
+        "packages/image-editor/src/shell.svelte.ts ACCEPT",
+        "docs/spec/image-editor.md › Formats (From the system)",
         "apps/web/public/manifest.webmanifest file_handlers image/tiff"
       ]
     },
@@ -37,11 +37,11 @@
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
         "docs/spec/shell.md › Files, Save as type",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -49,21 +49,21 @@
     {
       "text": "The image of the TIFF's largest page.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff (the largest page)",
-        "docs/spec/picture-editor.md › Formats (TIFF, the largest page)"
+        "packages/image-editor/src/formats/tiff.ts decodeTiff (the largest page)",
+        "docs/spec/image-editor.md › Formats (TIFF, the largest page)"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE",
-        "packages/picture-editor/src/codec.ts decode (capSize)"
+        "packages/image-editor/src/doc.ts MAX_SIDE",
+        "packages/image-editor/src/codec.ts decode (capSize)"
       ]
     },
     {
       "text": "Uncompressed and LZW-compressed TIFFs from other programs open, including those written by ImageMagick.",
       "src": [
-        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels (tiny-lzw.tif)"
+        "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels (tiny-lzw.tif)"
       ]
     }
   ],
@@ -71,36 +71,36 @@
     {
       "text": "A TIFF with several pages opens as its largest page only. The other pages are not converted.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff"
+        "packages/image-editor/src/formats/tiff.ts decodeTiff"
       ]
     },
     {
       "text": "Large scans are scaled down to 4096 pixels on the longer side when they open.",
       "src": [
-        "docs/spec/picture-editor.md › Document",
-        "packages/picture-editor/src/codec.ts decode (capSize)"
+        "docs/spec/image-editor.md › Document",
+        "packages/image-editor/src/codec.ts decode (capSize)"
       ]
     },
     {
       "text": "A 16-bit TIFF is reduced to 8 bits per channel.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
+        "packages/image-editor/src/formats/tiff.ts decodeTiff (UTIF.toRGBA8)"
       ]
     },
     {
       "text": "Transparent areas become white, and the JPG is lossy at the quality you choose.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (JPEG on white)",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/image-editor/src/codec.ts encode (JPEG on white)",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
       "text": "TIFF tags such as resolution (dpi), EXIF and colour profiles are not copied.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (pixels only)"
+        "packages/image-editor/src/codec.ts encode (pixels only)"
       ]
     }
   ],
@@ -111,8 +111,8 @@
         "Most browsers cannot show TIFF, so GladOffice reads it with its own TIFF module (UTIF.js), served from GladOffice's own site. It loads the first time you open a TIFF and runs in the background, so a large scan does not freeze the page."
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats (TIFF with UTIF.js; one worker)",
-        "packages/picture-editor/src/formats/formats.worker.ts",
+        "docs/spec/image-editor.md › Formats (TIFF with UTIF.js; one worker)",
+        "packages/image-editor/src/formats/formats.worker.ts",
         "general: TIFF support in browsers"
       ]
     },
@@ -122,7 +122,7 @@
         "The Image app opens one page of a multi-page TIFF. The PDF app also takes TIFF files in Home › Combine files and makes a PDF page from each, but it too uses only the largest page of a file."
       ],
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff",
+        "packages/image-editor/src/formats/tiff.ts decodeTiff",
         "docs/spec/conversions.md › 8. PDF",
         "apps/pdf/src/engine/convert/pictures.ts DECODED_TYPES",
         "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"

@@ -35,12 +35,12 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name (SVG saves as PNG)",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/shell.svelte.ts mountEditor name (SVG saves as PNG)",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -48,21 +48,21 @@
     {
       "text": "The look of the drawing as your browser renders it.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (image element)"
+        "packages/image-editor/src/codec.ts decode (image element)"
       ]
     },
     {
       "text": "The size the SVG states in its width and height, up to 4096 pixels on the longer side.",
       "src": [
-        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "docs/spec/image-editor.md › Formats (SVG drawn at its size)",
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {
       "text": "Edits you add in the Image app, such as a coloured background layer.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers",
-        "packages/picture-editor/src/locales/en.ts newLayer"
+        "packages/image-editor/src/codec.ts encodeLayers",
+        "packages/image-editor/src/locales/en.ts newLayer"
       ]
     }
   ],
@@ -70,13 +70,13 @@
     {
       "text": "Transparent areas become white.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (JPEG on white)"
+        "packages/image-editor/src/codec.ts encode (JPEG on white)"
       ]
     },
     {
       "text": "The JPG is lossy at any quality. Sharp edges of shapes and text may show faint marks; PNG keeps them clean.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode",
+        "packages/image-editor/src/codec.ts encode",
         "general: JPEG artefacts around sharp edges"
       ]
     },
@@ -109,19 +109,19 @@
       "q": "Can I choose a background colour other than white?",
       "a": "Yes. Add a **New layer**, move it below the drawing, fill it with your colour, then save as JPEG.",
       "src": [
-        "packages/picture-editor/src/locales/en.ts newLayer fillBackground",
-        "docs/spec/picture-editor.md › Document (the layer list adds and reorders)"
+        "packages/image-editor/src/locales/en.ts newLayer fillBackground",
+        "docs/spec/image-editor.md › Document (the layer list adds and reorders)"
       ]
     },
     {
       "q": "What size will the JPG be?",
       "a": "The width and height the SVG states, up to 4096 pixels on the longer side. Image › Image size… can change it after the SVG opens, but enlarged pixels look soft; for a sharp larger JPG, raise the width and height in the SVG first.",
       "src": [
-        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
-        "packages/picture-editor/src/packs/size.ts",
-        "packages/picture-editor/src/size/ImageSize.svelte",
-        "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions",
-        "packages/picture-editor/src/size/resize.ts"
+        "docs/spec/image-editor.md › Formats (SVG drawn at its size)",
+        "packages/image-editor/src/packs/size.ts",
+        "packages/image-editor/src/size/ImageSize.svelte",
+        "packages/image-editor/src/locales/en.ts imageSize percent keepProportions",
+        "packages/image-editor/src/size/resize.ts"
       ]
     }
   ],

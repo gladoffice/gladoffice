@@ -26,7 +26,7 @@
     "@gladoffice/model-library": "*",
     "@gladoffice/music-library": "*",
     "@gladoffice/office-convert": "*",
-    "@gladoffice/picture-editor": "*",
+    "@gladoffice/image-editor": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-engine": "*",
     "@gladoffice/stylepick": "*",

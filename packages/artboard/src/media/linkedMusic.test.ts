@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Linked tab (docs/spec/picture-editor.md, Linked tab; editors.md, Background music): the
+// Linked tab (docs/spec/image-editor.md, Linked tab; editors.md, Background music): the
 // page's background music edited in a linked Music tab.
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'

@@ -17,7 +17,7 @@ export const CATEGORIES: Record<string, { color: string; glyph: string }> = {
   spreadsheet: { color: '#4fa16b', glyph: 'sheet' }, // Spreadsheet tile
   presentation: { color: '#d33922', glyph: 'presentation' }, // --kind-slides
   pdf: { color: '#ef4444', glyph: 'signature' }, // PDF tile
-  picture: { color: '#8e24aa', glyph: 'image' }, // --kind-picture
+  picture: { color: '#8e24aa', glyph: 'image' }, // --kind-image
   vector: { color: '#f4b400', glyph: 'pen-tool' }, // --kind-design
   audio: { color: '#0097a7', glyph: 'audio-lines' }, // --kind-audio
   music: { color: '#c2185b', glyph: 'music' }, // --kind-music

@@ -372,7 +372,7 @@ are well formed and the derived fields are what the templates and the manifest g
 **Every picture is in the library** (owner, 2026-11-11: "all our pictures should be in the
 library"). `library: false` now means only **not suggested**: such a picture never enters
 a Suggested ranking or a restyle, but it is in the browser index and is browsed and
-searched (the picture editor's library browser, docs/spec/picture-editor.md;
+searched (the picture editor's library browser, docs/spec/image-editor.md;
 `picture_search` with a kind). The builder derives five more fields for every record, by
 rules only (no AI at build or run time):
 

@@ -33,8 +33,8 @@
       "title": "Save as PNG",
       "text": "Choose File › Save, or File › Save As… with **PNG Image (.png)**. An SVG opened in the Image app is saved as PNG, under the same name with `.png`. The SVG is not changed.",
       "src": [
-        "docs/spec/picture-editor.md › Package (an SVG saves as PNG beside it)",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor name",
+        "docs/spec/image-editor.md › Package (an SVG saves as PNG beside it)",
+        "packages/image-editor/src/shell.svelte.ts mountEditor name",
         "apps/web/src/i18n/en.ts saveFormat_png"
       ]
     }
@@ -43,22 +43,22 @@
     {
       "text": "Transparency: areas the drawing does not cover stay transparent.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (drawn on a transparent canvas)",
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+        "packages/image-editor/src/codec.ts decode (drawn on a transparent canvas)",
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
     {
       "text": "The look of the drawing as your browser renders it: shapes, colours, gradients and embedded images.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (image element)",
+        "packages/image-editor/src/codec.ts decode (image element)",
         "general: SVG rendering by browsers, W3C SVG specification"
       ]
     },
     {
       "text": "The size the SVG states in its width and height, up to 4096 pixels on the longer side.",
       "src": [
-        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "docs/spec/image-editor.md › Formats (SVG drawn at its size)",
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
@@ -72,13 +72,13 @@
     {
       "text": "An SVG without a stated size may come out at a size your browser picks; the Image app uses 512 pixels when the browser gives none.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (naturalWidth || 512)"
+        "packages/image-editor/src/codec.ts decode (naturalWidth || 512)"
       ]
     },
     {
       "text": "Animation and interactive parts of the SVG are not kept; you get one still image.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (one picture)",
+        "packages/image-editor/src/codec.ts decode (one picture)",
         "general: SVG used as an image is rendered static"
       ]
     },
@@ -91,11 +91,11 @@
     {
       "text": "The PNG has the SVG's own size. Image › Image size… can make it larger after the SVG opens, but that enlarges pixels, not the drawing, so edges get soft.",
       "src": [
-        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
-        "packages/picture-editor/src/packs/size.ts",
-        "packages/picture-editor/src/size/ImageSize.svelte",
-        "packages/picture-editor/src/size/resize.ts",
-        "packages/picture-editor/src/locales/en.ts imageSize"
+        "docs/spec/image-editor.md › Formats (SVG drawn at its size)",
+        "packages/image-editor/src/packs/size.ts",
+        "packages/image-editor/src/size/ImageSize.svelte",
+        "packages/image-editor/src/size/resize.ts",
+        "packages/image-editor/src/locales/en.ts imageSize"
       ]
     }
   ],
@@ -106,7 +106,7 @@
         "The PNG is as large as the width and height written in the SVG. For a larger image that stays sharp, change those two values in the Code & Text app first (keep the `viewBox` as it is), save, and then open the SVG with the Image app."
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats (SVG drawn at its size)",
+        "docs/spec/image-editor.md › Formats (SVG drawn at its size)",
         "apps/web/src/file-kind.ts editorChoices (svg)",
         "general: SVG width, height and viewBox, W3C SVG specification"
       ]

@@ -25,7 +25,7 @@
       "text": "Choose File › Open… and pick the `.bmp` file. Your browser's own decoder reads it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "docs/spec/picture-editor.md › Formats (In: BMP)"
+        "docs/spec/image-editor.md › Formats (In: BMP)"
       ]
     },
     {
@@ -34,11 +34,11 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/shell.svelte.ts SAVES (bmp saves as BMP)"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/shell.svelte.ts SAVES (bmp saves as BMP)"
       ]
     },
     {
@@ -53,23 +53,23 @@
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {
       "text": "The look of the image, at the JPEG quality you choose.",
       "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
       "text": "Any edits you make before saving, such as a crop or painted-out marks.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers",
-        "packages/picture-editor/src/locales/en.ts crop"
+        "packages/image-editor/src/codec.ts encodeLayers",
+        "packages/image-editor/src/locales/en.ts crop"
       ]
     }
   ],
@@ -77,14 +77,14 @@
     {
       "text": "The JPG is lossy. Photos look the same, but text and line drawings may get faint marks around edges.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/jpeg)",
+        "packages/image-editor/src/codec.ts encode (image/jpeg)",
         "general: JPEG compression artefacts"
       ]
     },
     {
       "text": "Transparent areas of a 32-bit BMP become white.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (JPEG on white)"
+        "packages/image-editor/src/codec.ts encode (JPEG on white)"
       ]
     },
     {
@@ -96,7 +96,7 @@
     {
       "text": "Images larger than 4096 pixels on the longer side are scaled down to 4096.",
       "src": [
-        "docs/spec/picture-editor.md › Document"
+        "docs/spec/image-editor.md › Document"
       ]
     }
   ],
@@ -107,7 +107,7 @@
         "Choose JPG for photos and colour scans. For screenshots, diagrams and text, PNG is lossless and often small enough: see [BMP to PNG](convert/bmp-to-png)."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode",
+        "packages/image-editor/src/codec.ts encode",
         "general: choosing between JPEG and PNG"
       ]
     }

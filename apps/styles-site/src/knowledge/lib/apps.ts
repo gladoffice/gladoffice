@@ -22,7 +22,7 @@ export const APP_TABLE = {
   movie: { kind: 'design', card: 'movie', link: 'video' },
   text: { kind: 'code', card: 'code' },
   music: { kind: 'music', card: 'music' },
-  image: { kind: 'picture', card: 'picture' },
+  image: { kind: 'image', card: 'image' },
   svg: { kind: 'svg', card: 'svg' },
   audio: { kind: 'audio', card: 'audio' },
   ebook: { kind: 'ebook', card: 'ebook' },

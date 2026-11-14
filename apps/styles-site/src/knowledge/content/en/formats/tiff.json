@@ -90,10 +90,10 @@
         "Saving as TIFF writes one uncompressed RGBA image with transparency. That keeps every pixel but makes large files: a 4000 × 3000 px image is about 48 MB. Save as PNG for a lossless file that is much smaller."
       ],
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff encodeTiff",
-        "packages/picture-editor/src/codec.ts sniff",
-        "packages/picture-editor/tests/formats.test.ts TIFF round-trips the pixels",
-        "packages/picture-editor/src/pixels.ts Pixels",
+        "packages/image-editor/src/formats/tiff.ts decodeTiff encodeTiff",
+        "packages/image-editor/src/codec.ts sniff",
+        "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels",
+        "packages/image-editor/src/pixels.ts Pixels",
         "general: 4000 × 3000 px × 4 bytes = 48,000,000 bytes"
       ]
     }
@@ -104,8 +104,8 @@
       "text": "Opens a TIFF's largest page in every browser and saves uncompressed TIFF. Saves a TIFF as PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/formats/tiff.ts",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS"
+        "packages/image-editor/src/formats/tiff.ts",
+        "packages/image-editor/src/shell.svelte.ts FORMATS"
       ]
     }
   ],
@@ -154,22 +154,22 @@
       "src": [
         "apps/web/src/file-kind.ts picture",
         "apps/web/src/i18n/en.ts saveFormat_tiff",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS"
+        "packages/image-editor/src/shell.svelte.ts FORMATS"
       ]
     },
     {
       "q": "Does the Image app keep 16-bit or CMYK TIFFs?",
       "a": "No. It works in RGB at 8 bits a channel, so a 16-bit or CMYK TIFF is converted when it opens and saved as 8-bit RGB.",
       "src": [
-        "packages/picture-editor/src/formats/tiff.ts decodeTiff toRGBA8",
-        "packages/picture-editor/src/pixels.ts Pixels"
+        "packages/image-editor/src/formats/tiff.ts decodeTiff toRGBA8",
+        "packages/image-editor/src/pixels.ts Pixels"
       ]
     },
     {
       "q": "Can I open TIFF files straight from my computer?",
       "a": "Yes. When GladOffice is installed as a web app, `.tif` and `.tiff` files can be opened with it from your system's file manager.",
       "src": [
-        "docs/spec/picture-editor.md › Formats From the system",
+        "docs/spec/image-editor.md › Formats From the system",
         "apps/web/public/manifest.webmanifest file_handlers"
       ]
     }

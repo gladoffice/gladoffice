@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The picture editor's op catalogue for `gladoffice guide image` and the MCP `image_apply`
- * schema (docs/spec/picture-editor.md, AI → Guide): the same definitions the editor's
- * validator uses (packages/picture-editor/src/agent/catalog.ts).
+ * schema (docs/spec/image-editor.md, AI → Guide): the same definitions the editor's
+ * validator uses (packages/image-editor/src/agent/catalog.ts).
  */
-import { imageOpCatalogBody, imageOps } from '../../../picture-editor/src/agent'
+import { imageOpCatalogBody, imageOps } from '../../../image-editor/src/agent'
 import { pictureLibrary } from '../resources'
 import {
   renderGroups,

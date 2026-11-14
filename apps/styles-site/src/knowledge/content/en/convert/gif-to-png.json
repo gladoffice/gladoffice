@@ -25,9 +25,9 @@
       "text": "Choose File › Open… and pick the `.gif` file. An animated GIF opens with one layer for each frame, the first frame at the bottom.",
       "src": [
         "packages/ui/src/strings-file-menu.ts open",
-        "packages/picture-editor/src/codec.ts decode sniff (gif)",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame"
+        "packages/image-editor/src/codec.ts decode sniff (gif)",
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
+        "packages/image-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame"
       ]
     },
     {
@@ -37,10 +37,10 @@
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
         "docs/spec/shell.md › Files, Save as type",
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/frames.ts framesZip",
-        "packages/picture-editor/src/locales/en.ts exportFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP"
+        "packages/image-editor/src/shell.svelte.ts exportFrames",
+        "packages/image-editor/src/formats/frames.ts framesZip",
+        "packages/image-editor/src/locales/en.ts exportFrames",
+        "packages/image-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP"
       ]
     }
   ],
@@ -48,20 +48,20 @@
     {
       "text": "Every colour of the GIF exactly, since PNG is lossless.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png)",
+        "packages/image-editor/src/codec.ts encode (image/png)",
         "general: PNG lossless compression"
       ]
     },
     {
       "text": "Transparent pixels stay transparent.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/png, no white fill)"
+        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     }
   ],
@@ -69,21 +69,21 @@
     {
       "text": "A PNG holds one image. Save As flattens the visible layers, so with an animation you see the top frame over the ones below wherever it is transparent. Hide the other layers first to save one frame.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (flattened)",
-        "packages/picture-editor/src/pixels.ts flatten (visible layers)",
-        "packages/picture-editor/src/codec.ts decode sniff (gif)",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame"
+        "packages/image-editor/src/codec.ts encodeLayers (flattened)",
+        "packages/image-editor/src/pixels.ts flatten (visible layers)",
+        "packages/image-editor/src/codec.ts decode sniff (gif)",
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
+        "packages/image-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame"
       ]
     },
     {
       "text": "Export frames… writes each layer as `frame-001.png`, `frame-002.png` and so on, in one ZIP. The frame timing of the GIF is not kept.",
       "src": [
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/frames.ts framesZip",
-        "packages/picture-editor/src/locales/en.ts exportFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames (delays not read)"
+        "packages/image-editor/src/shell.svelte.ts exportFrames",
+        "packages/image-editor/src/formats/frames.ts framesZip",
+        "packages/image-editor/src/locales/en.ts exportFrames",
+        "packages/image-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP",
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames (delays not read)"
       ]
     },
     {
@@ -101,15 +101,15 @@
         "The Image app can also make animated GIFs: each visible layer becomes a frame, 100 ms apart, looping."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts decode sniff (gif)",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/frames.ts framesZip",
-        "packages/picture-editor/src/locales/en.ts exportFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP",
-        "docs/spec/picture-editor.md › Formats (GIF out)",
-        "packages/picture-editor/src/formats/gif.ts encodeGif FRAME_MS"
+        "packages/image-editor/src/codec.ts decode sniff (gif)",
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
+        "packages/image-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
+        "packages/image-editor/src/shell.svelte.ts exportFrames",
+        "packages/image-editor/src/formats/frames.ts framesZip",
+        "packages/image-editor/src/locales/en.ts exportFrames",
+        "packages/image-editor/tests/gif-frames.test.ts Export frames writes one PNG per layer into a ZIP",
+        "docs/spec/image-editor.md › Formats (GIF out)",
+        "packages/image-editor/src/formats/gif.ts encodeGif FRAME_MS"
       ]
     }
   ],

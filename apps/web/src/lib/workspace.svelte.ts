@@ -45,6 +45,7 @@ import { asComposition, isComposition, type CompositionNote } from '../hyperfram
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { downloadEditor, prefetchEditor, watchActivity } from '../prefetch'
 import { recordEditorUse } from '../editor-use'
+import { currentKind } from '../renamed-kinds'
 import {
   captureFailure,
   captureFailureError,
@@ -534,7 +535,7 @@ export async function removeOwnRecovery(tab: Tab): Promise<void> {
 }
 
 /** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
-const KEEPS_DOCUMENT = new Set<EditorKind>(['picture', 'audio', 'music'])
+const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
 
 /** The tab's Save As format now: its file's, else the editor's first (default) one. */
 export function currentTabFormat(tab: Tab): SaveFormat | undefined {
@@ -620,7 +621,7 @@ export async function saveTab(
     if (copy) {
       // the converted file is written like a cross-format Save As, and the tab stays on
       // the file it opened (a viewer's; an export format's, such as an icon too small to
-      // hold the picture: docs/spec/picture-editor.md, ICO out; a media editor's copy)
+      // hold the picture: docs/spec/image-editor.md, ICO out; a media editor's copy)
       const result = platform.files.lastSaveResult(saved.id)
       notify(savedNotice(result, saved.name))
       for (const notice of notices) notify(notice)
@@ -1887,7 +1888,9 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     )
     let recovered = 0
-    for (const saved of session.tabs) {
+    for (const stored of session.tabs) {
+      // a tab an older version saved under a renamed kind id (shell.md, Stored data)
+      const saved = { ...stored, kind: currentKind(stored.kind) }
       if (!editorKinds.includes(saved.kind)) continue
       const original = await platform.files.get(saved.fileId)
       const recovery = await platform.autosave.get(saved.fileId)

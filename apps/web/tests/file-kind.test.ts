@@ -115,9 +115,9 @@ describe('file routing', () => {
     expect(
       kindForFile({ name: 'blob', mimeType: 'video/x-matroska', bytes: sample }),
     ).toBeUndefined()
-    // a picture opens in the Picture editor (docs/spec/picture-editor.md)
-    expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('picture')
-    expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('picture')
+    // a picture opens in the Picture editor (docs/spec/image-editor.md)
+    expect(kindForFile({ name: 'blob', mimeType: 'image/png', bytes: sample })).toBe('image')
+    expect(kindForFile({ name: 'photo.JPEG', mimeType: '', bytes: sample })).toBe('image')
     // and so do the formats loaded on use: an iPhone photo, a scan, a layered picture
     for (const name of [
       'IMG_0001.HEIC',
@@ -131,7 +131,7 @@ describe('file routing', () => {
       'IMG_1.CR3',
       'a.dng',
     ])
-      expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBe('picture')
+      expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBe('image')
     expect(kindForFile({ name: 'data', mimeType: 'application/json', bytes: text })).toBe('code')
   })
   it('the file picker includes Design projects and all registered editors', () => {
@@ -143,7 +143,7 @@ describe('file routing', () => {
       'design',
       'code',
       'music',
-      'picture',
+      'image',
       'svg',
       'audio',
       ...viewerKinds,
@@ -223,7 +223,7 @@ describe('the SVG and Video switches (architecture.md, Feature switches)', () =>
   it('SVG off: no SVG editor, card or linked tab; an .svg opens in Code & Text or Image', () => {
     expect(listEditorKinds(true, false)).not.toContain('svg')
     expect(listHomeCategories(true, false).map((c) => c.id)).not.toContain('svg')
-    expect(editorChoiceFor('logo.svg', true, false)?.editors).toEqual(['code', 'picture'])
+    expect(editorChoiceFor('logo.svg', true, false)?.editors).toEqual(['code', 'image'])
     expect(kindForFile(drawing, true, false)).toBe('code')
     expect(kindForFile(unnamed, true, false)).toBe('code')
     expect(linkedKindFor(drawing, true, false)).toBeUndefined()
@@ -232,7 +232,7 @@ describe('the SVG and Video switches (architecture.md, Feature switches)', () =>
   it('SVG on: the SVG editor first', () => {
     expect(listEditorKinds(true, true)).toContain('svg')
     expect(listHomeCategories(true, true).map((c) => c.id)).toContain('svg')
-    expect(editorChoiceFor('logo.svg', true, true)?.editors).toEqual(['svg', 'code', 'picture'])
+    expect(editorChoiceFor('logo.svg', true, true)?.editors).toEqual(['svg', 'code', 'image'])
     expect(linkedKindFor(drawing, true, true)).toBe('svg')
   })
 
@@ -291,7 +291,7 @@ describe('Home categories', () => {
       'pdf',
       'code',
       'music',
-      'picture',
+      'image',
       'svg',
       'audio',
       'scene3d',
@@ -322,7 +322,7 @@ describe('Home categories', () => {
       web: '.glad',
       movie: '.glad',
       music: '.musicxml .gladmusic .mid .mxl .abc',
-      picture: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
+      image: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
       svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg .opus',
       scene3d: '.glb',
@@ -352,7 +352,7 @@ describe('Home categories', () => {
       pdf: '.docx .pptx .xlsx .png .txt',
       code: '.docx',
       music: '.mp3 .wav .ogg .m4a .flac .pdf .svg .png',
-      picture: '',
+      image: '',
       svg: '.png .json .lottie .mp4 .webm .gif',
       audio: '',
       scene3d: '.obj .stl .png',
@@ -456,7 +456,7 @@ describe('Open with', () => {
     expect(editorsOf('notes.markdown')).toEqual(['code', 'docs'])
     expect(editorsOf('page.html')).toEqual(['code', 'docs'])
     expect(editorsOf('page.HTM')).toEqual(['code', 'docs'])
-    expect(editorsOf('logo.svg')).toEqual(['svg', 'code', 'picture'])
+    expect(editorsOf('logo.svg')).toEqual(['svg', 'code', 'image'])
     expect(editorsOf('data.json')).toEqual(['code', 'sheets'])
     // one editor: no choice (binary pictures never open as text; no PDF-to-Docs path)
     for (const name of ['photo.png', 'photo.jpg', 'a.webp', 'a.gif', 'a.bmp', 'a.avif', 'a.pdf'])
@@ -480,11 +480,11 @@ describe('Open with', () => {
       expect(kindForFile(page)).toBe('code')
       expect(kindForFile(logo)).toBe('svg')
       rememberEditor(editorChoiceFor('page.htm')!, 'docs')
-      rememberEditor(editorChoiceFor('logo.svg')!, 'picture')
+      rememberEditor(editorChoiceFor('logo.svg')!, 'image')
       expect(store.get('gladoffice-html-editor')).toBe('docs')
-      expect(store.get('gladoffice-svg-editor')).toBe('picture')
+      expect(store.get('gladoffice-svg-editor')).toBe('image')
       expect(kindForFile(page)).toBe('docs')
-      expect(kindForFile(logo)).toBe('picture')
+      expect(kindForFile(logo)).toBe('image')
     } finally {
       vi.unstubAllGlobals()
     }
@@ -505,7 +505,7 @@ it('an svg opens in the SVG editor by default and File › Open with offers Code
   // a file with no name follows the same choice (docs/spec/svg-editor.md, Shell)
   const nameless = { name: 'download', mimeType: 'image/svg+xml', bytes: markup }
   expect(editorChoiceFor(logo.name)?.id).toBe('svg')
-  expect(editorChoiceFor(logo.name)?.editors).toEqual(['svg', 'code', 'picture'])
+  expect(editorChoiceFor(logo.name)?.editors).toEqual(['svg', 'code', 'image'])
   expect(fileKind('drawing', 'image/svg+xml')).toBe('svg')
   expect(fileKind(logo.name)).toBe('svg')
   const store = new Map<string, string>()
@@ -738,7 +738,7 @@ it('a linked svg opens in the SVG editor whatever editor svg files last used', a
     expect(kindForFile(artwork)).toBe('code')
     expect(linkedKindFor(artwork)).toBe('svg')
     // a linked picture keeps the Image editor (Edit image in a new tab)
-    expect(linkedKindFor({ ...artwork, name: 'Logo.png', mimeType: 'image/png' })).toBe('picture')
+    expect(linkedKindFor({ ...artwork, name: 'Logo.png', mimeType: 'image/png' })).toBe('image')
   } finally {
     vi.unstubAllGlobals()
   }
@@ -748,4 +748,18 @@ it("the SVG editor's gallery is the svg category", async () => {
   const { categoryGalleryRoute } = await import('../src/file-kind')
   // File › New from template… and the SVG card's count (docs/spec/svg-editor.md, Samples)
   expect(categoryGalleryRoute('svg')).toBe('#/templates?category=svg')
+})
+
+it('a remembered picture editor choice opens in Image', () => {
+  // the Image editor's kind id was picture (shell.md, Stored data from older versions)
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => (k === 'gladoffice-svg-editor' ? 'picture' : null),
+    setItem: () => {},
+  })
+  try {
+    const logo = { name: 'logo.svg', mimeType: 'image/svg+xml', bytes: new Uint8Array([60]) }
+    expect(kindForFile(logo)).toBe('image')
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

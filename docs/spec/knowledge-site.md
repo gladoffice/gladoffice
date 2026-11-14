@@ -96,7 +96,7 @@ visual reference; this spec is what the built site must do.
   `site`, `movie`, `text`, `music`, `image`, `svg`, `audio`; viewers by kind id: `ebook`,
   `archive`, `font`, `email`, `calendar`, `notebook`, `video`, `model`, `paged`, `cad`. The
   map to `EditorKind` is one table in `src/knowledge/lib/apps.ts` (`doc` → `docs`, `sheet` →
-  `sheets`, `text` → `code`, `image` → `picture`, `site` → `design` on a website canvas,
+  `sheets`, `text` → `code`, `site` → `design` on a website canvas,
   `movie` → `design` on a video, Home's `movie` card; the others are the kind id). Two slugs'
   new links have another name (the table's `link`, `apps/web/src/new-links.ts`): the Video
   editor's (`movie`) is `video`, and the Video viewer's (`video`) is `player`, because
@@ -476,8 +476,18 @@ dir="ltr"`; its canonical address is the English page; it has no `hreflang` line
   style site's Workers on gladoffice.com. The app keeps its converter files under `/convert/`
   (`convert/manifest.json`, `convert/<module>.<hash>/`) by more specific routes, which no conversion
   slug (`<a>-to-<b>`) can match; the deploy check fails a file another Worker would answer. `bun run build:site` builds it, and `dist/sitemap.xml` lists its
-  sitemaps (`tools/sitemap-index.mjs`). It has no `404.html` yet: a missing page gets the
-  host's plain 404.
+  sitemaps (`tools/sitemap-index.mjs`).
+- **Not found.** A missing page under the Worker's routes answers with `dist-knowledge/404.html`
+  and status 404 (`not_found_handling = "404-page"`): the site's own layout (top bar, footer),
+  a heading, one line and two links, to the hub (`/knowledge`) and to the app (`/`). English
+  only for now; its words sit in `src/knowledge/i18n/en.ts` with the site's other strings, so
+  translation follows the rest. It is `noindex` and has no canonical, hreflang, JSON-LD or
+  sitemap entry; the top bar's language links lead to the hub in each language. The deploy check
+  lets a `404.html` sit outside the Worker's routes: it is the folder's not-found page, never
+  an address (`misroutedFiles`, `apps/web/config/site-workers.ts`). Acceptance:
+  `the Knowledge 404 page links to the hub and the app and is not indexed`
+  (`apps/styles-site/tests/knowledge.test.ts`, on the built site when it is there),
+  `a 404 page is no misrouted file` (`tools/tests/wrangler-config.test.mjs`).
 - **File count.** One HTML file per page and language, one stylesheet, no per-page assets:
   pages × 21 + a few. With about 230 pages that is about 4,900 files; the build prints the
   count and a test refuses more than 9,000.

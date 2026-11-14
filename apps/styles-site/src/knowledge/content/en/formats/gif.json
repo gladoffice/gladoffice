@@ -89,14 +89,14 @@
         "Saving as GIF turns layers into frames. One visible layer makes a still image. Several visible layers make an animation, one frame a layer from the bottom up, each drawn over the frames before it, 100 ms apart, looping forever. Each frame gets its own palette of up to 256 colours, and transparency is on or off for each pixel."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts decode sniff (gif)",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/frames.ts framesZip",
-        "packages/picture-editor/src/locales/en.ts exportFrames",
-        "packages/picture-editor/src/formats/gif.ts encodeGif FRAME_MS",
-        "packages/picture-editor/tests/formats.test.ts animated GIF has one frame per visible layer"
+        "packages/image-editor/src/codec.ts decode sniff (gif)",
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
+        "packages/image-editor/tests/gif-frames.test.ts an animated GIF opens with one layer per frame",
+        "packages/image-editor/src/shell.svelte.ts exportFrames",
+        "packages/image-editor/src/formats/frames.ts framesZip",
+        "packages/image-editor/src/locales/en.ts exportFrames",
+        "packages/image-editor/src/formats/gif.ts encodeGif FRAME_MS",
+        "packages/image-editor/tests/formats.test.ts animated GIF has one frame per visible layer"
       ]
     }
   ],
@@ -105,10 +105,10 @@
       "app": "image",
       "text": "Opens an animated GIF with one layer per frame, exports the frames as PNG files, and saves GIF, turning each visible layer into a frame of an animation.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode sniff (gif)",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames",
-        "packages/picture-editor/src/shell.svelte.ts exportFrames",
-        "packages/picture-editor/src/formats/gif.ts encodeGif",
+        "packages/image-editor/src/codec.ts decode sniff (gif)",
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames",
+        "packages/image-editor/src/shell.svelte.ts exportFrames",
+        "packages/image-editor/src/formats/gif.ts encodeGif",
         "apps/web/src/i18n/en.ts saveFormat_gif"
       ]
     }
@@ -162,8 +162,8 @@
       "q": "Can I change the speed of the animation?",
       "a": "No. Every frame the Image app writes lasts 100 ms, so ten frames play in one second, whatever the timing of the GIF you opened.",
       "src": [
-        "packages/picture-editor/src/formats/gif.ts FRAME_MS",
-        "packages/picture-editor/src/formats/gif-frames.ts gifFrames (delays not read)"
+        "packages/image-editor/src/formats/gif.ts FRAME_MS",
+        "packages/image-editor/src/formats/gif-frames.ts gifFrames (delays not read)"
       ]
     }
   ]

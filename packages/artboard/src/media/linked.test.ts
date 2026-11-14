@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Linked tab (docs/spec/picture-editor.md, Linked tab): a picture edited in its own tab
+// Linked tab (docs/spec/image-editor.md, Linked tab): a picture edited in its own tab
 // comes back into the design or deck.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'

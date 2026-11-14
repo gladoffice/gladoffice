@@ -20,12 +20,12 @@ import { installCutoutCanvas, cutoutPng } from '../../../packages/cutout/tests/c
 vi.mock('react', () => {
   throw new Error('The complete Svelte Ribbon must not import React')
 })
-const pictureEditorMock = vi.hoisted(() => ({ openPictureEditor: vi.fn() }))
-vi.mock('@gladoffice/picture-editor', () => pictureEditorMock)
+const imageEditorMock = vi.hoisted(() => ({ openImageEditor: vi.fn() }))
+vi.mock('@gladoffice/image-editor', () => imageEditorMock)
 const cleanups: (() => void | Promise<void>)[] = []
 const observers: { callback: ResizeObserverCallback; targets: Set<Element> }[] = []
 beforeEach(() => {
-  pictureEditorMock.openPictureEditor.mockReset()
+  imageEditorMock.openImageEditor.mockReset()
   localStorage.clear()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.stubGlobal(
@@ -637,7 +637,7 @@ it('restores header-footer context without overriding a manually selected regula
   await settle()
   expect(view.tab('review').getAttribute('aria-selected')).toBe('true')
 })
-function pictureEditor() {
+function imageEditor() {
   const editor = makeEditor()
   editor.commands.setContent({
     type: 'doc',
@@ -662,7 +662,7 @@ it.each(['Picture tab', 'picture right-click'] as const)(
   'Docs %s removes the background through the shared dialog and undo restores the picture',
   async (entry) => {
     const { paints } = installCutoutCanvas()
-    const editor = pictureEditor()
+    const editor = imageEditor()
     const before = editor.getJSON()
     const view = ui({ editor })
     await settle()
@@ -719,7 +719,7 @@ it.each(['Picture tab', 'picture right-click'] as const)(
 )
 it('Docs picture right-click edits the picture and undo restores it', async () => {
   installCutoutCanvas()
-  const editor = pictureEditor()
+  const editor = imageEditor()
   const before = editor.getJSON()
   const view = ui({ editor })
   await settle()
@@ -751,21 +751,21 @@ it('Docs picture right-click edits the picture and undo restores it', async () =
     flushSync(() => item.click())
   }
   // Cancel changes nothing
-  pictureEditorMock.openPictureEditor.mockResolvedValueOnce(null)
+  imageEditorMock.openImageEditor.mockResolvedValueOnce(null)
   rightClickEdit()
-  await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalledTimes(1))
+  await vi.waitFor(() => expect(imageEditorMock.openImageEditor).toHaveBeenCalledTimes(1))
   await settle()
   expect(editor.getJSON()).toEqual(before)
   // Apply replaces the picture in one undo step
-  pictureEditorMock.openPictureEditor.mockResolvedValueOnce({
+  imageEditorMock.openImageEditor.mockResolvedValueOnce({
     blob: new Blob([Buffer.from(cutoutPng.split(',')[1]!, 'base64')], { type: 'image/png' }),
     width: 200,
     height: 100,
   })
   editor.commands.setNodeSelection(0)
   rightClickEdit()
-  await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalledTimes(2))
-  expect(pictureEditorMock.openPictureEditor.mock.calls[1]![0]).toMatchObject({
+  await vi.waitFor(() => expect(imageEditorMock.openImageEditor).toHaveBeenCalledTimes(2))
+  expect(imageEditorMock.openImageEditor.mock.calls[1]![0]).toMatchObject({
     src: 'data:image/png;base64,b3JpZ2luYWw=',
   })
   await vi.waitFor(() => expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng))
@@ -773,13 +773,13 @@ it('Docs picture right-click edits the picture and undo restores it', async () =
   expect(editor.getJSON()).toEqual(before)
 })
 it('Docs cancels picture editing when its document closes', async () => {
-  pictureEditorMock.openPictureEditor.mockReturnValueOnce(new Promise(() => {}))
-  const editor = pictureEditor()
+  imageEditorMock.openImageEditor.mockReturnValueOnce(new Promise(() => {}))
+  const editor = imageEditor()
   const view = ui({ editor })
   await settle()
   view.actions()!.editPicture()
-  await vi.waitFor(() => expect(pictureEditorMock.openPictureEditor).toHaveBeenCalled())
-  const { signal } = pictureEditorMock.openPictureEditor.mock.calls.at(-1)![0] as {
+  await vi.waitFor(() => expect(imageEditorMock.openImageEditor).toHaveBeenCalled())
+  const { signal } = imageEditorMock.openImageEditor.mock.calls.at(-1)![0] as {
     signal: AbortSignal
   }
   expect(signal.aborted).toBe(false)
@@ -789,7 +789,7 @@ it('Docs cancels picture editing when its document closes', async () => {
 })
 it('Docs background removal keeps its picture when the editor had focus at the click', async () => {
   installCutoutCanvas()
-  const editor = pictureEditor()
+  const editor = imageEditor()
   const view = ui({ editor })
   await settle()
   // WebKit leaves focus in the editor on a button click; focusing the editor again there
@@ -811,7 +811,7 @@ it('Docs background removal keeps its picture when the editor had focus at the c
 })
 it('Docs cancels background removal when its document closes', async () => {
   installCutoutCanvas()
-  const editor = pictureEditor()
+  const editor = imageEditor()
   const before = editor.getJSON()
   const view = ui({ editor })
   await settle()
@@ -831,7 +831,7 @@ for (const change of ['document', 'permission', 'target', 'dispose'] as const) {
           resolve = done
         }),
     )
-    const editor = pictureEditor()
+    const editor = imageEditor()
     const view = ui({ editor, pickImage })
     await settle()
     view.button('ribbonReplacePicture').click()
@@ -849,7 +849,7 @@ for (const change of ['document', 'permission', 'target', 'dispose'] as const) {
   })
 }
 it('keeps a picture dialog across translations and same-key rerenders then closes on document replacement', async () => {
-  const view = ui({ editor: pictureEditor() })
+  const view = ui({ editor: imageEditor() })
   await settle()
   view.button('ribbonCrop').click()
   await settle()
@@ -917,7 +917,7 @@ it('handles Mac density shortcuts and a double-click relative to its first press
 it('keeps picture requests cancelled when permission returns before the picker settles', async () => {
   let resolve!: (value: PickImageResult) => void
   const view = ui({
-    editor: pictureEditor(),
+    editor: imageEditor(),
     pickImage: () =>
       new Promise((done) => {
         resolve = done

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Linked tab (docs/spec/picture-editor.md, Linked tab): a picture of the design opened in a
+ * Linked tab (docs/spec/image-editor.md, Linked tab): a picture of the design opened in a
  * Picture tab whose Save puts it back, by the element's id, as one undo step; an SVG editor
  * picture opened in the SVG editor as its own file (docs/spec/svg-editor.md, Artwork in
  * Design and Video). Loaded when Edit image in a new tab or Edit in SVG editor is first

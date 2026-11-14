@@ -128,6 +128,15 @@ test('each path of gladoffice.com goes to the Worker whose folder holds it', () 
     assert.equal(at(path), 'app', path)
 })
 
+test('a 404 page is no misrouted file', () => {
+  // a folder's 404.html is its Worker's not-found page, never an address of its own
+  assert.deepEqual(
+    misroutedFiles(site('knowledge'), ['404.html', 'de/404.html', 'de/about.html'], workers),
+    ['de/about.html'],
+  )
+  assert.deepEqual(misroutedFiles(site('styles'), ['404.html', 'x.html'], workers), ['x.html'])
+})
+
 test('a file another Worker would answer fails the deploy check', () => {
   assert.equal(servedPath('index.html'), '/')
   assert.equal(servedPath('styles/zh/index.html'), '/styles/zh/')

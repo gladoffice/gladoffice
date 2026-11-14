@@ -14,7 +14,7 @@
     "@embedpdf/pdfium": "^2.15.1",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@gladoffice/cutout": "*",
-    "@gladoffice/picture-editor": "*",
+    "@gladoffice/image-editor": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/pdf-text": "*",

@@ -37,7 +37,7 @@ export const FIRST_OPEN_REQUESTS = {
   pdf: 42,
   code: 21,
   music: 25,
-  picture: 20,
+  image: 20,
   // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
   svg: 14,
   // the viewers and Audio (viewers.md, Budgets): measured 2026-11-12 plus two, at most 12
@@ -341,25 +341,25 @@ export function engineChecks(report) {
 }
 
 /**
- * docs/spec/picture-editor.md (Full picture editor, Budgets): the whole editor with every
+ * docs/spec/image-editor.md (Full picture editor, Budgets): the whole editor with every
  * module loaded, and the patch worker, Brotli
  */
-export const PICTURE_EDITOR_BROTLI = 260 * 1024
+export const IMAGE_EDITOR_BROTLI = 260 * 1024
 /**
- * docs/spec/picture-editor.md (Full picture editor, Budgets): the picture editor's first open
- * (`editor-preload.json` → `opening.picture`), Brotli: its size at the end of the tools series
+ * docs/spec/image-editor.md (Full picture editor, Budgets): the picture editor's first open
+ * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
  * rounded up to the next KiB. Nothing of the full editor may add to it.
  */
 export const PICTURE_FIRST_OPEN_BROTLI = 93 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
-const pictureModule = /packages\/picture-editor\/src\//
-const patchModule = /packages\/picture-editor\/src\/patch(?:match|\.worker)\.ts/
+const pictureModule = /packages\/image-editor\/src\//
+const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
 
 /**
- * The picture editor (picture-editor.md, Budgets): its own page chunks together within
+ * The picture editor (image-editor.md, Budgets): its own page chunks together within
  * 120 KiB Brotli, the patch worker within 20 KiB; `sizes` for the build's summary.
  */
-export function pictureEditorChecks(report) {
+export function imageEditorChecks(report) {
   const errors = []
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
   let editor = 0
@@ -378,9 +378,9 @@ export function pictureEditorChecks(report) {
     // the editor's own chunks: mostly its modules (a shared chunk is counted elsewhere)
     if (ids.filter((id) => pictureModule.test(id)).length * 2 >= ids.length) editor += brotli
   }
-  if (editor > PICTURE_EDITOR_BROTLI)
+  if (editor > IMAGE_EDITOR_BROTLI)
     errors.push(
-      `The picture editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${PICTURE_EDITOR_BROTLI / 1024} KiB.`,
+      `The picture editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${IMAGE_EDITOR_BROTLI / 1024} KiB.`,
     )
   if (patch > PICTURE_PATCH_BROTLI)
     errors.push(
@@ -392,7 +392,7 @@ export function pictureEditorChecks(report) {
 /** the picture editor's first open in Brotli bytes, and an error when it is over `cap` */
 export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
-  const bytes = [...new Set(preload.opening?.picture ?? [])].reduce(
+  const bytes = [...new Set(preload.opening?.image ?? [])].reduce(
     (sum, file) => sum + (size.get(file) ?? 0),
     0,
   )
@@ -406,21 +406,21 @@ export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTL
 }
 
 /**
- * the picture formats loaded on use (picture-editor.md, Formats) and their libraries, and
+ * the picture formats loaded on use (image-editor.md, Formats) and their libraries, and
  * the PDF editor's renderer, which draws a PDF page as a picture
  */
 const pictureFormatModule =
-  /packages\/picture-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|gifuct-js|js-binary-schema-parser|@jsquash\/avif|@embedpdf\/pdfium)\//
+  /packages\/image-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|gifuct-js|js-binary-schema-parser|@jsquash\/avif|@embedpdf\/pdfium)\//
 
 /**
- * The picture formats loaded on use (picture-editor.md, Budgets): none of their code is in
+ * The picture formats loaded on use (image-editor.md, Budgets): none of their code is in
  * the picture editor's first open or the initial shell; `sizes` gives each format's own
  * chunks (Brotli) and the AVIF encoder's WebAssembly, for the build's summary.
  */
 export function pictureFormatChecks(report) {
   const errors = []
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
-  const firstOpen = new Set(report.firstOpen?.picture ?? [])
+  const firstOpen = new Set(report.firstOpen?.image ?? [])
   const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
   const sizes = {}
   for (const [chunk, modules] of Object.entries(report.modules)) {
@@ -432,7 +432,7 @@ export function pictureFormatChecks(report) {
       errors.push(`A picture format entered the picture editor's first open: ${found}`)
     if (initial.has(file)) errors.push(`A picture format entered the initial shell: ${found}`)
     const own = ids
-      .map((id) => /packages\/picture-editor\/src\/formats\/([\w-]+)/.exec(id)?.[1])
+      .map((id) => /packages\/image-editor\/src\/formats\/([\w-]+)/.exec(id)?.[1])
       .find(Boolean)
     if (!own) continue
     const name = own.startsWith('avif')
@@ -453,21 +453,21 @@ export function pictureFormatChecks(report) {
 }
 
 /**
- * the parts of the picture editor loaded on use (picture-editor.md, Budgets), and the
+ * the parts of the picture editor loaded on use (image-editor.md, Budgets), and the
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/picture-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
  * with the picture library module, the AI's agent surface (all of `src/agent/` but its small
- * lazy loader; picture-editor.md, AI) and the full editor's parts (the layer model, filters,
- * warps, quick selection, the pen and Image size; picture-editor.md, Budgets) load on use: none of
+ * lazy loader; image-editor.md, AI) and the full editor's parts (the layer model, filters,
+ * warps, quick selection, the pen and Image size; image-editor.md, Budgets) load on use: none of
  * their modules is in the picture editor's first open.
  */
 export function pictureLazyErrors(report) {
-  const firstOpen = new Set(report.firstOpen?.picture ?? [])
+  const firstOpen = new Set(report.firstOpen?.image ?? [])
   const errors = []
   for (const [chunk, modules] of Object.entries(report.modules)) {
     if (!firstOpen.has(chunk.replace(/^worker:/, ''))) continue
@@ -899,11 +899,11 @@ export function unknownFileErrors(report) {
 }
 
 /** the picture batch dialog and its logic (conversions.md, 4 and Budgets) */
-const pictureBatchModule = /packages\/picture-editor\/src\/batch\//
+const pictureBatchModule = /packages\/image-editor\/src\/batch\//
 
 /**
  * Batch convert loads on its menu item or the Other viewers page's tool (conversions.md,
- * Budgets): none of `packages/picture-editor/src/batch/` is in the initial shell or any
+ * Budgets): none of `packages/image-editor/src/batch/` is in the initial shell or any
  * editor's first open (the build's first-open lists and the preload's opening lists).
  */
 export function pictureBatchErrors(report, preload = {}) {
@@ -1341,13 +1341,13 @@ async function main() {
   errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)
   errors.push(...engine.errors)
-  const picture = pictureEditorChecks(report)
+  const picture = imageEditorChecks(report)
   errors.push(...picture.errors)
   const previewPreload = JSON.parse(readFileSync(resolve(dist, 'editor-preload.json'), 'utf8'))
   const pictureOpen = pictureFirstOpen(previewPreload, report)
   errors.push(...pictureOpen.errors)
   console.log(
-    `Picture editor: first open ${(pictureOpen.bytes / 1024).toFixed(1)} KiB Brotli (cap ${PICTURE_FIRST_OPEN_BROTLI / 1024} KiB), whole editor ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli (budget ${PICTURE_EDITOR_BROTLI / 1024} KiB), patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
+    `Picture editor: first open ${(pictureOpen.bytes / 1024).toFixed(1)} KiB Brotli (cap ${PICTURE_FIRST_OPEN_BROTLI / 1024} KiB), whole editor ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli (budget ${IMAGE_EDITOR_BROTLI / 1024} KiB), patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
   )
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)
@@ -1391,7 +1391,7 @@ async function main() {
       .join(', ')} Brotli.`,
   )
   for (const kind of [
-    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'picture'],
+    ...['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music', 'image'],
     // the SVG editor only in a build with SVG on (architecture.md, Feature switches)
     ...(report.featureSvg === false ? [] : ['svg']),
     // the 3D editor only in a build with 3D on (architecture.md, Feature switches)

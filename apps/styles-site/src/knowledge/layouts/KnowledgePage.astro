@@ -37,9 +37,22 @@ interface Props {
   bodyStyle?: string
   /** the hub: its "/ Knowledge" section is the current page */
   hub?: boolean
+  /** the not-found page (Build and hosting › Not found): noindex, no canonical, hreflang or JSON-LD */
+  notFound?: boolean
 }
-const { lang, id, title, description, languages, crumbs, jsonLd = [], bodyClass, bodyStyle, hub = false } =
-  Astro.props
+const {
+  lang,
+  id,
+  title,
+  description,
+  languages,
+  crumbs,
+  jsonLd = [],
+  bodyClass,
+  bodyStyle,
+  hub = false,
+  notFound = false,
+} = Astro.props
 const s = knowledgeStrings(lang)
 /** a fallback page: the English body under this language's bar (Languages) */
 const { translated, canonical, alternates } = headLinks(id, lang, languages, absolute)
@@ -64,16 +77,18 @@ const sheet = iconSheet(body)
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    {notFound && <meta name="robots" content="noindex" />}
+    {!notFound && <link rel="canonical" href={canonical} />}
+    {!notFound && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="GladOffice" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={ogLocale(translated ? lang : 'en')} />
     {
       translated &&
+        !notFound &&
         languages
           .filter((l) => l !== lang)
           .map((l) => <meta property="og:locale:alternate" content={ogLocale(l)} />)
@@ -87,7 +102,7 @@ const sheet = iconSheet(body)
     <meta name="twitter:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:inline set:html={FONT_FACES} />
-    <Fragment set:html={graph} />
+    {!notFound && <Fragment set:html={graph} />}
   </head>
   <body class={bodyClass} style={bodyStyle}>
     <Fragment set:html={sheet} />

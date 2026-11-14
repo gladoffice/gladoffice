@@ -95,13 +95,13 @@
         "The editor works at 8 bits a channel, so a 16-bit PNG opens at 8 bits. An animated PNG opens as its first image. Text chunks and colour profiles are not written when you save a changed image. Images larger than 4096 px on the longer side are scaled down when they open."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode decode",
-        "packages/picture-editor/src/shell.svelte.ts mountEditor",
-        "packages/picture-editor/src/pixels.ts Pixels",
-        "packages/picture-editor/src/doc.ts MAX_SIDE",
+        "packages/image-editor/src/codec.ts encode decode",
+        "packages/image-editor/src/shell.svelte.ts mountEditor",
+        "packages/image-editor/src/pixels.ts Pixels",
+        "packages/image-editor/src/doc.ts MAX_SIDE",
         "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard",
         "apps/web/src/file-kind.ts picture openOnly",
-        "packages/picture-editor/src/shell.svelte.ts SAVES"
+        "packages/image-editor/src/shell.svelte.ts SAVES"
       ]
     }
   ],
@@ -111,8 +111,8 @@
       "text": "Opens and edits PNG with layers, and saves it without loss, transparency included. Saves a PNG as JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/codec.ts encode"
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/codec.ts encode"
       ]
     }
   ],
@@ -174,8 +174,8 @@
       "q": "Can I make a PNG background transparent?",
       "a": "Yes. Use Image › Remove background, or select the background and press Delete, then save as PNG.",
       "src": [
-        "docs/spec/picture-editor.md › Tools Remove background",
-        "docs/spec/picture-editor.md › Keyboard"
+        "docs/spec/image-editor.md › Tools Remove background",
+        "docs/spec/image-editor.md › Keyboard"
       ]
     }
   ]

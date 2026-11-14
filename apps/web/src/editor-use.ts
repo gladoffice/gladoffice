@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorKind } from '@gladoffice/platform'
+import { currentKind } from './renamed-kinds'
 
 /**
  * Which editors this browser uses, for the idle preload of a browser tab and the installed
@@ -13,7 +14,17 @@ type EditorUse = Partial<Record<EditorKind, { n: number; at: number }>>
 function read(): EditorUse {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    return value && typeof value === 'object' ? (value as EditorUse) : {}
+    if (!value || typeof value !== 'object') return {}
+    // uses an older version counted under a renamed kind id count for the new one (shell.md,
+    // Stored data from older versions): the counts add up, the later time wins
+    const use: Record<string, { n: number; at: number }> = {}
+    for (const [stored, entry] of Object.entries(value as EditorUse)) {
+      if (typeof entry?.n !== 'number' || typeof entry?.at !== 'number') continue
+      const kind = currentKind(stored)
+      const before = use[kind]
+      use[kind] = before ? { n: before.n + entry.n, at: Math.max(before.at, entry.at) } : entry
+    }
+    return use as EditorUse
   } catch {
     return {}
   }

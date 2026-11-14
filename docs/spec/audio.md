@@ -265,7 +265,7 @@ normalizes a WAV`, `audio_render writes FLAC and MP3`, `the audio guide lists ev
 every audio clip on a page: the page's background music (editors.md, Background music),
 a library piece or an upload, and any other sound such as a voice clip. It opens the
 clip's own bytes, as the file they are (an MP3, a WAV…), in an Audio tab linked to that
-element (shell.md, Linked tabs; picture-editor.md, Linked tab), named after the element
+element (shell.md, Linked tabs; image-editor.md, Linked tab), named after the element
 (a background music's `music.name`). The entry shows only where the host has linked tabs;
 its code loads on the first click, so nothing of it is in the design editor's first open.
 

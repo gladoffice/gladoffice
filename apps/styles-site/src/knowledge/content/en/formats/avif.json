@@ -67,14 +67,14 @@
         "Saving as AVIF works in every browser: the encoder is a WebAssembly module from GladOffice's own site, loaded the first time you save and run in the background. Save As AVIF asks for a quality from 1 to 100, starting at 60, and shows the file size it makes. Encoding a large image takes a few seconds."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts decode createImageBitmap",
-        "packages/picture-editor/src/pixels.ts Pixels",
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
-        "packages/picture-editor/src/formats/formats.worker.ts",
-        "docs/spec/picture-editor.md › Formats AVIF out",
-        "docs/spec/picture-editor.md › Full picture editor › Formats Quality",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/formats/Quality.svelte"
+        "packages/image-editor/src/codec.ts decode createImageBitmap",
+        "packages/image-editor/src/pixels.ts Pixels",
+        "packages/image-editor/src/formats/avif-encode.ts avifBytes",
+        "packages/image-editor/src/formats/formats.worker.ts",
+        "docs/spec/image-editor.md › Formats AVIF out",
+        "docs/spec/image-editor.md › Full picture editor › Formats Quality",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/formats/Quality.svelte"
       ]
     }
   ],
@@ -84,9 +84,9 @@
       "text": "Opens AVIF where the browser decodes it and saves AVIF in every browser at the quality you choose. Saves an AVIF as PNG, JPEG, WebP, TIFF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/formats/avif-encode.ts",
-        "packages/picture-editor/src/codec.ts QUALITY_START"
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/formats/avif-encode.ts",
+        "packages/image-editor/src/codec.ts QUALITY_START"
       ]
     }
   ],
@@ -141,8 +141,8 @@
       "q": "Why can I not open an AVIF image?",
       "a": "The Image app uses your browser's AVIF decoder. Older browsers, such as Safari before version 16, have none. Update the browser or use a current Chrome, Edge or Firefox.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode",
-        "packages/picture-editor/src/locales/en.ts cannotOpen",
+        "packages/image-editor/src/codec.ts decode",
+        "packages/image-editor/src/locales/en.ts cannotOpen",
         "general: AVIF support in Safari 16, MDN browser compatibility data"
       ]
     },

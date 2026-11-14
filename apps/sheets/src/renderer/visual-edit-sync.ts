@@ -418,7 +418,7 @@ export function readChartVector(
 
 /**
  * Whether the visual is in the workbook now: added this session, or in the file, not
- * removed and on a sheet that is still there (a linked tab's target, picture-editor.md).
+ * removed and on a sheet that is still there (a linked tab's target, image-editor.md).
  */
 export function visualPresent(state: LazyWorkbookState, visualId: string): boolean {
   const journal = state.editJournal

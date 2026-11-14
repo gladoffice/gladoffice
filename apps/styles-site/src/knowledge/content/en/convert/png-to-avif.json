@@ -33,12 +33,12 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_avif",
-        "packages/picture-editor/src/formats/formats.worker.ts",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/formats/formats.worker.ts",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -46,20 +46,20 @@
     {
       "text": "Transparency: the encoder receives every pixel with its alpha value.",
       "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes (RGBA input)",
+        "packages/image-editor/src/formats/avif-encode.ts avifBytes (RGBA input)",
         "general: AVIF alpha channel, AOMedia AV1 Image File Format"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {
       "text": "All visible layers, flattened into one image.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers"
+        "packages/image-editor/src/codec.ts encodeLayers"
       ]
     }
   ],
@@ -67,25 +67,25 @@
     {
       "text": "The AVIF is lossy, at the quality you choose (60 to start). Sharp text and fine lines may soften.",
       "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes quality",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/tests/formats.test.ts AVIF export writes an AVIF the decoder reads back (lossy, but close)"
+        "packages/image-editor/src/formats/avif-encode.ts avifBytes quality",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/tests/formats.test.ts AVIF export writes an AVIF the decoder reads back (lossy, but close)"
       ]
     },
     {
       "text": "A 16-bit PNG is written with 8 bits per channel.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (getImageData)",
-        "packages/picture-editor/src/formats/avif-encode.ts (bitDepth 8 in the encoder's default options)"
+        "packages/image-editor/src/codec.ts decode (getImageData)",
+        "packages/image-editor/src/formats/avif-encode.ts (bitDepth 8 in the encoder's default options)"
       ]
     },
     {
       "text": "Text stored in the PNG (title, author, software) is not copied.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers (pixels only)"
+        "packages/image-editor/src/codec.ts encodeLayers (pixels only)"
       ]
     }
   ],
@@ -97,7 +97,7 @@
         "Programs that do not read AVIF yet can still use the PNG, so keep it as the original."
       ],
       "src": [
-        "packages/picture-editor/src/formats/avif-encode.ts avifBytes",
+        "packages/image-editor/src/formats/avif-encode.ts avifBytes",
         "general: lossy compression of flat graphics and AVIF program support"
       ]
     }

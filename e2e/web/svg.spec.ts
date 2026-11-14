@@ -58,8 +58,8 @@ test('Home shows the SVG card and it creates a blank drawing', async ({ page }) 
   const ids = await page
     .locator('.create-card')
     .evaluateAll((cards) => cards.map((c) => (c as HTMLElement).dataset.kind))
-  expect(ids.slice(ids.indexOf('picture'), ids.indexOf('picture') + 3)).toEqual([
-    'picture',
+  expect(ids.slice(ids.indexOf('image'), ids.indexOf('image') + 3)).toEqual([
+    'image',
     'svg',
     'audio',
   ])

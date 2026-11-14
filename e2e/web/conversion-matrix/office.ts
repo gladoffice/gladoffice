@@ -66,7 +66,7 @@ async function design(page: Page) {
   return editorOf(page, 'design')
 }
 
-/** Whether this browser decodes HEVC, which HEIC needs (picture-editor.md, Formats). */
+/** Whether this browser decodes HEVC, which HEIC needs (image-editor.md, Formats). */
 const decodesHevc = (page: Page) =>
   page.evaluate(async () =>
     typeof VideoDecoder === 'undefined'
@@ -395,14 +395,14 @@ export const office: MatrixCase[] = [
       combine(page, info, [
         name.startsWith('picture')
           ? fixture(name)
-          : repo(`packages/picture-editor/tests/fixtures/${name}`),
+          : repo(`packages/image-editor/tests/fixtures/${name}`),
       ]),
     expect: { format: 'pdf', count: 1, pictures: 1 },
   })),
   {
     name: 'PDF: HEIC → PDF, or the reason where the browser has no HEVC',
     run: async (page, info) => {
-      const heic = repo('packages/picture-editor/tests/fixtures/tiny.heic')
+      const heic = repo('packages/image-editor/tests/fixtures/tiny.heic')
       if (await decodesHevc(page)) return combine(page, info, [heic])
       await combine(page, info, [heic]).then(
         () => {

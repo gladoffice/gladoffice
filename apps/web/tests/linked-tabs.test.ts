@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Linked tabs (docs/spec/shell.md, Linked tabs; docs/spec/picture-editor.md, Linked tab):
+// Linked tabs (docs/spec/shell.md, Linked tabs; docs/spec/image-editor.md, Linked tab):
 // a tab whose Save writes a part of another tab's document back into it.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
@@ -140,7 +140,7 @@ it("a linked tab's Save calls back into its host and leaves the tab clean", asyn
   const save = vi.fn(async () => 'saved' as const)
   const { host, tab, undo, edit, editor } = await linked(save)
   // a Picture tab, active, titled with the document's name and the picture's
-  expect(tab.kind).toBe('picture')
+  expect(tab.kind).toBe('image')
   expect(workspace.workspace.active).toBe(tab.id)
   expect(tab.link).toMatchObject({ hostId: host.id, label: 'photo.png' })
   expect(tab.title).toBe('linkedTitle {"document":"Report.docx","name":"photo.png"}')

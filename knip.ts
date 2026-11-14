@@ -182,8 +182,8 @@ const config: KnipConfig = {
     // docs/spec/fonts.md, Bundled metric-compatible faces
     'packages/fonts': { entry: ['tools/*.mjs'] },
     'packages/stylepick': { entry: ['tools/**/*.ts'] },
-    // docs/spec/picture-editor.md, Content-aware fill: the fill's quality bench
-    'packages/picture-editor': { entry: ['bench/*.ts'] },
+    // docs/spec/image-editor.md, Content-aware fill: the fill's quality bench
+    'packages/image-editor': { entry: ['bench/*.ts'] },
     'packages/templates': {
       entry: ['scripts/*.mjs', 'tools/**/*.{mjs,ts}'],
     },

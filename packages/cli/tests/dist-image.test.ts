@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture editor's ops in the built package (bin/gladoffice → dist/): its adjustments and
 // filters are found with Vite's eager import.meta.glob, which build.mjs expands into static
-// imports (docs/spec/picture-editor.md, AI → CLI and MCP).
+// imports (docs/spec/image-editor.md, AI → CLI and MCP).
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ADJUSTMENTS } from '../../picture-editor/src/adjust/registry'
-import { filters } from '../../picture-editor/src/packs/filters'
+import { ADJUSTMENTS } from '../../image-editor/src/adjust/registry'
+import { filters } from '../../image-editor/src/packs/filters'
 import { tempDir } from './helpers'
 
 const here = resolve(__dirname, '..')

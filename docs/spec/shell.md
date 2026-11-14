@@ -598,8 +598,8 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([picture-editor.md](picture-editor.md);
-  kind id `picture`; owner decisions, 2026-11-11), SVG ([svg-editor.md](svg-editor.md)), Audio ([audio.md](audio.md)),
+  Video ([video.md](video.md), 2; Beta), PDF, Code & Text, Music ([music.md](music.md)), Image ([image-editor.md](image-editor.md);
+  kind id `image`; owner decisions, 2026-11-11), SVG ([svg-editor.md](svg-editor.md)), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
   ([viewers.md](viewers.md), Shell; owner decision, 2026-11-11). Video, SVG and 3D are there
   only with their feature switches on ([architecture.md](architecture.md), Feature switches),
@@ -1727,7 +1727,7 @@ document from the template`, `an unknown template opens Home with a notice`, `/n
   (no save, capture or recovery copy; a late `mounted` does not clear the panel).
   A known browser limit is not a fault (owner decision, 2026-11-13): an editor that
   cannot open a file because this browser lacks what the format needs (HEIC without an
-  HEVC decoder, JPEG XL without its decoder: picture-editor.md, Formats) throws
+  HEVC decoder, JPEG XL without its decoder: image-editor.md, Formats) throws
   `BrowserLimitError` from `@gladoffice/platform` with its message, which says what to
   use instead; it crosses to the shell as `failed` with `limit: true`. The panel then
   states the limit plainly in its heading ("This browser can't open {name}"), shows the
@@ -1831,7 +1831,7 @@ type's notice names what it loses: text, picture, sound, video or 3D scene`. The
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). **Media keep their document**
   (owner decision, 2026-11-13, option A): in the Image, Audio and Music editors
-  (`picture`, `audio`, `music`) a save in another format than the tab's writes the file as
+  (`image`, `audio`, `music`) a save in another format than the tab's writes the file as
   a copy, as an export format does (`SaveFormat.export`): the tab is not reopened and keeps
   its layers, its lossless sound, its undo history, its file, name, format and saved
   state, and the editor keeps its own name and format for the next Save (it takes a new
@@ -2001,7 +2001,7 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 
 ## Linked tabs (owner, 2026-11-11)
 
-A tab may be linked to a part of another tab's document: a picture (picture-editor.md,
+A tab may be linked to a part of another tab's document: a picture (image-editor.md,
 Linked tab), a page's background music in the Music editor, a sound clip in the Audio
 editor (audio.md, Linked tabs), or an SVG editor picture in the SVG editor, as its `.svg`
 file (svg-editor.md, Artwork in Design and Video; a linked `.svg` always opens there). The editor of the host asks the shell through its context:
@@ -2360,6 +2360,39 @@ takes it before it reports `mounted`, not a round trip later (`apps/web/src/edit
 `apps/web/tests/editor-runtime-focus.test.ts` `a focus asked while the editor loads is taken
 as it mounts, before mounted`).
 
+## Stored data from older versions
+
+The Image editor's kind id was `picture` until 2026-11-14 (image-editor.md). A browser keeps
+what an older version stored, so the shell reads the old id as the new one in one place,
+`currentKind` (`apps/web/src/renamed-kinds.ts`, the only table of renamed ids), and writes
+only the new id:
+
+- **Open tabs.** A session (`shell.session` in the IndexedDB settings) with a tab of kind
+  `picture` restores it in Image, with its file, name and unsaved state.
+- **Home layout.** A layout (`localStorage['gladoffice-home-layout']`) whose `cards` or
+  `hidden` list the card `picture` keeps the Image card in its place, hidden or not; the next
+  write stores `image`.
+- **Editor use.** `localStorage['gladoffice-editor-use']` counts kept under `picture` count
+  for `image` (added to any under `image`; the later time wins); the next use writes the
+  whole value again with `image` only.
+- **Open with choices.** A remembered editor (`localStorage['gladoffice-<format>-editor']`,
+  such as `gladoffice-svg-editor`) of `picture` opens the file in Image.
+- **New links.** `#/new/picture` and `#/new/photo` stay aliases of `#/new/image` (New links).
+
+Nothing else stored the kind id: recent files and recovery copies are files whose kind
+comes from their name and bytes, a `.glad` file's `kind` is `deck`, `site`, `app` or `video`,
+no localStorage key and no IndexedDB store was named after it, and the image editor itself
+stores nothing. Its agent tools were always `image_read` and `image_apply` (CLI `image`;
+`guide("image", …)`); `picture_search` is the template picture library, not this editor.
+`tab_list` reports such a tab's kind as `image`.
+
+Acceptance: `a session saved with a picture tab restores it in Image`
+(`apps/web/tests/workspace-recovery.test.ts`), `a Home layout saved with the picture card
+keeps the Image card` (`apps/web/tests/components/home.test.ts`), `editor use counted under
+picture counts for image` (`apps/web/tests/prefetch.test.ts`), `a remembered picture editor
+choice opens in Image` (`apps/web/tests/file-kind.test.ts`), `the old kind id picture reads
+as image and every other value as it is` (`apps/web/tests/renamed-kinds.test.ts`).
+
 ## Keys a browser keeps
 
 A page in a browser tab never receives Ctrl+N, Ctrl+Shift+N, Ctrl+W, Ctrl+T or
@@ -2376,7 +2409,7 @@ the keyboard, it gets a second key the browser leaves alone:
   app); there Alt+PgUp/PgDn keep Excel's meaning, a screen left or right.
 - PDF shows its File menu's Ctrl+N hint only in a GladOffice app (`Platform.app`), as every
   editor's File › New does.
-- The picture editor pairs each such key with one that always works (picture-editor.md,
+- The picture editor pairs each such key with one that always works (image-editor.md,
   Keyboard).
 
 Acceptance: `never lists keys a browser keeps` (Docs registry),

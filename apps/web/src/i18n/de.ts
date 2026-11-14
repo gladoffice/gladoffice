@@ -53,11 +53,11 @@ export default {
   description_music:
     'Komponieren, arrangieren, automatisch begleiten, Musik abspielen oder Klassiker hören',
   untitled_music: 'Unbenannte Partitur',
-  label_picture: 'Bild',
-  action_picture: 'Neues Bild',
-  description_picture:
+  label_image: 'Bild',
+  action_image: 'Neues Bild',
+  description_image:
     'Fotos und Bilder bearbeiten: Ebenen, Pinsel, Text, Freistellen und Ausbessern',
-  untitled_picture: 'Unbenanntes Bild',
+  untitled_image: 'Unbenanntes Bild',
   label_svg: 'SVG',
   action_svg: 'Neue SVG-Datei',
   description_svg: 'Vektorzeichnungen und Animationen',

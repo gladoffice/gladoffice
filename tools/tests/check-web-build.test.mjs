@@ -29,9 +29,9 @@ import {
   pdfPictureDecoderErrors,
   pictureBatchErrors,
   pictureFirstOpen,
-  pictureEditorChecks,
+  imageEditorChecks,
   PICTURE_FIRST_OPEN_BROTLI,
-  PICTURE_EDITOR_BROTLI,
+  IMAGE_EDITOR_BROTLI,
   PICTURE_INDEX_GZIP,
   pickerDataErrors,
   PICKER_GZIP,
@@ -1080,14 +1080,14 @@ test("every family's font.css and face zips are on the font site, with URLs unde
 test("the picture formats stay out of the picture editor's first open", () => {
   const report = {
     modules: {
-      'assets/picture.js': ['/r/packages/picture-editor/src/codec.ts'],
+      'assets/picture.js': ['/r/packages/image-editor/src/codec.ts'],
       'assets/tiff.js': [
-        '/r/packages/picture-editor/src/formats/tiff.ts',
+        '/r/packages/image-editor/src/formats/tiff.ts',
         '/r/node_modules/utif2/UTIF.js',
       ],
-      'worker:assets/avif.worker.js': ['/r/packages/picture-editor/src/formats/avif.worker.ts'],
+      'worker:assets/avif.worker.js': ['/r/packages/image-editor/src/formats/avif.worker.ts'],
       'assets/gif-frames.js': [
-        '/r/packages/picture-editor/src/formats/gif-frames.ts',
+        '/r/packages/image-editor/src/formats/gif-frames.ts',
         '/r/node_modules/gifuct-js/lib/index.js',
       ],
       'assets/pdfium.js': ['/r/node_modules/@embedpdf/pdfium/dist/index.browser.js'],
@@ -1099,15 +1099,15 @@ test("the picture formats stay out of the picture editor's first open", () => {
       { file: 'assets/gif-frames.js', brotli: 3000 },
     ],
     initialJavaScript: [],
-    firstOpen: { picture: ['assets/picture.js'] },
+    firstOpen: { image: ['assets/picture.js'] },
   }
   const ok = pictureFormatChecks(report)
   assert.deepEqual(ok.errors, [])
   assert.deepEqual(ok.sizes, { tiff: 9000, avif: 4000, 'avif wasm': 1_000_000, 'gif-frames': 3000 })
-  report.firstOpen.picture.push('assets/tiff.js')
+  report.firstOpen.image.push('assets/tiff.js')
   assert.match(pictureFormatChecks(report).errors.join(), /first open: .*formats\/tiff\.ts/)
   // the GIF frame reader and the PDF renderer are formats too
-  report.firstOpen.picture.push('assets/gif-frames.js')
+  report.firstOpen.image.push('assets/gif-frames.js')
   report.initialJavaScript.push({ file: 'assets/pdfium.js' })
   const errors = pictureFormatChecks(report).errors.join()
   assert.match(errors, /first open: .*formats\/gif-frames\.ts/)
@@ -1118,22 +1118,22 @@ test("the library browser stays out of the picture editor's first open", () => {
   const report = {
     modules: {
       'assets/picture.js': [
-        '/r/packages/picture-editor/src/PictureEditor.svelte',
-        '/r/packages/picture-editor/src/packs/library.ts',
+        '/r/packages/image-editor/src/ImageEditor.svelte',
+        '/r/packages/image-editor/src/packs/library.ts',
       ],
-      'assets/browser.js': ['/r/packages/picture-editor/src/library/LibraryBrowser.svelte'],
+      'assets/browser.js': ['/r/packages/image-editor/src/library/LibraryBrowser.svelte'],
       'assets/picture-library.js': [
         '/r/packages/templates/src/picture-library.ts',
         '/r/packages/templates/src/picture-rank.ts',
       ],
     },
-    firstOpen: { picture: ['assets/picture.js'] },
+    firstOpen: { image: ['assets/picture.js'] },
   }
   assert.deepEqual(pictureLazyErrors(report), [])
   for (const file of ['assets/browser.js', 'assets/picture-library.js']) {
     const errors = pictureLazyErrors({
       ...report,
-      firstOpen: { picture: ['assets/picture.js', file] },
+      firstOpen: { image: ['assets/picture.js', file] },
     })
     assert.ok(errors.length >= 1)
     assert.match(
@@ -1148,21 +1148,21 @@ test("the agent surface stays out of the picture editor's first open", () => {
     modules: {
       // the small loader is in the first open: it makes the surface on the assistant's first call
       'assets/picture.js': [
-        '/r/packages/picture-editor/src/shell.svelte.ts',
-        '/r/packages/picture-editor/src/agent/lazy.ts',
+        '/r/packages/image-editor/src/shell.svelte.ts',
+        '/r/packages/image-editor/src/agent/lazy.ts',
       ],
       'assets/surface.js': [
-        '/r/packages/picture-editor/src/agent/surface.ts',
-        '/r/packages/picture-editor/src/agent/catalog.ts',
-        '/r/packages/picture-editor/src/agent/apply.ts',
+        '/r/packages/image-editor/src/agent/surface.ts',
+        '/r/packages/image-editor/src/agent/catalog.ts',
+        '/r/packages/image-editor/src/agent/apply.ts',
       ],
     },
-    firstOpen: { picture: ['assets/picture.js'] },
+    firstOpen: { image: ['assets/picture.js'] },
   }
   assert.deepEqual(pictureLazyErrors(report), [])
   const errors = pictureLazyErrors({
     ...report,
-    firstOpen: { picture: ['assets/picture.js', 'assets/surface.js'] },
+    firstOpen: { image: ['assets/picture.js', 'assets/surface.js'] },
   })
   assert.equal(errors.length, 3)
   assert.match(errors.join(), /first open: .*agent\/surface\.ts/)
@@ -1172,28 +1172,28 @@ test("the adjustments, the magnetic lasso and the shortcuts list stay out of the
   const report = {
     modules: {
       'assets/picture.js': [
-        '/r/packages/picture-editor/src/PictureEditor.svelte',
-        '/r/packages/picture-editor/src/keys.ts',
+        '/r/packages/image-editor/src/ImageEditor.svelte',
+        '/r/packages/image-editor/src/keys.ts',
       ],
-      'assets/curves.js': ['/r/packages/picture-editor/src/adjust/curves.ts'],
-      'assets/magnetic.js': ['/r/packages/picture-editor/src/tools/magnetic.ts'],
-      'assets/shortcuts.js': ['/r/packages/picture-editor/src/ShortcutsDialog.svelte'],
+      'assets/curves.js': ['/r/packages/image-editor/src/adjust/curves.ts'],
+      'assets/magnetic.js': ['/r/packages/image-editor/src/tools/magnetic.ts'],
+      'assets/shortcuts.js': ['/r/packages/image-editor/src/ShortcutsDialog.svelte'],
     },
-    firstOpen: { picture: ['assets/picture.js'] },
+    firstOpen: { image: ['assets/picture.js'] },
   }
   assert.deepEqual(pictureLazyErrors(report), [])
   // before those modules exist, nothing is found
   assert.deepEqual(
     pictureLazyErrors({
       modules: { 'assets/picture.js': [] },
-      firstOpen: { picture: ['assets/picture.js'] },
+      firstOpen: { image: ['assets/picture.js'] },
     }),
     [],
   )
   for (const file of ['assets/curves.js', 'assets/magnetic.js', 'assets/shortcuts.js']) {
     const errors = pictureLazyErrors({
       ...report,
-      firstOpen: { picture: ['assets/picture.js', file] },
+      firstOpen: { image: ['assets/picture.js', file] },
     })
     assert.equal(errors.length, 1)
     assert.match(
@@ -1582,14 +1582,14 @@ test("the full picture editor's lazy parts stay out of the first open", () => {
   for (const part of parts) {
     const report = {
       modules: {
-        'assets/picture.js': ['/r/packages/picture-editor/src/PictureEditor.svelte'],
-        'assets/part.js': [`/r/packages/picture-editor/src/${part}`],
+        'assets/picture.js': ['/r/packages/image-editor/src/ImageEditor.svelte'],
+        'assets/part.js': [`/r/packages/image-editor/src/${part}`],
       },
-      firstOpen: { picture: ['assets/picture.js', 'assets/part.js'] },
+      firstOpen: { image: ['assets/picture.js', 'assets/part.js'] },
     }
     assert.equal(pictureLazyErrors(report).length, 1, part)
     assert.deepEqual(
-      pictureLazyErrors({ ...report, firstOpen: { picture: ['assets/picture.js'] } }),
+      pictureLazyErrors({ ...report, firstOpen: { image: ['assets/picture.js'] } }),
       [],
       part,
     )
@@ -1597,19 +1597,19 @@ test("the full picture editor's lazy parts stay out of the first open", () => {
 })
 
 test("the picture editor's first open keeps its cap and the whole editor 260 KiB", () => {
-  assert.equal(PICTURE_EDITOR_BROTLI, 260 * 1024)
+  assert.equal(IMAGE_EDITOR_BROTLI, 260 * 1024)
   const sizes = [
     { file: 'assets/picture.js', brotli: 60 * 1024 },
     { file: 'assets/ui.js', brotli: 20 * 1024 },
     { file: 'assets/layers.js', brotli: 30 * 1024 },
   ]
-  const preload = { opening: { picture: ['assets/picture.js', 'assets/ui.js', 'assets/ui.js'] } }
+  const preload = { opening: { image: ['assets/picture.js', 'assets/ui.js', 'assets/ui.js'] } }
   const report = {
     sizes,
     modules: {
-      'assets/picture.js': ['/r/packages/picture-editor/src/PictureEditor.svelte'],
+      'assets/picture.js': ['/r/packages/image-editor/src/ImageEditor.svelte'],
       'assets/ui.js': ['/r/packages/ui/src/menu.ts'],
-      'assets/layers.js': ['/r/packages/picture-editor/src/layers/composite.ts'],
+      'assets/layers.js': ['/r/packages/image-editor/src/layers/composite.ts'],
     },
   }
   const open = pictureFirstOpen(preload, report)
@@ -1618,10 +1618,10 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
   const over = pictureFirstOpen(preload, report, 79 * 1024)
   assert.match(over.errors.join(), /first open is 80\.0 KiB Brotli, over its cap of 79 KiB/)
   assert.ok(PICTURE_FIRST_OPEN_BROTLI >= 90 * 1024)
-  const whole = pictureEditorChecks(report)
+  const whole = imageEditorChecks(report)
   assert.equal(whole.sizes.editor, 90 * 1024)
   assert.deepEqual(whole.errors, [])
-  const big = pictureEditorChecks({
+  const big = imageEditorChecks({
     ...report,
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
@@ -2001,13 +2001,13 @@ test("the picture decoder stays out of the PDF editor's first open", () => {
         '/repo/apps/pdf/src/web/index.ts',
         '/repo/node_modules/@embedpdf/pdfium/dist/index.browser.js',
       ],
-      'assets/codec.js': ['/repo/packages/picture-editor/src/codec.ts'],
+      'assets/codec.js': ['/repo/packages/image-editor/src/codec.ts'],
       'worker:assets/formats.worker.js': [
-        '/repo/packages/picture-editor/src/formats/formats.worker.ts',
+        '/repo/packages/image-editor/src/formats/formats.worker.ts',
         '/repo/node_modules/utif2/UTIF.js',
       ],
     },
-    firstOpen: { pdf: ['assets/pdf.js'], picture: ['assets/codec.js'] },
+    firstOpen: { pdf: ['assets/pdf.js'], image: ['assets/codec.js'] },
   }
   assert.deepEqual(pdfPictureDecoderErrors(report), [])
   for (const file of ['assets/codec.js', 'assets/formats.worker.js']) {
@@ -2016,7 +2016,7 @@ test("the picture decoder stays out of the PDF editor's first open", () => {
       firstOpen: { pdf: ['assets/pdf.js', file] },
     })
     assert.ok(errors.length >= 1)
-    assert.match(errors.join(), /PDF editor's first open: .*picture-editor\/src\//)
+    assert.match(errors.join(), /PDF editor's first open: .*image-editor\/src\//)
   }
 })
 
@@ -2025,22 +2025,22 @@ test('the picture batch dialog loads only on Batch convert', () => {
     initialJavaScript: [{ file: 'assets/index.js' }],
     modules: {
       'assets/index.js': ['/r/apps/web/src/main.ts'],
-      'assets/picture.js': ['/r/packages/picture-editor/src/shell.svelte.ts'],
+      'assets/picture.js': ['/r/packages/image-editor/src/shell.svelte.ts'],
       'assets/viewers.js': ['/r/apps/web/src/components/ViewersPage.svelte'],
       'assets/batch.js': [
-        '/r/packages/picture-editor/src/batch/BatchDialog.svelte',
-        '/r/packages/picture-editor/src/batch/batch.ts',
+        '/r/packages/image-editor/src/batch/BatchDialog.svelte',
+        '/r/packages/image-editor/src/batch/batch.ts',
       ],
-      'assets/batch-open.js': ['/r/packages/picture-editor/src/batch/open.ts'],
+      'assets/batch-open.js': ['/r/packages/image-editor/src/batch/open.ts'],
     },
-    firstOpen: { picture: ['assets/picture.js'] },
+    firstOpen: { image: ['assets/picture.js'] },
   }
-  assert.deepEqual(pictureBatchErrors(report, { opening: { picture: ['assets/picture.js'] } }), [])
+  assert.deepEqual(pictureBatchErrors(report, { opening: { image: ['assets/picture.js'] } }), [])
   const inPicture = pictureBatchErrors(report, {
-    opening: { picture: ['assets/picture.js', 'assets/batch.js'] },
+    opening: { image: ['assets/picture.js', 'assets/batch.js'] },
   })
-  assert.match(inPicture.join('\n'), /picture first open: .*src\/batch\/BatchDialog\.svelte/)
-  report.firstOpen.picture.push('assets/batch.js')
+  assert.match(inPicture.join('\n'), /image first open: .*src\/batch\/BatchDialog\.svelte/)
+  report.firstOpen.image.push('assets/batch.js')
   report.initialJavaScript.push({ file: 'assets/batch-open.js' })
   const errors = pictureBatchErrors(report)
   assert.equal(errors.length, 2)

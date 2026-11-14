@@ -806,12 +806,29 @@ it('a hidden Home Music section is listed among the hidden items and restores', 
   expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
 })
 
+it('a Home layout saved with the picture card keeps the Image card', () => {
+  // the Image editor's kind id was picture (shell.md, Stored data from older versions)
+  const old = ['picture', ...homeCards.filter((id) => id !== 'image')]
+  localStorage.setItem(
+    'gladoffice-home-layout',
+    JSON.stringify({
+      version: 1,
+      hidden: ['picture', 'recent'],
+      sections: ['templates', 'music', 'recent'],
+      cards: old,
+    }),
+  )
+  const layout = readHomeLayout()
+  expect(layout.cards).toEqual(['image', ...homeCards.filter((id) => id !== 'image')])
+  expect(layout.hidden).toEqual(['image', 'recent'])
+})
+
 it('Home shows SVG, Audio and one Other viewers card after Picture', () => {
   const target = showHome()
   const ids = [...target.querySelectorAll<HTMLElement>('.create-card')].map(
     (card) => card.dataset.kind,
   )
-  expect(ids.slice(-5)).toEqual(['picture', 'svg', 'audio', 'scene3d', 'viewers'])
+  expect(ids.slice(-5)).toEqual(['image', 'svg', 'audio', 'scene3d', 'viewers'])
   // one balanced grid: every card counts
   expect(
     target.querySelector<HTMLElement>('.create-grid')!.style.getPropertyValue('--columns-7'),
@@ -1069,7 +1086,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   expect(within(target).getAllByRole('button', { name: /^Move .* right$/ })).toHaveLength(13)
   click('Move Code & Text left')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'pdf', 'music', 'picture'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'pdf', 'music', 'image'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hide Code & Text')
@@ -1077,7 +1094,7 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'picture'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hide Document')
@@ -1087,13 +1104,13 @@ it('Home cards reorder adjacent visible cards and restore hidden cards to their 
   target.remove()
   target = showHome()
   expect(order()).toEqual([
-    ...['sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'picture'],
+    ...['sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
   click('Hidden (1)')
   click('Restore')
   expect(order()).toEqual([
-    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'picture'],
+    ...['docs', 'sheets', 'slides', 'design', 'web', 'movie', 'code', 'music', 'pdf', 'image'],
     ...['svg', 'audio', 'scene3d', 'viewers'],
   ])
 })

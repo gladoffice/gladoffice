@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate'
 import {
   officeKind,
@@ -208,6 +208,29 @@ describe('repairPackage', () => {
     expect(Object.keys(out)[0]).toBe('[Content_Types].xml')
     expect(out['word/media/a.png']).toEqual(png)
     expect(strFromU8(out['word/document.xml']!)).toContain('<w:pStyle w:val="A"/><w:jc')
+  })
+
+  it("a rebuilt package keeps each entry's modification time", async () => {
+    const parts = docx('<w:p><w:pPr><w:jc w:val="left"/><w:pStyle w:val="A"/></w:pPr></w:p>')
+    const mtime = new Date(2021, 4, 6, 7, 8, 10)
+    const bytes = zipSync(
+      Object.fromEntries(Object.entries(parts).map(([n, d]) => [n, [d, { mtime }]])),
+    )
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date(2030, 0, 1, 10, 0, 0))
+      const first = await repairPackage(bytes, 'docx')
+      vi.setSystemTime(new Date(2030, 0, 1, 10, 7, 30))
+      const second = await repairPackage(bytes, 'docx')
+      expect(first).not.toBe(bytes)
+      expect(second).toEqual(first)
+      // the local header of the first entry: DOS time at 10, DOS date at 12
+      const view = new DataView(first.buffer, first.byteOffset)
+      expect(view.getUint16(10, true)).toBe((7 << 11) | (8 << 5) | 5)
+      expect(view.getUint16(12, true)).toBe(((2021 - 1980) << 9) | (5 << 5) | 6)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('names the format of a file', () => {

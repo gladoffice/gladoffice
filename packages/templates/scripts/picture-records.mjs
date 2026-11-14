@@ -502,7 +502,7 @@ function splitRows(entries, { size, budget = Infinity }) {
 }
 
 /**
- * The names the library browser shows (picture-editor.md, Picture library), one file per
+ * The names the library browser shows (image-editor.md, Picture library), one file per
  * interface language, `names.<lang>.json`: the subject groups (id → name) and, in the
  * index's order, the subjects' and the styles' names. Existing names only, English where a
  * language has none.

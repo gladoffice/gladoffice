@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Linked tab (docs/spec/picture-editor.md, Linked tab): a picture of the PDF opened in a
+ * Linked tab (docs/spec/image-editor.md, Linked tab): a picture of the PDF opened in a
  * Picture tab whose Save replaces it, by the image's id, through the replace command Edit
  * picture's Apply dispatches (one undo step). Loaded when first used.
  */

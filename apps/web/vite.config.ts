@@ -162,7 +162,7 @@ const editorSources: Record<string, string> = {
   design: '/packages/artboard/src/island.ts',
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
-  picture: '/packages/picture-editor/src/shell.svelte.ts',
+  image: '/packages/image-editor/src/shell.svelte.ts',
   // only in a build with SVG on: off, the SVG editor is in no chunk (Feature switches)
   ...(featureSvg ? { svg: '/apps/svg/src/index.ts' } : {}),
   audio: '/apps/audio/src/index.ts',

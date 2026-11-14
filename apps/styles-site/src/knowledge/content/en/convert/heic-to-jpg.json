@@ -24,7 +24,7 @@
       "title": "Open your HEIC photo",
       "text": "Choose **File › Open**, or drop the `.heic` file onto the page. You can rotate, crop or touch it up first if you like.",
       "src": [
-        "docs/spec/picture-editor.md › Formats"
+        "docs/spec/image-editor.md › Formats"
       ]
     },
     {
@@ -33,10 +33,10 @@
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
         "apps/web/src/file-kind.ts picture openOnly (heic)"
       ]
     },
@@ -44,7 +44,7 @@
       "title": "Choose where to save",
       "text": "Your browser asks for a folder (or downloads the file). The original HEIC is not changed.",
       "src": [
-        "docs/spec/picture-editor.md › Formats"
+        "docs/spec/image-editor.md › Formats"
       ]
     }
   ],
@@ -52,20 +52,20 @@
     {
       "text": "**Width and height**: the full resolution of the photo.",
       "src": [
-        "packages/picture-editor/src/formats/heic.ts readHeif"
+        "packages/image-editor/src/formats/heic.ts readHeif"
       ]
     },
     {
       "text": "**Orientation**: the rotation and mirroring stored in the HEIC are applied, so the photo is the right way up everywhere.",
       "src": [
-        "packages/picture-editor/src/formats/heic.ts irot, imir, clap",
-        "docs/spec/picture-editor.md › Formats"
+        "packages/image-editor/src/formats/heic.ts irot, imir, clap",
+        "docs/spec/image-editor.md › Formats"
       ]
     },
     {
       "text": "**Your original**: the HEIC file stays as it was; Save As writes a new file.",
       "src": [
-        "docs/spec/picture-editor.md › Formats"
+        "docs/spec/image-editor.md › Formats"
       ]
     }
   ],
@@ -73,16 +73,16 @@
     {
       "text": "**Quality**: JPEG is lossy. The Quality dialog starts at 90, where the loss is hard to see; lower it for a smaller file.",
       "src": [
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)"
       ]
     },
     {
       "text": "**Live Photo motion, bursts and depth** are not kept. Only the main still image is converted.",
       "src": [
-        "packages/picture-editor/src/formats/heic.ts readHeif the primary picture"
+        "packages/image-editor/src/formats/heic.ts readHeif the primary picture"
       ]
     }
   ],
@@ -94,9 +94,9 @@
         "When your browser cannot decode the photo, GladOffice says so: \"Open the image in Safari, or in Chrome or Edge on Windows or macOS.\""
       ],
       "src": [
-        "docs/spec/picture-editor.md › Formats HEIC in",
+        "docs/spec/image-editor.md › Formats HEIC in",
         "TODO.md Alpha keeps the message (no LGPL)",
-        "packages/picture-editor/src/locales/en.ts heicUnsupported"
+        "packages/image-editor/src/locales/en.ts heicUnsupported"
       ]
     }
   ],

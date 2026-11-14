@@ -99,7 +99,7 @@ export async function openXpsDocument(bytes: Uint8Array): Promise<PagedDocument>
         }
         if (info.type !== 'tiff') return null
         try {
-          const { decode } = await import('@gladoffice/picture-editor/codec')
+          const { decode } = await import('@gladoffice/image-editor/codec')
           const { pixels } = await decode(
             new Blob([raw as Uint8Array<ArrayBuffer>], { type: 'image/tiff' }),
           )

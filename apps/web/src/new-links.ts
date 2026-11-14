@@ -57,7 +57,7 @@ const table: [CategoryId, [string, NewFormat?][]][] = [
   ['movie', [['video'], ['movie'], ['clip']]],
   ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
   ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
-  ['picture', [['image'], ['picture'], ['photo']]],
+  ['image', [['image'], ['picture'], ['photo']]],
   ['svg', [['svg'], ['vector'], ['drawing']]],
   ['audio', [['audio'], ['wav'], ['recording']]],
   ['scene3d', [['3d'], ['scene'], ['glb']]],

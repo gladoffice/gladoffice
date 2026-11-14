@@ -34,11 +34,11 @@
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_webp",
         "docs/spec/shell.md › Files, Save as type",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
-        "packages/picture-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/locales/en.ts quality fileSize ok"
       ]
     }
   ],
@@ -46,21 +46,21 @@
     {
       "text": "Transparency: transparent and half-transparent pixels stay transparent.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/webp, no white fill)",
+        "packages/image-editor/src/codec.ts encode (image/webp, no white fill)",
         "general: WebP alpha channel, Google WebP documentation"
       ]
     },
     {
       "text": "The pixel size, up to 4096 pixels on the longer side.",
       "src": [
-        "packages/picture-editor/src/doc.ts MAX_SIDE"
+        "packages/image-editor/src/doc.ts MAX_SIDE"
       ]
     },
     {
       "text": "All visible layers, flattened into one image.",
       "src": [
-        "packages/picture-editor/src/codec.ts encodeLayers",
-        "packages/picture-editor/src/pixels.ts flatten"
+        "packages/image-editor/src/codec.ts encodeLayers",
+        "packages/image-editor/src/pixels.ts flatten"
       ]
     }
   ],
@@ -68,32 +68,32 @@
     {
       "text": "The WebP is written lossy, at the quality you choose, not lossless. Fine text and thin lines may soften a little.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (image/webp)",
-        "packages/picture-editor/src/formats/Quality.svelte",
-        "packages/picture-editor/src/codec.ts QUALITY_START",
-        "packages/picture-editor/src/shell.svelte.ts askQuality",
-        "docs/spec/picture-editor.md › Full picture editor › Formats (Quality)",
+        "packages/image-editor/src/codec.ts encode (image/webp)",
+        "packages/image-editor/src/formats/Quality.svelte",
+        "packages/image-editor/src/codec.ts QUALITY_START",
+        "packages/image-editor/src/shell.svelte.ts askQuality",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
         "general: WebP lossy compression artefacts"
       ]
     },
     {
       "text": "Your browser's own WebP encoder writes the file. Chrome, Edge and Firefox have one. Safari has none: there the file is PNG data with a `.webp` name, so use another browser for this conversion.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (convertToBlob)",
+        "packages/image-editor/src/codec.ts encode (convertToBlob)",
         "general: canvas encoding falls back to PNG for a type the browser cannot encode, HTML Living Standard (toBlob, convertToBlob); WebP canvas encoding in Chrome, Edge and Firefox but not Safari, MDN browser compatibility data"
       ]
     },
     {
       "text": "A 16-bit PNG is saved with 8 bits per channel, which is all WebP holds.",
       "src": [
-        "packages/picture-editor/src/codec.ts decode (getImageData)",
+        "packages/image-editor/src/codec.ts decode (getImageData)",
         "general: WebP is 8 bits per channel, Google WebP documentation"
       ]
     },
     {
       "text": "Text stored in the PNG (title, author, software) is not copied.",
       "src": [
-        "packages/picture-editor/src/codec.ts encode (pixels only)"
+        "packages/image-editor/src/codec.ts encode (pixels only)"
       ]
     }
   ],
@@ -104,7 +104,7 @@
         "WebP has a lossless mode, but the Image app writes lossy WebP. For screenshots of text and pixel art that must stay exact, keep the PNG."
       ],
       "src": [
-        "packages/picture-editor/src/codec.ts encode",
+        "packages/image-editor/src/codec.ts encode",
         "general: WebP lossless mode, Google WebP documentation"
       ]
     }
@@ -121,10 +121,10 @@
       "q": "Can I make the image smaller in pixels before converting?",
       "a": "Yes. Choose Image › Image size… and set the width and height in pixels or as a percent, then save as WebP. You can also crop it.",
       "src": [
-        "packages/picture-editor/src/packs/size.ts",
-        "packages/picture-editor/src/size/ImageSize.svelte",
-        "packages/picture-editor/src/locales/en.ts imageSize percent keepProportions",
-        "packages/picture-editor/src/locales/en.ts crop"
+        "packages/image-editor/src/packs/size.ts",
+        "packages/image-editor/src/size/ImageSize.svelte",
+        "packages/image-editor/src/locales/en.ts imageSize percent keepProportions",
+        "packages/image-editor/src/locales/en.ts crop"
       ]
     }
   ],

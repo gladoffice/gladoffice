@@ -117,7 +117,7 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
 - **Toolbar** (the 3D model's context toolbar): **Turn** (orbit mode), **View** (Reset view,
   Front, Left, Top, Three-quarter: one undo step each), **Replace model** (a file as Insert
   takes it; the camera is framed again from `threeQuarter`), **Edit in 3D editor**.
-- **Edit in 3D editor** is Edit picture's linked tab ([picture-editor.md](picture-editor.md),
+- **Edit in 3D editor** is Edit picture's linked tab ([image-editor.md](image-editor.md),
   Linked tab; [shell.md](shell.md), Linked tabs) for a 3D model: it calls the host's
   `openLinked` (`linkHost.openLinked`) with the GLB as `<name>.glb` (`model/gltf-binary`,
   `src/model3d/linked.ts`, which takes the element lookup and the data URL from the

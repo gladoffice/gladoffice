@@ -35,7 +35,7 @@ it("a viewer's GIF is an animated GIF; other formats keep the shared labels", as
     [...target.querySelectorAll('#save-format-dialog option')].map((o) => o.textContent)
   expect(options()).toEqual(['WebM Video (.webm)', 'Animated GIF (.gif)', '.xyz'])
   dialogs.saveFormat!.answer(undefined)
-  void askSaveFormat('photo.png', [formats[1]!], undefined, 'picture').catch(() => {})
+  void askSaveFormat('photo.png', [formats[1]!], undefined, 'image').catch(() => {})
   flushSync()
   expect(options()).toEqual(['GIF Image, Layers as Frames (.gif)'])
 })
@@ -69,9 +69,9 @@ it("a lossy type's notice names what it loses: text, picture, sound, video or 3D
     'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.',
   )
   for (const [kind, id, mime] of [
-    ['picture', 'jpeg', 'image/jpeg'],
-    ['picture', 'gif', 'image/gif'],
-    ['picture', 'ico', 'image/x-icon'],
+    ['image', 'jpeg', 'image/jpeg'],
+    ['image', 'gif', 'image/gif'],
+    ['image', 'ico', 'image/x-icon'],
     ['video', 'gif', 'image/gif'],
   ])
     expect(notice('a', kind!, id!, mime!)).toBe('Some image quality is lost in this format.')

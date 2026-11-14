@@ -275,6 +275,13 @@ main .ways-in h2 {
 .cta {
   margin: 32px 0 0;
 }
+/* the not-found page: the hub as the button, the app as a link beside it */
+.not-found .cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
 .cta-note {
   font-size: 15px;
   color: var(--muted);

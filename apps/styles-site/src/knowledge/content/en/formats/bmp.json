@@ -61,13 +61,13 @@
       ],
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/shell.svelte.ts SAVES typeFor",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp",
+        "packages/image-editor/src/shell.svelte.ts SAVES typeFor",
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/formats/bmp.ts encodeBmp",
         "apps/web/src/i18n/en.ts saveFormat_bmp",
-        "packages/picture-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
-        "docs/spec/picture-editor.md › Formats In",
-        "docs/spec/picture-editor.md › Full picture editor › Formats BMP out",
+        "packages/image-editor/tests/formats2.test.ts BMP is 32-bit BGRA and reads back",
+        "docs/spec/image-editor.md › Formats In",
+        "docs/spec/image-editor.md › Full picture editor › Formats BMP out",
         "general: BMP decoding in Chrome, Edge, Firefox and Safari, MDN image format guide"
       ]
     }
@@ -78,8 +78,8 @@
       "text": "Opens and edits BMP, saves it as 32-bit BMP, and saves it as PNG, JPEG, WebP, AVIF, TIFF, PSD, GIF, TGA or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
-        "packages/picture-editor/src/shell.svelte.ts FORMATS",
-        "packages/picture-editor/src/formats/bmp.ts encodeBmp"
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "packages/image-editor/src/formats/bmp.ts encodeBmp"
       ]
     }
   ],
