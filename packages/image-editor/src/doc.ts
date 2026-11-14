@@ -259,6 +259,8 @@ export class PictureDoc {
     const from = this.layers[i]!
     const layer = this.addLayer(clone(from.pixels), from.name, 'duplicateLayer', i + 1)
     layer.opacity = from.opacity
+    // a duplicate of a text layer is a text layer (Text stays editable)
+    if (from.text) layer.text = from.text
     return layer
   }
   removeLayer(i = this.active): void {

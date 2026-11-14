@@ -157,6 +157,30 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
 - **Text:** a click opens a text box; font (the shared font list), size, colour and bold;
   Enter starts a new line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as
   a new layer named after its text; Escape drops it.
+- **Text stays editable** (owner decision, 2026-11-14, #32; usability review I-N5): the
+  layer a text makes is a **text layer**: it keeps its text's source (the text, its place,
+  font, size, bold, colour and the Text options' orientation, stroke and shadow) beside its
+  pixels, which are the text drawn as before. With the Text tool a click on a visible text
+  layer's lettering (its content's box, the topmost such layer) reopens the box on it with
+  its text and settings (the options bar and the foreground colour take them), and the old
+  lettering hides while the box is open. Committing redraws the same layer from the edited
+  text, in one undo step (Edit text) that brings back the old pixels and the old text; a
+  layer whose name was its text's first line takes the new first line. Escape, or an empty
+  text, leaves the layer as it was. Where the layer's content was moved since (Move, a
+  nudge), the box opens where the lettering is now and the redrawn text stays there. A
+  text layer is otherwise a pixel layer: every tool, filter and transform works on its
+  pixels; re-editing redraws it from its text, unscaled and unturned, replacing what was
+  painted, merged or transformed on it (undo brings that back). A duplicate of a text
+  layer is a text layer too. The text source lives only while the picture is open: every
+  format, PSD included, saves a text layer's pixels as before (PSD's own type layers are
+  not written), so saving and reopening, Apply in the Edit image modal and the AI see
+  pixels. Texts the AI's `text` op draws are text layers too. Acceptance
+  (`tests/text-edit.test.ts`): `a committed text keeps its source on its layer`, `a click
+  with the Text tool on a text layer reopens its text and settings`, `editing a text
+  redraws its layer in one undo step that brings back the old text`, `Escape or an empty
+  text leaves the text layer as it was`, `a moved text reopens where it is now`, `a
+  duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec.ts`):
+  `a committed text is edited again with the Text tool and undo brings back the old text`.
 - **Rectangle select** (owner, 2026-11-11): dragging draws a rectangle selection; Shift
   while dragging keeps it square; a click without a drag deselects. Shift at the start of
   the drag adds to the selection, Alt subtracts. Feather (the toolbar's radius) softens it

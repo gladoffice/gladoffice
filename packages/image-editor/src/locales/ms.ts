@@ -388,4 +388,5 @@ export default {
   startDrawing: 'Mula melukis',
   transparent: 'Lut sinar',
   editMask: 'Edit mask',
+  editText: 'Edit text',
 } satisfies Record<keyof typeof en, string>

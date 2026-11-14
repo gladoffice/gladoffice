@@ -38,7 +38,7 @@
   import { Adjustments, type Pending } from './pending'
   import { pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from './clipboard'
   import { Smoother, Stroke } from './paint'
-  import { BLEND_MODES, blank, fitInto, type BlendMode, type Pixels } from './pixels'
+  import { BLEND_MODES, blank, fitInto, type BlendMode, type Layer, type Pixels } from './pixels'
   import type { TextBox } from './text/commit'
   import type { Turn } from './size/turn'
   import {
@@ -773,7 +773,7 @@
     if (tool === 'text') {
       // keep the focus from moving to the canvas, which would close the new text box
       e.preventDefault()
-      return startText(px, py)
+      return void textClick(px, py)
     }
     if (tool === 'move') {
       if (moving?.framed) {
@@ -1014,6 +1014,8 @@
 
   // ---- text ----
   let text = $state<{ x: number; y: number; value: string } | null>(null)
+  /** the text layer the open box edits again (Text stays editable); plain, not a state proxy */
+  let textLayer: Layer | null = null
   let textArea = $state<HTMLTextAreaElement>()
   /** what a pack's Text options add (src/text/commit.ts) */
   const textBox = $state<TextBox>({ extra: {}, css: '' })
@@ -1024,12 +1026,49 @@
     void textCommit()
     requestAnimationFrame(() => textArea?.focus())
   }
+  /** a click with the Text tool: the text layer under it opens again, else a new box */
+  async function textClick(px: number, py: number) {
+    const texts = doc.layers.filter((l) => l.text && l.visible && !l.kind)
+    if (!texts.length) return startText(px, py)
+    const { textAt, textBoxOf } = await textCommit()
+    const reach = 4 / view.zoom
+    const hit = texts.findLast((l) => {
+      const [x0, y0, x1, y1] = textBoxOf(l)
+      return px >= x0 - reach && px <= x1 + reach && py >= y0 - reach && py <= y1 + reach
+    })
+    if (!hit) return startText(px, py)
+    const at = textAt(hit)
+    font = at.font
+    fontSize = at.size
+    bold = at.bold
+    colors.foreground = at.color
+    textBox.extra = at.box.extra
+    textBox.css = at.box.css
+    // the old lettering hides while its box is open
+    hit.visible = false
+    recomposite()
+    textLayer = hit
+    text = { x: at.x, y: at.y, value: at.value }
+    requestAnimationFrame(() => textArea?.focus())
+  }
+  /** closes the text box without a change; a text layer being edited shows again */
+  function dropText() {
+    if (textLayer) {
+      textLayer.visible = true
+      recomposite()
+    }
+    textLayer = null
+    text = null
+  }
   async function commitText() {
     const current = text
-    text = null
+    const layer = textLayer
+    dropText()
     if (!current || !current.value.trim()) return
-    const spec = { ...current, font, size: fontSize, bold, color: colors.foreground, box: $state.snapshot(textBox) }
-    await (await textCommit()).commitText(ctx, spec)
+    const spec = { x: current.x, y: current.y, value: current.value, font, size: fontSize, bold, color: colors.foreground, box: $state.snapshot(textBox) }
+    const commit = await textCommit()
+    if (layer) await commit.editText(ctx, layer, spec)
+    else await commit.commitText(ctx, spec)
   }
 
   // ---- transform (the Move tool) ----
@@ -1752,7 +1791,7 @@
       return true
     }
     if (text) {
-      text = null
+      dropText()
       return true
     }
     if (moving) {
@@ -2116,7 +2155,7 @@
               void commitText()
             } else if (e.key === 'Escape') {
               e.stopPropagation()
-              text = null
+              dropText()
             }
           }}
           onblur={() => void commitText()}

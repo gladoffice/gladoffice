@@ -390,4 +390,5 @@ export default {
   startDrawing: 'Inizia a disegnare',
   transparent: 'Trasparente',
   editMask: 'Edit mask',
+  editText: 'Edit text',
 } satisfies Record<keyof typeof en, string>

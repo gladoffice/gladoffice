@@ -389,4 +389,5 @@ export default {
   startDrawing: 'ड्रॉइंग शुरू करें',
   transparent: 'पारदर्शी',
   editMask: 'Edit mask',
+  editText: 'Edit text',
 } satisfies Record<keyof typeof en, string>

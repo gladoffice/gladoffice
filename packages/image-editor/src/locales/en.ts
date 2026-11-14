@@ -406,4 +406,6 @@ export const en = {
   transparent: 'Transparent',
   // History step name of an AI change to a layer mask (paint, invert)
   editMask: 'Edit mask',
+  // History step name: a text layer's text edited again with the Text tool
+  editText: 'Edit text',
 }
