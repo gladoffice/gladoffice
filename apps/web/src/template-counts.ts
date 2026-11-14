@@ -38,7 +38,7 @@ export function shownLibrary<
  * videos in Video, the SVG editor's samples in the SVG editor (svg-editor.md, Samples), every
  * other category in Design (the artboard's docKindFor, then the shell's tileKind).
  */
-export function editorOf(category: string): TemplateEditor {
+function editorOf(category: string): TemplateEditor {
   if (category === 'presentation') return 'slides'
   if (category === 'website' || category === 'mobile-app') return 'web'
   if (VIDEO_CATEGORIES.has(category)) return 'movie'
@@ -66,7 +66,7 @@ export const EDITOR_ENTRY: Record<TemplateEditor, string> = {
 /** children listed in this order inside their parent; the rest follow in the list's order */
 const CHILD_ORDER = ['website', 'mobile-app', 'video', 'mobile-video', 'social-story']
 
-export interface GalleryEntry {
+interface GalleryEntry {
   /** the entry's id: a category's or a parent's */
   id: string
   editor: TemplateEditor

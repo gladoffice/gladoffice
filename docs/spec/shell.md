@@ -725,7 +725,7 @@ extension after resizing and in right-to-left`,
     template opens in: presentations; websites and app screens; videos (Landscape Video,
     Mobile Video and Story, which open as video documents; [video.md](video.md), 2); the SVG
     editor's samples; every other category. The count and the gallery entry come from the
-    same grouping (`editorOf` and `galleryEntries`, `apps/web/src/template-counts.ts`), so a
+    same grouping (`galleryEntries` and `templateCounts`, `apps/web/src/template-counts.ts`), so a
     card's count is its entry's. The link's accessible name says what it opens ("See 4,644
     Design templates", `seeEditorTemplates`). Music's piece count opens the Music library.
     Enter and pointer activation open the library without creating a document;
