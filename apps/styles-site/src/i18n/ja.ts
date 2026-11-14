@@ -209,7 +209,7 @@ export default {
   termDaxue: '大雪',
   termDongzhi: '冬至',
   templateCardPreview: '{name}、{category}：このテンプレートをGladOfficeでプレビュー',
-  openGladOffice: 'GladOfficeを開く',
+  openGladOffice: '{brand}を開く',
   navAbout: '概要',
   navPrivacy: 'プライバシー',
   navStyles: 'スタイル',

@@ -9,6 +9,7 @@ import type { KnowledgeLang } from '../lib/content'
 import { glyphUse } from '../lib/format-icon'
 import { renderText } from '../lib/text'
 import { knowledgeStrings, type KnowledgeKey } from '../i18n/strings'
+import { brandHtml } from '../../../../web/src/wordmark'
 
 interface Props {
   lang: KnowledgeLang
@@ -17,7 +18,8 @@ const { lang } = Astro.props
 const s = knowledgeStrings(lang)
 const MARK =
   '<svg class="mark" viewBox="12 12 96 96" aria-hidden="true"><circle class="ring" cx="60" cy="60" r="38" fill="none" stroke-width="16"/><path class="smile" d="M44 64 Q60 80 76 64" fill="none" stroke-width="9" stroke-linecap="round"/></svg>'
-const line = renderText(s.introLead, { page: () => undefined })
+// the name as the brand wordmark (docs/spec/shell.md, Brand wordmark)
+const line = brandHtml(renderText(s.introLead, { page: () => undefined }))
 /** the four cards: a Lucide glyph from the icon data and the card's strings */
 const CARDS: [glyph: string, title: KnowledgeKey, text: KnowledgeKey][] = [
   ['lock-keyhole', 'introDevice', 'introDeviceText'],

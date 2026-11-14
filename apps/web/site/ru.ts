@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'Открыть GladOffice',
+  openApp: 'Открыть {brand}',
   navAbout: 'О программе',
   navPrivacy: 'Конфиденциальность',
   navLicenses: 'Лицензии',
@@ -16,10 +16,10 @@ export default {
   notFoundText: 'По этому адресу ничего нет. Возможно, ссылка устарела или в ней опечатка.',
 
   // About
-  aboutTitle: 'О GladOffice',
+  aboutTitle: 'О {brand}',
   aboutDescription:
     'GladOffice — бесплатный офисный пакет, который работает в вашем браузере без учётной записи. Ваши файлы остаются на вашем устройстве.',
-  aboutIntro: 'GladOffice — бесплатный офисный пакет, который работает в вашем браузере.',
+  aboutIntro: '{brand} — бесплатный офисный пакет, который работает в вашем браузере.',
   aboutApps:
     'В нём есть документы, таблицы, презентации, PDF, дизайн, макеты сайтов и приложений, а также код и текст.',
   aboutNoAccount: 'Учётная запись не нужна.',

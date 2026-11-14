@@ -79,6 +79,57 @@ describe('Image size', () => {
     expect([doc.width, doc.height]).toEqual([30, 5])
   })
 
+  it('canvas size extends and cuts every layer and mask about the anchor in one undo step', async () => {
+    const doc = new PictureDoc(4, 2, solid(4, 2, [200, 0, 0, 255]))
+    model.install(doc)
+    model.addMask(doc)
+    doc.target = 'pixels'
+    doc.selection = new Uint8Array(8).fill(255)
+    const before = doc.history.steps.length
+    const { $ } = mountEditor({ doc, packs: [size] })
+    await fireEvent.click($('[data-pe-image-menu]')!)
+    expect($('[data-pe-command-canvasSize]')!.textContent).toBe('Canvas size…Ctrl+Alt+C')
+    await fireEvent.click($('[data-pe-command-canvasSize]')!)
+    await waitFor(() => expect($('[data-pe-canvas-width]')).not.toBeNull(), { timeout: 10_000 })
+    expect($<HTMLInputElement>('[data-pe-canvas-width]')!.value).toBe('4')
+    // the centre is the anchor at the start; the top-left one is chosen
+    expect($('[data-pe-anchor="4"]')!.getAttribute('aria-checked')).toBe('true')
+    await fireEvent.click($('[data-pe-anchor="0"]')!)
+    await fireEvent.input($('[data-pe-canvas-width]')!, { target: { value: '6' } })
+    await fireEvent.input($('[data-pe-canvas-height]')!, { target: { value: '3' } })
+    await fireEvent.click($('[data-pe-canvas-ok]')!)
+    expect([doc.width, doc.height]).toEqual([6, 3])
+    const layer = doc.layers[0]!
+    // the old picture at the top left, nothing scaled; the new area transparent, the mask's white
+    expect(at(layer.pixels, 3, 1)).toEqual([200, 0, 0, 255])
+    expect(at(layer.pixels, 4, 1)[3]).toBe(0)
+    expect(at(layer.pixels, 0, 2)[3]).toBe(0)
+    expect(at(layer.mask!.pixels, 5, 2)).toEqual([255, 255, 255, 255])
+    // the selection moves with the picture
+    expect([...doc.selection!]).toEqual([255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0])
+    expect(doc.history.steps.length).toBe(before + 1)
+    expect(doc.history.steps.at(-1)!.label).toBe('canvasSize')
+
+    // a smaller canvas about the centre cuts the edges
+    await fireEvent.click($('[data-pe-image-menu]')!)
+    await fireEvent.click($('[data-pe-command-canvasSize]')!)
+    await waitFor(() => expect($('[data-pe-canvas-width]')).not.toBeNull())
+    await fireEvent.input($('[data-pe-canvas-width]')!, { target: { value: '4' } })
+    await fireEvent.input($('[data-pe-canvas-height]')!, { target: { value: '1' } })
+    await fireEvent.click($('[data-pe-canvas-ok]')!)
+    expect([doc.width, doc.height]).toEqual([4, 1])
+    // columns 1 to 4 of row 1: red to the old edge, then the transparent extension
+    expect(at(layer.pixels, 2, 0)).toEqual([200, 0, 0, 255])
+    expect(at(layer.pixels, 3, 0)[3]).toBe(0)
+
+    // undo brings back each size and every buffer
+    doc.undo()
+    expect([doc.width, doc.height]).toEqual([6, 3])
+    doc.undo()
+    expect([doc.width, doc.height]).toEqual([4, 2])
+    expect([layer.pixels.width, layer.mask!.pixels.width]).toEqual([4, 4])
+  })
+
   it('shrinking averages every pixel (halving steps), enlarging interpolates', () => {
     // a 1-pixel checkerboard: a skipping resize would keep black or white, ours keeps grey
     const check = blank(64, 64)

@@ -54,6 +54,35 @@ const full = (doc: MusicDoc) =>
   expect(checkScore(doc).filter((i) => i.code.startsWith('bar-'))).toEqual([])
 
 describe('MusicXML', () => {
+  it("MusicXML writes and reads each track's clef", async () => {
+    // a written clef: every part's first measure carries it, set or chosen
+    const doc = newScore('Clefs')
+    doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
+    doc.tracks[0]!.clef = 'tenor'
+    doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id] = [{ pitch: 57, dur: { base: 1 } }]
+    const text = exportMusicXml(doc).text
+    expect(text).toContain('<clef><sign>C</sign><line>4</line></clef>')
+    // read back: the tenor clef is kept, as the notes alone would give the bass clef
+    const again = await importMusicXml(text)
+    expect(again.doc.tracks[0]!.clef).toBe('tenor')
+    // a source's clefs per staff: alto kept; a bass clef the notes give anyway is not stored
+    const twoStaves = score(
+      `<measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>C</sign><line>3</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>` +
+        `<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><type>whole</type><staff>1</staff></note>` +
+        `<backup><duration>48</duration></backup>` +
+        `<note><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><type>whole</type><staff>2</staff></note>` +
+        `<attributes><clef number="1"><sign>G</sign><line>2</line></clef></attributes>` +
+        `</measure>`,
+    )
+    const read = await importMusicXml(twoStaves)
+    expect(read.doc.tracks.map((t) => t.clef)).toEqual(['alto', undefined])
+    // a clef a track cannot have (G 1) is left to be chosen
+    const french = score(
+      `<measure number="1"><attributes><divisions>12</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>1</line></clef></attributes>${note()}${note()}${note()}${note()}</measure>`,
+    )
+    expect((await importMusicXml(french)).doc.tracks[0]!.clef).toBeUndefined()
+  })
+
   it('musicxml imports staves, voices, chords, grace, ties and tuplets losslessly', async () => {
     const { doc, report } = await importMusicXml(await fixture('events.musicxml'))
     expect(report).toEqual([])

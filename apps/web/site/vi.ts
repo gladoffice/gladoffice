@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'Mở GladOffice',
+  openApp: 'Mở {brand}',
   navAbout: 'Giới thiệu',
   navPrivacy: 'Quyền riêng tư',
   navLicenses: 'Giấy phép',
@@ -17,10 +17,10 @@ export default {
     'Không có nội dung nào tại địa chỉ này. Liên kết có thể đã lỗi thời hoặc bị nhập sai.',
 
   // About
-  aboutTitle: 'Giới thiệu về GladOffice',
+  aboutTitle: 'Giới thiệu về {brand}',
   aboutDescription:
     'GladOffice là bộ ứng dụng văn phòng miễn phí chạy trong trình duyệt của bạn, không cần tài khoản. Các tệp của bạn vẫn ở trên thiết bị của bạn.',
-  aboutIntro: 'GladOffice là bộ ứng dụng văn phòng miễn phí chạy trong trình duyệt của bạn.',
+  aboutIntro: '{brand} là bộ ứng dụng văn phòng miễn phí chạy trong trình duyệt của bạn.',
   aboutApps:
     'Bộ ứng dụng này có tài liệu, bảng tính, bản trình bày, PDF, thiết kế, bản mô phỏng trang web và ứng dụng, cùng mã và văn bản.',
   aboutNoAccount: 'Không cần tài khoản.',

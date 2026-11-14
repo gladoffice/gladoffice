@@ -470,6 +470,13 @@ first full build`). A document built page by page is still building while it has
   them (`emptyPages`, one-based), and until an edit result lists none, each edit starts
   the count again under the build limits (`a deck with empty pages left is still
 building`); a whole-document write ends the building as before.
+  A score written a few bars at a time is still composing in the same way (owner,
+  2026-11-14, #21): the music surface's edit result lists `emptyBars` (the bars after the
+  last note of a notes track the edit wrote, to the end of the score) while bars are left
+  to write, and each such edit starts the count again under the build limits, even after an
+  earlier part was finished, so a bass line and then a melody each get their own count;
+  an edit that leaves no bar to write starts nothing (`a score written a few bars at a time
+is still composing`).
   A review round's message (Style and self-review in the dock) is not a new user message:
   it starts the count again in build mode (`a review round restarts the count in build mode`).
   When the budget has fired on a run that changed the document and Review before finishing
@@ -1127,7 +1134,8 @@ title` (`packages/artboard/src/agent/content.test.ts`).
 - **Tools** (in the artboard agent when the editor has a template library, and in MCP):
   - `template_search {query, category?, kind?, limit?}`: the catalogue search the
     gallery uses (multilingual, every UI language), narrowed to a category or a kind
-    (`deck`, `design`, `site`, `app`); at most `limit` (default 8, at most 20) hits with
+    (`deck`, `design`, `site`, `app`, `video`; a video's categories belong to `video`
+    alone, video.md, 1); at most `limit` (default 8, at most 20) hits with
     id, name, category, size, page count, description and tags, and for the first five
     their page roles (the templates are loaded for that). In the app, more than one hit
     also gets `recommended`: the hit a decision picks for the query (below). The

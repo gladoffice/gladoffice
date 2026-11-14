@@ -59,6 +59,19 @@ describe('gladmusic file', () => {
     expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(gladmusicJsonSchema())
   })
 
+  it('a section mix is schema 4 and names known tracks', () => {
+    const doc = newScore()
+    const track = doc.tracks[0]!.id
+    doc.sections[0]!.mix = { [track]: { gainDb: -6, mute: true } }
+    const text = serializeText(doc)
+    expect(JSON.parse(text).schema).toBe(4)
+    expect(parseMusicFile(text).sections[0]!.mix).toEqual({ [track]: { gainDb: -6, mute: true } })
+    doc.sections[0]!.mix = { ghost: { mute: true } }
+    expect(() => parseMusicFile(serialize(doc))).toThrow('sections[0].mix.ghost')
+    doc.sections[0]!.mix = { [track]: { gainDb: 30 } }
+    expect(() => parseMusicFile(serialize(doc))).toThrow(MusicFileError)
+  })
+
   it('music parse rejects duplicate chord beats with the bar path', () => {
     const doc = newScore()
     doc.sections[0]!.bars[0]!.chords = [

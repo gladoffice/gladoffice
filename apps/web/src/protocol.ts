@@ -49,7 +49,14 @@ export type ShellToEditor =
       agentSessionId: string
     }
   /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
-  | { type: 'serialize'; requestId: string; background?: boolean; format?: string }
+  | {
+      type: 'serialize'
+      requestId: string
+      background?: boolean
+      format?: string
+      /** an AI's save or export: the editor asks nothing (agent-rpc.md) */
+      agent?: boolean
+    }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
   /**
    * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's

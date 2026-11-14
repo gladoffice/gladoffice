@@ -201,7 +201,7 @@ export default {
   termDaxue: 'Đại tuyết',
   termDongzhi: 'Đông chí',
   templateCardPreview: '{name}, {category}: xem trước mẫu này trong GladOffice',
-  openGladOffice: 'Mở GladOffice',
+  openGladOffice: 'Mở {brand}',
   navAbout: 'Giới thiệu',
   navPrivacy: 'Quyền riêng tư',
   navStyles: 'Phong cách',

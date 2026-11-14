@@ -3,7 +3,9 @@
 # Music MP3 WASM
 
 The Apache-2.0 wrapper pins the unmodified Apache-2.0 `rusty_mp3` 1.0.5 crate.
-Only stereo CBR 192 kbit/s is exposed, matching the Music export caller.
+Only stereo CBR is exposed. `encode_mp3` takes the bitrate in kbit/s as its fourth
+argument (the Audio editor's Save As choice, owner decision #34, 2026-11-14); 0, which a
+caller passing only three arguments gives, is 192 kbit/s, the Music export's rate.
 The Rust crate has no runtime or build dependencies of its own.
 
 Build from the repository root (Rust with the wasm32-unknown-unknown target):
@@ -20,7 +22,8 @@ No wasm-bindgen glue or runtime downloads from other origins are needed.
 The build maps the home folder to `~` in the source paths of panic messages
 (`--remap-path-prefix`), so the binary names no local user. The 2026-11-07 build used
 rustc 1.94.0 without wasm-opt: 141,854 bytes raw, 59,165 bytes Brotli quality 11
-(previously 135,863 / 57,159 bytes with 1.0.2).
+(previously 135,863 / 57,159 bytes with 1.0.2); the 2026-11-14 build with the bitrate
+argument, same rustc: 141,859 / 59,249 bytes.
 The web notice generator includes the pinned crate's full license and the Rust
 standard library inventory. On a clean build machine, run the Rust test command
 first to fetch the locked source for the

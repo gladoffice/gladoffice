@@ -76,7 +76,7 @@ export function scoreText(doc: MusicDoc, only?: string): string {
     ...doc.tracks.map((t) => {
       const mix = `${t.mix.gainDb} dB, pan ${t.mix.pan}, reverb ${t.mix.reverbSend}${t.mix.mute ? ', muted' : ''}${t.mix.solo ? ', solo' : ''}`
       const role = t.kind === 'notes' ? 'notes' : `auto ${t.role}`
-      return `- ${t.id} "${t.name}" (${role}): ${t.instrument.preset} ${JSON.stringify(effectiveParams(t))}; ${mix}${t.pattern ? `; pattern ${JSON.stringify(t.pattern)}` : ''}`
+      return `- ${t.id} "${t.name}" (${role}): ${t.instrument.preset} ${JSON.stringify(effectiveParams(t))}; ${mix}${t.pattern ? `; pattern ${JSON.stringify(t.pattern)}` : ''}${t.clef ? `; clef ${t.clef}` : ''}`
     }),
     `Master: ${JSON.stringify(doc.master)}`,
   ]
@@ -86,6 +86,16 @@ export function scoreText(doc: MusicDoc, only?: string): string {
     lines.push(`Section id "${s.id}", name "${s.name}" (${s.bars.length} bars)`)
     for (const [track, pattern] of Object.entries(s.patterns ?? {}))
       lines.push(`  ${track} in this section: ${patternText(pattern)}`)
+    if (s.mix)
+      lines.push(
+        `  mix in this section: ${Object.entries(s.mix)
+          .map(([track, m]) =>
+            [track, m.mute ? 'muted' : '', m.gainDb ? `${m.gainDb > 0 ? '+' : ''}${m.gainDb} dB` : '']
+              .filter(Boolean)
+              .join(' '),
+          )
+          .join(', ')}`,
+      )
     const contexts = sectionContexts(doc, s)
     s.bars.forEach((bar, i) => {
       const key = parseKey(contexts[i]!.key) ?? parseKey('C major')!

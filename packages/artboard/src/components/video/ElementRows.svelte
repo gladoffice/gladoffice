@@ -66,6 +66,7 @@
     const hi = Math.min(...moved.map((r) => scene - r.end))
     const by = Math.min(hi, Math.max(lo, d))
     setElementTimes(moved.map((r) => ({ id: r.id, time: timeOf(r.start + by, r.end + by) })))
+    return by
   }
 
   /** drag the bar (or the selected bars); `onClick`: a press that did not move */
@@ -88,7 +89,7 @@
           ],
           tolerance: msOf(6),
         })
-        shift(moved, at - own.start)
+        return offset + own.start + shift(moved, at - own.start)
       },
       end: (dragged) => {
         if (!dragged) onClick?.()
@@ -105,12 +106,16 @@
       move: (dx, ev) => {
         const at = snapTime((side === 'start' ? start : end) + msOf(dx), snapping(row.id))
         // a clip's left edge trims its source too; Alt slips (docs/spec/video.md, 11)
-        if (side === 'start' && row.el.type === 'media') return trimMedia(row.id, at, ev.altKey)
+        if (side === 'start' && row.el.type === 'media') {
+          trimMedia(row.id, at, ev.altKey)
+          return offset + Math.min(Math.max(0, at), end - TIME_MIN)
+        }
         const time =
           side === 'start'
             ? timeOf(Math.min(Math.max(0, at), end - TIME_MIN), end)
             : timeOf(start, Math.max(start + TIME_MIN, Math.min(scene, at)))
         setElementTimes([{ id: row.id, time }])
+        return offset + (side === 'start' ? time.start! : time.end!)
       },
     })
   }
@@ -153,11 +158,13 @@
       move: (dx) => {
         if (edge) {
           const end = snapTime(s.end + msOf(dx), snapping(segKey(s)))
-          retimeStep(s.ref, { duration: Math.max(TIME_MIN / 2, end - s.start) })
-        } else {
-          const at = snapBar(s.start + msOf(dx), length, snapping(segKey(s)))
-          retimeStep(s.ref, { start: Math.max(0, at) })
+          const duration = Math.max(TIME_MIN / 2, end - s.start)
+          retimeStep(s.ref, { duration })
+          return offset + s.start + duration
         }
+        const at = Math.max(0, snapBar(s.start + msOf(dx), length, snapping(segKey(s))))
+        retimeStep(s.ref, { start: at })
+        return offset + at
       },
       end: (moved) => {
         if (!moved) openEffect(s)

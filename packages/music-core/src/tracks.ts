@@ -6,6 +6,8 @@
 import { arrange, barIndexAt } from './arrange'
 import { IMPORT_REVERB_SEND } from './interchange/import-mix'
 import {
+  DRUM_PRESETS,
+  PRESETS,
   TICKS_PER_QUARTER,
   barSteps,
   defaultMix,
@@ -19,6 +21,7 @@ import {
   type MusicDoc,
   type NoteEvent,
   type Track,
+  type TrackClef,
   type VoiceNo,
 } from './model'
 
@@ -204,4 +207,28 @@ export function freezeTrack(doc: MusicDoc, id: string): number {
   delete track.pattern
   dropOverrides(doc, id)
   return events.length
+}
+
+/**
+ * The clef a notes track's staff shows (docs/spec/music.md, Tracks › Clef): its own, else
+ * bass when most of its notes lie below middle C, else treble; with no note yet, the clef
+ * its instrument's range sits in. A drum voice has the percussion staff.
+ */
+export function trackClef(doc: MusicDoc, trackId: string): TrackClef | 'percussion' {
+  const track = doc.tracks.find((t) => t.id === trackId)
+  if (!track) return 'treble'
+  if (DRUM_PRESETS.includes(track.instrument.preset)) return 'percussion'
+  if (track.clef) return track.clef
+  let low = 0
+  let all = 0
+  for (const section of doc.sections)
+    for (const bar of section.bars)
+      for (const event of bar.notes[trackId] ?? [])
+        if (event.pitch !== null) {
+          all++
+          if (event.pitch < 60) low++
+        }
+  if (all) return low / all > 0.5 ? 'bass' : 'treble'
+  const range = PRESETS[track.instrument.preset]?.range
+  return range && (range[0] + range[1]) / 2 < 60 ? 'bass' : 'treble'
 }

@@ -242,6 +242,21 @@ export const en = {
   arpRate: 'Speed',
   register: 'Lowest note',
   soundParameters: 'Sound',
+  // the Tracks tab's mixer rows and their scope (docs/spec/music.md, Tracks in the panel)
+  trackSettings: 'Track settings',
+  mixFor: 'Mix for',
+  wholeSong: 'Whole song',
+  // accompaniment styles (docs/spec/music.md, Accompaniment styles)
+  accompanimentStyle: 'Accompaniment style',
+  chooseStyle: 'Choose a style…',
+  style_pop: 'Pop',
+  style_ballad: 'Ballad',
+  style_rock: 'Rock',
+  style_disco: 'Disco',
+  style_bossa: 'Bossa nova',
+  style_waltz: 'Waltz',
+  // the phone listen layout's switch to editing (docs/spec/music.md, Phone listen layout)
+  editScore: 'Edit',
   reverb: 'Reverb',
   reverbDecay: 'Decay',
   reverbPreDelay: 'Pre-delay',
@@ -578,6 +593,19 @@ export const en = {
   shortcutsHelp: 'Keyboard shortcuts',
   pasteAsNewBars: 'Paste as new bars',
   pasteNothing: 'Copy notes or bars first, then paste them.',
+  // owner decision #5, 2026-11-14 (docs/spec/music.md, Song settings; Tracks › Clef)
+  startRepeat: 'Start repeat',
+  endRepeat: 'End repeat',
+  repeatNone: 'None',
+  repeatPlays: 'Play {n} times',
+  ending: 'Ending (passes)',
+  endingInvalid: 'Write the passes as numbers, such as 1 or 1, 2.',
+  clef: 'Clef',
+  clefAuto: 'Automatic',
+  clef_treble: 'Treble clef',
+  clef_bass: 'Bass clef',
+  clef_alto: 'Alto clef',
+  clef_tenor: 'Tenor clef',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */

@@ -212,7 +212,7 @@ export default {
   termDaxue: 'Grande neve',
   termDongzhi: 'Solstizio d’inverno',
   templateCardPreview: '{name}, {category}: visualizza l’anteprima di questo modello in GladOffice',
-  openGladOffice: 'Apri GladOffice',
+  openGladOffice: 'Apri {brand}',
   navAbout: 'Informazioni',
   navPrivacy: 'Privacy',
   navStyles: 'Stili',

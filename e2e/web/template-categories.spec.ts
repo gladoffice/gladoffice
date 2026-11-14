@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 import { TEMPLATE_CATEGORIES } from '../../packages/templates/src/categories'
 import { SHELF_CATEGORIES } from '../../packages/templates/scripts/shelf-core.mjs'
 import { galleryEntries } from '../../apps/web/src/template-counts'
-import { editor, fallbackFileApis, featureSvg, repoRoot } from './helpers'
+import { editor, fallbackFileApis, featureSvg, featureVideo, repoRoot } from './helpers'
 
 const summary = JSON.parse(
   readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
@@ -35,7 +35,7 @@ const EDITOR_NAMES: Record<string, string> = {
   design: 'Design',
 }
 
-test('category lists follow catalogue counts on Home, in the gallery and in Design', async ({
+test('category lists follow catalogue counts on Home, in the gallery, in Design and in Video', async ({
   page,
 }) => {
   await fallbackFileApis(page)
@@ -79,17 +79,30 @@ test('category lists follow catalogue counts on Home, in the gallery and in Desi
   const category = frame.getByRole('combobox', { name: 'Category', exact: true })
   if (!(await category.isVisible()))
     await frame.getByRole('button', { name: 'Templates', exact: true }).click()
+  // the video categories belong to Video alone (docs/spec/video.md, 1)
+  const video = ['video', 'mobile-video', 'social-story']
   const design = [...new Set(summary.map((meta) => meta.category))].filter(
-    (id) => !['presentation', 'website', 'mobile-app'].includes(id),
+    (id) => !['presentation', 'website', 'mobile-app', ...video].includes(id),
   )
   await expect(category.locator('option')).toHaveText([
     'All categories',
     ...labels(ordered(design)),
   ])
-  await category.selectOption('social-story')
-  await expect(frame.getByPlaceholder('Search templates')).toBeVisible()
-  await expect(category).toHaveValue('social-story')
-  await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
+  if (!featureVideo) return
+
+  await page.goto('/new/video')
+  const movie = await editor(page, 'design')
+  const videoCategory = movie.getByRole('combobox', { name: 'Category', exact: true })
+  if (!(await videoCategory.isVisible()))
+    await movie.getByRole('button', { name: 'Templates', exact: true }).click()
+  await expect(videoCategory.locator('option')).toHaveText([
+    'All categories',
+    ...labels(ordered(video)),
+  ])
+  await videoCategory.selectOption('social-story')
+  await expect(movie.getByPlaceholder('Search templates')).toBeVisible()
+  await expect(videoCategory).toHaveValue('social-story')
+  await expect(movie.getByText('Searching…', { exact: true })).toHaveCount(0)
   const stories = JSON.parse(
     readFileSync(join(repoRoot, 'packages/templates/src/catalog/social-story.json'), 'utf8'),
   ) as {
@@ -97,6 +110,6 @@ test('category lists follow catalogue counts on Home, in the gallery and in Desi
     description?: string
   }[]
   await expect(
-    frame.getByTitle(stories[0].description ?? stories[0].name, { exact: true }),
+    movie.getByTitle(stories[0].description ?? stories[0].name, { exact: true }),
   ).toBeVisible()
 })

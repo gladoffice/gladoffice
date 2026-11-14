@@ -10,6 +10,7 @@ import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffi
 import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
 import zhStyles from '../../apps/styles-site/src/i18n/zh'
 import zhSite from '../../apps/web/site/zh'
+import { brandText } from '../../apps/web/src/wordmark'
 import { CATEGORY_ORDER } from '../../apps/styles-site/src/lib/template-groups'
 
 const OURS = /^https:\/\/(?:[a-z0-9-]+\.)?gladoffice\.com\//
@@ -1579,7 +1580,7 @@ test("the top bar is the main site's: language menu, theme switch, About in plac
     zhSite.navLicenses,
     zhSite.navStyles,
     zhSite.navKnowledge,
-    zhSite.openApp,
+    brandText(zhSite.openApp),
   ])
   await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/styles/zh/')
   // Knowledge right after Styles (docs/spec/knowledge-site.md, Name)

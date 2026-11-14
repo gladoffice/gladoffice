@@ -7,10 +7,21 @@
   import { clipEdges } from './view'
 
   /** One track: its controls and its waveform (docs/spec/audio.md, Editor › Tracks). */
-  let { controller, track, width }: { controller: AudioController; track: Track; width: number } =
-    $props()
+  let {
+    controller,
+    track,
+    width,
+    fill = false,
+  }: {
+    controller: AudioController
+    track: Track
+    width: number
+    /** the only track: it takes the free height (docs/spec/audio.md, Editor) */
+    fill?: boolean
+  } = $props()
 
   let canvas: HTMLCanvasElement
+  let height = $state(0)
   const selected = $derived(controller.selection.track === track.id)
 
   const frameAt = (x: number) => Math.max(0, Math.round(controller.scroll + x * controller.zoom))
@@ -22,16 +33,17 @@
     const ctx = canvas?.getContext('2d')
     if (!ctx || !width) return
     const ratio = window.devicePixelRatio || 1
-    const height = canvas.clientHeight || 96
+    // the measured height: redrawn when it changes (a single track fills the editor)
+    const tall = height || canvas.clientHeight || 96
     canvas.width = Math.round(width * ratio)
-    canvas.height = Math.round(height * ratio)
+    canvas.height = Math.round(tall * ratio)
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     const style = getComputedStyle(canvas)
     const color = (name: string) => style.getPropertyValue(name).trim()
-    ctx.clearRect(0, 0, width, height)
+    ctx.clearRect(0, 0, width, tall)
     const columns = Math.max(1, Math.floor(width))
     const p = peaks(track.clips, scroll, scroll + columns * zoom, columns)
-    const middle = height / 2
+    const middle = tall / 2
     ctx.fillStyle = color('--au-wave')
     for (let x = 0; x < columns; x++) {
       const top = middle - p[2 * x + 1]! * middle
@@ -41,20 +53,20 @@
     // where clips meet (after Split, Cut or Paste): a thin line
     ctx.fillStyle = color('--au-tick')
     ctx.globalAlpha = 0.6
-    for (const x of clipEdges(track, scroll, zoom, width)) ctx.fillRect(x, 0, 1, height)
+    for (const x of clipEdges(track, scroll, zoom, width)) ctx.fillRect(x, 0, 1, tall)
     ctx.globalAlpha = 1
     const toX = (frame: number) => (frame - scroll) / zoom
     if (selection.track === track.id) {
       ctx.fillStyle = color('--au-accent')
       if (selection.end > selection.start) {
         ctx.globalAlpha = 0.22
-        ctx.fillRect(toX(selection.start), 0, (selection.end - selection.start) / zoom, height)
+        ctx.fillRect(toX(selection.start), 0, (selection.end - selection.start) / zoom, tall)
         ctx.globalAlpha = 1
-      } else ctx.fillRect(Math.round(toX(selection.start)), 0, 1, height)
+      } else ctx.fillRect(Math.round(toX(selection.start)), 0, 1, tall)
     }
     if (controller.playing) {
       ctx.fillStyle = color('--au-playhead')
-      ctx.fillRect(Math.round(toX(playhead)), 0, 1, height)
+      ctx.fillRect(Math.round(toX(playhead)), 0, 1, tall)
     }
   })
 
@@ -101,7 +113,7 @@
   }
 </script>
 
-<div class="au-track" class:au-selected={selected} data-au-track={track.id}>
+<div class="au-track" class:au-selected={selected} class:au-fill={fill} data-au-track={track.id}>
   <div class="au-head">
     <div class="au-name" title={track.name}>{track.name}</div>
     <div class="au-head-row">
@@ -169,25 +181,45 @@
       </div>
     {/if}
   </div>
-  <!-- a canvas has no role of its own (HTML-AAM): its picture is named as an image -->
-  <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-  <canvas
-    bind:this={canvas}
-    class="au-wave"
-    role="img"
-    aria-label={controller.t('waveform', { name: track.name })}
-    onpointerdown={down}
-    onpointermove={move}
-    onpointerup={up}
-    onpointercancel={up}
-  ></canvas>
+  <div class="au-wave-box">
+    <!-- a canvas has no role of its own (HTML-AAM): its picture is named as an image -->
+    <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
+    <canvas
+      bind:this={canvas}
+      bind:clientHeight={height}
+      class="au-wave"
+      role="img"
+      aria-label={controller.t('waveform', { name: track.name })}
+      onpointerdown={down}
+      onpointermove={move}
+      onpointerup={up}
+      onpointercancel={up}
+    ></canvas>
+    {#if !track.clips.length}
+      <!-- how sound comes in (docs/spec/audio.md, Where am I); clicks go to the waveform -->
+      <p class="au-empty">{controller.t('emptyTrack')}</p>
+    {/if}
+  </div>
 </div>
 
 <style>
   .au-track {
     display: flex;
+    flex: none;
     border-bottom: 1px solid var(--border);
     min-height: 96px;
+  }
+  .au-fill {
+    flex: 1;
+  }
+  .au-fill .au-wave-box {
+    min-height: 96px;
+  }
+  .au-fill .au-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
   .au-head {
     width: 200px;
@@ -235,6 +267,12 @@
     width: 56px;
     min-height: 24px;
   }
+  .au-wave-box {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+  }
   .au-wave {
     flex: 1;
     min-width: 0;
@@ -242,6 +280,18 @@
     align-self: center;
     cursor: text;
     touch-action: none;
+  }
+  .au-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0 16px;
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    pointer-events: none;
   }
   /* a phone: the header above the waveform, which takes the whole width */
   @media (max-width: 600px) {
@@ -253,9 +303,12 @@
       border-right: 0;
       border-bottom: 1px solid var(--border);
     }
-    .au-wave {
+    .au-wave-box {
       flex: none;
       width: 100%;
+    }
+    .au-fill .au-wave-box {
+      flex: 1;
     }
   }
 </style>

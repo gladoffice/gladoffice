@@ -2757,4 +2757,10 @@ export default {
   'Scene length is now {seconds} s': 'La durée de la scène est maintenant de {seconds} s',
   'Video length is now {seconds} s': 'La durée de la vidéo est maintenant de {seconds} s',
   'Rendering… {percent}': 'Rendu en cours… {percent}',
+  'For developers': 'Pour les développeurs',
+  'Video size': 'Format de la vidéo',
+  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
+    'Ajoutez du texte ou déposez une vidéo. Les scènes se lisent l’une après l’autre ; réglez leur durée dans la timeline.',
+  'Play full screen': 'Lire en plein écran',
+  'Play full screen (Ctrl+Alt+P)': 'Lire en plein écran (Ctrl+Alt+P)',
 } satisfies Record<MessageKey, string>

@@ -1259,6 +1259,27 @@
                 }
               ]
             }
+          },
+          "mix": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "gainDb": {
+                  "type": "number",
+                  "minimum": -24,
+                  "maximum": 12
+                },
+                "mute": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -1610,6 +1631,15 @@
               "solo"
             ],
             "additionalProperties": false
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass",
+              "alto",
+              "tenor"
+            ]
           }
         },
         "required": [

@@ -101,7 +101,8 @@ hidden bold copy so the bar never shifts (owner decision 2026-10-31). Where the 
 the links themselves (wider than 1050 px) they have a rounded hover background and the
 current link is in the text colour, and "Open GladOffice" (class `site-nav-open`) is a pill
 in the text colour with the ground's colour as its text, in bold (weight 650): a button, not a
-plain link, so the plain links' weight rule (400, the current page 700) leaves it out (owner, 2026-11-12;
+plain link, so the plain links' weight rule (400, the current page 700) leaves it out; the name
+in it is the brand wordmark (Brand wordmark, below) in the pill's text colour (owner, 2026-11-12;
 `apps/web/src/topbar.css`; knowledge-site.md, Header look). The static About icon opens the same
 About dialog in place, without leaving the page (owner decision 2026-10-31): the build
 renders `AboutDialog.svelte` into each static page in the page language, with the
@@ -158,6 +159,35 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   light for text on white and appear only in the logo's mark and other graphics.
   Home's background is a near-white `#F8FAFC` (owner decisions 2026-10-15). These
   colours are chrome only: document content never takes them.
+
+- **Brand wordmark** (owner, 2026-11-14). Where the name GladOffice stands out in running
+  text on the sites, it is drawn like the logo's wordmark: "Glad" bold, "Office" not bold.
+  The logo kit set the wordmark in Outfit and converted it to outlines; fitted against those
+  outlines (`tools/build-wordmark-font.py`'s notes), it is Outfit with "Glad" at weight 700
+  and "Office" at weight 400 on one baseline, letter-spacing −0.022 em, no kerning and no
+  ligatures, in the wordmark colour (`--brand-wordmark`, light and dark). One markup and one
+  class serve every place: `<span class="gladoffice-wordmark" translate="no"><span
+  class="gladoffice-wordmark-glad">Glad</span>Office</span>`, from `apps/web/src/wordmark.ts`
+  (`brandHtml`, for HTML strings) or `BrandText.svelte` (for Svelte), styled by
+  `packages/ui/src/wordmark.css` with the surrounding text's size. A string that shows the word
+  this way has the placeholder `{brand}` instead of the name in every language, so a
+  translation never touches it; plain uses (a page title, an accessible name) fill it with
+  `GladOffice` (`brandText`). Inside "Open GladOffice"'s pill the word keeps the pill's text
+  colour, for contrast. The font is two tiny subsets of the hosted Outfit (`packages/ui/src/fonts/wordmark-*.woff2`:
+  the glyphs of Glad at 700 and of Office at 400, under 1 KB each, `font-display: block`, so the word never
+  swaps): the static pages inline them as data URLs in their inline style sheet, the style
+  and Knowledge sites serve them as hashed files under their own asset folder with a
+  preload. The app itself never loads them, so the app's first open makes no new request.
+  Used in: "Open GladOffice" in the top bar of the static pages, the style site and the
+  Knowledge site; the About page's title and lead line (site-pages.md, Content); the
+  Knowledge site's intro line (knowledge-site.md, The GladOffice intro). Not used where the
+  logo lockup already shows the wordmark (header, footer, share pictures), in the app's own
+  interface (Home, the About dialog: the app's bundle stays as it is), or where the name is
+  just a word in a sentence. Acceptance: `the brand wordmark markup is the same in Svelte and
+  in HTML strings`, `brand strings keep the {brand} placeholder in every language`, `the
+  static pages and the sites use the brand wordmark in the listed places`
+  (`apps/web/tests/wordmark.test.ts`), `the brand wordmark matches the logo's wordmark in
+  both themes` (`e2e/web/site-pages.spec.ts`).
 
 - **Kind colours** (owner decision 2026-10-20). Each kind of document has one hue, used
   for its tile (Home card, recent file, tab icon), its Home card and its editor's accent
@@ -850,7 +880,7 @@ categories by catalogue counts, keeping canonical ties`
     (`packages/templates/src/categories.test.ts`), `Home category chips follow catalogue
 counts while recommendation cards keep their order`
     (`apps/web/tests/components/template-shelf.test.ts`), `category lists follow catalogue
-counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec.ts`).
+counts on Home, in the gallery, in Design and in Video` (`e2e/web/template-categories.spec.ts`).
   - **Category groups** (owner request, 2026-11-14). The gallery's category list (the sidebar
     and the phone chips) puts every category under the editor that opens it (the template
     count rule in Library count buttons, above): after All come Presentation, Website & App

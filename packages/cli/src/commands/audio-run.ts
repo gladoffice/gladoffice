@@ -9,6 +9,7 @@ import {
   audioIssueDrafts,
   encodeMix,
   loadForDoc,
+  MP3_BITRATES,
   openAudio,
   RENDER_FORMATS,
   type AudioRenderFormat,
@@ -59,6 +60,26 @@ function bitsFlag(args: ParsedArgs): 16 | 24 | undefined {
       reason: 'invalid_argument',
     })
   return Number(raw) as 16 | 24
+}
+
+/** --bitrate: MP3 only, an MPEG-1 rate (docs/spec/audio.md, CLI and MCP) */
+function bitrateFlag(args: ParsedArgs, format: string): number | undefined {
+  const raw = flagString(args, 'bitrate')
+  if (raw === undefined) return undefined
+  if (format !== 'mp3')
+    throw new CliError(EXIT.usage, '--bitrate is for MP3 only', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'use --bits for WAV or FLAC',
+    })
+  const kbps = Number(raw)
+  if (!(MP3_BITRATES as readonly number[]).includes(kbps))
+    throw new CliError(
+      EXIT.usage,
+      `--bitrate must be one of ${MP3_BITRATES.join(', ')} kbit/s`,
+      { supported: MP3_BITRATES },
+      { reason: 'invalid_argument' },
+    )
+  return kbps
 }
 
 function read(file: string | undefined, ctx: CommandContext): CommandResult {
@@ -170,15 +191,16 @@ async function render(
         suggestion: `use --format ${RENDER_FORMATS.join('|')} (or an --out with one of those extensions)`,
       },
     )
+  const kbps = bitrateFlag(args, format)
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
   const depth = bitsFlag(args) ?? bits
-  await writeChecked(output, await encodeMix(doc, format as AudioRenderFormat, depth))
+  await writeChecked(output, await encodeMix(doc, format as AudioRenderFormat, depth, kbps))
   return {
     summary: `rendered the mix of ${basename(path)} → ${basename(output)}`,
     outputPath: output,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: 192 } : { bits: depth }),
+      ...(format === 'mp3' ? { bitrate: kbps ?? 192 } : { bits: depth }),
       seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
       sampleRate: doc.sampleRate,
     },

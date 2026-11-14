@@ -199,7 +199,7 @@ export default {
   termDaxue: 'หิมะหนัก',
   termDongzhi: 'เหมายัน',
   templateCardPreview: '{name}, {category}: ดูตัวอย่างเทมเพลตนี้ใน GladOffice',
-  openGladOffice: 'เปิด GladOffice',
+  openGladOffice: 'เปิด {brand}',
   navAbout: 'เกี่ยวกับ',
   navPrivacy: 'ความเป็นส่วนตัว',
   navStyles: 'สไตล์',

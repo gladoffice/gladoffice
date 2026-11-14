@@ -2068,8 +2068,10 @@ it`. A template applied to a document with content keeps the content when the
       size (today 1920 × 1080, 1600 × 900 and 1280 × 720).
     - Website & App: websites and mobile-app screens, switched by a two-way control that
       starts on the open document's kind. No size filter: each kind has one size.
-    - Design: every other category, with a category menu and a size menu (the open
-      design's shape, all sizes, or one of the sizes ten or more templates share).
+    - Design: every other category except the video ones, with a category menu and a
+      size menu (the open design's shape, all sizes, or one of the sizes ten or more
+      templates share).
+    - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
     - Category controls follow catalogue counts, largest first, with their previous
       order breaking ties (shell.md, Home, Category order). Website & App keeps the
       open document's kind selected regardless of its position in the control.
@@ -5592,7 +5594,10 @@ the show plays.
   written the other one is, and the notice says so. Without WebCodecs, the browser's
   MediaRecorder records the frames in real time (MP4 or WebM, whatever it records; the
   progress says it is real time). Without either the dialog says the browser cannot
-  export video. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
+  export video. Before its first probe the export asks a media element what it plays
+  (`canPlayType`): Linux WebKit browsers (WebKitGTK and WPE, such as Epiphany) start their
+  media stack only then, and until it has started `VideoEncoder.isConfigSupported`
+  answers no to every codec (2026-11-13). GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
   merge identical frames into one longer frame. An APNG or animated WebP is written by our
   own writer (`export/video/animated-image.ts`, loaded only for those formats) from the
   browser's own PNG or WebP encoding of each frame (`convertToBlob`, `toBlob`): an APNG
@@ -5609,14 +5614,15 @@ the show plays.
   stream into the encoder (its back-pressure is awaited), so memory holds at most three
   pages' layers and the encoded file. The Export button becomes a progress bar with
   "Frame n of total" and Cancel, which stops the export and saves nothing.
-- **Browsers:** Chromium (Chrome, Edge), Firefox desktop and Safari 26 encode with
-  WebCodecs; others record with MediaRecorder or are told they cannot.
+- **Browsers:** Chromium (Chrome, Edge), Firefox desktop, Safari 26 and Linux WebKit
+  browsers encode with WebCodecs; others record with MediaRecorder or are told they cannot.
 - **Acceptance** (`export/video/*.test.ts`; E2E `e2e/web/video-export.spec.ts`):
   `a deck's timeline becomes frame times: auto, timed clicks, fixed-interval clicks,
 transitions`, `the seconds per page apply only to pages without their own time`,
   `the same document gives the same frames twice and out of order`, `a frame composites
 the sampler's numbers`, `the encoder is MP4 H.264 when supported, else WebM, else
-MediaRecorder, else none`, `a GIF merges identical frames and loops`, `an APNG has a frame
+MediaRecorder, else none`, `the encoder probe wakes the media stack first`, `a deck
+exports to video in Linux WebKit` (E2E), `a GIF merges identical frames and loops`, `an APNG has a frame
 per change with its delay, loops and keeps the size`, `an animated WebP has a frame per change
 with its duration, loops and keeps the size`, `an animated deck exports to APNG and animated
 WebP of the planned length` (E2E), `a 3-slide animated

@@ -404,14 +404,25 @@ function armCaptureTimeout(requestId: string): void {
 }
 
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
-export function serialize(tab: Tab, background = false, format?: string): Promise<OfficeFile> {
+export function serialize(
+  tab: Tab,
+  background = false,
+  format?: string,
+  agent = false,
+): Promise<OfficeFile> {
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
   return new Promise<OfficeFile>((resolve, reject) => {
     requests.set(requestId, { tabId: tab.id, resolve, reject, timer: 0, background })
     armCaptureTimeout(requestId)
-    tab.send({ type: 'serialize', requestId, background, ...(format ? { format } : {}) })
+    tab.send({
+      type: 'serialize',
+      requestId,
+      background,
+      ...(format ? { format } : {}),
+      ...(agent ? { agent } : {}),
+    })
   })
 }
 
@@ -557,7 +568,7 @@ export function currentTabFormat(tab: Tab): SaveFormat | undefined {
 export async function saveTab(
   tab: Tab,
   saveAs = false,
-  options: { format?: string; signal?: AbortSignal } = {},
+  options: { format?: string; signal?: AbortSignal; agent?: boolean } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
@@ -593,7 +604,7 @@ export async function saveTab(
       notices = [],
       saveAsFormat,
       ...file
-    } = (await serialize(tab, false, format?.id)) as EditorCapture
+    } = (await serialize(tab, false, format?.id, options.agent)) as EditorCapture
     // A loss warning inside the editor can choose another advertised format.
     const target = saveAsFormat
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
@@ -678,12 +689,16 @@ export async function saveTab(
  * The tab's content in a Save As format, written nowhere (a conversion, or bytes for an
  * outside AI tool): the tab's file and saved state stay as they are.
  */
-export async function captureTab(tab: Tab, format?: string): Promise<EditorCapture> {
+export async function captureTab(
+  tab: Tab,
+  format?: string,
+  agent = false,
+): Promise<EditorCapture> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning)
     throw new Error(t('editorNotReady'))
   await tab.recovery.pause()
   try {
-    return (await serialize(tab, false, format)) as EditorCapture
+    return (await serialize(tab, false, format, agent)) as EditorCapture
   } finally {
     tab.recovery.resume()
   }

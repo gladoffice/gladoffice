@@ -6,14 +6,24 @@ type Mp3Codec = WebAssembly.Exports & {
   memory: WebAssembly.Memory
   alloc_pcm: (samples: number) => number
   free_pcm: (ptr: number, samples: number) => void
-  encode_mp3: (ptr: number, samples: number, rate: number) => number
+  encode_mp3: (ptr: number, samples: number, rate: number, kbps: number) => number
   mp3_ptr: (handle: number) => number
   mp3_len: (handle: number) => number
   free_mp3: (handle: number) => void
 }
 
-/** `wasm`: the encoder's bytes where there is no fetch of a module URL (the CLI reads its file) */
-export async function encodeMp3(buffer: StereoBuffer, wasm?: BufferSource): Promise<Uint8Array> {
+/** the constant bitrate when none is chosen, kbit/s */
+const MP3_KBPS = 192
+
+/**
+ * `wasm`: the encoder's bytes where there is no fetch of a module URL (the CLI reads its
+ * file); `kbps`: the constant bitrate (Audio's Save As choice, docs/spec/audio.md, Formats)
+ */
+export async function encodeMp3(
+  buffer: StereoBuffer,
+  wasm?: BufferSource,
+  kbps = MP3_KBPS,
+): Promise<Uint8Array> {
   if (!wasm) {
     const response = await fetch(new URL('./rusty_mp3.wasm', import.meta.url))
     if (!response.ok) throw new Error('Could not load the MP3 encoder. Try WAV export instead.')
@@ -30,7 +40,7 @@ export async function encodeMp3(buffer: StereoBuffer, wasm?: BufferSource): Prom
       samples[i * 2] = buffer.left[i]!
       samples[i * 2 + 1] = buffer.right[i]!
     }
-    output = codec.encode_mp3(pcm, count, buffer.sampleRate)
+    output = codec.encode_mp3(pcm, count, buffer.sampleRate, kbps)
     if (!output) throw new Error('MP3 encoding failed. Try WAV export instead.')
     return new Uint8Array(codec.memory.buffer, codec.mp3_ptr(output), codec.mp3_len(output)).slice()
   } finally {

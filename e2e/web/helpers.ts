@@ -154,6 +154,15 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
     : page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
+  // a new image opens with its start card (docs/spec/image-editor.md, Start card): Start
+  // drawing at the card's own size (1200 × 800, white) leaves the picture as it was and
+  // keeps the card's controls from catching the specs' presses on the canvas
+  if (kind === 'image' && (await (frame as Locator).locator('[data-image-editor][data-pe-starting]').count())) {
+    const draw = (frame as Locator).locator('[data-pe-start-draw]')
+    await expect(draw).toBeVisible()
+    await draw.click()
+    await expect(draw).toHaveCount(0)
+  }
   return frame
 }
 
@@ -176,6 +185,8 @@ export async function saveDownload(
   testInfo: TestInfo,
   filename: string,
   format?: string,
+  /** Audio's Save As MP3 or Ogg Opus: the bitrate to choose, kbit/s (else the one shown) */
+  bitrate?: number,
 ): Promise<{ path: string; bytes: Buffer; download: Download }> {
   const next = page.waitForEvent('download')
   await fileMenuItem(page, /^Save As…/)
@@ -184,16 +195,25 @@ export async function saveDownload(
     if (format) await chooser.locator('select').selectOption(format)
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
     // the Picture tab asks for the quality of a JPEG, WebP or AVIF before writing it
-    // (docs/spec/image-editor.md, Full picture editor → Formats): OK keeps the value shown
+    // (docs/spec/image-editor.md, Full picture editor → Formats): OK keeps the value shown;
+    // the Audio tab asks the bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats)
     const quality = page.locator('[data-pe-quality-ok]')
+    const rate = page.locator('[data-au-bitrate-save]')
+    const shown = (dialog: typeof quality, name: 'quality' | 'bitrate') =>
+      dialog.waitFor({ state: 'visible' }).then(
+        () => name,
+        () => 'download' as const,
+      )
     const first = await Promise.race([
       next.then(() => 'download' as const),
-      quality.waitFor({ state: 'visible' }).then(
-        () => 'quality' as const,
-        () => 'download' as const,
-      ),
+      shown(quality, 'quality'),
+      shown(rate, 'bitrate'),
     ])
     if (first === 'quality') await quality.click()
+    if (first === 'bitrate') {
+      if (bitrate) await page.locator('.au-dialog select').selectOption(String(bitrate))
+      await rate.click()
+    }
   } else if (format) throw new Error(`Save As offered no type to choose ${format}`)
   const download = await next
   const path = testInfo.outputPath(filename)

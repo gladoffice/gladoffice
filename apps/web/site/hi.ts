@@ -3,7 +3,7 @@ import type { SiteStrings } from './en'
 
 export default {
   // shared
-  openApp: 'GladOffice खोलें',
+  openApp: '{brand} खोलें',
   navAbout: 'परिचय',
   navPrivacy: 'गोपनीयता',
   navLicenses: 'लाइसेंस',
@@ -17,10 +17,10 @@ export default {
     'इस पते पर कुछ नहीं है। लिंक पुराना हो सकता है या उसे टाइप करने में गलती हुई हो सकती है।',
 
   // About
-  aboutTitle: 'GladOffice के बारे में',
+  aboutTitle: '{brand} के बारे में',
   aboutDescription:
     'GladOffice एक मुफ़्त ऑफ़िस सूट है जो बिना खाते के आपके ब्राउज़र में चलता है। आपकी फ़ाइलें आपके डिवाइस पर ही रहती हैं।',
-  aboutIntro: 'GladOffice एक मुफ़्त ऑफ़िस सूट है जो आपके ब्राउज़र में चलता है।',
+  aboutIntro: '{brand} एक मुफ़्त ऑफ़िस सूट है जो आपके ब्राउज़र में चलता है।',
   aboutApps:
     'इसमें दस्तावेज़, स्प्रेडशीट, प्रेज़ेंटेशन, PDF, डिज़ाइन, वेबसाइट और ऐप के मॉकअप, और कोड और टेक्स्ट शामिल हैं।',
   aboutNoAccount: 'खाते की ज़रूरत नहीं है।',

@@ -166,7 +166,7 @@ export const en = {
   saveFormat_wav24: 'WAV Audio, 24-bit (.wav)',
   saveFormat_mp3: 'MP3 Audio (.mp3)',
   saveFormat_m4a: 'M4A Audio, AAC (.m4a)',
-  saveFormat_flac: 'FLAC Audio, Lossless (.flac)',
+  saveFormat_flac: 'FLAC Audio, 16-bit (.flac)',
   saveFormat_flac24: 'FLAC Audio, 24-bit (.flac)',
   saveFormat_ogg: 'Ogg Opus Audio (.ogg)',
   aiDialogTitle: 'AI with your own key',
