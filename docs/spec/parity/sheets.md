@@ -10,7 +10,7 @@ How this was checked: by reading the code, without running the app. The original
 (dispatcher), `src/web` (browser bridge) and the Electron `src/main` + `src/preload`.
 The current version is `apps/sheets/src/chrome/` (`Chrome.svelte`, `commands.ts`, `RibbonItem.svelte`,
 `StatusBar.svelte`, `dialogs/*.svelte`, `keyboard.ts`, `goto-button.ts`), plus the
-unchanged React controller `renderer/App.tsx`.
+unchanged React controller `renderer/App.tsx` (split into `renderer/app/` on 2026-11-15).
 
 Overall finding: phase 7 is a faithful port. `commands.ts` lists the same 7 tabs and
 the contextual Chart Design tab, the same groups, the same buttons and the same menu
@@ -171,7 +171,7 @@ Legend
 | Data › Sort & Filter | Custom Sort dialog (3 levels, "my data has headers")                                           | ES:1004                             | present | `T/sort-range.test.ts › computeSortChanges`                                                                           |                                               |
 | Data › Sort & Filter | Filter toggle (⌘⇧F), Clear, Reapply                                                            | ES:2284–2307                        | present | `T/xlsx-filter.test.ts › applyFilterState`; `T/filtered-copy.test.ts`                                                 |                                               |
 | Data › Sort & Filter | Advanced Filter dialog (column, two conditions, And/Or)                                        | ES:2308, `AdvancedFilterDialog.tsx` | present | `T/advanced-filter.test.ts › buildCustomFilters`                                                                      |                                               |
-| Data › Sort & Filter | Load the full workbook before filtering a streamed workbook (or a "too large" notice)          | App.tsx full-load prompt            | present | none                                                                                                                  | Ported to `FullLoadDialog.svelte`.            |
+| Data › Sort & Filter | Load the full workbook before filtering a streamed workbook (or a "too large" notice)          | app/sheet-listeners.ts prompt       | present | none                                                                                                                  | Ported to `FullLoadDialog.svelte`.            |
 | Data › Data Tools    | Text to Columns: comma, semicolon, space, tab                                                  | ES:2319                             | present | `T/text-to-columns.test.ts`; `T/ribbon-workbook-parity.test.ts › Text to Columns workbook parity`                     |                                               |
 | Data › Data Tools    | Flash Fill (⌘E)                                                                                | ES:2325                             | present | `T/flash-fill.test.ts › inferFlashFillTemplate`                                                                       |                                               |
 | Data › Data Tools    | Remove Duplicates dialog ("has headers")                                                       | ES:1097, 2332                       | present | `T/dedupe.test.ts › dedupeRows`                                                                                       |                                               |
