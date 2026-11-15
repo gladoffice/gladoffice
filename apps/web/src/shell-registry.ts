@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The shell registry (docs/spec/architecture.md, Shell registry): every document kind and
- * every Home create card as data. The shell, the build (vite.config.ts) and the build check
- * (tools/check-web-build.mjs, plain Node) read this file, so it holds data only and imports
- * nothing but types. Editor loaders stay in page-editors.ts and editor-runtime.ts, whose
- * `import()`s must be literal.
+ * every Home create card as data. The shell, the build (config/build-env.ts,
+ * config/editor-preload.ts) and the build check (tools/check-web-build.mjs, plain Node) read
+ * this file, so it holds data only and imports nothing but types. Editor loaders stay in
+ * page-editors.ts and editor-runtime.ts, whose `import()`s must be literal.
  */
 import type { DesignBlank, EditorKind } from '@gladoffice/platform'
 
@@ -520,8 +520,8 @@ export const homeCardRegistry = [
 /** What the build and its check need of a kind (quality.md, Budgets); the shell never reads it. */
 export interface KindBuild {
   /**
-   * its entry module from the repository root, whose chunk is its editor (vite.config.ts,
-   * `editorSources`): islands load from apps/<kind>/src/web/index.ts, page editors from
+   * its entry module from the repository root, whose chunk is its editor (`editorSources`,
+   * config/build-env.ts): islands load from apps/<kind>/src/web/index.ts, page editors from
    * their package entry
    */
   source: string
