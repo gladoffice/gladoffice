@@ -572,10 +572,18 @@ function dropBadAt(v: unknown) {
   if (a.trigger !== 'auto' || !isFiniteNumber(a.at) || a.at < 0 || a.at > AT_MAX) delete a.at
 }
 
+/** an easing the step cannot play is dropped, the step kept (the validator reports it) */
+function dropBadEasing(v: unknown) {
+  const a = v as Record<string, unknown> | null
+  if (typeof a !== 'object' || a === null || a.easing === undefined) return
+  if (typeof a.easing !== 'string' || !isEasingId(a.easing)) delete a.easing
+}
+
 /** an animation effect with its timing (`animation`, or one of `animations`) */
 function validAnimation(v: unknown): boolean {
   dropBadSound(v)
   dropBadAt(v)
+  dropBadEasing(v)
   const a = v as Record<string, unknown> | null
   return (
     typeof a === 'object' &&
@@ -591,7 +599,6 @@ function validAnimation(v: unknown): boolean {
         a.path.length <= 4000 &&
         /^[MLCZmlcz0-9.,\s-]*$/.test(a.path))) &&
     (a.params === undefined || validParams(a.params)) &&
-    (a.easing === undefined || (typeof a.easing === 'string' && isEasingId(a.easing))) &&
     (a.sync === undefined || (typeof a.sync === 'string' && a.sync.length <= 200)) &&
     (a.split === undefined || SPLITS.has(a.split as string))
   )

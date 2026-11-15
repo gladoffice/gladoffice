@@ -355,7 +355,7 @@ export interface ElementAnimation {
   byParagraph?: boolean
   /** the effect's parameters where they differ from its defaults (animation/effects) */
   params?: Record<string, number | string | boolean>
-  /** a named easing (animation/easing.ts EASING_IDS) instead of the effect's own */
+  /** a named easing (animation/easing.ts EASING_IDS), `steps(n)` or `cubic-bezier(…)` instead of the effect's own */
   easing?: EasingId
   /**
    * the id of an element on the same page whose effect this one follows in time: it

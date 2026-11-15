@@ -891,8 +891,29 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
     expect(cleaned.motion).toBeUndefined()
     expect(cleaned.pages[0].camera).toBeUndefined()
     expect(cleaned.pages[0].elements[0].depth).toBeUndefined()
-    expect(cleaned.pages[0].elements[0].animation).toBeUndefined()
+    // an easing it cannot play is dropped, the step kept (as the validator reports it)
+    expect(cleaned.pages[0].elements[0].animation).toEqual({
+      ...picture.animation,
+      easing: undefined,
+    })
     expect(cleaned.pages[0].elements[0].animations).toBeUndefined()
+  })
+
+  it("a step's easing may be a cubic-bezier, as a keyframe's", () => {
+    const doc = createDocument({ name: 'Bezier', width: 1920, height: 1080 })
+    const shape = Object.assign(createShape(), {
+      animation: {
+        effect: 'fade',
+        duration: 600,
+        delay: 0,
+        trigger: 'auto' as const,
+        order: 0,
+        easing: 'cubic-bezier(0.3, 0, 0.6, 1)' as const,
+      },
+    })
+    doc.pages[0]!.elements.push(shape)
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.pages[0]!.elements[0]!.animation).toEqual(shape.animation)
   })
 
   it('a file without a motion policy reads as system and saves without one (docs/spec/motion.md, 9.27)', () => {

@@ -256,6 +256,16 @@ const EASINGS = new Set([
 ])
 // `steps(n)` too: n held frames (isEasingId in packages/artboard/src/animation/easing.ts)
 const STEPS_EASING = /^steps\([1-9]\d?\)$/
+// and a custom curve `cubic-bezier(x1, y1, x2, y2)`, x1 and x2 in 0-1 as CSS takes them
+const N = '\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*'
+const BEZIER_EASING = new RegExp(`^cubic-bezier\\(${N},${N},${N},${N}\\)$`)
+/** whether a step's own `easing` is one it plays (isEasingId) */
+const stepEasing = (e) => {
+  if (typeof e !== 'string') return false
+  if (EASINGS.has(e) || STEPS_EASING.test(e)) return true
+  const m = e.length <= 80 ? BEZIER_EASING.exec(e) : null
+  return !!m && +m[1] >= 0 && +m[1] <= 1 && +m[3] >= 0 && +m[3] <= 1
+}
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
 const SCROLL_EFFECTS = new Set([
   'scroll-parallax',
@@ -1077,7 +1087,7 @@ function checkElement(errors, el, W, H, path, cat) {
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||
-      (a.easing !== undefined && !EASINGS.has(a.easing) && !STEPS_EASING.test(a.easing)) ||
+      (a.easing !== undefined && !stepEasing(a.easing)) ||
       (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||
       // batch 3 (docs/spec/motion.md, 9.11): a scrub plays an entrance or an emphasis; a
       // pin holds a group; a page colour is a colour

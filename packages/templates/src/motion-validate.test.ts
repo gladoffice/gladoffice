@@ -74,6 +74,18 @@ describe('validator: motion fields', () => {
     ).toEqual([])
   })
 
+  it("a step's easing may be a cubic-bezier, as a keyframe's", () => {
+    const errors = errorsOf(
+      doc([
+        shape('a', { animation: fx({ easing: 'cubic-bezier(0.3, 0, 0.6, 1)' }) }),
+        shape('b', { animation: fx({ easing: 'cubic-bezier(1.5, 0, 0.6, 1)' }) }),
+      ]),
+    )
+    expect(errors.filter((e) => e.includes('invalid animation'))).toEqual([
+      expect.stringMatching(/^.*\bb\b.*invalid animation/),
+    ])
+  })
+
   it('reports malformed motion fields', () => {
     const errors = errorsOf(
       doc(

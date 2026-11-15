@@ -113,12 +113,32 @@ export const EASING_IDS = [
   'on-threes',
   'flicker',
 ] as const
-/** a named easing, or `steps(n)`: n held frames, as CSS `steps(n, end)` (1.4) */
-export type EasingId = (typeof EASING_IDS)[number] | `steps(${number})`
+/**
+ * a named easing, `steps(n)`: n held frames, as CSS `steps(n, end)`, or a custom curve
+ * `cubic-bezier(x1, y1, x2, y2)` (1.4)
+ */
+export type EasingId =
+  | (typeof EASING_IDS)[number]
+  | `steps(${number})`
+  | `cubic-bezier(${number},${string})`
+
+const NUM = '\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*'
+const BEZIER = new RegExp(`^cubic-bezier\\(${NUM},${NUM},${NUM},${NUM}\\)$`)
+
+/** `cubic-bezier(x1, y1, x2, y2)` as CSS takes it: four numbers, x1 and x2 in 0–1 */
+const isCubicBezier = (id: string): boolean => {
+  const m = id.length <= 80 ? BEZIER.exec(id) : null
+  if (!m) return false
+  const x1 = Number(m[1])
+  const x2 = Number(m[3])
+  return x1 >= 0 && x1 <= 1 && x2 >= 0 && x2 <= 1
+}
 
 /** whether an element's `easing` may name `id` (docs/spec/motion.md, 1.4) */
 export const isEasingId = (id: string): id is EasingId =>
-  (EASING_IDS as readonly string[]).includes(id) || /^steps\([1-9]\d?\)$/.test(id)
+  (EASING_IDS as readonly string[]).includes(id) ||
+  /^steps\([1-9]\d?\)$/.test(id) ||
+  isCubicBezier(id)
 
 /**
  * `flicker` for a run of `duration` ms over the effect's own easing `base`: the easing's

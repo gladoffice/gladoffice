@@ -6,7 +6,15 @@ import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { createImage, createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
-import { cssEasing, easing, springAt, springDuration, SPRINGS, stepped } from './easing'
+import {
+  cssEasing,
+  easing,
+  isEasingId,
+  springAt,
+  springDuration,
+  SPRINGS,
+  stepped,
+} from './easing'
 import { documentSeed, fnv1a, mulberry32, seedOf, valueNoise } from './random'
 import { EFFECTS, effectOf } from './effects/index'
 import { compileEffect, buildTimeline } from './timeline'
@@ -166,6 +174,24 @@ describe('the effect registry', () => {
     const e = effectOf('no-such-effect')
     expect(e.kind).toBe('entrance')
     expect(e.keyframes!({} as never)).toEqual([])
+  })
+})
+
+describe('a step\'s own easing', () => {
+  it('a step\'s easing may be a cubic-bezier, as a keyframe\'s', () => {
+    expect(isEasingId('cubic-bezier(0.3, 0, 0.6, 1)')).toBe(true)
+    expect(isEasingId('cubic-bezier(.34,1.56,.64,1)')).toBe(true)
+    // CSS takes x1 and x2 in 0-1 only; four numbers
+    expect(isEasingId('cubic-bezier(1.2, 0, 0.6, 1)')).toBe(false)
+    expect(isEasingId('cubic-bezier(0.3, 0, 0.6)')).toBe(false)
+    expect(isEasingId('cubic-bezier(a, 0, 0.6, 1)')).toBe(false)
+    // it plays as written
+    const text = {
+      ...createText(),
+      animation: anim({ effect: 'fly-up', duration: 1000, easing: 'cubic-bezier(1, 0, 1, 0)' }),
+    }
+    const p = page([text])
+    expect(samplePage(p, 500, SIZE).get(text.id)!.y).toBeGreaterThan(100)
   })
 })
 
