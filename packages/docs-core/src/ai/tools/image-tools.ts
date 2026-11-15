@@ -1,0 +1,300 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { Editor } from '@tiptap/core'
+import { hostCapability } from '../../host'
+import type { AgentToolCall } from '../../shared/ipc'
+import { t } from '../../i18n/locale'
+import { pictureBlock, resolveCrop } from '../picture-tools'
+import { cropImageDataUrl, loadImage, replacedPictureAttrs } from '../../editor/image-actions'
+import {
+  insertPosition,
+  pictureNode,
+  resolveFloat,
+  resolvePictureWatermark,
+  type FloatSpec,
+} from '../floating-ops'
+import type { AiDocExtras, ToolExecution } from '../tools'
+import { fail, markDocSeen, editedExternally, STALE_DOC_ERROR, imageSizeOf } from './tool-helpers'
+
+/** Async tools: insert a web image or picture. */
+export async function executeAsyncTool(
+  editor: Editor,
+  call: AgentToolCall,
+  signal?: AbortSignal,
+): Promise<ToolExecution> {
+  switch (call.name) {
+    case 'insert_picture':
+      return insertPicture(editor, call, signal)
+    case 'replace_picture':
+      return replacePicture(editor, call, signal)
+    case 'crop_picture':
+      return cropPicture(editor, call, signal)
+    case 'insert_image': {
+      const url = String(call.input.url ?? '')
+      if (!/^https?:\/\//.test(url)) return fail(t('aiSumInsertImage'), 'invalid url')
+      return insertImageFromUrl(editor, url, Number(call.input.maxWidthPx) || 480, signal, {
+        failLabel: t('aiSumInsertImage'),
+        doneLabel: t('aiSumInsertWebImage'),
+        blockLabel: 'Image (web)',
+      })
+    }
+    default:
+      return fail(t('aiSumUnknownTool'), call.name)
+  }
+}
+
+/** magic-byte sniff: the fetch handler's content-type mapping defaults unknown
+ *  types to jpeg, and a webp/svg mislabeled as jpeg breaks the exported docx */
+export function sniffImageMime(base64: string): 'image/png' | 'image/jpeg' | 'image/gif' | null {
+  let head: string
+  try {
+    head = atob(base64.slice(0, 12))
+  } catch {
+    return null
+  }
+  if (head.startsWith('\x89PNG')) return 'image/png'
+  if (head.startsWith('GIF8')) return 'image/gif'
+  if (head.charCodeAt(0) === 0xff && head.charCodeAt(1) === 0xd8) return 'image/jpeg'
+  return null
+}
+
+/** set_watermark with an image: download / decode, then hand the measured bytes to the store */
+export async function setPictureWatermark(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+  extras: AiDocExtras | undefined,
+): Promise<ToolExecution> {
+  const summary = t('aiSumSetWatermark')
+  if (!extras?.watermark) return fail(summary, 'the watermark is not available here')
+  const url = String(call.input.image).trim()
+  if (!/^https?:\/\/|^data:image\//.test(url))
+    return fail(summary, 'image must be an http(s) or data: image URL')
+  const fetched = url.startsWith('data:')
+    ? { base64: url.slice(url.indexOf(',') + 1) }
+    : await hostCapability(editor, 'fetchImage')(url)
+  if (signal?.aborted) return fail(summary, 'stopped by the user; the watermark was not set')
+  if (!fetched) return fail(summary, 'download failed (the image may not be accessible)')
+  const mime = sniffImageMime(fetched.base64)
+  if (!mime) return fail(summary, 'unsupported image format (only png/jpg/gif can be embedded)')
+  let natural: { width: number; height: number }
+  try {
+    natural = await imageSizeOf(`data:${mime};base64,${fetched.base64}`)
+  } catch {
+    return fail(summary, 'the image could not be decoded')
+  }
+  const resolved = resolvePictureWatermark(call.input, {
+    base64: fetched.base64,
+    mime,
+    widthPx: natural.width,
+    heightPx: natural.height,
+  })
+  if ('error' in resolved) return fail(summary, resolved.error)
+  const error = extras.watermark.set(resolved.spec)
+  if (error) return fail(summary, error)
+  return {
+    output: `Picture watermark set (${natural.width}x${natural.height}px source).`,
+    mutated: false, // header part state, written on save
+    summary,
+  }
+}
+
+/** The bytes, type and natural size of a picture URL (data:, or http(s) through the host), or why not. */
+async function pictureBytes(
+  editor: Editor,
+  url: string,
+  signal: AbortSignal | undefined,
+  notDone: string,
+): Promise<
+  | {
+      base64: string
+      mime: 'image/png' | 'image/jpeg' | 'image/gif'
+      natural: { width: number; height: number }
+    }
+  | { error: string }
+> {
+  const fetched = url.startsWith('data:')
+    ? { base64: url.slice(url.indexOf(',') + 1) }
+    : await hostCapability(editor, 'fetchImage')(url)
+  if (signal?.aborted) return { error: `stopped by the user; ${notDone}` }
+  if (!fetched) return { error: 'download failed (the image may not be accessible)' }
+  const mime = sniffImageMime(fetched.base64)
+  if (!mime) return { error: 'unsupported image format (only png/jpg/gif can be embedded)' }
+  let natural: { width: number; height: number }
+  try {
+    natural = await imageSizeOf(`data:${mime};base64,${fetched.base64}`)
+  } catch {
+    return { error: 'the image could not be decoded' }
+  }
+  if (signal?.aborted) return { error: `stopped by the user; ${notDone}` }
+  return { base64: fetched.base64, mime, natural }
+}
+
+/** insert_picture: sized, optionally floating picture after a block */
+async function insertPicture(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+): Promise<ToolExecution> {
+  const summary = t('aiSumInsertPicture')
+  const url = String(call.input.url ?? '')
+  if (!/^https?:\/\/|^data:image\//.test(url))
+    return fail(summary, 'url must be an http(s) or data: image URL')
+  let float: FloatSpec | undefined
+  if (call.input.float !== undefined) {
+    const r = resolveFloat(call.input.float)
+    if ('error' in r) return fail(summary, r.error)
+    float = r.float
+  }
+  const at = insertPosition(editor, call.input.afterBlockIndex)
+  if ('error' in at) return fail(summary, at.error)
+  const fetched = await pictureBytes(editor, url, signal, 'the picture was not inserted')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  const { mime, natural } = fetched
+  const built = pictureNode({
+    base64: fetched.base64,
+    mime,
+    naturalWidth: natural.width,
+    naturalHeight: natural.height,
+    width: call.input.width,
+    height: call.input.height,
+    float,
+    ...(typeof call.input.altText === 'string' ? { altText: call.input.altText } : {}),
+  })
+  if ('error' in built) return fail(summary, built.error)
+  if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
+  const pos = insertPosition(editor, call.input.afterBlockIndex)
+  if ('error' in pos) return fail(summary, pos.error)
+  editor.chain().insertContentAt(pos.pos, built.node).run()
+  markDocSeen(editor)
+  return {
+    output: `Inserted the ${float ? 'floating ' : ''}picture (${built.widthPx}x${built.heightPx}px) after block ${at.after}.`,
+    mutated: true,
+    summary,
+  }
+}
+
+/** replace_picture: new bytes into an existing picture, as Picture › Change Picture */
+async function replacePicture(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+): Promise<ToolExecution> {
+  const summary = t('aiSumReplacePicture')
+  const url = String(call.input.url ?? '')
+  if (!/^https?:\/\/|^data:image\//.test(url))
+    return fail(summary, 'url must be an http(s) or data: image URL')
+  const target = pictureBlock(editor.state.doc, call.input.blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const fetched = await pictureBytes(editor, url, signal, 'the picture was not replaced')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  return writePicture(editor, call.input.blockIndex, summary, (attrs) =>
+    replacedPictureAttrs(attrs, fetched, fetched.natural),
+  )
+}
+
+/** crop_picture: the Crop dialog's raster crop of an existing picture */
+async function cropPicture(
+  editor: Editor,
+  call: AgentToolCall,
+  signal: AbortSignal | undefined,
+): Promise<ToolExecution> {
+  const summary = t('aiSumCropPicture')
+  const target = pictureBlock(editor.state.doc, call.input.blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const resolved = resolveCrop(call.input)
+  if ('error' in resolved) return fail(summary, resolved.error)
+  const source = target.node.attrs.imageDataUrl
+  if (typeof source !== 'string' || !/^data:image\/(png|jpeg|gif);base64,/.test(source))
+    return fail(summary, `the image of block ${call.input.blockIndex} cannot be cropped here`)
+  let cropped: string
+  try {
+    cropped = cropImageDataUrl(await loadImage(source), resolved.crop, source)
+  } catch {
+    return fail(summary, 'the picture could not be cropped')
+  }
+  const fetched = await pictureBytes(editor, cropped, signal, 'the picture was not cropped')
+  if ('error' in fetched) return fail(summary, fetched.error)
+  return writePicture(editor, call.input.blockIndex, summary, (attrs) =>
+    replacedPictureAttrs(attrs, fetched, fetched.natural),
+  )
+}
+
+/** Install new picture attrs after asynchronous preparation, unless the document moved on. */
+function writePicture(
+  editor: Editor,
+  blockIndex: unknown,
+  summary: string,
+  attrsOf: (attrs: Record<string, unknown>) => Record<string, unknown>,
+): ToolExecution {
+  if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
+  const target = pictureBlock(editor.state.doc, blockIndex)
+  if ('error' in target) return fail(summary, target.error)
+  const attrs = { ...target.node.attrs, ...attrsOf(target.node.attrs) }
+  editor.view.dispatch(editor.state.tr.setNodeMarkup(target.pos, undefined, attrs))
+  markDocSeen(editor)
+  return {
+    output: `Updated the picture in block ${blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
+    mutated: true,
+    summary,
+  }
+}
+
+/** download a direct image URL and insert it at the cursor as a protected image block */
+async function insertImageFromUrl(
+  editor: Editor,
+  url: string,
+  maxW: number,
+  signal: AbortSignal | undefined,
+  labels: { failLabel: string; doneLabel: string; blockLabel: string },
+): Promise<ToolExecution> {
+  const fetched = await hostCapability(editor, 'fetchImage')(url)
+  // never write after the user hit stop (the download may resolve long after the abort)
+  if (signal?.aborted)
+    return fail(labels.failLabel, 'stopped by the user; the image was not inserted')
+  if (!fetched) return fail(labels.failLabel, 'download failed (the image may not be accessible)')
+  const mime = sniffImageMime(fetched.base64)
+  if (!mime) {
+    return fail(
+      labels.failLabel,
+      'unsupported image format (only png/jpg/gif can be embedded) — pick a different image',
+    )
+  }
+  const dataUrl = `data:${mime};base64,${fetched.base64}`
+  try {
+    const natural = await imageSizeOf(dataUrl)
+    if (signal?.aborted)
+      return fail(labels.failLabel, 'stopped by the user; the image was not inserted')
+    const scale = Math.min(1, maxW / natural.width)
+    const w = Math.round(natural.width * scale)
+    const h = Math.round(natural.height * scale)
+    // The download can take long: user edits made meanwhile must keep the
+    // freshness baseline stale, so only our own insertion may mark the doc
+    // seen. Checked right before the write — there is no async gap after.
+    const userEditedDuringFetch = editedExternally(editor)
+    editor
+      .chain()
+      .focus()
+      .insertContent({
+        type: 'docProtected',
+        attrs: {
+          docxIndex: null,
+          blockType: 'image',
+          label: labels.blockLabel,
+          imageDataUrl: dataUrl,
+          imageWidthPx: w,
+          imageHeightPx: h,
+          genImage: { base64: fetched.base64, mime, widthPx: w, heightPx: h },
+        },
+      })
+      .run()
+    if (!userEditedDuringFetch) markDocSeen(editor)
+    return {
+      output: `Inserted the image (${w}×${h}px).`,
+      mutated: true,
+      summary: labels.doneLabel,
+    }
+  } catch {
+    return fail(labels.failLabel, 'the image could not be decoded')
+  }
+}

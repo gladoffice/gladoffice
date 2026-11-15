@@ -105,6 +105,7 @@ it('no first-open module imports a dialog statically', () => {
   expect(dialogFiles.length).toBe(Object.keys(docsDialogs).length)
   for (const file of [
     '../src/web-svelte/Docs.svelte',
+    '../src/web-svelte/DocsDialogs.svelte',
     '../src/web-svelte/Ribbon.svelte',
     '../src/web-svelte/Clipboard.svelte',
     '../src/web-svelte/StyleMenu.svelte',
