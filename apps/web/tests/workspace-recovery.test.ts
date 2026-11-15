@@ -13,7 +13,7 @@ import type {
   StorageMutation,
   StoreName,
 } from '@gladoffice/platform'
-import { equalFileContent } from '../../../packages/platform/src/storage'
+import { equalFileContent } from '@gladoffice/platform/storage'
 
 const f = vi.hoisted(() => ({ platform: undefined as unknown, notify: vi.fn() }))
 vi.mock('@gladoffice/platform', async (original) => ({
@@ -129,7 +129,7 @@ beforeEach(async () => {
     { store: 'files', key: 'report', value: { id: 'report', file: original, accessedAt: 1 } },
     { store: 'handles', key: 'report', value: { id: 'report', handle } },
   ])
-  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  const { createPlatform } = await import('@gladoffice/platform/platform')
   platform = createPlatform({ storage, pickers: () => ({}) })
   f.platform = platform
   workspace = await import('../src/lib/workspace.svelte')
@@ -391,7 +391,7 @@ it('a background capture the editor cancels is not reported as a recovery failur
 it('closing a clean window preserves another window recovery', async () => {
   const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
   await mount(tab, () => officeFile('report', 'Report.docx', 'v0'))
-  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  const { createPlatform } = await import('@gladoffice/platform/platform')
   const otherWindow = createPlatform({ storage, pickers: () => ({}) })
   await otherWindow.autosave.put(officeFile('report', 'Report.docx', 'B unsaved changes'))
   await workspace.closeTab(tab)
@@ -405,7 +405,7 @@ it('closing a clean tab preserves a newer recovery written by another window', a
   const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
   await mount(tab, () => officeFile('report', 'Report.docx', 'v0 restamped'))
   await workspace.autosave(tab)
-  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  const { createPlatform } = await import('@gladoffice/platform/platform')
   const otherWindow = createPlatform({ storage, pickers: () => ({}) })
   await otherWindow.autosave.put(officeFile('report', 'Report.docx', 'B later changes'))
   await workspace.closeTab(tab)
@@ -414,7 +414,7 @@ it('closing a clean tab preserves a newer recovery written by another window', a
 
 /** A second window on the same storage writes a newer recovery copy of the report. */
 async function otherWindowWrites(content: string) {
-  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  const { createPlatform } = await import('@gladoffice/platform/platform')
   const other = createPlatform({ storage, pickers: () => ({}) })
   await other.autosave.put(officeFile('report', 'Report.docx', content))
   return other
@@ -465,7 +465,7 @@ it('saving a tab restored from a recovery copy removes that copy', async () => {
 
 it('a declined recovery copy is not restored after a reload', async () => {
   const declined = vi.fn(async () => false)
-  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  const { createPlatform } = await import('@gladoffice/platform/platform')
   platform = createPlatform({ storage, pickers: () => ({}), confirm: declined })
   f.platform = platform
   vi.resetModules()

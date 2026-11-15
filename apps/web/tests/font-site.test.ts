@@ -13,7 +13,7 @@ import {
   writeFontFiles,
   writeFontSite,
 } from '../config/font-site'
-import { faceKey } from '../../../packages/fonts/src/face-rule'
+import { faceKey } from '@gladoffice/fonts/face-rule'
 import { parseStaticHeaders, headersForPath } from '../config/static-headers'
 
 /** Two slices of a variable family, one with a width range, and an italic face. */

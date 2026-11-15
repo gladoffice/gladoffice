@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
 import { promptPath, stylePrompt } from '@gladoffice/stylepick/prompt'
-import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
+import { staticFiles } from '@gladoffice/stylepick/tools/engine/build-static'
 import { createPrompts } from '../src/stylepick-prompt'
 
 const files = staticFiles()

@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import { applyItems, DATA_HASH, optionPath } from '@gladoffice/stylepick/engine'
-import { optionValues, resolveStyle } from '../../../packages/stylepick/src/engine/resolve'
+import { optionValues, resolveStyle } from '@gladoffice/stylepick/engine/resolve'
 import { createEngine, type ReadData } from '../src/stylepick-engine'
 
 /** the files the build writes (tools/engine/build-static.ts), from the full data */
@@ -123,7 +123,7 @@ describe('the engine adapter', () => {
 
 describe('start blank in a style (editors.md, Start blank in a style)', () => {
   it("a blank in a style reads the style's bucket and its options, and an unknown style is an error naming it", async () => {
-    const { staticFiles } = await import('../../../packages/stylepick/tools/engine/build-static')
+    const { staticFiles } = await import('@gladoffice/stylepick/tools/engine/build-static')
     const files = staticFiles()
     const read: ReadData = async (path) => {
       const file = files.get(path)

@@ -7,7 +7,7 @@ import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
 import { copyEditorError } from '@gladoffice/platform/error-report'
 
-vi.mock('../../sheets/src/web/index.ts', () => ({
+vi.mock('@gladoffice/sheets/src/web/index.ts', () => ({
   mountEditor: async () => ({ save: async () => ({}), dispose() {} }),
 }))
 vi.mock('../src/focus-guard', () => ({
