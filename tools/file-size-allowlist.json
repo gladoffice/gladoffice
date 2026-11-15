@@ -20,7 +20,6 @@
   "apps/styles-site/src/styles/site.css": 3519,
   "apps/svg/src/hooks/CanvasInteraction.svelte.ts": 1045,
   "apps/svg/src/io/lottie-export.ts": 1193,
-  "apps/svg/src/io/lottie-import.ts": 1226,
   "apps/svg/src/styles/global.css": 4392,
   "apps/web/src/styles.css": 1961,
   "e2e/styles-site/styles-site.spec.ts": 2225,
