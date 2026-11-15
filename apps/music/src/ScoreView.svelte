@@ -8,8 +8,6 @@
     diatonicStep,
     notesTracks,
     pitchName,
-    rests,
-    timeVoice,
     type ChordSlot,
     type Duration,
     type Issue,
@@ -30,6 +28,8 @@
   import type { Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
+  import { first, halfSpace, slots, staffAt, stepAt, tickAt, type Slot } from './score-hit'
+  import GhostNote from './GhostNote.svelte'
 
   let {
     controller,
@@ -479,26 +479,6 @@
     return map
   })
 
-  /** The staff a y falls on: the nearest one. */
-  function staffAt(bar: DrawnBar, y: number): DrawnStaff {
-    let best = bar.staves[0]!
-    for (const staff of bar.staves)
-      if (Math.abs(y - (staff.top + staff.bottom) / 2) < Math.abs(y - (best.top + best.bottom) / 2))
-        best = staff
-    return best
-  }
-  const first = (bar: DrawnBar) => bar.staves[0]!
-
-  function tickAt(bar: DrawnBar, x: number): number {
-    return Math.min(bar.ticks - 1, Math.max(0, Math.floor(tickAtX(bar, x, bar.ticks))))
-  }
-
-  /** Half a staff space: one line or space of pitch. */
-  const halfSpace = (staff: DrawnStaff) => (staff.bottom - staff.top) / 8
-  /** Staff steps from the top line at a y, kept within four ledger lines. */
-  const stepAt = (staff: DrawnStaff, y: number) =>
-    Math.max(-9, Math.min(17, Math.round((y - staff.top) / halfSpace(staff))))
-
   function pitchAt(staff: DrawnStaff, y: number, bar: DrawnBar): number {
     if (staff.clef === 'percussion') {
       const preset = controller.doc.tracks.find((t) => t.id === staff.track)?.instrument.preset
@@ -508,34 +488,6 @@
     return Math.max(0, Math.min(127, staffStepPitch(staff.clef, stepAt(staff, y), bar.key)))
   }
 
-  /** One event of the edited voice on a staff: a drawn one, or a rest of a voice not written yet. */
-  interface Slot {
-    address: Address
-    start: number
-    ticks: number
-    rest: boolean
-    drawn?: DrawnEvent
-  }
-  function slots(bar: DrawnBar, staff: DrawnStaff, v: VoiceNo): Slot[] {
-    const extra = v !== 1 ? { voice: v } : {}
-    const address = (note: number) => ({ section: bar.section, bar: bar.bar, note, ...extra })
-    const own = staff.events.filter((e) => e.voice === v && e.ticks > 0)
-    if (own.length)
-      return own.map((e) => ({
-        address: address(e.note),
-        start: e.start,
-        ticks: e.ticks,
-        rest: e.rest,
-        drawn: e,
-      }))
-    // a voice not written in this bar is a full-bar rest to write into
-    return timeVoice(rests(bar.ticks)).map((t) => ({
-      address: address(t.index + 1),
-      start: t.start,
-      ticks: t.ticks,
-      rest: true,
-    }))
-  }
   function slotAt(bar: DrawnBar, staff: DrawnStaff, x: number): Slot | undefined {
     const tick = tickAt(bar, x)
     let found: Slot | undefined
@@ -1355,49 +1307,7 @@
           {/each}
         {/if}
         {#if ghost?.system === index}
-          {@const g = ghost}
-          {@const y = g.top + g.step * g.half}
-          {@const rx = g.half * 1.25}
-          {@const up = g.step >= 4}
-          <svg class="music-ghost" aria-hidden="true">
-            {#each Array.from({ length: Math.max(0, Math.floor(-g.step / 2)) }, (_, k) => g.top - (k + 1) * 2 * g.half) as ly (ly)}
-              <line x1={g.x - 4} x2={g.x + 2 * rx + 4} y1={ly} y2={ly} />
-            {/each}
-            {#each Array.from({ length: Math.max(0, Math.floor((g.step - 8) / 2)) }, (_, k) => g.top + (10 + 2 * k) * g.half) as ly (ly)}
-              <line x1={g.x - 4} x2={g.x + 2 * rx + 4} y1={ly} y2={ly} />
-            {/each}
-            <ellipse
-              cx={g.x + rx}
-              cy={y}
-              {rx}
-              ry={g.half * 0.85}
-              transform="rotate(-20 {g.x + rx} {y})"
-              class:hollow={g.dur.base <= 2}
-            />
-            {#if g.dur.base > 1}
-              <line
-                x1={up ? g.x + 2 * rx - 0.6 : g.x + 0.6}
-                x2={up ? g.x + 2 * rx - 0.6 : g.x + 0.6}
-                y1={y}
-                y2={up ? y - 7 * g.half : y + 7 * g.half}
-              />
-              {#each Array.from({ length: Math.max(0, Math.log2(g.dur.base) - 2) }, (_, k) => k) as k (k)}
-                {@const sx = up ? g.x + 2 * rx - 0.6 : g.x + 0.6}
-                {@const sy = up
-                  ? y - 7 * g.half + k * 1.6 * g.half
-                  : y + 7 * g.half - k * 1.6 * g.half}
-                <path
-                  class="flag"
-                  d="M{sx} {sy} q {g.half * 1.6} {up ? g.half * 1.4 : -g.half * 1.4} {g.half *
-                    1.2} {up ? g.half * 3.2 : -g.half * 3.2}"
-                />
-              {/each}
-            {/if}
-            {#if g.dur.dots}
-              <circle cx={g.x + 2 * rx + 5} cy={y - (g.step % 2 === 0 ? g.half : 0)} r="1.8" />
-            {/if}
-            <text x={g.x + 2 * rx + (g.dur.dots ? 11 : 6)} y={y - g.half * 1.2}>{g.label}</text>
-          </svg>
+          <GhostNote g={ghost} />
         {/if}
         {#if band?.system === index}
           <span
