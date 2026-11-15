@@ -23,7 +23,6 @@
   "apps/sheets/src/renderer/print-html.ts": 1125,
   "apps/sheets/src/renderer/rtl-grid-mirror.ts": 1260,
   "apps/sheets/src/renderer/styles.css": 5951,
-  "apps/sheets/src/shared/desktop-api.ts": 1972,
   "apps/styles-site/src/knowledge/styles/knowledge.css": 1709,
   "apps/styles-site/src/styles/site.css": 3519,
   "apps/svg/src/agent/svg-ops.ts": 1550,
