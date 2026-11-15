@@ -635,7 +635,7 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   The means:
   - Svelte's client runtime (`svelte/src/internal/client/`; not the mode flags in
     `internal/flags/`, which switch a mode on when imported) is one chunk
-    (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
+    (`output.manualChunks`, `apps/web/config/shared-library-chunk.ts`), not a dozen tiny ones per editor;
     the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
     the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
     their own one more request for Docs, PDF and Music, 2026-11-12) and the Trusted Types
@@ -713,7 +713,7 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
-    `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
+    `sharedLibraryChunk`, `apps/web/config/shared-library-chunk.ts`), and Docs imports `@gladoffice/ui`
     by subpath, never its index, which also re-exports React components;
     before, React and `@gladoffice/ui`'s shape gallery and shape clip paths sat in the
     chunk Docs and Sheets share (`fonts`), so Sheets now opens with React on its own and

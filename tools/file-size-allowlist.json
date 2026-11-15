@@ -33,7 +33,6 @@
   "apps/web/src/control.ts": 1236,
   "apps/web/src/lib/workspace.svelte.ts": 1943,
   "apps/web/src/styles.css": 1961,
-  "apps/web/vite.config.ts": 1147,
   "e2e/styles-site/styles-site.spec.ts": 2225,
   "packages/agent-core/src/loop.ts": 1448,
   "packages/agent-core/tests/loop.test.ts": 2246,

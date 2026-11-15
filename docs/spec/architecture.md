@@ -126,15 +126,19 @@ given switches has): no `import()`, no imports but types, so the shell's initial
   `label_<id>`, `action_<id>` and `description_<id>`; its tile is `fileTile(<id>)` in
   `icons.ts`.
 - **`kindBuild`**, what the build and its check need of each kind: the entry module whose
-  chunk is the kind's editor (`editorSources` in `vite.config.ts`), its first-open request
+  chunk is the kind's editor (`editorSources` in `apps/web/config/build-env.ts`), its first-open request
   budget (`FIRST_OPEN_REQUESTS`), and for the viewers, Audio, the 3D editor and the hex view
   its own code and first-open Brotli budget (`viewerCode`, `VIEWER_FIRST_OPEN_BROTLI`;
-  [quality.md](quality.md), Budgets). The shell never reads it, so the build drops it from
-  the initial bundle.
+  [quality.md](quality.md), Budgets), and for the editors the lazy parts an opened editor
+  fetches while idle and those it loads on first use (`likelyAfterOpen`, `onUseAfterOpen`;
+  [shell.md](shell.md), No editor before the first open; written to `editor-preload.json` in
+  the order of the entries). The shell never reads it, so the build drops it from the
+  initial bundle.
 
 Readers: `file-kind.ts` (`editors`, `listEditorKinds`, `viewerKinds`, `listHomeCategories`,
 the MIME table of `fileKind`), `new-links.ts` (the new-link table and its switches),
-`home-layout.ts` (the cards a switch takes out), `vite.config.ts` (`editorSources`),
+`home-layout.ts` (the cards a switch takes out), the build (`editorSources` in
+`apps/web/config/build-env.ts`, the preload lists in `apps/web/config/editor-preload.ts`),
 `tools/check-web-build.mjs` (the budgets, each viewer's own code, the kinds whose bundle and
 first-open list must be recorded) and `e2e/web/helpers.ts` (which kinds mount in the page).
 The entry lists keep their signatures and switch parameters.
@@ -637,6 +641,22 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   the shell shows its download progress (docs/spec/shell.md, Opening).
   `tools/check-web-build.mjs` checks every recorded size against the file on disk:
   `the preload list records each editor file's size`.
+- **The build configuration.** `apps/web/vite.config.ts` only composes: the plugin list
+  (its order is part of the build), the aliases, the defines, the worker plugins and the
+  Rollup options. What a build is, read once from the environment, is
+  `apps/web/config/build-env.ts`: the paths, the asset sites (`GLADOFFICE_TEMPLATES_URL`,
+  `…_IMAGES_URL`, `…_FONTS_URL`, `…_MUSIC_URL`), the sparse mark, the feature switches and
+  each kind's editor entry (`editorSources`). Each plugin is a module of its own under
+  `apps/web/config/`, named after it (`web-boundary.ts`, `own-lucide-icons.ts`,
+  `mediabunny-without-node.ts`, `draco-gltf-only.ts`, `capture-worker-graph.ts`,
+  `retire-service-worker-in-dev.ts`, `production-preview-headers.ts`, `static-output.ts`, …);
+  so are the shared-library chunks (`shared-library-chunk.ts`, `output.manualChunks`) and
+  the workspace aliases (`workspace-aliases.ts`). `static-output.ts` runs after the bundle:
+  `editor-preload.json` (`editor-preload.ts`), the asset sites and the files written last
+  (`asset-sites.ts`), the licences and notices (`licenses-output.ts`), the service worker
+  with the build version and `gladoffice-build.json`. Per-kind data (entries, budgets,
+  preload rules) is the shell registry's `kindBuild` ([Shell registry](#shell-registry)),
+  never a table in the config.
 - **Service worker.** It precaches the shell and the lazy template-shelf script/CSS
   dependencies, so the first visit can reopen Home and its used categories offline
   even when the shelf loaded before the worker took control (`a loaded category can
@@ -884,7 +904,8 @@ enforcing them yet` (`apps/web/tests/static-headers.test.ts`).
       violations as they are. With `GLADOFFICE_TT_REPORT=<absolute file>` the preview also
       adds `report-uri /__tt-report` to every Report-Only policy it sends and appends each
       POSTed report to that file as a JSON line (document, directive, blocked, source file,
-      line, column, sample; `apps/web/config/tt-report.ts`, used only by `vite.config.ts`).
+      line, column, sample; `apps/web/config/tt-report.ts`, used only by the preview's
+      `apps/web/config/production-preview-headers.ts`).
       There is no `'report-sample'`: Chromium rejects it in `require-trusted-types-for` and
       puts the sink and the first 40 characters into every Trusted Types report anyway. The
       report's document address has no `#` route. `node tools/tt-report-summary.mjs
