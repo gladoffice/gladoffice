@@ -1380,7 +1380,7 @@ the picture site`, `a picture's name gives its picture site`).
   deploy is not done: fix and deploy again, or roll the main site back to the previous
   deployment. Locally it runs against the multi-server setup (a build with the template,
   picture and font site variables, `vite preview` and `tools/serve-static.mjs` per site,
-  AGENTS.md, Commands), with the ports the build was made for.
+  `docs/testing/e2e.md`), with the ports the build was made for.
 - **Large data.** The template catalogue and search resources are split by category.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
 - **Large files outside git** (decided 2026-10-18, narrowed 2026-10-29 and 2026-11-07).
