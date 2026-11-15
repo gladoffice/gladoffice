@@ -20,7 +20,7 @@ import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { model3dReader } from './model3d'
 import { blurScene, type BlurOptions } from './blur'
-import { drawLook, grainTile } from './look'
+import { drawLook, gradedCanvas, grainTile } from './look'
 import type { Film } from '../../video/film'
 
 export interface VideoJob {
@@ -310,8 +310,10 @@ export async function runFrames(
           page.drawn.clips!.set(id, frame)
         }
       }
-      drawFrame(ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
-      if (film?.look) drawLook(ctx, film.look, n, scratch, tile)
+      // with a grade the frame is drawn aside and comes onto the frame through it (look.ts)
+      const graded = gradedCanvas(film?.look, scratch)
+      drawFrame(graded?.ctx ?? ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
+      if (film?.look) drawLook(ctx, film.look, n, tile, graded?.canvas)
       const caption = await captions?.at(t)
       if (caption) drawCaption(ctx, caption)
       await sink.add(n)

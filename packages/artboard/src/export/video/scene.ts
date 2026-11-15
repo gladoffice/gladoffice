@@ -189,10 +189,11 @@ export interface DrawOp {
   /** pieces drawn right after the layer */
   pieces?: PieceOp[]
   /**
-   * motion blur (blur.ts): the layer drawn as the average of these `n` sub-frame ops (an op
-   * missing: not drawn then), then through a blur of `smear` output px
+   * motion blur (blur.ts): this op and the `count - 1` after it move together; they are
+   * drawn once and averaged over `moves` (page px → page px, one per sample across the
+   * shutter), then through a blur of `smear` output px
    */
-  trail?: { ops: DrawOp[]; n: number; smear?: number }
+  trail?: { count: number; moves: Mat[]; smear?: number }
   /** how it mixes with what is below (its chain's innermost blend; masks-blend.md 10.5) */
   blend?: BlendMode
 }

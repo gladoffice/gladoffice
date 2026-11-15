@@ -20,6 +20,10 @@ import {
 } from '../../video/film'
 
 /** the grain tile on a canvas of its own (made once an export) */
+/** the canvas a frame is drawn on before `drawLook` grades it, or null: drawn on the frame */
+export const gradedCanvas = (film: Film | undefined, scratch: Scratch) =>
+  film && gradeFilter(film) ? scratch('film') : null
+
 export function grainTile(): CanvasImageSource | null {
   const canvas =
     typeof OffscreenCanvas !== 'undefined'
@@ -35,32 +39,26 @@ export function grainTile(): CanvasImageSource | null {
 
 /**
  * The look of `film` on the frame on `ctx` (output px), frame `n`; `tile` the grain tile
- * (null: no grain, as GIF and the animated images draw it)
+ * (null: no grain, as GIF and the animated images draw it). With a grade, the frame was
+ * drawn on `graded` (`gradedCanvas`) and comes onto `ctx` through the grade in one copy.
  */
 export function drawLook(
   ctx: Ctx2D,
   film: Film,
   n: number,
-  scratch: Scratch,
   tile: CanvasImageSource | null,
+  graded?: CanvasImageSource,
 ): void {
   const { width, height } = ctx.canvas
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
   const grade = gradeFilter(film)
-  if (grade) {
-    // the frame through the filter onto the scratch canvas, and back
-    const f = scratch('film')
-    f.ctx.setTransform(1, 0, 0, 1, 0, 0)
-    f.ctx.globalAlpha = 1
-    f.ctx.globalCompositeOperation = 'copy'
-    f.ctx.filter = grade
-    f.ctx.drawImage(ctx.canvas, 0, 0)
-    f.ctx.filter = 'none'
-    f.ctx.globalCompositeOperation = 'source-over'
+  if (grade && graded) {
     ctx.globalCompositeOperation = 'copy'
-    ctx.drawImage(f.canvas, 0, 0)
+    ctx.filter = grade
+    ctx.drawImage(graded, 0, 0)
+    ctx.filter = 'none'
   }
   const w = wash(film)
   if (w) {

@@ -2,7 +2,7 @@
 // One grade and grain for the whole film (docs/spec/motion/film-post.md, 11.3).
 import { describe, expect, it } from 'vitest'
 import { FILM_DEFAULTS, filmCss, grainOffset, grainPixels, type Film } from '../../video/film'
-import { drawLook, filmJob } from './look'
+import { drawLook, filmJob, gradedCanvas } from './look'
 import type { Ctx2D, Scratch } from './draw'
 
 /** a 2D context that records what is drawn and with which state */
@@ -37,22 +37,25 @@ const film = (over: Partial<Film>): Film => ({ ...FILM_DEFAULTS, ...over })
 describe('the film look', () => {
   it('no look draws nothing on the frame', () => {
     const { ctx, calls } = recorder()
-    drawLook(ctx, FILM_DEFAULTS, 3, scratchOf(ctx), {} as CanvasImageSource)
+    drawLook(ctx, FILM_DEFAULTS, 3, {} as CanvasImageSource)
+    expect(gradedCanvas(FILM_DEFAULTS, scratchOf(ctx))).toBeNull()
     expect(calls.filter((c) => !c.startsWith('transform'))).toEqual([])
     expect(filmCss(FILM_DEFAULTS, 3, 1920, 1080, 'tile.png')).toEqual({ filter: '', layers: [] })
   })
 
   it('the grade multiplies brightness, contrast and saturation in one filter', () => {
     const f = film({ brightness: 1.1, contrast: 0.9, saturation: 0.8 })
-    const { ctx: scratch, calls: drawn } = recorder()
     const { ctx, calls } = recorder()
-    drawLook(ctx, f, 0, () => ({ canvas: {} as CanvasImageSource, ctx: scratch }), null)
-    expect(drawn).toContain('image copy brightness(1.1) contrast(0.9) saturate(0.8)')
-    expect(calls).toContain('image copy none')
+    // the frame drawn aside comes onto the frame through the grade: one copy
+    const aside = gradedCanvas(f, scratchOf(ctx))!
+    drawLook(ctx, f, 0, null, aside.canvas)
+    expect(calls.filter((c) => c.startsWith('image'))).toEqual([
+      'image copy brightness(1.1) contrast(0.9) saturate(0.8)',
+    ])
     expect(filmCss(f, 0, 1920, 1080).filter).toBe('brightness(1.1) contrast(0.9) saturate(0.8)')
     // a warm wash and a vignette: one fill each
     const { ctx: c2, calls: more } = recorder()
-    drawLook(c2, film({ temperature: 0.4, vignette: 0.5 }), 0, scratchOf(c2), null)
+    drawLook(c2, film({ temperature: 0.4, vignette: 0.5 }), 0, null)
     expect(more.filter((c) => c.startsWith('fill'))).toEqual([
       'fill soft-light 0.2 0,0,1920,1080',
       'fill source-over 1 -1,-1,2,2',
@@ -71,7 +74,7 @@ describe('the film look', () => {
     expect(offsets.size).toBe(24)
     const f = film({ grain: 0.3 })
     const { ctx, calls } = recorder()
-    drawLook(ctx, f, 5, scratchOf(ctx), {} as CanvasImageSource)
+    drawLook(ctx, f, 5, {} as CanvasImageSource)
     const [ox, oy] = grainOffset(5)
     // 1080 lines: a 2 px cell (round(1080 / 720))
     expect(calls).toContain(`transform 2,0,0,2,${-ox * 2},${-oy * 2}`)
