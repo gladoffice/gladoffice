@@ -93,3 +93,22 @@ describe('motion gate', () => {
     expect(rebaseline([t], baseline).templates[id]).toEqual(baseline.templates[id])
   })
 })
+
+describe('motion gate: a new check', () => {
+  it("recording a new check takes in only unchanged templates' fails", () => {
+    const t = template()
+    const listed = {
+      version: 1 as const,
+      templates: { [t.id]: { hash: motionHash(t), fails: [] } },
+    }
+    // its crossfade stands in for a check added after the template was listed
+    expect(rebaseline([t], listed, { record: ['crossfade'] }).templates[t.id]).toEqual({
+      hash: motionHash(t),
+      fails: ['crossfade'],
+    })
+    expect(rebaseline([t], listed).templates).toEqual({})
+    const changed = { version: 1 as const, templates: { [t.id]: { hash: 'changed', fails: [] } } }
+    expect(rebaseline([t], changed, { record: ['crossfade'] }).templates).toEqual({})
+    expect(rebaseline([t], empty, { record: ['crossfade'] }).templates).toEqual({})
+  })
+})

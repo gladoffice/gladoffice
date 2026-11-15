@@ -25,11 +25,16 @@ export type MotionCheckId =
   | 'cutout-plate'
   | 'magnification'
   | 'heavy-fast'
+  | 'text-stack'
+  | 'no-actor'
+  | 'no-turn'
+  | 'end-still'
+  | 'landing-only'
 
 export interface MotionFinding {
   check: MotionCheckId
-  /** a fail blocks a video template (docs/spec/motion/checker.md, The gate); a warning does not */
-  level: 'fail' | 'warn'
+  /** a fail blocks a video template (docs/spec/motion/checker.md, Wiring); a warning or note does not */
+  level: 'fail' | 'warn' | 'info'
   /** the scene's page index */
   scene?: number
   /** ms on the scene's clock, and on the video's */
@@ -117,6 +122,23 @@ export const MOTION_LIMITS = {
   camWhip: 1.5,
   /** a rack focus changes blur by this, px */
   camRack: 3,
+  /** texts stacked as a slide's block: share of the film's time to warn over and to fail over; sizes this far apart */
+  stackWarn: 0.2,
+  stackFail: 0.4,
+  stackRatio: 1.2,
+  /** an actor travels this share of the diagonal or turns this far (°); warn under this share of shots */
+  actorTravel: 0.1,
+  actorTurn: 8,
+  actorShare: 0.6,
+  /** something turns this far (°) in at least this share of shots */
+  turnMin: 3,
+  turnShare: 0.4,
+  /** the end hold stands still at most this long, ms, counting a change at a tenth of the still speeds */
+  endStill: 1200,
+  /** a travel move goes this share of the diagonal; a crossing this share of the frame; landings over this share note */
+  travelMin: 0.05,
+  crossShare: 0.3,
+  landingShare: 0.9,
 } as const
 
 /** transitions that cross-fade one scene into the next (the video export plays morph as a fade) */

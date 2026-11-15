@@ -176,12 +176,33 @@ const covers = (x: number, y: number, w: number, h: number, width: number, heigh
 /** a layer's box covers this share of the frame to be a camera layer */
 const CAMERA_AREA = 0.85
 
+const CUT_NAME = /(^|[-_/:.])cut(out)?([-_.]|$)/i
+
+/** a picture named as a cut-out (`…-cut.webp`, `cutout-…`): a subject, never a camera layer */
+export const isCutout = (el: CanvasElement): boolean =>
+  el.type === 'image' && (CUT_NAME.test(el.src ?? '') || CUT_NAME.test(el.picture ?? ''))
+
+/** a group whose pictures are all cut-outs (one at least): it carries a subject */
+function carriesCutout(group: CanvasElement): boolean {
+  const pictures: CanvasElement[] = []
+  const walk = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'group') walk(el.children)
+      else if (el.type === 'image' || el.type === 'media') pictures.push(el)
+    }
+  }
+  if (group.type === 'group') walk(group.children)
+  return pictures.length > 0 && pictures.every(isCutout)
+}
+
 /** keyframe properties that move a layer as a camera does (and a rack focus's blur) */
 const CAMERA_PROPS = ['x', 'y', 'xp', 'yp', 'scale', 'rotate', 'blur'] as const
 
 /** a step that moves, scales, turns or blurs its element (not only fades or clips it) */
 export const moves = (s: Step): boolean =>
-  !!s.kf?.some((f) => CAMERA_PROPS.some((k) => f[k] !== undefined && f[k] !== (k === 'scale' ? 1 : 0)))
+  !!s.kf?.some((f) =>
+    CAMERA_PROPS.some((k) => f[k] !== undefined && f[k] !== (k === 'scale' ? 1 : 0)),
+  )
 
 /**
  * The scene's camera layers (docs/spec/motion/checker.md, Camera): every group, picture or
@@ -201,7 +222,10 @@ function cameraLayers(page: Page, runs: { s: Step }[], width: number, height: nu
   const walk = (els: CanvasElement[], dx: number, dy: number) => {
     for (const el of els) {
       if (el.hidden) continue
-      const layer = el.type === 'group' || el.type === 'image' || el.type === 'media'
+      const layer =
+        el.type === 'group'
+          ? !carriesCutout(el)
+          : el.type === 'media' || (el.type === 'image' && !isCutout(el))
       const full = covers(el.x + dx, el.y + dy, el.width, el.height, width, height)
       if (layer && full && (own.has(el.id) || paged.has(el.id))) out.add(el.id)
       if (paged.has(el.id) && el.width * el.height > (largest?.area ?? 0))

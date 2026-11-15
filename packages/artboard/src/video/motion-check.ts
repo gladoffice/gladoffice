@@ -18,9 +18,10 @@ import {
   slowPush,
   type CameraMove,
 } from './motion-camera'
-import { cornerMove, filmOf, onScreen, type Film, type FilmScene } from './motion-film'
+import { cornerMove, filmOf, isCutout, onScreen, type Film, type FilmScene } from './motion-film'
 import { BLURRED_TRANSITIONS, MOTION_LIMITS as L, type MotionFinding } from './motion-limits'
 import { beatFindings, entering, stepFindings } from './motion-steps'
+import { subjectChecks } from './motion-subject'
 
 export type { MotionFinding, MotionCheckId } from './motion-limits'
 export { MOTION_LIMITS } from './motion-limits'
@@ -46,6 +47,20 @@ export interface MotionMeasures {
   camera: string[][]
   cameraKinds: number
   textLed: number
+  /** the Remotion study's measures (report only beyond their checks) */
+  textStack: number
+  actorShots: number
+  turnShots: number
+  /** the end hold's longest still stretch, ms (a change at a tenth of the still speeds) */
+  endStill: number
+  moves: {
+    travel: number
+    landing: number
+    crossing: number
+    curved: number
+    turning: number
+    spring: number
+  }
   fails: number
   warnings: number
 }
@@ -77,7 +92,13 @@ export function breaths(notes: string | undefined): [number, number][] {
 export function lastArrival(scene: FilmScene, diagonal: number): number {
   let last = 0
   for (const { s, at } of scene.runs) {
-    if (s.win || s.effect === 'time' || s.kind === 'loop' || s.kind === 'camera' || s.kind === 'media')
+    if (
+      s.win ||
+      s.effect === 'time' ||
+      s.kind === 'loop' ||
+      s.kind === 'camera' ||
+      s.kind === 'media'
+    )
       continue
     if (!entering(s) || scene.cameras.has(s.id) || s.member || s.more) continue
     last = Math.max(last, at + s.duration * settles(s, diagonal))
@@ -230,7 +251,11 @@ export function motionCheck(
   }
   for (let k = L.cameraRepeat - 1; k < camera.length; k++) {
     const run = camera.slice(k - L.cameraRepeat + 1, k + 1).map((c) => c.join('+'))
-    if (run[0] !== 'hold' && run.every((c) => c === run[0]) && (k + 1 === camera.length || camera[k + 1]!.join('+') !== run[0]))
+    if (
+      run[0] !== 'hold' &&
+      run.every((c) => c === run[0]) &&
+      (k + 1 === camera.length || camera[k + 1]!.join('+') !== run[0])
+    )
       add({
         check: 'camera-repeat',
         level: 'warn',
@@ -249,7 +274,10 @@ export function motionCheck(
         level: 'warn',
         scene: scene.index,
         message: `scene ${scene.index} lasts ${s1(scene.length)} (${s1(L.shotShort)}-${s1(L.shotLong)})`,
-        fix: scene.length > L.shotLong ? 'split it into shots of 1.5-4 s' : 'hold it longer or merge it',
+        fix:
+          scene.length > L.shotLong
+            ? 'split it into shots of 1.5-4 s'
+            : 'hold it longer or merge it',
       })
   }
   const led = film.scenes.slice(0, film.scenes.length > 1 ? -1 : undefined)
@@ -271,10 +299,14 @@ export function motionCheck(
     )
   }
   findings.push(...stepFindings(film), ...beatFindings(film, doc, opts.tempo))
+  const subject = subjectChecks(film, arrival)
+  findings.push(...subject.findings)
 
   const fails = findings.filter((f) => f.level === 'fail').length
   return {
-    findings: findings.sort((a, b) => +(a.level !== 'fail') - +(b.level !== 'fail') || (a.time ?? -1) - (b.time ?? -1)),
+    findings: findings.sort(
+      (a, b) => +(a.level !== 'fail') - +(b.level !== 'fail') || (a.time ?? -1) - (b.time ?? -1),
+    ),
     measures: {
       duration: Math.round(film.duration),
       scenes: film.scenes.length,
@@ -289,6 +321,7 @@ export function motionCheck(
       camera,
       cameraKinds: cameraKinds.size,
       textLed,
+      ...subject.measures,
       fails,
       warnings: findings.length - fails,
     },
@@ -341,7 +374,11 @@ function isTextLed(film: Film, scene: FilmScene): boolean {
       const a = scene.frames[k - 1]!.own.get(id)
       const b = scene.frames[k]!.own.get(id)
       if (!a || !b) continue
-      if (cornerMove(a.corners, b.corners) >= px || Math.abs(a.alpha - b.alpha) >= fade || a.rest !== b.rest)
+      if (
+        cornerMove(a.corners, b.corners) >= px ||
+        Math.abs(a.alpha - b.alpha) >= fade ||
+        a.rest !== b.rest
+      )
         return false
     }
   return true
@@ -358,7 +395,10 @@ function readTimes(film: Film, scene: FilmScene): MotionFinding[] {
     let best = 0
     let run = 0
     for (const f of scene.frames) {
-      const ok = f.alpha[j]! >= 0.9 * top && f.blur[j]! < 2 && onScreen(f.corners, j * 8, film.width, film.height)
+      const ok =
+        f.alpha[j]! >= 0.9 * top &&
+        f.blur[j]! < 2 &&
+        onScreen(f.corners, j * 8, film.width, film.height)
       run = ok ? run + 1 : 0
       best = Math.max(best, run)
     }
@@ -383,7 +423,8 @@ function movers(film: Film, scene: FilmScene): MotionFinding[] {
   const fade = L.stillFade / film.fps
   const units = new Map<string, string[]>()
   scene.leaves.forEach((leaf) => {
-    if (leaf.el.deco === 'ground' || leaf.el.deco === 'texture' || scene.cameras.has(leaf.id)) return
+    if (leaf.el.deco === 'ground' || leaf.el.deco === 'texture' || scene.cameras.has(leaf.id))
+      return
     const ids = [...leaf.groups.filter((g) => !scene.cameras.has(g)), leaf.id]
     units.set(leaf.unit, [...new Set([...(units.get(leaf.unit) ?? []), ...ids])])
   })
@@ -397,7 +438,10 @@ function movers(film: Film, scene: FilmScene): MotionFinding[] {
     const moving: string[] = []
     for (const [unit, ids] of units) {
       const visible = scene.leaves.some(
-        (l, j) => l.unit === unit && b.alpha[j]! > 0.05 && onScreen(b.corners, j * 8, film.width, film.height),
+        (l, j) =>
+          l.unit === unit &&
+          b.alpha[j]! > 0.05 &&
+          onScreen(b.corners, j * 8, film.width, film.height),
       )
       if (!visible) continue
       shown++
@@ -407,12 +451,15 @@ function movers(film: Film, scene: FilmScene): MotionFinding[] {
         return (
           !!p &&
           !!q &&
-          (cornerMove(p.corners, q.corners) >= px || Math.abs(p.alpha - q.alpha) >= fade || p.rest !== q.rest)
+          (cornerMove(p.corners, q.corners) >= px ||
+            Math.abs(p.alpha - q.alpha) >= fade ||
+            p.rest !== q.rest)
         )
       })
       if (moves) moving.push(unit)
     }
-    const share = shown >= L.moversVisible && moving.length >= L.moversMin ? moving.length / shown : 0
+    const share =
+      shown >= L.moversVisible && moving.length >= L.moversMin ? moving.length / shown : 0
     run = share > L.moversShare ? run + 1 : 0
     if (run >= need && share > worst.share) worst = { share, at: b.t, ids: moving }
   }
@@ -445,8 +492,11 @@ function pictureFindings(film: Film, scene: FilmScene, opts: MotionCheckOptions)
     // a dive goes into a cut-out or a shape, not the photo (docs/spec/motion/checker.md)
     const cutout = el.type === 'image' && isCutout(el)
     const aspect = el.naturalAspect || el.width / el.height
-    const drawn = Math.max(el.width, el.height * aspect) * (el.stretch ? 1 : Math.max(1, el.cropScale ?? 1))
-    const fitted = fullFrame(el, film) ? Math.max(film.width, film.height * aspect) : Math.max(el.width, el.height * aspect)
+    const drawn =
+      Math.max(el.width, el.height * aspect) * (el.stretch ? 1 : Math.max(1, el.cropScale ?? 1))
+    const fitted = fullFrame(el, film)
+      ? Math.max(film.width, film.height * aspect)
+      : Math.max(el.width, el.height * aspect)
     const size = el.type === 'image' && el.src ? opts.pictureSize?.(el.src) : undefined
     let zoom = { v: 0, at: 0 }
     let fast = { v: 0, at: 0 }
@@ -463,10 +513,17 @@ function pictureFindings(film: Film, scene: FilmScene, opts: MotionCheckOptions)
       if (boxArea < L.heavyArea * area) continue
       const p = scene.frames[k - 2]!
       const speed = (centreMove(p.corners, c, j * 8) * film.fps) / 2 / film.width
-      const blurred = f.blur[j]! >= L.motionBlur || (f.transition && BLURRED_TRANSITIONS.has(scene.transition?.effect ?? ''))
+      const blurred =
+        f.blur[j]! >= L.motionBlur ||
+        (f.transition && BLURRED_TRANSITIONS.has(scene.transition?.effect ?? ''))
       if (!blurred && speed > fast.v) fast = { v: speed, at: f.t }
     }
-    const where = (at: number) => ({ scene: scene.index, at: Math.round(at), time: Math.round(scene.start + at), ids: [leaf.id] })
+    const where = (at: number) => ({
+      scene: scene.index,
+      at: Math.round(at),
+      time: Math.round(scene.start + at),
+      ids: [leaf.id],
+    })
     if (!cutout && zoom.v > L.zoomMax + 0.005)
       out.push({
         check: 'magnification',
@@ -499,12 +556,10 @@ function pictureFindings(film: Film, scene: FilmScene, opts: MotionCheckOptions)
 }
 
 const centreMove = (a: ArrayLike<number>, b: ArrayLike<number>, at: number) =>
-  Math.hypot((a[at]! + a[at + 4]! - b[at]! - b[at + 4]!) / 2, (a[at + 1]! + a[at + 5]! - b[at + 1]! - b[at + 5]!) / 2)
-
-const CUT_NAME = /(^|[-_/:.])cut(out)?([-_.]|$)/i
-
-/** a picture named as a cut-out (`…-cut.webp`, `cutout-…`) */
-const isCutout = (el: ImageElement) => CUT_NAME.test(el.src ?? '') || CUT_NAME.test(el.picture ?? '')
+  Math.hypot(
+    (a[at]! + a[at + 4]! - b[at]! - b[at + 4]!) / 2,
+    (a[at + 1]! + a[at + 5]! - b[at + 1]! - b[at + 5]!) / 2,
+  )
 
 /** two pictures cropped alike (the same aspect, crop zoom and pan) */
 const sameCrop = (a: ImageElement, b: ImageElement) =>
@@ -547,7 +602,10 @@ function plateSlips(film: Film, scene: FilmScene): MotionFinding[] {
     let worst = { v: 0, at: 0 }
     for (const f of scene.frames) {
       if (f.alpha[cut.j]! < 0.1 || f.alpha[plate.j]! < 0.1) continue
-      const slip = cornerMove(f.corners.subarray(cut.j * 8, cut.j * 8 + 8), f.corners.subarray(plate.j * 8, plate.j * 8 + 8))
+      const slip = cornerMove(
+        f.corners.subarray(cut.j * 8, cut.j * 8 + 8),
+        f.corners.subarray(plate.j * 8, plate.j * 8 + 8),
+      )
       if (slip > worst.v) worst = { v: slip, at: f.t }
     }
     if (worst.v > L.plateSlip)
