@@ -20,15 +20,15 @@ built against this spec.
    them back after every change (one undoable operation), on every page the change
    touched, not only the page on show: an AI edit of page 3 while page 1 shows lays page 3
    out and a hugging page grows to hold a section added at its end (`an edit on a page not
-   on show lays that page out too: a section added at the end grows it`; an FAQ fell below
+on show lays that page out too: a section added at the end grows it`; an FAQ fell below
    a 4400 px page, 2026-11-05). A document whose text is in a
    right-to-left language (the language its HTML export takes, `layout/direction.ts`) is laid
    out right to left there too, so an edit never mirrors its rows (`an edit on a right-to-left
-   page keeps its rows running right to left`, `store/editorStore.test.ts`); so are the canvas
+page keeps its rows running right to left`, `store/editorStore.test.ts`); so are the canvas
    preview at a tablet or phone width, drag to reorder and Ungroup with its checks (`the
-   preview lays out a right-to-left row right to left`, `a drop in a right-to-left row lands
-   by reading order`, `ungrouping a row on a right-to-left page keeps every child in place at
-   every width`). So everything that reads
+preview lays out a right-to-left row right to left`, `a drop in a right-to-left row lands
+by reading order`, `ungrouping a row on a right-to-left page keeps every child in place at
+every width`). So everything that reads
    geometry today (PPTX, PDF, PNG, thumbnails, the template gallery, the AI's operations,
    older builds of GladOffice) sees the desktop design and keeps working.
 2. **Auto layout is optional per group.** A group without `autoLayout` places its children
@@ -53,7 +53,7 @@ built against this spec.
   browser without scroll timelines).
 - **Without script** (off or failing) the page is complete, readable and laid out.
 - Acceptance (`export/html/flow-runtime.test.ts`): `the site runtime never writes sizes or
-  positions`, `the app runtime never writes sizes or positions` (no width, height, inset,
+positions`, `the app runtime never writes sizes or positions` (no width, height, inset,
   margin, padding, flex, grid, order, display or position in any style attribute changes
   after load, resize and scroll).
 
@@ -104,8 +104,8 @@ export interface AutoLayout {
   `right-to-left pages mirror every inline-direction spacing` (`layout/resolve.test.ts`,
   `export/html/flow.test.ts`), `a bottom bar of a right-to-left column starts at the right`,
   `a narrower child at the start of a right-to-left column moves in from the right on a wide
-  window`, `a group turned to auto layout on a right-to-left page stores the mirror of its
-  left-to-right twin` (`layout/convert-group.test.ts`).
+window`, `a group turned to auto layout on a right-to-left page stores the mirror of its
+left-to-right twin` (`layout/convert-group.test.ts`).
 - `GroupElement.scaleContent?: true` — an absolute group (no `autoLayout`) whose content
   scales as one picture with the group's width: positions, sizes, font sizes, strokes and
   radii are multiplied by `width / designWidth` (`designWidth` = the stored desktop
@@ -232,13 +232,13 @@ responsive?: { tablet?: LayoutOverride; phone?: LayoutOverride }
 
 ### Who may carry what
 
-| Field          | Where                                                                    |
-| -------------- | ------------------------------------------------------------------------ |
-| `autoLayout`   | `group`, `Page`                                                          |
-| `scaleContent` | `group` without `autoLayout`                                             |
-| `layout`       | any element whose parent is a group or a page                            |
+| Field          | Where                                                                          |
+| -------------- | ------------------------------------------------------------------------------ |
+| `autoLayout`   | `group`, `Page`                                                                |
+| `scaleContent` | `group` without `autoLayout`                                                   |
+| `layout`       | any element whose parent is a group or a page                                  |
 | `responsive`   | any element, `Page`; only in documents of kind `site` (kept, unused elsewhere) |
-| `collapse`     | an override of a `group` with `autoLayout`                               |
+| `collapse`     | an override of a `group` with `autoLayout`                                     |
 
 ### `.glad` parser (`export/gladoffice-file.ts`)
 
@@ -259,7 +259,7 @@ Acceptance (`gladoffice-file.test.ts`): `auto layout survives a save and load`,
 `invalid auto layout is dropped and the group stays absolute`, `unknown override keys are
 dropped`.
 
-### Template validator (`packages/templates/scripts/validate-rules.mjs`)
+### Template validator (`packages/artboard/src/template-rules/validate-rules.mjs`)
 
 - the parser's checks, as errors: `autoLayout` only on groups and pages and well formed,
   `scaleContent` only on a group without auto layout, `layout` values from their lists;
@@ -435,7 +435,12 @@ export function resolveLayout(
   measure: MeasureText,
   opts?: ResolveOptions,
 ): { boxes: Map<string, Resolved>; height: number }
-export function relayoutPage(page: Page, width: number, measure: MeasureText, opts?: ResolveOptions): Page
+export function relayoutPage(
+  page: Page,
+  width: number,
+  measure: MeasureText,
+  opts?: ResolveOptions,
+): Page
 /** an element's height at a width at desktop, at the design width (what the converter uses) */
 export function heightOf(el: CanvasElement, width: number, measure: MeasureText): number
 ```
@@ -486,7 +491,7 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
     `layout/breakpoints.ts`);
   - **fluid spacing**: gaps, line gaps, padding and margins are multiplied by
     `clamp(0.7, width / designWidth, 1)`.
-  Body and UI type (22 px or less), fixed sizes, tablet and phone are not fluid.
+    Body and UI type (22 px or less), fixed sizes, tablet and phone are not fluid.
 
 Acceptance (`layout/resolve.test.ts`): `a column stacks children with gap and padding`,
 `fill children share free space by grow`, `hug groups take their content size`, `wrap moves
@@ -519,12 +524,12 @@ stored box at a breakpoint`, `scaled art scales by its stored width at a breakpo
   layout raises back), the store keeps its document, so the canvas does not redraw and
   measure again in a loop.
   Acceptance: `store/editorStore.test.ts`, `a text height the layout's minimum height
-  overrides leaves the document as it was`.
+overrides leaves the document as it was`.
 - A hugging page stores its height in whole pixels, and the layout places its absolute
   children (a background stretched `top-bottom`) in that rounded box, so a relayout of an
   unchanged page changes nothing (else each one moved them by the rounding, and the canvas
   redrew and measured forever). Acceptance: `components/responsive/ops.test.ts`, `keeps a
-  stretched background still on a second relayout when its height is not whole pixels`.
+stretched background still on a second relayout when its height is not whole pixels`.
 - A drag inside an auto-layout group reorders children (drop index, with an insertion
   line) instead of moving them; Ctrl/⌘ at the drop takes the child out of the flow
   (`absolute`) and a drop outside the group (desktop) moves it to the parent
@@ -550,7 +555,7 @@ flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-en
     follow `dir`; padding and margins as physical sides, `l` and `r` turned round on a
     right-to-left page);
   - child: fixed `flex:none; width:Wpx; max-width:100%` (in a column, `max-width:calc(100% -
-    side margins)`, as the engine caps it, so a box set in from the edge shrinks under 1440
+side margins)`, as the engine caps it, so a box set in from the edge shrinks under 1440
     instead of overflowing); fill on the main axis
     `flex:grow 1 0; min-width:0`; hug `flex:none; width:auto` (text: `width:auto` in a
     row, its content box); cross fill `align-self:stretch`; `ratio` `height:auto;
@@ -630,10 +635,10 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   frame spans it. Every amount is `max(0px, …)` of a box's own width, so at and below the
   design width nothing moves (pixel-identical). Apps use the same rule in their desktop column
   (their design width is the phone's). Acceptance (`flow.test.ts`): `wider than designed, a
-  section spans the window and its content stays centred at the design width`, `wider than
-  designed, a column set against an open edge grows to it and keeps its content in place`, `wider
-  than designed, a narrower child of a section with no side padding moves in with the centred
-  content`.
+section spans the window and its content stays centred at the design width`, `wider than
+designed, a column set against an open edge grows to it and keeps its content in place`, `wider
+than designed, a narrower child of a section with no side padding moves in with the centred
+content`.
 - **A panel follows its column** (QA scan 3, E10, 2026-11-03; scan 4, 2026-11-04): a shape
   with a solid colour (any outline, tilted or not), placed (absolute) in a frame or on the
   page behind some of its columns, leaves the texts drawn on it on another ground at a
@@ -645,17 +650,17 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   changes. A frame with a ground of its own is on that ground, not the panel: the search
   stops there. A column held by panels at two depths takes the nearer one's. Not for apps
   (their screens keep the design width). Acceptance (`flow.test.ts`): `a panel behind a row's
-  column follows the column where the row stacks`, `a tilted or shaped panel follows its
-  column too`, `a panel never paints a column that lies on a nearer frame's own ground`, `a
-  page-level panel hidden at a breakpoint follows the columns lying wholly on it`, `a panel
-  never paints a text drawn on a card's own inset ground`.
+column follows the column where the row stacks`, `a tilted or shaped panel follows its
+column too`, `a panel never paints a column that lies on a nearer frame's own ground`, `a
+page-level panel hidden at a breakpoint follows the columns lying wholly on it`, `a panel
+never paints a text drawn on a card's own inset ground`.
 - **Room below a growing section** (owner, 2026-11-02): a hugging group with a minimum height
   and no bottom padding, whose design left room below its content, gets on desktop a bottom
   padding of its top padding (at least 24 px, at most the room it was designed with), so when
   a wide window grows its content past the minimum its last line keeps clear of the next
   section; at the design width nothing moves (the minimum height still wins). Acceptance
   (`flow.test.ts`): `a section that hugs past its minimum height keeps room below its last
-  line`.
+line`.
 - **Grounds, plain shapes and buttons**: a frame's plain ground is CSS on the frame, plain
   shapes and straight lines are `div`s with CSS, and a button is one `<a>` (docs/spec/editors/website-app.md,
   Website & App design, Semantic boxes and links); this runs on the rendered page before the
@@ -676,17 +681,17 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   the shape and as wide as designed; a breakpoint with its own outline has its own border
   drawing, shown only there. Inside a `scaleContent` group the picture scales as one with
   the group, with the desktop outline. Acceptance (`flow.test.ts`): `a picture cut to a
-  shape exports its outline as a mask stretched over its box`, `a masked picture's border
-  stretches with the mask and keeps its width`, `a masked picture resized at a breakpoint
-  takes that breakpoint's outline`, `a masked picture in scaled content keeps its mask`;
+shape exports its outline as a mask stretched over its box`, `a masked picture's border
+stretches with the mask and keeps its width`, `a masked picture resized at a breakpoint
+takes that breakpoint's outline`, `a masked picture in scaled content keeps its mask`;
   e2e (Chromium, `e2e/web/flow-export.spec.ts`): `a masked picture keeps its shape and
-  border at 1280 and 390`.
+border at 1280 and 390`.
 - **Groups with no content in flow** (Sizing): Acceptance (`flow.test.ts`): `a hug group
-  with only absolute children exports its design aspect ratio`, `a hug group of only lines
-  exports its design height`; e2e (Chromium, `e2e/web/flow-export.spec.ts`): `a picture
-  section with no content keeps its proportions at 672 and 390`. Templates
+with only absolute children exports its design aspect ratio`, `a hug group of only lines
+exports its design height`; e2e (Chromium, `e2e/web/flow-export.spec.ts`): `a picture
+section with no content keeps its proportions at 672 and 390`. Templates
   (`packages/templates/src/responsive-pictures.test.ts`): `no website picture collapses at
-  tablet or phone widths`.
+tablet or phone widths`.
 - **Soft line breaks**: below desktop, the designer's manual line breaks inside running
   text (`body`, `subtitle`, `caption`, `quote`, `footer`, `attribution`, or no role at
   22 px or less) are spaces when the line before has 20 or more characters, does not end a
@@ -704,13 +709,13 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   document's language) listing its link children; its own children are hidden at that
   breakpoint. The menu needs no script; a few lines close an open
   menu on Esc and return the focus to its button. Owner findings, 2026-11-03:
-  - *Colours*: the panel is the ground the nav's links are drawn on (the shape under its first
+  - _Colours_: the panel is the ground the nav's links are drawn on (the shape under its first
     link, else the page's colour) and the links keep their colour; in each scheme a pair under
     4.5:1 takes that scheme's text on its ground instead (no scheme: black or white on the
     panel). The menu button keeps the links' own colour (it sits on the bar). Both schemes'
     values are written on the menu (`--menu-fg-l/-d`, `--menu-bg-l/-d`, `--menu-ink-l/-d`) and
     the scheme export leaves them (`data-scheme-owner="gc-kept"`).
-  - *Place*: the panel hangs from the nav's inline-end edge: the boxes between the button and
+  - _Place_: the panel hangs from the nav's inline-end edge: the boxes between the button and
     the first group across the bar (filled in a column or alone in its row, or fixed at least
     360 px on a phone, 720 px on a tablet), none of them holding an absolute child, are not
     positioned there, so that group's box is the panel's containing block; the button is
@@ -753,15 +758,15 @@ A page laid out by CSS keeps the design's scroll motion (docs/spec/motion.md §6
 structure is CSS; script only drives animation time, `transform` and the page's colour, and
 without it every element shows its final state.
 
-| Effect                      | Desktop (≥ 1024 px)                                                                                                                      | Below 1024 px                                   |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Pin (`timeline.pins`)       | the section in `.al-pin` (its scroll length `d px + dv vh` as content after it, `::after`), `position: sticky; top: 0`                     | no pin: the section scrolls                      |
-| Pinned scrubs (`s.pin`)     | progress = how far the wrapper has scrolled past its section's top margin over its scroll length; the step's slice of it, as designed      | final state                                      |
-| Section scrubs, scroll values | the design window moved with the step's section (`data-al-y`: its designed top)                                                          | final state                                      |
-| Scroll theme (page colour)  | as page scrubs; the colour is taken when its window ends                                                                                  | the same                                         |
-| Sticking (`s.stick`, sticky stack) | `position: sticky` at the designed offset (`.al-stick`, `--stick`)                                                               | scrolls                                          |
-| Parallax (`timeline.scroll`) | the band's own `ViewTimeline` where supported (fine pointer), else its live box each frame; touch: half the move                         | tablet: as desktop; phone: off                   |
-| h-scroll                     | as a pinned scrub                                                                                                                       | start state; the row is a swipe row (Mobile patterns) |
+| Effect                             | Desktop (≥ 1024 px)                                                                                                                   | Below 1024 px                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Pin (`timeline.pins`)              | the section in `.al-pin` (its scroll length `d px + dv vh` as content after it, `::after`), `position: sticky; top: 0`                | no pin: the section scrolls                           |
+| Pinned scrubs (`s.pin`)            | progress = how far the wrapper has scrolled past its section's top margin over its scroll length; the step's slice of it, as designed | final state                                           |
+| Section scrubs, scroll values      | the design window moved with the step's section (`data-al-y`: its designed top)                                                       | final state                                           |
+| Scroll theme (page colour)         | as page scrubs; the colour is taken when its window ends                                                                              | the same                                              |
+| Sticking (`s.stick`, sticky stack) | `position: sticky` at the designed offset (`.al-stick`, `--stick`)                                                                    | scrolls                                               |
+| Parallax (`timeline.scroll`)       | the band's own `ViewTimeline` where supported (fine pointer), else its live box each frame; touch: half the move                      | tablet: as desktop; phone: off                        |
+| h-scroll                           | as a pinned scrub                                                                                                                     | start state; the row is a swipe row (Mobile patterns) |
 
 - Under `prefers-reduced-motion: reduce`, the system motion policy hides the
   `.al-pin::after` scroll spacer and resets `.al-pinned` and `.al-stick` to normal
@@ -775,16 +780,16 @@ without it every element shows its final state.
 - Reveal reads each element's live box (responsive-web.md › Motion).
 - A `scroll-scrub` with `over: page` uses the live CSS page's scroll range, like a
   page scroll value, without script layout or pin spacers. Acceptance: `page scrubs use the live CSS page
-  range` (`animation/flow-scroll.test.ts`) and `a page scrub compiles a whole-page
-  window` (`animation/web4.test.ts`). Whole-page instrument scrubs and values continue
+range` (`animation/flow-scroll.test.ts`) and `a page scrub compiles a whole-page
+window` (`animation/web4.test.ts`). Whole-page instrument scrubs and values continue
   to follow user scrolling at every width and in reduced motion; automatic entrances,
   loops and parallax remain off there. Without script their stored final reference
   stays readable.
 - Scroll values update their existing numeric text node without replacing styled runs.
   A whole-page HUD uses the page's scroll position and actual CSS height at every
   width. Acceptance: `page counts reach their final value at the end of the live CSS
-  page`, `fixed HUD counts follow page scroll and return to the final reading below
-  desktop` (`animation/flow-scroll.test.ts`).
+page`, `fixed HUD counts follow page scroll and return to the final reading below
+desktop` (`animation/flow-scroll.test.ts`).
 - Acceptance: `export/html/flow-runtime.test.ts` (no layout writes); in a browser (review
   harness), a pinned section of a converted flagship plays frame for frame as the fixed
   export at 1440.
@@ -794,15 +799,15 @@ without it every element shows its final state.
 Phone-specific forms the converter applies where they fit; each is an ordinary override, so
 the editor can change or remove it per breakpoint. All are CSS.
 
-| Pattern | Model | Converter applies it to | Export |
-| --- | --- | --- | --- |
-| **Swipe row** | `autoLayout.swipe: true` on a row (an override) | a wide row of three or more similar cards (groups within 30 % of each other's size, or a `collection`), on phone instead of stacking | `overflow-x: auto; scroll-snap-type: x mandatory`; each child `flex: 0 0 min(80%, 320px)`, `scroll-snap-align: start`; on phone the row runs to the screen edges (below); the engine lays children out the same, past the right edge |
-| **Art direction** | `layout.ratio` (width / height) overrides a picture's stored ratio; the crop pan (`cropX`, `cropY`) is its focal point | a picture taller than 4:5 or wider than 16:9, on phone: clamped into 4:5 … 16:9 | `aspect-ratio`; the picture covers, `object-position` from the focal point |
-| **Picture first** | `order` | a stacking row of a picture and its text: on phone the picture comes first | `order` |
-| **Quiet decoration** | `hidden` | on phone, ornaments and decoration riding on text (`deco` ornament, accent or texture, and floaters on a text) | `display: none` |
-| **Phone type rhythm** | `fontSize`, `lineHeight` overrides | display type: phone size `min(size, 14 + 0.4 × size)` (a 116 px title 60, a 48 px heading 33); running text: line height at least 1.5 on phone | `--fu`, `line-height` |
-| **Sticky call to action** | `responsive.phone.ctaBar` on a page: the id of its primary call to action | a website's first page with a call to action (a `cta` text, or a box holding one) in its first two sections | a copy of the link in `.al-cta-bar`, `position: sticky; bottom: 0` as the page's last block (so at the end it rests after the footer and covers nothing), shown only on phone, under the menu (z-index 15 < 20); where scroll-driven animations exist it fades in only once the page's own call to action has scrolled out (`view-timeline` on the source, `timeline-scope` on the page, range `exit`); `scroll-padding-bottom` keeps anchors clear of it |
-| **Accordion** | `accordion: true` on a stack (an override) | on phone, a `faq` section's stack, or a stack of three or more heading-and-text pairs | each pair becomes `<details>` (the heading the `<summary>`); the designed stack is hidden there |
+| Pattern                   | Model                                                                                                                  | Converter applies it to                                                                                                                        | Export                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Swipe row**             | `autoLayout.swipe: true` on a row (an override)                                                                        | a wide row of three or more similar cards (groups within 30 % of each other's size, or a `collection`), on phone instead of stacking           | `overflow-x: auto; scroll-snap-type: x mandatory`; each child `flex: 0 0 min(80%, 320px)`, `scroll-snap-align: start`; on phone the row runs to the screen edges (below); the engine lays children out the same, past the right edge                                                                                                                                                                                                                      |
+| **Art direction**         | `layout.ratio` (width / height) overrides a picture's stored ratio; the crop pan (`cropX`, `cropY`) is its focal point | a picture taller than 4:5 or wider than 16:9, on phone: clamped into 4:5 … 16:9                                                                | `aspect-ratio`; the picture covers, `object-position` from the focal point                                                                                                                                                                                                                                                                                                                                                                                |
+| **Picture first**         | `order`                                                                                                                | a stacking row of a picture and its text: on phone the picture comes first                                                                     | `order`                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Quiet decoration**      | `hidden`                                                                                                               | on phone, ornaments and decoration riding on text (`deco` ornament, accent or texture, and floaters on a text)                                 | `display: none`                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Phone type rhythm**     | `fontSize`, `lineHeight` overrides                                                                                     | display type: phone size `min(size, 14 + 0.4 × size)` (a 116 px title 60, a 48 px heading 33); running text: line height at least 1.5 on phone | `--fu`, `line-height`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Sticky call to action** | `responsive.phone.ctaBar` on a page: the id of its primary call to action                                              | a website's first page with a call to action (a `cta` text, or a box holding one) in its first two sections                                    | a copy of the link in `.al-cta-bar`, `position: sticky; bottom: 0` as the page's last block (so at the end it rests after the footer and covers nothing), shown only on phone, under the menu (z-index 15 < 20); where scroll-driven animations exist it fades in only once the page's own call to action has scrolled out (`view-timeline` on the source, `timeline-scope` on the page, range `exit`); `scroll-padding-bottom` keeps anchors clear of it |
+| **Accordion**             | `accordion: true` on a stack (an override)                                                                             | on phone, a `faq` section's stack, or a stack of three or more heading-and-text pairs                                                          | each pair becomes `<details>` (the heading the `<summary>`); the designed stack is hidden there                                                                                                                                                                                                                                                                                                                                                           |
 
 - **A phone swipe row runs to the screen edges** (owner, 2026-11-06). The row bleeds past
   the page's side padding to both edges of the screen, so the peeking next card is cut by the
@@ -818,7 +823,7 @@ the editor can change or remove it per breakpoint. All are CSS.
   range, with no narrower maximum width), bleeds; any other keeps its padded box. Acceptance:
   `a phone swipe row runs to the screen edges with the first card on the content edge`,
   `a right-to-left phone swipe row mirrors its bleed`, `a swipe row inside a narrow box keeps its
-  padded box` (`flow.test.ts`).
+padded box` (`flow.test.ts`).
 - `LayoutOverride` gains `lineHeight`, `accordion` (groups) and `ctaBar` (pages);
   `AutoLayout` gains `swipe`; `LayoutChild` gains `ratio`. The parser and validator accept
   them on the same terms as the other fields.
@@ -834,22 +839,22 @@ where text can be measured: the dev harness's `__convertSite` measures on the re
 (`packages/artboard/dev/src/render.ts`); outside a browser `estimateTextHeight` is an
 approximation (catalogue reports only).
 
-| Cut node      | Becomes                                                                                                                                                                                                                                           |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| page          | `Page.autoLayout` column, gap 0, padding 0                                                                                                                                                                                                        |
-| section       | the existing `role: section` group (else a new one), `autoLayout` column; width fill, height hug, `minHeight` its design height (tablet: 0); its content inset as padding (tablet: sides ≤ 40, top and bottom ≤ 64; phone: sides 20, ≤ 40); the gap above it as its top margin |
-| ground        | absolute child, `left-right` × `top-bottom`, drawn first                                                                                                                                                                                         |
-| backdrop      | absolute child, `scale` × `scale`; a decorative plane larger than a tenth of the section is hidden on tablet and phone                                                                                                                          |
-| rows          | a group, `autoLayout` column, gap 0; each child's distance from the one above as its top margin (tablet ≤ 64, phone ≤ 40) and its inset from the start edge as its start margin (0 below desktop); children all centred on the stack: `align: center` |
-| cols (wide)   | a group, `autoLayout` row, gap = the smallest gap (floored), the rest as start margins; children width fill, `grow` = their design width (text columns reach their real box where it fits); phone: `direction: column`, gap 28, stretch, margins 0; a column under 300 px on a 768 px tablet: the same on tablet; four or more: tablet `wrap` with `minWidth` half a tablet line |
-| cols (narrow) | (under half the page wide, or in the topbar) a group, `autoLayout` row with `wrap`, children `fixed` at their widths                                                                                                                             |
+| Cut node      | Becomes                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| page          | `Page.autoLayout` column, gap 0, padding 0                                                                                                                                                                                                                                                                                                                                                            |
+| section       | the existing `role: section` group (else a new one), `autoLayout` column; width fill, height hug, `minHeight` its design height (tablet: 0); its content inset as padding (tablet: sides ≤ 40, top and bottom ≤ 64; phone: sides 20, ≤ 40); the gap above it as its top margin                                                                                                                        |
+| ground        | absolute child, `left-right` × `top-bottom`, drawn first                                                                                                                                                                                                                                                                                                                                              |
+| backdrop      | absolute child, `scale` × `scale`; a decorative plane larger than a tenth of the section is hidden on tablet and phone                                                                                                                                                                                                                                                                                |
+| rows          | a group, `autoLayout` column, gap 0; each child's distance from the one above as its top margin (tablet ≤ 64, phone ≤ 40) and its inset from the start edge as its start margin (0 below desktop); children all centred on the stack: `align: center`                                                                                                                                                 |
+| cols (wide)   | a group, `autoLayout` row, gap = the smallest gap (floored), the rest as start margins; children width fill, `grow` = their design width (text columns reach their real box where it fits); phone: `direction: column`, gap 28, stretch, margins 0; a column under 300 px on a 768 px tablet: the same on tablet; four or more: tablet `wrap` with `minWidth` half a tablet line                      |
+| cols (narrow) | (under half the page wide, or in the topbar) a group, `autoLayout` row with `wrap`, children `fixed` at their widths                                                                                                                                                                                                                                                                                  |
 | topbar        | (only the columns holding its links) its row split into two ends pushed apart (`justify: space-between`) at its widest space; below desktop the first end fills and the second hugs; its run of nav links (texts, or groups around one) a row with tablet `collapse`, `order: 99`, width hug; an end holding that menu and a button (no brand) collapses whole on phone, so header actions never clip |
-| box           | a group, `autoLayout` column; the shape or picture an absolute `left-right` × `top-bottom` ground; padding the content's inset (the far side at most the near side, at least 24; tablet sides ≤ 40, phone ≤ 20); width fixed, height hug, `minHeight` the design height; below desktop a picture box keeps its proportions as `minHeight` (a shape box: 0) |
-| group         | the existing group (id, role, link, motion kept), `autoLayout` column holding its own cut                                                                                                                                                       |
-| canvas        | a group without auto layout, `scaleContent: true`, width fixed, height `ratio`                                                                                                                                                                  |
-| turned leaf   | (rotation ≠ 0) a `scaleContent` group of its turned bounds holding it                                                                                                                                                                           |
-| floater       | an absolute `scale` × `scale` child of a group around its host (a text host: an auto-layout column; any other host: a `scaleContent` group)                                                                                                       |
-| leaf          | text width fixed (capped at its stack), height hug; pictures and shapes width fixed (fill in wide columns), height `ratio`; rules (≤ 8 px) height fixed; a vertical rule between wide columns is hidden where they stack                         |
+| box           | a group, `autoLayout` column; the shape or picture an absolute `left-right` × `top-bottom` ground; padding the content's inset (the far side at most the near side, at least 24; tablet sides ≤ 40, phone ≤ 20); width fixed, height hug, `minHeight` the design height; below desktop a picture box keeps its proportions as `minHeight` (a shape box: 0)                                            |
+| group         | the existing group (id, role, link, motion kept), `autoLayout` column holding its own cut                                                                                                                                                                                                                                                                                                             |
+| canvas        | a group without auto layout, `scaleContent: true`, width fixed, height `ratio`                                                                                                                                                                                                                                                                                                                        |
+| turned leaf   | (rotation ≠ 0) a `scaleContent` group of its turned bounds holding it                                                                                                                                                                                                                                                                                                                                 |
+| floater       | an absolute `scale` × `scale` child of a group around its host (a text host: an auto-layout column; any other host: a `scaleContent` group)                                                                                                                                                                                                                                                           |
+| leaf          | text width fixed (capped at its stack), height hug; pictures and shapes width fixed (fill in wide columns), height `ratio`; rules (≤ 8 px) height fixed; a vertical rule between wide columns is hidden where they stack                                                                                                                                                                              |
 
 - **Charts drawn from parts** (a line, or a shape drawn by its own `path`, with the `chart`
   role or `deco: drawing`, over points, ticks, grid lines and labels) stay one `scaleContent`

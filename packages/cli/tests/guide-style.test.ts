@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { promptPath } from '@gladoffice/stylepick/prompt'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
-import { briefPath } from '@gladoffice/web/src/stylepick-brief'
+import { briefPath } from '@gladoffice/stylepick/picker/brief'
 import { run, tempDir } from './helpers'
 
 function setup() {

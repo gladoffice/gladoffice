@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { DESIGN_RULES } from '../../../artboard/src/agent/design-rules'
+import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'

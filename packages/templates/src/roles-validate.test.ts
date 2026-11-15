@@ -3,7 +3,7 @@
 // (docs/spec/template-semantics.md, Roles); the validator holds them to the listed values.
 import { describe, expect, it } from 'vitest'
 import * as roles from '../../artboard/src/roles'
-import * as model from '../../artboard/src/types'
+import * as model from '@gladoffice/artboard/types'
 import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
 import * as rules from '../scripts/validate-rules.mjs'
 

@@ -30,7 +30,7 @@ import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
-import { pageHeight } from '../utils/pages'
+import { findElement, pageHeight } from '../utils/pages'
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
@@ -84,6 +84,9 @@ import { fixPositions } from '../utils/ungroup'
 import { storedMeasure } from '../components/responsive/measure'
 import { resolveKind } from '../export/html/kind'
 import { isRtlDocument } from '../layout/direction'
+import { provideCanvasHost } from '../components/canvas/host'
+
+export { findElement }
 
 const HISTORY_LIMIT = 100
 
@@ -161,21 +164,6 @@ export interface UpdateOpts {
   transient?: boolean
   /** derived data sync (auto-height, natural aspect) — never makes history */
   noHistory?: boolean
-}
-
-/** Find an element by id anywhere in a page (including inside groups) */
-export function findElement(page: Page, id: string): CanvasElement | undefined {
-  const visit = (els: CanvasElement[]): CanvasElement | undefined => {
-    for (const el of els) {
-      if (el.id === id) return el
-      if (el.type === 'group') {
-        const hit = visit(el.children)
-        if (hit) return hit
-      }
-    }
-    return undefined
-  }
-  return visit(page.elements)
 }
 
 /** Find the array containing an element + its index (supports nesting) */
@@ -280,6 +268,10 @@ class EditorStore {
   selectedElements = $derived(
     this.selection.map((id) => findElement(this.page, id)).filter((e): e is CanvasElement => !!e),
   )
+
+  constructor() {
+    provideCanvasHost({ editor: this }) // the canvas reads the editor through its host
+  }
 
   /** snapshot taken at gesture start; it becomes an undo step in endGesture only if the
    * gesture actually changed the document */

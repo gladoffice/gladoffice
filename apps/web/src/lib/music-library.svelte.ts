@@ -97,7 +97,12 @@ export function libraryPieceFile(name: string, text: string): OfficeFile {
  * the library was opened.
  */
 export async function openLibraryPiece(piece: { name: string; text: string }): Promise<void> {
-  const { activate, createTab } = await import('./workspace.svelte')
+  // the workspace's parts, not its barrel: a namespace of the whole workspace would be one
+  // more object in the shell's first load (docs/spec/quality.md, Budgets)
+  const [{ activate }, { createTab }] = await Promise.all([
+    import('./workspace/state.svelte'),
+    import('./workspace/tabs'),
+  ])
   musicLibrary.open = false
   if (onLibrary()) history.replaceState(null, '', returnTo)
   ownEntry = false

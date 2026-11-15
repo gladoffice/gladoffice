@@ -157,6 +157,17 @@ jobs:
       - name: Check imports between workspaces
         run: bun run check:imports
 
+      # The artboard's model and runtime exports never reach its editor UI, its consumers
+      # use only them, and the CLI never imports the web app (docs/spec/architecture.md,
+      # Artboard layers).
+      - name: Check artboard layers
+        run: bun run check:layers
+
+      # Packages form no dependency cycles in the code they ship (docs/spec/architecture.md,
+      # Dependency rules).
+      - name: Check package cycles
+        run: bun run check:cycles
+
       - name: Lint
         run: bun run lint
 

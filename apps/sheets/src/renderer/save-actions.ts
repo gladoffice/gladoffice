@@ -24,7 +24,7 @@ import {
   toSaveVisualEdits,
 } from './edit-journal'
 import { t } from './i18n/locale'
-import { showToast } from './toast-bus'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import {
   collectCfStates,
   collectDefinedNamesState,

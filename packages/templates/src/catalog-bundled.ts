@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Only dev servers and tests use module loaders; builds fetch category JSON files.
-import type { SearchResources, TemplateMeta, UseNames } from '@gladoffice/artboard'
+import type { SearchResources, TemplateMeta, UseNames } from '@gladoffice/artboard/model'
 // Raw JSON avoids turning multilingual dictionaries into thousands of JavaScript
 // object properties during the development server's module transform.
 const catalogues = import.meta.glob<string>('./catalog/*.json', {

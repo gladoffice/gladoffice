@@ -2,8 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { buildTimeline } from '../../artboard/src/animation/timeline'
-import type { Page } from '../../artboard/src/types'
+import { buildTimeline } from '@gladoffice/artboard/animation/timeline'
+import type { Page } from '@gladoffice/artboard/types'
 import { hasAnimations, pickShare, planTemplate, writePlan } from '../tools/auto-animate-core.mjs'
 
 const dir = join(import.meta.dirname, '..', 'templates')

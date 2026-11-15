@@ -7,7 +7,7 @@
  */
 import { DATA_LANGS } from '../core/i18n'
 import { DATA_HASH } from '../engine/data-hash'
-import { briefBucket } from '../picker/brief'
+import { briefBucket, type ReadData } from '../picker/brief'
 import { composeDesignMd } from './design-md'
 import { PROMPT_EN } from './strings'
 import {
@@ -144,3 +144,26 @@ export async function withExamples(
  */
 export const withGuide = (prompt: string, guide: PromptGuide): string =>
   prompt.startsWith('#') ? `${prompt}\n${guideSection(guide)}` : prompt
+
+/** the picker's prompt options; the CLI also asks for a DESIGN.md (`designmd`) */
+type PromptOptions = {
+  lang: string
+  purpose: 'user' | 'ai'
+  kind?: Exclude<PromptKind, 'picture'>
+}
+
+/**
+ * Style prompts over the same static data folder as the picker (stylepick.md §8.1): read
+ * only the requested language bucket; the entry handles unsupported languages.
+ */
+export function createPrompts(
+  read: ReadData,
+): (style: string, options: PromptOptions) => Promise<string> {
+  return async (style, options) => {
+    const path = promptPath(style, options.lang)
+    const file = (await read(path)) as Record<string, StylePromptData>
+    const text = await stylePrompt(file, style, options)
+    if (!text) throw new Error(`${path}: no prompt for ${style}`)
+    return text
+  }
+}

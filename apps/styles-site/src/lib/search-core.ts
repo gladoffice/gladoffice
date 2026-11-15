@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Style search (docs/spec/styles-site.md, Search): pure, shared by the build and the island.
-// TODO(arch): use @gladoffice/artboard exports after the Tailwind merge (check-imports)
-import type { Expansion } from '../../../../packages/artboard/src/search/expand'
+import type { Expansion } from '@gladoffice/artboard/search/expand'
 // the islands build the expansion over `synonyms-<lang>.json`
-export { queryExpansion } from '../../../../packages/artboard/src/search/expand'
-import { CJK_RE } from '../../../../packages/artboard/src/search/lexicon-shards.mjs'
+export { queryExpansion } from '@gladoffice/artboard/search/expand'
+import { CJK_RE } from '@gladoffice/artboard/search/lexicon-shards.mjs'
 
 /** [style id, name in the page's language, folded names and terms, a second name to show] */
 export type Entry = [string, string, string, string]

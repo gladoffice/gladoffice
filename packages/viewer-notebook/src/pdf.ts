@@ -4,14 +4,12 @@
  * small PDF writer: Markdown as its text, code in a monospaced face with its prompt, and
  * the outputs' text and PNG or JPEG pictures. Loaded only on Save As PDF.
  */
+import { fromBase64 } from '@gladoffice/platform/base64'
 import { htmlText } from '@gladoffice/viewer-email/sanitize'
 import { textPdf, type PdfBlock } from '@gladoffice/viewer-email/text-pdf'
 import { stripAnsi } from './ansi'
 import type { Notebook } from './nbformat'
 import { markdownText, type Tools } from './render'
-
-const base64Bytes = (text: string) =>
-  Uint8Array.from(atob(text.replace(/\s/g, '')), (c) => c.charCodeAt(0))
 
 async function notebookBlocks(notebook: Notebook, tools: Tools): Promise<PdfBlock[]> {
   const blocks: PdfBlock[] = []
@@ -38,7 +36,11 @@ async function notebookBlocks(notebook: Notebook, tools: Tools): Promise<PdfBloc
         const picture = ['image/png', 'image/jpeg'].find((mime) => data[mime] !== undefined)
         if (picture) {
           try {
-            blocks.push({ kind: 'picture', mimeType: picture, bytes: base64Bytes(data[picture]!) })
+            blocks.push({
+              kind: 'picture',
+              mimeType: picture,
+              bytes: fromBase64(data[picture]!.replace(/\s/g, '')),
+            })
           } catch {
             // a picture that is not base64 is left out
           }

@@ -13,7 +13,7 @@ import {
 } from '@gladoffice/artboard/model'
 import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { BUILTIN_TABLE_STYLES } from '../src/builtin-table-styles'
-import { insertRow } from '../../artboard/src/utils/table'
+import { insertRow } from '@gladoffice/artboard/utils/table'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 
 const MEDIUM = '{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}'

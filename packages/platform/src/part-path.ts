@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * An internal relationship target as a package path, from the part that points at it;
- * null for URLs, malformed escapes and paths that climb out of the package.
+ * An internal relationship target of an Office package (pptx, docx, xlsx) as a package
+ * path, from the part that points at it; null for URLs, malformed escapes and paths that
+ * climb out of the package.
  */
 export function partPath(from: string, target: string): string | null {
   let path: string

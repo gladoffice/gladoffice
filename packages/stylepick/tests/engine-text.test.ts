@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CanvasElement, Page, TableElement, TextElement } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { createDocument } from '../../artboard/src/utils/factory'
+import { createDocument } from '@gladoffice/artboard/utils/factory'
 import { resolveStyle, restyle } from '../src/engine/resolve'
 import { ROLE_TABLE } from '../src/engine/roles'
 import { onAccent, rolesOf } from '../src/engine/scheme'

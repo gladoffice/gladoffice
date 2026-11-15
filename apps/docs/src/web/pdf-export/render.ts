@@ -22,6 +22,7 @@ import { faceChooser, type ExportFace } from './faces'
 import { pagePictures } from './page-svg'
 import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 
 /** The export no longer belongs to a live document or preview. */
 class PdfExportCancelled extends Error {
@@ -182,13 +183,7 @@ async function ownOriginDataUrl(url: string): Promise<string> {
   if (target.protocol !== 'blob:' && target.origin !== location.origin) return ''
   const response = await fetch(target)
   if (!response.ok) return ''
-  const blob = await response.blob()
-  return await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(reader.error ?? new Error('unreadable picture'))
-    reader.readAsDataURL(blob)
-  })
+  return await blobToDataUrl(await response.blob())
 }
 
 /** Link annotations (URI actions) over the page's links. */

@@ -7,14 +7,9 @@ import { htmlPolicy, trustedHtml } from '@gladoffice/platform/trusted-types'
  * a new tab, and the page is shown in a frame whose sandbox runs no script and whose policy
  * loads nothing from outside (`bodyDocument`). Shared with the Notebook viewer.
  */
-import { toBase64 } from '@gladoffice/platform/base64'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import type { Config } from 'dompurify'
 import type { Attachment } from './message'
-
-/** a part's bytes as a data URL */
-export function dataUrl(mimeType: string, bytes: Uint8Array): string {
-  return `data:${mimeType};base64,${toBase64(bytes)}`
-}
 
 const LOCAL = /^\s*(data:|#)/i
 const SAFE_LINK = /^\s*(https?:|mailto:|#)/i
@@ -64,7 +59,7 @@ export async function sanitizeHtml(
     const cid = /^\s*cid:(.*)$/i.exec(data.attrValue)
     if (cid) {
       const part = cids.get(decodeURIComponent(cid[1]!.trim()).replace(/^<|>$/g, '').toLowerCase())
-      data.attrValue = part ? dataUrl(part.mimeType, part.bytes) : ''
+      data.attrValue = part ? bytesToDataUrl(part.bytes, part.mimeType) : ''
     }
   })
   purify.addHook('afterSanitizeAttributes', (node) => {

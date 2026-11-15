@@ -5,12 +5,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { keepContent } from '../../artboard/src/keep/apply'
-import { textCopies } from '../../artboard/src/keep/copies'
-import { estimateMeasurer } from '../../artboard/src/keep/fit'
-import type { CanvasElement, Page, Template, TextElement } from '../../artboard/src/types'
-import { docFromTemplate } from '../../artboard/src/utils/factory'
-import { copyPages } from '../../artboard/src/utils/resize'
+import { keepContent } from '@gladoffice/artboard/keep/apply'
+import { textCopies } from '@gladoffice/artboard/keep/copies'
+import { estimateMeasurer } from '@gladoffice/artboard/keep/fit'
+import type { CanvasElement, Page, Template, TextElement } from '@gladoffice/artboard/types'
+import { docFromTemplate } from '@gladoffice/artboard/utils/factory'
+import { copyPages } from '@gladoffice/artboard/utils/resize'
 
 const templatesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates')
 const load = (id: string) =>

@@ -24,6 +24,7 @@ interface PreviewExtras {
   tokens?: Token[]
 }
 import { extensionOf } from './languages'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 type PreviewKind = 'markdown' | 'html' | 'svg' | 'table'
 
@@ -36,9 +37,6 @@ export function previewKindFor(name: string): PreviewKind | null {
   return null
 }
 
-const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
 /** A rendered diagram block becomes an image; one still rendering stays source. */
 function diagramRenderer(diagrams: Diagrams, label: string) {
   return {
@@ -48,9 +46,9 @@ function diagramRenderer(diagrams: Diagrams, label: string) {
         if (!DIAGRAM_LANGS.includes(kind)) return false
         const diagram = diagrams.get(diagramKey({ lang: kind, source: text }))
         if (diagram && 'svg' in diagram)
-          return `<p><img class="diagram" alt="${escapeHtml(label)}" src="${svgDataUrl(diagram.svg)}"></p>\n`
-        const note = diagram ? `<p class="diagram-error">${escapeHtml(diagram.error)}</p>` : ''
-        return `${note}<pre><code class="language-${kind}">${escapeHtml(text)}</code></pre>\n`
+          return `<p><img class="diagram" alt="${escapeMarkup(label)}" src="${svgDataUrl(diagram.svg)}"></p>\n`
+        const note = diagram ? `<p class="diagram-error">${escapeMarkup(diagram.error)}</p>` : ''
+        return `${note}<pre><code class="language-${kind}">${escapeMarkup(text)}</code></pre>\n`
       },
     },
   }
@@ -123,7 +121,7 @@ export function parseDelimited(text: string, tsv = false, limit = Infinity): str
 function tableDocument(text: string, tsv: boolean): string {
   const rows = parseDelimited(text, tsv, TABLE_PREVIEW_ROWS)
   const cells = (row: string[], tag: string) =>
-    `<tr>${row.map((c) => `<${tag}>${escapeHtml(c)}</${tag}>`).join('')}</tr>`
+    `<tr>${row.map((c) => `<${tag}>${escapeMarkup(c)}</${tag}>`).join('')}</tr>`
   const [first, ...body] = rows
   const table = first
     ? `<table><thead>${cells(first, 'th')}</thead><tbody>${body.map((r) => cells(r, 'td')).join('')}</tbody></table>`
@@ -191,7 +189,7 @@ export function printDocument(name: string, text: string, extras?: PreviewExtras
 
 /** The text itself as a page to print (also a Markdown file whose preview hit a limit). */
 export const textPrintDocument = (name: string, text: string): string =>
-  printPage(name, `<pre>${escapeHtml(text)}</pre>`)
+  printPage(name, `<pre>${escapeMarkup(text)}</pre>`)
 
 const printPage = (name: string, body: string) =>
-  `<!doctype html><html><head>${head}<title>${escapeHtml(name)}</title>${textStyle}</head><body>${body}</body></html>`
+  `<!doctype html><html><head>${head}<title>${escapeMarkup(name)}</title>${textStyle}</head><body>${body}</body></html>`

@@ -37,8 +37,6 @@ export interface KindEntry {
   viewer?: true
   /** the declared types that name it when the file name does not (`fileKind`) */
   mimeTypes: string[]
-  /** `island`: an editor frame (editor-runtime.ts); `page`: in the shell page (page-editors.ts) */
-  mount: 'island' | 'page'
   /** the switch that leaves it out of a build */
   feature?: Exclude<FeatureSwitch, 'video'>
   /** a viewer's new-link types (`#/new/<type>`, docs/spec/viewers.md, The viewer frame) */
@@ -64,7 +62,6 @@ export const kindRegistry = {
       'text/rtf',
       'application/vnd.apple.pages',
     ],
-    mount: 'island',
   },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
@@ -85,7 +82,6 @@ export const kindRegistry = {
       'application/vnd.ms-excel.template.macroenabled.12',
       'application/vnd.apple.numbers',
     ],
-    mount: 'island',
   },
   // pptm keeps its macros and ppsx stays a show when saved
   // ppt and odp open through the office converter (docs/spec/editors.md)
@@ -104,9 +100,8 @@ export const kindRegistry = {
       'application/vnd.openxmlformats-officedocument.presentationml.template',
       'application/vnd.apple.keynote',
     ],
-    mount: 'island',
   },
-  pdf: { extensions: ['pdf'], typical: 1, mimeTypes: ['application/pdf'], mount: 'island' },
+  pdf: { extensions: ['pdf'], typical: 1, mimeTypes: ['application/pdf'] },
   // Visio and Publisher open through the office converter as a new design (Beta;
   // docs/spec/viewers.md, More formats); a .pub only when its bytes are an OLE file (kindForFile)
   design: {
@@ -118,7 +113,6 @@ export const kindRegistry = {
       'application/vnd.ms-visio.drawing',
       'application/vnd.visio',
     ],
-    mount: 'island',
   },
   // Code & Text also opens any other file whose bytes are text (kindForFile), and any
   // declared `text/` type (fileKind).
@@ -172,7 +166,6 @@ export const kindRegistry = {
       'ps1',
     ],
     mimeTypes: [],
-    mount: 'page',
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
   music: {
@@ -188,7 +181,6 @@ export const kindRegistry = {
       'audio/x-midi',
       'text/vnd.abc',
     ],
-    mount: 'page',
   },
   // pictures (docs/spec/image-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
   // HEIC, camera RAW (its preview) and JPEG XL (where the browser decodes it) through modules
@@ -240,7 +232,6 @@ export const kindRegistry = {
       'image/jxl',
       'image/x-adobe-dng',
     ],
-    mount: 'page',
   },
   // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
   // .svg too, the SVG editor by default (editorChoices); with SVG off its type is Code &
@@ -249,7 +240,6 @@ export const kindRegistry = {
     extensions: ['svg'],
     typical: 1,
     mimeTypes: ['image/svg+xml'],
-    mount: 'page',
     feature: 'svg',
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
@@ -273,7 +263,6 @@ export const kindRegistry = {
       'audio/ogg',
       'audio/opus',
     ],
-    mount: 'page',
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
   // page's order
@@ -288,7 +277,6 @@ export const kindRegistry = {
       'application/x-zip-compressed-fb2',
       'application/vnd.comicbook+zip',
     ],
-    mount: 'page',
     newTypes: ['ebook'],
   },
   archive: {
@@ -303,7 +291,6 @@ export const kindRegistry = {
       'application/gzip',
       'application/x-gzip',
     ],
-    mount: 'page',
     newTypes: ['archive'],
   },
   font: {
@@ -311,7 +298,6 @@ export const kindRegistry = {
     typical: 1,
     viewer: true,
     mimeTypes: ['font/ttf', 'font/otf', 'font/woff', 'font/woff2'],
-    mount: 'page',
     newTypes: ['font'],
   },
   email: {
@@ -319,7 +305,6 @@ export const kindRegistry = {
     typical: 1,
     viewer: true,
     mimeTypes: ['message/rfc822', 'application/vnd.ms-outlook'],
-    mount: 'page',
     newTypes: ['email'],
   },
   calendar: {
@@ -327,7 +312,6 @@ export const kindRegistry = {
     typical: 1,
     viewer: true,
     mimeTypes: ['text/calendar', 'text/vcard', 'text/x-vcard'],
-    mount: 'page',
     newTypes: ['calendar'],
   },
   notebook: {
@@ -335,7 +319,6 @@ export const kindRegistry = {
     typical: 1,
     viewer: true,
     mimeTypes: ['application/x-ipynb+json'],
-    mount: 'page',
     newTypes: ['notebook'],
   },
   // its link is `player`: `video` is a new video document's (Home's Video card)
@@ -344,7 +327,6 @@ export const kindRegistry = {
     typical: 1,
     viewer: true,
     mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'],
-    mount: 'page',
     newTypes: ['player'],
   },
   model: {
@@ -352,7 +334,6 @@ export const kindRegistry = {
     typical: 1,
     viewer: true,
     mimeTypes: ['model/gltf-binary', 'model/gltf+json', 'model/obj', 'model/stl'],
-    mount: 'page',
     newTypes: ['model'],
   },
   // Beta: DjVu and XPS pages, DXF drawings (docs/spec/viewers.md, Fixed-page documents, CAD drawing)
@@ -366,7 +347,6 @@ export const kindRegistry = {
       'application/vnd.ms-xpsdocument',
       'application/oxps',
     ],
-    mount: 'page',
     newTypes: ['paged'],
   },
   cad: {
@@ -374,7 +354,6 @@ export const kindRegistry = {
     typical: 1,
     viewer: true,
     mimeTypes: ['image/vnd.dxf'],
-    mount: 'page',
     newTypes: ['cad'],
   },
   // the 3D editor (docs/spec/scene3d.md): writes GLB, opens the others as new scenes; after
@@ -384,20 +363,19 @@ export const kindRegistry = {
     typical: 1,
     openOnly: ['gltf', 'obj', 'stl'],
     mimeTypes: [],
-    mount: 'page',
     feature: '3d',
   },
   // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own, and
   // a viewer no page or link lists (docs/spec/conversions.md, Unknown files)
-  hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [], mount: 'page' },
+  hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
 
 /** the kinds whose entry has `viewer: true` */
 export type ViewerKindOf<R = typeof kindRegistry> = {
   [K in keyof R]: R[K] extends { viewer: true } ? K : never
 }[keyof R]
-/** the kinds that mount in the shell page */
-export type PageKindOf<R = typeof kindRegistry> = {
+/** the kinds that mount in the shell page (`mount` of `kindBuild`) */
+export type PageKindOf<R = typeof kindBuild> = {
   [K in keyof R]: R[K] extends { mount: 'page' } ? K : never
 }[keyof R]
 
@@ -525,6 +503,8 @@ export interface KindBuild {
    * their package entry
    */
   source: string
+  /** `island`: an editor frame (editor-runtime.ts); `page`: in the shell page (page-editors.ts) */
+  mount: 'island' | 'page'
   /**
    * the files its first open downloads, one request each (`editor-preload.json` →
    * `opening`, the editor's own files after the shell and the editor bootstrap). Set on
@@ -570,6 +550,7 @@ const pdfOutput: AfterOpenRule[] = [
 export const kindBuild = {
   docs: {
     source: '/apps/docs/src/web/index.ts',
+    mount: 'island',
     firstOpenRequests: 70,
     likelyAfterOpen: [
       {
@@ -601,6 +582,7 @@ export const kindBuild = {
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
+    mount: 'island',
     firstOpenRequests: 34,
     likelyAfterOpen: [
       { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
@@ -629,6 +611,7 @@ export const kindBuild = {
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
   slides: {
     source: '/apps/web/src/artboard-island.ts',
+    mount: 'island',
     firstOpenRequests: 128,
     likelyAfterOpen: [
       {
@@ -640,6 +623,7 @@ export const kindBuild = {
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
+    mount: 'island',
     firstOpenRequests: 42,
     likelyAfterOpen: [
       {
@@ -650,6 +634,7 @@ export const kindBuild = {
   },
   design: {
     source: '/apps/web/src/artboard-island.ts',
+    mount: 'island',
     firstOpenRequests: 128,
     likelyAfterOpen: [
       {
@@ -660,9 +645,15 @@ export const kindBuild = {
     ],
   },
   // Code & Text saves plain text, which needs nothing more
-  code: { source: '/apps/code/src/index.ts', firstOpenRequests: 21, likelyAfterOpen: [] },
+  code: {
+    source: '/apps/code/src/index.ts',
+    mount: 'page',
+    firstOpenRequests: 21,
+    likelyAfterOpen: [],
+  },
   music: {
     source: '/apps/music/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 25,
     likelyAfterOpen: [
       {
@@ -672,54 +663,66 @@ export const kindBuild = {
       ...pdfOutput,
     ],
   },
-  image: { source: '/packages/image-editor/src/shell.svelte.ts', firstOpenRequests: 20 },
+  image: {
+    source: '/packages/image-editor/src/shell.svelte.ts',
+    mount: 'page',
+    firstOpenRequests: 20,
+  },
   // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
-  svg: { source: '/apps/svg/src/index.ts', firstOpenRequests: 14 },
+  svg: { source: '/apps/svg/src/index.ts', mount: 'page', firstOpenRequests: 14 },
   // the viewers and Audio (viewers.md, Budgets): requests measured 2026-11-12 plus two, at most 12
   audio: {
     source: '/apps/audio/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 12,
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },
   ebook: {
     source: '/packages/ebook/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 10,
     ownCode: /packages\/ebook\/src\//,
     firstOpenBrotli: 250 * 1024,
   },
   archive: {
     source: '/packages/viewer-archive/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 11,
     ownCode: /packages\/viewer-archive\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   font: {
     source: '/packages/viewer-font/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 11,
     ownCode: /packages\/viewer-font\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   email: {
     source: '/packages/viewer-email/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 12,
     ownCode: /packages\/viewer-email\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   calendar: {
     source: '/packages/viewer-calendar/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 11,
     ownCode: /packages\/viewer-calendar\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   notebook: {
     source: '/packages/viewer-notebook/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 12,
     ownCode: /packages\/viewer-notebook\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   video: {
     source: '/packages/viewer-video/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 10,
     ownCode: /packages\/viewer-video\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -727,6 +730,7 @@ export const kindBuild = {
   // three.js and foliate-js count with the model viewer and the e-book viewer
   model: {
     source: '/packages/viewer-model/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 10,
     ownCode: /packages\/viewer-model\/src\//,
     firstOpenBrotli: 250 * 1024,
@@ -735,12 +739,14 @@ export const kindBuild = {
   // two; DjVu & XPS with the DjVu decoder, CAD drawing
   paged: {
     source: '/packages/viewer-paged/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 10,
     ownCode: /packages\/viewer-paged\/src\/|packages\/djvu\/src\//,
     firstOpenBrotli: 60 * 1024,
   },
   cad: {
     source: '/packages/viewer-cad/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 10,
     ownCode: /packages\/viewer-cad\/src\//,
     firstOpenBrotli: 60 * 1024,
@@ -748,6 +754,7 @@ export const kindBuild = {
   // the 3D editor (scene3d.md, Budgets): requests measured 12 and code 189.8 KiB on 2026-11-12
   scene3d: {
     source: '/apps/scene3d/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 12,
     ownCode:
       /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
@@ -756,6 +763,7 @@ export const kindBuild = {
   // the hex viewer (conversions.md, Budgets)
   hex: {
     source: '/packages/viewer-hex/src/index.ts',
+    mount: 'page',
     firstOpenRequests: 20,
     ownCode: /packages\/viewer-hex\/src\//,
     firstOpenBrotli: 20 * 1024,

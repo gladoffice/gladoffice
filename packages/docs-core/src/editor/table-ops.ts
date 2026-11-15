@@ -14,7 +14,7 @@ import {
   selectedRect,
 } from '@tiptap/pm/tables'
 import { alignAttrFor, effectiveBidi } from './direction'
-import { showToast } from '../components/toast-bus'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../i18n/locale'
 import {
   columnWidthsPx,

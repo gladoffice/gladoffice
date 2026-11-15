@@ -6,9 +6,9 @@ import { dirname, join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 // editor source modules — all side-effect-free (no components / CSS / DOM at import time)
 import { editor } from '../../artboard/src/store/editorStore.svelte'
-import { createDocument, docFromTemplate } from '../../artboard/src/utils/factory'
-import { parseGladOfficeFile, serializeDoc } from '../../artboard/src/export/gladoffice-file'
-import type { CanvasElement, Template } from '../../artboard/src/types'
+import { createDocument, docFromTemplate } from '@gladoffice/artboard/utils/factory'
+import { parseGladOfficeFile, serializeDoc } from '@gladoffice/artboard/export/gladoffice-file'
+import type { CanvasElement, Template } from '@gladoffice/artboard/types'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')

@@ -4,9 +4,8 @@
   import type { MediaElement } from '../../types'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
-  import { ui } from '../uiState.svelte'
   import { mediaIsStill, mediaUi, players, showMedia } from '../../media/playing.svelte'
-  import { editor } from '../../store/editorStore.svelte'
+  import { canvasHost } from './host'
   import { clipSettings, isVideo } from '../../video/model'
 
   /**
@@ -20,7 +19,7 @@
   /** a presenter view's slide (docs/spec/editors.md, Presenter view) */
   const show = showMedia()
   const playing = $derived(!still && mediaUi.playing === el.id)
-  const live = $derived(!still && (playing || ui.presenting || !!show))
+  const live = $derived(!still && (playing || canvasHost.presenting() || !!show))
   let player = $state<HTMLMediaElement>()
 
   $effect(() => {
@@ -37,13 +36,13 @@
   })
   // a clip stops playing when it is no longer selected
   $effect(() => {
-    if (playing && !editor.selection.includes(el.id)) stop()
+    if (playing && !canvasHost.selection().includes(el.id)) stop()
   })
   const stop = () => {
     if (mediaUi.playing === el.id) mediaUi.playing = null
   }
   // a video's clip (docs/spec/video.md, 11): it plays from its offset, at its rate
-  const clip = $derived(isVideo(editor.doc) && el.clip ? clipSettings(el) : null)
+  const clip = $derived(isVideo(canvasHost.doc()) && el.clip ? clipSettings(el) : null)
   const fromOffset = () => {
     if (!clip || !player) return
     if (player.currentTime < clip.offset / 1000) player.currentTime = clip.offset / 1000
@@ -115,7 +114,7 @@
         onclick={(e) => {
           keep(e)
           // a clip plays while it is selected (see above): the button selects it
-          editor.select([el.id])
+          canvasHost.select([el.id])
           mediaUi.playing = el.id
         }}
       >

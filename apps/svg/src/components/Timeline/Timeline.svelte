@@ -22,7 +22,7 @@
     SetKeyframeEasingCommand,
   } from '../../store/track-commands'
   import { coarsePointer } from '../../hooks/coarse-pointer'
-  import { isEditableTarget } from '../../utils/dom'
+  import { isEditableTarget } from '@gladoffice/ui/editable-target'
   import { boneEntries } from '../BonesPanel/tree'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import {

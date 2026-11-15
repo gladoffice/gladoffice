@@ -9,7 +9,8 @@ import type { EditorContext } from '@gladoffice/platform'
 import { t } from '../i18n'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { MediaElement } from '../types'
-import { blobOf, dataUrlOf, elementById } from './linked'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
+import { blobOf, elementById } from './linked'
 
 /** the file extension of a clip's type, as the Audio editor opens it */
 const EXTENSIONS: Record<string, string> = {
@@ -55,7 +56,7 @@ export async function openLinkedAudio(
       async save(file) {
         if (!clipById(id)) return 'gone'
         const type = file.mimeType || mimeType
-        const src = dataUrlOf(file.bytes, type)
+        const src = bytesToDataUrl(file.bytes, type)
         editor.mapDocument((doc) => {
           for (const page of doc.pages) {
             const target = findElement(page, id)

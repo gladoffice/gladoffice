@@ -38,14 +38,8 @@ import shellPl from '../src/i18n/pl'
 import shellCs from '../src/i18n/cs'
 import shellMs from '../src/i18n/ms'
 import shellHe from '../src/i18n/he'
-import {
-  decorateExternalLinks,
-  escape,
-  fileHref,
-  headTags,
-  link,
-  linkCredits,
-} from './site-page-html'
+import { decorateExternalLinks, fileHref, headTags, link, linkCredits } from './site-page-html'
+import { escapeMarkup } from '../../../packages/platform/src/escape'
 import { knowledgeSitePath, sitePagePath, type SitePage } from '../src/site-links'
 import { GITHUB_REPO, siteFooterLinks, type FooterTarget } from '../src/site-footer'
 
@@ -380,7 +374,7 @@ function renderPage(
   const here = (target: SitePage, other = lang) => root + sitePagePath(target, other, langs)
   /** dictionary text, escaped, with its {placeholders} filled by trusted HTML */
   const text = (key: SiteKey, params: Record<string, string> = {}) =>
-    format(escape(strings[key]), params)
+    format(escapeMarkup(strings[key]), params)
   const email = link(`mailto:${CONTACT}`, CONTACT)
   const license = link(`${root}licenses/LICENSE`, strings.licenseLink)
   const notice = link(`${root}licenses/NOTICE`, strings.noticeLink)
@@ -391,7 +385,7 @@ function renderPage(
     `<p${className ? ` class="${className}"` : ''}>${body}</p>`
   const h2 = (key: SiteKey) => `<h2>${text(key)}</h2>`
   const command = (code: string) =>
-    `<div class="site-command"><code dir="ltr">${escape(code)}</code><button type="button" data-copy="${escape(code)}" data-copied="${escape(strings.copied)}" hidden>${escape(strings.copy)}</button></div>`
+    `<div class="site-command"><code dir="ltr">${escapeMarkup(code)}</code><button type="button" data-copy="${escapeMarkup(code)}" data-copied="${escapeMarkup(strings.copied)}" hidden>${escapeMarkup(strings.copy)}</button></div>`
   const list = (keys: SiteKey[]) =>
     `<ul>${keys.map((key) => `<li>${text(key)}</li>`).join('')}</ul>`
 
@@ -409,7 +403,7 @@ function renderPage(
           list(['aboutNoAccount', 'aboutOffline', 'aboutLocal', 'aboutFormats', 'aboutAi']),
           h2('versionHeading'),
           // the version reads left to right inside Arabic and Hebrew text
-          p(text('version', { version: `<bdi dir="ltr">${escape(options.version)}</bdi>` })),
+          p(text('version', { version: `<bdi dir="ltr">${escapeMarkup(options.version)}</bdi>` })),
           p(text('licensesPointer', { licenses: link(here('licenses'), strings.licensesTitle) })),
           p(
             text('connectorPointer', {
@@ -481,7 +475,7 @@ function renderPage(
               p(text('questionsText', { github, email })),
               p(
                 text('updated', {
-                  date: `<time datetime="${PRIVACY_UPDATED}">${escape(date)}</time>`,
+                  date: `<time datetime="${PRIVACY_UPDATED}">${escapeMarkup(date)}</time>`,
                 }),
                 'site-updated',
               ),
@@ -560,7 +554,7 @@ function renderPage(
 ${theme}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>${escape(title)}</title>
+<title>${escapeMarkup(title)}</title>
 ${headTags({
   siteUrl: options.siteUrl,
   path,
@@ -604,7 +598,7 @@ function renderNotFound(
   script: string,
 ): string {
   const root = lang === 'en' ? '' : '../'
-  const home = `<a href="/"${fileHref(`${root}index.html`)}>${escape(brandText(strings.openApp))}</a>`
+  const home = `<a href="/"${fileHref(`${root}index.html`)}>${escapeMarkup(brandText(strings.openApp))}</a>`
   return `<!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}">
@@ -614,7 +608,7 @@ ${theme}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex">
-<title>${escape(strings.notFoundTitle)} · GladOffice</title>
+<title>${escapeMarkup(strings.notFoundTitle)} · GladOffice</title>
 <link rel="icon" href="/favicon.svg"${fileHref(`${root}favicon.svg`)} type="image/svg+xml">
 <style>
 ${css}
@@ -623,8 +617,8 @@ ${css}
 <body>
 ${topbar(components.TopBar, { page: '404', lang, langs, version, links: strings, languages: pageLanguages('404', lang, langs) })}
 <main>
-<h1>${escape(strings.notFoundTitle)}</h1>
-<p class="site-lead">${escape(strings.notFoundText)}</p>
+<h1>${escapeMarkup(strings.notFoundTitle)}</h1>
+<p class="site-lead">${escapeMarkup(strings.notFoundText)}</p>
 <p>${home}</p>
 </main>
 ${footer(components.SiteFooter, { page: '404', lang, langs, links: strings })}
@@ -758,7 +752,7 @@ export async function siteChrome(options: {
       topbar: bar(false),
       home: bar(true),
       about: aboutDialog(components.AboutDialog, 'styles', lang, pageLangs, options.version),
-      hint: `<span class="site-link-hint" id="site-external-link-hint">${escape(links.opensInNewTab)}</span>`,
+      hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page: 'styles', lang, langs: pageLangs, links }),
     }
   }
@@ -822,7 +816,7 @@ export async function knowledgeChrome(options: {
       topbar: bar(false),
       hub: bar(true),
       about: aboutDialog(components.AboutDialog, 'knowledge', lang, pageLangs, options.version),
-      hint: `<span class="site-link-hint" id="site-external-link-hint">${escape(links.opensInNewTab)}</span>`,
+      hint: `<span class="site-link-hint" id="site-external-link-hint">${escapeMarkup(links.opensInNewTab)}</span>`,
       footer: footer(components.SiteFooter, { page: 'knowledge', lang, langs: pageLangs, links }),
     }
   }

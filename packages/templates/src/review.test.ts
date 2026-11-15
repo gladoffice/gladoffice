@@ -3,10 +3,10 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { applyPlan, choreograph, everyEffect } from '../../artboard/src/animation/choreograph'
-import { samplePage } from '../../artboard/src/animation/sample'
-import { buildTimeline } from '../../artboard/src/animation/timeline'
-import type { CanvasElement } from '../../artboard/src/types'
+import { applyPlan, choreograph, everyEffect } from '@gladoffice/artboard/animation/choreograph'
+import { samplePage } from '@gladoffice/artboard/animation/sample'
+import { buildTimeline } from '@gladoffice/artboard/animation/timeline'
+import type { CanvasElement } from '@gladoffice/artboard/types'
 import { loadMotionContext, writePlanV2 } from '../tools/auto-animate-core.mjs'
 
 describe('the auto-animate v2 writer', () => {

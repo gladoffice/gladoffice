@@ -25,7 +25,7 @@ import {
 import { factCheck, pageTexts, reviewErrors, reviewMeasures } from './design-review'
 import { drawPage } from './render'
 import { checkDesign } from './validate'
-import { forEachPictureSource } from '../../../templates/scripts/picture-sources.mjs'
+import { forEachPictureSource } from '../template-rules/picture-sources.mjs'
 
 /** issues listed in a result */
 const MAX_LISTED = 60
@@ -40,7 +40,6 @@ const MAX_GROUNDS = 16
 /** the long side of a ground picture */
 const GROUND_LONG_SIDE = 640
 
-
 /** Pretext, laying out lines as the canvas draws them; undefined where there is no canvas. */
 async function pretextLayouter(): Promise<TextLayouter | undefined> {
   try {
@@ -49,7 +48,11 @@ async function pretextLayouter(): Promise<TextLayouter | undefined> {
     const layouter: TextLayouter = {
       layout(runs, maxWidth) {
         const prepared = prepareRichInline(
-          runs.map((r) => ({ text: r.text, font: r.font, ...(r.letterSpacing ? { letterSpacing: r.letterSpacing } : {}) })),
+          runs.map((r) => ({
+            text: r.text,
+            font: r.font,
+            ...(r.letterSpacing ? { letterSpacing: r.letterSpacing } : {}),
+          })),
           { whiteSpace: 'pre-wrap' },
         )
         const lines: string[] = []
@@ -58,7 +61,11 @@ async function pretextLayouter(): Promise<TextLayouter | undefined> {
         walkRichInlineLineRanges(prepared, maxWidth, (range) => {
           width = Math.max(width, range.width)
           widths.push(range.width)
-          lines.push(materializeRichInlineLineRange(prepared, range).fragments.map((f) => f.text).join(''))
+          lines.push(
+            materializeRichInlineLineRange(prepared, range)
+              .fragments.map((f) => f.text)
+              .join(''),
+          )
         })
         return lines.length ? { lines, width, widths } : { lines: [''], width, widths: [0] }
       },
@@ -93,7 +100,10 @@ export function sampleGround(
       const i = (y * pixels.width + x) * 4
       const d = pixels.data
       const rgb: [number, number, number] = [d[i]!, d[i + 1]!, d[i + 2]!]
-      px.push({ lum: 0.2126 * LINEAR[rgb[0]]! + 0.7152 * LINEAR[rgb[1]]! + 0.0722 * LINEAR[rgb[2]]!, rgb })
+      px.push({
+        lum: 0.2126 * LINEAR[rgb[0]]! + 0.7152 * LINEAR[rgb[1]]! + 0.0722 * LINEAR[rgb[2]]!,
+        rgb,
+      })
     }
   px.sort((a, b) => a.lum - b.lum)
   const mean = px.reduce((s, v) => s + v.lum, 0) / px.length
@@ -178,7 +188,10 @@ function pagesInput(input: Record<string, unknown>, count: number): number[] {
     throw new AgentSurfaceError('invalid', 'pages must list 0-based page indexes.')
   const outside = (pages as number[]).find((p) => p < 0 || p >= count)
   if (outside !== undefined)
-    throw new AgentSurfaceError('invalid', `Page ${outside} does not exist; pages run from 0 to ${count - 1}.`)
+    throw new AgentSurfaceError(
+      'invalid',
+      `Page ${outside} does not exist; pages run from 0 to ${count - 1}.`,
+    )
   return [...new Set(pages as number[])]
 }
 
@@ -218,7 +231,7 @@ function withPlacedPictures(doc: ArtboardDocument): ArtboardDocument {
 }
 
 const TEMPLATE_PICTURES_HINT =
-  "These frames still show the template's own pictures. Keep one only if it shows this topic; otherwise replace it with a library picture (picture_search, then picture_replace) or empty the frame (src \"\"). The same picture on several pages repeats: give each page its own or empty the frames."
+  'These frames still show the template\'s own pictures. Keep one only if it shows this topic; otherwise replace it with a library picture (picture_search, then picture_replace) or empty the frame (src ""). The same picture on several pages repeats: give each page its own or empty the frames.'
 
 /** The template's own pictures still in place (never replaced), by picture. */
 export function templatePictures(doc: ArtboardDocument) {
@@ -262,7 +275,10 @@ function linedPages(doc: ArtboardDocument, pages: number[]): number[] {
         else if (el.type === 'text' && el.text?.trim()) texts.push(box)
         else if (el.type === 'line' || el.type === 'chart') lines.push(box)
         else if (el.type === 'shape') {
-          const fill = typeof el.fill === 'string' && el.fill !== 'transparent' && !/^#[0-9a-f]{6}00$/i.test(el.fill)
+          const fill =
+            typeof el.fill === 'string' &&
+            el.fill !== 'transparent' &&
+            !/^#[0-9a-f]{6}00$/i.test(el.fill)
           if (!fill && el.strokeWidth > 0) lines.push(box)
           else if (Math.min(el.width, el.height) <= 8) lines.push(box)
         }
@@ -270,7 +286,13 @@ function linedPages(doc: ArtboardDocument, pages: number[]): number[] {
     }
     walk(page.elements, 0, 0)
     const gap = (a: number[], b: number[]) =>
-      Math.max(0, a[0]! - (b[0]! + b[2]!), b[0]! - (a[0]! + a[2]!), a[1]! - (b[1]! + b[3]!), b[1]! - (a[1]! + a[3]!))
+      Math.max(
+        0,
+        a[0]! - (b[0]! + b[2]!),
+        b[0]! - (a[0]! + a[2]!),
+        a[1]! - (b[1]! + b[3]!),
+        b[1]! - (a[1]! + a[3]!),
+      )
     if (lines.some((l) => texts.some((t) => gap(l, t) <= near))) out.push(index)
   }
   return out
@@ -283,7 +305,10 @@ async function contactSheet(doc: ArtboardDocument) {
     const scale = Math.min(1, 1.5 / Math.ceil(Math.sqrt(doc.pages.length)))
     const tiles = []
     for (let index = 0; index < doc.pages.length; index++)
-      tiles.push({ canvas: await drawPage(doc, index, scale, { rulers: false }), label: String(index + 1) })
+      tiles.push({
+        canvas: await drawPage(doc, index, scale, { rulers: false }),
+        label: String(index + 1),
+      })
     return await canvasImage(sheetCanvas(tiles))
   } catch {
     return undefined
@@ -312,8 +337,14 @@ export async function designCheck(
     for (const i of issues) byPage.set(i.page, [...(byPage.get(i.page) ?? []), i])
     const wanted = [...new Set([...pages.filter((p) => byPage.has(p)), ...linedPages(doc, pages)])]
     for (const page of wanted.slice(0, MAX_VIEWS)) {
-      const marks = (byPage.get(page) ?? []).map((i) => ({ n: i.n, box: i.box, severity: i.severity }))
-      images.push(await canvasImage(await drawPage(doc, page, VIEW_LONG_SIDE / RENDER_LONG_SIDE, { marks })))
+      const marks = (byPage.get(page) ?? []).map((i) => ({
+        n: i.n,
+        box: i.box,
+        severity: i.severity,
+      }))
+      images.push(
+        await canvasImage(await drawPage(doc, page, VIEW_LONG_SIDE / RENDER_LONG_SIDE, { marks })),
+      )
       viewed.push(page)
     }
   } else if (input.overlay === true) {
@@ -327,20 +358,33 @@ export async function designCheck(
   }
   const listed = issues.slice(0, MAX_LISTED)
   const facts =
-    typeof input.brief === 'string' ? factCheck(pageTexts(doc), `${input.brief}\n${given}`) : undefined
+    typeof input.brief === 'string'
+      ? factCheck(pageTexts(doc), `${input.brief}\n${given}`)
+      : undefined
   const output = {
     valid: !verdict.errors.length,
     ...verdict,
     counts,
     issues: listed,
-    ...(issues.length > listed.length ? { truncated: `${issues.length - listed.length} more issue(s); check fewer pages` } : {}),
+    ...(issues.length > listed.length
+      ? { truncated: `${issues.length - listed.length} more issue(s); check fewer pages` }
+      : {}),
     ...(sheet ? { sheet: 'the first picture: every page, numbered from 1' } : {}),
     ...(viewed.length
-      ? { views: `pictures ${sheet ? 2 : 1}-${viewed.length + (sheet ? 1 : 0)}: pages ${viewed.map((p) => p + 1).join(', ')} (numbered from 1), issues boxed and numbered, rulers in page px` }
+      ? {
+          views: `pictures ${sheet ? 2 : 1}-${viewed.length + (sheet ? 1 : 0)}: pages ${viewed.map((p) => p + 1).join(', ')} (numbered from 1), issues boxed and numbered, rulers in page px`,
+        }
       : {}),
-    ...(drawnPages.length ? { overlay: `pictures of pages ${drawnPages.join(', ')}: issues boxed and numbered, rulers in page px` } : {}),
+    ...(drawnPages.length
+      ? {
+          overlay: `pictures of pages ${drawnPages.join(', ')}: issues boxed and numbered, rulers in page px`,
+        }
+      : {}),
     ...(facts
-      ? { facts, measures: reviewMeasures({ errors: verdict.errors.length + reviewErrors(issues), facts }) }
+      ? {
+          facts,
+          measures: reviewMeasures({ errors: verdict.errors.length + reviewErrors(issues), facts }),
+        }
       : {}),
     ...(estimate ? { estimate: true } : {}),
     ...templatePictures(doc),

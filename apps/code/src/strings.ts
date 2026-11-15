@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { format, type Params } from '@gladoffice/i18n'
+import { lazyStrings } from '@gladoffice/i18n/lazy-strings'
 
 // English defines the key set; translations live in ./i18n/<lang>.ts and load on demand.
 export const en = {
@@ -66,18 +67,11 @@ export const en = {
 export type CodeKey = keyof typeof en
 export type CodeStrings = Record<CodeKey, string>
 
-const shards = import.meta.glob<{ default: CodeStrings }>('./i18n/*.ts')
-
-/** The strings for a language, falling back to English when none are bundled. */
-export async function loadStrings(lang: string): Promise<CodeStrings> {
-  const load = shards[`./i18n/${lang}.ts`]
-  if (!load) return en
-  try {
-    return (await load()).default
-  } catch {
-    return en
-  }
-}
+/** The strings for a language, fetched once; English when none are bundled or the fetch fails. */
+export const { stringsFor: loadStrings } = lazyStrings<CodeStrings>(
+  en,
+  import.meta.glob<{ default: CodeStrings }>('./i18n/*.ts'),
+)
 
 export function translate(strings: CodeStrings, key: CodeKey, params?: Params): string {
   return format(strings[key] ?? en[key], params)

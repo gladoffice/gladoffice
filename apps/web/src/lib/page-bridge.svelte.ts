@@ -48,7 +48,8 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
     await Promise.all([
       import('../page-bridge'),
       import('../control'),
-      import('./workspace.svelte'),
+      // its part, not the workspace barrel (music-library.svelte.ts, `openLibraryPiece`)
+      import('./workspace/state.svelte'),
       import('@gladoffice/platform'),
     ])
   const bridge: PageBridge = createPageBridge({

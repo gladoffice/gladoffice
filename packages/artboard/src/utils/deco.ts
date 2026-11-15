@@ -3,7 +3,7 @@
 // Decoration inference): a PowerPoint deck when it is imported and a .glad file saved
 // before kinds existed, when it is opened. Only confident kinds are filled; an element
 // with a role or a kind keeps it, and an unsure one gets nothing.
-import { DECO_CONFIDENT, inferDeco } from '../../../templates/tools/infer-deco-core.mjs'
+import { DECO_CONFIDENT, inferDeco } from '../template-rules/infer-deco-core.mjs'
 import type { ArtboardDocument, CanvasElement, DecoKind, OrnamentKind } from '../types'
 
 /** fills `deco` (and `ornamentKind`) in place where the inference is sure; returns the count */

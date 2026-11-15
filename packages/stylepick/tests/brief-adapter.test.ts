@@ -3,8 +3,8 @@
 // from its language bucket in stylepick's static data, the files the build writes
 // (tools/engine/build-static.ts).
 import { describe, expect, it, vi } from 'vitest'
-import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
-import { briefPath, createBriefs } from '../src/stylepick-brief'
+import { staticFiles } from '../tools/engine/build-static'
+import { briefPath, createBriefs } from '../src/picker/brief'
 
 const files = staticFiles()
 const read = vi.fn(async (path: string) => {

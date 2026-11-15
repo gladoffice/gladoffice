@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-import type { Page } from '@gladoffice/artboard'
+import type { Page } from '@gladoffice/artboard/model'
 import { assetName, forEachPictureSource } from '../scripts/picture-sources.mjs'
 
 /**
