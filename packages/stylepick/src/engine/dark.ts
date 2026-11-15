@@ -242,7 +242,7 @@ function textColours(el: TextElement): string[] {
 }
 
 /** A large text: 24 px, or 18.66 px from weight 700 (WCAG). */
-const isLarge = (el: TextElement) => {
+export const isLarge = (el: TextElement) => {
   const size = el.fontSize * (el.fontScale ?? 1)
   return size >= 24 || (size >= 18.66 && el.fontWeight >= 700)
 }
