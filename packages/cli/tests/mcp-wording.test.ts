@@ -9,7 +9,7 @@ import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '@gladoffice/code/agent/tools'
 import { musicTools } from '@gladoffice/music/agent/surface'
 import { audioTools } from '@gladoffice/audio/agent/surface'
-import { artboardTools } from '../../artboard/src/agent/tools'
+import { artboardTools } from '@gladoffice/artboard/agent/tools'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
 import type { GuideDomain } from '../src/op-catalog'
@@ -22,7 +22,11 @@ import { tempDir } from './helpers'
 import { FAKE_TOOLS } from './live-helpers'
 
 // every guide and hint, the 3D ones too, with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+}))
 
 const registry = defaultRegistry()
 const tools = resolveTools(registry)

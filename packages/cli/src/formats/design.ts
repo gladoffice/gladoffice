@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import type {
-  ArtboardDocument,
-  CanvasElement,
-  DocKind,
-  Template,
-} from '../../../artboard/src/types'
-import { parseGladOfficeFile, serializeDoc } from '../../../artboard/src/export/gladoffice-file'
-import { createDocument, docFromTemplate } from '../../../artboard/src/utils/factory'
+import type { ArtboardDocument, CanvasElement, DocKind, Template } from '@gladoffice/artboard/types'
+import { parseGladOfficeFile, serializeDoc } from '@gladoffice/artboard/export/gladoffice-file'
+import { createDocument, docFromTemplate } from '@gladoffice/artboard/utils/factory'
 import {
   applyDesignOps,
   DESIGN_ELEMENT_FIELDS,
@@ -18,8 +13,8 @@ import {
   newErrors,
   type ElementSummary,
   type PageSummary,
-} from '../../../artboard/src/agent/design-ops'
-import { registerVideoOps } from '../../../artboard/src/agent/video-ops'
+} from '@gladoffice/artboard/agent/design-ops'
+import { registerVideoOps } from '@gladoffice/artboard/agent/video-ops'
 import { loadCatalog, validateDocument } from '@gladoffice/templates/validate-core'
 import { SCRIPTS } from '@gladoffice/fonts/scripts'
 import type { IssueDraft } from '../check'

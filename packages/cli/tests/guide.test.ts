@@ -7,7 +7,7 @@ import { SHEET_OP_GROUPS, sheetCatalog } from '../src/formats/xlsx-catalog'
 import { SUPPORTED_DSL_OPS } from '../src/formats/xlsx-dsl'
 import { REFUSED_DSL_OPS } from '../src/formats/xlsx-gateway-ops'
 import { FILE_OPS } from '../src/formats/pptx-file-ops'
-import { DESIGN_GUIDE } from '../../artboard/src/agent/design-guide'
+import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { run } from './helpers'
 
 describe('op catalogs', () => {

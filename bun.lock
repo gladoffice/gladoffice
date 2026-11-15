@@ -621,7 +621,6 @@
         "@gladoffice/viewer-kit": "*",
         "@gladoffice/viewer-notebook": "*",
         "@gladoffice/viewer-paged": "*",
-        "@gladoffice/web": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/zip-gate": "*",
         "@modelcontextprotocol/sdk": "1.32.2",

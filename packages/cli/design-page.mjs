@@ -35,14 +35,18 @@ const svelte = {
   },
 }
 
-/** Vite's `?raw` imports: the file's text. */
+/** Vite's `?raw` imports: the file's text (a package's file through its exports). */
 const rawText = {
   name: 'raw-text',
   setup(b) {
-    b.onResolve({ filter: /\?raw$/ }, (args) => ({
-      path: join(args.resolveDir, args.path.replace(/\?raw$/, '')),
-      namespace: 'raw-text',
-    }))
+    b.onResolve({ filter: /\?raw$/ }, async (args) => {
+      const spec = args.path.replace(/\?raw$/, '')
+      if (spec.startsWith('.')) return { path: join(args.resolveDir, spec), namespace: 'raw-text' }
+      const found = await b.resolve(spec, { kind: args.kind, resolveDir: args.resolveDir })
+      return found.errors.length
+        ? { errors: found.errors }
+        : { path: found.path, namespace: 'raw-text' }
+    })
     b.onLoad({ filter: /.*/, namespace: 'raw-text' }, (args) => ({
       contents: readFileSync(args.path, 'utf8'),
       loader: 'text',

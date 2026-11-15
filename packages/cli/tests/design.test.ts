@@ -4,8 +4,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
 import { loadTypedSchemas } from '../src/mcp/op-schemas'
-import { createShape, createText } from '../../artboard/src/utils/factory'
-import { createMedia } from '../../artboard/src/media/media'
+import { createShape, createText } from '@gladoffice/artboard/utils/factory'
+import { createMedia } from '@gladoffice/artboard/media/media'
 import { run, tempDir } from './helpers'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {

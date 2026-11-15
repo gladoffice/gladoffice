@@ -5,7 +5,7 @@
  * gains `detail.facts` and `detail.measures`.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { factCheck, reviewMeasures } from '../../artboard/src/agent/design-review'
+import { factCheck, reviewMeasures } from '@gladoffice/artboard/agent/design-review'
 import { flagString, type ParsedArgs } from './args'
 import { absolutePath, isAllowed, type PathContext } from './fs'
 
