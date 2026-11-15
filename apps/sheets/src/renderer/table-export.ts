@@ -14,6 +14,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { cellModelValues, sheetRecordsJson } from '../shared/json-table'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 type ExportContext = Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>
 
@@ -41,12 +42,6 @@ const HTML_SETUP: EffectivePageSetup = {
   headerFooterPictures: [],
 }
 
-const escapeHtml = (text: string) =>
-  text.replace(
-    /[&<>"]/g,
-    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]!,
-  )
-
 /**
  * The sheets as one standalone page: a heading and a table per sheet, laid out by the
  * print layout (values as displayed, merged cells, cell formats). No scripts, no
@@ -61,12 +56,12 @@ export function workbookHtml(
     const { html } = buildSheetPrintPayload(worksheet, HTML_SETUP, `${title}.html`, name)
     css ||= /<style>([\s\S]*?)<\/style>/.exec(html)?.[1] ?? ''
     const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1] ?? ''
-    return `<section><h2>${escapeHtml(name)}</h2>${body}</section>`
+    return `<section><h2>${escapeMarkup(name)}</h2>${body}</section>`
   })
   return (
     `<!doctype html><html lang="${htmlLang(getLang())}"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<title>${escapeHtml(title)}</title><style>${css}\n` +
+    `<title>${escapeMarkup(title)}</title><style>${css}\n` +
     `body { margin: 16px; }\nsection { overflow-x: auto; }\n` +
     `h2 { font-size: 14pt; font-weight: 600; margin: 24px 0 8px; }\n</style></head><body>` +
     sections.join('') +

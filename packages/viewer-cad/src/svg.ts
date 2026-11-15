@@ -8,6 +8,7 @@
 import { GROUNDS, hex, inkOn, type Ground } from './colors'
 import { CLOSE, CURVE, LINE, MOVE } from './geometry'
 import type { Drawing, Label } from './parse'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** every path's style: a hairline (`vector-effect` is not inherited), round ends so a POINT shows */
 const STROKE =
@@ -37,15 +38,6 @@ export function paddedExtent(drawing: Drawing): [number, number, number, number]
     Math.max(maxY - minY, size * 1e-3) + 2 * margin,
   ]
 }
-
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-export const escapeXml = (text: string): string => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!)
 
 /** numbers to a millionth of the drawing's size */
 function formatter(drawing: Drawing): (n: number) => string {
@@ -82,7 +74,9 @@ function labelSvg(label: Label, ink: string, f: (n: number) => string): string {
       ? ''
       : ` textLength="${f(label.length)}" lengthAdjust="spacingAndGlyphs"`
   const lines = label.lines
-    .map((line, i) => `<tspan x="0" y="${f(i * label.spacing)}"${fit}>${escapeXml(line)}</tspan>`)
+    .map(
+      (line, i) => `<tspan x="0" y="${f(i * label.spacing)}"${fit}>${escapeMarkup(line)}</tspan>`,
+    )
     .join('')
   return (
     `<text transform="translate(${f(label.x)} ${f(-label.y)})${degrees ? ` rotate(${+degrees.toFixed(3)})` : ''}"` +
@@ -130,7 +124,7 @@ export function svgLayers(drawing: Drawing, options: SvgOptions & { all?: boolea
     })
     if (!paths.length && !texts[index]!.length) return
     out +=
-      `<g data-layer="${index}" data-name="${escapeXml(layer.name)}"${visible[index] ? '' : ' display="none"'}>` +
+      `<g data-layer="${index}" data-name="${escapeMarkup(layer.name)}"${visible[index] ? '' : ' display="none"'}>` +
       paths.join('') +
       texts[index]!.join('') +
       '</g>'

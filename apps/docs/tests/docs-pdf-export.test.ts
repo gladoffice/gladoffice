@@ -350,7 +350,10 @@ describe('Docs PDF pages', () => {
       new URL('pictures/bg.png', document.baseURI).href,
     ])
     for (const svg of [first, second]) {
-      expect(svg).toContain('.pic-bg { background-image: url("data:image/png;base64,AAAA")')
+      // the page CSS is XML character data in the SVG, its quotes escaped
+      expect(svg).toContain(
+        '.pic-bg { background-image: url(&quot;data:image/png;base64,AAAA&quot;)',
+      )
       expect(svg).toContain('src="data:image/png;base64,AAAA"')
       expect(svg).toContain('url(&quot;data:image/png;base64,AAAA&quot;)')
       expect(svg).not.toContain('blob:')

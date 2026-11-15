@@ -1175,6 +1175,15 @@ sink goes through the one svelte-html policy, created once`, `script URLs pass o
 page origin or blob:`, `reports Trusted Types violations for the named policies without
 enforcing them yet`, `text and colours from the document cannot add markup to the chart
 SVG`.
+- **Markup escaping has one helper.** Text written into HTML, SVG or XML, as element content
+  or as a quoted attribute value, goes through `escapeMarkup` (`@gladoffice/platform/escape`):
+  `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` (the
+  numeric reference is valid in HTML and in XML alike, where `&apos;` is not HTML 4's). The
+  former copies differed and some left `"` alone, which let an attribute value end early.
+  Escaping meant for another syntax stays where it is: CSS inside `<style>`, WebVTT cues,
+  Markdown, and the CLI, which does not depend on the platform package. Acceptance:
+  `escapeMarkup escapes the five markup characters`, `escapeMarkup keeps an attribute value
+inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escape.test.ts`).
 
 ## Release process
 

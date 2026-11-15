@@ -31,6 +31,7 @@ import {
 import { am3dModelMatrix, orbitOfAm3d, threeCameraToAm3d } from './model3d-camera'
 import type { LoadImage } from './export'
 import { emu } from './units'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** what an imported element keeps of its block: everything Slides does not edit */
 interface PptxRecord {
@@ -139,8 +140,6 @@ const enc = new TextEncoder()
 const relsPathOf = (slidePath: string) => slidePath.replace(/([^/]+)$/, '_rels/$1.rels')
 const EMPTY_RELS =
   '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
-const escAttr = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /**
  * Writes a 3D model's parts, relationships and content types into the package and returns
@@ -157,7 +156,7 @@ function writeModel3dParts(
   const written = writeModel3d(model, { slidePath, relsXml, ...bytes })
   for (const [path, data] of Object.entries(written.parts)) archive.entries.set(path, data)
   const rels = written.relationships
-    .map((r) => `<Relationship Id="${r.id}" Type="${r.type}" Target="${escAttr(r.target)}"/>`)
+    .map((r) => `<Relationship Id="${r.id}" Type="${r.type}" Target="${escapeMarkup(r.target)}"/>`)
     .join('')
   archive.entries.set(
     relsPath,

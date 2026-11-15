@@ -169,7 +169,7 @@ describe('lossless SVG round-trip', () => {
       new DOMParser().parseFromString(exported, 'image/svg+xml').querySelector('parsererror'),
     ).toBeNull()
     expect(exported).toContain(
-      `style="-inkscape-font-specification:'sans-serif, Normal';-inkscape-stroke:none"`,
+      `style="-inkscape-font-specification:&#39;sans-serif, Normal&#39;;-inkscape-stroke:none"`,
     )
 
     const second = importSvg(exported)

@@ -7,7 +7,8 @@
  * Markdown, LaTeX as source and plain text. JavaScript and widget outputs are never run:
  * their plain-text form shows, if they have one.
  */
-import { ansiHtml, escapeHtml } from './ansi'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { ansiHtml } from './ansi'
 import { highlighter } from './highlight'
 import type { Cell, MimeBundle, Notebook, Output } from './nbformat'
 
@@ -91,15 +92,15 @@ async function dataHtml(
       return `<div class="nb-html">${await tools.sanitize(data['text/html'])}</div>`
     const { clean, page } = await tools.framed(data['text/html'], FRAME_CSS)
     return (
-      `<iframe class="nb-html" title="${escapeHtml(frameTitle)}" sandbox="allow-popups allow-popups-to-escape-sandbox"` +
+      `<iframe class="nb-html" title="${escapeMarkup(frameTitle)}" sandbox="allow-popups allow-popups-to-escape-sandbox"` +
       ` referrerpolicy="no-referrer" style="height:${frameHeight(clean)}px"` +
-      ` srcdoc="${escapeHtml(page)}"></iframe>`
+      ` srcdoc="${escapeMarkup(page)}"></iframe>`
     )
   }
   if (data['text/markdown'] !== undefined)
     return `<div class="nb-markdown">${await tools.markdown(data['text/markdown'])}</div>`
   if (data['text/latex'] !== undefined)
-    return `<pre class="nb-text">${escapeHtml(data['text/latex'])}</pre>`
+    return `<pre class="nb-text">${escapeMarkup(data['text/latex'])}</pre>`
   if (data['text/plain'] !== undefined)
     return `<pre class="nb-text">${ansiHtml(data['text/plain'])}</pre>`
   return ''
@@ -128,7 +129,7 @@ async function outputHtml(
 async function cellHtml(cell: Cell, tools: Tools, mode: Mode, frameTitle: string): Promise<string> {
   if (cell.type === 'markdown')
     return `<div class="nb-cell nb-markdown">${await tools.markdown(cell.source, cell.attachments)}</div>`
-  if (cell.type === 'raw') return `<pre class="nb-cell nb-raw">${escapeHtml(cell.source)}</pre>`
+  if (cell.type === 'raw') return `<pre class="nb-cell nb-raw">${escapeMarkup(cell.source)}</pre>`
   const outputs = await Promise.all(cell.outputs.map((o) => outputHtml(o, tools, mode, frameTitle)))
   return (
     `<div class="nb-cell nb-code" data-execution-count="${cell.executionCount ?? ''}">` +
@@ -198,7 +199,7 @@ export async function notebookPage(
     '<!doctype html>\n<html><head><meta charset="utf-8">' +
     `<meta http-equiv="Content-Security-Policy" content="${policy}">` +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    `<title>${escapeHtml(title)}</title><style>${PAGE_CSS}</style></head>\n<body><main class="nb">\n` +
+    `<title>${escapeMarkup(title)}</title><style>${PAGE_CSS}</style></head>\n<body><main class="nb">\n` +
     (await cellsHtml(notebook, tools, 'export')) +
     '\n</main></body></html>\n'
   )

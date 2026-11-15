@@ -22,6 +22,7 @@ import {
   ReplaceStep,
 } from '@tiptap/pm/transform'
 import { t } from '../i18n/locale'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export interface RevisionRange {
   from: number
@@ -80,8 +81,6 @@ export const PARAGRAPH_FORMAT_FIELDS = [
   'bidi',
 ] as const
 const PARAGRAPH_STRUCTURE_FIELDS = ['styleId', 'level', 'kind', 'numId', 'ilvl'] as const
-const xmlAttr = (value: string) =>
-  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 interface ParagraphSnapshot {
   type: string
@@ -936,7 +935,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
                   ...newMiddle[i].attrs,
                   rowRevision: { kind: 'ins', author: storage.author, date: now },
                   rawTrPr:
-                    `<w:trPr><w:ins w:id="0" w:author="${xmlAttr(storage.author)}"` +
+                    `<w:trPr><w:ins w:id="0" w:author="${escapeMarkup(storage.author)}"` +
                     ` w:date="${now}"/></w:trPr>`,
                 })
               }
@@ -951,7 +950,7 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
                       ...row.attrs,
                       rowRevision: { kind: 'del', author: storage.author, date: now },
                       rawTrPr:
-                        `<w:trPr><w:del w:id="0" w:author="${xmlAttr(storage.author)}"` +
+                        `<w:trPr><w:del w:id="0" w:author="${escapeMarkup(storage.author)}"` +
                         ` w:date="${now}"/></w:trPr>`,
                     },
                     row.content,

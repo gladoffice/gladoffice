@@ -31,6 +31,7 @@ import type { AiConfiguration, Provider } from './types'
 import { en, type AiPanelKey } from './locales/en'
 import { aiSettingsStrings, providerProblemKey } from './provider-problems'
 import { testConnection } from './provider-test'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 type Wording = Partial<Record<AiPanelKey, AiPanelKey>>
 /** The desktop app's wording: keys in the system keychain, requests without CORS. */
@@ -100,10 +101,6 @@ export interface AiPanelOptions {
   editor?: string
 }
 
-// Every string written into markup is escaped, though the dictionaries are trusted.
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-
 export async function mountAiPanel(
   container: HTMLElement,
   options: AiPanelOptions = {},
@@ -114,7 +111,7 @@ export async function mountAiPanel(
     const own = wording[key] ?? key
     return format(strings[own] ?? en[own], params)
   }
-  const h = (key: AiPanelKey) => escapeHtml(t(key))
+  const h = (key: AiPanelKey) => escapeMarkup(t(key))
   const host = document.createElement('div')
   container.append(host)
   const root = host.attachShadow({ mode: 'open' })
