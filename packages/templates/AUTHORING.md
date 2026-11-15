@@ -814,8 +814,9 @@ The `keyframes` effect ("Custom motion", docs/spec/video.md, 5) is the tool for 
 drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
 
 - `offset` 0-1 of the step's run; `x`, `y` (a move in page px), `scale`, `rotate` (degrees),
-  `opacity` (0-1), `blur` (px), `skewX`, `skewY` (degrees) and `inset` (a clip,
-  `[top, right, bottom, left]` in % of the box).
+  `opacity` (0-1), `blur` (px), `skewX`, `skewY` (degrees), `inset` (a clip,
+  `[top, right, bottom, left]` in % of the box), and `brightness` and `saturate` (0-4, rest 1:
+  a dip to dark, a golden flood, colour draining out; motion/film-post.md 11.4).
 - `ease` eases the segment that starts at that keyframe. Use the named easings (`reveal`,
   `settle`, `glide`, `leave`, `overshoot`, the springs, `linear`); no ease means linear.
 - A property a keyframe leaves out is interpolated between the keyframes that name it, and
@@ -1288,6 +1289,14 @@ or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.
 - **Off-frame content belongs to a group.** The validator warns about an element whose box
   lies wholly off the page; put wide content in a group whose box starts on the page (the
   canvas of recipe 2).
+- **One grade and grain for the whole film; fast moves blur** (motion/film-post.md 11). A
+  template's top-level `film` sets the look over every frame so photos and drawn shapes sit in
+  one world: a light grade (`contrast` 1.05-1.15, `saturation` 0.85-1.1, `temperature`
+  ±0.1-0.3), `vignette` 0.2-0.4, `grain` 0.15-0.4 (more on photo films, less on clean
+  vector explainers). Motion blur is on by default in the MP4 and WebM export (shutter 180°,
+  8 samples): a whip or a fast slide smears, slow moves stay crisp; give an element
+  `"motionBlur": false` to keep it sharp (a ticker, UI text). `render --time` and the preview
+  show the look but not the blur.
 - **Exports that keep less.** HyperFrames writes text segments, count-ups and strokes drawn
   along their length at their end state; Remotion keeps opacity, position, scale and turn only
   (video.md 5 and 13). Their export notices list what is lost.

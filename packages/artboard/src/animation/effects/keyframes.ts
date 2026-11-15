@@ -27,6 +27,9 @@ export interface Keyframe {
   skewY?: number
   /** a clip: top, right, bottom, left in % of the box, each 0–100 */
   inset?: [number, number, number, number]
+  /** the element's own grade, CSS brightness() and saturate(), 0–4 (motion/film-post.md, 11.4) */
+  brightness?: number
+  saturate?: number
   /** the inset's corner radius, px 0–10000 (masks-blend.md 10.3) */
   round?: number
   /** clip shapes, as an element's clipShape: [r, cx, cy], [rx, ry, cx, cy], x y pairs (%) */
@@ -46,7 +49,18 @@ export const MAX_KEYFRAMES = 64
  */
 export const KF_MAX_LENGTH = 131072
 
-const PROPS = ['x', 'y', 'scale', 'rotate', 'opacity', 'blur', 'skewX', 'skewY'] as const
+const PROPS = [
+  'x',
+  'y',
+  'scale',
+  'rotate',
+  'opacity',
+  'blur',
+  'skewX',
+  'skewY',
+  'brightness',
+  'saturate',
+] as const
 type Prop = (typeof PROPS)[number]
 const LIMITS: Record<Prop, [number, number]> = {
   x: [-100000, 100000],
@@ -57,6 +71,8 @@ const LIMITS: Record<Prop, [number, number]> = {
   blur: [0, 200],
   skewX: [-89, 89],
   skewY: [-89, 89],
+  brightness: [0, 4],
+  saturate: [0, 4],
 }
 const REST: Record<Prop, number> = {
   x: 0,
@@ -67,6 +83,8 @@ const REST: Record<Prop, number> = {
   blur: 0,
   skewX: 0,
   skewY: 0,
+  brightness: 1,
+  saturate: 1,
 }
 /** each side of the clip, and the clip at rest */
 const INSET: [number, number] = [0, 100]
@@ -236,8 +254,10 @@ export function keyframesAt(list: readonly Keyframe[], p: number): MotionFrame {
     const v = valueAt(list, prop, REST[prop], q)
     if (v !== undefined) at[prop] = r3(v)
   }
-  const { skewX, skewY, ...rest } = at
+  const { skewX, skewY, brightness, ...rest } = at
   Object.assign(out, rest)
+  // the sampler's name for brightness
+  if (brightness !== undefined) out.bright = brightness
   if (skewX !== undefined || skewY !== undefined) out.skew = [skewX ?? 0, skewY ?? 0]
   const inset = valueAt(list, 'inset', INSET_REST!, q)
   if (inset) out.inset = inset.map(r3) as [number, number, number, number]

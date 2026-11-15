@@ -50,7 +50,7 @@ describe('the video motion guide', () => {
       '0.5 s plus 0.3 s per word',
       'Ken Burns) is texture',
       '1.15 times',
-      'One grade for the whole video',
+      'One grade and grain for the whole film: setFilm',
       'well-paced animated slides',
       'Lower third',
       'Picture in picture',

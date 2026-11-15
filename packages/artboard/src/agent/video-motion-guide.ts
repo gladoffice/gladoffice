@@ -83,7 +83,7 @@ Name every property a keyframes step animates in its first keyframe: one named l
 - A photo is a place to enter, not a slide to zoom: push to the detail the words name, glide to reveal, or dive through a window or doorway in it. A slow zoom over the whole shot (Ken Burns) is texture, never the shot's idea.
 - Keep a photo's scale under about 1.15 times its frame: library photos are 1536 px wide and go soft past it. Dive into a shape or a drawing, not into photo pixels.
 - With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo.
-- One grade for the whole video: the same image filters on every photo. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight.
+- One grade and grain for the whole film: setFilm (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3, vignette 0.2-0.4, grain 0.15-0.4), not filters photo by photo. Motion blur is on in the export: fast moves smear, so a whip needs no blur keyframes; setFilm sharp keeps text crisp. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight.
 - Be honest about text and photos: at best they make well-paced animated slides. Real motion comes from a subject that moves (a line drawing whose parts move or come apart with keyframes) or from real footage, so ask the user for footage when the subject has it.
 
 ### 9. The user's material

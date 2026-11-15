@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The validator's rules for easings and the keyframes effect (validate-rules.mjs uses
- * them): a step's own easing, and a keyframes step's `params.kf`. No Node APIs.
+ * The validator's rules for easings, the keyframes effect and a video's film (validate-rules.mjs
+ * uses them): a step's own easing, a keyframes step's `params.kf`, `film`. No Node APIs.
  */
 
 import * as composite from './composite-rules.mjs'
@@ -49,6 +49,9 @@ const KEYFRAME_LIMITS = {
   blur: [0, 200],
   skewX: [-89, 89],
   skewY: [-89, 89],
+  // an element's own grade (docs/spec/motion/film-post.md, 11.4)
+  brightness: [0, 4],
+  saturate: [0, 4],
 }
 // a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
 const CSS_EASE =
@@ -122,4 +125,37 @@ export function keyframesSlide(kf) {
     )
     .join('; ')
   return `${at} slide from rest from offset 0; name them at keyframe 0 to hold them`
+}
+
+// a video's film settings (FILM_RANGES in packages/artboard/src/video/film.ts;
+// docs/spec/motion/film-post.md, 11.1)
+const FILM_RANGES = {
+  shutter: [1, 360],
+  samples: [2, 16],
+  brightness: [0.5, 1.5],
+  contrast: [0.5, 1.5],
+  saturation: [0, 2],
+  temperature: [-1, 1],
+  grain: [0, 1],
+  vignette: [0, 1],
+}
+
+/** what is wrong with a document's or template's `film` (none when absent) */
+export function filmProblems(film) {
+  if (film === undefined) return []
+  if (!film || typeof film !== 'object' || Array.isArray(film))
+    return ['film must be an object of film settings (docs/spec/motion/film-post.md)']
+  const out = []
+  for (const [key, v] of Object.entries(film)) {
+    const range = FILM_RANGES[key]
+    if (key === 'motionBlur') {
+      if (typeof v !== 'boolean') out.push('film.motionBlur must be true or false')
+    } else if (!range) out.push(`film: unknown field "${key}"`)
+    else if (
+      !(Number.isFinite(v) && v >= range[0] && v <= range[1]) ||
+      (key === 'samples' && !Number.isInteger(v))
+    )
+      out.push(`film.${key} must be a number in ${range[0]}–${range[1]}`)
+  }
+  return out
 }

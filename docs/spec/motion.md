@@ -192,3 +192,5 @@ heading and its acceptance test names; the anchors below keep old links to this 
   pacing, camera, cuts, type and photos; four fails gate video templates (2026-11-15)
 - [Motion: element masks and blend modes](motion/masks-blend.md)
   - <a id="10-element-masks-and-blend-modes"></a>[10. Element masks and blend modes](motion/masks-blend.md#10-element-masks-and-blend-modes)
+- [Motion: film post (motion blur, one grade and grain)](motion/film-post.md)
+  - [11. Film post (2026-11-15)](motion/film-post.md#11-film-post-2026-11-15)

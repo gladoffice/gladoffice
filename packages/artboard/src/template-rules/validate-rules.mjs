@@ -13,7 +13,8 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
-import { keyframesProblem, keyframesSlide, stepEasing } from './motion-rules.mjs'
+import { filmProblems, keyframesProblem, keyframesSlide, stepEasing } from './motion-rules.mjs'
+export { filmProblems } from './motion-rules.mjs'
 import * as composite from './composite-rules.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
@@ -1045,6 +1046,9 @@ function checkElement(errors, el, W, H, path, cat) {
     !(el.depth === null || (Number.isFinite(el.depth) && el.depth >= -1 && el.depth <= 1))
   )
     errors.push(`${where}: depth must be a number in −1–1 or null`)
+  // kept sharp in a video's motion blur (docs/spec/motion/film-post.md, 11.1)
+  if (el.motionBlur !== undefined && el.motionBlur !== false)
+    errors.push(`${where}: motionBlur takes only false (kept sharp)`)
   composite.checkComposite(el, where, errors, cat.warnings) // own mask and blend (masks-blend.md)
 
   // a picture cut to a shape: a shape of the library, on pictures only (AUTHORING.md)
@@ -1870,6 +1874,7 @@ export function validateDocument(doc, cat) {
     errors.push(
       'motion needs a seed, family and version of the right types, a list palette and a policy of never, hover-only, system or always',
     )
+  errors.push(...filmProblems(doc?.film))
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })

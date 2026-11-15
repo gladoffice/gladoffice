@@ -29,6 +29,8 @@ import { readSources, type Decoded } from './audio-read'
 import { dataUrlBytes } from '../../sound/sounds'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
+import { filmJob } from './look'
+import { filmOf } from '../../video/film'
 
 type VideoFormat = 'mp4' | 'webm' | 'gif' | 'apng' | 'webp'
 
@@ -197,6 +199,12 @@ export async function exportVideo(
     texts: plan.pages.map((p) => [...pageTexts(doc.pages[p.index]!)]),
     ...(audio ? { audio } : {}),
   }
+  // the film post (docs/spec/motion/film-post.md): motion blur and the look
+  const film = filmJob(filmOf(doc), opts.fps, {
+    animatedImage: still,
+    realtime: choice.kind === 'recorder',
+  })
+  if (film) job.film = film
   // the captions (docs/spec/video.md, 10): drawn over the frames, each pictured on its turn
   const spans = opts.captions ? captionSpans(doc, plan) : []
   const measurer = spans.length ? await captionMeasurer(doc) : undefined

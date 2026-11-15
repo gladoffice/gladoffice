@@ -108,6 +108,22 @@
       "maxItems": 64,
       "items": { "$ref": "#/$defs/audioClip" }
     },
+    "film": {
+      "description": "a video template's motion blur, grade and grain (docs/spec/motion/film-post.md)",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "motionBlur": { "type": "boolean" },
+        "shutter": { "type": "number", "minimum": 1, "maximum": 360 },
+        "samples": { "type": "integer", "minimum": 2, "maximum": 16 },
+        "brightness": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "contrast": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+        "saturation": { "type": "number", "minimum": 0, "maximum": 2 },
+        "temperature": { "type": "number", "minimum": -1, "maximum": 1 },
+        "grain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "vignette": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
     "captions": {
       "description": "a video template's captions (docs/spec/video.md, 10)",
       "type": "object",
@@ -294,6 +310,7 @@
         "custom": { "description": "the user's own edits, never in a template", "not": {} },
         "layout": { "type": "object" },
         "time": { "type": "object" },
+        "motionBlur": { "description": "kept sharp in a video's motion blur", "const": false },
         "responsive": { "type": "object" },
         "chrome": { "const": "status-bar" },
         "clipShape": { "type": "object" },
