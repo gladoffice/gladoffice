@@ -9,16 +9,6 @@ import { expect, it, vi } from 'vitest'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const HOSTED = /['"]@gladoffice\/(templates|pptx-artboard|svg|image-editor)(?:\/[^'"]*)?['"]/g
 
-/**
- * Files not converted yet, each with the packages it still imports: Svelte components the
- * Tailwind removal is rewriting. Each moves to its getter (`svgAssetPicker()`,
- * `svgSamples()`, `imageEditor()`) after that merge, and leaves this list.
- */
-const TEMPORARY: Record<string, string[]> = {
-  'src/components/dialogs/RemoveBackgroundDialog.svelte': ['image-editor'],
-  'src/components/panels/UploadsPanel.svelte': ['svg'],
-}
-
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name)
@@ -34,16 +24,16 @@ it('artboard reaches templates, PowerPoint, SVG and the picture editor only thro
     const names = [...new Set([...text.matchAll(HOSTED)].map((m) => m[1]!))].sort()
     if (names.length) found[relative(root, file).replaceAll('\\', '/')] = names
   }
-  expect(found).toEqual(TEMPORARY)
-  // a package stays a dependency only while a file not converted yet imports it
+  expect(found).toEqual({})
+  // none of them is a dependency either (the dev harness and the tests have them as
+  // devDependencies)
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
     dependencies: Record<string, string>
   }
-  const still = new Set(Object.values(TEMPORARY).flat())
   const declared = ['templates', 'pptx-artboard', 'svg', 'image-editor'].filter(
     (name) => `@gladoffice/${name}` in manifest.dependencies,
   )
-  expect(declared.sort()).toEqual([...still].sort())
+  expect(declared).toEqual([])
 })
 
 it('a capability used before registration names itself', async () => {
