@@ -9,12 +9,16 @@ import { en } from '../src/i18n'
 import { blank } from '../src/pixels'
 import type { Pack, ToolHandler } from '../src/tools/context'
 import { BUILTIN, defineTool, railGroups } from '../src/tools/registry'
-import source from '../src/ImageEditor.svelte?raw'
+import options from '../src/editor/OptionsBar.svelte?raw'
+import rail from '../src/editor/ToolRail.svelte?raw'
 import { select } from '../src/packs/select'
 import FakeDialog from './fixtures/FakeDialog.svelte'
 import FakeOptions from './fixtures/FakeOptions.svelte'
 import FakePanel from './fixtures/FakePanel.svelte'
 import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+
+/** the styles of the options bar and the rail (src/editor/) */
+const source = options + rail
 
 beforeEach(stubBrowser)
 afterEach(() => {

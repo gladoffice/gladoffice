@@ -85,7 +85,6 @@
   "packages/docs-core/src/line-metrics.ts": 2704,
   "packages/docs-core/src/pagination-lines.ts": 1311,
   "packages/docs-core/src/pagination-slices.ts": 2498,
-  "packages/image-editor/src/ImageEditor.svelte": 2818,
   "packages/music-core/src/arrange.ts": 1110,
   "packages/music-core/src/file.ts": 1006,
   "packages/music-core/src/interchange/abc-read.ts": 1256,
