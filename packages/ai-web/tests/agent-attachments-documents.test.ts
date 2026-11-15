@@ -13,8 +13,8 @@ import {
   type AgentAttachmentRegistryOptions,
   type AttachmentExtractionLimits,
 } from '../src/agent-attachments'
+import { OCR_LANGUAGE_CODES } from '@gladoffice/i18n/ocr-languages'
 import {
-  OCR_LANGUAGE_CODES,
   extractAttachmentText,
   tesseractRecognizer,
   type AttachmentBackends,

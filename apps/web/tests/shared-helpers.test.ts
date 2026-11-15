@@ -67,6 +67,20 @@ describe("the editors' shared helpers", () => {
   })
 })
 
+describe("the shell's language helpers", () => {
+  it('the OCR language map joins the svelte chunk with the i18n core it imports', () => {
+    expect(sharedLibraryChunk('/repo/packages/i18n/src/ocr-languages.ts')).toBe('svelte')
+    expect(sharedLibraryChunk('/repo/packages/i18n/src/index.ts')).toBe('svelte')
+    const imports = [
+      ...readFileSync(resolve(repo, 'packages/i18n/src/ocr-languages.ts'), 'utf8').matchAll(
+        /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
+      ),
+    ].map((match) => match[1])
+    expect(imports).toEqual(['./index'])
+    expect(sharedLibraryChunk('/repo/packages/i18n/tests/ocr-languages.test.ts')).not.toBe('svelte')
+  })
+})
+
 describe('the shapes chunk', () => {
   it('the shape gallery and its clip paths are one chunk, and nothing else joins it', () => {
     expect(uiShapes.test('/repo/packages/ui/src/shape-clip.ts')).toBe(true)
