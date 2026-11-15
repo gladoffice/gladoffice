@@ -10,6 +10,7 @@ import type { FontValues, Item, LineValues, ShapeValues, IconValues } from '../.
 import {
   statedExclusions,
   type PromptDesign,
+  type PromptFamily,
   type PromptFont,
   type PromptFontRole,
   type PromptLayout,
@@ -43,9 +44,9 @@ const styles = () =>
     'styles',
     () =>
       new Map(
-        readJson<{ id: string; temperament: Record<string, number> }[]>('data/styles.json').map(
-          (s) => [s.id, s],
-        ),
+        readJson<{ id: string; family: string; temperament: Record<string, number> }[]>(
+          'data/styles.json',
+        ).map((s) => [s.id, s]),
       ),
   )
 const defaults = () =>
@@ -362,5 +363,6 @@ export function promptData(id: string, lang: DataLang | 'zh-TW'): StylePromptDat
     layouts,
     design: designFacts(d, fonts, density, nameOf),
     motion: promptMotion(d.motion),
+    family: s.family as PromptFamily,
   }
 }

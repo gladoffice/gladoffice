@@ -29,6 +29,12 @@ export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make
 
 Write five lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a sail, a pan, a cursor, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening.
 
+Four rules decide whether it reads as a film:
+- **Film a subject, not a page.** Every shot names its subject (a drawn object, a cut-out, a pictogram, a product: one per video, the carrier) and its verb (flies, tips, fills, pours, stacks, spins). A shot without an acting subject is a slide.
+- **No slide stacks.** One phrase of 1-5 words on screen at a time, at one size; supporting facts sit on the subject as a small tag. A headline with a subline only on the end card, and only while something there keeps moving.
+- **Something turns** in at least half the shots: a tilted arrival, a tip, a spinning prop, a 2-4° roll of the camera group.
+- **Cross, then land.** Travel crosses 40-70 % of the frame in one glide (linear for a stream or a conveyor); arrivals land with settle or reveal; overshoot only where an object lands.
+
 ### 2. Shot table, then lint it
 
 One row per shot: time range in beats, the object (a noun you can point at, never "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs), the camera (hold, push, pull, lateral glide, dive, whip), the words on screen, the cause of the cut out. Lint:
@@ -54,9 +60,8 @@ Mirror the eases at a cut (leave out of one shot, reveal into the next) so the s
 ### 5. Density
 
 - One hero move per shot; secondary moves smaller and 100-200 ms later; at most a third of the elements in motion at once.
-- Nothing stands still for more than 1.5 s, except the end card, which holds at least 2 s after its last arrival.
-- A landed title stays still: no float, pulse or creep. The life in a held shot comes from the camera, the world behind or the subject itself.
-- No move crosses more than a third of the frame at one speed: hold, glide, hold.
+- Nothing stands still for more than 1.5 s. The end card holds at least 2 s after its last arrival and never freezes: the subject drifts 1-2 % or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.2 s.
+- A landed phrase stays still: no float, pulse or creep. Hold means the phrase holds while the subject keeps moving; the life comes from the subject, the camera or the world behind.
 
 ### 6. Transitions with a cause
 
@@ -99,6 +104,14 @@ Name every property a keyframes step animates in its first keyframe: one named l
 3. One keyframes step moves the cursor along its path: a glide between stops, a reveal into each target, a short hold (200-400 ms) before each click, never a straight constant-speed slide across the screen. At a click its scale dips to 0.85 and back in 150 ms.
 4. Each click gets a ripple: a circle shape with an outline and no fill, centred on the tip, with keyframes from scale 0.2 and opacity 0, to opacity 1 at offset 0.05, to scale 2.4 and opacity 0 at the end (reveal, 500-600 ms), its at the click's time.
 5. The interface reacts on the next frame (a menu opens, a value changes: a new picture or text shown with setElementTime), and a caption or a label of a few words names what just happened.
+
+### 11. Recipes: a subject that acts
+
+- **Travel**: x and y keys across 40-70 % of the frame with glide, turning 8-20° on the way; a follower (a tag, a shadow, a second part) takes the same keys 80-120 ms later and ends on an overshoot key.
+- **Tilted arrival**: rotate from -8° to 0° with settle as it lands. **Tip**: a turn about a hinge, then back. **Spinning prop**: keyframes rotate 0 to 360 with linear over the shot.
+- **Pivot**: a turn is about the element's centre. To turn about a hinge at (px, py) from the centre, add x = px - (px cos a - py sin a), y = py - (px sin a + py cos a) to each key, one key per 10-15° of turn; or put the element in a group centred on the hinge and turn the group.
+- **Landing with overshoot**, keys only: scale 0, then 1.12 at 0.55, 0.97 at 0.75, 1 at the end.
+- **Text as an object**: the one phrase rides with the subject or sits beside it; word-swap, text-rise or text-pop on that phrase; a camera rush over one giant word is a keyframed full-frame group.
 
 design check reports motion problems for videos; read its findings before you call the video done.
 `

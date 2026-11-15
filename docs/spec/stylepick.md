@@ -1259,6 +1259,9 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   shorter, a signature transition from the style's own medium, no cross-fade, shots of
   1.5–4 s around one carrier object with caused cuts and 3–5 kinds of transition, the reading
   formula, the photo rules and the realism rules. It names nothing the engine cannot do today.
+  The Remotion study (2026-11-15) added the subject: each style names the kind of subject that
+  acts in its films, by its family, and the prompt bans the headline + subline stack before a
+  living end card.
 - **Where the motion comes from.** `StylePromptData.motion` (written by `tools/prompts/data.ts`,
   the same in every language): the style's default motion option (`data/defaults.json`, the
   engine's choice, 5.8.8), or, when that is `none` (167 styles, which stand still on a page),
@@ -1293,7 +1296,14 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   (1080 × 1920) at 30 fps, text and faces inside the safe area (5 % in from every edge, as the
   Video editor's captions; in 9:16 also clear of the top 15 % and the bottom 20 %); shots of
   the style's length around one carrier object the eye follows across the cuts, each shot
-  saying what that object does (a verb), layouts varied from shot to shot; every cut caused on
+  saying what the subject does (a verb), layouts varied from shot to shot; "Film a subject, not
+  a page": the style's subject (`video.subjects` by `StylePromptData.family`, the style's
+  family in `data/styles.json`: a cut-out of one real thing from the photos for photo styles,
+  one geometric object that behaves like a thing for design styles, one brushed object for
+  East Asian ones, and so on for the 15 families) acts in every shot and carries the eye across
+  the cuts, and something turns in at least half the shots; one phrase of 1–5 words at a time,
+  at one size, no headline with a subline before the end card, which keeps moving (a 1–2 %
+  drift or a 1–3° turn); every cut caused on
   screen, 3–5 kinds of transition, at most a third plain cuts, no cross-fade; one hero move per
   shot, at most a third of the elements moving at once, nothing still for over 1.5 s but the
   final frame, a landed title still; reading time after a line lands of 0.5 s plus 0.3 s per
@@ -1308,12 +1318,15 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   bottom must stay clear; with music, cuts and key entrances on the beat, without it, a cut
   once the last text is read; a clip under 15 s for a social feed loops (its last frame leads
   into its first), a longer video ends on a final frame held at least 2 s.
-- **Length.** In English the Motion and Video sections together stay within **2,800
-  characters** for every style; in every translated language within 5,000.
+- **Length.** In English the Motion and Video sections together stay within **3,200
+  characters** for every style; in every translated language within 5,800. The family makes
+  the largest English prompt data bucket just over 200 KB; its cap is 210 KB (translated
+  buckets stay under 400 KB).
 - **Strings.** One `PromptStrings.video` block: the intro, the two headings, the personality
   sentences, the part names, line patterns with `{part}`, `{effect}`, `{ms}`, `{frames}`,
   `{min}` and `{max}`, the words for each entrance, emphasis and transition effect the
-  motion options use, and the Video lines (`frame`, `shots`, `cuts`, `density`, `read`,
+  motion options use, and the Video lines (`frame`, `shots`, `subject` with `{subject}` from
+  `subjects` by family, `phrase`, `cuts`, `density`, `read`,
   `photos`, `realism`, `captions`, `beat`, `loop`). It is optional in the type, so a language
   without it gets the English block (as `fonts` and `examples`); the parity test requires it in
   every strings file, so every language carries its own translation. A language whose block
@@ -1331,7 +1344,8 @@ in ms and frames at 30 fps, and no library calls`, `shot length follows the moti
 personality's energy`, `a video prompt without motion data keeps the Video rules`, `a video
 prompt plans shots around a carrier with caused cuts and never a cross-fade`, `exits are 40-50 %
 shorter than the style's title arrival`, `a video prompt carries the reading formula, the photo
-rules and the realism rules`, `a language whose video words lack a key falls back to the English
+rules and the realism rules`, `a video prompt names the style's acting subject and bans the
+slide stack before the end`, `a language whose video words lack a key falls back to the English
 video words`, `every motion effect and transition in the data has words`, `the Motion and Video
 sections stay within their character budget`, `video prompt output stays stable in all six
 languages`; CLI (`packages/cli/tests/guide-style.test.ts`): `guide style --kind video prints the

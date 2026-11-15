@@ -1029,7 +1029,10 @@ initial JS or another kind's first open.
 - **Motion guide** (motion craft round, 2026-11-15; owner feedback on the trial films). A
   user's AI had no guidance on making a video move like a film: the design guide's only motion
   rule is the website one. `VIDEO_MOTION_GUIDE` (`agent/video-motion-guide.ts`, English, no
-  imports) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today:
+  imports) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today,
+  led by the Remotion study's four rules (film a subject, not a page; no slide stacks;
+  something turns; cross, then land), a living end card and recipes for a subject that acts
+  (travel with a follower, tilted arrivals, a pivot by compensating keys, overshoot keys):
   the treatment (world, carrier, signature shot, an ending that echoes the opening); a shot
   table and its lint (shots 1.5-4 s, camera kinds, text-led share, 3-5 kinds of transition, no
   fade or dissolve between shots); a beat map from `video.beats` and `at`; easing by role
