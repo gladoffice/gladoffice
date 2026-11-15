@@ -17,7 +17,6 @@
     "./calendars/chinese-lunar": "./src/calendars/chinese-lunar.ts",
     "./calendars/hijri-umalqura": "./src/calendars/hijri-umalqura.ts",
     "./calendars/solar-terms": "./src/calendars/solar-terms.ts",
-    "./picture-sites": "./scripts/picture-sites.mjs",
     "./validate-core": "./scripts/validate-core.mjs",
     "./category-synonyms": "./src/category-synonyms.ts",
     "./picture-records": "./scripts/picture-records.mjs",

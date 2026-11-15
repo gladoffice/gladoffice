@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { ICommandService, IUndoRedoService } from '@univerjs/core'
 import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
-import { installCutoutCanvas, cutoutPng } from '../../../packages/cutout/tests/canvas'
+import { installCutoutCanvas, cutoutPng } from '@gladoffice/cutout/tests/canvas'
 import { queueVisualInstall } from '../src/renderer/univer-sync'
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'
 import {

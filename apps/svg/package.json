@@ -11,7 +11,18 @@
     "./artwork": "./src/artwork.ts",
     "./dotlottie": "./src/dotlottie.ts",
     "./samples": "./src/samples.ts",
-    "./asset-picker": "./src/assets/AssetPicker.svelte"
+    "./asset-picker": "./src/assets/AssetPicker.svelte",
+    "./model/background": "./src/model/background.ts",
+    "./model/types": "./src/model/types.ts",
+    "./io/png-export": "./src/io/png-export.ts",
+    "./io/lottie-export": "./src/io/lottie-export.ts",
+    "./agent/describe": "./src/agent/describe.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./model/factories": "./src/model/factories.ts",
+    "./io/svg-file": "./src/io/svg-file.ts",
+    "./agent/surface": "./src/agent/surface.ts",
+    "./bones/pose": "./src/bones/pose.ts",
+    "./model/geometry": "./src/model/geometry.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

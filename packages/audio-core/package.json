@@ -13,7 +13,9 @@
     "./encoders/*": "./src/encoders/*.ts",
     "./ops": "./src/ops.ts",
     "./inspect": "./src/inspect.ts",
-    "./flac-decode": "./src/flac-decode.ts"
+    "./flac-decode": "./src/flac-decode.ts",
+    "./tests/opus-fake": "./tests/opus-fake.ts",
+    "./wav": "./src/wav.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.encoders.json",

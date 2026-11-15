@@ -15,7 +15,11 @@
     "./picture": "./src/picture.ts",
     "./woff2": "./src/woff2.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
-    "./hosted/manifest.json": "./hosted/manifest.json"
+    "./hosted/manifest.json": "./hosted/manifest.json",
+    "./tests/helpers": "./tests/helpers.ts",
+    "./face-rule": "./src/face-rule.ts",
+    "./hosted": "./src/hosted.ts",
+    "./scripts": "./src/scripts.mjs"
   },
   "scripts": {
     "test": "vitest run",

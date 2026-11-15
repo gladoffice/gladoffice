@@ -12,7 +12,7 @@ import { layoutScore } from '../src/full-score'
 import { starterScore } from '../src/starter'
 import { previewChords, suggestOps } from '../src/suggest'
 import { en } from '../src/strings'
-import canon from '../../../packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic?raw'
+import canon from '@gladoffice/music-library/library/pieces/classical-pachelbel-canon.gladmusic?raw'
 
 vi.mock('../src/notation', async (original) => ({
   ...(await original<typeof import('../src/notation')>()),

@@ -8,7 +8,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./colour": "./src/colour.ts",
-    "./subject": "./src/client.ts"
+    "./subject": "./src/client.ts",
+    "./RemoveBackgroundDialog.svelte": "./src/RemoveBackgroundDialog.svelte",
+    "./tests/canvas": "./tests/canvas.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

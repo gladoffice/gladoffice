@@ -23,7 +23,10 @@
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
     "./trusted-types": "./src/trusted-types.ts",
-    "./trusted-types-default": "./src/trusted-types-default.ts"
+    "./trusted-types-default": "./src/trusted-types-default.ts",
+    "./storage": "./src/storage.ts",
+    "./platform": "./src/platform.ts",
+    "./agent-rpc": "./src/agent-rpc.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
