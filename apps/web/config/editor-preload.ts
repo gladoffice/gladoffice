@@ -6,104 +6,20 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './chunk-graph'
 import { chunksFor } from './bundle-files'
 import { editorSources } from './build-env'
+import { kindBuild, type AfterOpenRule, type KindBuild } from '../src/shell-registry'
 
-/**
- * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor
- * before the first open): the lazy parts it is very likely to need soon, each a module path
- * with its reason. Rare or heavy parts (OCR, the office converter, AI, other languages, rare
- * dialogs) load on first use. A matching chunk brings its static imports; its own lazy
- * imports count only when they match too.
- */
-const pdfOutput = [
-  { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
-  { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
-  { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
-]
-/**
- * What an open editor loads on first use, never at its opening, and very likely soon: the
- * idle preload fetches it first for the editors of open tabs, on an unmetered connection
- * only (docs/spec/shell.md, Idle preload of the main editors). Same form as below.
- */
-const onUseAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
-  docs: [
-    {
-      module:
-        /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
-      why: 'the ribbon tabs other than Home (Ribbon.svelte)',
-    },
-    {
-      module:
-        /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog)\.svelte$/,
-      why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
-    },
-    {
-      module:
-        /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
-      why: 'the side panels (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
-    },
-  ],
-}
-const likelyAfterOpen: Record<string, { module: RegExp; why: string }[]> = {
-  docs: [
-    { module: /\/apps\/docs\/src\/web\/pdf-export\//, why: 'Print and Export as PDF (File menu)' },
-    {
-      module: /\/packages\/pdf-text\/src\/subset\.ts$/,
-      why: 'the font subsetter and its WASM, for Export as PDF',
-    },
-  ],
-  sheets: [
-    { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
-    {
-      module:
-        /\/apps\/sheets\/src\/chrome\/dialogs\/(?:FormatCells|Sort|InsertFunction|GoTo|InsertDeleteCells)Dialog\.svelte/,
-      why: 'the Home tab and formula bar dialogs',
-    },
-    {
-      module: /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte/,
-      why: 'Find (Ctrl+F)',
-    },
-    {
-      module:
-        /\/packages\/fonts\/src\/FontPicker\.svelte|\/apps\/sheets\/src\/renderer\/gladoffice-fonts\.ts$/,
-      why: 'the Home tab font list',
-    },
-    {
-      module:
-        /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals)\.ts$/,
-      why: 'Print and Export as PDF (File menu)',
-    },
-    ...pdfOutput,
-  ],
-  pdf: [
-    {
-      module: /\/packages\/pdf-text\/src\/subset\.ts$|\/packages\/fonts\/src\/index\.ts$/,
-      why: 'embeds fonts when a text edit is saved',
-    },
-  ],
-  slides: [
-    {
-      module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-      why: 'Export as PDF or PNG, page thumbnails',
-    },
-    ...pdfOutput,
-  ],
-  design: [
-    {
-      module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
-      why: 'Export as PDF or PNG, page thumbnails',
-    },
-    ...pdfOutput,
-  ],
-  // Code & Text saves plain text, which needs nothing more
-  code: [],
-  music: [
-    {
-      module: /\/apps\/music\/src\/score-export\.ts$/,
-      why: 'Export the score as PDF or PNG (File menu)',
-    },
-    ...pdfOutput,
-  ],
-}
+/** each kind's likely parts after its opening (src/shell-registry.ts, `likelyAfterOpen`) */
+const likelyAfterOpen: Record<string, AfterOpenRule[]> = Object.fromEntries(
+  Object.entries(kindBuild as Record<string, KindBuild>).flatMap(([kind, build]) =>
+    build.likelyAfterOpen ? [[kind, build.likelyAfterOpen]] : [],
+  ),
+)
+/** each kind's parts loaded on first use (src/shell-registry.ts, `onUseAfterOpen`) */
+const onUseAfterOpen: Record<string, AfterOpenRule[]> = Object.fromEntries(
+  Object.entries(kindBuild as Record<string, KindBuild>).flatMap(([kind, build]) =>
+    build.onUseAfterOpen ? [[kind, build.onUseAfterOpen]] : [],
+  ),
+)
 
 /**
  * The editors' files in an emitted bundle (`initialAssets`: the shell's), and the source of
@@ -172,7 +88,7 @@ export function editorPreload(
   // Slides is the design island on a deck: a first offline open needs the same files.
   for (const file of editorAssets.design!)
     if (!editorAssets.slides!.includes(file)) editorAssets.slides!.push(file)
-  // the lazy parts an opened editor fetches while idle (likelyAfterOpen above)
+  // the lazy parts an opened editor fetches while idle (`likelyAfterOpen`, src/shell-registry.ts)
   const openingAssets: Record<string, string[]> = {
     ...Object.fromEntries(Object.entries(editorAssets).map(([kind, files]) => [kind, [...files]])),
     sheets: sheetsOpening,
@@ -206,7 +122,7 @@ export function editorPreload(
     const opening = openingAssets[kind]!
     const likely = lazyParts(rules, opening)
     likelyAssets[kind] = likely
-    // the on-use parts (onUseAfterOpen above) also start from the likely ones
+    // the on-use parts (`onUseAfterOpen`) also start from the likely ones
     const onUse = lazyParts(onUseAfterOpen[kind] ?? [], [...opening, ...likely])
     if (onUse.length) onUseAssets[kind] = onUse
     // the installed app's offline copy holds them too

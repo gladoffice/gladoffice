@@ -536,17 +536,142 @@ export interface KindBuild {
   ownCode?: RegExp
   /** first-open code of that own code, Brotli (viewers.md, Budgets) */
   firstOpenBrotli?: number
+  /**
+   * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor
+   * before the first open): the lazy parts it is very likely to need soon, each a module path
+   * with its reason. Rare or heavy parts (OCR, the office converter, AI, other languages, rare
+   * dialogs) load on first use. A matching chunk brings its static imports; its own lazy
+   * imports count only when they match too. Written to `editor-preload.json` → `likely`
+   * (config/editor-preload.ts), in this file's order of kinds.
+   */
+  likelyAfterOpen?: AfterOpenRule[]
+  /**
+   * What an open editor loads on first use, never at its opening, and very likely soon: the
+   * idle preload fetches it first for the editors of open tabs, on an unmetered connection
+   * only (docs/spec/shell.md, Idle preload of the main editors). Same form as above; only for
+   * a kind with `likelyAfterOpen`. Written to `editor-preload.json` → `onUse`.
+   */
+  onUseAfterOpen?: AfterOpenRule[]
 }
 
+/** a lazy part an opened editor fetches while idle: the module path that marks it, and why */
+export interface AfterOpenRule {
+  module: RegExp
+  why: string
+}
+
+/** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
+const pdfOutput: AfterOpenRule[] = [
+  { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
+  { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
+  { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
+]
+
 export const kindBuild = {
-  docs: { source: '/apps/docs/src/web/index.ts', firstOpenRequests: 70 },
-  sheets: { source: '/apps/sheets/src/web/index.ts', firstOpenRequests: 34 },
+  docs: {
+    source: '/apps/docs/src/web/index.ts',
+    firstOpenRequests: 70,
+    likelyAfterOpen: [
+      {
+        module: /\/apps\/docs\/src\/web\/pdf-export\//,
+        why: 'Print and Export as PDF (File menu)',
+      },
+      {
+        module: /\/packages\/pdf-text\/src\/subset\.ts$/,
+        why: 'the font subsetter and its WASM, for Export as PDF',
+      },
+    ],
+    onUseAfterOpen: [
+      {
+        module:
+          /\/apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
+        why: 'the ribbon tabs other than Home (Ribbon.svelte)',
+      },
+      {
+        module:
+          /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog)\.svelte$/,
+        why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
+      },
+      {
+        module:
+          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+        why: 'the side panels (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
+      },
+    ],
+  },
+  sheets: {
+    source: '/apps/sheets/src/web/index.ts',
+    firstOpenRequests: 34,
+    likelyAfterOpen: [
+      { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
+      {
+        module:
+          /\/apps\/sheets\/src\/chrome\/dialogs\/(?:FormatCells|Sort|InsertFunction|GoTo|InsertDeleteCells)Dialog\.svelte/,
+        why: 'the Home tab and formula bar dialogs',
+      },
+      {
+        module: /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte/,
+        why: 'Find (Ctrl+F)',
+      },
+      {
+        module:
+          /\/packages\/fonts\/src\/FontPicker\.svelte|\/apps\/sheets\/src\/renderer\/gladoffice-fonts\.ts$/,
+        why: 'the Home tab font list',
+      },
+      {
+        module:
+          /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals)\.ts$/,
+        why: 'Print and Export as PDF (File menu)',
+      },
+      ...pdfOutput,
+    ],
+  },
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
-  slides: { source: '/packages/artboard/src/island.ts', firstOpenRequests: 128 },
-  pdf: { source: '/apps/pdf/src/web/index.ts', firstOpenRequests: 42 },
-  design: { source: '/packages/artboard/src/island.ts', firstOpenRequests: 128 },
-  code: { source: '/apps/code/src/index.ts', firstOpenRequests: 21 },
-  music: { source: '/apps/music/src/index.ts', firstOpenRequests: 25 },
+  slides: {
+    source: '/packages/artboard/src/island.ts',
+    firstOpenRequests: 128,
+    likelyAfterOpen: [
+      {
+        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
+        why: 'Export as PDF or PNG, page thumbnails',
+      },
+      ...pdfOutput,
+    ],
+  },
+  pdf: {
+    source: '/apps/pdf/src/web/index.ts',
+    firstOpenRequests: 42,
+    likelyAfterOpen: [
+      {
+        module: /\/packages\/pdf-text\/src\/subset\.ts$|\/packages\/fonts\/src\/index\.ts$/,
+        why: 'embeds fonts when a text edit is saved',
+      },
+    ],
+  },
+  design: {
+    source: '/packages/artboard/src/island.ts',
+    firstOpenRequests: 128,
+    likelyAfterOpen: [
+      {
+        module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
+        why: 'Export as PDF or PNG, page thumbnails',
+      },
+      ...pdfOutput,
+    ],
+  },
+  // Code & Text saves plain text, which needs nothing more
+  code: { source: '/apps/code/src/index.ts', firstOpenRequests: 21, likelyAfterOpen: [] },
+  music: {
+    source: '/apps/music/src/index.ts',
+    firstOpenRequests: 25,
+    likelyAfterOpen: [
+      {
+        module: /\/apps\/music\/src\/score-export\.ts$/,
+        why: 'Export the score as PDF or PNG (File menu)',
+      },
+      ...pdfOutput,
+    ],
+  },
   image: { source: '/packages/image-editor/src/shell.svelte.ts', firstOpenRequests: 20 },
   // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
   svg: { source: '/apps/svg/src/index.ts', firstOpenRequests: 14 },
