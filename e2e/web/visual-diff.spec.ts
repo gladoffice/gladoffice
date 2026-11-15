@@ -22,8 +22,19 @@
 //   differs; also attached to the HTML report). `--grep pdf`, `--grep "slides dark phone"`
 //   and the like run a part.
 //
-// Tolerance: threshold 0.15 per pixel, no pixel over it; computed styles exact (the measured
-// noise and the reason are at SCREENSHOT_TOLERANCE in visual-diff-helpers.ts).
+// Tolerance (SCREENSHOT_TOLERANCE in visual-diff-helpers.ts): threshold 0.15, maxDiffPixels 0,
+// computed styles exact. Measured 2026-11-15: baselines recorded against one build, then one
+// full compare against the same server (308 tests, Chromium, machine load 35-60).
+// - 185 states matched exactly.
+// - 121 differed in pixels by anti-aliasing only: 5-396 pixels each, on transform-scaled
+//   page thumbnails, template tiles, the preview's page strip and canvas text. The largest
+//   per-pixel YIQ distance was 0.1223 (Playwright's threshold scale; one channel off by
+//   41), next 0.110 and 0.105; all others stayed under 0.085.
+// - One had no baseline yet.
+// - The computed styles showed no noise except two harness gaps, both handled now: the
+//   preview strip's `auto` margins (see compareDumps), and gallery cards still drawing
+//   behind the preview (the gallery now settles before the card is clicked).
+// A full pass took 1.1 h at load 10-30 and about 3 h at load 40-60 (one worker).
 import {
   expect,
   test,
@@ -37,6 +48,7 @@ import { dropFile, editor, featureVideo } from './helpers'
 import { samplePdf } from './pdf-helpers'
 import {
   capture,
+  settle,
   preparePage,
   THEMES,
   VIEWPORTS,
@@ -247,8 +259,15 @@ async function gallery(page: Page, category: string) {
   return cards
 }
 
-async function preview(page: Page, category: string) {
-  await (await gallery(page, category)).first().click()
+/**
+ * The first card's preview. `settled`: the gallery's cards finish drawing first, as they
+ * show behind the preview (a website card draws its page late; for the template states
+ * the gallery is gone once the template opens, so they skip the wait)
+ */
+async function preview(page: Page, category: string, { settled = false } = {}) {
+  const cards = await gallery(page, category)
+  if (settled) await settle(page)
+  await cards.first().click()
   const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
   await expect(use).toBeVisible()
   return use
@@ -306,7 +325,10 @@ for (const kind of kinds)
       // the new document, with its Templates panel where the kind opens with it
       ['new', async (page) => void (await newDocument(page, kind.link))],
       ['gallery', async (page) => void (await gallery(page, kind.category))],
-      ['gallery preview', async (page) => void (await preview(page, kind.category))],
+      [
+        'gallery preview',
+        async (page) => void (await preview(page, kind.category, { settled: true })),
+      ],
       // the status bar shows in every state; a video's timeline in every video state
       ['template', async (page) => void (await template(page, kind.category))],
       ...[...railPanels, ...(kind.name === 'slides' ? deckOnlyPanels : [])].map(
