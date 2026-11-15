@@ -105,6 +105,54 @@ Acceptance criteria:
 - PDF keeps its editor frame after the Svelte rewrite to isolate document CSS and
   frame-scoped engine state.
 
+## Shell registry
+
+Every document kind the shell knows (each `EditorKind`: the editors, the viewers, the 3D
+editor and the hex view) and every Home create card is one entry of
+`apps/web/src/shell-registry.ts`. It is data only (and `kindsWith`, the kinds a build with
+given switches has): no `import()`, no imports but types, so the shell's initial bundle, `apps/web/vite.config.ts` (through Vite) and
+`tools/check-web-build.mjs` (plain Node, which strips the types) all read the same file.
+
+- **`kindRegistry`**, one entry per kind in the order of `listEditorKinds`: its extensions
+  (`typical`, `saves`, `openOnly`, `aliases`, as Home's format bubbles read them), its MIME
+  types, whether it is a `viewer`, where it mounts (`island`: an editor frame, loaded by
+  `editor-runtime.ts`; `page`: in the shell page, loaded by `page-editors.ts`), the feature
+  switch that removes it (`3d`, `svg`; [Feature switches](#feature-switches)) and, for a
+  viewer, its new-link types (`#/new/<type>`; the hex view has none).
+- **`homeCardRegistry`**, Home's create cards in their default order: the card id, the
+  kind it opens, the blank it opens on (Website & App and Video are the design editor on a
+  site or video), its exports bubble, its new-link types with their formats, and its switch
+  (`3d`, `svg`, `video`). A card's label, action and description are the dictionary keys
+  `label_<id>`, `action_<id>` and `description_<id>`; its tile is `fileTile(<id>)` in
+  `icons.ts`.
+- **`kindBuild`**, what the build and its check need of each kind: the entry module whose
+  chunk is the kind's editor (`editorSources` in `vite.config.ts`), its first-open request
+  budget (`FIRST_OPEN_REQUESTS`), and for the viewers, Audio, the 3D editor and the hex view
+  its own code and first-open Brotli budget (`viewerCode`, `VIEWER_FIRST_OPEN_BROTLI`;
+  [quality.md](quality.md), Budgets). The shell never reads it, so the build drops it from
+  the initial bundle.
+
+Readers: `file-kind.ts` (`editors`, `listEditorKinds`, `viewerKinds`, `listHomeCategories`,
+the MIME table of `fileKind`), `new-links.ts` (the new-link table and its switches),
+`home-layout.ts` (the cards a switch takes out), `vite.config.ts` (`editorSources`),
+`tools/check-web-build.mjs` (the budgets, each viewer's own code, the kinds whose bundle and
+first-open list must be recorded) and `e2e/web/helpers.ts` (which kinds mount in the page).
+The entry lists keep their signatures and switch parameters.
+
+What stays code: the editor loaders, since each must be a literal `import()` (behind its
+`if (FEATURE_…)` guard) for the build to split it and fold it away: `page-editors.ts` for
+the page kinds, the `import.meta.glob` of `editor-runtime.ts` for the islands. Also the
+format choices (`editorChoices` in `file-kind.ts`), which test file names.
+
+To add a kind: add `EditorKind` in `@gladoffice/platform`, then one entry in each of
+`kindRegistry` and `kindBuild` (the type requires both), a Home card entry if it makes new
+documents, its loader in `page-editors.ts` or `editor-runtime.ts`, its dictionary keys and
+its tile. The registry test fails until every reader agrees.
+
+Acceptance criteria:
+
+- `every document kind is one registry entry read by the routes, Home and the build checks`
+
 ## File formats (to do; parity with Microsoft Office and LibreOffice)
 
 User decision, 2026-10-10: each editor opens and saves as many formats as Office and
@@ -1694,6 +1742,12 @@ release versions and keep their own numbers.
 - `apps/*` never import each other. Shared code moves to a package.
 - React remains in the Sheets controller, grid overlays, selection Ask and Univer UI.
   PDF uses Svelte 5 throughout, as do the shell and the shared Svelte controls.
+- The Sheets renderer keeps its large modules split by responsibility (2026-11-15):
+  `univer-sync.ts` re-exports `univer-sync/`, `WorkbookVisuals.tsx` re-exports
+  `workbook-visuals/` (only through it, so the visuals stay a lazy chunk), and the `App`
+  controller passes the values its mount effect, listeners and handlers read to the
+  functions in `app/` as an explicit deps object, built when the original closure would
+  have read them. Importers and test mocks keep using the old paths.
 - `packages/docs-core` imports no UI framework, no app code and only the React-free
   subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
   `packages/docs-core/tests/boundary.test.ts`).

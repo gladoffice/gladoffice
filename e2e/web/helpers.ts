@@ -10,33 +10,19 @@ import {
 } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { kindRegistry, type PageKindOf } from '../../apps/web/src/shell-registry'
 
-/** the editors and viewers mounted directly in the page (Svelte), not in an iframe */
-export type PageKind =
-  | 'code'
-  | 'music'
-  | 'image'
-  | 'svg'
-  | 'audio'
-  | 'ebook'
-  | 'archive'
-  | 'font'
-  | 'email'
-  | 'calendar'
-  | 'notebook'
-  | 'video'
-  | 'model'
-  | 'paged'
-  | 'cad'
-  | 'scene3d'
-  | 'hex'
-export type Kind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | PageKind
+/**
+ * the editors and viewers mounted directly in the page (Svelte), not in an iframe
+ * (apps/web/src/shell-registry.ts, `mount`)
+ */
+export type PageKind = PageKindOf
+export type Kind = keyof typeof kindRegistry
 /** React islands run in an iframe; Svelte editors mount directly in the page. */
 export type EditorRoot = FrameLocator | Locator
-const pageKinds: Kind[] = [
-  ...['code', 'music', 'image', 'svg', 'audio', 'ebook', 'archive', 'font'],
-  ...['email', 'calendar', 'notebook', 'video', 'model', 'paged', 'cad', 'scene3d', 'hex'],
-] as PageKind[]
+const pageKinds: Kind[] = (Object.keys(kindRegistry) as Kind[]).filter(
+  (kind) => kindRegistry[kind].mount === 'page',
+)
 export const repoRoot = resolve(__dirname, '../..')
 
 /**
@@ -157,7 +143,10 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   // a new image opens with its start card (docs/spec/image-editor.md, Start card): Start
   // drawing at the card's own size (1200 × 800, white) leaves the picture as it was and
   // keeps the card's controls from catching the specs' presses on the canvas
-  if (kind === 'image' && (await (frame as Locator).locator('[data-image-editor][data-pe-starting]').count())) {
+  if (
+    kind === 'image' &&
+    (await (frame as Locator).locator('[data-image-editor][data-pe-starting]').count())
+  ) {
     const draw = (frame as Locator).locator('[data-pe-start-draw]')
     await expect(draw).toBeVisible()
     await draw.click()
