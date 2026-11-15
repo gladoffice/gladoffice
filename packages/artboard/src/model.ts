@@ -110,5 +110,6 @@ export {
   type Placed,
 } from './utils/scheme'
 export { SHADER_PAIR, shaderColours, shaderLoop } from './animation/shader-fill'
+export { wcagScale } from './utils/pages'
 export { createModel3d, MODEL3D_MIME, orbitEye, orbitOf, posterKey } from './model3d/camera'
 export { glbBounds, glbBytes } from './model3d/glb'

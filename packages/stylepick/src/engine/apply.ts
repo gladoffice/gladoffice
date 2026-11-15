@@ -2,6 +2,7 @@
 /** applyStyle: the style written into every element by role and deco (docs/spec/stylepick.md 5.8). */
 import {
   textCopies,
+  wcagScale,
   type ArtboardDocument,
   type CanvasElement,
   type Page,
@@ -242,6 +243,7 @@ export function writePages(
       skip,
       lineScale,
       previous,
+      textScale: wcagScale(doc),
     }
     const r = stylePage(page, doc, ctx, photoColour, master, set, decor)
     for (const [k, v] of r.shaders) shaders.set(k, v)

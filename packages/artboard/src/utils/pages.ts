@@ -15,6 +15,18 @@ export function designScaleOf(doc: { width: number; height: number }): number {
   return Math.min(3, Math.max(0.35, Math.min(doc.width, doc.height) / 1080))
 }
 
+/**
+ * The factor from a document's px to the CSS px WCAG reads a text size in (a laptop screen):
+ * a deck's slide shown 1280 px wide, a design or video at its design scale, a website or app
+ * as it is. The design critic and stylepick's contrast rules (stylepick.md 5.10) read sizes so.
+ */
+export function wcagScale(doc: { kind?: DocKind; width: number; height: number }): number {
+  const kind = doc.kind ?? 'design'
+  if (kind === 'deck') return 1280 / doc.width
+  if (kind === 'design' || kind === 'video') return 1 / designScaleOf(doc)
+  return 1
+}
+
 /** the template categories that open as a video document (docs/spec/video.md, 1) */
 const VIDEO_CATEGORIES: readonly string[] = ['video', 'mobile-video', 'social-story']
 
