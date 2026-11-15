@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Animate panel's previews on the canvas (docs/spec/editors.md, Animate panel): one
+// player per panel; a new preview, or closing the pane (stop), ends the one playing.
+import { effectsOf } from '../../../animation/effects'
+import { artboardPlayer } from '../../../animation/player'
+import { livePieces } from '../../../animation/pieces'
+import { pageContext, previewTimeline, type Timeline } from '../../../animation/timeline'
+import { motionLevel, reduceTimeline } from '../../../animation/reduce'
+import { editor, findElement } from '../../../store/editorStore.svelte'
+import type { ElementAnimation } from '../../../types'
+
+export function canvasPreview() {
+  /** the preview playing on the canvas: a new preview, or closing the pane, ends it */
+  let stopPreview: (() => void) | null = null
+
+  /** play a timeline on the canvas (the editor's own page view), then settle */
+  function previewOnCanvas(timeline: Timeline) {
+    stopPreview?.()
+    const root = document.querySelector<HTMLElement>('.artboard-viewport')
+    if (!root) return
+    const player = artboardPlayer(root, reduceTimeline(timeline, motionLevel()), livePieces)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const stop = () => {
+      if (stopPreview !== stop) return
+      stopPreview = null
+      clearTimeout(timer)
+      player.cancel()
+    }
+    stopPreview = stop
+    player.reset()
+    void player.playAuto().then(() => {
+      const step = () => {
+        if (stopPreview !== stop) return
+        timer = setTimeout(player.next() ? step : stop, 900)
+      }
+      step()
+    })
+  }
+
+  /** a page colour's preview: the canvas page fades to it and back */
+  function previewColor(ids: string[]) {
+    const el = findElement(editor.page, ids[0] ?? '')
+    const color = el ? effectsOf(el).find((a) => a.effect === 'scroll-theme')?.params?.color : null
+    const node = document.querySelector<HTMLElement>('.artboard-viewport [data-artboard-page]')
+    if (typeof color !== 'string' || !node || typeof node.animate !== 'function') return
+    const was = getComputedStyle(node).backgroundColor
+    node.animate(
+      [
+        { backgroundColor: was },
+        { backgroundColor: color, offset: 0.3 },
+        { backgroundColor: color, offset: 0.7 },
+        { backgroundColor: was },
+      ],
+      { duration: 1800, easing: 'ease-in-out' },
+    )
+  }
+
+  const preview = (
+    ids: string[],
+    a: Pick<ElementAnimation, 'effect' | 'duration' | 'path' | 'params'>,
+  ) =>
+    a.effect === 'scroll-theme'
+      ? previewColor(ids)
+      : previewOnCanvas(
+          previewTimeline(
+            editor.page,
+            ids,
+            {
+              effect: a.effect,
+              duration: a.duration,
+              ...(a.path ? { path: a.path } : {}),
+              ...(a.params ? { params: a.params } : {}),
+            },
+            pageContext(editor.doc, editor.page),
+          ),
+        )
+
+  return { previewOnCanvas, preview, stop: () => stopPreview?.() }
+}
