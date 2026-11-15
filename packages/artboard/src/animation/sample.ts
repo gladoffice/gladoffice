@@ -93,6 +93,34 @@ export function stepFrame(s: Step, local: number): MotionFrame {
 }
 
 /**
+ * Each step that plays and its start on the page's clock, in the order the player starts
+ * them: the automatic sequence and the camera from 0, loops after the automatic sequence,
+ * each click group from its time (`clicks`) once that time is at or before `t`.
+ */
+export function stepRuns(
+  timeline: Timeline,
+  clicks?: readonly number[],
+  t = Infinity,
+): { s: Step; at: number }[] {
+  const runs: { s: Step; at: number }[] = []
+  const group = (steps: Step[] | undefined, at: number) => {
+    let start = 0
+    for (const s of steps ?? []) {
+      start += s.delay
+      runs.push({ s, at: at + start })
+    }
+  }
+  group(timeline.auto, 0)
+  group(timeline.camera, 0)
+  group(timeline.loops, groupEnd(timeline.auto))
+  timeline.clicks.forEach((steps, k) => {
+    const at = clicks?.[k]
+    if (at !== undefined && at <= t) group(steps, at)
+  })
+  return runs
+}
+
+/**
  * Every animated element of a compiled timeline at `t` (ms on the page's clock, the auto
  * group starting at 0), as the player shows it: later animations replace a property,
  * the camera and scroll parallax add to it; loops and the camera's clip play under the rest.
@@ -131,21 +159,7 @@ export function sampleTimeline(
   if (opts.final) return out
 
   // what has started, in the order the player starts it
-  const runs: { s: Step; at: number }[] = []
-  const group = (steps: Step[] | undefined, at: number) => {
-    let start = 0
-    for (const s of steps ?? []) {
-      start += s.delay
-      runs.push({ s, at: at + start })
-    }
-  }
-  group(timeline.auto, 0)
-  group(timeline.camera, 0)
-  group(timeline.loops, groupEnd(timeline.auto))
-  timeline.clicks.forEach((steps, k) => {
-    const at = opts.clicks?.[k]
-    if (at !== undefined && at <= t) group(steps, at)
-  })
+  const runs = stepRuns(timeline, opts.clicks, t)
   // what plays under the elements' other effects is made first (loops, the camera's clip; 9.26)
   runs.sort((a, b) => +!a.s.under - +!b.s.under)
 
