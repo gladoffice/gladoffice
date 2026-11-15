@@ -1741,6 +1741,12 @@ release versions and keep their own numbers.
 - `apps/*` never import each other. Shared code moves to a package.
 - React remains in the Sheets controller, grid overlays, selection Ask and Univer UI.
   PDF uses Svelte 5 throughout, as do the shell and the shared Svelte controls.
+- The Sheets renderer keeps its large modules split by responsibility (2026-11-15):
+  `univer-sync.ts` re-exports `univer-sync/`, `WorkbookVisuals.tsx` re-exports
+  `workbook-visuals/` (only through it, so the visuals stay a lazy chunk), and the `App`
+  controller passes the values its mount effect, listeners and handlers read to the
+  functions in `app/` as an explicit deps object, built when the original closure would
+  have read them. Importers and test mocks keep using the old paths.
 - `packages/docs-core` imports no UI framework, no app code and only the React-free
   subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
   `packages/docs-core/tests/boundary.test.ts`).
