@@ -71,7 +71,10 @@ the layout.
   signature shot, ending that echoes the opening); the shot table (per shot: beats, object,
   verb, camera, words, cause of the cut out), linted (shots 1.5-4 s, camera kinds, text-led
   share, 3-5 kinds of transition, no crossfade); the beat map from the music's bpm with one
-  acceleration and one breath. Plan room for the user's own footage, screenshots, lower thirds
+  acceleration and one breath. Each scene's motion brief starts with its subject and verb
+  ("the pan tips onto the hob"), then its one phrase of 1-5 words; no headline + subline stack
+  before the end card, something turns in at least half the shots, the end card never
+  freezes (TASTE.md §15, rules 10-14). Plan room for the user's own footage, screenshots, lower thirds
   and captions where the template is about their material (recipe 22).
 - **Build** from a script: `at` on every step, times from `beatsToMs` (`tools/lib/beats.mjs`),
   the recipes' camera, dive, wipe, cut-out, montage and word-swap patterns, and the traps'
@@ -82,7 +85,8 @@ the layout.
   then one MP4 export for the final check (AUTHORING.md, Review: frame by frame). The
   reviewer is a fresh subagent that sees only the plan (treatment, shot table, beat map) and
   the sheets, never your transcript or the JSON; it writes notes as `time · where · problem →
-  change`, worst first, and you fix only what it names.
+  change`, worst first, and you fix only what it names. A scene that would pass as a slide (a layout
+  of text and pictures with no acting subject) is redone, not polished.
 
 ## Batches
 

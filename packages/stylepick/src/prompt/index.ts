@@ -16,6 +16,7 @@ import {
   guideSection,
   type PromptExample,
   type PromptGuide,
+  type PromptFamily,
   type PromptFontOptions,
   type PromptKind,
   type PromptScript,
@@ -102,8 +103,17 @@ export async function stylePrompt(
     return composeDesignMd(data, strings, { ...o, fonts })
   }
   const fonts = o.fonts && { scripts: fontScripts(o.lang, o.purpose), ...o.fonts }
-  return composePrompt(data, strings, { ...o, kind: o.kind, ...(fonts ? { fonts } : {}) })
+  // a video names the style's subject by its family, from one shared table (8.1, Video)
+  const styled =
+    o.kind === 'video'
+      ? { ...data, family: familyIn((await import('./families')).FAMILY_STYLES, id) }
+      : data
+  return composePrompt(styled, strings, { ...o, kind: o.kind, ...(fonts ? { fonts } : {}) })
 }
+
+/** a style's family in the shared table (`families.ts`), undefined for an unknown style */
+export const familyIn = (table: Record<string, string>, id: string): PromptFamily | undefined =>
+  Object.keys(table).find((f) => ` ${table[f]} `.includes(` ${id} `)) as PromptFamily | undefined
 
 /** the CJK scripts a prompt names faces for: its own language's in a user prompt, else all three */
 function fontScripts(lang: string, purpose: PromptPurpose): PromptScript[] {

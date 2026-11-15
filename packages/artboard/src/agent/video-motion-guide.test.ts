@@ -58,6 +58,12 @@ describe('the video motion guide', () => {
       'software demo',
       'ripple',
       'design check reports motion problems for videos',
+      'Film a subject, not a page',
+      'No slide stacks',
+      'Something turns',
+      'Cross, then land',
+      'never freezes',
+      'Pivot',
     ])
       expect(VIDEO_MOTION_GUIDE).toContain(part)
     // about 60-90 lines of guidance, plus the two pointer pictures

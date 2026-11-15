@@ -326,7 +326,31 @@ export const PROMPT_ID: PromptStrings = {
     frame:
       'Ukuran video: 16:9 (1920 × 1080) atau 9:16 (1080 × 1920), 30 fps. Letakkan teks dan wajah di area aman, 5 % ke dalam dari setiap tepi; pada 9:16, kosongkan juga 15 % bagian atas dan 20 % bagian bawah, tempat aplikasi menaruh tombolnya.',
     shots:
-      'Shot sepanjang {min}–{max} s di sekitar satu objek pembawa yang diikuti mata melintasi potongan; setiap shot menyebutkan apa yang dilakukan objek itu (dengan kata kerja aksi: "muncul" bukan salah satunya). Variasikan tata letak di atas dari shot ke shot.',
+      'Shot sepanjang {min}–{max} s; setiap shot menyebutkan apa yang dilakukan subjek (dengan kata kerja aksi: "muncul" bukan salah satunya). Variasikan tata letak di atas dari shot ke shot.',
+    subject:
+      'Rekam sebuah subjek, bukan halaman: {subject}. Subjek itu beraksi di setiap shot (berpindah, berputar, miring, mendarat) dan memandu mata melintasi potongan; di sedikitnya separuh shot ada sesuatu yang berputar.',
+    subjects: {
+      photo: 'potongan satu benda nyata dari foto (perahu, cangkir, sepeda)',
+      painting: 'satu objek yang dilukis (perahu, buah, burung)',
+      drawing: 'satu objek gambar garis yang menggambar dirinya sendiri',
+      print:
+        'satu motif cetak, dipahat seperti cetakan blok atau stempel (burung, kunci, matahari)',
+      craft:
+        'satu objek dari kertas atau kerajinan (burung dari kertas gunting, perahu lipat, hati yang dijahit)',
+      digital: 'satu objek vektor datar atau piktogram',
+      'art-movement': 'satu objek yang digambar dengan bentuk khas alirannya',
+      'east-asian': 'satu objek yang dilukis dengan kuas (ikan, ranting, bulan)',
+      'world-folk': 'satu motif rakyat (burung, bunga, sosok)',
+      design:
+        'satu objek geometris yang berperilaku seperti benda nyata (cakram dan gagang: wajan yang diangkat, dimiringkan, lalu diletakkan)',
+      animation: 'satu karakter atau properti yang digambar dalam gaya itu',
+      genre: 'satu objek lambang genre itu',
+      literature: 'satu objek dari dunia ceritanya (buku, lampu, surat)',
+      profession: 'satu alat atau produk profesi itu',
+      'world-contemporary': 'satu objek dari jalanan dan layar budaya itu',
+    },
+    phrase:
+      'Satu frasa berisi 1–5 kata dalam satu waktu, dengan satu ukuran; tidak ada judul dengan subjudul sebelum kartu penutup, dan kartu penutup tetap bergerak (subjek bergeser 1–2 % atau berputar 1–3°).',
     cuts: 'Setiap potongan punya sebab di layar (objek melintas dekat lensa, membesar melewati bingkai, atau ditembus); 3–5 jenis transisi, paling banyak sepertiganya potongan langsung, tanpa pudar silang.',
     density:
       'Satu gerakan utama per shot, paling banyak sepertiga elemen bergerak sekaligus; tidak ada yang diam lebih dari 1.5 s kecuali frame terakhir; judul yang sudah mendarat tetap diam.',

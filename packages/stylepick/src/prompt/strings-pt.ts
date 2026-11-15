@@ -326,7 +326,31 @@ export const PROMPT_PT: PromptStrings = {
     frame:
       'Formato: 16:9 (1920 × 1080) ou 9:16 (1080 × 1920), 30 fps. Mantenha o texto e os rostos na zona de segurança, a 5 % de distância de cada extremidade; em 9:16, deixe ainda livres os 15 % superiores e os 20 % inferiores, onde as aplicações colocam os botões.',
     shots:
-      'Planos de {min}–{max} s em torno de um objeto condutor que o olhar segue através dos cortes; cada plano diz o que esse objeto faz (com um verbo de ação: «aparece» não é um). Alterne os layouts acima de plano para plano.',
+      'Planos de {min}–{max} s; cada plano diz o que o sujeito faz (com um verbo de ação: «aparece» não é um). Alterne os layouts acima de plano para plano.',
+    subject:
+      'Filme um sujeito, não uma página: {subject}. O sujeito age em cada plano (desloca-se, gira, inclina-se, pousa) e conduz o olhar através dos cortes; em pelo menos metade dos planos, algo gira.',
+    subjects: {
+      photo: 'um recorte de uma só coisa real das fotos (um barco, uma chávena, uma bicicleta)',
+      painting: 'um só objeto pintado (um barco, uma fruta, uma ave)',
+      drawing: 'um só objeto desenhado a traço, que se desenha a si próprio',
+      print:
+        'um só motivo impresso, gravado como uma matriz ou um carimbo (uma ave, uma chave, um sol)',
+      craft:
+        'um só objeto de papel ou artesanal (uma ave de papel recortado, um barco dobrado, um coração cosido)',
+      digital: 'um só objeto vetorial plano ou pictograma',
+      'art-movement': 'um só objeto desenhado com as formas próprias do movimento',
+      'east-asian': 'um só objeto pintado a pincel (um peixe, um ramo, a lua)',
+      'world-folk': 'um só motivo popular (uma ave, uma flor, uma figura)',
+      design:
+        'um só objeto geométrico que se comporta como uma coisa real (um disco e um cabo: uma frigideira levantada, inclinada e pousada)',
+      animation: 'uma só personagem ou um só adereço desenhado no estilo',
+      genre: 'um só objeto emblemático do género',
+      literature: 'um só objeto do mundo da história (um livro, um candeeiro, uma carta)',
+      profession: 'uma só ferramenta ou um só produto do ofício',
+      'world-contemporary': 'um só objeto das ruas e dos ecrãs dessa cultura',
+    },
+    phrase:
+      'Uma só frase de 1–5 palavras de cada vez, num único tamanho; nenhum título com linha de apoio antes do ecrã final, e o ecrã final continua em movimento (o sujeito desloca-se 1–2 % ou gira 1–3°).',
     cuts: 'Cada corte tem uma causa no ecrã (um objeto passa rente à lente, cresce para lá do enquadramento ou é atravessado); 3–5 tipos de transição, no máximo um terço deles cortes secos, sem fundido cruzado.',
     density:
       'Um só movimento principal por plano, no máximo um terço dos elementos em movimento ao mesmo tempo; nada parado mais de 1.5 s, exceto o último fotograma; um título já assente fica parado.',

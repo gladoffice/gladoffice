@@ -319,7 +319,31 @@ export const PROMPT_NL: PromptStrings = {
     frame:
       'Beeldformaat: 16:9 (1920 × 1080) of 9:16 (1080 × 1920), 30 fps. Houd tekst en gezichten in het veilige gebied, 5 % van elke rand; laat in 9:16 ook de bovenste 15 % en de onderste 20 % vrij, waar apps hun knoppen plaatsen.',
     shots:
-      'Shots van {min}–{max} s rond één dragend voorwerp dat het oog over de cuts heen volgt; elke shot zegt wat dat voorwerp doet (met een handelingswerkwoord: “verschijnt” is er geen). Wissel de lay-outs hierboven af van shot tot shot.',
+      'Shots van {min}–{max} s; elke shot zegt wat het onderwerp doet (met een handelingswerkwoord: “verschijnt” is er geen). Wissel de lay-outs hierboven af van shot tot shot.',
+    subject:
+      'Film een onderwerp, geen pagina: {subject}. Het onderwerp doet in elke shot iets (reist, draait, kantelt, landt) en leidt het oog over de cuts heen; in minstens de helft van de shots draait er iets.',
+    subjects: {
+      photo: 'een uitsnede van één echt ding uit de foto’s (een boot, een kopje, een fiets)',
+      painting: 'één geschilderd voorwerp (een boot, een stuk fruit, een vogel)',
+      drawing: 'één voorwerp in lijntekening dat zichzelf tekent',
+      print:
+        'één gedrukt motief, gesneden als een drukblok of een stempel (een vogel, een sleutel, een zon)',
+      craft:
+        'één voorwerp van papier of knutselwerk (een vogel van geknipt papier, een gevouwen boot, een genaaid hart)',
+      digital: 'één plat vectorvoorwerp of pictogram',
+      'art-movement': 'één voorwerp getekend in de eigen vormen van de stroming',
+      'east-asian': 'één met penseel geschilderd voorwerp (een vis, een tak, de maan)',
+      'world-folk': 'één volksmotief (een vogel, een bloem, een figuur)',
+      design:
+        'één geometrisch voorwerp dat zich als een ding gedraagt (een schijf en een steel: een pan die wordt opgetild, gekanteld en neergezet)',
+      animation: 'één in de stijl getekend personage of rekwisiet',
+      genre: 'één kenmerkend voorwerp van het genre',
+      literature: 'één voorwerp uit de wereld van het verhaal (een boek, een lamp, een brief)',
+      profession: 'één stuk gereedschap of product van het vak',
+      'world-contemporary': 'één voorwerp uit de straten en van de schermen van die cultuur',
+    },
+    phrase:
+      'Telkens één frase van 1–5 woorden, in één grootte; geen titel met een onderregel vóór het eindscherm, en het eindscherm blijft in beweging (het onderwerp drijft 1–2 % of draait 1–3°).',
     cuts: 'Elke cut heeft een aanleiding in beeld (een voorwerp scheert langs de lens, groeit voorbij het beeld of wordt doorheen geduwd); 3–5 soorten overgang, hooguit een derde daarvan gewone cuts, geen overvloeiing.',
     density:
       'Eén hoofdbeweging per shot, hooguit een derde van de elementen beweegt tegelijk; niets staat langer dan 1.5 s stil behalve het laatste beeld; een titel die geland is, blijft stilstaan.',

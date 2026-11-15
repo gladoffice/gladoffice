@@ -778,7 +778,11 @@ the MP4. The sizes are for a 1920 × 1080 video at 122 bpm (a beat is 492 ms).
 
 Plan before any JSON (TASTE.md 15, Plan): the treatment, the shot table with its lint and the
 beat map. The recipes serve the plan; a film made of recipes without one is a slideshow with
-better animation.
+better animation. Five rules from the Remotion study (TASTE.md 15, rules 10-14) decide most of
+it: film a subject, not a page (every shot names its subject and verb); no slide stacks (one
+phrase of 1-5 words at a time, a headline with a subline only on a living end card); something
+turns in at least half the shots; cross, then land; never freeze the end. Recipes 23-27 build
+them.
 
 ### Timing: absolute starts on the beat
 
@@ -1216,6 +1220,50 @@ with any clip: the motion lives around it. Around it:
   corner inside the safe area, with a corner radius and a thin border, entering in the camera's
   direction.
 - **Device frame**: recipe 21.
+
+**23. A subject that acts.** One drawn subject per film (a library icon or illustration, a
+product cut-out, a group of shapes drawn as an object) with a verb in every shot: it flies,
+tips, fills, pours, stacks or spins, and it carries the cuts (the same position across a cut,
+or a dive into it). Travel: `x`/`y` keys across 40-70 % of the frame with `glide`, so it crosses
+instead of landing, turning 8-20° on the way; a follower (a tag, its shadow, a second part)
+takes the same keys 80-120 ms later and ends on an `overshoot` key.
+
+```json
+{
+  "id": "rocket", "type": "group", "x": 160, "y": 640, "width": 240, "height": 240,
+  "rotation": 0, "opacity": 1,
+  "animation": {"effect": "keyframes", "duration": 1476, "delay": 0, "trigger": "auto", "order": 2, "at": 492, "params": {"kf": "[{\"offset\":0,\"x\":0,\"y\":0,\"rotate\":-14,\"ease\":\"glide\"},{\"offset\":0.75,\"x\":1050,\"y\":-300,\"rotate\":6,\"ease\":\"settle\"},{\"offset\":1,\"x\":1080,\"y\":-310,\"rotate\":0}]"}},
+  "children": [
+    {
+      "id": "rocket-body", "type": "shape", "x": 60, "y": 0, "width": 120, "height": 240,
+      "rotation": 0, "opacity": 1, "shapeId": "rect",
+      "path": "M50 0 C80 20 90 60 85 100 L15 100 C10 60 20 20 50 0 Z", "fill": "#E1372B",
+      "strokeWidth": 0
+    }
+  ]
+}
+```
+
+**24. Text as an object.** One phrase of 1-5 words at one size until the end card; supporting
+facts go into the picture as a small tag (a pill) attached to the subject and moving with it.
+Vary only that phrase: `word-swap`, `text-rise`, `text-pop`, `letters-converge`. A camera rush
+over one giant word (1.3-2 s) is a keyframed full-frame group.
+
+**25. Something turns.** In at least half the shots: a tilted arrival (`rotate` −8° to 0° with
+`settle`), a spinning prop (`rotate-loop`, or keyframes 0 to 360 with `linear`), a tip (a
+seesaw, a lid, a tilted pan), or a 2-4° roll of the camera group. A turn is about the element's
+centre; to turn about a hinge at (`px`, `py`) from the centre, add `x = px − (px cos a − py sin
+a)` and `y = py − (px sin a + py cos a)` to each key, one key per 10-15° of turn, or put the
+element in a group centred on the hinge and turn the group.
+
+**26. Cross, then land.** `glide` or `linear` for streams, conveyors and flights that cross the
+frame at an even speed; `settle` and `reveal` for arrivals; overshoot only where an object
+lands, with `overshoot`, `spring-bouncy` or explicit keys (`scale` 0, 1.12 at 0.55, 0.97 at
+0.75, 1).
+
+**27. A living end card.** The end card may carry a headline and a subline, held at least 2 s,
+but it never freezes: the subject drifts 1-2 % (`scale` 1 to 1.015 with `glide` over the hold)
+or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.2 s.
 
 <!-- prettier-ignore-end -->
 
