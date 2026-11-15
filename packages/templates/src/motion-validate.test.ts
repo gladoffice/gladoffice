@@ -782,6 +782,42 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
     ])
   })
 
+  it('a property first named after the first keyframe is warned of: it slides from rest from offset 0', () => {
+    const kf = (list: object[]) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+    const verdict = validateDocument(
+      doc([
+        // x and opacity are named only at the end: they slide from rest across the whole step
+        shape('a', {
+          animation: kf([
+            { offset: 0, scale: 1 },
+            { offset: 0.5, scale: 1.04 },
+            { offset: 1, scale: 3, x: 400, opacity: 0 },
+          ]),
+        }),
+        // named at the first keyframe: held, no warning
+        shape('b', {
+          animation: kf([
+            { offset: 0, scale: 1, x: 0, opacity: 1 },
+            { offset: 0.5, scale: 1.04, x: 0, opacity: 1 },
+            { offset: 1, scale: 3, x: 400, opacity: 0 },
+          ]),
+        }),
+      ]),
+      cat,
+    )
+    // a warning, not an error: the motion is legal and plays as CSS plays it
+    expect(verdict.errors).toEqual([])
+    const slides = verdict.warnings.filter((w: { message: string }) => /slide/.test(w.message))
+    expect(slides).toEqual([
+      {
+        code: 'motion',
+        message: expect.stringMatching(
+          /\ba\b.*x, opacity first named at keyframe 2 .*slide from rest/,
+        ),
+      },
+    ])
+  })
+
   it('the validator keeps the parser’s kf limit', async () => {
     const { KF_MAX_LENGTH } = await import('@gladoffice/artboard/animation/effects/keyframes')
     const rules = readFileSync(

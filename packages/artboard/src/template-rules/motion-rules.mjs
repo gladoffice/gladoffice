@@ -99,3 +99,29 @@ export function keyframesProblem(kf) {
   }
   return null
 }
+
+/**
+ * The properties a valid `params.kf` names first after its first keyframe, as a sentence,
+ * or null: such a property is at rest at offset 0 and slides from there across the
+ * keyframes before it (CSS's rule), which reads as a hold but is not (docs/spec/video.md, 5)
+ */
+export function keyframesSlide(kf) {
+  const list = JSON.parse(kf)
+  const first = new Map()
+  list.forEach((k, i) => {
+    for (const p of [...Object.keys(KEYFRAME_LIMITS), 'inset'])
+      if (p !== 'offset' && k[p] !== undefined && !first.has(p)) first.set(p, i)
+  })
+  const late = [...first].filter(([, i]) => i > 0 && list[i].offset > 0)
+  if (!late.length) return null
+  const at = [...new Set(late.map(([, i]) => i))]
+    .map(
+      (i) =>
+        `${late
+          .filter(([, j]) => j === i)
+          .map(([p]) => p)
+          .join(', ')} first named at keyframe ${i}`,
+    )
+    .join('; ')
+  return `${at} slide from rest from offset 0; name them at keyframe 0 to hold them`
+}

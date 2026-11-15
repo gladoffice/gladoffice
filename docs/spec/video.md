@@ -879,7 +879,14 @@ loads only when a composition is opened`.
     the player sorts them, so a list out of order plays another motion than it reads as;
     equal offsets are a jump, in the order written. `design check`, `design apply` (which
     refuses ops that leave a new error) and the template validator report it (`keyframes
-    out of offset order are reported`).
+    out of offset order are reported`). A property first named at a keyframe after the
+    first (offset above 0) is a warning (`code: 'motion'`), not an error: it is at rest at
+    offset 0 and slides from there across the keyframes before it, which reads as a hold
+    but is not (the trials' "vanishing" title and "steps(1) that does not jump"); naming it
+    at keyframe 0 holds it. No behaviour changes. `design check` lists it, `design apply`
+    and the in-app agent go on (they refuse new errors only); the template check counts
+    page warnings as errors, so a template names its properties at keyframe 0 (`a property
+    first named after the first keyframe is warned of: it slides from rest from offset 0`).
   - Acceptance (`animation/effects/keyframes.test.ts`, `export/gladoffice-file.test.ts`,
     `packages/templates/src/motion-validate.test.ts`): `the keyframes effect samples blur,
     skew and inset`, `a property missing at an end is at rest`, `64 maximal keyframes fit
