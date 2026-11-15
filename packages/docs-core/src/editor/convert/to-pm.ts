@@ -1,0 +1,479 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { Block, TableCell, TableModel, TextboxDisplay } from '@gladoffice/docx-engine'
+import { borderDrawnPx, collapsedEdgePx } from '../border-metrics'
+import type { PmNode, PmDocOptions, RunDefaults } from '../convert'
+import {
+  formatAttrs,
+  type TableWidthBudget,
+  budgetAvail,
+  capTableRowHeights,
+  clampTableColWidths,
+  expandAutofitColWidths,
+  marginHungFloat,
+  legacyIndentTable,
+  displayTable,
+} from './to-pm-tables'
+import { tableStructureSignature, tableFormattingSignature } from './pm-table-model'
+import { runsToInline } from './to-pm-inline'
+
+export function blockToPmNode(
+  block: Block,
+  rowCapTwips: number | null = null,
+  budget: TableWidthBudget | null = null,
+  options: PmDocOptions = {},
+): PmNode {
+  if (block.altChunk && options.legacyTableIndent)
+    options = { ...options, legacyTableIndent: false }
+  switch (block.type) {
+    case 'heading':
+      return {
+        type: 'docHeading',
+        attrs: {
+          docxIndex: block.docxIndex,
+          styleId: block.styleId ?? null,
+          aiChanged: false,
+          level: block.level ?? 1,
+          outlineOnly: block.outlineOnly ?? null,
+          bookmarks: block.bookmarks ?? null,
+          hiddenBookmarks: block.hiddenBookmarks ?? null,
+          commentStarts: block.commentStarts ?? null,
+          commentEnds: block.commentEnds ?? null,
+          // a heading in a content control (a bibliography's title) carries the control's
+          // shell like a paragraph, or regenerating it drops the control's opening tags
+          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
+          paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
+          blockRevision: block.blockRevision ?? null,
+          ...formatAttrs(block.format, block.runs),
+        },
+        content: runsToInline(block.runs ?? []),
+      }
+    case 'listItem':
+      return {
+        type: 'docListItem',
+        attrs: {
+          docxIndex: block.docxIndex,
+          styleId: block.styleId ?? null,
+          aiChanged: false,
+          kind: block.list?.kind ?? 'bullet',
+          numId: block.list?.numId ?? null,
+          ilvl: block.list?.ilvl ?? 0,
+          bookmarks: block.bookmarks ?? null,
+          hiddenBookmarks: block.hiddenBookmarks ?? null,
+          commentStarts: block.commentStarts ?? null,
+          commentEnds: block.commentEnds ?? null,
+          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
+          paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
+          blockRevision: block.blockRevision ?? null,
+          ...formatAttrs(block.format, block.runs),
+        },
+        content: runsToInline(block.runs ?? []),
+      }
+    case 'paragraph':
+      return {
+        type: 'docParagraph',
+        attrs: {
+          docxIndex: block.docxIndex,
+          styleId: block.styleId ?? null,
+          aiChanged: false,
+          bookmarks: block.bookmarks ?? null,
+          hiddenBookmarks: block.hiddenBookmarks ?? null,
+          commentStarts: block.commentStarts ?? null,
+          commentEnds: block.commentEnds ?? null,
+          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          moveRevision: block.moveRevision ?? null,
+          pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
+          paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
+          blockRevision: block.blockRevision ?? null,
+          ...formatAttrs(block.format, block.runs),
+        },
+        content: runsToInline(block.runs ?? []),
+      }
+    case 'table': {
+      const table = block.table ?? { rows: [[{ paras: [''] }]] }
+      const node = tableModelToPmNode(
+        table,
+        block.docxIndex,
+        block.blockRevision ?? null,
+        rowCapTwips,
+        budget ? budgetAvail(table, budget) : null,
+        budget?.fit ?? null,
+        budget?.paper ?? null,
+        options.legacyTableIndent ?? false,
+        options.defaultRun,
+      )
+      // content-control member tables need the shell for chrome hit-testing
+      if (block.sdtShell) node.attrs = { ...node.attrs, sdtShell: JSON.stringify(block.sdtShell) }
+      return node
+    }
+    default:
+      // image / passthrough: protected whole-unit blocks
+      return {
+        type: 'docProtected',
+        attrs: {
+          docxIndex: block.docxIndex,
+          blockRevision: block.blockRevision ?? null,
+          blockType: block.type,
+          styleId: block.styleId ?? null,
+          label: block.label ?? block.type,
+          previewText: block.previewText ?? '',
+          imageDataUrl: block.imageDataUrl ?? null,
+          imageSvg: block.imageSvgDataUrl ?? null,
+          oleProgId: block.oleProgId ?? null,
+          imageWidthPx: block.imageWidthPx ?? null,
+          imageHeightPx: block.imageHeightPx ?? null,
+          imageCrop: block.imageCrop ?? null,
+          imageEffects: block.imageEffects ?? null,
+          imageFillRect: block.imageFillRect ?? null,
+          imageLeadingText: block.imageLeadingText ?? null,
+          imageLeadingFont: block.imageLeadingFont ?? null,
+          imageLeadingExplicitSpaceWidthPx: block.imageLeadingExplicitSpaceWidthPx ?? null,
+          imageLeadingImplicitSpaceCount: block.imageLeadingImplicitSpaceCount ?? null,
+          imageParagraphIndentLeft: block.imageParagraphIndentLeft ?? null,
+          imageParagraphIndentRight: block.imageParagraphIndentRight ?? null,
+          imageParagraphIndentFirstLine: block.imageParagraphIndentFirstLine ?? null,
+          imageParagraphSpaceBefore: block.imageParagraphSpaceBefore ?? null,
+          imageParagraphSpaceAfter: block.imageParagraphSpaceAfter ?? null,
+          imageEffectExtentTopPx: block.imageEffectExtentTopPx ?? null,
+          imageEffectExtentBottomPx: block.imageEffectExtentBottomPx ?? null,
+          imageAlign: block.imageAlign ?? null,
+          imageWrap: block.imageWrap ?? null,
+          imageBand: block.imageBand ?? false,
+          imageWrapDistTopEmu: block.imageWrapDistTopEmu ?? null,
+          imageWrapDistBottomEmu: block.imageWrapDistBottomEmu ?? null,
+          imageWrapDistLeftEmu: block.imageWrapDistLeftEmu ?? null,
+          imageWrapDistRightEmu: block.imageWrapDistRightEmu ?? null,
+          imageZOrder: block.imageZOrder ?? null,
+          imageOffsetXEmu: block.imageOffsetXEmu ?? null,
+          imageOffsetYEmu: block.imageOffsetYEmu ?? null,
+          imageRelV: block.imageRelV ?? null,
+          imageRelH: block.imageRelH ?? null,
+          imageAnchorLocked: block.imageAnchorLocked ?? false,
+          imagePosH: block.imagePosH ?? null,
+          imagePosV: block.imagePosV ?? null,
+          imageRotDeg: block.imageRotDeg ?? null,
+          imageFlipH: block.imageFlipH ?? false,
+          imageFlipV: block.imageFlipV ?? false,
+          imageBorder: block.imageBorder ?? null,
+          table: displayTable(block.table ?? null, rowCapTwips, budget, options),
+          fieldDisplay: block.fieldDisplay ?? null,
+          diagramDisplay: block.diagramDisplay ?? null,
+          decorative: block.decorative ?? false,
+          ruleColorHex: block.ruleColorHex ?? null,
+          ruleThicknessPx: block.ruleThicknessPx ?? null,
+          ruleWidthPx: block.ruleWidthPx ?? null,
+          brokenImage: block.brokenImage ?? false,
+          invisibleMarker: block.invisibleMarker ?? false,
+          anchorLine: block.anchorLine
+            ? {
+                styleId: block.anchorLine.styleId ?? null,
+                ...formatAttrs(block.anchorLine.format),
+                ...(block.anchorLine.clear ? { clear: block.anchorLine.clear } : {}),
+              }
+            : null,
+          textboxes: block.textboxes ?? null,
+          anchorSnapToGrid: block.anchorSnapToGrid ?? null,
+          strayRuns: block.strayRuns ?? null,
+          strayStyleId: block.strayStyleId ?? null,
+          strayIndent: block.strayIndent ?? null,
+          strayAlign: block.strayAlign ?? null,
+          strayList: block.strayList ?? null,
+          formulaDisplay: block.formulaDisplay ?? null,
+          chartDisplay: block.chartDisplay ?? null,
+        },
+      }
+  }
+}
+
+function cellRowSpan(model: TableModel, row: number, cell: number, positions: number[][]): number {
+  const current = model.rows[row][cell]
+  if (current.vMerge !== 'restart') return 1
+  const gridColumn = positions[row][cell]
+  let span = 1
+  for (let r = row + 1; r < model.rows.length; r++) {
+    const index = positions[r].indexOf(gridColumn)
+    if (index === -1 || model.rows[r][index].vMerge !== 'continue') break
+    span++
+  }
+  return span
+}
+
+const cellBorderPx = borderDrawnPx
+
+/** Inner clip-box height (twips) for cells of hRule="exact" rows — Word clips overflow
+ *  instead of growing the row. null = not exact, or the cell spans rows (its clip height
+ *  would be the sum of the spanned rows; not handled yet). */
+/** collapsed left/right line widths (drawn px) a cell's text inset must absorb, the
+ *  neighbours' lines included; null when both sides fall back to the table-level default */
+export function collapsedCellBw(
+  row: TableModel['rows'][number],
+  index: number,
+): { l?: number; r?: number } | null {
+  const cell = row[index]
+  const l = collapsedEdgePx(cell.borders?.left, row[index - 1]?.borders?.right)
+  const r = collapsedEdgePx(cell.borders?.right, row[index + 1]?.borders?.left)
+  if (l === undefined && r === undefined) return null
+  return { ...(l !== undefined ? { l } : {}), ...(r !== undefined ? { r } : {}) }
+}
+
+export function cellClipTwips(
+  model: TableModel,
+  rowIndex: number,
+  cell: TableCell,
+  rowSpan: number,
+): number | null {
+  if (rowSpan > 1 || model.rowHeightRules?.[rowIndex] !== 'exact') return null
+  const h = model.rowHeightsTwips?.[rowIndex]
+  if (!h) return null
+  const padTop = cell.cellMarTwips?.top ?? model.cellMarTwips?.top ?? 0
+  const padBottom = cell.cellMarTwips?.bottom ?? model.cellMarTwips?.bottom ?? 0
+  // collapsed borders straddle the row edges: half of each eats into the row height
+  const bTop = cell.borders?.top ?? (rowIndex === 0 ? model.borders?.top : model.borders?.insideH)
+  const bBottom =
+    cell.borders?.bottom ??
+    (rowIndex === model.rows.length - 1 ? model.borders?.bottom : model.borders?.insideH)
+  const borderTwips = Math.round(((cellBorderPx(bTop) + cellBorderPx(bBottom)) / 2) * 15)
+  return Math.max(0, h - padTop - padBottom - borderTwips)
+}
+
+/** free side beside a text-anchored float below which Word's side text is only word fragments */
+const FLOAT_SIDE_MIN_TWIPS = 1440
+
+export function tableModelToPmNode(
+  model: TableModel,
+  docxIndex: number | null = null,
+  blockRevision: Block['blockRevision'] | null = null,
+  rowCapTwips: number | null = null,
+  availTwips: number | null = null,
+  fitTwips: number | null = null,
+  paperTwips: number | null = null,
+  legacyIndent = false,
+  defaults?: RunDefaults,
+): PmNode {
+  if (legacyIndent) model = legacyIndentTable(model)
+  if (rowCapTwips != null) model = capTableRowHeights(model, rowCapTwips)
+  if (availTwips != null) {
+    model = expandAutofitColWidths(
+      model,
+      availTwips,
+      fitTwips ?? availTwips,
+      undefined,
+      false,
+      legacyIndent,
+      defaults,
+    )
+    model = clampTableColWidths(model, paperTwips ?? availTwips)
+  }
+  const positions = model.rows.map((row) => {
+    let column = 0
+    return row.map((cell) => {
+      const at = column
+      column += cell.colSpan ?? 1
+      return at
+    })
+  })
+  // 1 px = 15 twips (96dpi); use real values when absolute grid widths exist, fall back to percentage approximation otherwise.
+  // No px floor on real grids: form grids hold dozens of sliver columns that only sit inside spanned cells
+  const widthPx = model.colWidthsTwips
+    ? model.colWidthsTwips.map((width) => Math.max(1, Math.round(width / 15)))
+    : model.colWidthsPct?.map((width) => Math.max(24, Math.round(width * 6.24)))
+  const hasHeaderRow =
+    model.rows.length > 1 && model.rows[0].every((cell) => cell.bold || cell.fill !== undefined)
+  // w:tblpPr tables taller than any single page cannot float: Word flows/splits
+  // them across pages, while the zero-flow-height float model collapses the
+  // whole document to one page (137-row glossary, LO batch2 sample 0219).
+  // Minimum height = one 12pt line per row; 12960 twips ≈ the shortest common
+  // usable page (Letter, 1in margins).
+  const minHeightTwips = model.rows.reduce(
+    (sum, _row, i) => sum + Math.max(model.rowHeightsTwips?.[i] ?? 0, 240),
+    0,
+  )
+  const tblFloatSource = model.floatSide ?? null
+  // Word splits text-anchored floating tables across page boundaries instead of
+  // pushing them whole; a float that leaves less than ~1in beside it hosts a
+  // few word fragments at most (Word probe 2026-09-04), so flowing it inline
+  // reproduces the split and stops the push from opening a near-blank page
+  // (prod100r4/68). It also keeps the next block's line boxes, which CSS drops
+  // below a float they cannot sit beside, from turning that block into one
+  // float-spanning over-page line that clips away a page of content (SAS
+  // batch 2 sample 028). Only the subset that STARTS at the column's left edge
+  // (within ~1in of the paper edge for page anchors, at the margin otherwise):
+  // inline flow reproduces its geometry, while a mid-page X keeps the
+  // clamped-float rendering (#1111 cap-table corpus).
+  const floatX = model.floatPos?.xTwips ?? 0
+  const floatSpan =
+    (model.floatPos?.horzAnchor === 'page' ? 0 : floatX) +
+    (model.colWidthsTwips?.reduce((a, b) => a + b, 0) ?? 0) +
+    (model.floatPos?.distanceTwips?.right ?? 0)
+  const floatNoSideRoom =
+    (model.floatPos?.vertAnchor ?? 'text') === 'text' &&
+    (model.floatPos?.horzAnchor === 'page' ? floatX <= 1440 : floatX <= 720) &&
+    fitTwips != null &&
+    floatSpan > fitTwips - FLOAT_SIDE_MIN_TWIPS
+  const tblFloatSuppressed = tblFloatSource !== null && (minHeightTwips > 12960 || floatNoSideRoom)
+  const tblFloat = tblFloatSuppressed ? null : tblFloatSource
+  const table: PmNode = {
+    type: 'docTable',
+    attrs: {
+      docxIndex,
+      blockRevision,
+      colWidthsPct: model.colWidthsPct ?? null,
+      colWidthsTwips: model.colWidthsTwips ?? null,
+      // never narrower than the grid: Word's autofit columns hold their widest
+      // line with zero slack, so rounding the table down wraps that line
+      widthPx:
+        !model.widthPct && model.colWidthsTwips && widthPx
+          ? Math.max(
+              widthPx.length,
+              Math.ceil(model.colWidthsTwips.reduce((sum, width) => sum + width, 0) / 15 - 1e-6),
+            )
+          : null,
+      widthPct: model.widthPct ?? null,
+      cellMar: model.cellMarTwips ?? null,
+      cellSpacingTwips: model.cellSpacingTwips ?? null,
+      tblFill: model.fill ?? null,
+      cellMarEdited: false,
+      borders: model.borders ?? null,
+      tblAlign: model.align ?? null,
+      tblFloat,
+      tblFloatSource,
+      tblFloatSuppressed,
+      tblFloatXTwips: model.floatPos?.xTwips ?? null,
+      tblFloatYTwips: model.floatPos?.yTwips ?? null,
+      tblFloatHorzAnchor: model.floatPos?.horzAnchor ?? null,
+      tblFloatVertAnchor: model.floatPos?.vertAnchor ?? null,
+      tblFloatXSpec: model.floatPos?.xSpec ?? null,
+      tblFloatYSpec: model.floatPos?.ySpec ?? null,
+      tblFloatDistance: model.floatPos?.distanceTwips ?? null,
+      tblFloatWidthPx:
+        tblFloatSource && widthPx ? widthPx.reduce((sum, width) => sum + width, 0) : null,
+      tblFloatEdited: false,
+      tblAutoFit: model.autoFit ?? (model.autoLayout ? 'contents' : 'fixed'),
+      tblAutoFitEdited: false,
+      tblFixedLayout: model.fixedLayout ?? false,
+      // w:tblpPr supersedes w:tblInd: a float keeps only the legacy cell-margin hang
+      indentTwips:
+        tblFloat && !(legacyIndent && marginHungFloat(model)) ? null : (model.indentTwips ?? null),
+      tblStyleId: model.tblStyleId ?? null,
+      tblLook: model.tableLook ?? null,
+      tblLookEdited: false,
+      bidiVisual: model.bidiVisual ?? false,
+      tblCaption: model.caption ?? null,
+      tblDescription: model.description ?? null,
+      tblAltEdited: false,
+      originalStructure: null,
+      originalFormatting: null,
+    },
+    content: model.rows.map((row, rowIndex) => ({
+      type: 'docTableRow',
+      attrs: {
+        heightTwips: model.rowHeightsTwips?.[rowIndex] ?? null,
+        heightRule: model.rowHeightRules?.[rowIndex] ?? null,
+        repeatHeader: model.repeatHeaderRows?.[rowIndex] ?? false,
+        repeatHeaderEdited: false,
+        cantSplit: model.rowCantSplit?.[rowIndex] ?? false,
+        cantSplitEdited: false,
+        rawTrPr: model.rawTrPrs?.[rowIndex] ?? null,
+        rowRevision: model.rowRevisions?.[rowIndex] ?? null,
+      },
+      content: row.flatMap((cell, cellIndex) => {
+        if (cell.vMerge === 'continue') return []
+        const start = positions[rowIndex][cellIndex]
+        const colspan = cell.colSpan ?? 1
+        const rowspan = cellRowSpan(model, rowIndex, cellIndex, positions)
+        return [
+          {
+            type: hasHeaderRow && rowIndex === 0 ? 'docTableHeader' : 'docTableCell',
+            attrs: {
+              colspan,
+              rowspan,
+              clipHeightTwips: cellClipTwips(model, rowIndex, cell, rowspan),
+              colwidth: widthPx ? widthPx.slice(start, start + colspan) : null,
+              gridGap: cell.gridGap ?? false,
+              cellMar: cell.cellMarTwips ?? null,
+              textDirection: cell.textDirection ?? null,
+              noWrap: cell.noWrap ?? null,
+              tcPrEdited: false,
+              fill: cell.fill ?? null,
+              color: cell.styleColor ?? null,
+              bold: cell.styleBold ?? false,
+              align: cell.align ?? null,
+              vAlign: cell.vAlign ?? null,
+              borders: cell.borders ?? null,
+              collapsedBw: collapsedCellBw(row, cellIndex),
+              rawTcPr: cell.rawTcPr ?? null,
+              cellRevision: cell.cellRevision ?? null,
+            },
+            content: cellContentNodes(cell),
+          },
+        ]
+      }),
+    })),
+  }
+  table.attrs!.originalStructure = tableStructureSignature(table)
+  table.attrs!.originalFormatting = tableFormattingSignature(table)
+  return table
+}
+
+/** cell paragraphs with nested tables (read-only atoms) spliced in at their anchors */
+function cellContentNodes(cell: TableCell): PmNode[] {
+  const paraNodes: PmNode[] = (
+    cell.richParas?.length
+      ? cell.richParas
+      : (cell.paras.length > 0 ? cell.paras : ['']).map((text) => ({
+          align: cell.align,
+          runs: text === '' ? [] : [{ text, bold: cell.bold, color: cell.color }],
+        }))
+  ).map((paragraph) => {
+    const list = 'list' in paragraph ? paragraph.list : undefined
+    const styleId = ('styleId' in paragraph ? paragraph.styleId : undefined) ?? null
+    return list
+      ? {
+          type: 'docListItem',
+          attrs: {
+            ...formatAttrs(paragraph, paragraph.runs),
+            styleId,
+            kind: list.kind,
+            numId: list.numId,
+            ilvl: list.ilvl,
+          },
+          content: runsToInline(paragraph.runs),
+        }
+      : {
+          type: 'docParagraph',
+          attrs: { ...formatAttrs(paragraph, paragraph.runs), styleId },
+          content: runsToInline(paragraph.runs),
+        }
+  })
+  // fidelity on save comes from the outer table's bytes; reverse insertion keeps anchors valid
+  const inserts: Array<{ at: number; node: PmNode }> = []
+  const nested = cell.nestedTables ?? []
+  for (let i = 0; i < nested.length; i++) {
+    inserts.push({
+      at: Math.min(cell.nestedTableAnchors?.[i] ?? paraNodes.length, paraNodes.length),
+      node: { type: 'docNestedTable', attrs: { model: nested[i] } },
+    })
+  }
+  // anchored shapes/textboxes (display-only): a zero-width float strut before
+  // each group's anchor paragraph, so the boxes' positionV offsets resolve from
+  // that paragraph like Word and the row grows to max(text, boxes)
+  const boxes = cell.anchoredBoxes ?? []
+  const boxGroups = new Map<number, TextboxDisplay[]>()
+  for (let i = 0; i < boxes.length; i++) {
+    const at = Math.min(cell.anchoredBoxAnchors?.[i] ?? 0, paraNodes.length)
+    const group = boxGroups.get(at)
+    if (group) group.push(boxes[i])
+    else boxGroups.set(at, [boxes[i]])
+  }
+  for (const [at, group] of boxGroups) {
+    inserts.push({ at, node: { type: 'docCellBoxes', attrs: { boxes: group } } })
+  }
+  const content = [...paraNodes]
+  inserts.sort((a, b) => a.at - b.at)
+  for (let i = inserts.length - 1; i >= 0; i--) {
+    content.splice(inserts[i].at, 0, inserts[i].node)
+  }
+  return content
+}
