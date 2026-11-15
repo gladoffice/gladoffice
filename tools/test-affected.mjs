@@ -197,8 +197,10 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [] }) 
     const m = /^tools\/(?:(.+)\/)?([^/]+)\.m?js$/.exec(f)
     if (!m) continue
     if (f.startsWith('tools/tests/') && f.endsWith('.test.mjs')) tools.add(f)
+    // a tool's tests, also when split by topic (check-web-build.test.mjs, check-web-build-lazy.test.mjs)
     const guess = `tools/tests/${m[2]}.test.mjs`
-    if (toolTests.includes(guess)) tools.add(guess)
+    const topic = `tools/tests/${m[2]}-`
+    for (const t of toolTests) if (t === guess || t.startsWith(topic)) tools.add(t)
     const nested = m[1] ? `tools/${m[1]}/tests/${m[2]}.test.mjs` : null
     if (nested && toolTests.includes(nested)) tools.add(nested)
   }

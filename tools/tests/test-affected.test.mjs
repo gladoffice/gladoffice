@@ -97,6 +97,24 @@ test('planChecks maps tools to their tests, changed specs and helpers to their s
   assert.deepEqual(plan.rootWide, ['package.json'])
 })
 
+test('planChecks runs every test file of a tool split by topic (name-topic.test.mjs)', () => {
+  const plan = planChecks({
+    changed: ['tools/check-web-build.mjs'],
+    workspaces,
+    e2eImports,
+    toolTests: [
+      'tools/tests/check-web-build.test.mjs',
+      'tools/tests/check-web-build-lazy.test.mjs',
+      'tools/tests/check-web-performance.test.mjs',
+    ],
+  })
+  assert.ok(
+    plan.commands.includes(
+      'node --test tools/tests/check-web-build-lazy.test.mjs tools/tests/check-web-build.test.mjs',
+    ),
+  )
+})
+
 test('docs-only changes ask only for the English-comments check', () => {
   const plan = planChecks({
     changed: ['docs/spec/music.md', 'packages/music-core/README.md'],

@@ -1323,7 +1323,7 @@ stamp with it`);
   `apps/scene3d/src/{timeline,video,library,editmode,render}` with core's `./anim` entry
   and `Player`, `./agent`, `./mesh` and `./render` (the document's own animation model
   loads with it); none of the editor's parts of core (`doc`, `recipe`, `render`, `anim`,
-  `agent`, `mesh`) is in the 3D viewer's first open (`tools/tests/check-web-build.test.mjs`:
+  `agent`, `mesh`) is in the 3D viewer's first open (`tools/tests/check-web-build-lazy.test.mjs`:
   `the 3D editor's timeline, video, library, edit mode, render, player, agent, mesh and CSG
 stay out of its first open`).
 - The root `test:all` and `typecheck:all` run `@gladoffice/scene3d`, `@gladoffice/scene3d-core`
@@ -1334,7 +1334,7 @@ stay out of its first open`).
 - the decoders (`src/io/decoders.ts`, three's `DRACOLoader`, `KTX2Loader` and their
   helpers, `meshopt_decoder.module.js`, and the emitted `draco_*` and `basis_transcoder*`
   files) are in no first open and not in the initial shell, for the 3D viewer and the 3D
-  editor alike (`tools/tests/check-web-build.test.mjs`: `the glTF decoders stay out of
+  editor alike (`tools/tests/check-web-build-lazy.test.mjs`: `the glTF decoders stay out of
 every first open and the shell`).
 
 ## Phase 2: animation (`./anim`)

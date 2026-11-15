@@ -486,8 +486,7 @@ export interface ElementTime {
 /** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */
 export interface AudioClip {
   id: string
-  /** the lane it sits on */
-  track: 'music' | 'sfx' | 'voice'
+  /** the lane it sits on */ track: 'music' | 'sfx' | 'voice'
   /** a built-in sound's id (`@gladoffice/music-core/sfx`), or audio bytes as a data URL */
   src: SfxId | string
   name: string
@@ -499,8 +498,7 @@ export interface AudioClip {
   offset?: number
   /** 0 to 1, absent 1 */
   volume?: number
-  /** ms */
-  fadeIn?: number
+  /** ms */ fadeIn?: number
   fadeOut?: number
   loop?: boolean
   /** background music from the library: the piece's id (as `MediaElement.music`) */
