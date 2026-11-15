@@ -3,8 +3,8 @@
 // Made for DESIGN.md (docs/spec/styles-site.md, Prompt; stylepick.md 8.1, DESIGN.md).
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'
-import { stylePrompt } from '../../../packages/stylepick/src/prompt'
-import { promptData } from '../../../packages/stylepick/tools/prompts/data'
+import { stylePrompt } from '@gladoffice/stylepick/prompt'
+import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import en from '../src/i18n/en'
 

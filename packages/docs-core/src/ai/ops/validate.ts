@@ -1,0 +1,232 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { Target, Op, OpDef } from '../ops'
+
+// ---- validation ----
+
+const NODE_TYPES = ['docHeading', 'docParagraph', 'docListItem', 'image', 'table'] as const
+const BASELINES = ['superscript', 'subscript', 'none'] as const
+const ALIGNS = ['left', 'center', 'right', 'justify'] as const
+export const FONT_KEYS = [
+  'bold',
+  'italic',
+  'underline',
+  'strike',
+  'color',
+  'highlight',
+  'fontSize',
+  'fontFamily',
+  'baseline',
+  'link',
+] as const
+export const PARA_KEYS = [
+  'align',
+  'lineSpacing',
+  'indentLeft',
+  'indentRight',
+  'indentFirstLine',
+  'spaceBefore',
+  'spaceAfter',
+  'pageBreakBefore',
+  'shadingFill',
+  'borders',
+  'dropCap',
+] as const
+export const IMAGE_KEYS = [
+  'widthPx',
+  'heightPx',
+  'align',
+  'rotation',
+  'flipH',
+  'flipV',
+  'wrap',
+] as const
+/** insert_picture's float.wrap names plus inline, as the Picture tab's Wrap Text menu stores them */
+export const PICTURE_WRAPS: Record<string, string | null> = {
+  inline: null,
+  square: 'square-left',
+  tight: 'tight-left',
+  topAndBottom: 'topBottom',
+  behind: 'behind',
+  inFront: 'front',
+}
+
+function validateTarget(target: unknown, where: string): string | null {
+  if (!target || typeof target !== 'object') return `${where}: missing target`
+  const tg = target as Target
+  if (tg.nodeType !== undefined && !NODE_TYPES.includes(tg.nodeType)) {
+    return `${where}: unknown nodeType "${String(tg.nodeType)}"`
+  }
+  if (
+    tg.headingLevel !== undefined &&
+    (!Number.isInteger(tg.headingLevel) || tg.headingLevel < 1 || tg.headingLevel > 6)
+  ) {
+    return `${where}: headingLevel must be an integer between 1 and 6`
+  }
+  if (
+    tg.blockIndexes !== undefined &&
+    (!Array.isArray(tg.blockIndexes) || tg.blockIndexes.some((i) => !Number.isInteger(i) || i < 0))
+  ) {
+    return `${where}: blockIndexes must be an array of non-negative integers`
+  }
+  if (tg.range !== undefined) {
+    const r = tg.range as { from?: unknown; to?: unknown } | null
+    if (!r || typeof r.from !== 'number' || typeof r.to !== 'number' || r.from > r.to) {
+      return `${where}: range must be { from, to } positions with from ≤ to`
+    }
+  }
+  const hasCondition =
+    tg.nodeType !== undefined ||
+    tg.headingLevel !== undefined ||
+    typeof tg.containsText === 'string' ||
+    (Array.isArray(tg.blockIndexes) && tg.blockIndexes.length > 0) ||
+    tg.scope === 'selection' ||
+    tg.range !== undefined
+  if (!hasCondition) return `${where}: target requires at least one condition`
+  return null
+}
+
+export function validateShape(op: Op, def: OpDef, where: string): string | null {
+  if (def.target === 'none' && op.target !== undefined) {
+    return `${where}: does not take a target`
+  }
+  if (def.target === 'required' || op.target !== undefined) {
+    const error = validateTarget(op.target, where)
+    if (error) return error
+  }
+  const unknown = Object.keys(op).filter(
+    (k) => k !== 'op' && k !== 'target' && !def.keys.includes(k),
+  )
+  if (unknown.length > 0) {
+    return `${where}: unknown field(s) ${unknown.join(', ')}; allowed: ${def.keys.join(', ')}`
+  }
+  return null
+}
+
+export const present = (op: Op, keys: readonly string[]): string[] =>
+  keys.filter((k) => op[k] !== undefined)
+
+const HEX = /^#?([0-9a-f]{6})$/i
+
+/** "#RRGGBB" or "RRGGBB" -> "RRGGBB"; null passes through */
+export function normalizeHex(value: unknown, where: string, field: string): string | null {
+  if (value === null) return null
+  const m = typeof value === 'string' ? HEX.exec(value.trim()) : null
+  if (!m)
+    throw new Error(
+      `${where}: ${field} must be a 6-digit hex color like "#1A73E8" (or null to clear)`,
+    )
+  return m[1].toUpperCase()
+}
+
+export function checkHex(value: unknown, where: string, field: string): string | null {
+  try {
+    normalizeHex(value, where, field)
+    return null
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e)
+  }
+}
+
+const isNumberOrNull = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v))
+/** a present number must be positive; null (= clear) passes */
+export const isPositiveOrNull = (v: unknown) =>
+  v === null || (typeof v === 'number' && Number.isFinite(v) && v > 0)
+/** Word's w:sz range is 2..3276 half-points. */
+export const MIN_FONT_SIZE_PT = 1
+export const MAX_FONT_SIZE_PT = 1638
+const isFontSizeOrNull = (v: unknown) =>
+  v === null ||
+  (typeof v === 'number' && Number.isFinite(v) && v >= MIN_FONT_SIZE_PT && v <= MAX_FONT_SIZE_PT)
+const isStringOrNull = (v: unknown) => v === null || typeof v === 'string'
+
+export function validateFontFields(op: Op, where: string): string | null {
+  for (const k of ['bold', 'italic', 'underline', 'strike'] as const) {
+    if (op[k] !== undefined && typeof op[k] !== 'boolean') return `${where}: ${k} must be a boolean`
+  }
+  if (op.color !== undefined) {
+    const error = checkHex(op.color, where, 'color')
+    if (error) return error
+  }
+  if (op.highlight !== undefined && !isStringOrNull(op.highlight)) {
+    return `${where}: highlight must be a color name / hex string or null`
+  }
+  if (op.fontSize !== undefined && !isFontSizeOrNull(op.fontSize)) {
+    return `${where}: fontSize must be ${MIN_FONT_SIZE_PT}-${MAX_FONT_SIZE_PT}pt (or null to clear)`
+  }
+  if (op.fontFamily !== undefined && !isStringOrNull(op.fontFamily)) {
+    return `${where}: fontFamily must be a string or null`
+  }
+  if (
+    op.baseline !== undefined &&
+    op.baseline !== null &&
+    !(BASELINES as readonly string[]).includes(String(op.baseline))
+  ) {
+    return `${where}: baseline must be superscript / subscript / none (or null)`
+  }
+  if (op.link !== undefined && op.link !== null) {
+    const link = op.link as { url?: unknown }
+    if (!link || typeof link !== 'object' || typeof link.url !== 'string') {
+      return `${where}: link must be { url } or null`
+    }
+  }
+  if (present(op, FONT_KEYS).length === 0) {
+    return `${where}: give at least one font field (${FONT_KEYS.join(', ')})`
+  }
+  return null
+}
+
+export function validateParagraphFields(op: Op, where: string): string | null {
+  if (
+    op.align !== undefined &&
+    op.align !== null &&
+    !(ALIGNS as readonly string[]).includes(String(op.align))
+  ) {
+    return `${where}: align must be left / center / right / justify (or null)`
+  }
+  for (const k of [
+    'lineSpacing',
+    'indentLeft',
+    'indentRight',
+    'indentFirstLine',
+    'spaceBefore',
+    'spaceAfter',
+  ] as const) {
+    if (op[k] !== undefined && !isNumberOrNull(op[k]))
+      return `${where}: ${k} must be a number or null`
+  }
+  if (op.pageBreakBefore !== undefined && typeof op.pageBreakBefore !== 'boolean') {
+    return `${where}: pageBreakBefore must be a boolean`
+  }
+  if (op.shadingFill !== undefined) {
+    const error = checkHex(op.shadingFill, where, 'shadingFill')
+    if (error) return error
+  }
+  if (op.borders !== undefined && op.borders !== null) {
+    if (typeof op.borders !== 'string' || !/^[tblr]*$/.test(op.borders)) {
+      return `${where}: borders must be a subset of "tblr" (or null)`
+    }
+  }
+  if (op.dropCap !== undefined && op.dropCap !== null) {
+    const d = op.dropCap as { type?: unknown; lines?: unknown }
+    if (
+      !d ||
+      typeof d !== 'object' ||
+      (d.type !== 'drop' && d.type !== 'margin') ||
+      (d.lines !== undefined &&
+        !(Number.isInteger(d.lines) && Number(d.lines) >= 1 && Number(d.lines) <= 10))
+    )
+      return `${where}: dropCap must be { type: "drop"|"margin", lines?: 1-10 } or null`
+  }
+  if (present(op, PARA_KEYS).length === 0) {
+    return `${where}: give at least one paragraph field (${PARA_KEYS.join(', ')})`
+  }
+  return null
+}
+
+export function validateAfterBlockIndex(op: Op, where: string): string | null {
+  if (!Number.isInteger(op.afterBlockIndex) || Number(op.afterBlockIndex) < -1) {
+    return `${where}: afterBlockIndex must be an integer ≥ -1 (-1 = start of document)`
+  }
+  return null
+}

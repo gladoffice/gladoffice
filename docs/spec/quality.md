@@ -542,9 +542,10 @@ Owner decision, 2026-11-12: E2E runs mainly on GitHub CI, sharded, with a nightl
 the local machine keeps focused runs during development.
 
 - **Every push to `main` and every pull request.**
-  - `ci.yml`: formatting, licences, theme, skill-version, hygiene and binary checks, lint,
-    `typecheck:all`, fixtures, the WASM build, dead code, `test:all` (both also for
-    `cutout`, which only `typecheck` and `test` list) and the sheets compatibility gate.
+  - `ci.yml`: formatting, licences, theme, core-env, file-size, skill-version, hygiene and
+    binary checks, lint, `typecheck:all`, fixtures, the WASM build, dead code, `test:all`
+    (both also for `cutout`, which only `typecheck` and `test` list) and the sheets
+    compatibility gate.
     The dead-code check (knip) runs with `NODE_OPTIONS=--max-old-space-size=8192`: on a full
     checkout it runs out of the default 4 GB heap.
   - `web.yml`: one build job (`GLADOFFICE_SPARSE_BUILD=1 bun run build:web`, the hosted
@@ -552,13 +553,15 @@ the local machine keeps focused runs during development.
     `check-web-build`) uploads `dist/` and the sheets fixtures; eight Chromium shards
     (`--shard i/8`) serve it with `vite preview` on 4174 and run every spec but those listed
     in `e2e/web/ci-specs.ts` (`GLADOFFICE_E2E_SET=push`: the specs that need the template
-    pictures, and those that need another server); a report job merges the shards' blob
+    pictures, those that need another server, and those that compare with baselines
+    recorded locally); a report job merges the shards' blob
     reports into one HTML report (`playwright-report-chromium`); Lighthouse runs on the same
     build.
   - `cross-platform.yml`: on macOS and Windows the build and the unit tests, and the desktop
     bundles on Linux, Windows and macOS.
 - **Nightly (02:00 UTC) and on demand** (`e2e-nightly.yml`): one build with every pack, then
-  `GLADOFFICE_E2E_SET=full` (all specs but those that need another server) on Chromium,
+  `GLADOFFICE_E2E_SET=full` (all specs but those that need another server or local
+  baselines) on Chromium,
   Firefox and WebKit on Linux in eight shards each, and on Chromium and WebKit on macOS and
   Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
   report per OS. Each of the template-site, picture-site and font-site modes,
@@ -584,8 +587,8 @@ the local machine keeps focused runs during development.
 - Shared setup: `.github/actions/web-setup` (Node, Bun, dependencies, zh-TW, and optionally
   the WASM build and the packs). Actions are pinned by full commit SHA with a version
   comment.
-- Acceptance: `a push run leaves out the picture and server specs, the nightly run only the
-server specs`, `the push workflow runs set push in as many shards as its matrix lists`,
+- Acceptance: `a push run leaves out the picture, server and baseline specs, the nightly run
+the server and baseline specs`, `the push workflow runs set push in as many shards as its matrix lists`,
   `the nightly workflow runs set full in its shards and every server spec in its own job`
   (`tools/tests/e2e-ci-specs.test.mjs`), `only the per-push E2E build builds sparse`
   (`tools/tests/check-web-build.test.mjs`), `fetches one group alone, and a tidied cache
@@ -634,7 +637,7 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   The means:
   - Svelte's client runtime (`svelte/src/internal/client/`; not the mode flags in
     `internal/flags/`, which switch a mode on when imported) is one chunk
-    (`output.manualChunks`, `apps/web/vite.config.ts`), not a dozen tiny ones per editor;
+    (`output.manualChunks`, `apps/web/config/shared-library-chunk.ts`), not a dozen tiny ones per editor;
     the shell's language helpers (`@gladoffice/i18n`'s index), Vite's preload helper and
     the shared `scrollIntoViewGently` and `yieldToMain` helpers (Web platform, below; on
     their own one more request for Docs, PDF and Music, 2026-11-12) and the Trusted Types
@@ -712,7 +715,7 @@ none of the parts it loads on use` (`tools/tests/check-web-build.test.mjs`).
   - the ribbon tabs but Home, the dialogs and the side panels but Find (editors.md, Docs,
     First open), which the idle preload fetches for an open Docs tab (shell.md);
   - React, which only the editors written in it load: its own chunk (`react` in
-    `sharedLibraryChunk`, `apps/web/vite.config.ts`), and Docs imports `@gladoffice/ui`
+    `sharedLibraryChunk`, `apps/web/config/shared-library-chunk.ts`), and Docs imports `@gladoffice/ui`
     by subpath, never its index, which also re-exports React components;
     before, React and `@gladoffice/ui`'s shape gallery and shape clip paths sat in the
     chunk Docs and Sheets share (`fonts`), so Sheets now opens with React on its own and
@@ -937,6 +940,34 @@ preview worker, within its gzip budget`.
 
 - **KISS.** One way to do a thing. A file over about 800 lines or a component with many
   unrelated states is a smell; split it while you are working in it.
+- **File size** (architecture refactor, 2026-11-15). An own source file (`.ts`, `.tsx`,
+  `.js`, `.mjs`, `.cjs`, `.svelte`, `.astro`, `.css`, tracked in git under `apps/`,
+  `packages/`, `tools/` and `e2e/`) has at most 1,000 lines; a test file (`*.test.*`,
+  `*.spec.*`, anything in a `tests/`, `test/` or `__tests__/` folder, and all of `e2e/`) at
+  most 2,000. Tests count, with the higher ceiling: a giant test file is as hard to find
+  one's way in and as conflict-prone as a giant module, but tables of cases and fixtures
+  legitimately make tests longer. Not counted: the 11 engine packages (upstream code),
+  generated files (a `generated/` folder, `*.generated.*`, or a `Generated by`,
+  `@generated` or `Do not edit` comment, the comment starting with it, in the first six lines), vendored code
+  (`vendor/`), test snapshots (`snapshots/`, `__snapshots__/`), dictionaries (any
+  `i18n/`, `locales/` or `translations/` folder inside a workspace; the `packages/i18n`
+  workspace itself is code; such a folder holds dictionaries, so its few code files stay small) and every other extension (JSON and other data). The files that
+  were over when the rule came in are listed in `tools/file-size-allowlist.json` with their
+  line count: such a file may shrink but never grow past its count, and an entry whose file
+  is gone, no longer counted or back under its ceiling is stale and fails the check, so the
+  list only shrinks. `bun run check:file-size` (`tools/check-file-size.mjs`, in CI) reads
+  the files from `git ls-files`, so a file a sparse checkout leaves out is skipped and its
+  entry never stale. `--update` rewrites the list from the tree, lowering counts and
+  dropping stale entries (run it when merging branches that split files); only
+  `--update --add` adds a file or raises a count, and that needs the owner's reason in the
+  commit message. Acceptance (`tools/tests/check-file-size.test.mjs`):
+  `own source files stay under the ceiling or within their allow-listed count`,
+  `counts own source, tests and e2e, not engines, generated, vendored or dictionary files`,
+  `recognises a generator's header in the first lines only`,
+  `counts lines like wc -l plus a last line without a newline`,
+  `reports a file over the ceiling, a grown allow-listed file and stale entries`,
+  `skips a file the sparse checkout leaves out and never reports its entry stale`,
+  `update lowers counts and drops stale entries; only --add adds or raises`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. An export used only where knip
@@ -948,6 +979,18 @@ preview worker, within its gzip budget`.
   tokens of `packages/artboard/src/theme.css` (`on-brand`, `scrim`/`on-scrim`,
   `danger`/`danger-strong`, `warning`, `success`, `note`, `show`).
 - **English** in code and tracked docs (`check-english-comments`).
+- **Typed tools** (architecture refactor K2, 2026-11-15). Our own Node tools stay plain
+  JavaScript (`.mjs`) and are type-checked with JSDoc: `tsc` with `allowJs` and `checkJs`
+  under the strict base settings, except `noImplicitAny` (an untyped parameter stays
+  `any`; a type error elsewhere fails). The root `tools/*.mjs` are checked by
+  `bun run typecheck:tools` (`tsconfig.tools.json`, part of `typecheck:all`); the template
+  package's `scripts/` and `tools/` by its `typecheck` (`packages/templates/tsconfig.tools.json`).
+  A fix is a JSDoc type or cast, never a change of behaviour. The globals the tools use
+  in a browser page (the render harness's `window.__…` functions, an exported page's
+  `TIMELINE`) and `JSON.rawJSON` are declared in `packages/templates/tools/lib/globals.d.ts`.
+  A `.d.mts` beside a module is its type for TypeScript importers and lists every export
+  they use. A file another change is editing at the time may be left out of a check for
+  a while (`exclude`), never for good.
 - **Links to addresses** (owner decision, 2026-10-29). In the app and in the static pages
   we ship, every control whose action is to go to an address (a route such as `#/about`,
   `#/music-library` or `#/templates/<id>`, a site page, another site) is an `<a href>` to
@@ -1061,7 +1104,7 @@ position` (`packages/ui/tests/dropdown-css.test.ts`).
   (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
-  shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/WorkbookVisuals.tsx`) follows
+  shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/workbook-visuals/install.tsx`) follows
   it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
 shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a
 sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`).

@@ -6,58 +6,52 @@
  * proposeOperations validates agent-provided DSL operations and builds a
  * preview plan.
  * Extracted from App.tsx; App-scope state comes in through PlanContext.
+ * The gates and the streamed-formula helpers live in plan-operations/.
  */
 import {
-  columnIndex,
-  columnLabel,
-  formatAddress,
-  parseAddress,
   parseRange,
   rangeCellCount,
-  type RangeBounds,
+  columnIndex,
+  formatAddress,
+  columnLabel,
+  parseAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { CHART_EDIT_TYPES, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import {
-  convertToValuesBatchError,
-  copyTargetBounds,
+  type WorkbookOperation,
+  workbookCommandBatchSchema,
+  MAX_EXPANDED_CELL_OPS,
   expandToPrimitiveOps,
+  copyTargetBounds,
   isLayoutOp,
   isStructuralOp,
-  MAX_EXPANDED_CELL_OPS,
-  workbookCommandBatchSchema,
-  type PrimitiveOperation,
-  type WorkbookOperation,
+  convertToValuesBatchError,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
-import {
-  qualifierMatches,
-  shiftCellArea,
-  StructuralShiftError,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
-import { MAX_PATCH_ENTRY_BYTES } from '../shared/desktop-api'
+import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { isSheetRemoved } from './edit-journal'
-import { cellKey, parseFormulaReferences } from './formula-closure'
-import { fillFormulaCostError, quadraticFormulaError, type FormulaCostSheet } from './formula-cost'
-import { t, type StringKey } from './i18n/locale'
-import { findPivotAt, pivotEditTarget, type PivotEditContext } from './pivot-actions'
-import { COLOR_SCHEMES, FONT_SCHEMES, themeSchemes } from './themes'
+import { fillFormulaCostError, quadraticFormulaError } from './formula-cost'
+import { themeSchemes, COLOR_SCHEMES, FONT_SCHEMES } from './themes'
 import { buildLazyChangePlan } from './lazy-plan'
 import {
-  lazyCellEditable,
-  lazyRangeEditable,
   lazyWorkbookCellReader,
   normalizeLinkTarget,
   protectSheetGuard,
+  lazyRangeEditable,
+  lazyCellEditable,
 } from './univer-sync'
-import {
-  CLOSURE_MAX_CELLS,
-  pivotSourceSheetName,
-  type LazyWorkbookState,
-  type UniverRuntime,
-} from './univer-state'
+import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
+import { lazyGateError, editPivotTarget } from './plan-operations/gates'
+import {
+  type StreamedRefSheet,
+  streamedRefSheetList,
+  lazyFormulaCostSheets,
+  collectStreamedFormulaPrecedents,
+  streamedPinBudgetError,
+  demoFormulaCostSheets,
+  formulaOperations,
+} from './plan-operations/streamed-refs'
 
 /** App-scope state the plan builders need, threaded explicitly. */
 export interface PlanContext {
@@ -896,498 +890,16 @@ export function proposeOperations(
   }
 }
 
-/** Ops that shift cells, which the save refuses on a file pivot's source sheet. */
-const PIVOT_SOURCE_SHIFT_OPS = new Set([
-  'insert_rows',
-  'delete_rows',
-  'insert_cols',
-  'delete_cols',
-  'insert_cells',
-  'delete_cells',
-])
-
-const PIVOT_GATED_OPS = new Set([
-  'insert_rows',
-  'delete_rows',
-  'insert_cols',
-  'delete_cols',
-  'merge_cells',
-  'unmerge_cells',
-  'subtotal',
-])
-const FILTER_GATED_OPS = new Set(['set_filter', 'clear_filter', 'set_filter_criteria'])
-/// Ops that only rewrite workbook.xml, never the sheet's own part.
-const SHEET_PART_EXEMPT_OPS = new Set([
-  'rename_sheet',
-  'move_sheet',
-  'set_sheet_hidden',
-  'delete_sheet',
-])
-
-/** Mirrors the BeforeCommandExecute gates (App.tsx) that silently cancel the
- * facade commands these ops dispatch: checked at propose time and re-checked
- * at apply time so a gated op fails with a model-facing error instead of the
- * tool reporting success on a cancelled command. */
-/** A gate refusal: the model-facing reason plus, where the ribbon shows the
- * same refusal today, its localized status-bar string. */
-interface GateFailure {
-  readonly reason: string
-  readonly messageKey?: StringKey
-}
-
-export function lazyGateError(
-  state: LazyWorkbookState,
-  operation: WorkbookOperation | PrimitiveOperation,
-): string | null {
-  return lazyGateFailure(state, operation)?.reason ?? null
-}
-
-export function lazyGateFailure(
-  state: LazyWorkbookState,
-  operation: WorkbookOperation | PrimitiveOperation,
-): GateFailure | null {
-  const sheetId =
-    'sheetId' in operation && typeof operation.sheetId === 'string' ? operation.sheetId : undefined
-  if (sheetId === undefined) return null
-  const isAddedSheet = state.editJournal.sheets.added.has(sheetId)
-  // Ops that write inside the worksheet part are unsavable when its XML is
-  // above the gateway patch cap; fail here so Apply never succeeds against
-  // a save that must fail. Workbook-level ops (rename/move/hide/delete a
-  // sheet) only rewrite workbook.xml and stay allowed. add_pivot reads
-  // `sheetId` and bakes its output onto `targetSheetId` — gate that one on
-  // the write target.
-  const writeSheetId = operation.op === 'add_pivot' ? (operation.targetSheetId ?? sheetId) : sheetId
-  if (
-    !state.editJournal.sheets.added.has(writeSheetId) &&
-    !SHEET_PART_EXEMPT_OPS.has(operation.op)
-  ) {
-    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === writeSheetId)
-    if (sheetMeta?.chartSheet) {
-      return {
-        reason:
-          operation.op === 'duplicate_sheet'
-            ? `Sheet "${sheetMeta.name}" is a chart sheet and cannot be duplicated. Duplicate its source worksheet instead.`
-            : `Sheet "${sheetMeta.name}" is a chart sheet and has no editable cells. Write to a worksheet instead.`,
-        messageKey:
-          operation.op === 'duplicate_sheet' ? 'appChartSheetNoDuplicate' : 'appChartSheetNoEdit',
-      }
-    }
-    if (sheetMeta !== undefined && (sheetMeta.sourceXmlBytes ?? 0) > MAX_PATCH_ENTRY_BYTES) {
-      return {
-        reason:
-          `Sheet "${sheetMeta.name}" is read-only this session: its worksheet XML is ` +
-          `${Math.round((sheetMeta.sourceXmlBytes ?? 0) / 1024 / 1024)}MB uncompressed, above the ` +
-          `${Math.round(MAX_PATCH_ENTRY_BYTES / 1024 / 1024)}MB save limit, so edits there can never be saved. ` +
-          'Write results to another sheet instead — copy_range (with filterColumn/filterValues to ' +
-          'extract rows) and aggregate_range both read it fine.',
-      }
-    }
-  }
-  // The App's BeforeCommandExecute gate on Text to Columns and the range
-  // shifts: content rewrites need every row in the grid, with live formulas.
-  if (
-    (operation.op === 'text_to_columns' ||
-      operation.op === 'insert_cells' ||
-      operation.op === 'delete_cells' ||
-      operation.op === 'subtotal' ||
-      operation.op === 'goal_seek') &&
-    !isAddedSheet &&
-    (!state.formulaMode || !state.flags.preloadComplete)
-  ) {
-    return {
-      reason: `${operation.op} needs the whole workbook loaded with live formulas — retry after loading completes; a workbook too large to load fully cannot do this.`,
-      messageKey: 'appNeedFullLoadSort',
-    }
-  }
-  if (
-    (operation.op === 'insert_cells' || operation.op === 'delete_cells') &&
-    state.file.sheets.find((sheet) => sheet.id === sheetId)?.pivotRanges.length
-  ) {
-    return {
-      reason: `${operation.op} is blocked on a sheet with a PivotTable: shifting cells would desync the pivot output.`,
-      messageKey: 'appPivotSheetNoMove',
-    }
-  }
-  if (PIVOT_SOURCE_SHIFT_OPS.has(operation.op)) {
-    const source = pivotSourceSheetName(state, sheetId)
-    if (source !== null)
-      return {
-        reason:
-          `A PivotTable reads its source data from "${source}" — inserting or deleting rows, ` +
-          'columns or cells there cannot be saved. Change the values in place, or work on a copy of the data on another sheet.',
-        messageKey: 'appPivotSourceNoStructural',
-      }
-  }
-  if (PIVOT_GATED_OPS.has(operation.op)) {
-    const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-    if (sheetMeta && sheetMeta.pivotRanges.length > 0) {
-      return {
-        reason:
-          `Sheet "${sheetMeta.name}" contains a PivotTable — row/column inserts, deletions, and merges ` +
-          'are blocked there because a shift would desync the baked pivot output. ' +
-          'Make the change on a sheet without pivot tables.',
-        messageKey: 'appPivotSheetNoStructural',
-      }
-    }
-    if (operation.op === 'merge_cells') {
-      // The save gateway refuses this (shiftTablePart); fail before the merge
-      // is journaled, or every later edit is held hostage by an unsavable one.
-      const table = tableOverlapping(state, sheetId, parseRange(operation.range))
-      if (table !== null) {
-        return {
-          reason:
-            `Merging cells over table "${table}" is not supported. ` +
-            'Merge outside the table range, or convert the table to a plain range first.',
-          messageKey: 'appMergeOverTable',
-        }
-      }
-    }
-    return null
-  }
-  if (FILTER_GATED_OPS.has(operation.op)) {
-    if (!isAddedSheet && (!state.formulaMode || !state.flags.preloadComplete)) {
-      return state.formulaMode
-        ? {
-            reason:
-              'Filter changes need the workbook fully loaded — it is still loading; retry after loading completes.',
-            messageKey: 'appFullLoadRunning',
-          }
-        : {
-            reason:
-              'Filter changes need the fully-loaded mode — this workbook is too large and streams partially, so filters cannot be edited.',
-          }
-    }
-    if (state.filterOrigins.get(sheetId)?.origin === 'table') {
-      return {
-        reason: "This sheet's auto-filter belongs to a table — table filters cannot be edited yet.",
-        messageKey: 'appTableFilterNoEdit',
-      }
-    }
-    // A table keeps its own filter; the save refuses a sheet auto-filter over
-    // one. Re-checked per op at apply time, so a table earlier in the batch counts.
-    if (operation.op === 'set_filter') {
-      const table = tableOverlapping(state, sheetId, parseRange(operation.range))
-      if (table !== null) {
-        return {
-          reason:
-            `The range overlaps table "${table}", which has its own filter — a sheet auto-filter ` +
-            'cannot overlap a table. Filter a range outside the table.',
-        }
-      }
-    }
-    return null
-  }
-  // Same data-dependency gate as the ribbon's Remove Duplicates: partially
-  // streamed rows would dedupe against data that is not in the grid.
-  if (
-    operation.op === 'remove_duplicates' &&
-    !isAddedSheet &&
-    (!state.formulaMode || !state.flags.preloadComplete)
-  ) {
-    return {
-      reason:
-        'Remove Duplicates needs the whole workbook loaded — retry after loading completes; a workbook too large to load fully cannot remove duplicates.',
-      messageKey: 'appDedupeNeedsFullLoad',
-    }
-  }
-  if (
-    operation.op === 'set_data_validation' &&
-    !isAddedSheet &&
-    !state.appliedDvSheets.has(sheetId)
-  ) {
-    return {
-      reason:
-        "This sheet's data-validation rules are still being indexed — retry after workbook indexing completes.",
-      messageKey: 'appSheetStillIndexing',
-    }
-  }
-  return null
-}
-
-/// Name of the first table (file or added this session) whose range
-/// intersects `bounds` on the sheet, or null. File tables move through the
-/// journaled structural ops by the same rule shiftTablePart applies at save
-/// (not fileRangeToScreenRange, which drops rows inserted inside the table);
-/// session-added tables are recorded in current coordinates already.
-export function tableOverlapping(
-  state: LazyWorkbookState,
-  sheetId: string,
-  bounds: RangeBounds,
-): string | null {
-  const overlaps = (area: RangeBounds): boolean =>
-    bounds.startRow <= area.endRow &&
-    bounds.endRow >= area.startRow &&
-    bounds.startColumn <= area.endColumn &&
-    bounds.endColumn >= area.startColumn
-  const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)
-  const ops = state.editJournal.structuralOps.get(sheetId) ?? []
-  for (const table of sheetMeta?.tables ?? []) {
-    let area: RangeBounds | null
-    try {
-      area = shiftCellArea(table.range, ops)
-    } catch (error) {
-      // a torn table already dooms the save; refusing here keeps the gate honest
-      if (error instanceof StructuralShiftError) return table.name ?? '(unnamed)'
-      throw error
-    }
-    if (area !== null && overlaps(area)) return table.name ?? '(unnamed)'
-  }
-  for (const table of state.editJournal.tableAdds) {
-    if (table.sheetId === sheetId && overlaps(table.area)) return table.name
-  }
-  return null
-}
-
-export interface StreamedRefSheet {
-  readonly id: string
-  /** current display name (session renames included) */
-  readonly name: string
-  /** data extent, clamping whole-axis refs; undefined for sheets added this
-   * session — those live fully in the grid and are always safe to reference */
-  readonly fileExtent?: { readonly rows: number; readonly columns: number } | undefined
-}
-
-/** Current sheet list with file extents for the streamed-formula collector.
- * Session-added sheets carry no extent — they live fully in the grid. */
-export function streamedRefSheetList(
-  state: LazyWorkbookState,
-  workbook: { getSheets(): { getSheetId(): string; getSheetName(): string }[] },
-): StreamedRefSheet[] {
-  return workbook.getSheets().map((sheet) => {
-    const meta = state.file.sheets.find((candidate) => candidate.id === sheet.getSheetId())
-    return {
-      id: sheet.getSheetId(),
-      name: sheet.getSheetName(),
-      ...(meta ? { fileExtent: { rows: meta.rowCount, columns: meta.columnCount } } : {}),
-    }
-  })
-}
-
-/** Excel sheet references are case-insensitive; mirror computeFormulaClosure's
- * exact-then-lowercased resolution so a case-variant spelling still collects
- * its precedents instead of silently skipping the pin (and the budget). */
-function resolveQualifiedSheet(
-  qualifier: string,
-  sheets: readonly StreamedRefSheet[],
-): StreamedRefSheet | undefined {
-  const exact = sheets.find((sheet) => qualifierMatches(qualifier, sheet.name))
-  if (exact) return exact
-  const unquoted = (
-    qualifier.startsWith("'") ? qualifier.slice(1, -1).replaceAll("''", "'") : qualifier
-  ).toLowerCase()
-  return sheets.find((sheet) => sheet.name.toLowerCase() === unquoted)
-}
-
-/**
- * File-sheet cells a formula reads, added to `out` (per sheet id, cellKey
- * sets in screen coordinates). On a streamed workbook Univer's grid only
- * holds the streamed-in viewport of each file sheet, so before such a
- * formula is written, the apply path loads & PINS these cells into the
- * engine (pinStreamedPrecedents) — the formula then computes correctly and
- * survives viewport eviction, exactly like closure-mode formulas. Whole-axis
- * refs clamp to the sheet's data extent (cells past it are empty in the
- * file); refs to session-added sheets and cells already pinned are skipped.
- * Collection stops just past the session budget — the batch gets rejected
- * then (streamedPinBudgetError), so unbounded key sets are never built.
- */
-export function collectStreamedFormulaPrecedents(
-  formula: string,
-  hostSheetId: string,
-  sheets: readonly StreamedRefSheet[],
-  out: Map<string, Set<number>>,
-  alreadyPinned?: ReadonlyMap<string, ReadonlyMap<string, unknown>>,
-): void {
-  let total = 0
-  for (const cells of out.values()) total += cells.size
-  for (const reference of parseFormulaReferences(formula)) {
-    const target =
-      reference.qualifier === undefined
-        ? sheets.find((sheet) => sheet.id === hostSheetId)
-        : resolveQualifiedSheet(reference.qualifier, sheets)
-    if (!target?.fileExtent) continue
-    const { token } = reference
-    const lastRow = target.fileExtent.rows - 1
-    const lastColumn = target.fileExtent.columns - 1
-    const startRow = Math.max(token.startRow ?? 0, 0)
-    const endRow = Math.min(token.endRow ?? lastRow, lastRow)
-    const startColumn = Math.max(token.startColumn ?? 0, 0)
-    const endColumn = Math.min(token.endColumn ?? lastColumn, lastColumn)
-    if (endRow < startRow || endColumn < startColumn) continue
-    const pinned = alreadyPinned?.get(target.id)
-    let cells = out.get(target.id)
-    for (let row = startRow; row <= endRow; row += 1) {
-      for (let column = startColumn; column <= endColumn; column += 1) {
-        if (total > CLOSURE_MAX_CELLS) return
-        if (pinned?.has(`${row}:${column}`)) continue
-        const key = cellKey(row, column)
-        if (cells?.has(key)) continue
-        if (!cells) {
-          cells = new Set()
-          out.set(target.id, cells)
-        }
-        cells.add(key)
-        total += 1
-      }
-    }
-  }
-}
-
-/**
- * Whether an unfiltered streamed copy can carry its source formulas live at
- * the target. `carried` maps 'row:col' (source screen coordinates) to the
- * harvested formula text; the copy shifts every text by one uniform block
- * delta, so guards run per distinct text. Same discipline as any streamed
- * formula write — quadratic-cost formulas and reference sets past the shared
- * session pin budget refuse, and the caller falls back to the frozen-values
- * copy with a notice instead of failing the batch. References inside the
- * copy's own write rectangle are pinned like any other precedent: the copied
- * cells are plain journal cells otherwise, and viewport eviction would wipe
- * the ones outside the current window, leaving in-block formulas computing
- * against blanks while still looking live.
- */
-export function carryCopyFormulasPlan(
-  state: LazyWorkbookState,
-  workbook: { getSheets(): { getSheetId(): string; getSheetName(): string }[] },
-  targetSheetId: string,
-  targetSheetName: string,
-  carried: ReadonlyMap<string, string>,
-  rowDelta: number,
-  columnDelta: number,
-): { ok: true; needs: Map<string, Set<number>> } | { ok: false; reason: string } {
-  const offsetTexts = new Set<string>()
-  for (const text of carried.values()) {
-    offsetTexts.add(offsetFormulaRefs(text, rowDelta, columnDelta))
-  }
-  const costSheets = lazyFormulaCostSheets(state)
-  for (const text of offsetTexts) {
-    if (quadraticFormulaError(text, targetSheetName, costSheets) !== null) {
-      return {
-        ok: false,
-        reason:
-          'a copied formula would be too expensive to evaluate live ' +
-          '(criteria/lookup function over a large range)',
-      }
-    }
-  }
-  const needs = new Map<string, Set<number>>()
-  const refSheets = streamedRefSheetList(state, workbook)
-  for (const text of offsetTexts) {
-    collectStreamedFormulaPrecedents(text, targetSheetId, refSheets, needs, state.closure.pinned)
-  }
-  if (streamedPinBudgetError(state, needs) !== null) {
-    return {
-      ok: false,
-      reason:
-        'their references exceed the live-formula session budget. Copy a smaller block, ' +
-        'or rebuild the formulas that must stay live with fill_range/set_formula',
-    }
-  }
-  return { ok: true, needs }
-}
-
-/**
- * Session budget check for on-demand precedent pinning, shared with closure
- * mode's own budget (CLOSURE_MAX_CELLS): beyond it the engine cannot hold
- * the referenced data, so the batch fails closed with alternatives instead
- * of letting the formulas display silently wrong results.
- */
-export function streamedPinBudgetError(
-  state: LazyWorkbookState,
-  needs: ReadonlyMap<string, ReadonlySet<number>>,
-): string | null {
-  let needed = 0
-  for (const cells of needs.values()) needed += cells.size
-  if (needed === 0) return null
-  let pinnedCount = 0
-  for (const pinned of state.closure.pinned.values()) pinnedCount += pinned.size
-  if (pinnedCount + needed <= CLOSURE_MAX_CELLS) return null
-  return (
-    'This workbook is too large for a full load — formulas stay live here by loading the file cells they reference ' +
-    `into the engine, within a session budget of ${CLOSURE_MAX_CELLS.toLocaleString('en-US')} cells. This batch's formulas need ` +
-    `~${needed.toLocaleString('en-US')} more cells (${pinnedCount.toLocaleString('en-US')} already loaded) and exceed it. ` +
-    'For statistics over bigger ranges use aggregate_range and write the result as a static value; to extract matching ' +
-    'rows use copy_range filterColumn/filterValues (static values, reads the real file data). Formulas referencing only ' +
-    'sheets added this session are always fine.'
-  )
-}
-
-/** Every formula a batch would write: set_formula plus "="-strings in set_range. */
-function* formulaOperations(
-  operations: readonly WorkbookOperation[],
-): Generator<{ sheetId: string; formula: string }> {
-  for (const operation of operations) {
-    if (operation.op === 'set_formula') {
-      yield { sheetId: operation.sheetId, formula: operation.formula }
-    } else if (operation.op === 'set_range') {
-      for (const row of operation.values) {
-        for (const value of row) {
-          if (typeof value === 'string' && value.startsWith('=')) {
-            yield { sheetId: operation.sheetId, formula: value }
-          }
-        }
-      }
-    }
-  }
-}
-
-function lazyFormulaCostSheets(state: LazyWorkbookState): FormulaCostSheet[] {
-  return state.file.sheets.map((sheet) => ({
-    name: sheet.name,
-    rows: sheet.rowCount,
-    columns: sheet.columnCount,
-  }))
-}
-
-/** Demo sheets carry no extent metadata; derive it from the populated cells. */
-function demoFormulaCostSheets(
-  sheets: readonly { name: string; cells: Readonly<Record<string, unknown>> }[],
-): FormulaCostSheet[] {
-  return sheets.map((sheet) => {
-    let rows = 1
-    let columns = 1
-    for (const address of Object.keys(sheet.cells)) {
-      const cell = parseAddress(address)
-      rows = Math.max(rows, cell.row + 1)
-      columns = Math.max(columns, cell.column + 1)
-    }
-    return { name: sheet.name, rows, columns }
-  })
-}
-
-/** Model-facing reasons for the Edit PivotTable refusals. */
-const PIVOT_EDIT_REFUSALS: Partial<Record<StringKey, string>> = {
-  appPivotNoCacheDef: 'the pivot has no cache definition, so its layout cannot be rebuilt',
-  appPivotDefNotLoadedSave:
-    'the pivot definition is still loading or could not be read — retry shortly, or save and reopen',
-  appPivotEditHasFeatures:
-    'the pivot has report filters, calculated fields, groupings or filters, which editing would drop',
-  appPivotEditValuesOnRows: 'the pivot shows its values on rows',
-  appPivotEditAggUnsupported: 'the pivot uses a summary other than sum, count, average, max or min',
-}
-
-/** The pivot an edit_pivot op names and its edit context, or why it cannot be edited. */
-export function editPivotTarget(
-  state: LazyWorkbookState,
-  runtime: UniverRuntime | null,
-  op: { sheetId: string; cell: string },
-): { context: PivotEditContext } | { error: string } {
-  const cell = parseAddress(op.cell)
-  const found = findPivotAt(state, op.sheetId, {
-    startRow: cell.row,
-    endRow: cell.row,
-    startColumn: cell.column,
-    endColumn: cell.column,
-  })
-  if (!found) return { error: `edit_pivot: ${op.cell} is not inside a pivot table on this sheet.` }
-  const target = pivotEditTarget(state, runtime, found)
-  if ('refusal' in target) {
-    const reason =
-      target.refusal === 'appPivotEditUnsupported'
-        ? `the pivot uses features the editor cannot rebuild: ${target.params?.reasons ?? ''}`
-        : target.refusal === 'appPivotSourceSheetNotFound'
-          ? `its source sheet "${target.params?.name ?? ''}" is missing`
-          : (PIVOT_EDIT_REFUSALS[target.refusal] ?? t(target.refusal))
-    return { error: `edit_pivot: the pivot at ${op.cell} cannot be edited — ${reason}.` }
-  }
-  return { context: target.context }
-}
+export {
+  lazyGateError,
+  lazyGateFailure,
+  tableOverlapping,
+  editPivotTarget,
+} from './plan-operations/gates'
+export {
+  streamedRefSheetList,
+  collectStreamedFormulaPrecedents,
+  carryCopyFormulasPlan,
+  streamedPinBudgetError,
+} from './plan-operations/streamed-refs'
+export type { StreamedRefSheet } from './plan-operations/streamed-refs'

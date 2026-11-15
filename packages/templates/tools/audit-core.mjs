@@ -79,6 +79,7 @@ export function webTypeGroups(t) {
 }
 
 function webType(t, warn) {
+  /** @type {Record<string, ReturnType<typeof webTypeGroups>[string]>} */
   const over = { body: [], UI: [] }
   for (const [g, xs] of Object.entries(webTypeGroups(t))) {
     const { kind } = WEB_TYPE_GROUPS[g]
@@ -110,7 +111,9 @@ export function auditTemplate(t, { fonts, names }) {
       const subsets = font?.s ?? new Set()
       const sample = `"${String(el.text).slice(0, 24)}"`
       // a weight the family ships, or one a variable face's weight axis covers (AUTHORING.md, Fonts)
-      const covered = (font?.r ?? []).some(([lo, hi]) => lo < hi && lo <= el.fontWeight && el.fontWeight <= hi)
+      const covered = (font?.r ?? []).some(
+        ([lo, hi]) => lo < hi && lo <= el.fontWeight && el.fontWeight <= hi,
+      )
       if (font && !font.w.includes(el.fontWeight) && !covered)
         warn(
           'font-weight',

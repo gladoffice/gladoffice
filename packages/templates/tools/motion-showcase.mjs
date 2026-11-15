@@ -14,7 +14,7 @@ import './lib/ts-imports.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const showcase = await import('../../artboard/src/animation/showcase/index.ts')
+const showcase = await import('@gladoffice/artboard/motion-showcase')
 
 const args = process.argv.slice(2)
 const check = args.includes('--check')

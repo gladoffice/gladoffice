@@ -79,6 +79,7 @@ export const NAMES = {
 }
 
 /** Dictionary sets: the English source and the folder of `<lang>.ts|json` files. */
+/** @type {{ en: string, dir: string, newFile?: { head: string, tail: string }, [field: string]: unknown }[]} */
 export const SETS = [
   { en: 'apps/web/src/i18n/en.ts', dir: 'apps/web/src/i18n' },
   { en: 'apps/web/site/en.ts', dir: 'apps/web/site' },
@@ -424,6 +425,7 @@ function writeBatches(dir) {
   const { untranslated } = scan()
   const englishBySet = new Map()
   const context = new Map()
+  /** @type {Map<string, Record<string, unknown>[]>} */
   const rows = new Map(TARGETS.map((l) => [l, []]))
   for (const u of untranslated) {
     if (!englishBySet.has(u.set.en)) englishBySet.set(u.set.en, parse(join(ROOT, u.set.en)))
@@ -440,7 +442,7 @@ function writeBatches(dir) {
         usedIn: usedIn(u.key),
       })
     }
-    rows.get(u.lang).push({
+    ;/** @type {Record<string, unknown>[]} */ (rows.get(u.lang)).push({
       id,
       file: u.file,
       key: u.key,
@@ -577,7 +579,7 @@ function main(argv) {
     for (const [dir, row] of byDir)
       console.log(`${dir}: ${[...row].map(([l, n]) => `${l} ${n}`).join(', ')}`)
     const byLang = new Map(TARGETS.map((l) => [l, 0]))
-    for (const u of untranslated) byLang.set(u.lang, byLang.get(u.lang) + 1)
+    for (const u of untranslated) byLang.set(u.lang, /** @type {number} */ (byLang.get(u.lang)) + 1)
     console.log(`untranslated: ${[...byLang].map(([l, n]) => `${l} ${n}`).join(', ')}`)
   }
   for (const p of problems) console.error(p)

@@ -6,7 +6,7 @@
  * tools/translations.mjs share it, so the tool checks exactly what the app shows.
  */
 
-import { coversText } from '../../fonts/src/scripts.mjs'
+import { coversText } from '@gladoffice/fonts/scripts'
 import { detectTemplateLanguage } from './detect-lang.mjs'
 
 /** Languages translators write; zh-TW is generated from zh. */

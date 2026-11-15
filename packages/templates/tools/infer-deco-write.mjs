@@ -127,6 +127,7 @@ export function planDeco(t, { asset, decisions = {}, authored } = {}) {
   const sourcePages = new Map((authored?.pages ?? []).map((p) => [p.id, p]))
   const authoredKind = (page, id) => {
     if (!authored) return undefined
+    /** @type {Record<string, any> | undefined} */
     let found
     const visit = (els) => {
       for (const el of els ?? []) {

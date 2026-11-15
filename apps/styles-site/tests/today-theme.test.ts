@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { contrast, hexToOklch } from '../../../packages/stylepick/src/core/color'
+import { contrast, hexToOklch } from '@gladoffice/stylepick/core/color'
 import { TEMPLATES } from '../src/lib/paths.mjs'
 import {
   ROUND,

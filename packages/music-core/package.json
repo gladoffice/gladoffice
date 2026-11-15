@@ -11,7 +11,10 @@
     "./sfx": "./src/sfx/index.ts",
     "./sfx-ids": "./src/sfx/ids.ts",
     "./data": "./src/synth/load-data.ts",
-    "./flac": "./src/flac.ts"
+    "./flac": "./src/flac.ts",
+    "./score-text": "./src/score-text.ts",
+    "./synth/master": "./src/synth/master.ts",
+    "./synth/prng": "./src/synth/prng.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

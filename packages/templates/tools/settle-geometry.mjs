@@ -48,7 +48,9 @@ if (shard) {
   ids = ids.filter((_, k) => k % n === i)
 }
 if (!ids.length) {
-  console.error('usage: node tools/settle-geometry.mjs [ids file | id…] [--all] [--write] [--report out.jsonl] [--shard i/n]')
+  console.error(
+    'usage: node tools/settle-geometry.mjs [ids file | id…] [--all] [--write] [--report out.jsonl] [--shard i/n]',
+  )
   process.exit(2)
 }
 
@@ -67,7 +69,10 @@ function edits(t, settled) {
   t.pages.forEach((page, pi) => {
     const after = settled[pi]
     if (!after) return
-    if (after.height !== undefined && (page.height === undefined || Math.abs(after.height - page.height) > TOL)) {
+    if (
+      after.height !== undefined &&
+      (page.height === undefined || Math.abs(after.height - page.height) > TOL)
+    ) {
       out.push([['pages', pi, 'height'], Math.round(after.height)])
       worst = Math.max(worst, Math.abs(after.height - (page.height ?? 0)))
     }
@@ -77,7 +82,12 @@ function edits(t, settled) {
         if (!s || s.id !== el.id) throw new Error(`${t.id}: page ${pi} changed shape at ${el.id}`)
         // a child hidden here takes no room in its stack: when the stack shrinks, its stored
         // box (which draws nothing here) moves inside it
-        if (frame?.autoLayout && s.hidden && !s.layout?.absolute && s.y + s.height > frame.height + TOL)
+        if (
+          frame?.autoLayout &&
+          s.hidden &&
+          !s.layout?.absolute &&
+          s.y + s.height > frame.height + TOL
+        )
           s.y = r2(Math.max(0, frame.height - s.height))
         let moved = false
         for (const k of KEYS) {
@@ -90,7 +100,10 @@ function edits(t, settled) {
         }
         if (moved) {
           elements++
-          if (el.type === 'text' && (Math.abs(s.width - el.width) > TOL || Math.abs(s.height - el.height) > TOL))
+          if (
+            el.type === 'text' &&
+            (Math.abs(s.width - el.width) > TOL || Math.abs(s.height - el.height) > TOL)
+          )
             texts.push(el.id)
         }
         if (el.type === 'group') walk(el.children, s.children ?? [], [...path, i, 'children'], s)
@@ -148,7 +161,10 @@ await withRenderPage(
         if (out.length) changed++
         row = { id, edits: out.length, elements, texts, worst, rounds }
       } catch (error) {
-        row = { id, error: String(error?.message ?? error).slice(0, 300) }
+        row = {
+          id,
+          error: String(/** @type {Error | undefined} */ (error)?.message ?? error).slice(0, 300),
+        }
       }
       done++
       if (report) appendFileSync(report, `${JSON.stringify(row)}\n`)

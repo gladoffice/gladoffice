@@ -26,7 +26,7 @@ import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { loadCatalog } from '../templates/scripts/validate-core.mjs'
+import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage } from './design-page.mjs'
 

@@ -16,8 +16,8 @@ import {
   type PromptMotion,
   type StylePromptData,
 } from '../../src/prompt/style-prompt'
-import { faceKey } from '../../../fonts/src/face-rule'
-import type { HostedFace, HostedFaces } from '../../../fonts/src/hosted'
+import { faceKey } from '@gladoffice/fonts/face-rule'
+import type { HostedFace, HostedFaces } from '@gladoffice/fonts/hosted'
 import { ROOT, readJson } from '../lib/data'
 import { loadFragments, localField, type FragmentField } from '../lib/fragments'
 import { toTraditional } from '../picker/traditional'

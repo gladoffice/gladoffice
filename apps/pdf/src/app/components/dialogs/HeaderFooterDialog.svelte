@@ -63,7 +63,7 @@
       {/each}
     </div>
     <div class="format">
-      <label class={[field, 'font']}>
+      <label class={[field, 'font-field']}>
         <span class="caption">{t('dialogs.text.font')}</span>
         <select class={input} bind:value={font}>
           {#each BASE14_OPTIONS as option (option.value)}
@@ -141,7 +141,7 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
-    .font {
+    .font-field {
       grid-column: span 2 / span 2;
     }
   }

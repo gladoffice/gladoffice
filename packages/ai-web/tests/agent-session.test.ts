@@ -5,7 +5,6 @@ import { createAgentSession, type AgentSession } from '../src/agent-session'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 // The shared dependency graph links workspace packages to the root checkout.
 // Resolve the actual loop under test from this worker checkout explicitly.
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 import { config, deferred, editor, response } from './agent-session-fixtures'

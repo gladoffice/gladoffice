@@ -1,0 +1,146 @@
+{
+  "id": "route-sync",
+  "name": "Route sync",
+  "category": "video",
+  "tags": [],
+  "width": 1920,
+  "height": 1080,
+  "palette": [],
+  "pages": [
+    {
+      "id": "p",
+      "name": "Chart",
+      "background": "#F3EEE4",
+      "advanceAfter": 5000,
+      "elements": [
+        {
+          "id": "chart",
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "rotation": 0,
+          "opacity": 1,
+          "type": "group",
+          "children": [
+            {
+              "id": "line",
+              "x": 300,
+              "y": 260,
+              "width": 1400,
+              "height": 640,
+              "rotation": 0,
+              "opacity": 1,
+              "type": "shape",
+              "shapeId": "rect",
+              "path": "M0.00 68.40 L14.29 75.80 L28.57 61.20 L42.86 48.00 L57.14 36.60 L71.43 22.20 L85.71 12.00 L100.00 3.60",
+              "fill": "transparent",
+              "stroke": "#2F8F5B",
+              "strokeWidth": 10,
+              "strokeCap": "round",
+              "animation": {
+                "effect": "route-draw",
+                "duration": 2213,
+                "delay": 0,
+                "trigger": "auto",
+                "order": 9,
+                "at": 984,
+                "easing": "glide",
+                "params": {
+                  "follower": "none"
+                }
+              }
+            },
+            {
+              "id": "pt4",
+              "x": 1080,
+              "y": 474.24,
+              "width": 40,
+              "height": 40,
+              "rotation": 0,
+              "opacity": 1,
+              "type": "shape",
+              "shapeId": "circle",
+              "fill": "#2F8F5B",
+              "strokeWidth": 0,
+              "animation": {
+                "effect": "scale-in",
+                "duration": 450,
+                "delay": 0,
+                "trigger": "auto",
+                "order": 1,
+                "sync": "line",
+                "easing": "overshoot"
+              }
+            },
+            {
+              "id": "pt5",
+              "x": 1280,
+              "y": 382.08,
+              "width": 40,
+              "height": 40,
+              "rotation": 0,
+              "opacity": 1,
+              "type": "shape",
+              "shapeId": "circle",
+              "fill": "#2F8F5B",
+              "strokeWidth": 0,
+              "animation": {
+                "effect": "scale-in",
+                "duration": 450,
+                "delay": 0,
+                "trigger": "auto",
+                "order": 2,
+                "sync": "line",
+                "easing": "overshoot"
+              }
+            },
+            {
+              "id": "pt6",
+              "x": 1480,
+              "y": 316.8,
+              "width": 40,
+              "height": 40,
+              "rotation": 0,
+              "opacity": 1,
+              "type": "shape",
+              "shapeId": "circle",
+              "fill": "#2F8F5B",
+              "strokeWidth": 0,
+              "animation": {
+                "effect": "scale-in",
+                "duration": 450,
+                "delay": 0,
+                "trigger": "auto",
+                "order": 3,
+                "sync": "line"
+              }
+            },
+            {
+              "id": "pt7",
+              "x": 1670,
+              "y": 253.04,
+              "width": 60,
+              "height": 60,
+              "rotation": 0,
+              "opacity": 1,
+              "type": "shape",
+              "shapeId": "circle",
+              "fill": "#F2C14E",
+              "strokeWidth": 0,
+              "animation": {
+                "effect": "scale-in",
+                "duration": 450,
+                "delay": 0,
+                "trigger": "auto",
+                "order": 4,
+                "sync": "line",
+                "easing": "spring-bouncy"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

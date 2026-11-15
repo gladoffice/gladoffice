@@ -50,7 +50,9 @@ const printing = () => import('./print-pages')
  * Sheets). A failed load (offline) draws in the fallback face, then redraws if the font
  * arrives later.
  */
-async function loadRangeFonts(result: any, styles: WorkbookFile['styles']): Promise<void> {
+async function loadRangeFonts(
+  result: Awaited<ReturnType<DesktopApi['readWorkbookRange']>>,
+  styles: WorkbookFile['styles']): Promise<void> {
   try {
     const { loadCellFonts, rangeFontUses } = await import('../renderer/gladoffice-fonts')
     await loadCellFonts(rangeFontUses(result, styles))
@@ -461,15 +463,19 @@ export async function createSheetsBridge(
       }
       return reopened.metadata
     },
-    readWorkbookRange: async (request: any) => {
+    readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
       const session = sessionFor(request.sessionId)
-      const result = await client.readRange(request)
+      const result = await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(
+        request,
+      )
       await Promise.all([loadValueFonts(result), loadRangeFonts(result, session.metadata.styles)])
       return result
     },
-    readWorkbookFormulas: (request: any) => {
+    readWorkbookFormulas: (request: Parameters<DesktopApi['readWorkbookFormulas']>[0]) => {
       sessionFor(request.sessionId)
-      return client.readFormulaCells(request)
+      return client.readFormulaCells<Awaited<ReturnType<DesktopApi['readWorkbookFormulas']>>>(
+        request,
+      )
     },
     recalcWorkbook: async (request: Parameters<DesktopApi['recalcWorkbook']>[0]) => {
       const session = sessionFor(request.sessionId)
@@ -495,11 +501,11 @@ export async function createSheetsBridge(
         })),
       }
     },
-    readWorkbookMedia: (request: any) => {
+    readWorkbookMedia: (request: Parameters<DesktopApi['readWorkbookMedia']>[0]) => {
       sessionFor(request.sessionId)
-      return client.readMedia(request)
+      return client.readMedia<Awaited<ReturnType<DesktopApi['readWorkbookMedia']>>>(request)
     },
-    readPivotDefinition: async (request: any) => {
+    readPivotDefinition: async (request: Parameters<DesktopApi['readPivotDefinition']>[0]) => {
       const s = sessionFor(request.sessionId)
       const source = await browserEntrySource(client, s.file.bytes)
       const { parsePivotDefinition } = await import('@gladoffice/xlsx-gateway/gateway/xlsx-pivot')

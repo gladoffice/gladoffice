@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The dock's step rows (docs/spec/ai.md, The dock): an export reads as one, never as a look.
 import { expect, it, vi } from 'vitest'
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: { get: vi.fn(), set: vi.fn() } } }))
 import { agentStepLabel } from '../src/agent-panel'
 import { agentPanelEnglish } from '../src/agent-panel-strings'

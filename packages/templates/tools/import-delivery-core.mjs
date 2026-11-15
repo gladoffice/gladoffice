@@ -204,6 +204,7 @@ export function finalVersions(deliveries) {
  * @param {Record<string, { field: string | null, entries: Record<string, unknown> }>[]} list
  */
 export function combineFragments(list) {
+  /** @type {Record<string, { field: string | null, entries: Record<string, unknown> }>} */
   const out = {}
   for (const additions of list)
     for (const [rel, fragment] of Object.entries(additions)) {
@@ -264,6 +265,7 @@ export function verifyKeys(additions, keys) {
  * @param {(rel: string) => string | null} existing SHA-256 of the repository's file, or null
  */
 export function planCopy(incoming, existing) {
+  /** @type {{ new: string[], same: string[], collision: string[] }} */
   const plan = { new: [], same: [], collision: [] }
   for (const [rel, sha] of Object.entries(incoming).sort(([a], [b]) => a.localeCompare(b))) {
     const have = existing(rel)
@@ -317,7 +319,7 @@ export function normalizeAuthor(author) {
     (_, v, name) => `GPT ${v} ${name[0].toUpperCase()}${name.slice(1).toLowerCase()}`,
   )
   a = a.replace(/\s+/g, ' ')
-  const last = a.split(' ').pop()
+  const last = /** @type {string} */ (a.split(' ').pop())
   if (!EFFORTS.includes(last)) {
     const effort =
       bracketEffort && EFFORTS.includes(bracketEffort) ? bracketEffort : KNOWN_EFFORT[a]
@@ -421,7 +423,9 @@ const PICTURE_NAME = /\.(webp|png|jpe?g|avif|svg)$/i
  * @param {{ ids?: Set<string>, assets?: Set<string> }} [known] restrict to these names
  */
 export function parseReportSections(text, known = {}) {
+  /** @type {[string, string][]} */
   const subjects = []
+  /** @type {[string, string][]} */
   const notRestylable = []
   /** @type {{ template: string, page: string | null, element: string | null, picture: string | null, line: string }[]} */
   const cutouts = []
@@ -815,10 +819,10 @@ export function verifyRelayout(entries, relayout, summary, ids, list, ledger, la
   const delivered = Object.keys(entries)
     .map((r) => r.slice(T.length, -5))
     .sort()
-  for (const [name, set] of [
+  for (const [name, set] of /** @type {[string, Set<string>][]} */ ([
     ['notes/relayout-ids.txt', listedIds],
     ['summary.json relayoutTemplates', summaryIds],
-  ])
+  ]))
     if ([...set].sort().join('\n') !== delivered.join('\n'))
       problems.push(`${name} (${set.size}) and the relaid templates (${delivered.length}) differ`)
   return problems
@@ -1073,7 +1077,7 @@ export function insertEntries(
   const root = parseWithOffsets(text)
   const obj = field ? memberOf(root, field)?.value : root
   if (!obj || obj.type !== 'object' || !obj.members.length) {
-    Object.assign(target ?? (doc[field] = {}), entries)
+    Object.assign(target ?? (doc[/** @type {string} */ (field)] = {}), entries)
     return `${JSON.stringify(doc, null, 2)}\n`
   }
   // the existing member each new key follows (its group), in order within the group
@@ -1213,12 +1217,14 @@ export function deliveredTranslation(template, tr, lang, templateLang, families)
  * @returns {Record<string, Record<string, string>>}
  */
 export function deliveredI18nSources(template, ours = null) {
+  /** @type {Record<string, Record<string, string>>} */
   const out = {}
   for (const lang of i18nLangs(template)) {
     const entry = template.i18n[lang]
     if (entry.source) continue
     const current = currentI18nSource(template, lang)
     const our = ours?.i18n?.[lang]
+    /** @type {Record<string, string>} */
     const source = {}
     for (const key of i18nKeys(entry)) {
       const same = our && JSON.stringify(our[key]) === JSON.stringify(entry[key])

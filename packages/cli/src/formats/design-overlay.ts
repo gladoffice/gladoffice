@@ -14,7 +14,7 @@ import {
   withRulers,
   type Rgb,
   type RgbaImage,
-} from '../../../platform/src/rulers'
+} from '@gladoffice/platform/rulers'
 import { estimateLayouter, textBars, type CriticIssue } from '../../../artboard/src/agent/critic'
 import type { ArtboardDocument, CanvasElement, Fill } from '../../../artboard/src/types'
 import { pageHeight } from '../../../artboard/src/utils/pages'

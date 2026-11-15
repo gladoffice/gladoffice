@@ -52,7 +52,7 @@
 
 <!-- Every annotation in the document, grouped by page, with replies. -->
 <div class="comments" data-testid="comments-panel">
-  <div class="count">
+  <div class="comment-count">
     {t('comments.count', { count: total })}
   </div>
   <div class="list">
@@ -186,7 +186,7 @@
     flex-direction: column;
   }
 
-  .count {
+  .comment-count {
     border-bottom-style: solid;
     border-bottom-width: 1px;
     border-color: var(--border);

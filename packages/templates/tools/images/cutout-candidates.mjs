@@ -62,6 +62,7 @@ const manifest = JSON.parse(readFileSync(join(ASSETS_ROOT, 'manifest.json'), 'ut
 const library = JSON.parse(readFileSync(join(ASSETS_ROOT, 'library.json'), 'utf8')).pictures
 
 /** every artwork picture of the catalogue with its page context */
+/** @type {any[]} */
 const pictures = []
 const circled = []
 const dir = a.dir ?? join(TEMPLATES_ROOT, 'templates')
@@ -136,10 +137,10 @@ try {
     const masked = pictures.filter((pic) => pic.mask && pic.mask !== 'radius')
     let seed = Number(a.seed ?? 1)
     const rand = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31
-    for (const [pool, n] of [
+    for (const [pool, n] of /** @type {[typeof pictures, number][]} */ ([
       [[...cropped], Number(a.sample ?? 0)],
       [[...masked], Number(a['sample-masked'] ?? 0)],
-    ]) {
+    ])) {
       const want = sample.size + n
       while (sample.size < want && pool.length)
         sample.add(pool.splice(Math.floor(rand() * pool.length), 1)[0])

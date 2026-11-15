@@ -95,12 +95,7 @@ export function parseArgs(argv) {
     else args.push(arg)
   }
   // a template may be named by its id or its file
-  const ids = args.map((arg) =>
-    arg
-      .split('/')
-      .pop()
-      .replace(/\.json$/, ''),
-  )
+  const ids = args.map((arg) => /** @type {string} */ (arg.split('/').pop()).replace(/\.json$/, ''))
   return { command, args, ids, flags }
 }
 
@@ -199,11 +194,18 @@ const isI18nItem = (item) => item.key.startsWith(I18N_PREFIX)
  * `previous` (its translation now). A `description` item is a sentence, a `tags` item one
  * tag per line. `translation` is null where there is no file (only `i18n` items then).
  */
+/**
+ * @typedef {import('../scripts/translations-core.mjs').TemplateTranslation} TemplateTranslation
+ * @typedef {{ key: string, text: string, stale?: string, previous?: string, [field: string]: unknown }} JobItem
+ */
+
 function makeStaleJob(template, translation, sourceLang, targetLang) {
   const byKey = new Map(textElements(template).map(({ key, el }) => [key, el]))
   const cues = new Map(captionCues(template).map(({ key, cue }) => [key, cue]))
+  /** @type {JobItem[]} */
   const items = []
   for (const { key, reason } of translation ? staleItems(template, translation) : []) {
+    /** @type {JobItem} */
     let item
     if (key === NAME_KEY) item = nameItem(template, targetLang)
     else if (META_KEYS.includes(key)) item = { key, text: metaSource(template, key) }
@@ -213,7 +215,7 @@ function makeStaleJob(template, translation, sourceLang, targetLang) {
     const previous = byKey.has(key)
       ? translation.texts?.[key]
       : cues.has(key)
-        ? translation.captions?.[cues.get(key).id]
+        ? translation.captions?.[/** @type {{ id: string }} */ (cues.get(key)).id]
         : translation[key]
     if (previous !== undefined)
       item.previous = Array.isArray(previous) ? previous.join('\n') : previous
@@ -221,6 +223,7 @@ function makeStaleJob(template, translation, sourceLang, targetLang) {
   }
   for (const { key, reason } of staleI18nItems(template, targetLang)) {
     const meta = key.slice(I18N_PREFIX.length)
+    /** @type {JobItem} */
     const item =
       meta === NAME_KEY
         ? { ...nameItem(template, targetLang), key }
@@ -244,6 +247,7 @@ function makeStaleJob(template, translation, sourceLang, targetLang) {
 
 /** The job for one template and language, or null when it has nothing to translate. */
 export function makeJob(template, sourceLang, targetLang) {
+  /** @type {JobItem[]} */
   const items = textElements(template)
     .filter(({ el }) => hasLanguage(el.text))
     .map(({ key, el }) => jobItem(key, el, targetLang))
@@ -414,13 +418,22 @@ const metaValue = (key, text) =>
  * records the hash of each item's source (`source`, last). A `stale` job is merged into
  * `previous` (mergeStale).
  */
-export function translationFromJob(job, template, families, previous = null) {
+export function translationFromJob(
+  job,
+  template,
+  families,
+  previous = /** @type {TemplateTranslation | null} */ (null),
+) {
   const keys = new Set(textElements(template).map(({ key }) => key))
   const cueIds = new Set(captionCues(template).map(({ cue }) => cue.id))
   const problems = []
+  /** @type {Record<string, string>} */
   const texts = {}
+  /** @type {Record<string, string>} */
   const captions = {}
+  /** @type {Record<string, unknown>} */
   const meta = {}
+  /** @type {Record<string, string>} */
   const source = {}
   // metadata of the template's own `i18n`: written into the template (apply)
   const i18n = { meta: {}, source: {} }
@@ -474,21 +487,25 @@ export function translationFromJob(job, template, families, previous = null) {
     }
   // every text kept as it is: `texts` stays empty, which records that it needs none
   const fonts = fontsFor(template, texts, job.targetLang, families)
+  /** @type {TemplateTranslation & Record<string, unknown>} */
   const translation = { texts }
   if (Object.keys(captions).length) translation.captions = captions
   for (const key of META_KEYS) if (previous?.[key] !== undefined) translation[key] = previous[key]
   if (Object.keys(fonts).length) translation.fonts = fonts
   Object.assign(translation, meta)
+  /** @type {Record<string, number>} */
   const sizes = {}
   for (const [key, size] of Object.entries(previous?.sizes ?? {}))
-    if (previous.texts?.[key] === texts[key]) sizes[key] = size
+    if (/** @type {TemplateTranslation} */ (previous).texts?.[key] === texts[key]) sizes[key] = size
   if (Object.keys(sizes).length) translation.sizes = sizes
-  const turns = (previous?.turns ?? []).filter((key) => previous.texts?.[key] === texts[key])
+  const turns = (previous?.turns ?? []).filter(
+    (key) => /** @type {TemplateTranslation} */ (previous).texts?.[key] === texts[key],
+  )
   if (turns.length) translation.turns = turns
   // the metadata kept from the stored file keeps the hash it was translated from
   for (const key of META_KEYS)
     if (!(key in source) && translation[key] !== undefined && previous?.source?.[key])
-      source[key] = previous.source[key]
+      source[key] = /** @type {Record<string, string>} */ (previous.source)[key]
   translation.source = source
   return { problems, translation, i18n }
 }
@@ -590,6 +607,7 @@ export function baseline({ root = TEMPLATES_ROOT, ids = null, langs = null } = {
     if (!existsSync(path)) continue
     const text = readFileSync(path, 'utf8')
     const template = JSON.parse(text)
+    /** @type {Record<string, Record<string, unknown>>} */
     const sources = {}
     for (const lang of i18nLangs(template)) {
       if (langs && !langs.includes(lang)) continue
@@ -608,7 +626,7 @@ export function baseline({ root = TEMPLATES_ROOT, ids = null, langs = null } = {
       const id = file.slice(0, -'.json'.length)
       if (ids && !ids.includes(id)) continue
       if (!existsSync(join(root, 'templates', file))) continue
-      const translation = readTranslation(lang, id, root)
+      const translation = /** @type {TemplateTranslation} */ (readTranslation(lang, id, root))
       if (translation.source) {
         kept++
         continue
@@ -650,7 +668,7 @@ export function apply({ dir, root = TEMPLATES_ROOT }) {
     try {
       job = JSON.parse(readFileSync(join(dir, name), 'utf8'))
     } catch (err) {
-      results.push({ file: name, problems: [`not JSON: ${err.message}`] })
+      results.push({ file: name, problems: [`not JSON: ${/** @type {Error} */ (err).message}`] })
       continue
     }
     // a language outside the translated ones: only stale metadata of a template's `i18n`
@@ -691,10 +709,10 @@ export function apply({ dir, root = TEMPLATES_ROOT }) {
 function measureInPage(ids) {
   const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
   const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'))
   const out = {}
   for (const node of document.querySelectorAll('[data-el-type="text"]')) {
-    const id = node.dataset.elId
+    const id = /** @type {HTMLElement} */ (node).dataset.elId
     if (!ids.includes(id)) continue
     const inner = node.firstElementChild
     if (!inner) continue
@@ -702,7 +720,9 @@ function measureInPage(ids) {
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
     ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing
     // a word breaks only at spaces; CJK between any two characters (only an HTML element has innerText)
-    const words = (inner.innerText ?? inner.textContent)
+    const words = /** @type {string} */ (
+      /** @type {HTMLElement} */ (inner).innerText ?? inner.textContent
+    )
       .split(/\s+/)
       .flatMap((w) => (CJK.test(w) ? [...w] : [w]))
       .filter(Boolean)
@@ -712,7 +732,7 @@ function measureInPage(ids) {
     const broken = []
     const walker = document.createTreeWalker(inner, NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode())
-      for (const match of n.data.matchAll(/[^\s\-‐]{2,}/g)) {
+      for (const match of /** @type {Text} */ (n).data.matchAll(/[^\s\-‐]{2,}/g)) {
         if (CJK.test(match[0])) continue
         const range = document.createRange()
         range.setStart(n, match.index)
@@ -772,7 +792,9 @@ function inkInPage() {
     const canvas = document.createElement('canvas')
     canvas.width = cols
     canvas.height = rows
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    const ctx = /** @type {CanvasRenderingContext2D} */ (
+      canvas.getContext('2d', { willReadFrequently: true })
+    )
     let alpha
     try {
       ctx.drawImage(img, 0, 0, cols, rows)
@@ -802,7 +824,7 @@ function inkInPage() {
   const types = ['text', 'image', 'shape', 'line', 'chart', 'table']
   for (const node of document.querySelectorAll(types.map((t) => `[data-el-type="${t}"]`).join())) {
     if (!node.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
-    const text = node.dataset.elType === 'text'
+    const text = /** @type {HTMLElement} */ (node).dataset.elType === 'text'
     let rects
     if (text) {
       // the text nodes' own boxes (a range over the element would add its blocks' boxes)
@@ -820,15 +842,23 @@ function inkInPage() {
       const r = node.getBoundingClientRect()
       rects =
         r.width > 0.5 && r.height > 0.5 ? [[r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]] : []
-      const img = node.dataset.elType === 'image' && node.querySelector('img')
+      const img = /** @type {HTMLImageElement | null} */ (
+        /** @type {HTMLElement} */ (node).dataset.elType === 'image' && node.querySelector('img')
+      )
       if (rects.length && img?.complete && img.naturalWidth) rects = opaqueRects(node, img) ?? rects
     }
-    if (rects.length) out[node.dataset.elId] = { text, rects }
+    if (rects.length) out[/** @type {HTMLElement} */ (node).dataset.elId] = { text, rects }
   }
   return out
 }
 
-async function renderAndMeasure(page, template, index, elementIds, ink = null) {
+async function renderAndMeasure(
+  page,
+  template,
+  index,
+  elementIds,
+  ink = /** @type {Record<string, unknown> | null} */ (null),
+) {
   const { viewportOf } = await import('./lib/browser.mjs')
   await page.setViewportSize(viewportOf(template, index))
   await page.evaluate(([tpl, idx]) => window.__renderPage(tpl, idx), [template, index])
@@ -972,7 +1002,11 @@ function measureFlowInPage(viewportWidth) {
     // offscreen labels are intentional; visible labels still receive every fit check.
     if (ink[3] < 0 || ink[1] > innerHeight) {
       let fixed = false
-      for (let n = el; n && n !== document.body; n = n.parentElement)
+      for (
+        let n = /** @type {Element | null} */ (el);
+        n && n !== document.body;
+        n = n.parentElement
+      )
         if (getComputedStyle(n).position === 'fixed') fixed = true
       if (fixed) continue
     }
@@ -995,7 +1029,11 @@ function measureFlowInPage(viewportWidth) {
       }
       if (!scroller) out.push({ id, problem: 'text past the viewport' })
     }
-    for (let n = el; n && n !== document.body; n = n.parentElement) {
+    for (
+      let n = /** @type {Element | null} */ (el);
+      n && n !== document.body;
+      n = n.parentElement
+    ) {
       const cs = getComputedStyle(n)
       if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue
       if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') break
@@ -1064,8 +1102,15 @@ export async function checkTemplate(
       !!template.pages[index].autoLayout &&
       (template.category === 'website' || template.category === 'mobile-app')
     if (!keys.length && !flow) continue
-    const elementIds = keys.map((k) => byKey.get(k).el.id)
-    const keyOf = new Map(keys.map((k) => [byKey.get(k).el.id, k]))
+    const elementIds = keys.map(
+      (k) => /** @type {ReturnType<typeof textElements>[number]} */ (byKey.get(k)).el.id,
+    )
+    const keyOf = new Map(
+      keys.map((k) => [
+        /** @type {ReturnType<typeof textElements>[number]} */ (byKey.get(k)).el.id,
+        k,
+      ]),
+    )
     let original = null
     // a turned box is measured top-aligned: centred text overflowing on both sides would
     // count only the half below the box
@@ -1076,6 +1121,7 @@ export async function checkTemplate(
       return translated
     }
     // where the source and the translation put ink, for the collision check
+    /** @type {Record<string, unknown>} */
     let ink = {}
     let sourceInk = null
     const render = async () => {
@@ -1103,15 +1149,19 @@ export async function checkTemplate(
       if (flow) return flowRender()
       const out = new Map()
       for (const [id, m] of Object.entries(measured)) {
-        const key = keyOf.get(id)
-        const size = sizes[key] ?? byKey.get(key).el.fontSize
+        const key = /** @type {string} */ (keyOf.get(id))
+        const size =
+          sizes[key] ??
+          /** @type {ReturnType<typeof textElements>[number]} */ (byKey.get(key)).el.fontSize
         let problem = overflowOf(m, null, size)
         // a stacked vertical column sets a Latin word letter by letter (Stacked vertical boxes)
         if (
           !problem?.startsWith('word') &&
           m.broken?.length &&
           LATIN_LANGS.includes(lang) &&
-          isStackedVertical(byKey.get(key).el)
+          isStackedVertical(
+            /** @type {ReturnType<typeof textElements>[number]} */ (byKey.get(key)).el,
+          )
         )
           problem = `word ${JSON.stringify(m.broken[0])} broken across lines`
         // a turned box's lines spread across the column, centred, up to twice its width
@@ -1171,13 +1221,18 @@ export async function checkTemplate(
         if (
           problem.startsWith('word') &&
           !turns.has(key) &&
-          canTurn(byKey.get(key).el, text, lang)
+          canTurn(
+            /** @type {ReturnType<typeof textElements>[number]} */ (byKey.get(key)).el,
+            text,
+            lang,
+          )
         ) {
           turns.add(key)
           stepped = true
           continue
         }
-        const own = byKey.get(key).el.fontSize
+        const own = /** @type {ReturnType<typeof textElements>[number]} */ (byKey.get(key)).el
+          .fontSize
         const next = smallerSize(own, sizes[key] ?? own)
         if (next === undefined) continue
         sizes[key] = next

@@ -7,7 +7,7 @@
   // prompt's language where translated, composed here from the style's prompt data (one bucket
   // per language, fetched on the first change).
   import { onMount } from 'svelte'
-  import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
+  import { briefBucket } from '@gladoffice/stylepick/picker/brief'
   import {
     promptDataLang,
     stylePrompt,
@@ -16,7 +16,7 @@
     type PromptExample,
     type PromptKind,
     type StylePromptData,
-  } from '../../../../packages/stylepick/src/prompt/index'
+  } from '@gladoffice/stylepick/prompt'
   import { promptGuide } from '../lib/prompt-guide'
   import { promptSizeLabel } from '../lib/prompt-size'
   import { SITE_LANGS } from '../lib/types'

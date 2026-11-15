@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CommandDef } from '../registry'
-import { FEATURE_VIDEO } from '../../../platform/src/features'
+import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 
 /** the kinds `create` makes: a video only with Video on (docs/spec/video.md, Feature switch) */
 export const designKinds = (withVideo = FEATURE_VIDEO): string[] =>

@@ -11,6 +11,8 @@ export default defineConfig({
   // CI's push and nightly runs leave some specs to other jobs (ci-specs.ts)
   testIgnore: ignoredSpecs(process.env.GLADOFFICE_E2E_SET),
   outputDir: '../../test-results/web',
+  // visual-diff.spec.ts's baselines: kept out of git, recorded with --update-snapshots
+  snapshotPathTemplate: `${process.env.GLADOFFICE_VISUAL_BASELINES ?? '{testDir}/visual-baselines'}/{projectName}/{arg}{ext}`,
   timeout: 180_000,
   expect: { timeout: 30_000 },
   fullyParallel: false,

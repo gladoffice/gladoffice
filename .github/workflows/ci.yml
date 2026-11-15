@@ -99,10 +99,15 @@ jobs:
       - name: Check theme colors
         run: bun run check:theme-colors
 
-      # The artboard ships a prebuilt stylesheet: a class added to a component without
-      # rebuilding it has no style (packages/artboard/tools/build-css.mjs).
-      - name: Check the artboard stylesheet is up to date
-        run: bun run check:artboard-css
+      # Core packages run in the browser, the desktop app and the CLI: no browser global
+      # or UI package outside the allow-list (docs/spec/architecture.md, Dependency rules).
+      - name: Check core packages are environment-free
+        run: bun run check:core-env
+
+      # Own source files stay under 1,000 lines (tests 2,000); older giants are
+      # allow-listed and may only shrink (docs/spec/quality.md, Code).
+      - name: Check file sizes
+        run: bun run check:file-size
 
       # skills/*/SKILL.md ship to users' agent directories; a body change
       # without a metadata.version bump would never be offered as an update.
@@ -146,6 +151,11 @@ jobs:
       # English-only; functional CJK strings and AI prompt examples are allowed.
       - name: Check comments/docs are English-only
         run: bun run check:english-comments
+
+      # A workspace imports another only through its package exports, never by a relative
+      # path out of its own folder (tools/check-imports.mjs, docs/spec/architecture.md).
+      - name: Check imports between workspaces
+        run: bun run check:imports
 
       - name: Lint
         run: bun run lint

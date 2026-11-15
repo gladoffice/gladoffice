@@ -7,7 +7,7 @@
  */
 import { readFileSync, statSync } from 'node:fs'
 import { basename, extname, isAbsolute, resolve } from 'node:path'
-import { isWav, readWav } from '../../../audio-core/src/wav'
+import { isWav, readWav } from '@gladoffice/audio-core/wav'
 import { audioRequests } from '../../../artboard/src/agent/video-ops'
 import type { ResolvedAudio } from '../../../artboard/src/agent/op-common'
 import type { ArtboardDocument, AudioClip } from '../../../artboard/src/types'

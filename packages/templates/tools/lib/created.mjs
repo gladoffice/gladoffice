@@ -152,6 +152,7 @@ export function backfillCreated(dir, { now = new Date() } = {}) {
     const text = readFileSync(join(dir, file), 'utf8')
     if (withCreated(text, isoSecond(now)) !== text) missing.push({ file, text })
   }
+  /** @type {{ git: string[], now: string[] }} */
   const result = { git: [], now: [] }
   if (!missing.length) return result
   const tracked = new Set(

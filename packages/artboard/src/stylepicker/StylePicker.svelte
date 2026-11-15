@@ -485,7 +485,7 @@
               {#each defs.axes as axis (axis.id)}
                 {@const value = filter.temperament?.[axis.id] ?? 0}
                 <label class="axis" data-axis={axis.id}>
-                  <span class="visually-hidden">{axis.name}</span>
+                  <span class="sr-label">{axis.name}</span>
                   <input
                     type="range"
                     min="-2"
@@ -1012,7 +1012,7 @@
     gap: 0.625rem;
   }
 
-  .visually-hidden {
+  .sr-label {
     position: absolute;
     width: 1px;
     height: 1px;

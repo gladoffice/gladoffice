@@ -6,7 +6,10 @@
   "type": "module",
   "description": "GladOffice Code & Text editor (CodeMirror 6) with Markdown, HTML and SVG previews",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./inert-html": "./src/inert-html.ts",
+    "./agent/text-ops": "./src/agent/text-ops.ts",
+    "./agent/tools": "./src/agent/tools.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

@@ -18,7 +18,7 @@
   let open = $state(false);
 </script>
 
-<div class="ribbon-group" data-ribbon-group={label}>
+<div class="pdf-group" data-ribbon-group={label}>
   {#if folded}
     <div class="folded">
       <RibbonButton
@@ -66,7 +66,7 @@
 </div>
 
 <style>
-  .ribbon-group {
+  .pdf-group {
     display: flex;
     height: 100%;
     flex-shrink: 0;
@@ -77,7 +77,7 @@
     padding-inline: 0.375rem;
   }
 
-  .ribbon-group:last-child {
+  .pdf-group:last-child {
     border-right-width: 0;
   }
 

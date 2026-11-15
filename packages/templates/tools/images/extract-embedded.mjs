@@ -187,7 +187,13 @@ async function svgAsWebp(p, page) {
       const c = document.createElement('canvas')
       c.width = width
       c.height = height
-      c.getContext('2d').drawImage(img, 0, 0, width, height)
+      ;/** @type {CanvasRenderingContext2D} */ (c.getContext('2d')).drawImage(
+        img,
+        0,
+        0,
+        width,
+        height,
+      )
       return c.toDataURL('image/png').split(',')[1]
     },
     {

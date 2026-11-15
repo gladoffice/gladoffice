@@ -301,7 +301,7 @@ if (check === 'circled-cutout') {
         box: keep,
         createdAt: today(),
       })
-      const size = imageSize(webp, name)
+      const size = /** @type {{ width: number, height: number }} */ (imageSize(webp, name))
       newAssets.push({
         after: original,
         name,
@@ -482,7 +482,7 @@ if (check === 'circled-cutout') {
           box: keepRecord,
           createdAt: today(),
         })
-        const size = imageSize(webp, name)
+        const size = /** @type {{ width: number, height: number }} */ (imageSize(webp, name))
         newAssets.push({
           after: lastOf.get(original) ?? original,
           name,
@@ -705,7 +705,7 @@ async function decodeAlpha(paths) {
           const blob = await (await fetch(`data:image/webp;base64,${data}`)).blob()
           const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none' })
           const c = new OffscreenCanvas(bmp.width, bmp.height)
-          const ctx = c.getContext('2d')
+          const ctx = /** @type {OffscreenCanvasRenderingContext2D} */ (c.getContext('2d'))
           ctx.drawImage(bmp, 0, 0)
           const px = ctx.getImageData(0, 0, bmp.width, bmp.height).data
           const W = bmp.width
@@ -805,7 +805,7 @@ async function renderAll(side, templateOf) {
               },
             })
           } catch (err) {
-            log(`${r.slug} p${r.page}: ${err.message}`)
+            log(`${r.slug} p${r.page}: ${/** @type {Error} */ (err).message}`)
           }
         }
       },
