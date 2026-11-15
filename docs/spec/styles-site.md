@@ -522,7 +522,7 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       `packages/artboard/src/agent/design-guide.ts`; ai.md, Design rules) under the heading
       "Design guide", both in the prompt's language where translated, else in English
       (`stylePrompt` with `guide`; stylepick.md 8.1). The translations are
-      `src/guides/<lang>.json` (`src/lib/guide-source.ts`: the guide, the rules, their
+      `src/guides/<lang>.json` (`packages/stylepick/src/prompt/guide-source.ts`: the guide, the rules, their
       headings, the closing review request, and per item the hash of the English it was made from), one per language,
       each a dynamic import of its own; zh-TW is generated from zh (`tools/zh-tw.mjs`,
       git-ignored). A language without a file, or a text missing from it, gets the English
@@ -546,7 +546,7 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
       (`src/lib/prompt-guide.ts`), never in the page's initial script. The label
       (`promptShortGuide`) is translated with the guide (its hash in the guide file); until
       then a dictionary keeps "Short design guide (English)", which is what it gets. Either
-      text ends with one closing sentence (`REVIEW_REQUEST`, `src/lib/guide-source.ts`; owner
+      text ends with one closing sentence (`REVIEW_REQUEST`, `packages/stylepick/src/prompt/guide-source.ts`; owner
       decision, 2026-11-09; ai.md, Design review) that asks the receiving AI, once it has
       delivered, to render every page (or read its source when it cannot render), review the
       result against the user's words and the guide, write the one Review line and deliver the

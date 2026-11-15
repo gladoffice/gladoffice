@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The design texts a style page's prompt ends with, as translated (docs/spec/styles-site.md,
- * Prompt, Design guide): `src/guides/<lang>.json` holds a language's copy of the full guide
+ * Prompt, Design guide): `apps/styles-site/src/guides/<lang>.json` holds a language's copy of the full guide
  * (`DESIGN_GUIDE`), the short rules (`DESIGN_RULES` without its first line), their headings, the
  * closing review request (`REVIEW_REQUEST`) and the short-guide checkbox label, each with the
- * hash of the English it was made from (`source`). Written by `packages/stylepick/tools/prompts/translate.ts merge`; zh-TW is
+ * hash of the English it was made from (`source`). Written by `tools/prompts/translate.ts merge`; zh-TW is
  * generated from zh (`tools/zh-tw.mjs`). No imports, so the tool reads it under Bun.
  */
 
