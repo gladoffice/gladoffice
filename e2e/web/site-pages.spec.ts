@@ -345,7 +345,7 @@ test('the site language dropdown navigates the same page with and without JavaSc
         await expect(page.locator('html')).toHaveAttribute('lang', htmlLang(lang))
         const strings = SITE_DICTIONARIES[lang]!
         await expect(page.locator('h1')).toHaveText(
-          name === '404' ? strings.notFoundTitle : strings[`${name}Title`],
+          brandText(name === '404' ? strings.notFoundTitle : strings[`${name}Title`]),
         )
       }
       await page.locator('.language-button').press('Enter')
@@ -392,10 +392,25 @@ test('the site language dropdown fits phone screens in both themes and text dire
       // the site links (on a phone the bar's About and theme items follow them)
       for (const link of await page.locator('.site-nav a:not(.site-nav-tool)').all()) {
         expect(
+          // lines of the link's text; its label sits in a span (one grid item beside the
+          // hidden bold copy) and may hold the wordmark's spans, so count the text's lines
           await link.evaluate((element) => {
-            const text = document.createRange()
-            text.selectNodeContents(element)
-            return text.getClientRects().length
+            const rects: DOMRect[] = []
+            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              if (!node.textContent?.trim()) continue
+              const text = document.createRange()
+              text.selectNodeContents(node)
+              rects.push(...text.getClientRects())
+            }
+            rects.sort((a, b) => a.top - b.top)
+            let lines = 0
+            let bottom = -Infinity
+            for (const rect of rects) {
+              if (rect.top >= bottom - 1) lines += 1
+              bottom = Math.max(bottom, rect.bottom)
+            }
+            return lines
           }),
           `${lang}: ${await link.textContent()}`,
         ).toBe(1)
@@ -990,7 +1005,9 @@ test('the site footer is the same on Home, About and a style page, and GitHub op
 
 // docs/spec/shell.md, Brand wordmark: the word drawn in Outfit lies on the logo's outlines
 test("the brand wordmark matches the logo's wordmark in both themes", async ({ page }) => {
-  const word = /class="gladoffice-logo-word" transform="[^"]+" d="([^"]+)"/.exec(gladofficeLogo)![1]!
+  const word = /class="gladoffice-logo-word" transform="[^"]+" d="([^"]+)"/.exec(
+    gladofficeLogo,
+  )![1]!
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme })
     await page.goto('/about')
@@ -1054,7 +1071,9 @@ test("the brand wordmark matches the logo's wordmark in both themes", async ({ p
             // a pixel is off when no pixel within one of it in the other picture is close:
             // antialiasing on an edge moves by under a pixel, a wrong weight by several
             const near = (j: number) =>
-              Math.abs(p[i]! - q[j]!) + Math.abs(p[i + 1]! - q[j + 1]!) + Math.abs(p[i + 2]! - q[j + 2]!) <=
+              Math.abs(p[i]! - q[j]!) +
+                Math.abs(p[i + 1]! - q[j + 1]!) +
+                Math.abs(p[i + 2]! - q[j + 2]!) <=
               192
             const x = (i / 4) % width
             let close = false
@@ -1073,9 +1092,13 @@ test("the brand wordmark matches the logo's wordmark in both themes", async ({ p
     test.info().annotations.push({ type: `${scheme} off`, description: off.toFixed(4) })
     expect(off, scheme).toBeLessThan(0.03)
     // a wrong weight is caught: "Glad" at 400 differs far more
-    await page.addStyleTag({ content: '#wordmark-check .gladoffice-wordmark-glad{font-weight:400}' })
+    await page.addStyleTag({
+      content: '#wordmark-check .gladoffice-wordmark-glad{font-weight:400}',
+    })
     const wrong = await differ(logo, await shot('div'))
-    test.info().annotations.push({ type: `${scheme} wrong weight off`, description: wrong.toFixed(4) })
+    test
+      .info()
+      .annotations.push({ type: `${scheme} wrong weight off`, description: wrong.toFixed(4) })
     expect(wrong, scheme).toBeGreaterThan(0.1)
   }
 })
