@@ -321,7 +321,31 @@ export const PROMPT_ES: PromptStrings = {
     frame:
       'Formato: 16:9 (1920 × 1080) o 9:16 (1080 × 1920), 30 fps. Mantén el texto y los rostros dentro de la zona segura, a un 5 % de distancia de cada borde; en 9:16 deja libre además el 15 % superior y el 20 % inferior, donde las aplicaciones colocan sus botones.',
     shots:
-      'Planos de {min}–{max} s en torno a un objeto portador que el ojo sigue a través de los cortes; cada plano dice qué hace ese objeto (con un verbo de acción: «aparece» no lo es). Alterna de un plano a otro las composiciones anteriores.',
+      'Planos de {min}–{max} s; cada plano dice qué hace el sujeto (con un verbo de acción: «aparece» no lo es). Alterna de un plano a otro las composiciones anteriores.',
+    subject:
+      'Filma un sujeto, no una página: {subject}. El sujeto actúa en cada plano (se desplaza, gira, se inclina, se posa) y lleva la mirada a través de los cortes; en la mitad de los planos, como mínimo, algo gira.',
+    subjects: {
+      photo: 'un recorte de una sola cosa real de las fotos (un barco, una taza, una bicicleta)',
+      painting: 'un solo objeto pintado (un barco, una fruta, un pájaro)',
+      drawing: 'un solo objeto de trazo lineal que se dibuja solo',
+      print:
+        'un solo motivo impreso, tallado como una plancha de grabado o un sello (un pájaro, una llave, un sol)',
+      craft:
+        'un solo objeto de papel o artesanal (un pájaro de papel recortado, un barco plegado, un corazón cosido)',
+      digital: 'un solo objeto vectorial plano o pictograma',
+      'art-movement': 'un solo objeto dibujado con las formas propias del movimiento',
+      'east-asian': 'un solo objeto pintado a pincel (un pez, una rama, la luna)',
+      'world-folk': 'un solo motivo popular (un pájaro, una flor, una figura)',
+      design:
+        'un solo objeto geométrico que se comporta como una cosa real (un disco y un asa: una sartén levantada, inclinada y vuelta a posar)',
+      animation: 'un solo personaje o accesorio dibujado en el estilo',
+      genre: 'un solo objeto emblemático del género',
+      literature: 'un solo objeto del mundo de la historia (un libro, una lámpara, una carta)',
+      profession: 'una sola herramienta o producto del oficio',
+      'world-contemporary': 'un solo objeto de las calles y las pantallas de esa cultura',
+    },
+    phrase:
+      'Una sola frase de 1–5 palabras cada vez, en un único tamaño; ningún título con línea secundaria antes de la tarjeta final, y la tarjeta final sigue en movimiento (el sujeto se desplaza un 1–2 % o gira 1–3°).',
     cuts: 'Cada corte tiene una causa en pantalla (un objeto roza el objetivo, crece más allá del encuadre o es atravesado); de 3 a 5 tipos de transición, y como mucho un tercio de ellos cortes directos, sin fundido cruzado.',
     density:
       'Un solo movimiento protagonista por plano y, como mucho, un tercio de los elementos en movimiento a la vez; nada queda quieto más de 1.5 s salvo el último fotograma; un título que ya ha aterrizado se queda quieto.',

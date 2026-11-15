@@ -319,7 +319,30 @@ export const PROMPT_PL: PromptStrings = {
     frame:
       'Kadr: 16:9 (1920 × 1080) lub 9:16 (1080 × 1920), 30 fps. Trzymaj tekst i twarze w bezpiecznym obszarze, 5 % od każdej krawędzi; w formacie 9:16 zostaw też wolne górne 15 % i dolne 20 %, gdzie aplikacje umieszczają swoje przyciski.',
     shots:
-      'Ujęcia po {min}–{max} s wokół jednego obiektu przewodniego, za którym oko podąża przez cięcia; każde ujęcie mówi, co ten obiekt robi (czasownikiem czynności: „pojawia się” nim nie jest). Zmieniaj powyższe układy z ujęcia na ujęcie.',
+      'Ujęcia po {min}–{max} s; każde mówi, co robi główny motyw (czasownikiem czynności: „pojawia się” nim nie jest). Zmieniaj powyższe układy z ujęcia na ujęcie.',
+    subject:
+      'Filmuj główny motyw, a nie stronę: {subject}. Motyw robi coś w każdym ujęciu (wędruje, obraca się, przechyla się, ląduje) i prowadzi oko przez cięcia; w co najmniej połowie ujęć coś się obraca.',
+    subjects: {
+      photo: 'wycinek jednego prawdziwego przedmiotu ze zdjęć (łódź, filiżanka, rower)',
+      painting: 'jeden namalowany przedmiot (łódź, owoc, ptak)',
+      drawing: 'jeden przedmiot narysowany linią, który sam się rysuje',
+      print: 'jeden drukowany motyw, wycięty jak matryca albo pieczątka (ptak, klucz, słońce)',
+      craft:
+        'jeden przedmiot z papieru lub rękodzieła (ptak z wycinanki, złożona łódka, uszyte serce)',
+      digital: 'jeden płaski obiekt wektorowy lub piktogram',
+      'art-movement': 'jeden przedmiot narysowany w formach właściwych dla danego nurtu',
+      'east-asian': 'jeden przedmiot namalowany pędzlem (ryba, gałąź, księżyc)',
+      'world-folk': 'jeden motyw ludowy (ptak, kwiat, postać)',
+      design:
+        'jeden geometryczny przedmiot, który zachowuje się jak rzecz (krążek i uchwyt: patelnia podniesiona, przechylona i odstawiona)',
+      animation: 'jedna postać lub jeden rekwizyt narysowane w tym stylu',
+      genre: 'jeden emblematyczny przedmiot danego gatunku',
+      literature: 'jeden przedmiot ze świata opowieści (książka, lampa, list)',
+      profession: 'jedno narzędzie lub jeden produkt danego zawodu',
+      'world-contemporary': 'jeden przedmiot z ulic i ekranów tej kultury',
+    },
+    phrase:
+      'Naraz jedna fraza o długości 1–5 słów, w jednym rozmiarze; przed planszą końcową żadnego tytułu z podtytułem, a plansza końcowa wciąż się porusza (motyw dryfuje o 1–2 % albo obraca się o 1–3°).',
     cuts: 'Każde cięcie ma przyczynę na ekranie (obiekt muska obiektyw, rośnie poza kadr albo jest przebijany na wylot); 3–5 rodzajów przejść, co najwyżej jedna trzecia z nich to zwykłe cięcia, bez przenikania.',
     density:
       'Jeden główny ruch na ujęcie, co najwyżej jedna trzecia elementów rusza się naraz; nic nie stoi w bezruchu dłużej niż 1.5 s oprócz ostatniej klatki; tytuł, który już wylądował, pozostaje nieruchomy.',

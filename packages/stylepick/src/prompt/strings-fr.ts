@@ -329,7 +329,32 @@ export const PROMPT_FR: PromptStrings = {
     frame:
       'Format : 16:9 (1920 × 1080) ou 9:16 (1080 × 1920), 30 fps. Gardez le texte et les visages dans la zone de sécurité, à 5 % de chaque bord ; en 9:16, laissez aussi libres les 15 % du haut et les 20 % du bas, où les applications placent leurs boutons.',
     shots:
-      'Des plans de {min}–{max} s autour d’un objet porteur que l’œil suit d’une coupe à l’autre ; chaque plan dit ce que fait cet objet (un verbe d’action : « apparaît » n’en est pas un). Variez les mises en page ci-dessus d’un plan à l’autre.',
+      'Des plans de {min}–{max} s ; chaque plan dit ce que fait le sujet (un verbe d’action : « apparaît » n’en est pas un). Variez les mises en page ci-dessus d’un plan à l’autre.',
+    subject:
+      'Filmez un sujet, pas une page : {subject}. Le sujet agit dans chaque plan (se déplace, tourne, bascule, se pose) et guide l’œil d’une coupe à l’autre ; dans la moitié des plans au moins, quelque chose tourne.',
+    subjects: {
+      photo:
+        'un détourage d’une seule chose réelle tirée des photos (un bateau, une tasse, un vélo)',
+      painting: 'un seul objet peint (un bateau, un fruit, un oiseau)',
+      drawing: 'un seul objet dessiné au trait, qui se trace de lui-même',
+      print:
+        'un seul motif imprimé, gravé comme un bloc d’impression ou un tampon (un oiseau, une clé, un soleil)',
+      craft:
+        'un seul objet en papier ou artisanal (un oiseau en papier découpé, un bateau plié, un cœur cousu)',
+      digital: 'un seul objet vectoriel plat ou pictogramme',
+      'art-movement': 'un seul objet dessiné dans les formes propres au mouvement',
+      'east-asian': 'un seul objet tracé au pinceau (un poisson, une branche, la lune)',
+      'world-folk': 'un seul motif folklorique (un oiseau, une fleur, un personnage)',
+      design:
+        'un seul objet géométrique qui se comporte comme une chose réelle (un disque et une anse : une poêle soulevée, inclinée puis reposée)',
+      animation: 'un seul personnage ou accessoire dessiné dans le style',
+      genre: 'un seul objet emblématique du genre',
+      literature: 'un seul objet du monde de l’histoire (un livre, une lampe, une lettre)',
+      profession: 'un seul outil ou produit du métier',
+      'world-contemporary': 'un seul objet des rues et des écrans de cette culture',
+    },
+    phrase:
+      'Une seule expression de 1–5 mots à la fois, à une seule taille ; pas de titre avec une ligne d’appui avant l’écran de fin, et l’écran de fin continue de bouger (le sujet dérive de 1–2 % ou tourne de 1–3°).',
     cuts: 'Chaque coupe a une cause à l’écran (un objet frôle l’objectif, grandit au-delà du cadre ou est traversé par la caméra) ; 3 à 5 types de transition, dont au plus un tiers de coupes franches, aucun fondu enchaîné.',
     density:
       'Un seul mouvement vedette par plan, au plus un tiers des éléments en mouvement à la fois ; rien d’immobile plus de 1.5 s, sauf le dernier photogramme ; un titre posé ne bouge plus.',
