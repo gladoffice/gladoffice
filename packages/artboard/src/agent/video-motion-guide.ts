@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The motion craft guide for a video (docs/spec/video.md, 6, Motion guide): the CLI and MCP
+ * server give it as `guide design video-motion`, the in-app agent of a video document as its
+ * guide topic `video-motion`. The short form of packages/templates/TASTE.md 15 for any AI,
+ * in the ops it has today. The pointer drawings are the SVG assets `svg-cursor-arrow` and
+ * `svg-cursor-hand` (apps/svg/samples), here as plain SVG for an image `src`.
+ * No imports: the CLI bundles this file as it is.
+ */
+
+const POINTER = (d: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="128" viewBox="0 0 96 128"><path d="${d}" fill="#ffffff" stroke="#16181d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+
+/** the arrow pointer's outline, as the SVG asset `svg-cursor-arrow` draws it; its tip at (14, 10) */
+export const ARROW_POINTER_PATH =
+  'M14 10 L14 103.6 L37.4 82 L51.8 116.2 L66.2 110.1 L52.2 77.3 L82.4 77.3 Z'
+/** the hand pointer's outline, as the SVG asset `svg-cursor-hand` draws it; its fingertip at (42, 9) */
+export const HAND_POINTER_PATH =
+  'M34 62 L34 18 C34 12.5 38 9 42 9 C46 9 50 12.5 50 18 L50 52 C50 47 53 45 57 45 C61 45 64 48 64 52 L64 56 C64 51 67 49 71 49 C75 49 78 52 78 56 L78 60 C78 56 81 54 84 54 C88 54 90 57 90 61 L90 86 C90 104 80 118 62 118 L52 118 C42 118 36 113 30 105 L14 82 C11 78 12 73 16 71 C20 69 24 70 27 74 L34 84 Z'
+
+const dataUrl = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`
+/** an image `src` for each pointer (96 × 128) */
+export const ARROW_POINTER_SRC = dataUrl(POINTER(ARROW_POINTER_PATH))
+export const HAND_POINTER_SRC = dataUrl(POINTER(HAND_POINTER_PATH))
+
+export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. Ops and fields: guide video and guide animation.
+
+### 1. Treatment, before any op
+
+Write five lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a sail, a pan, a cursor, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening.
+
+### 2. Shot table, then lint it
+
+One row per shot: time range in beats, the object (a noun you can point at, never "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs), the camera (hold, push, pull, lateral glide, dive, whip), the words on screen, the cause of the cut out. Lint:
+- shots 1.5-4 s (warn over 6 s); a 20 s video has 6-10 shots, not 4 scenes;
+- at least 3 kinds of camera move, never the same move on 3 shots in a row; neighbours differ in direction, light or geometry;
+- at most a third of the shots led by text, and neither the first nor the last (the end card excepted);
+- 3-5 kinds of transition, at most a third plain cuts, no fade or dissolve between two shots.
+
+### 3. Beat map
+
+With a library piece on the music lane, design read shows video.beats { bpm, beatsPerBar, firstBeat }: beat n is at firstBeat + n × 60000 / bpm ms on the video clock (subtract the scene's start for its own clock). Scene lengths are whole bars; cuts fall on a bar, landings on a beat. A move that must land on a hit starts 40-190 ms before it. Plan one acceleration (shots halving on the beat before the payoff) and one breath (a 0.3-0.75 s hold just before it). Give every step its absolute start with at.
+
+### 4. Easing by role
+
+In keyframes (addAnimation effect keyframes, params.kf), ease eases the segment that starts at that keyframe:
+- reveal: an arrival, a long soft landing (350-650 ms for a main element, 120-220 ms for an accent);
+- glide: the camera, anything travelling between two stops (900-1800 ms);
+- leave: an exit or a push through something, 40-50 % shorter than the arrival;
+- overshoot or spring-gentle: a small object landing (a dot, a pin, a cursor click), never a block of text, opacity or colour;
+- linear: only where constant speed is the point (a ticker, a line drawing itself).
+Mirror the eases at a cut (leave out of one shot, reveal into the next) so the speed matches.
+
+### 5. Density
+
+- One hero move per shot; secondary moves smaller and 100-200 ms later; at most a third of the elements in motion at once.
+- Nothing stands still for more than 1.5 s, except the end card, which holds at least 2 s after its last arrival.
+- A landed title stays still: no float, pulse or creep. The life in a held shot comes from the camera, the world behind or the subject itself.
+- No move crosses more than a third of the frame at one speed: hold, glide, hold.
+
+### 6. Transitions with a cause
+
+- The camera is a group (groupElements) with keyframes; its children move as one. A dive pushes it into an object in the last 20-30 % of the shot with leave: for a group centred at (gx, gy) and a target centred at (cx, cy), the last keyframe has x = (gx - cx) × Z, y = (gy - cy) × Z, with Z large enough that the target covers the frame; the next shot starts on the target's colour or picture.
+- An object of the shot grows past the frame, or a shape of the world (a page edge, a sail, a bar of the palette) crosses it, then a plain cut (setTransition none) on the beat.
+- setTransition push, wipe, circle (an iris from the middle), zoom, cover or uncover, each where something on screen already moves that way. Use fade and dissolve only into the end card or not at all.
+- A fast move is a blur: give its middle keyframe a blur of 8-16 px.
+
+### 7. Type as motion
+
+Three to seven words a shot, one line at a time. Names letter by letter, lines word by word, statements line by line, with text-rise, text-blur or text-pop (params.stagger about 24 ms a letter, 60-80 ms a word) or word-swap for a word that changes; vary the reveal through the video. Hold each line 0.5 s plus 0.3 s per word after it lands (Chinese, Japanese, Korean: 1.5 s plus 1 s per 4.5 characters). Words leave with the camera or by a quick exit, never by a fade after a hold.
+
+An element with an entrance and a keyframes step shows in full before its entrance: set its start (setElementTime) to the entrance's at.
+
+### 8. Photos and realism
+
+- A photo is a place to enter, not a slide to zoom: push to the detail the words name, glide to reveal, or dive through a window or doorway in it. A slow zoom over the whole shot (Ken Burns) is texture, never the shot's idea.
+- Keep a photo's scale under about 1.15 times its frame: library photos are 1536 px wide and go soft past it. Dive into a shape or a drawing, not into photo pixels.
+- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo.
+- One grade for the whole video: the same image filters on every photo. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight.
+- Be honest about text and photos: at best they make well-paced animated slides. Real motion comes from a subject that moves (a line drawing whose parts move or come apart with keyframes) or from real footage, so ask the user for footage when the subject has it.
+
+### 9. The user's material
+
+- **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows.
+- **Lower third**: a bar and a name with a role, in the bottom third inside the safe area; the bar wipes in from the left (keyframes inset from [0, 100, 0, 0] to [0, 0, 0, 0], reveal, 400-500 ms), the words follow 120 ms later, all leave together in 250 ms; on screen 3-5 s.
+- **Callout**: a ring or a short line pointing at one part of a picture or clip, with a label of a few words; one at a time, each gone before the next.
+- **Captions**: setCaptions or addCaption, never typed into text boxes.
+- **Picture in picture**: the second clip or picture at a quarter of the frame's width, in a corner inside the safe area, with a corner radius and a thin border; it enters with the camera's direction.
+- **Device frame**: a rounded rectangle a little larger than the screenshot, in a dark tone, the screenshot inside with a matching corner radius; both in one group so they move as one.
+
+### 10. Recipe: a software demo
+
+1. The screenshot fills most of the frame inside a camera group (with a device frame, optional). Each shot explains one area: the camera pushes to it (scale up to the screenshot's own pixels, at most 1.5 screen px per screenshot px), glide, then holds while the cursor works.
+2. The cursor is a picture of a pointer inside the same group, so it stays on the screen while the camera moves: in the app, the SVG asset svg-cursor-arrow or svg-cursor-hand (search the SVG assets for cursor); anywhere else an image 32 × 43 px with one of these src values (the tip at 15 % across, 8 % down for the arrow; the fingertip at 44 %, 7 % for the hand):
+   arrow: ${ARROW_POINTER_SRC}
+   hand: ${HAND_POINTER_SRC}
+3. One keyframes step moves the cursor along its path: a glide between stops, a reveal into each target, a short hold (200-400 ms) before each click, never a straight constant-speed slide across the screen. At a click its scale dips to 0.85 and back in 150 ms.
+4. Each click gets a ripple: a circle shape with an outline and no fill, centred on the tip, with keyframes from scale 0.2 and opacity 0, to opacity 1 at offset 0.05, to scale 2.4 and opacity 0 at the end (reveal, 500-600 ms), its at the click's time.
+5. The interface reacts on the next frame (a menu opens, a value changes: a new picture or text shown with setElementTime), and a caption or a label of a few words names what just happened.
+
+design check reports motion problems for videos; read its findings before you call the video done.
+`

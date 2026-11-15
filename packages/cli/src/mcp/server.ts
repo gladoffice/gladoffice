@@ -51,7 +51,7 @@ const WORKFLOW = [
 /** the in-app agent's design rules (docs/spec/ai.md, Design rules) and the style step */
 const DESIGN = [
   "A new design or deck in a named style (a style id is its page name on gladoffice.com/styles, such as risograph): read style_prompt for it first (design_create takes style and returns it), write deck_start's style sheet from it, and follow it.",
-  'Before a new design, page or deck, read the full design guide: guide("design", "design").',
+  'Before a new design, page or deck, read the full design guide: guide("design", "design"); for a video also guide("design", "video-motion").',
   DESIGN_RULES,
 ]
 
@@ -232,6 +232,13 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     argv: ['guide', 'design', 'design'],
     description:
       'the full design guide for a new design, page or deck: brief, colour, type, composition, pictures, copy, review',
+  },
+  {
+    uri: 'gladoffice://guide/design/video-motion',
+    name: 'Video motion guide',
+    argv: ['guide', 'design', 'video-motion'],
+    description:
+      'motion for a video: treatment, shot table, beat map, easing, cuts with a cause, photos, footage, a software demo',
   },
   {
     uri: 'gladoffice://guide/slides/spec',

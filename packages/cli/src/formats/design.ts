@@ -336,6 +336,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
       ? []
       : [
           'Before a new design, page or deck, read the full design guide (`gladoffice guide design design`): brief, colour, type, composition, pictures, copy and review.',
+          'For a video, also read `gladoffice guide design video-motion`: shots, beats, easing, cuts, photos, footage and a software demo.',
         ]),
   ].join('\n')
 }

@@ -1013,6 +1013,38 @@ initial JS or another kind's first open.
   video the model had said its tools could not change the size.
 - **Guide.** `guide("design", "video")` describes the read shape and the ops;
   `guide animation` already lists effects and sounds.
+- **Motion guide** (motion craft round, 2026-11-15; owner feedback on the trial films). A
+  user's AI had no guidance on making a video move like a film: the design guide's only motion
+  rule is the website one. `VIDEO_MOTION_GUIDE` (`agent/video-motion-guide.ts`, English, no
+  imports) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today:
+  the treatment (world, carrier, signature shot, an ending that echoes the opening); a shot
+  table and its lint (shots 1.5-4 s, camera kinds, text-led share, 3-5 kinds of transition, no
+  fade or dissolve between shots); a beat map from `video.beats` and `at`; easing by role
+  with our easing names (`reveal`, `glide`, `leave`, `overshoot`, `spring-gentle`, `linear`)
+  in keyframes; density (one hero move, at most a third of the elements moving, nothing still
+  over 1.5 s but the end hold of at least 2 s); transitions with a cause (camera groups and
+  the dive formula, objects growing past the frame, the page transitions where something
+  already moves that way; blur at the middle of a fast move); type as motion with the reading
+  formula; the photo and realism rules (Ken Burns as texture, a photo scale under about
+  1.15, text behind a cut-out, one grade); an honest line on what text-and-photo films can be
+  (well-paced animated slides; real motion comes from a subject that moves or from footage);
+  the user's material (footage as the hero, lower thirds, callouts, captions,
+  picture-in-picture, device frames); and a software demo recipe (a screenshot in a camera
+  group pushed to the area explained, a pointer moving along a keyframed path with holds,
+  click ripples). It mentions `design check` in one neutral line. It reaches the AI as the CLI's
+  `guide design video-motion`, the MCP `guide("design", "video-motion")` and the
+  `gladoffice://guide/design/video-motion` resource (`guide design` and the MCP instructions
+  point to it; the guide tool's topic list names it, within the tool-list budget), and as the
+  in-app guide topic `video-motion`, offered only while a video document is open: an op group
+  may bring guide topics of its own (`DesignOpGroup.topics`), and the video group brings this
+  one; the video system prompt tells the agent to read it before making or reworking motion.
+  It names no tool of the app, so the same text serves every channel.
+- **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
+  hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
+  `svg-cursor-arrow` and `svg-cursor-hand` (svg-editor.md, SVG assets: the Uploads panel's SVG
+  assets and the in-app AI's asset search), and the same outlines as plain SVG data URLs in the
+  guide (`ARROW_POINTER_SRC`, `HAND_POINTER_SRC`), which any AI and any template can use as an
+  image `src` (a template's data URL stays under the 8,192-character limit).
 - **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
   `design_create` cover video documents with the fields and ops above; `design_check`
   reports elements whose time lies outside their scene, clips past the video's end and
@@ -1062,7 +1094,12 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     `--kind design` finds none of them.
 
 Acceptance (`agent/video-ops.test.ts`, `agent/lazy.test.ts`,
-`packages/cli/tests/design-video.test.ts`): `the video ops change the document through undoable operations`,
+`packages/cli/tests/design-video.test.ts`, `agent/video-motion-guide.test.ts`,
+`packages/cli/tests/guide.test.ts`, `packages/cli/tests/mcp.test.ts`): `the video motion
+guide is a guide topic of a video document only`, `covers treatment, shots, beats, easing,
+density, cuts, type, photos, footage and a demo`, `names only ops the video catalog has`,
+`the pointer pictures are the SVG assets' drawings`, `guide design video-motion returns the
+video motion guide`, `serves the guides as plain text tools and as resources`, `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
 clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the list`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only

@@ -56,7 +56,7 @@ export const TOOLS: ToolSpec[] = [
       },
       {
         key: 'topic',
-        description: `a group, an op name, for slides: design | spec, for design: design | check${GUIDE_TOPICS_3D}`,
+        description: `a group, an op name, for slides: design | spec, for design: design | video-motion | check${GUIDE_TOPICS_3D}`,
         optional: true,
       },
     ],

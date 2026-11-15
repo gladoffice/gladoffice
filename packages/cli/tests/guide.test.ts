@@ -8,6 +8,7 @@ import { SUPPORTED_DSL_OPS } from '../src/formats/xlsx-dsl'
 import { REFUSED_DSL_OPS } from '../src/formats/xlsx-gateway-ops'
 import { FILE_OPS } from '../src/formats/pptx-file-ops'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
+import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
 import { run } from './helpers'
 
 describe('op catalogs', () => {
@@ -176,6 +177,7 @@ describe('guides on the command line', () => {
       ['slides', 'spec'],
       ['design', 'check'],
       ['design', 'design'],
+      ['design', 'video-motion'],
     ]
     const missing: string[] = []
     for (const guide of guides) {
@@ -194,6 +196,14 @@ describe('the full design guide', () => {
     const r = await run(['guide', 'design', 'design', '--json'])
     expect(r.json().summary).toBe(DESIGN_GUIDE)
     expect((await run(['guide', 'design'])).stdout).toContain('`gladoffice guide design design`')
+  })
+
+  it('guide design video-motion returns the video motion guide', async () => {
+    const r = await run(['guide', 'design', 'video-motion', '--json'])
+    expect(r.json().summary).toBe(VIDEO_MOTION_GUIDE)
+    expect((await run(['guide', 'design'])).stdout).toContain(
+      '`gladoffice guide design video-motion`',
+    )
   })
 
   it('guide slides design points to the full design guide first', async () => {
