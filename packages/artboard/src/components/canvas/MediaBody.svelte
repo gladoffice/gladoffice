@@ -66,7 +66,7 @@
         playsinline
         style:width="100%"
         style:height="100%"
-        style:object-fit="contain"
+        style:object-fit={el.fit ?? 'contain'}
         onpointerdown={keep}
         onclick={keep}
         onended={stop}

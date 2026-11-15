@@ -184,6 +184,11 @@ describe('design critic', () => {
     expect(issues.map((i) => [i.ids, i.severity])).toEqual([[['empty'], 'warn']])
     expect(issues[0]!.fix).toMatch(/real picture|type, colour or pattern/)
   })
+  // docs/spec/video.md, 11, Slots: a frame meant for the user's material
+  it('a slot is not an empty frame', () => {
+    const slot = createImage({ id: 'slot', slot: 'video', x: 100, y: 200, width: 800, height: 600 })
+    expect(only(critique(doc('deck', [slot])), 'empty-frame')).toEqual([])
+  })
 
   // real-model evaluation, 2026-11-13: a menu page added to a three-page café site in its
   // style, linked from no nav, footer or button, and reviewed as clean

@@ -2750,4 +2750,9 @@ export default {
     'टेक्स्ट जोड़ें या कोई वीडियो यहाँ छोड़ें। दृश्य एक के बाद एक चलते हैं; उनकी अवधि टाइमलाइन पर तय करें।',
   'Play full screen': 'फ़ुल स्क्रीन में चलाएँ',
   'Play full screen (Ctrl+Alt+P)': 'फ़ुल स्क्रीन में चलाएँ (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'अपनी इमेज यहाँ छोड़ें',
+  'Drop your video here': 'अपना वीडियो यहाँ छोड़ें',
+  'Drop your screenshot here': 'अपना स्क्रीनशॉट यहाँ छोड़ें',
+  'Upload video': 'वीडियो अपलोड करें',
 } satisfies Record<MessageKey, string>

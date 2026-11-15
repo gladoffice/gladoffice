@@ -86,6 +86,8 @@ export interface LayerMeta {
   texts?: string[]
   /** a video clip played from its Play command, or a 3D clip (element id) */
   media?: string
+  /** the clip covers its box, cut at its edges (`MediaElement.fit`); else contained */
+  cover?: true
   /** a 3D clip (docs/spec/video.md, 12) or an artwork: ms into the page its clock starts */
   clock?: number
   /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
@@ -175,7 +177,7 @@ export interface DrawOp {
   text?: string
   /** a playing clip: seconds into it (its picture replaces the poster), and its box */
   clip?: number
-  clipBox?: { matrix: Mat; w: number; h: number }
+  clipBox?: { matrix: Mat; w: number; h: number; cover?: true }
   /** CSS filters, outermost first */
   filters?: FilterFn[]
   /** soft masks, outermost first */
@@ -448,6 +450,7 @@ export function pageOps(
     if (clip != null && g) {
       op.clip = clip
       op.clipBox = { matrix: mul(matrix, g.box), w: g.w, h: g.h }
+      if (layer.cover) op.clipBox.cover = true
     }
     ops.push(op)
   })

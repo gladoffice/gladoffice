@@ -11,6 +11,12 @@
   import { maskClipPath, maskOutline } from '../../utils/mask'
   import { effectParams } from '../../animation/parts'
   import { zoomCopies } from '../../animation/effects/infinite-zoom'
+  import { Clapperboard, ImagePlus, Monitor } from 'lucide'
+  import Icon from '../ui/Icon.svelte'
+  import { t } from '../../i18n'
+  import { embedPlace } from '../../embed/preview.svelte'
+  import { mediaIsStill } from '../../media/playing.svelte'
+  import { isSlot } from '../../media/slot'
 
   let { el }: { el: ImageElement } = $props()
 
@@ -38,6 +44,19 @@
   const shadowId = `image-shadow-${uid}`
   const recolor = $derived(
     recolorFilter(el.recolor).replace('<filter ', `<filter id="${recolorId}" `),
+  )
+
+  /** a slot for the user's material (docs/spec/video.md, 11, Slots): its icon and label on
+   * the editing canvas, a quiet neutral frame in every picture of the page and the show */
+  const editing = embedPlace() === 'canvas' && !mediaIsStill()
+  const slot = $derived(isSlot(el) ? el.slot : null)
+  const slotSize = $derived(Math.min(el.width, el.height))
+  const label = $derived(
+    slot === 'video'
+      ? t('Drop your video here')
+      : slot === 'screenshot'
+        ? t('Drop your screenshot here')
+        : t('Drop your picture here'),
   )
 
   const filter = $derived.by(() => {
@@ -131,7 +150,9 @@
     style:border={border && !outline ? `${border}px solid ${el.borderColor}` : undefined}
     style:background={el.src
       ? undefined
-      : 'repeating-conic-gradient(#e8eaf0 0% 25%, #f6f7fa 0% 50%) 0 0 / 24px 24px'}
+      : slot && !editing
+        ? '#eef0f4'
+        : 'repeating-conic-gradient(#e8eaf0 0% 25%, #f6f7fa 0% 50%) 0 0 / 24px 24px'}
   >
     {#if el.src && recolor}
       <svg aria-hidden="true" width="0" height="0" style:position="absolute">
@@ -155,7 +176,30 @@
           {@render picture(false)}
         </div>
       {/each}
-    {:else}
+    {:else if slot && editing}
+      <div
+        data-slot={slot}
+        style:position="absolute"
+        style:inset="0"
+        style:display="flex"
+        style:flex-direction="column"
+        style:align-items="center"
+        style:justify-content="center"
+        style:gap="0.5em"
+        style:padding="8%"
+        style:color="#7d869b"
+        style:font="500 {Math.max(12, Math.min(40, slotSize * 0.06))}px/1.25 system-ui, sans-serif"
+        style:text-align="center"
+        style:pointer-events="none"
+      >
+        <Icon
+          icon={slot === 'video' ? Clapperboard : slot === 'screenshot' ? Monitor : ImagePlus}
+          size={Math.max(16, Math.min(96, slotSize * 0.2))}
+          strokeWidth={1.5}
+        />
+        {#if slotSize >= 80}<span>{label}</span>{/if}
+      </div>
+    {:else if !slot}
       <svg
         viewBox="0 0 24 24"
         style:position="absolute"

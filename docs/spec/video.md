@@ -1390,6 +1390,53 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     source's end) over the fade out, both scaled by the rate; silent past the end.
   - Not yet: the CLI's `render --time` shows a video element's poster (it cannot decode
     video without new dependencies).
+- **Slots for the user's material** (owner-approved, 2026-11-15). A template or a design
+  leaves a frame for the user's own clip, picture or screenshot. One model, the editor's
+  existing empty picture frame (`src: ""`, `components/canvas/placeholders.ts`), marked as
+  meant: `ImageElement.slot?: 'picture' | 'video' | 'screenshot'`. The kind picks the
+  frame's label and icon only; every slot takes a picture or a video.
+  - **Editor.** On the editing canvas a slot shows the empty frame's checkerboard, an icon
+    of its kind and its label: "Drop your picture here", "Drop your video here", "Drop your
+    screenshot here" (the label scales with the frame and is left out below 80 px). Its
+    Upload button and double-click open a file chooser for pictures and videos.
+  - **Everywhere else** (thumbnails, the gallery card, the show, PNG, PDF, print, the HTML
+    export, the MP4 export, `gladoffice render`, SVG): a quiet neutral frame (`#eef0f4`, the
+    SVG export's empty frame) with no icon and no text. UI words never reach an export.
+  - **Filling.** A picture or a video dropped on the frame, pasted while it is selected,
+    placed from Uploads or chosen with its Upload button fills it in one undo step, the
+    same for any empty frame. A picture: Replace's own path (`setImageSource`), and the
+    `slot` goes. A video: the frame becomes a video element in place, keeping its id, box,
+    rotation, opacity, name, role, effects (keyframes included), `time`, layout and its own
+    `clipShape` and `blend`; a corner radius becomes a `clipShape` (an inset with that
+    round, a circle an ellipse), and the clip fills its box: `MediaElement.fit: 'cover'`
+    (absent: contained, as before), in the editor's player, the preview, the HTML and
+    Remotion exports and the MP4 export. The picture's own fields go (crop, filters,
+    flips, border, shadow, a library mask). In a video it keeps the slot's time instead of
+    being placed at the playhead. Audio dropped on a slot goes where audio always goes.
+  - **File and checks.** The reader keeps `slot` only on an empty frame with a known kind,
+    and `fit` only as `'cover'`. `design check` takes a slot in any design; the design
+    critic does not count it as an empty frame. A template may hold a slot only in a video
+    template, and each one names what goes in it (`name`, "Product clip"); IMAGES.md, No
+    empty frames, has this one exception.
+  - **AI.** `design read` shows a slot's src as `(empty video slot)` (its kind). No new
+    ops: `updateElement` with a picture `src` fills it; a video `src` (a `data:video/…`
+    URL; in the CLI a local `.mp4`, `.m4v`, `.webm` or `.mov` path) turns any image into a
+    video element in place as above.
+  - Acceptance (`media/slot.test.ts`, `components/canvas/ImageBody.test.ts`,
+    `components/canvas/placeholders.test.ts`, `export/gladoffice-file.test.ts`,
+    `packages/templates/src/assets-validate.test.ts`, `agent/critic.test.ts`,
+    `agent/video-ops.test.ts`, `export/video/composite.test.ts`,
+    `packages/cli/tests/design-video.test.ts`): `a video filling a slot keeps its box,
+    effects, time and clip`, `a slot's corner radius becomes the video's clip shape`, `a
+    slot shows its label only on the editing canvas`, `a video dropped on a slot becomes a
+    video element in place in one undo step`, `the reader keeps a slot only on an empty
+    frame`, `a video template may leave a named slot for the user's material`, `a slot
+    outside a video template fails validation`, `a slot is not an empty frame`, `design
+    read lists a slot and a video src fills it in place`, `a cover clip fills its box in
+    the video export`, `a video file path in src is embedded and fills a slot as a video`.
+  - Not yet: a video's own mask from a library shape (a slot's `mask` is dropped when a
+    video fills it), effects that work on a picture only (`shader-bg`) on a video slot, and
+    applying a template to kept content still drops an unused slot (`keep/fill.ts`).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.

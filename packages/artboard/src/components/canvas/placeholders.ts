@@ -5,6 +5,9 @@ import { importImageFile, pickImageFile } from '../../export/images'
 import { t } from '../../i18n'
 import { errorToast } from '../overlays.svelte'
 import type { CanvasElement, ImageElement } from '../../types'
+import { mediaFromFile, mediaTypeOf } from '../../media/import'
+import { becomeVideo, isSlot, type VideoSource } from '../../media/slot'
+import { mediaAccept } from '../../media/media'
 
 /** marker type on internal image drags (payload data is unreadable during dragover) */
 export const IMAGE_DRAG_MIME = 'application/x-gladoffice-artboard-image'
@@ -21,9 +24,35 @@ export function selectedPlaceholderId(): string | null {
   return isImagePlaceholder(el) ? el.id : null
 }
 
+/** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */
+export function fillWithVideo(id: string, video: VideoSource): void {
+  const pageIndex = editor.pageIndex
+  editor.mapDocument((d) => {
+    const el = findElement(d.pages[pageIndex]!, id)
+    if (el?.type === 'image') becomeVideo(el, video)
+  })
+}
+
+/** The empty frame filled with the file: a picture goes in, a video makes it a video. */
 export async function fillImageFromFile(id: string, file: File | Blob): Promise<void> {
+  if (file instanceof File && mediaTypeOf(file)?.kind === 'video') {
+    const video = await mediaFromFile(file, editor.doc.width)
+    if (!video) throw new Error(`${file.name} is not a video this browser can read`)
+    return fillWithVideo(id, video)
+  }
   const { src, aspect } = await importImageFile(file)
   editor.setImageSource([id], src, aspect)
+}
+
+/** the placeholder filled with the file; false after the could-not-import toast */
+export async function fillPlaceholder(id: string, file: File): Promise<boolean> {
+  try {
+    await fillImageFromFile(id, file)
+    return true
+  } catch (error) {
+    errorToast(t('Could not import {name}', { name: file.name }), error)
+    return false
+  }
 }
 
 /**
@@ -41,7 +70,9 @@ export async function replaceImageFromFile(ids: string[], file: File): Promise<b
   }
 }
 
+/** a placeholder's file chooser: pictures, and videos too for a slot (video.md, 11, Slots) */
 export async function pickAndFillImage(id: string): Promise<void> {
-  const file = await pickImageFile()
-  if (file) await replaceImageFromFile([id], file)
+  const slot = isSlot(findElement(editor.page, id))
+  const file = await pickImageFile(slot ? `image/*,${mediaAccept('video')}` : undefined)
+  if (file) await (slot ? fillPlaceholder(id, file) : replaceImageFromFile([id], file))
 }

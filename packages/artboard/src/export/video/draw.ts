@@ -190,10 +190,16 @@ function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: num
     ctx.filter = filterString(op.filters, page.placement.scale * scaleOf(op.matrix))
   const frame = meta?.media ? page.clips?.get(meta.media) : undefined
   if (op.clip !== undefined && op.clipBox && frame) {
-    // the clip's own picture, contained in its box as the show's player shows it
-    const { w, h } = op.clipBox
-    const s = Math.min(w / frame.width, h / frame.height)
+    // the clip's own picture, contained in its box as the show's player shows it, or
+    // covering it, cut at its edges (a filled slot: docs/spec/video.md, 11, Slots)
+    const { w, h, cover } = op.clipBox
+    const s = (cover ? Math.max : Math.min)(w / frame.width, h / frame.height)
     ctx.setTransform(...mul(at, op.clipBox.matrix))
+    if (cover) {
+      ctx.beginPath()
+      ctx.rect(0, 0, w, h)
+      ctx.clip()
+    }
     ctx.drawImage(
       frame,
       (w - frame.width * s) / 2,

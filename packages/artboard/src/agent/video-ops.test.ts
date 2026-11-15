@@ -5,7 +5,7 @@ import type { Reply } from '@gladoffice/platform'
 import { ui } from '../components/uiState.svelte'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, ElementAnimation } from '../types'
-import { createDocument, createPage, createShape, createText } from '../utils/factory'
+import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { createMedia } from '../media/media'
 import { autoSteps } from '../video/retime'
 import { applyDesignOps, describeDesign, designOpCatalogBody } from './design-ops'
@@ -542,5 +542,43 @@ describe('video ops', () => {
       failure: { error: expect.stringContaining('only video and audio elements') },
     })
     agent.dispose()
+  })
+
+  // docs/spec/video.md, 11, Slots: no new ops
+  it('design read lists a slot and a video src fills it in place', () => {
+    const doc = video()
+    doc.pages[0]!.elements.push(
+      createImage({
+        id: 'slot',
+        slot: 'video',
+        name: 'Product clip',
+        radius: 12,
+        time: { start: 0, end: 2000 },
+      }),
+      createImage({ id: 'still', slot: 'picture' }),
+    )
+    const read = describeDesign(doc).pages[0]!.elements
+    expect(read.find((e) => e.id === 'slot')!.src).toBe('(empty video slot)')
+    const ops = [
+      { op: 'updateElement', id: 'slot', set: { src: 'data:video/webm;base64,AAAA' } },
+      { op: 'updateElement', id: 'still', set: { src: 'data:image/png;base64,AA' } },
+    ]
+    const out = applyDesignOps(doc, ops)
+    expect(out).not.toHaveProperty('failure')
+    const els = (out as { doc: ArtboardDocument }).doc.pages[0]!.elements
+    expect(els.find((e) => e.id === 'slot')).toMatchObject({
+      type: 'media',
+      kind: 'video',
+      src: 'data:video/webm;base64,AAAA',
+      mimeType: 'video/webm',
+      fit: 'cover',
+      name: 'Product clip',
+      time: { start: 0, end: 2000 },
+      clipShape: { inset: [0, 0, 0, 0], round: 12 },
+    })
+    const still = els.find((e) => e.id === 'still')!
+    expect(still.type).toBe('image')
+    expect(still).not.toHaveProperty('slot')
+    expect(checkDesign((out as { doc: ArtboardDocument }).doc).errors).toEqual([])
   })
 })

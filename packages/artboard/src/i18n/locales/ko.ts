@@ -2742,4 +2742,9 @@ export default {
     '텍스트를 추가하거나 비디오를 끌어다 놓으세요. 장면은 차례로 재생되며, 길이는 타임라인에서 설정합니다.',
   'Play full screen': '전체 화면으로 재생',
   'Play full screen (Ctrl+Alt+P)': '전체 화면으로 재생(Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': '이미지를 여기에 끌어다 놓으세요',
+  'Drop your video here': '비디오를 여기에 끌어다 놓으세요',
+  'Drop your screenshot here': '스크린샷을 여기에 끌어다 놓으세요',
+  'Upload video': '비디오 업로드',
 } satisfies Record<MessageKey, string>
