@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { untrack } from 'svelte'
 import { captureDocumentSaveSnapshot } from './document-save-snapshot'
-import type { Lang } from '@gladoffice/i18n'
+import { IS_MAC, type Lang } from '@gladoffice/i18n'
 import type { DocsHost } from '../web/host'
 import { applyParagraphStyle } from './style-actions'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
@@ -37,7 +37,6 @@ import { createDocumentLifecycle } from './document-lifecycle.svelte'
 import { createDocumentEvents } from './document-events.svelte'
 import { createDocumentRibbonActions } from './document-ribbon-actions.svelte'
 import { createDocumentPanels } from './document-panels.svelte'
-const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 export const EMPTY_BLOCKS: Block[] = []
 export interface DocumentControllerOptions {
   host: DocsHost

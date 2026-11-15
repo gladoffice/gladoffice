@@ -13,6 +13,11 @@ const restorePlatform = vi.hoisted(() => {
   }
 })
 afterAll(restorePlatform)
+// IS_MAC is read once, when @gladoffice/i18n loads (the setup files load it first)
+vi.mock('@gladoffice/i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gladoffice/i18n')>()),
+  IS_MAC: true,
+}))
 vi.mock('react', () => {
   throw new Error('Native Mac dispatch must not import React')
 })

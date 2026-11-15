@@ -5,6 +5,7 @@ import {} from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import {} from '@tiptap/pm/tables'
 import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui/wordart-presets'
+import { IS_MAC } from '@gladoffice/i18n'
 import {
   autospaceBoundaries,
   autospacePadBetween,
@@ -91,8 +92,7 @@ import { cellClipTwips, cellSpacingGridSharesTwips, collapsedCellBw, inferredBid
 import { cellPadPx } from './border-metrics'
 
 // Word: links and TOC entries jump on modifier+click only
-const jumpHint = () =>
-  navigator.platform.toLowerCase().includes('mac') ? t('editorJumpHintMac') : t('editorJumpHintWin')
+const jumpHint = () => (IS_MAC ? t('editorJumpHintMac') : t('editorJumpHintWin'))
 
 /** w:leader glyphs Word repeats at their natural advance (heavy = bold underscores) */
 const TOC_LEADER_GLYPH: Record<NonNullable<FieldDisplay['leader']>, string> = {

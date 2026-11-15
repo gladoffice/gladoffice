@@ -13,7 +13,7 @@
  * the two platforms genuinely use different keys (macOS eats ⌘H / ⌘M / ⌘Q for
  * Hide / Minimize / Quit, and Word itself differs on a few chords).
  */
-import { macShortcutsToWin, platformShortcuts, type Lang } from '@gladoffice/i18n'
+import { IS_MAC, macShortcutsToWin, type Lang } from '@gladoffice/i18n'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 
 export type ShortcutGroupId = 'file' | 'edit' | 'text' | 'para' | 'insert' | 'review' | 'view'
@@ -186,9 +186,6 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     win: 'Ctrl+Shift+8',
   },
 ]
-
-/** Mac modifier glyphs survive platformShortcuts on macOS. */
-const IS_MAC = platformShortcuts('⌘') === '⌘'
 
 /** the chord as this platform's user sees it */
 export function shortcutKeys(def: ShortcutDef, isMac = IS_MAC, lang: Lang = 'en'): string {

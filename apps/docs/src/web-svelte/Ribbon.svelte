@@ -28,6 +28,7 @@
   import { pickModelFile } from './model3d-pick'
   import { loadModel3dActions } from './model3d-load'
   import { FEATURE_3D } from '@gladoffice/platform/features'
+  import { IS_MAC } from '@gladoffice/i18n'
   import type { Model3dCommand } from '../renderer/picture-tab-actions'
   import { createRibbonLayout } from './ribbon-layout.svelte'
   import DocumentMenu from './DocumentMenu.svelte'
@@ -72,7 +73,7 @@
     shapeFormat: 'ribbonTabShapeFormat',
     headerFooter: 'ribbonTabHeaderFooter',
   }
-  const isMac = typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('mac')
+  const isMac = IS_MAC
   let root: HTMLDivElement
   let body: HTMLDivElement
   let content: HTMLDivElement
