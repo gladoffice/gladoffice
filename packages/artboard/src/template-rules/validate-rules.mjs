@@ -400,6 +400,11 @@ function keyframesProblem(kf) {
           return `${at} unknown ease "${v}"`
       } else return `${at} unknown field "${field}"`
     }
+    // they play sorted by offset (cleanKeyframes): a list out of order is not the motion
+    // it reads as; equal offsets are a jump, in the order written
+    const before = list[i - 1]?.offset
+    if (i > 0 && k.offset < before)
+      return `${at} offset ${k.offset} comes before keyframe ${i - 1}'s ${before}; list keyframes in offset order`
   }
   return null
 }

@@ -875,7 +875,11 @@ loads only when a composition is opened`.
   - **Templates:** the validator accepts `keyframes` with a `params.kf` that is JSON text
     of a list of 1–64 keyframes whose fields are those above, in their ranges, with a
     known easing, within `KF_MAX_LENGTH`; anything else is an error naming the keyframe
-    and the field.
+    and the field. The offsets must not decrease from one keyframe to the next (2026-11-15):
+    the player sorts them, so a list out of order plays another motion than it reads as;
+    equal offsets are a jump, in the order written. `design check`, `design apply` (which
+    refuses ops that leave a new error) and the template validator report it (`keyframes
+    out of offset order are reported`).
   - Acceptance (`animation/effects/keyframes.test.ts`, `export/gladoffice-file.test.ts`,
     `packages/templates/src/motion-validate.test.ts`): `the keyframes effect samples blur,
     skew and inset`, `a property missing at an end is at rest`, `64 maximal keyframes fit

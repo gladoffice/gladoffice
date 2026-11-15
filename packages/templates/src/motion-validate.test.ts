@@ -754,6 +754,34 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
     expect(errors.find((e) => e.includes('k9'))).toMatch(/keyframe 0: inset/)
   })
 
+  it('keyframes out of offset order are reported', () => {
+    // they play sorted by offset, so a list out of order is not the motion it reads as
+    const kf = (list: object[]) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+    const errors = errorsOf(
+      doc([
+        shape('a', {
+          animation: kf([
+            { offset: 0, x: 0 },
+            { offset: 1, x: 100 },
+            { offset: 0.5, x: 300 },
+          ]),
+        }),
+        // equal offsets are a jump, in the order written
+        shape('b', {
+          animation: kf([
+            { offset: 0, x: 0 },
+            { offset: 0.5, x: 0 },
+            { offset: 0.5, x: 100 },
+            { offset: 1, x: 100 },
+          ]),
+        }),
+      ]),
+    )
+    expect(errors).toEqual([
+      expect.stringMatching(/\ba\b.*keyframe 2: offset 0\.5 comes before keyframe 1's 1/),
+    ])
+  })
+
   it('the validator keeps the parser’s kf limit', async () => {
     const { KF_MAX_LENGTH } = await import('@gladoffice/artboard/animation/effects/keyframes')
     const rules = readFileSync(
