@@ -91,77 +91,34 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   --project=chromium --max-failures 3
 ```
 
-- The template-site mode (`docs/spec/architecture.md` → Templates) needs its own
-  build and a second server on port 4175:
-
-  ```bash
-  GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ bun run build:web
-  node tools/serve-static.mjs dist-tmpl 4175 &
-  GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
-    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
-  ```
-
-- The font-site mode (`docs/spec/architecture.md` → Fonts site) works the same way,
-  with its own server on port 4176:
-
-  ```bash
-  GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/ bun run build:web
-  node tools/serve-static.mjs dist-font 4176 &
-  GLADOFFICE_TEST_FONTS_URL=http://127.0.0.1:4176/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
-    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/font-site.spec.ts
-  ```
-
-- The picture-site mode (`docs/spec/architecture.md` → Pictures site) works the same
-  way, with two picture sites on ports 4177 and 4178; set it together with the template
-  site, as a deploy does:
-
-  ```bash
-  GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ \
-    GLADOFFICE_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ bun run build:web
-  node tools/serve-static.mjs dist-tmpl 4175 &
-  node tools/serve-static.mjs dist-img 4177 &
-  node tools/serve-static.mjs dist-img1 4178 &
-  GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ \
-    GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/ \
-    GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
-    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
-  ```
-
-- A sparse worktree (template pictures under `packages/templates/assets/img/` and `src/`
-  not checked out) builds with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`; the build is
-  marked sparse, `check-web-build` skips only the template-picture checks, and `build:site`
-  refuses it. Never set it for a deploy; `bun run deploy` refuses a sparse dist/. The only CI job
-  that sets it is the per-push E2E build in `.github/workflows/web.yml`
-  (`docs/spec/quality.md` → CI).
-
-- CI runs E2E sharded (`docs/spec/quality.md` → CI): Chromium on every push to `main` and
-  on pull requests (a sparse build, without the specs listed in `e2e/web/ci-specs.ts`),
-  all three browsers and the site modes nightly. To repeat a push shard locally:
-  `GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts --project=chromium --shard 1/8`.
-
-- `e2e/web/flow-export*` and `e2e/web/video-glyphs.spec.ts` need the artboard render
-  harness (`packages/artboard/dev/render.html`) at `GLADOFFICE_RENDER_URL`:
-
-  ```bash
-  (cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1 &)
-  GLADOFFICE_RENDER_URL=http://127.0.0.1:4400/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
-    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/flow-export.spec.ts
-  ```
-
+- Every other test mode: the template, font and picture sites, sparse builds, CI shards, the
+  render harness, and WebKit and `xmllint` on this Linux box are in
+  [`docs/testing/e2e.md`](docs/testing/e2e.md).
 - Keep runs short: `--max-failures`, one project first, then the other engines.
 - On this Linux box `/tmp` is a tmpfs with per-user quotas; long runs can fail when
   Chromium cannot write there. Run E2E with `TMPDIR=~/.cache/gladoffice-e2e-tmp`.
-- WebKit on this Linux box needs
-  `LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu`.
-- The OOXML schema checks in the pptx tests (`tools/ooxml-validate`) skip silently without
-  `xmllint`. On this Linux box run them with
-  `PATH=~/.local/share/gladoffice-sysdeps/root/usr/bin:$PATH` and the same `LD_LIBRARY_PATH`.
 - Stop servers by port (`ss -ltnp | grep ':4174 '`, then `kill <pid>`), never with
   `pkill -f`.
 - macOS and Windows run in CI only (`.github/workflows`); keep tests portable
   (no hard-coded `/`, no Linux-only binaries).
 - Temporary job files (renders, scans, extracts, comparisons) go under `../tmp/<job>/`
   next to the checkout, never in new top-level folders; remove them when the job is merged.
+
+## The easiest pitfalls
+
+Owner-approved, 2026-11-15 (from the architecture refactor):
+
+1. Import another workspace only through its package `exports`, never `../../packages/...`; `bun run check:imports` refuses it (docs/spec/architecture.md → Dependency rules).
+2. Packages form no dependency cycles; artboard reaches templates, PowerPoint, SVG and the picture editor only through host capabilities (`bun run check:cycles`; architecture.md → Artboard capabilities).
+3. A new document kind or viewer is one entry in `apps/web/src/shell-registry.ts` (kindRegistry, kindBuild, homeCardRegistry), not edits in five files (architecture.md → Shell registry; docs/spec/map.md).
+4. Core packages (docs-core, music-core, audio-core, scene3d-core, agent-core, …) use no browser global or UI package outside the allow-list (`bun run check:core-env`).
+5. No own source file over 1,000 lines (tests 2,000); split before it grows, and never raise `tools/file-size-allowlist.json` without the owner's reason (`bun run check:file-size`; quality.md → Code).
+6. Splitting a Svelte component: a child's CSS loads before the parent's, so a specificity tie flips to the parent; compare compiled selectors before and after, and run the visual-diff harness (e2e/web/visual-diff.spec.ts).
+7. Splitting a module: a module-level `let` stays one binding in one module, and no top-level statement may read a sibling inside an import cycle; keep the old path as the re-export entry so imports and `vi.mock` paths keep working.
+8. Builds and E2E runs go through the shared locks (`flock ../tmp/build.lock`, `../tmp/e2e.lock`); workers never build; every Playwright run uses `--workers=1`.
+9. A new lazy module joins an existing chunk (apps/web/config/shared-helpers.ts), and every first-open request budget in kindBuild must still pass `node tools/check-web-build.mjs`; never raise a budget to make a change fit.
+10. Test helpers and fixtures are never package exports; upstream engine packages keep upstream's `exports`; publishable packages are packed by `bun run pack:packages`, never by editing package.json for publishing.
+11. E2E selectors use component classes or data attributes, never styling utility classes (the Tailwind removal broke 14 tests that selected `group`).
 
 ## UI rules
 

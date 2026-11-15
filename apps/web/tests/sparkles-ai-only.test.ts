@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = resolve(__dirname, '../../..')
 /** the AI controls allowed to show Sparkles (repository paths) */
-const AI_FILES = new Set(['packages/artboard/src/components/dialogs/ExportDialog.svelte'])
+const AI_FILES = new Set(['packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte'])
 const SKIP = new Set(['node_modules', 'dist', 'build', 'generated', '.svelte-kit', 'fixtures'])
 /** an import of a lucide sparkle icon: `Sparkles`, `Sparkle`, `WandSparkles`, `lucide/icons/sparkles` */
 const LUCIDE_IMPORT =

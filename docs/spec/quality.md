@@ -566,7 +566,7 @@ the local machine keeps focused runs during development.
   Chromium on Windows in eight shards each, all against the Linux build; one merged HTML
   report per OS. Each of the template-site, picture-site and font-site modes,
   flow-export and video-glyphs (with the artboard render harness) has its own job with its own build and
-  servers (AGENTS.md, Commands), and the style site its own build and run, each with its
+  servers (`docs/testing/e2e.md`), and the style site its own build and run, each with its
   HTML report.
 - **Reports and retries.** Every browser job keeps its traces of failed tests (`traces-*`).
   `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
@@ -1270,7 +1270,7 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
      page once (the reload claimed in `sessionStorage`), and Present works after it.
 4. `--only <names>` runs some of the checks. Locally the script runs against a build
    made with the site variables and served by `vite preview` and
-   `tools/serve-static.mjs` (AGENTS.md, Commands), given the ports the build was made
+   `tools/serve-static.mjs` (`docs/testing/e2e.md`), given the ports the build was made
    for: `--main http://127.0.0.1:4180/ --tmpl http://127.0.0.1:4181/ --img
 http://127.0.0.1:4182/,http://127.0.0.1:4183/ --font http://127.0.0.1:4184/`. All 15
    checks passed so on 2026-10-25.
