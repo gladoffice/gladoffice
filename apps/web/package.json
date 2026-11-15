@@ -52,7 +52,6 @@
     "svelte": "^5.57.2"
   },
   "devDependencies": {
-    "@gladoffice/styles-site": "*",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/dom": "^10.4.2",
     "@types/jsdom": "^30.0.0",
