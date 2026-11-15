@@ -207,9 +207,9 @@ running run; see [workspace-agent-host.md](workspace-agent-host.md)).
 
 ## Workspace control
 
-One module in the shell, `apps/web/src/control.ts`, is the only way an AI acts on the
-workspace: tabs, files, saving, history, navigation, and every tab's agent surface. The
-in-app dock calls it today; the browser extension bridge, the CLI's MCP tools and the
+One module in the shell, `apps/web/src/control.ts` (its tool catalog and input validation
+in `control-catalog.ts`), is the only way an AI acts on the workspace: tabs, files,
+saving, history, navigation, and every tab's agent surface. The in-app dock calls it today; the browser extension bridge, the CLI's MCP tools and the
 desktop app ([browser-bridge.md](browser-bridge.md)) call exactly the same interface over
 their own transport, with no second catalog anywhere. It is framework-free: the shell
 gives it a small host

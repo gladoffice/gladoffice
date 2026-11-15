@@ -29,13 +29,10 @@
   "apps/svg/src/io/lottie-import.ts": 1226,
   "apps/svg/src/io/svg-import.ts": 1562,
   "apps/svg/src/styles/global.css": 4392,
-  "apps/web/config/site-pages.ts": 1043,
-  "apps/web/src/control.ts": 1236,
   "apps/web/src/styles.css": 1961,
   "e2e/styles-site/styles-site.spec.ts": 2225,
   "packages/agent-core/src/loop.ts": 1448,
   "packages/agent-core/tests/loop.test.ts": 2246,
-  "packages/ai-web/src/AgentPanel.svelte": 1233,
   "packages/artboard/src/agent/critic.ts": 2164,
   "packages/artboard/src/agent/design-ops.ts": 1409,
   "packages/artboard/src/agent/surface.ts": 1602,
@@ -90,7 +87,6 @@
   "packages/templates/tools/infer-roles-core.mjs": 2912,
   "packages/templates/tools/translations.mjs": 1398,
   "packages/templates/tools/website-qa-page.mjs": 1182,
-  "tools/check-web-build.mjs": 1655,
   "tools/fuzz-smoke.mjs": 1515,
   "tools/tests/check-web-build.test.mjs": 2123
 }
