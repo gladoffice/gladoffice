@@ -115,7 +115,17 @@ export const ALLOWED = [
   // the CLI's esbuild raw-text plugin reads a ?raw path relative to the importing file
   {
     from: 'packages/cli/src/design-page.ts',
-    target: 'packages/artboard/src/styles.css',
+    target: 'packages/artboard/src/reset.css',
+    reason: 'the CLI page bundle reads ?raw files by relative path',
+  },
+  {
+    from: 'packages/cli/src/design-page.ts',
+    target: 'packages/artboard/src/theme.css',
+    reason: 'the CLI page bundle reads ?raw files by relative path',
+  },
+  {
+    from: 'packages/cli/src/design-page.ts',
+    target: 'packages/artboard/src/editor.css',
     reason: 'the CLI page bundle reads ?raw files by relative path',
   },
   // repository-level tools and fixtures: not workspaces, so they have no package to import
