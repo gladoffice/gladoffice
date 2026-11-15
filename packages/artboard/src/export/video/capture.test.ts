@@ -135,6 +135,21 @@ describe('planCapture', () => {
     expect(plan.deep[layer]).toEqual([])
   })
 
+  it('a text drawn from its glyphs is captured where its frames bring it in', () => {
+    // a word resting at x = 1700-2300 (partly off the page) rises letter by letter while a
+    // camera brings it in: its letters' pictures cover the off-page part too
+    const meta = metaOf(1)
+    const word: Rect = { x: 1700 - OVERSCAN, y: 400, w: 600 + 2 * OVERSCAN, h: 200 }
+    const frames: FrameOps[] = [0, 33, 66].map((local, k) => ({
+      local,
+      ops: [op(1, translate(-200 * k, 0), { glyphs: local })],
+    }))
+    const plan = planCapture(meta, frames, [null, word], 1)
+    expect(covers(plan.layers[1]!.rect, { x: 1700, y: 400, w: 600, h: 200 })).toBe(true)
+    // its glyphs keep their own pictures: no deep zoom windows for them
+    expect(plan.deep[1]).toEqual([])
+  })
+
   it('a layer never brought onto the page keeps only the part on the page', () => {
     const meta = metaOf(1)
     const frames: FrameOps[] = [0, 33, 66].map((local) => ({ local, ops: [op(1, IDENTITY)] }))

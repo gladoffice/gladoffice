@@ -426,7 +426,10 @@ the show plays.
     any frame shows: the page mapped back through the layer's matrix at each frame, plus
     the overscan. A layer resting partly or wholly outside the page is captured in full
     where a camera or its own move brings it in; the background and still layers keep the
-    page. Each page is drawn clipped to its own rectangle, as the player clips it.
+    page. Each page is drawn clipped to its own rectangle, as the player clips it. Text
+    drawn from its glyphs (a per-letter, per-word or per-line entrance, tracking in) is
+    captured over the same part, so a letter resting off the page comes in with its camera
+    (2026-11-15; before, its pictures were cut to the page and "Ferro" rose without its F).
   - **Scale:** a layer is captured at the largest scale its steps and its groups' steps
     reach on screen (the matrix's largest stretch, never below the output size), so a
     push-in or a moderate zoom stays sharp at no cost per frame.
@@ -449,7 +452,8 @@ the show plays.
   - **Acceptance** (`export/video/capture.test.ts`): `a layer resting outside the page is
     captured in full`, `a layer's capture scale is the largest scale its steps and its
     groups' steps reach, within the cap`, `a deep zoom captures the visible part at the
-    frame's scale`, `the capture never exceeds the pixel cap`, `a page's pictures stay
+    frame's scale`, `a text drawn from its glyphs is captured where its frames bring it in`,
+    `the capture never exceeds the pixel cap`, `a page's pictures stay
     within the page cap, the largest zooms lowered first`, `a deep zoom held still is
     captured once`, `the frame times of a page are the ones the export draws`.
 
