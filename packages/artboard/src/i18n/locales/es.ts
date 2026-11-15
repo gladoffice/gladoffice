@@ -2794,4 +2794,9 @@ export default {
     'Añade texto o suelta un vídeo. Las escenas se reproducen una tras otra; ajusta su duración en la línea de tiempo.',
   'Play full screen': 'Reproducir en pantalla completa',
   'Play full screen (Ctrl+Alt+P)': 'Reproducir en pantalla completa (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

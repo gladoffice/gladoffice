@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ImageElement } from '../../types'
 import { createDocument, createImage } from '../../utils/factory'
+import { createMedia } from '../../media/media'
 import { overlays } from '../overlays.svelte'
 
 const picked = vi.hoisted(() => ({ file: null as File | null }))
@@ -15,7 +16,23 @@ vi.mock('../../export/images', async (importOriginal) => ({
   pickImageFile: async () => picked.file,
 }))
 
-const { pickAndFillImage, replaceImageFromFile } = await import('./placeholders')
+vi.mock('../../media/import', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../media/import')>()),
+  mediaFromFile: async (file: File) =>
+    file.name === 'broken.mp4'
+      ? null
+      : {
+          ...createMedia({
+            kind: 'video',
+            src: 'data:video/mp4;base64,AAAA',
+            mimeType: 'video/mp4',
+          }),
+          poster: 'data:image/jpeg;base64,BB',
+          duration: 5000,
+        },
+}))
+
+const { fillImageFromFile, pickAndFillImage, replaceImageFromFile } = await import('./placeholders')
 
 const broken = () => new File(['<svg><g></svg>'], 'broken.svg', { type: 'image/svg+xml' })
 const good = () =>
@@ -64,5 +81,46 @@ describe('could not import on Replace image and a placeholder', () => {
     await pickAndFillImage('empty')
     expect(image('empty').src.startsWith('data:image/svg+xml;base64,')).toBe(true)
     expect(toastMessage()).toBeUndefined()
+  })
+})
+
+// docs/spec/video.md, 11, Slots
+describe('a slot filled with a video', () => {
+  it('a video dropped on a slot becomes a video element in place in one undo step', async () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const slot = createImage({
+      id: 'slot',
+      src: '',
+      slot: 'video',
+      x: 40,
+      y: 50,
+      width: 320,
+      height: 180,
+      time: { start: 200, end: 1800 },
+    })
+    doc.pages[0]!.elements.push(createImage({ id: 'before' }), slot)
+    editor.loadDoc(doc)
+    const before = editor.doc
+    await fillImageFromFile('slot', new File(['x'], 'clip.mp4', { type: 'video/mp4' }))
+    const els = editor.doc.pages[0]!.elements
+    expect(els.map((e) => e.id)).toEqual(['before', 'slot'])
+    expect(els[1]).toMatchObject({
+      type: 'media',
+      kind: 'video',
+      x: 40,
+      y: 50,
+      width: 320,
+      height: 180,
+      time: { start: 200, end: 1800 },
+      poster: 'data:image/jpeg;base64,BB',
+      duration: 5000,
+      fit: 'cover',
+    })
+    editor.undo()
+    expect(editor.doc).toBe(before)
+    await expect(
+      fillImageFromFile('slot', new File(['x'], 'broken.mp4', { type: 'video/mp4' })),
+    ).rejects.toThrow()
+    expect(editor.doc).toBe(before)
   })
 })

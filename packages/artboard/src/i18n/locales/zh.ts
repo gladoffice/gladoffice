@@ -2646,4 +2646,9 @@ export default {
     '添加文字，或把视频拖到这里。场景会依次播放，可在时间轴上设置场景时长。',
   'Play full screen': '全屏播放',
   'Play full screen (Ctrl+Alt+P)': '全屏播放(Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

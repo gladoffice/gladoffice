@@ -2770,4 +2770,9 @@ export default {
     'Добавьте текст или перетащите сюда видео. Сцены воспроизводятся одна за другой; задайте их длительность на временной шкале.',
   'Play full screen': 'Воспроизвести на весь экран',
   'Play full screen (Ctrl+Alt+P)': 'Воспроизвести на весь экран (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

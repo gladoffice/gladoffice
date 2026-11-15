@@ -2793,4 +2793,9 @@ export default {
     'Aggiungi testo o trascina qui un video. Le scene vengono riprodotte una dopo l’altra; imposta la loro durata sulla timeline.',
   'Play full screen': 'Riproduci a schermo intero',
   'Play full screen (Ctrl+Alt+P)': 'Riproduci a schermo intero (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

@@ -2743,4 +2743,9 @@ export default {
     'Thêm văn bản hoặc thả video vào đây. Các cảnh phát lần lượt, hết cảnh này đến cảnh khác; đặt độ dài của chúng trên dòng thời gian.',
   'Play full screen': 'Phát toàn màn hình',
   'Play full screen (Ctrl+Alt+P)': 'Phát toàn màn hình (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

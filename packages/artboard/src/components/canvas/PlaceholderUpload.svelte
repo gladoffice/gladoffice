@@ -6,6 +6,7 @@
   import { pagePlacement } from '../../utils/transform'
   import Icon from '../ui/Icon.svelte'
   import { isImagePlaceholder, pickAndFillImage } from './placeholders'
+  import { isSlot } from '../../media/slot'
 
   // roughly the button's screen size plus clearance for the edge handles
   const FITS_INSIDE = { width: 170, height: 90 }
@@ -18,8 +19,11 @@
   const id = $derived(
     editor.selection.length === 1 && !editor.croppingId ? editor.selection[0] : null,
   )
-  const place = $derived(
-    id && isImagePlaceholder(findElement(editor.page, id)) ? pagePlacement(editor.page, id) : null,
+  const target = $derived(id ? findElement(editor.page, id) : undefined)
+  const place = $derived(id && isImagePlaceholder(target) ? pagePlacement(editor.page, id) : null)
+  /** a video slot takes a video (docs/spec/video.md, 11, Slots) */
+  const label = $derived(
+    isSlot(target) && target.slot === 'video' ? t('Upload video') : t('Upload image'),
   )
   const button = $derived.by(() => {
     if (!place) return null
@@ -40,7 +44,7 @@
   <button
     type="button"
     class="artboard-placeholder-upload"
-    title={t('Upload image')}
+    title={label}
     style:left="{button.left}px"
     style:top="{button.top}px"
     style:transform={button.transform}
@@ -49,6 +53,6 @@
     onclick={() => void pickAndFillImage(id)}
   >
     <Icon icon={ImagePlus} size={15} />
-    {t('Upload image')}
+    {label}
   </button>
 {/if}

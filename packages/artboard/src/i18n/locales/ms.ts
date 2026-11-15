@@ -2784,4 +2784,9 @@ export default {
     'Tambah teks atau lepaskan video di sini. Adegan dimainkan satu demi satu; tetapkan panjangnya pada garis masa.',
   'Play full screen': 'Main dalam skrin penuh',
   'Play full screen (Ctrl+Alt+P)': 'Main dalam skrin penuh (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

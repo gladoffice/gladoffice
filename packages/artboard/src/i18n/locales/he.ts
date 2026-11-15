@@ -2683,4 +2683,9 @@ export default {
     'הוסף טקסט או גרור לכאן סרטון. הסצנות מתנגנות זו אחר זו; קבע את אורכן בציר הזמן.',
   'Play full screen': 'הפעלה במסך מלא',
   'Play full screen (Ctrl+Alt+P)': 'הפעלה במסך מלא (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

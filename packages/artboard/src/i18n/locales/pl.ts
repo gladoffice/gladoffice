@@ -2783,4 +2783,9 @@ export default {
     'Dodaj tekst lub upuść tutaj wideo. Sceny odtwarzają się jedna po drugiej; ich długość ustawisz na osi czasu.',
   'Play full screen': 'Odtwórz na pełnym ekranie',
   'Play full screen (Ctrl+Alt+P)': 'Odtwórz na pełnym ekranie (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

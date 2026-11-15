@@ -2794,4 +2794,9 @@ export default {
     'Fügen Sie Text hinzu oder ziehen Sie ein Video hierher. Szenen werden nacheinander abgespielt; ihre Länge legen Sie auf der Zeitleiste fest.',
   'Play full screen': 'Im Vollbild abspielen',
   'Play full screen (Ctrl+Alt+P)': 'Im Vollbild abspielen (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

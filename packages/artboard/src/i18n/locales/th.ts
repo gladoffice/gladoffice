@@ -2708,4 +2708,9 @@ export default {
     'เพิ่มข้อความหรือวางวิดีโอที่นี่ ฉากจะเล่นต่อกันทีละฉาก กำหนดความยาวของฉากบนไทม์ไลน์',
   'Play full screen': 'เล่นแบบเต็มหน้าจอ',
   'Play full screen (Ctrl+Alt+P)': 'เล่นแบบเต็มหน้าจอ (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>

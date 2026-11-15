@@ -2800,4 +2800,9 @@ export default {
     'Ajoutez du texte ou déposez une vidéo. Les scènes se lisent l’une après l’autre ; réglez leur durée dans la timeline.',
   'Play full screen': 'Lire en plein écran',
   'Play full screen (Ctrl+Alt+P)': 'Lire en plein écran (Ctrl+Alt+P)',
+  // ── slots for the user's material (docs/spec/video.md, 11, Slots)
+  'Drop your picture here': 'Drop your picture here',
+  'Drop your video here': 'Drop your video here',
+  'Drop your screenshot here': 'Drop your screenshot here',
+  'Upload video': 'Upload video',
 } satisfies Record<MessageKey, string>
