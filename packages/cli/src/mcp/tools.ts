@@ -48,7 +48,7 @@ export const TOOLS: ToolSpec[] = [
     plainText: true,
     fixed: ['--surface', 'mcp'],
     description:
-      'The op reference: read the group of an op (its fields, notes and examples) before its first use. guide(domain) lists its groups and ops (guide("viewers"): the read tools for e-books, email, notebooks, calendars, archives and fonts); topic narrows to one group or one op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
+      'The op reference: read the group of an op (fields, notes, examples) before its first use. guide(domain) lists its groups and ops (guide("viewers"): read tools for e-books, email, notebooks, calendars, archives, fonts); topic narrows to a group or an op. guide("slides", "design") is the staged deck workflow and guide("slides", "spec") the outline and page spec format (deck_start returns both); guide("design", "design") is the full design guide to read before a new design, page or deck. Also gladoffice://guide/* resources.',
     positionals: [
       {
         key: 'domain',
