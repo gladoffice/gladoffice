@@ -379,24 +379,70 @@ describe('warnings', () => {
     ])
   })
 
-  it('a cut-out sliding against its own plate warns', () => {
-    const plate = photo('plate')
-    const cut = photo('boat-cut', [
+  it('a cut-out travelling against its photo warns, and not with the camera, breathing, as a wipe, on a drawn ground or breaking out of its frame', () => {
+    const slide = (x: number) => [
       kf(
         [
           { offset: 0, x: 0 },
-          { offset: 1, x: 40 },
+          { offset: 1, x },
         ],
-        0,
+        500,
         2000,
       ),
+    ]
+    const at = (els: CanvasElement[]) =>
+      of(doc([{ advanceAfter: 4000, elements: els }]), 'cutout-travel')
+    // its own plate: 40 px shows the subject twice
+    expect(at([photo('plate'), photo('boat-cut', slide(40))])).toMatchObject([
+      { level: 'warn', ids: ['boat-cut', 'plate'] },
     ])
-    const found = of(doc([{ advanceAfter: 3000, elements: [plate, cut] }]), 'cutout-plate')
-    expect(found).toMatchObject([{ ids: ['boat-cut', 'plate'] }])
-    const together = photo('boat-cut')
-    expect(of(doc([{ advanceAfter: 3000, elements: [plate, together] }]), 'cutout-plate')).toEqual(
-      [],
+    // a transplant: a small cut-out sailing 600 px across another photo
+    const boat = (anims: ElementAnimation[]) =>
+      photo('boat-cut', anims, { x: 300, y: 500, width: 400, height: 300, naturalAspect: 4 / 3 })
+    expect(at([photo('sea'), boat(slide(600))])).toMatchObject([{ ids: ['boat-cut', 'sea'] }])
+    // 30 px across another photo is under 3 % of the diagonal
+    expect(at([photo('sea'), boat(slide(30))])).toEqual([])
+    // the camera: a group carrying both moves
+    const camera = {
+      id: 'cam',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: W,
+      height: H,
+      rotation: 0,
+      opacity: 1,
+      children: [photo('sea'), boat([])],
+      animations: slide(600),
+    } as unknown as GroupElement
+    expect(at([camera])).toEqual([])
+    // breathing: scale about its own centre
+    const breathe = kf(
+      [
+        { offset: 0, scale: 1 },
+        { offset: 1, scale: 1.08 },
+      ],
+      0,
+      4000,
     )
+    expect(at([photo('sea'), boat([breathe])])).toEqual([])
+    // a wipe: it grows past the frame in the scene's last second, and the cut lands under it
+    const wipe = kf(
+      [
+        { offset: 0, x: 0, scale: 1 },
+        { offset: 1, x: 700, scale: 6 },
+      ],
+      3200,
+      800,
+    )
+    expect(at([photo('sea'), boat([wipe])])).toEqual([])
+    // a drawn ground (an SVG) or a flat colour behind it: collage, sticker, product
+    const drawn = photo('ground', [], { src: 'data:image/svg+xml;base64,PHN2Zy8+' })
+    expect(at([drawn, boat(slide(600))])).toEqual([])
+    expect(at([shape('flat', 0, [], W), boat(slide(600))])).toEqual([])
+    // breaking out of a framed photo: its own plate does not cover the frame
+    const framed = { x: 600, y: 200, width: 600, height: 400, naturalAspect: 1.5 }
+    expect(at([photo('frame', [], framed), photo('pop-cut', slide(200), framed)])).toEqual([])
   })
 
   it('a photo zoomed past 1.15x its fitted size warns', () => {
