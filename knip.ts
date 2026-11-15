@@ -82,6 +82,8 @@ const config: KnipConfig = {
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
       // e2e/web/tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
       paths: { '@/*': ['apps/pdf/src/*'] },
+      // tools/check-duplicates.mjs runs its CLI by path (the package exports no bin path)
+      ignoreDependencies: ['jscpd'],
     },
     'apps/desktop': {
       // the launch smoke test is run by hand against a built app (docs/spec/desktop.md)
