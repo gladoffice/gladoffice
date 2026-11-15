@@ -74,6 +74,18 @@ describe('validator: motion fields', () => {
     ).toEqual([])
   })
 
+  it("a step's easing may be a cubic-bezier, as a keyframe's", () => {
+    const errors = errorsOf(
+      doc([
+        shape('a', { animation: fx({ easing: 'cubic-bezier(0.3, 0, 0.6, 1)' }) }),
+        shape('b', { animation: fx({ easing: 'cubic-bezier(1.5, 0, 0.6, 1)' }) }),
+      ]),
+    )
+    expect(errors.filter((e) => e.includes('invalid animation'))).toEqual([
+      expect.stringMatching(/^.*\bb\b.*invalid animation/),
+    ])
+  })
+
   it('reports malformed motion fields', () => {
     const errors = errorsOf(
       doc(
@@ -732,7 +744,7 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
       kf([{ offset: 0, ease: 'bounce' }]),
       kf([{ offset: 0, inset: [1, 2, 3] }]),
       // longer than the limit
-      fx({ effect: 'keyframes', params: { kf: `[${' '.repeat(50000)}{"offset":0}]` } }),
+      fx({ effect: 'keyframes', params: { kf: `[${' '.repeat(140000)}{"offset":0}]` } }),
     ]
     const errors = invalid(doc(bad.map((a, i) => shape(`k${i}`, { animation: a }))))
     expect(errors).toHaveLength(bad.length)
@@ -742,10 +754,74 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
     expect(errors.find((e) => e.includes('k9'))).toMatch(/keyframe 0: inset/)
   })
 
+  it('keyframes out of offset order are reported', () => {
+    // they play sorted by offset, so a list out of order is not the motion it reads as
+    const kf = (list: object[]) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+    const errors = errorsOf(
+      doc([
+        shape('a', {
+          animation: kf([
+            { offset: 0, x: 0 },
+            { offset: 1, x: 100 },
+            { offset: 0.5, x: 300 },
+          ]),
+        }),
+        // equal offsets are a jump, in the order written
+        shape('b', {
+          animation: kf([
+            { offset: 0, x: 0 },
+            { offset: 0.5, x: 0 },
+            { offset: 0.5, x: 100 },
+            { offset: 1, x: 100 },
+          ]),
+        }),
+      ]),
+    )
+    expect(errors).toEqual([
+      expect.stringMatching(/\ba\b.*keyframe 2: offset 0\.5 comes before keyframe 1's 1/),
+    ])
+  })
+
+  it('a property first named after the first keyframe is warned of: it slides from rest from offset 0', () => {
+    const kf = (list: object[]) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+    const verdict = validateDocument(
+      doc([
+        // x and opacity are named only at the end: they slide from rest across the whole step
+        shape('a', {
+          animation: kf([
+            { offset: 0, scale: 1 },
+            { offset: 0.5, scale: 1.04 },
+            { offset: 1, scale: 3, x: 400, opacity: 0 },
+          ]),
+        }),
+        // named at the first keyframe: held, no warning
+        shape('b', {
+          animation: kf([
+            { offset: 0, scale: 1, x: 0, opacity: 1 },
+            { offset: 0.5, scale: 1.04, x: 0, opacity: 1 },
+            { offset: 1, scale: 3, x: 400, opacity: 0 },
+          ]),
+        }),
+      ]),
+      cat,
+    )
+    // a warning, not an error: the motion is legal and plays as CSS plays it
+    expect(verdict.errors).toEqual([])
+    const slides = verdict.warnings.filter((w: { message: string }) => /slide/.test(w.message))
+    expect(slides).toEqual([
+      {
+        code: 'motion',
+        message: expect.stringMatching(
+          /\ba\b.*x, opacity first named at keyframe 2 .*slide from rest/,
+        ),
+      },
+    ])
+  })
+
   it('the validator keeps the parser’s kf limit', async () => {
     const { KF_MAX_LENGTH } = await import('@gladoffice/artboard/animation/effects/keyframes')
     const rules = readFileSync(
-      new URL('../../artboard/src/template-rules/validate-rules.mjs', import.meta.url),
+      new URL('../../artboard/src/template-rules/motion-rules.mjs', import.meta.url),
       'utf8',
     )
     expect(Number(/const KF_MAX_LENGTH = ([\d_]+)/.exec(rules)![1]!.replace(/_/g, ''))).toBe(
@@ -765,5 +841,136 @@ describe('validator: custom motion and absolute starts (docs/spec/video.md, 1 an
       ]),
     )
     expect(errors).toHaveLength(5)
+  })
+})
+
+describe('validator: film post (docs/spec/motion/film-post.md, 11.5)', () => {
+  const film = (errors: string[]) => errors.filter((e) => /film|motionBlur|keyframes/.test(e))
+
+  it('the validator accepts film settings and rejects unknown or out-of-range ones', () => {
+    const good = {
+      motionBlur: true,
+      shutter: 180,
+      samples: 8,
+      brightness: 1.05,
+      contrast: 1.1,
+      saturation: 0.9,
+      temperature: 0.2,
+      grain: 0.3,
+      vignette: 0.3,
+    }
+    expect(film(errorsOf(doc([shape('a')], {}, { kind: 'video', film: good })))).toEqual([])
+    expect(
+      film(
+        errorsOf(
+          doc([shape('a')], {}, { film: { grain: 2, samples: 3.5, glow: 1, motionBlur: 'no' } }),
+        ),
+      ),
+    ).toEqual([
+      'film.grain must be a number in 0–1',
+      'film.samples must be a number in 2–16',
+      'film: unknown field "glow"',
+      'film.motionBlur must be true or false',
+    ])
+    expect(film(errorsOf(doc([shape('a')], {}, { film: 'grainy' })))).toHaveLength(1)
+    // an element kept sharp takes only false
+    expect(film(errorsOf(doc([shape('a', { motionBlur: false })])))).toEqual([])
+    expect(film(errorsOf(doc([shape('a', { motionBlur: true })])))).toEqual([
+      'page0#a: motionBlur takes only false (kept sharp)',
+    ])
+    // the keyframes' own grade
+    const kf = (list: unknown) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+    const graded = kf([
+      { offset: 0, brightness: 1 },
+      { offset: 1, brightness: 0.3, saturate: 0 },
+    ])
+    expect(film(errorsOf(doc([shape('a', { animation: graded })])))).toEqual([])
+    const over = kf([{ offset: 1, saturate: 5 }])
+    expect(film(errorsOf(doc([shape('a', { animation: over })])))).toEqual([
+      'page0#a: keyframes params.kf keyframe 0: saturate must be a number in 0–4',
+    ])
+  })
+})
+
+describe('validator: element masks and blends (docs/spec/motion/masks-blend.md, 10.6)', () => {
+  const kf = (list: unknown) => fx({ effect: 'keyframes', params: { kf: JSON.stringify(list) } })
+  const group = (id: string, children: unknown[], extra: Record<string, unknown> = {}) => ({
+    id,
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 800,
+    height: 400,
+    rotation: 0,
+    opacity: 1,
+    children,
+    ...extra,
+  })
+
+  it('the validator checks clipShape, blend and keyframe clip shapes', () => {
+    const good = doc([
+      shape('a', { clipShape: { circle: [40, 50, 50] }, blend: 'screen' }),
+      shape('b', { clipShape: { inset: [0, 10, 0, 10], round: 24 }, blend: 'multiply' }),
+      shape('c', { clipShape: { polygon: [0, 0, 60, 0, 40, 100, 0, 100] } }),
+      group('g', [shape('g1')], {
+        clipShape: { ellipse: [50, 40, 50, 50] },
+        animation: kf([
+          { offset: 0, ellipse: [0, 0, 20, 80] },
+          { offset: 1, ellipse: [80, 80, 50, 50] },
+        ]),
+      }),
+      shape('d', {
+        animation: kf([
+          { offset: 0, polygon: [0, 0, 50, 0, 50, 100, 0, 100], ease: 'glide' },
+          { offset: 1, polygon: [0, 0, 100, 0, 100, 100, 0, 100] },
+        ]),
+      }),
+      shape('e', {
+        animation: kf([
+          { offset: 0, inset: [40, 40, 40, 40], round: 400 },
+          { offset: 1, inset: [0, 0, 0, 0], round: 0 },
+        ]),
+      }),
+    ])
+    expect(errorsOf(good)).toEqual([])
+    const bad = doc([
+      shape('k0', { clipShape: { circle: [40, 50] } }),
+      shape('k1', { clipShape: { circle: [40, 50, 50], inset: [0, 0, 0, 0] } }),
+      shape('k2', { clipShape: { polygon: [0, 0, 100, 0] } }),
+      shape('k3', { clipShape: { ellipse: [10, 10, 50, 50], round: 4 } }),
+      shape('k4', { blend: 'normal' }),
+      group('k5', [shape('k5a')], { blend: 'screen' }),
+      shape('k6', { animation: kf([{ offset: 0, circle: [300, 50, 50] }]) }),
+      shape('k7', {
+        animation: kf([
+          { offset: 0, circle: [10, 50, 50] },
+          { offset: 1, ellipse: [10, 10, 50, 50] },
+        ]),
+      }),
+      shape('k8', {
+        animation: kf([
+          { offset: 0, polygon: [0, 0, 100, 0, 50, 100] },
+          { offset: 1, polygon: [0, 0, 100, 0, 100, 100, 0, 100] },
+        ]),
+      }),
+    ])
+    const errors = errorsOf(bad)
+    for (let i = 0; i <= 8; i++)
+      expect(
+        errors.some((e) => e.includes(`k${i}`)),
+        `k${i}`,
+      ).toBe(true)
+    expect(errors.find((e) => e.includes('k5'))).toMatch(/group takes no blend/)
+    expect(errors.find((e) => e.includes('k7'))).toMatch(/one clip shape/)
+    expect(errors.find((e) => e.includes('k8'))).toMatch(/as many points/)
+    // a blended element inside a clipped or animated group: a warning
+    const warned = validateDocument(
+      doc([
+        group('w', [shape('w1', { blend: 'screen' })], { clipShape: { circle: [50, 50, 50] } }),
+      ]),
+      cat,
+    )
+    expect(warned.errors).toEqual([])
+    expect(warned.warnings.some((w: { code: string }) => w.code === 'blend')).toBe(true)
   })
 })

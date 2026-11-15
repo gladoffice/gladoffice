@@ -136,8 +136,8 @@ export function planCapture(
     const next = frames[k + 1]?.local
     const to = next ?? f.local + (k > 0 ? f.local - frames[k - 1]!.local : 1)
     for (const op of f.ops) {
-      // the player's pictures and text laid out from its glyphs are not this picture
-      if (op.layer === 0 || op.sample !== undefined || op.glyphs !== undefined) continue
+      // the player's pictures are the page as it shows them, not this picture
+      if (op.layer === 0 || op.sample !== undefined) continue
       const z = stretch(op.matrix)
       if (z < 1e-6) continue
       const extent = extents[op.layer] ?? page
@@ -145,6 +145,9 @@ export function planCapture(
       const seen = intersect(grow(mapRect(invert(op.matrix), page), OVERSCAN), extent)
       if (!seen) continue
       regions[op.layer] = union(regions[op.layer]!, seen)
+      // text laid out from its glyphs is captured over the same part (layers.ts), at
+      // twice the output size, and never as the player shows it
+      if (op.glyphs !== undefined) continue
       zoom[op.layer] = Math.max(zoom[op.layer]!, z)
       const { layer: _, ...rest } = op
       shown[op.layer]!.push({ from: f.local, to, z, sig: JSON.stringify(rest) })

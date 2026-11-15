@@ -288,12 +288,14 @@ export const PROMPT_IT: PromptStrings = {
       picture: 'Immagini',
       other: 'Icone, grafici e forme',
     },
-    entrance: '{part}: {effect}, {ms} ms ({frames} fotogrammi)',
+    entrance: '{part} entrano: {effect}, {ms} ms ({frames} fotogrammi)',
     stagger:
-      'Uno dopo l’altro nell’ordine di lettura, a distanza di {ms} ms ({frames} fotogrammi).',
+      'Sfasamento di {ms} ms ({frames} fotogrammi), verso l’esterno a partire da ciò che ha causato il movimento; ogni elemento parte quando il precedente è a un terzo.',
+    exit: 'Uscite di {min}–{max} ms, più brevi del 40–50 % rispetto all’entrata e in accelerazione, oppure in uscita insieme alla camera; mai una dissolvenza dopo una pausa.',
     emphasis: 'Enfasi: {effect}, una sola volta, sul numero chiave o sull’invito all’azione.',
     noEmphasis: 'Enfasi data da dimensione e colore, non dal movimento.',
-    transition: 'Tra una scena e l’altra: {effect}, {ms} ms ({frames} fotogrammi).',
+    transition:
+      'Transizione distintiva, presa dal mezzo proprio dello stile (la carta che si piega o si strappa, l’inchiostro che si espande, una foto che si apre attraverso un oggetto al suo interno): {effect}, {ms} ms ({frames} fotogrammi), sul taglio che conta di più.',
     effects: {
       fade: 'dissolvenza',
       'fly-up': 'salita in posizione dal basso',
@@ -307,22 +309,57 @@ export const PROMPT_IT: PromptStrings = {
       spin: 'un giro completo',
     },
     transitions: {
-      fade: 'dissolvenza incrociata',
-      dissolve: 'dissolvenza',
-      push: 'la nuova scena spinge fuori la precedente',
-      wipe: 'tendina',
-      zoom: 'zoom verso la scena successiva',
-      cover: 'la nuova scena scivola sopra la precedente',
-      uncover: 'la scena precedente scivola via e rivela la nuova',
-      split: 'apertura in due dal centro',
-      morph: 'trasformazione, con gli elementi in comune che passano alle nuove posizioni',
-      circle: 'un cerchio che si apre dal centro',
+      fade: 'il colore di fondo si riversa fuori da un oggetto sullo schermo e si ritira lasciando spazio all’inquadratura successiva',
+      dissolve: 'un raccordo su una forma o un colore che le due inquadrature hanno in comune',
+      push: 'l’inquadratura successiva spinge fuori la precedente nella direzione in cui le cose si muovono già',
+      wipe: 'una tendina fatta con una forma del mondo rappresentato (il bordo di una pagina, un tratto, un oggetto che attraversa il quadro)',
+      zoom: 'la camera attraversa un oggetto (una finestra, una lettera, un punto) per entrare nell’inquadratura successiva',
+      cover:
+        'l’inquadratura successiva scivola sopra la precedente al seguito di un oggetto che attraversa il quadro',
+      uncover:
+        'l’inquadratura precedente scivola via come una pagina o una carta e rivela la successiva',
+      split: 'il quadro si apre lungo una linea presente nell’immagine',
+      morph: 'gli elementi in comune raggiungono le nuove posizioni',
+      circle:
+        'un’iride che si apre a partire da un oggetto sullo schermo (un sole, un punto, una lente)',
     },
     frame:
       'Formato: 16:9 (1920 × 1080) o 9:16 (1080 × 1920), 30 fps. Tieni testo e volti nell’area di sicurezza, a una distanza del 5 % da ogni bordo; in 9:16 lascia libero anche il 15 % in alto e il 20 % in basso, dove le app mettono i loro pulsanti.',
-    scenes:
-      'Un’idea per scena, di {min}–{max} s ciascuna; alterna da una scena all’altra le impaginazioni indicate sopra.',
-    read: 'Lascia ogni testo sullo schermo abbastanza a lungo da poterlo leggere due volte: almeno 2 s, più 1 s ogni 15 caratteri (ogni 6 in cinese, giapponese o coreano).',
+    shots:
+      'Inquadrature di {min}–{max} s; ognuna dice che cosa fa il soggetto (con un verbo d’azione: «appare» non lo è). Alterna da un’inquadratura all’altra le impaginazioni indicate sopra.',
+    subject:
+      'Riprendi un soggetto, non una pagina: {subject}. Il soggetto agisce in ogni inquadratura (si sposta, ruota, si inclina, atterra) e guida l’occhio attraverso i tagli; in almeno metà delle inquadrature qualcosa ruota.',
+    subjects: {
+      photo:
+        'il ritaglio di una sola cosa reale tratta dalle foto (una barca, una tazza, una bicicletta)',
+      painting: 'un solo oggetto dipinto (una barca, un frutto, un uccello)',
+      drawing: 'un solo oggetto disegnato a tratto, che si disegna da sé',
+      print:
+        'un solo motivo stampato, inciso come una matrice o un timbro (un uccello, una chiave, un sole)',
+      craft:
+        'un solo oggetto di carta o artigianale (un uccello di carta ritagliata, una barca piegata, un cuore cucito)',
+      digital: 'un solo oggetto vettoriale piatto o pittogramma',
+      'art-movement': 'un solo oggetto disegnato con le forme proprie del movimento',
+      'east-asian': 'un solo oggetto dipinto a pennello (un pesce, un ramo, la luna)',
+      'world-folk': 'un solo motivo popolare (un uccello, un fiore, una figura)',
+      design:
+        'un solo oggetto geometrico che si comporta come una cosa vera (un disco e un manico: una padella sollevata, inclinata e riappoggiata)',
+      animation: 'un solo personaggio o accessorio disegnato nello stile',
+      genre: 'un solo oggetto emblematico del genere',
+      literature: 'un solo oggetto del mondo della storia (un libro, una lampada, una lettera)',
+      profession: 'un solo strumento o prodotto del mestiere',
+      'world-contemporary': 'un solo oggetto delle strade e degli schermi di quella cultura',
+    },
+    phrase:
+      'Una sola frase di 1–5 parole alla volta, in un’unica dimensione; nessun titolo con riga di supporto prima della schermata finale, e la schermata finale continua a muoversi (il soggetto si sposta dell’1–2 % o ruota di 1–3°).',
+    cuts: 'Ogni taglio ha una causa sullo schermo (un oggetto sfiora l’obiettivo, cresce oltre il quadro o viene attraversato); da 3 a 5 tipi di transizione, al massimo un terzo di tagli netti, nessuna dissolvenza incrociata.',
+    density:
+      'Un solo movimento protagonista per inquadratura, al massimo un terzo degli elementi in movimento contemporaneamente; niente resta fermo per più di 1.5 s tranne l’ultimo fotogramma; un titolo già atterrato resta fermo.',
+    read: 'Dopo che una riga è atterrata, tienila 0.5 s più 0.3 s per parola; in cinese, giapponese o coreano, 1.5 s più 1 s ogni 4.5 caratteri.',
+    photos:
+      'Foto: un luogo in cui entrare, non una diapositiva da ingrandire: avanza verso il dettaglio che le parole nominano, scivola per rivelare o attraversa una finestra al suo interno. Uno zoom lento (Ken Burns) è texture, mai l’idea di un’inquadratura, e resta sotto circa 1.15×. Un titolo può stare dietro al soggetto, sotto un suo ritaglio che si muove di non più di 3–4 px rispetto alla foto.',
+    realism:
+      'Realismo: un’unica color correction e un’unica grana per tutto il film; nessuna forma vettoriale nitida sopra una foto morbida; le cose pesanti si muovono lentamente; un movimento rapido richiede il motion blur.',
     captions:
       'Sottotitoli: in basso al centro, nell’area di sicurezza, al massimo due righe e mai più veloci di 25 caratteri al secondo; su un’immagine movimentata, su una base scura traslucida. Spostali in alto solo quando la parte bassa deve restare libera.',
     beat: 'Con la musica, taglia a tempo e fai cadere sul beat le entrate chiave; senza musica, taglia quando l’ultimo testo è stato letto.',

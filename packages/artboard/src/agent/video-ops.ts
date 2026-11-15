@@ -12,6 +12,7 @@ import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { SFX_IDS, isSfxId, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
+import { VIDEO_MOTION_GUIDE } from './video-motion-guide'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
   AUDIO_TRACKS,
@@ -50,6 +51,14 @@ import {
   isCaptionOp,
   type CaptionOp,
 } from './video-captions'
+import {
+  FILM_NOTES,
+  FILM_SCHEMAS,
+  applyFilmOp,
+  filmSummary,
+  isFilmOp,
+  type FilmOp,
+} from './video-film'
 import { element, elementId, pageIndex, pageRef, type OpContext, type OpRecord } from './op-common'
 import {
   CLIP_NOTES,
@@ -132,11 +141,13 @@ const SCHEMAS = {
   ...CAPTION_SCHEMAS,
   // video and audio elements as clips (docs/spec/video.md, 11)
   ...CLIP_SCHEMAS,
+  // the film post (docs/spec/motion/film-post.md, 11.5)
+  ...FILM_SCHEMAS,
 }
 
 type VideoOp = Exclude<
   { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
-  CaptionOp | ClipOp
+  CaptionOp | ClipOp | FilmOp
 >
 
 /** a value outside its range: the op is refused naming the range */
@@ -284,10 +295,11 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
 
 function applyVideoOp(
   doc: ArtboardDocument,
-  op: VideoOp | CaptionOp | ClipOp,
+  op: VideoOp | CaptionOp | ClipOp | FilmOp,
   context: OpContext,
 ): OpRecord {
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
+  if (isFilmOp(op)) return applyFilmOp(doc, op)
   if (isClipOp(op)) return applyClipOp(doc, op)
   switch (op.op) {
     case 'setSceneLength': {
@@ -455,6 +467,7 @@ function describeVideo(doc: ArtboardDocument, only?: number) {
       scenes,
       audio: Object.fromEntries(audioLanes(doc).map((l) => [l.track, l.clips.map(clipSummary)])),
       ...captionsSummary(doc),
+      ...filmSummary(doc),
     },
   }
 }
@@ -481,21 +494,32 @@ const NOTES = [
   'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice }, captions? }.',
   ...CAPTION_NOTES,
   ...CLIP_NOTES,
+  ...FILM_NOTES,
 ]
 
 const PROMPT =
-  'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing, sound and captions with the video ops (guide video). Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
+  'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing, sound and captions with the video ops (guide video). Before you make or rework its motion, read guide video-motion. Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
 
 /** the video op group (design-ops.ts, DesignOpGroup) */
 const VIDEO_OPS: DesignOpGroup = {
   name: 'video',
-  summary: 'a video: scene lengths, element times, retiming, audio clips, captions, media clips',
+  summary:
+    'a video: scene lengths, element times, retiming, audio clips, captions, media clips, the film look',
   schemas: SCHEMAS,
   accepts: isVideo,
   refusal: 'this op works on a video document only (kind video)',
-  apply: (doc, op, context) => applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp, context),
+  apply: (doc, op, context) =>
+    applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp | FilmOp, context),
   describe: describeVideo,
   notes: NOTES,
+  topics: [
+    {
+      name: 'video-motion',
+      summary:
+        'motion craft for a video: shots, beats, easing, cuts, photos, footage, a software demo',
+      text: () => VIDEO_MOTION_GUIDE,
+    },
+  ],
   prompt: PROMPT,
 }
 

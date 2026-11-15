@@ -292,13 +292,15 @@ export const PROMPT_FR: PromptStrings = {
       picture: 'Images',
       other: 'Icônes, graphiques et formes',
     },
-    entrance: '{part} : {effect}, {ms} ms ({frames} photogrammes)',
+    entrance: '{part} arrivent : {effect}, {ms} ms ({frames} photogrammes)',
     stagger:
-      'L’un après l’autre dans l’ordre de lecture, à {ms} ms ({frames} photogrammes) d’intervalle.',
+      'Décalage de {ms} ms ({frames} photogrammes), en s’éloignant de ce qui a déclenché le mouvement ; chaque élément démarre quand le précédent en est au tiers.',
+    exit: 'Sorties de {min}–{max} ms, de 40 à 50 % plus courtes que l’arrivée et en accélérant, ou emportées par la caméra ; jamais un fondu après une pause.',
     emphasis:
       'Mise en valeur : {effect}, une seule fois, sur le chiffre clé ou l’appel à l’action.',
     noEmphasis: 'Mise en valeur par la taille et la couleur, pas par le mouvement.',
-    transition: 'Entre les scènes : {effect}, {ms} ms ({frames} photogrammes).',
+    transition:
+      'Transition signature, tirée du support propre au style (le papier qui se plie ou se déchire, l’encre qui bave, une photo qui s’ouvre à travers un objet qu’elle contient) : {effect}, {ms} ms ({frames} photogrammes), à la coupe qui compte le plus.',
     effects: {
       fade: 'en fondu',
       'fly-up': 'montée en place depuis le bas',
@@ -312,22 +314,55 @@ export const PROMPT_FR: PromptStrings = {
       spin: 'un tour complet',
     },
     transitions: {
-      fade: 'fondu enchaîné',
-      dissolve: 'dissolution',
-      push: 'la nouvelle scène repousse l’ancienne',
-      wipe: 'balayage',
-      zoom: 'zoom vers la scène suivante',
-      cover: 'la nouvelle scène glisse par-dessus l’ancienne',
-      uncover: 'l’ancienne scène glisse pour révéler la nouvelle',
-      split: 'ouverture en deux depuis le centre',
-      morph: 'morphing, les éléments communs rejoignant leur nouvelle place',
-      circle: 'un cercle qui s’ouvre depuis le centre',
+      fade: 'la couleur de fond jaillit d’un objet à l’écran puis se retire, laissant place au plan suivant',
+      dissolve: 'un raccord sur une forme ou une couleur que les deux plans partagent',
+      push: 'le plan suivant repousse l’ancien dans la direction où les choses bougent déjà',
+      wipe: 'un balayage par une forme du monde représenté (un bord de page, un trait, un objet qui traverse le cadre)',
+      zoom: 'la caméra traverse un objet (une fenêtre, une lettre, un point) pour entrer dans le plan suivant',
+      cover:
+        'le plan suivant glisse par-dessus l’ancien dans le sillage d’un objet qui traverse le cadre',
+      uncover: 'l’ancien plan s’écarte comme une page ou une carte et révèle le suivant',
+      split: 'le cadre s’ouvre en deux le long d’une ligne de l’image',
+      morph: 'les éléments communs rejoignent leur nouvelle place',
+      circle: 'un iris qui s’ouvre depuis un objet à l’écran (un soleil, un point, un objectif)',
     },
     frame:
       'Format : 16:9 (1920 × 1080) ou 9:16 (1080 × 1920), 30 fps. Gardez le texte et les visages dans la zone de sécurité, à 5 % de chaque bord ; en 9:16, laissez aussi libres les 15 % du haut et les 20 % du bas, où les applications placent leurs boutons.',
-    scenes:
-      'Une idée par scène, {min}–{max} s chacune ; variez d’une scène à l’autre les mises en page ci-dessus.',
-    read: 'Laissez chaque texte à l’écran assez longtemps pour être lu deux fois : au moins 2 s, plus 1 s pour 15 caractères (pour 6 en chinois, japonais ou coréen).',
+    shots:
+      'Des plans de {min}–{max} s ; chaque plan dit ce que fait le sujet (un verbe d’action : « apparaît » n’en est pas un). Variez les mises en page ci-dessus d’un plan à l’autre.',
+    subject:
+      'Filmez un sujet, pas une page : {subject}. Le sujet agit dans chaque plan (se déplace, tourne, bascule, se pose) et guide l’œil d’une coupe à l’autre ; dans la moitié des plans au moins, quelque chose tourne.',
+    subjects: {
+      photo:
+        'un détourage d’une seule chose réelle tirée des photos (un bateau, une tasse, un vélo)',
+      painting: 'un seul objet peint (un bateau, un fruit, un oiseau)',
+      drawing: 'un seul objet dessiné au trait, qui se trace de lui-même',
+      print:
+        'un seul motif imprimé, gravé comme un bloc d’impression ou un tampon (un oiseau, une clé, un soleil)',
+      craft:
+        'un seul objet en papier ou artisanal (un oiseau en papier découpé, un bateau plié, un cœur cousu)',
+      digital: 'un seul objet vectoriel plat ou pictogramme',
+      'art-movement': 'un seul objet dessiné dans les formes propres au mouvement',
+      'east-asian': 'un seul objet tracé au pinceau (un poisson, une branche, la lune)',
+      'world-folk': 'un seul motif folklorique (un oiseau, une fleur, un personnage)',
+      design:
+        'un seul objet géométrique qui se comporte comme une chose réelle (un disque et une anse : une poêle soulevée, inclinée puis reposée)',
+      animation: 'un seul personnage ou accessoire dessiné dans le style',
+      genre: 'un seul objet emblématique du genre',
+      literature: 'un seul objet du monde de l’histoire (un livre, une lampe, une lettre)',
+      profession: 'un seul outil ou produit du métier',
+      'world-contemporary': 'un seul objet des rues et des écrans de cette culture',
+    },
+    phrase:
+      'Une seule expression de 1–5 mots à la fois, à une seule taille ; pas de titre avec une ligne d’appui avant l’écran de fin, et l’écran de fin continue de bouger (le sujet dérive de 1–2 % ou tourne de 1–3°).',
+    cuts: 'Chaque coupe a une cause à l’écran (un objet frôle l’objectif, grandit au-delà du cadre ou est traversé par la caméra) ; 3 à 5 types de transition, dont au plus un tiers de coupes franches, aucun fondu enchaîné.',
+    density:
+      'Un seul mouvement vedette par plan, au plus un tiers des éléments en mouvement à la fois ; rien d’immobile plus de 1.5 s, sauf le dernier photogramme ; un titre posé ne bouge plus.',
+    read: 'Quand une ligne est posée, gardez-la 0.5 s plus 0.3 s par mot ; en chinois, japonais ou coréen, 1.5 s plus 1 s par 4.5 caractères.',
+    photos:
+      'Photos : un lieu où entrer, pas une diapositive à zoomer : avancez vers le détail que nomment les mots, glissez pour révéler, ou traversez une fenêtre qu’elle contient. Un zoom lent (effet Ken Burns) est une texture, jamais l’idée d’un plan, et reste sous environ 1.15×. Un titre peut se placer derrière le sujet, sous un détourage de celui-ci qui bouge de 3–4 px au plus par rapport à sa photo.',
+    realism:
+      'Réalisme : un seul étalonnage et un seul grain pour tout le film ; pas de forme vectorielle nette sur une photo douce ; les objets lourds bougent lentement ; un mouvement rapide demande du flou de mouvement.',
     captions:
       'Sous-titres : en bas au centre, dans la zone de sécurité, sur deux lignes au maximum, jamais plus de 25 caractères par seconde ; sur une image chargée, sur un fond sombre translucide. Ne les placez en haut que lorsque le bas doit rester dégagé.',
     beat: 'Avec de la musique, coupez sur le temps et calez dessus les entrées clés ; sans musique, coupez une fois le dernier texte lu.',

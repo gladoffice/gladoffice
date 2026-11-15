@@ -19,6 +19,9 @@ import type { AudioJob } from './audio-mix'
 import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { model3dReader } from './model3d'
+import { blurScene, type BlurOptions } from './blur'
+import { drawLook, grainTile } from './look'
+import type { Film } from '../../video/film'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -34,6 +37,11 @@ export interface VideoJob {
   audio?: AudioJob
   /** captions burned in over the scenes (docs/spec/video.md, 10), on the export's clock */
   captions?: CaptionSpan[]
+  /**
+   * the film post (docs/spec/motion/film-post.md): motion blur, and the look over every
+   * frame (`grain` false: without its grain)
+   */
+  film?: { blur?: BlurOptions; look?: Film; grain?: boolean }
 }
 
 /** where pages come from: rendered on the page's main thread, kept until released */
@@ -253,12 +261,26 @@ export async function runFrames(
       ? captionFrames(job.captions, (cue) => source.caption!(cue))
       : null
   const total = frameCount(job.plan, job.fps)
+  const film = job.film
+  const tile = film?.look && film.grain && film.look.grain > 0 ? grainTile() : null
+  /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */
+  const sceneAt = (s: number) => {
+    const inside = Math.min(Math.max(0, s), job.plan.duration - 0.001)
+    const at = videoAt(job.plan, inside)
+    if (!loaded.has(at.current) || (at.previous && !loaded.has(at.previous.index))) return null
+    return frameScene(job.plan, inside, (i) => loaded.get(i)!.input, 1000 / job.fps)
+  }
+  const blurLayers = {
+    rect: (i: number, layer: number) => loaded.get(i)?.drawn.meta.layers[layer]?.rect,
+    still: (i: number, layer: number) => !!loaded.get(i)?.drawn.meta.layers[layer]?.still,
+    scale: (i: number) => job.placements[i]!.scale,
+  }
   let since = performance.now()
   try {
     for (let n = 0; n < total; n++) {
       if (hooks.signal?.aborted) throw new DOMException('Export cancelled', 'AbortError')
       const t = frameTime(n, job.fps)
-      const at = videoAt(job.plan, t)
+      const at = videoAt(job.plan, t, 1000 / job.fps)
       const first = at.previous?.index ?? at.current
       for (const i of [...loaded.keys()]) if (i < first) release(i)
       await load(at.current)
@@ -266,7 +288,8 @@ export async function runFrames(
       // the next page renders while this one encodes
       if (at.current + 1 < job.plan.pages.length) void load(at.current + 1).catch(() => undefined)
 
-      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input)
+      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input, 1000 / job.fps)
+      if (film?.blur) blurScene(scene, t, film.blur, sceneAt, blurLayers)
       for (const draw of scene) {
         const page = loaded.get(draw.page)!
         page.drawn.clips!.clear()
@@ -288,6 +311,7 @@ export async function runFrames(
         }
       }
       drawFrame(ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
+      if (film?.look) drawLook(ctx, film.look, n, scratch, tile)
       const caption = await captions?.at(t)
       if (caption) drawCaption(ctx, caption)
       await sink.add(n)

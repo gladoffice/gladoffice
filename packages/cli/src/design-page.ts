@@ -34,6 +34,8 @@ import { captionPage } from '@gladoffice/artboard/export/video/captions'
 import { captionFontPage } from '@gladoffice/artboard/export/hyperframes/captions'
 import { isVideo } from '@gladoffice/artboard/video/model'
 import { sceneBlocks } from '@gladoffice/artboard/video/rows'
+import { filmCss, filmOf, hasLook, previewGrainFrame } from '@gladoffice/artboard/video/film'
+import { grainTileUrl } from '@gladoffice/artboard/export/video/look'
 import { pretextMeasurer } from '@gladoffice/artboard/keep/measure'
 import { fontStack } from '@gladoffice/fonts/fallback'
 
@@ -107,8 +109,8 @@ function fontFamilies(doc: ArtboardDocument): string[] {
 async function useFonts(css: string, probe: string[]): Promise<string[]> {
   if (css) {
     const style = document.createElement('style')
-    // the sheets src/styles.css imports, in its order
-    style.textContent = [resetCss, themeCss, editorCss].join('\n')
+    // the fonts' @font-face rules (renderPage adds the stylesheets)
+    style.textContent = css
     document.head.append(style)
   }
   return probeDeviceFonts(probe)
@@ -136,10 +138,32 @@ async function renderFrame(
   player.reset()
   void player.playAuto()
   player.seek(t)
+  drawFilm(doc, index, t)
   await drawCaption(doc, index, t)
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
   return size
+}
+
+/**
+ * A video's film look over the frame (docs/spec/motion/film-post.md, 11.3), as the preview
+ * stage draws it: the grade on the page, the wash, vignette and grain over it, under the
+ * caption. No motion blur (10.2).
+ */
+function drawFilm(doc: ArtboardDocument, index: number, t: number): void {
+  const film = filmOf(doc)
+  if (!shown || !hasLook(film)) return
+  const start = sceneBlocks(doc).find((b) => b.index === index)?.start ?? 0
+  const tile = film.grain > 0 ? grainTileUrl() : undefined
+  const height = pageHeight(doc, doc.pages[index]!)
+  const look = filmCss(film, previewGrainFrame(start + t), doc.width, height, tile)
+  const page = shown.host.firstElementChild as HTMLElement | null
+  if (page && look.filter) page.style.filter = look.filter
+  for (const css of look.layers) {
+    const layer = document.createElement('div')
+    layer.style.cssText = css
+    shown.host.append(layer)
+  }
 }
 
 /**

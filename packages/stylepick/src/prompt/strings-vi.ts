@@ -279,11 +279,14 @@ export const PROMPT_VI: PromptStrings = {
       picture: 'Hình ảnh',
       other: 'Biểu tượng, biểu đồ và hình dạng',
     },
-    entrance: '{part}: {effect}, {ms} ms ({frames} khung hình)',
-    stagger: 'Lần lượt theo thứ tự đọc, cách nhau {ms} ms ({frames} khung hình).',
+    entrance: '{part} xuất hiện: {effect}, {ms} ms ({frames} khung hình)',
+    stagger:
+      'Lệch nhau {ms} ms ({frames} khung hình), lan ra ngoài từ thứ đã gây ra chuyển động; mỗi phần tử bắt đầu khi phần tử trước đó đã đi được một phần ba.',
+    exit: 'Thoát cảnh {min}–{max} ms, ngắn hơn lúc xuất hiện 40–50 % và tăng tốc dần, hoặc rời đi cùng máy quay; không bao giờ mờ dần sau khi đứng yên.',
     emphasis: 'Nhấn mạnh: {effect}, một lần, ở con số then chốt hoặc lời kêu gọi hành động.',
     noEmphasis: 'Nhấn mạnh bằng kích thước và màu sắc, không bằng chuyển động.',
-    transition: 'Giữa các cảnh: {effect}, {ms} ms ({frames} khung hình).',
+    transition:
+      'Chuyển cảnh đặc trưng, lấy từ chất liệu riêng của phong cách (giấy gập hoặc xé, mực loang, ảnh mở ra qua một vật trong ảnh): {effect}, {ms} ms ({frames} khung hình), tại cú cắt quan trọng nhất.',
     effects: {
       fade: 'hiện dần',
       'fly-up': 'trồi lên vị trí từ bên dưới',
@@ -297,21 +300,51 @@ export const PROMPT_VI: PromptStrings = {
       spin: 'xoay trọn một vòng',
     },
     transitions: {
-      fade: 'mờ chồng',
-      dissolve: 'hòa tan',
-      push: 'cảnh mới đẩy cảnh cũ ra ngoài',
-      wipe: 'quét',
-      zoom: 'phóng vào cảnh kế tiếp',
-      cover: 'cảnh mới trượt vào phủ lên cảnh cũ',
-      uncover: 'cảnh cũ trượt đi để lộ cảnh mới',
-      split: 'tách mở từ giữa',
-      morph: 'biến hình mượt, các yếu tố dùng chung di chuyển đến vị trí mới',
-      circle: 'một vòng tròn mở ra từ giữa',
+      fade: 'màu nền tràn ra từ một vật trên màn hình rồi rút đi, để lộ cảnh quay kế tiếp',
+      dissolve: 'cắt khớp trên một hình hoặc màu mà cả hai cảnh quay cùng có',
+      push: 'cảnh quay kế đẩy cảnh quay cũ ra theo hướng mà mọi thứ vốn đã chuyển động',
+      wipe: 'quét bằng một hình của thế giới trong ảnh (mép trang giấy, một nét vẽ, một vật băng ngang khung hình)',
+      zoom: 'máy quay xuyên qua một vật (cửa sổ, một chữ cái, một chấm) để vào cảnh quay kế tiếp',
+      cover: 'cảnh quay kế trượt lên phủ cảnh quay cũ, đi sau một vật băng ngang khung hình',
+      uncover: 'cảnh quay cũ trượt đi như một trang giấy hay tấm thẻ, để lộ cảnh quay kế',
+      split: 'khung hình tách mở dọc theo một đường trong ảnh',
+      morph: 'các yếu tố dùng chung di chuyển đến vị trí mới',
+      circle: 'vòng iris mở ra từ một vật trên màn hình (mặt trời, một chấm, một ống kính)',
     },
     frame:
       'Khung hình: 16:9 (1920 × 1080) hoặc 9:16 (1080 × 1920), 30 fps. Giữ văn bản và khuôn mặt trong vùng an toàn, cách mỗi mép 5 %; với 9:16, cũng chừa trống 15 % phía trên và 20 % phía dưới, nơi các ứng dụng đặt nút của chúng.',
-    scenes: 'Mỗi cảnh một ý, dài {min}–{max} s; luân phiên các bố cục ở trên giữa các cảnh.',
-    read: 'Để mỗi đoạn văn bản hiện trên màn hình đủ lâu để đọc hai lần: tối thiểu 2 s, cộng thêm 1 s cho mỗi 15 ký tự (mỗi 6 ký tự với tiếng Trung, tiếng Nhật hoặc tiếng Hàn).',
+    shots:
+      'Mỗi cảnh quay dài {min}–{max} s; mỗi cảnh quay nói rõ chủ thể làm gì (bằng một động từ hành động: "xuất hiện" không phải). Luân phiên các bố cục ở trên giữa các cảnh quay.',
+    subject:
+      'Hãy quay một chủ thể, không phải một trang: {subject}. Chủ thể này hành động trong từng cảnh quay (di chuyển, xoay, nghiêng, đáp xuống) và dẫn mắt đi qua các cú cắt; ít nhất một nửa số cảnh quay có thứ gì đó xoay.',
+    subjects: {
+      photo: 'bản tách nền của một vật thật trong ảnh (thuyền, cốc, xe đạp)',
+      painting: 'một vật được vẽ bằng màu (thuyền, trái cây, chim)',
+      drawing: 'một vật vẽ bằng nét, tự vẽ mình ra',
+      print: 'một họa tiết in, khắc như khuôn in hoặc con dấu (chim, chìa khóa, mặt trời)',
+      craft: 'một vật bằng giấy hoặc thủ công (chim giấy cắt, thuyền gấp, trái tim khâu)',
+      digital: 'một vật vector phẳng hoặc biểu tượng hình',
+      'art-movement': 'một vật được vẽ bằng chính các hình khối của trường phái',
+      'east-asian': 'một vật vẽ bằng bút lông (cá, cành cây, mặt trăng)',
+      'world-folk': 'một họa tiết dân gian (chim, hoa, nhân vật)',
+      design:
+        'một vật hình học hành xử như đồ vật thật (một cái đĩa và một tay cầm: chiếc chảo được nhấc lên, nghiêng đi và đặt xuống)',
+      animation: 'một nhân vật hoặc đạo cụ được vẽ theo phong cách đó',
+      genre: 'một vật biểu tượng của thể loại',
+      literature: 'một vật từ thế giới của câu chuyện (sách, đèn, lá thư)',
+      profession: 'một công cụ hoặc sản phẩm của nghề',
+      'world-contemporary': 'một vật từ đường phố và màn hình của nền văn hóa đó',
+    },
+    phrase:
+      'Mỗi lần một cụm từ 1–5 từ, cùng một cỡ; không có tiêu đề kèm dòng phụ trước màn hình kết, và màn hình kết vẫn chuyển động (chủ thể trôi 1–2 % hoặc xoay 1–3°).',
+    cuts: 'Mỗi cú cắt đều có lý do trên màn hình (một vật lướt qua ống kính, lớn vượt ra ngoài khung hình hoặc bị đẩy xuyên qua); dùng 3–5 kiểu chuyển cảnh, trong đó cắt thẳng tối đa một phần ba, không dùng mờ chồng.',
+    density:
+      'Mỗi cảnh quay chỉ một chuyển động chủ đạo, tối đa một phần ba số phần tử chuyển động cùng lúc; không có gì đứng yên quá 1.5 s ngoại trừ khung hình cuối; tiêu đề đã vào vị trí thì đứng yên.',
+    read: 'Sau khi một dòng chữ vào vị trí, giữ nó 0.5 s cộng 0.3 s cho mỗi từ; với tiếng Trung, tiếng Nhật hoặc tiếng Hàn là 1.5 s cộng 1 s cho mỗi 4.5 ký tự.',
+    photos:
+      'Ảnh: là nơi để bước vào, không phải một tấm ảnh tĩnh để phóng to: đẩy tới chi tiết mà lời văn nhắc đến, lướt để hé lộ, hoặc đi xuyên qua một ô cửa trong ảnh. Phóng to chậm (Ken Burns) chỉ là chất liệu, không bao giờ là ý tưởng của một cảnh quay, và giữ dưới khoảng 1.15×. Tiêu đề có thể nằm sau chủ thể, dưới bản tách nền của chủ thể, bản này dịch chuyển so với ảnh không quá 3–4 px.',
+    realism:
+      'Chân thực: một bảng chỉnh màu và một lớp hạt cho cả phim; không đặt hình vector sắc nét lên ảnh mềm; vật nặng di chuyển chậm; chuyển động nhanh cần hiệu ứng nhòe chuyển động.',
     captions:
       'Phụ đề: giữa phía dưới trong vùng an toàn, tối đa hai dòng, không bao giờ nhanh hơn 25 ký tự mỗi giây; trên hình ảnh nhiều chi tiết, đặt trên một tấm nền tối trong mờ. Chỉ chuyển lên trên khi phần dưới phải để trống.',
     beat: 'Khi có nhạc, cắt cảnh đúng nhịp và cho các lần xuất hiện quan trọng rơi vào nhịp đó; khi không có nhạc, cắt ngay khi đoạn văn bản cuối đã được đọc xong.',

@@ -36,6 +36,23 @@ export type MotionTransition =
   | 'morph'
   | 'circle'
 export type MotionPart = 'heading' | 'text' | 'picture' | 'other'
+/** the style families of data/families.json; a video names the kind of subject that acts */
+export type PromptFamily =
+  | 'photo'
+  | 'painting'
+  | 'drawing'
+  | 'print'
+  | 'craft'
+  | 'digital'
+  | 'art-movement'
+  | 'east-asian'
+  | 'world-folk'
+  | 'design'
+  | 'animation'
+  | 'genre'
+  | 'literature'
+  | 'profession'
+  | 'world-contemporary'
 
 /**
  * A style's motion for a video (8.1, Video): its default motion option, or the first
@@ -144,6 +161,9 @@ export interface StylePromptData {
   design?: PromptDesign
   /** the style's motion, for a video prompt (8.1, Video) */
   motion?: PromptMotion
+  /** the style's family (data/styles.json), for a video's subject: set by `stylePrompt` from
+   * the shared table `families.ts`, never stored in the prompt data (8.1, Video) */
+  family?: PromptFamily
 }
 
 /** A colour role of the style's palette, as the shape item names it. */
@@ -284,19 +304,30 @@ export interface VideoStrings {
   entrance: string
   /** `{ms}`, `{frames}` */
   stagger: string
+  /** `{min}`, `{max}`: ms, 50–60 % of the title's arrival */
+  exit: string
   /** `{effect}` */
   emphasis: string
   noEmphasis: string
-  /** `{effect}`, `{ms}`, `{frames}` */
+  /** `{effect}`, `{ms}`, `{frames}`: the style's signature transition */
   transition: string
   /** each entrance and emphasis effect in words */
   effects: Record<MotionEffect, string>
-  /** each scene transition in words */
+  /** each transition in words, as a cut with a cause on screen */
   transitions: Record<MotionTransition, string>
-  /** the Video section's lines; `scenes` has `{min}` and `{max}` seconds */
+  /** the Video section's lines; `shots` has `{min}` and `{max}` seconds */
   frame: string
-  scenes: string
+  shots: string
+  /** `{subject}`: the subject that acts, from `subjects` by the style's family */
+  subject: string
+  subjects: Record<PromptFamily, string>
+  /** one phrase at a time, no headline + subline before a living end card */
+  phrase: string
+  cuts: string
+  density: string
   read: string
+  photos: string
+  realism: string
   captions: string
   beat: string
   loop: string
@@ -616,8 +647,10 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
 const frames = (ms: number) => String(Math.round((ms * 30) / 1000))
 const fill = (text: string, values: Record<string, string>) =>
   text.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all)
-/** a scene's length in seconds by the motion personality's energy (8.1, Video) */
-const sceneLength = (energy = 5) => (energy <= 3 ? [4, 6] : energy <= 6 ? [3, 5] : [2, 4])
+/** a shot's length in seconds by the motion personality's energy (8.1, Video) */
+const shotLength = (energy = 5) => (energy <= 3 ? [2.5, 4] : energy <= 6 ? [2, 3.5] : [1.5, 3])
+/** ms to the nearest 10 */
+const ms10 = (ms: number) => String(Math.round(ms / 10) * 10)
 const PARTS: MotionPart[] = ['heading', 'text', 'picture', 'other']
 
 /** The Motion lines of a video prompt (8.1, Video), [] without motion data. */
@@ -635,18 +668,25 @@ function motionLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
         : []
     }),
     `- ${fill(v.stagger, time(m.stagger))}`,
+    `- ${fill(v.exit, { min: ms10(m.duration.heading * 0.5), max: ms10(m.duration.heading * 0.6) })}`,
     `- ${m.emphasis ? fill(v.emphasis, { effect: v.effects[m.emphasis] }) : v.noEmphasis}`,
     `- ${fill(v.transition, { effect: v.transitions[m.transition.effect], ...time(m.transition.duration) })}`,
   ]
 }
 
-/** The Video section's lines (8.1, Video): fixed rules, the scene length by style. */
-function videoLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
-  const [min, max] = sceneLength(m?.energy)
+/** The Video section's lines (8.1, Video): fixed rules, the shot length by style. */
+function videoLines(d: StylePromptData, v: VideoStrings): string[] {
+  const [min, max] = shotLength(d.motion?.energy)
   return [
     v.frame,
-    fill(v.scenes, { min: String(min), max: String(max) }),
+    fill(v.shots, { min: String(min), max: String(max) }),
+    fill(v.subject, { subject: v.subjects[d.family ?? 'design'] }),
+    v.phrase,
+    v.cuts,
+    v.density,
     v.read,
+    v.photos,
+    v.realism,
     v.captions,
     v.beat,
     v.loop,
@@ -713,7 +753,7 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
   )
   if (video) {
     section(video.motion, ...motionLines(d.motion, video))
-    section(video.rules, ...videoLines(d.motion, video))
+    section(video.rules, ...videoLines(d, video))
   }
   if (o.purpose !== 'ai')
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)

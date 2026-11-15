@@ -15,9 +15,9 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging                                                   |
 | [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                |
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                 |
-| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                  |
+| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                   |
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                |
-| [image-editor.md](image-editor.md)         | The picture editor: layers, tools, patch, Edit image, the Image kind                                        |
+| [image-editor.md](image-editor.md)             | The picture editor: layers, tools, patch, Edit image, the Image kind                                            |
 | [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats     |
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
 | [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project       |
@@ -31,6 +31,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                   |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                          |
 | [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate (index; parts in `motion/`)            |
+| [motion/checker.md](motion/checker.md)         | The motion-quality checker for videos: fails, warnings, thresholds, the template gate                           |
 | [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                             |
 | [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations                                                 |
 | [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites                                                   |

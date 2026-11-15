@@ -243,6 +243,20 @@ describe('gladoffice design', () => {
     expect(human.stdout).toContain('"Bye"')
   })
 
+  it('design create refuses an existing file without --force, with exit 2 and output_exists', async () => {
+    const out = join(tempDir(), 'made.glad')
+    expect((await run(['design', 'create', '--blank', '800x600', '--out', out])).code).toBe(0)
+    const again = await run(['design', 'create', '--blank', '640x480', '--out', out, '--json'])
+    expect(again.code).toBe(2)
+    expect(again.json()).toMatchObject({ error: 'output_exists' })
+    expect(again.json().message).toContain('--force')
+    // the file is untouched; --force writes the new one
+    expect(readFileSync(out, 'utf8')).toContain('"width":800')
+    const forced = await run(['design', 'create', '--blank', '640x480', '--out', out, '--force'])
+    expect(forced.code).toBe(0)
+    expect(readFileSync(out, 'utf8')).toContain('"width":640')
+  })
+
   it('rejects a batch atomically with the failing index, reason and suggestion', async () => {
     const file = await blank(tempDir())
     const before = readFileSync(file, 'utf8')

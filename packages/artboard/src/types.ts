@@ -11,7 +11,10 @@
 
 import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
+import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+import type { DocMotion, FilmSettings } from './types-motion'
+export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
 
 export type Fill = string | GradientFill
 
@@ -355,7 +358,7 @@ export interface ElementAnimation {
   byParagraph?: boolean
   /** the effect's parameters where they differ from its defaults (animation/effects) */
   params?: Record<string, number | string | boolean>
-  /** a named easing (animation/easing.ts EASING_IDS) instead of the effect's own */
+  /** a named easing (EASING_IDS), steps(n) or cubic-bezier(…), not the effect's own */
   easing?: EasingId
   /**
    * the id of an element on the same page whose effect this one follows in time: it
@@ -398,29 +401,6 @@ export interface PageCamera {
   /** which way the camera travels; default: chosen from the document's seed */
   direction?: 'right' | 'left' | 'up' | 'down'
 }
-
-/** what auto-animate chose for the document, and its motion seed (docs/spec/motion.md, 1.9) */
-export interface DocMotion {
-  /** seeds every effect's randomness; absent: the template id, else the document id */
-  seed?: string
-  /** the motion family (docs/spec/motion.md, 3) */
-  family?: string
-  /** the effects the document draws from (docs/spec/motion.md, 7.5) */
-  palette?: string[]
-  version?: number
-  /**
-   * how a published website or app treats motion (docs/spec/motion.md, 9.27); absent:
-   * `system`. Decks and designs ignore it
-   */
-  policy?: MotionPolicy
-}
-
-/**
- * A website's or app's motion for its visitors: none, none but the hover effects, the
- * visitor's system setting (`prefers-reduced-motion`), or full motion whatever the system
- * asks (docs/spec/motion.md, 9.27)
- */
-export type MotionPolicy = 'never' | 'hover-only' | 'system' | 'always'
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
 export type TransitionEffect =
@@ -690,7 +670,7 @@ export interface StrokeParams {
 /** PowerPoint's compound line types (`a:ln cmpd`); single when absent */
 export type StrokeCompound = 'dbl' | 'thickThin' | 'thinThick' | 'tri'
 
-interface ElementBase {
+interface ElementBase extends ElementComposite {
   id: string
   x: number
   y: number
@@ -736,6 +716,8 @@ interface ElementBase {
    * from `start` (absent: 0) until `end` (absent: the scene's end); other kinds keep it
    */
   time?: ElementTime
+  /** false: never motion-blurred in a video's export (docs/spec/motion/film-post.md, 11.1) */
+  motionBlur?: false
   /** what the tablet and phone widths change (websites; docs/spec/auto-layout.md) */
   responsive?: Responsive
   /**
@@ -919,8 +901,7 @@ export interface TextElement extends ElementBase {
   fontWeight: number
   /**
    * the width, % of the face's normal width (CSS font-stretch), 50–200; 100 when absent.
-   * Draws in a family hosted with a width axis (docs/spec/editors.md, Font width and
-   * variable axes)
+   * Draws in a family hosted with a width axis (docs/spec/editors.md, Font width and variable axes)
    */
   fontStretch?: number
   /**
@@ -1762,6 +1743,8 @@ export interface ArtboardDocument {
   template?: string
   /** the motion seed and what auto-animate chose (docs/spec/motion.md, 1.9) */
   motion?: DocMotion
+  /** a video's motion blur, grade and grain (docs/spec/motion/film-post.md, 11.1) */
+  film?: FilmSettings
   /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
   ramps?: ColorRamp[]
   /**
@@ -1854,6 +1837,8 @@ export interface Template extends TemplateMeta {
   audio?: AudioClip[]
   /** a video template's captions (docs/spec/video.md, 10) */
   captions?: Captions
+  /** a video template's film look and motion blur (docs/spec/motion/film-post.md) */
+  film?: FilmSettings
 }
 
 export type SizePreset = {

@@ -290,11 +290,14 @@ export const PROMPT_ID: PromptStrings = {
       picture: 'Gambar',
       other: 'Ikon, bagan, dan bentuk',
     },
-    entrance: '{part}: {effect}, {ms} ms ({frames} frame)',
-    stagger: 'Satu per satu sesuai urutan baca, berjarak {ms} ms ({frames} frame).',
+    entrance: '{part} masuk: {effect}, {ms} ms ({frames} frame)',
+    stagger:
+      'Jeda antarelemen {ms} ms ({frames} frame), menyebar ke luar dari hal yang memicu gerakan; setiap elemen mulai saat elemen sebelumnya selesai sepertiga.',
+    exit: 'Keluar {min}–{max} ms, 40–50 % lebih singkat daripada saat masuk dan makin cepat, atau pergi bersama kamera; jangan pernah memudar setelah diam.',
     emphasis: 'Penekanan: {effect}, satu kali, pada angka kunci atau ajakan bertindak.',
     noEmphasis: 'Penekanan lewat ukuran dan warna, bukan lewat gerakan.',
-    transition: 'Antar adegan: {effect}, {ms} ms ({frames} frame).',
+    transition:
+      'Transisi khas dari medium gaya itu sendiri (kertas yang terlipat atau sobek, tinta yang meresap, foto yang terbuka melalui sebuah objek di dalamnya): {effect}, {ms} ms ({frames} frame), pada potongan yang paling menentukan.',
     effects: {
       fade: 'muncul perlahan',
       'fly-up': 'naik ke posisinya dari bawah',
@@ -308,22 +311,54 @@ export const PROMPT_ID: PromptStrings = {
       spin: 'satu putaran penuh',
     },
     transitions: {
-      fade: 'pudar silang',
-      dissolve: 'melebur',
-      push: 'adegan baru mendorong adegan lama keluar',
-      wipe: 'sapuan',
-      zoom: 'zoom masuk ke adegan berikutnya',
-      cover: 'adegan baru meluncur masuk menutupi adegan lama',
-      uncover: 'adegan lama meluncur pergi sehingga adegan baru terlihat',
-      split: 'terbelah terbuka dari tengah',
-      morph: 'morf, elemen yang ada di kedua adegan berpindah ke tempat barunya',
-      circle: 'lingkaran yang membuka dari tengah',
+      fade: 'warna latar meluap dari sebuah objek di layar lalu surut ke shot berikutnya',
+      dissolve: 'match cut pada bentuk atau warna yang sama-sama dimiliki kedua shot',
+      push: 'shot berikutnya mendorong shot lama keluar ke arah yang sudah dituju benda-benda',
+      wipe: 'sapuan dengan bentuk dari dunia dalam gambar (tepi halaman, goresan, objek yang melintasi bingkai)',
+      zoom: 'kamera menembus sebuah objek (jendela, huruf, titik) masuk ke shot berikutnya',
+      cover: 'shot berikutnya meluncur menutupi shot lama, mengikuti objek yang melintasi bingkai',
+      uncover:
+        'shot lama meluncur pergi seperti halaman atau kartu sehingga shot berikutnya terlihat',
+      split: 'bingkai terbelah membuka sepanjang sebuah garis dalam gambar',
+      morph: 'elemen bersama berpindah ke tempat barunya',
+      circle: 'iris yang membuka dari sebuah objek di layar (matahari, titik, lensa)',
     },
     frame:
       'Ukuran video: 16:9 (1920 × 1080) atau 9:16 (1080 × 1920), 30 fps. Letakkan teks dan wajah di area aman, 5 % ke dalam dari setiap tepi; pada 9:16, kosongkan juga 15 % bagian atas dan 20 % bagian bawah, tempat aplikasi menaruh tombolnya.',
-    scenes:
-      'Satu gagasan per adegan, masing-masing {min}–{max} s; variasikan tata letak di atas dari adegan ke adegan.',
-    read: 'Biarkan setiap teks tampil di layar cukup lama untuk dibaca dua kali: minimal 2 s, ditambah 1 s per 15 karakter (per 6 karakter untuk bahasa Mandarin, Jepang, atau Korea).',
+    shots:
+      'Shot sepanjang {min}–{max} s; setiap shot menyebutkan apa yang dilakukan subjek (dengan kata kerja aksi: "muncul" bukan salah satunya). Variasikan tata letak di atas dari shot ke shot.',
+    subject:
+      'Rekam sebuah subjek, bukan halaman: {subject}. Subjek itu beraksi di setiap shot (berpindah, berputar, miring, mendarat) dan memandu mata melintasi potongan; di sedikitnya separuh shot ada sesuatu yang berputar.',
+    subjects: {
+      photo: 'potongan satu benda nyata dari foto (perahu, cangkir, sepeda)',
+      painting: 'satu objek yang dilukis (perahu, buah, burung)',
+      drawing: 'satu objek gambar garis yang menggambar dirinya sendiri',
+      print:
+        'satu motif cetak, dipahat seperti cetakan blok atau stempel (burung, kunci, matahari)',
+      craft:
+        'satu objek dari kertas atau kerajinan (burung dari kertas gunting, perahu lipat, hati yang dijahit)',
+      digital: 'satu objek vektor datar atau piktogram',
+      'art-movement': 'satu objek yang digambar dengan bentuk khas alirannya',
+      'east-asian': 'satu objek yang dilukis dengan kuas (ikan, ranting, bulan)',
+      'world-folk': 'satu motif rakyat (burung, bunga, sosok)',
+      design:
+        'satu objek geometris yang berperilaku seperti benda nyata (cakram dan gagang: wajan yang diangkat, dimiringkan, lalu diletakkan)',
+      animation: 'satu karakter atau properti yang digambar dalam gaya itu',
+      genre: 'satu objek lambang genre itu',
+      literature: 'satu objek dari dunia ceritanya (buku, lampu, surat)',
+      profession: 'satu alat atau produk profesi itu',
+      'world-contemporary': 'satu objek dari jalanan dan layar budaya itu',
+    },
+    phrase:
+      'Satu frasa berisi 1–5 kata dalam satu waktu, dengan satu ukuran; tidak ada judul dengan subjudul sebelum kartu penutup, dan kartu penutup tetap bergerak (subjek bergeser 1–2 % atau berputar 1–3°).',
+    cuts: 'Setiap potongan punya sebab di layar (objek melintas dekat lensa, membesar melewati bingkai, atau ditembus); 3–5 jenis transisi, paling banyak sepertiganya potongan langsung, tanpa pudar silang.',
+    density:
+      'Satu gerakan utama per shot, paling banyak sepertiga elemen bergerak sekaligus; tidak ada yang diam lebih dari 1.5 s kecuali frame terakhir; judul yang sudah mendarat tetap diam.',
+    read: 'Setelah satu baris mendarat, tahan 0.5 s ditambah 0.3 s per kata; untuk bahasa Mandarin, Jepang, atau Korea, 1.5 s ditambah 1 s per 4.5 karakter.',
+    photos:
+      'Foto: tempat untuk dimasuki, bukan slide untuk di-zoom: dorong ke detail yang disebut kata-kata, luncur untuk mengungkap, atau menembus jendela di dalamnya. Zoom lambat (Ken Burns) adalah tekstur, bukan ide sebuah shot, dan tetap di bawah sekitar 1.15×. Judul boleh berada di belakang subjek, di bawah potongan subjek yang bergeser tidak lebih dari 3–4 px terhadap fotonya.',
+    realism:
+      'Realisme: satu color grade dan satu grain untuk seluruh film; tidak ada bentuk vektor tajam di atas foto yang lembut; benda berat bergerak lambat; gerakan cepat memerlukan motion blur.',
     captions:
       'Takarir: tengah bawah di area aman, paling banyak dua baris, tidak pernah lebih cepat dari 25 karakter per detik; di atas gambar yang ramai, taruh pada pelat gelap tembus pandang. Pindahkan ke atas hanya jika bagian bawah harus tetap kosong.',
     beat: 'Dengan musik, potong tepat pada ketukan dan buat kemunculan utama jatuh pada ketukan itu; tanpa musik, potong begitu teks terakhir selesai dibaca.',

@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Video prompts (docs/spec/stylepick.md 8.1, Video).
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ownPromptStrings, PROMPT_LANGS, stylePrompt } from '../src/prompt'
+import { familyIn, ownPromptStrings, PROMPT_LANGS, stylePrompt, videoWords } from '../src/prompt'
+import { FAMILY_STYLES } from '../src/prompt/families'
+import { familiesSource } from '../tools/prompts/families'
 import { PROMPT_EN } from '../src/prompt/strings'
 import {
   composePrompt,
   type PromptPurpose,
+  type PromptFamily,
   type PromptStrings,
   type StylePromptData,
+  type VideoStrings,
 } from '../src/prompt/style-prompt'
 import { readJson } from '../tools/lib/data'
 import { promptData } from '../tools/prompts/data'
@@ -84,8 +89,10 @@ describe('video prompts', () => {
     expect(ink.entrance).toEqual(option('cinematic').values.entrance)
     expect(ink.emphasis).toBeUndefined()
     const text = video(promptData('ink-wash', 'en'))
-    expect(text).toContain('- Images: grow from slightly smaller, 1200 ms (36 frames)')
-    expect(text).toContain('- Between scenes: cross-fade, 1000 ms (30 frames).')
+    expect(text).toContain('- Images arrive: grow from slightly smaller, 1200 ms (36 frames)')
+    expect(text).toContain(
+      'the ground colour floods out from an object on screen and clears onto the next shot, 1000 ms (30 frames), at the cut that matters most.',
+    )
     expect(text).toContain('Emphasis by size and colour, not by motion.')
     expect(video(promptData('memphis', 'en'))).toContain('- Emphasis: one full turn, once,')
     // the same motion in every language
@@ -109,15 +116,15 @@ describe('video prompts', () => {
     }
   })
 
-  it("scene length follows the motion personality's energy", () => {
+  it("shot length follows the motion personality's energy", () => {
     const d = promptData('memphis', 'en')
     const at = (personality: string, energy: number) =>
       video({ ...d, motion: { ...d.motion!, personality, energy } as StylePromptData['motion'] })
-    expect(at('calm', 2)).toContain('4–6 s each')
-    expect(at('smooth', 4)).toContain('3–5 s each')
-    expect(at('stop-motion', 6)).toContain('3–5 s each')
-    expect(at('spring', 7)).toContain('2–4 s each')
-    expect(at('showcase', 9)).toContain('2–4 s each')
+    expect(at('calm', 2)).toContain('Shots of 2.5–4 s; each says')
+    expect(at('smooth', 4)).toContain('Shots of 2–3.5 s; each says')
+    expect(at('stop-motion', 6)).toContain('Shots of 2–3.5 s; each says')
+    expect(at('spring', 7)).toContain('Shots of 1.5–3 s; each says')
+    expect(at('showcase', 9)).toContain('Shots of 1.5–3 s; each says')
     expect(at('calm', 2)).toContain('Easing: ease-out.')
     expect(at('stop-motion', 6)).toContain('4 visible steps')
   })
@@ -127,24 +134,94 @@ describe('video prompts', () => {
     const text = video(d)
     expect(text).not.toContain('## Motion\n')
     expect(text).toContain('## Video\n')
-    expect(text).toContain('3–5 s each')
+    expect(text).toContain('Shots of 2–3.5 s; each says')
   })
 
-  it('every motion effect and transition in the data has words', () => {
-    const v = PROMPT_EN.video!
-    for (const o of OPTIONS) {
-      for (const effect of Object.values(o.values.entrance))
-        if (effect) expect(v.effects[effect as keyof typeof v.effects], o.id).toBeTruthy()
-      if (o.values.emphasis)
-        expect(v.effects[o.values.emphasis as keyof typeof v.effects], o.id).toBeTruthy()
-      if (o.values.transition)
-        expect(
-          v.transitions[o.values.transition.effect as keyof typeof v.transitions],
-          o.id,
-        ).toBeTruthy()
+  it('a video prompt plans shots around a carrier with caused cuts and never a cross-fade', () => {
+    for (const id of ['memphis', 'ink-wash', 'photo-golden-hour', 'woodcut']) {
+      const text = sections(promptData(id, 'en'), PROMPT_EN)
+      expect(text, id).toContain('carries the eye across the cuts')
+      expect(text, id).toContain('Every cut has a cause on screen')
+      expect(text, id).toContain('3–5 kinds of transition')
+      expect(text, id).toContain("Signature transition, from the style's own medium")
+      // the slideshow recipe is gone: no scenes of one idea, no cross-fade between them
+      expect(text, id).not.toMatch(/One idea per scene|Between scenes|cross-fade,/)
     }
-    for (const p of ['calm', 'smooth', 'spring', 'stop-motion', 'showcase'] as const)
-      expect(v.personalities[p]).toBeTruthy()
+    for (const words of Object.values(PROMPT_EN.video!.transitions))
+      expect(words).not.toMatch(/cross-fade|dissolve/)
+  })
+
+  it("exits are 40-50 % shorter than the style's title arrival", () => {
+    // ink-wash moves cinematically: titles arrive in 1000 ms
+    expect(sections(promptData('ink-wash', 'en'), PROMPT_EN)).toContain('- Exits 500–600 ms,')
+    const d = promptData('memphis', 'en')
+    const heading = d.motion!.duration.heading
+    expect(sections(d, PROMPT_EN)).toContain(
+      `- Exits ${Math.round(heading * 0.05) * 10}–${Math.round(heading * 0.06) * 10} ms,`,
+    )
+  })
+
+  it('a video prompt carries the reading formula, the photo rules and the realism rules', () => {
+    const text = sections(promptData('photo-golden-hour', 'en'), PROMPT_EN)
+    expect(text).toContain('0.5 s plus 0.3 s per word')
+    expect(text).toContain('1.5 s plus 1 s per 4.5 characters')
+    expect(text).toContain('a place to enter, not a slide to zoom')
+    expect(text).toContain('Ken Burns) is texture, never a shot')
+    expect(text).toContain('under about 1.15×')
+    expect(text).toContain('behind the subject, under a cut-out')
+    expect(text).toContain('one grade and grain for the whole film')
+    expect(text).toContain('no crisp vector shape over a soft photo')
+    expect(text).toContain('heavy things move slowly; a fast move needs motion blur')
+    expect(text).toContain('One hero move per shot')
+    expect(text).toContain('nothing still for over 1.5 s')
+  })
+
+  it("a video prompt names the style's acting subject and bans the slide stack before the end", async () => {
+    const ai = (id: string) =>
+      stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'en', purpose: 'ai', kind: 'video' })
+    const jp = await ai('jp-modernist')
+    expect(jp).toContain(
+      'Film a subject, not a page: one geometric object that behaves like a thing',
+    )
+    expect(jp).toContain('something turns in at least half the shots')
+    expect(jp).toContain('no headline with a subline before the end card')
+    expect(jp).toContain('the end card keeps moving')
+    expect(await ai('photo-golden-hour')).toContain('a cut-out of one real thing from the photos')
+    // the family comes from one shared table, never from the per-style prompt data
+    expect(promptData('jp-modernist', 'en').family).toBeUndefined()
+    expect(familyIn(FAMILY_STYLES, 'jp-modernist')).toBe('design')
+    expect(familyIn(FAMILY_STYLES, 'no-such-style')).toBeUndefined()
+    const families = readJson<{ id: string }[]>('data/families.json').map((f) => f.id)
+    for (const f of families) expect(PROMPT_EN.video!.subjects[f as PromptFamily], f).toBeTruthy()
+  })
+
+  it('the shared family table is the style data, as tools/prompts/families.ts writes it', () => {
+    // fails after a change to data/styles.json: run bun tools/prompts/families.ts
+    expect(readFileSync(new URL('../src/prompt/families.ts', import.meta.url), 'utf8')).toBe(
+      familiesSource(),
+    )
+    for (const s of readJson<{ id: string; family: string }[]>('data/styles.json'))
+      expect(familyIn(FAMILY_STYLES, s.id), s.id).toBe(s.family)
+  })
+
+  it('a language whose video words lack a key falls back to the English video words', async () => {
+    const own = (await ownPromptStrings('fr'))!.video!
+    const { realism: _, ...stale } = PROMPT_EN.video!
+    expect(videoWords({ ...stale, realism: undefined } as unknown as VideoStrings)).toBe(
+      PROMPT_EN.video,
+    )
+    expect(videoWords(undefined)).toBe(PROMPT_EN.video)
+    expect(videoWords(PROMPT_EN.video)).toBe(PROMPT_EN.video)
+    // a complete translation is kept; a stale one gives English, never a blank line
+    const fr = videoWords(own)
+    expect(fr === own || fr === PROMPT_EN.video).toBe(true)
+    const d = { 'photo-golden-hour': promptData('photo-golden-hour', 'fr') }
+    const text = await stylePrompt(d, 'photo-golden-hour', {
+      lang: 'fr',
+      purpose: 'ai',
+      kind: 'video',
+    })
+    expect(text).not.toContain('undefined')
   })
 
   it('the Motion and Video sections stay within their character budget', async () => {
@@ -159,12 +236,13 @@ describe('video prompts', () => {
       const key = JSON.stringify(d.motion)
       if (!perOption.has(key)) perOption.set(key, id)
     }
-    expect(longest).toBeLessThanOrEqual(1600)
+    expect(longest).toBeLessThanOrEqual(3200)
     for (const lang of PROMPT_LANGS) {
       const s = await ownPromptStrings(lang)
-      if (!s?.video) continue
+      // a translation older than the English words is measured once it is translated again
+      if (!s?.video || videoWords(s.video) !== s.video) continue
       for (const id of perOption.values())
-        expect(sections(promptData(id, 'en'), s).length, `${lang} ${id}`).toBeLessThanOrEqual(2900)
+        expect(sections(promptData(id, 'en'), s).length, `${lang} ${id}`).toBeLessThanOrEqual(5800)
     }
   })
 

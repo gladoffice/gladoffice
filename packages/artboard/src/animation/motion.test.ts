@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { createImage, createPage, createShape, createText } from '../utils/factory'
 import type { CanvasElement, ElementAnimation, Page } from '../types'
-import { cssEasing, easing, springAt, springDuration, SPRINGS, stepped } from './easing'
+import { cssEasing, easing, isEasingId, springAt, springDuration, SPRINGS, stepped } from './easing'
 import { documentSeed, fnv1a, mulberry32, seedOf, valueNoise } from './random'
 import { EFFECTS, effectOf } from './effects/index'
 import { compileEffect, buildTimeline } from './timeline'
@@ -169,6 +169,24 @@ describe('the effect registry', () => {
   })
 })
 
+describe("a step's own easing", () => {
+  it("a step's easing may be a cubic-bezier, as a keyframe's", () => {
+    expect(isEasingId('cubic-bezier(0.3, 0, 0.6, 1)')).toBe(true)
+    expect(isEasingId('cubic-bezier(.34,1.56,.64,1)')).toBe(true)
+    // CSS takes x1 and x2 in 0-1 only; four numbers
+    expect(isEasingId('cubic-bezier(1.2, 0, 0.6, 1)')).toBe(false)
+    expect(isEasingId('cubic-bezier(0.3, 0, 0.6)')).toBe(false)
+    expect(isEasingId('cubic-bezier(a, 0, 0.6, 1)')).toBe(false)
+    // it plays as written
+    const text = {
+      ...createText(),
+      animation: anim({ effect: 'fly-up', duration: 1000, easing: 'cubic-bezier(1, 0, 1, 0)' }),
+    }
+    const p = page([text])
+    expect(samplePage(p, 500, SIZE).get(text.id)!.y).toBeGreaterThan(100)
+  })
+})
+
 describe('the sampler', () => {
   it('an entrance is hidden until it plays, then moves to rest', () => {
     const text = {
@@ -182,6 +200,22 @@ describe('the sampler', () => {
     expect(mid.y).toBeGreaterThan(0)
     expect(mid.y).toBeLessThan(120)
     expect(isRest(samplePage(p, 900, SIZE).get(text.id)!)).toBe(true)
+  })
+
+  it('an element with an entrance is hidden until it, whatever effect starts before it', () => {
+    // a keyframes drift from the page start and a text entrance at 700 ms (a video title)
+    const text = {
+      ...createText(),
+      animation: anim({ effect: 'keyframes', duration: 3000, order: 0, at: 0 }),
+      animations: [anim({ effect: 'text-rise', duration: 600, order: 1, at: 700 })],
+    }
+    const p = page([text])
+    expect(samplePage(p, 0, SIZE).get(text.id)!.visible).toBe(false)
+    expect(samplePage(p, 600, SIZE).get(text.id)!.visible).toBe(false)
+    expect(samplePage(p, 800, SIZE).get(text.id)!.visible).toBe(true)
+    // an emphasis alone plays on a shown element
+    const plain = { ...createText(), animation: anim({ effect: 'pulse', delay: 500 }) }
+    expect(samplePage(page([plain]), 0, SIZE).get(plain.id)!.visible).toBe(true)
   })
 
   it('a click step waits for its click; an exit leaves its element hidden', () => {

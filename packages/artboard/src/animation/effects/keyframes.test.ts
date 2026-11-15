@@ -132,6 +132,23 @@ describe('the keyframes effect', () => {
     expect(at(500).inset).toEqual([5, 5, 5, 5])
   })
 
+  it('the keyframes effect samples brightness and saturate', () => {
+    // a dip to dark and colour draining out (docs/spec/motion/film-post.md, 11.4)
+    const list = cleanKeyframes([
+      { offset: 0, brightness: 1, saturate: 1.6 },
+      { offset: 1, brightness: 0.2, saturate: 0 },
+      { offset: 0.5, brightness: 9, saturate: -1 },
+    ])
+    expect(list[1]).toEqual({ offset: 0.5, brightness: 4, saturate: 0 })
+    const mid = keyframesAt(cleanKeyframes([{ offset: 1, brightness: 0.2, saturate: 0 }]), 0.5)
+    expect(mid.bright).toBe(0.6)
+    expect(mid.saturate).toBe(0.5)
+    expect('brightness' in mid).toBe(false)
+    // the player and the HTML export: in the CSS filter
+    expect(frameCss(mid).filter).toContain('brightness(0.6)')
+    expect(frameCss(mid).filter).toContain('saturate(0.5)')
+  })
+
   it('a property missing at an end is at rest', () => {
     const list = cleanKeyframes([{ offset: 0.5, blur: 10, skewX: 20, inset: [20, 20, 20, 20] }])
     for (const p of [0, 1]) {
@@ -170,6 +187,8 @@ describe('the keyframes effect', () => {
       blur: 0.0000012345678901234567,
       skewX: long,
       skewY: long,
+      brightness: 0.0000012345678901234567,
+      saturate: 0.0000012345678901234567,
       inset: [
         0.0000012345678901234567, 0.0000012345678901234567, 0.0000012345678901234567,
         0.0000012345678901234567,
@@ -179,8 +198,103 @@ describe('the keyframes effect', () => {
     const list = Array.from({ length: MAX_KEYFRAMES }, () => worst)
     expect(cleanKeyframes(list)).toEqual(list)
     const text = keyframesParam(list)
-    // about 33 000 characters: the limit leaves room for any tool's spelling of them
+    // about 36 500 characters with the grade (33 000 before it): the limit leaves room for
+    // any tool's spelling of them
     expect(text.length).toBeGreaterThan(30000)
     expect(text.length).toBeLessThan(KF_MAX_LENGTH * 0.75)
+    // the longest clip: a 16-point polygon in place of the inset (masks-blend.md 10.3)
+    const { inset: _inset, ...rest } = worst
+    const poly = Array.from({ length: MAX_KEYFRAMES }, () => ({
+      ...rest,
+      polygon: Array.from({ length: 32 }, () => 0.0000012345678901234567),
+    }))
+    expect(cleanKeyframes(poly)).toEqual(poly)
+    const polyText = keyframesParam(poly)
+    expect(polyText.length).toBeGreaterThan(70000)
+    expect(polyText.length).toBeLessThan(KF_MAX_LENGTH * 0.75)
+  })
+})
+
+describe('keyframe clip shapes (docs/spec/motion/masks-blend.md, 10.3)', () => {
+  it('the keyframes effect samples circle, ellipse, polygon and round', () => {
+    const iris = cleanKeyframes([
+      { offset: 0, circle: [0, 20, 80] },
+      { offset: 1, circle: [142, 20, 80] },
+    ])
+    expect(keyframesAt(iris, 0.5).circle).toEqual([71, 20, 80])
+    const oval = cleanKeyframes([
+      { offset: 0, ellipse: [10, 20, 50, 50] },
+      { offset: 1, ellipse: [30, 40, 70, 50] },
+    ])
+    expect(keyframesAt(oval, 0.5).ellipse).toEqual([20, 30, 60, 50])
+    const split = cleanKeyframes([
+      { offset: 0, polygon: [0, 0, 40, 0, 60, 100, 0, 100] },
+      { offset: 1, polygon: [0, 0, 60, 0, 40, 100, 0, 100] },
+    ])
+    expect(keyframesAt(split, 0.5).polygon).toEqual([0, 0, 50, 0, 50, 100, 0, 100])
+    const card = cleanKeyframes([
+      { offset: 0, inset: [40, 40, 40, 40], round: 200 },
+      { offset: 1, inset: [0, 0, 0, 0], round: 0 },
+    ])
+    expect(keyframesAt(card, 0.5)).toMatchObject({ inset: [20, 20, 20, 20], round: 100 })
+    // a round alone rounds the whole box
+    expect(keyframesAt(cleanKeyframes([{ offset: 0, round: 24 }]), 0.5)).toMatchObject({
+      inset: [0, 0, 0, 0],
+      round: 24,
+    })
+    // the sampler's frame plays it
+    const kf = keyframesParam([
+      { offset: 0, circle: [0, 50, 50] },
+      { offset: 1, circle: [80, 50, 50] },
+    ])
+    expect(one({ duration: 1000, params: { kf } })(250).circle).toEqual([20, 50, 50])
+  })
+
+  it('a clip shape holds its nearest keyframe at the ends', () => {
+    const list = cleanKeyframes([
+      { offset: 0.25, circle: [10, 30, 30] },
+      { offset: 0.75, circle: [50, 70, 70] },
+    ])
+    expect(keyframesAt(list, 0).circle).toEqual([10, 30, 30])
+    expect(keyframesAt(list, 0.5).circle).toEqual([30, 50, 50])
+    expect(keyframesAt(list, 1).circle).toEqual([50, 70, 70])
+    const window = cleanKeyframes([{ offset: 0.5, ellipse: [20, 20, 10, 50] }])
+    expect(keyframesAt(window, 0).ellipse).toEqual([20, 20, 10, 50])
+    expect(keyframesAt(window, 1).ellipse).toEqual([20, 20, 10, 50])
+  })
+
+  it('keyframes keep one clip kind and one polygon size', () => {
+    expect(
+      cleanKeyframes([
+        { offset: 0, circle: [10, 50, 50] },
+        { offset: 0.5, inset: [0, 0, 0, 0], round: 8, ellipse: [1, 1, 1, 1] },
+        { offset: 1, circle: [300, 50, 50] },
+      ]),
+    ).toEqual([
+      { offset: 0, circle: [10, 50, 50] },
+      { offset: 0.5 },
+      // values clamped, as every keyframe value
+      { offset: 1, circle: [200, 50, 50] },
+    ])
+    expect(
+      cleanKeyframes([
+        { offset: 0, polygon: [0, 0, 100, 0, 50, 100] },
+        { offset: 0.5, polygon: [0, 0, 100, 0, 100, 100, 0, 100] },
+        { offset: 1, polygon: [0, 0, 100, 0, 50, 900] },
+        { offset: 1, polygon: [0, 0, 100] },
+      ]),
+    ).toEqual([
+      { offset: 0, polygon: [0, 0, 100, 0, 50, 100] },
+      { offset: 0.5 },
+      { offset: 1, polygon: [0, 0, 100, 0, 50, 200] },
+      { offset: 1 },
+    ])
+    // round goes with inset only
+    expect(
+      cleanKeyframes([
+        { offset: 0, ellipse: [10, 10, 50, 50] },
+        { offset: 1, round: 5 },
+      ]),
+    ).toEqual([{ offset: 0, ellipse: [10, 10, 50, 50] }, { offset: 1 }])
   })
 })

@@ -16,12 +16,14 @@ import {
   guideSection,
   type PromptExample,
   type PromptGuide,
+  type PromptFamily,
   type PromptFontOptions,
   type PromptKind,
   type PromptScript,
   type PromptPurpose,
   type PromptStrings,
   type StylePromptData,
+  type VideoStrings,
 } from './style-prompt'
 
 export type {
@@ -101,8 +103,17 @@ export async function stylePrompt(
     return composeDesignMd(data, strings, { ...o, fonts })
   }
   const fonts = o.fonts && { scripts: fontScripts(o.lang, o.purpose), ...o.fonts }
-  return composePrompt(data, strings, { ...o, kind: o.kind, ...(fonts ? { fonts } : {}) })
+  // a video names the style's subject by its family, from one shared table (8.1, Video)
+  const styled =
+    o.kind === 'video'
+      ? { ...data, family: familyIn((await import('./families')).FAMILY_STYLES, id) }
+      : data
+  return composePrompt(styled, strings, { ...o, kind: o.kind, ...(fonts ? { fonts } : {}) })
 }
+
+/** a style's family in the shared table (`families.ts`), undefined for an unknown style */
+export const familyIn = (table: Record<string, string>, id: string): PromptFamily | undefined =>
+  Object.keys(table).find((f) => ` ${table[f]} `.includes(` ${id} `)) as PromptFamily | undefined
 
 /** the CJK scripts a prompt names faces for: its own language's in a user prompt, else all three */
 function fontScripts(lang: string, purpose: PromptPurpose): PromptScript[] {
@@ -119,8 +130,19 @@ async function promptStrings(lang: string): Promise<PromptStrings> {
     ...strings,
     examples: strings.examples ?? PROMPT_EN.examples,
     fonts: strings.fonts ?? PROMPT_EN.fonts,
-    video: strings.video ?? PROMPT_EN.video,
+    video: videoWords(strings.video),
   }
+}
+
+/**
+ * A language's video words, or English while they lack a key the English words have: after the
+ * English source changes, until the translation catches up (8.1, Video, Strings).
+ */
+export function videoWords(own: VideoStrings | undefined): VideoStrings {
+  const en = PROMPT_EN.video!
+  return own && Object.keys(en).every((key) => own[key as keyof VideoStrings] !== undefined)
+    ? own
+    : en
 }
 
 /**

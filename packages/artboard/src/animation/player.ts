@@ -74,12 +74,12 @@ export function artboardPlayer(
   function target(s: { id: string; paragraph?: number }): string {
     return s.paragraph == null ? s.id : s.id + '#' + s.paragraph
   }
-  /** a target's first or last effect that moves it (media commands do not) */
+  /** a target's first or last entrance or exit (an emphasis, a loop, a path do not count) */
   function edgeKind(of: { id: string; paragraph?: number }, last: boolean): string | null {
     let found: string | null = null
     for (const s of all) {
       const kind = s.kind || 'entrance'
-      if (target(s) !== target(of) || kind === 'media') continue
+      if (target(s) !== target(of) || (kind !== 'entrance' && kind !== 'exit')) continue
       if (!last) return kind
       found = kind
     }
@@ -165,10 +165,21 @@ export function artboardPlayer(
       out.d = 'path("M' + d.join('L') + 'Z")'
     }
     if (f.rotate !== undefined) out.rotate = r(f.rotate) + 'deg'
-    if (f.inset) out.clipPath = 'inset(' + f.inset.map((n) => r(n) + '%').join(' ') + ')'
+    if (f.inset)
+      out.clipPath =
+        'inset(' +
+        f.inset.map((n) => r(n) + '%').join(' ') +
+        (f.round ? ' round ' + r(f.round) + 'px' : '') +
+        ')'
     if (f.circle)
       out.clipPath =
         'circle(' + r(f.circle[0]) + '% at ' + r(f.circle[1]) + '% ' + r(f.circle[2]) + '%)'
+    // the clip shapes of motion/masks-blend.md 10.3
+    if (f.ellipse) {
+      const e = f.ellipse
+      out.clipPath =
+        'ellipse(' + r(e[0]) + '% ' + r(e[1]) + '% at ' + r(e[2]) + '% ' + r(e[3]) + '%)'
+    }
     if (f.polygon) {
       const pts: string[] = []
       for (let i = 0; i + 1 < f.polygon.length; i += 2)

@@ -8,6 +8,7 @@ import { sampleTimeline, type ElementState } from '../../animation/sample'
 import { transitionFrame, transitionOrigin } from '../../animation/transition-frame'
 import type { Step, Timeline } from '../../animation/timeline'
 import type { MaskPlan } from '../../animation/pieces'
+import type { BlendMode } from '../../animation/clip-shape'
 import { videoAt, type VideoPlan } from './plan'
 
 /** a 2D affine matrix as canvas `setTransform(a, b, c, d, e, f)` takes it */
@@ -71,6 +72,9 @@ export interface TargetGeom {
    * its moves do not move (the frame stays, the picture moves inside it)
    */
   frame?: true
+  /** its own clipShape in its box, px, and its blend (motion/masks-blend.md 10.5) */
+  clip?: ClipShape
+  blend?: BlendMode
 }
 
 /** a layer: what it draws (page px) and which targets move it, outermost first */
@@ -101,6 +105,8 @@ export interface LayerMeta {
   glyphs?: { from: number; to: number; step: number }[]
   /** a hand-drawn boil's frames, each captured once */
   boil?: number[]
+  /** never motion-blurred: an element opted out (docs/spec/motion/film-post.md, 11.1) */
+  still?: true
 }
 
 export interface PageMeta {
@@ -112,12 +118,14 @@ export interface PageMeta {
 }
 
 /**
- * a clip in its target's own box, px: a rectangle (x, y, w, h), a circle (cx, cy, r) or a
- * polygon (x y pairs, filled nonzero as CSS fills it)
+ * a clip in its target's own box, px: a rectangle (x, y, w, h; `r` its corners' radius), a
+ * circle (cx, cy, r), an ellipse (cx, cy, rx, ry) or a polygon (x y pairs, filled nonzero as
+ * CSS fills it)
  */
 export type ClipShape =
-  | { rect: [number, number, number, number] }
+  | { rect: [number, number, number, number]; r?: number }
   | { circle: [number, number, number] }
+  | { ellipse: [number, number, number, number] }
   | { poly: number[] }
 
 /** a CSS filter function with its length in page px (the drawing scales lengths) */
@@ -180,6 +188,13 @@ export interface DrawOp {
   boil?: number
   /** pieces drawn right after the layer */
   pieces?: PieceOp[]
+  /**
+   * motion blur (blur.ts): the layer drawn as the average of these `n` sub-frame ops (an op
+   * missing: not drawn then), then through a blur of `smear` output px
+   */
+  trail?: { ops: DrawOp[]; n: number; smear?: number }
+  /** how it mixes with what is below (its chain's innermost blend; masks-blend.md 10.5) */
+  blend?: BlendMode
 }
 
 const pct = (n: number, of: number) => (n / 100) * of
@@ -266,15 +281,25 @@ export function parseOrigin(origin: string, w: number, h: number): [number, numb
 export function clipOf(f: MotionFrame, w: number, h: number): ClipShape | null {
   if (f.polygon && f.polygon.length >= 6)
     return { poly: f.polygon.map((v, i) => pct(v, i % 2 ? h : w)) }
+  if (f.ellipse) {
+    const [rx, ry, cx, cy] = f.ellipse
+    return { ellipse: [pct(cx, w), pct(cy, h), pct(rx, w), pct(ry, h)] }
+  }
   if (f.circle) {
     const [r, cx, cy] = f.circle
     return { circle: [pct(cx, w), pct(cy, h), pct(r, Math.hypot(w, h) / Math.SQRT2)] }
   }
-  if (f.inset && f.inset.some((n) => n !== 0)) {
+  if (f.inset && (f.inset.some((n) => n !== 0) || f.round)) {
     const [top, right, bottom, left] = f.inset
     const x = pct(left, w)
     const y = pct(top, h)
-    return { rect: [x, y, Math.max(0, w - x - pct(right, w)), Math.max(0, h - y - pct(bottom, h))] }
+    const rect: [number, number, number, number] = [
+      x,
+      y,
+      Math.max(0, w - x - pct(right, w)),
+      Math.max(0, h - y - pct(bottom, h)),
+    ]
+    return f.round ? { rect, r: f.round } : { rect }
   }
   return null
 }
@@ -322,6 +347,13 @@ function pieceOps(st: ElementState, g: TargetGeom, outer: Mat, ghost: number): P
   return out
 }
 
+/** the blend of the innermost target of a chain that has one */
+const blendOf = (meta: PageMeta, chain: string[]): BlendMode | undefined =>
+  chain
+    .map((key) => meta.targets[key]?.blend)
+    .filter(Boolean)
+    .at(-1)
+
 /** the moment a sampled layer shows at `t`, or undefined outside its windows */
 const sampledAt = (windows: LayerMeta['sampled'], t: number): number | undefined => {
   const w = windows?.find((w) => t >= w.from && t < w.to)
@@ -348,8 +380,10 @@ export function pageOps(
       // before its first entrance the player hides it: the first frame it waits at (a
       // decode's scrambled glyphs, a round cap's dot) is not there yet (motion.md, 9.36)
       if (layer.chain.some((key) => states.get(key)?.visible === false)) return
-      // the player's picture has every move in it; the pieces are drawn here
+      // the player's picture has every move and clip in it; the pieces and blend are drawn here
       const op: DrawOp = { layer: i, alpha: 1, matrix: IDENTITY, clips: [], sample }
+      const mode = blendOf(meta, layer.chain)
+      if (mode) op.blend = mode
       const key = layer.chain.at(-1)
       const st = key ? states.get(key) : undefined
       const g = key ? meta.targets[key] : undefined
@@ -367,16 +401,19 @@ export function pageOps(
     let boil: number | undefined
     for (const key of layer.chain) {
       const st = states.get(key)
+      const g = meta.targets[key]
+      // a still target's own clip (masks-blend.md 10.5)
+      if (!st && g?.clip) shapes.push({ matrix: mul(matrix, g.box), shape: g.clip })
       if (!st) continue
       if (!st.visible) return
       alpha *= st.opacity ?? 1
-      const g = meta.targets[key]
       if (g) {
         const outer = matrix
         if (g.frame) shapes.push({ matrix: mul(outer, g.box), shape: { rect: [0, 0, g.w, g.h] } })
         matrix = mul(matrix, motionMatrix(st, g))
         const box = mul(matrix, g.box)
-        const shape = clipOf(st, g.w, g.h)
+        // an animated clip replaces the target's own (CSS: the animation's clip-path wins)
+        const shape = clipOf(st, g.w, g.h) ?? g.clip
         if (shape) shapes.push({ matrix: box, shape })
         filters.push(...filtersOf(st, g.color))
         if (st.spot) masks.push({ matrix: box, w: g.w, h: g.h, spot: st.spot })
@@ -401,6 +438,8 @@ export function pageOps(
     if (filters.length) op.filters = filters
     if (masks.length) op.masks = masks
     if (pieces.length) op.pieces = pieces
+    const mode = blendOf(meta, layer.chain)
+    if (mode) op.blend = mode
     if (text !== undefined && layer.texts) op.text = text
     if (boil !== undefined && layer.boil?.includes(boil)) op.boil = boil
     if (layer.glyphs?.some((w) => local >= w.from && local < w.to)) op.glyphs = local
@@ -522,8 +561,10 @@ export function frameScene(
   plan: VideoPlan,
   t: number,
   input: (planIndex: number) => PageInput,
+  /** ms a frame lasts: a page's last frame before a cut shows its end (plan.ts `videoAt`) */
+  frame = 0,
 ): PageDraw[] {
-  const at = videoAt(plan, t)
+  const at = videoAt(plan, t, frame)
   const out: PageDraw[] = []
   if (at.previous)
     out.push(sampleAt(plan, at.previous.index, input(at.previous.index), at.previous.local))

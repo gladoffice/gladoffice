@@ -13,6 +13,9 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
+import { filmProblems, keyframesProblem, keyframesSlide, stepEasing } from './motion-rules.mjs'
+export { filmProblems } from './motion-rules.mjs'
+import * as composite from './composite-rules.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -237,25 +240,6 @@ const SHADER_PRESETS = new Set([
 ])
 // when an effect plays (ElementAnimation.trigger, docs/spec/motion.md, 1.9)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
-// the named easings (EASING_IDS in packages/artboard/src/animation/easing.ts)
-const EASINGS = new Set([
-  'settle',
-  'reveal',
-  'glide',
-  'leave',
-  'linear',
-  'overshoot',
-  'ink',
-  'classic',
-  'spring-gentle',
-  'spring-bouncy',
-  'spring-snappy',
-  'on-twos',
-  'on-threes',
-  'flicker',
-])
-// `steps(n)` too: n held frames (isEasingId in packages/artboard/src/animation/easing.ts)
-const STEPS_EASING = /^steps\([1-9]\d?\)$/
 // effects that follow the scroll position, and only it (docs/spec/motion.md, 6.3)
 const SCROLL_EFFECTS = new Set([
   'scroll-parallax',
@@ -306,25 +290,6 @@ const validParams = (v) =>
         (typeof x === 'string' && (k === 'kf' || x.length <= 200)),
     ))
 
-// the keyframes effect's list (KF_MAX_LENGTH, MAX_KEYFRAMES and the limits in
-// packages/artboard/src/animation/effects/keyframes.ts; docs/spec/video.md, 5)
-const KF_MAX_LENGTH = 49152
-const MAX_KEYFRAMES = 64
-const KEYFRAME_LIMITS = {
-  offset: [0, 1],
-  x: [-100000, 100000],
-  y: [-100000, 100000],
-  scale: [0, 100],
-  rotate: [-36000, 36000],
-  opacity: [0, 1],
-  blur: [0, 200],
-  skewX: [-89, 89],
-  skewY: [-89, 89],
-}
-// a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
-const CSS_EASE =
-  /^(cubic-bezier\(\s*-?[\d.]+(\s*,\s*-?[\d.]+){3}\s*\)|steps\(\d{1,3}(\s*,\s*(start|end|jump-start|jump-end))?\)|ease|ease-in|ease-out|ease-in-out|linear)$/
-
 /** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
 const TEXT_PARAM_RANGES = { stagger: [0, 500], distance: [0, 300], blur: [0, 40] }
 
@@ -348,49 +313,6 @@ function textMotionProblem(a, type) {
   if (!inRange(p.stagger, 0, 500)) return 'word-swap params.stagger must be ms in 0–500'
   if (p.split !== undefined && p.split !== 'none' && p.split !== 'grapheme')
     return 'word-swap params.split must be none or grapheme'
-  return null
-}
-
-/** what is wrong with a keyframes effect's `params.kf`, or null */
-function keyframesProblem(kf) {
-  if (typeof kf !== 'string')
-    return 'needs params.kf: JSON text of a list of keyframes (docs/spec/video.md, 5)'
-  if (kf.length > KF_MAX_LENGTH)
-    return `params.kf is ${kf.length} characters; at most ${KF_MAX_LENGTH}`
-  let list
-  try {
-    list = JSON.parse(kf)
-  } catch {
-    return 'params.kf is not JSON'
-  }
-  if (!Array.isArray(list) || !list.length || list.length > MAX_KEYFRAMES)
-    return `params.kf must be a list of 1–${MAX_KEYFRAMES} keyframes`
-  for (const [i, k] of list.entries()) {
-    const at = `params.kf keyframe ${i}:`
-    if (!k || typeof k !== 'object' || Array.isArray(k)) return `${at} not an object`
-    if (k.offset === undefined) return `${at} offset (0–1) is missing`
-    for (const [field, v] of Object.entries(k)) {
-      const range = KEYFRAME_LIMITS[field]
-      if (range) {
-        if (!(Number.isFinite(v) && v >= range[0] && v <= range[1]))
-          return `${at} ${field} must be a number in ${range[0]}–${range[1]}`
-      } else if (field === 'inset') {
-        if (
-          !Array.isArray(v) ||
-          v.length !== 4 ||
-          !v.every((n) => Number.isFinite(n) && n >= 0 && n <= 100)
-        )
-          return `${at} inset must be [top, right, bottom, left], each 0–100 (%)`
-      } else if (field === 'ease') {
-        if (
-          typeof v !== 'string' ||
-          v.length >= 80 ||
-          !(EASINGS.has(v) || STEPS_EASING.test(v) || CSS_EASE.test(v))
-        )
-          return `${at} unknown ease "${v}"`
-      } else return `${at} unknown field "${field}"`
-    }
-  }
   return null
 }
 
@@ -1077,7 +999,7 @@ function checkElement(errors, el, W, H, path, cat) {
       (a.effect === 'axis-lens' && a.trigger !== 'hover' && a.trigger !== 'loop') ||
       (a.sync !== undefined && (typeof a.sync !== 'string' || !a.sync)) ||
       !validParams(a.params) ||
-      (a.easing !== undefined && !EASINGS.has(a.easing) && !STEPS_EASING.test(a.easing)) ||
+      (a.easing !== undefined && !stepEasing(a.easing)) ||
       (a.split !== undefined && !['line', 'word', 'grapheme'].includes(a.split)) ||
       // batch 3 (docs/spec/motion.md, 9.11): a scrub plays an entrance or an emphasis; a
       // pin holds a group; a page colour is a colour
@@ -1100,7 +1022,9 @@ function checkElement(errors, el, W, H, path, cat) {
       errors.push(`${where}: invalid animation ${JSON.stringify(a)}`)
     else if (a.effect === 'keyframes') {
       const problem = keyframesProblem(a.params?.kf)
+      const slide = !problem && keyframesSlide(a.params.kf)
       if (problem) errors.push(`${where}: keyframes ${problem}`)
+      else if (slide) cat.warnings.push({ code: 'motion', message: `${where}: keyframes ${slide}` })
     } else {
       const problem = textMotionProblem(a, el.type)
       if (problem) errors.push(`${where}: ${problem}`)
@@ -1122,6 +1046,10 @@ function checkElement(errors, el, W, H, path, cat) {
     !(el.depth === null || (Number.isFinite(el.depth) && el.depth >= -1 && el.depth <= 1))
   )
     errors.push(`${where}: depth must be a number in −1–1 or null`)
+  // kept sharp in a video's motion blur (docs/spec/motion/film-post.md, 11.1)
+  if (el.motionBlur !== undefined && el.motionBlur !== false)
+    errors.push(`${where}: motionBlur takes only false (kept sharp)`)
+  composite.checkComposite(el, where, errors, cat.warnings) // own mask and blend (masks-blend.md)
 
   // a picture cut to a shape: a shape of the library, on pictures only (AUTHORING.md)
   if (el.mask !== undefined) {
@@ -1946,6 +1874,7 @@ export function validateDocument(doc, cat) {
     errors.push(
       'motion needs a seed, family and version of the right types, a list palette and a policy of never, hover-only, system or always',
     )
+  errors.push(...filmProblems(doc?.film))
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })

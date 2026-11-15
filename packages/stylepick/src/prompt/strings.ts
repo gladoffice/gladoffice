@@ -273,11 +273,14 @@ export const PROMPT_EN: PromptStrings = {
       picture: 'Images',
       other: 'Icons, charts and shapes',
     },
-    entrance: '{part}: {effect}, {ms} ms ({frames} frames)',
-    stagger: 'One after another in reading order, {ms} ms ({frames} frames) apart.',
+    entrance: '{part} arrive: {effect}, {ms} ms ({frames} frames)',
+    stagger:
+      'Stagger {ms} ms ({frames} frames), outward from what caused the move; each element starts when the one before is a third done.',
+    exit: 'Exits {min}–{max} ms, 40–50 % shorter than the arrival and accelerating, or leaving with the camera; never a fade after a hold.',
     emphasis: 'Emphasis: {effect}, once, on the key number or call to action.',
     noEmphasis: 'Emphasis by size and colour, not by motion.',
-    transition: 'Between scenes: {effect}, {ms} ms ({frames} frames).',
+    transition:
+      "Signature transition, from the style's own medium (paper folds or tears, ink bleeds, a photo opens through an object in it): {effect}, {ms} ms ({frames} frames), at the cut that matters most.",
     effects: {
       fade: 'fade in',
       'fly-up': 'rise into place from below',
@@ -291,21 +294,51 @@ export const PROMPT_EN: PromptStrings = {
       spin: 'one full turn',
     },
     transitions: {
-      fade: 'cross-fade',
-      dissolve: 'dissolve',
-      push: 'the new scene pushes the old one out',
-      wipe: 'wipe',
-      zoom: 'zoom into the next scene',
-      cover: 'the new scene slides in over the old one',
-      uncover: 'the old scene slides away to reveal the new one',
-      split: 'split open from the centre',
-      morph: 'morph, shared elements moving to their new places',
-      circle: 'a circle opening from the centre',
+      fade: 'the ground colour floods out from an object on screen and clears onto the next shot',
+      dissolve: 'a match cut on a shape or colour both shots share',
+      push: 'the next shot shoves the old one out in the direction things already move',
+      wipe: 'a wipe by a shape of the world (a page edge, a stroke, an object crossing the frame)',
+      zoom: 'the camera pushes through an object (a window, a letter, a dot) into the next shot',
+      cover: 'the next shot slides in over the old one behind an object crossing the frame',
+      uncover: 'the old shot slides away like a page or a card, revealing the next',
+      split: 'the frame splits open along a line in the picture',
+      morph: 'shared elements travel to their new places',
+      circle: 'an iris opening from an object on screen (a sun, a dot, a lens)',
     },
     frame:
       'Frame: 16:9 (1920 × 1080) or 9:16 (1080 × 1920), 30 fps. Keep text and faces in the safe area, 5 % in from every edge; in 9:16 also clear the top 15 % and the bottom 20 %, where apps put their buttons.',
-    scenes: 'One idea per scene, {min}–{max} s each; vary the layouts above from scene to scene.',
-    read: 'Leave each text on screen long enough to read twice: at least 2 s, plus 1 s per 15 characters (per 6 in Chinese, Japanese or Korean).',
+    shots:
+      'Shots of {min}–{max} s; each says what the subject does (a verb: "appears" is not one). Vary the layouts above from shot to shot.',
+    subject:
+      'Film a subject, not a page: {subject} acts in every shot (travels, turns, tips, lands) and carries the eye across the cuts; something turns in at least half the shots.',
+    subjects: {
+      photo: 'a cut-out of one real thing from the photos (a boat, a cup, a bicycle)',
+      painting: 'one painted object (a boat, a fruit, a bird)',
+      drawing: 'one line-drawn object that draws itself on',
+      print: 'one printed motif, cut like a block or a stamp (a bird, a key, a sun)',
+      craft: 'one paper or craft object (a cut-paper bird, a folded boat, a stitched heart)',
+      digital: 'one flat vector object or pictogram',
+      'art-movement': "one object drawn in the movement's own forms",
+      'east-asian': 'one brushed object (a fish, a branch, the moon)',
+      'world-folk': 'one folk motif (a bird, a flower, a figure)',
+      design:
+        'one geometric object that behaves like a thing (a disc and a handle: a pan lifted, tipped and set down)',
+      animation: 'one character or prop drawn in the style',
+      genre: 'one emblem object of the genre',
+      literature: "one object from the story's world (a book, a lamp, a letter)",
+      profession: 'one tool or product of the trade',
+      'world-contemporary': "one object from that culture's streets and screens",
+    },
+    phrase:
+      'One phrase of 1–5 words at a time, at one size; no headline with a subline before the end card, and the end card keeps moving (the subject drifts 1–2 % or turns 1–3°).',
+    cuts: 'Every cut has a cause on screen (an object passes the lens, grows past the frame or is pushed through); 3–5 kinds of transition, at most a third of them plain cuts, no cross-fade.',
+    density:
+      'One hero move per shot, at most a third of the elements moving at once; nothing still for over 1.5 s but the final frame; a landed title stays still.',
+    read: 'After a line lands, hold it 0.5 s plus 0.3 s per word; in Chinese, Japanese or Korean, 1.5 s plus 1 s per 4.5 characters.',
+    photos:
+      "Photos: a place to enter, not a slide to zoom: push to the detail the words name, glide to reveal, or go through a window in it. A slow zoom (Ken Burns) is texture, never a shot's idea, and stays under about 1.15×. A title may sit behind the subject, under a cut-out of it that moves no more than 3–4 px against its photo.",
+    realism:
+      'Realism: one grade and grain for the whole film; no crisp vector shape over a soft photo; heavy things move slowly; a fast move needs motion blur.',
     captions:
       'Captions: bottom centre in the safe area, at most two lines, never faster than 25 characters a second; over a busy image, on a dark translucent plate. Move them to the top only when the bottom must stay clear.',
     beat: 'With music, cut on the beat and land key entrances on it; without music, cut once the last text has been read.',

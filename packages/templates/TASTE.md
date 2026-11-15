@@ -429,44 +429,123 @@ crop, write "for a circular crop: the subject inside the central 60 %, nothing i
 the corners". For any picture, name the slot's aspect and where the page crops it, and ask
 for the subject to sit fully inside that crop with margin.
 
-## 15. Motion in video (2026-11-14)
+## 15. Motion in video (2026-11-14; motion craft round 2026-11-15)
 
 The first video templates were "usable, but entirely slideshow animation": one entrance per
 element, then a frozen hold, then a transition. A film moves all the time and every move has
-a job. This section is the taste; AUTHORING.md, Motion recipes for video, is how to build it.
-It applies to `video`, `mobile-video` and `social-story` templates.
+a job. The second round's diagnosis: each scene was a frame (a layout or a photo) that filled,
+held and got replaced; a film is a world a camera travels through, where every cut is caused by
+something on screen. This section is the taste; AUTHORING.md, Motion recipes for video, is how
+to build it. It applies to `video`, `mobile-video` and `social-story` templates.
+
+**Plan** (written in the brief before any JSON)
+
+1. **Treatment**, five lines: the subject; the world it happens in; the carrier (one object or
+   shape the eye follows across the cuts: a sail, a pan, a sun disc); the signature shot (the
+   one move people remember); how the ending echoes the opening.
+2. **Shot table**: per shot its time in beats, the object (a noun you can point at, never
+   "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs),
+   the camera, the words on screen, the cause of the cut out. Lint it:
+   - shots 1.5-4 s (warn over 6 s, fail over 8 s); a 20 s film has 6-10 shots, not 4-5 scenes;
+   - at least 4 kinds of camera move in a film, never the same one on 3 shots in a row;
+     neighbours differ in direction, light or geometry;
+   - at most 30 % of the shots led by text, and neither the first nor the last (the end card
+     excepted);
+   - 3-5 kinds of transition, at most a third plain cuts, no crossfade between two shots.
+3. **Beat map**: every cut, landing and hit on a beat index from the music's bpm; one
+   **acceleration** (shots halving on the beat before the payoff) and one **breath** (a
+   0.3-0.75 s hold just before it, then the payoff at full speed).
 
 **Principles**
 
-1. **A scene is a shot.** 1.8-4 s, with motion inside it. Nothing on screen holds still for
-   more than about 1 s: if the type has landed, the camera, a layer behind or a counter
-   moves.
-2. **Land, then hold.** An arrival finishes and stays dead still. Continuous motion comes
-   from the camera and the world behind, never from a title that floats or breathes.
+1. **Shots, not scenes.** 1.5-4 s each, with motion inside. Nothing on screen holds still for
+   more than 1.5 s outside the breath and the end hold: if the type has landed, the camera, a
+   layer behind, the subject or a counter moves.
+2. **Land, then hold.** An arrival finishes and stays dead still. For text, hold means the
+   phrase holds while the subject keeps moving: continuous motion comes from the subject, the
+   camera and the world behind, never from a title that floats or breathes.
 3. **Ease by role.** `reveal` for arrivals, `glide` for the camera and anything that travels,
    `leave` for exits, which are 40-50 % shorter than the entrance. `overshoot` and the springs
    only for small objects (a dot, a pin, a pill), never for a block of text.
 4. **Overlap.** Letters 24 ms apart, words 60 ms, lines 90 ms, list items 80-120 ms. The next
    element starts when the one before is 30-50 % done, not after it ends.
 5. **Every cut has a cause.** A shape of the next scene's colour grows over the frame (a match
-   cut), the camera pushes through an object, a bar or disc of the palette wipes, or the cut
-   lands on a beat. Use three to five kinds of cut in a film, no crossfade between two worlds,
-   and a plain hard cut at most at a third of the seams.
+   cut), the camera pushes through an object, a cut-out sweeps the frame, a bar or disc of the
+   palette wipes, or the cut lands on a beat. Use three to five kinds of cut in a film, no
+   crossfade between two worlds, and a plain hard cut at most at a third of the seams.
 6. **Cut on the beat, change the layout on the bar.** Scene lengths, cuts and the moments
    things land come from the music's bpm, never from round numbers.
 7. **Type is the hero.** One huge word per beat beats a paragraph. Three to seven words a
-   scene. Names by letter, lines by word, statements by line.
+   shot. Names by letter, lines by word, statements by line. A line holds 0.5 s plus 0.3 s
+   per word after it lands (Chinese, Japanese, Korean: 1.5 s plus 1 s per 4.5 characters).
 8. **Reveal as the story names it.** Spread a scene's builds over its first two thirds. If
    everything is on screen in the first quarter and then freezes, it is a slide.
 9. **Restraint.** One signature move per scene and at most two supporting ones.
+10. **Film a subject, not a page** (Remotion study, 2026-11-15: an acting drawn subject in 63 %
+    of the frames of the motion-led pieces, none in ours). Every shot names its subject (one
+    drawn object, pictogram, product cut-out or simple character per film: the carrier) and its
+    verb (flies, tips, fills, pours, stacks, spins). A shot whose only actor is text is a slide.
+11. **No slide stacks in video** (the decisive measure: text blocks in 0 % of the motion-led
+    pieces' frames, in 58 % of ours). One phrase of 1-5 words on screen at a time, at one size;
+    supporting facts go into the picture as a small tag on the subject. A headline with a
+    subline only on the end card, and only while something there keeps moving.
+12. **Something turns** in at least half the shots: a tilted arrival (−8° to 0° with
+    `settle`), a tip, a spinning prop, a 2-4° roll of the camera group.
+13. **Cross, then land.** Travel crosses 40-70 % of the frame with `glide` (`linear` for
+    streams, conveyors and flights); arrivals land with `settle` or `reveal`; `overshoot` and
+    the springs only where an object lands.
+14. **Never freeze the end.** The end card holds at least 2 s and stays alive: the subject
+    drifts 1-2 % or turns 1-3°, or the ground shifts; nothing still for more than about 1.2 s.
+
+**Density**
+
+- One hero move per shot; secondary moves 50-70 % as far and 100-200 ms later; with three or
+  more elements, at most a third in motion at once.
+- Inside every held shot one continuous in-world action (water, a sail, light moving, the
+  camera's next move under way), never a decorative loop.
+- A long move either crosses in one `glide` (rule 13) or goes hold, glide, hold; `linear`
+  only for a stream, a conveyor or a flight, never for a title sliding at one speed.
+- **Ken Burns is texture, never a shot's idea.** A uniform slow push over a whole shot reads as
+  a slideshow, and a slow creeping scale late in a shot is a named tell. A camera move has a
+  reason (the detail the words name, the next object, a reveal) and changes speed.
+
+**Photos**
+
+- A photo is a place to enter, not a slide to zoom: push to the detail the words name, glide
+  to reveal, dive through a window or doorway in it, or let a cut-out of it act (it lifts off,
+  becomes the next shot's foreground or wipes the frame).
+- Text behind the subject: plate, title, aligned cut-out. The cut-out never moves more than
+  3-4 px against its own plate (the subject is still in the plate); to move it freely,
+  transplant it onto another photo's empty plate with the same light.
+- Montage grammar: on rhythmic music one photo per strong beat in a burst, neighbours
+  conflicting in direction or light; on calm music longer shots, each with a real move.
+- Resolution honesty: library photos are 1536 px wide; keep a photo's scale under about 1.15
+  and dive into shapes, cut-outs and mattes, not into photo pixels.
+
+**Realism** (owner feedback on the trial travel film, 2026-11-15: a low-resolution photo next to
+a crisp vector sun, a boat rushing in too fast)
+
+- One grade and grain for the whole film: the same filters on every photo, one grain if any.
+- No crisp vector shape over a soft photo: draw it soft, match its texture, or leave it out.
+- Heavy things move slowly and land hard; light things rise and hang.
+- A fast move needs blur (a blur peak at its middle keyframe, or a transition with blur).
+- Be honest about text and photos: at best they make well-paced animated slides. Real motion
+  comes from a subject that moves (line drawings, exploded parts) or from real footage;
+  explainers use an animated SVG illustration, and video templates leave room for the user's
+  own footage (AUTHORING.md, recipe 22).
 
 **Anti-patterns** (each one marks a slideshow)
 
 - The same entrance on every element, or `fade` and `rise` on everything.
 - Everything lands in the first 1.5 s, then nothing moves until the cut.
+- Scenes of one layout each, filled, held and replaced; no carrier across the cuts.
+- A headline over a subline (a slide's text stack) before the end card; shots with no
+  acting subject; nothing turning in the whole film; a frozen end card.
+- A slow push over every photo, or over every shot, as the camera.
 - A crossfade between two different worlds; a transition picked at random from the
   catalogue; a different transition at every seam.
 - Floating, bobbing or pulsing titles; loops on type.
 - Every scene the same length, or cuts that ignore the music.
 - A blur or overshoot on everything, so it stops meaning speed or impact.
+- A cut-out sliding against its own photo; a photo zoomed past its pixels.
 - Auto-animate's output shipped as the video's motion (AUTHORING.md, Motion recipes for video).

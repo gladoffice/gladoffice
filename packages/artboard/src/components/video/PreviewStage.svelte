@@ -12,6 +12,8 @@
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import { previewAudio } from '../../video/preview-audio'
+  import { filmCss, filmOf, hasLook, previewGrainFrame } from '../../video/film'
+  import { grainTileUrl } from '../../export/video/look'
   import StageScene from './StageScene.svelte'
   import CaptionLayer from './CaptionLayer.svelte'
   import { timeline } from './state.svelte'
@@ -60,6 +62,23 @@
     )
     return css.replace(/ both$/, ` ${-Math.round(tr.local)}ms 1 normal both paused`)
   })
+  /**
+   * the film's look over the scenes, as the export draws it (docs/spec/motion/film-post.md,
+   * 10.3): the grade on the scenes, the wash, vignette and grain over them, the captions
+   * above; the preview draws no motion blur (10.2)
+   */
+  const film = $derived(filmOf(doc))
+  const look = $derived(
+    shown && hasLook(film)
+      ? filmCss(
+          film,
+          previewGrainFrame(timeline.playhead),
+          doc.width * scale,
+          shown.height * scale,
+          film.grain > 0 ? grainTileUrl() : undefined,
+        )
+      : null,
+  )
   /** the plan's scene on show (a number: it changes only when the scene does) */
   const currentScene = $derived(moment?.current)
 
@@ -126,33 +145,38 @@
   {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
   {#if shown && scale > 0}
     <div class="screen" style:width="{doc.width * scale}px" style:height="{shown.height * scale}px">
-      {#if under}
-        {#key under.page.id}
+      <div class="graded" style:filter={look?.filter || null}>
+        {#if under}
+          {#key under.page.id}
+            <StageScene
+              page={under.page}
+              timeline={under.planned.timeline}
+              width={doc.width}
+              height={under.height}
+              {scale}
+              local={under.local}
+              playing={timeline.playing}
+              number={under.planned.index + 1}
+            />
+          {/key}
+        {/if}
+        {#key shown.page.id}
           <StageScene
-            page={under.page}
-            timeline={under.planned.timeline}
+            page={shown.page}
+            timeline={shown.planned.timeline}
             width={doc.width}
-            height={under.height}
+            height={shown.height}
             {scale}
-            local={under.local}
+            local={shown.local}
             playing={timeline.playing}
-            number={under.planned.index + 1}
+            number={shown.planned.index + 1}
+            {animation}
           />
         {/key}
-      {/if}
-      {#key shown.page.id}
-        <StageScene
-          page={shown.page}
-          timeline={shown.planned.timeline}
-          width={doc.width}
-          height={shown.height}
-          {scale}
-          local={shown.local}
-          playing={timeline.playing}
-          number={shown.planned.index + 1}
-          {animation}
-        />
-      {/key}
+      </div>
+      {#each look?.layers ?? [] as css, i (i)}
+        <div style={css}></div>
+      {/each}
       <CaptionLayer {doc} time={timeline.playhead} {scale} />
     </div>
   {/if}
@@ -172,6 +196,11 @@
 
   .full {
     background-color: var(--color-show);
+  }
+
+  .graded {
+    position: absolute;
+    inset: 0;
   }
 
   .screen {

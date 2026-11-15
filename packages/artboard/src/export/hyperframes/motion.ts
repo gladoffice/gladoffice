@@ -30,6 +30,8 @@ const CARRIED = new Set<string>([
   'pz',
   'inset',
   'circle',
+  'ellipse',
+  'round',
   'polygon',
   'bright',
   'gray',

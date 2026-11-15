@@ -14,9 +14,15 @@ Part of [editors.md](../editors.md).
 - **Several effects on one element (Add Animation):** `animation` is the first effect;
   `animations` holds the others, each with its own trigger, order, delay and duration.
   `effectsOf(el)` lists them all; every consumer (timeline, PowerPoint, HTML) uses it.
-- **Playing:** an element starts hidden when its first effect in play order is an
-  entrance. An emphasis plays and returns to the element as it is; an exit plays and
-  leaves the element hidden. Grow/Shrink returns to its size at the end (PowerPoint
+- **Playing:** an element starts hidden when its first entrance or exit in play order is
+  an entrance; an emphasis, a loop or a motion path that starts before that entrance plays
+  on the hidden element (2026-11-15: before, any first effect that was not an entrance
+  showed it from the start, so a video title with a keyframes drift from the scene start
+  was drawn in full before its letters rose). The end state after `finish` follows the
+  last entrance or exit the same way. An emphasis plays and returns to the element as it
+  is; an exit plays and leaves the element hidden. Acceptance (`animation/motion.test.ts`,
+  `animation/player.test.ts`): `an element with an entrance is hidden until it, whatever
+  effect starts before it`. Grow/Shrink returns to its size at the end (PowerPoint
   keeps the grown size; approx). The player finds an element by comparing its id, so an
   id from a file never becomes part of a selector. Every effect is a module of the motion
   engine (docs/spec/motion/build-foundation.md, 9.6): the timeline compiles it into keyframes and the
@@ -356,6 +362,12 @@ the show plays.
   page exported plays no transition. Loops, the camera and count ups play as in the
   show; the frame for time `t` is a function of `t` alone (`samplePage` and
   `sampleTimeline`, motion/principles.md 1.7), so the same document always gives the same frames.
+  A page's last frame before a cut, and the video's last frame, show the page at its end
+  (1 µs before it, inside its elements' time windows) rather than up to a frame before it,
+  so a dive that covers the frame as the scene ends covers the frame that is shown
+  (2026-11-15; before, a 2,880 ms scene at 30 fps ended on its 2,867 ms state). A page
+  that a transition follows runs on under it as before. Acceptance
+  (`export/video/plan.test.ts`): `the last frame before a cut shows the scene at its end`.
 - **Reduced motion does not apply:** the exported video is the full motion whatever the
   Motion setting or the system preference (motion/principles.md 1.5); a viewer's player is in
   charge of a video, not ours.
@@ -426,7 +438,10 @@ the show plays.
     any frame shows: the page mapped back through the layer's matrix at each frame, plus
     the overscan. A layer resting partly or wholly outside the page is captured in full
     where a camera or its own move brings it in; the background and still layers keep the
-    page. Each page is drawn clipped to its own rectangle, as the player clips it.
+    page. Each page is drawn clipped to its own rectangle, as the player clips it. Text
+    drawn from its glyphs (a per-letter, per-word or per-line entrance, tracking in) is
+    captured over the same part, so a letter resting off the page comes in with its camera
+    (2026-11-15; before, its pictures were cut to the page and "Ferro" rose without its F).
   - **Scale:** a layer is captured at the largest scale its steps and its groups' steps
     reach on screen (the matrix's largest stretch, never below the output size), so a
     push-in or a moderate zoom stays sharp at no cost per frame.
@@ -449,7 +464,8 @@ the show plays.
   - **Acceptance** (`export/video/capture.test.ts`): `a layer resting outside the page is
     captured in full`, `a layer's capture scale is the largest scale its steps and its
     groups' steps reach, within the cap`, `a deep zoom captures the visible part at the
-    frame's scale`, `the capture never exceeds the pixel cap`, `a page's pictures stay
+    frame's scale`, `a text drawn from its glyphs is captured where its frames bring it in`,
+    `the capture never exceeds the pixel cap`, `a page's pictures stay
     within the page cap, the largest zooms lowered first`, `a deep zoom held still is
     captured once`, `the frame times of a page are the ones the export draws`.
 

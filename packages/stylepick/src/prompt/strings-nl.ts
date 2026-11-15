@@ -283,11 +283,14 @@ export const PROMPT_NL: PromptStrings = {
       picture: 'Afbeeldingen',
       other: 'Pictogrammen, grafieken en vormen',
     },
-    entrance: '{part}: {effect}, {ms} ms ({frames} frames)',
-    stagger: 'Na elkaar in leesvolgorde, met {ms} ms ({frames} frames) ertussen.',
+    entrance: '{part} komen binnen: {effect}, {ms} ms ({frames} frames)',
+    stagger:
+      'Gespreid met {ms} ms ({frames} frames), uitwaaierend vanaf wat de beweging veroorzaakte; elk element start zodra het vorige voor een derde klaar is.',
+    exit: 'Uitgangen {min}–{max} ms, 40–50 % korter dan de entree en versnellend, of met de camera mee vertrekkend; nooit een fade na een stilstaand moment.',
     emphasis: 'Nadruk: {effect}, één keer, op het kerncijfer of de call-to-action.',
     noEmphasis: 'Nadruk door grootte en kleur, niet door beweging.',
-    transition: 'Tussen scènes: {effect}, {ms} ms ({frames} frames).',
+    transition:
+      'Kenmerkende overgang, uit het eigen medium van de stijl (papier dat vouwt of scheurt, inkt die uitloopt, een foto die opengaat door een voorwerp erin): {effect}, {ms} ms ({frames} frames), bij de cut die het meest telt.',
     effects: {
       fade: 'in beeld vervagen',
       'fly-up': 'van onderaf op hun plek stijgen',
@@ -301,22 +304,54 @@ export const PROMPT_NL: PromptStrings = {
       spin: 'één volledige draai',
     },
     transitions: {
-      fade: 'overvloeiing',
-      dissolve: 'oplossing',
-      push: 'de nieuwe scène duwt de oude weg',
-      wipe: 'veegovergang',
-      zoom: 'inzoomen op de volgende scène',
-      cover: 'de nieuwe scène schuift over de oude heen',
-      uncover: 'de oude scène schuift weg en onthult de nieuwe',
-      split: 'vanuit het midden uit elkaar schuiven',
-      morph: 'morph, gedeelde elementen bewegen naar hun nieuwe plek',
-      circle: 'een cirkel die zich vanuit het midden opent',
+      fade: 'de achtergrondkleur stroomt uit een voorwerp in beeld en trekt weg, waarna de volgende shot zichtbaar wordt',
+      dissolve: 'een matchcut op een vorm of kleur die beide shots delen',
+      push: 'de volgende shot duwt de oude weg in de richting waarin dingen al bewegen',
+      wipe: 'een veegovergang met een vorm uit de wereld in beeld (een bladzijderand, een streek, een voorwerp dat door het beeld gaat)',
+      zoom: 'de camera duwt door een voorwerp (een raam, een letter, een stip) heen de volgende shot in',
+      cover:
+        'de volgende shot schuift over de oude heen, achter een voorwerp aan dat door het beeld gaat',
+      uncover: 'de oude shot schuift weg als een bladzijde of kaart en onthult de volgende',
+      split: 'het beeld splijt open langs een lijn in het beeld',
+      morph: 'gedeelde elementen reizen naar hun nieuwe plek',
+      circle: 'een irisopening vanuit een voorwerp in beeld (een zon, een stip, een lens)',
     },
     frame:
       'Beeldformaat: 16:9 (1920 × 1080) of 9:16 (1080 × 1920), 30 fps. Houd tekst en gezichten in het veilige gebied, 5 % van elke rand; laat in 9:16 ook de bovenste 15 % en de onderste 20 % vrij, waar apps hun knoppen plaatsen.',
-    scenes:
-      'Eén idee per scène, elk {min}–{max} s; wissel de lay-outs hierboven af van scène tot scène.',
-    read: 'Laat elke tekst lang genoeg in beeld om hem twee keer te kunnen lezen: minstens 2 s, plus 1 s per 15 tekens (per 6 bij Chinees, Japans of Koreaans).',
+    shots:
+      'Shots van {min}–{max} s; elke shot zegt wat het onderwerp doet (met een handelingswerkwoord: “verschijnt” is er geen). Wissel de lay-outs hierboven af van shot tot shot.',
+    subject:
+      'Film een onderwerp, geen pagina: {subject}. Het onderwerp doet in elke shot iets (reist, draait, kantelt, landt) en leidt het oog over de cuts heen; in minstens de helft van de shots draait er iets.',
+    subjects: {
+      photo: 'een uitsnede van één echt ding uit de foto’s (een boot, een kopje, een fiets)',
+      painting: 'één geschilderd voorwerp (een boot, een stuk fruit, een vogel)',
+      drawing: 'één voorwerp in lijntekening dat zichzelf tekent',
+      print:
+        'één gedrukt motief, gesneden als een drukblok of een stempel (een vogel, een sleutel, een zon)',
+      craft:
+        'één voorwerp van papier of knutselwerk (een vogel van geknipt papier, een gevouwen boot, een genaaid hart)',
+      digital: 'één plat vectorvoorwerp of pictogram',
+      'art-movement': 'één voorwerp getekend in de eigen vormen van de stroming',
+      'east-asian': 'één met penseel geschilderd voorwerp (een vis, een tak, de maan)',
+      'world-folk': 'één volksmotief (een vogel, een bloem, een figuur)',
+      design:
+        'één geometrisch voorwerp dat zich als een ding gedraagt (een schijf en een steel: een pan die wordt opgetild, gekanteld en neergezet)',
+      animation: 'één in de stijl getekend personage of rekwisiet',
+      genre: 'één kenmerkend voorwerp van het genre',
+      literature: 'één voorwerp uit de wereld van het verhaal (een boek, een lamp, een brief)',
+      profession: 'één stuk gereedschap of product van het vak',
+      'world-contemporary': 'één voorwerp uit de straten en van de schermen van die cultuur',
+    },
+    phrase:
+      'Telkens één frase van 1–5 woorden, in één grootte; geen titel met een onderregel vóór het eindscherm, en het eindscherm blijft in beweging (het onderwerp drijft 1–2 % of draait 1–3°).',
+    cuts: 'Elke cut heeft een aanleiding in beeld (een voorwerp scheert langs de lens, groeit voorbij het beeld of wordt doorheen geduwd); 3–5 soorten overgang, hooguit een derde daarvan gewone cuts, geen overvloeiing.',
+    density:
+      'Eén hoofdbeweging per shot, hooguit een derde van de elementen beweegt tegelijk; niets staat langer dan 1.5 s stil behalve het laatste beeld; een titel die geland is, blijft stilstaan.',
+    read: 'Laat een regel na het landen 0.5 s staan plus 0.3 s per woord; bij Chinees, Japans of Koreaans 1.5 s plus 1 s per 4.5 tekens.',
+    photos:
+      'Foto’s: een plek om binnen te gaan, geen dia om op in te zoomen: duw naar het detail dat de woorden noemen, glijd om te onthullen of ga door een raam erin. Een langzame zoom (Ken Burns) is textuur, nooit het idee van een shot, en blijft onder ongeveer 1.15×. Een titel mag achter het onderwerp staan, onder een uitsnede ervan die zich ten opzichte van de foto hooguit 3–4 px beweegt.',
+    realism:
+      'Realisme: één kleurcorrectie en één korrel voor de hele film; geen scherpe vectorvorm over een zachte foto; zware dingen bewegen langzaam; een snelle beweging heeft bewegingsonscherpte nodig.',
     captions:
       'Ondertitels: onderaan in het midden binnen het veilige gebied, hoogstens twee regels, nooit sneller dan 25 tekens per seconde; over een drukke afbeelding op een donker, doorschijnend vlak. Zet ze alleen bovenaan als de onderkant vrij moet blijven.',
     beat: 'Met muziek: knip op de beat en laat belangrijke entrees erop landen; zonder muziek: knip zodra de laatste tekst gelezen is.',

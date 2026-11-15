@@ -288,11 +288,14 @@ export const PROMPT_MS: PromptStrings = {
       picture: 'Imej',
       other: 'Ikon, carta dan bentuk',
     },
-    entrance: '{part}: {effect}, {ms} ms ({frames} bingkai)',
-    stagger: 'Satu demi satu mengikut urutan bacaan, berjarak {ms} ms ({frames} bingkai).',
+    entrance: '{part} masuk: {effect}, {ms} ms ({frames} bingkai)',
+    stagger:
+      'Beza masa {ms} ms ({frames} bingkai), merebak ke luar daripada perkara yang mencetuskan gerakan; setiap unsur bermula apabila unsur sebelumnya sudah sepertiga selesai.',
+    exit: 'Keluar {min}–{max} ms, 40–50 % lebih singkat daripada kemasukan dan makin laju, atau pergi bersama kamera; jangan sekali-kali pudar selepas berhenti.',
     emphasis: 'Penegasan: {effect}, sekali sahaja, pada nombor utama atau seruan tindakan.',
     noEmphasis: 'Penegasan melalui saiz dan warna, bukan melalui gerakan.',
-    transition: 'Antara babak: {effect}, {ms} ms ({frames} bingkai).',
+    transition:
+      'Peralihan ciri khas daripada medium gaya itu sendiri (kertas yang dilipat atau koyak, dakwat yang meresap, foto yang terbuka melalui sebuah objek di dalamnya): {effect}, {ms} ms ({frames} bingkai), pada potongan yang paling penting.',
     effects: {
       fade: 'muncul perlahan',
       'fly-up': 'naik ke kedudukannya dari bawah',
@@ -306,22 +309,53 @@ export const PROMPT_MS: PromptStrings = {
       spin: 'satu pusingan penuh',
     },
     transitions: {
-      fade: 'pudar silang',
-      dissolve: 'larut',
-      push: 'babak baharu menolak babak lama keluar',
-      wipe: 'sapuan',
-      zoom: 'zum masuk ke babak seterusnya',
-      cover: 'babak baharu menggelongsor masuk menutupi babak lama',
-      uncover: 'babak lama menggelongsor pergi untuk menyingkap babak baharu',
-      split: 'terbelah terbuka dari tengah',
-      morph: 'morf, unsur yang dikongsi bergerak ke tempat barunya',
-      circle: 'bulatan yang terbuka dari tengah',
+      fade: 'warna latar melimpah keluar daripada sebuah objek pada skrin lalu surut ke syot seterusnya',
+      dissolve: 'potongan padanan pada bentuk atau warna yang dikongsi oleh kedua-dua syot',
+      push: 'syot seterusnya menolak syot lama keluar ke arah yang sudah dituju oleh benda-benda',
+      wipe: 'sapuan dengan bentuk daripada dunia dalam gambar (tepi halaman, satu sapuan berus, objek yang melintasi bingkai)',
+      zoom: 'kamera menembusi sebuah objek (tingkap, huruf, titik) masuk ke syot seterusnya',
+      cover:
+        'syot seterusnya menggelongsor menutupi syot lama, mengekori objek yang melintasi bingkai',
+      uncover:
+        'syot lama menggelongsor pergi seperti halaman atau kad untuk menyingkap syot seterusnya',
+      split: 'bingkai terbelah terbuka sepanjang satu garisan dalam gambar',
+      morph: 'unsur yang dikongsi berpindah ke tempat barunya',
+      circle: 'iris yang terbuka daripada sebuah objek pada skrin (matahari, titik, kanta)',
     },
     frame:
       'Saiz video: 16:9 (1920 × 1080) atau 9:16 (1080 × 1920), 30 fps. Letakkan teks dan wajah dalam kawasan selamat, 5 % ke dalam dari setiap tepi; dalam 9:16, kosongkan juga 15 % di bahagian atas dan 20 % di bahagian bawah, tempat aplikasi meletakkan butangnya.',
-    scenes:
-      'Satu idea setiap babak, {min}–{max} s setiap satu; variasikan susun atur di atas dari babak ke babak.',
-    read: 'Biarkan setiap teks pada skrin cukup lama untuk dibaca dua kali: sekurang-kurangnya 2 s, ditambah 1 s bagi setiap 15 aksara (bagi setiap 6 aksara untuk bahasa Cina, Jepun atau Korea).',
+    shots:
+      'Syot sepanjang {min}–{max} s; setiap syot menyatakan apa yang dilakukan subjek (dengan kata kerja tindakan: "muncul" bukan salah satunya). Variasikan susun atur di atas dari syot ke syot.',
+    subject:
+      'Rakamkan satu subjek, bukan satu halaman: {subject}. Subjek itu beraksi dalam setiap syot (bergerak, berputar, condong, mendarat) dan memandu mata merentasi potongan; sekurang-kurangnya separuh daripada syot ada sesuatu yang berputar.',
+    subjects: {
+      photo: 'keratan satu benda sebenar daripada foto (bot, cawan, basikal)',
+      painting: 'satu objek yang dilukis (bot, buah, burung)',
+      drawing: 'satu objek lukisan garisan yang melukis dirinya sendiri',
+      print: 'satu motif cetakan, dipotong seperti blok cetak atau setem (burung, kunci, matahari)',
+      craft: 'satu objek kertas atau kraf (burung kertas guntingan, bot lipatan, hati jahitan)',
+      digital: 'satu objek vektor rata atau piktogram',
+      'art-movement': 'satu objek yang dilukis dalam bentuk tersendiri aliran itu',
+      'east-asian': 'satu objek yang dilukis dengan berus (ikan, ranting, bulan)',
+      'world-folk': 'satu motif rakyat (burung, bunga, figura)',
+      design:
+        'satu objek geometri yang berkelakuan seperti benda sebenar (cakera dan pemegang: kuali yang diangkat, dicondongkan dan diletakkan)',
+      animation: 'satu watak atau prop yang dilukis dalam gaya itu',
+      genre: 'satu objek lambang genre itu',
+      literature: 'satu objek dari dunia cerita itu (buku, lampu, surat)',
+      profession: 'satu alat atau produk pekerjaan itu',
+      'world-contemporary': 'satu objek dari jalanan dan skrin budaya itu',
+    },
+    phrase:
+      'Satu frasa 1–5 perkataan pada satu masa, dalam satu saiz; tiada tajuk dengan subtajuk sebelum kad penutup, dan kad penutup terus bergerak (subjek hanyut 1–2 % atau berputar 1–3°).',
+    cuts: 'Setiap potongan ada sebab pada skrin (objek melintas dekat kanta, membesar melepasi bingkai, atau ditembusi); 3–5 jenis peralihan, paling banyak satu pertiga daripadanya potongan terus, tanpa pudar silang.',
+    density:
+      'Satu gerakan utama setiap syot, paling banyak satu pertiga unsur bergerak serentak; tiada apa-apa yang pegun lebih daripada 1.5 s kecuali bingkai terakhir; tajuk yang sudah mendarat kekal pegun.',
+    read: 'Selepas satu baris mendarat, tahan 0.5 s ditambah 0.3 s setiap perkataan; untuk bahasa Cina, Jepun atau Korea, 1.5 s ditambah 1 s setiap 4.5 aksara.',
+    photos:
+      'Foto: tempat untuk dimasuki, bukan slaid untuk dizum: tolak ke butiran yang disebut oleh kata-kata, luncur untuk menyingkap, atau tembusi sebuah tingkap di dalamnya. Zum perlahan (Ken Burns) ialah tekstur, bukan idea sesebuah syot, dan kekal di bawah kira-kira 1.15×. Tajuk boleh berada di belakang subjek, di bawah keratan subjek yang bergerak tidak lebih daripada 3–4 px berbanding fotonya.',
+    realism:
+      'Realisme: satu penggredan warna dan satu bijian untuk seluruh filem; tiada bentuk vektor yang tajam di atas foto yang lembut; benda berat bergerak perlahan; gerakan laju memerlukan kabur gerakan.',
     captions:
       'Kapsyen: tengah bawah dalam kawasan selamat, paling banyak dua baris, tidak pernah lebih pantas daripada 25 aksara sesaat; di atas imej yang padat, letakkan pada plat gelap lut sinar. Alihkan ke atas hanya apabila bahagian bawah mesti dibiarkan kosong.',
     beat: 'Dengan muzik, potong pada rentak dan jatuhkan kemunculan utama pada rentak itu; tanpa muzik, potong sebaik sahaja teks terakhir selesai dibaca.',

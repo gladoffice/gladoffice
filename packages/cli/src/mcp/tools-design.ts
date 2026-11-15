@@ -23,7 +23,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     description:
       'Edit a .glad design with a batch of ops (elements, arrange, effects, tables and charts, animations, pages and slides, theme, sections, template fields; video timing and audio: guide("design", "video")), listed by name: read guide("design", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. The result reports the template validator verdict under detail.check; ops that add validator errors are refused and nothing is written. dry_run validates without writing.',
+      'Atomic: a rejected op writes nothing. The result reports the template validator verdict under detail.check; ops that add validator errors are refused. dry_run validates without writing.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       {
@@ -45,7 +45,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'Check a .glad design: the validator the template library uses in CI (errors, warnings) and layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures), each with page px, ids and a fix (guide design check). Run it before calling a page done. overlay writes a schematic of each page with the issues boxed and numbered and returns it.',
+      'Check a .glad design: the template library\'s CI validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay returns a schematic of each page with the issues boxed and numbered.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       'page',

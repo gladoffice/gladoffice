@@ -20,6 +20,7 @@
   import { promptsShown } from './prompts'
   import { PROMPTS } from '../../layouts/layouts'
   import { t } from '../../i18n'
+  import { clipShapeCss } from '../../animation/clip-shape'
 
   /** `siblings`: the list `el` is drawn in (a hover fill follows the button it lies on) */
   let { el, siblings }: { el: CanvasElement; siblings?: readonly CanvasElement[] } = $props()
@@ -80,6 +81,8 @@
     style:isolation={filledText ? 'isolate' : undefined}
     style:background-color={filledText && el.type === 'text' ? el.backgroundColor : undefined}
     style:z-index={lift ? '1' : undefined}
+    style:clip-path={el.clipShape ? clipShapeCss(el.clipShape) : undefined}
+    style:mix-blend-mode={el.blend}
   >
     {#if reflection && fx}
       <!-- the reflection: the element mirrored below itself, fading out -->

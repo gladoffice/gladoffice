@@ -381,6 +381,12 @@ describe('video ops', () => {
     expect(editor.doc.pages).toHaveLength(2)
     const checked = JSON.parse((await call('design_check', {})).output)
     expect(JSON.stringify(checked)).not.toContain('unknown kind')
+    // design_check lists a video's motion findings (docs/spec/motion/checker.md): two
+    // still scenes stand still
+    expect(checked.motion.measures.scenes).toBe(2)
+    expect(checked.motion.findings).toContainEqual(
+      expect.objectContaining({ check: 'still', level: 'fail', scene: 0 }),
+    )
     value(await agent.endRun({ runId: 'write' }))
     agent.dispose()
   })
@@ -443,6 +449,39 @@ describe('video ops', () => {
     // other kinds refuse them
     const design = { ...video(), kind: 'design' as const }
     expect('failure' in applyDesignOps(design, ops.slice(0, 1))).toBe(true)
+  })
+
+  it('setFilm sets and resets the film settings and rejects out-of-range values', () => {
+    const set = (doc: ArtboardDocument, ops: Record<string, unknown>[]) => {
+      const r = applyDesignOps(doc, ops)
+      if ('failure' in r) throw new Error(r.failure.error)
+      return r.doc
+    }
+    const doc = set(video(), [
+      { op: 'setFilm', grain: 0.3, contrast: 1.1, temperature: 0.2, shutter: 90, sharp: ['title'] },
+    ])
+    expect(doc.film).toEqual({ grain: 0.3, contrast: 1.1, temperature: 0.2, shutter: 90 })
+    expect(doc.pages[0]!.elements[0]!.motionBlur).toBe(false)
+    const read = describeDesign(doc) as { video: { film: unknown } }
+    expect(read.video.film).toEqual({ ...doc.film, sharp: ['title'] })
+    // null resets a field; sharp [] clears every opt-out; nothing left: no film at all
+    const reset = set(doc, [
+      { op: 'setFilm', grain: null, contrast: null, temperature: null, shutter: null, sharp: [] },
+    ])
+    expect(reset.film).toBeUndefined()
+    expect(reset.pages[0]!.elements[0]!.motionBlur).toBeUndefined()
+    expect('film' in (describeDesign(reset) as { video: object }).video).toBe(false)
+    const refused = (op: Record<string, unknown>) => {
+      const r = applyDesignOps(video(), [op])
+      return 'failure' in r ? r.failure.error : null
+    }
+    expect(refused({ op: 'setFilm', grain: 2 })).toMatch(/grain/)
+    expect(refused({ op: 'setFilm', samples: 3.5 })).toMatch(/samples/)
+    expect(refused({ op: 'setFilm', sharp: ['nope'] })).toMatch(/no element "nope"/)
+    expect(refused({ op: 'setFilm' })).toMatch(/give a field/)
+    expect(
+      'failure' in applyDesignOps({ ...video(), kind: 'design' }, [{ op: 'setFilm', grain: 0.2 }]),
+    ).toBe(true)
   })
 
   it('the media clip ops change the document through undoable operations', async () => {
