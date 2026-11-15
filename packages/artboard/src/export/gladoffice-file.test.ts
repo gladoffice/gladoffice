@@ -1250,7 +1250,7 @@ describe('element masks and blends in the file (docs/spec/motion/masks-blend.md,
   })
 
   // docs/spec/video.md, 11, Slots
-  it('the reader keeps a slot only on an empty frame', () => {
+  it('the reader keeps a slot only on an image', () => {
     const doc = createDocument({ width: 800, height: 600 })
     const video = createMedia({
       kind: 'video',
@@ -1267,7 +1267,7 @@ describe('element masks and blends in the file (docs/spec/motion/masks-blend.md,
     const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements
     const by = (id: string) => back.find((el) => el.id === id) as unknown as Record<string, unknown>
     expect(by('slot').slot).toBe('screenshot')
-    expect(by('full')).not.toHaveProperty('slot')
+    expect(by('full').slot).toBe('video')
     expect(by('odd')).not.toHaveProperty('slot')
     expect(by('cover').fit).toBe('cover')
     expect(by('fill')).not.toHaveProperty('fit')
