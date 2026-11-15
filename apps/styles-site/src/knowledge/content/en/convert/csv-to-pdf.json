@@ -24,7 +24,7 @@
       "title": "Show the grid",
       "text": "A CSV has no borders. On the Page Layout tab, under Sheet Options › Gridlines, tick **Print** so the cell lines appear in the PDF.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT appGroupSheetOptions appPrintCheck",
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts PAGE_LAYOUT appGroupSheetOptions appPrintCheck",
         "apps/sheets/src/renderer/print-settings.ts printGridlines false"
       ]
     },
@@ -32,7 +32,7 @@
       "title": "Fit the columns",
       "text": "Set Orientation to Landscape and Scale to Fit › Width to 1 page if the table is wide. To repeat the header row on every page, choose Print Titles › Repeat Row 1.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT fitSelect",
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts PAGE_LAYOUT fitSelect",
         "apps/sheets/src/renderer/i18n/app/en.ts appRepeatRow1 appLandscape"
       ]
     },
