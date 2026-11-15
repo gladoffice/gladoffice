@@ -975,7 +975,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // (:not() bumps specificity above the grid span rule); --doc-line-fixed
     // marks them for measureBlocks, which must not divide an inherited document
     // auto multiple out of their full-height line box (breakOnlyLineH)
-    // (atLeast includes the line="0" natural-height form, like extensions.ts)
+    // (atLeast includes the line="0" natural-height form, like editor/extensions/block-attrs.ts)
     if ((d.lineRule === 'exact' && d.lineRawTwips) || d.lineRule === 'atLeast') {
       decls.push('--doc-line-fixed:1')
       rules.push(

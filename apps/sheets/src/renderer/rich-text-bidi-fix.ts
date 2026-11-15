@@ -436,7 +436,18 @@ type DivideVisitor = (
  * offsets (`cursorList`) are untouched.
  */
 function patchCaretGeometry(): void {
-  const proto = NodePositionConvertToCursor.prototype as any
+  const proto = NodePositionConvertToCursor.prototype as unknown as {
+    _docSkeleton: object
+    _horizontalClip: unknown
+    _liquid: { x: number }
+    _selectionIterator?:
+      | ((start: NodePositionLike, end: NodePositionLike, visit: DivideVisitor) => void)
+      | undefined
+    getRangePointData(
+      startOrigin: NodePositionLike,
+      endOrigin: NodePositionLike,
+    ): { borderBoxPointGroup: PointGroup[][]; contentBoxPointGroup: PointGroup[][] }
+  }
   const origGetRangePointData = proto.getRangePointData
   proto.getRangePointData = function (startOrigin: NodePositionLike, endOrigin: NodePositionLike) {
     if (!startOrigin || !endOrigin || !reorderedSkeletons.has(this._docSkeleton))
@@ -451,7 +462,7 @@ function patchCaretGeometry(): void {
     const origIterator = this._selectionIterator
     const ownIterator = Object.prototype.hasOwnProperty.call(this, '_selectionIterator')
     this._selectionIterator = (s: NodePositionLike, e: NodePositionLike, visit: DivideVisitor) =>
-      origIterator.call(this, s, e, (...args: Parameters<DivideVisitor>) => {
+      origIterator!.call(this, s, e, (...args: Parameters<DivideVisitor>) => {
         const [start_sp, end_sp, isFirst, isLast, divide] = args
         const glyphs = divide.glyphGroup
         if (glyphs.length > 0) {
@@ -498,7 +509,11 @@ function patchCaretGeometry(): void {
  * right-to-left glyph that half is logically AFTER it.
  */
 function patchClickSide(): void {
-  const proto = DocSelectionRenderService.prototype as any
+  const proto = DocSelectionRenderService.prototype as unknown as {
+    _getNodePosition(
+      node: { node?: EditorGlyphLike } | null | undefined,
+    ): { isBack: boolean } | null | undefined
+  }
   const origGetNodePosition = proto._getNodePosition
   proto._getNodePosition = function (node: { node?: EditorGlyphLike } | null | undefined) {
     const position = origGetNodePosition.call(this, node)

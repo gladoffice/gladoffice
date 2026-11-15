@@ -1,0 +1,372 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { READ_UNITS } from '../length-units'
+import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
+
+/** The table's office tools: info, convert, create, docs, merge, pdf, sheets, slides and render (in table order). */
+export const OFFICE_TOOLS: ToolSpec[] = [
+  {
+    name: 'info',
+    command: 'info',
+    readOnly: true,
+    description:
+      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladmusic, .svg): page or slide count, sheets, block count, size; a song's tempo, key, bars and tracks; a drawing's size, layers, bones and tracks. Runs locally.",
+    positionals: [{ key: 'file', description: 'path of the document' }],
+    options: ['password'],
+  },
+  {
+    name: 'convert',
+    command: 'convert',
+    description:
+      'Convert a document to another format with the GladOffice engines (pdf, docx, xlsx, pptx, md, html, csv, a .glad video to a HyperFrames zip; the `to` description lists the routes). PDF output is not available outside the GladOffice app. Output defaults to the input name with the new extension.',
+    positionals: [{ key: 'file', description: 'path of the source document' }],
+    options: ['to', 'out', 'force', 'password', 'sheet'],
+  },
+  {
+    name: 'create_docx',
+    command: 'create',
+    description:
+      'Create a new Word document from Markdown (GFM; headings, lists, tables, images by relative path, $formulas$) or from a restricted-HTML fragment (tags per guide docs). Give exactly one of markdown, html or from. Edits to an existing .docx go through docs_apply instead.',
+    fixed: ['--type', 'docx'],
+    options: [
+      {
+        key: 'markdown',
+        option: 'from',
+        kind: 'inline-md',
+        description: 'the document as Markdown text',
+      },
+      {
+        key: 'html',
+        option: 'from',
+        kind: 'inline-html',
+        description: 'the document as a restricted-HTML fragment',
+      },
+      { key: 'from', description: 'path of an existing .md or .html file to build from' },
+      {
+        key: 'designMd',
+        option: 'design-md',
+        kind: 'inline-md',
+        stem: 'DESIGN',
+        description:
+          "a project's DESIGN.md text: its tokens (colours, fonts, corners, heading sizes) become the theme",
+      },
+      { key: 'out', description: 'output .docx path (required)', required: true },
+      'force',
+    ],
+  },
+  {
+    name: 'create_xlsx',
+    command: 'create',
+    description:
+      'Create a new workbook from data: a 2-D array of cell values, { "sheets": [{ "name", "rows" }] } for several sheets, or a .csv/.json file. Strings starting with "=" are formulas. Give exactly one of data or from. Formatting, charts and more sheets afterwards: sheet_apply.',
+    fixed: ['--type', 'xlsx'],
+    options: [
+      {
+        key: 'data',
+        option: 'from',
+        kind: OPS_JSON,
+        typed: 'xlsx-data',
+        stem: 'Sheet1',
+        description:
+          'rows as a 2-D array (one sheet, Sheet1), or { "sheets": [{ "name", "rows" }] }',
+      },
+      { key: 'from', description: 'path of a .csv or .json file to build from' },
+      'header',
+      'decimal',
+      { key: 'out', description: 'output .xlsx path (required)', required: true },
+      'force',
+    ],
+  },
+  {
+    name: 'create_pptx',
+    command: 'create',
+    images: true,
+    description:
+      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes and images on a 1280x720 canvas; guide slides spec). This is the path for a short deck (up to about 5 slides) and whenever the user gives concrete content and no design brief: write the ops or the spec directly, then slides_audit for the geometry (or audit=true here). The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive presentations a person will present. Give exactly one of ops or spec.',
+    fixed: ['--type', 'pptx'],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'slides-ops',
+        description: 'JSON array of slides ops, the same objects slides_apply takes (guide slides)',
+      },
+      {
+        key: 'spec',
+        kind: OPS_JSON,
+        typed: 'object',
+        description: 'a deck spec object { "pages": [...] } (guide slides spec)',
+      },
+      {
+        key: 'spec_dir',
+        option: 'spec',
+        description:
+          'path of a directory of one-page spec files taken in name order (the deck_* tools write one)',
+      },
+      {
+        key: 'designMd',
+        option: 'design-md',
+        kind: 'inline-md',
+        stem: 'DESIGN',
+        description:
+          "a project's DESIGN.md text: its tokens (colours, fonts, corners) become the theme",
+      },
+      'outline',
+      { key: 'out', description: 'output .pptx path (required)', required: true },
+      'force',
+      {
+        key: 'audit',
+        kind: 'boolean',
+        description: 'include the geometry audit of the built deck under detail.audit',
+      },
+    ],
+  },
+  {
+    name: 'docs_read',
+    command: 'docs',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'Structure and text of a .docx as 0-based blocks (paragraphs, headings, tables, images, charts) with a 200-character preview each; the block indexes are what docs_apply ops target. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text. Use full for whole block text, range to narrow.',
+    positionals: [{ key: 'file', description: 'path of the .docx' }],
+    options: [
+      'range',
+      'html',
+      'full',
+      'max-chars',
+      'comments',
+      'revisions',
+      'styles',
+      'header-footer',
+      'sections',
+      'fields',
+      'notes',
+    ],
+  },
+  {
+    name: 'docs_apply',
+    command: 'docs',
+    verb: 'apply',
+    description:
+      'Edit a .docx with a batch of ops, listed by name: read guide("docs", <group>) for their fields first. ' +
+      READ_THEN_APPLY +
+      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: a rejected op writes nothing. dry_run validates without writing.',
+    positionals: [{ key: 'file', description: 'path of the .docx' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'docs-ops',
+        description:
+          'JSON array of ops, every entry with "op"; target is { "blockIndexes": [n] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image"|"table", "headingLevel"? }',
+        required: true,
+      },
+      'track',
+      'author',
+      'dry-run',
+      'best-effort',
+      'stop-on-error',
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'docs_check',
+    command: 'docs',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings; one finding per issue.',
+    positionals: [{ key: 'file', description: 'path of the .docx' }],
+  },
+  {
+    name: 'merge',
+    command: 'merge',
+    description:
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; spaces inside the braces are fine; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when something other than text, such as a field, sits inside the braces; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error.',
+    positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
+    options: [
+      {
+        key: 'data',
+        kind: OPS_JSON,
+        typed: 'object',
+        description: 'the values as a JSON object, e.g. { "name": "Ada", "amount": 12 }',
+        required: true,
+      },
+      { key: 'out', description: 'output path (required)', required: true },
+      'force',
+      'strict',
+    ],
+  },
+  {
+    name: 'pdf_read',
+    command: 'pdf',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encrypted flag and title/author/producer metadata; read locally with pdfium, no app process. Reads pages 1-20 by default and says how to get the rest: page or range narrows, full reads every page uncapped. Scanned pages come back with empty text (convert to docx runs OCR).',
+    positionals: [{ key: 'file', description: 'path of the .pdf' }],
+    options: ['page', 'range', 'password', 'full', 'max-chars'],
+  },
+  {
+    name: 'sheet_read',
+    command: 'sheet',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'Cells of one worksheet as raw values (0.25, date serials) with formulas keyed by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells; the result says when it truncated. stats for counts and the sheet list, formats for styling, column widths and row heights, where to list only cells of one kind.',
+    positionals: [{ key: 'file', description: 'path of the .xlsx' }],
+    options: ['sheet', 'range', 'cols', 'max-rows', 'where', 'stats', 'formats'],
+  },
+  {
+    name: 'sheet_apply',
+    command: 'sheet',
+    verb: 'apply',
+    description:
+      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed by name: read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
+      READ_THEN_APPLY +
+      'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch.',
+    positionals: [{ key: 'file', description: 'path of the .xlsx' }],
+    options: [
+      'sheet',
+      {
+        key: 'cells',
+        kind: OPS_JSON,
+        typed: 'cells',
+        description:
+          'JSON array of { "cell": "B2", "sheet"?, "value"? | "formula"?, "style"? }; style takes the format fields of the format_range op',
+      },
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'sheets-ops',
+        description: 'JSON array of workbook DSL ops',
+      },
+      'dry-run',
+      'best-effort',
+      'stop-on-error',
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'sheet_check',
+    command: 'sheet',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow; one finding per issue.',
+    positionals: [{ key: 'file', description: 'path of the .xlsx' }],
+  },
+  {
+    name: 'slides_read',
+    command: 'slides',
+    verb: 'read',
+    readOnly: true,
+    description:
+      'Structure of a .pptx: slides s_<n> with their elements e_* (kind, text preview, EMU geometry), tables and with full the whole text and speaker notes. The ids are what slides_apply ops target; ids of edited or created elements change, so read again before a second batch. layouts lists the master layouts for addSlideWithLayout.',
+    positionals: [{ key: 'file', description: 'path of the .pptx' }],
+    options: ['slide', 'full', 'layouts', 'max-chars', { key: 'units', choices: READ_UNITS }],
+  },
+  {
+    name: 'slides_apply',
+    command: 'slides',
+    verb: 'apply',
+    description:
+      'Edit a .pptx with a batch of ops, listed by name: read guide("slides", <group>) for their fields first. ' +
+      READ_THEN_APPLY +
+      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
+    positionals: [{ key: 'file', description: 'path of the .pptx' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'slides-ops',
+        description: 'JSON array of ops; target is { "slide": <index|"s_n">, "el"?: "e_*" }',
+        required: true,
+      },
+      'dry-run',
+      'best-effort',
+      'stop-on-error',
+      'isolation',
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'slides_audit',
+    command: 'slides',
+    verb: 'audit',
+    readOnly: true,
+    description:
+      'Layout audit of a .pptx: text overflow, out-of-bounds or fully off-slide elements, overlaps and stretched pictures (box aspect off the cropped source aspect by more than 5%) per slide, with the element ids and a suggested setTransform op for slides_apply. Heuristic glyph widths.',
+    positionals: [{ key: 'file', description: 'path of the .pptx' }],
+    options: [
+      'slide',
+      {
+        key: 'brief',
+        description:
+          "the user's words (text, or a text file path) for the design review's fact check: adds facts (notInBrief, missing) and measures {errors, notInBrief, missing, badness} to compare between rounds",
+      },
+    ],
+  },
+  {
+    name: 'slides_check',
+    command: 'slides',
+    verb: 'check',
+    readOnly: true,
+    description:
+      'Check a deck-flow file on disk: an outline.json (core hook and page plan) or one page spec, which is checked against outline.json and style.md beside it or one folder up. The deck_* tools call this for you; use it directly when the files were written by other means.',
+    positionals: [{ key: 'file', description: 'path of outline.json or a page .json' }],
+    options: ['outline', 'page'],
+  },
+  {
+    name: 'slides_replace',
+    command: 'slides',
+    verb: 'replace',
+    description:
+      'Rebuild one slide of a .pptx from a one-page spec file on disk (a deck the staged flow built); the other slides keep their ids and content, the rebuilt slide gets a new id (detail.id). deck_replace does the same from an inline page.',
+    positionals: [{ key: 'file', description: 'path of the .pptx' }],
+    options: [
+      { key: 'slide', kind: 'integer', description: '0-based slide to rebuild', required: true },
+      { key: 'spec', description: 'path of the one-page spec file', required: true },
+      'outline',
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'render',
+    command: 'render',
+    readOnly: true,
+    images: true,
+    description:
+      "One PNG per page, written to a directory and returned as images, to check your output: a PDF via PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
+    positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
+    options: [
+      { key: 'out', description: 'directory for the PNGs (required)', required: true },
+      'page',
+      {
+        key: 'time',
+        kind: 'number',
+        description: ".glad: the frame at this ms (a video's clock, or with page that page's)",
+      },
+      'scale',
+      {
+        key: 'rulers',
+        kind: 'boolean',
+        description:
+          'coordinate rulers along the top and left: PDF points, or page px for a .pptx or .glad (default false)',
+      },
+      {
+        key: 'ruler_grid',
+        option: 'ruler-grid',
+        kind: 'boolean',
+        description: 'a faint grid on the rulers',
+      },
+      'grid',
+      'cols',
+      'tile',
+    ],
+  },
+]

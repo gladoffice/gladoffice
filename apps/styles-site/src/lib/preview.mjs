@@ -5,7 +5,7 @@
 // Also the preview's languages and where each copy lives (Languages of the preview).
 import { existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { templateLanguages } from '../../../../packages/templates/scripts/translations-core.mjs'
+import { templateLanguages } from '@gladoffice/templates/translations-core'
 
 /** sets the export's own `data-theme` from `{ type: 'gladoffice-scheme', scheme }` sent by the parent */
 const PREVIEW_SCHEME = `(function(){var r=document.documentElement;addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||d.type!=='gladoffice-scheme')return;if(d.scheme==='light'||d.scheme==='dark')r.setAttribute('data-theme',d.scheme)})})()`

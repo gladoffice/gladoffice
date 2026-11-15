@@ -66,7 +66,7 @@ export async function withRenderPage(fn, opts = {}) {
       logLevel: 'error',
     })
     await server.listen()
-    base = server.resolvedUrls.local[0]
+    base = /** @type {NonNullable<typeof server.resolvedUrls>} */ (server.resolvedUrls).local[0]
   }
   try {
     return await withBrowser(async (page) => {

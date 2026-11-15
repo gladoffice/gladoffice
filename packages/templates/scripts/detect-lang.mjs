@@ -16,6 +16,7 @@ const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
 // Japanese forms, distinct from the corresponding modern Chinese spellings.
 const JAPANESE_FORMS = /[働峠込榊畑辻栃畠匂塀躾鰯枠黒円図売駅発読気楽桜辺塩歯関広渋沢瀬浜]/u
 
+/** @type {[string, RegExp][]} */
 const SCRIPTS = [
   ['latin', /[A-Za-zÀ-ɏḀ-ỿ]/],
   ['cyrillic', /[Ѐ-ӿ]/],

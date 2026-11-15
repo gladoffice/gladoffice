@@ -26,7 +26,7 @@ const unicodeHex = (text: string) =>
 
 /** A CMap uses at most 100 entries per section (PDF 1.7, 9.10.3). */
 function cmap(name: string, type: number, entries: string[], operator: string): string {
-  const sections = []
+  const sections: string[] = []
   for (let at = 0; at < entries.length; at += 100) {
     const chunk = entries.slice(at, at + 100)
     sections.push(`${chunk.length} begin${operator}\n${chunk.join('\n')}\nend${operator}`)

@@ -13,10 +13,10 @@ import { readInput, resolveInput, resolveOutput, writeChecked, extension } from 
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
-import type { OpFailure } from '../../../platform/src/op-catalog'
-import type { LayerData } from '../../../image-editor/src/codec'
-import type { PictureDoc } from '../../../image-editor/src/doc'
-import type { Need } from '../../../image-editor/src/agent'
+import type { OpFailure } from '@gladoffice/platform/op-catalog'
+import type { LayerData } from '@gladoffice/image-editor/codec'
+import type { PictureDoc } from '@gladoffice/image-editor/doc'
+import type { Need } from '@gladoffice/image-editor/agent'
 import { IMAGE_FORMATS } from './image'
 
 const VERBS = ['read', 'apply']
@@ -70,8 +70,8 @@ async function load(file: string | undefined, ctx: CommandContext): Promise<{ pa
   const bytes = readInput(path)
   const format = formatOf(bytes, path)
   const [{ docFrom }, { blank }] = await Promise.all([
-    import('../../../image-editor/src/doc'),
-    import('../../../image-editor/src/pixels'),
+    import('@gladoffice/image-editor/doc'),
+    import('@gladoffice/image-editor/pixels'),
   ])
   let layers: LayerData[] | undefined
   let pixels
@@ -79,13 +79,13 @@ async function load(file: string | undefined, ctx: CommandContext): Promise<{ pa
     if (format === 'png') {
       const png = PNG.sync.read(Buffer.from(bytes))
       pixels = { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length) }
-    } else if (format === 'tiff') pixels = (await import('../../../image-editor/src/formats/tiff')).decodeTiff(bytes)
-    else if (format === 'tga') pixels = (await import('../../../image-editor/src/formats/tga')).decodeTga(bytes)
+    } else if (format === 'tiff') pixels = (await import('@gladoffice/image-editor/formats/tiff')).decodeTiff(bytes)
+    else if (format === 'tga') pixels = (await import('@gladoffice/image-editor/formats/tga')).decodeTga(bytes)
     else if (format === 'psd') {
-      const psd = (await import('../../../image-editor/src/formats/psd')).decodePsd(bytes)
+      const psd = (await import('@gladoffice/image-editor/formats/psd')).decodePsd(bytes)
       layers = psd.layers
       // PSD's adjustment layers as the editor's
-      if (layers.some((l) => l.psd)) layers = (await import('../../../image-editor/src/layers/psd')).fromPsd(layers)
+      if (layers.some((l) => l.psd)) layers = (await import('@gladoffice/image-editor/layers/psd')).fromPsd(layers)
       pixels = blank(psd.width, psd.height)
     } else throw refused(format)
   } catch (err) {
@@ -111,12 +111,12 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
     png.data = Buffer.from(flat.data.buffer, flat.data.byteOffset, flat.data.length)
     return new Uint8Array(PNG.sync.write(png))
   }
-  if (format === 'tiff') return (await import('../../../image-editor/src/formats/tiff')).encodeTiff(flat)
-  if (format === 'tga') return (await import('../../../image-editor/src/formats/tga')).encodeTga(flat)
-  if (format === 'bmp') return (await import('../../../image-editor/src/formats/bmp')).encodeBmp(flat)
+  if (format === 'tiff') return (await import('@gladoffice/image-editor/formats/tiff')).encodeTiff(flat)
+  if (format === 'tga') return (await import('@gladoffice/image-editor/formats/tga')).encodeTga(flat)
+  if (format === 'bmp') return (await import('@gladoffice/image-editor/formats/bmp')).encodeBmp(flat)
   const [{ encodePsd }, { forPsd }] = await Promise.all([
-    import('../../../image-editor/src/formats/psd'),
-    import('../../../image-editor/src/layers/psd'),
+    import('@gladoffice/image-editor/formats/psd'),
+    import('@gladoffice/image-editor/layers/psd'),
   ])
   const layers: LayerData[] = doc.layers.map((l) => ({
     id: l.id,
@@ -136,7 +136,7 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
 
 async function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
   const { path, doc, format } = await load(file, ctx)
-  const { readImage, READ_SECTIONS } = await import('../../../image-editor/src/agent')
+  const { readImage, READ_SECTIONS } = await import('@gladoffice/image-editor/agent')
   const section = flagString(args, 'section')
   if (section !== undefined && !(READ_SECTIONS as readonly string[]).includes(section))
     throw new CliError(EXIT.usage, `--section must be one of ${READ_SECTIONS.join(', ')}`, { supported: [...READ_SECTIONS] }, {
@@ -181,7 +181,7 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       })
     target = wanted
   }
-  const { applyImageOps, needText } = await import('../../../image-editor/src/agent')
+  const { applyImageOps, needText } = await import('@gladoffice/image-editor/agent')
   const result = await applyImageOps(doc, ops, { unavailable: (need) => elsewhere(need, needText) })
   if ('failure' in result) {
     const f = result.failure

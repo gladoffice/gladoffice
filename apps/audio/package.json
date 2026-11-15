@@ -6,7 +6,8 @@
   "type": "module",
   "description": "GladOffice Audio editor: waveforms, edits, effects, tracks and recording (docs/spec/audio.md)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./agent/surface": "./src/agent/surface.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

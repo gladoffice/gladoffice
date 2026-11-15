@@ -13,7 +13,6 @@ import type { AgentPanelEditQueuePort, AgentPanelPreparedBatch } from '../src/ag
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 import { config, deferred, editor, response } from './agent-session-fixtures'
 
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 vi.mock('@gladoffice/platform', () => ({
   platform: { settings: { get: vi.fn(), set: vi.fn() } },
 }))

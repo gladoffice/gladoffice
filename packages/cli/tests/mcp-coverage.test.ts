@@ -18,7 +18,7 @@ import { tempDir, writeMinimalPdf } from './helpers'
 import { FAKE_TOOLS, liveEnv, shortHome, startFakeApp } from './live-helpers'
 
 // every tool, the 3D ones too, with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('../../platform/src/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
 
 const REPO = resolve(__dirname, '../../..')
 const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')

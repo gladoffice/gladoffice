@@ -13,7 +13,7 @@
   import {
     onStyleFavourites,
     readStyleFavourites,
-  } from '../../../../packages/ui/src/style-favourites'
+  } from '@gladoffice/ui/style-favourites'
   import {
     chooseOpen,
     favouriteRows,
@@ -34,6 +34,7 @@
     type Row,
   } from '../lib/browse'
   import { fold, matches, queryExpansion, type Entry } from '../lib/search-core'
+  // TODO(arch): use @gladoffice/artboard exports after the Tailwind merge (check-imports)
   import type { Expansion } from '../../../../packages/artboard/src/search/expand'
   import {
     AXES,

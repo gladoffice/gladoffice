@@ -2,11 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import {
-  isPillPreset,
-  presetPath,
-  presetPolygon,
-} from '../../../packages/pptx-render/src/preset-geometry'
+import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
 import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 

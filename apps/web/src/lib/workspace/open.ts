@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: Apache-2.0
+// Opening files: picked, dropped or recent, with their recovery copies.
+import { type CompositionNote, asComposition, isComposition } from '../../hyperframes'
+import { FEATURE_VIDEO } from '@gladoffice/platform/features'
+import { type OfficeFile, isPlatformCancellation, platform } from '@gladoffice/platform'
+import { Tab, activate, workspace } from './state.svelte'
+import {
+  type ViewerKind,
+  editorChoiceFor,
+  editors,
+  fileKind,
+  supportedExtensions,
+} from '../../file-kind'
+import { contentDigest } from './editor'
+import { createTab, openFileWith } from './tabs'
+import { fromTemplate, isTemplate } from '../../templates'
+import { hasRecoveryChanges } from '../../recovery'
+import { messageForError } from '../error-message'
+import { notify } from '../notices.svelte'
+import { refreshRecent } from './recent'
+import { restoredFrom } from './save'
+import { routeFile } from '../../route-file'
+import { t } from '../../i18n/runtime.svelte'
+
+/**
+ * The tab already showing this file: the same platform id, or (without file handles a
+ * second pick gets a new id) the same name, time, size and content as the file it opened.
+ * Name, time and size alone never prove two files are one.
+ */
+async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
+  const byId = workspace.tabs.find((tab) => tab.file?.id === file.id)
+  if (byId) return byId
+  const alike = workspace.tabs.filter(
+    (tab) =>
+      tab.openedAs?.name === file.name &&
+      tab.openedAs.lastModified === file.lastModified &&
+      tab.openedAs.size === file.bytes.byteLength,
+  )
+  if (!alike.length) return undefined
+  const digest = await contentDigest(file.bytes)
+  for (const tab of alike) if ((await tab.openedAs!.digest) === digest) return tab
+  return undefined
+}
+
+/** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */
+/** the name a composition had, by the id of the video file it opened as (its notice names it) */
+export const compositionNames = new Map<string, string>()
+
+export function notifyComposition(name: string, notes: CompositionNote[]): void {
+  const text = (n: CompositionNote): string =>
+    n.kind === 'script'
+      ? t(n.gsap ? 'compositionScriptedMotion' : 'compositionScripts')
+      : n.kind === 'lottie'
+        ? t('compositionLottie', { name: n.name })
+        : n.kind === 'canvas'
+          ? t('compositionCanvas', { name: n.name })
+          : n.kind === 'remote'
+            ? t('compositionRemote', { count: String(n.count) })
+            : n.kind === 'cut'
+              ? t('compositionRepeats', { name: n.name })
+              : `${n.name}: ${n.what}`
+  notify(() => {
+    const items = [...new Set(notes.map(text))]
+    return items.length
+      ? t('compositionLeftOut', { name, items: items.join(', ') })
+      : t('compositionOpened', { name })
+  })
+}
+
+/** Open a file in a tab, or show the tab it is in; `background` leaves the active tab. */
+export async function openFile(
+  opened: OfficeFile,
+  options: { background?: boolean } = {},
+): Promise<Tab | undefined> {
+  const show = !options.background
+  // a template opens as a new, unnamed document; so does a HyperFrames composition, as a
+  // new video (docs/spec/video.md, 5, Import)
+  let template = isTemplate(opened.name)
+  let file = opened
+  try {
+    if (template) file = await fromTemplate(opened)
+    // a composition opens as a new video only with Video on (video.md, Feature switch)
+    else if (FEATURE_VIDEO && (await isComposition(opened))) {
+      template = true
+      // the design editor imports it as it opens and reports what it left out
+      file = asComposition(opened)
+      compositionNames.set(file.id, opened.name)
+    }
+  } catch (error) {
+    notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
+    return
+  }
+  const existing = await findOpenTab(file)
+  if (existing) {
+    if (show) activate(existing.id)
+    return existing
+  }
+  const route = await routeFile(file)
+  if (!route) {
+    notify(() => t('unsupportedType', { name: file.name }), true)
+    return
+  }
+  const { kind, sniffed } = route
+  // the bytes, not the name, chose the editor (docs/spec/conversions.md, Unknown files)
+  if (sniffed)
+    notify(() =>
+      t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }),
+    )
+  try {
+    const recovery = await platform.autosave.get(file.id)
+    if (hasRecoveryChanges(file, recovery)) {
+      const recover = await platform.dialogs.confirm(t('newerRecovery', { name: file.name }))
+      if (recover) {
+        const restored = createTab(
+          kind,
+          recovery!,
+          {
+            id: crypto.randomUUID(),
+            kind,
+            fileId: file.id,
+            title: recovery!.name,
+            dirty: true,
+          },
+          show,
+        )
+        restoredFrom(restored, recovery!)
+        return restored
+      }
+      // declined: the copy goes, unless another window has replaced it meanwhile
+      await platform.autosave.remove(file.id, recovery)
+    }
+    const tab = createTab(kind, file, undefined, show)
+    if (template) {
+      tab.named = false
+      tab.saveAsFirst = true
+    }
+    // a composition is a video before the editor has imported it (its tile and colour)
+    if (compositionNames.has(file.id)) tab.docKind = 'video'
+    return tab
+  } catch (error) {
+    notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
+  }
+}
+
+let opening = false
+
+export async function openFiles(accept = supportedExtensions): Promise<void> {
+  if (opening) return
+  opening = true
+  try {
+    const files = await platform.files.open({ accept, multiple: true })
+    for (const file of files) await openFile(file)
+    await refreshRecent()
+  } catch (error) {
+    if (!isPlatformCancellation(error))
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
+  } finally {
+    opening = false
+  }
+}
+
+/**
+ * A viewer chosen on the Other viewers page or by its new link (docs/spec/viewers.md,
+ * Shell): the picker asks for that viewer's formats and the files open in it. Cancelling
+ * leaves everything as it was.
+ */
+export async function openFilesIn(kind: ViewerKind): Promise<void> {
+  if (opening) return
+  opening = true
+  try {
+    const files = await platform.files.open({
+      accept: editors[kind].extensions.map((extension) => `.${extension}`),
+      multiple: true,
+    })
+    for (const file of files)
+      if (editorChoiceFor(file.name)?.editors.includes(kind)) await openFileWith(file, kind)
+      else await openFile(file)
+    await refreshRecent()
+  } catch (error) {
+    if (!isPlatformCancellation(error))
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
+  } finally {
+    opening = false
+  }
+}
+
+export async function acceptDroppedFiles(files: File[]): Promise<void> {
+  for (const file of files) {
+    let kind = fileKind(file.name, file.type)
+    if (!kind) {
+      const bytes = new Uint8Array(await file.arrayBuffer().catch(() => new ArrayBuffer(1)))
+      kind = (await routeFile({ name: file.name, mimeType: file.type, bytes }))?.kind
+    }
+    if (!kind) {
+      notify(() => t('unsupportedType', { name: file.name }), true)
+      continue
+    }
+    try {
+      await openFile(await platform.files.fromFile(file))
+    } catch (error) {
+      notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), true)
+    }
+  }
+  await refreshRecent()
+}

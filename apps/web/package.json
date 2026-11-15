@@ -19,11 +19,14 @@
     "@gladoffice/audio": "*",
     "@gladoffice/scene3d": "*",
     "@gladoffice/bridge-protocol": "*",
+    "@gladoffice/code": "*",
     "@gladoffice/docs-core": "*",
     "@gladoffice/ebook": "*",
+    "@gladoffice/fonts": "*",
     "@gladoffice/html2docx": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/model-library": "*",
+    "@gladoffice/music": "*",
     "@gladoffice/music-library": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/image-editor": "*",
@@ -48,6 +51,7 @@
     "svelte": "^5.57.2"
   },
   "devDependencies": {
+    "@gladoffice/styles-site": "*",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/dom": "^10.4.2",
     "@types/jsdom": "^30.0.0",

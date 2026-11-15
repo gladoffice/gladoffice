@@ -8,7 +8,7 @@ const state = vi.hoisted(() => ({
   context: undefined as EditorContext | undefined,
   disposed: vi.fn(),
 }))
-vi.mock('../../docs/src/web/index.ts', () => ({
+vi.mock('@gladoffice/docs/src/web/index.ts', () => ({
   mountEditor: async (_root: HTMLElement, context: EditorContext) => {
     state.context = context
     return { save: vi.fn(), dispose: state.disposed }

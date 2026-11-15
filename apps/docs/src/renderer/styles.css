@@ -4649,7 +4649,7 @@ th.cell-rev-del {
 
 /* flat list items (1:1 with w:p anchors)
    geometry comes from w:ind (--li-left text indent / --li-hang hanging marker-area width,
-   emitted by extensions.ts; --style-li-left is the style-level w:ind fallback from
+   emitted by editor/extensions/list-numbering.ts; --style-li-left is the style-level w:ind fallback from
    doc-style-css.ts); defaults replicate the old fixed per-level indents. The marker
    is an inline hanging box: it fills the hanging area, and when too wide it pushes the body
    text aside instead of overlapping it (Word behavior).
@@ -4941,7 +4941,7 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
      font size/line spacing inherit the document defaults (.doc-page, i.e. the Normal style) */
   width: 100%;
   /* paper-width cap: over-wide tables may spill into the page margins like Word
-     (inline widths in extensions.ts/protected-render.ts grant up to this much);
+     (inline widths in editor/extensions/tables.ts and protected-render.ts grant up to this much);
      --doc-content-w = per-block section content width (differing-width sections) */
   max-width: calc(
     var(--doc-content-w, 100%) + var(--doc-margin-left, var(--doc-margin-right, 0px)) +

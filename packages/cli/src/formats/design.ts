@@ -20,8 +20,8 @@ import {
   type PageSummary,
 } from '../../../artboard/src/agent/design-ops'
 import { registerVideoOps } from '../../../artboard/src/agent/video-ops'
-import { loadCatalog, validateDocument } from '../../../templates/scripts/validate-core.mjs'
-import { SCRIPTS } from '../../../fonts/src/scripts.mjs'
+import { loadCatalog, validateDocument } from '@gladoffice/templates/validate-core'
+import { SCRIPTS } from '@gladoffice/fonts/scripts'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
 import { pictureLibrary, templatesDir } from '../resources'

@@ -27,7 +27,7 @@ export function parseItem(line) {
     parts
       .map((p) => /^(\w+): (.*)$/.exec(p))
       .filter(Boolean)
-      .map((r) => [r[1], r[2]]),
+      .map((r) => [/** @type {RegExpExecArray} */ (r)[1], /** @type {RegExpExecArray} */ (r)[2]]),
   )
   const dated = /^(.*?)\s*\((\d{4}-\d{2}-\d{2})\)$/.exec(main)
   const title = (dated ? dated[1] : main).replaceAll('`', '')
@@ -36,8 +36,11 @@ export function parseItem(line) {
 
 /** TODO.md → { release: { group: [items] } }, e.g. sections['Alpha release']['Done'] */
 export function parseTodo(text) {
+  /** @type {Record<string, Record<string, NonNullable<ReturnType<typeof parseItem>>[]>>} */
   const sections = {}
+  /** @type {Record<string, NonNullable<ReturnType<typeof parseItem>>[]> | null} */
   let release = null
+  /** @type {NonNullable<ReturnType<typeof parseItem>>[] | null} */
   let group = null
   for (const line of text.split('\n')) {
     const heading = /^## (.+)$/.exec(line)
@@ -142,6 +145,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     main()
   } catch (error) {
     if (!hook) throw error
-    console.warn(`todo-status: ${error.message}`)
+    console.warn(`todo-status: ${/** @type {Error} */ (error).message}`)
   }
 }

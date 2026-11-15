@@ -23,10 +23,10 @@ function lateOnly(url, editorFiles) {
  */
 export function checkLighthouse(report, build) {
   const errors = []
-  for (const [name, label, minimum] of [
+  for (const [name, label, minimum] of /** @type {[string, string, number][]} */ ([
     ['performance', 'Desktop performance', 0.95],
     ['accessibility', 'Accessibility', 1],
-  ]) {
+  ])) {
     const score = report.categories?.[name]?.score
     if (typeof score !== 'number') errors.push(`No Lighthouse ${name} score.`)
     else if (score < minimum) errors.push(`${label} is below the required ${minimum * 100}.`)

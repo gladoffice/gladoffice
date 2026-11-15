@@ -5,8 +5,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { readerTranslation } from '../../../packages/templates/scripts/build-translations.mjs'
-import { applyTranslation } from '../../../packages/templates/scripts/translations-core.mjs'
+import { readerTranslation } from '@gladoffice/templates/build-translations'
+import { applyTranslation } from '@gladoffice/templates/translations-core'
 import { previewVariants, renderHash } from '../scripts/preview-jobs.mjs'
 import {
   defaultPreviewLang,

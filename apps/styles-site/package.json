@@ -12,6 +12,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/artboard": "*",
+    "@gladoffice/i18n": "*",
+    "@gladoffice/stylepick": "*",
+    "@gladoffice/templates": "*",
+    "@gladoffice/ui": "*",
+    "@gladoffice/web": "*",
     "svelte": "^5.57.2"
   },
   "devDependencies": {

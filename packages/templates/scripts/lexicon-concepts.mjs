@@ -31,7 +31,7 @@ const dn = new Intl.DisplayNames(['en'], { type: 'language' })
 for (const code of 'af am ar az be bg bn bs ca cs cy da de el en es et eu fa fi fil fr ga gl gu ha he hi hr hu hy id ig is it ja jv ka kk km kn ko ky lo lt lv mk ml mn mr ms mt my ne nl no pa pl ps pt ro ru si sk sl so sq sr sv sw ta te tg th tk tl tr uk ur uz vi xh yo zh zu'.split(
   ' ',
 ))
-  languageNames.add(dn.of(code).toLowerCase())
+  languageNames.add(/** @type {string} */ (dn.of(code)).toLowerCase())
 
 const INTENTS =
   `birthday, wedding, anniversary, baby shower, graduation, funeral, memorial, christmas, new year, lunar new year,

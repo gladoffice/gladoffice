@@ -159,7 +159,7 @@ export function gapPlan(t, inks) {
       inkGap: r1(g),
       target: r1(target),
       from: p.margin,
-      to: r1(p.margin + target - g),
+      to: r1(p.margin + target - /** @type {number} */ (g)),
       source: own.length ? `same roles ×${own.length}` : 'type sizes',
     })
   }
