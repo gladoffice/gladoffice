@@ -293,12 +293,6 @@ const ALLOWED = {
   ],
   artboard: [
     {
-      path: 'src/animation/scroll.ts',
-      names: ['document', 'requestAnimationFrame'],
-      reason:
-        'artboardScroll runs in an exported page; it moves to animation/scroll-dom.ts (Artboard layers, wave B)',
-    },
-    {
       path: 'src/agent/script-fonts.ts',
       names: ['../../../fonts/src/scripts.mjs'],
       reason: "the fonts' script table shared with the build tools: plain JavaScript",
