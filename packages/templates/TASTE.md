@@ -428,3 +428,45 @@ image tool can, ask for a transparent background instead. For a scene meant for 
 crop, write "for a circular crop: the subject inside the central 60 %, nothing important near
 the corners". For any picture, name the slot's aspect and where the page crops it, and ask
 for the subject to sit fully inside that crop with margin.
+
+## 15. Motion in video (2026-11-14)
+
+The first video templates were "usable, but entirely slideshow animation": one entrance per
+element, then a frozen hold, then a transition. A film moves all the time and every move has
+a job. This section is the taste; AUTHORING.md, Motion recipes for video, is how to build it.
+It applies to `video`, `mobile-video` and `social-story` templates.
+
+**Principles**
+
+1. **A scene is a shot.** 1.8-4 s, with motion inside it. Nothing on screen holds still for
+   more than about 1 s: if the type has landed, the camera, a layer behind or a counter
+   moves.
+2. **Land, then hold.** An arrival finishes and stays dead still. Continuous motion comes
+   from the camera and the world behind, never from a title that floats or breathes.
+3. **Ease by role.** `reveal` for arrivals, `glide` for the camera and anything that travels,
+   `leave` for exits, which are 40-50 % shorter than the entrance. `overshoot` and the springs
+   only for small objects (a dot, a pin, a pill), never for a block of text.
+4. **Overlap.** Letters 24 ms apart, words 60 ms, lines 90 ms, list items 80-120 ms. The next
+   element starts when the one before is 30-50 % done, not after it ends.
+5. **Every cut has a cause.** A shape of the next scene's colour grows over the frame (a match
+   cut), the camera pushes through an object, a bar or disc of the palette wipes, or the cut
+   lands on a beat. Use three to five kinds of cut in a film, no crossfade between two worlds,
+   and a plain hard cut at most at a third of the seams.
+6. **Cut on the beat, change the layout on the bar.** Scene lengths, cuts and the moments
+   things land come from the music's bpm, never from round numbers.
+7. **Type is the hero.** One huge word per beat beats a paragraph. Three to seven words a
+   scene. Names by letter, lines by word, statements by line.
+8. **Reveal as the story names it.** Spread a scene's builds over its first two thirds. If
+   everything is on screen in the first quarter and then freezes, it is a slide.
+9. **Restraint.** One signature move per scene and at most two supporting ones.
+
+**Anti-patterns** (each one marks a slideshow)
+
+- The same entrance on every element, or `fade` and `rise` on everything.
+- Everything lands in the first 1.5 s, then nothing moves until the cut.
+- A crossfade between two different worlds; a transition picked at random from the
+  catalogue; a different transition at every seam.
+- Floating, bobbing or pulsing titles; loops on type.
+- Every scene the same length, or cuts that ignore the music.
+- A blur or overshoot on everything, so it stops meaning speed or impact.
+- Auto-animate's output shipped as the video's motion (AUTHORING.md, Motion recipes for video).

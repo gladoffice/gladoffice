@@ -15,7 +15,7 @@ still works: shell.md, Stored data from older versions.
 
 1. **Edit image** on any picture in every editor (the picture's right-click menu in
    Docs, Sheets, Slides, Design, Website & App and PDF) opens the editor full screen as a
-   modal, like Remove Background (editors.md, Remove Background). **Apply** replaces the
+   modal, like Remove Background (editors/design-slide-tools.md, Remove Background). **Apply** replaces the
    picture in the host as one undo step; **Cancel**, Escape or the host's abort changes
    nothing. Escape first cancels what is under way in the editor (a menu, a dialog, an
    outline, a text box, a transform). Otherwise, with unapplied edits (the picture has
@@ -581,7 +581,16 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
   view, the colours, the shared brush options, `select`, `recomposite`, `draw`, `notice`,
   `t`) and implements `down`, `move`, `up`, and optionally `key`, `cancel`, `commit`,
   `overlay` (what it draws over the canvas) and `options` (its Svelte component for the
-  options bar). The tools from before 2026-11-11 stay in `ImageEditor.svelte`.
+  options bar). The tools from before 2026-11-11 stay built into the editor (`src/editor/`).
+- `ImageEditor.svelte` is the frame: its props, exports and effects, the canvas area and the
+  styles shared by the whole editor. Its state is one `EditorState` (`src/editor/state.svelte.ts`)
+  made once per editor; the modules beside it act on that state (`canvas.ts` drawing,
+  `pointer.ts` input, `transform.ts` the Move tool, `select.ts`, `text.svelte.ts`,
+  `commands.ts` pending operations, Undo, modes and tool choice, `actions.ts` long actions and
+  the clipboard, `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
+  the tool rail, the Layers column, the status bar and the popup menus are child components
+  there, each with the styles of its own elements (architecture refactor, 2026-11-15). No file
+  of the editor is over about 800 lines.
 - Tools, menu commands and panels are registered in packs (`src/packs/select.ts`,
   `paint.ts`, `retouch.ts`, `adjust.ts`), so a pack is added without touching the editor
   component. A group shows the tools that are registered.
@@ -591,7 +600,7 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
 ## Image library (owner, 2026-11-11)
 
 The editor reaches every picture of the image library (packages/templates/IMAGES.md §12;
-editors.md, Library pictures), all kinds, through a **library browser**:
+editors/design-styles.md, Library pictures), all kinds, through a **library browser**:
 
 - **Open from image library** (Image tab only: the File menu, next to Open): opens the
   chosen picture as a new picture document in a new tab, at its own size.
@@ -1017,11 +1026,11 @@ Save writes back into the host document (shell.md, Linked tabs).
   history. Replacing the picture in the host by other means does not break the link.
 - Closing the host with a linked tab that has unsaved changes asks first, naming the tab.
 - **Edit in the Music editor** (Design, Website & App, Slides: on a page's background
-  music, editors.md, Background music) opens the piece in a linked Music tab the same way;
+  music, editors/design-objects.md, Background music) opens the piece in a linked Music tab the same way;
   Save renders the piece and replaces the page's clip in one undo step, keeping the
   element's `music` record and storing the edited score in it (`music.score`, so the next
   Edit in the Music editor, also after reopening the file, starts from the edited score:
-  editors.md, Background music).
+  editors/design-objects.md, Background music).
 
 Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
 `e2e/web/linked-tabs.spec.ts`):

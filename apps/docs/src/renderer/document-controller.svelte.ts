@@ -1,4731 +1,237 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { untrack } from 'svelte'
-import { Editor, type JSONContent } from '@tiptap/core'
-import { MarkdownMetadata } from './markdown-metadata'
-import { Model3dPictures } from '@gladoffice/docs-core/model3d/picture'
-import { loadModel3dActions } from '../web-svelte/model3d-load'
-import { MarkdownKeymap } from './markdown-keymap'
-import { watchEquations } from './gladoffice-fonts'
-import type { OfficeFile } from '@gladoffice/platform'
-import {
-  captureDocumentSaveSnapshot,
-  documentSaveSnapshotsEqual,
-  type DocumentSaveSnapshot,
-  type DocumentSaveReceipt,
-  type DocumentDraftSnapshot,
-} from './document-save-snapshot'
+import { captureDocumentSaveSnapshot } from './document-save-snapshot'
 import type { Lang } from '@gladoffice/i18n'
-import type { DocsHost, DocsOpenFile } from '../web/host'
-import { DATE_LOCALES, translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-import { createZoomWheelClassifier } from '@gladoffice/ui/wheel-zoom'
-import { createDocumentTheme } from './document-preferences.svelte'
+import type { DocsHost } from '../web/host'
 import { applyParagraphStyle } from './style-actions'
-import { focusDocumentNow } from './ribbon-focus'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
-import { AI_REWRITE_ACK_KEY } from '../web-svelte/review-props'
-type SetStateAction<T> = T | ((previous: T) => T)
 type CSSProperties = Record<string, string | number | undefined>
-type DocumentMouseEvent = MouseEvent
-import { createDocumentCommands } from './document-commands'
-import type { PaginationContext } from './pagination-controller'
-import type { LayoutFields } from '@gladoffice/docs-core/layout-fields'
-import { measureNoteHeightDom } from './note-dom'
-import { bindDocsHost } from '@gladoffice/docs-core/host'
-import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
-import { scriptFontHtml } from '@gladoffice/docs-core/editor/script-fonts'
-import { DOC_CSS_COMMITTED_EVENT } from '@gladoffice/docs-core/editor/cjk-punct-shrink'
-
-import {
-  DOMParser as PmDOMParser,
-  type Mark as PmMark,
-  type Node as ProseMirrorNode,
-  Slice as PmSlice,
-} from '@tiptap/pm/model'
-import { NodeSelection, TextSelection } from '@tiptap/pm/state'
-import { toggleAllFieldCodes, type FieldRange } from '@gladoffice/docs-core/editor/field-codes'
-import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
-import { insertInlineField } from './inline-field-actions'
-import {
-  looksLikeMarkdown,
-  markdownPasteHtmlOffThread,
-} from '@gladoffice/docs-core/editor/markdown-paste'
-import { showToast } from '@gladoffice/docs-core/components/toast-bus'
-import { linkRemotePictures, type PastedHtml } from '@gladoffice/ui/pasted-html'
-import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
-import {
-  imageFilesFromDataTransfer,
-  insertImageFilesAtCoords,
-  DROPPED_IMAGE_TYPES,
-} from '@gladoffice/docs-core/editor/image-drop'
-import {
-  caretFontSlots,
-  fillMissingRunFonts,
-  isForeignPasteHtml,
-  pushDownWebInlineStyles,
-} from '@gladoffice/docs-core/editor/paste-web-html'
-import {
-  beginForeignPaste,
-  caretParaFormat,
-  caretStyleMark,
-  consumeForeignPaste,
-  defaultPasteMode,
-  lastForeignPasteMode,
-  mergeFormattingFragment,
-  stashPastePayload,
-  takeTextReroute,
-} from '@gladoffice/docs-core/editor/paste-options'
-import {
-  DEFAULT_SECTION,
-  applyPageNumType,
-  applySectionSettings,
-  applySectionStartType,
-  applyTitlePg,
-  type Block,
-  type CommentInfo,
-  type CustomNumberingLevel,
-  type NumberingDef,
-  type DocProtection,
-  type WriteProtection,
-  PAGE_MARK,
-  type HeaderFooter,
-  type NoteInfo,
-  type ParsedDocFull,
-  type SectionInfo,
-  type SectionSettings,
-  type SourceInfo,
-  pictureWatermarkPreviewImage,
-  previewFontSettings,
-  type StyleInfo,
-  type StyleUpsert,
-  type DefaultFonts,
-  type ThemeColors,
-  type ThemeFonts,
-  type PictureWatermarkSpec,
-  type WatermarkSpec,
-} from '@gladoffice/docx-engine'
-import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
-import {
-  insertHfField,
-  insertHfInstrField,
-  mountHfEditor,
-  type HfEditorHandle,
-} from '@gladoffice/docs-core/editor/hf-editor'
-import type { HfAction, HfEditingInfo } from './header-footer-ui'
-import { hfCommitTarget, hfLinked, resolveHf, withHfLink, type HfSectionState } from './hf-sections'
-import { hfLayoutResolved, hfPhantomSpec } from './hf-phantom'
-import { EDIT_QUEUE_MAX, type DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
-import {
-  addQueueAnchor,
-  clearQueueAnchors,
-  removeQueueAnchors,
-} from '@gladoffice/docs-core/editor/ai-queue-anchors'
-import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
-import {
-  asianCharCount,
-  countWords,
-  documentTextForWordCount,
-  nonAsianWordCount,
-} from '@gladoffice/docs-core/word-count'
-import { type NoteKind } from '@gladoffice/docs-core/note-format'
-import { paraPaginationMeta } from '@gladoffice/docs-core/editor/para-flags'
-import {
-  assignSections,
-  liveSections,
-  measureBlocks,
-  docGridPitchPt,
-  pageNumbers,
-  sliceWithLineSplit,
-  type SliceOutputs,
-  tableRowFlags,
-  type BlockBox,
-  type BlockMeta,
-  type PageNoteItem,
-  pageAt,
-  sectionVertical,
-  paperWidthPx,
-  pageLeftPx,
-  sectionGridPitchPt,
-  docCharSpacePt,
-  sectionColumns,
-  sectionGeoms,
-  sectionPageBox,
-  canvasContentTopPx,
-  effectiveTopPx,
-  effectiveBottomPx,
-  formatPageNumber,
-  type SectionGeom,
-  type SectionHfHeights,
-  type PageSlice,
-} from '@gladoffice/docs-core/pagination'
+import { TextSelection } from '@tiptap/pm/state'
+import { toggleAllFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
+import { type Block, type SectionSettings } from '@gladoffice/docx-engine'
+import { paperWidthPx, pageLeftPx, sectionPageBox } from '@gladoffice/docs-core/pagination'
 import { pageMargins } from '@gladoffice/docs-core/page-margins'
-import { MARKUP_AREA_W, type MarginHandlers } from '@gladoffice/docs-core/editor/margin-annotations'
-import {
-  hfHasPageField,
-  hfReservedHeightPx,
-  hfWithoutPageMarks,
-} from '@gladoffice/docs-core/editor/hf-dom'
-import {
-  cssFontFamily,
-  estimateFootnoteHeight,
-  resolveNoteStyle,
-  noteRunStyle,
-  hfHeaderGeom,
-  noteLineHeightPx,
-  textHasCjk,
-} from '@gladoffice/docs-core/line-metrics'
-import { SPELLCHECK_KEY, spellcheckEnabled } from './spellcheck-pref'
-import { readLocalPref, writeLocalPref } from './local-pref'
-import { cachedByDoc } from './doc-cache'
-import type { PageLayout } from '@gladoffice/docs-core/editor/goto'
-import type { ListDialogKind } from './list-dialog-model'
-import {
-  documentListPresets,
-  numberPresetLevels,
-  recentListPresets,
-  rememberListPreset,
-} from './list-presets'
-import { computeFormatState } from './components/ribbon-format-state'
-import type { InkPenSettings } from './ink-controls'
-import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
-import type { ViewMode } from './doc-state'
-import type { ContextMenuState } from './context-menu-props'
-import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
-import { closeHistory } from '@tiptap/pm/history'
-import { createDocsAgentStores } from './ai/store-access'
-import { DocsStoreStep, installDocsStoreHistory, storesChanged } from './ai/document-stores'
-import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
-import type { DocStats } from './view-controls'
+import { type MarginHandlers } from '@gladoffice/docs-core/editor/margin-annotations'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
-import { stepHangingIndent, stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
-import {
-  createProtectionActions,
-  type ProtectionActionsContext,
-  type ModifyPasswordPrompt,
-} from './protection-actions'
-import {
-  getActiveSubEditor,
-  setActiveSubEditor,
-  subscribeSubEditorState,
-} from '@gladoffice/docs-core/editor/active-editor'
-import { installSelectionBar } from '@gladoffice/docs-core/editor/selection-bar'
-import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
-import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
+import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { setSelectionAlign } from '@gladoffice/docs-core/editor/direction'
-import {
-  editorExtensions,
-  findFloatImageAt,
-  resolvedCommentsPluginKey,
-  revisionDisplayState,
-} from '@gladoffice/docs-core/editor/extensions'
-import { readDarkPagePref, writeDarkPagePref } from './dark-page-pref'
-import { type InkAnnotation, type InkTool } from '@gladoffice/docs-core/editor/ink'
-import {
-  TRACK_IGNORE,
-  collectRevisions,
-  nextRevision,
-  selectRevision,
-  type TrackChangesStorage,
-} from '@gladoffice/docs-core/editor/revisions'
-import { initialMarkupMode, revisionHiddenIn } from '@gladoffice/docs-core/editor/revision-view'
-import { docHasCjk, docLineFactor, docStyleCss } from './doc-style-css'
-import { isDocDirty } from './doc-dirty'
+import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { createSettingsEditReporter } from './settings-edits'
 import {
-  EMPTY_HF_VARIANTS,
-  restingHfAreaVariant,
-  type DocState,
-  type HfVariantKey,
-  type HfVariantsState,
-  type HfView,
-  EMPTY_PENDING_NUMBERING,
-  pendingNumberingDirty,
-  type PendingNumbering,
-} from './doc-state'
-import {
-  buildDocBytes,
   exportFile as exportFileImpl,
-  exportPdf as exportPdfImpl,
-  exportHtml as exportHtmlImpl,
-  exportEpub as exportEpubImpl,
-  runUserExport,
-  loadFile as loadFileImpl,
-  newFile as newFileImpl,
-  printDoc as printDocImpl,
-  type FileActionContext,
   type DocsExportFormat,
   type ExportProgress,
-  type PendingPdfExport,
 } from './file-actions'
-import { cancelPhasedContent, waitForFullContent } from '@gladoffice/docs-core/phased-content'
-import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
-import { clampDocsZoom, nextDocsZoom, stepDocsZoom, type ZoomFitMode } from './wheel-zoom'
-import {
-  allocateListNumId as allocateListNumIdImpl,
-  changeListLevel as changeListLevelImpl,
-  continueNumbering as continueNumberingImpl,
-  currentListTarget as currentListTargetImpl,
-  createCustomListDef as createCustomListDefImpl,
-  installListNumIdFill,
-  restartNumbering as restartNumberingImpl,
-  type NumberingContext,
-} from './numbering-actions'
-import {
-  addInk as addInkImpl,
-  cancelNewComment as cancelNewCommentImpl,
-  clearInks as clearInksImpl,
-  compareWithFile as compareWithFileImpl,
-  deleteAllComments as deleteAllCommentsImpl,
-  deleteComment as deleteCommentImpl,
-  deleteCommentAtCaret as deleteCommentAtCaretImpl,
-  deleteNote as deleteNoteImpl,
-  editComment as editCommentImpl,
-  gotoComment as gotoCommentImpl,
-  handleRevision as handleRevisionImpl,
-  removeInks as removeInksImpl,
-  replyToComment as replyToCommentImpl,
-  resolveComment as resolveCommentImpl,
-  startNewComment as startNewCommentImpl,
-  submitNewComment as submitNewCommentImpl,
-  submitNote as submitNoteImpl,
-  reconcileDeletedComments,
-  type DeletedComment,
-  type NotePrompt,
-  type ReviewContext,
-} from './review-actions'
-import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
 import { twipsToPx } from './units'
-import { createStatusLine } from './status-line.svelte'
-const WORD_COUNT_THROTTLE_MS = 400
+import { createDocumentState } from './document-state.svelte'
+import { createDocumentEditor } from './document-editor.svelte'
+import { createDocumentHf } from './document-hf.svelte'
+import { createDocumentFile } from './document-file.svelte'
+import { createDocumentSections } from './document-sections.svelte'
+import { createDocumentActions } from './document-actions.svelte'
+import { createDocumentLayout } from './document-layout.svelte'
+import { createDocumentStylesAgent } from './document-styles-agent.svelte'
+import { createDocumentLifecycle } from './document-lifecycle.svelte'
+import { createDocumentEvents } from './document-events.svelte'
+import { createDocumentRibbonActions } from './document-ribbon-actions.svelte'
+import { createDocumentPanels } from './document-panels.svelte'
 const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 export const EMPTY_BLOCKS: Block[] = []
-const wordCountOfDoc = cachedByDoc((d) => countWords(documentTextForWordCount(d)))
-const revisionCountOfDoc = cachedByDoc((d) => collectRevisions(d).length)
-// Pictures from other sites become links first: never fetched, whatever CSP the host
-// serves (docs-native-clipboard.md, Remote pictures)
-function cleanPastedHtml(html: string, pictures: PastedHtml = linkRemotePictures(html)): string {
-  const cleaned = unwrapSingleCellTable(
-    pictures.html
-      .replace(/<!--\[if[\s\S]*?<!\[endif\]-->/g, '')
-      .replace(/<o:p>[\s\S]*?<\/o:p>/g, '')
-      .replace(/<li([^>]*)>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/li>/g, '<li$1>$2</li>'),
-  )
-  return isForeignPasteHtml(html) ? pushDownWebInlineStyles(cleaned) : cleaned
-}
-function htmlFallbackText(html: string): string {
-  if (!html) return ''
-  try {
-    const body = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html').body
-    for (const block of body.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,h5,h6,br')) {
-      block.after(body.ownerDocument.createTextNode('\n'))
-    }
-    return (body.textContent ?? '').replace(/\n{2,}/g, '\n').trim()
-  } catch {
-    return ''
-  }
-}
-function unwrapSingleCellTable(html: string): string {
-  if (!/<table/i.test(html)) return html
-  try {
-    const doc = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
-    const body = doc.body
-    const tables = body.querySelectorAll('table')
-    if (tables.length !== 1) return html
-    const table = tables[0]!
-    // The table must be the only real content of the paste. Text equality
-    // covers prose ANYWHERE outside the table — including inside wrappers
-    // that also contain it — and Element.textContent excludes HTML comments,
-    // so Excel's StartFragment markers don't block the unwrap.
-    if ((body.textContent ?? '').trim() !== (table.textContent ?? '').trim()) return html
-    // text-less content outside the table (images, separators) also keeps it
-    if (
-      [...body.querySelectorAll('img,svg,video,hr')].some((element) => !table.contains(element))
-    ) {
-      return html
-    }
-    const cells = table.querySelectorAll('td,th')
-    if (cells.length !== 1) return html
-    if (cells[0]!.querySelector('table')) return html
-    return cells[0]!.innerHTML
-  } catch {
-    return html
-  }
-}
-function blockNoteScanRuns(b: Block): NonNullable<Block['runs']> {
-  const out: NonNullable<Block['runs']> = []
-  if (b.runs) out.push(...b.runs)
-  const walkTable = (table: NonNullable<Block['table']> | undefined): void => {
-    for (const row of table?.rows ?? []) {
-      for (const cell of row) {
-        for (const p of cell.richParas ?? []) out.push(...p.runs)
-        for (const nested of cell.nestedTables ?? []) walkTable(nested)
-      }
-    }
-  }
-  if (b.table) walkTable(b.table)
-  return out
-}
-interface DocumentControllerOptions {
+export interface DocumentControllerOptions {
   host: DocsHost
   lang: () => Lang
   root: () => HTMLElement | null
   aiAvailable?: () => boolean
   active?: () => boolean
 }
+/**
+ * One open document's state and actions. The parts live in document-*.svelte.ts and are
+ * created here in their original order (state, panels, editor, headers and footers, file,
+ * sections, actions, layout, lifecycle, events, styles and agent, ribbon actions); a part
+ * reads what a later part creates through its `late` getters, only when it runs.
+ */
 export function createDocumentController(options: DocumentControllerOptions) {
-  let disposed = false
-  const host = options.host
-  const lang = $derived(options.lang())
-  const t: TFunc = (key, values) => translate(options.lang(), key, values)
-  const ownsKeyboardEvent = (event: KeyboardEvent): boolean => {
-    if (disposed || options.active?.() === false || event.isComposing) return false
-    const root = options.root()
-    const target = event.target
-    const active = document.activeElement
-    return (
-      !!root &&
-      ((target instanceof Node && root.contains(target)) ||
-        (active instanceof Node && root.contains(active)))
-    )
-  }
-  /** Test automation reads the live editor from `window.__gladofficeDocs`. */
-  function exposeOnWindow(values: Record<string, unknown>): () => void {
-    const target = window as unknown as Record<string, unknown>
-    Object.assign(target, values)
-    return () => {
-      for (const [key, value] of Object.entries(values)) {
-        if (target[key] === value) delete target[key]
-      }
-    }
-  }
-  const theme = createDocumentTheme()
-  let doc = $state.raw<DocState | null>(null)
-  const setDoc = (
-    value: DocState | null | ((previous: DocState | null) => DocState | null),
-  ): void => {
-    doc =
-      typeof value === 'function'
-        ? (value as (previous: DocState | null) => DocState | null)(doc)
-        : value
-  }
-
-  const protectionContextRef = {
-    get current(): ProtectionActionsContext {
-      return {
-        lifetime: protectionLifetime.current,
-        doc: fileCtxRef.current.doc,
-        editor: fileCtxRef.current.editor,
-        readMode,
-        modifyPwdPrompt,
-        showProtectDialog,
-        writeProtection,
-        dirtyRef,
-        t,
-        setModifyPwdPrompt,
-        setShowProtectDialog,
-        setWriteProtection,
-        setWriteProtectionDirty,
-        setModifyUnlocked,
-        setProtection,
-        setProtectionDirty,
-        setRemovePersonalInfo,
-        setRemovePersonalInfoDirty,
-        setStatus,
-      }
+  const st = createDocumentState(options, {
+    get fileCtxRef() {
+      return fileCtxRef
     },
-  }
-
-  const protectionLifetime = { current: {} }
-
-  const protectionActions = (() => createProtectionActions(() => protectionContextRef.current))()
-
-  let preparedLoading = $state.raw(false)
-  let preparedGeneration = 0
-  let docLoading = $state.raw(false)
-  const setDocLoading = (
-    value: typeof docLoading | ((previous: typeof docLoading) => typeof docLoading),
-  ): void => {
-    docLoading =
-      typeof value === 'function'
-        ? (value as (previous: typeof docLoading) => typeof docLoading)(docLoading)
-        : value
-  }
-
-  const bootHandledRef = { current: false }
-
-  let showProtectDialog = $state.raw(false)
-  const setShowProtectDialog = (
-    value:
-      typeof showProtectDialog | ((previous: typeof showProtectDialog) => typeof showProtectDialog),
-  ): void => {
-    showProtectDialog =
-      typeof value === 'function'
-        ? (value as (previous: typeof showProtectDialog) => typeof showProtectDialog)(
-            showProtectDialog,
-          )
-        : value
-  }
-
-  let modifyPwdPrompt = $state.raw<ModifyPasswordPrompt | null>(null)
-  const setModifyPwdPrompt = (
-    value:
-      | ModifyPasswordPrompt
-      | null
-      | ((previous: ModifyPasswordPrompt | null) => ModifyPasswordPrompt | null),
-  ): void => {
-    modifyPwdPrompt =
-      typeof value === 'function'
-        ? (value as (previous: ModifyPasswordPrompt | null) => ModifyPasswordPrompt | null)(
-            modifyPwdPrompt,
-          )
-        : value
-  }
-
-  let spellcheck = $state.raw(spellcheckEnabled())
-  const setSpellcheck = (
-    value: typeof spellcheck | ((previous: typeof spellcheck) => typeof spellcheck),
-  ): void => {
-    spellcheck =
-      typeof value === 'function'
-        ? (value as (previous: typeof spellcheck) => typeof spellcheck)(spellcheck)
-        : value
-  }
-
-  let largeDocSpellOff = $state.raw(false)
-  const setLargeDocSpellOff = (
-    value:
-      typeof largeDocSpellOff | ((previous: typeof largeDocSpellOff) => typeof largeDocSpellOff),
-  ): void => {
-    largeDocSpellOff =
-      typeof value === 'function'
-        ? (value as (previous: typeof largeDocSpellOff) => typeof largeDocSpellOff)(
-            largeDocSpellOff,
-          )
-        : value
-  }
-
-  const spellcheckActive = $derived(spellcheck && !largeDocSpellOff)
-
-  let aiPanelKey = $state.raw(0)
-  const setAiPanelKey = (
-    value: typeof aiPanelKey | ((previous: typeof aiPanelKey) => typeof aiPanelKey),
-  ): void => {
-    aiPanelKey =
-      typeof value === 'function'
-        ? (value as (previous: typeof aiPanelKey) => typeof aiPanelKey)(aiPanelKey)
-        : value
-  }
-
-  let ribbonTabRequest = $state.raw<{ tab: string; nonce: number } | null>(null)
-  const setRibbonTabRequest = (
-    value:
-      | { tab: string; nonce: number }
-      | null
-      | ((
-          previous: { tab: string; nonce: number } | null,
-        ) => { tab: string; nonce: number } | null),
-  ): void => {
-    ribbonTabRequest =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: { tab: string; nonce: number } | null,
-            ) => { tab: string; nonce: number } | null
-          )(ribbonTabRequest)
-        : value
-  }
-
-  // a message translated from a key follows a live language switch
-  const statusLine = createStatusLine(t)
-  const status = $derived(statusLine.text)
-  const setStatus = (value: string | ((previous: string) => string)): void => statusLine.set(value)
-
-  let zoom = $state.raw(100)
-  const setZoom = (value: typeof zoom | ((previous: typeof zoom) => typeof zoom)): void => {
-    zoom =
-      typeof value === 'function' ? (value as (previous: typeof zoom) => typeof zoom)(zoom) : value
-  }
-
-  const scrollContainerRef: { current: HTMLElement | null } = { current: null }
-
-  const themeDark = $derived(theme.uiDark)
-
-  const docThemeDark = $derived(theme.documentDark)
-
-  let darkPage = $state.raw((() => readDarkPagePref() ?? docThemeDark)())
-  const setDarkPage = (
-    value: typeof darkPage | ((previous: typeof darkPage) => typeof darkPage),
-  ): void => {
-    darkPage =
-      typeof value === 'function'
-        ? (value as (previous: typeof darkPage) => typeof darkPage)(darkPage)
-        : value
-  }
-
-  $effect(() => {
-    void [docThemeDark]
-    return untrack(() => {
-      if (readDarkPagePref() === null) setDarkPage(docThemeDark)
-    })
-  })
-
-  const updateDarkPage = $derived.by(() => {
-    void []
-    return (next: boolean) => {
-      writeDarkPagePref(next)
-      setDarkPage(next)
-    }
-  })
-
-  let section = $state.raw<SectionSettings | null>(null)
-  const setSection = (
-    value: SectionSettings | null | ((previous: SectionSettings | null) => SectionSettings | null),
-  ): void => {
-    section =
-      typeof value === 'function'
-        ? (value as (previous: SectionSettings | null) => SectionSettings | null)(section)
-        : value
-  }
-
-  let sections = $state.raw<SectionInfo[]>([])
-  const setSections = (
-    value: SectionInfo[] | ((previous: SectionInfo[]) => SectionInfo[]),
-  ): void => {
-    sections =
-      typeof value === 'function'
-        ? (value as (previous: SectionInfo[]) => SectionInfo[])(sections)
-        : value
-  }
-
-  let sectionDirty = $state.raw(false)
-  const setSectionDirty = (
-    value: typeof sectionDirty | ((previous: typeof sectionDirty) => typeof sectionDirty),
-  ): void => {
-    sectionDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof sectionDirty) => typeof sectionDirty)(sectionDirty)
-        : value
-  }
-
-  let activeSection = $state.raw(0)
-  const setActiveSection = (
-    value: typeof activeSection | ((previous: typeof activeSection) => typeof activeSection),
-  ): void => {
-    activeSection =
-      typeof value === 'function'
-        ? (value as (previous: typeof activeSection) => typeof activeSection)(activeSection)
-        : value
-  }
-
-  let caretPageNo = $state.raw(1)
-  const setCaretPageNo = (
-    value: typeof caretPageNo | ((previous: typeof caretPageNo) => typeof caretPageNo),
-  ): void => {
-    caretPageNo =
-      typeof value === 'function'
-        ? (value as (previous: typeof caretPageNo) => typeof caretPageNo)(caretPageNo)
-        : value
-  }
-
-  const locateCaretPageRef: { current: () => void } = { current: () => {} }
-
-  let sectionsDirty = $state.raw<number[]>([])
-  const setSectionsDirty = (value: number[] | ((previous: number[]) => number[])): void => {
-    sectionsDirty =
-      typeof value === 'function'
-        ? (value as (previous: number[]) => number[])(sectionsDirty)
-        : value
-  }
-
-  let trailingStartType = $state.raw<SectionInfo['startType'] | null>(null)
-  const setTrailingStartType = (
-    value:
-      | SectionInfo['startType']
-      | null
-      | ((previous: SectionInfo['startType'] | null) => SectionInfo['startType'] | null),
-  ): void => {
-    trailingStartType =
-      typeof value === 'function'
-        ? (value as (previous: SectionInfo['startType'] | null) => SectionInfo['startType'] | null)(
-            trailingStartType,
-          )
-        : value
-  }
-
-  let pageColor = $state.raw<string | null>(null)
-  const setPageColor = (
-    value: string | null | ((previous: string | null) => string | null),
-  ): void => {
-    pageColor =
-      typeof value === 'function'
-        ? (value as (previous: string | null) => string | null)(pageColor)
-        : value
-  }
-
-  let pageColorDirty = $state.raw(false)
-  const setPageColorDirty = (
-    value: typeof pageColorDirty | ((previous: typeof pageColorDirty) => typeof pageColorDirty),
-  ): void => {
-    pageColorDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof pageColorDirty) => typeof pageColorDirty)(pageColorDirty)
-        : value
-  }
-
-  let header = $state.raw<HeaderFooter | null>(null)
-  const setHeader = (
-    value: HeaderFooter | null | ((previous: HeaderFooter | null) => HeaderFooter | null),
-  ): void => {
-    header =
-      typeof value === 'function'
-        ? (value as (previous: HeaderFooter | null) => HeaderFooter | null)(header)
-        : value
-  }
-
-  let headerDirty = $state.raw(false)
-  const setHeaderDirty = (
-    value: typeof headerDirty | ((previous: typeof headerDirty) => typeof headerDirty),
-  ): void => {
-    headerDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof headerDirty) => typeof headerDirty)(headerDirty)
-        : value
-  }
-
-  let footer = $state.raw<HeaderFooter | null>(null)
-  const setFooter = (
-    value: HeaderFooter | null | ((previous: HeaderFooter | null) => HeaderFooter | null),
-  ): void => {
-    footer =
-      typeof value === 'function'
-        ? (value as (previous: HeaderFooter | null) => HeaderFooter | null)(footer)
-        : value
-  }
-
-  let footerDirty = $state.raw(false)
-  const setFooterDirty = (
-    value: typeof footerDirty | ((previous: typeof footerDirty) => typeof footerDirty),
-  ): void => {
-    footerDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof footerDirty) => typeof footerDirty)(footerDirty)
-        : value
-  }
-
-  let hfVariants = $state.raw<HfVariantsState>(EMPTY_HF_VARIANTS)
-  const setHfVariants = (
-    value: HfVariantsState | ((previous: HfVariantsState) => HfVariantsState),
-  ): void => {
-    hfVariants =
-      typeof value === 'function'
-        ? (value as (previous: HfVariantsState) => HfVariantsState)(hfVariants)
-        : value
-  }
-
-  let hfVariantsDirty = $state.raw<HfVariantKey[]>([])
-  const setHfVariantsDirty = (
-    value: HfVariantKey[] | ((previous: HfVariantKey[]) => HfVariantKey[]),
-  ): void => {
-    hfVariantsDirty =
-      typeof value === 'function'
-        ? (value as (previous: HfVariantKey[]) => HfVariantKey[])(hfVariantsDirty)
-        : value
-  }
-
-  let titlePg = $state.raw(false)
-  const setTitlePg = (
-    value: typeof titlePg | ((previous: typeof titlePg) => typeof titlePg),
-  ): void => {
-    titlePg =
-      typeof value === 'function'
-        ? (value as (previous: typeof titlePg) => typeof titlePg)(titlePg)
-        : value
-  }
-
-  let titlePgDirty = $state.raw(false)
-  const setTitlePgDirty = (
-    value: typeof titlePgDirty | ((previous: typeof titlePgDirty) => typeof titlePgDirty),
-  ): void => {
-    titlePgDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof titlePgDirty) => typeof titlePgDirty)(titlePgDirty)
-        : value
-  }
-
-  let evenOddHf = $state.raw(false)
-  const setEvenOddHf = (
-    value: typeof evenOddHf | ((previous: typeof evenOddHf) => typeof evenOddHf),
-  ): void => {
-    evenOddHf =
-      typeof value === 'function'
-        ? (value as (previous: typeof evenOddHf) => typeof evenOddHf)(evenOddHf)
-        : value
-  }
-
-  let evenOddHfDirty = $state.raw(false)
-  const setEvenOddHfDirty = (
-    value: typeof evenOddHfDirty | ((previous: typeof evenOddHfDirty) => typeof evenOddHfDirty),
-  ): void => {
-    evenOddHfDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof evenOddHfDirty) => typeof evenOddHfDirty)(evenOddHfDirty)
-        : value
-  }
-
-  let mirrorMargins = $state.raw(false)
-  const setMirrorMargins = (
-    value: typeof mirrorMargins | ((previous: typeof mirrorMargins) => typeof mirrorMargins),
-  ): void => {
-    mirrorMargins =
-      typeof value === 'function'
-        ? (value as (previous: typeof mirrorMargins) => typeof mirrorMargins)(mirrorMargins)
-        : value
-  }
-
-  let mirrorMarginsDirty = $state.raw(false)
-  const setMirrorMarginsDirty = (
-    value:
-      | typeof mirrorMarginsDirty
-      | ((previous: typeof mirrorMarginsDirty) => typeof mirrorMarginsDirty),
-  ): void => {
-    mirrorMarginsDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof mirrorMarginsDirty) => typeof mirrorMarginsDirty)(
-            mirrorMarginsDirty,
-          )
-        : value
-  }
-
-  let pageInfo = $state.raw({ current: 1, total: 1 })
-  const setPageInfo = (
-    value: typeof pageInfo | ((previous: typeof pageInfo) => typeof pageInfo),
-  ): void => {
-    pageInfo =
-      typeof value === 'function'
-        ? (value as (previous: typeof pageInfo) => typeof pageInfo)(pageInfo)
-        : value
-  }
-
-  let lastPageNo = $state.raw<{ text: string; num: number } | null>(null)
-  const setLastPageNo = (
-    value:
-      | { text: string; num: number }
-      | null
-      | ((previous: { text: string; num: number } | null) => { text: string; num: number } | null),
-  ): void => {
-    lastPageNo =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: { text: string; num: number } | null,
-            ) => { text: string; num: number } | null
-          )(lastPageNo)
-        : value
-  }
-
-  let pgNumModal = $state.raw<{ fmt: string; start: string } | null>(null)
-  let pgNumTarget = $state.raw<{
-    owner: ParsedDocFull
-    section: SectionInfo
-    index: number
-  } | null>(null)
-  const setPgNumModal = (
-    value:
-      | { fmt: string; start: string }
-      | null
-      | ((
-          previous: { fmt: string; start: string } | null,
-        ) => { fmt: string; start: string } | null),
-  ): void => {
-    pgNumModal =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: { fmt: string; start: string } | null,
-            ) => { fmt: string; start: string } | null
-          )(pgNumModal)
-        : value
-    if (!pgNumModal) pgNumTarget = null
-  }
-
-  let pgNumEdit = $state.raw<{ fmt?: string; start?: number } | null>(null)
-  const setPgNumEdit = (
-    value:
-      | { fmt?: string; start?: number }
-      | null
-      | ((
-          previous: { fmt?: string; start?: number } | null,
-        ) => { fmt?: string; start?: number } | null),
-  ): void => {
-    pgNumEdit =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: { fmt?: string; start?: number } | null,
-            ) => { fmt?: string; start?: number } | null
-          )(pgNumEdit)
-        : value
-  }
-
-  let pgNumDirtySections = $state.raw<number[]>([])
-  const setPgNumDirtySections = (value: number[] | ((previous: number[]) => number[])): void => {
-    pgNumDirtySections =
-      typeof value === 'function'
-        ? (value as (previous: number[]) => number[])(pgNumDirtySections)
-        : value
-  }
-
-  let pendingNumbering = $state.raw<PendingNumbering>(EMPTY_PENDING_NUMBERING)
-  const setPendingNumbering = (
-    value: PendingNumbering | ((previous: PendingNumbering) => PendingNumbering),
-  ): void => {
-    pendingNumbering =
-      typeof value === 'function'
-        ? (value as (previous: PendingNumbering) => PendingNumbering)(pendingNumbering)
-        : value
-  }
-
-  const numberingDirty = $derived(pendingNumberingDirty(pendingNumbering))
-
-  let sectionHfEdits = $state.raw<Record<string, HeaderFooter>>({})
-  const setSectionHfEdits = (
-    value:
-      | Record<string, HeaderFooter>
-      | ((previous: Record<string, HeaderFooter>) => Record<string, HeaderFooter>),
-  ): void => {
-    sectionHfEdits =
-      typeof value === 'function'
-        ? (value as (previous: Record<string, HeaderFooter>) => Record<string, HeaderFooter>)(
-            sectionHfEdits,
-          )
-        : value
-  }
-
-  let hfLinks = $state.raw<Record<string, true>>({})
-  const setHfLinks = (
-    value: Record<string, true> | ((previous: Record<string, true>) => Record<string, true>),
-  ): void => {
-    hfLinks =
-      typeof value === 'function'
-        ? (value as (previous: Record<string, true>) => Record<string, true>)(hfLinks)
-        : value
-  }
-
-  let hfEditing = $state.raw<{
-    kind: 'header' | 'footer'
-    section: number
-    variant: HfView
-    /** absolute page index of the strip (formatted numbers repeat across restarted sections) */
-    pageIdx: number
-    /** section whose part the strip showed when the editor opened */
-    owner: number
-  } | null>(null)
-  const setHfEditing = (
-    value:
-      | {
-          kind: 'header' | 'footer'
-          section: number
-          variant: HfView
-          /** absolute page index of the strip (formatted numbers repeat across restarted sections) */
-          pageIdx: number
-          /** section whose part the strip showed when the editor opened */
-          owner: number
-        }
-      | null
-      | ((
-          previous: {
-            kind: 'header' | 'footer'
-            section: number
-            variant: HfView
-            /** absolute page index of the strip (formatted numbers repeat across restarted sections) */
-            pageIdx: number
-            /** section whose part the strip showed when the editor opened */
-            owner: number
-          } | null,
-        ) => {
-          kind: 'header' | 'footer'
-          section: number
-          variant: HfView
-          /** absolute page index of the strip (formatted numbers repeat across restarted sections) */
-          pageIdx: number
-          /** section whose part the strip showed when the editor opened */
-          owner: number
-        } | null),
-  ): void => {
-    hfEditing =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: {
-                kind: 'header' | 'footer'
-                section: number
-                variant: HfView
-                /** absolute page index of the strip (formatted numbers repeat across restarted sections) */
-                pageIdx: number
-                /** section whose part the strip showed when the editor opened */
-                owner: number
-              } | null,
-            ) => {
-              kind: 'header' | 'footer'
-              section: number
-              variant: HfView
-              /** absolute page index of the strip (formatted numbers repeat across restarted sections) */
-              pageIdx: number
-              /** section whose part the strip showed when the editor opened */
-              owner: number
-            } | null
-          )(hfEditing)
-        : value
-  }
-
-  const hfEditingRef = {
-    get current() {
-      return hfEditing
+    get writeProtection() {
+      return panels.writeProtection
     },
-  }
-
-  const edgeHfTarget = (kind: 'header' | 'footer', view: HfView) => {
-    const open = hfEditingRef.current
-    return open?.kind === kind
-      ? { variant: open.variant, owner: open.owner }
-      : { variant: view, owner: undefined }
-  }
-
-  let docVersion = $state.raw(0)
-  const setDocVersion = (
-    value: typeof docVersion | ((previous: typeof docVersion) => typeof docVersion),
-  ): void => {
-    docVersion =
-      typeof value === 'function'
-        ? (value as (previous: typeof docVersion) => typeof docVersion)(docVersion)
-        : value
-  }
-
-  const hfEditorRef: { current: HfEditorHandle | null } = { current: null }
-
-  let hfAreaEditRequest = $state.raw<{
-    kind: 'header' | 'footer'
-    nonce: number
-  } | null>(null)
-  const setHfAreaEditRequest = (
-    value:
-      | {
-          kind: 'header' | 'footer'
-          nonce: number
-        }
-      | null
-      | ((
-          previous: {
-            kind: 'header' | 'footer'
-            nonce: number
-          } | null,
-        ) => {
-          kind: 'header' | 'footer'
-          nonce: number
-        } | null),
-  ): void => {
-    hfAreaEditRequest =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: {
-                kind: 'header' | 'footer'
-                nonce: number
-              } | null,
-            ) => {
-              kind: 'header' | 'footer'
-              nonce: number
-            } | null
-          )(hfAreaEditRequest)
-        : value
-  }
-
-  const multiHf = $derived(sections.length > 1)
-
-  const areaView = (kind: 'header' | 'footer'): HfView =>
-    restingHfAreaVariant(kind, {
-      titlePg,
-      evenOddHf,
-      pageCount: pageInfo.total,
-      ...(lastPageNo ? { lastPageNo: lastPageNo.num } : {}),
-    })
-
-  const headerAreaView = $derived(areaView('header'))
-
-  const footerAreaView = $derived(areaView('footer'))
-
-  const toggleTitlePg = (on: boolean) => {
-    hfEditorRef.current?.exit()
-    setTitlePg(on)
-    setTitlePgDirty(true)
-    setStatus(on ? t('appTitlePgOn') : t('appTitlePgOff'))
-  }
-
-  let showMarks = $state.raw(false)
-  const setShowMarks = (
-    value: typeof showMarks | ((previous: typeof showMarks) => typeof showMarks),
-  ): void => {
-    showMarks =
-      typeof value === 'function'
-        ? (value as (previous: typeof showMarks) => typeof showMarks)(showMarks)
-        : value
-  }
-
-  let showRuler = $state.raw(false)
-  const setShowRuler = (
-    value: typeof showRuler | ((previous: typeof showRuler) => typeof showRuler),
-  ): void => {
-    showRuler =
-      typeof value === 'function'
-        ? (value as (previous: typeof showRuler) => typeof showRuler)(showRuler)
-        : value
-  }
-
-  let showNav = $state.raw(readLocalPref('gladoffice-docs.showNav') === '1')
-  const setShowNav = (
-    value: typeof showNav | ((previous: typeof showNav) => typeof showNav),
-  ): void => {
-    showNav =
-      typeof value === 'function'
-        ? (value as (previous: typeof showNav) => typeof showNav)(showNav)
-        : value
-  }
-
-  const closeNav = $derived.by(() => {
-    void []
-    return () => setShowNav(false)
-  })
-
-  let viewMode = $state.raw<ViewMode>('print')
-  const setViewMode = (value: ViewMode | ((previous: ViewMode) => ViewMode)): void => {
-    viewMode =
-      typeof value === 'function' ? (value as (previous: ViewMode) => ViewMode)(viewMode) : value
-  }
-
-  let readMode = $state.raw(false)
-  const setReadModeState = (
-    value: typeof readMode | ((previous: typeof readMode) => typeof readMode),
-  ): void => {
-    readMode =
-      typeof value === 'function'
-        ? (value as (previous: typeof readMode) => typeof readMode)(readMode)
-        : value
-  }
-
-  const setReadMode = $derived.by(() => {
-    void [protectionActions]
-    return (value: boolean) => {
-      if (value) protectionActions.invalidate()
-      setReadModeState(value)
-    }
-  })
-
-  let showGrid = $state.raw(false)
-  const setShowGrid = (
-    value: typeof showGrid | ((previous: typeof showGrid) => typeof showGrid),
-  ): void => {
-    showGrid =
-      typeof value === 'function'
-        ? (value as (previous: typeof showGrid) => typeof showGrid)(showGrid)
-        : value
-  }
-
-  let splitView = $state.raw(false)
-  const setSplitView = (
-    value: typeof splitView | ((previous: typeof splitView) => typeof splitView),
-  ): void => {
-    splitView =
-      typeof value === 'function'
-        ? (value as (previous: typeof splitView) => typeof splitView)(splitView)
-        : value
-  }
-
-  let showPagePreview = $state.raw(false)
-  const setShowPagePreview = (
-    value: typeof showPagePreview | ((previous: typeof showPagePreview) => typeof showPagePreview),
-  ): void => {
-    showPagePreview =
-      typeof value === 'function'
-        ? (value as (previous: typeof showPagePreview) => typeof showPagePreview)(showPagePreview)
-        : value
-    // opened again (or closed for good) while hidden for an export: it shows as asked
-    previewHidden = false
-  }
-
-  // a PDF or page-image export of the user's runs; closing the preview meanwhile only
-  // hides it until the export ends (docs/spec/docs-pdf-export.md, Progress)
-  let exportBusy = $state.raw(false)
-  let previewHidden = $state.raw(false)
-  const setExportBusy = (busy: boolean): void => {
-    exportBusy = busy
-    if (!busy && previewHidden) {
-      previewHidden = false
-      showPagePreview = false
-    }
-  }
-  /** The preview's Close and Esc: an export it feeds keeps going, so the preview only hides. */
-  const closePagePreview = (): void => {
-    if (exportBusy) previewHidden = true
-    else showPagePreview = false
-  }
-
-  let splitHtml = $state.raw('')
-  const setSplitHtml = (
-    value: typeof splitHtml | ((previous: typeof splitHtml) => typeof splitHtml),
-  ): void => {
-    splitHtml =
-      typeof value === 'function'
-        ? (value as (previous: typeof splitHtml) => typeof splitHtml)(splitHtml)
-        : value
-  }
-
-  let showFind = $state.raw(false)
-  const setShowFind = (
-    value: typeof showFind | ((previous: typeof showFind) => typeof showFind),
-  ): void => {
-    showFind =
-      typeof value === 'function'
-        ? (value as (previous: typeof showFind) => typeof showFind)(showFind)
-        : value
-  }
-
-  let imageDragOver = $state.raw(false)
-  const setImageDragOver = (
-    value: typeof imageDragOver | ((previous: typeof imageDragOver) => typeof imageDragOver),
-  ): void => {
-    imageDragOver =
-      typeof value === 'function'
-        ? (value as (previous: typeof imageDragOver) => typeof imageDragOver)(imageDragOver)
-        : value
-  }
-
-  let findFocusInput = $state.raw(0)
-  const setFindFocusInput = (
-    value: typeof findFocusInput | ((previous: typeof findFocusInput) => typeof findFocusInput),
-  ): void => {
-    findFocusInput =
-      typeof value === 'function'
-        ? (value as (previous: typeof findFocusInput) => typeof findFocusInput)(findFocusInput)
-        : value
-  }
-
-  let findFocusReplace = $state.raw(0)
-  const setFindFocusReplace = (
-    value:
-      typeof findFocusReplace | ((previous: typeof findFocusReplace) => typeof findFocusReplace),
-  ): void => {
-    findFocusReplace =
-      typeof value === 'function'
-        ? (value as (previous: typeof findFocusReplace) => typeof findFocusReplace)(
-            findFocusReplace,
-          )
-        : value
-  }
-
-  let findFocusGoTo = $state.raw(0)
-  const setFindFocusGoTo = (
-    value: typeof findFocusGoTo | ((previous: typeof findFocusGoTo) => typeof findFocusGoTo),
-  ): void => {
-    findFocusGoTo =
-      typeof value === 'function'
-        ? (value as (previous: typeof findFocusGoTo) => typeof findFocusGoTo)(findFocusGoTo)
-        : value
-  }
-
-  const pageLayoutRef: { current: PageLayout | null } = { current: null }
-
-  let showShortcuts = $state.raw(false)
-  const setShowShortcuts = (
-    value: typeof showShortcuts | ((previous: typeof showShortcuts) => typeof showShortcuts),
-  ): void => {
-    showShortcuts =
-      typeof value === 'function'
-        ? (value as (previous: typeof showShortcuts) => typeof showShortcuts)(showShortcuts)
-        : value
-  }
-
-  let showAutoCorrect = $state.raw(false)
-  const setShowAutoCorrect = (
-    value: typeof showAutoCorrect | ((previous: typeof showAutoCorrect) => typeof showAutoCorrect),
-  ): void => {
-    showAutoCorrect =
-      typeof value === 'function'
-        ? (value as (previous: typeof showAutoCorrect) => typeof showAutoCorrect)(showAutoCorrect)
-        : value
-  }
-
-  let showPreferences = $state.raw(false)
-  const setShowPreferences = (
-    value: typeof showPreferences | ((previous: typeof showPreferences) => typeof showPreferences),
-  ): void => {
-    showPreferences =
-      typeof value === 'function'
-        ? (value as (previous: typeof showPreferences) => typeof showPreferences)(showPreferences)
-        : value
-  }
-
-  const ribbonActionsRef: {
-    current: {
-      stepFontSize?: (dir: 1 | -1) => void
-      nudgeFontSize?: (dir: 1 | -1) => void
-      removeBackground?: () => void
-      editPicture?: () => void
-      editPictureInTab?: () => void
-      editSvgInTab?: () => void
-    }
-  } = { current: {} }
-
-  let showComments = $state.raw(false)
-  const setShowComments = (
-    value: typeof showComments | ((previous: typeof showComments) => typeof showComments),
-  ): void => {
-    showComments =
-      typeof value === 'function'
-        ? (value as (previous: typeof showComments) => typeof showComments)(showComments)
-        : value
-  }
-
-  let showStylesPane = $state.raw(false)
-  const setShowStylesPane = (
-    value: typeof showStylesPane | ((previous: typeof showStylesPane) => typeof showStylesPane),
-  ): void => {
-    showStylesPane =
-      typeof value === 'function'
-        ? (value as (previous: typeof showStylesPane) => typeof showStylesPane)(showStylesPane)
-        : value
-  }
-
-  let commentFocus = $state.raw<{ id: string; nonce: number } | null>(null)
-  const setCommentFocus = (
-    value:
-      | { id: string; nonce: number }
-      | null
-      | ((previous: { id: string; nonce: number } | null) => { id: string; nonce: number } | null),
-  ): void => {
-    commentFocus =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: { id: string; nonce: number } | null,
-            ) => { id: string; nonce: number } | null
-          )(commentFocus)
-        : value
-  }
-
-  let defaultFonts = $state.raw<DefaultFonts | undefined>(undefined)
-  const setDefaultFonts = (
-    value:
-      DefaultFonts | undefined | ((previous: DefaultFonts | undefined) => DefaultFonts | undefined),
-  ): void => {
-    defaultFonts =
-      typeof value === 'function'
-        ? (value as (previous: DefaultFonts | undefined) => DefaultFonts | undefined)(defaultFonts)
-        : value
-  }
-
-  const fontSettingsVersionRef = { current: 0 }
-
-  const fontSettingsPendingRef: { current: Promise<void> | null } = { current: null }
-
-  let styleUpserts = $state.raw<Record<string, StyleUpsert>>({})
-  const setStyleUpserts = (
-    value:
-      | Record<string, StyleUpsert>
-      | ((previous: Record<string, StyleUpsert>) => Record<string, StyleUpsert>),
-  ): void => {
-    styleUpserts =
-      typeof value === 'function'
-        ? (value as (previous: Record<string, StyleUpsert>) => Record<string, StyleUpsert>)(
-            styleUpserts,
-          )
-        : value
-  }
-
-  let comments = $state.raw<CommentInfo[]>([])
-  const setCommentsState = (
-    value: CommentInfo[] | ((previous: CommentInfo[]) => CommentInfo[]),
-  ): void => {
-    comments =
-      typeof value === 'function'
-        ? (value as (previous: CommentInfo[]) => CommentInfo[])(comments)
-        : value
-  }
-
-  const commentsLiveRef: { current: CommentInfo[] } = { current: [] }
-  /** bodies of deleted comments, for Undo (review-actions.ts, reconcileDeletedComments) */
-  const deletedComments = new Map<string, DeletedComment>()
-
-  const setComments = $derived.by(() => {
-    void []
-    return (action: SetStateAction<CommentInfo[]>) => {
-      commentsLiveRef.current =
-        typeof action === 'function' ? action(commentsLiveRef.current) : action
-      setCommentsState(commentsLiveRef.current)
-    }
-  })
-
-  let commentsDirty = $state.raw(false)
-  const setCommentsDirty = (
-    value: typeof commentsDirty | ((previous: typeof commentsDirty) => typeof commentsDirty),
-  ): void => {
-    commentsDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof commentsDirty) => typeof commentsDirty)(commentsDirty)
-        : value
-  }
-
-  let watermark = $state.raw<string | null>(null)
-  const setWatermark = (
-    value: string | null | ((previous: string | null) => string | null),
-  ): void => {
-    watermark =
-      typeof value === 'function'
-        ? (value as (previous: string | null) => string | null)(watermark)
-        : value
-  }
-
-  let watermarkDirty = $state.raw(false)
-  const setWatermarkDirty = (
-    value: typeof watermarkDirty | ((previous: typeof watermarkDirty) => typeof watermarkDirty),
-  ): void => {
-    watermarkDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof watermarkDirty) => typeof watermarkDirty)(watermarkDirty)
-        : value
-  }
-
-  let watermarkStyle = $state.raw<Omit<WatermarkSpec, 'text'> | null>(null)
-  const setWatermarkStyle = (
-    value:
-      | Omit<WatermarkSpec, 'text'>
-      | null
-      | ((previous: Omit<WatermarkSpec, 'text'> | null) => Omit<WatermarkSpec, 'text'> | null),
-  ): void => {
-    watermarkStyle =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: Omit<WatermarkSpec, 'text'> | null,
-            ) => Omit<WatermarkSpec, 'text'> | null
-          )(watermarkStyle)
-        : value
-  }
-
-  let watermarkPicture = $state.raw<PictureWatermarkSpec | null>(null)
-  const setWatermarkPicture = (
-    value:
-      | PictureWatermarkSpec
-      | null
-      | ((previous: PictureWatermarkSpec | null) => PictureWatermarkSpec | null),
-  ): void => {
-    watermarkPicture =
-      typeof value === 'function'
-        ? (value as (previous: PictureWatermarkSpec | null) => PictureWatermarkSpec | null)(
-            watermarkPicture,
-          )
-        : value
-  }
-
-  const pendingWatermarkImage = $derived.by(() => {
-    void [watermarkDirty, watermarkPicture, sections, section]
-    return (() => {
-      if (!watermarkDirty || !watermarkPicture) return null
-      const s = sections[sections.length - 1]?.settings ?? section
-      const box = s
-        ? {
-            widthPt: (s.pageWidth - s.marginLeft - s.marginRight) / 20,
-            heightPt: (s.pageHeight - s.marginTop - s.marginBottom) / 20,
-          }
-        : null
-      return pictureWatermarkPreviewImage(watermarkPicture, box)
-    })()
-  })
-
-  let inkAnnotations = $state.raw<InkAnnotation[]>([])
-  const setInkAnnotations = (
-    value: InkAnnotation[] | ((previous: InkAnnotation[]) => InkAnnotation[]),
-  ): void => {
-    inkAnnotations =
-      typeof value === 'function'
-        ? (value as (previous: InkAnnotation[]) => InkAnnotation[])(inkAnnotations)
-        : value
-  }
-
-  let inksDirty = $state.raw(false)
-  const setInksDirty = (
-    value: typeof inksDirty | ((previous: typeof inksDirty) => typeof inksDirty),
-  ): void => {
-    inksDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof inksDirty) => typeof inksDirty)(inksDirty)
-        : value
-  }
-
-  let inkTool = $state.raw<InkTool>('select')
-  const setInkTool = (value: InkTool | ((previous: InkTool) => InkTool)): void => {
-    inkTool =
-      typeof value === 'function' ? (value as (previous: InkTool) => InkTool)(inkTool) : value
-  }
-
-  let inkPen = $state.raw<InkPenSettings>({ color: 'C00000', width: 2 })
-  const setInkPen = (
-    value: InkPenSettings | ((previous: InkPenSettings) => InkPenSettings),
-  ): void => {
-    inkPen =
-      typeof value === 'function'
-        ? (value as (previous: InkPenSettings) => InkPenSettings)(inkPen)
-        : value
-  }
-
-  let inkHighlighter = $state.raw<InkPenSettings>({
-    color: 'FFFF00',
-    width: 10,
-  })
-  const setInkHighlighter = (
-    value: InkPenSettings | ((previous: InkPenSettings) => InkPenSettings),
-  ): void => {
-    inkHighlighter =
-      typeof value === 'function'
-        ? (value as (previous: InkPenSettings) => InkPenSettings)(inkHighlighter)
-        : value
-  }
-
-  let footnotes = $state.raw<NoteInfo[]>([])
-  const setFootnotes = (value: NoteInfo[] | ((previous: NoteInfo[]) => NoteInfo[])): void => {
-    footnotes =
-      typeof value === 'function'
-        ? (value as (previous: NoteInfo[]) => NoteInfo[])(footnotes)
-        : value
-  }
-
-  let gapNoteIds = $state.raw<Set<string>>(new Set())
-  const setGapNoteIds = (value: Set<string> | ((previous: Set<string>) => Set<string>)): void => {
-    gapNoteIds =
-      typeof value === 'function'
-        ? (value as (previous: Set<string>) => Set<string>)(gapNoteIds)
-        : value
-  }
-
-  let endnotes = $state.raw<NoteInfo[]>([])
-  const setEndnotes = (value: NoteInfo[] | ((previous: NoteInfo[]) => NoteInfo[])): void => {
-    endnotes =
-      typeof value === 'function'
-        ? (value as (previous: NoteInfo[]) => NoteInfo[])(endnotes)
-        : value
-  }
-
-  let endnotesAreaTop = $state.raw<number | null>(null)
-  const setEndnotesAreaTop = (
-    value: number | null | ((previous: number | null) => number | null),
-  ): void => {
-    endnotesAreaTop =
-      typeof value === 'function'
-        ? (value as (previous: number | null) => number | null)(endnotesAreaTop)
-        : value
-  }
-
-  let notesDirty = $state.raw(false)
-  const setNotesDirty = (
-    value: typeof notesDirty | ((previous: typeof notesDirty) => typeof notesDirty),
-  ): void => {
-    notesDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof notesDirty) => typeof notesDirty)(notesDirty)
-        : value
-  }
-
-  let sources = $state.raw<SourceInfo[]>([])
-  const setSources = (value: SourceInfo[] | ((previous: SourceInfo[]) => SourceInfo[])): void => {
-    sources =
-      typeof value === 'function'
-        ? (value as (previous: SourceInfo[]) => SourceInfo[])(sources)
-        : value
-  }
-
-  let sourcesDirty = $state.raw(false)
-  const setSourcesDirty = (
-    value: typeof sourcesDirty | ((previous: typeof sourcesDirty) => typeof sourcesDirty),
-  ): void => {
-    sourcesDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof sourcesDirty) => typeof sourcesDirty)(sourcesDirty)
-        : value
-  }
-
-  let themeFonts = $state.raw<ThemeFonts | null>(null)
-  const setThemeFonts = (
-    value: ThemeFonts | null | ((previous: ThemeFonts | null) => ThemeFonts | null),
-  ): void => {
-    themeFonts =
-      typeof value === 'function'
-        ? (value as (previous: ThemeFonts | null) => ThemeFonts | null)(themeFonts)
-        : value
-  }
-
-  let themeFontsDirty = $state.raw(false)
-  const setThemeFontsDirty = (
-    value: typeof themeFontsDirty | ((previous: typeof themeFontsDirty) => typeof themeFontsDirty),
-  ): void => {
-    themeFontsDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof themeFontsDirty) => typeof themeFontsDirty)(themeFontsDirty)
-        : value
-  }
-
-  let themeColors = $state.raw<ThemeColors | null>(null)
-  const setThemeColors = (
-    value: ThemeColors | null | ((previous: ThemeColors | null) => ThemeColors | null),
-  ): void => {
-    themeColors =
-      typeof value === 'function'
-        ? (value as (previous: ThemeColors | null) => ThemeColors | null)(themeColors)
-        : value
-  }
-
-  let themeColorsDirty = $state.raw(false)
-  const setThemeColorsDirty = (
-    value:
-      typeof themeColorsDirty | ((previous: typeof themeColorsDirty) => typeof themeColorsDirty),
-  ): void => {
-    themeColorsDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof themeColorsDirty) => typeof themeColorsDirty)(
-            themeColorsDirty,
-          )
-        : value
-  }
-
-  let commentComposing = $state.raw(false)
-  const setCommentComposing = (
-    value:
-      typeof commentComposing | ((previous: typeof commentComposing) => typeof commentComposing),
-  ): void => {
-    commentComposing =
-      typeof value === 'function'
-        ? (value as (previous: typeof commentComposing) => typeof commentComposing)(
-            commentComposing,
-          )
-        : value
-  }
-
-  let trackChanges = $state.raw(false)
-  const setTrackChanges = (
-    value: typeof trackChanges | ((previous: typeof trackChanges) => typeof trackChanges),
-  ): void => {
-    trackChanges =
-      typeof value === 'function'
-        ? (value as (previous: typeof trackChanges) => typeof trackChanges)(trackChanges)
-        : value
-  }
-
-  let revisionDisplay = $state.raw<RevisionDisplayMode>('all')
-  const setRevisionDisplay = (
-    value: RevisionDisplayMode | ((previous: RevisionDisplayMode) => RevisionDisplayMode),
-  ): void => {
-    revisionDisplay =
-      typeof value === 'function'
-        ? (value as (previous: RevisionDisplayMode) => RevisionDisplayMode)(revisionDisplay)
-        : value
-  }
-
-  const markupPickedRef = { current: false }
-
-  const revisionDisplayRef = {
-    get current() {
-      return revisionDisplay
+    get dirtyRef() {
+      return dirtyRef
     },
-  }
-
-  $effect(() => {
-    void [revisionDisplay]
-    return untrack(() => {
-      revisionDisplayState.mode = revisionDisplay
-      if (editor) editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false))
-    })
-  })
-
-  const delSectBreaks = $derived.by(() => {
-    void [doc, revisionDisplay]
-    return (() =>
-      revisionDisplay === 'original'
-        ? undefined
-        : new Set(
-            (doc?.parsed.blocks ?? [])
-              .filter((b) => b.paraMarkDel && b.docxIndex != null)
-              .map((b) => b.docxIndex as number),
-          ))()
-  })
-
-  let protection = $state.raw<DocProtection | null>(null)
-  const setProtection = (
-    value: DocProtection | null | ((previous: DocProtection | null) => DocProtection | null),
-  ): void => {
-    protection =
-      typeof value === 'function'
-        ? (value as (previous: DocProtection | null) => DocProtection | null)(protection)
-        : value
-  }
-
-  let protectionDirty = $state.raw(false)
-  const setProtectionDirty = (
-    value: typeof protectionDirty | ((previous: typeof protectionDirty) => typeof protectionDirty),
-  ): void => {
-    protectionDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof protectionDirty) => typeof protectionDirty)(protectionDirty)
-        : value
-  }
-
-  let writeProtection = $state.raw<WriteProtection | null>(null)
-  const setWriteProtection = (
-    value: WriteProtection | null | ((previous: WriteProtection | null) => WriteProtection | null),
-  ): void => {
-    writeProtection =
-      typeof value === 'function'
-        ? (value as (previous: WriteProtection | null) => WriteProtection | null)(writeProtection)
-        : value
-  }
-
-  let writeProtectionDirty = $state.raw(false)
-  const setWriteProtectionDirty = (
-    value:
-      | typeof writeProtectionDirty
-      | ((previous: typeof writeProtectionDirty) => typeof writeProtectionDirty),
-  ): void => {
-    writeProtectionDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof writeProtectionDirty) => typeof writeProtectionDirty)(
-            writeProtectionDirty,
-          )
-        : value
-  }
-
-  let removePersonalInfo = $state.raw(false)
-  const setRemovePersonalInfo = (
-    value:
-      | typeof removePersonalInfo
-      | ((previous: typeof removePersonalInfo) => typeof removePersonalInfo),
-  ): void => {
-    removePersonalInfo =
-      typeof value === 'function'
-        ? (value as (previous: typeof removePersonalInfo) => typeof removePersonalInfo)(
-            removePersonalInfo,
-          )
-        : value
-  }
-
-  let removePersonalInfoDirty = $state.raw(false)
-  const setRemovePersonalInfoDirty = (
-    value:
-      | typeof removePersonalInfoDirty
-      | ((previous: typeof removePersonalInfoDirty) => typeof removePersonalInfoDirty),
-  ): void => {
-    removePersonalInfoDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof removePersonalInfoDirty) => typeof removePersonalInfoDirty)(
-            removePersonalInfoDirty,
-          )
-        : value
-  }
-
-  let modifyUnlocked = $state.raw(true)
-  const setModifyUnlocked = (
-    value: typeof modifyUnlocked | ((previous: typeof modifyUnlocked) => typeof modifyUnlocked),
-  ): void => {
-    modifyUnlocked =
-      typeof value === 'function'
-        ? (value as (previous: typeof modifyUnlocked) => typeof modifyUnlocked)(modifyUnlocked)
-        : value
-  }
-
-  let compareResult = $state.raw<{
-    otherName: string
-    entries: CompareEntry[]
-  } | null>(null)
-  const setCompareResult = (
-    value:
-      | {
-          otherName: string
-          entries: CompareEntry[]
-        }
-      | null
-      | ((
-          previous: {
-            otherName: string
-            entries: CompareEntry[]
-          } | null,
-        ) => {
-          otherName: string
-          entries: CompareEntry[]
-        } | null),
-  ): void => {
-    compareResult =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: {
-                otherName: string
-                entries: CompareEntry[]
-              } | null,
-            ) => {
-              otherName: string
-              entries: CompareEntry[]
-            } | null
-          )(compareResult)
-        : value
-  }
-
-  let editQueue = $state.raw<DocsEditQueueItem[]>([])
-  const setEditQueue = (
-    value: DocsEditQueueItem[] | ((previous: DocsEditQueueItem[]) => DocsEditQueueItem[]),
-  ): void => {
-    editQueue =
-      typeof value === 'function'
-        ? (value as (previous: DocsEditQueueItem[]) => DocsEditQueueItem[])(editQueue)
-        : value
-  }
-
-  const editQueueRef = {
-    get current() {
-      return editQueue
+    get setWriteProtection() {
+      return setWriteProtection
     },
-  }
-
-  const queueSeqRef = { current: 0 }
-
-  $effect(() => {
-    void [aiPanelKey]
-    return untrack(() => {
-      setEditQueue([])
-    })
-  })
-
-  let docCss = $state.raw('')
-  const setDocCss = (value: typeof docCss | ((previous: typeof docCss) => typeof docCss)): void => {
-    docCss =
-      typeof value === 'function'
-        ? (value as (previous: typeof docCss) => typeof docCss)(docCss)
-        : value
-  }
-
-  let liveDocCjk = $state.raw<boolean | null>(null)
-  const setLiveDocCjk = (
-    value: boolean | null | ((previous: boolean | null) => boolean | null),
-  ): void => {
-    liveDocCjk =
-      typeof value === 'function'
-        ? (value as (previous: boolean | null) => boolean | null)(liveDocCjk)
-        : value
-  }
-
-  // layout-time field results (STYLEREF) of the edge header (page 1) and footer
-  // (last page); only a changed result re-renders those areas (docs-layout-fields.md)
-  let edgeFieldTexts = $state.raw<{
-    header: Map<string, string>
-    footer: Map<string, string>
-    sig: string
-  }>({ header: new Map(), footer: new Map(), sig: '' })
-  const setLayoutFields = (
-    value: LayoutFields | ((previous: LayoutFields) => LayoutFields),
-  ): void => {
-    const fields = typeof value === 'function' ? value(lastLayoutFields) : value
-    lastLayoutFields = fields
-    const collect = (v: HeaderFooter | null | undefined, pageIdx: number) => {
-      const out = new Map<string, string>()
-      for (const p of v?.paras ?? []) {
-        for (const r of [...p.runs, ...(p.cells ?? []).flatMap((c) => c.paras.flat())]) {
-          if (r.instrField === undefined) continue
-          const shown = fields.hfField(r.instrField, pageIdx)
-          if (shown !== null) out.set(r.instrField, shown)
-        }
-      }
-      return out
-    }
-    const header = collect(
-      untrack(() => shownHeader),
-      0,
-    )
-    const footer = collect(
-      untrack(() => shownFooter),
-      untrack(() => lastPageIdx),
-    )
-    const sig = JSON.stringify([[...header], [...footer]])
-    if (sig !== untrack(() => edgeFieldTexts.sig)) edgeFieldTexts = { header, footer, sig }
-  }
-  let lastLayoutFields: LayoutFields = { hfField: () => null, bodyField: () => null }
-
-  let hfMeasureEpoch = $state.raw(0)
-  const setHfMeasureEpoch = (
-    value: typeof hfMeasureEpoch | ((previous: typeof hfMeasureEpoch) => typeof hfMeasureEpoch),
-  ): void => {
-    hfMeasureEpoch =
-      typeof value === 'function'
-        ? (value as (previous: typeof hfMeasureEpoch) => typeof hfMeasureEpoch)(hfMeasureEpoch)
-        : value
-  }
-
-  const parsedDocCjk = $derived.by(() => {
-    void [doc]
-    return (() => (doc ? docHasCjk(doc.parsed) : false))()
-  })
-
-  const liveLineFactor = $derived(
-    doc && liveDocCjk != null && liveDocCjk !== parsedDocCjk
-      ? docLineFactor(doc.parsed, liveDocCjk)
-      : null,
-  )
-
-  $effect(() => {
-    void [docCss, liveLineFactor, themeFonts, themeColors]
-    return untrack(() => {
-      setHfMeasureEpoch((e) => e + 1)
-      // measurement views that read computed alignment/spacing re-run once the
-      // stylesheet is in the DOM (setContent measured against the previous one)
-      document.dispatchEvent(new Event(DOC_CSS_COMMITTED_EVENT))
-    })
-  })
-
-  let stats = $state.raw<DocStats | null>(null)
-  const setStats = (
-    value: DocStats | null | ((previous: DocStats | null) => DocStats | null),
-  ): void => {
-    stats =
-      typeof value === 'function'
-        ? (value as (previous: DocStats | null) => DocStats | null)(stats)
-        : value
-  }
-
-  let showLinkModal = $state.raw(false)
-  const setShowLinkModal = (
-    value: typeof showLinkModal | ((previous: typeof showLinkModal) => typeof showLinkModal),
-  ): void => {
-    showLinkModal =
-      typeof value === 'function'
-        ? (value as (previous: typeof showLinkModal) => typeof showLinkModal)(showLinkModal)
-        : value
-  }
-
-  let fieldEdit = $state.raw<FieldRange | null>(null)
-  const setFieldEdit = (
-    value: FieldRange | null | ((previous: FieldRange | null) => FieldRange | null),
-  ): void => {
-    fieldEdit =
-      typeof value === 'function'
-        ? (value as (previous: FieldRange | null) => FieldRange | null)(fieldEdit)
-        : value
-  }
-
-  let showTableModal = $state.raw(false)
-  const setShowTableModal = (
-    value: typeof showTableModal | ((previous: typeof showTableModal) => typeof showTableModal),
-  ): void => {
-    showTableModal =
-      typeof value === 'function'
-        ? (value as (previous: typeof showTableModal) => typeof showTableModal)(showTableModal)
-        : value
-  }
-
-  let showZoomDialog = $state.raw(false)
-  const setShowZoomDialog = (
-    value: typeof showZoomDialog | ((previous: typeof showZoomDialog) => typeof showZoomDialog),
-  ): void => {
-    showZoomDialog =
-      typeof value === 'function'
-        ? (value as (previous: typeof showZoomDialog) => typeof showZoomDialog)(showZoomDialog)
-        : value
-  }
-
-  let showEquationModal = $state.raw(false)
-  const setShowEquationModal = (
-    value:
-      typeof showEquationModal | ((previous: typeof showEquationModal) => typeof showEquationModal),
-  ): void => {
-    showEquationModal =
-      typeof value === 'function'
-        ? (value as (previous: typeof showEquationModal) => typeof showEquationModal)(
-            showEquationModal,
-          )
-        : value
-  }
-
-  let eqEditTarget = $state.raw<{
-    pos: number
-    latex: string
-    kind: 'inline' | 'block'
-  } | null>(null)
-  const setEqEditTarget = (
-    value:
-      | {
-          pos: number
-          latex: string
-          kind: 'inline' | 'block'
-        }
-      | null
-      | ((
-          previous: {
-            pos: number
-            latex: string
-            kind: 'inline' | 'block'
-          } | null,
-        ) => {
-          pos: number
-          latex: string
-          kind: 'inline' | 'block'
-        } | null),
-  ): void => {
-    eqEditTarget =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: {
-                pos: number
-                latex: string
-                kind: 'inline' | 'block'
-              } | null,
-            ) => {
-              pos: number
-              latex: string
-              kind: 'inline' | 'block'
-            } | null
-          )(eqEditTarget)
-        : value
-  }
-
-  let ctxMenu = $state.raw<ContextMenuState | null>(null)
-  const setCtxMenu = (
-    value:
-      ContextMenuState | null | ((previous: ContextMenuState | null) => ContextMenuState | null),
-  ): void => {
-    ctxMenu =
-      typeof value === 'function'
-        ? (value as (previous: ContextMenuState | null) => ContextMenuState | null)(ctxMenu)
-        : value
-  }
-
-  /** Counts menu openings: each one is its own menu session, even at the same spot. */
-  let ctxSeq = 0
-
-  let viewImage = $state.raw<string | null>(null)
-  const setViewImage = (
-    value: string | null | ((previous: string | null) => string | null),
-  ): void => {
-    viewImage =
-      typeof value === 'function'
-        ? (value as (previous: string | null) => string | null)(viewImage)
-        : value
-  }
-
-  const saveImageAs = $derived.by(() => {
-    void []
-    return (src: string) => void host.saveImageAs(src)
-  })
-
-  let formatDialogOwner = $state.raw<unknown>(null)
-  let showFontDialog = $state.raw(false)
-  const setShowFontDialog = (
-    value: typeof showFontDialog | ((previous: typeof showFontDialog) => typeof showFontDialog),
-  ): void => {
-    showFontDialog =
-      typeof value === 'function'
-        ? (value as (previous: typeof showFontDialog) => typeof showFontDialog)(showFontDialog)
-        : value
-    if (showFontDialog) formatDialogOwner = doc?.parsed
-  }
-
-  let showParaDialog = $state.raw(false)
-  const setShowParaDialog = (
-    value: typeof showParaDialog | ((previous: typeof showParaDialog) => typeof showParaDialog),
-  ): void => {
-    showParaDialog =
-      typeof value === 'function'
-        ? (value as (previous: typeof showParaDialog) => typeof showParaDialog)(showParaDialog)
-        : value
-    if (showParaDialog) formatDialogOwner = doc?.parsed
-  }
-
-  let tableDialogOptions = $state.raw<{
-    initialTab?: TablePropertiesTab
-    returnFocus?: HTMLElement
-  }>({})
-  let tableDialog = $state.raw<TableDialogKind | null>(null)
-  const setTableDialog = (
-    value: TableDialogKind | null | ((previous: TableDialogKind | null) => TableDialogKind | null),
-  ): void => {
-    tableDialog =
-      typeof value === 'function'
-        ? (value as (previous: TableDialogKind | null) => TableDialogKind | null)(tableDialog)
-        : value
-  }
-
-  let tableGridlines = $state.raw(readLocalPref('gladoffice-docs.tableGridlines') === '1')
-  const setTableGridlines = (
-    value: typeof tableGridlines | ((previous: typeof tableGridlines) => typeof tableGridlines),
-  ): void => {
-    tableGridlines =
-      typeof value === 'function'
-        ? (value as (previous: typeof tableGridlines) => typeof tableGridlines)(tableGridlines)
-        : value
-  }
-
-  const toggleTableGridlines = $derived.by(() => {
-    void []
-    return () =>
-      setTableGridlines((on) => {
-        writeLocalPref('gladoffice-docs.tableGridlines', on ? '0' : '1')
-        return !on
-      })
-  })
-
-  const tableSection = $derived(sections[activeSection]?.settings ?? section)
-
-  const tableSectionWidthPx = $derived(
-    tableSection
-      ? Math.max(
-          1,
-          (tableSection.pageWidth - tableSection.marginLeft - tableSection.marginRight) / 15,
-        )
-      : 624,
-  )
-
-  let activeDraft = $state.raw<{
-    editor: Editor
-    baseline: ProseMirrorNode
-    owner: ParsedDocFull | undefined
-  } | null>(null)
-  let editorEpoch = $state(0)
-  const forceRender = () => {
-    editorEpoch += 1
-  }
-
-  const dirtyRef = { current: false }
-
-  const editorRef: { current: Editor | null } = { current: null }
-  // Pictures from other sites that the clipboard HTML's parse turned into links
-  // (transformPastedHTML runs before handlePaste); the notice shows only when that HTML
-  // is what gets pasted
-  let linkedPictures = 0
-  const noteLinkedPictures = (count = linkedPictures) => {
-    linkedPictures = 0
-    if (count) showToast(t('editorPastedRemotePictures'), 'info')
-  }
-  /**
-   * The HTML of a Markdown paste, inserted at the selection as it is now; false when it
-   * cannot be (the caller pastes the text as it is).
-   */
-  const insertMarkdownHtml = (view: Editor['view'], markdownHtml: string): boolean => {
-    try {
-      // cleanPastedHtml unwraps <li><p>…</p></li> from loose lists —
-      // docListItem only allows inline content and would shatter them.
-      const pictures = linkRemotePictures(markdownHtml)
-      const dom = new window.DOMParser().parseFromString(
-        trustedHtml(cleanPastedHtml(markdownHtml, pictures)),
-        'text/html',
-      )
-      const parser = PmDOMParser.fromSchema(view.state.schema)
-      const { $from: fromPosition, empty: selEmpty } = view.state.selection
-      if (
-        selEmpty &&
-        fromPosition.parent.isTextblock &&
-        fromPosition.parent.content.size === 0 &&
-        fromPosition.depth === 1
-      ) {
-        // same wholesale replace as block HTML onto an empty paragraph
-        const parsed = parser.parse(dom.body)
-        if (parsed.content.childCount === 0) return false
-        view.dispatch(
-          view.state.tr.replaceWith(fromPosition.before(1), fromPosition.after(1), parsed.content),
-        )
-      } else {
-        view.dispatch(view.state.tr.replaceSelection(parser.parseSlice(dom.body)).scrollIntoView())
-      }
-      noteLinkedPictures(pictures.linked)
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  const editor = new Editor({
-    // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
-    injectCSS: false,
-    ...{
-      extensions: [
-        ...editorExtensions,
-        MarkdownMetadata,
-        // 3D pictures: stale posters drawn again, a double click turns (docs-model3d.md)
-        Model3dPictures.configure({
-          draw: true,
-          onTurn: (pos) => {
-            const owner = editorRef.current
-            if (!owner || disposed || readMode || isProtected) return
-            void loadModel3dActions().then(({ startTurn }) =>
-              startTurn(
-                owner,
-                pos,
-                () => !disposed && owner.isEditable && !readMode && !isProtected,
-              ),
-            )
-          },
-        }),
-        MarkdownKeymap.configure({
-          canEdit: () =>
-            !disposed &&
-            !!editorRef.current?.isEditable &&
-            !readMode &&
-            !isProtected &&
-            !preparedLoading &&
-            options.active?.() !== false,
-          isCurrent: (current) => current === editorRef.current && !disposed && !preparedLoading,
-        }),
-      ],
-      content: { type: 'doc', content: [{ type: 'docParagraph' }] },
-      editorProps: {
-        // Word checks spelling as you type by default; user toggle in Review → Spelling.
-        // The effective value includes the large-document spelling override.
-        attributes: {
-          class: 'doc-page',
-          spellcheck: untrack(() => spellcheckActive) ? 'true' : 'false',
-          // the shell's island runtime leaves picture drops on the page to handleDrop below,
-          // which inserts them at the drop point; other files still open in their own tab
-          'data-file-drop': DROPPED_IMAGE_TYPES,
-        },
-        // Word/web HTML cleanup: strip mso comments and <o:p>, unwrap <li><p>x</p></li>
-        // (docListItem is an inline container; block-level p would shatter the list)
-        transformPastedHTML: (html) => {
-          const pictures = linkRemotePictures(html)
-          linkedPictures = pictures.linked
-          return cleanPastedHtml(html, pictures)
-        },
-        // plain-text paste takes the insertion point's formatting like typing
-        // (Word Keep Text Only) — the default parser misses storedMarks (r172)
-        clipboardTextParser: (text, pasteContext, _plain, view) =>
-          pasteTextSlice(text, pasteContext, view),
-        handleDOMEvents: {
-          paste: (_view, event) => {
-            linkedPictures = 0
-            const html = event.clipboardData?.getData('text/html') ?? ''
-            const armed = beginForeignPaste(html)
-            stashPastePayload(
-              armed
-                ? {
-                    html,
-                    text: event.clipboardData?.getData('text/plain') ?? '',
-                    mode: defaultPasteMode(),
-                  }
-                : null,
-            )
-            return false
-          },
-        },
-        // foreign-HTML paste, by the armed mode: 'source' fills runs that still
-        // have no concrete font after the parse (generic-only family chains
-        // like `sans-serif`) with the insertion point's font slots (r181);
-        // 'merge' formats the whole fragment like typing at the insertion
-        // point, keeping emphasis and structure; 'text' passes through — the
-        // handlePaste reroute below sends it down the plain-text lane
-        transformPasted: (slice, view) => {
-          const mode = consumeForeignPaste()
-          if (!mode || mode === 'text') return slice
-          const schema = view.state.schema
-          const markType = schema.marks.docTextStyle
-          if (!markType) return slice
-          const marks = view.state.storedMarks ?? view.state.selection.$from.marks()
-          if (mode === 'merge') {
-            return new PmSlice(
-              mergeFormattingFragment(
-                slice.content,
-                schema,
-                caretStyleMark(marks, schema),
-                caretParaFormat(view.state.selection.$from, schema),
-              ),
-              slice.openStart,
-              slice.openEnd,
-            )
-          }
-          const slots = caretFontSlots(marks, markType)
-          if (!slots) return slice
-          return new PmSlice(
-            fillMissingRunFonts(slice.content, slots, schema),
-            slice.openStart,
-            slice.openEnd,
-          )
-        },
-        // image files dragged from the OS (or a browser) land as inline pictures
-        // at the drop point, like Word; other drops keep the default handling
-        handleDrop: (_view, event) => {
-          const ed = editorRef.current
-          const files = imageFilesFromDataTransfer(event.dataTransfer)
-          if (!ed || files.length === 0) return false
-          return insertImageFilesAtCoords(ed, files, { left: event.clientX, top: event.clientY })
-        },
-        // clipboard images (screenshots/copied images): become inline images; mixed content
-        // with HTML still uses default parsing (text in the HTML takes priority)
-        handlePaste: (view, event) => {
-          const data = event.clipboardData
-          if (!data) return false
-          const html = data.getData('text/html')
-          // text-mode foreign paste (default setting or chip choice): the whole
-          // payload goes down the plain-text lane, formatting like typing
-          if (takeTextReroute()) {
-            const plain = data.getData('text/plain') || htmlFallbackText(html)
-            if (plain) {
-              const slice = pasteTextSlice(plain, view.state.selection.$from, view)
-              view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())
-              return true
-            }
-          }
-          // a lone unformatted spreadsheet cell is a text paste (the r146 unwrap
-          // turns it into text) and takes the insertion point's formatting like
-          // typing (r172) — the HTML lanes below keep no marks for it and would
-          // land it in the theme font (r176: Sheets cell → Docs pasted as Aptos)
-          if (html) {
-            const cellText = singleCellPasteText(html)
-            if (cellText !== null) {
-              const slice = pasteTextSlice(cellText, view.state.selection.$from, view)
-              view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())
-              return true
-            }
-          }
-          // web-copied images (r139): "Copy image" in a browser puts a bitmap +
-          // an <img src="http..."> HTML fragment + often the URL as text/plain
-          // on the clipboard. Detect image-only HTML so the bitmap wins over
-          // text parsing; a bitmap-less copy pastes a link to the picture, which
-          // is never fetched (our parse rules are data:-only).
-          let htmlImgSrcs: string[] = []
-          let htmlHasText = false
-          if (html) {
-            try {
-              const imgDom = new window.DOMParser().parseFromString(trustedHtml(html), 'text/html')
-              htmlImgSrcs = [...imgDom.querySelectorAll('img')]
-                .map((img) => img.getAttribute('src') ?? '')
-                .filter(Boolean)
-              htmlHasText = (imgDom.body.textContent ?? '').trim().length > 0
-            } catch {
-              /* unparseable html: treat as not-an-image copy */
-            }
-          }
-          // remote-only: in-app data: copies carry data-image-meta and must keep
-          // going through the DocProtected parse rules (size/align/wrap round-trip
-          // preserved); only web copies divert to bitmap/fetch handling
-          const imageOnlyHtml =
-            htmlImgSrcs.length > 0 &&
-            !htmlHasText &&
-            htmlImgSrcs.every((src) => /^https?:\/\//i.test(src))
-          // pasting block HTML onto an empty paragraph: replace wholesale (ProseMirror's default
-          // first-block merge would demote headings to body text; Word keeps the source block format on empty paragraphs)
-          const { $from: fromPosition, empty: selEmpty } = view.state.selection
-          if (
-            !imageOnlyHtml &&
-            html &&
-            selEmpty &&
-            fromPosition.parent.isTextblock &&
-            fromPosition.parent.content.size === 0 &&
-            fromPosition.depth === 1
-          ) {
-            try {
-              const dom = new window.DOMParser().parseFromString(
-                trustedHtml(cleanPastedHtml(html)),
-                'text/html',
-              )
-              const parsed = PmDOMParser.fromSchema(view.state.schema).parse(dom.body)
-              if (parsed.content.childCount > 0) {
-                // this lane re-parses and dispatches itself, bypassing
-                // transformPasted — apply the armed paste mode to foreign
-                // fragments here too (r181; the empty paragraph's pilcrow
-                // memory lives in storedMarks, caret-marks.ts)
-                let content = parsed.content
-                if (isForeignPasteHtml(html)) {
-                  const schema = view.state.schema
-                  const markType = schema.marks.docTextStyle
-                  const marks = view.state.storedMarks ?? fromPosition.marks()
-                  if (lastForeignPasteMode() === 'merge') {
-                    content = mergeFormattingFragment(
-                      content,
-                      schema,
-                      caretStyleMark(marks, schema),
-                      caretParaFormat(fromPosition, schema),
-                    )
-                  } else {
-                    const slots = markType ? caretFontSlots(marks, markType) : null
-                    if (slots) content = fillMissingRunFonts(content, slots, schema)
-                  }
-                }
-                view.dispatch(
-                  view.state.tr.replaceWith(fromPosition.before(1), fromPosition.after(1), content),
-                )
-                noteLinkedPictures()
-                return true
-              }
-            } catch {
-              /* fall back to default paste on parse failure */
-            }
-          }
-          const imageFile = [...data.items]
-            .find((item) => item.type.startsWith('image/'))
-            ?.getAsFile()
-          const text = data.getData('text/plain')
-          // image-only copies keep the bitmap even when text/plain carries the
-          // source URL (browser "Copy image" does that) — Word pastes the picture
-          if (imageFile && (!text.trim() || imageOnlyHtml)) {
-            const reader = new FileReader()
-            reader.onload = () => {
-              const ed = editorRef.current
-              if (ed && typeof reader.result === 'string') {
-                void insertImageFromDataUrl(ed, reader.result, 'Image (pasted)')
-              }
-            }
-            reader.readAsDataURL(imageFile)
-            return true
-          }
-          // a bitmap-less web image copy is never fetched (no third-party
-          // requests); the default paste links to it instead
-          if (!imageFile && imageOnlyHtml) {
-            noteLinkedPictures()
-            return false
-          }
-          // text/plain-only Markdown (code blocks, terminals, .md files, LLM
-          // output): convert and insert as formatted content instead of literal
-          // "## Heading" / "**bold**" characters
-          if (!html && text && looksLikeMarkdown(text.replace(/\r\n?/g, '\n'))) {
-            // parsed in a worker with a time limit (docs/spec/quality.md, Malformed
-            // files), so the paste lands a moment later, at the selection as it is then;
-            // past a limit the text pastes as it is
-            void markdownPasteHtmlOffThread(text).then((markdownHtml) => {
-              if (view.isDestroyed) return
-              if (markdownHtml !== null && insertMarkdownHtml(view, markdownHtml)) return
-              const slice = pasteTextSlice(text, view.state.selection.$from, view)
-              view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView())
-              noteLinkedPictures()
-            })
-            return true
-          }
-          // the default paste inserts the slice transformPastedHTML cleaned
-          noteLinkedPictures()
-          return false
-        },
-      },
-      onTransaction: () => forceRender(),
-      onSelectionUpdate: () => forceRender(),
-      // typing in the main document takes ribbon routing back from any textbox
-      onFocus: () => setActiveSubEditor(null),
-      onUpdate: ({ editor: changed, transaction }) => {
-        if (transaction.docChanged) {
-          host.onDirty(true)
-          dirtyRef.current = true
-          // Undo or Redo of a comment deletion brings the body back with its anchor, or
-          // takes it away again
-          if (deletedComments.size) {
-            const anchored = new Set(commentAnchors(changed.state.doc).map((a) => a.id))
-            const next = reconcileDeletedComments(
-              commentsLiveRef.current,
-              deletedComments,
-              anchored,
-            )
-            if (next) {
-              setComments(next)
-              setCommentsDirty(true)
-            }
-          }
-        }
-        forceRender()
-      },
+    get setWriteProtectionDirty() {
+      return setWriteProtectionDirty
     },
-    element: document.createElement('div'),
-  })
-
-  $effect(() => {
-    const dom = editor.view.dom
-    const preserveTextboxSelection = (event: MouseEvent) => {
-      if (
-        disposed ||
-        editor.isDestroyed ||
-        options.active?.() === false ||
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.detail >= 2
-      )
-        return
-      const wrapper =
-        event.target instanceof Element
-          ? event.target.closest('.doc-textbox')?.closest('.doc-protected')
-          : null
-      const selection = editor.state.selection
-      if (
-        !wrapper ||
-        wrapper.classList.contains('doc-content-editing') ||
-        !(selection instanceof NodeSelection) ||
-        editor.view.nodeDOM(selection.from) !== wrapper
-      )
-        return
-      // The node view already selected this object. Native caret placement on
-      // the first focus would otherwise replace that selection after mouseup.
-      event.preventDefault()
-      editor.view.focus()
-    }
-    dom.addEventListener('mousedown', preserveTextboxSelection)
-    return () => dom.removeEventListener('mousedown', preserveTextboxSelection)
-  })
-
-  const pickDocumentImage = async (isRequestCurrent: () => boolean = () => true) => {
-    const owner = doc?.parsed
-    const isCurrent = () =>
-      !disposed &&
-      !editor.isDestroyed &&
-      editor.isEditable &&
-      doc?.parsed === owner &&
-      isRequestCurrent()
-    if (!owner || !isCurrent()) return
-    const picked = await host.pickImage()
-    if (!picked || !isCurrent()) return
-    await insertImageFromDataUrl(
-      editor,
-      `data:${picked.mime};base64,${picked.base64}`,
-      t('ribbonPictureLabel', { name: picked.name }),
-      isCurrent,
-    )
-  }
-  const releaseHost = bindDocsHost(editor, host)
-  // the math font, declared once the document holds an equation (fonts.md, The math font)
-  watchEquations(editor)
-  $effect(() => () => {
-    disposed = true
-    cancelPhasedContent(editor.view)
-    releaseHost()
-    editor.destroy()
-  })
-
-  const hfSectionsMemoRef: { current: SectionInfo[] | null } = { current: null }
-
-  const hfSections = $derived.by(() => {
-    void [editor, sections, delSectBreaks, docVersion]
-    return (() => {
-      if (!editor || sections.length <= 1) return sections
-      const present: Array<{ docxIndex: number }> = []
-      editor.state.doc.forEach((node) => {
-        const di = node.attrs?.docxIndex
-        if (typeof di === 'number') present.push({ docxIndex: di })
-      })
-      const next = liveSections(sections, present as BlockBox[], undefined, delSectBreaks)
-      // every transaction re-runs this memo, and a streaming open appends a
-      // chunk per frame: a fresh array per chunk re-ran the pagination effect
-      // (a synchronous whole-document pass each) for every chunk. Unchanged
-      // content keeps the previous identity.
-      const prev = hfSectionsMemoRef.current
-      if (prev && sameSectionInfos(prev, next)) return prev
-      hfSectionsMemoRef.current = next
-      return next
-      // docVersion: the doc identity is what changes, and it is not a React value
-    })()
-  })
-
-  const hfState = $derived.by<HfSectionState>(() => {
-    void [hfSections, sectionHfEdits, hfLinks, header, footer, hfVariants, doc]
-    return (() => ({
-      sections: hfSections,
-      edits: sectionHfEdits,
-      links: hfLinks,
-      docStrips: { header, footer, variants: hfVariants },
-      parsed: doc?.parsed ?? null,
-    }))()
-  })
-
-  const hfResolveAt = $derived.by(() => {
-    void [hfState]
-    return (si: number, kind: 'header' | 'footer', variant: HfView) =>
-      resolveHf(hfState, si, kind, variant)
-  })
-
-  const hfValueAt = $derived.by(() => {
-    void [hfState]
-    return (si: number, kind: 'header' | 'footer', variant: HfView) =>
-      resolveHf(hfState, si, kind, variant).value
-  })
-
-  const hfLinkedAt = (si: number, kind: 'header' | 'footer', variant: HfView) =>
-    hfLinked(hfState, si, kind, variant)
-
-  const lastSectionIdx = $derived(Math.max(0, hfSections.length - 1))
-
-  const shownHeader = $derived(hfValueAt(0, 'header', headerAreaView))
-
-  const shownFooter = $derived(hfValueAt(lastSectionIdx, 'footer', footerAreaView))
-
-  const headerOwner = $derived(hfResolveAt(0, 'header', headerAreaView).owner)
-
-  const footerOwner = $derived(hfResolveAt(lastSectionIdx, 'footer', footerAreaView).owner)
-
-  const headerOwnerKey = $derived.by(() => {
-    void [doc?.parsed, headerAreaView, headerOwner]
-    return (() => ({
-      document: doc?.parsed,
-      section: 0,
-      variant: headerAreaView,
-      owner: headerOwner,
-    }))()
-  })
-
-  const footerOwnerKey = $derived.by(() => {
-    void [doc?.parsed, lastSectionIdx, footerAreaView, footerOwner]
-    return (() => ({
-      document: doc?.parsed,
-      section: lastSectionIdx,
-      variant: footerAreaView,
-      owner: footerOwner,
-    }))()
-  })
-
-  const hfImagesOf = (kind: 'header' | 'footer') =>
-    hfResolveAt(
-      kind === 'header' ? 0 : lastSectionIdx,
-      kind,
-      kind === 'header' ? headerAreaView : footerAreaView,
-    ).images?.filter((img) => !img.floating)
-
-  const commitHfAt = (
-    si: number,
-    kind: 'header' | 'footer',
-    variant: HfView,
-    next: HeaderFooter,
-    ownerAtOpen?: number,
-  ): boolean => {
-    const target = hfCommitTarget(hfState, si, kind, variant, ownerAtOpen)
-    if (!target) return false
-    // functional: two commits in one turn (Remove Page Numbers on both strips, an
-    // editor exit racing an AI set) must both land
-    setSectionHfEdits((m) => ({ ...m, [target.key]: next }))
-    return true
-  }
-
-  const setHfLink = (si: number, kind: 'header' | 'footer', variant: HfView, on: boolean) => {
-    if (
-      on &&
-      !window.confirm(t(kind === 'header' ? 'appHfLinkConfirmHeader' : 'appHfLinkConfirmFooter'))
-    )
-      return
-    // the open editor holds the strip being discarded: it must not commit it anywhere
-    if (on) hfEditorRef.current?.discard()
-    if (!withHfLink(hfState, si, kind, variant, on)) return
-    setSectionHfEdits(
-      (m) => withHfLink({ ...hfState, edits: m }, si, kind, variant, on)?.edits ?? m,
-    )
-    setHfLinks((l) => withHfLink({ ...hfState, links: l }, si, kind, variant, on)?.links ?? l)
-  }
-
-  const setHfDistance = (si: number, kind: 'header' | 'footer', twips: number) => {
-    // `si` indexes the live list; the saved list (what the save rewrites) is matched by its break paragraph
-    const live = hfSections[si]
-    const saved = live ? sections.findIndex((s) => s.lastBlockIndex === live.lastBlockIndex) : -1
-    const cur = (saved >= 0 ? sections[saved].settings : undefined) ?? section
-    if (!cur) return
-    const next = { ...cur, [kind === 'header' ? 'headerDist' : 'footerDist']: twips }
-    if (saved >= 0)
-      setSections((prev) => prev.map((s, i) => (i === saved ? { ...s, settings: next } : s)))
-    if (sections.length <= 1 || saved < 0 || saved === sections.length - 1) {
-      setSection(next)
-      setSectionDirty(true)
-    } else setSectionsDirty((d) => (d.includes(saved) ? d : [...d, saved]))
-  }
-
-  $effect(() => {
-    void []
-    return untrack(() =>
-      subscribeSubEditorState((docChanged) => {
-        const sub = getActiveSubEditor()
-        if (sub && !options.root()?.contains(sub.view.dom)) return
-        if (sub !== activeDraft?.editor) {
-          activeDraft = sub ? { editor: sub, baseline: sub.state.doc, owner: doc?.parsed } : null
-        }
-        if (docChanged) {
-          dirtyRef.current = true
-          host.onDirty(true)
-        }
-        forceRender()
-      }),
-    )
-  })
-
-  $effect(() => {
-    void [showNav]
-    return untrack(() => {
-      writeLocalPref('gladoffice-docs.showNav', showNav ? '1' : '0')
-    })
-  })
-
-  $effect(() => {
-    void [editor, spellcheck, spellcheckActive]
-    return untrack(() => {
-      writeLocalPref(SPELLCHECK_KEY, spellcheck ? '1' : '0')
-      // setOptions (not a direct DOM write): ProseMirror re-applies editorProps
-      // attributes on every updateState, so only the props route sticks
-      editor.setOptions({
-        editorProps: {
-          ...editor.options.editorProps,
-          attributes: {
-            ...(editor.options.editorProps.attributes as Record<string, string>),
-            spellcheck: spellcheckActive ? 'true' : 'false',
-          },
-        },
-      })
-    })
-  })
-
-  const zoomAnchorRef: { current: { vx: number; vy: number } | null } = { current: null }
-
-  $effect(() => {
-    void []
-    return untrack(() => {
-      const zoomWheel = createZoomWheelClassifier()
-      const onWheel = (e: WheelEvent) => {
-        if (disposed || options.active?.() === false || (!e.ctrlKey && !e.metaKey)) return
-        const target = e.target as HTMLElement | null
-        if (
-          !target ||
-          !options.root()?.contains(target) ||
-          target.closest?.('.editor-scroll') !== scrollContainerRef.current
-        )
-          return
-        e.preventDefault()
-        const intent = zoomWheel.feed(e, e.timeStamp)
-        if (!intent) return
-        const rect = scrollContainerRef.current?.getBoundingClientRect()
-        const anchor = rect ? { vx: e.clientX - rect.left, vy: e.clientY - rect.top } : null
-        setZoom((z) => {
-          const next = nextDocsZoom(z, intent, e.deltaY)
-          if (next !== z) zoomAnchorRef.current = anchor
-          return next
-        })
-      }
-      window.addEventListener('wheel', onWheel, { passive: false })
-      return () => window.removeEventListener('wheel', onWheel)
-    })
-  })
-
-  const scrollPosRef = { current: { left: 0, top: 0 } }
-
-  const prevZoomRef = { current: untrack(() => zoom) }
-
-  $effect(() => {
-    void [zoom]
-    return untrack(() => {
-      const prevZoom = prevZoomRef.current
-      prevZoomRef.current = zoom
-      const anchor = zoomAnchorRef.current
-      zoomAnchorRef.current = null
-      const container = scrollContainerRef.current
-      const page = container?.querySelector<HTMLElement>('.doc-zoom')
-      if (!container || !page || prevZoom === zoom) return
-
-      const ratio = zoom / prevZoom
-      const vx = anchor ? anchor.vx : container.clientWidth / 2
-      const vy = anchor ? anchor.vy : container.clientHeight / 2
-      const cs = getComputedStyle(container)
-      const padLeft = parseFloat(cs.paddingLeft) || 0
-      const innerWidth = container.clientWidth - padLeft - (parseFloat(cs.paddingRight) || 0)
-      const containerRect = container.getBoundingClientRect()
-      const pageRect = page.getBoundingClientRect()
-      const pageLeft = pageRect.left - containerRect.left + container.scrollLeft
-      const pageTop = pageRect.top - containerRect.top + container.scrollTop
-      const prevPageLeft = padLeft + Math.max(0, (innerWidth - pageRect.width / ratio) / 2)
-      const prev = scrollPosRef.current
-
-      const docX = Math.max(0, prev.left + vx - prevPageLeft)
-      const docY = Math.max(0, prev.top + vy - pageTop)
-      container.scrollLeft = pageLeft + docX * ratio - vx
-      container.scrollTop = pageTop + docY * ratio - vy
-      scrollPosRef.current = { left: container.scrollLeft, top: container.scrollTop }
-    })
-  })
-
-  const editRestriction = $derived(protection?.enforced ? protection.edit : null)
-
-  const writeLocked = $derived(!!writeProtection?.hash && !modifyUnlocked)
-
-  const isProtected = $derived(
-    writeLocked ||
-      editRestriction === 'readOnly' ||
-      editRestriction === 'forms' ||
-      editRestriction === 'comments',
-  )
-
-  const commentsAllowed = $derived(!writeLocked && editRestriction === 'comments')
-
-  const trackChangesForced = $derived(!writeLocked && editRestriction === 'trackedChanges')
-
-  $effect(() => {
-    void [trackChangesForced, trackChanges]
-    return untrack(() => {
-      if (trackChangesForced && !trackChanges) setTrackChanges(true)
-    })
-  })
-
-  $effect(() => {
-    void [editor, readMode, isProtected, setReadMode, preparedLoading]
-    return untrack(() => {
-      if (!editor) return
-      editor.setEditable(!readMode && !isProtected && !preparedLoading)
-      if (!readMode) return
-      const onKey = (e: KeyboardEvent) => {
-        if (!ownsKeyboardEvent(e)) return
-        if (e.key === 'Escape') setReadMode(false)
-      }
-      window.addEventListener('keydown', onKey)
-      return () => window.removeEventListener('keydown', onKey)
-    })
-  })
-
-  $effect(() => {
-    void [editor, trackChanges]
-    return untrack(() => {
-      if (!editor) return
-      const storage = editor.storage.trackChanges as TrackChangesStorage
-      storage.enabled = trackChanges
-    })
-  })
-
-  $effect(() => {
-    void [editor, writeLocked, editRestriction, readMode, docLoading]
-    return untrack(() => {
-      if (!editor) return
-      editor.storage.checkboxToggle.formsFill =
-        !writeLocked && editRestriction === 'forms' && !readMode && !docLoading
-    })
-  })
-
-  $effect(() => {
-    void [doc]
-    return untrack(() => {
-      if (doc) host.onTitle(doc.fileName)
-    })
-  })
-
-  $effect(() => {
-    void [protectionActions]
-    return untrack(() => () => protectionActions.dispose())
-  })
-
-  $effect(() => {
-    void [doc]
-    return untrack(() => {
-      setLiveDocCjk(null)
-    })
-  })
-
-  $effect(() => {
-    void [editor]
-    return untrack(() => {
-      if (!editor) return
-      const recompute = () => {
-        let has = false
-        editor.state.doc.descendants((node) => {
-          if (has) return false
-          if (node.isText && node.text && textHasCjk(node.text)) has = true
-          return !has
-        })
-        setLiveDocCjk(has)
-      }
-      let timer = 0
-      const onUpdate = () => {
-        window.clearTimeout(timer)
-        timer = window.setTimeout(recompute, 300)
-      }
-      editor.on('update', onUpdate)
-      return () => {
-        window.clearTimeout(timer)
-        editor.off('update', onUpdate)
-      }
-    })
-  })
-
-  $effect(() => {
-    void [splitView, editor]
-    return untrack(() => {
-      if (!splitView || !editor) return
-      const sync = () => setSplitHtml(scriptFontHtml(editor.getHTML()))
-      sync()
-      let timer = 0
-      const onUpdate = () => {
-        window.clearTimeout(timer)
-        timer = window.setTimeout(sync, 300)
-      }
-      editor.on('update', onUpdate)
-      return () => {
-        window.clearTimeout(timer)
-        editor.off('update', onUpdate)
-      }
-    })
-  })
-
-  const pendingMixedExportRef: { current: PendingPdfExport | false } = { current: false }
-
-  let pendingExportTick = $state.raw(0)
-  const setPendingExportTick = (
-    value:
-      typeof pendingExportTick | ((previous: typeof pendingExportTick) => typeof pendingExportTick),
-  ): void => {
-    pendingExportTick =
-      typeof value === 'function'
-        ? (value as (previous: typeof pendingExportTick) => typeof pendingExportTick)(
-            pendingExportTick,
-          )
-        : value
-  }
-
-  let showPrintDialog = $state.raw(false)
-  const setShowPrintDialog = (
-    value: typeof showPrintDialog | ((previous: typeof showPrintDialog) => typeof showPrintDialog),
-  ): void => {
-    showPrintDialog =
-      typeof value === 'function'
-        ? (value as (previous: typeof showPrintDialog) => typeof showPrintDialog)(showPrintDialog)
-        : value
-  }
-
-  const printAutoOpenedPreviewRef = { current: false }
-
-  const fileCtxRef = {
-    get current(): FileActionContext {
-      return {
-        host,
-        editor,
-        doc,
-        dirtyRef,
-        pendingMixedExportRef,
-        bumpPendingExportTick: () => setPendingExportTick((n) => n + 1),
-        printAutoOpenedPreviewRef,
-        setShowPrintDialog,
-        setStatus,
-        setExportBusy,
-        setDoc,
-        setAiPanelKey,
-        setDocCss,
-        setDocLoading,
-        setReadMode,
-        setLargeDocSpellOff,
-        setShowPagePreview,
-        section,
-        sectionDirty,
-        sections,
-        sectionsDirty,
-        trailingStartType,
-        setSection,
-        setSections,
-        setSectionDirty,
-        setSectionsDirty,
-        setTrailingStartType,
-        pageColor,
-        pageColorDirty,
-        setPageColor,
-        setPageColorDirty,
-        header,
-        headerDirty,
-        footer,
-        footerDirty,
-        setHeader,
-        setHeaderDirty,
-        setFooter,
-        setFooterDirty,
-        hfVariants,
-        hfVariantsDirty,
-        setHfVariants,
-        setHfVariantsDirty,
-        sectionHfEdits,
-        setSectionHfEdits,
-        hfLinks,
-        setHfLinks,
-        titlePg,
-        titlePgDirty,
-        evenOddHf,
-        evenOddHfDirty,
-        setTitlePg,
-        setTitlePgDirty,
-        setEvenOddHf,
-        setEvenOddHfDirty,
-        mirrorMargins,
-        mirrorMarginsDirty,
-        setMirrorMargins,
-        setMirrorMarginsDirty,
-        pgNumEdit,
-        pgNumDirtySections,
-        setPgNumEdit,
-        setPgNumDirtySections,
-        pendingNumbering,
-        numberingDirty,
-        setPendingNumbering,
-        styleUpserts,
-        setStyleUpserts,
-        defaultFonts,
-        setDefaultFonts,
-        fontSettingsVersionRef,
-        settleFontSettings: async () => {
-          await fontSettingsPendingRef.current?.catch(() => {})
-          return fileCtxRef.current
-        },
-        comments,
-        commentsDirty,
-        setComments,
-        setCommentsDirty,
-        forgetDeletedComments: () => deletedComments.clear(),
-        setShowComments,
-        setCommentComposing,
-        watermark,
-        watermarkDirty,
-        setWatermark,
-        setWatermarkDirty,
-        watermarkStyle,
-        setWatermarkStyle,
-        watermarkPicture,
-        setWatermarkPicture,
-        inkAnnotations,
-        inksDirty,
-        setInkAnnotations,
-        setInksDirty,
-        setInkTool,
-        footnotes,
-        endnotes,
-        notesDirty,
-        setFootnotes,
-        setEndnotes,
-        setNotesDirty,
-        sources,
-        sourcesDirty,
-        setSources,
-        setSourcesDirty,
-        themeFonts,
-        themeFontsDirty,
-        themeColors,
-        themeColorsDirty,
-        setThemeFonts,
-        setThemeFontsDirty,
-        setThemeColors,
-        setThemeColorsDirty,
-        setTrackChanges,
-        protection,
-        protectionDirty,
-        setProtection,
-        setProtectionDirty,
-        writeProtection,
-        writeProtectionDirty,
-        setWriteProtection,
-        setWriteProtectionDirty,
-        removePersonalInfo,
-        removePersonalInfoDirty,
-        setRemovePersonalInfo,
-        setRemovePersonalInfoDirty,
-        onWriteProtectionLoaded: (wp) => {
-          protectionActions.invalidate()
-          setModifyUnlocked(!wp?.hash)
-          setModifyPwdPrompt(wp?.hash ? { requestKey: {}, value: '', errorKey: '' } : null)
-        },
-        onRevisionsLoaded: (has) =>
-          setRevisionDisplay((prev) => initialMarkupMode(prev, markupPickedRef.current, has)),
-        setCompareResult,
-      }
+    get setModifyUnlocked() {
+      return setModifyUnlocked
     },
-  }
-
-  const loadFile = $derived.by(() => {
-    void [protectionActions]
-    return async (result: DocsOpenFile) => {
-      bootHandledRef.current = true
-      protectionActions.invalidate()
-      // A host that takes the open's outcome shows a failure as a failed open: a blank
-      // document in its place would be bound to the file and could save over it.
-      const report = host.initialOpened?.bind(host)
-      let failure: string | null = null
-      let outcome: Awaited<ReturnType<typeof loadFileImpl>> = 'failed'
-      try {
-        outcome = await loadFileImpl(
-          fileCtxRef.current,
-          result,
-          report
-            ? {
-                onFailed: (message) => {
-                  failure = message
-                },
-              }
-            : undefined,
-        )
-      } finally {
-        if (report) {
-          const failed = outcome === 'failed' || outcome === 'canceled'
-          report(failed ? (failure ?? t('appDocsInvalidPackage')) : null)
-        }
-      }
-      if (outcome === 'ok') await adoptOpenedBaseline()
-      // without such a host, a failed open with no document yet (boot, or the open that
-      // superseded the boot open) must land on blank instead of the "Opening…" screen
-      if (!report && outcome === 'failed' && !fileCtxRef.current.doc)
-        await newFileImpl(fileCtxRef.current)
-      return outcome
-    }
-  })
-
-  const resetFile = $derived.by(() => {
-    void [protectionActions]
-    return () => {
-      bootHandledRef.current = true
-      protectionActions.invalidate()
-      return newFileImpl(fileCtxRef.current)
-    }
-  })
-
-  $effect(() => {
-    void [editor]
-    return untrack(() => {
-      if (!editor) return
-      // Settled after the current task: a prepared import (initializeDocument) that
-      // started meanwhile wins over the initial or blank document.
-      void Promise.resolve(host.initialFile)
-        .then(async (initial) => {
-          if (disposed || editor.isDestroyed || bootHandledRef.current) return
-          bootHandledRef.current = true
-          // A failed open (corrupt file etc.) is reported to the host, which fails the
-          // tab's open; a host that does not take it gets a blank document — otherwise
-          // the tab shows "Opening…" forever with only a status-bar line explaining why
-          // (a GenOffice issue).
-          const outcome = initial ? await loadFile(initial) : 'canceled'
-          if (outcome === 'canceled' && !(initial && host.initialOpened)) await resetFile()
-        })
-        // Open failures also land on a blank document, or the tab stays at "Opening…" forever
-        .catch(() => {
-          if (disposed || editor.isDestroyed || bootHandledRef.current) return
-          bootHandledRef.current = true
-          void resetFile().catch(() => {})
-        })
-    })
-  })
-
-  /** The shell opens files in their own tabs. */
-  const openFile = () => host.requestOpen()
-
-  /** The shell saves by capturing the document through `serializeDocument`. */
-  const save = (saveAs: boolean) => host.requestSave(saveAs)
-
-  const effectiveSectPrXml = (idx: number): string | null => {
-    const sec = sections[idx]
-    if (!sec) return null
-    if (sec.pendingBreak) return sec.sectPrXml
-    const isLast = idx === sections.length - 1
-    let xml = sec.sectPrXml
-    if (isLast ? sectionDirty : sectionsDirty.includes(idx)) {
-      xml = applySectionSettings(xml, (isLast && section) || sec.settings)
-      xml = applyTitlePg(xml, isLast ? titlePg : sec.titlePg)
-    } else if (isLast && titlePgDirty) {
-      xml = applyTitlePg(xml, titlePg)
-    }
-    if (isLast ? pgNumEdit !== null : pgNumDirtySections.includes(idx)) {
-      const pg = isLast ? pgNumEdit : { fmt: sec.pageNumberFmt, start: sec.pageNumberStart }
-      xml = applyPageNumType(xml, pg?.fmt, pg?.start)
-    }
-    return xml
-  }
-
-  const insertSectionBreak = $derived.by(() => {
-    void [
-      editor,
-      doc,
-      sections,
-      activeSection,
-      section,
-      sectionDirty,
-      sectionsDirty,
-      titlePg,
-      titlePgDirty,
-      pgNumEdit,
-      pgNumDirtySections,
-    ]
-    return (
-      type: SectionInfo['startType'],
-      afterBlockIndex?: number,
-      // the AI tool's own section mirror (fresh between renders) and the sectPr copy it chose
-      ai?: { sectPr: string; sections: SectionInfo[] },
-    ) => {
-      if (!editor || !doc) return
-      const pmDoc = editor.state.doc
-      const live = ai?.sections ?? sections
-      // an explicit block (AI tool) targets that block's section instead of the cursor's
-      const targetSection =
-        afterBlockIndex === undefined
-          ? activeSection
-          : sectionIndexAtBlock(pmDoc, live, Math.max(afterBlockIndex, 0))
-      const target = live[targetSection]
-      const sectPrCopy =
-        ai?.sectPr ||
-        effectiveSectPrXml(targetSection) ||
-        applySectionSettings(
-          '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>',
-          section ?? sections[0]?.settings ?? DEFAULT_SECTION,
-        )
-      const genXml = `<w:p><w:pPr>${sectPrCopy}</w:pPr></w:p>`
-      // an unsaved section's sectPr lives in its own break paragraph: write the
-      // type there before the copy goes in (the copy carries the same XML)
-      const pendingXml = target?.pendingBreak ? applySectionStartType(target.sectPrXml, type) : null
-      if (pendingXml) patchPendingSectPr(editor, live, targetSection, pendingXml)
-      const { $head: headPosition } = editor.state.selection
-      let pos = headPosition.depth > 0 ? headPosition.after(1) : headPosition.pos
-      if (afterBlockIndex !== undefined) {
-        pos = 0
-        for (let i = 0; i <= afterBlockIndex && i < pmDoc.childCount; i++)
-          pos += pmDoc.child(i).nodeSize
-      }
-      editor
-        .chain()
-        .focus()
-        .insertContentAt(pos, {
-          type: 'docProtected',
-          attrs: {
-            blockType: 'passthrough',
-            label: 'Section break paragraph',
-            previewText: '',
-            genXml,
-          },
-        })
-        .run()
-      // the section after the break is terminated by the "original current section sectPr",
-      // whose w:type decides how the new section starts: always write the chosen type back
-      // (including a nextPage reset, so a leftover continuous from the original section doesn't linger)
-      if (pendingXml) {
-        setSections((prev) =>
-          prev.map((s, i) =>
-            i === targetSection ? { ...s, startType: type, sectPrXml: pendingXml } : s,
-          ),
-        )
-      } else if (live.length === 0 || targetSection === live.length - 1) {
-        setTrailingStartType(type)
-      } else {
-        setSections((prev) =>
-          prev.map((s, i) => (i === targetSection ? { ...s, startType: type } : s)),
-        )
-        setSectionsDirty((d) => (d.includes(targetSection) ? d : [...d, targetSection]))
-      }
-      const labels: Record<SectionInfo['startType'], string> = {
-        nextPage: t('appBreakNextPage'),
-        continuous: t('appBreakContinuous'),
-        evenPage: t('appBreakEvenPage'),
-        oddPage: t('appBreakOddPage'),
-        // parse-only start type (single-column: acts like next page); the UI never inserts it
-        nextColumn: t('appBreakNextPage'),
-      }
-      if (doc.filePath) {
-        setStatus(t('appSectionBreakInserted', { type: labels[type] }))
-      } else {
-        setStatus(t('appSectionBreakPending'))
-      }
-    }
-  })
-
-  const numIdFloorRef = { current: 0 }
-
-  const numberingCtxRef = {
-    get current(): NumberingContext {
-      return {
-        editor,
-        doc,
-        pendingNumbering,
-        setPendingNumbering,
-        numIdFloorRef,
-        setStatus,
-        linkStyle: (styleId, numId, ilvl) =>
-          setStyleUpserts((prev) => ({
-            ...prev,
-            [styleId]: {
-              ...(prev[styleId] ?? { styleId }),
-              styleId,
-              pPr: { ...(prev[styleId]?.pPr ?? {}), numPr: { numId, ilvl } },
-            },
-          })),
-      }
+    get setProtection() {
+      return setProtection
     },
-  }
-
-  const createCustomListDef = $derived.by(() => {
-    void []
-    return (levels: CustomNumberingLevel[]) =>
-      createCustomListDefImpl(numberingCtxRef.current, levels)
-  })
-
-  const allocateListNumId = $derived.by(() => {
-    void []
-    return (kind: 'bullet' | 'ordered') => allocateListNumIdImpl(numberingCtxRef.current, kind)
-  })
-
-  const restartNumbering = $derived.by(() => {
-    void []
-    return () => restartNumberingImpl(numberingCtxRef.current)
-  })
-
-  const continueNumbering = $derived.by(() => {
-    void []
-    return () => continueNumberingImpl(numberingCtxRef.current)
-  })
-
-  let listDialog = $state.raw<ListDialogKind | null>(null)
-  const setListDialog = (
-    value: ListDialogKind | null | ((previous: ListDialogKind | null) => ListDialogKind | null),
-  ): void => {
-    listDialog =
-      typeof value === 'function'
-        ? (value as (previous: ListDialogKind | null) => ListDialogKind | null)(listDialog)
-        : value
-  }
-
-  let listRecentsEpoch = $state.raw(0)
-  const setListRecentsEpoch = (
-    value:
-      typeof listRecentsEpoch | ((previous: typeof listRecentsEpoch) => typeof listRecentsEpoch),
-  ): void => {
-    listRecentsEpoch =
-      typeof value === 'function'
-        ? (value as (previous: typeof listRecentsEpoch) => typeof listRecentsEpoch)(
-            listRecentsEpoch,
-          )
-        : value
-  }
-
-  const recentLists = $derived.by(() => {
-    void [listRecentsEpoch]
-    return (() => ({
-      bullets: recentListPresets('bullets'),
-      numbers: recentListPresets('numbers'),
-      multi: recentListPresets('multi'),
-    }))()
-  })
-
-  const documentLists = $derived.by(() => {
-    void [doc, pendingNumbering.newDefs, editor]
-    return (() => {
-      if (!doc) return undefined
-      const defs = new Map(doc.parsed.numbering)
-      for (const d of pendingNumbering.newDefs) {
-        const overlay = (
-          editor?.storage.listNumbering as { defs?: Map<string, NumberingDef> } | undefined
-        )?.defs?.get(d.numId)
-        if (overlay) defs.set(d.numId, overlay)
-      }
-      return documentListPresets(defs.values())
-    })()
-  })
-
-  const applyDefinedList = $derived.by(() => {
-    void [editor]
-    return (levels: CustomNumberingLevel[], kind: 'bullets' | 'numbers' | 'multi') => {
-      if (!editor) return
-      const numId = createCustomListDefImpl(numberingCtxRef.current, levels)
-      if (!numId) return
-      rememberListPreset(kind, levels)
-      setListRecentsEpoch((n) => n + 1)
-      const ilvl = editor.isActive('docListItem')
-        ? Number(editor.getAttributes('docListItem').ilvl) || 0
-        : 0
-      editor
-        .chain()
-        .focus()
-        .setNode('docListItem', {
-          kind: levels[0]?.numFmt === 'bullet' ? 'bullet' : 'ordered',
-          numId,
-          ilvl,
-        })
-        .run()
-      setListDialog(null)
-    }
-  })
-
-  const changeListLevel = $derived.by(() => {
-    void [editor]
-    return (ilvl: number) => {
-      if (editor) changeListLevelImpl(editor, ilvl)
-    }
-  })
-
-  const listTarget = $derived(listDialog ? currentListTargetImpl(numberingCtxRef.current) : null)
-
-  $effect(() => {
-    void [editor, allocateListNumId, createCustomListDef]
-    return untrack(() => {
-      if (!editor) return
-      const storage = editor.storage.autocorrect
-      storage.hooks = {
-        bulletNumId: () => allocateListNumId('bullet'),
-        numberedNumId: (numFmt, pattern, start) => {
-          const levels = numberPresetLevels(numFmt, pattern)
-          if (start > 1) levels[0] = { ...levels[0], start }
-          return createCustomListDef(levels)
-        },
-      }
-      return () => {
-        storage.hooks = null
-      }
-    })
-  })
-
-  const fieldValue = $derived.by(() => {
-    void [pageInfo, doc]
-    const locale = DATE_LOCALES[lang]
-    return (instr: string): string => {
-      const kw = instr.trim().split(/\s+/)[0]?.toUpperCase()
-      const now = new Date()
-      switch (kw) {
-        case 'DATE':
-        case 'CREATEDATE':
-        case 'SAVEDATE':
-          return now.toLocaleDateString(locale)
-        case 'TIME':
-          return now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
-        case 'NUMPAGES':
-          return String(pageInfo.total)
-        case 'PAGE':
-          return String(pageInfo.current)
-        case 'FILENAME':
-          return doc?.fileName ?? ''
-        default:
-          return ''
-      }
-    }
-  })
-
-  const insertField = $derived.by(() => {
-    void [editor, fieldValue, doc, readMode, isProtected]
-    return (instr: string) => {
-      if (
-        insertInlineField(
-          editor,
-          instr,
-          fieldValue(instr),
-          () => !!doc && !readMode && !isProtected,
-        )
-      ) {
-        setStatus(t('appFieldInserted', { instr }))
-      }
-    }
-  })
-
-  const updateFields = $derived.by(() => {
-    void [editor, fieldValue]
-    return () => {
-      if (!editor) return
-      const { state, view } = editor
-      const jobs: Array<{ from: number; to: number; text: string; marks: readonly PmMark[] }> = []
-      state.doc.descendants((node, pos) => {
-        if (!node.isText) return
-        const mark = node.marks.find((m) => m.type.name === 'instrField')
-        if (!mark) return
-        const next = fieldValue(String(mark.attrs.instr))
-        if (next && next !== node.text) {
-          jobs.push({ from: pos, to: pos + node.nodeSize, text: next, marks: node.marks })
-        }
-      })
-      if (jobs.length === 0) {
-        setStatus(t('appNoFieldsToUpdate'))
-        return
-      }
-      let tr = state.tr
-      for (const j of jobs.sort((a, b) => b.from - a.from)) {
-        tr = tr.replaceWith(j.from, j.to, state.schema.text(j.text, [...j.marks]))
-      }
-      view.dispatch(tr)
-      setStatus(t('appFieldsUpdated', { n: jobs.length }))
-    }
-  })
-
-  $effect(() => {
-    void [editor]
-    return untrack(() => {
-      editorRef.current = editor
-    })
-  })
-
-  $effect(() => {
-    void [editor, allocateListNumId]
-    return untrack(() => (editor ? installListNumIdFill(editor, allocateListNumId) : undefined))
-  })
-
-  function pgNumTargetIsCurrent(): boolean {
-    const sub = getActiveSubEditor()
-    return (
-      !!pgNumTarget &&
-      !disposed &&
-      doc?.parsed === pgNumTarget.owner &&
-      sections[pgNumTarget.index] === pgNumTarget.section &&
-      !readMode &&
-      !isProtected &&
-      !editor.isDestroyed &&
-      editor.isEditable &&
-      (!sub || (!!hfEditing && sub === hfEditorRef.current?.editor && sub.isEditable))
-    )
-  }
-  const openPgNumModal = $derived.by(() => {
-    void [sections, activeSection, hfEditing]
-    return () => {
-      const sub = getActiveSubEditor()
-      const index = Math.min(
-        hfEditing && sub === hfEditorRef.current?.editor ? hfEditing.section : activeSection,
-        sections.length - 1,
-      )
-      const sec = sections[index]
-      if (!doc || !sec) return
-      pgNumTarget = { owner: doc.parsed, section: sec, index }
-      if (!pgNumTargetIsCurrent()) {
-        pgNumTarget = null
-        return
-      }
-      setPgNumModal({
-        fmt: sec?.pageNumberFmt ?? 'decimal',
-        start: sec?.pageNumberStart !== undefined ? String(sec.pageNumberStart) : '',
-      })
-    }
-  })
-
-  const applyPgNumFormat = $derived.by(() => {
-    void [pgNumModal, sections, pgNumTarget]
-    return () => {
-      if (!pgNumModal || !pgNumTarget || !pgNumTargetIsCurrent()) return
-      const fmt = pgNumModal.fmt === 'decimal' ? undefined : pgNumModal.fmt
-      const start =
-        pgNumModal.start.trim() === ''
-          ? undefined
-          : Math.max(0, parseInt(pgNumModal.start, 10) || 0)
-      const idx = pgNumTarget.index
-      if (idx >= 0) {
-        setSections((prev) =>
-          prev.map((s, i) =>
-            i === idx ? { ...s, pageNumberFmt: fmt, pageNumberStart: start } : s,
-          ),
-        )
-      }
-      if (idx < 0 || idx === sections.length - 1) {
-        setPgNumEdit({
-          ...(fmt !== undefined ? { fmt } : {}),
-          ...(start !== undefined ? { start } : {}),
-        })
-      } else {
-        setPgNumDirtySections((d) => (d.includes(idx) ? d : [...d, idx]))
-      }
-      setPgNumModal(null)
-      setStatus(t('appPgNumFormatSet'))
-    }
-  })
-
-  const exportHtml = (format: 'single' | 'folder' = 'single') =>
-    exportHtmlImpl(fileCtxRef.current, undefined, format)
-
-  /** the user's PDF and page-image exports: busy at once, a second request joins */
-  const exportPdfForUser = () => runUserExport(fileCtxRef.current, 'pdf')
-  const exportImages = () => runUserExport(fileCtxRef.current, 'images')
-
-  const exportEpub = () => exportEpubImpl(fileCtxRef.current)
-
-  const printDoc = () => printDocImpl(fileCtxRef.current)
-
-  const documentCommands = $derived.by(() => {
-    void [exportHtml, printDoc, exportPdfForUser, exportImages, exportEpub]
-    return (() =>
-      createDocumentCommands({
-        hasDocument: () => !!fileCtxRef.current.doc,
-        print: printDoc,
-        exportPdf: exportPdfForUser,
-        exportImages,
-        exportHtml: (format) => exportHtml(format),
-        exportEpub: () => exportEpub(),
-        preferences: () => setShowPreferences(true),
-        shortcuts: () => setShowShortcuts(true),
-        zoom: (direction) =>
-          setZoom((value) => (direction === 0 ? 100 : stepDocsZoom(value, direction))),
-        canIndent: () => !!fileCtxRef.current.editor?.isEditable && !getActiveSubEditor(),
-        hangingIndent: (direction) => {
-          const target = fileCtxRef.current.editor
-          if (target) return stepHangingIndent(target, direction)
-        },
-      }))()
-  })
-
-  $effect(() => {
-    void [documentCommands]
-    return untrack(() => {
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (!ownsKeyboardEvent(event)) return
-        const active = document.activeElement
-        const inEditor =
-          !active ||
-          active === document.body ||
-          !!active.closest('.ProseMirror, td[contenteditable]')
-        void documentCommands.dispatchShortcut(event, { inEditor })
-      }
-      window.addEventListener('keydown', onKeyDown)
-      return () => window.removeEventListener('keydown', onKeyDown)
-    })
-  })
-
-  $effect(() => {
-    void [showPagePreview, pendingExportTick]
-    return untrack(() => {
-      const pending = pendingMixedExportRef.current
-      if (pending === false) return
-      if (!showPagePreview) {
-        // preview dismissed while the export was parked: settle as canceled
-        pendingMixedExportRef.current = false
-        pending.resolve(false)
-        setStatus(t('appExportPdfCanceled'))
-        return
-      }
-      // The ref keeps holding `pending` while the wait runs; every settle path
-      // must claim it (identity check + clear in one sync segment), so a loop
-      // superseded by a newer deferral dies silently instead of double-settling
-      // or exporting concurrently.
-      const claim = () => {
-        if (pendingMixedExportRef.current !== pending) return false
-        pendingMixedExportRef.current = false
-        return true
-      }
-      const timer = window.setTimeout(async () => {
-        // preview pages mount asynchronously; the export needs at least one.
-        // Never re-enter exportPdf without a page: the pageless paths would
-        // defer again (unbounded loop) or repeat an already-failed direct print.
-        // Polled often: a fixed 1.2 s wait was a tenth of a long document's export.
-        // The preview loads on first use (editors.md, Docs, First open): only a preview
-        // that was there and has gone means the user closed it.
-        let previewSeen = false
-        for (let i = 0; i < 200 && !options.root()?.querySelector('.pv-page'); i++) {
-          await new Promise((r) => window.setTimeout(r, 50))
-          if (pendingMixedExportRef.current !== pending) return
-          if (options.root()?.querySelector('.pagination-preview')) previewSeen = true
-          else if (previewSeen) {
-            if (!claim()) return
-            pending.resolve(false)
-            setStatus(t('appExportPdfCanceled'))
-            return
-          }
-        }
-        if (!claim()) return
-        if (!options.root()?.querySelector('.pv-page')) {
-          pending.resolve(false)
-          setStatus(t('appExportPdfFailed', { error: t('appExportNoPages') }))
-          return
-        }
-        void exportPdfImpl(fileCtxRef.current, pending.take, pending.onPage, pending.kind).then(
-          pending.resolve,
-          () => pending.resolve(false),
-        )
-      }, 0)
-      return () => window.clearTimeout(timer)
-    })
-  })
-
-  const closePrintDialog = $derived.by(() => {
-    void []
-    return () => {
-      setShowPrintDialog(false)
-      if (printAutoOpenedPreviewRef.current) {
-        printAutoOpenedPreviewRef.current = false
-        setShowPagePreview(false)
-      }
-    }
-  })
-
-  let notePrompt = $state.raw<NotePrompt | null>(null)
-  const setNotePrompt = (
-    value: NotePrompt | null | ((previous: NotePrompt | null) => NotePrompt | null),
-  ): void => {
-    notePrompt =
-      typeof value === 'function'
-        ? (value as (previous: NotePrompt | null) => NotePrompt | null)(notePrompt)
-        : value
-  }
-
-  const reviewCtxRef = {
-    get current(): ReviewContext {
-      return {
-        pickComparisonFile: () => host.pickComparisonFile(),
-        editor,
-        doc,
-        dirtyRef,
-        setStatus,
-        notePrompt,
-        setNotePrompt,
-        footnotes,
-        endnotes,
-        setFootnotes,
-        setEndnotes,
-        setNotesDirty,
-        // a getter into the live mirror, not a render-time reference: AI tool
-        // calls run several review actions between renders, and each one must
-        // see the previous write (setComments replaces the array)
-        get comments() {
-          return commentsLiveRef.current
-        },
-        setComments,
-        setCommentsDirty,
-        setCommentComposing,
-        setShowComments,
-        setCommentFocus,
-        deletedComments,
-        setInkAnnotations,
-        setInksDirty,
-        setCompareResult,
-      }
+    get setProtectionDirty() {
+      return setProtectionDirty
     },
-  }
+    get setRemovePersonalInfo() {
+      return setRemovePersonalInfo
+    },
+    get setRemovePersonalInfoDirty() {
+      return setRemovePersonalInfoDirty
+    },
+  })
+  const {
+    host,
+    ownsKeyboardEvent,
+    protectionActions,
+    setDocLoading,
+    setModifyPwdPrompt,
+    setSpellcheck,
+    setRibbonTabRequest,
+    setStatus,
+    setZoom,
+    scrollContainerRef,
+    setPgNumModal,
+    setHfEditing,
+    edgeHfTarget,
+    setDocVersion,
+    hfEditorRef,
+    setHfAreaEditRequest,
+    setShowMarks,
+    setShowNav,
+    setViewMode,
+    setSplitView,
+    setShowPagePreview,
+    closePagePreview,
+    setShowFind,
+    setImageDragOver,
+    setFindFocusInput,
+    setFindFocusReplace,
+    setFindFocusGoTo,
+    pageLayoutRef,
+  } = st
 
-  const insertNote = $derived.by(() => {
-    void []
-    return (kind: 'footnote' | 'endnote') => {
-      setNotePrompt({ kind })
-    }
+  const panels = createDocumentPanels(st, {
+    get editor() {
+      return editor
+    },
+    get shownHeader() {
+      return hf.shownHeader
+    },
+    get shownFooter() {
+      return hf.shownFooter
+    },
+    get lastPageIdx() {
+      return events.lastPageIdx
+    },
+  })
+  const {
+    setShowShortcuts,
+    setShowAutoCorrect,
+    setShowPreferences,
+    ribbonActionsRef,
+    setShowComments,
+    setShowStylesPane,
+    setCommentFocus,
+    setWatermark,
+    setTrackChanges,
+    setRevisionDisplay,
+    setProtection,
+    setProtectionDirty,
+    setWriteProtection,
+    setWriteProtectionDirty,
+    setRemovePersonalInfo,
+    setRemovePersonalInfoDirty,
+    setModifyUnlocked,
+    setCompareResult,
+    setStats,
+    setShowLinkModal,
+    setFieldEdit,
+    setShowTableModal,
+    setShowZoomDialog,
+    setShowEquationModal,
+    setEqEditTarget,
+    setCtxMenu,
+    setViewImage,
+    setShowFontDialog,
+    setShowParaDialog,
+    setTableDialog,
+    dirtyRef,
+  } = panels
+
+  const ed = createDocumentEditor(options, panels, st, {
+    get isProtected() {
+      return file.isProtected
+    },
+  })
+  const { editor, pickDocumentImage } = ed
+
+  const hf = createDocumentHf(options, ed, st, panels)
+  const { hfLinkedAt, hfImagesOf, commitHfAt, scrollPosRef } = hf
+
+  const file = createDocumentFile(panels, ed, st, {
+    get adoptOpenedBaseline() {
+      return adoptOpenedBaseline
+    },
+  })
+  const { fileCtxRef, save } = file
+
+  const sect = createDocumentSections(st, ed, panels, file)
+  const { numberingCtxRef, setListDialog, pgNumTargetIsCurrent } = sect
+
+  const actions = createDocumentActions(options, file, panels, st, ed)
+  const {
+    exportPdfForUser,
+    setNotePrompt,
+    reviewCtxRef,
+    submitNote,
+    deleteNote,
+    cancelNewComment,
+    startNewComment,
+    submitNewComment,
+    replyToComment,
+    editComment,
+    resolveComment,
+    deleteComment,
+    addInk,
+    removeInks,
+  } = actions
+
+  const layout = createDocumentLayout(options, panels, st, hf, ed, actions, {
+    get marginHandlersRef() {
+      return marginHandlersRef
+    },
   })
 
-  const editNote = $derived.by(() => {
-    void []
-    return (kind: 'footnote' | 'endnote', id: string) => {
-      setNotePrompt({ kind, id })
-    }
+  const life = createDocumentLifecycle(options, ed, st, panels, file, {
+    get launchAgent() {
+      return launchAgent
+    },
   })
-
-  const submitNote = (text: string) => submitNoteImpl(reviewCtxRef.current, text)
-
-  const deleteNote = (kind: 'footnote' | 'endnote', id: string) =>
-    deleteNoteImpl(reviewCtxRef.current, kind, id)
-
-  $effect(() => {
-    void [editor, comments]
-    return untrack(() => {
-      if (!editor) return
-      const done = new Set(comments.filter((c) => c.done).map((c) => c.id))
-      editor.view.dispatch(editor.state.tr.setMeta(resolvedCommentsPluginKey, done))
-    })
-  })
-
-  const cancelNewComment = () => cancelNewCommentImpl(reviewCtxRef.current)
-
-  const startNewComment = () => startNewCommentImpl(reviewCtxRef.current)
-
-  const submitNewComment = (text: string) => submitNewCommentImpl(reviewCtxRef.current, text)
-
-  const replyToComment = (parentId: string, text: string) =>
-    replyToCommentImpl(reviewCtxRef.current, parentId, text)
-
-  const editComment = (id: string, text: string) => editCommentImpl(reviewCtxRef.current, id, text)
-
-  const resolveComment = (id: string, done: boolean) =>
-    resolveCommentImpl(reviewCtxRef.current, id, done)
-
-  const deleteComment = (id: string) => deleteCommentImpl(reviewCtxRef.current, id)
-
-  const handleRevision = (action: 'accept' | 'reject', all: boolean) =>
-    handleRevisionImpl(reviewCtxRef.current, action, all)
-
-  const addInk = (annotation: InkAnnotation) => addInkImpl(reviewCtxRef.current, annotation)
-
-  const removeInks = (ids: string[]) => removeInksImpl(reviewCtxRef.current, ids)
-
-  const clearInks = () => clearInksImpl(reviewCtxRef.current)
-
-  const compareWithFile = () => compareWithFileImpl(reviewCtxRef.current)
-
-  const markupExtra = $derived.by(() => {
-    void [comments, revisionDisplay]
-    return (() =>
-      revisionDisplay !== 'simple' && comments.some((c) => !c.parentId && !c.done)
-        ? MARKUP_AREA_W
-        : 0)()
-  })
-
-  const rawFitWidth = $derived.by(() => {
-    void [section, markupExtra]
-    return () => {
-      if (!section) return null
-      const scroller = options.root()?.querySelector('.editor-scroll')
-      if (!scroller) return null
-      return ((scroller.clientWidth - 48) / (twipsToPx(section.pageWidth) + markupExtra)) * 100
-    }
-  })
-
-  const lastFitRef: { current: { mode: ZoomFitMode; value: number } | null } = { current: null }
-
-  const zoomLiveRef = { current: untrack(() => zoom) }
-
-  $effect(() => {
-    void [zoom]
-    return untrack(() => {
-      zoomLiveRef.current = zoom
-    })
-  })
-
-  const fitZoomFor = $derived.by(() => {
-    void [section, markupExtra]
-    return (mode: ZoomFitMode): number | null => {
-      if (!section) return null
-      const scroller = options.root()?.querySelector('.editor-scroll')
-      if (!scroller) return null
-      const pad = 48
-      const wFit =
-        ((scroller.clientWidth - pad) / (twipsToPx(section.pageWidth) + markupExtra)) * 100
-      const hFit = ((scroller.clientHeight - pad) / twipsToPx(section.pageHeight)) * 100
-      const textW = twipsToPx(section.pageWidth - section.marginLeft - section.marginRight)
-      const tFit = ((scroller.clientWidth - pad) / (textW + markupExtra)) * 100
-      // whole page = the entire page visible, so it must fit both dimensions;
-      // floor, not round: rounding up would push the page past the pane edge
-      const next = mode === 'width' ? wFit : mode === 'text' ? tFit : Math.min(wFit, hFit)
-      return clampDocsZoom(Math.floor(next))
-    }
-  })
-
-  const zoomFit = $derived.by(() => {
-    void [fitZoomFor]
-    return (mode: ZoomFitMode) => {
-      const applied = fitZoomFor(mode)
-      if (applied == null) return
-      lastFitRef.current = { mode, value: applied }
-      setZoom(applied)
-    }
-  })
-
-  $effect(() => {
-    void [doc, zoomFit, rawFitWidth]
-    return untrack(() => {
-      const el = options.root()?.querySelector('.editor-scroll')
-      if (!doc || !el) return
-      let lastWidth = -1
-      const ro = new ResizeObserver(() => {
-        const raw = rawFitWidth()
-        if (raw == null) return
-        const widthChanged = el.clientWidth !== lastWidth
-        lastWidth = el.clientWidth
-        const lf = lastFitRef.current
-        if (lf != null && Math.abs(zoomLiveRef.current - lf.value) <= 0.5) {
-          zoomFit(lf.mode) // fit mode: follow the container in the user's chosen fit
-          return
-        }
-        // The overflow test uses the uncapped ratio: a manual zoom that still
-        // fits (or is smaller than fit) is the user's choice and must be kept.
-        // A height-only change (a classic horizontal scrollbar appearing for the
-        // zoomed-in page) must not clamp a zoom the user just chose.
-        if (!widthChanged || zoomLiveRef.current <= raw + 0.5) return
-        zoomFit('width')
-      })
-      ro.observe(el)
-      return () => ro.disconnect()
-    })
-  })
-
-  $effect(() => {
-    void [doc, markupExtra, rawFitWidth, zoomFit]
-    return untrack(() => {
-      if (!doc) return
-      const raw = rawFitWidth()
-      if (raw == null) return
-      const lf = lastFitRef.current
-      if (lf != null && Math.abs(zoomLiveRef.current - lf.value) <= 0.5) zoomFit(lf.mode)
-      else if (zoomLiveRef.current > raw + 0.5) zoomFit('width')
-    })
-  })
-
-  const preReadZoomRef: {
-    current: {
-      zoom: number
-      fit: { mode: ZoomFitMode; value: number } | null
-    } | null
-  } = { current: null }
-
-  $effect(() => {
-    void [readMode]
-    return untrack(() => {
-      if (readMode) {
-        preReadZoomRef.current = { zoom: zoomLiveRef.current, fit: lastFitRef.current }
-        lastFitRef.current = null
-        zoomLiveRef.current = 100
-        setZoom(100)
-      } else if (preReadZoomRef.current) {
-        const prev = preReadZoomRef.current
-        preReadZoomRef.current = null
-        lastFitRef.current = prev.fit
-        zoomLiveRef.current = prev.zoom
-        setZoom(prev.zoom)
-      }
-    })
-  })
-
-  const noteStyleOf = $derived.by(() => {
-    void [doc]
-    return (() => {
-      const cache = new Map<string, ReturnType<typeof resolveNoteStyle>>()
-      return (note?: Pick<NoteInfo, 'styleId' | 'spacing' | 'richParas'>) => {
-        const runStyle = noteRunStyle(note?.richParas)
-        const key = `${note?.styleId ?? ''}|${JSON.stringify(note?.spacing ?? null)}|${runStyle.fontFamily ?? ''}|${runStyle.sizeHalfPoints ?? ''}`
-        let v = cache.get(key)
-        if (!v) {
-          v = doc
-            ? { ...resolveNoteStyle(doc.parsed, note?.styleId, note?.spacing), ...runStyle }
-            : {}
-          cache.set(key, v)
-        }
-        return v
-      }
-    })()
-  })
-
-  const noteRenderInfoOf = $derived.by(() => {
-    void [doc, footnotes, endnotes, noteStyleOf]
-    return (() => {
-      const cache = new Map<
-        string,
-        {
-          height: number
-          lineHeightPx: number
-          fontSizePt: number
-          fontFamily?: string
-          spaceBeforePx: number
-          spaceAfterPx: number
-        }
-      >()
-      return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
-        const contentW = twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
-        const key = `${kind}|${fn?.id ?? ''}|${no}|${Math.round(contentW)}|${fn?.styleId ?? ''}|${fn?.text ?? ''}`
-        let v = cache.get(key)
-        if (!v) {
-          const style = noteStyleOf(fn)
-          const spaceBeforePx = twipsToPx(style.spaceBeforeTwips ?? 0)
-          const spaceAfterPx = twipsToPx(style.spaceAfterTwips ?? 0)
-          const eaFactor =
-            doc && fn?.text && textHasCjk(fn.text) ? docLineFactor(doc.parsed, true) : 0
-          const lineHeightPx = noteLineHeightPx(sec.docGrid, style, eaFactor)
-          const fontSizePt = style.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10
-          const fontFamily = style.fontFamily ? cssFontFamily(style.fontFamily) : undefined
-          const height =
-            measureNoteHeightDom(
-              {
-                no,
-                text: fn?.text ?? '',
-                spaceBeforePx,
-                spaceAfterPx,
-                ...(fn?.richParas ? { richParas: fn.richParas } : {}),
-                ...(fn?.noRefMark ? { noRefMark: true as const } : {}),
-              },
-              kind,
-              contentW,
-              lineHeightPx,
-              fontSizePt,
-              fontFamily,
-            ) ??
-            estimateFootnoteHeight(
-              fn?.text ?? '',
-              contentW,
-              sec.docGrid,
-              undefined,
-              style,
-              fn?.richParas,
-            )
-          v = {
-            height,
-            lineHeightPx,
-            fontSizePt,
-            spaceBeforePx,
-            spaceAfterPx,
-            ...(fontFamily ? { fontFamily } : {}),
-          }
-          cache.set(key, v)
-        }
-        return v
-      }
-      // note-list deps only reset the cache (keys carry the note text, but
-      // formatting-only edits keep it — a fresh map re-measures them)
-    })()
-  })
-
-  const noteNo = $derived.by(() => {
-    void [doc]
-    return (kind: 'footnote' | 'endnote', id: string, index: number): number =>
-      doc?.parsed.noteNumbers?.[`${kind}:${id}`] ?? index + 1
-  })
-
-  const footnoteBandsOf = $derived.by(() => {
-    void [footnotes, sections, section, noteRenderInfoOf, noteNo]
-    return (b: Block): Array<{ heightPx: number }> => {
-      const runs = blockNoteScanRuns(b)
-      if (runs.length === 0 || footnotes.length === 0) return []
-      const noOf = new Map(footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
-      const bands: Array<{ heightPx: number }> = []
-      for (const run of runs) {
-        if (run.noteRef?.kind !== 'footnote') continue
-        const sec =
-          sections.find((s) => (b.docxIndex ?? 0) <= s.lastBlockIndex)?.settings ?? section
-        if (!sec) continue
-        const fn = footnotes.find((f) => f.id === run.noteRef!.id)
-        bands.push({
-          heightPx: noteRenderInfoOf(fn, noOf.get(run.noteRef!.id) ?? 0, sec, 'footnote').height,
-        })
-      }
-      // the once-per-page separator is charged by the pagination engine, not per block
-      return bands
-    }
-  })
-
-  const gridPitchPt = $derived.by(() => {
-    void [sections]
-    return (() => docGridPitchPt(sections))()
-  })
-
-  const mixedGridPitchPt = $derived.by(() => {
-    void [sections, gridPitchPt]
-    return (() => {
-      if (gridPitchPt != null) return null
-      for (const s of sections) {
-        const p = sectionGridPitchPt(s)
-        if (p != null) return p
-      }
-      return null
-    })()
-  })
-
-  const charSpacePt = $derived.by(() => {
-    void [sections]
-    return (() => docCharSpacePt(sections))()
-  })
-
-  const hfPhantom = $derived.by(() => {
-    void [doc, pageColor]
-    return (() => (doc && pageColor ? hfPhantomSpec(doc.parsed) : null))()
-  })
-
-  const singleHfPx = $derived.by(() => {
-    void [section, hfResolveAt, hfPhantom, titlePg, hfMeasureEpoch]
-    return ((): SectionHfHeights => {
-      if (!section) return { headerPx: 0, footerPx: 0 }
-      const contentW = twipsToPx(section.pageWidth - section.marginLeft - section.marginRight)
-      const h = hfLayoutResolved('header', hfResolveAt(0, 'header', 'default'), hfPhantom)
-      const f = hfResolveAt(0, 'footer', 'default')
-      const hFirst = hfLayoutResolved('header', hfResolveAt(0, 'header', 'first'), hfPhantom)
-      const fFirst = hfResolveAt(0, 'footer', 'first')
-      return {
-        headerPx: hfReservedHeightPx('header', h.value, contentW, h.images, hfHeaderGeom(section)),
-        footerPx: hfReservedHeightPx('footer', f.value, contentW, f.images),
-        // live titlePg: the first page draws the live first-page variant (pageHfOf),
-        // so its reserved heights track the live state, not the parsed parts
-        ...(titlePg
-          ? {
-              firstHeaderPx: hfReservedHeightPx(
-                'header',
-                hFirst.value,
-                contentW,
-                hFirst.images,
-                hfHeaderGeom(section),
-              ),
-              firstFooterPx: hfReservedHeightPx('footer', fFirst.value, contentW, fFirst.images),
-            }
-          : {}),
-      }
-      // hfMeasureEpoch: re-measure once the doc-scoped styles have committed
-    })()
-  })
-
-  const effTopSingle = $derived(section ? effectiveTopPx(section, singleHfPx.headerPx) : 0)
-
-  const effBottomSingle = $derived(section ? effectiveBottomPx(section, singleHfPx.footerPx) : 0)
-
-  const canvasSection = $derived(sections[0]?.settings ?? section)
-
-  const canvasBox = $derived(canvasSection ? sectionPageBox(canvasSection) : null)
-
-  const canvasTop = $derived(
-    section ? canvasContentTopPx(sections, section, singleHfPx.headerPx) : 0,
-  )
-
-  const canvasBottom = $derived(
-    canvasSection ? effectiveBottomPx(canvasSection, singleHfPx.footerPx) : 0,
-  )
-
-  const singleFirstContentH = $derived.by(() => {
-    void [section, singleHfPx]
-    return (() => {
-      if (!section || singleHfPx.firstHeaderPx === undefined) return undefined
-      return (
-        twipsToPx(section.pageHeight) -
-        effectiveTopPx(section, singleHfPx.firstHeaderPx) -
-        effectiveBottomPx(section, singleHfPx.firstFooterPx ?? 0)
-      )
-    })()
-  })
-
-  const hfHeightsOf = $derived.by(() => {
-    void [hfState, hfPhantom, titlePg, hfMeasureEpoch]
-    return (secs: SectionInfo[]): SectionHfHeights[] => {
-      // pending section breaks make `secs` differ from the saved list: resolve against them
-      const liveState: HfSectionState = { ...hfState, sections: secs }
-      return secs.map((s, i) => {
-        const set = s.settings
-        const contentW = twipsToPx(set.pageWidth - set.marginLeft - set.marginRight)
-        const strip = (kind: 'header' | 'footer', variant: HfView) =>
-          hfLayoutResolved(kind, resolveHf(liveState, i, kind, variant), hfPhantom)
-        const pick = (kind: 'header' | 'footer') => strip(kind, 'default').value
-        const imagesOf = (kind: 'header' | 'footer') => strip(kind, 'default').images
-        // titlePg first-page variant: the section's first page renders these
-        // strips (pageHfOf), so its slice capacity must match. A lone section
-        // draws the live first-page state, so its capacity tracks the toggle too.
-        const firstOn = secs.length === 1 ? titlePg : s.titlePg
-        const firstPart = (kind: 'header' | 'footer') => strip(kind, 'first').value
-        const firstImagesOf = (kind: 'header' | 'footer') => strip(kind, 'first').images
-        return {
-          headerPx: hfReservedHeightPx(
-            'header',
-            pick('header'),
-            contentW,
-            imagesOf('header'),
-            hfHeaderGeom(set),
-          ),
-          footerPx: hfReservedHeightPx('footer', pick('footer'), contentW, imagesOf('footer')),
-          ...(firstOn
-            ? {
-                firstHeaderPx: hfReservedHeightPx(
-                  'header',
-                  firstPart('header'),
-                  contentW,
-                  firstImagesOf('header'),
-                  hfHeaderGeom(set),
-                ),
-                firstFooterPx: hfReservedHeightPx(
-                  'footer',
-                  firstPart('footer'),
-                  contentW,
-                  firstImagesOf('footer'),
-                ),
-              }
-            : {}),
-        }
-      })
-    }
-  })
-
-  const defaultParaStyle = $derived.by(() => {
-    void [doc]
-    return (() =>
-      doc
-        ? [...doc.parsed.styles.values()].find((s) => s.type === 'paragraph' && s.isDefault)
-        : undefined)()
-  })
-
-  const blockByDocxIndex = $derived.by(() => {
-    void [doc]
-    return (() => {
-      const m = new Map<number, Block>()
-      for (const b of doc?.parsed.blocks ?? [])
-        if (b.docxIndex !== null && !m.has(b.docxIndex)) m.set(b.docxIndex, b)
-      return m
-    })()
-  })
-
-  const blockMetaOf = $derived.by(() => {
-    void [doc, blockByDocxIndex, defaultParaStyle, footnoteBandsOf]
-    return (docxIndex: number): BlockMeta | undefined => {
-      const b = blockByDocxIndex.get(docxIndex)
-      if (!b) return undefined
-      if (b.type === 'table') {
-        // notes referenced inside cells reserve their page-bottom area like a
-        // paragraph's: the slicer charges them to the rows holding the marks
-        const fnBands = footnoteBandsOf(b)
-        const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
-        const styleKeepNext = (id: string) => doc?.parsed.styles.get(id)?.display?.keepNext === true
-        const xml = b.originalXml ?? ''
-        const flagged =
-          /tblHeader|cantSplit|keepNext|<w:trHeight\b/.test(xml) ||
-          [...xml.matchAll(/<w:pStyle w:val="([^"]+)"/g)].some((m) => styleKeepNext(m[1]))
-        const modern = (doc?.parsed.compatibilityMode ?? 0) >= 15
-        if (!flagged && fnExtra === 0 && !modern) return undefined
-        return {
-          ...(flagged ? { tableRowFlags: tableRowFlags(xml, styleKeepNext) } : {}),
-          ...(modern ? { modernTableHeaders: true } : {}),
-          ...(fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : {}),
-        }
-      }
-      const styleDisplay = (b.styleId ? doc?.parsed.styles.get(b.styleId) : defaultParaStyle)
-        ?.display
-      const flags = paraPaginationMeta(b.format, styleDisplay)
-      const fnBands = footnoteBandsOf(b)
-      const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
-      if (!flags && fnExtra === 0) return undefined
-      return {
-        ...flags,
-        ...(fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : {}),
-      }
-    }
-  })
-
-  const pageFootnotesOf = $derived.by(() => {
-    void [doc, blockByDocxIndex, footnotes, sections, section, noteRenderInfoOf, noteNo]
-    return (blocks: BlockBox[], slices: PageSlice[]): PageNoteItem[][] => {
-      const out: PageNoteItem[][] = slices.map(() => [])
-      if (!doc || footnotes.length === 0 || !section) return out
-      const noOf = new Map(footnotes.map((f, i) => [f.id, noteNo('footnote', f.id, i)]))
-      for (const b of blocks) {
-        if (b.docxIndex === undefined) continue
-        const pb = blockByDocxIndex.get(b.docxIndex)
-        if (!pb) continue
-        const ids = blockNoteScanRuns(pb)
-          .filter((r) => r.noteRef?.kind === 'footnote')
-          .map((r) => r.noteRef!.id)
-        if (ids.length === 0) continue
-        const blockPage = pageAt(slices, b.top + 0.5) - 1
-        const sec = sections.find((s) => b.docxIndex! <= s.lastBlockIndex)?.settings ?? section
-        for (let ri = 0; ri < ids.length; ri++) {
-          const id = ids[ri]
-          const fn = footnotes.find((f) => f.id === id)
-          if (!fn) continue
-          // notes go to the page holding their reference line (a split
-          // paragraph spreads its notes like Word); marker offsets were
-          // resolved into noteBands (run order) by applyBlockMeta
-          const band = b.noteBands?.length === ids.length ? b.noteBands[ri] : undefined
-          const page = band
-            ? pageAt(slices, b.top + (b.spaceBeforePx ?? 0) + band.offset + 0.5) - 1
-            : blockPage
-          const info = noteRenderInfoOf(fn, noOf.get(id) ?? 0, sec, 'footnote')
-          out[page]?.push({
-            no: noOf.get(id) ?? 0,
-            id,
-            text: fn.text,
-            ...(fn.richParas ? { richParas: fn.richParas } : {}),
-            ...(fn.noRefMark ? { noRefMark: true as const } : {}),
-            height: info.height,
-            spaceBeforePx: info.spaceBeforePx,
-            spaceAfterPx: info.spaceAfterPx,
-            lineHeightPx: info.lineHeightPx,
-            fontSizePt: info.fontSizePt,
-            ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
-          })
-        }
-      }
-      return out
-    }
-  })
-
-  const endnoteItems = $derived.by<PageNoteItem[]>(() => {
-    void [endnotes, sections, section, noteRenderInfoOf, noteNo]
-    return (() => {
-      if (!section || endnotes.length === 0) return []
-      const sec = sections[sections.length - 1]?.settings ?? section
-      return endnotes.map((n, i) => {
-        const no = noteNo('endnote', n.id, i)
-        const info = noteRenderInfoOf(n, no, sec, 'endnote')
-        return {
-          no,
-          id: n.id,
-          text: n.text,
-          ...(n.richParas ? { richParas: n.richParas } : {}),
-          ...(n.noRefMark ? { noRefMark: true as const } : {}),
-          height: info.height,
-          spaceBeforePx: info.spaceBeforePx,
-          spaceAfterPx: info.spaceAfterPx,
-          lineHeightPx: info.lineHeightPx,
-          fontSizePt: info.fontSizePt,
-          ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
-        }
-      })
-    })()
-  })
-
-  // Every multi-column document lays out through the engine's column regions
-  // (per-block width + translate decorations): one CSS multicol over the
-  // whole flow balanced the columns across every page at once, so a
-  // two-page document's column 1 ran past page 1's bottom (docs/spec/docs-columns.md)
-  const colMode = $derived.by<'none' | 'mixed'>(() => {
-    void [sections]
-    return (() => (sections.some((s) => sectionColumns(s) > 1) ? 'mixed' : 'none'))()
-  })
-
-  const hasVAlign = $derived.by(() => {
-    void [sections]
-    return (() =>
-      sections.some((s) => s.settings.vAlign === 'center' || s.settings.vAlign === 'bottom'))()
-  })
-
-  const hasVertical = $derived.by(() => {
-    void [sections]
-    return (() => sections.some((s) => sectionVertical(s.settings)))()
-  })
-
-  const measureSingleFlow = $derived.by(() => {
-    void [colMode, hasVAlign, hasVertical, mirrorMargins, viewMode]
-    return function run<T>(pm: HTMLElement, fn: () => T): T {
-      if (
-        (colMode === 'none' && !hasVAlign && !hasVertical && !mirrorMargins) ||
-        viewMode !== 'print'
-      )
-        return fn()
-      pm.classList.add('measuring-columns')
-      try {
-        return fn()
-      } finally {
-        pm.classList.remove('measuring-columns')
-      }
-    }
-  })
-
-  const colGeomsFor = $derived.by(() => {
-    void [colMode, viewMode]
-    return (geoms: SectionGeom[]): SectionGeom[] => {
-      if (colMode !== 'none' && viewMode === 'print') return geoms
-      for (const g of geoms) if (g.cols) g.cols = undefined
-      return geoms
-    }
-  })
-
-  const headingPages = $derived.by(() => {
-    void [
-      editor,
-      section,
-      sections,
-      delSectBreaks,
-      zoom,
-      blockMetaOf,
-      canvasTop,
-      effTopSingle,
-      effBottomSingle,
-      singleFirstContentH,
-      hfHeightsOf,
-      measureSingleFlow,
-      colGeomsFor,
-    ]
-    return (): number[] | null => {
-      if (!editor || !section) return null
-      const pm = options.root()?.querySelector('.editor-scroll .ProseMirror') as HTMLElement | null
-      if (!pm) return null
-      const factor = zoom / 100
-      const { mBlocks, slices, secs } = measureSingleFlow(pm, () => {
-        const origin = pm.getBoundingClientRect().top + canvasTop * factor
-        const { blocks, totalHeight, sectBreaks } = measureBlocks(pm, origin, factor)
-        const live = liveSections(sections, blocks, sectBreaks, delSectBreaks)
-        let s: PageSlice[]
-        // same row-split mode as the canvas pass, or TOC page numbers drift
-        const splitOut: SliceOutputs = { rowSplits: [] }
-        if (live.length > 0) {
-          assignSections(blocks, live)
-          s = sliceWithLineSplit(
-            blocks,
-            colGeomsFor(sectionGeoms(live, hfHeightsOf(live))),
-            totalHeight,
-            factor,
-            blockMetaOf,
-            splitOut,
-          )
-        } else {
-          const contentH = twipsToPx(section!.pageHeight) - effTopSingle - effBottomSingle
-          s = sliceWithLineSplit(
-            blocks,
-            [
-              {
-                contentHeight: contentH,
-                forceBreak: false,
-                ...(singleFirstContentH !== undefined
-                  ? { firstContentHeight: singleFirstContentH }
-                  : {}),
-              },
-            ],
-            totalHeight,
-            factor,
-            blockMetaOf,
-            splitOut,
-          )
-        }
-        return { mBlocks: blocks, slices: s, secs: live }
-      })
-      // same page-number algorithm as the footer path (w:pgNumType start offsets apply to single-section docs too)
-      const nums = secs.length > 0 ? pageNumbers(slices, secs) : slices.map((_, i) => i + 1)
-      const byEl = new Map(mBlocks.filter((b) => b.el).map((b) => [b.el as HTMLElement, b.top]))
-      const pages: number[] = []
-      for (const h of collectHeadings(editor.state.doc, editor.storage.listNumbering?.styles)) {
-        const dom = editor.view.nodeDOM(h.pos) as HTMLElement | null
-        const top = dom ? byEl.get(dom) : undefined
-        const idx = top === undefined ? 1 : pageAt(slices, top + 1)
-        pages.push(nums[Math.min(Math.max(idx, 1), nums.length) - 1] ?? idx)
-      }
-      return pages
-    }
-  })
-
-  const paginationContext = $derived.by<PaginationContext>(() => {
-    void [
-      // page widgets carry UI text (the footnote tooltip)
-      lang,
-      doc,
-      section,
-      sections,
-      zoom,
-      editor,
-      viewMode,
-      readMode,
-      blockMetaOf,
-      pageFootnotesOf,
-      endnoteItems,
-      editNote,
-      canvasTop,
-      effTopSingle,
-      effBottomSingle,
-      singleFirstContentH,
-      singleHfPx,
-      hfHeightsOf,
-      measureSingleFlow,
-      colGeomsFor,
-      header,
-      footer,
-      hfVariants,
-      titlePg,
-      evenOddHf,
-      mirrorMargins,
-      hfState,
-      hfSections,
-      hfResolveAt,
-      comments,
-      // display-mode toggles reflow the text (No Markup hides deletions) and gate
-      // the change bars, but dispatch no doc change: remeasure must follow them
-      revisionDisplay,
-      delSectBreaks,
-      pendingWatermarkImage,
-      colMode,
-      hasVertical,
-      watermarkDirty,
-    ]
-    return untrack(() => {
-      return {
-        scroller: scrollContainerRef.current,
-        doc,
-        section,
-        setPageInfo,
-        setLastPageNo,
-        pageLayoutRef,
-        zoom,
-        canvasTop,
-        sections,
-        effTopSingle,
-        effBottomSingle,
-        editor,
-        viewMode,
-        hasVertical,
-        measureSingleFlow,
-        delSectBreaks,
-        endnoteItems,
-        hfHeightsOf,
-        colGeomsFor,
-        blockMetaOf,
-        singleFirstContentH,
-        mirrorMargins,
-        locateCaretPageRef,
-        dirtyRef,
-        readMode,
-        pageFootnotesOf,
-        hfSections,
-        hfResolveAt,
-        pendingWatermarkImage,
-        watermarkDirty,
-        titlePg,
-        evenOddHf,
-        singleHfPx,
-        colMode,
-        editNote,
-        comments,
-        marginHandlersRef,
-        setEndnotesAreaTop,
-        setGapNoteIds,
-        setHfMeasureEpoch,
-        setLayoutFields,
-      }
-    })
-  })
-
-  $effect(() => {
-    void [editor, sections, mirrorMargins]
-    return untrack(() => {
-      if (!editor || sections.length === 0) {
-        setActiveSection(0)
-        return
-      }
-      const locateSection = () => {
-        const { $head: headPosition } = editor.state.selection
-        const topIndex = headPosition.depth > 0 ? headPosition.index(0) : 0
-        setActiveSection(sectionIndexAtBlock(editor.state.doc, sections, topIndex))
-        if (!mirrorMargins) return
-        const layout = pageLayoutRef.current
-        const el = headPosition.depth > 0 ? editor.view.nodeDOM(headPosition.before(1)) : null
-        // a fresh layout decoration redraws the node, so the measured element may be
-        // the block's previous DOM: fall back to its data-idx identity
-        const idx = el instanceof HTMLElement ? el.dataset.idx : undefined
-        const block =
-          layout && el
-            ? layout.blocks.find(
-                (b) => b.el === el || (idx !== undefined && String(b.docxIndex) === idx),
-              )
-            : undefined
-        setCaretPageNo(
-          block && layout
-            ? (pageNumbers(layout.slices, layout.sections as SectionInfo[])[
-                pageAt(layout.slices, block.top + 1) - 1
-              ] ?? 1)
-            : 1,
-        )
-      }
-      locateCaretPageRef.current = locateSection
-      locateSection()
-      editor.on('selectionUpdate', locateSection)
-      return () => {
-        editor.off('selectionUpdate', locateSection)
-      }
-    })
-  })
-
-  let wordCount = $state.raw(0)
-  const setWordCount = (
-    value: typeof wordCount | ((previous: typeof wordCount) => typeof wordCount),
-  ): void => {
-    wordCount =
-      typeof value === 'function'
-        ? (value as (previous: typeof wordCount) => typeof wordCount)(wordCount)
-        : value
-  }
-
-  let revisionCount = $state.raw(0)
-  const setRevisionCount = (
-    value: typeof revisionCount | ((previous: typeof revisionCount) => typeof revisionCount),
-  ): void => {
-    revisionCount =
-      typeof value === 'function'
-        ? (value as (previous: typeof revisionCount) => typeof revisionCount)(revisionCount)
-        : value
-  }
-
-  $effect(() => {
-    void [editor, doc, docLoading]
-    return untrack(() => {
-      if (!editor) return
-      let timer = 0
-      const refresh = () => {
-        timer = 0
-        setWordCount(wordCountOfDoc(editor.state.doc))
-        setRevisionCount(doc ? revisionCountOfDoc(editor.state.doc) : 0)
-      }
-      const onUpdate = () => {
-        if (!timer) timer = window.setTimeout(refresh, WORD_COUNT_THROTTLE_MS)
-      }
-      refresh()
-      editor.on('update', onUpdate)
-      return () => {
-        window.clearTimeout(timer)
-        editor.off('update', onUpdate)
-      }
-    })
-  })
-
-  const openStats = $derived.by(() => {
-    void [editor, zoom, pageInfo.total]
-    return () => {
-      if (!editor) return
-      const text = documentTextForWordCount(editor.state.doc)
-      const pm = options.root()?.querySelector('.ProseMirror')
-      const zoomFactor = zoom / 100
-      let lines = 0
-      if (pm) {
-        for (const el of Array.from(pm.children) as HTMLElement[]) {
-          const cs = getComputedStyle(el)
-          let lh = parseFloat(cs.lineHeight)
-          if (!Number.isFinite(lh) || lh <= 0) lh = (parseFloat(cs.fontSize) || 15) * 1.2
-          lines += Math.max(1, Math.round(el.getBoundingClientRect().height / zoomFactor / lh))
-        }
-      }
-      // Word's paragraph figure counts non-empty paragraphs, including those
-      // inside table cells (descendants, not just top-level children)
-      let paragraphs = 0
-      editor.state.doc.descendants((node) => {
-        if (node.isTextblock && documentTextForWordCount(node).trim() !== '') paragraphs++
-        return true
-      })
-      setStats({
-        pages: pageInfo.total,
-        words: countWords(text),
-        asianChars: asianCharCount(text),
-        nonAsianWords: nonAsianWordCount(text),
-        charsNoSpace: text.replace(/\s/g, '').length,
-        charsWithSpace: text.replace(/\n/g, '').length,
-        paragraphs,
-        lines,
-      })
-    }
-  })
-
-  const runAiProofread = $derived.by(() => {
-    void []
-    return () => {
-      if (
-        disposed ||
-        options.active?.() === false ||
-        !doc ||
-        readMode ||
-        isProtected ||
-        !editor.isEditable ||
-        !options.aiAvailable?.()
-      )
-        return
-      if (readLocalPref(AI_REWRITE_ACK_KEY) !== '1' && !window.confirm(t('ribbonAiRewriteConfirm')))
-        return
-      writeLocalPref(AI_REWRITE_ACK_KEY, '1')
-      launchAgent('send-preset', { presetId: 'docs.proofread' })
-    }
-  })
-
-  let acknowledgedSave = $state.raw<DocumentSaveSnapshot | null>(null)
-  const receipts = new WeakMap<
-    DocumentSaveReceipt,
-    { snapshot: DocumentSaveSnapshot; sequence: number }
-  >()
-  let receiptSequence = 0
-  let acknowledgedSequence = 0
-  function issueSaveReceipt(snapshot: DocumentSaveSnapshot): DocumentSaveReceipt {
-    const receipt = Object.freeze({}) as DocumentSaveReceipt
-    receipts.set(receipt, { snapshot, sequence: ++receiptSequence })
-    return receipt
-  }
-  function snapshotFor(context: FileActionContext): DocumentSaveSnapshot {
-    const sub = activeDraft
-    const draft: DocumentDraftSnapshot | null =
-      sub && sub.owner === context.doc?.parsed && !sub.editor.isDestroyed
-        ? {
-            editor: sub.editor,
-            body: sub.editor.state.doc,
-            dirty: !sub.editor.state.doc.eq(sub.baseline),
-          }
-        : null
-    return captureDocumentSaveSnapshot(context, draft)
-  }
-  function captureSaveReceipt(): DocumentSaveReceipt | null {
-    if (disposed || editor.isDestroyed || !doc) return null
-    editor.view.dispatch(closeHistory(editor.state.tr))
-    return issueSaveReceipt(snapshotFor(fileCtxRef.current))
-  }
-  const hasUnsavedChanges = $derived.by(() => {
-    void editorEpoch
-    const context = fileCtxRef.current
-    return acknowledgedSave && acknowledgedSave.owner === context.doc?.parsed
-      ? !documentSaveSnapshotsEqual(acknowledgedSave, snapshotFor(context))
-      : isDocDirty(context)
-  })
-  /** The opened document is the clean baseline: undoing back to it is clean again. */
-  function adoptCleanBaseline() {
-    dirtyRef.current = false
-    acknowledgedSave = snapshotFor(fileCtxRef.current)
-    forceRender()
-    host.onDirty(false)
-  }
-  async function adoptOpenedBaseline() {
-    const opened = doc?.parsed
-    await waitForFullContent(editor.view)
-    if (
-      !disposed &&
-      !editor.isDestroyed &&
-      opened &&
-      doc?.parsed === opened &&
-      !isDocDirty(fileCtxRef.current)
-    )
-      adoptCleanBaseline()
-  }
-  async function initializeDocument(input: {
-    file: Pick<OfficeFile, 'id' | 'name'>
-    docxBytes: Uint8Array
-    parsed: ParsedDocFull
-    document?: JSONContent
-    isCurrent?: () => boolean
-  }): Promise<boolean> {
-    const isCurrent = () => !disposed && !editor.isDestroyed && input.isCurrent?.() !== false
-    if (!isCurrent()) return false
-    bootHandledRef.current = true
-    const generation = ++preparedGeneration
-    preparedLoading = true
-    editor.setEditable(false)
-    try {
-      protectionActions.invalidate()
-      const outcome = await loadFileImpl(
-        fileCtxRef.current,
-        {
-          path: input.file.id,
-          name: input.file.name,
-          hash: input.file.id,
-          bytes: input.docxBytes,
-        },
-        { parsed: input.parsed, isCurrent },
-      )
-      if (outcome !== 'ok' || !isCurrent() || doc?.parsed !== input.parsed) return false
-      await waitForFullContent(editor.view)
-      if (!isCurrent() || doc?.parsed !== input.parsed) return false
-      if (input.document) {
-        const enriched = editor.schema.nodeFromJSON(input.document)
-        editor
-          .chain()
-          .setMeta('addToHistory', false)
-          .setContent(input.document, { emitUpdate: false })
-          .command(({ tr }) => {
-            // setContent replaces body content; document-level source identity must
-            // be installed explicitly on the existing top node.
-            for (const [name, value] of Object.entries(enriched.attrs))
-              tr.setDocAttribute(name, value)
-            return true
-          })
-          .run()
-      }
-      adoptCleanBaseline()
-      return true
-    } finally {
-      if (generation === preparedGeneration) {
-        preparedLoading = false
-        if (!disposed && !editor.isDestroyed) editor.setEditable(!readMode && !isProtected)
-      }
-    }
-  }
-  async function serializeDocument() {
-    if (disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
-    await waitForFullContent(editor.view)
-    window.dispatchEvent(new Event('ai-docs-commit-tables'))
-    const current = fileCtxRef.current
-    const context = current.settleFontSettings ? await current.settleFontSettings() : current
-    if (disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
-    editor.view.dispatch(closeHistory(editor.state.tr))
-    const snapshot = snapshotFor(context)
-    const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined })
-    if (disposed || editor.isDestroyed || doc?.parsed !== snapshot.owner)
-      throw new Error(t('appDocsChangedWhileSaving'))
-    if (!bytes) throw new Error(t('appDocsSaveNotReady'))
-    return { bytes, name: context.doc.fileName, receipt: issueSaveReceipt(snapshot) }
-  }
-  function adoptSavedFile(
-    file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
-    result: { clean?: boolean; receipt: DocumentSaveReceipt },
-  ): boolean {
-    if (disposed || editor.isDestroyed || !doc) return false
-    const record = receipts.get(result.receipt)
-    if (!record || record.snapshot.owner !== doc.parsed || record.sequence <= acknowledgedSequence)
-      return false
-    const { snapshot, sequence } = record
-    acknowledgedSequence = sequence
-    receipts.delete(result.receipt)
-    // Acknowledgment never replaces the editor content or its undo history.
-    // Accumulated patches still apply to the original parsed archive on the next save.
-    acknowledgedSave = snapshot
-    setDoc({ ...doc, fileName: file.name, filePath: file.id, hash: file.id })
-    if (
-      result.clean !== false &&
-      documentSaveSnapshotsEqual(snapshot, snapshotFor(fileCtxRef.current))
-    )
-      dirtyRef.current = false
-    forceRender()
-    host.onDirty(hasUnsavedChanges)
-    return true
-  }
-
-  $effect(() => host.onDirty(hasUnsavedChanges))
+  const {
+    captureSaveReceipt,
+    adoptOpenedBaseline,
+    initializeDocument,
+    serializeDocument,
+    adoptSavedFile,
+  } = life
   // each settings change outside the body text is an edit for the shell's recovery copy
   const reportSettingsEdit = createSettingsEditReporter(() => host.onDirty(true))
   $effect(() => {
     const { owner, values } = captureDocumentSaveSnapshot(fileCtxRef.current)
-    const dirty = hasUnsavedChanges
+    const dirty = life.hasUnsavedChanges
     untrack(() => reportSettingsEdit(owner, values, dirty))
   })
 
   $effect(() => {
-    void [editor, doc, docLoading]
+    void [editor, st.doc, st.docLoading]
     return untrack(() => {
-      if (!editor || !doc || docLoading) return
+      if (!editor || !st.doc || st.docLoading) return
       return host.ready()
     })
   })
@@ -4733,14 +239,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
   $effect(() => {
     void [
       editor,
-      doc,
-      updateFields,
-      openStats,
+      st.doc,
+      sect.updateFields,
+      life.openStats,
       startNewComment,
-      insertNote,
-      insertField,
-      runAiProofread,
-      trackChangesForced,
+      actions.insertNote,
+      sect.insertField,
+      life.runAiProofread,
+      file.trackChangesForced,
     ]
     return untrack(() => {
       // editing shortcuts only fire when focus is in an editor surface (main
@@ -4755,7 +261,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       const dialogShortcut = (e: KeyboardEvent) => {
         if (
           !ownsKeyboardEvent(e) ||
-          !doc ||
+          !st.doc ||
           !editor?.isEditable ||
           !focusInEditor() ||
           !(e.metaKey || e.ctrlKey) ||
@@ -4781,7 +287,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         // Ctrl+Alt+F is Insert Footnote
         if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key === 'f') {
           e.preventDefault()
-          if (doc) {
+          if (st.doc) {
             // bump even when the panel is already open: focus returns to the find box
             setShowFind(true)
             setFindFocusInput((n) => n + 1)
@@ -4791,7 +297,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         // which never reaches the renderer, so this branch is Ctrl+H there too)
         if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key === 'h') {
           e.preventDefault()
-          if (doc) {
+          if (st.doc) {
             setShowFind(true)
             setFindFocusReplace((n) => n + 1)
           }
@@ -4802,18 +308,18 @@ export function createDocumentController(options: DocumentControllerOptions) {
           !e.shiftKey &&
           e.altKey === IS_MAC &&
           e.code === 'KeyG' &&
-          doc
+          st.doc
         ) {
           e.preventDefault()
           setShowFind(true)
           setFindFocusGoTo((n) => n + 1)
         }
-        if (e.key === 'F9' && e.altKey && doc && editor) {
+        if (e.key === 'F9' && e.altKey && st.doc && editor) {
           e.preventDefault()
           toggleAllFieldCodes(editor.view)
-        } else if (e.key === 'F9' && doc && editor?.isEditable) {
+        } else if (e.key === 'F9' && st.doc && editor?.isEditable) {
           e.preventDefault()
-          updateFields()
+          sect.updateFields()
         }
         // Word alignment shortcuts
         const ALIGN_KEYS: Record<string, 'left' | 'center' | 'right' | 'justify'> = {
@@ -4869,7 +375,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
           // textboxes have no heading nodes — same gate as the ribbon style gallery
           if (!getActiveSubEditor())
             applyParagraphStyle(editor, STYLE_KEYS[e.code], ribbonStylesRef.current, (up) =>
-              upsertStyleDef(up),
+              agent.upsertStyleDef(up),
             )
         }
         // Word grow/shrink font ⇧⌘. / ⇧⌘, — via the ribbon closure so bursts stay coalesced
@@ -4942,49 +448,49 @@ export function createDocumentController(options: DocumentControllerOptions) {
           if (editor && !getActiveSubEditor()) clearParagraphFormatting(editor)
         }
         // Formatting marks: ⌘8 in Word for Mac, Ctrl+Shift+8 on Windows
-        if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'Digit8' && doc) {
+        if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'Digit8' && st.doc) {
           e.preventDefault()
           setShowMarks((v) => !v)
         }
         // Track changes ⇧⌘E; forced by an editing restriction it cannot be turned off
-        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyE' && doc) {
+        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyE' && st.doc) {
           e.preventDefault()
-          if (!trackChangesForced) setTrackChanges((v) => !v)
+          if (!file.trackChangesForced) setTrackChanges((v) => !v)
         }
         // Word count ⇧⌘G
-        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyG' && doc) {
+        if ((e.metaKey || e.ctrlKey) && e.shiftKey && !e.altKey && e.code === 'KeyG' && st.doc) {
           e.preventDefault()
-          openStats()
+          life.openStats()
         }
         // New comment ⌥⌘A (Word for Mac; Windows Word's Ctrl+Alt+M stays on the
         // Paragraph dialog here)
-        if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === 'KeyA' && doc && canEdit) {
+        if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === 'KeyA' && st.doc && canEdit) {
           e.preventDefault()
           setShowComments(true)
           startNewComment()
         }
         // Footnote ⌥⌘F, endnote ⌥⌘E on the Mac / Ctrl+Alt+D on Windows. The
         // endnote key is platform-exclusive: ⌥⌘D belongs to the macOS Dock.
-        if ((e.metaKey || e.ctrlKey) && e.altKey && doc && canEdit) {
+        if ((e.metaKey || e.ctrlKey) && e.altKey && st.doc && canEdit) {
           const endnoteCode = IS_MAC ? 'KeyE' : 'KeyD'
           const note = e.code === 'KeyF' ? 'footnote' : e.code === endnoteCode ? 'endnote' : null
           if (note) {
             e.preventDefault()
-            insertNote(note)
+            actions.insertNote(note)
           }
         }
         // Date / time fields ⌥⇧D / ⌥⇧T
-        if (e.altKey && e.shiftKey && !e.metaKey && !e.ctrlKey && doc && canEdit) {
+        if (e.altKey && e.shiftKey && !e.metaKey && !e.ctrlKey && st.doc && canEdit) {
           const instr = e.code === 'KeyD' ? 'DATE' : e.code === 'KeyT' ? 'TIME' : null
           if (instr) {
             e.preventDefault()
-            insertField(instr)
+            sect.insertField(instr)
           }
         }
         // Proofread F7 (Word's spelling & grammar check)
-        if (e.key === 'F7' && !e.shiftKey && doc && canEdit) {
+        if (e.key === 'F7' && !e.shiftKey && st.doc && canEdit) {
           e.preventDefault()
-          runAiProofread()
+          life.runAiProofread()
         }
       }
       window.addEventListener('keydown', dialogShortcut, true)
@@ -4997,782 +503,47 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
 
   $effect(() => {
-    void [editor, doc]
+    void [editor, st.doc]
     return untrack(() => {
       const handler = (e: Event) => {
         const detail = (e as CustomEvent<{ pos: number; latex: string; kind?: 'inline' | 'block' }>)
           .detail
-        if (editor && doc && detail) setEqEditTarget({ kind: 'inline', ...detail })
+        if (editor && st.doc && detail) setEqEditTarget({ kind: 'inline', ...detail })
       }
       window.addEventListener('ai-docs-edit-inline-math', handler)
       return () => window.removeEventListener('ai-docs-edit-inline-math', handler)
     })
   })
 
-  const jumpToAnchor = $derived.by(() => {
-    void [doc]
-    return (anchor: string, tocTitle = '') => {
-      let target: Element | null = null
-      if (anchor && doc) {
-        const block = doc.parsed.blocks.find((b) => b.originalXml?.includes(`w:name="${anchor}"`))
-        if (block && block.docxIndex !== null) {
-          target =
-            options.root()?.querySelector(`.ProseMirror [data-idx="${block.docxIndex}"]`) ?? null
-        }
-      }
-      const title = tocTitle.replace(/\s+/g, '')
-      if (!target && title) {
-        target =
-          [
-            ...(options
-              .root()
-              ?.querySelectorAll(
-                '.ProseMirror h1, .ProseMirror h2, .ProseMirror h3, .ProseMirror h4, .ProseMirror h5, .ProseMirror h6',
-              ) ?? []),
-          ].find((h) => (h.textContent ?? '').replace(/\s+/g, '') === title) ?? null
-      }
-      scrollIntoViewGently(target, { block: 'start' })
-    }
-  })
+  const events = createDocumentEvents(options, st, panels, file, ed, hf, sect, actions)
+  const { hfSectionLabel } = events
 
-  const openLink = $derived.by(() => {
-    void [jumpToAnchor]
-    return (href: string, tocTitle = '') => {
-      const target = linkTarget(href)
-      if (target?.kind === 'external') window.open(target.url, '_blank', 'noopener,noreferrer')
-      else if (target?.kind === 'anchor' || tocTitle) {
-        jumpToAnchor(target?.kind === 'anchor' ? target.name : '', tocTitle)
-      }
-    }
-  })
+  const agent = createDocumentStylesAgent(options, st, panels, ed, file, actions, hf)
+  const {
+    ribbonStylesRef,
+    queueAdd,
+    queueUpdate,
+    queueRemove,
+    queueClear,
+    queueConsume,
+    setAgentLauncher,
+    launchAgent,
+    askSendNow,
+    agentStores,
+  } = agent
 
-  const onDocClick = $derived.by(() => {
-    void [comments, openLink, jumpToAnchor]
-    return (e: DocumentMouseEvent) => {
-      const commentSpan = (e.target as HTMLElement).closest('.doc-comment') as HTMLElement | null
-      if (commentSpan) {
-        const ids = (commentSpan.dataset.commentIds ?? '').split(' ')
-        if (comments.some((c) => !c.done && ids.includes(c.id))) setShowComments(true)
-      }
-      const mod = e.metaKey || e.ctrlKey
-      // read-only display anchors are outside contenteditable and would navigate
-      // the renderer in place
-      const a = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
-      if (a) {
-        e.preventDefault()
-        if (mod) openLink(a.getAttribute('href') ?? '')
-        return
-      }
-      if (!mod) return
-      const line = (e.target as HTMLElement).closest('.doc-toc-line') as HTMLElement | null
-      if (line) jumpToAnchor(line.dataset.tocAnchor ?? '', line.dataset.tocTitle ?? '')
-    }
-  })
-
-  const onDocContextMenu = $derived.by(() => {
-    void [readMode, isProtected, editor]
-    return (e: DocumentMouseEvent) => {
-      if (readMode || isProtected) return
-      if (!(e.target as HTMLElement).closest('.doc-page')) return
-      // A browser shows its own menu unless prevented. Shift+right-click
-      // keeps it, the only place its spelling suggestions appear.
-      if (e.shiftKey && (e.clientX !== 0 || e.clientY !== 0)) return
-      e.preventDefault()
-      // keyboard-invoked (Shift+F10 / menu key): no pointer, open at the caret
-      const fromKeyboard = e.clientX === 0 && e.clientY === 0
-      let x = e.clientX
-      let y = e.clientY
-      let pos: number | null = null
-      if (fromKeyboard && editor) {
-        pos = editor.state.selection.head
-        const c = editor.view.coordsAtPos(pos)
-        x = c.left
-        y = c.bottom
-      }
-      let imageSrc: string | null = null
-      // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
-      if (editor) {
-        // Right-clicking directly on an image / floating object selects it as a
-        // node (Word shows Wrap Text / Position on a plain right-click), so the
-        // context menu can offer wrap + z-order without a prior left-click.
-        let protectedEl = (e.target as HTMLElement).closest(
-          ".doc-protected[data-doc-protected='image'], .doc-protected.doc-img-float",
-        ) as HTMLElement | null
-        // behind-text pictures live under the text layer's hit box: when the
-        // press hits no glyph, fall through to the picture painted below
-        // (Word selects it there too)
-        if (!protectedEl && !fromKeyboard) {
-          const under = findFloatImageAt(x, y)
-          if (under) protectedEl = under.closest('.doc-protected') as HTMLElement | null
-        }
-        const img = (e.target as HTMLElement).closest('img') ?? protectedEl?.querySelector('img')
-        imageSrc = img?.getAttribute('src') || null
-        let selectedNode = false
-        if (protectedEl) {
-          const dom = editor.view.nodeDOM.bind(editor.view)
-          let nodePos = -1
-          editor.state.doc.descendants((node, pos) => {
-            if (nodePos !== -1) return false
-            if (node.type.name === 'docProtected' && dom(pos) === protectedEl) nodePos = pos
-            return nodePos === -1
-          })
-          if (nodePos !== -1) {
-            const tr = editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, nodePos))
-            editor.view.dispatch(tr)
-            selectedNode = true
-          }
-        }
-        if (!selectedNode && !fromKeyboard) {
-          const hit = editor.view.posAtCoords({ left: x, top: y })
-          if (hit) {
-            pos = hit.pos
-            const { from, to } = editor.state.selection
-            if (hit.pos < from || hit.pos > to) {
-              editor.commands.setTextSelection(hit.pos)
-            }
-          }
-        }
-      }
-      const anchorEl = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
-      const tocLine = (e.target as HTMLElement).closest('.doc-toc-line') as HTMLElement | null
-      const link = anchorEl
-        ? { href: anchorEl.getAttribute('href') ?? '' }
-        : tocLine
-          ? {
-              href: `#${tocLine.dataset.tocAnchor ?? ''}`,
-              toc: true,
-              tocTitle: tocLine.dataset.tocTitle ?? '',
-            }
-          : null
-      setCtxMenu({ x, y, seq: ++ctxSeq, pos, imageSrc, link })
-    }
-  })
-
-  const startGapHfEdit = (el: HTMLElement) => {
-    if (readMode || isProtected || hfEditorRef.current) return
-    const kind = el.dataset.hfKind as 'header' | 'footer' | undefined
-    if (!kind) return
-    const si = Number(el.dataset.hfSection ?? 0)
-    const variant = (el.dataset.hfVariant as HfView | undefined) ?? 'default'
-    const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
-    const page = el.dataset.hfPage ?? '1'
-    const resolved = hfResolveAt(si, kind, variant)
-    const value = resolved.value ?? { text: '' }
-    let host = el
-    let saved = Array.from(el.childNodes)
-    el.replaceChildren()
-    el.classList.add('page-hf-editing')
-    let committed = false
-    const handle = mountHfEditor(el, {
-      value,
-      pageNo: page,
-      pageTotal: el.dataset.hfTotal ?? '1',
-      spellcheck: spellcheckActive,
-      onCommit: (next) => {
-        committed = true
-        // the ribbon may have unlinked the section since the editor opened
-        commitHfAtRef.current(si, kind, variant, next, resolved.owner)
-      },
-      onExit: () => {
-        host.classList.remove('page-hf-editing')
-        if (!committed) host.replaceChildren(...saved)
-        if (hfEditorRef.current === handle) hfEditorRef.current = null
-        setHfEditing(null)
-      },
-    })
-    hfEditorRef.current = handle
-    setHfEditing({ kind, section: si, variant, pageIdx, owner: resolved.owner })
-    // a re-pagination (Link to Previous, distance, another strip's commit) rebuilds the
-    // gap widgets: the open editor moves into the strip's new element instead of dying
-    const selector = `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`
-    const watch = () => {
-      if (hfEditorRef.current !== handle) return
-      if (!host.isConnected) {
-        const next = options.root()?.querySelector<HTMLElement>(selector)
-        if (!next) {
-          handle.exit()
-          return
-        }
-        saved = Array.from(next.childNodes)
-        next.replaceChildren(handle.editor.view.dom)
-        next.classList.add('page-hf-editing')
-        host = next
-        // detaching dropped the focus with the old widget
-        handle.editor.view.focus()
-      }
-      requestAnimationFrame(watch)
-    }
-    requestAnimationFrame(watch)
-  }
-
-  const startGapHfEditRef = {
-    get current() {
-      return startGapHfEdit
-    },
-  }
-
-  const commitHfAtRef = {
-    get current() {
-      return commitHfAt
-    },
-  }
-
-  const firstPageNoText = $derived(
-    formatPageNumber(sections[0]?.pageNumberStart ?? 1, sections[0]?.pageNumberFmt),
+  const ribbon = createDocumentRibbonActions(
+    sect,
+    panels,
+    ed,
+    file,
+    agent,
+    st,
+    actions,
+    layout,
+    hf,
+    events,
   )
-
-  const lastPageNoText = $derived(lastPageNo?.text ?? String(pageInfo.total))
-
-  const lastPageIdx = $derived(Math.max(0, pageInfo.total - 1))
-
-  const openHfEditor = (kind: 'header' | 'footer', pageIdx?: number) => {
-    hfEditorRef.current?.exit()
-    const edge =
-      pageIdx === undefined || (kind === 'header' ? pageIdx === 0 : pageIdx === lastPageIdx)
-    const el = edge
-      ? null
-      : options
-          .root()
-          ?.querySelector<HTMLElement>(
-            `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`,
-          )
-    if (el) startGapHfEdit(el)
-    else setHfAreaEditRequest({ kind, nonce: Date.now() })
-  }
-
-  const toggleEvenOddHf = (on: boolean) => {
-    hfEditorRef.current?.exit()
-    setEvenOddHf(on)
-    setEvenOddHfDirty(true)
-    setStatus(on ? t('appEvenOddOn') : t('appEvenOddOff'))
-  }
-
-  const onHfAction = (action: HfAction) => {
-    const cur = hfEditing
-    const sub = hfEditorRef.current?.editor
-    // the ribbon button took the focus; Word keeps the caret in the strip
-    const refocus = () => {
-      if (hfEditorRef.current) sub?.commands.focus()
-    }
-    const sectionOf = (kind: 'header' | 'footer') =>
-      cur?.section ?? (kind === 'header' ? 0 : lastSectionIdx)
-    const variant = cur?.variant ?? 'default'
-    switch (action.type) {
-      case 'close':
-        hfEditorRef.current?.exit()
-        break
-      case 'goto':
-      case 'edit':
-        openHfEditor(action.kind, cur?.pageIdx)
-        break
-      case 'remove':
-        hfEditorRef.current?.exit()
-        commitHfAt(sectionOf(action.kind), action.kind, variant, { text: '' })
-        break
-      case 'pageNumber':
-        hfEditorRef.current?.exit()
-        commitHfAt(sectionOf(action.kind), action.kind, variant, {
-          text: PAGE_MARK,
-          pageNumber: true,
-          paras: [{ align: action.align, runs: [{ text: PAGE_MARK }] }],
-        })
-        break
-      case 'pageNumberHere':
-        if (sub) insertHfField(sub, 'PAGE')
-        break
-      case 'numPages':
-        if (sub) insertHfField(sub, 'NUMPAGES')
-        break
-      case 'pageNumberFormat':
-        openPgNumModal()
-        break
-      case 'removePageNumbers':
-        hfEditorRef.current?.exit()
-        for (const kind of ['header', 'footer'] as const) {
-          const v = hfValueAt(sectionOf(kind), kind, variant)
-          if (hfHasPageField(v)) commitHfAt(sectionOf(kind), kind, variant, hfWithoutPageMarks(v!))
-        }
-        break
-      case 'field':
-        if (sub) insertHfInstrField(sub, action.instr, fieldValue(action.instr))
-        break
-      case 'linkToPrevious':
-        if (cur) setHfLink(cur.section, cur.kind, cur.variant, action.on)
-        if (!action.on) refocus()
-        break
-      case 'distance':
-        setHfDistance(cur?.section ?? activeSection, action.kind, action.twips)
-        // Enter commits while the box still has focus: hand it back to the strip now, as
-        // a frame later it would take the next control. A commit on leaving the box (Tab,
-        // a click) keeps focus where the user moved it.
-        if (
-          hfEditorRef.current &&
-          sub &&
-          sub.view.dom.ownerDocument.activeElement?.tagName === 'INPUT'
-        )
-          focusDocumentNow(sub)
-        break
-      case 'titlePg':
-        toggleTitlePg(action.on)
-        refocus()
-        break
-      case 'evenOddHf':
-        toggleEvenOddHf(action.on)
-        refocus()
-        break
-    }
-  }
-
-  const hfEditingInfo: HfEditingInfo | null = $derived(
-    hfEditing
-      ? {
-          kind: hfEditing.kind,
-          section: hfEditing.section,
-          sectionCount: hfSections.length,
-          variant: hfEditing.variant,
-          linked: hfLinkedAt(hfEditing.section, hfEditing.kind, hfEditing.variant),
-          headerDistTwips: (hfSections[hfEditing.section]?.settings ?? section)?.headerDist ?? 720,
-          footerDistTwips: (hfSections[hfEditing.section]?.settings ?? section)?.footerDist ?? 720,
-          titlePg,
-          evenOddHf,
-        }
-      : null,
-  )
-
-  const hfSectionLabel = (kind: 'header' | 'footer', si: number) =>
-    hfSections.length > 1
-      ? t(kind === 'header' ? 'appHfHeaderSectionTag' : 'appHfFooterSectionTag', { n: si + 1 })
-      : null
-
-  const onDocDoubleClick = $derived.by(() => {
-    void []
-    return (e: DocumentMouseEvent) => {
-      const target = e.target as HTMLElement
-      if (!target.closest('.doc-page')) return
-      const gap = target.closest('.page-gap-hf') as HTMLElement | null
-      if (gap) startGapHfEditRef.current(gap)
-    }
-  })
-
-  $effect(() => {
-    void [editor]
-    return untrack(() => (editor ? installSelectionBar(editor) : undefined))
-  })
-
-  $effect(() => {
-    void [editor, status, exportHtml]
-    return untrack(() => {
-      return exposeOnWindow({
-        __gladofficeDocs: {
-          editor,
-          getStatus: () => status,
-          exportHtml: () => exportHtml(),
-        },
-      })
-    })
-  })
-
-  let liveStyles = $state.raw<{
-    parsed: ParsedDocFull
-    styles: Map<string, StyleInfo>
-  } | null>(null)
-  const setLiveStyles = (
-    value:
-      | {
-          parsed: ParsedDocFull
-          styles: Map<string, StyleInfo>
-        }
-      | null
-      | ((
-          previous: {
-            parsed: ParsedDocFull
-            styles: Map<string, StyleInfo>
-          } | null,
-        ) => {
-          parsed: ParsedDocFull
-          styles: Map<string, StyleInfo>
-        } | null),
-  ): void => {
-    liveStyles =
-      typeof value === 'function'
-        ? (
-            value as (
-              previous: {
-                parsed: ParsedDocFull
-                styles: Map<string, StyleInfo>
-              } | null,
-            ) => {
-              parsed: ParsedDocFull
-              styles: Map<string, StyleInfo>
-            } | null
-          )(liveStyles)
-        : value
-  }
-
-  $effect(() => {
-    void [doc, styleUpserts, defaultFonts, editor]
-    return untrack(() => {
-      const parsed = doc?.parsed
-      const upserts = Object.values(styleUpserts)
-      if (!parsed || upserts.length === 0) {
-        setLiveStyles(null)
-        return
-      }
-      let cancelled = false
-      previewFontSettings(parsed, upserts, defaultFonts)
-        .then((r) => {
-          // a document switch or a save re-parse while resolving: their open path already set fresh styles
-          if (cancelled || fileCtxRef.current.doc?.parsed !== parsed) return
-          setLiveStyles({ parsed, styles: r.styles })
-          editor.storage.listNumbering.styles = r.styles
-          setDocCss(docStyleCss({ ...parsed, styles: r.styles }))
-        })
-        .catch(() => {})
-      return () => {
-        cancelled = true
-      }
-    })
-  })
-
-  const formatState = $derived.by(() => {
-    void editorEpoch
-    return computeFormatState(
-      editor,
-      liveStyles?.parsed === doc?.parsed ? liveStyles?.styles : doc?.parsed.styles,
-      doc?.parsed.docDefaults,
-    )
-  })
-
-  const ribbonStyles = $derived.by(() => {
-    void [doc, liveStyles]
-    return (() =>
-      doc
-        ? liveStyles?.parsed === doc.parsed
-          ? liveStyles.styles
-          : new Map(doc.parsed.styles)
-        : undefined)()
-  })
-
-  const ribbonStylesRef = {
-    get current() {
-      return ribbonStyles
-    },
-  }
-
-  const getQueueItem = $derived.by(() => {
-    void []
-    return (qid: string) => editQueueRef.current.find((item) => item.qid === qid)
-  })
-
-  const queueAdd = (instruction: string): void => {
-    const { from, to, empty } = editor.state.selection
-    if (empty || editQueueRef.current.length >= EDIT_QUEUE_MAX) return
-    const qid = `q${++queueSeqRef.current}`
-    addQueueAnchor(editor, qid, from, to)
-    const capturedText = editor.state.doc
-      .textBetween(from, to, ' ', ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 80)
-    setEditQueue((queue) => [...queue, { qid, instruction, capturedText }])
-  }
-
-  const queueUpdate = (qid: string, instruction: string): void =>
-    setEditQueue((queue) => queue.map((i) => (i.qid === qid ? { ...i, instruction } : i)))
-
-  const queueRemove = (qid: string): void => {
-    removeQueueAnchors(editor, [qid])
-    setEditQueue((queue) => queue.filter((i) => i.qid !== qid))
-  }
-
-  const queueClear = (): void => {
-    clearQueueAnchors(editor)
-    setEditQueue([])
-  }
-
-  const queueConsume = (qids: string[]): void => {
-    removeQueueAnchors(editor, qids)
-    setEditQueue((queue) => queue.filter((i) => !qids.includes(i.qid)))
-  }
-
-  // The shell agent dock's launcher, registered by the mount (ai/mount-controller).
-  type AgentLaunchIntent = 'compose' | 'send-preset' | 'send'
-  type AgentLauncher = (
-    intent: AgentLaunchIntent,
-    extra?: { presetId?: string; instruction?: string },
-  ) => boolean
-  let agentLauncher: AgentLauncher | null = null
-  const setAgentLauncher = (launcher: AgentLauncher | null): void => {
-    agentLauncher = launcher
-  }
-  /** Explicit AI actions open the shell dock; nothing launches without a provider. */
-  const launchAgent: AgentLauncher = (intent, extra) =>
-    !!options.aiAvailable?.() && !!agentLauncher && agentLauncher(intent, extra)
-
-  const askSendNow = (text: string): void => {
-    launchAgent('send', { instruction: text })
-  }
-
-  const agentStores = createDocsAgentStores(
-    () => fileCtxRef.current,
-    () => reviewCtxRef.current,
-    () => hfSections,
-    () => ({ on: trackChanges, forced: trackChangesForced }),
-  )
-
-  // The Styles dialog's definition upserts (Docs.svelte onUpsert).
-  const styleUpsertsRef = {
-    get current() {
-      return styleUpserts
-    },
-  }
-
-  const upsertStyleDef = $derived.by(() => {
-    void []
-    return (up: StyleUpsert): string | null => {
-      const ctx = fileCtxRef.current
-      if (!ctx.doc) return 'no document is open'
-      const prev = styleUpsertsRef.current[up.styleId]
-      const next = {
-        ...styleUpsertsRef.current,
-        [up.styleId]: prev
-          ? {
-              ...prev,
-              ...up,
-              pPr: up.pPr || prev.pPr ? { ...prev.pPr, ...up.pPr } : undefined,
-              rPr: up.rPr || prev.rPr ? { ...prev.rPr, ...up.rPr } : undefined,
-            }
-          : up,
-      }
-      ctx.setStyleUpserts(next)
-      return null
-    }
-  })
-
-  // page layout and design are controller state: each change is also one undoable
-  // editor step, the same store step AI edits use
-  const withStoreUndo = (change: () => void) => {
-    const before = agentStores.capture()
-    change()
-    if (editor.isDestroyed) return
-    const patch = { before, after: agentStores.capture() }
-    if (!storesChanged(patch)) return
-    installDocsStoreHistory(editor, agentStores)
-    editor.view.dispatch(
-      closeHistory(editor.state.tr.step(new DocsStoreStep(patch)).setMeta(TRACK_IGNORE, true)),
-    )
-  }
-
-  const ribbonActions = $derived({
-    allocateNumId: (kind: 'bullet' | 'ordered') => allocateListNumId(kind),
-    createListDef: (levels: CustomNumberingLevel[]) => {
-      setListRecentsEpoch((n) => n + 1)
-      return createCustomListDef(levels)
-    },
-    onListDialog: (kind: ListDialogKind) => setListDialog(kind),
-    onParagraphDialog: () => setShowParaDialog(true),
-    onPasteDefaults: () => setShowAutoCorrect(true),
-    onTableDialog: (
-      kind: TableDialogKind,
-      initialTab?: TablePropertiesTab,
-      returnFocus?: HTMLElement,
-    ) => {
-      if (
-        editor &&
-        editableOrToast(editor) &&
-        ensureCaretInTable(editor.state, editor.view.dispatch)
-      ) {
-        tableDialogOptions = { initialTab, returnFocus }
-        setTableDialog(kind)
-      }
-    },
-    onToggleTableGridlines: toggleTableGridlines,
-    onOpen: () => void openFile(),
-    onSave: () => void save(false),
-    onSaveAs: () => void save(true),
-    onToggleAi: () => {
-      launchAgent('compose')
-    },
-    onSection: (next: SectionSettings) =>
-      withStoreUndo(() => {
-        // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
-        setSections((prev) =>
-          prev.map((s, i) => (i === activeSection ? { ...s, settings: next } : s)),
-        )
-        if (sections.length <= 1 || activeSection === sections.length - 1) {
-          setSection(next)
-          setSectionDirty(true)
-        } else {
-          setSectionsDirty((d) => (d.includes(activeSection) ? d : [...d, activeSection]))
-          setStatus(t('appSectionSettingsApplied', { n: activeSection + 1 }))
-        }
-      }),
-    onPaperSizeAll: (
-      portraitW: number,
-      portraitH: number,
-      orientation: SectionSettings['orientation'],
-    ) => {
-      const sized = (s: SectionSettings): SectionSettings =>
-        orientation === 'landscape'
-          ? { ...s, orientation, pageWidth: portraitH, pageHeight: portraitW }
-          : { ...s, orientation, pageWidth: portraitW, pageHeight: portraitH }
-      withStoreUndo(() => {
-        setSections((prev) => prev.map((s) => ({ ...s, settings: sized(s.settings) })))
-        if (section) {
-          setSection(sized(section))
-          setSectionDirty(true)
-        }
-        const earlier = sections.slice(0, -1).map((_, i) => i)
-        if (earlier.length > 0) setSectionsDirty((d) => [...new Set([...d, ...earlier])])
-      })
-    },
-    onMirrorMargins: (on: boolean) => {
-      if (on === mirrorMargins) return
-      withStoreUndo(() => {
-        setMirrorMargins(on)
-        setMirrorMarginsDirty(true)
-      })
-    },
-    onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') =>
-      insertSectionBreak(type),
-    onPageColor: (next: string | null) =>
-      withStoreUndo(() => {
-        setPageColor(next)
-        setPageColorDirty(true)
-      }),
-    onWatermark: (next: string | null) => {
-      withStoreUndo(() => {
-        setWatermark(next)
-        setWatermarkDirty(true)
-        setWatermarkStyle(null)
-        setWatermarkPicture(null)
-      })
-      setStatus(next ? t('appWatermarkSet', { text: next }) : t('appWatermarkRemoved'))
-    },
-    onThemeFonts: (fonts: ThemeFonts) => {
-      withStoreUndo(() => {
-        setThemeFonts(fonts)
-        setThemeFontsDirty(true)
-      })
-      setStatus(t('appThemeFontsChanged'))
-    },
-    onThemeColors: (colors: ThemeColors) => {
-      withStoreUndo(() => {
-        setThemeColors(colors)
-        setThemeColorsDirty(true)
-      })
-      setStatus(t('appThemeColorsApplied', { name: colors.name ?? '' }))
-    },
-    onTheme: (fonts: ThemeFonts, colors: ThemeColors) => {
-      withStoreUndo(() => {
-        setThemeFonts(fonts)
-        setThemeFontsDirty(true)
-        setThemeColors(colors)
-        setThemeColorsDirty(true)
-      })
-      setStatus(t('appThemeColorsApplied', { name: colors.name ?? '' }))
-    },
-    // Themes › Import DESIGN.md… (docs/spec/stylepick.md 8.1): colours, fonts and heading
-    // sizes as one undo step, saved in the theme part like a built-in theme
-    onImportDesignMd: (markdown: string) => {
-      void (async () => {
-        const { designMdDocTheme, noTokens } = await import('./designmd-theme')
-        let theme: Awaited<ReturnType<typeof designMdDocTheme>>
-        try {
-          theme = await designMdDocTheme(markdown, themeFonts, ribbonStylesRef.current)
-        } catch (error) {
-          setStatus(noTokens(error) ? t('designMdNoTokens') : String(error))
-          return
-        }
-        withStoreUndo(() => {
-          setThemeFonts(theme.fonts)
-          setThemeFontsDirty(true)
-          setThemeColors(theme.colors)
-          setThemeColorsDirty(true)
-          for (const up of theme.styles) upsertStyleDef(up)
-        })
-        const missing = theme.missing.map((m) =>
-          t('designMdFontMissing', { family: m.family, current: m.kept }),
-        )
-        setStatus([t('designMdApplied', { name: theme.name }), ...missing].join(' · '))
-      })()
-    },
-    onInkTool: setInkTool,
-    onInkPen: setInkPen,
-    onInkHighlighter: setInkHighlighter,
-    onInkClearAll: clearInks,
-    onInsertNote: insertNote,
-    onAlert: (message: string) => setStatus(message),
-    onAddSource: (source: SourceInfo) => {
-      setSources((prev) => [...prev, source])
-      setSourcesDirty(true)
-      setStatus(t('appSourceAdded', { title: source.title }))
-    },
-    headingPages,
-    onZoom: setZoom,
-    onZoomFit: zoomFit,
-    onZoomDialog: () => setShowZoomDialog(true),
-    onDarkPage: updateDarkPage,
-    // Word's Editor / Translate start working as soon as they're clicked
-    onAiPreset: (presetId: string) => {
-      launchAgent('send-preset', { presetId })
-    },
-    onHeader: (next: HeaderFooter) => commitHfAt(0, 'header', headerAreaView, next),
-    onPageNumFormat: openPgNumModal,
-    onInsertField: insertField,
-    onFooter: (next: HeaderFooter) => commitHfAt(lastSectionIdx, 'footer', footerAreaView, next),
-    onHfAction: (action: HfAction) => onHfAction(action),
-    onHfEdit: (kind: 'header' | 'footer') => openHfEditor(kind),
-    onShowMarks: setShowMarks,
-    onShowRuler: setShowRuler,
-    onShowNav: setShowNav,
-    onShowComments: () => setShowComments(true),
-    onNewComment: startNewComment,
-    onDeleteComment: () => deleteCommentAtCaretImpl(reviewCtxRef.current),
-    onDeleteAllComments: (resolvedOnly: boolean) =>
-      deleteAllCommentsImpl(reviewCtxRef.current, resolvedOnly),
-    onGotoComment: (dir: 1 | -1) => gotoCommentImpl(reviewCtxRef.current, dir),
-    onTrackChanges: setTrackChanges,
-    onSpellcheck: (on: boolean) => {
-      if (largeDocSpellOff) setLargeDocSpellOff(false)
-      setSpellcheck(on)
-    },
-    onRevisionDisplay: (mode: RevisionDisplayMode) => {
-      markupPickedRef.current = true
-      setRevisionDisplay(mode)
-    },
-    onAcceptRevision: (all: boolean) => handleRevision('accept', all),
-    onRejectRevision: (all: boolean) => handleRevision('reject', all),
-    onGotoRevision: (dir: 1 | -1) => {
-      if (!editor) return
-      const target = nextRevision(editor, dir)
-      if (!target) return
-      // Word: navigating onto a change hidden by the current view shows All
-      // Markup; the view switch must commit before the scroll can find the text
-      if (revisionHiddenIn(revisionDisplayRef.current, target.kind)) {
-        setRevisionDisplay('all')
-        window.setTimeout(() => selectRevision(editor, target), 0)
-      } else selectRevision(editor, target)
-    },
-    onProtectDoc: () => {
-      protectionActions.invalidate()
-      setShowProtectDialog(true)
-    },
-    onCompare: () => void compareWithFile(),
-    onViewMode: setViewMode,
-    onReadMode: setReadMode,
-    onShowGrid: setShowGrid,
-    onSplitView: setSplitView,
-    onPagePreview: () => setShowPagePreview(true),
-  })
-
-  const closeCommentsPanel = $derived.by(() => {
-    void [cancelNewComment]
-    return () => {
-      setShowComments(false)
-      cancelNewComment()
-    }
-  })
 
   const marginHandlersRef = {
     get current(): MarginHandlers {
@@ -5796,7 +567,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
   }
 
-  const hasDoc = $derived(!!doc)
+  const hasDoc = $derived(!!st.doc)
 
   let histState = $state.raw({ canUndo: false, canRedo: false })
   const setHistState = (
@@ -5809,7 +580,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   }
 
   $effect(() => {
-    void [editor, doc?.parsed]
+    void [editor, st.doc?.parsed]
     return untrack(() => {
       if (!editor) return
       const refresh = ({ transaction }: { transaction?: { docChanged: boolean } } = {}) => {
@@ -5824,35 +595,37 @@ export function createDocumentController(options: DocumentControllerOptions) {
     })
   })
 
-  const paperW = $derived(canvasBox ? paperWidthPx(sections, canvasSection) : 0)
+  const paperW = $derived(layout.canvasBox ? paperWidthPx(st.sections, layout.canvasSection) : 0)
 
   const pageLeftOf = (set: SectionSettings) => pageLeftPx(set, paperW)
 
   const mixedPaper = $derived(
-    viewMode === 'print' && !readMode && sections.some((s) => pageLeftOf(s.settings) > 0.5),
+    st.viewMode === 'print' &&
+      !st.readMode &&
+      st.sections.some((s) => pageLeftOf(s.settings) > 0.5),
   )
 
-  const lastSection = $derived(sections[sections.length - 1]?.settings ?? section)
+  const lastSection = $derived(st.sections[st.sections.length - 1]?.settings ?? st.section)
 
   const lastBox = $derived(lastSection ? sectionPageBox(lastSection) : null)
 
   const firstPageMargins = $derived(
-    canvasSection
-      ? pageMargins(canvasSection, sections[0]?.pageNumberStart ?? 1, mirrorMargins)
+    layout.canvasSection
+      ? pageMargins(layout.canvasSection, st.sections[0]?.pageNumberStart ?? 1, st.mirrorMargins)
       : null,
   )
 
   const lastPageMargins = $derived(
-    lastSection ? pageMargins(lastSection, lastPageNo?.num ?? 1, mirrorMargins) : null,
+    lastSection ? pageMargins(lastSection, st.lastPageNo?.num ?? 1, st.mirrorMargins) : null,
   )
 
   const edgeFooterStyle = $derived(
     lastBox &&
-      canvasBox &&
+      layout.canvasBox &&
       lastPageMargins &&
       (paperW - lastBox.width > 0.5 ||
-        Math.abs(lastBox.contentWidth - canvasBox.contentWidth) > 0.5 ||
-        mirrorMargins)
+        Math.abs(lastBox.contentWidth - layout.canvasBox.contentWidth) > 0.5 ||
+        st.mirrorMargins)
       ? {
           width: `${lastBox.contentWidth}px`,
           left: `${pageLeftOf(lastSection!) + twipsToPx(lastPageMargins.left)}px`,
@@ -5863,21 +636,21 @@ export function createDocumentController(options: DocumentControllerOptions) {
   )
 
   const edgeHeaderStyle = $derived(
-    canvasBox &&
-      canvasSection &&
+    layout.canvasBox &&
+      layout.canvasSection &&
       firstPageMargins &&
-      (paperW - canvasBox.width > 0.5 || mirrorMargins)
+      (paperW - layout.canvasBox.width > 0.5 || st.mirrorMargins)
       ? {
-          width: `${canvasBox.contentWidth}px`,
-          left: `${pageLeftOf(canvasSection) + twipsToPx(firstPageMargins.left)}px`,
+          width: `${layout.canvasBox.contentWidth}px`,
+          left: `${pageLeftOf(layout.canvasSection) + twipsToPx(firstPageMargins.left)}px`,
           transform: 'none',
         }
       : undefined,
   )
 
-  const rulerBase = $derived(sections[activeSection]?.settings ?? section)
+  const rulerBase = $derived(st.sections[st.activeSection]?.settings ?? st.section)
 
-  const rulerSwap = $derived(mirrorMargins && caretPageNo % 2 === 0)
+  const rulerSwap = $derived(st.mirrorMargins && st.caretPageNo % 2 === 0)
 
   const rulerSection = $derived(
     rulerBase && rulerSwap
@@ -5886,16 +659,16 @@ export function createDocumentController(options: DocumentControllerOptions) {
   )
 
   const docZoomStyle = $derived({
-    zoom: zoom / 100,
-    '--page-w': canvasBox ? `${paperW}px` : undefined,
-    '--page-h': canvasBox ? `${canvasBox.height}px` : undefined,
-    '--section-content-w': canvasBox ? `${canvasBox.contentWidth}px` : undefined,
-    '--page-pad': canvasSection
-      ? `${canvasTop}px ${twipsToPx(canvasSection.marginRight)}px ${canvasBottom}px ${twipsToPx(canvasSection.marginLeft)}px`
+    zoom: st.zoom / 100,
+    '--page-w': layout.canvasBox ? `${paperW}px` : undefined,
+    '--page-h': layout.canvasBox ? `${layout.canvasBox.height}px` : undefined,
+    '--section-content-w': layout.canvasBox ? `${layout.canvasBox.contentWidth}px` : undefined,
+    '--page-pad': layout.canvasSection
+      ? `${layout.canvasTop}px ${twipsToPx(layout.canvasSection.marginRight)}px ${layout.canvasBottom}px ${twipsToPx(layout.canvasSection.marginLeft)}px`
       : undefined,
-    '--header-dist': canvasBox ? `${canvasBox.headerDist}px` : undefined,
-    '--footer-dist': canvasBox ? `${canvasBox.footerDist}px` : undefined,
-    '--page-bg': pageColor ? `#${pageColor}` : undefined,
+    '--header-dist': layout.canvasBox ? `${layout.canvasBox.headerDist}px` : undefined,
+    '--footer-dist': layout.canvasBox ? `${layout.canvasBox.footerDist}px` : undefined,
+    '--page-bg': st.pageColor ? `#${st.pageColor}` : undefined,
     // end-of-document footnote area sits on the last page's sheet
     '--last-page-w': mixedPaper && lastBox ? `${lastBox.width}px` : undefined,
     '--last-page-x': mixedPaper && lastSection ? `${pageLeftOf(lastSection)}px` : undefined,
@@ -5904,8 +677,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const workspaceClass = $derived(
     [
       'workspace',
-      darkPage && !pageColor ? 'page-dark' : '',
-      darkPage && !themeDark ? 'workspace-dark' : '',
+      st.darkPage && !st.pageColor ? 'page-dark' : '',
+      st.darkPage && !st.themeDark ? 'workspace-dark' : '',
     ]
       .filter(Boolean)
       .join(' '),
@@ -5914,10 +687,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const docZoomClass = $derived(
     [
       'doc-zoom',
-      showMarks ? 'show-marks' : '',
-      `view-${viewMode}`,
-      showGrid ? 'show-grid' : '',
-      tableGridlines ? 'show-table-gridlines' : '',
+      st.showMarks ? 'show-marks' : '',
+      `view-${st.viewMode}`,
+      st.showGrid ? 'show-grid' : '',
+      panels.tableGridlines ? 'show-table-gridlines' : '',
     ].join(' '),
   )
   return {
@@ -5930,29 +703,29 @@ export function createDocumentController(options: DocumentControllerOptions) {
     pickDocumentImage,
     adoptSavedFile,
     get disposed() {
-      return disposed
+      return st.disposed
     },
 
     get lang() {
-      return lang
+      return st.lang
     },
     get doc() {
-      return doc
+      return st.doc
     },
     get protectionActions() {
       return protectionActions
     },
     get docLoading() {
-      return docLoading
+      return st.docLoading
     },
     get setDocLoading() {
       return setDocLoading
     },
     get showProtectDialog() {
-      return showProtectDialog
+      return st.showProtectDialog
     },
     get modifyPwdPrompt() {
-      return modifyPwdPrompt
+      return st.modifyPwdPrompt
     },
     get setModifyPwdPrompt() {
       return setModifyPwdPrompt
@@ -5961,25 +734,25 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return setSpellcheck
     },
     get spellcheckActive() {
-      return spellcheckActive
+      return st.spellcheckActive
     },
     get aiPanelKey() {
-      return aiPanelKey
+      return st.aiPanelKey
     },
     get ribbonTabRequest() {
-      return ribbonTabRequest
+      return st.ribbonTabRequest
     },
     get setRibbonTabRequest() {
       return setRibbonTabRequest
     },
     get status() {
-      return status
+      return st.status
     },
     get setStatus() {
       return setStatus
     },
     get zoom() {
-      return zoom
+      return st.zoom
     },
     get setZoom() {
       return setZoom
@@ -5988,58 +761,58 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return scrollContainerRef
     },
     get themeDark() {
-      return themeDark
+      return st.themeDark
     },
     get docThemeDark() {
-      return docThemeDark
+      return st.docThemeDark
     },
     get darkPage() {
-      return darkPage
+      return st.darkPage
     },
     get section() {
-      return section
+      return st.section
     },
     get sections() {
-      return sections
+      return st.sections
     },
     get activeSection() {
-      return activeSection
+      return st.activeSection
     },
     get pageColor() {
-      return pageColor
+      return st.pageColor
     },
     get header() {
-      return header
+      return st.header
     },
     get footer() {
-      return footer
+      return st.footer
     },
     get hfVariants() {
-      return hfVariants
+      return st.hfVariants
     },
     get titlePg() {
-      return titlePg
+      return st.titlePg
     },
     get evenOddHf() {
-      return evenOddHf
+      return st.evenOddHf
     },
     get mirrorMargins() {
-      return mirrorMargins
+      return st.mirrorMargins
     },
     get pageInfo() {
-      return pageInfo
+      return st.pageInfo
     },
     get pgNumModal() {
-      return pgNumModal
+      return st.pgNumModal
     },
     get setPgNumModal() {
       return setPgNumModal
     },
     get sectionHfEdits() {
-      return sectionHfEdits
+      return st.sectionHfEdits
     },
     get hfEditing() {
-      return hfEditing
+      return st.hfEditing
     },
     get setHfEditing() {
       return setHfEditing
@@ -6051,115 +824,115 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return hfEditorRef
     },
     get hfAreaEditRequest() {
-      return hfAreaEditRequest
+      return st.hfAreaEditRequest
     },
     get setHfAreaEditRequest() {
       return setHfAreaEditRequest
     },
     get multiHf() {
-      return multiHf
+      return st.multiHf
     },
     get headerAreaView() {
-      return headerAreaView
+      return st.headerAreaView
     },
     get footerAreaView() {
-      return footerAreaView
+      return st.footerAreaView
     },
     get showMarks() {
-      return showMarks
+      return st.showMarks
     },
     get showRuler() {
-      return showRuler
+      return st.showRuler
     },
     get showNav() {
-      return showNav
+      return st.showNav
     },
     get setShowNav() {
       return setShowNav
     },
     get closeNav() {
-      return closeNav
+      return st.closeNav
     },
     get viewMode() {
-      return viewMode
+      return st.viewMode
     },
     get setViewMode() {
       return setViewMode
     },
     get readMode() {
-      return readMode
+      return st.readMode
     },
     get setReadMode() {
-      return setReadMode
+      return st.setReadMode
     },
     get showGrid() {
-      return showGrid
+      return st.showGrid
     },
     get splitView() {
-      return splitView
+      return st.splitView
     },
     get setSplitView() {
       return setSplitView
     },
     get showPagePreview() {
-      return showPagePreview
+      return st.showPagePreview
     },
     get setShowPagePreview() {
       return setShowPagePreview
     },
     get splitHtml() {
-      return splitHtml
+      return st.splitHtml
     },
     get showFind() {
-      return showFind
+      return st.showFind
     },
     get setShowFind() {
       return setShowFind
     },
     get imageDragOver() {
-      return imageDragOver
+      return st.imageDragOver
     },
     get setImageDragOver() {
       return setImageDragOver
     },
     get findFocusInput() {
-      return findFocusInput
+      return st.findFocusInput
     },
     get setFindFocusInput() {
       return setFindFocusInput
     },
     get findFocusReplace() {
-      return findFocusReplace
+      return st.findFocusReplace
     },
     get setFindFocusReplace() {
       return setFindFocusReplace
     },
     get findFocusGoTo() {
-      return findFocusGoTo
+      return st.findFocusGoTo
     },
     get setFindFocusGoTo() {
       return setFindFocusGoTo
     },
     get paginationContext() {
-      return paginationContext
+      return layout.paginationContext
     },
     get pageLayoutRef() {
       return pageLayoutRef
     },
     get showShortcuts() {
-      return showShortcuts
+      return panels.showShortcuts
     },
     get setShowShortcuts() {
       return setShowShortcuts
     },
     get showAutoCorrect() {
-      return showAutoCorrect
+      return panels.showAutoCorrect
     },
     get setShowAutoCorrect() {
       return setShowAutoCorrect
     },
     get showPreferences() {
-      return showPreferences
+      return panels.showPreferences
     },
     get setShowPreferences() {
       return setShowPreferences
@@ -6168,230 +941,230 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return ribbonActionsRef
     },
     get showComments() {
-      return showComments
+      return panels.showComments
     },
     get showStylesPane() {
-      return showStylesPane
+      return panels.showStylesPane
     },
     get setShowStylesPane() {
       return setShowStylesPane
     },
     get commentFocus() {
-      return commentFocus
+      return panels.commentFocus
     },
     get styleUpserts() {
-      return styleUpserts
+      return panels.styleUpserts
     },
     get comments() {
-      return comments
+      return panels.comments
     },
     get setComments() {
-      return setComments
+      return panels.setComments
     },
     get watermark() {
-      return watermark
+      return panels.watermark
     },
     get setWatermark() {
       return setWatermark
     },
     get watermarkDirty() {
-      return watermarkDirty
+      return panels.watermarkDirty
     },
     get pendingWatermarkImage() {
-      return pendingWatermarkImage
+      return panels.pendingWatermarkImage
     },
     get inkAnnotations() {
-      return inkAnnotations
+      return panels.inkAnnotations
     },
     get inkTool() {
-      return inkTool
+      return panels.inkTool
     },
     get inkPen() {
-      return inkPen
+      return panels.inkPen
     },
     get inkHighlighter() {
-      return inkHighlighter
+      return panels.inkHighlighter
     },
     get footnotes() {
-      return footnotes
+      return panels.footnotes
     },
     get gapNoteIds() {
-      return gapNoteIds
+      return panels.gapNoteIds
     },
     get endnotes() {
-      return endnotes
+      return panels.endnotes
     },
     get endnotesAreaTop() {
-      return endnotesAreaTop
+      return panels.endnotesAreaTop
     },
     get sources() {
-      return sources
+      return panels.sources
     },
     get themeFonts() {
-      return themeFonts
+      return panels.themeFonts
     },
     get themeColors() {
-      return themeColors
+      return panels.themeColors
     },
     get commentComposing() {
-      return commentComposing
+      return panels.commentComposing
     },
     get trackChanges() {
-      return trackChanges
+      return panels.trackChanges
     },
     get setTrackChanges() {
       return setTrackChanges
     },
     get revisionDisplay() {
-      return revisionDisplay
+      return panels.revisionDisplay
     },
     get delSectBreaks() {
-      return delSectBreaks
+      return panels.delSectBreaks
     },
     get protection() {
-      return protection
+      return panels.protection
     },
     get setProtection() {
       return setProtection
     },
     get writeProtection() {
-      return writeProtection
+      return panels.writeProtection
     },
     get removePersonalInfo() {
-      return removePersonalInfo
+      return panels.removePersonalInfo
     },
     get modifyUnlocked() {
-      return modifyUnlocked
+      return panels.modifyUnlocked
     },
     get compareResult() {
-      return compareResult
+      return panels.compareResult
     },
     get setCompareResult() {
       return setCompareResult
     },
     get editQueue() {
-      return editQueue
+      return panels.editQueue
     },
     get docCss() {
-      return docCss
+      return panels.docCss
     },
     get liveLineFactor() {
-      return liveLineFactor
+      return panels.liveLineFactor
     },
     get stats() {
-      return stats
+      return panels.stats
     },
     get setStats() {
       return setStats
     },
     get showLinkModal() {
-      return showLinkModal
+      return panels.showLinkModal
     },
     get setShowLinkModal() {
       return setShowLinkModal
     },
     get fieldEdit() {
-      return fieldEdit
+      return panels.fieldEdit
     },
     get setFieldEdit() {
       return setFieldEdit
     },
     get showTableModal() {
-      return showTableModal
+      return panels.showTableModal
     },
     get setShowTableModal() {
       return setShowTableModal
     },
     get showZoomDialog() {
-      return showZoomDialog
+      return panels.showZoomDialog
     },
     get setShowZoomDialog() {
       return setShowZoomDialog
     },
     get showEquationModal() {
-      return showEquationModal
+      return panels.showEquationModal
     },
     get setShowEquationModal() {
       return setShowEquationModal
     },
     get eqEditTarget() {
-      return eqEditTarget
+      return panels.eqEditTarget
     },
     get setEqEditTarget() {
       return setEqEditTarget
     },
     get ctxMenu() {
-      return ctxMenu
+      return panels.ctxMenu
     },
     get setCtxMenu() {
       return setCtxMenu
     },
     get viewImage() {
-      return viewImage
+      return panels.viewImage
     },
     get setViewImage() {
       return setViewImage
     },
     get saveImageAs() {
-      return saveImageAs
+      return panels.saveImageAs
     },
     get formatDialogOwner() {
-      return formatDialogOwner
+      return panels.formatDialogOwner
     },
     get showFontDialog() {
-      return showFontDialog
+      return panels.showFontDialog
     },
     get setShowFontDialog() {
       return setShowFontDialog
     },
     get showParaDialog() {
-      return showParaDialog
+      return panels.showParaDialog
     },
     get setShowParaDialog() {
       return setShowParaDialog
     },
     get tableDialogOptions() {
-      return tableDialogOptions
+      return panels.tableDialogOptions
     },
     get tableDialog() {
-      return tableDialog
+      return panels.tableDialog
     },
     get setTableDialog() {
       return setTableDialog
     },
     get tableGridlines() {
-      return tableGridlines
+      return panels.tableGridlines
     },
     get tableSectionWidthPx() {
-      return tableSectionWidthPx
+      return panels.tableSectionWidthPx
     },
     get editor() {
-      void editorEpoch
+      void panels.editorEpoch
       return editor
     },
     get hfState() {
-      return hfState
+      return hf.hfState
     },
     get hfResolveAt() {
-      return hfResolveAt
+      return hf.hfResolveAt
     },
     get hfLinkedAt() {
       return hfLinkedAt
     },
     get lastSectionIdx() {
-      return lastSectionIdx
+      return hf.lastSectionIdx
     },
     get shownHeader() {
-      return shownHeader
+      return hf.shownHeader
     },
     get shownFooter() {
-      return shownFooter
+      return hf.shownFooter
     },
     get headerOwnerKey() {
-      return headerOwnerKey
+      return hf.headerOwnerKey
     },
     get footerOwnerKey() {
-      return footerOwnerKey
+      return hf.footerOwnerKey
     },
     get hfImagesOf() {
       return hfImagesOf
@@ -6403,22 +1176,22 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return scrollPosRef
     },
     get isProtected() {
-      return isProtected
+      return file.isProtected
     },
     get commentsAllowed() {
-      return commentsAllowed
+      return file.commentsAllowed
     },
     get trackChangesForced() {
-      return trackChangesForced
+      return file.trackChangesForced
     },
     get showPrintDialog() {
-      return showPrintDialog
+      return file.showPrintDialog
     },
     get fileCtxRef() {
       return fileCtxRef
     },
     get resetFile() {
-      return resetFile
+      return file.resetFile
     },
     get save() {
       return save
@@ -6427,78 +1200,78 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return numberingCtxRef
     },
     get restartNumbering() {
-      return restartNumbering
+      return sect.restartNumbering
     },
     get continueNumbering() {
-      return continueNumbering
+      return sect.continueNumbering
     },
     get listDialog() {
-      return listDialog
+      return sect.listDialog
     },
     get setListDialog() {
       return setListDialog
     },
     get recentLists() {
-      return recentLists
+      return sect.recentLists
     },
     get documentLists() {
-      return documentLists
+      return sect.documentLists
     },
     get applyDefinedList() {
-      return applyDefinedList
+      return sect.applyDefinedList
     },
     get changeListLevel() {
-      return changeListLevel
+      return sect.changeListLevel
     },
     get listTarget() {
-      return listTarget
+      return sect.listTarget
     },
     get fieldValue() {
-      return fieldValue
+      return sect.fieldValue
     },
     get updateFields() {
-      return updateFields
+      return sect.updateFields
     },
     get pgNumSectionIndex() {
-      return pgNumTarget?.index ?? activeSection
+      return st.pgNumTarget?.index ?? st.activeSection
     },
     get pgNumFormatWritable() {
-      void editorEpoch
+      void panels.editorEpoch
       return pgNumTargetIsCurrent()
     },
     get applyPgNumFormat() {
-      return applyPgNumFormat
+      return sect.applyPgNumFormat
     },
     get exportPdf() {
       return exportPdfForUser
     },
     get exportBusy() {
-      return exportBusy
+      return st.exportBusy
     },
     get previewHidden() {
-      return previewHidden
+      return st.previewHidden
     },
     get closePagePreview() {
       return closePagePreview
     },
     get documentCommands() {
-      return documentCommands
+      return actions.documentCommands
     },
     get closePrintDialog() {
-      return closePrintDialog
+      return actions.closePrintDialog
     },
     get notePrompt() {
-      return notePrompt
+      return actions.notePrompt
     },
     get setNotePrompt() {
       return setNotePrompt
     },
     get reviewCtxRef() {
-      void editorEpoch
+      void panels.editorEpoch
       return reviewCtxRef
     },
     get editNote() {
-      return editNote
+      return actions.editNote
     },
     get submitNote() {
       return submitNote
@@ -6534,107 +1307,107 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return removeInks
     },
     get fitZoomFor() {
-      return fitZoomFor
+      return layout.fitZoomFor
     },
     get zoomFit() {
-      return zoomFit
+      return layout.zoomFit
     },
     get noteNo() {
-      return noteNo
+      return layout.noteNo
     },
     get gridPitchPt() {
-      return gridPitchPt
+      return layout.gridPitchPt
     },
     get mixedGridPitchPt() {
-      return mixedGridPitchPt
+      return layout.mixedGridPitchPt
     },
     get charSpacePt() {
-      return charSpacePt
+      return layout.charSpacePt
     },
     get hfPhantom() {
-      return hfPhantom
+      return layout.hfPhantom
     },
     get canvasSection() {
-      return canvasSection
+      return layout.canvasSection
     },
     get canvasBox() {
-      return canvasBox
+      return layout.canvasBox
     },
     get canvasTop() {
-      return canvasTop
+      return layout.canvasTop
     },
     get blockMetaOf() {
-      return blockMetaOf
+      return layout.blockMetaOf
     },
     get pageFootnotesOf() {
-      return pageFootnotesOf
+      return layout.pageFootnotesOf
     },
     get endnoteItems() {
-      return endnoteItems
+      return layout.endnoteItems
     },
     get colMode() {
-      return colMode
+      return layout.colMode
     },
     get wordCount() {
-      return wordCount
+      return life.wordCount
     },
     get revisionCount() {
-      return revisionCount
+      return life.revisionCount
     },
     get openStats() {
-      return openStats
+      return life.openStats
     },
     get runAiProofread() {
-      return runAiProofread
+      return life.runAiProofread
     },
     get hasUnsavedChanges() {
-      return hasUnsavedChanges
+      return life.hasUnsavedChanges
     },
     get openLink() {
-      return openLink
+      return events.openLink
     },
     get onDocClick() {
-      return onDocClick
+      return events.onDocClick
     },
     get onDocContextMenu() {
-      return onDocContextMenu
+      return events.onDocContextMenu
     },
     get firstPageNoText() {
-      return firstPageNoText
+      return events.firstPageNoText
     },
     get lastPageNoText() {
-      return lastPageNoText
+      return events.lastPageNoText
     },
     /** the edge header's STYLEREF results (page 1), undefined = cached text */
     get headerFieldText() {
-      const m = edgeFieldTexts.header
+      const m = panels.edgeFieldTexts.header
       return m.size > 0 ? (instr: string) => m.get(instr) ?? null : undefined
     },
     /** the edge footer's STYLEREF results (last page) */
     get footerFieldText() {
-      const m = edgeFieldTexts.footer
+      const m = panels.edgeFieldTexts.footer
       return m.size > 0 ? (instr: string) => m.get(instr) ?? null : undefined
     },
     get lastPageIdx() {
-      return lastPageIdx
+      return events.lastPageIdx
     },
     get hfEditingInfo() {
-      return hfEditingInfo
+      return events.hfEditingInfo
     },
     get hfSectionLabel() {
       return hfSectionLabel
     },
     get onDocDoubleClick() {
-      return onDocDoubleClick
+      return events.onDocDoubleClick
     },
     get formatState() {
-      return formatState
+      return agent.formatState
     },
     get ribbonStyles() {
-      return ribbonStyles
+      return agent.ribbonStyles
     },
     get getQueueItem() {
-      return getQueueItem
+      return agent.getQueueItem
     },
     get queueAdd() {
       return queueAdd
@@ -6664,13 +1437,13 @@ export function createDocumentController(options: DocumentControllerOptions) {
       return agentStores
     },
     get upsertStyleDef() {
-      return upsertStyleDef
+      return agent.upsertStyleDef
     },
     get ribbonActions() {
-      return ribbonActions
+      return ribbon.ribbonActions
     },
     get closeCommentsPanel() {
-      return closeCommentsPanel
+      return ribbon.closeCommentsPanel
     },
     get hasDoc() {
       return hasDoc

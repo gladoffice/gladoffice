@@ -1,0 +1,835 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Editors: Spreadsheet (Sheets)
+
+Part of [editors.md](../editors.md).
+
+## Spreadsheet (Sheets, `.xlsx`)
+
+- **Now:** GenOffice Sheets, a React island. Univer runs on the Rust XLSX engine,
+  compiled to WebAssembly in a worker.
+- **Engine (2026-10-12):** the Rust engine (`apps/sheets/native/xlsx-engine`) has one
+  build, WebAssembly (`packages/xlsx-wasm`), used by the browser, the desktop webview
+  and the CLI; the native sidecar is gone. A workbook is capped at 128 MiB compressed,
+  256 MiB decoded in total. The 64 MiB limit guards materialized XML buffers;
+  larger worksheet parts are read and patched through bounded streams.
+  The decompression-bomb check (every part's real decoded length) runs once, when the
+  workbook is opened; the save path's archive commands then read only the central
+  directory and the parts they ask for, and the first part read brings along the small
+  XML parts the planner reads next. The open session's copy of the bytes also feeds
+  recalculation. IronCalc's importer panics on some non-Excel styles (a missing
+  required section, a colour index outside its table) and on empty comment runs; the
+  engine refuses those workbooks before importing them, so recalculation fails softly
+  and the grid keeps the file's cached values. Any other IronCalc panic aborts the
+  worker (WebAssembly cannot unwind): the client reports a fatal error, and the editor
+  reopens the workbook and reapplies its edits. Acceptance (Rust):
+  `styles_without_cell_styles_are_refused`,
+  `colors_outside_the_importers_tables_are_refused`, `empty_comment_runs_are_refused`,
+  `browser_rejects_underdeclared_decompression_and_empty_archives`; (unit,
+  `apps/sheets/tests/archive-source.test.ts`) `the first part read brings the small
+parts along`, `whole-part reads above the engine's allocation limit are refused`.
+- **Excel dates:** Workbook `date1904` applies to date-producing functions and date
+  components in live recalculation; negative durations and rounded zero display in
+  1904 mode. `YEARFRAC` drops time components and basis 1 uses Excel's actual/actual
+  denominator. The sidecar recalculation (IronCalc) stays 1900-based (TODO.md).
+  Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
+workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
+durations display negatives and rounded zero`.
+- **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
+  stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
+  shifts, double and cell-wide accounting underlines render in the grid and print.
+  Acceptance: `Excel fixture fonts grow auto rows while fixed and stored heights survive`,
+  `excel_fixture_cell_font_effects_reach_the_wire`, `Excel whole-cell font effects reach the grid`,
+  `whole-cell font effects print with shifted baselines and double accounting lines`,
+  `accounting underlines draw across the cell with one or two strokes`.
+- **Chinese numerals (2026-11-06, checked against Excel 2024's PDF of
+  `fixtures/sheets/27`):** a number under a `General` format with `[DBNum1]` or
+  `[DBNum2]` shows as Excel reads it out in Chinese: 12345 under
+  `[DBNum2][$-804]General` reads in the financial numerals (U+58F9 U+4E07 U+8D30 ...),
+  under `[DBNum1]` in the plain ones (units ten, hundred, thousand within each four
+  digits, ten thousand and hundred million between them, one zero for a run of zeros, `-` and the
+  decimal point kept, decimals digit by digit). `[$-404]`, `[$-C04]` and `[$-1404]` give
+  the Traditional forms; a Japanese or Korean locale tag, `[DBNum3]`,
+  digit placeholders (`0`, `#`) and dates keep Arabic digits. Display only: the
+  formula bar, copies and the file keep the number. Acceptance (unit,
+  `apps/sheets/tests/numfmt-dbnum.test.ts`):
+  `[DBNum2] General reads a number out in financial numerals`,
+  `[DBNum1] General reads a number out in ordinary numerals`,
+  `zeros, decimals and signs read as Excel shows them`,
+  `Traditional locales use Traditional numerals`,
+  `formats without General or with a non-Chinese locale are left alone`.
+- **Phase 7:**
+  - Imported `aboveAverage` conditional formats compare numeric cells against the
+    range mean, offset by `stdDev` population standard deviations when requested;
+    `aboveAverage` chooses the direction and `equalAverage` includes equality.
+    Acceptance: `imports_excel_above_average_attributes`,
+    `highlights the same above-average and below-standard-deviation cells as Excel`.
+  - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
+    engine.
+- **Formats and output (to do, Claude; parity with Excel, user decision 2026-10-10):**
+  - Open and Save As `.xlsm` (the same OOXML package; `vbaProject.bin` is kept as it is,
+    macros never run), `.xls`, `.ods`, `.csv` and `.tsv` (the active sheet; Save As
+    asks before writing a format that keeps only values). xls and ods go through a
+    format converter; what it cannot carry is listed, as with PowerPoint import.
+    As built (2026-11-12): every workbook's Save as type lists its package format, then
+    JSON, CSV and TSV (a text file's own format first), each with the lossy caution, then
+    xls and ods where the converter writes them; Save as CSV/TSV/JSON asks first with the
+    loss warning below. Acceptance (`apps/sheets/tests/web-bridge.test.ts`): `a workbook
+saves as CSV and TSV through Save As, asking first what the format loses`.
+    Save As CSV, TSV or JSON from a workbook in another format writes a copy, and the
+    tab keeps its workbook, its sheets, name, format, unsaved state and undo history
+    (owner decision, 2026-11-13; [shell.md](../shell.md), Save as type › A workbook keeps
+    its sheets); a later Save writes the workbook's own format again. Acceptance:
+    `the text types are copies unless they are the workbook's own format`
+    (`apps/sheets/tests/web-bridge.test.ts`), `a Save As CSV writes a copy and the tab
+keeps both sheets and its xlsx` (`e2e/web/sheets-csv-save.spec.ts`).
+  - Export CSV, TSV and PDF; Print with the Page Layout settings (print area, titles,
+    scaling, headers and footers, gridlines, headings), built from the existing
+    `print-html.ts` page.
+  - Insert › Screenshot through the browser's screen capture.
+  - First step (done): xlsm opens and saves as xlsm; xls, xlsb and ods open
+    as new xlsx copies (the engine's calamine converter: values, formulas and date
+    formats), so the first save asks where and the original stays as it is. `.csv`
+    opens in Sheets, not Code & Text. (Where the
+    office converter writes them, xls and ods now open as themselves; below.)
+  - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
+    `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
+workbooks`, `xlsm opens and keeps its macros on save`.
+  - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
+    id, name and file handle. Save and Ctrl/Command+S write that format through the
+    shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: active
+    sheet display values, comma for CSV or tab for TSV, UTF-8 BOM, CRLF rows and the
+    existing quoting rules. The full-load and text-size limits are those of Export.
+    - A single sheet containing plain values saves without a warning. More than
+      one sheet, formulas, cell/row/column styles or number formats, merges, notes,
+      charts/pictures/shapes, conditional formatting, validation, tables, filters,
+      pivots or sparklines trigger a small existing-style modal. Inspect the live
+      model and current visuals; built-in default cell styles do not count.
+    - The modal says that CSV/TSV keeps only the current sheet's values, formulas
+      become results, and formatting and other sheets are lost. **Save as CSV/TSV**
+      keeps the format; **Save as .xlsx** uses the shell's Save As picker and reopens
+      the tab as that XLSX. Cancel, backdrop or Escape write nothing.
+    - **Don't ask again** is stored as `1` at
+      `localStorage['gladoffice-sheets-delimited-save-no-warning']` only when the
+      user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
+      the text format. The live workbook keeps its features until closed; background
+      recovery captures are XLSX so recovery does not discard those features.
+    - The warning title, explanation, save choices and checkbox follow the UI
+      language in all 21 languages, keeping the chosen CSV/TSV format name.
+      Acceptance: `delimited-save labels follow every loaded language and keep the chosen format`.
+    - Acceptance: `single-sheet plain values need no delimited warning`,
+      `formulas, another sheet and styles need a delimited warning`,
+      `non-value workbook features need a delimited warning`,
+      `CSV and TSV saves keep their identity and use the text exporter`,
+      `choosing xlsx captures a workbook and cancelling writes nothing`,
+      `delimited recovery captures preserve workbook features as xlsx`,
+      `an editor-selected format uses Save As and reopens the saved tab`,
+      `CSV and TSV Save writes edited values without a warning`,
+      `CSV Save warns, cancels and saves formula results`,
+      `CSV Save can switch to xlsx and remember keeping CSV`.
+  - Through the office converter (done, 2026-10-14; architecture.md, The converter):
+    - **Open.** `.xls` and `.ods` convert to `.xlsx` through LibreOffice's Calc module,
+      so styles, merged cells, column widths and the rest come along. The workbook stays
+      the file it was opened from, as Docs keeps a `.doc` (docs-format-entry.md) and as
+      Excel and Calc do: it keeps the file's id, name and handle, the tab is `x.xls`,
+      Save writes `x.xls` back in place (the workbook's xlsx converted), and Save As
+      preselects `.xls`. Keeping the format needs the converter to write it back here
+      (asked while the editor mounts, at most 5 s); where it can only read it, the
+      result is a new xlsx copy (`<stem>.xlsx`, a new id, the first save asks where).
+      `@gladoffice/office-convert` loads with a dynamic import when such a file opens,
+      never with Sheets itself. While it works, a status box over the editor names the
+      phase (downloading the converter with its percentage, starting it, converting)
+      and has Cancel; the editor tells the shell (`onOpeningProgress`) so its loading
+      screen does not cover the box. Cancel fails the opening with "The workbook
+      conversion was cancelled." in the interface language. Where the converter cannot
+      run (not deployed, the page not cross-origin isolated) the file opens through the
+      engine's calamine converter as before (values, formulas, date formats) as a new
+      xlsx copy, without an error, and `.xls` and `.ods` are not offered for saving.
+      `.xlsb` always goes through calamine into a new copy (LibreOffice has no xlsb
+      filter here). `.numbers` opens only through the converter, always as a new xlsx
+      copy ([viewers.md](../viewers.md), More formats). A dock attachment converts the same
+      way, without the status box.
+    - **Save as type** ([shell.md](../shell.md), Save as type): the workbook's own format
+      (`.xlsx`, or `.xlsm` for a macro-enabled workbook) and, through the converter,
+      Excel 97–2003 Workbook (`.xls`) and OpenDocument Spreadsheet (`.ods`) with the
+      converter caution. The last two are listed only when the converter can write them
+      here (asked once while the editor mounts, at most 5 s), so a build or page
+      without it shows no chooser. Saving in one writes the xlsx as usual, then
+      converts it; each converter step keeps the save alive (`onProgress`). A workbook
+      saved as `.xls` or `.ods` keeps saving in that format, and so does the tab the
+      shell reopens on the saved file, since that file opens as itself.
+    - **Recovery.** Recovery copies hold what Save writes (the `.xls` or `.ods`,
+      converted without the status box), as Docs' recovery copies of a `.doc` do: a
+      recovery copy is a file of its own name and format and reopens through the
+      converter like the file itself, with every edit the format holds.
+    - Acceptance (`apps/sheets/tests/web-bridge.test.ts`): `xls opens through
+the converter as itself with its progress`, `an xls the converter cannot write back
+opens as a new xlsx copy`, `a cancelled conversion fails the opening in the interface
+language`, `without the converter xls opens through calamine as a new copy`, `xlsb never
+goes through the converter`, `Save as type lists xls and ods only when the converter
+can write them`, `the first format is the workbook's own`, `saving as xls converts the
+workbook and later saves keep xls`, `an opened ods saved as xlsx keeps saving xlsx`, `a
+recovery capture of an xls is an xls that reopens as itself`; (E2E, with the
+      converter, `e2e/web/sheets-converter.spec.ts`) `xls opens through the converter
+with its styles`, `ods opens through the converter with its styles`, `Save As xls
+writes an Excel 97 file that reopens`, `an xls edited and saved stays an xls and
+reopens with the edit`, `an ods edited and saved stays an ods and reopens with the
+edit`. The styled fixtures
+      (`fixtures/generated/styled-workbook.{xls,ods}`: A1 "Bold" in bold, B1 "Fill"
+      on a yellow fill) were made from `styled-workbook.fods` with LibreOffice 26.2
+      (`soffice --headless --convert-to xls` and `--convert-to ods`).
+  - Files the corpus sweep found (architecture.md, Corpus round trips), unit tests in
+    `apps/sheets/tests/corpus-findings.test.ts`:
+    - The text import writes text cells to a shared strings table, not as inline
+      strings, so a CSV of a few hundred thousand rows (about 10 MB) stays under the
+      engine's 64 MiB part limit. Acceptance: `a 9 MB CSV opens in Sheets`.
+    - Large CSVs (2026-10-15). Converting a CSV into a one-sheet xlsx on the page made
+      a worksheet part about four times the CSV, so from about 15 MB a CSV broke the
+      64 MiB part limit (a 43 MB, 1,000,000-row CSV made 181 MB of sheet XML and took
+      13 s to convert). The engine now builds a CSV's sheet itself (`openCsv`, Rust
+      `csv_import.rs`): the page decodes the bytes as before (byte-order mark, UTF-16,
+      UTF-8, then the legacy charsets Excel writes, scored on the first MiB and the
+      winner decoding the whole file). When legacy charset scores tie, opening a CSV
+      or TSV uses the current UI language, as Data › From Text/CSV does: `ja` prefers
+      Shift_JIS, `zh` GBK (decoded with GB18030), `zh-TW` Big5, and `ko` EUC-KR.
+      This preference never overrides a BOM, valid UTF-8, or a better scoring charset.
+      The bridge hands the engine the decoded text as UTF-8 with the
+      blank one-sheet package (`blankXlsxBuffer`). The engine resolves the delimiter by
+      the same rules as the TypeScript import (a `sep=` line, the sniffer over the first
+      20 lines, the single-column prose guard; a `.tsv` pins the tab), parses the text
+      into the sheet's cell index (cells that look like plain numbers by
+      `isNumericCell`'s rule are numbers, everything else text) and writes the
+      workbook package that saving and recalculation use: the blank package with the
+      sheet streamed into it, texts in the shared strings table. No worksheet XML is
+      parsed, so the part limit does not apply to opening a CSV. A sheet holds
+      1,048,576 rows and 16,384 columns, as in Excel: rows and columns past them are not
+      opened, and the editor says so when it opens (Excel warns the same way). Memory
+      is bounded by the text (at most 256 MiB as UTF-8) and the cells (at most
+      10,000,000, about a hundred bytes each in the index; refused before any is read
+      in). Measured in Node: the 45 MB, 1,000,000-row CSV opens in 3.5 s with 577 MiB of
+      engine memory; the owner's 211 MB, 3.2-million-row city table opens its first
+      1,048,576 rows in 5 s (900 MiB). In Chromium the 45 MB file shows its first cell
+      6.1–8.2 s after it is chosen. CSV packages and streamed worksheet patches use
+      DEFLATE level 1 to reduce edit/save/reopen latency; untouched ZIP members keep
+      their original compressed bytes. A
+      package whose sheet XML is larger than 64 MiB must also save cell edits and
+      reopen. The save planner reads selected rows and worksheet metadata within the
+      allocation limit; the archive writer copies untouched ranges in fixed buffers
+      and streams the replacements into DEFLATE. Whole-part reads still refuse an
+      allocation over 64 MiB, before allocating. The projection includes shared-formula
+      rows so overwriting a master preserves its followers, and its combined metadata
+      and rows must also fit within 64 MiB. The 128 MiB input, 256 MiB expanded
+      archive, 10,000-entry, safe-name and actual-inflation checks remain in force;
+      output sizes are checked before writing and inflated byte counts are metered
+      while copying. Opening a large worksheet retains its bounded metadata and measured
+      extent from the archive validation pass, reusing them for dimensions, sparklines
+      and OLE objects instead of decompressing the same cell data for each reader.
+      This temporary metadata is released when opening finishes. Cell and row
+      attributes are decoded once, borrowing UTF-8 text until it enters the index.
+      XML tag names are resolved once per event. Numeric and shared-string cell
+      parsing reuses a scratch value buffer; metadata
+      scans do not allocate row fragments when no rows were requested.
+      The browser WASM build enables SIMD so the archive codec uses its vector paths.
+      Acceptance (Rust):
+      `browser_metadata_projection_preserves_the_used_extent`. Structural operations (row/column insertion, deletion and
+      whole-sheet bulk fills) still require the full-part planner and retain its
+      allocation limit; the existing AI size gate also remains.
+
+      Measured with Node 24 on the shared Linux machine, using the same generated
+      47,234,793-byte CSV with 1,048,576 rows and five columns. The worksheet XML is
+      199,252,868 bytes (190 MiB); the edited package is 23,965,421 bytes. The test
+      samples process RSS every 10 ms and records the WASM memory high-water mark.
+      Fixture generation is excluded; reopening includes reading the first and last
+      rows, which builds the worksheet index.
+
+      | Engine    | CSV open | Edited save       | Reopen and read   | Peak WASM | Peak process RSS |
+      | --------- | -------- | ----------------- | ----------------- | --------- | ---------------- |
+      | Before    | 11.36 s  | Refused at 64 MiB | Refused at 64 MiB | 516 MiB   | 1,115 MiB        |
+      | Streaming | 28.80 s  | 13.04 s           | 83.16 s           | 650 MiB   | 954 MiB          |
+
+      These wall times were collected under varying shared load and are not a speed
+      comparison: an earlier baseline open took 27.69 s at 1,074 MiB RSS. The new
+      path completes the round trip while retaining allocation limits. Memory includes
+      the cell index and compressed package; it is not just the streaming buffer.
+      The regression can run against a preserved pre-change WASM build via
+      `GLADOFFICE_TEST_XLSX_MODULE=file:///.../gladoffice_xlsx_wasm.js`.
+
+      Chromium on the production preview at port 4221 opened the same CSV in 9.78 s
+      and completed the UI edit, download, reopen and cell checks in 89.88 s. The
+      performance test disables Playwright trace recording to avoid measuring its
+      asset-capture and DOM-snapshot overhead. Traced runs took 30.61–39.90 s to open
+      under shared load. Its 25 s opening and 90 s round-trip assertions
+      remain in place. One unrelated Insert Icons unit test timed out under load
+      and passed in isolation (flaky).
+
+      Where the time goes (2026-11-10, Chromium CPU profile of the spec's steps on a
+      production build, phase by phase, against the engine's own times in Node): the
+      engine opens the CSV in 2.9 s, saves the edit in 4.6 s and reopens and reads in
+      7.0 s (`a 40 MB CSV saves edits and reopens at Excel's row limit`); the grid
+      adds about 1 s to each open (Univer's row layout over 1,048,576 rows). The rest
+      was the Office compatibility repair on the page thread
+      (architecture.md, Office compatibility on save): it parsed the 190 MiB worksheet
+      to conclude it needed no fix, 10.2 s of the 19.9 s save window, plus collection
+      pressure under load. It now sets plain rows aside (1.7 s, mostly unzipping; the
+      saved package is unchanged), and the save window takes 7.1 s, 4.4 s of it the
+      engine. Neither recalculation, the undo snapshot nor the recovery copy shows (the
+      recovery copy's IndexedDB write is under 1 s). The page thread's busy time in the
+      save window fell from 13.7 s to 2.7 s. Wall times on the shared machine (load
+      average 9-39) are dominated by the load: in alternating runs of the spec the
+      whole round trip took 29.5-68.5 s before the change (median 57 s, four runs) and
+      36.7-88.0 s after it (median 39 s, five runs; the 88 s run missed the 25 s open
+      budget at load 19-39, the open path being unchanged); the save step alone
+      (edit to saved) took 17.2-26.7 s before and 7.9-19.5 s after. The 121 s miss was
+      the repair's parse and its collection pressure under heavy load. The remaining
+      time is the engine's (open, save, reopen in the worker). Guard (unit, `packages/ooxml-repair/tests/large-sheet.test.ts`):
+      `rows of plain values never reach the XML parser`.
+
+      Acceptance (Rust):
+      `browser_streams_large_parts_but_refuses_large_allocations`,
+      `browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns`,
+      `browser_streaming_rejects_large_tokens_and_expanded_outputs`,
+      `browser_large_xml_allocation_guard_is_case_insensitive`;
+      (unit) `a 40 MB CSV saves edits and reopens at Excel's row limit`;
+      (E2E) `a 40 MB CSV edits saves and reopens within its time budget` (90 s for
+      open, edit, save and reopen; the initial open retains its 25 s budget).
+      Acceptance
+      (Rust): `csv_rows_parse_like_the_text_import`,
+      `the_delimiter_resolves_like_the_text_import`,
+      `numeric_cells_follow_the_text_import_rule`,
+      `a_csv_session_reads_like_its_own_package`,
+      `rows_and_columns_past_excels_limits_are_cut_and_counted`,
+      `csv_input_is_utf8_within_the_limits`; (unit) `a 40 MB CSV saves edits and reopens at Excel's row limit`
+      and `a CSV the engine built saves an edit and reopens` (`corpus-findings.test.ts`), `csv and tsv open through the engine text import and
+reopen from their text` (`web-bridge.test.ts`), `picks the charset from the first
+MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
+      `web-bridge.test.ts` › `CSV opening uses the current UI language to break charset ties`,
+      `CSV opening keeps Unicode and stronger charset matches across UI languages`;
+      E2E `CSV charset ties follow the UI language when opening a file`
+      (`sheets-formats.spec.ts`); (E2E,
+      `sheets-large-csv.spec.ts`, untraced) `a 40 MB CSV edits saves and reopens within its time budget`
+      (25 s open, 90 s round trip); (E2E, `sheets-formats.spec.ts`) `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
+
+    - The converter opens a file with calamine's reader for the format its content
+      shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with
+      `xl/workbook.xml` xlsx, with `content.xml` or an ODF spreadsheet `mimetype` ods),
+      so a damaged file reports its own error, not "Cannot detect file format".
+      Before an ods is read, whitespace-only text outside paragraphs in `content.xml`
+      (indentation) is dropped: calamine 0.36.1, the newest release, fails on it
+      between a row's cells and adds it to string cells. Acceptance:
+      `an ods whose content.xml is indented opens in Sheets`; Rust (`convert.rs`):
+      `indented_ods_reads_like_unindented_ods`,
+      `an_ods_without_content_xml_names_the_missing_part`.
+    - A chart sheet (`xl/chartsheets/`) opens as a tab showing its chart, marked
+      `chartSheet` in the sheet metadata. It has no cells: the grid refuses to edit
+      one ("This is a chart sheet — its cells cannot be edited."), the save plan refuses
+      cell, format and structure edits addressed to one with the same reason, and
+      every save keeps the chart sheet's parts byte for byte, like any other part the
+      editor does not change. Print and Export PDF of a chart sheet give one page
+      holding its chart, scaled to the printable area with its shape kept, in
+      landscape unless the page setup says otherwise (as Excel prints it; checked
+      against Excel 2024's PDF of `fixtures/sheets/21`, 2026-11-06). Acceptance: `an
+xlsx with a chart sheet opens and keeps the chart sheet on save`, `a chart
+sheet prints its chart on one page, scaled to the printable area`
+      (`print-pages.test.ts`), `a chart sheet's cells cannot be edited`
+      (`sheet-edit-guard.test.ts`); Rust:
+      `chartsheet_keeps_its_tab_and_renders_its_chart`.
+    - A chart's data table (`c:plotArea/c:dTable`) is drawn under the plot of a column
+      chart, on a sheet or a chart sheet, as Excel draws it (2026-11-07, checked against
+      Excel 2024's PDF of `fixtures/sheets/21`): a header row of the categories, which
+      replace the category axis labels, then a row per series with its values in the
+      series' number format, headed by the series name and, with `showKeys`, its legend
+      key; stacked columns list the series in stack order, top series first. Lines
+      between rows (`showHorzBorder`), between columns (`showVertBorder`) and round the
+      table (`showOutline`) follow the file. Horizontal bar and line charts do not draw
+      a data table yet. Acceptance: Rust `chart_data_table_flags_are_read`; Sheets
+      `a column chart draws its data table under the plot`
+      (`chart-data-table.test.ts`).
+    - The browser bridge builds a workbook's metadata from the engine's open result and
+      checks it against the strict schema, with a real engine in its test (the bridge
+      test mocks the schema). Acceptance: `a workbook opened through the browser bridge
+passes the strict metadata check`.
+  - Second step (done): output in the browser. The web build and the desktop app run the
+    same code; every file goes out through the shell's `exportFile`, so the desktop app
+    shows its save dialog and a cancel writes nothing.
+    - File › Export CSV writes the active sheet's displayed values as
+      `<workbook stem>.csv` (UTF-8 with a byte-order mark, as before). It does not ask
+      about formulas first: the menu item says CSV, and the status message names the
+      exported sheet when the workbook has more than one.
+    - File › Export TSV does the same with tabs between the fields, as
+      `<workbook stem>.tsv`, so a `.tsv` saves back to its own format as a `.csv` does
+      (owner decision, 2026-10-26). Fields with a tab, a line break or a quote are quoted
+      as in CSV. The workspace control exports `tsv` beside `csv`. Acceptance (unit):
+      `File › Export TSV writes the active sheet tab-separated as <stem>.tsv`
+      (`csv-export.test.ts`), `the workspace control exports the active sheet as TSV`
+      (`control-hooks.test.ts`).
+    - Export CSV, Export TSV and Export HTML put "Exporting CSV…" ("TSV…", "HTML…") in
+      the status bar at once and let it paint before the sheet is read, as Export PDF and
+      Print do with "Rendering the PDF…" and "Preparing to print…" (shell.md, Long
+      actions give immediate, visible progress); the outcome message replaces it, and an
+      export with no active sheet clears it. Save As CSV, TSV or JSON does the same with
+      "Saving as CSV…" (after the loss warning, so no dialog hides it) and clears it once
+      the text is made; Save As xlsx already shows "Saving N edit(s)…" before it writes.
+      Acceptance (unit, `apps/sheets/tests/export-busy-status.test.ts`):
+      `File › Export CSV shows its status and paints it before the sheet is read`,
+      `File › Export TSV shows its status and paints it before the sheet is read`,
+      `File › Export HTML shows its status and paints it before the sheet is read`,
+      `Save As CSV, TSV or JSON shows its status and paints it before the sheet is read`.
+    - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
+      area, print titles, scaling and fit-to-page, headers and footers with their
+      pictures, gridlines, headings, charts and pictures), then cut it into fixed
+      paper-size pages (`src/web/print-pages.ts`): rows never split, the heading strip
+      and title rows repeat on every page, each print area starts a new page (the same
+      rule as the fit-to-page scale, `pageStarts` in `print-scale.ts`), and the header
+      and footer are filled in per page, with the first-page and even-page variants and
+      the page number and count. The pages print from a hidden, script-less iframe with
+      `window.print()`, with `@page` set to the paper size and no browser margins. The
+      browser does not report a cancelled print dialog, so the status says the job was
+      sent.
+    - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
+      shared with Docs; `pdf-lib`, loaded only when the user exports). Each page is a
+      picture of everything but the text (`modern-screenshot`'s foreignObject SVG,
+      drawn at twice the CSS pixel density into a JPEG in the app's own document by
+      `pagePicture`, shared with Docs: fills, borders, gridlines, charts and pictures
+      stay exact), with the text drawn
+      over it as PDF text in the fonts the sheet uses: selectable, searchable and sharp
+      at any zoom. Each face is embedded once, cut by HarfBuzz's hb-subset (a 0.6 MB
+      wasm, loaded on export) to the characters the document draws; pdf-lib's own
+      subsetting is not used, as it leaves some faces' glyphs empty. Each word
+      sits where the browser laid it out (its width matched with the text's horizontal
+      scale), clipped to its cell; text cut away by a clip or outside the page is not
+      read as text. The fonts come from `sfntBytes` (GladOffice fonts, and granted
+      device fonts whose license allows embedding; [fonts.md](../fonts.md)); a family
+      without bytes uses the metric-compatible Liberation or Carlito face and the status
+      message names it, and characters a face lacks fall back to the next family, then
+      to the GladOffice Noto Sans CJK families.
+      Text no embedded face can draw, rotated or vertical text, and text in charts
+      stays in the picture.
+    - Print and Export PDF lay out at most 50,000 cells (`MAX_PRINT_CELLS` in
+      `print-html.ts`, summed over the print areas, or the used range without one): the
+      layout is one HTML string and the PDF export a picture per page, so the limit
+      guards memory. A larger range prints nothing and the status names both numbers
+      ("The print range has 51,000 cells; Print and Export PDF lay out at most 50,000. Set
+      a smaller print area on the Page Layout tab."); nothing is cut silently. Acceptance
+      (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `a print range over 50,000 cells is refused with its cell count`.
+    - The print layout keeps Excel's cell geometry (checked against Excel 2024's PDFs of
+      `fixtures/sheets/02` and `03`, 2026-11-03): every column is exactly its sheet
+      width (the table is as wide as its columns, so long text never widens a column);
+      columns that do not fit across the page go to further pages, down then over, as
+      Excel prints by default (each page shows whole columns; a column wider than the
+      page gets a page of its own, cut at the margin); a text cell that is not wrapped
+      runs on into empty neighbours as on screen (left-aligned and general text to the
+      right, right-aligned to the left, centred both ways; up to the first cell with
+      content, and never past the print area), and is clipped only there; numbers stay
+      in their cell. An indent is left padding, or right padding on a right-aligned cell
+      (one step is `INDENT_STEP_PX`, as on screen). A rich-text cell prints its runs
+      with their colour, weight, slant, size, family, underline, strike-through and
+      superscript or subscript.
+    - **Text running past the last column** (2026-11-12, checked against Excel 2024's
+      PDF of `fixtures/sheets/02`): with no print area, the printed range does not stop
+      at the last column with content. When a row's last text cell runs on to the right
+      (the run-on rule above: not wrapped, not a number, not fill, justify or
+      distributed, not rotated, in a row without merges; left-aligned, general or centred), the range's last
+      column moves right until it covers that text: the text's right end is the cell's
+      left edge plus the left padding (3pt), the indent and the text's width, or for
+      centred text the cell's centre plus half the width; widths come from the grid's
+      own measure (`FontCache`, each rich-text run in its own font). The added columns
+      are ordinary print columns: they paginate down then over like the others, so the
+      text is clipped at the page's last whole column and its tail prints at the same
+      place on the page to the right (02's 20 pt row: `lazy dog` on Excel's second page
+      across). Fit-to-width scales the extended range. The used range always starts at
+      column A, so text running on to the left (right-aligned or centred) never extends
+      it. A print area is printed as set: text is clipped at its edge. Excel 2024
+      itself drops the tails of 02's Georgia and Note rows from its second page while
+      printing the 20 pt row's; we print every tail.
+      Acceptance (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `text running past the last column extends the printed columns to cover it`,
+      `a print area is not extended for text running past it`;
+      (`apps/sheets/tests/print-pages.test.ts`)
+      `text running past the page prints its tail on the page to the right`;
+      (E2E Chromium, `e2e/web/sheets-output.spec.ts`)
+      `Export PDF prints fixture 02's overflowing text on a second page across`.
+    - Horizontal `fill` repeats complete copies of the displayed text within the cell;
+      horizontal `justify` wraps even without `wrapText` and justifies all but the last
+      line. Empty list-validation cells permit neighbouring text to overflow, as Excel
+      2024 shows in fixtures 03 and 16. Distributed alignment is the next item.
+      Acceptance (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `fixture 03 fill repeats across the grid cell and follows column resizing`,
+      `fixture 03 justify wraps and justifies the grid text without wrapText`,
+      `fixture 03 fill and justify print as in Excel`,
+      `fixture 16 A6 overflows across empty list-validation cells in the grid and print`.
+    - **Distributed alignment** (owner decision, 2026-11-10, reversing 2026-11-04: Excel
+      has it, so Sheets has it). Horizontal `distributed` (Excel's "Distributed
+      (Indent)", `<alignment horizontal="distributed" indent="n" justifyLastLine="1"/>`)
+      and vertical `distributed` (`vertical="distributed"`), as Excel 2024 draws them
+      (fixture 03 B11 in Excel's PDF: `Aligned` at the left edge, `text` at the right):
+      - The text wraps at the cell width even without `wrapText` (as with `justify`), at
+        spaces and between CJK characters; manual line breaks are kept. Each line is cut
+        into units: a CJK character (Han, kana, Hangul, full-width forms) is a unit of
+        its own, any other run of characters up to a space is one word. Every line,
+        the last one too, spreads its units over the inner width: the first unit at the
+        left edge, the last at the right edge, equal gaps between them; a line of one unit
+        is centred. The indent applies on both sides.
+      - `justifyLastLine` (Excel's "Justify distributed", the Japanese Excel's "add space
+        before and after") puts half a gap before the first unit and after the last one as
+        well, so each unit sits centred in an equal share of the line. Excel offers it only
+        at indent 0. No public Excel document describes it further; this follows the
+        Japanese label and ECMA-376 §18.8.1 (it is "typical for East Asian alignments").
+      - Vertical `distributed` wraps the same way and spreads the lines over the cell
+        height: the first line at the top, the last at the bottom, equal gaps between;
+        one line is centred. The horizontal alignment of each line is the cell's own.
+      - The grid (`apps/sheets/src/renderer/distributed-align.ts`) draws these cells
+        itself, in the cell's font and colour, with underline and strike-through; a
+        rich-text cell is drawn in its first run's font. Rotated text keeps Univer's
+        drawing (vertical `distributed` centred). The print table and PDF place the same
+        lines and units (the layout is shared), so the PDF's text sits where the grid
+        draws it. CSV export writes values only, so alignment does not reach it.
+      - The file round-trips `horizontal="distributed"`, `vertical="distributed"`, the
+        indent and `justifyLastLine` (read by the engine, `CellStyle::justify_last_line`,
+        and written back by the gateway; a cell whose alignment is edited away from
+        distributed keeps a carried `justifyLastLine` untouched as before). In Univer's
+        style `ht` 6 is distributed, the GladOffice value `ht` 7 is distributed with
+        `justifyLastLine`, and the GladOffice value `vt` 4 is vertical distributed.
+      - Format Cells › Alignment offers Horizontal "Distributed (Indent)", Vertical
+        "Distributed" and the "Justify distributed" check box, enabled only while
+        Horizontal is "Distributed (Indent)" and the indent is 0, as in Excel. The ribbon
+        gets no new button (Excel has none).
+        Acceptance (unit, `apps/sheets/tests/distributed-align.test.ts`):
+        `a Latin line puts its first word at the left edge and its last at the right`,
+        `a single word is centred`,
+        `CJK text spreads one character at a time`,
+        `the indent narrows the line on both sides`,
+        `justifyLastLine puts half a gap before the first unit and after the last`,
+        `distributed text wraps at the cell width and every line is spread`,
+        `vertical distributed puts the first line at the top and the last at the bottom`,
+        `vertical distributed centres a single line`,
+        `the grid draws a distributed cell unit by unit`;
+        (`apps/sheets/tests/print-cells.test.ts`)
+        `fixture 03 distributed prints its first word at the left edge and its last at the right`,
+        `fixture 31 vertical distributed spreads its lines from the top to the bottom`;
+        (`apps/sheets/tests/vertical-alignment-import.test.ts`)
+        `keeps vertical distributed for the distributed drawing, which wraps`,
+        `maps horizontal distributed and justifyLastLine`;
+        (`apps/sheets/tests/edit-journal.test.ts`)
+        `maps distributed alignment and justify distributed both ways`;
+        (`apps/sheets/tests/format-cells.test.ts`)
+        `Format Cells emits vertical distributed and justify distributed`;
+        (`apps/sheets/tests/xlsx-alignment-carry.test.ts`)
+        `distributed alignment round-trips with indent and justifyLastLine`;
+        (Rust, `tests.rs`) `parses_distributed_alignment_with_justify_last_line`;
+        (E2E Chromium, `e2e/web/sheets-distributed.spec.ts`)
+        `the distributed fixture opens and Format Cells sets distributed alignment`.
+    - Insert › Screenshot asks the browser for a screen, window or tab
+      (`getDisplayMedia`), takes one frame and inserts it as a picture at the active
+      cell, through the same path as Insert › Pictures. Closing the browser's picker
+      does nothing.
+  - Acceptance (E2E, `e2e/web/sheets-output.spec.ts`):
+    `File › Export CSV saves the active sheet as <stem>.csv`,
+    `Ctrl+P and File › Print print the sheet's pages, not the app`,
+    `File › Export PDF saves one PDF page per print page` (and its text is real:
+    pdf.js finds the first and last rows' text in the PDF); unit
+    (`packages/pdf-text/tests`): `draws words as real, embedded text` (every drawn
+    character has an outline in its embedded face),
+    `reads only the words visible on the page and hides only those`,
+    `draws the page picture in this document until two drawings match`.
+    `Insert › Screenshot inserts the captured screen as a picture`,
+    `Insert › Screenshot does nothing when the picker is closed`.
+  - Acceptance (unit, `apps/sheets/tests/print-pages.test.ts`):
+    `pageStarts breaks pages where countPages counts them`,
+    `print pages repeat the title rows on every page`,
+    `a merge across a page break keeps its cells on the next page`,
+    `print pages fill in the page number and page count`,
+    `first-page and even-page headers replace the default one`,
+    `paper size follows the orientation`,
+    `columns that do not fit across the page print on further pages, down then over`;
+    `print-cells.test.ts` ›
+    `the print table is exactly as wide as its columns`,
+    `unwrapped text runs on into empty neighbours and stops at content`,
+    `right-aligned and indented cells keep their alignment and padding`,
+    `a rich-text cell prints its runs with colour and subscript`,
+    `fixture 03's cells print in their columns` and
+    `fixture 02's rich text prints its runs`
+    (the cells of `fixtures/sheets/02` and `03` as the engine opens them);
+    `global-shortcuts.test.ts` ›
+    `Ctrl/⌘P prints the workbook`.
+- **Formula storage forms (2026-11-03, checked in Excel 2024):** the formula bar, the
+  engine and every other reader see a formula as Excel shows it, and the file stores it
+  as Excel writes it. On open the engine turns `_xlfn.ANCHORARRAY(F2)` into `F2#`,
+  `_xlfn.SINGLE(x)` into `@x` (`@(x)` when `x` is more than one reference or call), and
+  drops the `_xlpm.` of `LET`/`LAMBDA` parameters, besides the `_xlfn.` / `_xlws.` markers
+  it already drops (`strip_future_function_markers`,
+  `apps/sheets/native/xlsx-engine/src/worksheet.rs`). On save the gateway restores the
+  `_xlfn.` markers of edited cells, and the Office compatibility repair
+  (architecture.md → Office compatibility on save) writes the spill reference, `@` and
+  the parameters in file form. Acceptance (Rust, `tests.rs`):
+  `spill and implicit intersection storage forms read as Excel shows them`,
+  `let and lambda parameters read without _xlpm`; and the repair's tests.
+- **Dynamic-array marking on save (2026-11-06):** Excel 365 spills a stored formula only
+  when it is marked as a dynamic array (`t="array"` on the `<f>`, `cm="1"` on the cell).
+  The gateway marks an edited formula that calls a spilling function (FILTER, SORT,
+  UNIQUE, SEQUENCE…) and one whose own result is a spill reference: `F2#`, `Sheet1!F2#`,
+  `F2#*2` (a spill reference outside every function call). A spill reference only read
+  by a function, as in `ROWS(F2#)`, stays an ordinary formula. Acceptance
+  (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
+  `a formula whose result is a spill reference is marked as a dynamic array`,
+  `a spill reference inside a function call does not mark the formula`.
+- **Formula results in the saved file (owner decision, 2026-11-13):** a reader without a
+  formula engine (a file preview, a viewer, openpyxl or pandas reading values, some
+  importers) shows only a formula cell's cached `<v>`, so a saved workbook carries the
+  result of every formula cell the local engine can compute, with the formula kept.
+  Until then only the recalculated cells on screen got one, and a formula typed in
+  Sheets was saved without any.
+  - **How:** the last step of an edited xlsx save, before the Office compatibility
+    repair, opens the saved bytes in the worker's formula engine (IronCalc), evaluates
+    every formula cell of every sheet, and writes each result that differs from the
+    stored one through the gateway's cached-value patch (`SheetFormulaValues`):
+    a number as `<v>`, text as `t="str"`, `TRUE`/`FALSE` as `t="b"` with 1/0, an error
+    the engine typed as one as `t="e"`. Shared-formula followers (`<f t="shared"
+    si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts`,
+    called from the bridge's `write` on the last phase of a save). The engine reports
+    a boolean result as such (`boolean` on its recalc cells), so `TRUE` text and the
+    logical value stay apart (Rust: `reports_boolean_results_apart_from_text`).
+  - **Only what the save changed replaces a stored value.** When a stored value would
+    be replaced, the engine also evaluates the bytes the save started from (the first phase's input, for a two-phase save); a
+    formula that has a stored value, the same text there and the same engine result
+    there keeps its stored value. So where the engine and Excel disagree on a formula
+    the user did not touch (the corpus has a 3-D reference, `SUM(January:March!B8)`,
+    that the engine gives as `#VALUE!`, and a `TEXTJOIN` that keeps an empty item), the
+    file keeps Excel's value; a formula without a stored value always gets the engine's.
+    A recovery capture skips the pass.
+  - **Kept as stored** (the cell keeps the `<v>` it has, or none): array formulas,
+    legacy (CSE) and dynamic (`<f t="array">`), with their spill cells, because the
+    engine evaluates no arrays (IronCalc 0.7.1 refuses a legacy array formula when it
+    imports a workbook, so the formula engine reads every array formula cell as its
+    stored value: their dependents compute from Excel's array results); data-table
+    formulas the same way; results the engine cannot give (`#NAME?` for a function it
+    lacks, `#ERROR!` and `#N/IMPL!` for its own failures); formulas whose result is
+    locale-bound (`NUMBERSTRING`, `DOLLAR`) or a Google Sheets placeholder
+    (`__xludf.`); every formula of a 1904 workbook (the engine counts dates from 1900);
+    and the whole workbook when the engine cannot import it, when the saved package
+    is over 2 MB compressed, or when it has more than 50,000 formula cells (the engine
+    indexes and imports such a workbook for many seconds, 26 s for the corpus's 2.7 MB
+    workbook with 50,000 formulas, and its model takes gigabytes in the worker). The pass never
+    fails a save: the file is complete without it.
+  - **Excel still recalculates:** every edited save already sets
+    `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
+    and relationship); Excel rebuilds the chain and recalculates every formula on open,
+    so a cached value the engine could not refresh is never what Excel shows. An
+    unedited save keeps the original bytes.
+  - Acceptance (unit, `apps/sheets/tests/formula-cache-save.test.ts`):
+    `a saved workbook has a cached value for every formula cell`,
+    `a formula typed in Sheets is saved with its result`,
+    `results are typed: numbers, text, booleans and errors`,
+    `shared formula followers get their own cached values`,
+    `array formulas keep their stored values and their dependents still compute`,
+    `results the engine cannot give keep the stored value`,
+    `a formula the save did not change keeps its stored value where the engine disagrees`,
+    `the saved workbook still asks Excel to recalculate and has no calcChain`,
+    `a workbook the engine cannot evaluate saves unchanged by the pass`;
+    (`apps/sheets/tests/bridge-engine.test.ts`) `a save through the bridge writes the
+result of a typed formula; a recovery capture does not`;
+    (the Office corpus, `apps/sheets/tests/office-fixtures.test.ts`) `computed formula
+results match Excel's cached values` (except the three listed engine differences, and
+none replaced in an unedited save), and the saved workbook with its results passes the
+    schema check (`tools/ooxml-validate`).
+- **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
+  headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
+  converter then puts the HTML's `<style>` into the live page to read the rules, and an
+  `@import` there was fetched (Chromium, dev server). Before the converter runs
+  (`_pasteExternal`, where keyboard, ribbon and Paste Special pastes end;
+  `apps/sheets/src/renderer/paste-privacy.ts`), the HTML goes through
+  `@gladoffice/ui/pasted-html`: style imports go and remote pictures become links as in Docs
+  (docs-native-clipboard.md, Remote pictures). A text box's in-place editor takes the
+  clipboard's plain text only; the browser's own paste there loaded every picture,
+  poster and background in the HTML. Acceptance: E2E `pasting HTML into a sheet requests
+nothing from another origin` (the grid, and a cell being edited), `pasting HTML into a
+sheet's text box requests nothing from another origin`.
+- **Pictures from other sites (2026-10-15):** a workbook never makes Sheets request
+  anything from another origin, whatever headers the host serves. `IMAGE()` shows a
+  picture from the file's own data (`data:`), a `blob:` URL or this site as before; for
+  an address on another site (or one that does not parse) the cell shows a placeholder
+  that says "Remote picture not loaded", and the formula stays as written, so Excel
+  still loads the picture. Finding (dev server, Chromium and Firefox): Univer's
+  `IMAGE()` loaded its URL with `new Image()` to measure it and then drew it, typed or
+  in an opened workbook. The source is replaced before Univer reads it
+  (`SetImageFormulaDataMutation`, `apps/sheets/src/renderer/remote-image.ts`).
+  Drawing pictures whose `r:embed` relationship has `TargetMode="External"`, and
+  pictures with only `r:link`, open at their anchors with the same placeholder.
+  This includes pictures inside groups. The engine exposes them as images without
+  package media; the renderer never reads or fetches their targets. An embedded
+  copy takes precedence when a picture has both `r:embed` and `r:link`. Cropping
+  and opacity of the original picture do not hide the placeholder. Saving after a
+  cell edit keeps the original drawing XML and its relationships unchanged.
+  Acceptance: Rust `external_embed_pictures_open_without_package_media`,
+  `link_only_pictures_open_without_package_media`,
+  `linked_pictures_with_embedded_copies_use_package_media`; unit
+  `a linked workbook picture renders the remote placeholder without reading media`;
+  E2E `linked workbook pictures show placeholders without requests and survive saving`
+  (`e2e/web/remote-content-privacy.spec.ts`). Found
+  to request nothing (the same test): hyperlinks (also on hover), a web query in
+  `connections.xml` (even with `refreshOnLoad`), links to other workbooks, an external
+  sheet background, a linked picture (`r:link`), an SVG picture whose own references
+  point elsewhere (it is drawn as an `<img>`), and `WEBSERVICE()`. Acceptance: E2E
+  `IMAGE() with a picture from another site requests nothing and keeps its formula`,
+  `IMAGE() still shows a picture from the file or this site`, `an opened workbook
+requests nothing from another origin` (`e2e/web/remote-content-privacy.spec.ts`);
+  unit `remote-image.test.ts` › `a picture on another site is remote`, `data, blob and
+same-origin pictures are not remote`, `the placeholder is a picture that carries the
+note`, `only remote IMAGE() sources are replaced`.
+- **Acceptance:**
+  - `xlsx opens, edits and saves`
+  - `formulas recalculate`
+  - `Sheets chrome follows language and theme live`
+
+### Sheets chrome (phase 7)
+
+- **Scope.** The island stays an iframe and Univer stays the grid. Svelte 5 (runes) owns
+  the editor frame: the header (shared `FileMenu.svelte`, quick-access Save, Undo and
+  Redo), the ribbon tabs including the contextual Chart Design tab, every ribbon
+  menu, the status bar with its statistics menu and zoom, the Go To button in the
+  formula bar, and the dialogs the ribbon and the keyboard open.
+- **Saving.** Every save goes through the shell (`EditorHandle.save`), which owns
+  Save, Save As and the recovery copy, as in Docs: there is no AutoSave pill and no
+  editor-side recovery timer. A capture applies the whole edit journal to the
+  original archive in the worker and leaves the live workbook as it is; only the
+  first phase of a two-phase save (structure, then held tables, PivotTables and
+  names) opens its output as a worker session (the formula-result pass, Formula
+  results in the saved file, opens short-lived sessions of its own and closes them). A
+  user save shows "Saving N edit(s)…" until the bytes are ready and "Saved." once the shell reports the file written; a
+  background capture shows nothing. Each finished step restarts the shell's capture
+  timeout. Save is enabled while the tab has unsaved changes: a committed edit marks
+  them (opening the cell editor does not), a clean save clears them. Acceptance:
+  `the Sheets header has no AutoSave pill`,
+  `a save opens no worker session unless it is the first phase of a split save`,
+  `a save clears its "Saving N edit(s)" status once the bytes are ready`,
+  `a background capture shows no status, even when it fails`,
+  `each finished save step restarts the shell capture timeout`. The last step of every
+  xlsx save is the Office compatibility repair (architecture.md, Office compatibility on
+  save): `a saved workbook gets the Office compatibility repair as its last step`.
+- **One command registry.** `apps/sheets/src/chrome/commands.ts` lists the tabs, groups,
+  buttons and menu options as data. Every entry runs a command string; the ribbon,
+  its menus and the keyboard shortcuts all go through the same dispatcher. Strings that
+  open a dialog are handled by the chrome; every other string goes to the existing
+  dispatcher (`ribbon-actions.ts`), which edits the workbook through Univer's facade
+  and command API.
+- **Bridge.** `mountEditor` mounts the Svelte frame first, so `#univer-container`
+  exists before Univer starts. The React controller (`App.tsx`) then publishes a state
+  snapshot to a `$state` store and renders only what stays React into slots of the
+  frame.
+- **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
+  slicer and timeline panels, and the Watch Window are Svelte too
+  (`src/chrome/panels/`). They render after the frame's `<main>`, where the React
+  panels were, with the same classes and positions. The controller publishes their
+  data in the snapshot: the find service once a session first reveals the panel, the
+  open chart panel with its chart resolved live (pending edits applied), the slicers,
+  the timelines, and the watched cells (null while the Watch Window is closed). Every
+  edit goes back through `ChromeActions`. The slicer and timeline field pickers are
+  chrome dialogs (`pivot-field-picker`) opened by the controller; a pick that fails
+  says why in the picker. Acceptance:
+  - `Find and Replace steps through matches, lists them and replaces from the Replace tab`,
+  - `Find and Replace registers its panel with Univer only while revealed`,
+  - `the Watch Window lists watched cells and refreshes their values`,
+  - `a slicer toggles members, selects all and is removed from its panel`,
+  - `a timeline selects a month and Shift extends the range`,
+  - `the field picker creates a slicer or a timeline and shows why a pick failed`,
+  - `the chart Format pane edits the selected element and commits fields on blur`,
+  - `Select Data reorders, adds and removes series and applies them as one edit`,
+  - `the floating panels open over the grid and act on the workbook` (E2E).
+- **Stays React, for now:** the selection Ask prompt (the AI assistant is the shell's
+  agent dock), and the grid overlays (charts, pictures, cross-highlight, trace
+  arrows, validation lists), with the controller (`App.tsx`) itself. Univer's own UI
+  is React as well, so React stays in the Sheets bundle.
+- **First open.** Opening a workbook downloads only what shows and edits cells: the
+  Svelte frame, the React controller, Univer with the plugins that draw workbook content
+  (conditional formatting, data validation, filters, tables, drawings, notes, sort, find),
+  the xlsx engine with its WASM, and the English dictionaries. Everything else is reached
+  through `import()` on first use:
+  - the dictionaries of the UI language and any language switched to later, loaded before
+    the frame mounts and before a switch takes effect, so no label shows a key or a
+    second language;
+  - every dialog body under `src/chrome/dialogs/` (Format Cells, PivotTable, Name Manager,
+    Insert Function, Goal Seek, Symbol, Icons with its icon catalogue, Equation with its
+    math converter, and the rest);
+  - the floating panels: chart Format and Select Data, Find and Replace, slicers and
+    timelines with their field pickers, and the Watch Window;
+  - the EMF and WMF picture converter, when a workbook or page header holds such a
+    picture;
+  - the workbook visuals (`WorkbookVisuals.tsx`: charts, pictures, shapes, text boxes,
+    sparklines and in-cell pictures, with their editors), when a workbook has any or one
+    is added: a workbook without them never downloads that code. What the rest of
+    the editor asks of them (the selection, a drag or chart edit in progress, the frames
+    printing places) lives in `visual-state.ts`, which stays in the first open. Tests:
+    `a workbook without visuals does not load the visuals code`, `a workbook with a
+chart loads the visuals code and shows the chart`;
+  - the CSV pipeline with its zip writer (a CSV or TSV file, a new workbook, Data ›
+    From Text/CSV), save planning, PivotTable definitions, and printing and PDF export.
+
+  A ribbon command or shortcut that opens a lazy dialog shows the dialog's dimmed
+  backdrop at once, marked `aria-busy` with the progress cursor, until the card appears;
+  Escape closes it while it loads. The shell prefetches the lazy chunks with the editor
+  (`editor-preload.json`), so a prefetched Sheets still opens them offline. The build
+  computes Univer's three CJK character classes (`cjk-regex`) once instead of shipping
+  the Unicode tables they are derived from (`apps/web/config/cjk-regex.ts`). The size of
+  the first open is a budget (`quality.md`, Budgets). Acceptance:
+  `Sheets loads the dictionaries of the UI language on demand`,
+  `a lazy Sheets dialog shows a busy backdrop until its card loads`,
+  `precomputed CJK character classes match cjk-regex`,
+  `Sheets first open stays within its Brotli budget`.
+
+- **Strings.** The chrome reuses the Sheets dictionaries (`zh` defines the key set, 21
+  languages). A string the dictionaries lack goes into `src/chrome/strings.ts` (English
+  source) with one shard per language under `src/chrome/i18n/`. English is the only
+  dictionary in the first-open bundle; the others load per language (First open).
+- **Language and theme.** The chrome reads the language from its store; the island
+  runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
+  dictionaries. Colours come from the tokens, so the theme switch needs no code.
+  Background workbook initialization and selection updates must not take focus from
+  shell controls or another tab. Explicitly returning to the grid still permits
+  normal cell editing.
+  AI controls keep the `ai-entry` and `gladoffice-ai` classes that hide them until a
+  provider is configured.
+- **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
+  button that opens the whole group below it, as in Excel; the band never scrolls a
+  command out of reach. The open group keeps 8px inside the window: it moves left
+  as far as the window's left edge, and a group wider than the window wraps onto more
+  rows. Before folding, large buttons drop their labels, except the AI buttons (AI
+  assistant, AI Check, AI Analyze), which keep theirs until every other group is
+  folded. Acceptance: `a folded group wider than the window clamps to the left edge
+without an effect loop`, `keeps the AI button labels until every other group is
+folded`. A new workbook (and a new deck) starts clean.
+  On a phone a dialog card fits the window: below its 420px floor it takes the window's
+  width less 8px each side, and a tab row that does not fit wraps (Format Cells: Number,
+  Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the
+  edge. Acceptance: the Sheets half of `shell notices never cover an editor dialog`
+  (shell.md, Notices).
+  A card taller than its window (a landscape phone, or a small phone with notices)
+  is capped at the window's height less 8px top and bottom and scrolls inside, so its
+  buttons stay reachable. The dropdowns and colour panels a dialog opens are fixed and
+  anchored to their trigger, so the scrolling card never clips them. A dropdown list
+  is never taller than the window, and when it fits on neither side of its trigger it
+  keeps to the window's top edge. Acceptance:
+  `a Sheets dialog taller than the window scrolls and keeps its dropdowns whole`.
+- **Acceptance:**
+  - `Sheets chrome follows language and theme live`
+  - `Sheets background selection keeps the shell language menu open`
+  - `Sheets cell focus stays inside the active editor window`
+  - `a narrow window folds ribbon groups instead of scrolling them away`
+  - `a new sheets document is not marked unsaved before any edit`
+  - `the ribbon renders every tab from the command registry`
+  - `every registry command is handled by the chrome or the dispatcher`
+  - `Sheets dialogs: aria-modal, Escape closes, Tab stays inside`
+  - Toggles and selections are not shown by colour alone: Bold, Italic, Underline,
+    Strikethrough and Wrap Text are named and carry aria-pressed, Sheet Options checks
+    are checkboxes, the current ribbon tab is `aria-current`, dialog tabs are a
+    tablist, Name Manager rows are buttons, and the zoom slider is named with its
+    value as a percentage. Numbers in the chrome and status messages follow the app
+    language (`Intl`), and Goal Seek reads its decimal separator. Acceptance:
+    `Bold, Italic, Underline and Strikethrough are named and expose their state`,
+    `the zoom slider is named and reads its value as a percentage in the app language`,
+    `Name Manager rows are selectable from the keyboard`,
+    `Goal Seek reads a decimal comma in French`,
+    `formats counts and percentages with the app language, not the browser locale`.
+  - `ribbon header z-order lift` (a ribbon popover lifts the header; a dialog's does not)
+  - `every chrome dictionary has every English key with the same placeholders`
+  - The existing Sheets E2E: corpus round trips, cell edit keeps other ZIP members,
+    context menu, phone width, File menu on Linux and macOS, AI visibility.

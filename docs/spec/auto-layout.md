@@ -528,7 +528,7 @@ stored box at a breakpoint`, `scaled art scales by its stored width at a breakpo
 - A drag inside an auto-layout group reorders children (drop index, with an insertion
   line) instead of moving them; Ctrl/⌘ at the drop takes the child out of the flow
   (`absolute`) and a drop outside the group (desktop) moves it to the parent
-  (docs/spec/editors.md, Auto layout and breakpoints › Drag to reorder).
+  (docs/spec/editors/website-app.md, Auto layout and breakpoints › Drag to reorder).
 - **Layout frames.** In the editor a group with `autoLayout` is called a layout frame; its
   **ground** is the one child that is a shape or a picture, `absolute`, covering the
   group's stored box and painted behind the flow (the section background the converter
@@ -657,13 +657,13 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   (`flow.test.ts`): `a section that hugs past its minimum height keeps room below its last
   line`.
 - **Grounds, plain shapes and buttons**: a frame's plain ground is CSS on the frame, plain
-  shapes and straight lines are `div`s with CSS, and a button is one `<a>` (docs/spec/editors.md,
+  shapes and straight lines are `div`s with CSS, and a button is one `<a>` (docs/spec/editors/website-app.md,
   Website & App design, Semantic boxes and links); this runs on the rendered page before the
   flow restyling, so the copies a menu, an accordion or the call-to-action bar make are
   semantic too.
 - **Pictures** in flow cover whatever box they get (`object-fit: cover`, the crop pan as
   `object-position`); a crop zoom and PowerPoint crops are not kept.
-- **Pictures cut to a shape** (`mask`, docs/spec/editors.md, Pictures cut to a shape)
+- **Pictures cut to a shape** (`mask`, docs/spec/editors/design-styles.md, Pictures cut to a shape)
   keep their shape at every width: the canvas's `clip-path: path(…)` is in the designed
   px and would not follow a box that CSS resizes, so the export clips with a CSS mask
   instead, an SVG of the outline (`viewBox` of the element's size,

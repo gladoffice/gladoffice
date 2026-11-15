@@ -6,7 +6,8 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import * as model from '../src/layers/model'
-import source from '../src/ImageEditor.svelte?raw'
+import layers from '../src/editor/LayersColumn.svelte?raw'
+import status from '../src/editor/StatusBar.svelte?raw'
 import { mountEditor, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
@@ -82,11 +83,11 @@ describe('layers', () => {
     await fireEvent.click(toggle)
     expect(column.classList.contains('pe-sheet-open')).toBe(false)
     // under 640 px the column hides and the open sheet lies over the canvas; the button shows only there
-    const phone = /@media \(max-width: 640px\) \{([\s\S]*?)\n {2}\}/.exec(source)![1]!
-    expect(phone).toMatch(/\.pe-layers \{\s*display: none;/)
-    expect(phone).toMatch(/\.pe-layers\.pe-sheet-open \{[^}]*position: absolute;/)
-    expect(phone).toMatch(/\.pe-status \.pe-layers-toggle \{\s*display: inline-flex;/)
-    expect(source).toMatch(/\n {2}\.pe-status \.pe-layers-toggle \{\s*display: none;/)
+    const phone = (source: string) => /@media \(max-width: 640px\) \{([\s\S]*?)\n {2}\}/.exec(source)![1]!
+    expect(phone(layers)).toMatch(/\.pe-layers \{\s*display: none;/)
+    expect(phone(layers)).toMatch(/\.pe-layers\.pe-sheet-open \{[^}]*position: absolute;/)
+    expect(phone(status)).toMatch(/\.pe-status \.pe-layers-toggle \{\s*display: inline-flex;/)
+    expect(status).toMatch(/\n {2}\.pe-status \.pe-layers-toggle \{\s*display: none;/)
   })
 
   it('the brush size has a number field beside its slider', async () => {

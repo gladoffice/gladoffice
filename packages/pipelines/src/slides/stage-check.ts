@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 /**
  * Cross-checks between the deck-flow files: a page spec against its outline
  * entry, and a page's colors against the style sheet's palette. The builder

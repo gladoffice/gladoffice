@@ -1,0 +1,41 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# @gladoffice/image-editor
+
+The light picture editor (Svelte 5): layers, brush and pen, text, selections, transforms
+and warps, adjustments and filters, smudge, patch (content-aware fill) and cut-out, history,
+the image library, and many picture formats. It opens two ways: Edit picture, a full-screen
+modal over any editor, and the Picture tab of the shell. The pixel work is plain TypeScript
+on RGBA buffers, tested without a browser. Remove Background's dialog is `@gladoffice/cutout`.
+
+## Public API
+
+- `.`: `openImageEditor({ src, lang, signal?, target?, openInTab? })` resolves with
+  `{ blob, width, height }` on Apply, `null` on Cancel, Escape or abort.
+- `./shell`: the Picture kind's `mountEditor` (the editor contract of `@gladoffice/platform`).
+- `./codec`: the codecs without the editor (`decode`, `encodeAs`, `resizePixels`, `PICTURE_FORMATS`).
+- `./batch`: `openBatch`, batch convert opened from the Other viewers page.
+
+## Layout
+
+- `src/ImageEditor.svelte`, `src/ImageModal.svelte`, `src/ImageTab.svelte`, `src/shell.svelte.ts`: the UI.
+- `src/editor/`: the editor's state, logic and child components (`ImageEditor.svelte` is the frame).
+- `src/tools/`: the tool registry and handlers; `src/packs/`: packs that add tools, commands and panels.
+- `src/layers/`, `src/adjust/`, `src/filters/`, `src/text/`, `src/size/`: layers, adjustments, filters, text, image size.
+- `src/formats/`: format readers and writers (PSD, TIFF, GIF, AVIF, HEIC, ICO, BMP, TGA, PDF page), loaded on use.
+- `src/patch.ts`, `src/patchmatch.ts`, `src/patch.worker.ts`: content-aware fill in a worker.
+- `src/library/`: library browser. `src/batch/`: batch convert. `src/agent/`: agent surface. `src/locales/`: strings.
+- `bench/patch-quality.ts`: a by-hand quality bench for the fill. `tests/`: unit tests.
+
+## Test
+
+- `bun run --filter @gladoffice/image-editor test` and `bun run --filter @gladoffice/image-editor typecheck`
+- E2E: `e2e/web/image-editor*.spec.ts` (about twenty specs, one per tool area)
+
+## Rules
+
+- Everything loads on first use; the editor's code at most 120 KB Brotli, the patch worker
+  at most 20 KB; no format module in the first open (`node tools/check-web-build.mjs`).
+- Colours only from theme tokens; strings by key, translations not written by coding agents.
+
+Spec: [docs/spec/image-editor.md](../../docs/spec/image-editor.md) (Package, Code layout, Budgets), [docs/spec/conversions.md](../../docs/spec/conversions.md).
