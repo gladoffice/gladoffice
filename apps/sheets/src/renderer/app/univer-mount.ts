@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { RefObject, Dispatch, SetStateAction } from 'react'
-import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import {
   loadSnapshotIntoUniver,
   installInjectorResolutionGuard,
@@ -17,14 +15,7 @@ import {
 import { installGridGrowth } from '../grid-growth'
 import { installFontLoadRedraw, redrawGrid } from '../font-load-redraw'
 import { installMutationFontLoads } from '../mutation-fonts'
-import {
-  installJournalSuppressionUndoFilter,
-  installLoadAutoHeightGate,
-  type UniverRuntime,
-  type LazyWorkbookState,
-} from '../univer-state'
-import { isNumericIdentifierText } from '../cell-warning'
-import type { SheetsChrome } from '../../chrome/store.svelte'
+import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
 import {
   LocaleType,
   mergeLocales,
@@ -32,8 +23,6 @@ import {
   IUndoRedoService,
   InterceptorEffectEnum,
   CellValueType,
-  isRealNum,
-  getNumfmtParseValueFilter,
 } from '@univerjs/core'
 import { FormulaExecutedStateType } from '@univerjs/engine-formula'
 import { IFindReplaceService } from '@univerjs/find-replace'
@@ -60,22 +49,16 @@ import { UniverSheetsTablePreset, UniverSheetsTableUIPlugin } from '@univerjs/pr
 import UniverPresetSheetsTableEnUS from '@univerjs/preset-sheets-table/locales/en-US'
 import { greenTheme } from '@univerjs/themes'
 import { createUniver } from '../create-univer'
-import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { installLazyFindBridge } from '../lazy-find'
 import { installReplaceAutoSearch } from '../replace-autosearch'
-import { installCrossHighlight, type CrossHighlightHandle } from '../cross-highlight'
-import { isSelectionDrag, type SelectionAskAnchor, type Point } from '../ai/selection-ask'
+import { installCrossHighlight } from '../cross-highlight'
+import { isSelectionDrag } from '../ai/selection-ask'
 import {
   SET_RANGE_VALUES_MUTATION,
   SET_NUMFMT_MUTATION,
   REMOVE_NUMFMT_MUTATION,
 } from '../app-constants'
-import type { WorkbookReadContext } from '../ai/workbook-readers'
-import {
-  cellAtClientPoint,
-  handleInsertPictureFile,
-  type VisualActionContext,
-} from '../visual-actions'
+import { cellAtClientPoint, handleInsertPictureFile } from '../visual-actions'
 import { installTsvClipboardFix } from '../clipboard-tsv'
 import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
@@ -126,11 +109,7 @@ import { registerExcelShortcuts } from '../excel-shortcuts'
 import { installFormatPainter } from '../format-painter'
 import { installCopyMaterialize } from '../copy-materialize'
 import { installStatusBarFileStats } from '../statusbar-file-stats'
-import {
-  installStatusBarStatsFilter,
-  type StatusBarStatsFilter,
-  type StatusBarFunc,
-} from '../status-bar-stats'
+import { installStatusBarStatsFilter } from '../status-bar-stats'
 import {
   numberAsTextAlertLocale,
   insertRowsBelowLocale,
@@ -146,88 +125,17 @@ import { installCriteriaCompareCacheFix } from '../criteria-compare-cache'
 import { installRateFallback } from '../rate-function'
 import { installDateFunctions } from '../formula-functions'
 import { cellEditRefusal } from '../sheet-edit-guard'
-import { flushPendingChartDataSync, type VisualSyncContext } from '../visual-edit-sync'
+import { flushPendingChartDataSync } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
 import { getLang, t } from '../i18n/locale'
 import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from '../view-transform'
 import { installPictureTransfer } from '../picture-paste'
 import { installWheelZoomSteps } from '../wheel-zoom'
 import { onCalculationModeChange } from '../calc-options'
-import type { ChartEditData, ChartVectorRead, ShapeEditChanges } from '../WorkbookVisuals'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
-
-/// Plain text of a rich-text cell: neither the raw model nor the view model
-/// materializes a v for those — the text lives in the p document. The
-/// document-terminating \r\n is stripped (it would break wholeCell matches)
-/// and in-document paragraph breaks (\r) become \n, matching extractRichText
-/// and the text users actually type.
-/// Interceptors run on every cell read (each frame per visible cell, plus
-/// every streamed chunk), and numfmt's date/time parser is slow on long
-/// strings, so classify each distinct string once. No date, time or number
-/// literal is longer than 64 characters.
-const dateTextKinds = new Map<string, 'date-like' | 'text'>()
-function dateTextKind(value: string): 'date-like' | 'text' {
-  if (value.length > 64) return 'text'
-  const cached = dateTextKinds.get(value)
-  if (cached) return cached
-  let kind: 'date-like' | 'text' = 'text'
-  if (isNumericIdentifierText(value)) kind = 'date-like'
-  else if (!isRealNum(value)) {
-    const parsed = getNumfmtParseValueFilter(value)
-    if (parsed?.z && /[ymdhs]/i.test(parsed.z)) kind = 'date-like'
-  }
-  if (dateTextKinds.size >= 50_000) dateTextKinds.clear()
-  dateTextKinds.set(value, kind)
-  return kind
-}
-
-interface UniverMountDeps {
-  readonly initialWorkbook: WorkbookSnapshot
-  readonly univerRef: RefObject<UniverRuntime | null>
-  readonly setCalcManual: Dispatch<SetStateAction<boolean>>
-  readonly crossHighlightRef: RefObject<CrossHighlightHandle | null>
-  readonly setUniverHist: Dispatch<SetStateAction<{ canUndo: boolean; canRedo: boolean }>>
-  readonly handleInspectWorkbook: () => Promise<void>
-  readonly lazyWorkbookRef: RefObject<LazyWorkbookState | null>
-  readonly setMessage: Dispatch<SetStateAction<string>>
-  readonly setFormatPainterActive: Dispatch<SetStateAction<boolean>>
-  readonly chrome: SheetsChrome
-  readonly statusBarStatsFilterRef: RefObject<StatusBarStatsFilter | null>
-  readonly statusBarFuncsRef: RefObject<readonly StatusBarFunc[]>
-  readonly readContext: () => WorkbookReadContext
-  readonly setFindReplaceService: Dispatch<SetStateAction<IFindReplaceService | null>>
-  readonly setAiSelectionAskAnchor: Dispatch<SetStateAction<SelectionAskAnchor | null>>
-  readonly visualViewportKeyRef: RefObject<string>
-  readonly visualDisposablesRef: RefObject<{ dispose(): void }[]>
-  readonly visualInstallTimerRef: RefObject<ReturnType<typeof setTimeout> | null>
-  readonly chartEditRef: RefObject<(chartPath: string, edit: ChartEditData) => void>
-  readonly chartVectorRef: RefObject<(chartPath: string, range: string) => Promise<ChartVectorRead>>
-  readonly shapeEditRef: RefObject<(visualId: string, changes: ShapeEditChanges) => void>
-  readonly sparklineDisposablesRef: RefObject<{ dispose(): void }[]>
-  readonly sparklineTimerRef: RefObject<ReturnType<typeof setTimeout> | null>
-  readonly setZoomPercent: Dispatch<SetStateAction<number>>
-  readonly editingCellRef: RefObject<boolean>
-  readonly refreshSelectionFormatRef: RefObject<() => void>
-  readonly queueDemoVisualInstall: (runtime: UniverRuntime) => void
-  readonly visualSyncContext: () => VisualSyncContext
-  readonly setNeedsSave: Dispatch<SetStateAction<boolean>>
-  readonly queueChartDataSync: (sheetId: string, bounds: CellBounds) => void
-  readonly setPendingEdits: (count: number) => void
-  readonly pageBreakLayersRef: RefObject<Map<string, { dispose(): void }[]>>
-  readonly installPageBreakLayers: (sheetId: string) => void
-  readonly refreshLazyVisuals: (state: LazyWorkbookState) => void
-  readonly fullLoadRunning: RefObject<boolean>
-  readonly closeSaveRef: RefObject<(background: boolean) => Promise<void>>
-  readonly visualContext: () => VisualActionContext
-  readonly selectionDragRef: RefObject<{
-    start: Point
-    initialRangeKey: string | null
-    dragged: boolean
-    selectionChanged: boolean
-  } | null>
-  readonly recomputeSheetContent: () => void
-}
+import { dateTextKind } from './date-text-kind'
+import type { UniverMountDeps } from './univer-mount-deps'
 
 /// Boots Univer into the grid host and installs every runtime fix, listener and
 /// interceptor the Sheets controller needs; the returned cleanup undoes all of it.

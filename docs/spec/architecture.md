@@ -1768,7 +1768,11 @@ release versions and keep their own numbers.
   `workbook-visuals/` (only through it, so the visuals stay a lazy chunk), and the `App`
   controller passes the values its mount effect, listeners and handlers read to the
   functions in `app/` as an explicit deps object, built when the original closure would
-  have read them. Importers and test mocks keep using the old paths.
+  have read them. `op-executor.ts`, `plan-operations.ts` and `ai/tools.ts` re-export
+  their parts in `op-executor/`, `plan-operations/` and `ai/tools/` (only through them, so
+  the parts stay out of the first Sheets chunk), `ribbon-actions.ts` hands the commands its
+  own cases leave to `ribbon-actions/`, and `shared/desktop-api.ts` re-exports its wire
+  schemas from `shared/desktop-api/`. Importers and test mocks keep using the old paths.
 - `packages/docs-core` imports no UI framework, no app code and only the React-free
   subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
   `packages/docs-core/tests/boundary.test.ts`).
