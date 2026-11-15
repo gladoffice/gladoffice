@@ -52,10 +52,10 @@ it('every document kind is one registry entry read by the routes, Home and the b
 
   // the loaders: page kinds in page-editors.ts, islands in editor-runtime.ts
   expect(Object.keys(pageEditors).sort()).toEqual(
-    editorKinds.filter((kind) => kindRegistry[kind].mount === 'page').sort(),
+    editorKinds.filter((kind) => kindBuild[kind].mount === 'page').sort(),
   )
   const runtime = readFileSync(new URL('../src/editor-runtime.ts', import.meta.url), 'utf8')
-  for (const kind of kinds.filter((kind) => kindRegistry[kind].mount === 'island')) {
+  for (const kind of kinds.filter((kind) => kindBuild[kind].mount === 'island')) {
     const source = kindBuild[kind].source
       // the Design and Slides island's entry is the shell's own (artboard-island.ts)
       .replace(/^\/apps\/web\/src\//, './')

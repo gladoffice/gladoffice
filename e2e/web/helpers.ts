@@ -10,18 +10,18 @@ import {
 } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { kindRegistry, type PageKindOf } from '../../apps/web/src/shell-registry'
+import { kindBuild, kindRegistry, type PageKindOf } from '../../apps/web/src/shell-registry'
 
 /**
  * the editors and viewers mounted directly in the page (Svelte), not in an iframe
- * (apps/web/src/shell-registry.ts, `mount`)
+ * (apps/web/src/shell-registry.ts, `mount` of `kindBuild`)
  */
 export type PageKind = PageKindOf
 export type Kind = keyof typeof kindRegistry
 /** React islands run in an iframe; Svelte editors mount directly in the page. */
 export type EditorRoot = FrameLocator | Locator
 const pageKinds: Kind[] = (Object.keys(kindRegistry) as Kind[]).filter(
-  (kind) => kindRegistry[kind].mount === 'page',
+  (kind) => kindBuild[kind].mount === 'page',
 )
 export const repoRoot = resolve(__dirname, '../..')
 
