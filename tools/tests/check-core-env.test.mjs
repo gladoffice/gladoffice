@@ -166,3 +166,31 @@ test('skips tests, allows listed uses and reports allowed names nobody uses', ()
   ])
   assert.deepEqual(stale, ['packages/a/src/view.ts (navigator)', 'packages/a/src/gone.ts (window)'])
 })
+
+test('a model entry is checked with every file its value imports reach in the package', () => {
+  const root = repo({
+    'm/src/model.ts': [
+      "import type { V } from './View.svelte'",
+      "import { a } from './a'",
+      "export const lazy = () => import('./b')",
+    ].join('\n'),
+    'm/src/a.ts': "import './look.css'\nexport const a = 1",
+    'm/src/b.ts': "import { ui } from './ui.svelte'\nexport const b = () => document.body",
+    'm/src/ui.svelte.ts': 'export const ui = $state({})',
+    'm/src/look.css': '',
+    'm/src/editor.ts': 'export const e = () => window',
+  })
+  const { problems } = checkCore({
+    root,
+    core: [],
+    allowed: {},
+    subpaths: new Set(),
+    entries: { m: ['src/model.ts', 'src/gone.ts'] },
+  })
+  assert.deepEqual(problems, [
+    'packages/m/src/gone.ts model entry is missing',
+    'packages/m/src/a.ts:1 import ./look.css',
+    'packages/m/src/b.ts:1 import ./ui.svelte',
+    'packages/m/src/b.ts:2 global document',
+  ])
+})

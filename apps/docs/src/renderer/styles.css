@@ -71,7 +71,7 @@
   --docs-shadow-chip: 0 2px 8px rgb(0 0 0 / 12%);
   --docs-shadow-tooltip: 0 4px 6px rgb(0 0 0 / 10%);
   --docs-shadow-composer: 0 6px 30px rgb(0 0 0 / 8%);
-  --docs-shadow-toast: 0 4px 16px rgb(0 0 0 / 18%);
+  --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
 
   /* brand-fixed chrome: identical in both themes */
   --docs-on-accent: #fff;
@@ -88,10 +88,10 @@
   --docs-table-handle-hover: #f0f0f0;
   --docs-table-handle-border: #b8bcc4;
   --docs-table-handle-ink: #444444;
-  --docs-toast-bg: rgb(35 35 37 / 92%);
-  --docs-toast-error-bg: rgb(196 49 75 / 95%);
-  --docs-toast-ink: #fff;
-  --docs-toast-ok: #34c759;
+  --app-toast-bg: rgb(35 35 37 / 92%);
+  --app-toast-error-bg: rgb(196 49 75 / 95%);
+  --app-toast-ink: #fff;
+  --app-toast-ok: #34c759;
 }
 
 /* content-side constants: everything painted on the paper (including the AI
@@ -238,7 +238,7 @@
   --docs-shadow-chip: 0 2px 8px rgb(0 0 0 / 40%);
   --docs-shadow-tooltip: 0 4px 6px rgb(0 0 0 / 30%);
   --docs-shadow-composer: 0 6px 30px rgb(0 0 0 / 30%);
-  --docs-shadow-toast: 0 4px 16px rgb(0 0 0 / 45%);
+  --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -308,7 +308,7 @@
     --docs-shadow-chip: 0 2px 8px rgb(0 0 0 / 40%);
     --docs-shadow-tooltip: 0 4px 6px rgb(0 0 0 / 30%);
     --docs-shadow-composer: 0 6px 30px rgb(0 0 0 / 30%);
-    --docs-shadow-toast: 0 4px 16px rgb(0 0 0 / 45%);
+    --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
   }
 }
 
@@ -10626,66 +10626,6 @@ tr > .page-gap-cut {
   .ai-dock {
     transition: none;
   }
-}
-
-/* ================= transient toast (save feedback) ================= */
-
-.app-toast {
-  position: fixed;
-  top: 64px;
-  left: 50%;
-  transform: translate(-50%, -8px);
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: var(--docs-toast-bg);
-  color: var(--docs-toast-ink);
-  font-size: 13px;
-  box-shadow: var(--docs-shadow-toast);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
-  max-width: 60vw;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.app-toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.app-toast.error {
-  background: var(--docs-toast-error-bg);
-}
-
-/* Copy error details (docs/spec/quality.md, Bug reports): the one clickable part */
-.app-toast-action {
-  flex: none;
-  pointer-events: auto;
-  cursor: pointer;
-  padding: 2px 8px;
-  border: 1px solid currentcolor;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-}
-
-.app-toast-icon {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-
-.app-toast.success .app-toast-icon {
-  color: var(--docs-toast-ok);
 }
 
 /* body row (AI dock + content column) — the status bar spans only the content

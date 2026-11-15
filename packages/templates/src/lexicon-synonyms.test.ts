@@ -3,7 +3,7 @@
 // language; owner decision, 2026-11-10): a word of a group, in any language, stands for the
 // group's concepts, so it finds what the other words find.
 import { describe, expect, it } from 'vitest'
-import { queryExpansion } from '../../artboard/src/search/expand'
+import { queryExpansion } from '@gladoffice/artboard/search/expand'
 import { TEST_SEARCH } from './test-catalog'
 
 // every language's shards merged, as the corpus tests search in all languages at once

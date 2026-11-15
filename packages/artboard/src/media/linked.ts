@@ -7,6 +7,7 @@
  * chosen.
  */
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { t } from '../i18n'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { recordHandEdit } from '../utils/custom'
@@ -22,14 +23,6 @@ export function elementById(id: string): CanvasElement | undefined {
     if (found) return found
   }
   return undefined
-}
-
-/** a file's bytes as a data URL of its type */
-export function dataUrlOf(bytes: Uint8Array, mimeType: string): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return `data:${mimeType};base64,${btoa(binary)}`
 }
 
 /** a picture's bytes from its data, blob or same-origin URL (a data URL is read here, not fetched) */
@@ -98,7 +91,7 @@ async function openLink(
     label: name,
     ...(unsaved ? { unsaved: true } : {}),
     async save(saved) {
-      const src = dataUrlOf(saved.bytes, saved.mimeType || mimeType)
+      const src = bytesToDataUrl(saved.bytes, saved.mimeType || mimeType)
       if (elementById(id)?.type !== 'image') return 'gone'
       // the replacement Apply makes (updateElements' hand edit), on the page that holds it
       editor.mapDocument((doc) => {

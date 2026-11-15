@@ -8,7 +8,7 @@ import {
   buildTemplateSearch,
   indexTokens,
   lazyTemplateSearch,
-} from '../../artboard/src/search/templateSearch'
+} from '@gladoffice/artboard/search/templateSearch'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 import { readAliases, readStyleNames } from '../scripts/style-names.mjs'
 import { readOccasionNames } from '../scripts/occasion-names.mjs'

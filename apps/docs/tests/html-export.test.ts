@@ -119,7 +119,7 @@ describe('buildStandaloneHtml', () => {
     root.innerHTML = '<p>a &lt; b &amp; "c"</p>'
     wrap.appendChild(root)
     const out = buildStandaloneHtml(root, { title: 'A & B' })
-    expect(out).toContain('<p>a &lt; b &amp; "c"</p>')
+    expect(out).toContain('<p>a &lt; b &amp; &quot;c&quot;</p>')
     expect(out).toContain('<title>A &amp; B</title>')
     expect(wrap.classList.contains('page-dark')).toBe(true)
   })

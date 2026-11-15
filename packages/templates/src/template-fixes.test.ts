@@ -2,9 +2,9 @@
 // Local fixes to single templates (docs/spec/README.md, owner decisions of 2026-10-25)
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { resolveLayout } from '../../artboard/src/layout/resolve'
-import { estimateTextHeight } from '../../artboard/src/layout/cut'
-import type { Template } from '../../artboard/src/types'
+import { resolveLayout } from '@gladoffice/artboard/layout/resolve'
+import { estimateTextHeight } from '@gladoffice/artboard/layout/cut'
+import type { Template } from '@gladoffice/artboard/types'
 
 type El = {
   id: string

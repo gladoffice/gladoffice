@@ -104,7 +104,7 @@ it('a numbered lexicon shard is fetched once, and none of a language without sha
 it('queries load only their numbered lexicon shards and reuse them', async () => {
   vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
   const { readFileSync } = await import('node:fs')
-  const { searchCatalog } = await import('../../artboard/src/gallery/catalogSearch')
+  const { searchCatalog } = await import('@gladoffice/artboard/template-search')
   const { loadLexicon, LEXICON_SHARDS } = await import('./index')
   const count = LEXICON_SHARDS.th
   expect(count).toBeGreaterThan(1)

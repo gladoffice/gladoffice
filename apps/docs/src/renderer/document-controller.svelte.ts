@@ -25,7 +25,6 @@ import { createDocumentRibbonActions } from './document-ribbon-actions.svelte'
 import { createDocumentPanels } from './document-panels.svelte'
 import { createDocumentEffects } from './document-effects.svelte'
 import { createDocumentView, type DocumentView } from './document-view.svelte'
-const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 export const EMPTY_BLOCKS: Block[] = []
 export interface DocumentControllerOptions {
   host: DocsHost
@@ -205,24 +204,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
     serializeDocument,
     adoptSavedFile,
   } = life
-  createDocumentEffects(
-    st,
-    panels,
-    ed,
-    file,
-    sect,
-    actions,
-    life,
-    {
-      get agent() {
-        return agent
-      },
-      get ribbonStylesRef() {
-        return ribbonStylesRef
-      },
+  createDocumentEffects(st, panels, ed, file, sect, actions, life, {
+    get agent() {
+      return agent
     },
-    IS_MAC,
-  )
+    get ribbonStylesRef() {
+      return ribbonStylesRef
+    },
+  })
 
   const events = createDocumentEvents(options, st, panels, file, ed, hf, sect, actions)
   const { hfSectionLabel } = events

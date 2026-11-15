@@ -6,6 +6,7 @@ import type { JSONContent } from '@tiptap/core'
 import { withEditor } from './editor'
 import type { ImageLoader } from './docx'
 import type { DiagramRenderer } from './diagrams-core'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export { parseMarkdown } from './editor'
 export { mapDocToSaveBlocks } from './docx'
@@ -42,14 +43,7 @@ export function markdownToHtml(markdown: string, title: string): Promise<string>
     const body = editor.getHTML()
     return (
       '<!doctype html>\n<html><head><meta charset="utf-8">' +
-      `<title>${escapeHtml(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
+      `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
     )
   })
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(
-    /[&<>"]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
-  )
 }

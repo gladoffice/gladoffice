@@ -7,7 +7,9 @@
  * Markdown, LaTeX as source and plain text. JavaScript and widget outputs are never run:
  * their plain-text form shows, if they have one.
  */
-import { ansiHtml, escapeHtml } from './ansi'
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { toBase64 } from '@gladoffice/platform/base64'
+import { ansiHtml } from './ansi'
 import { highlighter } from './highlight'
 import type { Cell, MimeBundle, Notebook, Output } from './nbformat'
 
@@ -67,14 +69,6 @@ function frameHeight(html: string): number {
   return Math.min(480, Math.max(48, 26 * (lines + 1)))
 }
 
-function utf8Base64(text: string): string {
-  const bytes = new TextEncoder().encode(text)
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(binary)
-}
-
 async function dataHtml(
   data: MimeBundle,
   tools: Tools,
@@ -85,21 +79,21 @@ async function dataHtml(
     if (data[mime] !== undefined && BASE64.test(data[mime]))
       return `<img class="nb-picture" alt="" src="data:${mime};base64,${data[mime].replace(/\s/g, '')}">`
   if (data['image/svg+xml'] !== undefined)
-    return `<img class="nb-picture" alt="" src="data:image/svg+xml;base64,${utf8Base64(data['image/svg+xml'])}">`
+    return `<img class="nb-picture" alt="" src="data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(data['image/svg+xml']))}">`
   if (data['text/html'] !== undefined) {
     if (mode === 'export')
       return `<div class="nb-html">${await tools.sanitize(data['text/html'])}</div>`
     const { clean, page } = await tools.framed(data['text/html'], FRAME_CSS)
     return (
-      `<iframe class="nb-html" title="${escapeHtml(frameTitle)}" sandbox="allow-popups allow-popups-to-escape-sandbox"` +
+      `<iframe class="nb-html" title="${escapeMarkup(frameTitle)}" sandbox="allow-popups allow-popups-to-escape-sandbox"` +
       ` referrerpolicy="no-referrer" style="height:${frameHeight(clean)}px"` +
-      ` srcdoc="${escapeHtml(page)}"></iframe>`
+      ` srcdoc="${escapeMarkup(page)}"></iframe>`
     )
   }
   if (data['text/markdown'] !== undefined)
     return `<div class="nb-markdown">${await tools.markdown(data['text/markdown'])}</div>`
   if (data['text/latex'] !== undefined)
-    return `<pre class="nb-text">${escapeHtml(data['text/latex'])}</pre>`
+    return `<pre class="nb-text">${escapeMarkup(data['text/latex'])}</pre>`
   if (data['text/plain'] !== undefined)
     return `<pre class="nb-text">${ansiHtml(data['text/plain'])}</pre>`
   return ''
@@ -128,7 +122,7 @@ async function outputHtml(
 async function cellHtml(cell: Cell, tools: Tools, mode: Mode, frameTitle: string): Promise<string> {
   if (cell.type === 'markdown')
     return `<div class="nb-cell nb-markdown">${await tools.markdown(cell.source, cell.attachments)}</div>`
-  if (cell.type === 'raw') return `<pre class="nb-cell nb-raw">${escapeHtml(cell.source)}</pre>`
+  if (cell.type === 'raw') return `<pre class="nb-cell nb-raw">${escapeMarkup(cell.source)}</pre>`
   const outputs = await Promise.all(cell.outputs.map((o) => outputHtml(o, tools, mode, frameTitle)))
   return (
     `<div class="nb-cell nb-code" data-execution-count="${cell.executionCount ?? ''}">` +
@@ -198,7 +192,7 @@ export async function notebookPage(
     '<!doctype html>\n<html><head><meta charset="utf-8">' +
     `<meta http-equiv="Content-Security-Policy" content="${policy}">` +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    `<title>${escapeHtml(title)}</title><style>${PAGE_CSS}</style></head>\n<body><main class="nb">\n` +
+    `<title>${escapeMarkup(title)}</title><style>${PAGE_CSS}</style></head>\n<body><main class="nb">\n` +
     (await cellsHtml(notebook, tools, 'export')) +
     '\n</main></body></html>\n'
   )

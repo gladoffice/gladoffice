@@ -68,18 +68,12 @@ export function hasLanguage(text: string): boolean
 export const SHRINK_STEPS: number[]
 export const MIN_SCALE: number
 export function scaledSize(size: number, scale: number): number
-export const LATIN_LANGS: string[]
-export const FONT_MAP: Record<
-  'zh' | 'zh-TW' | 'ja' | 'ko' | 'latin',
-  { needs: string; byCategory: Record<string, string>; byFamily: Record<string, string> }
->
-export function needsFont(
-  family: string,
-  text: string,
-  lang: string,
-  families: FontFamilies,
-): boolean
-export function mapFont(family: string, lang: string, families: FontFamilies): string
+export {
+  FONT_MAP,
+  LATIN_LANGS,
+  mapFont,
+  needsFont,
+} from '../../artboard/src/template-rules/translation-fonts.mjs'
 export function fontsFor(
   template: TemplateLike,
   texts: Record<string, string>,

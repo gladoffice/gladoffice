@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
-import { showToast } from '../toast-bus'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import type { UniverRuntime } from '../univer-state'
 import { ILayoutService } from '@univerjs/ui'
 import type { WorkbookFile } from '../../shared/desktop-api'

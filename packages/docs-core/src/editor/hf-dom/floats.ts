@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { HfImage, HfTextBox, SectionSettings } from '@gladoffice/docx-engine'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** page (paper) geometry a floating header image positions against, px */
 export interface HfFloatBox {
@@ -153,13 +154,11 @@ export function wordArtSvgMarkup(img: HfImage): string {
   const inkH = ascent + (m.actualBoundingBoxDescent ?? 0)
   if (!(inkW > 0) || !(inkH > 0)) return ''
   const r = (v: number) => Math.round(v * 1000) / 1000
-  const esc = (t: string) =>
-    t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
     `<text transform="scale(${r(w / inkW)} ${r(h / inkH)}) translate(${r(left)} ${r(ascent)})"` +
-    ` font-family=${JSON.stringify(esc(family))} font-size="100" font-weight="${weight}" font-style="${styleKw}"` +
-    ` fill="#${wa.colorHex}" fill-opacity="${wa.opacity}" xml:space="preserve">${esc(wa.text)}</text></svg>`
+    ` font-family=${JSON.stringify(escapeMarkup(family))} font-size="100" font-weight="${weight}" font-style="${styleKw}"` +
+    ` fill="#${wa.colorHex}" fill-opacity="${wa.opacity}" xml:space="preserve">${escapeMarkup(wa.text)}</text></svg>`
   )
 }
 

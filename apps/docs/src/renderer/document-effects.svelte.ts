@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { untrack } from 'svelte'
+import { IS_MAC } from '@gladoffice/i18n'
 import { captureDocumentSaveSnapshot } from './document-save-snapshot'
 import { applyParagraphStyle } from './style-actions'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
@@ -36,7 +37,6 @@ export function createDocumentEffects(
     readonly agent: DocumentStylesAgent
     readonly ribbonStylesRef: DocumentStylesAgent['ribbonStylesRef']
   },
-  IS_MAC: boolean,
 ): void {
   const {
     host,

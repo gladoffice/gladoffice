@@ -10,7 +10,12 @@
 //     resolve to no declaration in the file and are not guarded by `typeof X`.
 // Type positions, type-only imports, property names (`x.window`) and `typeof X` are fine.
 // A permitted use is listed in ALLOWED with a one-line reason.
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+//
+// A package with UI beside an environment-free model (CORE_ENTRIES) is checked from its
+// model entries instead: every file their value imports reach inside the package, followed
+// statically and through import(), is scanned the same way, and a stylesheet import is
+// reported too.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -50,6 +55,24 @@ const CORE = [
   ...ENGINES,
 ]
 
+/**
+ * Packages with a UI whose model layer is environment-free (docs/spec/architecture.md,
+ * Artboard layers): the files (package-relative) where that layer starts.
+ */
+const CORE_ENTRIES = {
+  artboard: [
+    'src/model.ts',
+    'src/export/video/encoder.ts',
+    'src/agent/design-ops.ts',
+    'src/agent/tools.ts',
+    'src/agent/critic.ts',
+    'src/agent/validate.ts',
+    'src/layout/resolve.ts',
+    'src/keep/fit.ts',
+    'src/video/rows.ts',
+  ],
+}
+
 /** Subpaths of non-core packages a core package may import: environment-free helpers. */
 const ALLOWED_SUBPATHS = new Set([
   // @gladoffice/platform's helpers that need no browser (its root is the browser boundary)
@@ -69,6 +92,12 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/scroll-into-view',
   '@gladoffice/ui/shape-clip',
   '@gladoffice/ui/wordart-presets',
+  // the artboard model's font fallbacks, script tables and hosted-font list, and the
+  // yield helper
+  '@gladoffice/fonts/fallback',
+  '@gladoffice/fonts/scripts',
+  '@gladoffice/fonts/hosted/manifest.json',
+  '@gladoffice/platform/yield-to-main',
 ])
 
 const FRAMEWORK = /^(?:svelte|react|react-dom|preact|vue|@tiptap\/react|@sveltejs\/)(?:\/|$)/
@@ -163,11 +192,7 @@ const ALLOWED = {
       names: ['Node', 'DOMParser'],
       reason: `reads HTML into the document: ${EDITOR_DOM}`,
     },
-    {
-      path: 'src/ai/tools/tool-helpers.ts',
-      names: ['Image'],
-      reason: `reads a picture's size: ${EDITOR_DOM}`,
-    },
+    { path: 'src/ai/tools/tool-helpers.ts', names: ['Image'], reason: `reads a picture's size: ${EDITOR_DOM}` },
     { path: 'src/dom-range.ts', names: ['document'], reason: `probe ranges: ${EDITOR_DOM}` },
     {
       path: 'src/font-check.ts',
@@ -270,6 +295,13 @@ const ALLOWED = {
       reason: `page functions: ${PAGE}`,
     },
     { path: 'src/drivers/playwright.ts', names: ['window'], reason: `page functions: ${PAGE}` },
+  ],
+  artboard: [
+    {
+      path: 'src/agent/script-fonts.ts',
+      names: ['../../../fonts/src/scripts.mjs'],
+      reason: "the fonts' script table shared with the build tools: plain JavaScript",
+    },
   ],
   ui: [
     {
@@ -489,7 +521,7 @@ function lineOf(sf, node) {
 export function scanSource(
   code,
   fileName,
-  { isCoreImport = () => false, leavesPackage = () => false } = {},
+  { isCoreImport = () => false, leavesPackage = () => false, onImport } = {},
 ) {
   const kind = /\.[cm]?jsx?$/.test(fileName)
     ? ts.ScriptKind.JS
@@ -508,9 +540,11 @@ export function scanSource(
   const declared = new Set()
   const uses = []
   const specifier = (spec, node) => {
+    onImport?.(spec)
     const bad =
       FRAMEWORK.test(spec) ||
       /\.svelte(?:\.[jt]s)?$/.test(spec) ||
+      (onImport !== undefined && /\.css(?:\?.*)?$/.test(spec)) ||
       (spec.startsWith('@gladoffice/') && !isCoreImport(spec)) ||
       (spec.startsWith('.') && leavesPackage(spec))
     if (bad) found.push({ line: lineOf(sf, node), kind: 'import', name: spec })
@@ -565,6 +599,18 @@ export function scanSource(
   return found.sort((x, y) => x.line - y.line)
 }
 
+/** The source file an import names (a TypeScript import leaves out the extension). */
+function resolveSource(path) {
+  for (const candidate of [path, `${path}.ts`, `${path}/index.ts`]) {
+    try {
+      if (statSync(candidate).isFile()) return SOURCE.test(candidate) ? candidate : undefined
+    } catch {
+      // not this one
+    }
+  }
+  return undefined
+}
+
 const COMMENT_LINE = /^[ \t]*(?:\/\/|\/?\*).*$/gm
 
 /** Module specifiers by text, a superset of the parsed ones (comments included). */
@@ -579,6 +625,7 @@ export function checkCore({
   core = CORE,
   allowed = ALLOWED,
   subpaths = ALLOWED_SUBPATHS,
+  entries = CORE_ENTRIES,
 } = {}) {
   const packages = join(root, 'packages')
   const coreSet = new Set(core)
@@ -592,7 +639,7 @@ export function checkCore({
   const used = new Map()
   const scanned = new Set()
 
-  function checkFile(pkg, file) {
+  function checkFile(pkg, file, onImport) {
     scanned.add(pkg)
     const dir = join(packages, pkg)
     const rel = relative(dir, file).split(sep).join('/')
@@ -613,12 +660,14 @@ export function checkCore({
     const code = readFileSync(file, 'utf8')
     // parse only what can hold a finding: a browser global's name on a line that is not a
     // comment (prettier never starts a code line with `*` or `//`), or a suspect specifier
+    // (always for a file whose imports are followed)
     if (
+      !onImport &&
       !globalWord.test(code.replace(COMMENT_LINE, '')) &&
       ![...code.matchAll(SPECIFIER)].some((m) => badSpecifier(m[1]))
     )
       return
-    for (const f of scanSource(code, file, { isCoreImport, leavesPackage })) {
+    for (const f of scanSource(code, file, { isCoreImport, leavesPackage, onImport })) {
       const allow = (allowed[pkg] ?? []).find(
         (a) =>
           (a.path.endsWith('/') ? rel.startsWith(a.path) : rel === a.path) &&
@@ -631,6 +680,26 @@ export function checkCore({
 
   for (const pkg of core)
     for (const file of sourceFiles(join(packages, pkg, 'src'))) checkFile(pkg, file)
+  // a model layer: what its entries reach inside the package, followed import by import
+  for (const [pkg, files] of Object.entries(entries)) {
+    const dir = join(packages, pkg)
+    if (!existsSync(dir)) continue
+    const missing = files.filter((f) => !existsSync(join(dir, f)))
+    for (const f of missing) problems.push(`packages/${pkg}/${f} model entry is missing`)
+    const queue = files.filter((f) => !missing.includes(f)).map((f) => join(dir, f))
+    const seen = new Set(queue)
+    while (queue.length) {
+      const file = queue.shift()
+      checkFile(pkg, file, (spec) => {
+        if (!spec.startsWith('.')) return
+        const next = resolveSource(resolve(file, '..', spec.replace(/[?#].*$/, '')))
+        if (next && next.startsWith(dir + sep) && !seen.has(next)) {
+          seen.add(next)
+          queue.push(next)
+        }
+      })
+    }
+  }
   // the module behind each allowed subpath of a non-core package is checked too (only that file)
   for (const spec of subpaths) {
     const [, pkg, sub] = /^@gladoffice\/([^/]+)\/(.+)$/.exec(spec)
@@ -658,6 +727,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(1)
   }
   console.log(
-    `check-core-env: ${CORE.length} core packages are free of browser and UI dependencies.`,
+    `check-core-env: ${CORE.length} core packages and the model layer of ${Object.keys(CORE_ENTRIES).join(', ')} are free of browser and UI dependencies.`,
   )
 }

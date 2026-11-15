@@ -29,6 +29,7 @@ import {
   layoutDistributed,
   type LineAlign,
 } from './distributed-align'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 class PrintError extends Error {}
 
@@ -590,7 +591,7 @@ export function renderHeaderFooterHtml(
   let html = ''
   let literal = ''
   const flush = (): void => {
-    html += escapeHtml(literal)
+    html += escapeMarkup(literal)
     literal = ''
   }
   for (let index = 0; index < text.length; index += 1) {
@@ -650,7 +651,7 @@ function pictureHtml(picture: HeaderFooterPictureImage, scale: number): string {
   const width = round((picture.widthPt * scale * 96) / 72)
   const height = round((picture.heightPt * scale * 96) / 72)
   return (
-    `<img src="${escapeAttribute(picture.dataUrl)}" ` +
+    `<img src="${escapeMarkup(picture.dataUrl)}" ` +
     `style="width:${width}px;height:${height}px;vertical-align:bottom">`
   )
 }
@@ -974,12 +975,12 @@ function textCss(style: PrintTextStyle | PrintCellStyle | null | undefined): str
 function cellContentHtml(text: string, data: PrintCellData | null): string {
   const body = data?.p?.body
   const runs = body?.textRuns
-  if (!runs?.length || body?.dataStream === undefined) return escapeHtml(text)
+  if (!runs?.length || body?.dataStream === undefined) return escapeMarkup(text)
   // the document's text: \r is a paragraph break, the stream ends with \r\n
   const stream = body.dataStream.replace(/\r?\n$/, '').replace(/\r$/, '')
-  if (stream.replace(/\r/g, '\n') !== text.replace(/\r\n?/g, '\n')) return escapeHtml(text)
+  if (stream.replace(/\r/g, '\n') !== text.replace(/\r\n?/g, '\n')) return escapeMarkup(text)
   const piece = (from: number, to: number) =>
-    escapeHtml(stream.slice(from, to).replace(/\r/g, '\n'))
+    escapeMarkup(stream.slice(from, to).replace(/\r/g, '\n'))
   let out = ''
   let cursor = 0
   for (const run of [...runs].sort((a, b) => a.st - b.st)) {
@@ -1068,7 +1069,7 @@ function distributedHtml(
       (unit) =>
         `<span class="dist" style="${spanCss};left:${round(unit.x * 0.75)}pt;` +
         `top:${round(line.top * 0.75)}pt;line-height:${round(lineHeight * 0.75)}pt">` +
-        `${escapeHtml(unit.text)}</span>`,
+        `${escapeMarkup(unit.text)}</span>`,
     ),
   )
   return (
@@ -1106,14 +1107,6 @@ function cellCss(style: PrintCellStyle | null, align: Align, gridlines: boolean)
 
 function cssColor(rgb: string): string {
   return /^(#[0-9a-fA-F]{3,8}|rgba?\([\d ,.%]+\))$/.test(rgb) ? rgb : '#000'
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-}
-
-function escapeAttribute(value: string): string {
-  return escapeHtml(value).replace(/"/g, '&quot;')
 }
 
 function clamp(value: number, min: number, max: number): number {

@@ -19,7 +19,7 @@ import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import { designPalette } from '../../utils/recolor'
-import { blobToDataUrl } from '../images'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { extractAssets, pageSlugs } from './assets'
 import { buildReadme } from './readme'
 import { formMarkup, renderPageMarkup } from './render'
@@ -49,11 +49,12 @@ import {
   storedPairs,
   withStoredPairs,
 } from '../../utils/scheme'
-import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
+import { documentLanguage } from '../../template-rules/detect-lang.mjs'
 import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import type { EffectSound } from '../../types'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export { resolveKind }
 
@@ -611,7 +612,7 @@ export function folderHtmlFiles(
       let index = scripts.indexOf(text)
       if (index < 0) index = scripts.push(text) - 1
       const attrs = [...script.attributes]
-        .map((a) => ` ${a.name}="${a.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`)
+        .map((a) => ` ${a.name}="${escapeMarkup(a.value)}"`)
         .join('')
       script.replaceWith(doc.createComment(`${mark}${refs.length}`))
       refs.push(`<script${attrs} src="js/site.js" data-script="${index}"></script>`)

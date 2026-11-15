@@ -4,6 +4,7 @@
 // agent's ops all check a code here.
 import type { EmbedElement, TextElement } from '../types'
 import { uid } from '../utils/id'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** an embed code that passed the checks */
 export interface ParsedEmbed {
@@ -52,9 +53,6 @@ const decode = (s: string) =>
     }
     return ENTITIES[name.toLowerCase()] ?? whole
   })
-/** text for an HTML attribute value in double quotes, or for element content */
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 /** the attributes of a start tag's inside (`<iframe …>`), names lower-cased */
 function attributes(inside: string): Map<string, string> {
@@ -135,11 +133,11 @@ export function parseEmbedCode(input: string): ParsedEmbed | { error: EmbedError
       attrs.has('allowfullscreen') ||
       attrs.has('webkitallowfullscreen') ||
       attrs.has('mozallowfullscreen')
-    const parts = [`<iframe src="${escapeHtml(src.href)}"`]
+    const parts = [`<iframe src="${escapeMarkup(src.href)}"`]
     if (width) parts.push(`width="${width}"`)
     if (height) parts.push(`height="${height}"`)
-    if (title) parts.push(`title="${escapeHtml(title)}"`)
-    if (allow) parts.push(`allow="${escapeHtml(allow)}"`)
+    if (title) parts.push(`title="${escapeMarkup(title)}"`)
+    if (allow) parts.push(`allow="${escapeMarkup(allow)}"`)
     if (fullscreen) parts.push('allowfullscreen')
     return {
       kind: 'iframe',
@@ -265,20 +263,22 @@ export function embedExportHtml(el: EmbedElement): string {
   if (!parsed) return embedPlaceholderSvg(el)
   const ratio =
     el.width > 0 && el.height > 0 ? `${round(el.width)} / ${round(el.height)}` : '16 / 9'
-  const title = escapeHtml(el.title || parsed.title || el.name || parsed.host || 'Embedded content')
+  const title = escapeMarkup(
+    el.title || parsed.title || el.name || parsed.host || 'Embedded content',
+  )
   const frameStyle = 'position:absolute;inset:0;width:100%;height:100%;border:0'
   const frame =
     parsed.kind === 'iframe'
-      ? `<iframe src="${escapeHtml(parsed.src!)}" title="${title}" loading="lazy" referrerpolicy="${EMBED_REFERRER}"` +
-        (parsed.allow ? ` allow="${escapeHtml(parsed.allow)}"` : '') +
+      ? `<iframe src="${escapeMarkup(parsed.src!)}" title="${title}" loading="lazy" referrerpolicy="${EMBED_REFERRER}"` +
+        (parsed.allow ? ` allow="${escapeMarkup(parsed.allow)}"` : '') +
         (parsed.allowFullscreen ? ' allowfullscreen' : '') +
         ` style="${frameStyle}"></iframe>`
-      : `<iframe srcdoc="${escapeHtml(snippetDocument(parsed.code))}" title="${title}" loading="lazy"` +
+      : `<iframe srcdoc="${escapeMarkup(snippetDocument(parsed.code))}" title="${title}" loading="lazy"` +
         ` sandbox="allow-scripts allow-popups" referrerpolicy="${EMBED_REFERRER}"` +
         ` style="${frameStyle}"></iframe>`
   return (
-    `<div class="artboard-embed-frame" data-embed="${parsed.kind}" data-embed-host="${escapeHtml(parsed.host)}"` +
-    (parsed.url ? ` data-embed-url="${escapeHtml(parsed.url)}"` : '') +
+    `<div class="artboard-embed-frame" data-embed="${parsed.kind}" data-embed-host="${escapeMarkup(parsed.host)}"` +
+    (parsed.url ? ` data-embed-url="${escapeMarkup(parsed.url)}"` : '') +
     ' ' +
     `style="position:relative;width:100%;max-height:100%;aspect-ratio:${ratio}">${frame}</div>`
   )
@@ -305,7 +305,7 @@ export function presentEmbed(frame: Element, width: number, height: number): str
     kind: frame.getAttribute('data-embed') === 'snippet' ? 'snippet' : 'iframe',
   })
   return url
-    ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" data-embed-link style="display:block;width:100%;height:100%">${svg}</a>`
+    ? `<a href="${escapeMarkup(url)}" target="_blank" rel="noopener noreferrer" data-embed-link style="display:block;width:100%;height:100%">${svg}</a>`
     : svg
 }
 
@@ -373,7 +373,7 @@ export function embedPlaceholderSvg(
   for (const line of lines) {
     y += line.size * 1.15
     parts.push(
-      `<text x="${round(cx)}" y="${round(y)}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="${round(line.size)}" font-weight="${line.weight}" fill="${line.color}">${escapeHtml(line.text)}</text>`,
+      `<text x="${round(cx)}" y="${round(y)}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="${round(line.size)}" font-weight="${line.weight}" fill="${line.color}">${escapeMarkup(line.text)}</text>`,
     )
     y += line.size * 0.25
   }

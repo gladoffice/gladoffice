@@ -1,0 +1,630 @@
+// SPDX-License-Identifier: Apache-2.0
+// SVG op catalog, part 1 (svg-ops.ts): the value schemas, the op definitions in catalog
+// order, the guide groups and the catalog body.
+import {
+  signatureOf,
+  type GuideTopic,
+  type JsonSchema,
+  type OpCatalogBody,
+} from '@gladoffice/platform/op-catalog'
+import type { AnimatableProperty, EasingPresetName } from '../model/types'
+import { BOOLEAN_MODES } from './boolean'
+import { svgGuideTopics } from './guide'
+
+// ── value schemas ──────────────────────────────────────────────────────
+
+const num = (description?: string, extra: JsonSchema = {}): JsonSchema => ({
+  type: 'number',
+  ...(description ? { description } : {}),
+  ...extra,
+})
+const int = (description: string, extra: JsonSchema = {}): JsonSchema => ({
+  type: 'integer',
+  description,
+  ...extra,
+})
+const bool = (description: string): JsonSchema => ({ type: 'boolean', description })
+const text = (description: string, extra: JsonSchema = {}): JsonSchema => ({
+  type: 'string',
+  description,
+  ...extra,
+})
+const ref = (what: string): JsonSchema => text(`${what} id`, { minLength: 1 })
+const refs = (what: string, min = 1): JsonSchema => ({
+  type: 'array',
+  items: ref(what),
+  minItems: min,
+  description: `${what} ids`,
+})
+const newId: JsonSchema = text(
+  'the new id (letters, digits, _ - . :); a free one is made when left out',
+  { pattern: '^[A-Za-z_][A-Za-z0-9_.:-]{0,63}$' },
+)
+const color: JsonSchema = text('a colour #rrggbb or #rrggbbaa', {
+  pattern: '^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$',
+})
+const unit = (description: string): JsonSchema => num(description, { minimum: 0, maximum: 1 })
+const point: JsonSchema = {
+  type: 'object',
+  properties: { x: num(), y: num() },
+  required: ['x', 'y'],
+  additionalProperties: false,
+}
+const gradient: JsonSchema = {
+  type: 'object',
+  description: "a linear gradient {from, to, stops} in the shape's own coordinates",
+  properties: {
+    from: point,
+    to: point,
+    stops: {
+      type: 'array',
+      minItems: 2,
+      items: {
+        type: 'object',
+        properties: { offset: unit('0 to 1'), color, opacity: unit('0 to 1, default 1') },
+        required: ['offset', 'color'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['from', 'to', 'stops'],
+  additionalProperties: false,
+}
+const paint: JsonSchema = {
+  anyOf: [{ enum: ['none'] }, color, gradient],
+  description: '"none", a colour #rrggbb(aa) or a linear gradient {from, to, stops}',
+}
+const strokeFields: JsonSchema = {
+  type: 'object',
+  description: 'the stroke fields to change; a new stroke starts black, 1 px',
+  properties: {
+    paint: { anyOf: [color, gradient], description: 'a colour or a linear gradient' },
+    width: num('px', { minimum: 0 }),
+    cap: { enum: ['butt', 'round', 'square'] },
+    join: { enum: ['miter', 'round', 'bevel'] },
+    dash: { type: 'array', items: num(undefined, { minimum: 0 }), description: 'dash lengths' },
+    dashOffset: num('px'),
+  },
+  additionalProperties: false,
+}
+const stroke: JsonSchema = {
+  anyOf: [{ enum: ['none'] }, strokeFields],
+  description: '"none" or {paint, width, cap, join, dash, dashOffset} (fields to change)',
+}
+const EASING_PRESETS: EasingPresetName[] = [
+  'easeInQuad',
+  'easeOutQuad',
+  'easeInOutQuad',
+  'easeInCubic',
+  'easeOutCubic',
+  'easeInOutCubic',
+  'easeInBack',
+  'easeOutBack',
+  'easeInOutBack',
+  'easeOutBounce',
+  'easeOutElastic',
+]
+const easing: JsonSchema = {
+  anyOf: [
+    { enum: ['linear', 'hold', ...EASING_PRESETS] },
+    {
+      type: 'array',
+      items: num(),
+      minItems: 4,
+      maxItems: 4,
+      description: 'a cubic bezier [x1, y1, x2, y2]',
+    },
+  ],
+  description:
+    'how the value moves on to the next key: linear (default), hold, a preset name or a cubic bezier [x1, y1, x2, y2]',
+}
+const PROPERTIES: AnimatableProperty[] = [
+  'x',
+  'y',
+  'rotation',
+  'scaleX',
+  'scaleY',
+  'opacity',
+  'fillColor',
+  'strokeColor',
+  'strokeWidth',
+  'pathD',
+  'dashOffset',
+]
+export const BONE_PROPERTIES: AnimatableProperty[] = ['x', 'y', 'rotation']
+const property: JsonSchema = {
+  enum: PROPERTIES,
+  description: 'a bone takes x, y and rotation only',
+}
+const target: Record<string, JsonSchema> = {
+  node: ref('the animated layer (or give bone)'),
+  bone: ref('the animated bone (or give node)'),
+}
+const time: JsonSchema = num('ms from the start', { minimum: 0 })
+
+/** Fields every add op takes besides its geometry. */
+const placement: Record<string, JsonSchema> = {
+  id: newId,
+  name: text('the layer name people see'),
+  parent: ref('a group to add it to (default: the top level)'),
+  index: int('its place among the parent’s layers from the back (0 = bottom); default on top', {
+    minimum: 0,
+  }),
+  fill: paint,
+  stroke,
+  opacity: unit('0 to 1'),
+  rotation: num('degrees, clockwise, about the shape’s anchor'),
+  scaleX: num(),
+  scaleY: num(),
+}
+
+// ── the catalog ────────────────────────────────────────────────────────
+
+export type SvgOpGroup = 'shapes' | 'style' | 'arrange' | 'path' | 'animate' | 'bones' | 'document'
+
+interface OpDef {
+  group: SvgOpGroup
+  note: string
+  fields: Record<string, JsonSchema>
+  required?: string[]
+  examples?: string[]
+}
+
+export const OPS = {
+  // shapes
+  addRect: {
+    group: 'shapes',
+    note: 'Add a rectangle; x, y is its top-left corner',
+    fields: {
+      ...placement,
+      x: num(),
+      y: num(),
+      width: num(undefined, { minimum: 0 }),
+      height: num(undefined, { minimum: 0 }),
+      rx: num('corner radius', { minimum: 0 }),
+    },
+    required: ['x', 'y', 'width', 'height'],
+    examples: ['{"op":"addRect","id":"sky","x":0,"y":0,"width":800,"height":600,"fill":"#bfe3ff"}'],
+  },
+  addEllipse: {
+    group: 'shapes',
+    note: 'Add an ellipse or circle around its centre cx, cy',
+    fields: {
+      ...placement,
+      cx: num(),
+      cy: num(),
+      rx: num(undefined, { minimum: 0 }),
+      ry: num(undefined, { minimum: 0 }),
+    },
+    required: ['cx', 'cy', 'rx', 'ry'],
+  },
+  addLine: {
+    group: 'shapes',
+    note: 'Add a line from x1, y1 to x2, y2 (stroked, no fill)',
+    fields: { ...placement, x1: num(), y1: num(), x2: num(), y2: num() },
+    required: ['x1', 'y1', 'x2', 'y2'],
+  },
+  addPolygon: {
+    group: 'shapes',
+    note: 'Add a polygon (or an open polyline) through points',
+    fields: {
+      ...placement,
+      points: { type: 'array', items: point, minItems: 2 },
+      closed: bool('default true; false makes a polyline'),
+    },
+    required: ['points'],
+  },
+  addPath: {
+    group: 'shapes',
+    note: 'Add a path from SVG path data d, placed at x, y',
+    fields: { ...placement, d: text('SVG path data', { minLength: 1 }), x: num(), y: num() },
+    required: ['d'],
+    examples: [
+      '{"op":"addPath","d":"M0 0 C40 -60 120 -60 160 0","x":100,"y":300,"fill":"none","stroke":{"paint":"#222222","width":4}}',
+    ],
+  },
+  addText: {
+    group: 'shapes',
+    note: 'Add a line of text; x, y is the start of its baseline',
+    fields: {
+      ...placement,
+      text: text('the text'),
+      x: num(),
+      y: num(),
+      fontSize: num('px', { minimum: 1 }),
+      fontFamily: text('a CSS font family'),
+      fontWeight: int('100 to 900', { minimum: 1, maximum: 1000 }),
+      align: { enum: ['start', 'middle', 'end'], description: 'where x is on the line' },
+    },
+    required: ['text', 'x', 'y'],
+  },
+  addImage: {
+    group: 'shapes',
+    note: 'Add an image from a data URL; x, y is its top-left corner',
+    fields: {
+      ...placement,
+      href: text('a data:image/png, jpeg, gif, webp or svg+xml URL', {
+        pattern: '^data:image/(png|jpeg|gif|webp|svg\\+xml)[;,]',
+      }),
+      x: num(),
+      y: num(),
+      width: num(undefined, { minimum: 0 }),
+      height: num(undefined, { minimum: 0 }),
+    },
+    required: ['href', 'x', 'y', 'width', 'height'],
+  },
+  addGroup: {
+    group: 'shapes',
+    note: 'Add an empty group at x, y (fill it with moveInto)',
+    fields: { ...placement, x: num(), y: num() },
+  },
+  update: {
+    group: 'shapes',
+    note: 'Change a layer’s geometry or text (the fields of its type)',
+    fields: {
+      id: ref('layer'),
+      width: num('rectangle, image', { minimum: 0 }),
+      height: num('rectangle, image', { minimum: 0 }),
+      rx: num('rectangle corner radius, ellipse', { minimum: 0 }),
+      ry: num('ellipse', { minimum: 0 }),
+      x1: num('line start'),
+      y1: num('line start'),
+      x2: num('line end'),
+      y2: num('line end'),
+      points: { type: 'array', items: point, minItems: 2, description: 'polygon' },
+      closed: bool('polygon'),
+      text: text('text'),
+      fontSize: num('text', { minimum: 1 }),
+      fontFamily: text('text'),
+      fontWeight: int('text', { minimum: 1, maximum: 1000 }),
+      align: { enum: ['start', 'middle', 'end'], description: 'text' },
+      href: text('image: a data:image URL', {
+        pattern: '^data:image/(png|jpeg|gif|webp|svg\\+xml)[;,]',
+      }),
+    },
+    required: ['id'],
+  },
+  remove: {
+    group: 'shapes',
+    note: 'Delete layers (a group with its contents) and their tracks',
+    fields: { ids: refs('layer') },
+    required: ['ids'],
+  },
+  duplicate: {
+    group: 'shapes',
+    note: 'Copy a layer (a group with its contents) above itself, moved by dx, dy',
+    fields: { id: ref('layer'), newId, dx: num('default 10'), dy: num('default 10') },
+    required: ['id'],
+  },
+  rename: {
+    group: 'shapes',
+    note: 'Rename a layer',
+    fields: { id: ref('layer'), name: text('the new name') },
+    required: ['id', 'name'],
+  },
+  setHidden: {
+    group: 'shapes',
+    note: 'Hide or show layers',
+    fields: { ids: refs('layer'), hidden: bool('true hides') },
+    required: ['ids', 'hidden'],
+  },
+  setLocked: {
+    group: 'shapes',
+    note: 'Lock or unlock layers on the canvas',
+    fields: { ids: refs('layer'), locked: bool('true locks') },
+    required: ['ids', 'locked'],
+  },
+  reorder: {
+    group: 'shapes',
+    note: 'Move a layer within its parent: to front, back, forward, backward or an index',
+    fields: {
+      id: ref('layer'),
+      to: { enum: ['front', 'back', 'forward', 'backward'] },
+      index: int('place from the back (0 = bottom)', { minimum: 0 }),
+    },
+    required: ['id'],
+  },
+  group: {
+    group: 'shapes',
+    note: 'Wrap layers in a new group, keeping how they look',
+    fields: { ids: refs('layer'), id: newId, name: text('the group name') },
+    required: ['ids'],
+  },
+  ungroup: {
+    group: 'shapes',
+    note: 'Dissolve a group; its layers keep how they look',
+    fields: { id: ref('group') },
+    required: ['id'],
+  },
+  moveInto: {
+    group: 'shapes',
+    note: 'Move layers into a group (or to the top level with null), keeping how they look',
+    fields: {
+      ids: refs('layer'),
+      parent: {
+        anyOf: [ref('group'), { type: 'null' }],
+        description: 'a group id, or null for the top level',
+      },
+      index: int('place from the back (0 = bottom); default on top', { minimum: 0 }),
+    },
+    required: ['ids', 'parent'],
+  },
+  // style
+  setStyle: {
+    group: 'style',
+    note: 'Set fill, stroke and opacity of layers',
+    fields: { ids: refs('layer'), fill: paint, stroke, opacity: unit('0 to 1') },
+    required: ['ids'],
+    examples: [
+      '{"op":"setStyle","ids":["sun"],"fill":"#ffcc00","stroke":{"paint":"#aa6600","width":3}}',
+    ],
+  },
+  // arrange
+  transform: {
+    group: 'arrange',
+    note: 'Set position (x, y or by dx, dy), rotation and scale of layers',
+    fields: {
+      ids: refs('layer'),
+      x: num(),
+      y: num(),
+      dx: num('move by'),
+      dy: num('move by'),
+      rotation: num('degrees, clockwise'),
+      scaleX: num(),
+      scaleY: num(),
+    },
+    required: ['ids'],
+  },
+  align: {
+    group: 'arrange',
+    note: 'Align two or more layers to their common box',
+    fields: {
+      ids: refs('layer', 2),
+      to: { enum: ['left', 'centerX', 'right', 'top', 'centerY', 'bottom'] },
+    },
+    required: ['ids', 'to'],
+  },
+  distribute: {
+    group: 'arrange',
+    note: 'Space three or more layers evenly by their centres',
+    fields: { ids: refs('layer', 3), axis: { enum: ['horizontal', 'vertical'] } },
+    required: ['ids', 'axis'],
+  },
+  // path
+  setPath: {
+    group: 'path',
+    note: 'Replace the path data of a path',
+    fields: { id: ref('path'), d: text('SVG path data', { minLength: 1 }) },
+    required: ['id', 'd'],
+  },
+  toPath: {
+    group: 'path',
+    note: 'Turn rectangles, ellipses, lines and polygons into paths',
+    fields: { ids: refs('layer') },
+    required: ['ids'],
+  },
+  boolean: {
+    group: 'path',
+    note: 'Combine two or more shapes into one path (union, subtract, intersect, exclude)',
+    fields: {
+      ids: refs('shape', 2),
+      mode: {
+        enum: [...BOOLEAN_MODES],
+        description: 'subtract takes the later shapes from the first',
+      },
+      id: newId,
+      name: text('the path name (default: the first shape’s)'),
+    },
+    required: ['ids', 'mode'],
+    examples: ['{"op":"boolean","ids":["a","b"],"mode":"union","id":"blob"}'],
+  },
+  // animate
+  setTiming: {
+    group: 'animate',
+    note: 'Set the animation’s duration (ms), frame rate and loop',
+    fields: {
+      duration: num('ms', { minimum: 1 }),
+      fps: int('frames per second', { minimum: 1, maximum: 240 }),
+      loop: bool('default true; false plays once and holds the end (a reveal)'),
+    },
+  },
+  setKeys: {
+    group: 'animate',
+    note: 'Set keyframes of a layer’s or a bone’s property (adds the track)',
+    fields: {
+      ...target,
+      property,
+      keys: {
+        type: 'array',
+        minItems: 1,
+        items: {
+          type: 'object',
+          properties: {
+            time,
+            value: {
+              anyOf: [{ type: 'number' }, { type: 'string' }],
+              description:
+                'a number; a colour #rrggbb(aa) for fillColor and strokeColor; path data for pathD',
+            },
+            easing,
+          },
+          required: ['time', 'value'],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ['property', 'keys'],
+    examples: [
+      '{"op":"setKeys","node":"ball","property":"y","keys":[{"time":0,"value":100,"easing":"easeInQuad"},{"time":500,"value":400}]}',
+    ],
+  },
+  moveKey: {
+    group: 'animate',
+    note: 'Move one keyframe to another time',
+    fields: { ...target, property, time, to: time },
+    required: ['property', 'time', 'to'],
+  },
+  removeKeys: {
+    group: 'animate',
+    note: 'Remove keyframes at the given times',
+    fields: { ...target, property, times: { type: 'array', items: time, minItems: 1 } },
+    required: ['property', 'times'],
+  },
+  removeTrack: {
+    group: 'animate',
+    note: 'Remove a whole track (every key of one property)',
+    fields: { ...target, property },
+    required: ['property'],
+  },
+  // bones
+  addBone: {
+    group: 'bones',
+    note: 'Add a bone from its pivot to its tip (artboard px); no tip: a zero-length bone',
+    fields: {
+      id: newId,
+      name: text('the bone name'),
+      parent: ref('the parent bone (default: a root bone)'),
+      from: { ...point, description: 'the pivot, artboard px' },
+      to: { ...point, description: 'the tip, artboard px' },
+    },
+    required: ['from'],
+    examples: [
+      '{"op":"addBone","id":"thigh","parent":"hip","from":{"x":400,"y":300},"to":{"x":400,"y":380}}',
+    ],
+  },
+  setBone: {
+    group: 'bones',
+    note: 'Change a bone’s name or setup pose (x, y in its parent’s space)',
+    fields: {
+      id: ref('bone'),
+      name: text('the bone name'),
+      x: num(),
+      y: num(),
+      rotation: num('degrees, clockwise, relative to the parent bone'),
+      length: num(undefined, { minimum: 0 }),
+      carry: bool(
+        'default true: attached parts and child bones follow; false moves the bone alone',
+      ),
+    },
+    required: ['id'],
+  },
+  removeBone: {
+    group: 'bones',
+    note: 'Delete a bone: children move up, parts are detached, its tracks and IK go',
+    fields: { id: ref('bone') },
+    required: ['id'],
+  },
+  reparentBone: {
+    group: 'bones',
+    note: 'Move a bone under another (or to the root with null), keeping its place',
+    fields: {
+      id: ref('bone'),
+      parent: { anyOf: [ref('bone'), { type: 'null' }], description: 'a bone id or null' },
+    },
+    required: ['id', 'parent'],
+  },
+  attach: {
+    group: 'bones',
+    note: 'Attach layers to a bone; they move rigidly with it',
+    fields: { ids: refs('layer'), bone: ref('bone') },
+    required: ['ids', 'bone'],
+  },
+  detach: {
+    group: 'bones',
+    note: 'Detach layers from their bones',
+    fields: { ids: refs('layer') },
+    required: ['ids'],
+  },
+  addIk: {
+    group: 'bones',
+    note: 'Add IK to a bone and its parent (a limb), with a new target bone at its tip',
+    fields: {
+      bone: ref('the chain’s last bone'),
+      id: newId,
+      target: { ...newId, description: 'the new target bone’s id (made when left out)' },
+      oneBone: bool('true: the bone alone aims at the target'),
+    },
+    required: ['bone'],
+  },
+  removeIk: {
+    group: 'bones',
+    note: 'Remove an IK constraint; its target bone stays',
+    fields: { id: ref('IK constraint') },
+    required: ['id'],
+  },
+  flipBend: {
+    group: 'bones',
+    note: 'Flip which way a two-bone IK limb bends',
+    fields: { id: ref('IK constraint') },
+    required: ['id'],
+  },
+  // document
+  setArtboard: {
+    group: 'document',
+    note: 'Set the artboard size and background colour',
+    fields: {
+      width: num('px', { minimum: 1 }),
+      height: num('px', { minimum: 1 }),
+      background: color,
+    },
+  },
+} satisfies Record<string, OpDef>
+
+export type SvgOpName = keyof typeof OPS
+export const SVG_OP_NAMES = Object.keys(OPS) as SvgOpName[]
+
+const GROUPS: { name: SvgOpGroup; summary: string }[] = [
+  { name: 'shapes', summary: 'add, change, remove, order and group layers' },
+  { name: 'style', summary: 'fill, stroke, opacity' },
+  { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
+  { name: 'path', summary: 'path data, convert to path, boolean' },
+  { name: 'animate', summary: 'duration, fps, keyframes and easing' },
+  { name: 'bones', summary: 'bones, attached parts, IK' },
+  { name: 'document', summary: 'artboard size and background' },
+]
+
+export function opSchema(name: SvgOpName): JsonSchema {
+  const def: OpDef = OPS[name]
+  const required = new Set(def.required ?? [])
+  // required fields first, so a signature reads {x, y, width, height, id?, …}
+  const fields = Object.entries(def.fields).sort(
+    ([a], [b]) => Number(required.has(b)) - Number(required.has(a)),
+  )
+  return {
+    type: 'object',
+    description: def.note,
+    properties: { op: { const: name }, ...Object.fromEntries(fields) },
+    required: ['op', ...(def.required ?? [])],
+    additionalProperties: false,
+  }
+}
+
+let cached: OpCatalogBody | undefined
+/** The catalog without the CLI's fingerprint: one entry per op with its JSON schema. */
+export function svgOpCatalogBody(): OpCatalogBody {
+  cached ??= {
+    domain: 'svg',
+    groups: GROUPS.map((group) => ({
+      ...group,
+      ops: SVG_OP_NAMES.filter((name) => OPS[name].group === group.name),
+    })),
+    ops: SVG_OP_NAMES.map((name) => {
+      const def: OpDef = OPS[name]
+      const schema = opSchema(name)
+      return {
+        op: name,
+        group: def.group,
+        signature: signatureOf(schema),
+        note: def.note,
+        schema,
+        ...(def.examples ? { examples: def.examples } : {}),
+      }
+    }),
+  }
+  return cached
+}
+
+/** One guide topic per op group: its ops with their fields, and how to use them. */
+export function svgGuide(): GuideTopic[] {
+  return svgGuideTopics(svgOpCatalogBody())
+}

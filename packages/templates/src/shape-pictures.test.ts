@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from 'vitest'
-import { isShapeId } from '../../artboard/src/data/shapes'
-import { MASKS } from '../../artboard/src/utils/mask'
+import { isShapeId } from '@gladoffice/artboard/data/shapes'
+import { MASKS } from '@gladoffice/artboard/utils/mask'
 import {
   EXCLUDED_TEMPLATES,
   FAMILIES,

@@ -48,7 +48,8 @@
   const shown = $derived(rowsOf(root, { folded, key, descending, filter }))
   const first = $derived(Math.max(0, Math.floor(scrollTop / ROW) - OVERSCAN))
   const last = $derived(Math.min(shown.length, Math.ceil((scrollTop + height) / ROW) + OVERSCAN))
-  const id = `va-${Math.random().toString(36).slice(2)}`
+  const uid = $props.id()
+  const id = `va-${uid}`
 
   const sizeFormat = $derived(
     (['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const).map(

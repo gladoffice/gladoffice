@@ -12,8 +12,8 @@ import type { GuideDomain } from '../src/op-catalog'
 import { forbiddenConstructs } from '../src/mcp/op-schemas'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { DESIGN_GUIDE } from '../../artboard/src/agent/design-guide'
-import { DESIGN_RULES } from '../../artboard/src/agent/design-rules'
+import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
+import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
   buildArgv,
   resolveTool,

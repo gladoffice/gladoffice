@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import {} from '@tiptap/pm/state'
 import {} from '@tiptap/pm/tables'
+import { IS_MAC } from '@gladoffice/i18n'
 import {
   cssAutoLineMult,
   cssFontFamily,
@@ -39,8 +40,7 @@ export type { RunNeighbours } from './protected-render/textbox'
 export { cellBoxesSpec, renderTableSpec } from './protected-render/table'
 
 // Word: links and TOC entries jump on modifier+click only
-const jumpHint = () =>
-  navigator.platform.toLowerCase().includes('mac') ? t('editorJumpHintMac') : t('editorJumpHintWin')
+const jumpHint = () => (IS_MAC ? t('editorJumpHintMac') : t('editorJumpHintWin'))
 
 /** w:leader glyphs Word repeats at their natural advance (heavy = bold underscores) */
 const TOC_LEADER_GLYPH: Record<NonNullable<FieldDisplay['leader']>, string> = {

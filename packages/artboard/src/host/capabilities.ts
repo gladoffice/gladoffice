@@ -10,7 +10,7 @@
  * package uses; the host's loaders are type-checked against them.
  */
 import type { Component } from 'svelte'
-import type { TemplateLibrary } from '../components/config'
+import type { TemplateLibrary } from './catalog-types'
 import type { ArtboardDocument, ChartElement } from '../types'
 
 /** `@gladoffice/templates` */

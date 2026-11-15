@@ -18,28 +18,18 @@ import { maskSource } from '../../animation/material-sig'
 import { SHADER_SOURCE } from '../../animation/shader'
 import { LENS_SOURCE } from '../../animation/lens'
 import { SEGMENT_SOURCE } from '../../animation/segment'
-import { SCROLL_SOURCE, scrollNeeded, type Pin } from '../../animation/scroll'
+import { scrollNeeded, type Pin } from '../../animation/scroll'
+import { SCROLL_SOURCE } from '../../animation/scroll-dom'
 import { RESPONSIVE_CSS } from './responsive/emit'
 import { FLOW_SCROLL_SOURCE, flowScrollNeeded } from '../../animation/flow-scroll'
 import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 import { NAV_CSS } from '../../text/nav-state'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** the nav-state hover rules, only when the markup has a nav state (docs/spec/motion.md, 9.30) */
 const navCss = (markup: string) => (markup.includes('data-nav=') ? NAV_CSS : '')
 
 /** Complete HTML documents around rendered page markup, one shell per document kind. */
-
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ESCAPES[c])
-}
 
 /** JSON that is safe inside a <script> element */
 function json(value: unknown): string {
@@ -66,12 +56,12 @@ function head(
 ): string {
   const fonts = withFonts ? '<link rel="stylesheet" href="fonts/fonts.css">' : ''
   return `<!doctype html>
-<html lang="${escapeHtml(lang)}"${dir === 'rtl' ? ' dir="rtl"' : ''}>
+<html lang="${escapeMarkup(lang)}"${dir === 'rtl' ? ' dir="rtl"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="generator" content="GladOffice">
-<title>${escapeHtml(title)}</title>
+<title>${escapeMarkup(title)}</title>
 ${fonts}
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -351,8 +341,8 @@ export function deckHtml(
     .map(
       (s, i) =>
         `<section class="artboard-slide" data-index="${i}" data-height="${s.height}"${
-          s.transition ? ` data-transition="${escapeHtml(s.transition)}"` : ''
-        }${sounded && s.sound ? ` data-sound="${escapeHtml(s.sound)}"` : ''}>${s.markup}</section>`,
+          s.transition ? ` data-transition="${escapeMarkup(s.transition)}"` : ''
+        }${sounded && s.sound ? ` data-sound="${escapeMarkup(s.sound)}"` : ''}>${s.markup}</section>`,
     )
     .join('\n')
   return `${head(
@@ -729,10 +719,10 @@ export function appOverviewHtml(
   const cards = opts.screens
     .map(
       (s, i) => `<figure>
-<a class="artboard-screen" href="${escapeHtml(s.file)}" style="width:${opts.width * k}px;height:${Math.min(s.height, opts.width * 2.4) * k}px">
-<iframe src="${escapeHtml(s.file)}" title="${escapeHtml(s.name)}" loading="lazy" tabindex="-1" style="width:${opts.width}px;height:${s.height}px;transform:scale(${k})"></iframe>
+<a class="artboard-screen" href="${escapeMarkup(s.file)}" style="width:${opts.width * k}px;height:${Math.min(s.height, opts.width * 2.4) * k}px">
+<iframe src="${escapeMarkup(s.file)}" title="${escapeMarkup(s.name)}" loading="lazy" tabindex="-1" style="width:${opts.width}px;height:${s.height}px;transform:scale(${k})"></iframe>
 </a>
-<figcaption><a href="${escapeHtml(s.file)}">${i + 1}. ${escapeHtml(s.name)}</a></figcaption>
+<figcaption><a href="${escapeMarkup(s.file)}">${i + 1}. ${escapeMarkup(s.name)}</a></figcaption>
 </figure>`,
     )
     .join('\n')
@@ -751,7 +741,7 @@ figcaption a{color:inherit;text-decoration:none}
 ${opts.css}`,
   })}
 <body>
-<h1>${escapeHtml(opts.title)}</h1>
+<h1>${escapeMarkup(opts.title)}</h1>
 <p class="lede">${opts.screens.length} screens · open one to click through the prototype.</p>
 <div class="grid">
 ${cards}

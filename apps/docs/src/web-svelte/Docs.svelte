@@ -8,7 +8,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import type { DocsHost } from '../web/host'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { showToast } from '@gladoffice/docs-core/components/toast-bus'
+  import { showToast } from '@gladoffice/ui/toast-bus'
   import {
     createDocumentController,
     type DocumentController,
@@ -28,7 +28,7 @@
   } from '@gladoffice/docs-core/editor/image-drop'
   import EditorSurface from './EditorSurface.svelte'
   import Pagination from './Pagination.svelte'
-  import ToastHost from './ToastHost.svelte'
+  import ToastHost from '@gladoffice/ui/svelte/ToastHost.svelte'
   import Ribbon from './Ribbon.svelte'
   import Find from './Find.svelte'
   import PasteOptions from './PasteOptions.svelte'
@@ -160,8 +160,9 @@
   class={`app ${vm.readMode ? 'read-mode' : ''}${vm.revisionDisplay !== 'all' ? ` rev-display-${vm.revisionDisplay}` : ''}${vm.revisionDisplay === 'all' && vm.viewMode === 'print' ? ' rev-balloon' : ''}`}
 >
   <Pagination context={vm.paginationContext} />
-  <ToastHost {lang} />{#if vm.docCss}<svelte:element this={"style"} data-doc-css=""
-      >{vm.docCss}</svelte:element
+  <ToastHost copyErrorLabel={t('appCopyErrorDetails')} />{#if vm.docCss}<svelte:element
+      this={"style"}
+      data-doc-css="">{vm.docCss}</svelte:element
     >{/if}{#if vm.liveLineFactor != null}<svelte:element this={"style"} data-doc-css=""
       >{`.doc-page { --doc-line-factor:${vm.liveLineFactor} }`}</svelte:element
     >{/if}{#if vm.doc && (vm.gridPitchPt ?? vm.mixedGridPitchPt) != null}<svelte:element
