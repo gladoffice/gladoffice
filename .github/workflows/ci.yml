@@ -104,6 +104,11 @@ jobs:
       - name: Check core packages are environment-free
         run: bun run check:core-env
 
+      # Own source files stay under 1,000 lines (tests 2,000); older giants are
+      # allow-listed and may only shrink (docs/spec/quality.md, Code).
+      - name: Check file sizes
+        run: bun run check:file-size
+
       # The artboard ships a prebuilt stylesheet: a class added to a component without
       # rebuilding it has no style (packages/artboard/tools/build-css.mjs).
       - name: Check the artboard stylesheet is up to date
@@ -151,6 +156,11 @@ jobs:
       # English-only; functional CJK strings and AI prompt examples are allowed.
       - name: Check comments/docs are English-only
         run: bun run check:english-comments
+
+      # A workspace imports another only through its package exports, never by a relative
+      # path out of its own folder (tools/check-imports.mjs, docs/spec/architecture.md).
+      - name: Check imports between workspaces
+        run: bun run check:imports
 
       - name: Lint
         run: bun run lint

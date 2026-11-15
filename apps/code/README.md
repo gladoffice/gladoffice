@@ -9,7 +9,8 @@ first; drawing an SVG is the SVG Vector editor (`apps/svg`).
 
 ## Public API
 
-One entry, `.`: `mountEditor`, a page editor the shell mounts (`apps/web/vite.config.ts`).
+One entry, `.`: `mountEditor`, a page editor the shell mounts (its entry named in `kindBuild` in
+`apps/web/src/shell-registry.ts`, read by `apps/web/config/build-env.ts`).
 The CLI's text tools import `src/agent/text-ops.ts` by path.
 
 ## Layout

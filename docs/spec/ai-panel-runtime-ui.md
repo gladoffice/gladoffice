@@ -21,6 +21,12 @@ uses a new pair, so drafts, selection handles, attachments and runs never
 migrate by active-tab identity. The panel never disposes a background session just
 because its dock is hidden.
 
+`AgentPanel.svelte` renders the prompt form (`AgentComposer.svelte`), the run's steps and
+change receipts (`AgentActivity.svelte`) and each answer's Markdown (`AgentMarkdown.svelte`)
+as child components without styles of their own. The panel's one stylesheet styles them
+all: every rule but the root's is written as `:global(.agent-panel …)`, which keeps the
+specificity and order it had as a scoped rule.
+
 Editor selection/preset requests must capture an editor-owned selection ID before
 moving focus. `model.enqueue({ id, selectionId, summary, prompt? })` preserves that
 handle. `model.selectQueued(id)` chooses its original target; moving the editor's

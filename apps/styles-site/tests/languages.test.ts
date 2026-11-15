@@ -3,7 +3,7 @@
 // Real catalogue data and the visitor's search in the added site languages.
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { LANGS } from '../../../packages/i18n/src/index'
+import { LANGS } from '@gladoffice/i18n'
 import { shareCards, cardHtml } from '../scripts/share.mjs'
 import Search from '../src/components/Search.svelte'
 import { buildSiteData } from '../src/lib/build-data'

@@ -1,0 +1,299 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { Editor, Node, type ChainedCommands, type RawCommands } from '@tiptap/core'
+import type { Node as PmNode } from '@tiptap/pm/model'
+import type { EditorState } from '@tiptap/pm/state'
+import type { DocDefaults, NumberingDef, StyleInfo } from '@gladoffice/docx-engine'
+import { anchorAttrs, clipboardParaAttrs, paraContentSpec, blockAttrs } from './block-attrs'
+
+export const DocParagraph = Node.create({
+  name: 'docParagraph',
+  group: 'block',
+  content: 'inline*',
+  addAttributes() {
+    return { ...anchorAttrs }
+  },
+  parseHTML() {
+    // getAttrs null = match with defaults (foreign HTML); data-para restores formatting
+    return [{ tag: 'p', getAttrs: (el) => clipboardParaAttrs(el as HTMLElement) }]
+  },
+  renderHTML({ node }) {
+    return ['p', blockAttrs(node), paraContentSpec(node)]
+  },
+  addKeyboardShortcuts() {
+    return {
+      // Word: Backspace at the start of a paragraph with its own left indent
+      // (a list item after its number was removed) takes the indent away
+      // before it can join the previous paragraph
+      Backspace: () => {
+        const { state } = this.editor
+        const { $from, empty } = state.selection
+        if (!empty || $from.parentOffset !== 0) return false
+        const node = $from.parent
+        if (node.type.name !== 'docParagraph' || !(Number(node.attrs.indentLeft) > 0)) return false
+        const styleLeft = styleIndentLeftTw(node.attrs.styleId as string | null, this.editor)
+        const firstLine = node.attrs.indentFirstLine as number | null
+        return this.editor.commands.command(({ tr }) => {
+          tr.setNodeMarkup($from.before(), undefined, {
+            ...node.attrs,
+            indentLeft: styleLeft ? 0 : null,
+            indentFirstLine: firstLine != null && firstLine < 0 ? null : firstLine,
+          })
+          return true
+        })
+      },
+    }
+  },
+})
+
+function styleIndentLeftTw(styleId: string | null, editor: Editor): number | null {
+  if (!styleId) return null
+  const storage = editor.storage.listNumbering as ListNumberingStorage | undefined
+  return storage?.styles?.get(styleId)?.display?.indentLeftTwips ?? null
+}
+
+/**
+ * Where a list item's text starts (twips): its own w:ind, else the numbering
+ * level's, else the style's, else the CSS default the item renders with.
+ */
+function listTextIndentTw(node: PmNode, editor: Editor): number {
+  if (node.attrs.indentLeft != null) return Number(node.attrs.indentLeft)
+  const ilvl = Number(node.attrs.ilvl) || 0
+  const storage = editor.storage.listNumbering as ListNumberingStorage | undefined
+  const numId = node.attrs.numId as string | null
+  const level = numId != null ? storage?.defs.get(numId)?.levels[ilvl] : undefined
+  if (level?.indentLeft !== undefined) return level.indentLeft
+  return (
+    styleIndentLeftTw(node.attrs.styleId as string | null, editor) ?? 792 + 432 * Math.min(ilvl, 4)
+  )
+}
+
+function paragraphAttrsOfListItem(node: PmNode): Record<string, unknown> {
+  const {
+    kind: _k,
+    numId: _n,
+    ilvl: _l,
+    indentLeft: _il,
+    indentFirstLine: _if,
+    ...rest
+  } = node.attrs
+  return { ...rest, docxIndex: null }
+}
+
+export const DocHeading = Node.create({
+  name: 'docHeading',
+  group: 'block',
+  content: 'inline*',
+  addAttributes() {
+    return {
+      ...anchorAttrs,
+      level: { default: 1 },
+      /** level from a direct w:outlineLvl on a non-heading style (body formatting) */
+      outlineOnly: { default: null as boolean | null },
+    }
+  },
+  parseHTML() {
+    return [1, 2, 3, 4, 5, 6].map((level) => ({
+      tag: `h${level}`,
+      getAttrs: (el) => ({ level, ...clipboardParaAttrs(el as HTMLElement) }),
+    }))
+  },
+  renderHTML({ node }) {
+    const level = Math.min(Math.max(Number(node.attrs.level) || 1, 1), 6)
+    const attrs = blockAttrs(node)
+    // heading by direct w:outlineLvl alone: the built-in h1-h6 font rules skip this class
+    if (node.attrs.outlineOnly) attrs.class = `${attrs.class ?? ''} doc-outline-only`.trim()
+    return [`h${level}`, attrs, paraContentSpec(node)]
+  },
+})
+
+export const DocListItem = Node.create({
+  name: 'docListItem',
+  group: 'block',
+  content: 'inline*',
+  addAttributes() {
+    return {
+      ...anchorAttrs,
+      kind: { default: 'bullet' as 'bullet' | 'ordered' },
+      numId: { default: null as string | null },
+      ilvl: { default: 0 },
+    }
+  },
+  parseHTML() {
+    const ilvlOf = (el: HTMLElement): number => {
+      let depth = -1
+      for (let node = el.parentElement; node; node = node.parentElement) {
+        if (node.tagName === 'UL' || node.tagName === 'OL') depth++
+      }
+      return Math.max(0, Math.min(depth, 8))
+    }
+    return [
+      {
+        tag: 'li',
+        getAttrs: (el) => ({
+          kind: (el as HTMLElement).closest('ol') ? 'ordered' : 'bullet',
+          ilvl: ilvlOf(el as HTMLElement),
+          ...clipboardParaAttrs(el as HTMLElement),
+        }),
+      },
+      // our own clipboard HTML: renderHTML emits <div class="doc-li …">, which
+      // no rule matched before r117 — pasting a GladOffice list item degraded it
+      // to plain text. kind/ilvl ride in data-para; classes are the fallback.
+      {
+        tag: 'div.doc-li',
+        getAttrs: (el) => {
+          const div = el as HTMLElement
+          const attrs = clipboardParaAttrs(div) ?? {}
+          if (attrs.kind === undefined) {
+            attrs.kind = div.classList.contains('doc-li-ordered') ? 'ordered' : 'bullet'
+          }
+          if (attrs.ilvl === undefined) {
+            const m = /(?:^|\s)ilvl-(\d)(?:\s|$)/.exec(div.className)
+            attrs.ilvl = m ? Number(m[1]) : 0
+          }
+          return attrs
+        },
+      },
+    ]
+  },
+  renderHTML({ node }) {
+    const base = blockAttrs(node, { includeIndent: false, listGeometry: true })
+    const cls = [
+      'doc-li',
+      `doc-li-${node.attrs.kind}`,
+      `ilvl-${Math.min(Number(node.attrs.ilvl) || 0, 4)}`,
+      base['class'] ?? '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+    // doc-style-css keys the auto-spacing collapse between items on the list identity
+    if (node.attrs.numId != null) base['data-num'] = String(node.attrs.numId)
+    return ['div', { ...base, class: cls }, paraContentSpec(node)]
+  },
+  addCommands() {
+    return {
+      /**
+       * Word's Enter behavior inside a list: a non-empty item splits
+       * into a sibling item (same kind/numId/level, numbering follows), an empty
+       * one leaves the list. ProseMirror's default splitBlock produces the
+       * schema's default block — a paragraph — which broke continuous entry.
+       */
+      continueDocList:
+        () =>
+        ({ state, chain }: { state: EditorState; chain: () => ChainedCommands }) => {
+          const { $from, empty } = state.selection
+          if (!empty) return false
+          const node = $from.parent
+          if (node.type.name !== 'docListItem') return false
+          if (node.content.size === 0) {
+            // Word: an empty nested item climbs one level per Enter; at the top
+            // level it becomes a Normal paragraph with no indent
+            const ilvl = Number(node.attrs.ilvl) || 0
+            if (ilvl > 0)
+              return chain()
+                .updateAttributes('docListItem', { ilvl: ilvl - 1 })
+                .run()
+            return chain()
+              .command(({ tr }) => {
+                tr.setNodeMarkup($from.before(), state.schema.nodes.docParagraph, {
+                  ...paragraphAttrsOfListItem(node),
+                  styleId: null,
+                })
+                return true
+              })
+              .run()
+          }
+          return chain()
+            .splitBlock()
+            .command(({ tr, dispatch }) => {
+              const pos = tr.selection.$from.before(tr.selection.$from.depth)
+              const created = tr.doc.nodeAt(pos)
+              if (!created) return false
+              // The split half is a fresh paragraph: turn it back into a sibling
+              // list item, without inheriting the original's docx anchor
+              if (dispatch) {
+                tr.setNodeMarkup(pos, state.schema.nodes.docListItem, {
+                  ...created.attrs,
+                  docxIndex: null,
+                  kind: node.attrs.kind,
+                  numId: node.attrs.numId,
+                  ilvl: node.attrs.ilvl,
+                })
+              }
+              return true
+            })
+            .run()
+        },
+    } as Partial<RawCommands>
+  },
+  addKeyboardShortcuts() {
+    // Word: Tab / Shift+Tab change the level only from the start of an item
+    // (or across several selected items); inside the text Tab is a tab character
+    const atLevelPoint = () => {
+      const { $from, $to } = this.editor.state.selection
+      return $from.parentOffset === 0 || !$from.sameParent($to)
+    }
+    const changeLevel = (delta: number) => () => {
+      if (!this.editor.isActive('docListItem')) return false
+      if (!atLevelPoint()) {
+        if (delta < 0) return true
+        return this.editor.commands.command(({ tr }) => {
+          tr.insertText('\t').scrollIntoView()
+          return true
+        })
+      }
+      const ilvl = Number(this.editor.getAttributes('docListItem').ilvl) || 0
+      const next = Math.min(Math.max(ilvl + delta, 0), 8)
+      if (next === ilvl) return true
+      return this.editor.commands.updateAttributes('docListItem', { ilvl: next })
+    }
+    // Word's first Backspace at the start of an item: the number goes, the
+    // paragraph keeps its text position as a plain left indent
+    const removeMarker = () => {
+      const { state } = this.editor
+      const { $from, empty } = state.selection
+      if (!empty || $from.parentOffset !== 0) return false
+      const node = $from.parent
+      if (node.type.name !== 'docListItem') return false
+      const left = listTextIndentTw(node, this.editor)
+      // an explicit 0 must survive when the style has an indent of its own
+      const keepZero = !!styleIndentLeftTw(node.attrs.styleId as string | null, this.editor)
+      return this.editor.commands.command(({ tr }) => {
+        tr.setNodeMarkup($from.before(), state.schema.nodes.docParagraph, {
+          ...paragraphAttrsOfListItem(node),
+          indentLeft: left > 0 || keepZero ? left : null,
+        })
+        return true
+      })
+    }
+    return {
+      Tab: changeLevel(1),
+      'Shift-Tab': changeLevel(-1),
+      Enter: () => (this.editor.commands as unknown as DocListCommands).continueDocList(),
+      Backspace: removeMarker,
+    }
+  },
+})
+
+interface DocListCommands {
+  continueDocList: () => boolean
+}
+
+export interface ListNumberingStorage {
+  /** numId -> definition, from the open document's numbering.xml */
+  defs: Map<string, NumberingDef>
+  /** style/docDefaults display info: marker measurement reads the same font
+   *  chain the ::before inherits (data-style rule -> .doc-page baseline) */
+  styles?: Map<string, StyleInfo>
+  docDefaults?: DocDefaults
+  /** settings.xml w:defaultTabStop (twips) the marker tab falls back to */
+  defaultTabTwips?: number
+  /** w:doNotUseIndentAsNumberingTabStop: the marker tab never stops at the hanging indent */
+  indentNotTabStop?: boolean
+}
+
+declare module '@tiptap/core' {
+  interface Storage {
+    listNumbering: ListNumberingStorage
+  }
+}

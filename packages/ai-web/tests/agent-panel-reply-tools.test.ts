@@ -10,7 +10,6 @@ import { AGENT_CONTINUE_INSTRUCTION } from '../src/agent-panel'
 import { agentPanelEnglish } from '../src/agent-panel-strings'
 import { agentPanelQueueEnglish } from '../src/agent-panel-queue-strings'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 import { config, editor } from './agent-session-fixtures'

@@ -3,8 +3,8 @@
 // docs/spec/styles-site.md, Prompt: remembered options
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'
-import { stylePrompt } from '../../../packages/stylepick/src/prompt'
-import { promptData } from '../../../packages/stylepick/tools/prompts/data'
+import { stylePrompt } from '@gladoffice/stylepick/prompt'
+import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import fr from '../src/i18n/fr'
 

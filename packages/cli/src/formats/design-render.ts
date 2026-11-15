@@ -26,7 +26,7 @@ async function openDesign(path: string) {
   const bytes = readInput(path)
   if (extname(path).toLowerCase() === '.glad')
     return parseDesign(new TextDecoder().decode(bytes), basename(path))
-  const { importPptx } = await import('../../../pptx-artboard/src/import')
+  const { importPptx } = await import('@gladoffice/pptx-artboard/import')
   try {
     return (await importPptx(bytes, { name: basename(path, extname(path)) })).doc
   } catch (err) {

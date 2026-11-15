@@ -4,18 +4,18 @@
 // bar with the style site's section and search, the main site's footer.
 import '../styles/site.css'
 import '../styles/bar.css'
-import { htmlDir } from '../../../../packages/i18n/src/index'
+import { htmlDir } from '@gladoffice/i18n'
 // the main site's chrome, after the site's own rules (docs/spec/styles-site.md, Top bar)
-import '../../../web/src/topbar.css'
-import '../../../web/src/dialog.css'
-import '../../../web/site/chrome.css'
-import '../../../../packages/ui/src/wordmark.css'
-import '../../../web/src/site-footer.css'
+import '@gladoffice/web/src/topbar.css'
+import '@gladoffice/web/src/dialog.css'
+import '@gladoffice/web/site/chrome.css'
+import '@gladoffice/ui/wordmark.css'
+import '@gladoffice/web/src/site-footer.css'
 import Search from '../components/Search.svelte'
 // the brand wordmark's fonts in Open GladOffice, hashed under _astro/ and preloaded
 // (docs/spec/shell.md, Brand wordmark)
-import wordmarkGlad from '../../../../packages/ui/src/fonts/wordmark-glad.woff2?url'
-import wordmarkOffice from '../../../../packages/ui/src/fonts/wordmark-office.woff2?url'
+import wordmarkGlad from '@gladoffice/ui/fonts/wordmark-glad.woff2?url'
+import wordmarkOffice from '@gladoffice/ui/fonts/wordmark-office.woff2?url'
 import {
   CHROME,
   SITE_LANGS,

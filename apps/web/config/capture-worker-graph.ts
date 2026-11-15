@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+import { isAbsolute, relative } from 'node:path'
+import type { Plugin } from 'vite'
+import { repoRoot } from './build-env'
+
+/** the modules of each worker chunk (`worker:<file>`), for the notices (static-output.ts) */
+export const workerModuleGraph: Record<string, string[]> = {}
+
+export function moduleProvenance(id: string): string {
+  const source = id.split('\0').join('')
+  if (isAbsolute(source)) return relative(repoRoot, source)
+  return id.includes('\0') ? `virtual:${source}` : relative(repoRoot, source)
+}
+
+export function captureWorkerGraph(): Plugin {
+  return {
+    name: 'gladoffice-worker-provenance',
+    generateBundle(_options, bundle) {
+      for (const entry of Object.values(bundle)) {
+        if (entry.type === 'chunk')
+          workerModuleGraph[`worker:${entry.fileName}`] = Object.keys(entry.modules).map(
+            moduleProvenance,
+          )
+      }
+    },
+  }
+}

@@ -6,23 +6,20 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { browse } from '../../../../packages/stylepick/src/picker/browse'
-import { packBrowse } from '../../../../packages/stylepick/src/picker/pack'
-import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
-import type { DataLang } from '../../../../packages/stylepick/src/core/i18n'
+import { browse } from '@gladoffice/stylepick/picker/browse'
+import { packBrowse } from '@gladoffice/stylepick/picker/pack'
+import { briefBucket } from '@gladoffice/stylepick/picker/brief'
+import type { DataLang } from '@gladoffice/stylepick/core/i18n'
 import {
   PROMPT_DATA_LANGS,
   promptDataLang,
   stylePrompt,
   type StylePromptData,
-} from '../../../../packages/stylepick/src/prompt/index'
-import { browseData } from '../../../../packages/stylepick/tools/picker/data'
-import { promptData } from '../../../../packages/stylepick/tools/prompts/data'
-import { TEMPLATE_CATEGORIES } from '../../../../packages/templates/src/categories'
-import {
-  occasionDates,
-  type OccasionData,
-} from '../../../../packages/templates/src/calendars/occasion-dates'
+} from '@gladoffice/stylepick/prompt'
+import { browseData } from '@gladoffice/stylepick/tools/picker/data'
+import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
+import { TEMPLATE_CATEGORIES } from '@gladoffice/templates/categories'
+import { occasionDates, type OccasionData } from '@gladoffice/templates/calendars/occasion-dates'
 import { toTraditional } from '../../../../tools/zh-tw.mjs'
 import { SITE_ROOT, STYLEPICK, TEMPLATES, REPO, readCatalog, readStyles } from './paths.mjs'
 import { previewLangs } from './preview.mjs'

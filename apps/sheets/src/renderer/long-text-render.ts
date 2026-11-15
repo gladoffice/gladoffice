@@ -26,6 +26,7 @@ import {
   FontCache,
   SpreadsheetSkeleton,
   getDocsSkeletonPageSize,
+  type UniverRenderingContext,
 } from '@univerjs/engine-render'
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 
@@ -72,7 +73,8 @@ interface FontCacheLike {
     t?: number
     custom?: Record<string, unknown> | null
   } | null
-  style?: IStyleData
+  /** `ul` is cleared to undefined while the accounting underline draws. */
+  style?: Omit<IStyleData, 'ul'> & { ul?: IStyleData['ul'] | undefined }
   fontString?: string
   wrapStrategy?: number
   vertexAngle?: number
@@ -198,6 +200,27 @@ interface OverflowDocsConfig {
   horizontalAlign?: number
 }
 
+/** The SpreadsheetSkeleton members widenTruncatedDoc reads (some private in Univer's types). */
+interface LongTextSkeletonLike {
+  getCellWithCoordByIndex?(
+    row: number,
+    column: number,
+  ):
+    | {
+        isMerged?: boolean
+        isMergedMainCell?: boolean
+        mergeInfo?: { startX: number; endX: number } | null
+      }
+    | null
+    | undefined
+  columnWidthAccumulation?: number[]
+  getOverflowPosition?: SpreadsheetSkeleton['getOverflowPosition']
+  getColumnCount(): number
+  worksheet: Pick<Worksheet, 'getCellDocumentModel'>
+  _renderRawFormula: boolean
+  _localeService: Parameters<typeof DocumentSkeleton.create>[1]
+}
+
 /** Scene pixels a spill can stay visible across: a 1600 px viewport at 25 % zoom shows 6400. */
 const LAYOUT_SPAN_SCENE_PX = 8000
 
@@ -209,7 +232,7 @@ const LAYOUT_SPAN_SCENE_PX = 8000
  * pass runs.
  */
 function widenTruncatedDoc(
-  skeleton: any,
+  skeleton: LongTextSkeletonLike,
   row: number,
   column: number,
   docsConfig: OverflowDocsConfig,
@@ -277,7 +300,13 @@ let installed = false
 export function installLongTextRender(): void {
   if (installed) return
   installed = true
-  const worksheetProto = Worksheet.prototype as any
+  const worksheetProto = Worksheet.prototype as unknown as {
+    getCellDocumentModel(
+      cell: ICellData | undefined,
+      style: IStyleData | undefined,
+      options: unknown,
+    ): unknown
+  }
   const origDocModel = worksheetProto.getCellDocumentModel
   // Both the render cache (_setFontStylesCache) and calculateAutoHeightForCell
   // build their document through this one entry point.
@@ -288,7 +317,10 @@ export function installLongTextRender(): void {
   ) {
     return origDocModel.call(this, cell ? layoutCellForDoc(cell, style) : cell, style, options)
   }
-  const skeletonProto = SpreadsheetSkeleton.prototype as any
+  const skeletonProto = SpreadsheetSkeleton.prototype as unknown as LongTextSkeletonLike & {
+    _calculateOverflowCell(row: number, column: number, docsConfig: OverflowDocsConfig): unknown
+    calculateAutoHeightForCell(row: number, col: number): unknown
+  }
   // The overflow pass measures the whole plain string to find how far it
   // spills; past a few thousand characters the spill already covers any
   // viewport, so measure a prefix instead of shaping the full paragraph.
@@ -323,13 +355,25 @@ export function installLongTextRender(): void {
       autoHeightPass = false
     }
   }
-  const fontProto = Font.prototype as any
-  const orig = fontProto._renderText
-  fontProto._renderText = function (
-    ctx: unknown,
+  type RenderBoxLike = RenderFontCtxLike & { startY: number; endY: number }
+  type RenderFontMethod = (
+    this: unknown,
+    ctx: UniverRenderingContext,
     row: number,
     col: number,
-    renderFontCtx: RenderFontCtxLike,
+    box: RenderBoxLike,
+    overflowCache: unknown,
+  ) => unknown
+  const fontProto = Font.prototype as unknown as Record<
+    '_renderText' | '_renderDocuments',
+    RenderFontMethod
+  >
+  const orig = fontProto._renderText
+  fontProto._renderText = function (
+    ctx: UniverRenderingContext,
+    row: number,
+    col: number,
+    renderFontCtx: RenderBoxLike,
     overflowCache: unknown,
   ) {
     const cache = renderFontCtx?.fontCache
@@ -365,9 +409,9 @@ export function installLongTextRender(): void {
       renderFontCtx.fontCache = cache
     }
   }
-  for (const method of ['_renderText', '_renderDocuments']) {
+  for (const method of ['_renderText', '_renderDocuments'] as const) {
     const render = fontProto[method]
-    fontProto[method] = function (ctx: any, row: number, col: number, box: any, overflow: unknown) {
+    fontProto[method] = function (ctx, row, col, box, overflow) {
       const cache = box.fontCache
       const kind = cache?.cellData?.custom?.accountingUnderline
       if (!kind || !cache.style?.ul?.s) return render.call(this, ctx, row, col, box, overflow)
@@ -438,14 +482,17 @@ let forceStringInstalled = false
 
 /** Wraps the force-string interceptor already registered and any registered later. */
 export function installForceStringMarkGate(service: SheetInterceptorService): void {
-  const registered = (service as any)._interceptorsByName?.get(INTERCEPTOR_POINT.CELL_CONTENT) as
-    CellInterceptor[] | undefined
+  const registered = (
+    service as unknown as { _interceptorsByName?: Map<unknown, CellInterceptor[]> }
+  )._interceptorsByName?.get(INTERCEPTOR_POINT.CELL_CONTENT)
   for (const interceptor of registered ?? []) {
     if (isForceStringInterceptor(interceptor)) gateForceStringHandler(interceptor)
   }
   if (forceStringInstalled) return
   forceStringInstalled = true
-  const proto = SheetInterceptorService.prototype as any
+  const proto = SheetInterceptorService.prototype as unknown as {
+    intercept(name: unknown, interceptor: CellInterceptor): unknown
+  }
   const origIntercept = proto.intercept
   proto.intercept = function (name: unknown, interceptor: CellInterceptor) {
     if (name === INTERCEPTOR_POINT.CELL_CONTENT && isForceStringInterceptor(interceptor)) {

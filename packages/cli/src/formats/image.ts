@@ -4,7 +4,7 @@
  * schema (docs/spec/image-editor.md, AI → Guide): the same definitions the editor's
  * validator uses (packages/image-editor/src/agent/catalog.ts).
  */
-import { imageOpCatalogBody, imageOps } from '../../../image-editor/src/agent'
+import { imageOpCatalogBody, imageOps } from '@gladoffice/image-editor/agent'
 import { pictureLibrary } from '../resources'
 import {
   renderGroups,

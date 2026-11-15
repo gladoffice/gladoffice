@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { contrast } from '../../../packages/stylepick/src/core/color'
+import { contrast } from '@gladoffice/stylepick/core/color'
 import {
   CHOICE_KEY,
   FIRST_DATE_ONLY,

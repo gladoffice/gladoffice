@@ -14,7 +14,10 @@ let installed = false
 export function installHeaderUnhideDebounce(): void {
   if (installed) return
   installed = true
-  const proto = HeaderUnhideRenderController.prototype as any
+  const proto = HeaderUnhideRenderController.prototype as unknown as {
+    _disposed?: boolean
+    _update(workbook: unknown, worksheet: unknown): void
+  }
   const origUpdate = proto._update
   const pending = new WeakMap<object, ReturnType<typeof setTimeout>>()
   proto._update = function (workbook: unknown, worksheet: unknown) {

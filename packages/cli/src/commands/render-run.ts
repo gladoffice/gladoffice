@@ -10,7 +10,7 @@ import { DESIGN_RENDERABLE, renderDesignToPngs } from '../formats/design-render'
 import { missingFontWarning } from '../formats/design-fonts'
 import type { CommandDef } from '../registry'
 import { PNG } from 'pngjs'
-import { withRulers } from '../../../platform/src/rulers'
+import { withRulers } from '@gladoffice/platform/rulers'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { DEFAULT_GRID_COLS, DEFAULT_TILE_PX } from './render'
 

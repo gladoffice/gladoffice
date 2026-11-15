@@ -41,7 +41,7 @@ import {
   type Warning,
 } from './result'
 import { didYouMean } from './suggest'
-import { FEATURE_3D, FEATURE_SVG } from '../../platform/src/features'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 
 declare const __GLADOFFICE_VERSION__: string | undefined
 

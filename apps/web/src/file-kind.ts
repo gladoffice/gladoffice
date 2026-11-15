@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
+import {
+  homeCardRegistry,
+  kindRegistry,
+  kindsWith,
+  type FeatureSwitch,
+  type HomeCardEntry,
+  type KindEntry,
+  type ViewerKindOf,
+} from './shell-registry'
 import { EDITOR_ENTRY } from './template-counts'
 import { currentKind } from './renamed-kinds'
 import {
@@ -9,34 +18,8 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 
-const allEditorKinds = [
-  'docs',
-  'sheets',
-  'slides',
-  'pdf',
-  'design',
-  'code',
-  'music',
-  'image',
-  'svg',
-  'audio',
-  'ebook',
-  'archive',
-  'font',
-  'email',
-  'calendar',
-  'notebook',
-  'video',
-  'model',
-  'paged',
-  'cad',
-  // after the viewer, which stays the first to open a model (docs/spec/scene3d.md)
-  'scene3d',
-  'hex',
-] as const satisfies readonly EditorKind[]
-
-/** the hidden parts' kinds (docs/spec/architecture.md, Feature switches) */
-const kinds3d: readonly EditorKind[] = ['scene3d']
+/** What each editor opens (shell-registry.ts, `KindEntry`). */
+export const editors: Record<EditorKind, KindEntry> = kindRegistry
 
 /**
  * The editors this build offers: every kind, without the 3D editor when 3D is off
@@ -44,219 +27,25 @@ const kinds3d: readonly EditorKind[] = ['scene3d']
  * (docs/spec/svg-editor.md, Feature switch).
  */
 export const listEditorKinds = (with3d = FEATURE_3D, withSvg = FEATURE_SVG): EditorKind[] =>
-  allEditorKinds.filter(
-    (kind) => (with3d || !kinds3d.includes(kind)) && (withSvg || kind !== 'svg'),
-  )
+  kindsWith({ '3d': with3d, svg: withSvg })
 export const editorKinds: readonly EditorKind[] = listEditorKinds()
 
+// `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
+export type ViewerKind = ViewerKindOf
 /**
  * The viewers, in the Other viewers page's order (docs/spec/viewers.md, Kinds): kinds that
  * open a file and convert it through Save As, with no new document and no Save.
  */
-export const viewerKinds = [
-  'ebook',
-  'archive',
-  'font',
-  'email',
-  'calendar',
-  'notebook',
-  'video',
-  'model',
-  'paged',
-  'cad',
-] as const satisfies readonly EditorKind[]
-// `hex` is a viewer too, though no page or link lists it (docs/spec/conversions.md, Unknown files)
-export type ViewerKind = (typeof viewerKinds)[number] | 'hex'
+export const viewerKinds = (Object.keys(editors) as EditorKind[]).filter(
+  (kind) => editors[kind].viewer && editors[kind].newTypes,
+) as Exclude<ViewerKind, 'hex'>[]
 export const isViewer = (kind: string): kind is ViewerKind =>
-  kind === 'hex' || (viewerKinds as readonly string[]).includes(kind)
+  Object.hasOwn(editors, kind) && !!editors[kind as EditorKind].viewer
 /** the kinds that make documents of their own: every kind but the viewers */
 export type DocumentKind = Exclude<EditorKind, ViewerKind>
 
 /** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
-/**
- * What each editor opens. The first `typical` extensions are the ones people know it
- * by, and Home's card lists them first (docs/spec/shell.md, Format bubbles): put a
- * format first to show it there. `saves` is the format a new document saves as when it
- * is not one of those. `openOnly` are formats it opens but never writes back, which the
- * card's "opens and saves" bubble leaves out. `aliases` are other extensions of a format
- * the card already lists (.midi for .mid): opened and saved back, but not on the card. Display names and actions live in the
- * shell dictionaries under each kind.
- */
-export const editors: Record<
-  EditorKind,
-  {
-    extensions: string[]
-    typical: number
-    saves?: string
-    openOnly?: string[]
-    aliases?: string[]
-    /** a viewer (docs/spec/viewers.md): no new document, no Save, Save As converts */
-    viewer?: true
-  }
-> = {
-  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md);
-  // Apple Pages opens through it as a new .docx copy (Beta; docs/spec/viewers.md, More formats)
-  docs: {
-    extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pages'],
-    typical: 4,
-    openOnly: ['pages'],
-  },
-  // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
-  // templates (xltx, xltm, potx) open as new documents (templates.ts)
-  // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy,
-  // Apple Numbers through the office converter (Beta; docs/spec/viewers.md, More formats)
-  sheets: {
-    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb', 'numbers'],
-    typical: 4,
-    openOnly: ['xltx', 'xltm', 'xlsb', 'numbers'],
-  },
-  // pptm keeps its macros and ppsx stays a show when saved
-  // ppt and odp open through the office converter (docs/spec/editors.md)
-  // a new deck is a design document and saves as .glad (docs/spec/editors.md)
-  // Apple Keynote opens through the office converter as a new .pptx copy
-  // (docs/spec/viewers.md, More formats)
-  slides: {
-    extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp', 'key'],
-    typical: 1,
-    saves: 'glad',
-    openOnly: ['potx', 'key'],
-  },
-  pdf: { extensions: ['pdf'], typical: 1 },
-  // Visio and Publisher open through the office converter as a new design (Beta;
-  // docs/spec/viewers.md, More formats); a .pub only when its bytes are an OLE file (kindForFile)
-  design: {
-    extensions: ['glad', 'vsdx', 'vsd', 'pub'],
-    typical: 1,
-    openOnly: ['vsdx', 'vsd', 'pub'],
-  },
-  // Code & Text also opens any other file whose bytes are text (kindForFile).
-  code: {
-    typical: 3,
-    extensions: [
-      'md',
-      'txt',
-      'html',
-      'markdown',
-      'htm',
-      'svg',
-      'css',
-      'js',
-      'mjs',
-      'cjs',
-      'jsx',
-      'ts',
-      'tsx',
-      'json',
-      'xml',
-      'yaml',
-      'yml',
-      'py',
-      'sh',
-      'ini',
-      'toml',
-      'log',
-      // more languages (docs/spec/viewers.md, More formats); Dockerfile and Makefile by name
-      'tex',
-      'sql',
-      'srt',
-      'vtt',
-      'c',
-      'cpp',
-      'cc',
-      'h',
-      'hpp',
-      'java',
-      'kt',
-      'go',
-      'rs',
-      'rb',
-      'php',
-      'swift',
-      'cs',
-      'lua',
-      'r',
-      'pl',
-      'bat',
-      'ps1',
-    ],
-  },
-  // scores with notation and a synthesizer (docs/spec/music.md)
-  music: {
-    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'abc'],
-    typical: 3,
-    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
-    aliases: ['midi'],
-  },
-  // pictures (docs/spec/image-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
-  // HEIC, camera RAW (its preview) and JPEG XL (where the browser decodes it) through modules
-  // loaded on use; .jpeg and .tiff are other names; HEIC, RAW and JPEG XL open and save as PNG
-  image: {
-    extensions: [
-      'png',
-      'jpg',
-      'webp',
-      'jpeg',
-      'gif',
-      'avif',
-      'tif',
-      'tiff',
-      'psd',
-      'bmp',
-      'ico',
-      'tga',
-      'heic',
-      'heif',
-      'jxl',
-      'dng',
-      'cr2',
-      'cr3',
-      'nef',
-      'arw',
-      'orf',
-      'rw2',
-      'raf',
-    ],
-    typical: 3,
-    openOnly: ['heic', 'heif', 'jxl', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf'],
-    aliases: ['jpeg', 'tiff'],
-  },
-  // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
-  // .svg too, the SVG editor by default (editorChoices)
-  svg: { extensions: ['svg'], typical: 1 },
-  // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
-  // the browser but not written back, Opus is (the Ogg Opus type)
-  audio: {
-    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
-    typical: 3,
-    saves: 'wav',
-    openOnly: ['aac'],
-  },
-  // the viewers (docs/spec/viewers.md, Kinds), never on a Home card
-  ebook: {
-    extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
-    typical: 1,
-    viewer: true,
-  },
-  archive: { extensions: ['zip', '7z', 'tar', 'gz', 'tgz'], typical: 1, viewer: true },
-  font: { extensions: ['ttf', 'otf', 'woff', 'woff2'], typical: 1, viewer: true },
-  email: { extensions: ['eml', 'msg'], typical: 1, viewer: true },
-  calendar: { extensions: ['ics', 'vcf'], typical: 1, viewer: true },
-  notebook: { extensions: ['ipynb'], typical: 1, viewer: true },
-  video: { extensions: ['mp4', 'webm', 'mov', 'm4v'], typical: 1, viewer: true },
-  model: { extensions: ['glb', 'gltf', 'obj', 'stl'], typical: 1, viewer: true },
-  // Beta: DjVu and XPS pages, DXF drawings (docs/spec/viewers.md, Fixed-page documents, CAD drawing)
-  paged: { extensions: ['djvu', 'djv', 'xps', 'oxps'], typical: 1, viewer: true },
-  cad: { extensions: ['dxf'], typical: 1, viewer: true },
-  // the 3D editor (docs/spec/scene3d.md): writes GLB, opens the others as new scenes
-  scene3d: {
-    extensions: ['glb', 'gltf', 'obj', 'stl'],
-    typical: 1,
-    openOnly: ['gltf', 'obj', 'stl'],
-  },
-  // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own
-  hex: { extensions: [], typical: 0, viewer: true },
-}
 
 /**
  * Home's create cards, in the spec's order. A category is an editor, or an editor
@@ -274,74 +63,24 @@ export interface HomeCategory {
   /** formats its editor writes but does not open (export menus, Save As), on the end bubble */
   exports: string[]
 }
-const allHomeCategories: HomeCategory[] = [
-  {
-    id: 'docs',
-    kind: 'docs',
-    opensAndSaves: opensAndSaves('docs'),
-    exports: ['.pdf', '.html', '.png'],
-  },
-  { id: 'sheets', kind: 'sheets', opensAndSaves: opensAndSaves('sheets'), exports: ['.pdf'] },
-  {
-    id: 'slides',
-    kind: 'slides',
-    opensAndSaves: opensAndSaves('slides'),
-    exports: ['.pdf', '.html', '.mp4', '.png'],
-  },
-  {
-    id: 'design',
-    kind: 'design',
-    opensAndSaves: opensAndSaves('design'),
-    exports: ['.png', '.jpg', '.pdf', '.svg'],
-  },
-  {
-    id: 'web',
-    kind: 'design',
-    blank: { kind: 'site', width: 1440, height: 1024 },
-    opensAndSaves: opensAndSaves('design'),
-    exports: ['.html', '.png', '.pdf'],
-  },
-  // videos with a timeline and sound (docs/spec/video.md, 2)
-  {
-    id: 'movie',
-    kind: 'design',
-    blank: { kind: 'video', width: 1920, height: 1080 },
-    opensAndSaves: opensAndSaves('design'),
-    exports: ['.mp4', '.webm', '.gif', '.html'],
-  },
-  {
-    id: 'pdf',
-    kind: 'pdf',
-    opensAndSaves: opensAndSaves('pdf'),
-    exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
-  },
-  { id: 'image', kind: 'image', opensAndSaves: opensAndSaves('image'), exports: [] },
-  {
-    id: 'svg',
-    kind: 'svg',
-    opensAndSaves: opensAndSaves('svg'),
-    // File › Export: PNG, Lottie JSON, video, animated GIF (svg-editor.md); the frame
-    // sequence's .zip is a viewer's format, which no card shows
-    exports: ['.png', '.json', '.lottie', '.mp4', '.webm', '.gif'],
-  },
-  { id: 'code', kind: 'code', opensAndSaves: opensAndSaves('code'), exports: ['.docx'] },
-  // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
-  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does
-  {
-    id: 'music',
-    kind: 'music',
-    opensAndSaves: opensAndSaves('music'),
-    exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
-  },
-  // every format Audio writes it also opens (docs/spec/audio.md, Formats)
-  { id: 'audio', kind: 'audio', opensAndSaves: opensAndSaves('audio'), exports: [] },
-  {
-    id: 'scene3d',
-    kind: 'scene3d',
-    opensAndSaves: opensAndSaves('scene3d'),
-    exports: ['.obj', '.stl', '.png'],
-  },
-]
+const allHomeCategories = homeCardRegistry.map(
+  ({
+    id,
+    kind,
+    blank,
+    exports,
+    feature,
+  }: HomeCardEntry): [FeatureSwitch | undefined, HomeCategory] => [
+    feature,
+    {
+      id: id as HomeCategory['id'],
+      kind: kind as DocumentKind,
+      ...(blank ? { blank } : {}),
+      opensAndSaves: opensAndSaves(kind as DocumentKind),
+      exports: [...exports],
+    },
+  ],
+)
 /**
  * Home's create cards in this build: without 3D, SVG or Video when its switch is off
  * (architecture.md, Feature switches).
@@ -350,13 +89,12 @@ export const listHomeCategories = (
   with3d = FEATURE_3D,
   withSvg = FEATURE_SVG,
   withVideo = FEATURE_VIDEO,
-): HomeCategory[] =>
-  allHomeCategories.filter(
-    ({ id, kind }) =>
-      (with3d || !kinds3d.includes(kind)) &&
-      (withSvg || kind !== 'svg') &&
-      (withVideo || id !== 'movie'),
+): HomeCategory[] => {
+  const on = { '3d': with3d, svg: withSvg, video: withVideo }
+  return allHomeCategories.flatMap(([feature, category]) =>
+    !feature || on[feature] ? [category] : [],
   )
+}
 export const homeCategories: readonly HomeCategory[] = listHomeCategories()
 
 /**
@@ -392,6 +130,13 @@ export const supportedExtensions = [
   ...new Set(editorKinds.flatMap((kind) => editors[kind].extensions.map((ext) => `.${ext}`))),
 ]
 
+/** each declared type's kind (shell-registry.ts, `mimeTypes`) */
+const mimeKinds: Record<string, EditorKind> = Object.fromEntries(
+  (Object.keys(editors) as EditorKind[]).flatMap((kind) =>
+    editors[kind].mimeTypes.map((mime) => [mime, kind]),
+  ),
+)
+
 /** files Code & Text opens by their name, whatever the case (docs/spec/viewers.md, More formats) */
 const codeNames = new Set(['dockerfile', 'makefile'])
 
@@ -403,106 +148,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
   const extension = name.split('.').pop()?.toLowerCase() ?? ''
   const kind = editorKinds.find((candidate) => editors[candidate].extensions.includes(extension))
   if (kind) return kind
-  const mimeKinds: Record<string, EditorKind> = {
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docs',
-    'application/vnd.ms-word.document.macroenabled.12': 'docs',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.template': 'docs',
-    'application/vnd.ms-word.template.macroenabled.12': 'docs',
-    'application/msword': 'docs',
-    'application/vnd.oasis.opendocument.text': 'docs',
-    'application/rtf': 'docs',
-    'text/rtf': 'docs',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'sheets',
-    'application/vnd.ms-excel.sheet.macroenabled.12': 'sheets',
-    'application/vnd.ms-excel': 'sheets',
-    'application/vnd.oasis.opendocument.spreadsheet': 'sheets',
-    'text/csv': 'sheets',
-    'text/tab-separated-values': 'sheets',
-    'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'slides',
-    'application/vnd.ms-powerpoint.presentation.macroenabled.12': 'slides',
-    'application/vnd.openxmlformats-officedocument.presentationml.slideshow': 'slides',
-    'application/vnd.openxmlformats-officedocument.presentationml.template': 'slides',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.template': 'sheets',
-    'application/vnd.ms-excel.template.macroenabled.12': 'sheets',
-    'application/pdf': 'pdf',
-    'application/vnd.gladoffice+json': 'design',
-    'application/vnd.gladoffice.music+json': 'music',
-    'application/vnd.recordare.musicxml+xml': 'music',
-    'application/vnd.recordare.musicxml': 'music',
-    'audio/midi': 'music',
-    'audio/x-midi': 'music',
-    'text/vnd.abc': 'music',
-    'image/png': 'image',
-    'image/jpeg': 'image',
-    'image/webp': 'image',
-    'image/gif': 'image',
-    'image/bmp': 'image',
-    'image/x-icon': 'image',
-    'image/vnd.microsoft.icon': 'image',
-    'image/avif': 'image',
-    'image/tiff': 'image',
-    'image/vnd.adobe.photoshop': 'image',
-    'image/heic': 'image',
-    'image/heif': 'image',
-    // the default of the .svg choice; kindForFile applies the remembered one
-    'image/svg+xml': FEATURE_SVG ? 'svg' : 'code',
-    'image/x-tga': 'image',
-    'image/x-targa': 'image',
-    'image/jxl': 'image',
-    'image/x-adobe-dng': 'image',
-    'application/vnd.apple.keynote': 'slides',
-    'application/vnd.apple.pages': 'docs',
-    'application/vnd.apple.numbers': 'sheets',
-    'application/vnd.ms-visio.drawing': 'design',
-    'application/vnd.visio': 'design',
-    'audio/mpeg': 'audio',
-    'audio/mp3': 'audio',
-    'audio/wav': 'audio',
-    'audio/x-wav': 'audio',
-    'audio/wave': 'audio',
-    'audio/mp4': 'audio',
-    'audio/x-m4a': 'audio',
-    'audio/aac': 'audio',
-    'audio/flac': 'audio',
-    'audio/x-flac': 'audio',
-    'audio/ogg': 'audio',
-    'audio/opus': 'audio',
-    'application/epub+zip': 'ebook',
-    'application/x-mobipocket-ebook': 'ebook',
-    'application/x-fictionbook+xml': 'ebook',
-    'application/x-zip-compressed-fb2': 'ebook',
-    'application/vnd.comicbook+zip': 'ebook',
-    'application/zip': 'archive',
-    'application/x-zip-compressed': 'archive',
-    'application/x-7z-compressed': 'archive',
-    'application/x-tar': 'archive',
-    'application/gzip': 'archive',
-    'application/x-gzip': 'archive',
-    'font/ttf': 'font',
-    'font/otf': 'font',
-    'font/woff': 'font',
-    'font/woff2': 'font',
-    'message/rfc822': 'email',
-    'application/vnd.ms-outlook': 'email',
-    'text/calendar': 'calendar',
-    'text/vcard': 'calendar',
-    'text/x-vcard': 'calendar',
-    'application/x-ipynb+json': 'notebook',
-    'video/mp4': 'video',
-    'video/webm': 'video',
-    'video/quicktime': 'video',
-    'video/x-m4v': 'video',
-    'model/gltf-binary': 'model',
-    'model/gltf+json': 'model',
-    'model/obj': 'model',
-    'model/stl': 'model',
-    'image/vnd.djvu': 'paged',
-    'image/x-djvu': 'paged',
-    'application/vnd.ms-xpsdocument': 'paged',
-    'application/oxps': 'paged',
-    'image/vnd.dxf': 'cad',
-  }
   const mime = mimeType.toLowerCase()
+  // the default of the .svg choice (kindForFile applies the remembered one): with SVG off,
+  // Code & Text
+  if (mime === 'image/svg+xml' && !FEATURE_SVG) return 'code'
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)
 }
 

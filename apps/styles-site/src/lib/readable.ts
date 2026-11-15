@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A colour set made readable (docs/spec/styles-site.md, Each style page wears its own style),
 // and a template's set calmed for a whole page (Today's style, colours).
-import {
-  ensureContrast,
-  hexToOklch,
-  oklchToHex,
-} from '../../../../packages/stylepick/src/core/color'
+import { ensureContrast, hexToOklch, oklchToHex } from '@gladoffice/stylepick/core/color'
 
 /** Text on the ground and on surfaces passes 4.5:1, accents 3:1 (styles-site.md, Theme). */
 export function readable(set: Record<string, string>): Record<string, string> {

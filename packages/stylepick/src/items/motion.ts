@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Motion options: entrance, emphasis and page transition sets (docs/spec/stylepick.md 4.2). */
-import type { AnimationEffect, TransitionEffect } from '@gladoffice/artboard/model'
+// Each list holds artboard effects (`AnimationEffect`, `TransitionEffect`); the type check
+// lives in tests/data-closure.test.ts so the style data needs no artboard import (8.2).
 
 export const ENTRANCE = [
   'fade',
@@ -11,13 +12,8 @@ export const ENTRANCE = [
   'zoom',
   'wipe',
   'typewriter',
-] as const satisfies readonly AnimationEffect[]
-export const EMPHASIS = [
-  'pulse',
-  'spin',
-  'grow',
-  'teeter',
-] as const satisfies readonly AnimationEffect[]
+] as const
+export const EMPHASIS = ['pulse', 'spin', 'grow', 'teeter'] as const
 export const TRANSITIONS = [
   'fade',
   'push',
@@ -29,7 +25,7 @@ export const TRANSITIONS = [
   'uncover',
   'dissolve',
   'morph',
-] as const satisfies readonly TransitionEffect[]
+] as const
 
 type Part = 'heading' | 'text' | 'picture' | 'other'
 export interface MotionValues {
