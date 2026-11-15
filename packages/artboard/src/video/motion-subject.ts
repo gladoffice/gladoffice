@@ -98,18 +98,24 @@ const onlyText = (scene: FilmScene, id: string) => {
 }
 
 /**
- * Whether a shot has an actor: an element that is not only text and not a camera layer
- * whose keyframes travel 10 % of the diagonal or turn 8°, or a motion path (loops count).
+ * The actors of a shot (or of `from`-`to` ms of it): elements that are not only text and
+ * not camera layers whose keyframes travel 10 % of the diagonal or turn 8°, or motion paths
+ * (loops count), with how far they go.
  */
-export function hasActor(film: Film, scene: FilmScene): boolean {
+export function actorSteps(film: Film, scene: FilmScene, from = 0, to = Infinity) {
   const diagonal = Math.hypot(film.width, film.height)
-  return shotSteps(scene).some(({ s }) => {
-    if (s.kind === 'camera' || scene.cameras.has(s.id) || onlyText(scene, s.id)) return false
-    if (s.kind === 'path') return true
+  return shotSteps(scene).flatMap(({ s, at }) => {
+    if (at > to || at + s.duration < from) return []
+    if (s.kind === 'camera' || scene.cameras.has(s.id) || onlyText(scene, s.id)) return []
     const r = reach(s)
-    return r.travel >= L.actorTravel * diagonal || r.turn >= L.actorTurn
+    if (s.kind !== 'path' && r.travel < L.actorTravel * diagonal && r.turn < L.actorTurn) return []
+    return [{ id: s.id, at, travel: r.travel / diagonal, turn: r.turn, path: s.kind === 'path' }]
   })
 }
+
+/** whether a shot has an actor (actorSteps) */
+export const hasActor = (film: Film, scene: FilmScene): boolean =>
+  actorSteps(film, scene).length > 0
 
 /** whether something in a shot turns 3° or more: any element, the camera, letters */
 export function hasTurn(scene: FilmScene): boolean {

@@ -88,8 +88,15 @@ describe('image src rules', () => {
     expect(validateDocument(doc, cat).errors.join()).not.toMatch(/slot/)
     Object.assign(t.pages[0]!.elements[0]!, { slot: 'clip' })
     expect(validateDocument(doc, cat).errors.join()).toMatch(/slot must be/)
-    Object.assign(t.pages[0]!.elements[0]!, { slot: 'video', src: 'data:image/png;base64,AA' })
-    expect(validateDocument(doc, cat).errors.join()).toMatch(/slot is an empty frame/)
+  })
+  it('a video template may hold a named sample slot', () => {
+    const t = tpl('data:image/png;base64,AA')
+    Object.assign(t.pages[0]!.elements[0]!, { slot: 'video', name: 'Product clip' })
+    const video = { ...t, id: 'video-asset-test', category: 'video', width: 1920, height: 1080 }
+    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).not.toMatch(/slot/)
+    delete (t.pages[0]!.elements[0] as { name?: string }).name
+    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).toMatch(/slot needs a name/)
+    expect(validateTemplate(t, 'poster-asset-test.json', cat).join()).toMatch(/slot .*video template/)
   })
   it('rejects remote and relative URLs', () => {
     expect(

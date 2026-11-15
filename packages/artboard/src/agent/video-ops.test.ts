@@ -556,9 +556,18 @@ describe('video ops', () => {
         time: { start: 0, end: 2000 },
       }),
       createImage({ id: 'still', slot: 'picture' }),
+      createImage({
+        id: 'sample',
+        slot: 'screenshot',
+        src: 'data:image/png;base64,AA',
+        picture: 'app-home.webp',
+      }),
     )
     const read = describeDesign(doc).pages[0]!.elements
     expect(read.find((e) => e.id === 'slot')!.src).toBe('(empty video slot)')
+    expect(read.find((e) => e.id === 'sample')!.src).toBe(
+      '(screenshot slot, sample: app-home.webp)',
+    )
     const ops = [
       { op: 'updateElement', id: 'slot', set: { src: 'data:video/webm;base64,AAAA' } },
       { op: 'updateElement', id: 'still', set: { src: 'data:image/png;base64,AA' } },
