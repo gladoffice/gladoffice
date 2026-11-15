@@ -2,6 +2,7 @@
 // The picture editor's longer actions: Patch and Content-aware fill, the Image menu, new
 // layers, cut, copy and paste, and a dropped picture (docs/spec/image-editor.md, Code layout).
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { pictureIn, placeAt, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
@@ -204,8 +205,7 @@ export async function pasteFromMenu(ed: EditorState) {
 /** whether a clipboard event is the editor's: visible, no dialog, not in a text field */
 function ours(ed: EditorState, e: ClipboardEvent) {
   if (!ed.root || ed.root.closest('[hidden]') || ed.dialog || ed.mode) return false
-  const target = e.target instanceof Element ? e.target : null
-  return !target?.closest('input, textarea, select, [contenteditable]')
+  return !isEditableTarget(e.target)
 }
 /**
  * Copy, and with `cut` clear the copied pixels afterwards (the Delete key's clearing, one

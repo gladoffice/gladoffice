@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
+  import { blobToDataUrl as dataUrl } from '@gladoffice/platform/base64'
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
   import type { MusicDoc } from '@gladoffice/music-core'
@@ -169,14 +170,6 @@
   function set<K extends keyof MusicOptions>(key: K, value: MusicOptions[K]) {
     options = clampMusicOptions({ ...options, [key]: value }, duration)
   }
-
-  const dataUrl = (blob: Blob) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result as string)
-      reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(blob)
-    })
 
   /**
    * The clip's bytes: a score rendered by `renderMusicClip` (the Music tab's Save uses it
