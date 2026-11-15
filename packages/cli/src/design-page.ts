@@ -6,7 +6,9 @@
 // nothing: pictures are data URLs; GladOffice fonts come as data URLs from the CLI
 // (`gladofficeUseFonts`), other families are the machine's own.
 import { flushSync, mount, unmount } from 'svelte'
-import css from '../../artboard/src/styles.css?raw'
+import resetCss from '../../artboard/src/reset.css?raw'
+import themeCss from '../../artboard/src/theme.css?raw'
+import editorCss from '../../artboard/src/editor.css?raw'
 import PageRenderer from '../../artboard/src/components/canvas/PageRenderer.svelte'
 import { hasChart, loadChartRenderer } from '../../artboard/src/chart/render'
 import type { ArtboardDocument } from '../../artboard/src/types'
@@ -44,8 +46,9 @@ async function renderPage(
   if (!document.getElementById('gladoffice-artboard-css')) {
     const style = document.createElement('style')
     style.id = 'gladoffice-artboard-css'
-    // the player's hidden state for elements waiting for their entrance (render --time)
-    style.textContent = css + exportAnimationCss()
+    // the sheets src/styles.css imports, in its order, then the player's hidden state for
+    // elements waiting for their entrance (render --time)
+    style.textContent = [resetCss, themeCss, editorCss].join('\n') + exportAnimationCss()
     document.head.append(style)
     document.body.style.margin = '0'
   }
@@ -99,7 +102,8 @@ function fontFamilies(doc: ArtboardDocument): string[] {
 async function useFonts(css: string, probe: string[]): Promise<string[]> {
   if (css) {
     const style = document.createElement('style')
-    style.textContent = css
+    // the sheets src/styles.css imports, in its order
+    style.textContent = [resetCss, themeCss, editorCss].join('\n')
     document.head.append(style)
   }
   return probeDeviceFonts(probe)

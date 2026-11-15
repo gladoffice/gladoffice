@@ -245,35 +245,30 @@
   aria-modal="true"
   aria-label={t('Presenter view')}
   tabindex="-1"
-  class="fixed inset-0 z-[95] flex flex-col bg-ink-950 text-ink-50 outline-none"
+  class="presenter-view"
 >
-  <div class="flex h-12 shrink-0 items-center gap-4 border-b border-ink-800 px-4 text-sm">
-    <span class="font-semibold">{t('Slide {n} of {count}', { n: show.index + 1, count })}</span>
-    <span class="tabular-nums text-ink-300" aria-label={t('Elapsed time')}>{clock(elapsed)}</span>
+  <div class="top-bar">
+    <span class="strong">{t('Slide {n} of {count}', { n: show.index + 1, count })}</span>
+    <span class="elapsed" aria-label={t('Elapsed time')}>{clock(elapsed)}</span>
     <button
       type="button"
       data-timer-pause
       aria-pressed={timerPaused}
       onclick={toggleTimer}
-      class="rounded px-2 py-1 text-xs text-ink-300 hover:bg-ink-800"
-      >{timerPaused ? t('Resume timer') : t('Pause timer')}</button
+      class="timer-btn">{timerPaused ? t('Resume timer') : t('Pause timer')}</button
     >
-    <button
-      type="button"
-      onclick={restartTimer}
-      class="rounded px-2 py-1 text-xs text-ink-300 hover:bg-ink-800">{t('Restart timer')}</button
-    >
-    <span class="tabular-nums text-ink-400" aria-label={t('Time')} data-clock
+    <button type="button" onclick={restartTimer} class="timer-btn">{t('Restart timer')}</button>
+    <span class="clock" aria-label={t('Time')} data-clock
       >{new Date(now).toLocaleTimeString(locale.current, {
         hour: '2-digit',
         minute: '2-digit',
       })}</span
     >
-    <span data-presenter-hint class="hidden min-w-0 truncate text-xs text-ink-400 xl:block"
+    <span data-presenter-hint class="presenter-hint"
       >{t('Drag the audience window to the projector and press F there for full screen')}</span
     >
-    <div class="ms-auto flex items-center gap-1" role="toolbar" aria-label={t('Slide show tools')}>
-      <ShowToolButtons {tools} button="rounded p-1.5 hover:bg-ink-800" pressed="bg-ink-700" />
+    <div class="toolbar" role="toolbar" aria-label={t('Slide show tools')}>
+      <ShowToolButtons {tools} button="tool-btn" pressed="pressed" />
       <button
         type="button"
         data-show-mute
@@ -281,28 +276,20 @@
         title={t('Mute sounds')}
         aria-pressed={muted}
         onclick={toggleMute}
-        class="cursor-pointer rounded p-1.5 hover:bg-ink-800 {muted ? 'bg-ink-700' : ''}"
-        ><Icon icon={muted ? VolumeX : Volume2} size={16} /></button
+        class="tool-btn show-mute"
+        class:pressed={muted}><Icon icon={muted ? VolumeX : Volume2} size={16} /></button
       >
     </div>
-    <button
-      type="button"
-      onclick={end}
-      class="flex items-center gap-1.5 rounded-lg bg-danger-strong px-3 py-1.5 text-xs font-semibold text-on-danger hover:bg-danger-strong/90"
-    >
+    <button type="button" onclick={end} class="end-show">
       <Icon icon={X} size={14} />
       {t('End show')}
     </button>
   </div>
 
-  <div class="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-4 p-4">
-    <div
-      class="flex min-h-0 items-center justify-center"
-      bind:clientWidth={box.w}
-      bind:clientHeight={box.h}
-    >
+  <div class="stage">
+    <div class="current-box" bind:clientWidth={box.w} bind:clientHeight={box.h}>
       <div
-        class="relative overflow-hidden rounded shadow-2xl"
+        class="presenter-slide"
         data-presenter-slide
         style:width="{show.doc.width * scale}px"
         style:height="{height * scale}px"
@@ -321,64 +308,55 @@
         {#if tools.screen !== 'none'}
           <div
             data-show-screen={tools.screen}
-            class="absolute inset-0 opacity-80 {tools.screen === 'black'
-              ? 'bg-show'
-              : 'bg-show-white'}"
+            class="screen"
+            class:black={tools.screen === 'black'}
           ></div>
         {/if}
       </div>
     </div>
 
-    <div class="flex min-h-0 flex-col gap-3">
-      <div data-next-slide class="shrink-0">
-        <div class="mb-1 text-xs font-semibold text-ink-400">{t('Next slide')}</div>
+    <div class="side">
+      <div data-next-slide class="next-slide">
+        <div class="next-title">{t('Next slide')}</div>
         {#if next}
           {@const height = pageHeight(show.doc, next)}
           {@const scale = 260 / show.doc.width}
-          <div
-            class="overflow-hidden rounded"
-            style:width="260px"
-            style:height="{height * scale}px"
-          >
+          <div class="next-frame" style:width="260px" style:height="{height * scale}px">
             <div style:transform="scale({scale})" style:transform-origin="top left">
               <PageRenderer page={next} width={show.doc.width} {height} number={nextIndex + 1} />
             </div>
           </div>
         {:else}
-          <div class="text-sm text-ink-400">{t('End of slides')}</div>
+          <div class="end-note">{t('End of slides')}</div>
         {/if}
       </div>
-      <div class="flex items-center gap-1 text-xs text-ink-400">
-        <span class="font-semibold">{t('Speaker notes')}</span>
+      <div class="notes-bar">
+        <span class="strong">{t('Speaker notes')}</span>
         <button
           type="button"
           aria-label={t('Smaller text')}
           title={t('Smaller text')}
           onclick={() => (notesSize = Math.max(12, notesSize - 2))}
-          class="ms-auto rounded p-1 hover:bg-ink-800"><Icon icon={Minus} size={12} /></button
+          class="notes-btn smaller"><Icon icon={Minus} size={12} /></button
         >
         <button
           type="button"
           aria-label={t('Larger text')}
           title={t('Larger text')}
           onclick={() => (notesSize = Math.min(48, notesSize + 2))}
-          class="rounded p-1 hover:bg-ink-800"><Icon icon={Plus} size={12} /></button
+          class="notes-btn"><Icon icon={Plus} size={12} /></button
         >
       </div>
-      <div
-        class="artboard-scroll min-h-0 flex-1 overflow-auto whitespace-pre-wrap rounded-lg bg-ink-900 p-4 leading-relaxed"
-        style:font-size="{notesSize}px"
-      >
+      <div class="artboard-scroll notes" style:font-size="{notesSize}px">
         {page.notes || t('No notes for this slide')}
       </div>
-      <div class="flex shrink-0 justify-center gap-2">
+      <div class="nav">
         <button
           type="button"
           aria-label={t('Previous page')}
           disabled={prevIndex === show.index}
           onclick={() => go(prevIndex, 'back')}
-          class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700"
-          ><Icon icon={ChevronLeft} size={18} /></button
+          class="nav-btn"><Icon icon={ChevronLeft} size={18} /></button
         >
         <button
           type="button"
@@ -386,28 +364,22 @@
           disabled={nextIndex === show.index &&
             (show.nav === 'back' || show.clicks >= timeline.clicks.length)}
           onclick={forward}
-          class="flex h-10 w-14 items-center justify-center rounded-lg bg-ink-800 hover:bg-ink-700"
-          ><Icon icon={ChevronRight} size={18} /></button
+          class="nav-btn"><Icon icon={ChevronRight} size={18} /></button
         >
       </div>
     </div>
   </div>
   <!-- every slide: click one to show it -->
-  <div
-    class="artboard-scroll flex shrink-0 gap-2 overflow-x-auto border-t border-ink-800 px-4 py-2"
-    data-filmstrip
-    role="toolbar"
-    aria-label={t('Slides')}
-  >
+  <div class="artboard-scroll strip" data-filmstrip role="toolbar" aria-label={t('Slides')}>
     {#each show.doc.pages as p, i (p.id)}
       <button
         type="button"
         aria-label={t('Slide {n} of {count}', { n: i + 1, count })}
         aria-current={i === show.index}
         onclick={() => go(i)}
-        class="shrink-0 rounded outline-offset-2 {i === show.index
-          ? 'outline outline-2 outline-brand-400'
-          : 'opacity-70 hover:opacity-100'} {p.hidden ? 'opacity-40' : ''}"
+        class="thumb"
+        class:current={i === show.index}
+        class:hidden-slide={p.hidden}
       >
         <PageThumbnail
           page={p}
@@ -420,3 +392,281 @@
     {/each}
   </div>
 </div>
+
+<style>
+  .presenter-view {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-ink-950);
+    color: var(--color-ink-50);
+    outline-style: none;
+  }
+
+  .top-bar {
+    display: flex;
+    height: 3rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-800);
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .strong {
+    font-weight: 600;
+  }
+
+  .elapsed {
+    color: var(--color-ink-300);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-btn {
+    border-radius: 0.25rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-300);
+  }
+
+  @media (hover: hover) {
+    .timer-btn:hover {
+      background-color: var(--color-ink-800);
+    }
+  }
+
+  .clock {
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .presenter-hint {
+    display: none;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  @media (width >= 80rem) {
+    .presenter-hint {
+      display: block;
+    }
+  }
+
+  .toolbar {
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  /* the toolbar's buttons; ShowToolButtons gets the same classes */
+  .toolbar :global(.tool-btn) {
+    border-radius: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  .toolbar :global(.tool-btn.pressed) {
+    background-color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .toolbar :global(.tool-btn:hover) {
+      background-color: var(--color-ink-800);
+    }
+  }
+
+  .show-mute {
+    cursor: pointer;
+  }
+
+  .end-show {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-danger-strong);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-on-danger);
+  }
+
+  @media (hover: hover) {
+    .end-show:hover {
+      background-color: color-mix(in oklab, var(--color-danger-strong) 90%, transparent);
+    }
+  }
+
+  .stage {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .current-box {
+    display: flex;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .presenter-slide {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-show-white);
+    opacity: 80%;
+  }
+
+  .black {
+    background-color: var(--color-show);
+  }
+
+  .side {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .next-slide {
+    flex-shrink: 0;
+  }
+
+  .next-title {
+    margin-bottom: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-400);
+  }
+
+  .next-frame {
+    overflow: hidden;
+    border-radius: 0.25rem;
+  }
+
+  .end-note {
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-400);
+  }
+
+  .notes-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .notes-btn {
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+  }
+
+  .smaller {
+    margin-inline-start: auto;
+  }
+
+  @media (hover: hover) {
+    .notes-btn:hover {
+      background-color: var(--color-ink-800);
+    }
+  }
+
+  .notes {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-900);
+    padding: 1rem;
+    line-height: 1.625;
+    white-space: pre-wrap;
+  }
+
+  .nav {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .nav-btn {
+    display: flex;
+    height: 2.5rem;
+    width: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-800);
+  }
+
+  @media (hover: hover) {
+    .nav-btn:hover {
+      background-color: var(--color-ink-700);
+    }
+  }
+
+  .strip {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    overflow-x: auto;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-800);
+    padding-inline: 1rem;
+    padding-block: 0.5rem;
+  }
+
+  .thumb {
+    flex-shrink: 0;
+    border-radius: 0.25rem;
+    outline-offset: 2px;
+    opacity: 70%;
+  }
+
+  .current {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: var(--color-brand-400);
+    opacity: 100%;
+  }
+
+  .current.hidden-slide {
+    opacity: 40%;
+  }
+
+  @media (hover: hover) {
+    .thumb:not(.current):hover {
+      opacity: 100%;
+    }
+  }
+</style>

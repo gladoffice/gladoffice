@@ -60,7 +60,7 @@ html {
 
 /* A disabled control looks disabled: label, icon and pictures dimmed together against the
    theme's own surface (docs/spec/shell.md, Disabled controls). Outside the cascade layers,
-   so it wins over Tailwind's layered utilities; one class of specificity, so an unlayered
+   so it wins over layered base styles; one class of specificity, so an unlayered
    component rule that hides a control outright (opacity 0) still does. Components add no
    disabled opacity of their own. */
 :where(

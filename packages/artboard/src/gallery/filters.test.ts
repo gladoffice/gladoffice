@@ -93,7 +93,7 @@ describe('the gallery filters', () => {
       'resume',
       'flyer',
     ])
-    const mobile = container.querySelector('main .lg\\:hidden')!
+    const mobile = container.querySelector('main [data-category-chips]')!
     expect([...mobile.querySelectorAll('a')].map((b) => b.textContent?.trim())).toEqual([
       'All',
       'poster',
@@ -178,7 +178,7 @@ describe('the gallery filters', () => {
     await fireEvent.click(fold)
     expect(links()).toHaveLength(7)
     // phones: parents and children as chips, a parent chip filters all its children
-    const mobile = container.querySelector('main .lg\\:hidden')!
+    const mobile = container.querySelector('main [data-category-chips]')!
     expect([...mobile.querySelectorAll('a')].map((b) => b.textContent?.trim())).toEqual(links())
     await fireEvent.click(mobile.querySelectorAll('a')[4]!)
     await waitFor(() => expect(count()).toBe('2 templates'))
@@ -554,7 +554,7 @@ describe('the gallery filters', () => {
     })
     for (const list of [
       container.querySelector('aside nav')!,
-      container.querySelector('main .lg\\:hidden')!,
+      container.querySelector('main [data-category-chips]')!,
     ]) {
       const links = [...list.querySelectorAll('a')]
       expect(links.map((a) => a.getAttribute('href'))).toEqual([

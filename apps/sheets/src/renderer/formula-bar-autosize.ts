@@ -2,7 +2,7 @@
  * Formula-bar auto-height — WPS/Excel grow the fx bar when the selected
  * cell's formula wraps; Univer keeps a fixed 28px row and clips mid-line.
  *
- * Univer's FormulaBar owns its height through Tailwind classes
+ * Univer's FormulaBar owns its height through utility classes
  * (`univer-h-7` collapsed / `univer-h-20` arrow-expanded). This module
  * measures the fx-bar editor doc's real content height from its skeleton
  * and overrides the bar's inline height to fit, capped so a monster

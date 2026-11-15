@@ -28,15 +28,15 @@
 </script>
 
 {#if info && selected}
-  <div class="px-3 py-2" data-testid="annotation-properties">
-    <div class="mb-1 text-[11px] uppercase tracking-wide text-slate-500">
+  <div class="annotation-properties" data-testid="annotation-properties">
+    <div class="kind">
       {t('review.annotation')}
     </div>
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('comments.author')}</span>
+    <label class="prop">
+      <span class="key">{t('comments.author')}</span>
       {#key `a${info.name}`}
         <input
-          class="h-6 w-32 rounded border border-slate-300 px-1 text-[12px]"
+          class="text-input"
           defaultValue={info.author}
           onblur={(e) =>
             e.currentTarget.value !== info.author && update({ author: e.currentTarget.value })}
@@ -44,33 +44,29 @@
       {/key}
     </label>
     {#if ![ANNOT.TEXT, ANNOT.STAMP].includes(info.subtype as 1)}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('review.stroke')}</span>
+      <label class="prop">
+        <span class="key">{t('review.stroke')}</span>
         <input
           type="color"
           value={rgbToHex(info.color) ?? '#000000'}
           oninput={(e) => update({ color: hexToRgb(e.currentTarget.value) })}
-          class="h-6 w-10"
+          class="color-input"
           data-testid="prop-stroke"
         />
       </label>
     {/if}
     {#if [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.POLYGON, ANNOT.FREETEXT, ANNOT.LINE].includes(info.subtype as 5)}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('review.fill')}</span>
-        <span class="flex items-center gap-1">
+      <label class="prop">
+        <span class="key">{t('review.fill')}</span>
+        <span class="swatches">
           <input
             type="color"
             value={rgbToHex(info.interiorColor) ?? '#ffffff'}
             oninput={(e) => update({ interiorColor: hexToRgb(e.currentTarget.value) })}
-            class="h-6 w-10"
+            class="color-input"
           />
           {#if info.interiorColor}
-            <button
-              type="button"
-              class="text-[11px] text-slate-500 hover:underline"
-              onclick={() => update({ interiorColor: null })}
-            >
+            <button type="button" class="clear" onclick={() => update({ interiorColor: null })}>
               {t('review.noFill')}
             </button>
           {/if}
@@ -78,15 +74,15 @@
       </label>
     {/if}
     {#if [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.LINE, ANNOT.POLYGON, ANNOT.POLYLINE, ANNOT.INK, ANNOT.FREETEXT].includes(info.subtype as 5)}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('review.width')}</span>
+      <label class="prop">
+        <span class="key">{t('review.width')}</span>
         {#key `w${info.name}${info.strokeWidth}`}
           <input
             type="number"
             min={0}
             max={40}
             step={0.5}
-            class="h-6 w-16 rounded border border-slate-300 px-1 text-right text-[12px]"
+            class="number-input"
             defaultValue={info.strokeWidth}
             onblur={(e) =>
               Number(e.currentTarget.value) !== info.strokeWidth &&
@@ -95,26 +91,26 @@
         {/key}
       </label>
     {/if}
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('review.opacity')}</span>
+    <label class="prop">
+      <span class="key">{t('review.opacity')}</span>
       <input
         type="range"
         min={5}
         max={100}
         value={Math.round(info.opacity * 100)}
         oninput={(e) => update({ opacity: Number(e.currentTarget.value) / 100 })}
-        class="w-24"
+        class="range-input"
       />
     </label>
     {#if info.subtype === ANNOT.FREETEXT}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('dialogs.text.size')}</span>
+      <label class="prop">
+        <span class="key">{t('dialogs.text.size')}</span>
         {#key `f${info.name}${info.fontSize}`}
           <input
             type="number"
             min={4}
             max={120}
-            class="h-6 w-16 rounded border border-slate-300 px-1 text-right text-[12px]"
+            class="number-input"
             defaultValue={info.fontSize ?? 12}
             onblur={(e) =>
               Number(e.currentTarget.value) !== info.fontSize &&
@@ -123,12 +119,12 @@
         {/key}
       </label>
     {/if}
-    <div class="mt-1 text-[12px] text-slate-500">
+    <div class="contents-label">
       {t('comments.contents')}
     </div>
     {#key `c${info.name}${info.contents}`}
       <textarea
-        class="mt-1 h-24 w-full rounded border border-slate-300 p-1 text-[12px]"
+        class="contents-input"
         defaultValue={info.contents}
         data-testid="prop-contents"
         onblur={(e) =>
@@ -137,10 +133,117 @@
     {/key}
     <button
       type="button"
-      class="mt-2 text-[12px] text-red-600 hover:underline"
+      class="delete"
       onclick={() => void annotationActions.remove(selected.pageIndex, info.index)}
     >
       {t('comments.delete')}
     </button>
   </div>
 {/if}
+
+<style>
+  .annotation-properties {
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .kind {
+    margin-bottom: 0.25rem;
+    font-size: 11px;
+    letter-spacing: 0.025em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .prop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 12px;
+  }
+
+  .key {
+    color: var(--text-muted);
+  }
+
+  .text-input {
+    height: 1.5rem;
+    width: 8rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding-inline: 0.25rem;
+    font-size: 12px;
+  }
+
+  .color-input {
+    height: 1.5rem;
+    width: 2.5rem;
+  }
+
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .clear {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) {
+    .clear:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .number-input {
+    height: 1.5rem;
+    width: 4rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding-inline: 0.25rem;
+    text-align: right;
+    font-size: 12px;
+  }
+
+  .range-input {
+    width: 6rem;
+  }
+
+  .contents-label {
+    margin-top: 0.25rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .contents-input {
+    margin-top: 0.25rem;
+    height: 6rem;
+    width: 100%;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding: 0.25rem;
+    font-size: 12px;
+  }
+
+  .delete {
+    margin-top: 0.5rem;
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  @media (hover: hover) {
+    .delete:hover {
+      text-decoration-line: underline;
+    }
+  }
+</style>

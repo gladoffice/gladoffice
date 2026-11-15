@@ -32,8 +32,8 @@
   const Panel = $derived(PANELS[id])
 </script>
 
-<div class="flex items-center justify-between p-3 pb-2">
-  <h2 class="text-sm font-bold text-ink-900">
+<div class="header">
+  <h2 class="title">
     {t(TABS.find((tab) => tab.id === id)?.label ?? id)}
   </h2>
   <button
@@ -41,11 +41,55 @@
     title={t('Close panel')}
     aria-label={t('Close panel')}
     onclick={() => (editor.activePanel = null)}
-    class="flex h-6 w-6 items-center justify-center rounded-md text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-700"
+    class="close"
   >
     <Icon icon={X} size={14} />
   </button>
 </div>
-<div class="artboard-scroll min-h-0 flex-1 overflow-y-auto">
+<div class="artboard-scroll body">
   <Panel />
 </div>
+
+<style>
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .title {
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 700;
+    color: var(--color-ink-900);
+  }
+
+  .close {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-ink-400);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .close:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .body {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+</style>

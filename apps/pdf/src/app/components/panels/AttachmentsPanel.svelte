@@ -44,35 +44,31 @@
     void runDocumentOp('detach', (d) => deleteAttachment(d, a.index));
 </script>
 
-<div class="flex h-full flex-col" data-testid="attachments-panel">
-  <div class="flex items-center gap-0.5 border-b border-slate-200 px-1 py-0.5">
+<div class="attachments" data-testid="attachments-panel">
+  <div class="toolbar">
     <button
       type="button"
       title={t('panels.attachmentAdd')}
       aria-label={t('panels.attachmentAdd')}
       onclick={() => void add()}
       disabled={!doc}
-      class="rounded p-1 text-slate-600 hover:bg-slate-200"
-      ><Icon icon={Plus} size={14} /></button
+      class="add"><Icon icon={Plus} size={14} /></button
     >
   </div>
-  <div class="flex-1 overflow-y-auto p-1">
+  <div class="list">
     {#if items.length === 0}
-      <p class="p-2 text-[12px] text-slate-500">{t('panels.attachmentsEmpty')}</p>
+      <p class="empty">{t('panels.attachmentsEmpty')}</p>
     {:else}
       {#each items as a (a.index)}
-        <div
-          class="group flex items-center gap-1 rounded px-1 py-1 text-[12px] hover:bg-slate-200"
-          data-testid={`attachment-${a.index}`}
-        >
-          <Icon icon={Paperclip} size={12} class="shrink-0 text-slate-500" />
-          <span class="flex-1 truncate" title={a.description || a.name}>{a.name}</span>
-          <span class="text-[10px] text-slate-400">{fmtSize(a.size)}</span>
+        <div class="item" data-testid={`attachment-${a.index}`}>
+          <Icon icon={Paperclip} size={12} class="clip" />
+          <span class="name" title={a.description || a.name}>{a.name}</span>
+          <span class="file-size">{fmtSize(a.size)}</span>
           <button
             type="button"
             title={t('panels.attachmentSave')}
             onclick={() => void save(a)}
-            class="rounded p-0.5 text-slate-600 hover:bg-white"
+            class="action"
           >
             <Icon icon={Download} size={12} />
           </button>
@@ -80,7 +76,7 @@
             type="button"
             title={t('panels.attachmentDelete')}
             onclick={() => remove(a)}
-            class="rounded p-0.5 text-slate-600 hover:bg-white"
+            class="action"
           >
             <Icon icon={Trash2} size={12} />
           </button>
@@ -89,3 +85,91 @@
     {/if}
   </div>
 </div>
+
+<style>
+  .attachments {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border);
+    padding-inline: 0.25rem;
+    padding-block: 0.125rem;
+  }
+
+  .add {
+    border-radius: 0.25rem;
+    padding: 0.25rem;
+    color: var(--text-secondary);
+  }
+
+  @media (hover: hover) {
+    .add:hover {
+      background-color: var(--border);
+    }
+  }
+
+  .list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.25rem;
+  }
+
+  .empty {
+    padding: 0.5rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    padding-inline: 0.25rem;
+    padding-block: 0.25rem;
+    font-size: 12px;
+  }
+
+  @media (hover: hover) {
+    .item:hover {
+      background-color: var(--border);
+    }
+  }
+
+  .item :global(.clip) {
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-size {
+    font-size: 10px;
+    color: var(--text-tertiary);
+  }
+
+  .action {
+    border-radius: 0.25rem;
+    padding: 0.125rem;
+    color: var(--text-secondary);
+  }
+
+  @media (hover: hover) {
+    .action:hover {
+      background-color: var(--surface);
+    }
+  }
+</style>

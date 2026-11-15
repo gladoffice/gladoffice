@@ -85,14 +85,13 @@
   }
 </script>
 
-<div class="relative flex h-full items-stretch" data-scene-strip>
+<div class="scene-strip" data-scene-strip>
   {#each blocks as block, k (block.page.id)}
     {@const selected = block.index === editor.pageIndex}
     {@const w = px(block.length)}
     <div
-      class="scene group absolute top-1 bottom-1 overflow-hidden rounded-md border bg-ink-50 {selected
-        ? 'border-brand-500 ring-1 ring-brand-500'
-        : 'border-ink-200 hover:border-ink-300'}"
+      class="scene"
+      class:selected
       class:moving={moving?.index === block.index}
       style:left="{px(block.start)}px"
       style:width="{Math.max(4, w - 2)}px"
@@ -118,18 +117,10 @@
       }}
     >
       <!-- a transition's wedge takes the left edge: the number starts after it -->
-      <div
-        class="pointer-events-none flex h-full items-center gap-1.5 {block.page.transition && k > 0
-          ? 'after-wedge pr-1.5'
-          : 'px-1.5'}"
-      >
-        <span class="text-[11px] font-semibold tabular-nums text-ink-500">{k + 1}</span>
+      <div class="scene-head" class:after-wedge={block.page.transition && k > 0}>
+        <span class="scene-number">{k + 1}</span>
         {#if w > thumbW + 28}
-          <div
-            class="shrink-0 overflow-hidden rounded-sm border border-ink-100"
-            style:width="{thumbW}px"
-            style:height="{THUMB_H}px"
-          >
+          <div class="scene-thumb" style:width="{thumbW}px" style:height="{THUMB_H}px">
             <PageThumbnail
               page={block.page}
               width={editor.doc.width}
@@ -143,7 +134,7 @@
       {#if block.page.transition && k > 0}
         <button
           type="button"
-          class="wedge absolute top-0 bottom-0 left-0"
+          class="wedge"
           title={t('Transition')}
           aria-label={t('Transition')}
           data-scene-transition
@@ -152,7 +143,7 @@
         ></button>
       {/if}
       <div
-        class="edge absolute top-0 right-0 bottom-0"
+        class="edge"
         role="slider"
         tabindex="0"
         aria-label={t('Scene length')}
@@ -167,7 +158,7 @@
   {/each}
   <button
     type="button"
-    class="absolute top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md border border-dashed border-ink-300 text-ink-500 hover:border-brand-500 hover:text-brand-600"
+    class="scene-add"
     style:left="{px((blocks.at(-1)?.start ?? 0) + (blocks.at(-1)?.length ?? 0)) + 6}px"
     title={t('Add scene')}
     aria-label={t('Add scene')}
@@ -182,10 +173,86 @@
 </div>
 
 <style>
+  .scene-strip {
+    position: relative;
+    display: flex;
+    height: 100%;
+    align-items: stretch;
+  }
+
   .scene {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-ink-50);
     cursor: pointer;
     touch-action: none;
   }
+
+  .selected {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 1px var(--color-brand-500);
+  }
+
+  @media (hover: hover) {
+    .scene:not(.selected):hover {
+      border-color: var(--color-ink-300);
+    }
+  }
+
+  .scene-head {
+    pointer-events: none;
+    display: flex;
+    height: 100%;
+    align-items: center;
+    gap: 0.375rem;
+    padding-inline: 0.375rem;
+  }
+
+  .scene-number {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scene-thumb {
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
+  .scene-add {
+    position: absolute;
+    top: 50%;
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    translate: 0 -50%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    border-style: dashed;
+    border-width: 1px;
+    border-color: var(--color-ink-300);
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .scene-add:hover {
+      border-color: var(--color-brand-500);
+      color: var(--color-brand-600);
+    }
+  }
+
   .scene.moving {
     z-index: 2;
     opacity: 0.85;
@@ -193,6 +260,10 @@
   }
   /* the length edge 10 px, the transition's wedge 16 px */
   .edge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
     cursor: ew-resize;
     touch-action: none;
     width: 10px;
@@ -205,6 +276,10 @@
     padding-left: 20px;
   }
   .wedge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
     width: 16px;
     cursor: pointer;
     background: var(--color-brand-500);

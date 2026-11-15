@@ -10,7 +10,7 @@
   import { nearView } from '@gladoffice/ui/in-view'
   import { errorToast, missingPictures } from '../overlays.svelte'
   import { chooseAndApply, previewPage } from './templates'
-  import { BADGE_CLASS, cardBadges } from '../../gallery/facets'
+  import { cardBadges } from '../../gallery/facets'
   import { cachedTemplate, fetchTemplate, templateLang } from '../../gallery/templateCache'
   import { tileFontsReady } from './tileFonts'
 
@@ -150,14 +150,14 @@
   title={loc.description ?? loc.name}
   disabled={!!editor.masterView}
   onclick={() => void use()}
-  class="group flex min-w-0 flex-col text-left"
+  class="template-tile"
 >
   <div
-    class="relative w-full overflow-hidden rounded-lg border border-ink-100 bg-ink-50 transition-shadow group-hover:shadow-[0_4px_16px_-4px_rgba(31,35,45,0.25)] group-hover:ring-1 group-hover:ring-brand-300"
+    class="frame"
     style:aspect-ratio="{shown?.width ?? meta.width} / {shown?.height ?? meta.height}"
     style:max-height="220px"
   >
-    <div class="tile-render flex h-full w-full items-center justify-center">
+    <div class="tile-render">
       {#if shown && near && fontsIn}
         <PageThumbnail
           page={shown.page}
@@ -167,20 +167,92 @@
           defer
         />
       {:else}
-        <div class="h-full w-full" style:background={placeholder}></div>
+        <div class="placeholder" style:background={placeholder}></div>
       {/if}
     </div>
     <!-- the gallery card's page badges -->
-    <span class="absolute bottom-1 right-1 flex gap-1">
+    <span class="badges">
       {#each cardBadges(meta, ['pages']) as badge (badge.text)}
-        <span class={BADGE_CLASS}>{t(badge.text, badge.params)}</span>
+        <span class="badge">{t(badge.text, badge.params)}</span>
       {/each}
     </span>
   </div>
-  <div class="mt-1 truncate text-[11px] text-ink-500">{loc.name}</div>
+  <div class="name">{loc.name}</div>
 </button>
 
 <style>
+  .template-tile {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .frame {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-ink-50);
+    transition-property: box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .template-tile:hover .frame {
+      box-shadow:
+        0 0 0 1px var(--color-brand-300),
+        0 4px 16px -4px var(--ab-drop-25);
+    }
+  }
+
+  .tile-render {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .placeholder {
+    height: 100%;
+    width: 100%;
+  }
+
+  .badges {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0.25rem;
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .badge {
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-scrim) 65%, transparent);
+    padding-inline: 0.375rem;
+    padding-block: 0.125rem;
+    font-size: 9px;
+    line-height: 1;
+    font-weight: 600;
+    color: var(--color-on-scrim);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .name {
+    margin-top: 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--color-ink-500);
+  }
+
   /* a tile's render lays out on its own: drawing it never lays out the editor around it
      (docs/spec/editors.md, Canvas performance). Its size is its box's (the aspect ratio);
      Chromium makes it a layout boundary only as the child of a plain block, not of a flex

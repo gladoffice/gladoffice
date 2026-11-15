@@ -106,7 +106,7 @@
   label={t('Merge with the cell below')}
   onclick={() => change((t) => mergeCells(t, at.row, at.col, 'down'))}
 >
-  <Icon icon={TableCellsMerge} size={15} class="rotate-90" />
+  <Icon icon={TableCellsMerge} size={15} class="merge-down" />
 </IconBtn>
 <IconBtn
   label={t('Split cell')}
@@ -154,3 +154,10 @@
   suffix="px"
   onCommit={(v) => change((t) => (t.borderWidth = v))}
 />
+
+<style>
+  /* the Merge-right icon turned to point down; Icon renders the svg, so the rule is global */
+  :global(.gladoffice-artboard .merge-down) {
+    rotate: 90deg;
+  }
+</style>

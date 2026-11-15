@@ -22,8 +22,8 @@
   const panel = $derived(view.current.leftPanel);
 </script>
 
-<div class="flex h-full shrink-0 border-r border-slate-300 bg-slate-100">
-  <div class="flex w-9 flex-col items-center gap-1 border-r border-slate-200 py-1">
+<div class="left-panel">
+  <div class="tabs">
     {#each PANELS as { id, icon, key } (id)}
       <button
         type="button"
@@ -33,29 +33,26 @@
         data-tip={t(key)}
         data-tip-place="right"
         onclick={() => viewStore.getState().toggleLeftPanel(id)}
-        class={[
-          'flex h-8 w-8 items-center justify-center rounded outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
-          panel === id ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:bg-slate-200',
-        ]}><Icon {icon} size={17} /></button
+        class={['side-tab', panel === id && 'active']}><Icon {icon} size={17} /></button
       >
     {/each}
   </div>
   {#if panel}
     <div
-      class="flex min-w-0 flex-col"
+      class="content"
       style:width={`${view.current.sidebarWidth}px`}
       data-testid="pdf-sidebar-content"
     >
-      <div class="border-b border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-700">
+      <div class="title">
         {t(PANELS.find((p) => p.id === panel)?.key ?? 'panels.pages')}
       </div>
-      <div class="min-h-0 flex-1">
+      <div class="body">
         {#if panel === 'pages'}<PagesPanel />
         {:else if panel === 'bookmarks'}<BookmarksPanel />
         {:else if panel === 'attachments'}<AttachmentsPanel />
         {:else if panel === 'comments'}<CommentsPanel />
         {:else if panel === 'signatures'}<SignaturesPanel />
-        {:else}<div class="p-3 text-[12px] text-slate-500">{t('panels.empty')}</div>{/if}
+        {:else}<div class="empty">{t('panels.empty')}</div>{/if}
       </div>
     </div>
     <SidebarResize
@@ -65,3 +62,91 @@
     />
   {/if}
 </div>
+
+<style>
+  .left-panel {
+    display: flex;
+    height: 100%;
+    flex-shrink: 0;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--bg-hover-subtle);
+  }
+
+  .tabs {
+    display: flex;
+    width: 2.25rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-color: var(--border);
+    padding-block: 0.25rem;
+  }
+
+  .side-tab {
+    display: flex;
+    height: 2rem;
+    width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    color: var(--text-secondary);
+    outline-style: none;
+  }
+
+  .side-tab:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  @media (hover: hover) {
+    .side-tab:not(.active):hover {
+      background-color: var(--border);
+    }
+  }
+
+  .active {
+    background-color: var(--surface);
+    color: var(--accent-dark);
+    box-shadow:
+      0 1px 3px 0 var(--pdf-black-10),
+      0 1px 2px -1px var(--pdf-black-10);
+  }
+
+  .active:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 1px 3px 0 var(--pdf-black-10),
+      0 1px 2px -1px var(--pdf-black-10);
+  }
+
+  .content {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .title {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .body {
+    min-height: 0;
+    flex: 1;
+  }
+
+  .empty {
+    padding: 0.75rem;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>

@@ -106,20 +106,16 @@
 
 {#snippet factRow([label, value, href]: [string, string, string?])}
   <div>
-    <dt class="text-ink-400">{label}</dt>
-    <dd class="font-medium text-ink-800">
-      {#if href}<a
-          {href}
-          class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
-          >{value}</a
-        >{:else}{value}{/if}
+    <dt class="fact-label">{label}</dt>
+    <dd class="fact-value">
+      {#if href}<a {href} class="fact-link">{value}</a>{:else}{value}{/if}
     </dd>
   </div>
 {/snippet}
 
 <div
   role="presentation"
-  class="fixed inset-0 z-[90] flex items-center justify-center bg-scrim/50 p-3 sm:p-6"
+  class="backdrop"
   onpointerdown={(e) => {
     if (e.target === e.currentTarget) onClose()
   }}
@@ -134,29 +130,25 @@
     tabindex="-1"
     aria-modal="true"
     aria-label={loc.name}
-    class="template-preview flex max-h-full w-full max-w-5xl flex-col overflow-y-auto rounded-2xl bg-surface shadow-2xl outline-none md:flex-row"
+    class="template-preview"
   >
     <!-- stage -->
-    <div class="template-preview-stage flex min-h-0 flex-1 flex-col bg-ink-100/60 p-4">
-      <div
-        bind:clientWidth={stageW}
-        bind:clientHeight={stageH}
-        class="flex min-h-[260px] flex-1 items-center justify-center md:min-h-[520px]"
-      >
+    <div class="template-preview-stage">
+      <div bind:clientWidth={stageW} bind:clientHeight={stageH} class="stage-fit">
         {#if meta.artwork && fitW > 0}
           <!-- the file itself: an SVG plays its own CSS animation in an image, no script -->
           <img
             src={meta.artwork}
             alt=""
             data-preview-artwork
-            class="rounded-md shadow-lg"
+            class="preview-artwork"
             style:width="{fitW}px"
             style:aspect-ratio="{meta.width} / {meta.height}"
           />
         {:else if template && fitW > 0 && longPage}
           <!-- a long web page: full width of the stage, scroll to read it all -->
           <div
-            class="artboard-scroll overflow-y-auto overflow-x-hidden rounded-md shadow-lg"
+            class="artboard-scroll long-page"
             style:max-height="{stageH}px"
             style:width="{stageW}px"
           >
@@ -168,7 +160,7 @@
             />
           </div>
         {:else if template && fitW > 0}
-          <div class="overflow-hidden rounded-md shadow-lg">
+          <div class="page-frame">
             <PageThumbnail
               page={currentPage}
               width={template.width}
@@ -177,22 +169,19 @@
             />
           </div>
         {:else if !failed}
-          <div
-            class="h-8 w-8 animate-spin rounded-full border-2 border-ink-200 border-t-brand-600"
-          ></div>
+          <div class="loading" data-preview-loading></div>
         {/if}
       </div>
       {#if template && pages.length > 1}
         <!-- a scroller clips both axes: p-0.5 keeps room for the chosen page's 2px ring -->
-        <div class="template-preview-pages -mx-0.5 mt-2.5 flex gap-2 overflow-x-auto p-0.5 pb-1">
+        <div class="template-preview-pages">
           {#each pages as p, i (p.id)}
             <button
               type="button"
               onclick={() => (page = i)}
               aria-label={t('Page {n}', { n: i + 1 })}
-              class="shrink-0 overflow-hidden rounded {i === page
-                ? 'ring-2 ring-brand-500'
-                : 'opacity-70 ring-1 ring-ink-200 hover:opacity-100'}"
+              class="page-thumb"
+              class:current={i === page}
             >
               <PageThumbnail
                 page={p}
@@ -207,33 +196,26 @@
     </div>
 
     <!-- facts -->
-    <div class="flex w-full shrink-0 flex-col gap-4 p-5 md:w-[22.5rem]">
-      <div class="flex items-start justify-between gap-3">
+    <div class="facts">
+      <div class="facts-head">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-brand-600">
+          <p class="category">
             {t(categoryLabel(meta.category))}
           </p>
-          <h2 class="mt-1 text-lg font-bold leading-snug text-ink-950">{loc.name}</h2>
+          <h2 class="name">{loc.name}</h2>
         </div>
-        <button
-          type="button"
-          onclick={onClose}
-          aria-label={t('Close')}
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
-        >
-          ✕
-        </button>
+        <button type="button" onclick={onClose} aria-label={t('Close')} class="close"> ✕ </button>
       </div>
       {#if loc.description}
-        <p class="text-sm leading-relaxed text-ink-500">{loc.description}</p>
+        <p class="description">{loc.description}</p>
       {/if}
-      <dl class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+      <dl class="fact-list">
         {#each facts as fact (fact[0])}
           {@render factRow(fact)}
         {/each}
         {#if languages.length > 1}
           <div>
-            <dt class="text-ink-400"><label for={langId}>{t('Language')}</label></dt>
+            <dt class="fact-label"><label for={langId}>{t('Language')}</label></dt>
             <!-- its keys are the list's own: not page turning or Use this template -->
             <dd
               role="none"
@@ -245,7 +227,7 @@
                 id={langId}
                 value={lang}
                 onchange={(e) => onLang(e.currentTarget.value)}
-                class="template-preview-lang w-full max-w-full rounded-md border border-ink-200 bg-surface px-1 py-0.5 font-medium text-ink-800 outline-none focus:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500"
+                class="template-preview-lang"
               >
                 {#each languages as option (option.code)}
                   <option value={option.code}>{languageLabel(option.code, option.original)}</option>
@@ -255,33 +237,26 @@
           </div>
         {:else if lang !== 'und'}
           <div>
-            <dt class="text-ink-400">{t('Language')}</dt>
-            <dd class="font-medium text-ink-800">{languageLabel(lang, false)}</dd>
+            <dt class="fact-label">{t('Language')}</dt>
+            <dd class="fact-value">{languageLabel(lang, false)}</dd>
           </div>
         {/if}
         {#if meta.author}
-          <div class="min-w-0" data-made-with>
-            <dt class="text-ink-400">{t('Made with')}</dt>
+          <div class="fact" data-made-with>
+            <dt class="fact-label">{t('Made with')}</dt>
             <dd>
-              <a
-                href={galleryHref({ authors: [meta.author] })}
-                class="cursor-pointer font-medium text-ink-800 underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
-                >{meta.author}</a
+              <a href={galleryHref({ authors: [meta.author] })} class="author-link">{meta.author}</a
               >
             </dd>
           </div>
         {/if}
         {#if styles.length}
-          <div class="min-w-0" data-styles>
-            <dt class="text-ink-400">{t('Style|design style')}</dt>
-            <dd class="flex flex-wrap gap-x-2 font-medium text-ink-800">
+          <div class="fact" data-styles>
+            <dt class="fact-label">{t('Style|design style')}</dt>
+            <dd class="fact-links">
               {#each styles as style (style.id)}
                 {#if style.name}
-                  <a
-                    href={galleryHref({ style: style.id })}
-                    class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
-                    >{style.name}</a
-                  >
+                  <a href={galleryHref({ style: style.id })} class="fact-link">{style.name}</a>
                 {:else}
                   <!-- the name is on its way: the line keeps its height, with no id -->
                   <span aria-hidden="true">&nbsp;</span>
@@ -291,16 +266,12 @@
           </div>
         {/if}
         {#if uses.length}
-          <div class="min-w-0" data-uses>
-            <dt class="text-ink-400">{t('Use|what a template is for')}</dt>
-            <dd class="flex flex-wrap gap-x-2 font-medium text-ink-800">
+          <div class="fact" data-uses>
+            <dt class="fact-label">{t('Use|what a template is for')}</dt>
+            <dd class="fact-links">
               {#each uses as use (use.id)}
                 {#if use.name}
-                  <a
-                    href={galleryHref({ uses: [use.id] })}
-                    class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
-                    >{use.name}</a
-                  >
+                  <a href={galleryHref({ uses: [use.id] })} class="fact-link">{use.name}</a>
                 {:else}
                   <!-- the name is on its way: the line keeps its height, with no id -->
                   <span aria-hidden="true">&nbsp;</span>
@@ -311,22 +282,18 @@
         {/if}
       </dl>
       {#if loc.tags.length > 0}
-        <div class="flex flex-wrap gap-1">
+        <div class="tags">
           {#each loc.tags.slice(0, 8) as tag, i (i)}
-            <a
-              href={galleryHref({ tag })}
-              class="cursor-pointer rounded-full bg-ink-100 px-2 py-0.5 text-[11px] text-ink-600 transition-colors hover:bg-ink-200 hover:text-ink-900"
-              >{tag}</a
-            >
+            <a href={galleryHref({ tag })} class="tag">{tag}</a>
           {/each}
         </div>
       {/if}
-      <div class="mt-auto">
+      <div class="use-row">
         <button
           type="button"
           disabled={busy || (!template && !failed && !meta.artwork)}
           onclick={onUse}
-          class="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
+          class="use"
         >
           {busy ? t('Opening…') : t('Use this template')}
         </button>
@@ -334,3 +301,337 @@
     </div>
   </div>
 </div>
+
+<style>
+  .fact-label {
+    color: var(--color-ink-400);
+  }
+
+  .fact-value {
+    font-weight: 500;
+    color: var(--color-ink-800);
+  }
+
+  .fact-link {
+    cursor: pointer;
+    text-underline-offset: 2px;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .fact-link:hover {
+      color: var(--color-brand-700);
+      text-decoration-line: underline;
+    }
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: color-mix(in oklab, var(--color-scrim) 50%, transparent);
+    padding: 0.75rem;
+  }
+
+  @media (width >= 40rem) {
+    .backdrop {
+      padding: 1.5rem;
+    }
+  }
+
+  .template-preview {
+    display: flex;
+    max-height: 100%;
+    width: 100%;
+    max-width: 64rem;
+    flex-direction: column;
+    overflow-y: auto;
+    border-radius: 1rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 25px 50px -12px var(--ab-black-25);
+    outline-style: none;
+  }
+
+  @media (width >= 48rem) {
+    .template-preview {
+      flex-direction: row;
+    }
+  }
+
+  .template-preview-stage {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    background-color: color-mix(in oklab, var(--color-ink-100) 60%, transparent);
+    padding: 1rem;
+  }
+
+  /* src/editor.css stops the stage growing on small screens; it won over flex-1 before */
+  @media (max-width: 767px) {
+    .template-preview-stage {
+      flex: none;
+    }
+  }
+
+  .stage-fit {
+    display: flex;
+    min-height: 260px;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (width >= 48rem) {
+    .stage-fit {
+      min-height: 520px;
+    }
+  }
+
+  .preview-artwork {
+    border-radius: 0.375rem;
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+  }
+
+  .long-page {
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-radius: 0.375rem;
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+  }
+
+  .page-frame {
+    overflow: hidden;
+    border-radius: 0.375rem;
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+  }
+
+  .loading {
+    height: 2rem;
+    width: 2rem;
+    animation: ab-spin 1s linear infinite;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--color-ink-200);
+    border-top-color: var(--color-brand-600);
+  }
+
+  .template-preview-pages {
+    margin-inline: -0.125rem;
+    margin-top: 0.625rem;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.125rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .page-thumb {
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    opacity: 70%;
+    box-shadow: 0 0 0 1px var(--color-ink-200);
+  }
+
+  .page-thumb.current {
+    opacity: 100%;
+    box-shadow: 0 0 0 2px var(--color-brand-500);
+  }
+
+  @media (hover: hover) {
+    .page-thumb:hover {
+      opacity: 100%;
+    }
+  }
+
+  .facts {
+    display: flex;
+    width: 100%;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+
+  @media (width >= 48rem) {
+    .facts {
+      width: 22.5rem;
+    }
+  }
+
+  .facts-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .category {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-brand-600);
+    text-transform: uppercase;
+  }
+
+  .name {
+    margin-top: 0.25rem;
+    font-size: 1.125rem;
+    line-height: 1.375;
+    font-weight: 700;
+    color: var(--color-ink-950);
+  }
+
+  .close {
+    display: flex;
+    height: 2rem;
+    width: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .close:hover {
+      color: var(--color-ink-700);
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .description {
+    font-size: 0.875rem;
+    line-height: 1.625;
+    color: var(--color-ink-500);
+  }
+
+  .fact-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    row-gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .template-preview-lang {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.25rem;
+    padding-block: 0.125rem;
+    font-weight: 500;
+    color: var(--color-ink-800);
+    outline-style: none;
+  }
+
+  .template-preview-lang:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .template-preview-lang:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-500);
+  }
+
+  .fact {
+    min-width: 0;
+  }
+
+  .author-link {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--color-ink-800);
+    text-underline-offset: 2px;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .author-link:hover {
+      color: var(--color-brand-700);
+      text-decoration-line: underline;
+    }
+  }
+
+  .fact-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    font-weight: 500;
+    color: var(--color-ink-800);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .tag {
+    cursor: pointer;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-100);
+    padding-inline: 0.5rem;
+    padding-block: 0.125rem;
+    font-size: 11px;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .tag:hover {
+      background-color: var(--color-ink-200);
+      color: var(--color-ink-900);
+    }
+  }
+
+  .use-row {
+    margin-top: auto;
+  }
+
+  .use {
+    width: 100%;
+    border-radius: 0.75rem;
+    background-color: var(--color-brand-600);
+    padding-block: 0.75rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    color: var(--color-on-brand);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .use:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+</style>

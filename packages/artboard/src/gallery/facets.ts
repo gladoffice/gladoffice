@@ -142,10 +142,6 @@ export function filterByFacets(
   return list.filter((meta) => active.every(([filter, value]) => filter!.matches(meta, value)))
 }
 
-/** Editor panel tile badges: on the scrim, in both themes. */
-export const BADGE_CLASS =
-  'rounded-full bg-scrim/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-on-scrim backdrop-blur-sm'
-
 /** Caption items for the host's chosen facets, keeping the author last. */
 export function cardBadges(meta: TemplateMeta, ids: string[]): CardBadge[] {
   return [...ids]

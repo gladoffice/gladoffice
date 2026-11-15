@@ -7,6 +7,9 @@ import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { RotateCw } from 'lucide';
 import RibbonMenuButton from '@/app/components/ribbon/RibbonMenuButton.svelte';
 import ColorButton from '@/app/components/ribbon/ColorButton.svelte';
+import ribbonSource from '@/app/components/ribbon/Ribbon.svelte?raw';
+import ribbonButtonSource from '@/app/components/ribbon/RibbonButton.svelte?raw';
+import colorButtonSource from '@/app/components/ribbon/ColorButton.svelte?raw';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { initI18n } from '@/app/i18n';
 import { viewStore } from '@/app/stores/viewStore';
@@ -34,7 +37,8 @@ describe('Ribbon', () => {
     expect(viewStore.getState().tab).toBe('review');
     expect(screen.getByText('Comment')).toBeInTheDocument();
     // the panel never scrolls vertically; groups collapse instead
-    expect(screen.getByTestId('ribbon-panel')).toHaveClass('overflow-y-hidden');
+    expect(screen.getByTestId('ribbon-panel')).toHaveClass('ribbon-panel');
+    expect(rule(ribbonSource, 'ribbon-panel')).toContain('overflow-y: hidden;');
   });
 
   it('PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign', () => {
@@ -70,9 +74,10 @@ describe('Ribbon', () => {
     ]);
     // every large button is the same width and shows its full name as a tip
     for (const button of panel.querySelectorAll<HTMLElement>('[data-ribbon-group] button')) {
-      expect(button).toHaveClass('w-16');
+      expect(button).toHaveClass('ribbon-button', 'large');
       expect(button.dataset.tip).toBe(button.textContent?.trim());
     }
+    expect(rule(ribbonButtonSource, 'large')).toContain('width: 4rem;');
     // Home › Edit opens the Edit tab, as choosing the tab does
     fireEvent.click(screen.getByTestId('home-edit'));
     flushSync();
@@ -113,7 +118,8 @@ describe('Ribbon', () => {
     viewStore.setState({ tab: 'home', tool: 'edit', ribbonCollapsed: false });
     renderSvelte(Ribbon, {});
     const strip = screen.getByRole('tablist');
-    expect(strip).toHaveClass('min-w-0', 'overflow-hidden');
+    expect(strip).toHaveClass('tablist');
+    expect(rule(ribbonSource, 'tablist')).toMatch(/min-width: 0;[^}]*overflow: hidden;/);
     for (const tab of screen.getAllByRole('tab')) {
       expect(strip).toContainElement(tab);
       expect(tab).toHaveClass('gladoffice-ribbon-tab');
@@ -184,7 +190,9 @@ describe('Ribbon', () => {
     // An absolute input with no positioned ancestor would widen the page on phones.
     const input = screen.getByTestId('colour');
     expect(input).toHaveClass('sr-only');
-    expect(input.closest('label')).toHaveClass('relative');
+    expect(input.closest('label')).toHaveClass('color-button');
+    expect(rule(colorButtonSource, 'sr-only')).toContain('position: absolute;');
+    expect(rule(colorButtonSource, 'color-button')).toContain('position: relative;');
   });
 
   it('PDF no-colour checker follows the theme and choosing a colour updates the swatch', () => {
@@ -216,11 +224,17 @@ describe('Ribbon', () => {
     // As in Docs, the File row and the panel share the ribbon's chrome background
     // (docs/spec/shell.md, Ribbon tabs), so they follow light and dark.
     const row = screen.getByRole('tablist').parentElement!;
-    expect(row.parentElement).toHaveClass('bg-[var(--chrome-bg)]');
-    expect(row.className).not.toMatch(/\bbg-/);
-    expect(screen.getByTestId('ribbon-panel').className).not.toMatch(/\bbg-/);
+    expect(row.parentElement).toHaveClass('ribbon');
+    expect(rule(ribbonSource, 'ribbon')).toContain('background-color: var(--chrome-bg);');
+    for (const name of ['gladoffice-file-row', 'ribbon-panel'])
+      expect(rule(ribbonSource, name)).not.toContain('background');
   });
 });
+
+/** the declarations of `.name { ... }` in a component's <style> */
+function rule(source: string, name: string) {
+  return new RegExp(`\\n  \\.${name} \\{([^}]*)\\}`).exec(source)?.[1] ?? '';
+}
 
 afterEach(cleanupSvelte);
 

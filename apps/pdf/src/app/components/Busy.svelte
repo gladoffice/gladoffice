@@ -4,8 +4,7 @@
   import { t, watch } from '@/web-svelte/reactive';
 
   const ui = watch(uiStore);
-  const cls =
-    'fixed inset-0 z-[60] m-0 flex h-full max-h-none w-full max-w-none items-center justify-center overflow-visible border-0 bg-white/40 p-0 text-inherit backdrop:bg-transparent';
+  const cls = 'busy';
   // Everything outside an open modal dialog is inert, popovers included, so over a
   // dialog the progress (and its Cancel) must be a later modal dialog itself. Without
   // one it stays a popover, which leaves focus where it is (in-place text editing).
@@ -22,25 +21,18 @@
 </script>
 
 {#snippet progress()}
-  <div
-    role="status"
-    aria-busy="true"
-    class="flex items-center gap-3 rounded-lg bg-white px-5 py-3 text-sm text-slate-700 shadow-xl"
-  >
-    <span class="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"
-    ></span>
+  <div role="status" aria-busy="true" class="status">
+    <span class="busy-spinner"></span>
     <span>
       {ui.current.busy === 'textFonts' ? t('status.loadingTextFont') : t('status.working')}
       {#if ui.current.busyDetail}
-        <span class="block text-[12px] text-slate-500" data-testid="busy-detail"
-          >{ui.current.busyDetail}</span
-        >
+        <span class="busy-detail" data-testid="busy-detail">{ui.current.busyDetail}</span>
       {/if}
       {#if ui.current.busyCancel}
         <button
           type="button"
           onclick={ui.current.busyCancel}
-          class="mt-2 rounded border border-slate-300 px-3 py-1 text-sm"
+          class="busy-cancel"
           data-testid="busy-cancel">{t('common.cancel')}</button
         >
       {/if}
@@ -69,3 +61,74 @@
     </div>
   {/if}
 {/if}
+
+<style>
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    padding-inline: 1.25rem;
+    padding-block: 0.75rem;
+    font-size: var(--text-sm);
+    line-height: calc(1.25 / 0.875);
+    color: var(--text);
+    box-shadow:
+      0 20px 25px -5px var(--pdf-black-10),
+      0 8px 10px -6px var(--pdf-black-10);
+  }
+
+  .busy-spinner {
+    height: 1rem;
+    width: 1rem;
+    animation: spin 1s linear infinite;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--accent);
+    border-top-color: transparent;
+  }
+
+  .busy-detail {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .busy-cancel {
+    margin-top: 0.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: var(--text-sm);
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .busy {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    margin: 0;
+    display: flex;
+    height: 100%;
+    max-height: none;
+    width: 100%;
+    max-width: none;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    border-style: solid;
+    border-width: 0;
+    background-color: color-mix(in oklab, var(--surface) 40%, transparent);
+    padding: 0;
+    color: inherit;
+  }
+
+  .busy::backdrop {
+    background-color: transparent;
+  }
+</style>

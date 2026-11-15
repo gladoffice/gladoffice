@@ -121,8 +121,8 @@
   {@render btn('polyline', Waypoints, t('ribbon.review.polyline'))}
   {@render btn('ink', Pencil, t('ribbon.review.pencil'), 'tool-ink')}
   {@render btn('eraser', Eraser, t('ribbon.review.eraser'))}
-  <div class="flex flex-col gap-1 pt-0.5">
-    <div class="flex items-center gap-1">
+  <div class="style-group">
+    <div class="line">
       <ColorButton
         label={t('review.stroke')}
         value={style.strokeColor}
@@ -136,19 +136,16 @@
         disabled={d}
       />
       {#if style.fillColor}
-        <button
-          type="button"
-          class="text-[11px] text-slate-500 hover:underline"
-          onclick={() => setStyle({ fillColor: null })}
+        <button type="button" class="no-fill" onclick={() => setStyle({ fillColor: null })}
           >{t('review.noFill')}
         </button>
       {/if}
     </div>
-    <div class="flex items-center gap-2 text-[11px] text-slate-600">
-      <label class="flex items-center gap-1"
+    <div class="stroke-row">
+      <label class="line"
         >{t('review.width')}
         <select
-          class="h-5 rounded border border-slate-300 bg-white"
+          class="stroke-select"
           value={style.strokeWidth}
           onchange={(e) => setStyle({ strokeWidth: Number(e.currentTarget.value) })}
           disabled={d}
@@ -158,10 +155,10 @@
           {/each}
         </select>
       </label>
-      <label class="flex items-center gap-1"
+      <label class="line"
         >{t('review.opacity')}
         <select
-          class="h-5 rounded border border-slate-300 bg-white"
+          class="stroke-select"
           value={style.opacity}
           onchange={(e) => setStyle({ opacity: Number(e.currentTarget.value) })}
           disabled={d}
@@ -197,3 +194,46 @@
     ]}
   />
 </RibbonGroup>
+
+<style>
+  .style-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-top: 0.125rem;
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .no-fill {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) {
+    .no-fill:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .stroke-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .stroke-select {
+    height: 1.25rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+  }
+</style>

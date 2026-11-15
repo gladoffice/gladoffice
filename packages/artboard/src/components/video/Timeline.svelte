@@ -325,13 +325,11 @@
     ['path', { d: 'm10 9-3 3 3 3' }],
     ['path', { d: 'm14 9 3 3-3 3' }],
   ]
-  const buttonClass =
-    'flex h-7 w-7 items-center justify-center rounded-md text-ink-500 hover:bg-ink-50 hover:text-ink-800'
 </script>
 
 <section
   data-video-timeline
-  class="relative flex shrink-0 flex-col border-t border-ink-100 bg-surface"
+  class="timeline"
   style:height={folded || phone ? undefined : `${shownHeight}px`}
   bind:clientHeight={measured}
   aria-label={t('Timeline')}
@@ -349,13 +347,10 @@
   {/if}
   <!-- the transport bar -->
   <!-- wraps onto a second line on a phone rather than run past the screen -->
-  <div
-    class="flex min-h-9 shrink-0 flex-wrap items-center gap-1 border-b border-ink-100 px-2"
-    data-transport
-  >
+  <div class="transport" data-transport>
     <button
       type="button"
-      class={buttonClass}
+      class="tool"
       title={t('Back to start')}
       aria-label={t('Back to start')}
       onclick={() => timeline.seek(0)}
@@ -364,7 +359,7 @@
     </button>
     <button
       type="button"
-      class="flex h-7 w-7 items-center justify-center rounded-md bg-brand-500 text-on-brand hover:bg-brand-600"
+      class="play"
       title={timeline.playing ? t('Pause (Space)') : t('Play (Space)')}
       aria-label={timeline.playing ? t('Pause') : t('Play')}
       aria-pressed={timeline.playing}
@@ -373,13 +368,11 @@
     >
       <Icon icon={timeline.playing ? Pause : Play} size={15} />
     </button>
-    <span class="ml-1 text-xs whitespace-nowrap tabular-nums text-ink-600" data-clock
-      >{clock(timeline.playhead)} / {clock(length)}</span
-    >
-    <div class="mx-2 h-5 w-px bg-ink-100"></div>
+    <span class="clock" data-clock>{clock(timeline.playhead)} / {clock(length)}</span>
+    <div class="divider"></div>
     <button
       type="button"
-      class={buttonClass}
+      class="tool"
       title={t('Zoom timeline out')}
       aria-label={t('Zoom timeline out')}
       onclick={() => zoomTo(timeline.zoom / 1.5)}
@@ -388,7 +381,7 @@
     </button>
     <button
       type="button"
-      class={buttonClass}
+      class="tool"
       title={t('Zoom timeline in')}
       aria-label={t('Zoom timeline in')}
       onclick={() => zoomTo(timeline.zoom * 1.5)}
@@ -397,7 +390,7 @@
     </button>
     <button
       type="button"
-      class={buttonClass}
+      class="tool"
       title={t('Fit timeline')}
       aria-label={t('Fit timeline')}
       data-timeline-fit
@@ -410,7 +403,7 @@
       <!-- the selected clip's Split, as S (docs/spec/video.md, 11) -->
       <button
         type="button"
-        class={buttonClass}
+        class="tool"
         title={t('Split at the playhead (S)')}
         aria-label={t('Split at the playhead')}
         disabled={!canSplit}
@@ -422,7 +415,8 @@
     {/if}
     <button
       type="button"
-      class="{buttonClass} {timeline.snap ? 'bg-brand-50 text-brand-700' : ''}"
+      class="tool"
+      class:snap={timeline.snap}
       title={t('Snapping')}
       aria-label={t('Snapping')}
       aria-pressed={timeline.snap}
@@ -431,7 +425,7 @@
     >
       <Icon icon={Magnet} size={15} />
     </button>
-    <div class="ml-auto flex items-center gap-1">
+    <div class="transport-end">
       <NumberField
         label={narrow ? undefined : t('Scene length (s)')}
         suffix={narrow ? t('{n} s', { n: '' }).trim() : undefined}
@@ -446,7 +440,7 @@
       />
       <button
         type="button"
-        class={buttonClass}
+        class="tool"
         aria-expanded={!folded}
         title={folded ? t('Show timeline') : t('Hide timeline')}
         aria-label={folded ? t('Show timeline') : t('Hide timeline')}
@@ -463,24 +457,20 @@
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
       bind:this={scroller}
-      class="artboard-scroll min-h-0 flex-1 overflow-auto {phone
-        ? 'sheet absolute inset-x-0 bottom-full z-30 border-t border-ink-100 bg-surface shadow-lg'
-        : 'relative'}"
+      class="artboard-scroll tracks"
+      class:sheet={phone}
       data-timeline-sheet={phone ? '' : undefined}
       role="group"
       aria-label={t('Tracks')}
       onwheel={onWheel}
       onkeydown={onPanelKey}
     >
-      <div class="relative min-w-full" style:width="{LABEL + width}px">
+      <div class="tracks-body" style:width="{LABEL + width}px">
         <!-- the ruler: click or drag to move the playhead -->
-        <div class="sticky top-0 z-[4] flex bg-surface" style:height="{RULER}px">
+        <div class="ruler-row" style:height="{RULER}px">
+          <div class="corner" style:width="{LABEL}px"></div>
           <div
-            class="sticky left-0 z-[3] shrink-0 border-r border-b border-ink-100 bg-surface"
-            style:width="{LABEL}px"
-          ></div>
-          <div
-            class="ruler relative flex-1 border-b border-ink-100"
+            class="ruler lane-track"
             role="slider"
             tabindex="0"
             aria-label={t('Playhead')}
@@ -493,40 +483,31 @@
           >
             {#each ticks as tk (tk.at)}
               <div
-                class="absolute bottom-0 w-px bg-ink-200"
+                class="tick"
                 style:left="{px(tk.at)}px"
                 style:height={tk.major ? '9px' : '4px'}
               ></div>
               {#if tk.major}
                 <!-- 8 px in: clear of the playhead's head (11 px wide) at the tick -->
-                <span
-                  class="pointer-events-none absolute top-0.5 pl-2 text-[10px] tabular-nums text-ink-400"
-                  style:left="{px(tk.at)}px">{tickLabel(tk.at)}</span
-                >
+                <span class="tick-label" style:left="{px(tk.at)}px">{tickLabel(tk.at)}</span>
               {/if}
             {/each}
           </div>
         </div>
         <!-- the scene strip -->
-        <div class="flex" style:height="{STRIP}px">
-          <div
-            class="sticky left-0 z-[3] flex shrink-0 items-center border-r border-b border-ink-100 bg-surface px-2 text-xs font-semibold text-ink-500"
-            style:width="{LABEL}px"
-          >
+        <div class="strip-row" style:height="{STRIP}px">
+          <div class="strip-label" style:width="{LABEL}px">
             {t('Scenes')}
           </div>
-          <div class="relative flex-1 border-b border-ink-100">
+          <div class="lane-track">
             <SceneStrip {blocks} {px} />
           </div>
         </div>
         <ElementRows {rows} {offset} {scene} {px} label={LABEL} />
         {#if !rows.length}
-          <div class="flex h-[30px]">
-            <div
-              class="sticky left-0 shrink-0 border-r border-b border-ink-100 bg-surface"
-              style:width="{LABEL}px"
-            ></div>
-            <div class="flex flex-1 items-center border-b border-ink-100 px-3 text-xs text-ink-400">
+          <div class="empty-row">
+            <div class="empty-corner" style:width="{LABEL}px"></div>
+            <div class="empty-note">
               {t('This scene has no elements yet.')}
             </div>
           </div>
@@ -536,7 +517,7 @@
         <!-- the selected scene's span, and the playhead over every row -->
         {#if current}
           <div
-            class="scene-span pointer-events-none absolute bottom-0 z-[1]"
+            class="scene-span"
             style:top="{RULER + STRIP}px"
             style:left="{LABEL + px(offset)}px"
             style:width="{px(current.length)}px"
@@ -544,24 +525,20 @@
         {/if}
         <!-- after the last scene nothing is exported: dimmed (docs/spec/video.md, 3) -->
         <div
-          class="past-end pointer-events-none absolute right-0 bottom-0 z-[2]"
+          class="past-end"
           style:top="{RULER + STRIP}px"
           style:left="{LABEL + px(length)}px"
           aria-hidden="true"
           data-past-end
         ></div>
-        <div
-          class="playhead pointer-events-none absolute top-0 bottom-0 z-[4] w-px"
-          style:left="{LABEL + px(timeline.playhead)}px"
-          data-playhead
-        ></div>
+        <div class="playhead" style:left="{LABEL + px(timeline.playhead)}px" data-playhead></div>
       </div>
     </div>
   {/if}
   {#if timeline.dragTime}
     <!-- the time a drag sets, beside the pointer (docs/spec/video.md, 3) -->
     <div
-      class="drag-time pointer-events-none fixed z-50 rounded bg-brand-600 px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap tabular-nums text-on-brand shadow"
+      class="drag-time"
       style:left="{timeline.dragTime.x + 12}px"
       style:top="{timeline.dragTime.y - 28}px"
       aria-hidden="true"
@@ -573,6 +550,251 @@
 </section>
 
 <style>
+  .timeline {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+  }
+
+  .transport {
+    display: flex;
+    min-height: 2.25rem;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.5rem;
+  }
+
+  .play {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    background-color: var(--color-brand-500);
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .play:hover {
+      background-color: var(--color-brand-600);
+    }
+  }
+
+  .clock {
+    margin-left: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    white-space: nowrap;
+    color: var(--color-ink-600);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .divider {
+    margin-inline: 0.5rem;
+    height: 1.25rem;
+    width: 1px;
+    background-color: var(--color-ink-100);
+  }
+
+  .snap {
+    background-color: var(--color-brand-50);
+  }
+
+  .transport-end {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .tracks {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+  }
+
+  .tracks-body {
+    position: relative;
+    min-width: 100%;
+  }
+
+  .ruler-row {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    background-color: var(--color-surface);
+  }
+
+  .corner {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    flex-shrink: 0;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+  }
+
+  .lane-track {
+    position: relative;
+    flex: 1;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
+  .tick {
+    position: absolute;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--color-ink-200);
+  }
+
+  .tick-label {
+    pointer-events: none;
+    position: absolute;
+    top: 0.125rem;
+    padding-left: 0.5rem;
+    font-size: 10px;
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .strip-row {
+    display: flex;
+  }
+
+  .strip-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .empty-row {
+    display: flex;
+    height: 30px;
+  }
+
+  .empty-corner {
+    position: sticky;
+    left: 0;
+    flex-shrink: 0;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+  }
+
+  .empty-note {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .scene-span {
+    pointer-events: none;
+    position: absolute;
+    bottom: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--color-brand-500) 5%, transparent);
+    border-left: 1px dashed color-mix(in srgb, var(--color-brand-500) 40%, transparent);
+    border-right: 1px dashed color-mix(in srgb, var(--color-brand-500) 40%, transparent);
+  }
+
+  .past-end {
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+    border-left: 1px solid var(--color-ink-200);
+  }
+
+  .playhead {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 4;
+    width: 1px;
+    background: var(--color-brand-500);
+  }
+
+  .drag-time {
+    pointer-events: none;
+    position: fixed;
+    z-index: 50;
+    border-radius: 0.25rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.375rem;
+    padding-block: 0.125rem;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-on-brand);
+    font-variant-numeric: tabular-nums;
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  .tool {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .tool:hover {
+      color: var(--color-ink-800);
+      background-color: var(--color-ink-50);
+    }
+  }
+
   .ruler {
     cursor: pointer;
     touch-action: none;
@@ -580,9 +802,6 @@
   .ruler:focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: -2px;
-  }
-  .playhead {
-    background: var(--color-brand-500);
   }
   .playhead::before {
     content: '';
@@ -623,15 +842,17 @@
   }
   /* a phone's sheet of tracks (docs/spec/video.md, 3, Phone layout) */
   .sheet {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    z-index: 30;
     max-height: 60vh;
-  }
-  .past-end {
-    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
-    border-left: 1px solid var(--color-ink-200);
-  }
-  .scene-span {
-    background: color-mix(in srgb, var(--color-brand-500) 5%, transparent);
-    border-left: 1px dashed color-mix(in srgb, var(--color-brand-500) 40%, transparent);
-    border-right: 1px dashed color-mix(in srgb, var(--color-brand-500) 40%, transparent);
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
   }
 </style>

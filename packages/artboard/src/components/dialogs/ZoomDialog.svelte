@@ -53,19 +53,16 @@
   title={sections ? t('Insert Section Zoom') : t('Insert Slide Zoom')}
   width={560}
 >
-  <div class="flex flex-col gap-3" data-zoom-dialog>
-    <div class="grid max-h-80 grid-cols-1 gap-2 sm:grid-cols-3 overflow-y-auto p-1">
+  <div class="zoom-dialog" data-zoom-dialog>
+    <div class="zoom-grid">
       {#each items as item (item.id)}
         <button
           type="button"
           aria-pressed={picked.includes(item.id)}
           data-zoom-pick={item.id}
           onclick={() => toggle(item.id)}
-          class="flex flex-col items-center gap-1 rounded-lg border p-1.5 text-xs {picked.includes(
-            item.id,
-          )
-            ? 'border-brand-400 bg-brand-50 text-brand-700'
-            : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+          class="zoom-pick"
+          class:on={picked.includes(item.id)}
         >
           <PageThumbnail
             page={item.page}
@@ -73,23 +70,118 @@
             height={pageHeight(doc, item.page)}
             targetWidth={148}
           />
-          <span class="w-full truncate">{item.label}</span>
+          <span class="zoom-label">{item.label}</span>
         </button>
       {/each}
     </div>
-    <div class="flex justify-end gap-2">
-      <button
-        type="button"
-        class="rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50"
-        onclick={close}>{t('Cancel')}</button
-      >
+    <div class="actions">
+      <button type="button" class="cancel" onclick={close}>{t('Cancel')}</button>
       <button
         type="button"
         data-zoom-insert
         disabled={!picked.length || busy}
-        class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-700"
+        class="zoom-insert"
         onclick={() => void insert()}>{t('Insert')}</button
       >
     </div>
   </div>
 </Modal>
+
+<style>
+  .zoom-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .zoom-grid {
+    display: grid;
+    max-height: 20rem;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.5rem;
+    overflow-y: auto;
+    padding: 0.25rem;
+  }
+
+  @media (width >= 40rem) {
+    .zoom-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .zoom-pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    padding: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+  }
+
+  .on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  @media (hover: hover) {
+    .zoom-pick:not(.on):hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .zoom-label {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .cancel {
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .cancel:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .zoom-insert {
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 1rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .zoom-insert:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+</style>

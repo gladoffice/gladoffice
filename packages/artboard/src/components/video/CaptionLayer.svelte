@@ -37,7 +37,7 @@
 
 {#if page}
   <div
-    class="pointer-events-none absolute top-0 left-0"
+    class="caption-layer"
     style:width="{doc.width * scale}px"
     style:height="{doc.height * scale}px"
     data-preview-caption
@@ -47,3 +47,12 @@
     </div>
   </div>
 {/if}
+
+<style>
+  .caption-layer {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+</style>

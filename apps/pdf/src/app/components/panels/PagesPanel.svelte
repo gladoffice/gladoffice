@@ -51,7 +51,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={list}
-  class="flex h-full flex-col overflow-y-auto p-2"
+  class="pages"
   data-testid="pages-panel"
   data-file-drop
   oncontextmenu={(event) => {
@@ -64,14 +64,14 @@
   }}
 >
   {#snippet gap(at: number)}
-    <div class="group/gap relative flex h-4 shrink-0 items-center justify-center">
+    <div class="insert-gap">
       <button
         type="button"
         aria-label={t('addFiles.insertHere')}
         data-tip={t('addFiles.insertHere')}
         data-testid={`insert-gap-${at}`}
         onclick={() => insertAt(at)}
-        class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full bg-blue-600 text-(--pdf-on-accent) opacity-0 outline-none transition-opacity group-hover/gap:opacity-100 [@media(hover:none)]:opacity-60 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-blue-500"
+        class="insert"
       >
         <Icon icon={Plus} size={12} />
       </button>
@@ -102,8 +102,7 @@
               i,
               event.ctrlKey || event.metaKey ? 'toggle' : event.shiftKey ? 'range' : 'single',
             );
-          if (!event.ctrlKey && !event.metaKey && !event.shiftKey)
-            viewStore.getState().goToPage(i);
+          if (!event.ctrlKey && !event.metaKey && !event.shiftKey) viewStore.getState().goToPage(i);
         }}
         ondragstart={(event) => {
           event.dataTransfer!.setData(DRAG_MIME, JSON.stringify(draggedPages(i)));
@@ -180,3 +179,56 @@
     },
   ]}
 />
+
+<style>
+  .pages {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 0.5rem;
+  }
+
+  .insert-gap {
+    position: relative;
+    display: flex;
+    height: 1rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .insert {
+    display: flex;
+    height: 1rem;
+    width: 1rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--accent);
+    color: var(--pdf-on-accent);
+    opacity: 0%;
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    outline-style: none;
+  }
+
+  .insert:focus-visible {
+    opacity: 100%;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  @media (hover: none) {
+    .insert {
+      opacity: 60%;
+    }
+  }
+
+  @media (hover: hover) {
+    .insert-gap:hover .insert {
+      opacity: 100%;
+    }
+  }
+</style>

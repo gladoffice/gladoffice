@@ -84,7 +84,7 @@ test('the template library groups categories under their editors', async ({ page
 
   // phones: the parents are chips before their children
   await page.setViewportSize({ width: 390, height: 844 })
-  const chips = gallery.locator('main .lg\\:hidden a')
+  const chips = gallery.locator('main [data-category-chips] a')
   await expect(chips.nth(1)).toHaveText('Presentation')
   await expect(chips.nth(2)).toHaveText('Website & App')
   await expect(chips.nth(3)).toHaveText('Website')

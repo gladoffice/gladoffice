@@ -65,8 +65,17 @@
 
 <canvas
   bind:this={canvas}
-  class="pointer-events-none block text-brand-600 opacity-60"
+  class="clip-wave"
   style:width="{columns}px"
   style:height="{height}px"
   aria-hidden="true"
 ></canvas>
+
+<style>
+  .clip-wave {
+    pointer-events: none;
+    display: block;
+    color: var(--color-brand-600);
+    opacity: 60%;
+  }
+</style>

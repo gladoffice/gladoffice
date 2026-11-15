@@ -17,47 +17,41 @@
     onClose();
     await convertActions.extractImages(pages, { skipSmall, dedupe, format });
   };
-  const option = 'flex items-center gap-2 text-[13px] text-slate-700';
 </script>
 
-<Modal
-  title={t('dialogs.extractImages.title')}
-  width="md"
-  testId="extract-images-dialog"
-  {onClose}
->
-  <div class="flex flex-col gap-3">
+<Modal title={t('dialogs.extractImages.title')} width="md" testId="extract-images-dialog" {onClose}>
+  <div class="fields">
     <PageScopeField bind:value={scope} />
-    <label class={option}>
+    <label class="option">
       <input
         type="checkbox"
         bind:checked={skipSmall}
         data-testid="extract-images-skip-small"
-        class="h-3.5 w-3.5"
+        class="choice"
       />
       {t('dialogs.extractImages.skipSmall')}
     </label>
-    <label class={option}>
+    <label class="option">
       <input
         type="checkbox"
         bind:checked={dedupe}
         data-testid="extract-images-dedupe"
-        class="h-3.5 w-3.5"
+        class="choice"
       />
       {t('dialogs.extractImages.dedupe')}
     </label>
-    <fieldset class="rounded border border-slate-200 p-2">
-      <legend class="px-1 text-[12px] text-slate-600">{t('dialogs.extractImages.format')}</legend>
-      <div class="flex flex-wrap gap-x-4 gap-y-1">
+    <fieldset class="formats">
+      <legend class="legend">{t('dialogs.extractImages.format')}</legend>
+      <div class="choices">
         {#each ['original', 'png'] as const as value (value)}
-          <label class={option}>
+          <label class="option">
             <input
               type="radio"
               name="extract-images-format"
               {value}
               bind:group={format}
               data-testid={`extract-images-format-${value}`}
-              class="h-3.5 w-3.5"
+              class="choice"
             />
             {t(`dialogs.extractImages.${value}`)}
           </label>
@@ -65,7 +59,7 @@
       </div>
     </fieldset>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -77,3 +71,53 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .choice {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .formats {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    padding: 0.5rem;
+  }
+
+  .legend {
+    padding-inline: 0.25rem;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+</style>

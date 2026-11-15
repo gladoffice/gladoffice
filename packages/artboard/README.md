@@ -20,10 +20,11 @@ Svelte 5, mounted directly in the shell page.
 
 ## Styles
 
-`src/styles.css` is generated (`bun run --filter @gladoffice/artboard build:css`) from Tailwind,
-`src/theme.css` (chrome tokens, light and dark) and `src/editor.css`. Every rule is scoped
-under `.gladoffice-artboard`, which each entry point puts around its markup; the stylesheet is
-imported by the entry points. The only global addition is one `<style>` element of
+Components carry their own scoped styles. `src/styles.css` gathers the shared ones:
+`src/reset.css` (elements start bare), `src/theme.css` (chrome tokens, light and dark) and
+`src/editor.css` (canvas chrome, shared classes, keyframes). Every rule is scoped under
+`.gladoffice-artboard`, which each entry point puts around its markup (`src/styles.test.ts`
+checks it); the stylesheet is imported by the entry points. The only global addition is one `<style>` element of
 `@font-face` rules for the fonts in use.
 
 ## Fonts

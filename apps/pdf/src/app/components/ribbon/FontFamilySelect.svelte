@@ -57,9 +57,9 @@
     if (open) panel?.hidePopover();
     else open = true;
   }}
-  class="flex h-6 w-[150px] items-center justify-between rounded border border-slate-300 bg-white px-2 text-[12px] text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+  class="font-family"
 >
-  <span class="truncate">{current || (mixed ? t('edit.font.mixed') : t('edit.font.family'))}</span>
+  <span class="font-name">{current || (mixed ? t('edit.font.mixed') : t('edit.font.family'))}</span>
   <Icon icon={ChevronDown} size={12} />
 </button>
 {#if open}
@@ -81,7 +81,7 @@
       element.querySelector<HTMLElement>('input')?.focus();
       return closeOnEscape(element, () => element.hidePopover());
     }}
-    class="fixed inset-auto m-0 p-0 z-50 w-[280px] overflow-hidden rounded-md border border-slate-200 bg-white shadow-xl"
+    class="font-picker"
   >
     <FontPicker
       value={current}
@@ -95,3 +95,50 @@
     />
   </div>
 {/if}
+
+<style>
+  .font-family {
+    display: flex;
+    height: 1.5rem;
+    width: 150px;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding-inline: 0.5rem;
+    font-size: 12px;
+    color: var(--text);
+    outline-style: none;
+  }
+
+  .font-family:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .font-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .font-picker {
+    position: fixed;
+    inset: auto;
+    z-index: 50;
+    margin: 0;
+    width: 280px;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    background-color: var(--surface);
+    padding: 0;
+    box-shadow:
+      0 20px 25px -5px var(--pdf-black-10),
+      0 8px 10px -6px var(--pdf-black-10);
+  }
+</style>

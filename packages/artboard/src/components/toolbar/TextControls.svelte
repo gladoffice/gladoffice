@@ -152,7 +152,7 @@
   onChange={(family) => styleText(ids, { fontFamily: family })}
 />
 
-<div class="flex shrink-0 items-center gap-0.5">
+<div class="font-size">
   <IconBtn label={t('Decrease font size')} onclick={() => stepFont(ids, -1)}>
     <Icon icon={Minus} size={14} />
   </IconBtn>
@@ -173,18 +173,13 @@
         </IconBtn>
       {/snippet}
       {#snippet children(close)}
-        <div class="max-h-72 overflow-y-auto p-1" data-font-size-list>
+        <div class="sizes" data-font-size-list>
           {#each FONT_SIZE_LIST as pt (pt)}
             <button
               type="button"
               data-font-size={pt}
               aria-pressed={fontSizeShown(sizePx, true) === pt}
-              class="block w-full rounded-md px-2.5 py-1 text-right text-xs hover:bg-ink-50 {fontSizeShown(
-                sizePx,
-                true,
-              ) === pt
-                ? 'font-semibold text-brand-700'
-                : 'text-ink-700'}"
+              class="size {fontSizeShown(sizePx, true) === pt ? 'picked' : 'unpicked'}"
               onclick={() => {
                 setSize(pt)
                 close()
@@ -211,23 +206,20 @@
 <Popover width={196}>
   {#snippet trigger(open)}
     <IconBtn label={t('Text highlight color')} active={open || !!shown.highlight}>
-      <span class="relative flex flex-col items-center" data-highlight-button>
+      <span class="highlight" data-highlight-button>
         <Icon icon={Highlighter} size={14} />
-        <span
-          class="mt-0.5 h-1 w-4 rounded-sm border border-ink-200"
-          style:background={shown.highlight || 'transparent'}
-        ></span>
+        <span class="highlight-bar" style:background={shown.highlight || 'transparent'}></span>
       </span>
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="grid grid-cols-5 gap-1.5 p-3" data-highlight-colors>
+    <div class="highlights" data-highlight-colors>
       {#each HIGHLIGHTS as color (color)}
         <button
           type="button"
           aria-label={color}
           data-highlight={color}
-          class="h-6 w-6 rounded border border-ink-200"
+          class="highlight-swatch"
           style:background={color}
           onclick={() => {
             styleText(ids, { highlight: color })
@@ -238,7 +230,7 @@
     </div>
     <button
       type="button"
-      class="block w-full border-t border-ink-100 px-3 py-2 text-left text-xs font-medium text-ink-700 hover:bg-ink-50"
+      class="no-highlight"
       onclick={() => {
         styleText(ids, { highlight: '' })
         close()
@@ -260,7 +252,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="p-3" data-font-axes>
+    <div class="panel" data-font-axes>
       <SliderRow
         label={t('Weight')}
         display={String(weight)}
@@ -281,7 +273,7 @@
           onChange={(v) => styleText(ids, { fontStretch: v }, { transient: true })}
         />
       {:else}
-        <p class="text-xs text-ink-500" data-no-width-axis>{t('This font has no width axis')}</p>
+        <p class="no-width-axis" data-no-width-axis>{t('This font has no width axis')}</p>
       {/if}
     </div>
   {/snippet}
@@ -369,16 +361,13 @@
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="p-1.5" data-text-direction>
+    <div class="directions" data-text-direction>
       {#each DIRECTIONS as d (d.value)}
         <button
           type="button"
           data-direction={d.value}
           aria-pressed={(tx.vertical ?? 'horizontal') === d.value}
-          class="block w-full rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-ink-50 {(tx.vertical ??
-            'horizontal') === d.value
-            ? 'font-semibold text-brand-700'
-            : 'text-ink-700'}"
+          class="direction {(tx.vertical ?? 'horizontal') === d.value ? 'picked' : 'unpicked'}"
           onclick={() => {
             update((el) => {
               if (d.value === 'horizontal') delete el.vertical
@@ -389,16 +378,13 @@
         >
       {/each}
       <!-- PowerPoint's paragraph direction: the selected paragraphs, else the whole box -->
-      <div class="my-1 border-t border-ink-100"></div>
+      <div class="menu-divider"></div>
       {#each [{ rtl: false, label: t('Left-to-right') }, { rtl: true, label: t('Right-to-left') }] as d (d.rtl)}
         <button
           type="button"
           data-paragraph-direction={d.rtl ? 'rtl' : 'ltr'}
           aria-pressed={!!para.rtl === d.rtl}
-          class="block w-full rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-ink-50 {!!para.rtl ===
-          d.rtl
-            ? 'font-semibold text-brand-700'
-            : 'text-ink-700'}"
+          class="direction {!!para.rtl === d.rtl ? 'picked' : 'unpicked'}"
           onclick={() => {
             formatText(ids, (p) => {
               const next = { ...p }
@@ -420,16 +406,14 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="p-3" data-text-columns>
-      <div class="mb-2 flex gap-1">
+    <div class="panel" data-text-columns>
+      <div class="columns">
         {#each [1, 2, 3] as n (n)}
           <button
             type="button"
             data-columns={n}
             aria-pressed={(tx.columns ?? 1) === n}
-            class="flex-1 rounded-md border px-2 py-1 text-xs font-semibold {(tx.columns ?? 1) === n
-              ? 'border-brand-400 bg-brand-50 text-brand-700'
-              : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
+            class="column-count {(tx.columns ?? 1) === n ? 'columns-on' : 'columns-off'}"
             onclick={() =>
               update((el) => {
                 if (n === 1) {
@@ -463,7 +447,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="p-3">
+    <div class="panel">
       <SliderRow
         label={t('Line height')}
         display={tx.lineHeight.toFixed(2)}
@@ -533,45 +517,44 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="flex flex-col gap-2 p-3 text-xs" data-list-gallery>
-      <span class="font-semibold text-ink-500">{t('Bulleted list')}</span>
-      <div class="grid grid-cols-8 gap-1">
+    <div class="lists" data-list-gallery>
+      <span class="list-heading">{t('Bulleted list')}</span>
+      <div class="bullets">
         {#each BULLETS as b (b)}
           <button
             type="button"
             data-bullet={b}
             aria-pressed={tx.listStyle === 'bullet' && (tx.bulletChar ?? '•') === b}
-            class="h-7 rounded border text-base {tx.listStyle === 'bullet' &&
-            (tx.bulletChar ?? '•') === b
-              ? 'border-brand-400 bg-brand-50'
-              : 'border-ink-200 hover:bg-ink-50'}"
+            class="bullet {tx.listStyle === 'bullet' && (tx.bulletChar ?? '•') === b
+              ? 'list-on'
+              : 'list-off'}"
             onclick={() => set({ listStyle: 'bullet', bulletChar: b })}>{b}</button
           >
         {/each}
       </div>
-      <span class="font-semibold text-ink-500">{t('Numbered list')}</span>
-      <div class="grid grid-cols-4 gap-1">
+      <span class="list-heading">{t('Numbered list')}</span>
+      <div class="number-styles">
         {#each NUMBER_STYLES as style (style)}
           <button
             type="button"
             data-number-style={style}
             aria-pressed={tx.listStyle === 'number' && (tx.numberStyle ?? 'arabicPeriod') === style}
-            class="h-7 rounded border {tx.listStyle === 'number' &&
+            class="number-style {tx.listStyle === 'number' &&
             (tx.numberStyle ?? 'arabicPeriod') === style
-              ? 'border-brand-400 bg-brand-50'
-              : 'border-ink-200 hover:bg-ink-50'}"
+              ? 'list-on'
+              : 'list-off'}"
             onclick={() => set({ listStyle: 'number', numberStyle: style })}
             >{formatNumber(1, style)} {formatNumber(2, style)}</button
           >
         {/each}
       </div>
       {#if tx.listStyle === 'number'}
-        <label class="flex items-center justify-between gap-2"
+        <label class="list-field"
           >{t('Start at')}
           <input
             type="number"
             min="1"
-            class="h-7 w-16 rounded border border-ink-200 bg-surface px-1 text-right"
+            class="number-input"
             value={tx.numberStart ?? 1}
             onchange={(e) =>
               set({ numberStart: Math.max(1, Math.round(Number(e.currentTarget.value) || 1)) })}
@@ -579,7 +562,7 @@
         >
       {/if}
       {#if tx.listStyle === 'bullet' || tx.listStyle === 'number'}
-        <div class="flex items-center justify-between gap-2">
+        <div class="list-field">
           <span>{t('Color')}</span>
           <ColorPickerPopover
             label="Color"
@@ -589,14 +572,14 @@
             }}
           />
         </div>
-        <label class="flex items-center justify-between gap-2"
+        <label class="list-field"
           >{t('Size')} (%)
           <input
             type="number"
             min="25"
             max="400"
             step="5"
-            class="h-7 w-16 rounded border border-ink-200 bg-surface px-1 text-right"
+            class="number-input"
             value={tx.bulletSize ?? 100}
             onchange={(e) =>
               set({
@@ -617,11 +600,11 @@
 <Popover width={232}>
   {#snippet trigger(open)}
     <IconBtn label={t('WordArt styles')} active={open}>
-      <span class="text-[15px] font-bold italic leading-none">A</span>
+      <span class="wordart-a">A</span>
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="p-3">
+    <div class="panel">
       <WordArtGallery
         onPick={(i) => {
           update((el) => applyWordArt(el, wordArtLook(i, themeOf(editor.doc), el.fontSize)))
@@ -647,7 +630,7 @@
     </IconBtn>
   {/snippet}
   {#snippet children(close)}
-    <div class="max-h-96 overflow-y-auto p-3">
+    <div class="warps">
       <WarpGallery
         current={tx.warp?.preset}
         onPick={(preset) => {
@@ -665,3 +648,260 @@
   {/snippet}
 </Popover>
 <EffectsPopover {els} />
+
+<style>
+  .font-size {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .sizes {
+    max-height: 18rem;
+    overflow-y: auto;
+    padding: 0.25rem;
+  }
+
+  .size {
+    display: block;
+    width: 100%;
+    border-radius: 0.375rem;
+    padding-inline: 0.625rem;
+    padding-block: 0.25rem;
+    text-align: right;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  @media (hover: hover) {
+    .size:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .picked {
+    font-weight: 600;
+    color: var(--color-brand-700);
+  }
+
+  .unpicked {
+    color: var(--color-ink-700);
+  }
+
+  .highlight {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .highlight-bar {
+    margin-top: 0.125rem;
+    height: 0.25rem;
+    width: 1rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.375rem;
+    padding: 0.75rem;
+  }
+
+  .highlight-swatch {
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .no-highlight {
+    display: block;
+    width: 100%;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    text-align: left;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .no-highlight:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .panel {
+    padding: 0.75rem;
+  }
+
+  .no-width-axis {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .directions {
+    padding: 0.375rem;
+  }
+
+  .direction {
+    display: block;
+    width: 100%;
+    border-radius: 0.375rem;
+    padding-inline: 0.625rem;
+    padding-block: 0.375rem;
+    text-align: left;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  @media (hover: hover) {
+    .direction:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .menu-divider {
+    margin-block: 0.25rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
+  .columns {
+    margin-bottom: 0.5rem;
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .column-count {
+    flex: 1;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+  }
+
+  .columns-on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  .columns-off {
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .columns-off:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .lists {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .list-heading {
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .bullets {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .bullet {
+    height: 1.75rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .list-on {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-brand-50);
+  }
+
+  .list-off {
+    border-color: var(--color-ink-200);
+  }
+
+  @media (hover: hover) {
+    .list-off:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .number-styles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .number-style {
+    height: 1.75rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+  }
+
+  .list-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .number-input {
+    height: 1.75rem;
+    width: 4rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.25rem;
+    text-align: right;
+  }
+
+  .wordart-a {
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  .warps {
+    max-height: 24rem;
+    overflow-y: auto;
+    padding: 0.75rem;
+  }
+</style>

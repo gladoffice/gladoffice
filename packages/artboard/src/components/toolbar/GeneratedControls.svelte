@@ -62,7 +62,7 @@
     data-icon-weight
     aria-label={t('Icon weight')}
     title={t('Icon weight')}
-    class="h-8 shrink-0 rounded-lg border border-ink-200 bg-surface px-2 text-xs font-semibold text-ink-700 outline-none focus:border-brand-400"
+    class="icon-weight"
   >
     {#each ICON_WEIGHTS as weight (weight)}
       <option value={weight}>{t(ICON_WEIGHT_LABELS[weight])}</option>
@@ -79,19 +79,13 @@
   <ColorPickerPopover label="Icon color" value={g.color} onChange={color('color')} />
   <Popover width={220}>
     {#snippet trigger(open)}
-      <button
-        type="button"
-        title={t('Line weight')}
-        class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2.5 text-xs font-semibold text-ink-700 hover:bg-ink-50 {open
-          ? 'ring-2 ring-brand-300'
-          : ''}"
-      >
+      <button type="button" title={t('Line weight')} class="line-weight {open ? 'open' : ''}">
         {t('Line weight')}
         {g.strokeWidth}
       </button>
     {/snippet}
     {#snippet children()}
-      <div class="p-3">
+      <div class="panel">
         <GestureSlider
           value={g.strokeWidth}
           min={0.5}
@@ -104,10 +98,8 @@
     {/snippet}
   </Popover>
 {:else}
-  <label
-    class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-2 text-xs focus-within:border-brand-400"
-  >
-    <Icon icon={QrCode} size={14} class="shrink-0 text-ink-400" />
+  <label class="qr">
+    <Icon icon={QrCode} size={14} class="qr-icon" />
     <input
       value={draft}
       oninput={(e) => (draft = e.currentTarget.value)}
@@ -121,9 +113,93 @@
           e.currentTarget.blur()
         }
       }}
-      class="w-48 bg-transparent text-ink-800 outline-none"
+      class="qr-input"
     />
   </label>
   <ColorPickerPopover label="QR color" value={g.color} onChange={color('color')} />
   <ColorPickerPopover label="QR background" value={g.background} onChange={color('background')} />
 {/if}
+
+<style>
+  .icon-weight {
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    outline-style: none;
+  }
+
+  .icon-weight:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .line-weight {
+    display: flex;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .line-weight:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .open {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .panel {
+    padding: 0.75rem;
+  }
+
+  .qr {
+    display: flex;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .qr:focus-within {
+    border-color: var(--color-brand-400);
+  }
+
+  .qr :global(.qr-icon) {
+    flex-shrink: 0;
+    color: var(--color-ink-400);
+  }
+
+  .qr-input {
+    width: 12rem;
+    background-color: transparent;
+    color: var(--color-ink-800);
+    outline-style: none;
+  }
+</style>

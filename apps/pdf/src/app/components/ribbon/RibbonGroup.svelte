@@ -18,12 +18,9 @@
   let open = $state(false);
 </script>
 
-<div
-  class="flex h-full shrink-0 flex-col border-r border-slate-200 px-1.5 last:border-r-0"
-  data-ribbon-group={label}
->
+<div class="pdf-group" data-ribbon-group={label}>
   {#if folded}
-    <div class="flex flex-1 items-start pt-1">
+    <div class="folded">
       <RibbonButton
         {icon}
         {label}
@@ -55,20 +52,95 @@
         if (button && !button.hasAttribute('aria-haspopup') && panel?.contains(button))
           panel.hidePopover();
       }}
-      class="fixed inset-auto z-50 m-0 hidden h-auto max-w-[100vw] flex-wrap items-start [&:popover-open]:flex gap-0.5 rounded-md border border-slate-200 bg-slate-50 p-1 text-inherit shadow-xl"
+      class="fold-panel"
     >
       {@render children()}
     </div>
-    <div class="pb-0.5 text-center text-[11px] leading-none text-transparent" aria-hidden="true">
-      .
-    </div>
+    <div class="label-spacer" aria-hidden="true">.</div>
   {:else}
-    <div class="flex flex-1 items-start gap-0.5 pt-1">{@render children()}</div>
-    <div
-      class="w-0 min-w-full truncate pb-0.5 text-center text-[11px] leading-none text-slate-500"
-      title={label}
-    >
+    <div class="controls">{@render children()}</div>
+    <div class="group-label" title={label}>
       {label}
     </div>
   {/if}
 </div>
+
+<style>
+  .pdf-group {
+    display: flex;
+    height: 100%;
+    flex-shrink: 0;
+    flex-direction: column;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-color: var(--border);
+    padding-inline: 0.375rem;
+  }
+
+  .pdf-group:last-child {
+    border-right-width: 0;
+  }
+
+  .folded {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    padding-top: 0.25rem;
+  }
+
+  .fold-panel {
+    position: fixed;
+    inset: auto;
+    z-index: 50;
+    margin: 0;
+    display: none;
+    height: auto;
+    max-width: 100vw;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.125rem;
+    border-radius: var(--radius-md);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border);
+    background-color: var(--surface-subtle);
+    padding: 0.25rem;
+    color: inherit;
+    box-shadow:
+      0 20px 25px -5px var(--pdf-black-10),
+      0 8px 10px -6px var(--pdf-black-10);
+  }
+
+  .fold-panel:popover-open {
+    display: flex;
+  }
+
+  .label-spacer {
+    padding-bottom: 0.125rem;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1;
+    color: transparent;
+  }
+
+  .controls {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 0.125rem;
+    padding-top: 0.25rem;
+  }
+
+  .group-label {
+    width: 0;
+    min-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-bottom: 0.125rem;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--text-muted);
+  }
+</style>

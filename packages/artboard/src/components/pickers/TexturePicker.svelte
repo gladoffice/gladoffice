@@ -72,11 +72,10 @@
     { value: 'multiply', label: 'Multiply' },
     { value: 'overlay', label: 'Overlay' },
   ]
-  const SECTION = 'mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-400'
 </script>
 
 <div data-texture-picker>
-  <div class="grid grid-cols-5 gap-1.5" data-textures>
+  <div class="textures" data-textures>
     {#each TEXTURE_KINDS as kind (kind)}
       <button
         type="button"
@@ -85,26 +84,19 @@
         aria-label={t(TEXTURE_NAMES[kind])}
         aria-pressed={spec?.kind === kind}
         disabled={!gen}
-        class="artboard-checker h-10 overflow-hidden rounded-md border transition-transform hover:scale-105 {spec?.kind ===
-        kind
-          ? 'border-brand-500 ring-2 ring-brand-300'
-          : 'border-ink-200/70'}"
+        class="artboard-checker texture"
+        class:on={spec?.kind === kind}
         onclick={() => choose(kind)}
       >
         {#if gen}
-          <img
-            src={thumb(kind)}
-            alt=""
-            class="block h-full w-full object-cover"
-            draggable="false"
-          />
+          <img src={thumb(kind)} alt="" class="thumb" draggable="false" />
         {/if}
       </button>
     {/each}
   </div>
 
   {#if spec}
-    <div class={SECTION}>{t('Colors')}</div>
+    <div class="section">{t('Colors')}</div>
     <Segmented
       options={[
         { value: 'tint', label: t('Tint') },
@@ -114,21 +106,16 @@
       onChange={(v) => setColours(v === 'two')}
     />
     {#if spec.colors}
-      <div class="mt-2 mb-2 flex rounded-lg bg-ink-100 p-0.5">
+      <div class="sides">
         {#each [0, 1] as const as which (which)}
           <button
             type="button"
             data-texture-side={which ? 'ground' : 'ink'}
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1 text-xs font-semibold {side ===
-            which
-              ? 'bg-surface text-ink-900 shadow-sm'
-              : 'text-ink-500'}"
+            class="side"
+            class:on={side === which}
             onclick={() => (side = which)}
           >
-            <span
-              class="h-3 w-3 rounded-sm border border-ink-200"
-              style:background={spec.colors[which]}
-            ></span>
+            <span class="chip" style:background={spec.colors[which]}></span>
             {which ? t('Ground') : t('Ink')}
           </button>
         {/each}
@@ -144,14 +131,14 @@
       />
     {/if}
 
-    <div class={SECTION}>{t('Blend')}</div>
+    <div class="section">{t('Blend')}</div>
     <Segmented
       options={BLENDS.map((b) => ({ value: b.value, label: t(b.label) }))}
       value={spec.blend}
       onChange={(blend) => patch({ blend })}
     />
 
-    <div class="mt-3">
+    <div class="sliders">
       <SliderRow
         label={t('Scale')}
         display="{Math.round(spec.scale * 100)}%"
@@ -179,11 +166,11 @@
       />
     </div>
 
-    <div class="mt-2 flex gap-2">
+    <div class="actions">
       <button
         type="button"
         data-texture-shuffle
-        class="flex h-7 flex-1 items-center justify-center gap-1.5 rounded-lg border border-ink-200 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        class="texture-shuffle"
         onclick={() => patch({ seed: (spec.seed + 1 + Math.floor(Math.random() * 9998)) % 10000 })}
       >
         <Icon icon={Shuffle} size={13} />
@@ -194,7 +181,7 @@
         data-texture-remove
         title={t('Remove texture')}
         aria-label={t('Remove texture')}
-        class="flex h-7 w-8 items-center justify-center rounded-lg border border-ink-200 text-ink-600 transition-colors hover:bg-ink-50"
+        class="texture-remove"
         onclick={() => onChange(null)}
       >
         <Icon icon={Trash2} size={13} />
@@ -202,3 +189,151 @@
     </div>
   {/if}
 </div>
+
+<style>
+  .textures {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .texture {
+    height: 2.5rem;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-ink-200) 70%, transparent);
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .texture:hover {
+      scale: 105% 105%;
+    }
+  }
+
+  .texture.on {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .thumb {
+    display: block;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  .sides {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+    padding: 0.125rem;
+  }
+
+  .side {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .side.on {
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  .chip {
+    height: 0.75rem;
+    width: 0.75rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .sliders {
+    margin-top: 0.75rem;
+  }
+
+  .actions {
+    margin-top: 0.5rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .texture-shuffle {
+    display: flex;
+    height: 1.75rem;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .texture-shuffle:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .texture-remove {
+    display: flex;
+    height: 1.75rem;
+    width: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .texture-remove:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .section {
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+</style>

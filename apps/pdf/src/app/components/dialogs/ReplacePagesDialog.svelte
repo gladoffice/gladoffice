@@ -26,12 +26,12 @@
 </script>
 
 <Modal title={t('dialogs.replace.title')} width="md" {onClose}>
-  <div class="flex flex-col gap-3">
+  <div class="fields">
     <PageScopeField bind:value={scope} />
-    <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+    <div class="pair">
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.replace.file')}</span>
-        <div class="flex gap-2">
+        <span class="label">{t('dialogs.replace.file')}</span>
+        <div class="picker">
           <input
             readonly
             placeholder={t('dialogs.insert.noFile')}
@@ -49,18 +49,63 @@
         </div>
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.insert.sourcePages')}</span>
+        <span class="label">{t('dialogs.insert.sourcePages')}</span>
         <input placeholder={t('dialogs.insert.allPages')} class={input} bind:value={range} />
-        <span class="mt-1 block text-[11px] text-slate-400">
+        <span class="hint">
           {t('dialogs.scope.rangePlaceholder')}
         </span>
       </label>
     </div>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!file || !pages?.length} onclick={submit}>
       {t('dialogs.replace.submit')}
     </Button>
   </div>
 </Modal>
+
+<style>
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  @media (width >= 480px) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .label {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .picker {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .hint {
+    margin-top: 0.25rem;
+    display: block;
+    font-size: 11px;
+    color: var(--text-tertiary);
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

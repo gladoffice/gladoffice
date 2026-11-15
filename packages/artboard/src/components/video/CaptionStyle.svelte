@@ -21,45 +21,43 @@
     onChange?.()
   }
   const percent = (size: number) => Math.round(size * 1000) / 10
-  const ROW = 'flex items-center justify-between gap-3'
-  const LABEL = 'text-xs text-ink-600'
 </script>
 
-<div class="flex w-64 flex-col gap-2.5 text-xs" data-caption-style>
-  <div class={ROW}>
-    <span class={LABEL}>{t('Font')}</span>
+<div class="caption-style" data-caption-style>
+  <div class="style-row">
+    <span class="style-label">{t('Font')}</span>
     <FontPickerPopover value={style.font} onChange={(font) => set({ font })} />
   </div>
-  <label class={ROW}>
-    <span class={LABEL}>{t('Size')}</span>
-    <span class="flex items-center gap-2">
+  <label class="style-row">
+    <span class="style-label">{t('Size')}</span>
+    <span class="size-control">
       <input
         type="range"
         min={CAPTION_SIZE_MIN * 100}
         max={CAPTION_SIZE_MAX * 100}
         step="0.5"
         value={percent(style.size)}
-        class="w-28"
+        class="caption-size"
         aria-label={t('Size')}
         data-caption-size
         onchange={(e) => set({ size: Number(e.currentTarget.value) / 100 })}
       />
-      <span class="w-9 text-right tabular-nums text-ink-500">{percent(style.size)}%</span>
+      <span class="size-value">{percent(style.size)}%</span>
     </span>
   </label>
-  <label class={ROW}>
-    <span class={LABEL}>{t('Text color')}</span>
+  <label class="style-row">
+    <span class="style-label">{t('Text color')}</span>
     <input
       type="color"
       value={/^#[0-9a-f]{6}$/i.test(style.color) ? style.color : '#ffffff'}
-      class="h-7 w-10 rounded border border-ink-200 bg-surface"
+      class="caption-color"
       aria-label={t('Text color')}
       data-caption-color
       onchange={(e) => set({ color: e.currentTarget.value.toUpperCase() })}
     />
   </label>
-  <div class={ROW}>
-    <span class={LABEL}>{t('Behind the text')}</span>
+  <div class="style-row">
+    <span class="style-label">{t('Behind the text')}</span>
     <Segmented
       options={[
         { value: 'plate', label: t('Plate') },
@@ -70,8 +68,8 @@
       onChange={(background) => set({ background })}
     />
   </div>
-  <div class={ROW}>
-    <span class={LABEL}>{t('Position')}</span>
+  <div class="style-row">
+    <span class="style-label">{t('Position')}</span>
     <Segmented
       options={[
         { value: 'bottom', label: t('Bottom') },
@@ -84,6 +82,55 @@
 </div>
 
 <style>
+  .caption-style {
+    display: flex;
+    width: 16rem;
+    flex-direction: column;
+    gap: 0.625rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .size-control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .caption-size {
+    width: 7rem;
+  }
+
+  .size-value {
+    width: 2.25rem;
+    text-align: right;
+    color: var(--color-ink-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .caption-color {
+    height: 1.75rem;
+    width: 2.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+  }
+
+  .style-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .style-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
   /* the size slider 24 px high */
   input[type='range'] {
     height: 24px;

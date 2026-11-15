@@ -28,9 +28,15 @@ export const NEEDS_SERVERS = [
   'video-glyphs.spec.ts',
 ]
 
+/** specs that compare a build with baselines recorded locally against another build */
+export const NEEDS_BASELINES = [
+  // screenshots and computed styles of the PDF and artboard editors (e2e/web/visual-baselines/)
+  'visual-diff.spec.ts',
+]
+
 const SETS: Record<string, string[]> = {
-  push: [...NEEDS_PICTURES, ...NEEDS_SERVERS],
-  full: NEEDS_SERVERS,
+  push: [...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES],
+  full: [...NEEDS_SERVERS, ...NEEDS_BASELINES],
 }
 
 /**

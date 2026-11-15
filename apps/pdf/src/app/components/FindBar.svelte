@@ -47,14 +47,11 @@
 </script>
 
 {#if open}
-  <div
-    class="flex max-h-[50%] min-w-0 shrink-0 flex-wrap items-center gap-2 overflow-y-auto border-b border-slate-300 bg-slate-50 px-3 py-1 text-[12px] sm:max-h-none sm:shrink sm:flex-nowrap sm:overflow-visible"
-    data-testid="find-bar"
-  >
+  <div class="find-bar" data-testid="find-bar">
     <input
       {@attach (input) => input.focus()}
       data-testid="find-input"
-      class="h-6 min-w-0 w-full flex-[1_1_100%] rounded border border-slate-300 bg-white px-2 outline-none focus:border-blue-500 sm:w-56 sm:flex-initial"
+      class="find-input"
       placeholder={t('find.placeholder')}
       value={query}
       oninput={(e) => annotationStore.getState().setFindQuery(e.currentTarget.value)}
@@ -63,54 +60,170 @@
         if (e.key === 'Escape') annotationStore.getState().setFindOpen(false);
       }}
     />
-    <span
-      class="w-20 max-w-full break-words text-slate-600 sm:max-w-none sm:break-normal"
-      data-testid="find-count"
+    <span class="find-count" data-testid="find-count"
       >{hits.length
         ? t('find.count', { current: current + 1, total: hits.length })
         : query
           ? t('find.none')
           : ''}</span
     >
-    <button
-      type="button"
-      aria-label={t('find.prev')}
-      onclick={() => step(-1)}
-      class="rounded p-0.5 hover:bg-slate-200"><Icon icon={ChevronUp} size={14} /></button
+    <button type="button" aria-label={t('find.prev')} onclick={() => step(-1)} class="find-button"
+      ><Icon icon={ChevronUp} size={14} /></button
     >
     <button
       type="button"
       aria-label={t('find.next')}
       onclick={() => step(1)}
-      class="rounded p-0.5 hover:bg-slate-200"
+      class="find-button"
       data-testid="find-next"><Icon icon={ChevronDown} size={14} /></button
     >
-    <label class="flex min-w-0 max-w-full items-center gap-1 text-slate-600 sm:max-w-none">
+    <label class="option">
       <input
         type="checkbox"
-        class="shrink-0 sm:shrink"
+        class="option-check"
         checked={matchCase}
         onchange={(e) =>
           annotationStore.getState().setFindOptions({ matchCase: e.currentTarget.checked })}
       />
-      <span class="min-w-0 break-words sm:break-normal">{t('find.matchCase')}</span>
+      <span class="option-text">{t('find.matchCase')}</span>
     </label>
-    <label class="flex min-w-0 max-w-full items-center gap-1 text-slate-600 sm:max-w-none">
+    <label class="option">
       <input
         type="checkbox"
-        class="shrink-0 sm:shrink"
+        class="option-check"
         checked={wholeWord}
         onchange={(e) =>
           annotationStore.getState().setFindOptions({ wholeWord: e.currentTarget.checked })}
       />
-      <span class="min-w-0 break-words sm:break-normal">{t('find.wholeWord')}</span>
+      <span class="option-text">{t('find.wholeWord')}</span>
     </label>
-    <span class="flex-1"></span>
+    <span class="spacer"></span>
     <button
       type="button"
       aria-label={t('common.close')}
       onclick={() => annotationStore.getState().setFindOpen(false)}
-      class="rounded p-0.5 hover:bg-slate-200"><Icon icon={X} size={14} /></button
+      class="find-button"><Icon icon={X} size={14} /></button
     >
   </div>
 {/if}
+
+<style>
+  .find-bar {
+    display: flex;
+    max-height: 50%;
+    min-width: 0;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-y: auto;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface-subtle);
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: 12px;
+  }
+
+  @media (width >= 40rem) {
+    .find-bar {
+      max-height: none;
+      flex-shrink: 1;
+      flex-wrap: nowrap;
+      overflow: visible;
+    }
+  }
+
+  .find-input {
+    height: 1.5rem;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding-inline: 0.5rem;
+    outline-style: none;
+  }
+
+  .find-input:focus {
+    border-color: var(--accent);
+  }
+
+  @media (width >= 40rem) {
+    .find-input {
+      width: 14rem;
+      flex: 0 auto;
+    }
+  }
+
+  .find-count {
+    width: 5rem;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    color: var(--text-secondary);
+  }
+
+  @media (width >= 40rem) {
+    .find-count {
+      max-width: none;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+  }
+
+  .find-button {
+    border-radius: 0.25rem;
+    padding: 0.125rem;
+  }
+
+  @media (hover: hover) {
+    .find-button:hover {
+      background-color: var(--border);
+    }
+  }
+
+  .option {
+    display: flex;
+    max-width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--text-secondary);
+  }
+
+  @media (width >= 40rem) {
+    .option {
+      max-width: none;
+    }
+  }
+
+  .option-check {
+    flex-shrink: 0;
+  }
+
+  @media (width >= 40rem) {
+    .option-check {
+      flex-shrink: 1;
+    }
+  }
+
+  .option-text {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  @media (width >= 40rem) {
+    .option-text {
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+  }
+
+  .spacer {
+    flex: 1;
+  }
+</style>

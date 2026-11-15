@@ -33,15 +33,47 @@
   {#if !drawing}
     <div
       data-sheet-scrim
-      class="absolute inset-0 z-30 bg-scrim/20"
+      class="sheet-scrim"
       onpointerdown={() => (editor.activePanel = null)}
       aria-hidden="true"
     ></div>
   {/if}
-  <div
-    class="artboard-sheet absolute inset-x-0 bottom-0 z-40 flex max-h-[62%] min-h-[45%] flex-col rounded-t-2xl bg-surface shadow-[0_-12px_40px_-12px_rgba(31,35,45,0.35)]"
-  >
-    <div class="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-ink-200" aria-hidden="true"></div>
+  <div class="artboard-sheet">
+    <div class="grip" aria-hidden="true"></div>
     <PanelContent id={editor.activePanel} />
   </div>
 {/if}
+
+<style>
+  .sheet-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background-color: color-mix(in oklab, var(--color-scrim) 20%, transparent);
+  }
+
+  .artboard-sheet {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    max-height: 62%;
+    min-height: 45%;
+    flex-direction: column;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 -12px 40px -12px var(--ab-drop-35);
+  }
+
+  .grip {
+    margin-inline: auto;
+    margin-top: 0.5rem;
+    height: 0.25rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-200);
+  }
+</style>
