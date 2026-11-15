@@ -1,73 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Retiming a video scene's steps (docs/spec/video.md, 3, Retiming is pure): the absolute
-// start of each automatic step on the scene's clock, writing a new start or duration for
-// one step so every other step keeps its start, steps to and from absolute starts (`at`,
-// video.md 1), and snapping a dragged time.
-import { effectsOf } from '../animation/effects'
-import { startAt } from '../animation/timeline'
-import type { CanvasElement, ElementAnimation, Page } from '../types'
+// Retiming a video scene's steps (docs/spec/video.md, 3, Retiming is pure): writing a new
+// start or duration for one step so every other step keeps its start, steps to absolute
+// starts (`at`, video.md 1), and snapping a dragged time. The absolute starts themselves
+// and `toChain` live in animation/timeline.ts (the PowerPoint export uses them).
+import { autoSteps, startAt, type AutoStep, type StepRef } from '../animation/timeline'
+import type { Page } from '../types'
 
-/** one of an element's effects: the element's id and the effect's index in `effectsOf` */
-export interface StepRef {
-  id: string
-  index: number
-}
-
-/** an automatic step of a scene, where it starts and what it plays */
-interface AutoStep extends StepRef {
-  el: CanvasElement
-  a: ElementAnimation
-  /**
-   * ms on the scene's clock: its `at`, else the chain of delays (motion.md, 1.9, restarted
-   * at the last `at` before it) plus the element's start
-   */
-  start: number
-  /** ms on the page's chain of delays alone (a step with `at`: its `at`) */
-  chain: number
-  /** the element's start (its own time's, else its group's): its steps count from it */
-  shift: number
-}
-
-/** a step that plays with the page: automatic, or a click step (played as automatic in a video) */
-const automatic = (a: ElementAnimation) => a.trigger === 'auto' || a.trigger === 'click'
-
-/** every shown element (groups' children too) with the start its steps count from, in document order */
-export function timedElements(page: Page): { el: CanvasElement; shift: number }[] {
-  const out: { el: CanvasElement; shift: number }[] = []
-  const walk = (els: CanvasElement[], from: number) => {
-    for (const el of els) {
-      if (el.hidden) continue
-      const shift = el.time?.start ?? from
-      out.push({ el, shift })
-      if (el.type === 'group') walk(el.children, shift)
-    }
-  }
-  walk(page.elements, 0)
-  return out
-}
-
-/**
- * The scene's automatic steps in play order (ascending `order`, ties in document order, as
- * `buildTimeline` sorts them), each with its absolute start (a synced step: where the
- * chain puts it, not where its sync does).
- */
-export function autoSteps(page: Page): AutoStep[] {
-  const found: Omit<AutoStep, 'start' | 'chain'>[] = []
-  for (const { el, shift } of timedElements(page))
-    effectsOf(el).forEach((a, index) => {
-      if (automatic(a)) found.push({ id: el.id, index, el, a, shift })
-    })
-  const sorted = found
-    .map((s, k) => ({ s, k }))
-    .sort((x, y) => x.s.a.order - y.s.a.order || x.k - y.k)
-  let chain = 0
-  return sorted.map(({ s }) => {
-    const at = startAt(s.a)
-    if (at !== undefined) return { ...s, chain: (chain = at), start: at }
-    chain += Math.max(0, s.a.delay)
-    return { ...s, chain, start: chain + s.shift }
-  })
-}
+export { autoSteps, timedElements, toChain, type StepRef } from '../animation/timeline'
 
 /**
  * Every automatic step of `page` (a draft, changed in place) given its start as `at`
@@ -80,31 +19,6 @@ export function toAbsolute(page: Page): void {
     s.a.trigger = 'auto'
     s.a.at = s.start
   }
-}
-
-/**
- * Every automatic step of `page` (a draft, changed in place) without `at`, its `order` and
- * `delay` rewritten so it keeps its start (docs/spec/video.md, 1): on the chain plus its
- * element's start, or (`times: false`, PowerPoint, which plays no element times) on the
- * chain alone. Synced steps go last in the order with their own delay (their offset from
- * the element they follow).
- */
-export function toChain(page: Page, { times = true }: { times?: boolean } = {}): void {
-  const steps = autoSteps(page).map((s, k) => ({
-    s,
-    k,
-    chain: Math.max(0, times ? s.start - s.shift : (startAt(s.a) ?? s.start - s.shift)),
-    synced: s.a.sync !== undefined && startAt(s.a) === undefined,
-  }))
-  const chained = steps.filter((x) => !x.synced).sort((x, y) => x.chain - y.chain || x.k - y.k)
-  let prev = 0
-  chained.forEach(({ s, chain }, order) => {
-    s.a.order = order
-    s.a.delay = chain - prev
-    prev = chain
-  })
-  steps.filter((x) => x.synced).forEach(({ s }, k) => (s.a.order = chained.length + k))
-  for (const { s } of steps) delete s.a.at
 }
 
 /** where the scene's automatic sequence ends (its loops start then), ms on the scene's clock */

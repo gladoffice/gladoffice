@@ -2,21 +2,23 @@
 // Text blur (docs/spec/motion.md, 2.3 and 9.9): words come into focus one after another;
 // a word's run is short enough that at most twelve are blurred at once. Its stagger,
 // distance and blur are parameters (9.35).
-import type { MotionEffect } from '../registry'
+import type { EffectContext, MotionEffect } from '../registry'
 import { lossy, segmentCount, segmentKeyframes, textParams } from './kit'
+
+/** the stagger's default (ms): it depends on the split, 24 by grapheme, else 60 */
+export const blurStagger = (by: EffectContext['split']) => (by === 'grapheme' ? 24 : 60)
 
 export const textBlur: MotionEffect = {
   id: 'text-blur',
   kind: 'entrance',
   duration: 600,
   easing: 'linear',
-  // the stagger's default depends on the split: 24 by grapheme, else 60
   params: { blur: 10, distance: 0 },
   runtime: (ctx) => {
     const by = ctx.split ?? 'word'
     const n = segmentCount(ctx, by)
     const { stagger, distance, blur } = textParams(ctx, {
-      stagger: by === 'grapheme' ? 24 : 60,
+      stagger: blurStagger(by),
       distance: 0,
       blur: 10,
     })

@@ -62,6 +62,7 @@
       ...ends,
       timeline.playhead,
       ...cues.filter((c) => c.id !== except).flatMap((c) => [c.start, c.end]),
+      ...timeline.beatSnaps(),
     ],
     tolerance: msOf(6),
   })

@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// A keyframe's popover on the timeline (docs/spec/video.md, 3, Keyframe lane).
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
+import { afterEach, expect, it, vi } from 'vitest'
+import { effectsOf } from '../../animation/effects'
+import { keyframesAt, parseKeyframes } from '../../animation/effects/keyframes'
+import { editor } from '../../store/editorStore.svelte'
+import { createDocument, createShape } from '../../utils/factory'
+import { laneKeyframes } from '../../video/keyframe-lane'
+import KeyframePopover from './KeyframePopover.svelte'
+
+afterEach(() => document.body.replaceChildren())
+
+function open() {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+  doc.pages[0]!.advanceAfter = 5000
+  doc.pages[0]!.elements = [
+    createShape({
+      id: 'box',
+      animations: [
+        {
+          effect: 'keyframes',
+          trigger: 'auto',
+          order: 0,
+          delay: 0,
+          at: 1000,
+          duration: 1000,
+          params: {
+            kf: JSON.stringify([
+              { offset: 0, x: 0, opacity: 0 },
+              { offset: 0.5, x: 20 },
+              { offset: 1, x: 100, opacity: 1 },
+            ]),
+          },
+        },
+      ],
+    }),
+  ]
+  editor.loadDoc(doc)
+  const onClose = vi.fn()
+  const onMoved = vi.fn()
+  const view = render(KeyframePopover, {
+    kfRef: { id: 'box', index: 0, key: 1 },
+    x: 10,
+    y: 10,
+    onClose,
+    onMoved,
+  })
+  flushSync()
+  const field = (name: string) =>
+    view.container.querySelector<HTMLInputElement>(`[data-kf-field="${name}"]`)!
+  return { view, field, onClose, onMoved }
+}
+
+const kf = () => parseKeyframes(effectsOf(editor.page.elements[0]!)[0]!.params?.kf)
+
+it("editing a keyframe's values and easing changes the frame at that time", async () => {
+  const { view, field } = open()
+  // its own values; a property it leaves out is empty, the step's value there its placeholder
+  expect(field('time').value).toBe('0:01.5')
+  expect(field('x').value).toBe('20')
+  expect([field('opacity').value, field('opacity').placeholder]).toEqual(['', '50'])
+  expect([field('scale').value, field('scale').placeholder]).toEqual(['', '100'])
+  const steps = editor.past.length
+  // a change is one undo step; Enter commits as the change does, once
+  field('x').value = '40'
+  await fireEvent.keyDown(field('x'), { key: 'Enter' })
+  await fireEvent.change(field('x'))
+  field('opacity').value = '80'
+  await fireEvent.change(field('opacity'))
+  const ease = view.container.querySelector<HTMLSelectElement>('[data-kf-field="ease"]')!
+  ease.value = 'overshoot'
+  await fireEvent.change(ease)
+  expect(editor.past.length - steps).toBe(3)
+  expect(kf()[1]).toEqual({ offset: 0.5, x: 40, opacity: 0.8, ease: 'overshoot' })
+  // the frame at that time is the keyframe's
+  expect(keyframesAt(kf(), 0.5)).toMatchObject({ x: 40, opacity: 0.8 })
+  // an emptied field leaves the property out again; Linear is no easing
+  field('opacity').value = ''
+  await fireEvent.change(field('opacity'))
+  ease.value = ''
+  await fireEvent.change(ease)
+  expect(kf()[1]).toEqual({ offset: 0.5, x: 40 })
+  // the clip: one side given, the others take the step's value there
+  const top = view.container.querySelector<HTMLInputElement>('[data-kf-clip="0"]')!
+  top.value = '25'
+  await fireEvent.change(top)
+  expect(kf()[1]!.inset).toEqual([25, 0, 0, 0])
+  view.unmount()
+})
+
+it("a keyframe's time field moves it and Delete keyframe removes it", async () => {
+  const { view, field, onMoved, onClose } = open()
+  field('time').value = '0:01.8'
+  await fireEvent.change(field('time'))
+  expect(laneKeyframes(editor.page, 'box').map((k) => k.t)).toEqual([1000, 1800, 2000])
+  expect(onMoved).toHaveBeenCalledWith({ id: 'box', index: 0, key: 1 })
+  await fireEvent.click(view.getByRole('button', { name: 'Delete keyframe' }))
+  expect(laneKeyframes(editor.page, 'box').map((k) => k.t)).toEqual([1000, 2000])
+  expect(onClose).toHaveBeenCalledWith('deleted')
+  view.unmount()
+})

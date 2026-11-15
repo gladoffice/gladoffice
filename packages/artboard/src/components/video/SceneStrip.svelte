@@ -60,7 +60,7 @@
       move: (dx) => {
         const ms = snapTime(from + msOf(dx), {
           on: timeline.snap,
-          targets: [timeline.playhead - block.start],
+          targets: [timeline.playhead - block.start, ...timeline.beatSnaps(block.start)],
           tolerance: msOf(6),
         })
         // element times fitted from the scene as the drag found it (video/ops.ts)

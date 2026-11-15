@@ -95,7 +95,7 @@
       "q": "Can I clean the data before converting?",
       "a": "Yes. The file is a normal sheet: sort, filter, use Remove Duplicates or edit cells, then export. Save on the `.tsv` itself writes TSV again.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts DATA",
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts DATA",
         "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
       ]
     }

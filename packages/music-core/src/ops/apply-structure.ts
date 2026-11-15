@@ -1,0 +1,382 @@
+// SPDX-License-Identifier: Apache-2.0
+// Applying the bar, section, form, global and track ops (../ops.ts).
+import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
+import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from '../file'
+import {
+  DEFAULT_COMPRESSION,
+  barSteps,
+  clone,
+  defaultParams,
+  paramSpecs,
+  DRUM_PRESETS,
+  type AutoPattern,
+  type InstrumentPreset,
+  type MusicDoc,
+  type Track,
+} from '../model'
+import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
+import { keyName, parseKey } from '../theory'
+import type { MusicOp } from './schemas'
+import { rejected } from './catalog'
+import { findSection, findBar, findTrack, uniqueId, emptyBar, resizeDrums } from './helpers'
+
+/** Bar, section, form, global and track ops. */
+export function applyStructureOp(
+  doc: MusicDoc,
+  op: Extract<
+    MusicOp,
+    {
+      op:
+        | 'add_bar'
+        | 'delete_bar'
+        | 'duplicate_bar'
+        | 'add_section'
+        | 'rename_section'
+        | 'duplicate_section'
+        | 'delete_section'
+        | 'set_form'
+        | 'set_global'
+        | 'set_track_instrument'
+        | 'set_track_mix'
+        | 'set_section_mix'
+        | 'set_track_pattern'
+        | 'set_master'
+        | 'set_meta'
+        | 'add_track'
+        | 'delete_track'
+        | 'duplicate_track'
+        | 'move_track'
+        | 'set_track_name'
+        | 'set_track_clef'
+        | 'freeze_track'
+    }
+  >,
+): string {
+  switch (op.op) {
+    case 'add_bar': {
+      const section = findSection(doc, op.section)
+      if (section.bars.length >= MAX_BARS)
+        throw rejected(`a section keeps at most ${MAX_BARS} bars; delete a bar first`, op.op)
+      const at = op.at ?? section.bars.length + 1
+      if (at > section.bars.length + 1)
+        throw new OpError(`at ${at} out of range (1-${section.bars.length + 1})`, 'out_of_range', {
+          valid_range: [1, section.bars.length + 1],
+        })
+      section.bars.splice(at - 1, 0, emptyBar())
+      return `${section.name}: bar ${at} added`
+    }
+    case 'delete_bar': {
+      const section = findSection(doc, op.section)
+      findBar(section, op.bar)
+      if (section.bars.length === 1) throw rejected('a section keeps at least one bar', op.op)
+      section.bars.splice(op.bar - 1, 1)
+      return `${section.name}: bar ${op.bar} deleted`
+    }
+    case 'duplicate_bar': {
+      const section = findSection(doc, op.section)
+      const last = op.toBar ?? op.bar
+      findBar(section, op.bar)
+      findBar(section, last)
+      if (last < op.bar) throw rejected(`toBar ${last} comes before bar ${op.bar}`, op.op)
+      const block = section.bars.slice(op.bar - 1, last)
+      if (section.bars.length + block.length > MAX_BARS)
+        throw rejected(`a section keeps at most ${MAX_BARS} bars; delete a bar first`, op.op)
+      section.bars.splice(last, 0, ...block.map((bar) => clone(bar)))
+      return last === op.bar
+        ? `${section.name}: bar ${op.bar} duplicated`
+        : `${section.name}: bars ${op.bar}-${last} duplicated`
+    }
+    case 'add_section': {
+      if (doc.sections.length >= MAX_SECTIONS)
+        throw rejected(
+          `a score keeps at most ${MAX_SECTIONS} sections; delete a section first`,
+          op.op,
+        )
+      if (op.inForm !== false && doc.form.length >= MAX_FORM)
+        throw rejected(
+          `a score keeps at most ${MAX_FORM} form entries; shorten the form or use inForm: false`,
+          op.op,
+        )
+      const taken = doc.sections.map((s) => s.id)
+      if (op.id && taken.includes(op.id)) throw rejected(`section id "${op.id}" is taken`, op.op)
+      const id = op.id ?? uniqueId(op.name, taken)
+      const index = op.after
+        ? doc.sections.indexOf(findSection(doc, op.after)) + 1
+        : doc.sections.length
+      doc.sections.splice(index, 0, {
+        id,
+        name: op.name,
+        bars: Array.from({ length: op.bars ?? 4 }, emptyBar),
+      })
+      if (op.inForm !== false) doc.form.push(id)
+      return `section "${op.name}" (${id}) added`
+    }
+    case 'rename_section': {
+      const section = findSection(doc, op.section)
+      section.name = op.name
+      return `section ${section.id} renamed "${op.name}"`
+    }
+    case 'duplicate_section': {
+      const section = findSection(doc, op.section)
+      if (doc.sections.length >= MAX_SECTIONS)
+        throw rejected(
+          `a score keeps at most ${MAX_SECTIONS} sections; delete a section first`,
+          op.op,
+        )
+      if (op.inForm !== false && doc.form.length >= MAX_FORM)
+        throw rejected(
+          `a score keeps at most ${MAX_FORM} form entries; shorten the form or use inForm: false`,
+          op.op,
+        )
+      const id = uniqueId(
+        section.id,
+        doc.sections.map((s) => s.id),
+      )
+      const copy = { ...clone(section), id, name: op.name ?? section.name }
+      doc.sections.splice(doc.sections.indexOf(section) + 1, 0, copy)
+      if (op.inForm !== false) doc.form.push(id)
+      return `section "${section.name}" duplicated as ${id}`
+    }
+    case 'delete_section': {
+      const section = findSection(doc, op.section)
+      if (doc.sections.length === 1) throw rejected('a score keeps at least one section', op.op)
+      const form = doc.form.filter((id) => id !== section.id)
+      if (!form.length) throw rejected('the form would be empty; set_form first', op.op)
+      doc.sections.splice(doc.sections.indexOf(section), 1)
+      doc.form = form
+      return `section "${section.name}" deleted`
+    }
+    case 'set_form': {
+      for (const id of op.form) findSection(doc, id)
+      doc.form = [...op.form]
+      return `form: ${op.form.join(' ')}`
+    }
+    case 'set_global': {
+      const parts: string[] = []
+      if (op.bpm !== undefined) {
+        doc.global.bpm = op.bpm
+        parts.push(`${op.bpm} BPM`)
+      }
+      if (op.key !== undefined) {
+        const key = parseKey(op.key)
+        if (!key)
+          throw rejected(`unknown key "${op.key}" (write it as "D major" or "B minor")`, op.op)
+        doc.global.key = keyName(key)
+        parts.push(doc.global.key)
+      }
+      if (op.timeSig !== undefined) {
+        doc.global.timeSig = [op.timeSig[0], op.timeSig[1]]
+        resizeDrums(doc)
+        parts.push(`${op.timeSig[0]}/${op.timeSig[1]}`)
+      }
+      return parts.join(', ') || 'no change'
+    }
+    case 'set_track_instrument': {
+      const track = findTrack(doc, op.track)
+      if (op.preset !== undefined) {
+        track.instrument = {
+          preset: op.preset as InstrumentPreset,
+          params: defaultParams(op.preset as InstrumentPreset),
+        }
+      }
+      const specs = paramSpecs(track.instrument.preset)
+      for (const [name, value] of Object.entries(op.params ?? {})) {
+        const spec = specs[name]
+        if (!spec) {
+          const guess = didYouMean(name, Object.keys(specs))
+          throw new OpError(
+            `"${name}" is not a parameter of ${track.instrument.preset}`,
+            'op_rejected',
+            { available: Object.keys(specs), ...(guess ? { did_you_mean: guess } : {}) },
+          )
+        }
+        if (value < spec.min || value > spec.max)
+          throw new OpError(`${name} ${value} is outside ${spec.min}-${spec.max}`, 'out_of_range', {
+            valid_range: [spec.min, spec.max],
+          })
+        track.instrument.params[name] = value
+      }
+      return `${track.name}: ${track.instrument.preset}${op.params ? ` (${Object.keys(op.params).join(', ')})` : ''}`
+    }
+    case 'set_track_mix': {
+      const track = findTrack(doc, op.track)
+      const { op: _op, track: _track, ...mix } = op
+      Object.assign(track.mix, mix)
+      return `${track.name}: mix ${Object.keys(mix).join(', ')}`
+    }
+    case 'set_section_mix': {
+      const section = findSection(doc, op.section)
+      const track = findTrack(doc, op.track)
+      if (op.gainDb === undefined && op.mute === undefined)
+        throw rejected('give gainDb, mute or both', op.op)
+      const entry = { ...section.mix?.[track.id] }
+      if (op.gainDb !== undefined) {
+        if (op.gainDb) entry.gainDb = op.gainDb
+        else delete entry.gainDb
+      }
+      if (op.mute !== undefined) {
+        if (op.mute) entry.mute = true
+        else delete entry.mute
+      }
+      const mix = { ...section.mix }
+      if (Object.keys(entry).length) mix[track.id] = entry
+      else delete mix[track.id]
+      if (Object.keys(mix).length) section.mix = mix
+      else delete section.mix
+      return `${track.name} in ${section.name}: ${entry.mute ? 'muted' : 'plays'}${entry.gainDb ? ` ${entry.gainDb > 0 ? '+' : ''}${entry.gainDb} dB` : ''}`
+    }
+    case 'set_track_pattern': {
+      const track = findTrack(doc, op.track, 'auto')
+      if (op.pattern && op.pattern !== 'inherit') {
+        if (op.pattern.role !== track.role)
+          throw rejected(
+            `"${track.id}" plays ${track.role} patterns, not ${op.pattern.role}`,
+            op.op,
+          )
+        if (op.pattern.role === 'drums' && op.pattern.steps.length !== barSteps(doc.global.timeSig))
+          throw rejected(
+            `a drum row has one step per 16th: ${barSteps(doc.global.timeSig)} steps`,
+            op.op,
+          )
+      }
+      if (op.section === undefined) {
+        if (op.bar !== undefined) throw rejected('a bar override needs its section', op.op)
+        if (!op.pattern || op.pattern === 'inherit')
+          throw rejected('a track default is a pattern; silence a section or bar instead', op.op)
+        track.pattern = op.pattern as AutoPattern
+        return `${track.name}: pattern`
+      }
+      const section = findSection(doc, op.section)
+      const owner: { patterns?: Record<string, AutoPattern | null> } =
+        op.bar === undefined ? section : findBar(section, op.bar)
+      if (op.pattern === 'inherit') {
+        if (owner.patterns) delete owner.patterns[track.id]
+        if (owner.patterns && !Object.keys(owner.patterns).length) delete owner.patterns
+      } else {
+        owner.patterns = { ...owner.patterns, [track.id]: op.pattern as AutoPattern | null }
+      }
+      const where = `${section.name}${op.bar !== undefined ? ` bar ${op.bar}` : ''}`
+      return `${track.name} in ${where}: ${op.pattern === null ? 'silent' : op.pattern === 'inherit' ? 'inherits' : 'pattern'}`
+    }
+    case 'set_master': {
+      const { op: _op, reverb, ...rest } = op
+      Object.assign(doc.master, rest)
+      // the default is not stored, so the file stays as it was (schema 4 only when needed)
+      if (doc.master.compression === DEFAULT_COMPRESSION) delete doc.master.compression
+      if (reverb) Object.assign(doc.master.reverb, reverb)
+      return `master: ${[...Object.keys(rest), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
+    }
+    case 'set_meta': {
+      if (op.title !== undefined) doc.meta.title = op.title
+      if (op.composer !== undefined) {
+        if (op.composer) doc.meta.composer = op.composer
+        else delete doc.meta.composer
+      }
+      return 'title and composer'
+    }
+    case 'add_track': {
+      if (doc.tracks.length >= MAX_TRACKS)
+        throw rejected(`a score keeps at most ${MAX_TRACKS} tracks; delete a track first`, op.op)
+      const taken = doc.tracks.map((t) => t.id)
+      if (op.id && taken.includes(op.id)) throw rejected(`track id "${op.id}" is taken`, op.op)
+      let track: Track
+      try {
+        track = newTrack(doc, {
+          kind: op.kind ?? 'notes',
+          ...(op.role ? { role: op.role } : {}),
+          ...(op.drum ? { drum: op.drum } : {}),
+          ...(op.preset ? { preset: op.preset as InstrumentPreset } : {}),
+          ...(op.name ? { name: op.name } : {}),
+          id: '',
+        })
+      } catch (error) {
+        throw rejected((error as Error).message, op.op)
+      }
+      track.id = op.id ?? uniqueId(track.name, taken, 'track')
+      const at = op.at ?? doc.tracks.length + 1
+      if (at > doc.tracks.length + 1)
+        throw new OpError(`at ${at} out of range (1-${doc.tracks.length + 1})`, 'out_of_range', {
+          valid_range: [1, doc.tracks.length + 1],
+        })
+      doc.tracks.splice(at - 1, 0, track)
+      return `track "${track.name}" (${track.id}) added`
+    }
+    case 'delete_track': {
+      const track = findTrack(doc, op.track)
+      if (doc.tracks.length === 1) throw rejected('a score keeps at least one track', op.op)
+      doc.tracks.splice(doc.tracks.indexOf(track), 1)
+      for (const section of doc.sections) {
+        for (const bar of section.bars) delete bar.notes[track.id]
+        if (section.mix && track.id in section.mix) {
+          delete section.mix[track.id]
+          if (!Object.keys(section.mix).length) delete section.mix
+        }
+      }
+      dropOverrides(doc, track.id)
+      return `track "${track.name}" deleted`
+    }
+    case 'duplicate_track': {
+      const track = findTrack(doc, op.track)
+      if (doc.tracks.length >= MAX_TRACKS)
+        throw rejected(`a score keeps at most ${MAX_TRACKS} tracks; delete a track first`, op.op)
+      const id = uniqueId(
+        track.id,
+        doc.tracks.map((t) => t.id),
+        'track',
+      )
+      doc.tracks.splice(doc.tracks.indexOf(track) + 1, 0, {
+        ...clone(track),
+        id,
+        name: op.name ?? track.name,
+      })
+      const copy = (owner: { patterns?: Record<string, AutoPattern | null> }) => {
+        if (owner.patterns && track.id in owner.patterns)
+          owner.patterns[id] = clone(owner.patterns[track.id]!)
+      }
+      for (const section of doc.sections) {
+        copy(section)
+        if (section.mix?.[track.id]) section.mix[id] = clone(section.mix[track.id]!)
+        for (const bar of section.bars) {
+          copy(bar)
+          if (bar.notes[track.id]) bar.notes[id] = clone(bar.notes[track.id]!)
+        }
+      }
+      return `track "${track.name}" duplicated as ${id}`
+    }
+    case 'move_track': {
+      const track = findTrack(doc, op.track)
+      if (op.to > doc.tracks.length)
+        throw new OpError(`to ${op.to} out of range (1-${doc.tracks.length})`, 'out_of_range', {
+          valid_range: [1, doc.tracks.length],
+        })
+      doc.tracks.splice(doc.tracks.indexOf(track), 1)
+      doc.tracks.splice(op.to - 1, 0, track)
+      return `track "${track.name}" moved to ${op.to}`
+    }
+    case 'set_track_name': {
+      const track = findTrack(doc, op.track)
+      const before = track.name
+      track.name = op.name
+      return `track "${before}" (${track.id}) renamed "${op.name}"`
+    }
+    case 'set_track_clef': {
+      const track = findTrack(doc, op.track)
+      if (track.kind !== 'notes') throw rejected('only a notes track has a clef', op.op)
+      if (DRUM_PRESETS.includes(track.instrument.preset))
+        throw rejected("a drum voice's track keeps the percussion staff", op.op)
+      if (op.clef) track.clef = op.clef
+      else delete track.clef
+      return `track "${track.name}" (${track.id}): ${op.clef ?? 'clef chosen from its notes'}`
+    }
+    case 'freeze_track': {
+      const track = findTrack(doc, op.track)
+      try {
+        const count = freezeTrack(doc, track.id)
+        return `track "${track.name}" frozen into ${count} notes`
+      } catch (error) {
+        if (error instanceof FreezeError) throw rejected(error.message, op.op)
+        throw error
+      }
+    }
+  }
+}

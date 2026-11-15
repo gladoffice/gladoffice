@@ -2,13 +2,15 @@
 <script lang="ts">
   import type { CatalogueRow, ParamSpec } from '../../../animation/catalogue'
   import { EFFECTS } from '../../../animation/effects/index'
-  import type { ParamValue } from '../../../animation/registry'
+  import { staggerDefault } from '../../../animation/effects/text-stagger'
+  import type { EffectContext, ParamValue } from '../../../animation/registry'
   import { t } from '../../../i18n'
   import Segmented from '../../ui/Segmented.svelte'
 
   /**
    * An effect's own parameters (docs/spec/editors.md, Animate panel): each with its control,
-   * showing the element's value, else the registry default (a page transition's: `defaults`).
+   * showing the element's value, else the registry default (a page transition's: `defaults`;
+   * a text effect's stagger: its split's, docs/spec/motion.md, 9.35).
    * A value equal to the default is removed (`onChange(key, undefined)`); every commit is
    * one undo step.
    */
@@ -16,15 +18,22 @@
     row,
     params,
     defaults: given,
+    split,
     onChange,
   }: {
     row: CatalogueRow
     params: Record<string, ParamValue> | undefined
     defaults?: Record<string, ParamValue>
+    /** the step's split (ElementAnimation.split) */
+    split?: EffectContext['split']
     onChange: (key: string, value: ParamValue | undefined) => void
   } = $props()
 
-  const defaults = $derived(given ?? EFFECTS[row.id]?.params ?? {})
+  const defaults = $derived.by(() => {
+    const own = given ?? EFFECTS[row.id]?.params ?? {}
+    const stagger = staggerDefault(row.id, split)
+    return stagger === undefined ? own : { ...own, stagger }
+  })
   const valueOf = (p: ParamSpec): ParamValue | undefined => params?.[p.key] ?? defaults[p.key]
   const commit = (p: ParamSpec, v: ParamValue) =>
     onChange(p.key, v === defaults[p.key] ? undefined : v)
@@ -110,6 +119,7 @@
           type="text"
           class="select"
           placeholder={p.placeholder}
+          maxlength={p.max}
           value={String(v ?? '')}
           onchange={(e) => commit(p, e.currentTarget.value.trim())}
         />
