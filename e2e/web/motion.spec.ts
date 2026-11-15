@@ -295,13 +295,24 @@ test('thirty elements animate at 60 fps without layout', async ({
         (await cdp.send('Performance.getMetrics')) as { metrics: { name: string; value: number }[] }
       ).metrics.map((m) => [m.name, m.value]),
     )
+  // the window measured: while every element moves. Each element's end cancels its
+  // animation, one layout each (the end cleanup, docs/spec/motion/build-foundation.md, 9.6),
+  // so the window closes before the first end. An element starts no earlier than its own
+  // delay, so no end comes before the least delay + duration (1,500 ms here); the margin
+  // only puts the window's timer ahead of the engine's first end timer, and timers fire in
+  // the order they are due however loaded the machine is
+  const span =
+    Math.min(...doc.pages[0]!.elements.map((el) => el.animation!.delay + el.animation!.duration)) -
+    100
   /**
-   * Frames a second over 1.5 s while `mode` plays: nothing, the engine's player, or the
-   * browser's own animation of the same elements (a fly up on each, the same stagger)
+   * Frames a second over `span` ms while `mode` plays: nothing, the engine's player, or the
+   * browser's own animation of the same elements (a fly up on each, the same stagger). When
+   * the window closes, the engine's timers are cleared, so its end cleanup never runs and the
+   * layout count read afterwards, however late, is the window's
    */
   const run = (mode: 'idle' | 'engine' | 'plain') =>
     shown.evaluate(
-      (mode) =>
+      ([mode, span]) =>
         new Promise<number>((resolve) => {
           for (const a of document.getAnimations()) a.cancel()
           const slide = document.querySelector('.artboard-slide.is-current')!
@@ -312,10 +323,22 @@ test('thirty elements animate at 60 fps without layout', async ({
             ) => { reset(): void; playAuto(): void }
             TIMELINES: unknown[]
           }
+          /** the timers the engine sets as it starts: its elements' ends */
+          const timers: number[] = []
           if (mode === 'engine') {
-            const p = w.artboardPlayer(slide, w.TIMELINES[0])
-            p.reset()
-            p.playAuto()
+            const set = window.setTimeout
+            window.setTimeout = ((...args: Parameters<typeof set>) => {
+              const id = set(...args)
+              timers.push(id)
+              return id
+            }) as typeof set
+            try {
+              const p = w.artboardPlayer(slide, w.TIMELINES[0])
+              p.reset()
+              p.playAuto()
+            } finally {
+              window.setTimeout = set
+            }
           }
           if (mode === 'plain')
             slide.querySelectorAll<HTMLElement>('[data-el-id]').forEach((n, i) =>
@@ -328,14 +351,19 @@ test('thirty elements animate at 60 fps without layout', async ({
               ),
             )
           const times: number[] = []
+          let frame = 0
           const tick = (now: number) => {
             times.push(now)
-            if (now - times[0]! < 1500) requestAnimationFrame(tick)
-            else resolve(((times.length - 1) * 1000) / (now - times[0]!))
+            frame = requestAnimationFrame(tick)
           }
-          requestAnimationFrame(tick)
+          frame = requestAnimationFrame(tick)
+          setTimeout(() => {
+            cancelAnimationFrame(frame)
+            for (const t of timers) clearTimeout(t)
+            resolve(((times.length - 1) * 1000) / (times.at(-1)! - times[0]!))
+          }, span)
         }),
-      mode,
+      [mode, span] as const,
     )
   const idle = await run('idle')
   // three rounds, each the browser's animation then the engine, compared by their medians:
@@ -355,7 +383,7 @@ test('thirty elements animate at 60 fps without layout', async ({
     const played = await run('engine')
     const after = await metric()
     engines.push(played)
-    const frames = (played * 1.5) | 0
+    const frames = ((played * span) / 1000) | 0
     layouts = Math.max(layouts, after.LayoutCount! - before.LayoutCount!)
     script = Math.max(script, ((after.ScriptDuration! - before.ScriptDuration!) * 1000) / frames)
   }
@@ -364,13 +392,14 @@ test('thirty elements animate at 60 fps without layout', async ({
   const fps = median(engines)
   testInfo.annotations.push({
     type: 'performance',
-    description: `engine ${fps.toFixed(1)} fps, the browser's own animation ${plain.toFixed(1)} fps (medians of ${engines.map((f) => f.toFixed(1)).join(', ')} and ${plains.map((f) => f.toFixed(1)).join(', ')}), idle ${idle.toFixed(1)} fps; at most ${layouts} layouts, ${script.toFixed(2)} ms script a frame`,
+    description: `engine ${fps.toFixed(1)} fps, the browser's own animation ${plain.toFixed(1)} fps (medians of ${engines.map((f) => f.toFixed(1)).join(', ')} and ${plains.map((f) => f.toFixed(1)).join(', ')}), idle ${idle.toFixed(1)} fps, over ${span} ms; at most ${layouts} layouts, ${script.toFixed(2)} ms script a frame`,
   })
   console.log(testInfo.annotations.at(-1)!.description)
   // the engine costs no frames over the browser's own animation of the same elements (60
   // fps on an unloaded machine; headless rendering here is software)
   expect(fps).toBeGreaterThan(plain * 0.85)
-  // the motion runs on the compositor: no layout while it plays, almost no script
+  // the motion runs on the compositor: no layout while it plays (one as it starts), almost
+  // no script
   expect(layouts).toBeLessThanOrEqual(3)
   expect(script).toBeLessThan(2)
 })
