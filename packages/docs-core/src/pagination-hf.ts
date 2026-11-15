@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // Header/footer variant resolution and page-number sequences / formats.
 import type { HeaderFooter, HfImage, SectionInfo } from '@gladoffice/docx-engine'
+import { toBase26Letters, toRoman } from '@gladoffice/i18n/numbering'
 
 import type { PageSlice } from './pagination-types'
 
@@ -121,24 +122,8 @@ export function pageNumbers(slices: PageSlice[], sections: SectionInfo[]): numbe
   return nums
 }
 
-const ROMAN: Array<[number, string]> = [
-  [1000, 'M'],
-  [900, 'CM'],
-  [500, 'D'],
-  [400, 'CD'],
-  [100, 'C'],
-  [90, 'XC'],
-  [50, 'L'],
-  [40, 'XL'],
-  [10, 'X'],
-  [9, 'IX'],
-  [5, 'V'],
-  [4, 'IV'],
-  [1, 'I'],
-]
-
 /** Page numbers arrive from the file (w:pgNumType w:start) and AI setups: a
- *  non-finite or huge value must not hang toRoman/toLetters or OOM toGreek's
+ *  non-finite or huge value must not hang the letters or OOM toGreek's
  *  repeat(). Bound to a million pages (far beyond real documents). */
 const MAX_PAGE_NUMBER = 1_000_000
 
@@ -147,30 +132,6 @@ function boundedPageNumber(n: number): number {
   const floored = Math.floor(n)
   if (floored < 1) return 1
   return Math.min(floored, MAX_PAGE_NUMBER)
-}
-
-function toRoman(n: number): string {
-  let out = ''
-  let rest = boundedPageNumber(n)
-  for (const [v, s] of ROMAN) {
-    while (rest >= v) {
-      out += s
-      rest -= v
-    }
-  }
-  return out
-}
-
-/** 1→A ... 26→Z, 27→AA (Word letter numbering) */
-function toLetters(n: number): string {
-  let out = ''
-  let rest = boundedPageNumber(n)
-  while (rest > 0) {
-    rest -= 1
-    out = String.fromCharCode(65 + (rest % 26)) + out
-    rest = Math.floor(rest / 26)
-  }
-  return out
 }
 
 function toGreek(n: number, base: number): string {
@@ -200,13 +161,13 @@ export function formatPageNumber(n: number, fmt?: string): string {
     case 'numberInDash':
       return `- ${n} -`
     case 'lowerLetter':
-      return toLetters(n).toLowerCase()
+      return toBase26Letters(boundedPageNumber(n)).toLowerCase()
     case 'upperLetter':
-      return toLetters(n)
+      return toBase26Letters(boundedPageNumber(n))
     case 'lowerRoman':
-      return toRoman(n).toLowerCase()
+      return toRoman(boundedPageNumber(n))
     case 'upperRoman':
-      return toRoman(n)
+      return toRoman(boundedPageNumber(n)).toUpperCase()
     case 'lowerGreek':
       return toGreek(n, 0x3b1)
     case 'upperGreek':

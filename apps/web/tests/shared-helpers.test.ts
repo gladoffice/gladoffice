@@ -50,6 +50,9 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/shape-path.ts',
       // the linked-tab opener Docs' and Sheets' pictures load on use
       'packages/ui/src/linked-picture.ts',
+      // the Roman and letter numbering Docs (notes, page numbers) and the design editor's
+      // list markers open with
+      'packages/i18n/src/numbering.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
