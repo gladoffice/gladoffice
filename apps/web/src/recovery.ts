@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OfficeFile } from '@gladoffice/platform'
+import { requestPersistentStorage } from '@gladoffice/platform/mobile'
 
 /** Coalesces snapshots and orders saves/discards after in-flight local writes. */
 export class RecoveryQueue {
@@ -94,10 +95,7 @@ export function persistentStorageRequest(
   return async (): Promise<void> => {
     if (asked || !storage?.persist || fullScreen()) return
     asked = true
-    try {
-      if (!(await storage.persisted())) await storage.persist()
-    } catch {
-      /* Best effort: storage stays "best-effort" as before. */
-    }
+    // Best effort: a refusal leaves storage "best-effort" as before.
+    await requestPersistentStorage(storage)
   }
 }

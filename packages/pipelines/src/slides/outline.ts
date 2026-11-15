@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The deck outline an agent writes between the style sheet and the page specs:
  * the same shape the app's planning stage produces (core hook + one entry per

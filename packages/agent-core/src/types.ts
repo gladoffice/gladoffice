@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** JSON-Schema described tool exposed to the model */
 export interface AgentToolDef {
   name: string

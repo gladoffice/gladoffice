@@ -1,0 +1,38 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# @gladoffice/ooxml-repair
+
+The last step of every docx, xlsx and pptx save (and their macro and template variants):
+fixes only what makes Word, Excel or PowerPoint refuse a file or offer to repair it (child
+order, ids, missing table grids, content types, formulas in file form, pictures Office
+cannot read). A conformant part comes back untouched. It is not a validator
+(`tools/ooxml-validate/` checks against the schemas in tests) and not an engine.
+
+## API
+
+One export, `.` (`src/index.ts`):
+
+- `repairPackage(bytes, kind, options?)`: unzip, repair, rezip; the same bytes when nothing
+  needed a fix. Loaded lazily by the save paths.
+- `repairDocx`, `repairXlsx`, `repairPptx(parts)`: return only the parts they changed.
+- `officeKind(name)`: `docx`, `xlsx`, `pptx` or `null` from a file name.
+- `browserConvertPicture`, `pictureFormat`: WebP or AVIF media to JPEG or PNG (browser decoder).
+
+## Layout
+
+- `src/rules.ts` (ids, order, spaces, Word tables), `formulas.ts`, `pictures.ts`,
+  `package.ts` (content types, relationships), `xml.ts` (a small parser and serializer).
+- `src/order.json`: generated, do not hand-edit (see below).
+- `tools/gen-order.mjs`: writes `order.json` from the ISO/IEC 29500-4 Transitional schemas in
+  `tools/ooxml-validate/schemas`.
+- `tests/`: repair rules, formulas, pictures, a large sheet, and the fixtures schema check.
+
+## Test
+
+`bun run --filter @gladoffice/ooxml-repair test` and
+`bun run --filter @gladoffice/ooxml-repair typecheck`. Regenerate the order table with
+`bun run --filter @gladoffice/ooxml-repair generate`.
+
+## Spec
+
+[docs/spec/architecture.md](../../docs/spec/architecture.md) (Office compatibility on save).

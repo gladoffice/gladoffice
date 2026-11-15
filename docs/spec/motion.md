@@ -3067,7 +3067,13 @@ start time. A synced step's delay is still a link of the order's chain, so auto-
 writes synced steps after the others, each with its offset as its delay: a route's nodes and
 its destination mark sync to the route (offset 0), each node's labels to the node (+100),
 a figure's bar to the figure (0). They therefore follow the eased head even when the page's
-budget squeezes the sequence (2026-10-22 review).
+budget squeezes the sequence (2026-10-22 review). A document made from a template, a
+copied or duplicated group and a duplicated page get new element ids; every `sync` naming
+an element among them follows that element's new id (`remapSync`, `utils/pages.ts`;
+`docFromTemplate`, `cloneElement`, `clonePageMappingIds`). Before 2026-11-14 the template's ids stayed in `sync`, the named element was
+not found and the synced steps fell back to their order chain: a route's nodes showed before
+the head reached them in the editor's preview, `render --time`, the MP4 and the HTML export
+alike, while the template's own timeline had them right.
 
 **Transitions.** Played on the new page as the kept ones are; the old page is not drawn.
 
@@ -3099,13 +3105,13 @@ while paused; it pauses and resumes every loop and is remembered per site
 from the theme's accent (yellow until then), the SVG export's marks, the old page in
 transitions, `underline-draw` as a PowerPoint shape with a wipe.
 
-Acceptance (`animation/batch1.test.ts`, `reveal.test.ts`, pptx-artboard
+Acceptance (`animation/batch1.test.ts`, `reveal.test.ts`, `before-start-dom.test.ts`, `export/video/before-start.test.ts`, `utils/pages.test.ts`, pptx-artboard
 `motion.test.ts`, templates `motion-validate.test.ts`, E2E `motion-batch1.spec.ts`):
 `springs and handmade entrances end at rest`, `rise fades in while rising`, `stop-motion
 holds each frame for 1/12 s and jitters by seed`, `draw-on draws strokes along their
 length, then fills; other elements wipe`, `a part's first frame holds until its step
 plays`, `the highlight, the underline and the tape stay in the final state`, `route-draw's
-follower rides the head; synced nodes start when the head reaches them`, `push-in scales
+follower rides the head; synced nodes start when the head reaches them`, `every element synced to a route-draw stays hidden until the head reaches it`, `a node synced to a route-draw draws nothing in the video before the head reaches it`, `synced effects follow their elements' new ids in a document made from a template, a copied group and a duplicated page`, `push-in scales
 the page about its focus within 6 %; pull-out ends at rest`, `depth-parallax moves only
 pictures, a cut-out apart from its ground`, `cut-outs from the image library get their
 depths`, `parallax-push moves each layer by its depth during the push`, `the new
