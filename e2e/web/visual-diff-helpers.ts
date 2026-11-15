@@ -481,7 +481,7 @@ export async function capture(
     return (await page.evaluate(dumpStyles, { props: PROPS, defaults: DEFAULTS })) as StyleDump
   }
   let now = await read()
-  for (const until = Date.now() + 15_000; Date.now() < until; ) {
+  for (const until = Date.now() + 15_000; Date.now() < until;) {
     await page.waitForTimeout(300)
     const again = await read()
     const same = JSON.stringify(again) === JSON.stringify(now)
