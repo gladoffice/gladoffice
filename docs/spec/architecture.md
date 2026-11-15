@@ -2031,6 +2031,7 @@ everything it imports, is free of React and of the barrel
 | Subpath                                                      | Contents                                                                              |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | `@gladoffice/ui/svelte/Dropdown.svelte`                      | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
+| `@gladoffice/ui/svelte/Icon.svelte`                          | A lucide icon from its data (status bars, the PDF and design editors)                 |
 | `@gladoffice/ui/svelte/MenuSelect.svelte`                    | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
 | `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |

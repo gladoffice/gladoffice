@@ -95,8 +95,8 @@ shell's editor frame; engine code, workers, the document model and
 `saveDocument.ts` keep their logic, only the UI layer and its glue change.
 
 Shared pieces: `web-svelte/reactive.ts` reads the stores (`watch(store).current`)
-and the UI language (`t`, `lang`) reactively; `web-svelte/Icon.svelte` draws
-`lucide` icons; ribbon and sidebar tips use the shared ScreenTips
+and the UI language (`t`, `lang`) reactively; the shared `@gladoffice/ui/svelte/Icon.svelte`
+draws `lucide` icons; ribbon and sidebar tips use the shared ScreenTips
 (`@gladoffice/ui/screentip`). Radix gives way to native elements: `<dialog>` for
 modals, top-layer popovers for the busy overlay and toasts so they stay above an
 open modal, and small Svelte menus for the ribbon dropdowns, the page context menu
