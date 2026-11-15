@@ -1975,7 +1975,7 @@ environment-free subpaths, whose own module is checked by the same rule:
 `@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
 timed-worker, features, text, text-legacy, escape, part-path}` (base64's `blobToDataUrl`
 alone uses the browser's `FileReader`) and the React-free `@gladoffice/ui` subpaths
-`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`,
+`color`, `font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip`,
 `shape-path`, `wordart-presets` and `toast-bus`. A relative import stays in the package or reaches another core
 package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
 `requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …; also as `globalThis.x` or
@@ -2043,6 +2043,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info), `setToastEmitter`; per editor frame               |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
+| `@gladoffice/ui/color`                                       | `parseHexColor`, `formatHex`, HSL and HSV conversions (the editors' colour maths)     |
 | `@gladoffice/ui/color-palette`                               | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
 | `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect` (Docs and Sheets shape draw)                        |

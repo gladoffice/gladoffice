@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { parseHexColor } from '@gladoffice/ui/color'
 import type { Paint } from '../../model/types'
 
 /** Colour conversions behind the colour picker. */
@@ -26,22 +27,8 @@ function byte(value: number): string {
 }
 
 export function parseColor(color: string): RGBA {
-  const hex = color.trim().match(/^#([\da-f]{3}|[\da-f]{6})$/i)
-  if (hex) {
-    const value =
-      hex[1].length === 3
-        ? hex[1]
-            .split('')
-            .map((part) => part + part)
-            .join('')
-        : hex[1]
-    return {
-      r: Number.parseInt(value.slice(0, 2), 16),
-      g: Number.parseInt(value.slice(2, 4), 16),
-      b: Number.parseInt(value.slice(4, 6), 16),
-      a: 1,
-    }
-  }
+  const hex = parseHexColor(color)
+  if (hex) return hex
   const rgb = color.match(
     /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i,
   )

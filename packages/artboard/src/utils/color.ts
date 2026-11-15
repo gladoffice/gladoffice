@@ -4,6 +4,7 @@ import type { ArtboardDocument, CanvasElement, Fill } from '../types'
 import { isGradient } from './fills'
 import { allRuns } from '../text/runs'
 import { CSS_COLORS } from './css-colors'
+import { parseHexColor } from '@gladoffice/ui/color'
 
 /** Collect distinct colors used across the document (for "document colors") */
 export function documentColors(doc: ArtboardDocument): string[] {
@@ -98,14 +99,7 @@ interface Rgba {
 export function parseColor(input: string): Rgba | null {
   let c = input.trim().toLowerCase()
   if (Object.hasOwn(CSS_COLORS, c)) c = `#${CSS_COLORS[c]}`
-  if (c.startsWith('#')) {
-    let h = c.slice(1)
-    if (h.length === 3 || h.length === 4) h = [...h].map((ch) => ch + ch).join('')
-    if (h.length !== 6 && h.length !== 8) return null
-    const n = (i: number) => parseInt(h.slice(i, i + 2), 16)
-    const rgba = { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) / 255 : 1 }
-    return Number.isNaN(rgba.r + rgba.g + rgba.b + rgba.a) ? null : rgba
-  }
+  if (c.startsWith('#')) return parseHexColor(c)
   const m = c.match(/^rgba?\(([^)]+)\)$/)
   if (!m) return null
   // a percentage is of 255 for a channel and of 1 for the alpha

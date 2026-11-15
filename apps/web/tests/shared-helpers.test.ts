@@ -56,6 +56,8 @@ describe("the editors' shared helpers", () => {
       // the modal dialog action every editor's dialogs use, and its Tab wrap
       'packages/ui/src/modal.ts',
       'packages/ui/src/dialog-tab.ts',
+      // the hex, HSL and HSV colour helpers of Sheets, the PDF, SVG, Music and design editors
+      'packages/ui/src/color.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
