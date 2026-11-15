@@ -42,6 +42,7 @@ import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { assertPackedFiles, sparseBuild } from './config/packed-files'
 import { scene3dChunk } from './config/scene3d-chunks'
+import { kindBuild, kindsWith } from './src/shell-registry'
 import { trimPreloads } from './config/preload-deps'
 import { sharedHelpers, uiShapes } from './config/shared-helpers'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
@@ -153,34 +154,12 @@ const ownFonts = 'fonts/'
 // stylepick's style data, made before the engine is bundled, served beside the template
 // files (config/stylepick-data.ts)
 const styleData = stylepickData(resolve(repoRoot, 'packages/stylepick'))
-// Islands load from apps/<kind>/src/web/index.ts; page editors from their package entry.
-const editorSources: Record<string, string> = {
-  docs: '/apps/docs/src/web/index.ts',
-  sheets: '/apps/sheets/src/web/index.ts',
-  slides: '/apps/web/src/artboard-island.ts',
-  pdf: '/apps/pdf/src/web/index.ts',
-  design: '/apps/web/src/artboard-island.ts',
-  code: '/apps/code/src/index.ts',
-  music: '/apps/music/src/index.ts',
-  image: '/packages/image-editor/src/shell.svelte.ts',
-  // only in a build with SVG on: off, the SVG editor is in no chunk (Feature switches)
-  ...(featureSvg ? { svg: '/apps/svg/src/index.ts' } : {}),
-  audio: '/apps/audio/src/index.ts',
-  // only in a build with 3D on: off, the 3D editor is in no chunk (Feature switches)
-  ...(feature3d ? { scene3d: '/apps/scene3d/src/index.ts' } : {}),
-  // the viewers (docs/spec/viewers.md, Kinds)
-  ebook: '/packages/ebook/src/index.ts',
-  archive: '/packages/viewer-archive/src/index.ts',
-  font: '/packages/viewer-font/src/index.ts',
-  email: '/packages/viewer-email/src/index.ts',
-  calendar: '/packages/viewer-calendar/src/index.ts',
-  notebook: '/packages/viewer-notebook/src/index.ts',
-  video: '/packages/viewer-video/src/index.ts',
-  model: '/packages/viewer-model/src/index.ts',
-  paged: '/packages/viewer-paged/src/index.ts',
-  cad: '/packages/viewer-cad/src/index.ts',
-  hex: '/packages/viewer-hex/src/index.ts',
-}
+// Each kind's editor entry (src/shell-registry.ts, `source`): islands load from
+// apps/<kind>/src/web/index.ts, page editors from their package entry. The SVG and 3D
+// editors only in a build with their switch on: off, they are in no chunk (Feature switches).
+const editorSources: Record<string, string> = Object.fromEntries(
+  kindsWith({ '3d': feature3d, svg: featureSvg }).map((kind) => [kind, kindBuild[kind].source]),
+)
 /**
  * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor
  * before the first open): the lazy parts it is very likely to need soon, each a module path

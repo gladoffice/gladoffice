@@ -1,0 +1,653 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { pastePlainText } from '@gladoffice/ui/pasted-html'
+import { Editor } from '@tiptap/core'
+import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
+import { NodeSelection } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
+import { t } from '../../i18n/locale'
+import {
+  ommlToMathML,
+  patchMathTokens,
+  type FieldDisplay,
+  type FormulaDisplay,
+  type TableModel,
+  type TextboxDisplay,
+} from '@gladoffice/docx-engine'
+import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
+import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
+import { inlineMathML } from '../equation'
+import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
+import { textboxSubExtensions } from './inline-nodes'
+import { textboxBandBottom, textboxBandTop, protectedDomSpec } from './protected-node'
+
+export function buildProtectedDom(node: PmNode): HTMLElement {
+  const { dom } = DOMSerializer.renderSpec(document, protectedDomSpec(node) as never)
+  const el = dom as HTMLElement
+  const mathml = (node.attrs.formulaDisplay as FormulaDisplay | null)?.mathml
+  const mathHost = el.querySelector?.('.doc-formula-math')
+  if (mathml && mathHost) mathHost.innerHTML = trustedHtml(mathml)
+  el.querySelectorAll?.('.doc-field-math').forEach((host) => {
+    host.innerHTML = trustedHtml(inlineMathML(host.getAttribute('data-omml') ?? ''))
+  })
+  return el
+}
+
+export interface ProtectedContentEditor {
+  setEditable(editable: boolean): void
+  commit(): void
+}
+
+/**
+ * A paste into a field edited in place (a cell, a chart label, a field's text) takes the
+ * clipboard's plain text: ProseMirror leaves these to the browser, whose own paste would
+ * put the clipboard's HTML, remote pictures included, into the page
+ * (docs-native-clipboard.md, Text fields). Text boxes are ProseMirror editors of their
+ * own and parse their pastes themselves.
+ */
+export function pasteIntoField(event: ClipboardEvent): void {
+  const target = event.target as globalThis.Node | null
+  const element = target?.nodeType === 1 ? (target as Element) : target?.parentElement
+  const field = element?.closest('[contenteditable]')
+  if (field?.getAttribute('contenteditable') !== 'true') return
+  if (field.classList.contains('ProseMirror')) return
+  pastePlainText(event)
+}
+
+export const EDITABLE_PROTECTED_SELECTOR =
+  'td, .doc-textbox, .doc-toc-title, .doc-toc-page, .doc-field-text, .doc-formula-token, ' +
+  '.doc-formula-math, .doc-chart-title, .doc-chart-cell'
+
+/** Object mode (single click/drag) and text mode (double click). */
+export function wireProtectedInteractionMode(
+  dom: HTMLElement,
+  getPos: () => number | undefined,
+  view: EditorView,
+  contentEditor: ProtectedContentEditor | null,
+): (() => void) | null {
+  const handle = dom.querySelector('.doc-move-handle') as HTMLElement | null
+  if (!handle && !contentEditor) return null
+
+  const selectObject = () => {
+    const pos = getPos()
+    if (typeof pos !== 'number') return
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)))
+  }
+  const setEditing = (editing: boolean) => {
+    if (!contentEditor) editing = false
+    if (editing === dom.classList.contains('doc-content-editing')) {
+      contentEditor?.setEditable(editing)
+      dom.draggable = !!handle && !editing
+      return
+    }
+    if (!editing) contentEditor?.commit()
+    contentEditor?.setEditable(editing)
+    dom.classList.toggle('doc-content-editing', editing)
+    dom.draggable = !!handle && !editing
+  }
+  const onMouseDown = (event: MouseEvent) => {
+    if (event.button !== 0) return
+    const target = event.target as HTMLElement | null
+    if (!target) return
+    if (target.closest('.doc-move-handle')) {
+      setEditing(false)
+      selectObject()
+      return
+    }
+    const content = target.closest(EDITABLE_PROTECTED_SELECTOR)
+    if (content && dom.contains(content)) {
+      if (!dom.classList.contains('doc-content-editing')) selectObject()
+      dom.draggable = !!handle && !dom.classList.contains('doc-content-editing')
+      return
+    }
+    if (dom.classList.contains('doc-content-editing')) setEditing(false)
+    selectObject()
+  }
+  const onDoubleClick = (event: MouseEvent) => {
+    if (!contentEditor) return
+    const target = event.target as HTMLElement | null
+    const content = target?.closest(EDITABLE_PROTECTED_SELECTOR)
+    if (!content || !dom.contains(content)) return
+    setEditing(true)
+  }
+  const onDocumentMouseDown = (event: MouseEvent) => {
+    const target = event.target
+    if (
+      target instanceof HTMLElement &&
+      !dom.contains(target) &&
+      dom.classList.contains('doc-content-editing')
+    ) {
+      setEditing(false)
+    }
+  }
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !dom.classList.contains('doc-content-editing')) return
+    setEditing(false)
+    selectObject()
+    dom.focus()
+  }
+
+  setEditing(false)
+  dom.addEventListener('mousedown', onMouseDown, true)
+  dom.addEventListener('dblclick', onDoubleClick, true)
+  document.addEventListener('mousedown', onDocumentMouseDown, true)
+  dom.addEventListener('keydown', onKeyDown, true)
+  return () => {
+    dom.removeEventListener('mousedown', onMouseDown, true)
+    dom.removeEventListener('dblclick', onDoubleClick, true)
+    document.removeEventListener('mousedown', onDocumentMouseDown, true)
+    dom.removeEventListener('keydown', onKeyDown, true)
+  }
+}
+
+/** split a contenteditable cell back into paragraph strings */
+export function tdParas(td: HTMLElement): string[] {
+  // one rendered block per paragraph (below the exact-height / vertical-text
+  // wrapper): read them structurally so empty paragraphs survive (innerText
+  // drops trailing empty blocks) and NBSP stays document text
+  const wrapper = td.children.length === 1 ? td.children[0] : null
+  const host = wrapper?.matches('.cell-clip, .cell-vert') ? wrapper : td
+  const blocks = Array.from(host.childNodes)
+  if (blocks.length > 0 && blocks.every((n) => n instanceof HTMLElement && n.tagName === 'DIV')) {
+    return blocks.map((block) => {
+      const el = block as HTMLElement
+      return (el.innerText ?? el.textContent ?? '').replace(/\n$/, '')
+    })
+  }
+  const text = (td.innerText ?? td.textContent ?? '').replace(/\n+$/, '')
+  const paras = text.split('\n')
+  if (paras.length === 1 && paras[0].trim() === '') return ['']
+  return paras
+}
+
+/**
+ * In-place cell editing: cells become contenteditable islands and
+ * their text is committed back into the node's TableModel when focus leaves
+ * the table (or when App broadcasts 'ai-docs-commit-tables' before saving).
+ */
+export function wireTableEditing(
+  dom: HTMLElement,
+  getNode: () => PmNode,
+  getPos: () => number | undefined,
+  view: EditorView,
+): (ProtectedContentEditor & { cleanup(): void }) | null {
+  const node = getNode()
+  if (node.attrs.blockType !== 'table' || !node.attrs.table) return null
+  const setEditable = (editable: boolean) => {
+    for (const td of Array.from(dom.querySelectorAll('td'))) {
+      td.setAttribute('contenteditable', editable ? 'true' : 'false')
+    }
+  }
+  const dirty = new Set<HTMLElement>()
+  dom.addEventListener('input', (e) => {
+    const td = (e.target as HTMLElement | null)?.closest?.('td')
+    if (td) dirty.add(td)
+  })
+
+  const commit = () => {
+    const current = getNode()
+    const model = current.attrs.table as TableModel
+    const domTds = Array.from(dom.querySelectorAll('td'))
+    let k = 0
+    let changed = false
+    const rows = model.rows.map((row) =>
+      row.map((cell) => {
+        if (cell.vMerge === 'continue') return cell
+        const td = domTds[k++]
+        if (!td || !dirty.has(td as HTMLElement)) return cell
+        const paras = tdParas(td as HTMLElement)
+        if (paras.join('\n') === cell.paras.join('\n')) return cell
+        changed = true
+        return { ...cell, paras }
+      }),
+    )
+    dirty.clear()
+    if (!changed) return
+    const pos = getPos()
+    if (typeof pos !== 'number') return
+    view.dispatch(
+      view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, table: { ...model, rows } }),
+    )
+  }
+
+  dom.addEventListener('focusout', (e) => {
+    const next = (e as FocusEvent).relatedTarget as HTMLElement | null
+    if (next && dom.contains(next)) return // moving between cells: not yet
+    commit()
+  })
+  window.addEventListener('ai-docs-commit-tables', commit)
+  return {
+    setEditable,
+    commit,
+    cleanup: () => window.removeEventListener('ai-docs-commit-tables', commit),
+  }
+}
+
+/** the renderer pads empty protected content with one NBSP; every other NBSP is document text */
+export function protectedText(element: HTMLElement): string {
+  const text = element.innerText ?? element.textContent ?? ''
+  return text === '\u00a0' ? '' : text
+}
+
+export function preventProtectedLineBreak(event: KeyboardEvent) {
+  if (event.key === 'Enter') event.preventDefault()
+}
+
+/** Edit cached visible field results without exposing field instructions. */
+export function wireFieldEditing(
+  dom: HTMLElement,
+  getNode: () => PmNode,
+  getPos: () => number | undefined,
+  view: EditorView,
+): (ProtectedContentEditor & { cleanup(): void }) | null {
+  const field = getNode().attrs.fieldDisplay as FieldDisplay | null
+  // a chart caption is display-only: its field commit would rebuild the paragraph text
+  if (!field || field.kind === 'pageBreak' || getNode().attrs.chartDisplay) return null
+  const targets = Array.from(
+    dom.querySelectorAll<HTMLElement>('.doc-toc-title, .doc-toc-page, .doc-field-text'),
+  )
+  if (targets.length === 0) return null
+
+  const setEditable = (editable: boolean) => {
+    for (const target of targets)
+      target.setAttribute('contenteditable', editable ? 'true' : 'false')
+  }
+  // only user input may rewrite the cached result: re-reading untouched DOM
+  // text is lossy (innerText normalisation) and would dirty every field on save
+  let dirty = false
+  const markDirty = () => {
+    dirty = true
+  }
+  const commit = () => {
+    if (!dirty) return
+    dirty = false
+    const current = getNode()
+    const currentField = current.attrs.fieldDisplay as FieldDisplay | null
+    if (!currentField) return
+    const next: FieldDisplay = { ...currentField }
+    if (currentField.kind === 'tocLine') {
+      const left = dom.querySelector<HTMLElement>('.doc-toc-title')
+      const right = dom.querySelector<HTMLElement>('.doc-toc-page')
+      if (left) next.left = protectedText(left)
+      if (right) next.right = protectedText(right)
+    } else {
+      const text = dom.querySelector<HTMLElement>('.doc-field-text')
+      if (text) next.left = protectedText(text)
+      // the formatted runs describe the pre-edit text: an edited result renders
+      // as the plain string (a rebuild would otherwise redraw the stale runs)
+      if (next.left !== currentField.left) delete next.runs
+    }
+    if (JSON.stringify(next) === JSON.stringify(currentField)) return
+    const pos = getPos()
+    if (typeof pos !== 'number') return
+    view.dispatch(
+      view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, fieldDisplay: next }),
+    )
+  }
+  for (const target of targets) target.addEventListener('keydown', preventProtectedLineBreak)
+  dom.addEventListener('input', markDirty)
+  window.addEventListener('ai-docs-commit-tables', commit)
+  return {
+    setEditable,
+    commit,
+    cleanup: () => {
+      for (const target of targets) target.removeEventListener('keydown', preventProtectedLineBreak)
+      dom.removeEventListener('input', markDirty)
+      window.removeEventListener('ai-docs-commit-tables', commit)
+    },
+  }
+}
+
+/** hover button on display formulas whose LaTeX was recovered: full re-edit */
+export function wireFormulaLatexEdit(
+  dom: HTMLElement,
+  getNode: () => PmNode,
+  getPos: () => number | undefined,
+): (() => void) | null {
+  const formula = getNode().attrs.formulaDisplay as FormulaDisplay | null
+  if (!formula?.latex) return null
+  const host = dom.querySelector('.doc-formula-wrap') ?? dom
+  const button = document.createElement('button')
+  button.className = 'doc-formula-edit'
+  button.title = t('editorEditFormulaLatex')
+  button.textContent = t('editorEdit')
+  button.setAttribute('contenteditable', 'false')
+  button.addEventListener('mousedown', (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+  })
+  button.addEventListener('click', (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const pos = getPos()
+    const latex = (getNode().attrs.formulaDisplay as FormulaDisplay | null)?.latex
+    if (typeof pos === 'number' && latex) {
+      window.dispatchEvent(
+        new CustomEvent('ai-docs-edit-inline-math', {
+          detail: { pos, latex, kind: 'block' },
+        }),
+      )
+    }
+  })
+  host.appendChild(button)
+  return () => button.remove()
+}
+
+/** Edit OMML leaf tokens while keeping formula structure outside the editor. */
+export function wireFormulaEditing(
+  dom: HTMLElement,
+  getNode: () => PmNode,
+  getPos: () => number | undefined,
+  view: EditorView,
+): (ProtectedContentEditor & { cleanup(): void }) | null {
+  const formula = getNode().attrs.formulaDisplay as FormulaDisplay | null
+  if (!formula?.tokens.length) return null
+  const targets = Array.from(dom.querySelectorAll<HTMLElement>('.doc-formula-token'))
+  if (targets.length !== formula.tokens.length) return null
+
+  const setEditable = (editable: boolean) => {
+    for (const target of targets)
+      target.setAttribute('contenteditable', editable ? 'true' : 'false')
+  }
+  let dirty = false
+  const markDirty = () => {
+    dirty = true
+  }
+  const commit = () => {
+    if (!dirty) return
+    dirty = false
+    const current = getNode()
+    const currentFormula = current.attrs.formulaDisplay as FormulaDisplay | null
+    if (!currentFormula || currentFormula.tokens.length !== targets.length) return
+    const tokens = targets.map(protectedText)
+    if (tokens.every((token, i) => token === currentFormula.tokens[i])) return
+    const pos = getPos()
+    if (typeof pos !== 'number') return
+    // re-derive the 2D preview (and, for editor-created formulas, the OOXML
+    // to be saved) from the patched OMML source
+    const omml = currentFormula.omml ? patchMathTokens(currentFormula.omml, tokens) : undefined
+    const nextFormula: FormulaDisplay = omml
+      ? { tokens, omml, mathml: ommlToMathML(omml) }
+      : { tokens }
+    const attrs: Record<string, unknown> = { ...current.attrs, formulaDisplay: nextFormula }
+    if (current.attrs.genXml) {
+      attrs.genXml = patchMathTokens(String(current.attrs.genXml), tokens)
+    }
+    view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, attrs))
+  }
+  for (const target of targets) target.addEventListener('keydown', preventProtectedLineBreak)
+  dom.addEventListener('input', markDirty)
+  window.addEventListener('ai-docs-commit-tables', commit)
+  return {
+    setEditable,
+    commit,
+    cleanup: () => {
+      for (const target of targets) target.removeEventListener('keydown', preventProtectedLineBreak)
+      dom.removeEventListener('input', markDirty)
+      window.removeEventListener('ai-docs-commit-tables', commit)
+    },
+  }
+}
+
+/** node attrs equality ignoring one key (identity per key is enough here) */
+export function attrsEqualExcept(
+  a: Record<string, unknown>,
+  b: Record<string, unknown>,
+  skip: string,
+): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
+  for (const key of keys) {
+    if (key !== skip && !Object.is(a[key], b[key])) return false
+  }
+  return true
+}
+
+type TextboxPara = TextboxDisplay['paras'][number]
+
+/** ProseMirror doc JSON for one textbox's rich content */
+function textboxDocJson(box: TextboxDisplay): Record<string, unknown> {
+  const paras = box.paras.map((para) => ({
+    type: 'docParagraph',
+    attrs: {
+      styleId: para.styleId ?? null,
+      align: para.align ?? null,
+      lineSpacing: para.lineSpacing ?? null,
+      lineRule: para.lineRule ?? null,
+      lineRawTwips: para.lineRawTwips ?? null,
+      snapToGrid: para.snapToGrid ?? null,
+      indentLeft: para.indentLeft ?? null,
+      indentRight: para.indentRight ?? null,
+      indentFirstLine: para.indentFirstLine ?? null,
+      spaceBefore: para.spaceBefore ?? null,
+      spaceAfter: para.spaceAfter ?? null,
+      spaceBeforeAuto: para.spaceBeforeAuto ?? null,
+      spaceAfterAuto: para.spaceAfterAuto ?? null,
+      shadingFill: para.shadingFill ?? null,
+      shadingDisplay: para.shadingDisplay ?? null,
+      shadingClear: para.shadingClear ?? null,
+      borders: para.borders ?? null,
+      listMarker: para.listMarker ?? null,
+    },
+    content: runsToInline(para.runs),
+  }))
+  // a shape with no w:txbxContent yet gets Word's centered authoring default,
+  // so the live preview matches the jc="center" the inject save path writes
+  const fresh = box.txbxIndex === undefined && box.shapeId !== undefined && !box.readOnly
+  const emptyPara = fresh
+    ? { type: 'docParagraph', attrs: { align: 'center' } }
+    : { type: 'docParagraph' }
+  return { type: 'doc', content: paras.length > 0 ? paras : [emptyPara] }
+}
+
+/** TextboxDisplay paragraphs from a sub-editor's current doc */
+function subEditorParas(sub: Editor): TextboxPara[] {
+  return ((sub.getJSON().content ?? []) as PmJson[]).map((p) => {
+    const para: TextboxPara = { runs: inlineToRuns(p.content ?? []) }
+    const attrs = p.attrs ?? {}
+    const keys = [
+      'styleId',
+      'align',
+      'lineSpacing',
+      'lineRule',
+      'lineRawTwips',
+      'snapToGrid',
+      'indentLeft',
+      'indentRight',
+      'indentFirstLine',
+      'spaceBefore',
+      'spaceAfter',
+      'spaceBeforeAuto',
+      'spaceAfterAuto',
+      'shadingFill',
+      'shadingDisplay',
+      'shadingClear',
+      'borders',
+      'listMarker',
+    ] as const
+    for (const key of keys) {
+      const value = attrs[key]
+      if (value !== null && value !== undefined) Object.assign(para, { [key]: value })
+    }
+    return para
+  })
+}
+
+/**
+ * Rich textbox editing: each rendered box hosts a full nested
+ * Tiptap editor sharing the main schema's marks, so ribbon formatting (color,
+ * bold, size, ...) works inside the box. Content commits back into the node's
+ * TextboxDisplay model when focus leaves the block (or before saving); the
+ * save path regenerates only the changed paragraphs inside w:txbxContent.
+ */
+export function mountTextboxEditors(
+  dom: HTMLElement,
+  getNode: () => PmNode,
+  getPos: () => number | undefined,
+  view: EditorView,
+):
+  | (ProtectedContentEditor & {
+      cleanup: () => void
+      sync: (boxes: TextboxDisplay[] | null) => void
+    })
+  | null {
+  let knownBoxes = getNode().attrs.textboxes as TextboxDisplay[] | null
+  if (!knownBoxes || knownBoxes.length === 0) return null
+
+  const editors: Editor[] = []
+  const boxEls = Array.from(dom.querySelectorAll('.doc-textbox')) as HTMLElement[]
+  const minHeights = knownBoxes.map((box) => box.minHeightPx ?? box.heightPx)
+  const measuredHeights = knownBoxes.map((box) => box.heightPx)
+  const resizeFrames: Array<number | undefined> = []
+  // wrapTopAndBottom band on the wrapper must follow autogrow, or the text
+  // below would overlap a box that outgrew its parse-time height
+  const refreshBand = () => {
+    if (!knownBoxes || !dom.classList.contains('doc-protected-floating')) return
+    const bottoms = knownBoxes.map((b, i) => textboxBandBottom(b, measuredHeights[i]))
+    const band = Math.max(0, ...bottoms)
+    if (band > 0) {
+      // the band data drives syncAnchorBands: refresh it too, or the next
+      // remeasure would restore the stale parse-time band over the autogrow
+      dom.dataset.band = String(Math.round(band))
+      dom.dataset.bands = knownBoxes
+        .map((b, i) =>
+          bottoms[i] > 0
+            ? `${Math.max(0, Math.round(textboxBandTop(b, measuredHeights[i])))}:${Math.round(bottoms[i])}`
+            : null,
+        )
+        .filter(Boolean)
+        .join(' ')
+      // a run-adjusted wrapper keeps its syncAnchorBands layout — writing the
+      // own-band value here would break the whole run mid-edit; the next
+      // remeasure re-lays the run out from the refreshed band data (page
+      // slicing only updates then anyway)
+      if (dom.dataset.bandAdj === undefined) dom.style.minHeight = `${band}px`
+    }
+  }
+  const measureBox = (index: number) => {
+    const el = boxEls[index]
+    const minHeight = minHeights[index]
+    if (!el || !minHeight) return
+    const borderHeight = el.offsetHeight - el.clientHeight
+    el.style.height = 'auto'
+    const naturalHeight = Math.ceil(el.scrollHeight + borderHeight)
+    const nextHeight = Math.max(minHeight, naturalHeight)
+    el.style.height = `${nextHeight}px`
+    measuredHeights[index] = nextHeight
+    refreshBand()
+  }
+  const scheduleMeasure = (index: number) => {
+    if (resizeFrames[index] !== undefined) cancelAnimationFrame(resizeFrames[index]!)
+    resizeFrames[index] = requestAnimationFrame(() => {
+      resizeFrames[index] = undefined
+      measureBox(index)
+    })
+  }
+  boxEls.forEach((el, i) => {
+    const box = knownBoxes![i]
+    if (!box) return
+    // boxes whose content flattens tables / content controls into display lines
+    // keep the static spec: a sub-editor commit would corrupt that structure
+    if (box.readOnly) return
+    el.replaceChildren() // the static spec children are replaced by the live editor
+    const sub: Editor = new Editor({
+      // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
+      injectCSS: false,
+      element: el,
+      extensions: textboxSubExtensions,
+      content: textboxDocJson(box),
+      editorProps: {
+        attributes: { class: 'doc-textbox-editor', spellcheck: 'false' },
+      },
+      onFocus: () => setActiveSubEditor(sub),
+      onTransaction: ({ transaction }) => {
+        notifySubEditorState(transaction.docChanged)
+        if (transaction.docChanged) scheduleMeasure(i)
+      },
+    })
+    // TipTap initializes the host element and may clear attributes emitted by
+    // the static DOM spec, so reapply the shape geometry after mounting.
+    el.setAttribute('style', textboxBoxStyle(box))
+    el.classList.toggle('doc-textbox-filled', textboxIsFilled(box))
+    editors[i] = sub
+  })
+  if (editors.length === 0) return null
+
+  const setEditable = (editable: boolean) => {
+    for (const sub of editors) {
+      if (sub && !sub.isDestroyed) sub.setEditable(editable)
+    }
+  }
+
+  const commit = () => {
+    const current = getNode()
+    const model = current.attrs.textboxes as TextboxDisplay[] | null
+    if (!model) return
+    let changed = false
+    const next = model.map((box, i) => {
+      const sub = editors[i]
+      if (!sub || sub.isDestroyed) return box
+      const paras = subEditorParas(sub)
+      // the sub-editor of a paras:[] ink box always holds one seeded empty
+      // paragraph — without text that is still "no content", not an edit, and
+      // any measured height is a transient of the emptied text: commit nothing
+      if (box.paras.length === 0 && paras.every((p) => p.runs.every((r) => r.text === ''))) {
+        return box
+      }
+      const same =
+        paras.length === box.paras.length &&
+        paras.every((p, j) => textboxParaSignature(p) === textboxParaSignature(box.paras[j]))
+      const measuredHeight = minHeights[i] ? measuredHeights[i] : box.heightPx
+      const sameHeight = measuredHeight === box.heightPx
+      if (same && sameHeight) return box
+      changed = true
+      return { ...box, paras, heightPx: measuredHeight }
+    })
+    if (!changed) return
+    const pos = getPos()
+    if (typeof pos !== 'number') return
+    knownBoxes = next
+    view.dispatch(
+      view.state.tr.setNodeMarkup(pos, undefined, { ...current.attrs, textboxes: next }),
+    )
+  }
+
+  /** external model change (undo of a commit, AI edit): re-feed the sub-editors */
+  const sync = (boxes: TextboxDisplay[] | null) => {
+    if (!boxes || boxes === knownBoxes) return
+    knownBoxes = boxes
+    boxes.forEach((box, i) => {
+      const sub = editors[i]
+      if (sub && !sub.isDestroyed) sub.commands.setContent(textboxDocJson(box))
+      const el = boxEls[i]
+      if (el) {
+        el.setAttribute('style', textboxBoxStyle(box))
+        el.classList.toggle('doc-textbox-filled', textboxIsFilled(box))
+      }
+      // corner resize only rewrites the attrs; without refreshing the minimum
+      // the next autofit would shrink the box back below the resized height
+      minHeights[i] = box.minHeightPx ?? box.heightPx
+      measuredHeights[i] = box.heightPx
+    })
+    refreshBand()
+  }
+
+  dom.addEventListener('focusout', (e) => {
+    const next = (e as FocusEvent).relatedTarget as HTMLElement | null
+    if (next && dom.contains(next)) return // moving between boxes: not yet
+    commit()
+  })
+  window.addEventListener('ai-docs-commit-tables', commit)
+  const cleanup = () => {
+    window.removeEventListener('ai-docs-commit-tables', commit)
+    for (const frame of resizeFrames) {
+      if (frame !== undefined) cancelAnimationFrame(frame)
+    }
+    for (const sub of editors) {
+      if (!sub) continue
+      dropActiveSubEditor(sub)
+      sub.destroy()
+    }
+  }
+  return { cleanup, sync, setEditable, commit }
+}

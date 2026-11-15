@@ -1,0 +1,645 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The shell registry (docs/spec/architecture.md, Shell registry): every document kind and
+ * every Home create card as data. The shell, the build (vite.config.ts) and the build check
+ * (tools/check-web-build.mjs, plain Node) read this file, so it holds data only and imports
+ * nothing but types. Editor loaders stay in page-editors.ts and editor-runtime.ts, whose
+ * `import()`s must be literal.
+ */
+import type { DesignBlank, EditorKind } from '@gladoffice/platform'
+
+/** a build-time switch that removes a part (architecture.md, Feature switches) */
+export type FeatureSwitch = '3d' | 'svg' | 'video'
+
+/**
+ * The format a link starts a document in. `xlsx` and `docx` are Sheets' and Docs' own
+ * defaults, so they need nothing more; `pptx` and `md` start Slides and Code & Text on a
+ * file in that format. `csv` is `xlsx`: Sheets keeps a workbook and has no CSV start.
+ */
+export type NewFormat = 'pptx' | 'xlsx' | 'docx' | 'md'
+
+/**
+ * What each editor opens. The first `typical` extensions are the ones people know it
+ * by, and Home's card lists them first (docs/spec/shell.md, Format bubbles): put a
+ * format first to show it there. `saves` is the format a new document saves as when it
+ * is not one of those. `openOnly` are formats it opens but never writes back, which the
+ * card's "opens and saves" bubble leaves out. `aliases` are other extensions of a format
+ * the card already lists (.midi for .mid): opened and saved back, but not on the card. Display names and actions live in the
+ * shell dictionaries under each kind.
+ */
+export interface KindEntry {
+  extensions: string[]
+  typical: number
+  saves?: string
+  openOnly?: string[]
+  aliases?: string[]
+  /** a viewer (docs/spec/viewers.md): no new document, no Save, Save As converts */
+  viewer?: true
+  /** the declared types that name it when the file name does not (`fileKind`) */
+  mimeTypes: string[]
+  /** `island`: an editor frame (editor-runtime.ts); `page`: in the shell page (page-editors.ts) */
+  mount: 'island' | 'page'
+  /** the switch that leaves it out of a build */
+  feature?: Exclude<FeatureSwitch, 'video'>
+  /** a viewer's new-link types (`#/new/<type>`, docs/spec/viewers.md, The viewer frame) */
+  newTypes?: string[]
+}
+
+/** Every kind, in the order of `listEditorKinds`. */
+export const kindRegistry = {
+  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md);
+  // Apple Pages opens through it as a new .docx copy (Beta; docs/spec/viewers.md, More formats)
+  docs: {
+    extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pages'],
+    typical: 4,
+    openOnly: ['pages'],
+    mimeTypes: [
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-word.document.macroenabled.12',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
+      'application/vnd.ms-word.template.macroenabled.12',
+      'application/msword',
+      'application/vnd.oasis.opendocument.text',
+      'application/rtf',
+      'text/rtf',
+      'application/vnd.apple.pages',
+    ],
+    mount: 'island',
+  },
+  // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
+  // templates (xltx, xltm, potx) open as new documents (templates.ts)
+  // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy,
+  // Apple Numbers through the office converter (Beta; docs/spec/viewers.md, More formats)
+  sheets: {
+    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb', 'numbers'],
+    typical: 4,
+    openOnly: ['xltx', 'xltm', 'xlsb', 'numbers'],
+    mimeTypes: [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel.sheet.macroenabled.12',
+      'application/vnd.ms-excel',
+      'application/vnd.oasis.opendocument.spreadsheet',
+      'text/csv',
+      'text/tab-separated-values',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
+      'application/vnd.ms-excel.template.macroenabled.12',
+      'application/vnd.apple.numbers',
+    ],
+    mount: 'island',
+  },
+  // pptm keeps its macros and ppsx stays a show when saved
+  // ppt and odp open through the office converter (docs/spec/editors.md)
+  // a new deck is a design document and saves as .glad (docs/spec/editors.md)
+  // Apple Keynote opens through the office converter as a new .pptx copy
+  // (docs/spec/viewers.md, More formats)
+  slides: {
+    extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp', 'key'],
+    typical: 1,
+    saves: 'glad',
+    openOnly: ['potx', 'key'],
+    mimeTypes: [
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'application/vnd.ms-powerpoint.presentation.macroenabled.12',
+      'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
+      'application/vnd.openxmlformats-officedocument.presentationml.template',
+      'application/vnd.apple.keynote',
+    ],
+    mount: 'island',
+  },
+  pdf: { extensions: ['pdf'], typical: 1, mimeTypes: ['application/pdf'], mount: 'island' },
+  // Visio and Publisher open through the office converter as a new design (Beta;
+  // docs/spec/viewers.md, More formats); a .pub only when its bytes are an OLE file (kindForFile)
+  design: {
+    extensions: ['glad', 'vsdx', 'vsd', 'pub'],
+    typical: 1,
+    openOnly: ['vsdx', 'vsd', 'pub'],
+    mimeTypes: [
+      'application/vnd.gladoffice+json',
+      'application/vnd.ms-visio.drawing',
+      'application/vnd.visio',
+    ],
+    mount: 'island',
+  },
+  // Code & Text also opens any other file whose bytes are text (kindForFile), and any
+  // declared `text/` type (fileKind).
+  code: {
+    typical: 3,
+    extensions: [
+      'md',
+      'txt',
+      'html',
+      'markdown',
+      'htm',
+      'svg',
+      'css',
+      'js',
+      'mjs',
+      'cjs',
+      'jsx',
+      'ts',
+      'tsx',
+      'json',
+      'xml',
+      'yaml',
+      'yml',
+      'py',
+      'sh',
+      'ini',
+      'toml',
+      'log',
+      // more languages (docs/spec/viewers.md, More formats); Dockerfile and Makefile by name
+      'tex',
+      'sql',
+      'srt',
+      'vtt',
+      'c',
+      'cpp',
+      'cc',
+      'h',
+      'hpp',
+      'java',
+      'kt',
+      'go',
+      'rs',
+      'rb',
+      'php',
+      'swift',
+      'cs',
+      'lua',
+      'r',
+      'pl',
+      'bat',
+      'ps1',
+    ],
+    mimeTypes: [],
+    mount: 'page',
+  },
+  // scores with notation and a synthesizer (docs/spec/music.md)
+  music: {
+    extensions: ['musicxml', 'gladmusic', 'mid', 'midi', 'mxl', 'abc'],
+    typical: 3,
+    // .midi is .mid under another name: it saves back as .midi (docs/spec/music.md)
+    aliases: ['midi'],
+    mimeTypes: [
+      'application/vnd.gladoffice.music+json',
+      'application/vnd.recordare.musicxml+xml',
+      'application/vnd.recordare.musicxml',
+      'audio/midi',
+      'audio/x-midi',
+      'text/vnd.abc',
+    ],
+    mount: 'page',
+  },
+  // pictures (docs/spec/image-editor.md, Formats): the browser's own, and TIFF, PSD, TGA,
+  // HEIC, camera RAW (its preview) and JPEG XL (where the browser decodes it) through modules
+  // loaded on use; .jpeg and .tiff are other names; HEIC, RAW and JPEG XL open and save as PNG
+  image: {
+    extensions: [
+      'png',
+      'jpg',
+      'webp',
+      'jpeg',
+      'gif',
+      'avif',
+      'tif',
+      'tiff',
+      'psd',
+      'bmp',
+      'ico',
+      'tga',
+      'heic',
+      'heif',
+      'jxl',
+      'dng',
+      'cr2',
+      'cr3',
+      'nef',
+      'arw',
+      'orf',
+      'rw2',
+      'raf',
+    ],
+    typical: 3,
+    openOnly: ['heic', 'heif', 'jxl', 'dng', 'cr2', 'cr3', 'nef', 'arw', 'orf', 'rw2', 'raf'],
+    aliases: ['jpeg', 'tiff'],
+    mimeTypes: [
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'image/gif',
+      'image/bmp',
+      'image/x-icon',
+      'image/vnd.microsoft.icon',
+      'image/avif',
+      'image/tiff',
+      'image/vnd.adobe.photoshop',
+      'image/heic',
+      'image/heif',
+      'image/x-tga',
+      'image/x-targa',
+      'image/jxl',
+      'image/x-adobe-dng',
+    ],
+    mount: 'page',
+  },
+  // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
+  // .svg too, the SVG editor by default (editorChoices); with SVG off its type is Code &
+  // Text's (fileKind)
+  svg: {
+    extensions: ['svg'],
+    typical: 1,
+    mimeTypes: ['image/svg+xml'],
+    mount: 'page',
+    feature: 'svg',
+  },
+  // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
+  // the browser but not written back, Opus is (the Ogg Opus type)
+  audio: {
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
+    typical: 3,
+    saves: 'wav',
+    openOnly: ['aac'],
+    mimeTypes: [
+      'audio/mpeg',
+      'audio/mp3',
+      'audio/wav',
+      'audio/x-wav',
+      'audio/wave',
+      'audio/mp4',
+      'audio/x-m4a',
+      'audio/aac',
+      'audio/flac',
+      'audio/x-flac',
+      'audio/ogg',
+      'audio/opus',
+    ],
+    mount: 'page',
+  },
+  // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
+  // page's order
+  ebook: {
+    extensions: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: [
+      'application/epub+zip',
+      'application/x-mobipocket-ebook',
+      'application/x-fictionbook+xml',
+      'application/x-zip-compressed-fb2',
+      'application/vnd.comicbook+zip',
+    ],
+    mount: 'page',
+    newTypes: ['ebook'],
+  },
+  archive: {
+    extensions: ['zip', '7z', 'tar', 'gz', 'tgz'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: [
+      'application/zip',
+      'application/x-zip-compressed',
+      'application/x-7z-compressed',
+      'application/x-tar',
+      'application/gzip',
+      'application/x-gzip',
+    ],
+    mount: 'page',
+    newTypes: ['archive'],
+  },
+  font: {
+    extensions: ['ttf', 'otf', 'woff', 'woff2'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: ['font/ttf', 'font/otf', 'font/woff', 'font/woff2'],
+    mount: 'page',
+    newTypes: ['font'],
+  },
+  email: {
+    extensions: ['eml', 'msg'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: ['message/rfc822', 'application/vnd.ms-outlook'],
+    mount: 'page',
+    newTypes: ['email'],
+  },
+  calendar: {
+    extensions: ['ics', 'vcf'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: ['text/calendar', 'text/vcard', 'text/x-vcard'],
+    mount: 'page',
+    newTypes: ['calendar'],
+  },
+  notebook: {
+    extensions: ['ipynb'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: ['application/x-ipynb+json'],
+    mount: 'page',
+    newTypes: ['notebook'],
+  },
+  // its link is `player`: `video` is a new video document's (Home's Video card)
+  video: {
+    extensions: ['mp4', 'webm', 'mov', 'm4v'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'],
+    mount: 'page',
+    newTypes: ['player'],
+  },
+  model: {
+    extensions: ['glb', 'gltf', 'obj', 'stl'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: ['model/gltf-binary', 'model/gltf+json', 'model/obj', 'model/stl'],
+    mount: 'page',
+    newTypes: ['model'],
+  },
+  // Beta: DjVu and XPS pages, DXF drawings (docs/spec/viewers.md, Fixed-page documents, CAD drawing)
+  paged: {
+    extensions: ['djvu', 'djv', 'xps', 'oxps'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: [
+      'image/vnd.djvu',
+      'image/x-djvu',
+      'application/vnd.ms-xpsdocument',
+      'application/oxps',
+    ],
+    mount: 'page',
+    newTypes: ['paged'],
+  },
+  cad: {
+    extensions: ['dxf'],
+    typical: 1,
+    viewer: true,
+    mimeTypes: ['image/vnd.dxf'],
+    mount: 'page',
+    newTypes: ['cad'],
+  },
+  // the 3D editor (docs/spec/scene3d.md): writes GLB, opens the others as new scenes; after
+  // the viewer, which stays the first to open a model
+  scene3d: {
+    extensions: ['glb', 'gltf', 'obj', 'stl'],
+    typical: 1,
+    openOnly: ['gltf', 'obj', 'stl'],
+    mimeTypes: [],
+    mount: 'page',
+    feature: '3d',
+  },
+  // what nothing else opens (apps/web/src/unknown-file.ts); no extensions of its own, and
+  // a viewer no page or link lists (docs/spec/conversions.md, Unknown files)
+  hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [], mount: 'page' },
+} satisfies Record<EditorKind, KindEntry>
+
+/** the kinds whose entry has `viewer: true` */
+export type ViewerKindOf<R = typeof kindRegistry> = {
+  [K in keyof R]: R[K] extends { viewer: true } ? K : never
+}[keyof R]
+/** the kinds that mount in the shell page */
+export type PageKindOf<R = typeof kindRegistry> = {
+  [K in keyof R]: R[K] extends { mount: 'page' } ? K : never
+}[keyof R]
+
+/**
+ * A Home create card (docs/spec/shell.md, Home): an editor, or an editor opened on a
+ * particular blank. `exports` are the formats its editor writes but does not open (export
+ * menus, Save As), on the card's end bubble. `newTypes` are its new links' types
+ * (`#/new/<type>`), the first being the card's own link, each with the format it starts
+ * in. Its label, action and description are `label_<id>`, `action_<id>` and
+ * `description_<id>`; its tile `fileTile(<id>)`.
+ */
+export interface HomeCardEntry {
+  /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
+  readonly id: EditorKind | 'web' | 'movie'
+  readonly kind: EditorKind
+  readonly blank?: DesignBlank
+  readonly exports: readonly string[]
+  readonly newTypes: readonly (readonly [string, NewFormat?])[]
+  readonly feature?: FeatureSwitch
+}
+
+/** Home's create cards, in the spec's order. */
+export const homeCardRegistry = [
+  {
+    id: 'docs',
+    kind: 'docs',
+    exports: ['.pdf', '.html', '.png'],
+    newTypes: [['doc'], ['docs'], ['docx', 'docx'], ['word', 'docx'], ['document']],
+  },
+  {
+    id: 'sheets',
+    kind: 'sheets',
+    exports: ['.pdf'],
+    newTypes: [
+      ['sheet'],
+      ['sheets'],
+      ['xlsx', 'xlsx'],
+      ['csv', 'xlsx'],
+      ['xls', 'xlsx'],
+      ['excel', 'xlsx'],
+      ['spreadsheet'],
+    ],
+  },
+  {
+    id: 'slides',
+    kind: 'slides',
+    exports: ['.pdf', '.html', '.mp4', '.png'],
+    newTypes: [
+      ['slides'],
+      ['slide'],
+      ['pptx', 'pptx'],
+      ['ppt', 'pptx'],
+      ['powerpoint', 'pptx'],
+      ['presentation'],
+    ],
+  },
+  {
+    id: 'design',
+    kind: 'design',
+    exports: ['.png', '.jpg', '.pdf', '.svg'],
+    newTypes: [['design']],
+  },
+  {
+    id: 'web',
+    kind: 'design',
+    blank: { kind: 'site', width: 1440, height: 1024 },
+    exports: ['.html', '.png', '.pdf'],
+    newTypes: [['site'], ['app'], ['website'], ['web'], ['mobile']],
+  },
+  // videos with a timeline and sound (docs/spec/video.md, 2); the Video viewer's link is `player`
+  {
+    id: 'movie',
+    kind: 'design',
+    blank: { kind: 'video', width: 1920, height: 1080 },
+    exports: ['.mp4', '.webm', '.gif', '.html'],
+    newTypes: [['video'], ['movie'], ['clip']],
+    feature: 'video',
+  },
+  {
+    id: 'pdf',
+    kind: 'pdf',
+    exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
+    newTypes: [['pdf']],
+  },
+  { id: 'image', kind: 'image', exports: [], newTypes: [['image'], ['picture'], ['photo']] },
+  {
+    id: 'svg',
+    kind: 'svg',
+    // File › Export: PNG, Lottie JSON, video, animated GIF (svg-editor.md); the frame
+    // sequence's .zip is a viewer's format, which no card shows
+    exports: ['.png', '.json', '.lottie', '.mp4', '.webm', '.gif'],
+    newTypes: [['svg'], ['vector'], ['drawing']],
+    feature: 'svg',
+  },
+  {
+    id: 'code',
+    kind: 'code',
+    exports: ['.docx'],
+    newTypes: [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']],
+  },
+  // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
+  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does
+  {
+    id: 'music',
+    kind: 'music',
+    exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
+    newTypes: [['music'], ['sound'], ['song'], ['score'], ['scores']],
+  },
+  // every format Audio writes it also opens (docs/spec/audio.md, Formats)
+  { id: 'audio', kind: 'audio', exports: [], newTypes: [['audio'], ['wav'], ['recording']] },
+  {
+    id: 'scene3d',
+    kind: 'scene3d',
+    exports: ['.obj', '.stl', '.png'],
+    newTypes: [['3d'], ['scene'], ['glb']],
+    feature: '3d',
+  },
+] as const satisfies readonly HomeCardEntry[]
+
+/** What the build and its check need of a kind (quality.md, Budgets); the shell never reads it. */
+export interface KindBuild {
+  /**
+   * its entry module from the repository root, whose chunk is its editor (vite.config.ts,
+   * `editorSources`): islands load from apps/<kind>/src/web/index.ts, page editors from
+   * their package entry
+   */
+  source: string
+  /**
+   * the files its first open downloads, one request each (`editor-preload.json` →
+   * `opening`, the editor's own files after the shell and the editor bootstrap). Set on
+   * 2026-11-10 at the measured count plus one or two; a new chunk that pushes an editor
+   * over is merged or deferred, never budgeted in.
+   */
+  firstOpenRequests: number
+  /** a viewer's, Audio's or the 3D editor's own code (viewers.md and audio.md, Budgets) */
+  ownCode?: RegExp
+  /** first-open code of that own code, Brotli (viewers.md, Budgets) */
+  firstOpenBrotli?: number
+}
+
+export const kindBuild = {
+  docs: { source: '/apps/docs/src/web/index.ts', firstOpenRequests: 70 },
+  sheets: { source: '/apps/sheets/src/web/index.ts', firstOpenRequests: 34 },
+  // Slides is the artboard editor on a deck (docs/spec/editors.md)
+  slides: { source: '/apps/web/src/artboard-island.ts', firstOpenRequests: 128 },
+  pdf: { source: '/apps/pdf/src/web/index.ts', firstOpenRequests: 42 },
+  design: { source: '/apps/web/src/artboard-island.ts', firstOpenRequests: 128 },
+  code: { source: '/apps/code/src/index.ts', firstOpenRequests: 21 },
+  music: { source: '/apps/music/src/index.ts', firstOpenRequests: 25 },
+  image: { source: '/packages/image-editor/src/shell.svelte.ts', firstOpenRequests: 20 },
+  // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
+  svg: { source: '/apps/svg/src/index.ts', firstOpenRequests: 14 },
+  // the viewers and Audio (viewers.md, Budgets): requests measured 2026-11-12 plus two, at most 12
+  audio: {
+    source: '/apps/audio/src/index.ts',
+    firstOpenRequests: 12,
+    ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
+    firstOpenBrotli: 150 * 1024,
+  },
+  ebook: {
+    source: '/packages/ebook/src/index.ts',
+    firstOpenRequests: 10,
+    ownCode: /packages\/ebook\/src\//,
+    firstOpenBrotli: 250 * 1024,
+  },
+  archive: {
+    source: '/packages/viewer-archive/src/index.ts',
+    firstOpenRequests: 11,
+    ownCode: /packages\/viewer-archive\/src\//,
+    firstOpenBrotli: 60 * 1024,
+  },
+  font: {
+    source: '/packages/viewer-font/src/index.ts',
+    firstOpenRequests: 11,
+    ownCode: /packages\/viewer-font\/src\//,
+    firstOpenBrotli: 60 * 1024,
+  },
+  email: {
+    source: '/packages/viewer-email/src/index.ts',
+    firstOpenRequests: 12,
+    ownCode: /packages\/viewer-email\/src\//,
+    firstOpenBrotli: 60 * 1024,
+  },
+  calendar: {
+    source: '/packages/viewer-calendar/src/index.ts',
+    firstOpenRequests: 11,
+    ownCode: /packages\/viewer-calendar\/src\//,
+    firstOpenBrotli: 60 * 1024,
+  },
+  notebook: {
+    source: '/packages/viewer-notebook/src/index.ts',
+    firstOpenRequests: 12,
+    ownCode: /packages\/viewer-notebook\/src\//,
+    firstOpenBrotli: 60 * 1024,
+  },
+  video: {
+    source: '/packages/viewer-video/src/index.ts',
+    firstOpenRequests: 10,
+    ownCode: /packages\/viewer-video\/src\//,
+    firstOpenBrotli: 60 * 1024,
+  },
+  // three.js and foliate-js count with the model viewer and the e-book viewer
+  model: {
+    source: '/packages/viewer-model/src/index.ts',
+    firstOpenRequests: 10,
+    ownCode: /packages\/viewer-model\/src\//,
+    firstOpenBrotli: 250 * 1024,
+  },
+  // the Beta viewers (viewers.md, Budgets): requests measured 8 each on 2026-11-12, plus
+  // two; DjVu & XPS with the DjVu decoder, CAD drawing
+  paged: {
+    source: '/packages/viewer-paged/src/index.ts',
+    firstOpenRequests: 10,
+    ownCode: /packages\/viewer-paged\/src\/|packages\/djvu\/src\//,
+    firstOpenBrotli: 60 * 1024,
+  },
+  cad: {
+    source: '/packages/viewer-cad/src/index.ts',
+    firstOpenRequests: 10,
+    ownCode: /packages\/viewer-cad\/src\//,
+    firstOpenBrotli: 60 * 1024,
+  },
+  // the 3D editor (scene3d.md, Budgets): requests measured 12 and code 189.8 KiB on 2026-11-12
+  scene3d: {
+    source: '/apps/scene3d/src/index.ts',
+    firstOpenRequests: 12,
+    ownCode:
+      /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
+    firstOpenBrotli: 200 * 1024,
+  },
+  // the hex viewer (conversions.md, Budgets)
+  hex: {
+    source: '/packages/viewer-hex/src/index.ts',
+    firstOpenRequests: 20,
+    ownCode: /packages\/viewer-hex\/src\//,
+    firstOpenBrotli: 20 * 1024,
+  },
+} satisfies Record<EditorKind, KindBuild>
+
+/** the kinds a build has: without those whose switch is off (architecture.md, Feature switches) */
+export const kindsWith = (on: Record<Exclude<FeatureSwitch, 'video'>, boolean>): EditorKind[] =>
+  (Object.keys(kindRegistry) as EditorKind[]).filter((kind) => {
+    const { feature } = (kindRegistry as Record<EditorKind, KindEntry>)[kind]
+    return !feature || on[feature]
+  })
