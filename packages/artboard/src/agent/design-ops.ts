@@ -37,7 +37,7 @@ import { setShapeFill } from '../utils/fills'
 import { cellBoxes } from '../utils/table'
 import { themeOf } from '../utils/theme'
 import { MASKS } from '../utils/mask'
-import { isSlot, newImageSource } from '../media/slot'
+import { isSlot, newImageSource, slotSummary } from '../media/slot'
 import { lookSnapshot, markChanges } from '../utils/custom'
 import { setBackgroundFill } from '../utils/background'
 import { addRamp } from '../utils/ramp'
@@ -224,7 +224,7 @@ function summarize(el: CanvasElement): ElementSummary {
       out.stroke = el.stroke
       break
     case 'image': {
-      out.src = isSlot(el) ? `(empty ${el.slot} slot)` : srcSummary(el.src)
+      out.src = isSlot(el) ? slotSummary(el, srcSummary(el.src)) : srcSummary(el.src)
       // only the filters that change the picture
       const filters = Object.entries(el.filters ?? {}).filter(
         ([key, value]) => value !== NEUTRAL_FILTERS[key as keyof typeof NEUTRAL_FILTERS],
