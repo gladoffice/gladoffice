@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Derived from the design editor (same author): dictionaries per language, loaded on demand.
-import {
-  format,
-  isLang,
-  normalizeLang,
-  platformShortcuts,
-  type Lang,
-  type Params,
-} from '@gladoffice/i18n'
+import { format, platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
+import { uiLang } from '@gladoffice/i18n/lazy-strings'
 import { en, type MessageKey } from './en'
 import { locale } from './locale.svelte'
 import { fetchNamesFor } from './template-names'
@@ -23,11 +17,6 @@ type Dict = Record<MessageKey, string>
 
 const loaders = import.meta.glob<{ default: Dict }>(['./locales/*.ts', '!./locales/*.test.ts'])
 const tables: Partial<Record<Lang, Dict>> = { en }
-
-/** Map any language code (an `@gladoffice/i18n` code, `fr-CA`, `zh-Hant`, …) to a UI language */
-function uiLang(lang: string): Lang {
-  return isLang(lang) ? lang : normalizeLang(lang)
-}
 
 /** Fetch a language's dictionary (no-op when it is already loaded) and return its code */
 async function loadLang(lang: string): Promise<Lang> {
