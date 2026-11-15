@@ -8,9 +8,11 @@
 // re-exports, require(), vi.mock()/vi.doMock()/vi.importActual() and
 // import.meta.glob(), with any ?raw/?url suffix.
 //
-// --cycles: the graph of @gladoffice/* imports between workspaces, built from the
-// import statements and, as a second view, from package.json dependencies. Every
-// cycle is printed; a cycle with an edge not in KNOWN_CYCLE_EDGES fails the check.
+// --cycles: the graph of @gladoffice/* imports between workspaces, built from the value
+// imports of shipped source only (no tests, test helpers, tools, scripts, dev harnesses or
+// build configs; no `import type`). Every cycle is printed; a cycle with an edge not in
+// KNOWN_CYCLE_EDGES fails the check. --types adds the cycles that also need type-only
+// imports, --manifest those of the package.json dependencies; both only inform.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -89,62 +91,18 @@ export const ALLOWED = [
   { target: 'node_modules/katex/dist/', reason: 'third-party stylesheet loaded lazily' },
 ]
 
-// The package edges ("a -> b") that lie on today's cycles; a cycle made only of these is
-// known, so a new cycle needs a new edge. Most run through @gladoffice/artboard and go with
-// the artboard inversion; the rest were hidden behind relative imports until check:imports
-// turned them into package imports. The list only shrinks and is emptied for good
-// (docs/spec/architecture.md -> Dependency rules).
+// The package edges ("a -> b") on today's cycles in shipped source; a cycle made only of
+// these is known, so a new cycle needs a new edge. All of them go with the artboard
+// inversion, which empties this list for good (docs/spec/architecture.md -> Dependency rules).
 export const KNOWN_CYCLE_EDGES = [
-  '@gladoffice/ai-web -> @gladoffice/web',
-  '@gladoffice/artboard -> @gladoffice/ai-web',
   '@gladoffice/artboard -> @gladoffice/image-editor',
   '@gladoffice/artboard -> @gladoffice/pptx-artboard',
   '@gladoffice/artboard -> @gladoffice/svg',
   '@gladoffice/artboard -> @gladoffice/templates',
-  '@gladoffice/docs -> @gladoffice/ai-web',
-  '@gladoffice/docs -> @gladoffice/image-editor',
-  '@gladoffice/docs -> @gladoffice/stylepick',
-  '@gladoffice/docs -> @gladoffice/svg',
-  '@gladoffice/docs -> @gladoffice/templates',
-  '@gladoffice/docs -> @gladoffice/web',
-  '@gladoffice/fonts -> @gladoffice/pdf-text',
   '@gladoffice/image-editor -> @gladoffice/templates',
-  '@gladoffice/pdf -> @gladoffice/ai-web',
-  '@gladoffice/pdf -> @gladoffice/image-editor',
-  '@gladoffice/pdf-text -> @gladoffice/fonts',
   '@gladoffice/pptx-artboard -> @gladoffice/artboard',
-  '@gladoffice/sheets -> @gladoffice/ai-web',
-  '@gladoffice/sheets -> @gladoffice/image-editor',
-  '@gladoffice/stylepick -> @gladoffice/artboard',
-  '@gladoffice/stylepick -> @gladoffice/styles-site',
-  '@gladoffice/styles-site -> @gladoffice/artboard',
-  '@gladoffice/styles-site -> @gladoffice/stylepick',
-  '@gladoffice/styles-site -> @gladoffice/templates',
-  '@gladoffice/styles-site -> @gladoffice/web',
   '@gladoffice/svg -> @gladoffice/artboard',
   '@gladoffice/templates -> @gladoffice/artboard',
-  '@gladoffice/templates -> @gladoffice/stylepick',
-  '@gladoffice/templates -> gladoffice',
-  '@gladoffice/viewer-paged -> @gladoffice/image-editor',
-  '@gladoffice/web -> @gladoffice/ai-web',
-  '@gladoffice/web -> @gladoffice/artboard',
-  '@gladoffice/web -> @gladoffice/docs',
-  '@gladoffice/web -> @gladoffice/image-editor',
-  '@gladoffice/web -> @gladoffice/pdf',
-  '@gladoffice/web -> @gladoffice/sheets',
-  '@gladoffice/web -> @gladoffice/stylepick',
-  '@gladoffice/web -> @gladoffice/styles-site',
-  '@gladoffice/web -> @gladoffice/svg',
-  '@gladoffice/web -> @gladoffice/templates',
-  '@gladoffice/web -> @gladoffice/viewer-paged',
-  'gladoffice -> @gladoffice/artboard',
-  'gladoffice -> @gladoffice/image-editor',
-  'gladoffice -> @gladoffice/pptx-artboard',
-  'gladoffice -> @gladoffice/stylepick',
-  'gladoffice -> @gladoffice/svg',
-  'gladoffice -> @gladoffice/templates',
-  'gladoffice -> @gladoffice/viewer-paged',
-  'gladoffice -> @gladoffice/web',
 ]
 
 /** True when every edge of a cycle ("a -> b -> a") is in `knownEdges`. */
@@ -239,16 +197,46 @@ export function specifiers(text) {
   const code = stripComments(text)
   const found = []
   for (const re of PATTERNS) {
-    for (const m of code.matchAll(re)) found.push({ index: m.index, spec: m[2], glob: false })
+    for (const m of code.matchAll(re)) {
+      found.push({ index: m.index, spec: m[2], glob: false, type: isTypeOnly(m[0]) })
+    }
   }
   for (const m of code.matchAll(GLOB)) {
     for (const s of m[1].matchAll(/(['"`])([^'"`\n]+)\1/g)) {
-      found.push({ index: m.index, spec: s[2].replace(/^!/, ''), glob: true })
+      found.push({ index: m.index, spec: s[2].replace(/^!/, ''), glob: true, type: false })
     }
   }
   found.sort((a, b) => a.index - b.index)
   const line = (i) => code.slice(0, i).split('\n').length
-  return found.map(({ index, spec, glob }) => ({ line: line(index), spec, glob }))
+  return found.map(({ index, spec, glob, type }) => ({ line: line(index), spec, glob, type }))
+}
+
+/** `import type …`, `export type …` or an import whose every name is marked `type`. */
+function isTypeOnly(statement) {
+  if (/^(?:import|export)\s+type\b/.test(statement)) return true
+  const names = /^import\s*\{([^}]*)\}\s*from/.exec(statement)
+  if (!names) return false
+  const items = names[1]
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean)
+  return items.length > 0 && items.every((n) => n.startsWith('type '))
+}
+
+/**
+ * Source that ships, by its path inside the workspace: not tests or test helpers, not the
+ * workspace's tools, scripts, dev harness or config folders, not build configs or other
+ * files at the workspace root, not declaration files.
+ */
+export function isShippedSource(path) {
+  return !(
+    /(^|\/)(tests?|__tests__|e2e)\//.test(path) ||
+    /^(dev|tools|scripts|bench|config)\//.test(path) ||
+    /\.(test|spec)\.[a-z]+$/.test(path) ||
+    /(^|\/)[^/]*\.config\.[a-z]+$/.test(path) ||
+    /\.d\.ts$/.test(path) ||
+    !path.includes('/')
+  )
 }
 
 // a folder entry ('a/b/') also covers an import of the folder itself (its index)
@@ -292,16 +280,27 @@ export function packageGraphs(root) {
   const workspaces = listWorkspaces(root)
   const names = new Set(workspaces.map((w) => w.name))
   const imports = new Map()
+  const types = new Map()
   const manifests = new Map()
   for (const ws of workspaces) {
-    const fromImports = new Set()
+    const values = new Set()
+    const typeOnly = new Set()
     for (const file of sourceFiles(root, ws.dir)) {
-      for (const { spec } of specifiers(readFileSync(join(root, file), 'utf8'))) {
+      if (!isShippedSource(file.slice(ws.dir.length + 1))) continue
+      for (const { spec, type } of specifiers(readFileSync(join(root, file), 'utf8'))) {
         const m = /^(@[^/]+\/[^/?#]+|[^@./][^/?#]*)/.exec(spec)
-        if (m && names.has(m[1]) && m[1] !== ws.name) fromImports.add(m[1])
+        let target = m && names.has(m[1]) ? m[1] : undefined
+        if (spec.startsWith('../')) {
+          // an allow-listed relative import into another workspace is an edge too
+          const path = toPosix(relative(root, resolve(dirname(join(root, file)), spec)))
+          target = workspaces.find((w) => path.startsWith(`${w.dir}/`))?.name
+        }
+        if (target && target !== ws.name) (type ? typeOnly : values).add(target)
       }
     }
-    imports.set(ws.name, fromImports)
+    imports.set(ws.name, values)
+    // the value edges plus the type-only ones
+    types.set(ws.name, new Set([...values, ...typeOnly]))
     const fromManifest = new Set()
     for (const field of DEP_FIELDS) {
       for (const dep of Object.keys(ws.json[field] ?? {})) {
@@ -310,7 +309,7 @@ export function packageGraphs(root) {
     }
     manifests.set(ws.name, fromManifest)
   }
-  return { imports, manifests }
+  return { imports, types, manifests }
 }
 
 /** Strongly connected components with more than one node (Tarjan). */
@@ -380,26 +379,31 @@ function main(argv) {
   const root =
     process.env.GLADOFFICE_CHECK_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '..')
   if (argv.includes('--cycles')) {
-    const { imports, manifests } = packageGraphs(root)
+    const { imports, types, manifests } = packageGraphs(root)
     const known = new Set(KNOWN_CYCLE_EDGES)
     const newEdges = new Set()
-    for (const [label, graph] of [
-      ['import statements', imports],
-      ['package.json dependencies', manifests],
-    ]) {
-      const cycles = findCycles(graph)
-      console.log(`Package cycles from ${label}: ${cycles.length}`)
-      for (const c of cycles) {
-        const isKnown = isKnownCycle(c, known)
-        if (!isKnown) {
-          const nodes = c.split(' -> ')
-          for (let i = 1; i < nodes.length; i++) {
-            const edge = `${nodes[i - 1]} -> ${nodes[i]}`
-            if (!known.has(edge)) newEdges.add(edge)
-          }
+    const cycles = findCycles(imports)
+    console.log(`Package cycles in shipped source: ${cycles.length}`)
+    for (const c of cycles) {
+      const isKnown = isKnownCycle(c, known)
+      if (!isKnown) {
+        const nodes = c.split(' -> ')
+        for (let i = 1; i < nodes.length; i++) {
+          const edge = `${nodes[i - 1]} -> ${nodes[i]}`
+          if (!known.has(edge)) newEdges.add(edge)
         }
-        console.log(`  ${isKnown ? 'known' : 'NEW  '} ${c}`)
       }
+      console.log(`  ${isKnown ? 'known' : 'NEW  '} ${c}`)
+    }
+    for (const [flag, label, graph] of [
+      ['--types', 'with type-only imports too', types],
+      ['--manifest', 'in package.json dependencies', manifests],
+    ]) {
+      if (!argv.includes(flag)) continue
+      const shipped = new Set(cycles)
+      const more = findCycles(graph).filter((c) => !shipped.has(c))
+      console.log(`Further package cycles ${label} (informative): ${more.length}`)
+      for (const c of more) console.log(`  ${c}`)
     }
     if (newEdges.size) {
       console.error(

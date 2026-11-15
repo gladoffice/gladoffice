@@ -1650,14 +1650,21 @@ release versions and keep their own numbers.
   `svelte and astro files are checked`, `an import in a comment is ignored`,
   `an allow-listed import is reported as allowed with its reason`,
   `an allow-listed folder covers an import of the folder itself`.
-- Packages form no dependency cycles, neither in their import statements (static and
-  dynamic imports of `@gladoffice/*`) nor in their `package.json` dependencies.
-  `bun run check:cycles` (`tools/check-imports.mjs --cycles`) prints every cycle and fails
-  on one with an edge that is not in its temporary `KNOWN_CYCLE_EDGES` list, so a new
-  cycle needs a new edge. That list holds the edges on today's cycles: most run through
-  `@gladoffice/artboard` and go with the artboard inversion, the rest were hidden behind
-  relative imports. It only shrinks; when it is empty, `check:cycles` joins CI.
-  Acceptance (`tools/tests/check-imports.test.mjs`): `a package cycle is reported`,
+- Packages form no dependency cycles in the code they ship: the value imports (static and
+  dynamic, by package name or by an allow-listed relative path) of everything but tests and
+  test helpers, `tools/`, `scripts/`, `dev/` and `config/` folders, build configs and other
+  files at a workspace's root. Imports from tests and tools, `import type` and
+  `devDependencies` may point anywhere. `bun run check:cycles`
+  (`tools/check-imports.mjs --cycles`) prints every such cycle and fails on one with an edge
+  that is not in its temporary `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
+  `--types` adds the cycles that also need type imports and `--manifest` those of the
+  `package.json` dependencies, both for information. The list holds the edges around
+  `@gladoffice/artboard` and is emptied when the artboard inversion lands; then
+  `check:cycles` joins CI. Acceptance (`tools/tests/check-imports.test.mjs`):
+  `a package cycle is reported`,
+  `a cycle only through tests, tools or build configs is not a package cycle`,
+  `a cycle only through type imports is reported apart`,
+  `shipped source excludes tests, tools, scripts, dev harnesses and configs`,
   `an acyclic package graph has no cycles`,
   `a cycle through known edges only is known, one with a new edge is not`,
   `every elementary cycle of a component is listed once`.
