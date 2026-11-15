@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+// The picture editor's Move tool: a drag, the free transform and the arrow keys
+// (docs/spec/image-editor.md, Code layout).
+import type { Key } from '../i18n'
+import { Adjustments, type Pending } from '../pending'
+import { bounds, shiftMask } from '../selection'
+import { boxQuad, transformPixels, type Box, type Quad } from '../transform'
+import { rebuildAnts, recomposite } from './canvas'
+import { setSelection } from './select'
+import type { EditorState } from './state.svelte'
+
+/** starts moving the selection's pixels (or the layer's); returns what `moving` became */
+export function startTransform(ed: EditorState, label: Key = 'freeTransform', framed = true) {
+  const { doc } = ed
+  const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
+  if (!box) return null
+  const edit = doc.begin(label)
+  edit.touchAll()
+  const quad = boxQuad(box)
+  return (ed.moving = {
+    box,
+    quad,
+    base: new Uint8ClampedArray(doc.layer.pixels.data),
+    mask: doc.selection,
+    edit,
+    framed,
+    steps: new Adjustments(quad),
+  })
+}
+export function renderTransform(ed: EditorState) {
+  const { doc, moving } = ed
+  if (!moving) return
+  const p = doc.layer.pixels
+  p.data.set(moving.base)
+  const moved = transformPixels(p, moving.mask, moving.box, moving.quad)
+  if (moving.mask) {
+    doc.selection = moved
+    rebuildAnts(ed)
+  }
+  recomposite(ed)
+}
+/** a flip or a rotation of the Move tool's options: an adjustment of the free transform (started if need be) */
+export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
+  if (!ed.moving) startTransform(ed)
+  if (!ed.moving) return
+  ed.moving = { ...ed.moving, quad: change(ed.moving.quad) }
+  ed.moving.steps.push(ed.moving.quad)
+  ed.frameNudged = -Infinity
+  renderTransform(ed)
+}
+export function commitTransform(ed: EditorState) {
+  if (!ed.moving) return
+  const { edit, quad, box } = ed.moving
+  // every adjustment stepped back: nothing to apply
+  if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])) return cancelTransform(ed)
+  ed.moving = null
+  ed.grab = null
+  ed.doc.commit(edit)
+}
+export function cancelTransform(ed: EditorState) {
+  const { doc, moving } = ed
+  if (!moving) return
+  doc.layer.pixels.data.set(moving.base)
+  doc.selection = moving.mask
+  ed.moving = null
+  ed.grab = null
+  rebuildAnts(ed)
+  recomposite(ed)
+}
+/** the Move tool's pending transform (a drag under way, or the free transform) */
+export function transformPending(ed: EditorState): Pending | null {
+  const m = ed.moving
+  if (!m) return null
+  const show = () => {
+    ed.grab = null
+    if (!ed.moving) return
+    ed.moving = { ...ed.moving, quad: m.steps.current }
+    renderTransform(ed)
+  }
+  return {
+    undo: () => (m.steps.undo() ? show() : cancelTransform(ed)),
+    redo: () => {
+      if (m.steps.redo()) show()
+    },
+    canRedo: m.steps.canRedo,
+  }
+}
+
+/** the arrow keys: the selection's outline, or with the Move tool its pixels (or the layer's) */
+export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
+  const { doc } = ed
+  const d = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key]
+  if (!d) return false
+  const [dx, dy] = d as [number, number]
+  if (ed.tool === 'move') {
+    const shift = (q: Quad) => q.map(([x, y]) => [x + dx, y + dy]) as Quad
+    const now = performance.now()
+    if (ed.moving?.framed) {
+      // inside the pending free transform: its frame moves, a run of nudges as one adjustment
+      ed.moving = { ...ed.moving, quad: shift(ed.moving.quad) }
+      ed.moving.steps.push(ed.moving.quad, now - ed.frameNudged < 1000)
+      renderTransform(ed)
+      // the second counts from the end of this nudge: a slow one still joins the next
+      ed.frameNudged = performance.now()
+      return true
+    }
+    // a drag under way keeps the pixels
+    if (ed.moving) return true
+    const started = startTransform(ed, 'move', false)
+    if (!started) return true
+    ed.moving = { ...started, quad: shift(started.quad) }
+    renderTransform(ed)
+    // applied at once; nudges less than a second apart are one undo step, the second
+    // counted from the end of the last nudge (a slow one still joins the next)
+    const { edit } = started
+    ed.moving = null
+    const step = doc.commitInto(edit, now - ed.nudged.time < 1000 ? ed.nudged.step : null)
+    ed.nudged = { time: performance.now(), step }
+    return true
+  }
+  if (!doc.selection) return false
+  setSelection(ed, shiftMask(doc.selection, doc.width, doc.height, dx, dy))
+  return true
+}

@@ -45,7 +45,7 @@ const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|op-executor|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
  * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-knowledge`): Cloudflare

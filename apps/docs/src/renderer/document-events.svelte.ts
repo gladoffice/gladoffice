@@ -1,0 +1,458 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
+import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
+import { findFloatImageAt } from '@gladoffice/docs-core/editor/extensions'
+import { NodeSelection } from '@tiptap/pm/state'
+import type { HfView } from './doc-state'
+import {
+  mountHfEditor,
+  insertHfField,
+  insertHfInstrField,
+} from '@gladoffice/docs-core/editor/hf-editor'
+import { formatPageNumber } from '@gladoffice/docs-core/pagination'
+import type { HfAction, HfEditingInfo } from './header-footer-ui'
+import { PAGE_MARK } from '@gladoffice/docx-engine'
+import { hfHasPageField, hfWithoutPageMarks } from '@gladoffice/docs-core/editor/hf-dom'
+import { focusDocumentNow } from './ribbon-focus'
+import { untrack } from 'svelte'
+import { installSelectionBar } from '@gladoffice/docs-core/editor/selection-bar'
+import type { DocumentState } from './document-state.svelte'
+import type { DocumentPanels } from './document-panels.svelte'
+import type { DocumentFile } from './document-file.svelte'
+import type { DocumentEditor } from './document-editor.svelte'
+import type { DocumentHf } from './document-hf.svelte'
+import type { DocumentSections } from './document-sections.svelte'
+import type { DocumentActions } from './document-actions.svelte'
+import type { DocumentControllerOptions } from './document-controller.svelte'
+
+type DocumentMouseEvent = MouseEvent
+
+/**
+ * Clicks, double clicks and the context menu on the document, links and anchors, and editing
+ * headers and footers from the page (document-controller.svelte.ts).
+ */
+export function createDocumentEvents(
+  options: DocumentControllerOptions,
+  st: DocumentState,
+  panels: DocumentPanels,
+  file: DocumentFile,
+  ed: DocumentEditor,
+  hf: DocumentHf,
+  sect: DocumentSections,
+  actions: DocumentActions,
+) {
+  const {
+    hfEditorRef,
+    setHfEditing,
+    setHfAreaEditRequest,
+    setEvenOddHf,
+    setEvenOddHfDirty,
+    setStatus,
+    t,
+    toggleTitlePg,
+    exposeOnWindow,
+  } = st
+  const { setShowComments, setCtxMenu } = panels
+  const { editor } = ed
+  const { commitHfAt, setHfLink, setHfDistance, hfLinkedAt } = hf
+  const { exportHtml } = actions
+  const jumpToAnchor = $derived.by(() => {
+    void [st.doc]
+    return (anchor: string, tocTitle = '') => {
+      let target: Element | null = null
+      if (anchor && st.doc) {
+        const block = st.doc.parsed.blocks.find((b) =>
+          b.originalXml?.includes(`w:name="${anchor}"`),
+        )
+        if (block && block.docxIndex !== null) {
+          target =
+            options.root()?.querySelector(`.ProseMirror [data-idx="${block.docxIndex}"]`) ?? null
+        }
+      }
+      const title = tocTitle.replace(/\s+/g, '')
+      if (!target && title) {
+        target =
+          [
+            ...(options
+              .root()
+              ?.querySelectorAll(
+                '.ProseMirror h1, .ProseMirror h2, .ProseMirror h3, .ProseMirror h4, .ProseMirror h5, .ProseMirror h6',
+              ) ?? []),
+          ].find((h) => (h.textContent ?? '').replace(/\s+/g, '') === title) ?? null
+      }
+      scrollIntoViewGently(target, { block: 'start' })
+    }
+  })
+
+  const openLink = $derived.by(() => {
+    void [jumpToAnchor]
+    return (href: string, tocTitle = '') => {
+      const target = linkTarget(href)
+      if (target?.kind === 'external') window.open(target.url, '_blank', 'noopener,noreferrer')
+      else if (target?.kind === 'anchor' || tocTitle) {
+        jumpToAnchor(target?.kind === 'anchor' ? target.name : '', tocTitle)
+      }
+    }
+  })
+
+  const onDocClick = $derived.by(() => {
+    void [panels.comments, openLink, jumpToAnchor]
+    return (e: DocumentMouseEvent) => {
+      const commentSpan = (e.target as HTMLElement).closest('.doc-comment') as HTMLElement | null
+      if (commentSpan) {
+        const ids = (commentSpan.dataset.commentIds ?? '').split(' ')
+        if (panels.comments.some((c) => !c.done && ids.includes(c.id))) setShowComments(true)
+      }
+      const mod = e.metaKey || e.ctrlKey
+      // read-only display anchors are outside contenteditable and would navigate
+      // the renderer in place
+      const a = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
+      if (a) {
+        e.preventDefault()
+        if (mod) openLink(a.getAttribute('href') ?? '')
+        return
+      }
+      if (!mod) return
+      const line = (e.target as HTMLElement).closest('.doc-toc-line') as HTMLElement | null
+      if (line) jumpToAnchor(line.dataset.tocAnchor ?? '', line.dataset.tocTitle ?? '')
+    }
+  })
+
+  const onDocContextMenu = $derived.by(() => {
+    void [st.readMode, file.isProtected, editor]
+    return (e: DocumentMouseEvent) => {
+      if (st.readMode || file.isProtected) return
+      if (!(e.target as HTMLElement).closest('.doc-page')) return
+      // A browser shows its own menu unless prevented. Shift+right-click
+      // keeps it, the only place its spelling suggestions appear.
+      if (e.shiftKey && (e.clientX !== 0 || e.clientY !== 0)) return
+      e.preventDefault()
+      // keyboard-invoked (Shift+F10 / menu key): no pointer, open at the caret
+      const fromKeyboard = e.clientX === 0 && e.clientY === 0
+      let x = e.clientX
+      let y = e.clientY
+      let pos: number | null = null
+      if (fromKeyboard && editor) {
+        pos = editor.state.selection.head
+        const c = editor.view.coordsAtPos(pos)
+        x = c.left
+        y = c.bottom
+      }
+      let imageSrc: string | null = null
+      // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
+      if (editor) {
+        // Right-clicking directly on an image / floating object selects it as a
+        // node (Word shows Wrap Text / Position on a plain right-click), so the
+        // context menu can offer wrap + z-order without a prior left-click.
+        let protectedEl = (e.target as HTMLElement).closest(
+          ".doc-protected[data-doc-protected='image'], .doc-protected.doc-img-float",
+        ) as HTMLElement | null
+        // behind-text pictures live under the text layer's hit box: when the
+        // press hits no glyph, fall through to the picture painted below
+        // (Word selects it there too)
+        if (!protectedEl && !fromKeyboard) {
+          const under = findFloatImageAt(x, y)
+          if (under) protectedEl = under.closest('.doc-protected') as HTMLElement | null
+        }
+        const img = (e.target as HTMLElement).closest('img') ?? protectedEl?.querySelector('img')
+        imageSrc = img?.getAttribute('src') || null
+        let selectedNode = false
+        if (protectedEl) {
+          const dom = editor.view.nodeDOM.bind(editor.view)
+          let nodePos = -1
+          editor.state.doc.descendants((node, pos) => {
+            if (nodePos !== -1) return false
+            if (node.type.name === 'docProtected' && dom(pos) === protectedEl) nodePos = pos
+            return nodePos === -1
+          })
+          if (nodePos !== -1) {
+            const tr = editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, nodePos))
+            editor.view.dispatch(tr)
+            selectedNode = true
+          }
+        }
+        if (!selectedNode && !fromKeyboard) {
+          const hit = editor.view.posAtCoords({ left: x, top: y })
+          if (hit) {
+            pos = hit.pos
+            const { from, to } = editor.state.selection
+            if (hit.pos < from || hit.pos > to) {
+              editor.commands.setTextSelection(hit.pos)
+            }
+          }
+        }
+      }
+      const anchorEl = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
+      const tocLine = (e.target as HTMLElement).closest('.doc-toc-line') as HTMLElement | null
+      const link = anchorEl
+        ? { href: anchorEl.getAttribute('href') ?? '' }
+        : tocLine
+          ? {
+              href: `#${tocLine.dataset.tocAnchor ?? ''}`,
+              toc: true,
+              tocTitle: tocLine.dataset.tocTitle ?? '',
+            }
+          : null
+      setCtxMenu({ x, y, seq: ++panels.ctxSeq, pos, imageSrc, link })
+    }
+  })
+
+  const startGapHfEdit = (el: HTMLElement) => {
+    if (st.readMode || file.isProtected || hfEditorRef.current) return
+    const kind = el.dataset.hfKind as 'header' | 'footer' | undefined
+    if (!kind) return
+    const si = Number(el.dataset.hfSection ?? 0)
+    const variant = (el.dataset.hfVariant as HfView | undefined) ?? 'default'
+    const pageIdx = Number(el.dataset.hfPageIdx ?? 0)
+    const page = el.dataset.hfPage ?? '1'
+    const resolved = hf.hfResolveAt(si, kind, variant)
+    const value = resolved.value ?? { text: '' }
+    let host = el
+    let saved = Array.from(el.childNodes)
+    el.replaceChildren()
+    el.classList.add('page-hf-editing')
+    let committed = false
+    const handle = mountHfEditor(el, {
+      value,
+      pageNo: page,
+      pageTotal: el.dataset.hfTotal ?? '1',
+      spellcheck: st.spellcheckActive,
+      onCommit: (next) => {
+        committed = true
+        // the ribbon may have unlinked the section since the editor opened
+        commitHfAtRef.current(si, kind, variant, next, resolved.owner)
+      },
+      onExit: () => {
+        host.classList.remove('page-hf-editing')
+        if (!committed) host.replaceChildren(...saved)
+        if (hfEditorRef.current === handle) hfEditorRef.current = null
+        setHfEditing(null)
+      },
+    })
+    hfEditorRef.current = handle
+    setHfEditing({ kind, section: si, variant, pageIdx, owner: resolved.owner })
+    // a re-pagination (Link to Previous, distance, another strip's commit) rebuilds the
+    // gap widgets: the open editor moves into the strip's new element instead of dying
+    const selector = `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`
+    const watch = () => {
+      if (hfEditorRef.current !== handle) return
+      if (!host.isConnected) {
+        const next = options.root()?.querySelector<HTMLElement>(selector)
+        if (!next) {
+          handle.exit()
+          return
+        }
+        saved = Array.from(next.childNodes)
+        next.replaceChildren(handle.editor.view.dom)
+        next.classList.add('page-hf-editing')
+        host = next
+        // detaching dropped the focus with the old widget
+        handle.editor.view.focus()
+      }
+      requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+  }
+
+  const startGapHfEditRef = {
+    get current() {
+      return startGapHfEdit
+    },
+  }
+
+  const commitHfAtRef = {
+    get current() {
+      return commitHfAt
+    },
+  }
+
+  const firstPageNoText = $derived(
+    formatPageNumber(st.sections[0]?.pageNumberStart ?? 1, st.sections[0]?.pageNumberFmt),
+  )
+
+  const lastPageNoText = $derived(st.lastPageNo?.text ?? String(st.pageInfo.total))
+
+  const lastPageIdx = $derived(Math.max(0, st.pageInfo.total - 1))
+
+  const openHfEditor = (kind: 'header' | 'footer', pageIdx?: number) => {
+    hfEditorRef.current?.exit()
+    const edge =
+      pageIdx === undefined || (kind === 'header' ? pageIdx === 0 : pageIdx === lastPageIdx)
+    const el = edge
+      ? null
+      : options
+          .root()
+          ?.querySelector<HTMLElement>(
+            `.page-gap-hf.page-hf-${kind}[data-hf-page-idx="${pageIdx}"]`,
+          )
+    if (el) startGapHfEdit(el)
+    else setHfAreaEditRequest({ kind, nonce: Date.now() })
+  }
+
+  const toggleEvenOddHf = (on: boolean) => {
+    hfEditorRef.current?.exit()
+    setEvenOddHf(on)
+    setEvenOddHfDirty(true)
+    setStatus(on ? t('appEvenOddOn') : t('appEvenOddOff'))
+  }
+
+  const onHfAction = (action: HfAction) => {
+    const cur = st.hfEditing
+    const sub = hfEditorRef.current?.editor
+    // the ribbon button took the focus; Word keeps the caret in the strip
+    const refocus = () => {
+      if (hfEditorRef.current) sub?.commands.focus()
+    }
+    const sectionOf = (kind: 'header' | 'footer') =>
+      cur?.section ?? (kind === 'header' ? 0 : hf.lastSectionIdx)
+    const variant = cur?.variant ?? 'default'
+    switch (action.type) {
+      case 'close':
+        hfEditorRef.current?.exit()
+        break
+      case 'goto':
+      case 'edit':
+        openHfEditor(action.kind, cur?.pageIdx)
+        break
+      case 'remove':
+        hfEditorRef.current?.exit()
+        commitHfAt(sectionOf(action.kind), action.kind, variant, { text: '' })
+        break
+      case 'pageNumber':
+        hfEditorRef.current?.exit()
+        commitHfAt(sectionOf(action.kind), action.kind, variant, {
+          text: PAGE_MARK,
+          pageNumber: true,
+          paras: [{ align: action.align, runs: [{ text: PAGE_MARK }] }],
+        })
+        break
+      case 'pageNumberHere':
+        if (sub) insertHfField(sub, 'PAGE')
+        break
+      case 'numPages':
+        if (sub) insertHfField(sub, 'NUMPAGES')
+        break
+      case 'pageNumberFormat':
+        sect.openPgNumModal()
+        break
+      case 'removePageNumbers':
+        hfEditorRef.current?.exit()
+        for (const kind of ['header', 'footer'] as const) {
+          const v = hf.hfValueAt(sectionOf(kind), kind, variant)
+          if (hfHasPageField(v)) commitHfAt(sectionOf(kind), kind, variant, hfWithoutPageMarks(v!))
+        }
+        break
+      case 'field':
+        if (sub) insertHfInstrField(sub, action.instr, sect.fieldValue(action.instr))
+        break
+      case 'linkToPrevious':
+        if (cur) setHfLink(cur.section, cur.kind, cur.variant, action.on)
+        if (!action.on) refocus()
+        break
+      case 'distance':
+        setHfDistance(cur?.section ?? st.activeSection, action.kind, action.twips)
+        // Enter commits while the box still has focus: hand it back to the strip now, as
+        // a frame later it would take the next control. A commit on leaving the box (Tab,
+        // a click) keeps focus where the user moved it.
+        if (
+          hfEditorRef.current &&
+          sub &&
+          sub.view.dom.ownerDocument.activeElement?.tagName === 'INPUT'
+        )
+          focusDocumentNow(sub)
+        break
+      case 'titlePg':
+        toggleTitlePg(action.on)
+        refocus()
+        break
+      case 'evenOddHf':
+        toggleEvenOddHf(action.on)
+        refocus()
+        break
+    }
+  }
+
+  const hfEditingInfo: HfEditingInfo | null = $derived(
+    st.hfEditing
+      ? {
+          kind: st.hfEditing.kind,
+          section: st.hfEditing.section,
+          sectionCount: hf.hfSections.length,
+          variant: st.hfEditing.variant,
+          linked: hfLinkedAt(st.hfEditing.section, st.hfEditing.kind, st.hfEditing.variant),
+          headerDistTwips:
+            (hf.hfSections[st.hfEditing.section]?.settings ?? st.section)?.headerDist ?? 720,
+          footerDistTwips:
+            (hf.hfSections[st.hfEditing.section]?.settings ?? st.section)?.footerDist ?? 720,
+          titlePg: st.titlePg,
+          evenOddHf: st.evenOddHf,
+        }
+      : null,
+  )
+
+  const hfSectionLabel = (kind: 'header' | 'footer', si: number) =>
+    hf.hfSections.length > 1
+      ? t(kind === 'header' ? 'appHfHeaderSectionTag' : 'appHfFooterSectionTag', { n: si + 1 })
+      : null
+
+  const onDocDoubleClick = $derived.by(() => {
+    void []
+    return (e: DocumentMouseEvent) => {
+      const target = e.target as HTMLElement
+      if (!target.closest('.doc-page')) return
+      const gap = target.closest('.page-gap-hf') as HTMLElement | null
+      if (gap) startGapHfEditRef.current(gap)
+    }
+  })
+
+  $effect(() => {
+    void [editor]
+    return untrack(() => (editor ? installSelectionBar(editor) : undefined))
+  })
+
+  $effect(() => {
+    void [editor, st.status, exportHtml]
+    return untrack(() => {
+      return exposeOnWindow({
+        __gladofficeDocs: {
+          editor,
+          getStatus: () => st.status,
+          exportHtml: () => exportHtml(),
+        },
+      })
+    })
+  })
+
+  return {
+    get openLink() {
+      return openLink
+    },
+    get onDocClick() {
+      return onDocClick
+    },
+    get onDocContextMenu() {
+      return onDocContextMenu
+    },
+    get firstPageNoText() {
+      return firstPageNoText
+    },
+    get lastPageNoText() {
+      return lastPageNoText
+    },
+    get lastPageIdx() {
+      return lastPageIdx
+    },
+    openHfEditor,
+    onHfAction,
+    get hfEditingInfo() {
+      return hfEditingInfo
+    },
+    hfSectionLabel,
+    get onDocDoubleClick() {
+      return onDocDoubleClick
+    },
+  }
+}
+
+export type DocumentEvents = ReturnType<typeof createDocumentEvents>

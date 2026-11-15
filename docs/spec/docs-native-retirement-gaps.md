@@ -65,7 +65,8 @@ passes on Chromium/Linux; native macOS behavior remains the platform CI gate.
   Mock clipboard writes are not native OS clipboard evidence.
 - DOCS-031/336: Screen Tip interaction, live-label and cleanup assertions and nine
   real selection-controller assertions exist. Production `web/mount.ts` installs
-  Screen Tips and `document-controller.svelte.ts` installs the selection bar.
+  Screen Tips and the document controller (`document-events.svelte.ts`) installs the
+  selection bar.
   Browser geometry and exhaustive tooltip annotation inventory remain limits,
   not evidence of a missing feature or a reason to invent one.
 

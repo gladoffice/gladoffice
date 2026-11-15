@@ -17,6 +17,7 @@
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
 | `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                      | Apache-2.0              |
 | `packages/templates`       | The design editor's template library, validator, search index                                                                                                                      | MIT              |
+| `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md)) | Apache-2.0              |
 | `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
 | `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
 | `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
@@ -1762,6 +1763,12 @@ release versions and keep their own numbers.
 - `apps/*` never import each other. Shared code moves to a package.
 - React remains in the Sheets controller, grid overlays, selection Ask and Univer UI.
   PDF uses Svelte 5 throughout, as do the shell and the shared Svelte controls.
+- The Sheets renderer keeps its large modules split by responsibility (2026-11-15):
+  `univer-sync.ts` re-exports `univer-sync/`, `WorkbookVisuals.tsx` re-exports
+  `workbook-visuals/` (only through it, so the visuals stay a lazy chunk), and the `App`
+  controller passes the values its mount effect, listeners and handlers read to the
+  functions in `app/` as an explicit deps object, built when the original closure would
+  have read them. Importers and test mocks keep using the old paths.
 - `packages/docs-core` imports no UI framework, no app code and only the React-free
   subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
   `packages/docs-core/tests/boundary.test.ts`).
