@@ -27,6 +27,16 @@ function valueImports(source: string): string[] {
   return found
 }
 
+/** the file a bare @gladoffice/* specifier resolves to through its package `exports` */
+function packageFileOf(specifier: string): string | undefined {
+  const [scope, name, ...rest] = specifier.split('/')
+  const dir = resolve(appRoot, '../../node_modules', scope!, name!)
+  if (!existsSync(resolve(dir, 'package.json'))) return undefined
+  const exports = JSON.parse(readFileSync(resolve(dir, 'package.json'), 'utf8')).exports ?? {}
+  const target = exports[rest.length ? `./${rest.join('/')}` : '.']
+  return typeof target === 'string' ? resolve(dir, target) : undefined
+}
+
 describe('the build configuration', () => {
   // Vite bundles the config with its relative imports but leaves packages to Node, which
   // cannot load a workspace package's TypeScript source: a bare @gladoffice/* import
@@ -40,8 +50,12 @@ describe('the build configuration', () => {
       if (seen.has(file)) continue
       seen.add(file)
       for (const specifier of valueImports(readFileSync(file, 'utf8'))) {
-        if (specifier.startsWith('@gladoffice/')) bare.push(`${file}: ${specifier}`)
-        else if (specifier.startsWith('.')) {
+        if (specifier.startsWith('@gladoffice/')) {
+          // Node loads a package export that is plain JavaScript; only TypeScript sources break
+          const target = packageFileOf(specifier)
+          if (target && /\.m?js$/.test(target)) queue.push(target)
+          else bare.push(`${file}: ${specifier}`)
+        } else if (specifier.startsWith('.')) {
           const next = fileOf(file, specifier)
           if (next && /\.(?:ts|mts|mjs|js)$/.test(next)) queue.push(next)
         }
