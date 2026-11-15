@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { sharedHelpers, uiShapes } from './shared-helpers'
+import { artboardShared, sharedHelpers, uiShapes } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
 
 /** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
@@ -29,8 +29,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (fileMenuParts.test(path)) return 'FileMenu'
   // the artboard's export fonts and the list markers they read: Design's and Slides' first
   // open loads them, and the SVG editor's SVG export too, from outside the artboard; one
-  // chunk instead of two split off the artboard's
-  if (exportFonts.test(path)) return 'export-fonts'
+  // chunk instead of two split off the artboard's; with the editor's capability registry and
+  // id helper (config/shared-helpers.ts, artboardShared)
+  if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
   // three.js (config/scene3d-chunks.ts)
   return scene3dChunk(path)
 }

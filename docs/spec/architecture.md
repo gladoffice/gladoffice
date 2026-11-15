@@ -1862,8 +1862,9 @@ registration rejects with an error naming the capability. The roots:
   every capability, then `@gladoffice/artboard/island`), and in the shell, which draws
   artboard pages but reaches only charts, the template shelf (`TemplateShelf.svelte`) and
   file thumbnails (`apps/web/src/artboard-thumbnail.ts`) with `pptxChart` alone. The
-  registry itself joins the `svelte` chunk (`apps/web/config/shared-helpers.ts`), so it
-  adds no request to a first open;
+  registry and artboard's id helper join the `export-fonts` chunk, which Design's and
+  Slides' openings load anyway (`artboardShared`, `apps/web/config/shared-helpers.ts`), so
+  they add no request to a first open and nothing to the shell's initial JavaScript;
 - the artboard dev harness (`packages/artboard/dev/src/capabilities.ts`, also the render
   page of the template tools), which artboard's unit tests load as a Vitest setup file;
 - the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart only).
