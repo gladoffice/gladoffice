@@ -26,7 +26,7 @@ export interface DocMotion {
 export type MotionPolicy = 'never' | 'hover-only' | 'system' | 'always'
 
 /**
- * A video's film post (docs/spec/motion/film-post.md, 10.1): motion blur in the export and
+ * A video's film post (docs/spec/motion/film-post.md, 11.1): motion blur in the export and
  * one grade and grain over every frame; an absent field is its default (video/film.ts)
  */
 export interface FilmSettings {

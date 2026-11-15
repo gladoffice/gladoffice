@@ -472,6 +472,28 @@
       "author": "Opus 5.5 medium",
       "uses": ["gardening", "florist", "packaging-label"],
       "styles": ["botanical"]
+    },
+    {
+      "id": "svg-cursor-arrow",
+      "name": "Arrow pointer",
+      "tags": ["cursor", "pointer", "mouse", "arrow", "click", "screen recording", "demo"],
+      "width": 96,
+      "height": 128,
+      "thumbTime": 0,
+      "animated": false,
+      "author": "Opus 5.5 high",
+      "uses": ["saas-product", "online-course", "video-production"]
+    },
+    {
+      "id": "svg-cursor-hand",
+      "name": "Hand pointer",
+      "tags": ["cursor", "pointer", "hand", "click", "tap", "link", "demo"],
+      "width": 96,
+      "height": 128,
+      "thumbTime": 0,
+      "animated": false,
+      "author": "Opus 5.5 high",
+      "uses": ["saas-product", "online-course", "video-production"]
     }
   ]
 }

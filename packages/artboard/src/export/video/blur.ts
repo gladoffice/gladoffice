@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Motion blur for the video export (docs/spec/motion/film-post.md, 10.2): the frame's scene
+// Motion blur for the video export (docs/spec/motion/film-post.md, 11.2): the frame's scene
 // sampled again at the shutter's open and close; a layer whose picture travels 2 output px
 // or more between them is drawn as the average of sub-frame samples (`DrawOp.trail`), about
 // one every 2 px, capped. Still and slow layers, opted-out ones and layers the player draws

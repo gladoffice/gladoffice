@@ -160,6 +160,7 @@ export const DESIGN_CHECKS = [
   'shape ids, line caps, image sources, links and animations',
   'text overflow and off-page elements (estimates)',
   'layout critic: overflow, letter spacing, off-page, overlap, text on pictures, contrast, small text, orphans, kinsoku, alignment, gaps, empty areas, fonts, colours, stretched and upscaled pictures, site pages no link reaches (guide design check)',
+  'video motion: still stretches, end hold, crossfades and uniform slow pushes (motion fail), pacing, camera, type, photos and the beat (detail.motion)',
 ]
 
 // ── creating ───────────────────────────────────────────────────────────
@@ -336,6 +337,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
       ? []
       : [
           'Before a new design, page or deck, read the full design guide (`gladoffice guide design design`): brief, colour, type, composition, pictures, copy and review.',
+          'For a video, also read `gladoffice guide design video-motion`: shots, beats, easing, cuts, photos, footage and a software demo.',
         ]),
   ].join('\n')
 }

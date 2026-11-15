@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A video's film settings (docs/spec/motion/film-post.md, 10.1).
+// A video's film settings (docs/spec/motion/film-post.md, 11.1).
 import { describe, expect, it } from 'vitest'
 import { createDocument, createShape, docFromTemplate } from '../utils/factory'
 import type { Template } from '../types'

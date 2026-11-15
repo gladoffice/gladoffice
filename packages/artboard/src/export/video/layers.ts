@@ -397,6 +397,18 @@ export async function openPage(
         .filter(([id]) => findElement(page.elements, id)?.el.type === 'group')
         .map(([, n]) => n),
     )
+    // the elements whose own clip and blend the compositor draws (masks-blend.md 10.5):
+    // captured without them, the player's pictures with the clip
+    const composited = [...elNodes.entries()].flatMap(([id, n]) => {
+      const el = findElement(page.elements, id)?.el
+      return el?.clipShape || el?.blend ? [{ n, clip: n.style.clipPath }] : []
+    })
+    const bare = (clipped: boolean) => {
+      for (const c of composited) {
+        c.n.style.clipPath = clipped ? c.clip : 'none'
+        c.n.style.mixBlendMode = 'normal'
+      }
+    }
     const bgNodes = [...root.children].filter(
       (n): n is HTMLElement => n instanceof HTMLElement && !n.hasAttribute('data-el-id'),
     )
@@ -411,6 +423,7 @@ export async function openPage(
         n.style.overflow = f.layer === layer ? 'visible' : f.overflow
         n.style.clipPath = f.layer === layer ? 'none' : f.clip
       }
+      bare(false)
       root.style.background = layer === 0 ? background : 'transparent'
       for (const n of bgNodes)
         if (n.isConnected) n.style.visibility = layer === 0 ? 'visible' : 'hidden'
@@ -461,8 +474,12 @@ export async function openPage(
      * the page's own box when the region is the page, else the page moved under it with
      * nothing clipped at its edge
      */
-    const capture = async (whole = false, region = pageRect, scale = opts.scale) => {
-      const c = context!
+    const capture = async (
+      whole = false,
+      region = pageRect,
+      scale = opts.scale,
+      c: NonNullable<typeof context> = context!,
+    ) => {
       const atPage = region.x === 0 && region.y === 0 && region.w === width && region.h === height
       c.scale = scale
       // whole px: the canvas is the region's size at the scale, rounded up
@@ -484,13 +501,14 @@ export async function openPage(
       return p
     }
     // text cut into pieces is captured at twice the size: a piece scaled or moved by a
-    // fraction of a pixel then looks as the player's text, drawn at that size and place
-    const fine = async () => {
+    // fraction of a pixel then looks as the player's text, drawn at that size and place;
+    // over the part of the page its frames show (capture.ts), off the page too
+    const fine = async (layer: number) => {
       fineContext ??= await shot.createContext(root, {
         ...options,
         scale: opts.scale * 2,
       })
-      return crop(await shot.domToCanvas(fineContext), opts.scale * 2, false)
+      return capture(false, plan.layers[layer]!.rect, opts.scale * 2, fineContext)
     }
 
     const layers: LayerPictures[] = []
@@ -610,7 +628,7 @@ export async function openPage(
               width,
               scale: opts.scale,
               show: () => show(layer),
-              capture: fine,
+              capture: () => fine(layer),
             },
             node,
             step,
@@ -620,7 +638,7 @@ export async function openPage(
       if (draw) return draw(local - w.from)
       // text that cannot be cut into pieces shows at rest, its element's moves drawn as usual
       show(layer)
-      return capture()
+      return capture(false, plan.layers[layer]!.rect, plan.layers[layer]!.scale)
     }
     return {
       page: { meta, layers, clips: clipList },
@@ -629,6 +647,7 @@ export async function openPage(
         if (laid !== undefined) return laid
         seek(local)
         show(layer)
+        bare(true)
         // the player's generated pieces are drawn by the compositor
         for (const n of root.querySelectorAll<HTMLElement>('i[aria-hidden="true"]'))
           n.style.visibility = 'hidden'

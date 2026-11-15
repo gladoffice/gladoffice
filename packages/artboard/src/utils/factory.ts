@@ -74,7 +74,7 @@ export function docFromTemplate(t: Template): ArtboardDocument {
   doc.template = t.id
   // a video template's sound effects and captions (its library music is rendered on use)
   Object.assign(doc, templateSound(t))
-  // its film look (docs/spec/motion/film-post.md, 10.1)
+  // its film look (docs/spec/motion/film-post.md, 11.1)
   if (t.film && doc.kind === 'video') doc.film = { ...t.film }
   // both colour schemes (docs/spec/editors.md, Light and dark colours): the written map
   // under the new page and element ids

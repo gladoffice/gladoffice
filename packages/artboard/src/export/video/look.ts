@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// One grade and grain for the whole film (docs/spec/motion/film-post.md, 10.3): drawn once
+// One grade and grain for the whole film (docs/spec/motion/film-post.md, 11.3): drawn once
 // on each finished frame, before the captions: the grade as one filter (through the `film`
 // canvas), the temperature's soft-light wash, the vignette and the grain tile with
 // `overlay`, shifted every frame. The numbers are video/film.ts's, which the preview's CSS

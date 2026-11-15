@@ -381,6 +381,12 @@ describe('video ops', () => {
     expect(editor.doc.pages).toHaveLength(2)
     const checked = JSON.parse((await call('design_check', {})).output)
     expect(JSON.stringify(checked)).not.toContain('unknown kind')
+    // design_check lists a video's motion findings (docs/spec/motion/checker.md): two
+    // still scenes stand still
+    expect(checked.motion.measures.scenes).toBe(2)
+    expect(checked.motion.findings).toContainEqual(
+      expect.objectContaining({ check: 'still', level: 'fail', scene: 0 }),
+    )
     value(await agent.endRun({ runId: 'write' }))
     agent.dispose()
   })

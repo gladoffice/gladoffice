@@ -290,12 +290,14 @@ export const PROMPT_PT: PromptStrings = {
       picture: 'Imagens',
       other: 'Ícones, gráficos e formas',
     },
-    entrance: '{part}: {effect}, {ms} ms ({frames} fotogramas)',
+    entrance: '{part} entram: {effect}, {ms} ms ({frames} fotogramas)',
     stagger:
-      'Um após outro, pela ordem de leitura, com {ms} ms ({frames} fotogramas) de intervalo.',
+      'Desfasamento de {ms} ms ({frames} fotogramas), para fora a partir do que causou o movimento; cada elemento começa quando o anterior vai a um terço.',
+    exit: 'Saídas de {min}–{max} ms, 40–50 % mais curtas do que a entrada e com aceleração, ou a sair com a câmara; nunca um desvanecimento depois de uma pausa.',
     emphasis: 'Ênfase: {effect}, uma só vez, no número principal ou no apelo à ação.',
     noEmphasis: 'Ênfase pelo tamanho e pela cor, não pelo movimento.',
-    transition: 'Entre cenas: {effect}, {ms} ms ({frames} fotogramas).',
+    transition:
+      'Transição característica, tirada do meio próprio do estilo (o papel que se dobra ou rasga, a tinta que se espalha, uma foto que se abre através de um objeto nela): {effect}, {ms} ms ({frames} fotogramas), no corte que mais importa.',
     effects: {
       fade: 'fundido',
       'fly-up': 'subida até à posição, vinda de baixo',
@@ -309,22 +311,30 @@ export const PROMPT_PT: PromptStrings = {
       spin: 'uma volta completa',
     },
     transitions: {
-      fade: 'fundido cruzado',
-      dissolve: 'dissolução',
-      push: 'a nova cena empurra a anterior para fora',
-      wipe: 'varrimento',
-      zoom: 'zoom para a cena seguinte',
-      cover: 'a nova cena desliza por cima da anterior',
-      uncover: 'a cena anterior desliza para revelar a nova',
-      split: 'abertura em duas partes desde o centro',
-      morph: 'transformação, com os elementos comuns a moverem-se para as novas posições',
-      circle: 'um círculo que se abre a partir do centro',
+      fade: 'a cor de fundo jorra de um objeto no ecrã e depois recua, revelando o plano seguinte',
+      dissolve: 'um corte por correspondência numa forma ou cor que os dois planos partilham',
+      push: 'o plano seguinte empurra o anterior para fora na direção em que as coisas já se movem',
+      wipe: 'um varrimento feito por uma forma do próprio mundo da imagem (a borda de uma página, um traço, um objeto que atravessa o enquadramento)',
+      zoom: 'a câmara atravessa um objeto (uma janela, uma letra, um ponto) e entra no plano seguinte',
+      cover:
+        'o plano seguinte desliza por cima do anterior atrás de um objeto que atravessa o enquadramento',
+      uncover: 'o plano anterior desliza como uma página ou um cartão e revela o seguinte',
+      split: 'o enquadramento abre-se ao longo de uma linha da imagem',
+      morph: 'os elementos comuns deslocam-se para os seus novos lugares',
+      circle: 'uma íris que se abre a partir de um objeto no ecrã (um sol, um ponto, uma lente)',
     },
     frame:
       'Formato: 16:9 (1920 × 1080) ou 9:16 (1080 × 1920), 30 fps. Mantenha o texto e os rostos na zona de segurança, a 5 % de distância de cada extremidade; em 9:16, deixe ainda livres os 15 % superiores e os 20 % inferiores, onde as aplicações colocam os botões.',
-    scenes:
-      'Uma ideia por cena, de {min}–{max} s cada; alterne os layouts acima de cena para cena.',
-    read: 'Deixe cada texto no ecrã o tempo suficiente para o ler duas vezes: pelo menos 2 s, mais 1 s por cada 15 caracteres (por cada 6 em chinês, japonês ou coreano).',
+    shots:
+      'Planos de {min}–{max} s em torno de um objeto condutor que o olhar segue através dos cortes; cada plano diz o que esse objeto faz (com um verbo de ação: «aparece» não é um). Alterne os layouts acima de plano para plano.',
+    cuts: 'Cada corte tem uma causa no ecrã (um objeto passa rente à lente, cresce para lá do enquadramento ou é atravessado); 3–5 tipos de transição, no máximo um terço deles cortes secos, sem fundido cruzado.',
+    density:
+      'Um só movimento principal por plano, no máximo um terço dos elementos em movimento ao mesmo tempo; nada parado mais de 1.5 s, exceto o último fotograma; um título já assente fica parado.',
+    read: 'Depois de uma linha assentar, mantenha-a 0.5 s mais 0.3 s por palavra; em chinês, japonês ou coreano, 1.5 s mais 1 s por cada 4.5 caracteres.',
+    photos:
+      'Fotos: um lugar onde entrar, não um diapositivo para ampliar: avance até ao detalhe que as palavras nomeiam, deslize para revelar ou atravesse uma janela que haja nela. Um zoom lento (Ken Burns) é textura, nunca a ideia de um plano, e fica abaixo de cerca de 1.15×. Um título pode ficar atrás do sujeito, sob um recorte dele que se move, no máximo, 3–4 px em relação à sua foto.',
+    realism:
+      'Realismo: uma só correção de cor e um só grão para todo o filme; nenhuma forma vetorial nítida sobre uma foto suave; as coisas pesadas movem-se devagar; um movimento rápido precisa de desfoque de movimento.',
     captions:
       'Legendas: centradas em baixo, na zona de segurança, com no máximo duas linhas e a um ritmo nunca superior a 25 caracteres por segundo; sobre uma imagem muito carregada, num fundo escuro e translúcido. Coloque-as em cima apenas quando a parte de baixo tiver de ficar livre.',
     beat: 'Com música, corte ao ritmo e faça coincidir com ele as entradas principais; sem música, corte assim que o último texto tiver sido lido.',

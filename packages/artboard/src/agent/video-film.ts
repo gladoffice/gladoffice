@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The film op of the video op group (docs/spec/motion/film-post.md, 10.5): a video's motion
+ * The film op of the video op group (docs/spec/motion/film-post.md, 11.5): a video's motion
  * blur, grade, vignette and grain, set field by field (null: back to the default), and how
  * `design read` shows them. DOM-free and Node-free.
  */

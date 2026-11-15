@@ -20,6 +20,7 @@ import {
   type LayerMeta,
   type Mat,
   type PageMeta,
+  clipOf,
   type TargetGeom,
 } from './scene'
 
@@ -37,6 +38,8 @@ export const NATIVE_FIELDS: ReadonlySet<string> = new Set([
   'rotate',
   'inset',
   'circle',
+  'ellipse',
+  'round',
   'polygon',
   'blur',
   'saturate',
@@ -188,7 +191,7 @@ interface Unit {
   clock?: number
   /** an animated SVG editor picture, drawn at its clock (docs/spec/svg-editor.md) */
   artwork?: true
-  /** opted out of motion blur, itself or a group around it (motion/film-post.md, 10.1) */
+  /** opted out of motion blur, itself or a group around it (motion/film-post.md, 11.1) */
   still?: true
 }
 
@@ -286,6 +289,9 @@ export function splitLayers(
       if (el.hidden) continue
       const still = quiet || el.motionBlur === false
       const box = boxOf(el, parent)
+      // an element's own clip and blend are drawn here: it is a target (masks-blend.md 10.5)
+      const clip = el.clipShape ? clipOf(el.clipShape, el.width, el.height) : null
+      if (clip || el.blend) targets.add(el.id)
       // a 3D clip's clock starts with its time, else its group's (video.md, 12)
       const start = el.time?.start ?? from
       const model = video && el.type === 'model3d' && movingModel(el)
@@ -304,6 +310,8 @@ export function splitLayers(
           w: el.width,
           h: el.height,
           box,
+          ...(clip ? { clip } : {}),
+          ...(el.blend ? { blend: el.blend } : {}),
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
       if (el.type === 'group') {

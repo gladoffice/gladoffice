@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// One grade and grain for the whole film (docs/spec/motion/film-post.md, 10.3).
+// One grade and grain for the whole film (docs/spec/motion/film-post.md, 11.3).
 import { describe, expect, it } from 'vitest'
 import { FILM_DEFAULTS, filmCss, grainOffset, grainPixels, type Film } from '../../video/film'
 import { drawLook, filmJob } from './look'

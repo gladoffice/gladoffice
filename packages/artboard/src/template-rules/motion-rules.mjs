@@ -1,38 +1,134 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Motion rules of the template and design validator (validate-rules.mjs imports them): the
- * text effects' parameters and a video's film settings. Plain JavaScript without Node APIs,
- * shared with the browser.
+ * The validator's rules for easings, the keyframes effect and a video's film (validate-rules.mjs
+ * uses them): a step's own easing, a keyframes step's `params.kf`, `film`. No Node APIs.
  */
 
-/** the text effects' parameters and their ranges (docs/spec/motion.md, 9.35) */
-const TEXT_PARAM_RANGES = { stagger: [0, 500], distance: [0, 300], blur: [0, 40] }
+import * as composite from './composite-rules.mjs'
 
-/** what is wrong with a text effect's parameters, or with a word swap, or null (9.35) */
-export function textMotionProblem(a, type) {
-  const p = a.params ?? {}
-  const inRange = (v, lo, hi) => v === undefined || (Number.isFinite(v) && v >= lo && v <= hi)
-  if (a.effect === 'text-rise' || a.effect === 'text-blur' || a.effect === 'text-pop') {
-    for (const [k, [lo, hi]] of Object.entries(TEXT_PARAM_RANGES))
-      if (!inRange(p[k], lo, hi)) return `${a.effect} params.${k} must be a number in ${lo}–${hi}`
-    return null
+// the named easings (EASING_IDS in packages/artboard/src/animation/easing.ts)
+const EASINGS = new Set([
+  'settle',
+  'reveal',
+  'glide',
+  'leave',
+  'linear',
+  'overshoot',
+  'ink',
+  'classic',
+  'spring-gentle',
+  'spring-bouncy',
+  'spring-snappy',
+  'on-twos',
+  'on-threes',
+  'flicker',
+])
+// `steps(n)` too: n held frames (isEasingId in packages/artboard/src/animation/easing.ts)
+const STEPS_EASING = /^steps\([1-9]\d?\)$/
+// and a custom curve `cubic-bezier(x1, y1, x2, y2)`, x1 and x2 in 0-1 as CSS takes them
+const N = '\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*'
+const BEZIER_EASING = new RegExp(`^cubic-bezier\\(${N},${N},${N},${N}\\)$`)
+/** whether a step's own `easing` is one it plays (isEasingId) */
+export const stepEasing = (e) => {
+  if (typeof e !== 'string') return false
+  if (EASINGS.has(e) || STEPS_EASING.test(e)) return true
+  const m = e.length <= 80 ? BEZIER_EASING.exec(e) : null
+  return !!m && +m[1] >= 0 && +m[1] <= 1 && +m[3] >= 0 && +m[3] <= 1
+}
+// the keyframes effect's list (KF_MAX_LENGTH, MAX_KEYFRAMES and the limits in
+// packages/artboard/src/animation/effects/keyframes.ts; docs/spec/video.md, 5)
+const KF_MAX_LENGTH = 131072
+const MAX_KEYFRAMES = 64
+const KEYFRAME_LIMITS = {
+  offset: [0, 1],
+  x: [-100000, 100000],
+  y: [-100000, 100000],
+  scale: [0, 100],
+  rotate: [-36000, 36000],
+  opacity: [0, 1],
+  blur: [0, 200],
+  skewX: [-89, 89],
+  skewY: [-89, 89],
+  // an element's own grade (docs/spec/motion/film-post.md, 11.4)
+  brightness: [0, 4],
+  saturate: [0, 4],
+}
+// a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
+const CSS_EASE =
+  /^(cubic-bezier\(\s*-?[\d.]+(\s*,\s*-?[\d.]+){3}\s*\)|steps\(\d{1,3}(\s*,\s*(start|end|jump-start|jump-end))?\)|ease|ease-in|ease-out|ease-in-out|linear)$/
+
+/** what is wrong with a keyframes effect's `params.kf`, or null */
+export function keyframesProblem(kf) {
+  if (typeof kf !== 'string')
+    return 'needs params.kf: JSON text of a list of keyframes (docs/spec/video.md, 5)'
+  if (kf.length > KF_MAX_LENGTH)
+    return `params.kf is ${kf.length} characters; at most ${KF_MAX_LENGTH}`
+  let list
+  try {
+    list = JSON.parse(kf)
+  } catch {
+    return 'params.kf is not JSON'
   }
-  if (a.effect !== 'word-swap') return null
-  if (type !== 'text') return 'word-swap is for text boxes'
-  if (p.words !== undefined) {
-    if (typeof p.words !== 'string') return 'word-swap params.words must be text'
-    if (p.words.split('|').filter((w) => w.trim()).length > 12)
-      return 'word-swap params.words: at most 12 words, separated by |'
+  if (!Array.isArray(list) || !list.length || list.length > MAX_KEYFRAMES)
+    return `params.kf must be a list of 1–${MAX_KEYFRAMES} keyframes`
+  for (const [i, k] of list.entries()) {
+    const at = `params.kf keyframe ${i}:`
+    if (!k || typeof k !== 'object' || Array.isArray(k)) return `${at} not an object`
+    if (k.offset === undefined) return `${at} offset (0–1) is missing`
+    for (const [field, v] of Object.entries(k)) {
+      const range = KEYFRAME_LIMITS[field]
+      if (range) {
+        if (!(Number.isFinite(v) && v >= range[0] && v <= range[1]))
+          return `${at} ${field} must be a number in ${range[0]}–${range[1]}`
+      } else if (composite.CLIP_FIELDS.has(field)) {
+        const problem = composite.clipFieldProblem(field, v)
+        if (problem) return `${at} ${problem}`
+      } else if (field === 'ease') {
+        if (
+          typeof v !== 'string' ||
+          v.length >= 80 ||
+          !(EASINGS.has(v) || STEPS_EASING.test(v) || CSS_EASE.test(v))
+        )
+          return `${at} unknown ease "${v}"`
+      } else return `${at} unknown field "${field}"`
+    }
+    // they play sorted by offset (cleanKeyframes): a list out of order is not the motion
+    // it reads as; equal offsets are a jump, in the order written
+    const before = list[i - 1]?.offset
+    if (i > 0 && k.offset < before)
+      return `${at} offset ${k.offset} comes before keyframe ${i - 1}'s ${before}; list keyframes in offset order`
   }
-  if (!inRange(p.swap, 100, 1000)) return 'word-swap params.swap must be ms in 100–1000'
-  if (!inRange(p.stagger, 0, 500)) return 'word-swap params.stagger must be ms in 0–500'
-  if (p.split !== undefined && p.split !== 'none' && p.split !== 'grapheme')
-    return 'word-swap params.split must be none or grapheme'
-  return null
+  return composite.keyframeClipsProblem(list)
+}
+
+/**
+ * The properties a valid `params.kf` names first after its first keyframe, as a sentence,
+ * or null: such a property is at rest at offset 0 and slides from there across the
+ * keyframes before it (CSS's rule), which reads as a hold but is not (docs/spec/video.md, 5)
+ */
+export function keyframesSlide(kf) {
+  const list = JSON.parse(kf)
+  const first = new Map()
+  list.forEach((k, i) => {
+    for (const p of [...Object.keys(KEYFRAME_LIMITS), 'inset'])
+      if (p !== 'offset' && k[p] !== undefined && !first.has(p)) first.set(p, i)
+  })
+  const late = [...first].filter(([, i]) => i > 0 && list[i].offset > 0)
+  if (!late.length) return null
+  const at = [...new Set(late.map(([, i]) => i))]
+    .map(
+      (i) =>
+        `${late
+          .filter(([, j]) => j === i)
+          .map(([p]) => p)
+          .join(', ')} first named at keyframe ${i}`,
+    )
+    .join('; ')
+  return `${at} slide from rest from offset 0; name them at keyframe 0 to hold them`
 }
 
 // a video's film settings (FILM_RANGES in packages/artboard/src/video/film.ts;
-// docs/spec/motion/film-post.md, 10.1)
+// docs/spec/motion/film-post.md, 11.1)
 const FILM_RANGES = {
   shutter: [1, 360],
   samples: [2, 16],

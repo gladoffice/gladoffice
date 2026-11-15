@@ -268,7 +268,7 @@ export async function runFrames(
     const inside = Math.min(Math.max(0, s), job.plan.duration - 0.001)
     const at = videoAt(job.plan, inside)
     if (!loaded.has(at.current) || (at.previous && !loaded.has(at.previous.index))) return null
-    return frameScene(job.plan, inside, (i) => loaded.get(i)!.input)
+    return frameScene(job.plan, inside, (i) => loaded.get(i)!.input, 1000 / job.fps)
   }
   const blurLayers = {
     rect: (i: number, layer: number) => loaded.get(i)?.drawn.meta.layers[layer]?.rect,
@@ -280,7 +280,7 @@ export async function runFrames(
     for (let n = 0; n < total; n++) {
       if (hooks.signal?.aborted) throw new DOMException('Export cancelled', 'AbortError')
       const t = frameTime(n, job.fps)
-      const at = videoAt(job.plan, t)
+      const at = videoAt(job.plan, t, 1000 / job.fps)
       const first = at.previous?.index ?? at.current
       for (const i of [...loaded.keys()]) if (i < first) release(i)
       await load(at.current)
@@ -288,7 +288,7 @@ export async function runFrames(
       // the next page renders while this one encodes
       if (at.current + 1 < job.plan.pages.length) void load(at.current + 1).catch(() => undefined)
 
-      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input)
+      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input, 1000 / job.fps)
       if (film?.blur) blurScene(scene, t, film.blur, sceneAt, blurLayers)
       for (const draw of scene) {
         const page = loaded.get(draw.page)!

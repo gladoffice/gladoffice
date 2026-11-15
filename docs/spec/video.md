@@ -853,13 +853,15 @@ loads only when a composition is opened`.
   px, `scale`, `rotate` deg, `opacity`, `blur` px 0–200, `skewX` and `skewY` deg −89–89,
   `inset` a clip `[top, right, bottom, left]` in % of the box, each 0–100, as
   MotionFrame's `inset`, `brightness` and `saturate` 0–4 (the element's own grade, rest 1;
-  motion/film-post.md, 10.4), and an easing id) kept in `params.kf` as JSON; shown in the
+  motion/film-post.md, 11.4), and an easing id) kept in `params.kf` as JSON; shown in the
   Animate panel with its duration only. The HyperFrames import, templates and the AI write
   it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
   keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
   `inset` per side) and is at rest at the run's ends where none names it there (`blur` 0,
   skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
-  (as `animation-fill-mode: both`). At most 64 keyframes; offsets clamped and sorted,
+  (as `animation-fill-mode: both`). Clip shapes beyond `inset` (`circle`, `ellipse`,
+  `polygon`, a rounded inset's `round`) and the elements' own `clipShape` and `blend`:
+  motion/masks-blend.md. At most 64 keyframes; offsets clamped and sorted,
   values clamped, unknown easings dropped. Reduced motion jumps to its end; PowerPoint gets
   a motion path, listed as lossy. Every renderer carries the new properties: the player
   and the HTML export (blur in the filter, skew after the element's own rotation, inset as
@@ -869,9 +871,9 @@ loads only when a composition is opened`.
   as the player does); the Remotion writer lists an element that blurs, skews or clips as
   lost, as it does every motion beyond opacity, position, scale and rotation (13).
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
-    characters, except `kf`, which may be up to `KF_MAX_LENGTH` (49 152) characters: 64
-    keyframes with every property at its longest JSON form (25 characters a number, the
-    longest easing) take about 36 500, so a file written by any tool fits with room. A
+    characters, except `kf`, which may be up to `KF_MAX_LENGTH` (131 072 since 2026-11-15,
+    motion/masks-blend.md 10.3) characters: 64 keyframes with every property at its longest
+    JSON form (25 characters a number, the longest easing, a 16-point polygon) fit with room. A
     step whose `kf` is longer, or any other parameter string over 200, is malformed and
     dropped as other malformed steps are (motion/principles.md, 1.9); the rest of the file is kept.
     The bound keeps a hostile file's parse cheap: at most 16 parameters a step, one of
@@ -879,7 +881,18 @@ loads only when a composition is opened`.
   - **Templates:** the validator accepts `keyframes` with a `params.kf` that is JSON text
     of a list of 1–64 keyframes whose fields are those above, in their ranges, with a
     known easing, within `KF_MAX_LENGTH`; anything else is an error naming the keyframe
-    and the field.
+    and the field. The offsets must not decrease from one keyframe to the next (2026-11-15):
+    the player sorts them, so a list out of order plays another motion than it reads as;
+    equal offsets are a jump, in the order written. `design check`, `design apply` (which
+    refuses ops that leave a new error) and the template validator report it (`keyframes
+    out of offset order are reported`). A property first named at a keyframe after the
+    first (offset above 0) is a warning (`code: 'motion'`), not an error: it is at rest at
+    offset 0 and slides from there across the keyframes before it, which reads as a hold
+    but is not (the trials' "vanishing" title and "steps(1) that does not jump"); naming it
+    at keyframe 0 holds it. No behaviour changes. `design check` lists it, `design apply`
+    and the in-app agent go on (they refuse new errors only); the template check counts
+    page warnings as errors, so a template names its properties at keyframe 0 (`a property
+    first named after the first keyframe is warned of: it slides from rest from offset 0`).
   - Acceptance (`animation/effects/keyframes.test.ts`, `export/gladoffice-file.test.ts`,
     `packages/templates/src/motion-validate.test.ts`): `the keyframes effect samples blur,
     skew and inset`, `a property missing at an end is at rest`, `64 maximal keyframes fit
@@ -1017,6 +1030,38 @@ initial JS or another kind's first open.
   video the model had said its tools could not change the size.
 - **Guide.** `guide("design", "video")` describes the read shape and the ops;
   `guide animation` already lists effects and sounds.
+- **Motion guide** (motion craft round, 2026-11-15; owner feedback on the trial films). A
+  user's AI had no guidance on making a video move like a film: the design guide's only motion
+  rule is the website one. `VIDEO_MOTION_GUIDE` (`agent/video-motion-guide.ts`, English, no
+  imports) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today:
+  the treatment (world, carrier, signature shot, an ending that echoes the opening); a shot
+  table and its lint (shots 1.5-4 s, camera kinds, text-led share, 3-5 kinds of transition, no
+  fade or dissolve between shots); a beat map from `video.beats` and `at`; easing by role
+  with our easing names (`reveal`, `glide`, `leave`, `overshoot`, `spring-gentle`, `linear`)
+  in keyframes; density (one hero move, at most a third of the elements moving, nothing still
+  over 1.5 s but the end hold of at least 2 s); transitions with a cause (camera groups and
+  the dive formula, objects growing past the frame, the page transitions where something
+  already moves that way; blur at the middle of a fast move); type as motion with the reading
+  formula; the photo and realism rules (Ken Burns as texture, a photo scale under about
+  1.15, text behind a cut-out, one grade); an honest line on what text-and-photo films can be
+  (well-paced animated slides; real motion comes from a subject that moves or from footage);
+  the user's material (footage as the hero, lower thirds, callouts, captions,
+  picture-in-picture, device frames); and a software demo recipe (a screenshot in a camera
+  group pushed to the area explained, a pointer moving along a keyframed path with holds,
+  click ripples). It mentions `design check` in one neutral line. It reaches the AI as the CLI's
+  `guide design video-motion`, the MCP `guide("design", "video-motion")` and the
+  `gladoffice://guide/design/video-motion` resource (`guide design` and the MCP instructions
+  point to it; the guide tool's topic list names it, within the tool-list budget), and as the
+  in-app guide topic `video-motion`, offered only while a video document is open: an op group
+  may bring guide topics of its own (`DesignOpGroup.topics`), and the video group brings this
+  one; the video system prompt tells the agent to read it before making or reworking motion.
+  It names no tool of the app, so the same text serves every channel.
+- **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
+  hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
+  `svg-cursor-arrow` and `svg-cursor-hand` (svg-editor.md, SVG assets: the Uploads panel's SVG
+  assets and the in-app AI's asset search), and the same outlines as plain SVG data URLs in the
+  guide (`ARROW_POINTER_SRC`, `HAND_POINTER_SRC`), which any AI and any template can use as an
+  image `src` (a template's data URL stays under the 8,192-character limit).
 - **CLI and MCP** (`packages/cli`): `design_read`, `design_apply`, `design_check` and
   `design_create` cover video documents with the fields and ops above; `design_check`
   reports elements whose time lies outside their scene, clips past the video's end and
@@ -1066,7 +1111,12 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     `--kind design` finds none of them.
 
 Acceptance (`agent/video-ops.test.ts`, `agent/lazy.test.ts`,
-`packages/cli/tests/design-video.test.ts`): `the video ops change the document through undoable operations`,
+`packages/cli/tests/design-video.test.ts`, `agent/video-motion-guide.test.ts`,
+`packages/cli/tests/guide.test.ts`, `packages/cli/tests/mcp.test.ts`): `the video motion
+guide is a guide topic of a video document only`, `covers treatment, shots, beats, easing,
+density, cuts, type, photos, footage and a demo`, `names only ops the video catalog has`,
+`the pointer pictures are the SVG assets' drawings`, `guide design video-motion returns the
+video motion guide`, `serves the guides as plain text tools and as resources`, `the video ops change the document through undoable operations`,
 `design read shows scene lengths, element times, motions with absolute starts and audio
 clips without bytes`, `write_design writes a video's scenes and design_check accepts its kind`, `an op with an unknown sound id is rejected with the list`, `a time
 outside the scene is rejected with the allowed range`, `the video ops and guide load only

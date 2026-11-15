@@ -109,8 +109,8 @@ function fontFamilies(doc: ArtboardDocument): string[] {
 async function useFonts(css: string, probe: string[]): Promise<string[]> {
   if (css) {
     const style = document.createElement('style')
-    // the sheets src/styles.css imports, in its order
-    style.textContent = [resetCss, themeCss, editorCss].join('\n')
+    // the fonts' @font-face rules (renderPage adds the stylesheets)
+    style.textContent = css
     document.head.append(style)
   }
   return probeDeviceFonts(probe)
@@ -146,7 +146,7 @@ async function renderFrame(
 }
 
 /**
- * A video's film look over the frame (docs/spec/motion/film-post.md, 10.3), as the preview
+ * A video's film look over the frame (docs/spec/motion/film-post.md, 11.3), as the preview
  * stage draws it: the grade on the page, the wash, vignette and grain over it, under the
  * caption. No motion blur (10.2).
  */

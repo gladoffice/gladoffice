@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Motion blur in the video export (docs/spec/motion/film-post.md, 10.2).
+// Motion blur in the video export (docs/spec/motion/film-post.md, 11.2).
 import { describe, expect, it } from 'vitest'
 import { blurScene, sampleCount, travel, type BlurLayers } from './blur'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'

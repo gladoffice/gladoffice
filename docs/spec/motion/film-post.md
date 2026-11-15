@@ -4,7 +4,7 @@
 
 Part of [motion.md](../motion.md).
 
-## 10. Film post (2026-11-15)
+## 11. Film post (2026-11-15)
 
 Motion craft round 2 (the study behind it: items 3 and 4 of "What the engine could not do"
 and 7.4 #4 and #5). Two realism rules the owner set after the Golden Coast trial: **fast
@@ -12,7 +12,7 @@ moves need blur**, and **one grain and grade for the whole film**, so that photo
 vectors sit in one world. Both are document-level settings of a video; the engine applies
 them in the MP4 and WebM export, and the grade and grain in the preview too.
 
-### 10.1 The document
+### 11.1 The document
 
 `ArtboardDocument.film?: FilmSettings` (`packages/artboard/src/types.ts`), read only by video
 documents (`kind: 'video'`; other kinds keep it and ignore it, as they do `time`). Every
@@ -20,20 +20,20 @@ field is optional; absent means the default. The reader (`video/film.ts`, `filmO
 clamps every number to its range and ignores a field of the wrong type, so a malformed file
 never breaks an export.
 
-| Field         | Range               | Default | What it does                                                                     |
-| ------------- | ------------------- | ------- | -------------------------------------------------------------------------------- |
-| `motionBlur`  | boolean             | `true`  | motion blur in the MP4 and WebM export (10.2); `false` turns it off              |
-| `shutter`     | 1–360 (degrees)     | 180     | how long the shutter is open, as a share of a frame (180: half a frame)          |
-| `samples`     | 2–16 (integer)      | 8       | the most sub-frame pictures a moving layer is averaged from                      |
-| `brightness`  | 0.5–1.5             | 1       | the grade: CSS `brightness()` over the whole frame                               |
-| `contrast`    | 0.5–1.5             | 1       | the grade: CSS `contrast()`                                                      |
-| `saturation`  | 0–2                 | 1       | the grade: CSS `saturate()`                                                      |
-| `temperature` | −1–1                | 0       | warm (+, orange) or cool (−, blue) light: a soft-light wash, `abs × 0.5` opacity |
-| `vignette`    | 0–1                 | 0       | darker corners: black at `vignette × 0.7` in the far corners, none inside 45 %   |
-| `grain`       | 0–1                 | 0       | film grain over every frame, a new pattern each frame (10.3)                     |
+| Field         | Range           | Default | What it does                                                                     |
+| ------------- | --------------- | ------- | -------------------------------------------------------------------------------- |
+| `motionBlur`  | boolean         | `true`  | motion blur in the MP4 and WebM export (11.2); `false` turns it off              |
+| `shutter`     | 1–360 (degrees) | 180     | how long the shutter is open, as a share of a frame (180: half a frame)          |
+| `samples`     | 2–16 (integer)  | 8       | the most sub-frame pictures a moving layer is averaged from                      |
+| `brightness`  | 0.5–1.5         | 1       | the grade: CSS `brightness()` over the whole frame                               |
+| `contrast`    | 0.5–1.5         | 1       | the grade: CSS `contrast()`                                                      |
+| `saturation`  | 0–2             | 1       | the grade: CSS `saturate()`                                                      |
+| `temperature` | −1–1            | 0       | warm (+, orange) or cool (−, blue) light: a soft-light wash, `abs × 0.5` opacity |
+| `vignette`    | 0–1             | 0       | darker corners: black at `vignette × 0.7` in the far corners, none inside 45 %   |
+| `grain`       | 0–1             | 0       | film grain over every frame, a new pattern each frame (11.3)                     |
 
 **Default: motion blur is on for every video** (absent `motionBlur`), new or old: the rule
-is that fast moves need blur, still and slow layers cost nothing (10.2), and an author who
+is that fast moves need blur, still and slow layers cost nothing (11.2), and an author who
 wants a crisp strobe turns it off for the film or for one element. The look (grade,
 vignette, grain) is off by default: it is a design choice, made per film.
 
@@ -41,7 +41,7 @@ vignette, grain) is off by default: it is a design choice, made per film.
 layer is drawn once at the frame's moment whatever its speed (text that must stay sharp, a
 ticker, a UI screen). Any other value means blurred.
 
-### 10.2 Motion blur in the export
+### 11.2 Motion blur in the export
 
 Owner rule: blur by on-screen speed, only for moving layers.
 
@@ -77,7 +77,7 @@ Owner rule: blur by on-screen speed, only for moving layers.
   frame is centred on that moment, so a still layer is identical and a moving one is the
   same picture smeared along its path.
 
-### 10.3 One grade and grain for the whole film
+### 11.3 One grade and grain for the whole film
 
 Applied once per frame to the finished frame (every scene, transition and layer), before
 the burned-in captions, which stay crisp and ungraded:
@@ -101,7 +101,7 @@ data URL) as `mix-blend-mode` layers over them, the captions above. `render --ti
 the same CSS look over its frame. The HTML, HyperFrames and Remotion exports do not carry
 the look (listed as left out; a later step can write the same CSS).
 
-### 10.4 Grade keyframes
+### 11.4 Grade keyframes
 
 The keyframes effect (`keyframes`, docs/spec/video.md, 5) takes `brightness` (0–4, rest 1)
 and `saturate` (0–4, rest 1), the sampler's `bright` and `saturate`: an element's own
@@ -109,7 +109,7 @@ animated grade (dip to dark, a golden flood, colour draining out). Every rendere
 draws both (the player and HTML export in the CSS filter, the MP4 export's layer filter,
 HyperFrames' `frameCss`).
 
-### 10.5 AI ops and the validator
+### 11.5 AI ops and the validator
 
 - `setFilm {motionBlur?, shutter?, samples?, brightness?, contrast?, saturation?,
 temperature?, grain?, vignette?, sharp?}` in the video op group (`agent/video-film.ts`,
@@ -124,7 +124,7 @@ temperature?, grain?, vignette?, sharp?}` in the video op group (`agent/video-fi
   numbers in range, `motionBlur` a boolean) and an element's `motionBlur` (only `false`),
   and the keyframes' `brightness` and `saturate` ranges.
 
-### 10.6 Performance
+### 11.6 Performance
 
 - A frame without any layer travelling 2 px or more costs two extra samplings of the
   timeline (numbers only, no drawing).
@@ -145,7 +145,7 @@ temperature?, grain?, vignette?, sharp?}` in the video op group (`agent/video-fi
   the full look 12 to 17 s on a loaded machine. Grain also makes the file larger (the
   encoder keeps it: 3 MB against 0.1 MB for the flat 4 s check film).
 
-### 10.7 Acceptance
+### 11.7 Acceptance
 
 Unit tests (`export/video/blur.test.ts`, `export/video/look.test.ts`, `video/film.test.ts`,
 `animation/effects/keyframes.test.ts`, `agent/video-ops.test.ts`,

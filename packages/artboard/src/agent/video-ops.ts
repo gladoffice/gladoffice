@@ -12,6 +12,7 @@ import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { SFX_IDS, isSfxId, sfxInfo } from '@gladoffice/music-core/sfx-ids'
 import { effectsOf } from '../animation/effects'
 import { soundSummary } from '../sound/sounds'
+import { VIDEO_MOTION_GUIDE } from './video-motion-guide'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
   AUDIO_TRACKS,
@@ -140,7 +141,7 @@ const SCHEMAS = {
   ...CAPTION_SCHEMAS,
   // video and audio elements as clips (docs/spec/video.md, 11)
   ...CLIP_SCHEMAS,
-  // the film post (docs/spec/motion/film-post.md, 10.5)
+  // the film post (docs/spec/motion/film-post.md, 11.5)
   ...FILM_SCHEMAS,
 }
 
@@ -497,7 +498,7 @@ const NOTES = [
 ]
 
 const PROMPT =
-  'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing, sound and captions with the video ops (guide video). Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
+  'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing, sound and captions with the video ops (guide video). Before you make or rework its motion, read guide video-motion. Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
 
 /** the video op group (design-ops.ts, DesignOpGroup) */
 const VIDEO_OPS: DesignOpGroup = {
@@ -511,6 +512,14 @@ const VIDEO_OPS: DesignOpGroup = {
     applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp | FilmOp, context),
   describe: describeVideo,
   notes: NOTES,
+  topics: [
+    {
+      name: 'video-motion',
+      summary:
+        'motion craft for a video: shots, beats, easing, cuts, photos, footage, a software demo',
+      text: () => VIDEO_MOTION_GUIDE,
+    },
+  ],
   prompt: PROMPT,
 }
 

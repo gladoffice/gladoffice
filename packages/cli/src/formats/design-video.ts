@@ -5,15 +5,21 @@
  * adds: an element time outside its scene, clips past the video's end, a media clip past its
  * source's end, a long silent video.
  */
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { captionHints } from '@gladoffice/artboard/agent/video-captions'
+import { pictureHeaderSize } from '@gladoffice/artboard/agent/critic'
 import { clipsPastSource } from '@gladoffice/artboard/agent/video-clips'
 import { resizePresets } from '@gladoffice/artboard/data/presets'
 import { isVideo, sceneLength, videoLength } from '@gladoffice/artboard/video/model'
 import { sceneBlocks } from '@gladoffice/artboard/video/rows'
 import { documentSounds } from '@gladoffice/artboard/sound/sounds'
+import { tempoLookup } from '@gladoffice/artboard/video/beats'
+import { motionCheck, type MotionMeasures } from '@gladoffice/artboard/video/motion-check'
 import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/types'
 import type { IssueDraft } from '../check'
 import { CliError, EXIT } from '../result'
+import { musicLibraryDir } from '../resources'
 
 /** a video's size: one of the presets by its aspect (16:9, 9:16, 1:1, 4:5, 4:3, 21:9), or WxH */
 export function videoSize(spec: string): string {
@@ -161,4 +167,43 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
       fix: 'addAudioClip a music library piece (lane music) or a built-in sound, if the user wants sound',
     })
   return out
+}
+
+/** the music library's tempos, when the library is here (a checkout, or GLADOFFICE_MUSIC_LIBRARY) */
+function libraryTempos(env: NodeJS.ProcessEnv) {
+  const dir = musicLibraryDir(env)
+  const file = dir ? join(dir, 'catalog.json') : null
+  if (!file || !existsSync(file)) return undefined
+  try {
+    return tempoLookup((JSON.parse(readFileSync(file, 'utf8')) as { pieces: [] }).pieces)
+  } catch {
+    return undefined
+  }
+}
+
+const sec = (ms: number) => `${(ms / 1000).toFixed(2)} s`
+
+/**
+ * A video's motion findings as `design check` issues (docs/spec/motion/checker.md, Wiring):
+ * `motion-<check>`, a fail as a warning and a warning as info, the scene as the path.
+ */
+export function motionHints(
+  doc: ArtboardDocument,
+  env: NodeJS.ProcessEnv,
+): { issues: IssueDraft[]; measures?: MotionMeasures } {
+  if (!isVideo(doc)) return { issues: [] }
+  const tempo = libraryTempos(env)
+  const { findings, measures } = motionCheck(doc, {
+    ...(tempo ? { tempo } : {}),
+    pictureSize: pictureHeaderSize,
+  })
+  const issues = findings.map((f): IssueDraft => ({
+    code: `motion-${f.check}`,
+    level: f.level === 'fail' ? 'warning' : 'info',
+    path: f.scene === undefined ? 'document' : `page ${f.scene}`,
+    message: `${f.level === 'fail' ? 'motion fail' : 'motion'}${f.time === undefined ? '' : ` at ${sec(f.time)}`}: ${f.message}`,
+    ...(f.ids ? { ids: f.ids } : {}),
+    ...(f.fix ? { fix: f.fix } : {}),
+  }))
+  return { issues, measures }
 }

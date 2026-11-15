@@ -2,10 +2,12 @@
 // Custom motion (docs/spec/video.md, 5, Keyframes effect): plays a list of keyframes kept in
 // `params.kf` as JSON. Each keyframe is a moment (`offset`, 0–1 of the run) with a move in
 // page px, a scale, a turn in degrees, an opacity factor, a blur in px, a shear in degrees
-// and a clip (`inset`, % of the box per side); `ease` eases the segment that starts at it
+// and a clip (`inset`, % of the box per side, or the clip shapes of
+// docs/spec/motion/masks-blend.md 10.3); `ease` eases the segment that starts at it
 // (as a CSS keyframe's timing function). A property a keyframe leaves out is interpolated
 // between the keyframes that name it, and is at rest before the first and after the last
-// of them only where no keyframe names it at the run's ends.
+// of them only where no keyframe names it at the run's ends (a clip shape holds instead).
+import { CLIP_KINDS, POLYGON_POINTS, ROUND_MAX } from '../../template-rules/composite-rules.mjs'
 import { easing, isEasingId } from '../easing'
 import type { MotionFrame } from '../frame'
 import type { MotionEffect } from '../registry'
@@ -25,9 +27,15 @@ export interface Keyframe {
   skewY?: number
   /** a clip: top, right, bottom, left in % of the box, each 0–100 */
   inset?: [number, number, number, number]
-  /** the element's own grade, CSS brightness() and saturate(), 0–4 (motion/film-post.md, 10.4) */
+  /** the element's own grade, CSS brightness() and saturate(), 0–4 (motion/film-post.md, 11.4) */
   brightness?: number
   saturate?: number
+  /** the inset's corner radius, px 0–10000 (masks-blend.md 10.3) */
+  round?: number
+  /** clip shapes, as an element's clipShape: [r, cx, cy], [rx, ry, cx, cy], x y pairs (%) */
+  circle?: [number, number, number]
+  ellipse?: [number, number, number, number]
+  polygon?: number[]
   /** an easing id (easing.ts) or a CSS easing (`cubic-bezier(…)`, `steps(n)`); absent: linear */
   ease?: string
 }
@@ -37,9 +45,9 @@ export const MAX_KEYFRAMES = 64
 
 /**
  * the longest `params.kf` a file keeps (docs/spec/video.md, 5, Length): 64 keyframes with
- * every property at its longest JSON form take about 33 000 characters
+ * every property at its longest JSON form and a 16-point polygon take about 77 000 characters
  */
-export const KF_MAX_LENGTH = 49152
+export const KF_MAX_LENGTH = 131072
 
 const PROPS = [
   'x',
@@ -81,6 +89,53 @@ const REST: Record<Prop, number> = {
 /** each side of the clip, and the clip at rest */
 const INSET: [number, number] = [0, 100]
 const INSET_REST: Keyframe['inset'] = [0, 0, 0, 0]
+/** each clip shape's numbers, in order (composite-rules.mjs), clamped as other values */
+const SIZE: [number, number] = [0, 200]
+const AT: [number, number] = [-100, 200]
+const SHAPES = { circle: [SIZE, AT, AT], ellipse: [SIZE, SIZE, AT, AT] } as const
+type ClipKind = (typeof CLIP_KINDS)[number]
+
+/** a list of `n` finite numbers (n absent: pairs within the polygon's point count), or null */
+function numbers(v: unknown, n?: number): number[] | null {
+  if (!Array.isArray(v) || !v.every((x) => typeof x === 'number' && Number.isFinite(x))) return null
+  const [lo, hi] = POLYGON_POINTS
+  const fits =
+    n !== undefined
+      ? v.length === n
+      : v.length % 2 === 0 && v.length >= lo * 2 && v.length <= hi * 2
+  return fits ? (v as number[]) : null
+}
+
+/**
+ * A keyframe's clip shape from raw fields, clamped: none when malformed, of another kind than
+ * the list's (`kind`), or a polygon of another size than the list's first
+ */
+function cleanClip(
+  k: Record<string, unknown>,
+  kf: Keyframe,
+  list: { kind?: ClipKind; points?: number },
+) {
+  const at =
+    CLIP_KINDS.find((c) => k[c] !== undefined) ?? (k.round !== undefined ? 'inset' : undefined)
+  if (!at || (list.kind && list.kind !== at)) return
+  if (at === 'circle' || at === 'ellipse') {
+    const ranges = SHAPES[at]
+    const v = numbers(k[at], ranges.length)
+    if (v) kf[at] = v.map((n, i) => clamp(n, ranges[i]!)) as never
+  } else if (at === 'polygon') {
+    const v = numbers(k.polygon)
+    if (v && (list.points === undefined || v.length === list.points)) {
+      kf.polygon = v.map((n) => clamp(n, AT))
+      list.points = v.length
+    }
+  } else {
+    const inset = numbers(k.inset, 4)
+    if (inset) kf.inset = inset.map((n) => clamp(n, INSET)) as Keyframe['inset']
+    if (typeof k.round === 'number' && Number.isFinite(k.round))
+      kf.round = clamp(k.round, [0, ROUND_MAX])
+  }
+  if (CLIP_KINDS.some((c) => kf[c] !== undefined) || kf.round !== undefined) list.kind = at
+}
 
 const clamp = (n: number, [lo, hi]: [number, number]) => Math.min(hi, Math.max(lo, n))
 const CSS_EASE =
@@ -92,11 +147,13 @@ const validEase = (e: unknown): e is string =>
 
 /**
  * Keyframes from anything (a file's or a model's JSON): offsets clamped to 0–1 and sorted,
- * numbers finite and within their limits, unknown easings dropped, at most 64 kept.
+ * numbers finite and within their limits, unknown easings dropped, at most 64 kept; one clip
+ * kind a list, its polygons of one size (masks-blend.md 10.3).
  */
 export function cleanKeyframes(raw: unknown): Keyframe[] {
   if (!Array.isArray(raw)) return []
   const out: Keyframe[] = []
+  const clip: { kind?: ClipKind; points?: number } = {}
   for (const item of raw.slice(0, MAX_KEYFRAMES)) {
     if (!item || typeof item !== 'object') continue
     const k = item as Record<string, unknown>
@@ -107,13 +164,7 @@ export function cleanKeyframes(raw: unknown): Keyframe[] {
       const v = k[p]
       if (typeof v === 'number' && Number.isFinite(v)) kf[p] = clamp(v, LIMITS[p])
     }
-    const inset = k.inset
-    if (
-      Array.isArray(inset) &&
-      inset.length === 4 &&
-      inset.every((n) => typeof n === 'number' && Number.isFinite(n))
-    )
-      kf.inset = inset.map((n: number) => clamp(n, INSET)) as Keyframe['inset']
+    cleanClip(k, kf, clip)
     if (validEase(k.ease)) kf.ease = k.ease
     out.push(kf)
   }
@@ -150,11 +201,16 @@ function cached(kf: unknown): Keyframe[] {
   return list
 }
 
-/** one property of the keyframes at progress `p` (a number, or the clip's four sides) */
-function valueAt<P extends Prop | 'inset'>(
+type Held = 'circle' | 'ellipse' | 'polygon' | 'round'
+
+/**
+ * one property of the keyframes at progress `p` (a number, or a clip's numbers); `rest`
+ * null: the nearest keyframe holds at the ends (the clip shapes)
+ */
+function valueAt<P extends Prop | 'inset' | Held>(
   list: readonly Keyframe[],
   prop: P,
-  rest: NonNullable<Keyframe[P]>,
+  rest: NonNullable<Keyframe[P]> | null,
   p: number,
 ): NonNullable<Keyframe[P]> | undefined {
   type V = NonNullable<Keyframe[P]>
@@ -169,12 +225,13 @@ function valueAt<P extends Prop | 'inset'>(
   }
   if (!any) return undefined
   // CSS: a property missing at 0 % or 100 % is the element's own value there
-  const from = before ? { offset: before.offset, v: before[prop] as V } : { offset: 0, v: rest }
+  if (rest === null && (!before || !after)) return (before ?? after)![prop] as V
+  const from = before ? { offset: before.offset, v: before[prop] as V } : { offset: 0, v: rest! }
   const to = after
     ? { offset: after.offset, v: after[prop] as V }
     : from.offset >= 1
       ? undefined
-      : { offset: 1, v: rest }
+      : { offset: 1, v: rest! }
   if (!to) return from.v
   const span = to.offset - from.offset
   if (span <= 0) return to.v
@@ -204,6 +261,15 @@ export function keyframesAt(list: readonly Keyframe[], p: number): MotionFrame {
   if (skewX !== undefined || skewY !== undefined) out.skew = [skewX ?? 0, skewY ?? 0]
   const inset = valueAt(list, 'inset', INSET_REST!, q)
   if (inset) out.inset = inset.map(r3) as [number, number, number, number]
+  for (const shape of ['circle', 'ellipse', 'polygon'] as const) {
+    const v = valueAt(list, shape, null, q)
+    if (v) out[shape] = v.map(r3) as never
+  }
+  const round = valueAt(list, 'round', null, q)
+  if (round !== undefined) {
+    out.round = r3(round)
+    out.inset ??= [0, 0, 0, 0]
+  }
   return out
 }
 

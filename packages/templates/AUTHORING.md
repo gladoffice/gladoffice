@@ -770,9 +770,15 @@ How to build the motion that TASTE.md 15 asks for in `video`, `mobile-video` and
 `social-story` templates. Auto-animate's video mode plays everything with the page, then holds:
 the slideshow look. Video templates are choreographed by hand, scene by scene, from these
 recipes. The worked examples are the three proof reels of the professional-motion audit
-(2026-11-14): a kinetic brand intro, a product reveal and a data explainer. Every snippet below
-comes from a test template that passes the validator and was checked frame by frame with
-`render --time`. The sizes are for a 1920 × 1080 video at 122 bpm (a beat is 492 ms).
+(2026-11-14): a kinetic brand intro, a product reveal and a data explainer, and the two trial
+films of the motion craft study (2026-11-15): a product launch carried by one object and a
+photo travel promo carried by a sail (recipes 11-20). Every snippet below comes from a test
+template that passes the validator and was checked frame by frame with `render --time` or in
+the MP4. The sizes are for a 1920 × 1080 video at 122 bpm (a beat is 492 ms).
+
+Plan before any JSON (TASTE.md 15, Plan): the treatment, the shot table with its lint and the
+beat map. The recipes serve the plan; a film made of recipes without one is a slideshow with
+better animation.
 
 ### Timing: absolute starts on the beat
 
@@ -806,7 +812,7 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
 - `offset` 0-1 of the step's run; `x`, `y` (a move in page px), `scale`, `rotate` (degrees),
   `opacity` (0-1), `blur` (px), `skewX`, `skewY` (degrees), `inset` (a clip,
   `[top, right, bottom, left]` in % of the box), and `brightness` and `saturate` (0-4, rest 1:
-  a dip to dark, a golden flood, colour draining out; motion/film-post.md 10.4).
+  a dip to dark, a golden flood, colour draining out; motion/film-post.md 11.4).
 - `ease` eases the segment that starts at that keyframe. Use the named easings (`reveal`,
   `settle`, `glide`, `leave`, `overshoot`, the springs, `linear`); no ease means linear.
 - A property a keyframe leaves out is interpolated between the keyframes that name it, and
@@ -816,6 +822,15 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   keyframe's state: start at `opacity` 0 or `scale` 0, or give the element a `time.start`.
 - Scale and turn are around the element's centre; a group with keyframes moves its children
   as one (a camera).
+- **Masks and blends** (docs/spec/motion/masks-blend.md): a keyframes list may animate one clip
+  shape, `circle` `[r, cx, cy]`, `ellipse` `[rx, ry, cx, cy]`, `polygon` `[x, y, …]` (3-16
+  points, the same count in every keyframe) or `inset` with `round` (corner px), all in % of
+  the box. On a full-frame group holding the next scene, a `circle` growing from `r` 0 to 142
+  is an iris from any point; moving `cx`, `cy` slides a window over a still scene; a
+  `polygon` with a slanted edge is a split screen. A still mask is the element's
+  `clipShape` (the same shapes). `blend` (`screen` for light leaks and glows, `multiply` for
+  duotones, `overlay`, `soft-light` …) goes on an element, not a group, and never inside a
+  clipped or animated group (the validator warns).
 - **One entrance per element.** A second entrance waits at its first frame, which is usually
   invisible: the element disappears until that entrance starts. (A `light-sweep` after a
   `blur-in` hid a product for a second.) Do the extra motion with keyframes, or put the second
@@ -825,15 +840,21 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
 
 <!-- prettier-ignore-start -->
 
-**1. Camera.** A full-frame group holds the scene's content and moves slowly the whole scene:
-`scale` 1 to 1.04-1.08 with `glide`, a small `x` or `y` drift. The type inside lands and
-holds; the camera keeps the shot alive.
+**1. Camera.** A full-frame group holds the shot's content, and its keyframes are the camera.
+A camera move has a reason (the detail the words name, the next object, a reveal, the cut
+ahead) and changes speed: hold, `glide` to the next framing, hold, or `leave` into the next
+shot. The whole-scene slow push (`scale` 1 to 1.04-1.08 over the whole scene) is no longer
+the default: a uniform creep is Ken Burns, texture under another move at most, never a shot's
+idea (TASTE.md 15). Use at least three kinds of camera move in a film (push, pull, lateral
+glide, dive, whip, hold) and never the same one on three shots in a row. Over a photo keep the
+total scale under about 1.15 (recipe 11). The type inside lands and holds; the snippet holds
+while the rule draws, pushes in on it with `glide`, and holds.
 
 ```json
 {
   "id": "cam1", "type": "group", "x": 0, "y": 0, "width": 1920, "height": 1080, "rotation": 0,
   "opacity": 1,
-  "animation": {"effect": "keyframes", "duration": 3934, "delay": 0, "trigger": "auto", "order": 0, "at": 0, "params": {"kf": "[{\"offset\":0,\"scale\":1,\"ease\":\"glide\"},{\"offset\":1,\"scale\":1.06,\"x\":-40}]"}},
+  "animation": {"effect": "keyframes", "duration": 3934, "delay": 0, "trigger": "auto", "order": 0, "at": 0, "params": {"kf": "[{\"offset\":0,\"scale\":1,\"x\":0},{\"offset\":0.25,\"scale\":1,\"x\":0,\"ease\":\"glide\"},{\"offset\":0.6,\"scale\":1.12,\"x\":-60,\"y\":-40},{\"offset\":1,\"scale\":1.13,\"x\":-64,\"y\":-42}]"}},
   "children": [
     {
       "id": "rule", "type": "shape", "x": 160, "y": 590, "width": 1600, "height": 8,
@@ -1083,6 +1104,120 @@ body text.
 }
 ```
 
+**11. Text behind the subject.** Three layers in one camera group, in paint order: the photo
+(the plate), the title, and a cut-out of the subject aligned pixel for pixel with the plate
+(IMAGES.md, Cut-outs; `tools/images/cutout.py` does thin parts such as rigging and sails far
+better than the in-app model). The title sits behind the sail or the rigging and in front of
+the sky. Parallax by layer: plate 1.0, title 0.85, cut-out 1.15-1.3 of the camera's move, but
+**the cut-out never moves more than 3-4 px against its own plate**: the subject is still in the
+plate, and 9 px already shows a doubled edge. Prefer scale-only parallax centred on the
+subject. Over the photo, the camera's total scale stays under about 1.15: library photos are 1536 px wide (already 1.25 at
+1080p) and go soft past about 1.2.
+
+**12. Cut-out transplant.** To move a subject freely, put its cut-out on another photo's empty
+plate with the same light (a sail cut from Marseille on the open sea of another photo): the
+plate has no ghost, so the cut-out can sail, cross the frame or come at the lens.
+
+**13. Matte window and the dive through it.** Cut a foreground photo's openings transparent (an
+arcade, a doorway, a window: a matte cut-out) and lay it over the next place's photo. Push the
+matte with `glide` (1 to 1.08), then dive through one opening with `leave` (to 5-7 times; the
+formula of recipe 1) while the place behind counter-pulls from
+1.25 to 1.0 with `reveal`. A title may sit between the place and the matte. The export captures
+the matte at its largest scale, so the dive stays sharp.
+
+**14. Cut-out wipe.** The foreground cut-out of the shot (a sail, a boat, a hand) grows past the
+frame (scale 1 to 3 or more, 500-700 ms, `leave`) and crosses it, and the cut lands under it on
+the beat: the object itself is the wipe, and the next shot starts moving in the same direction
+(its first keyframe offset the way the object went, `reveal`).
+
+**15. Carrier and colour flood.** One object or shape carries the film: a sun disc, a pan, a full
+stop. It reappears in every shot (the same colour, the same size class), and at the act change
+it grows past the frame's corners (recipe 4's disc) so its colour floods the frame and the next
+shot starts on that colour. In the travel trial a gold sun disc grew out of the Positano sky
+and set on the quay of the last shot.
+
+**16. Montage burst and the breath.** Before the payoff, cut faster: shots of 4, 2, 1 and 1
+beats (or 6, 4, 3, 2 eighths), each a different picture conflicting with the last in direction
+or light, each cut on its beat. Then hold 0.3-0.75 s (the breath: nothing new, the camera
+nearly still) and play the payoff at full speed on the next strong beat.
+
+**17. Balance and fling.** Weight shown by motion: a heavy object drops onto a balance or a
+surface (`leave` down, a 2-4 px settle with `reveal`), the light one is flung up (`reveal`, a
+long tail), hangs for one beat (the hang time: a 0.3-0.4 s hold at the top, a few px of drift),
+then the camera dives into it. Heavy things move slowly and land hard; light things rise and
+hang.
+
+**18. Object hop per beat.** The carrier hops from place to place, one place per beat (four hobs,
+four cities, four features): an arc made of two nested groups (outer `x` with `glide`, inner
+`y` up with `reveal` and down with `leave`), a 30-40 ms settle squash faked with a 2 % scale dip,
+the place changing under it on the beat.
+
+**19. Whip.** 130-300 ms: the camera group moves a frame width with `leave` and its middle
+keyframe carries `blur` 12-24 px (keyframe blur is the stand-in for motion blur; it is uniform,
+not directional), the cut sits at the fastest frame, and the next shot lands moving the same way
+with `blur` going to 0 in about 130 ms (`reveal`). The page transition `whip-pan` does the same
+in one step. A fast move anywhere else also takes a blur peak in its middle keyframe.
+
+**20. Weight change.** On a variable font (Archivo: `wght` 100-900, `wdth` 62-125) `axis-morph`
+changes the weight as the word arrives ("Light" thinning from 900 to 200 while the pan floats
+up). It is an entrance only (it fades in over its first 35 %): a word already on screen cannot
+change weight later except by a cross-fade between two copies.
+
+**21. Software demo: screenshot, camera and pointer.** The screenshot (an `asset:` picture, or
+a picture slot the user fills, recipe 22) fills most of the frame inside a camera group, with
+an optional device frame (a dark rounded rectangle a little larger than the screen, the
+screenshot inside with the same corner radius, both in the group). Each shot explains one area:
+the camera pushes to it (`glide`, up to 1.5 screen px per screenshot px), then holds while the
+pointer works. The pointer is a picture inside the same group (so it stays on the screen while
+the camera moves) whose `src` is `ARROW_POINTER_SRC` or `HAND_POINTER_SRC` from
+`@gladoffice/artboard/agent/video-motion-guide` (the SVG assets `svg-cursor-arrow` and
+`svg-cursor-hand`, 96 × 128, as data URLs under the 8,192-character limit; import them in the
+template's script). Its tip is at 15 % across and 8 % down (the hand's at 44 % and 7 %). One
+keyframes step moves it along its path: `glide` between stops, `reveal` into each target, a
+200-400 ms hold before each click, and a dip to scale 0.85 and back in 150 ms at the click. Each
+click gets a ripple: a circle with an outline and no fill, centred on the tip, its keyframes
+starting at `opacity` 0 (so it is invisible before its step), `opacity` 1 at 0.05 and `scale`
+2.4 with `opacity` 0 at the end (`reveal`, 500-600 ms), its `at` the click's. The interface
+answers on the next frame (the next screenshot or a menu shown with `time.start`), and a label
+of a few words names what happened.
+
+```json
+{
+  "id": "cursor", "type": "image", "x": 980, "y": 610, "width": 32, "height": 43,
+  "rotation": 0, "opacity": 1, "src": "<ARROW_POINTER_SRC>", "naturalAspect": 0.75,
+  "cropX": 0.5, "cropY": 0.5, "cropScale": 1, "radius": 0, "flipH": false, "flipV": false,
+  "filters": {"brightness": 100, "contrast": 100, "saturate": 100, "blur": 0, "grayscale": 0, "sepia": 0, "hueRotate": 0},
+  "animation": {"effect": "keyframes", "duration": 2952, "delay": 0, "trigger": "auto", "order": 3, "at": 492, "params": {"kf": "[{\"offset\":0,\"x\":0,\"y\":0,\"scale\":1,\"ease\":\"glide\"},{\"offset\":0.3,\"x\":-420,\"y\":-260,\"ease\":\"reveal\"},{\"offset\":0.42,\"x\":-440,\"y\":-270},{\"offset\":0.5,\"x\":-440,\"y\":-270,\"scale\":1},{\"offset\":0.53,\"scale\":0.85},{\"offset\":0.56,\"scale\":1,\"ease\":\"glide\"},{\"offset\":0.85,\"x\":-120,\"y\":-300,\"ease\":\"reveal\"},{\"offset\":1,\"x\":-110,\"y\":-306}]"}}
+}
+```
+
+```json
+{
+  "id": "ripple1", "type": "shape", "x": 517, "y": 315, "width": 56, "height": 56,
+  "rotation": 0, "opacity": 1, "shapeId": "circle", "fill": "transparent",
+  "stroke": "#2F6BFF", "strokeWidth": 4,
+  "animation": {"effect": "keyframes", "duration": 560, "delay": 0, "trigger": "auto", "order": 4, "at": 1968, "params": {"kf": "[{\"offset\":0,\"scale\":0.2,\"opacity\":0},{\"offset\":0.05,\"opacity\":1,\"ease\":\"reveal\"},{\"offset\":1,\"scale\":2.4,\"opacity\":0}]"}}
+}
+```
+
+**22. The user's material.** Video templates leave room for the user's own footage,
+screenshots and words. Footage is the hero: give it the frame and keep type and shapes off its
+subject. A template cannot ship an empty video slot today (a `media` element needs its own data
+URL, and an empty picture frame fails validation), so hold the clip's place with a picture of
+the right subject at the clip's size, named for the clip it stands for, and make the shot work
+with any clip: the motion lives around it. Around it:
+- **Lower third**: a bar and a name with a role in the bottom third, inside the safe area; the
+  bar wipes in from the left (keyframes `inset` from `[0, 100, 0, 0]` to `[0, 0, 0, 0]`,
+  `reveal`, 400-500 ms), the words follow 120 ms later, everything leaves together in 250 ms;
+  on screen 3-5 s.
+- **Callout**: a ring or a short line to one part of the picture, with a label of a few words;
+  one at a time.
+- **Captions**: the document's caption track (video.md 10), never text boxes.
+- **Picture in picture**: the second picture or clip at a quarter of the frame's width in a
+  corner inside the safe area, with a corner radius and a thin border, entering in the camera's
+  direction.
+- **Device frame**: recipe 21.
+
 <!-- prettier-ignore-end -->
 
 ### Export rules
@@ -1106,7 +1241,7 @@ body text.
 - **Off-frame content belongs to a group.** The validator warns about an element whose box
   lies wholly off the page; put wide content in a group whose box starts on the page (the
   canvas of recipe 2).
-- **One grade and grain for the whole film; fast moves blur** (motion/film-post.md 10). A
+- **One grade and grain for the whole film; fast moves blur** (motion/film-post.md 11). A
   template's top-level `film` sets the look over every frame so photos and drawn shapes sit in
   one world: a light grade (`contrast` 1.05-1.15, `saturation` 0.85-1.1, `temperature`
   ±0.1-0.3), `vignette` 0.2-0.4, `grain` 0.15-0.4 (more on photo films, less on clean
@@ -1118,6 +1253,24 @@ body text.
   along their length at their end state; Remotion keeps opacity, position, scale and turn only
   (video.md 5 and 13). Their export notices list what is lost.
 
+### Traps (2026-11-15)
+
+Found by the motion craft trials. Fixed on `next` the same day (motion/bugs; docs/spec/video.md,
+editors/design-animation.md): an element is hidden until its first entrance even with a
+keyframes step before it; a letter-by-letter entrance on text resting off the page keeps its
+off-page letters in the MP4; the last frame before a cut shows the scene at its end;
+`cubic-bezier(…)` is a valid step `easing`; `render --time` draws the GladOffice fonts; the
+validator reports keyframes out of offset order. What still needs care:
+
+- **Group children are placed relative to their group.** A child at the group's own page
+  position is drawn twice as far out (the "doubled sail" was this).
+- **A property a keyframe list names only after its first keyframe slides from rest from
+  offset 0** (CSS's rule): it does not hold. Name every animated property in the first
+  keyframe; the validator warns otherwise. (The "vanishing" title and the `steps(1)` that did
+  not jump were this.)
+- **`design create` refuses to overwrite** without `--force` (exit 2, `output_exists`): check
+  the exit code in scripts, or a re-export is the old file.
+
 ### Review: frame by frame
 
 1. **Strips, not rest frames.** Draw each scene every 300-500 ms, plus a frame just before and
@@ -1125,9 +1278,11 @@ body text.
    scene `n`'s clock; `.render/<slug>/p<n>-t<ms>.png`). Each moment takes several seconds,
    so draw one scene at a time; `gladoffice render <file.glad> --time <ms> --scale 0.25` makes
    lighter frames for a contact strip.
-2. **Check against TASTE.md 15:** nothing frozen for more than about 1 s; every cut has a
-   cause; no two scenes enter the same way; the type lands, then holds; exits are shorter
-   than entrances; the builds spread over the scene's first two thirds and land on beats.
+2. **Check against TASTE.md 15:** the shot table's lint; nothing frozen for more than 1.5 s
+   outside the breath and the end hold; every cut has a cause; no two shots enter the same
+   way; the type lands, then holds; exits are shorter than entrances; landings on beats; a
+   strip from 0.2 s before to 0.2 s after every cut. `design check` reports motion problems
+   for videos; read its findings too.
 3. **Check the still:** `node tools/render.mjs <slug>` draws each page at rest, as the gallery
    shows it.
 4. **Final check in the MP4.** Make the document, which renders the library music into it:

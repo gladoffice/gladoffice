@@ -734,7 +734,8 @@ lists the SVG assets`, `Home's SVG Vector card counts assets and opens them`.
 ## Samples (the SVG assets' files)
 
 The SVG assets (above) are about 40 drawings and animations (some with bones), made on the
-Beta samples line (`feat/samples-svg`). Until 2026-11-14 they were a category of the
+Beta samples line (`feat/samples-svg`), and two pointers (`svg-cursor-arrow`,
+`svg-cursor-hand`) for software demo videos (video.md, 6, Pointers; 2026-11-15). Until 2026-11-14 they were a category of the
 template gallery; they are now SVG assets, and the files keep the contract below, which is
 what the samples line delivers and what the hosts read. Their files are served beside the
 template files like the music and model libraries'.

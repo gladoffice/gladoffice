@@ -312,7 +312,27 @@
         "time": { "type": "object" },
         "motionBlur": { "description": "kept sharp in a video's motion blur", "const": false },
         "responsive": { "type": "object" },
-        "chrome": { "const": "status-bar" }
+        "chrome": { "const": "status-bar" },
+        "clipShape": { "type": "object" },
+        "blend": {
+          "enum": [
+            "multiply",
+            "screen",
+            "overlay",
+            "soft-light",
+            "hard-light",
+            "darken",
+            "lighten",
+            "color-dodge",
+            "color-burn",
+            "difference",
+            "exclusion",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ]
+        }
       },
       "if": { "properties": { "type": { "const": "group" } } },
       "then": {

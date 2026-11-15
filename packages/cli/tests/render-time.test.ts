@@ -76,7 +76,7 @@ describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
   }, 180_000)
 
   it('render --time draws the film look over the frame', async () => {
-    // a white scene, darkened by the grade and its corners by the vignette (film-post.md, 10.3)
+    // a white scene, darkened by the grade and its corners by the vignette (film-post.md, 11.3)
     const file = video('', step('fade'))
     const doc = JSON.parse(readFileSync(file, 'utf8'))
     writeFileSync(file, JSON.stringify({ ...doc, film: { brightness: 0.5, vignette: 1 } }))
