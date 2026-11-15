@@ -3,8 +3,6 @@
      Style and Review before finishing): the gallery's own picker, without template
      counts. Loaded on demand with the artboard styles. -->
 <script lang="ts">
-  // before the picker draws a page (docs/spec/architecture.md, Artboard capabilities)
-  import '../artboard-capabilities'
   import '@gladoffice/artboard/styles.css'
   import {
     StylePicker,

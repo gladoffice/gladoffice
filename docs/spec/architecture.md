@@ -1767,10 +1767,12 @@ with a literal `import()` per capability before it mounts or renders, so each mo
 still loads lazily, in its own chunk, at the moment it did before; a getter called before
 registration rejects with an error naming the capability. The roots:
 
-- the web build: `apps/web/src/artboard-capabilities.ts`, imported by the Design and
-  Slides island entry (`apps/web/src/artboard-island.ts`, which re-exports
-  `@gladoffice/artboard/island`) and by the shell's modules that draw artboard pages (the
-  template shelf, the AI panel's style picker, file thumbnails);
+- the web build: the Design and Slides island's entry (`apps/web/src/artboard-island.ts`,
+  every capability, then `@gladoffice/artboard/island`), and in the shell, which draws
+  artboard pages but reaches only charts, the template shelf (`TemplateShelf.svelte`) and
+  file thumbnails (`apps/web/src/artboard-thumbnail.ts`) with `pptxChart` alone. The
+  registry itself joins the `svelte` chunk (`apps/web/config/shared-helpers.ts`), so it
+  adds no request to a first open;
 - the artboard dev harness (`packages/artboard/dev/src/capabilities.ts`, also the render
   page of the template tools), which artboard's unit tests load as a Vitest setup file;
 - the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart only).
@@ -1779,7 +1781,13 @@ The PowerPoint workers (embedded-font decoding, saving onto the original) run in
 of their own, so their entries live in pptx-artboard (`src/fontDecode.worker.ts`,
 `src/pptxSave.worker.ts`) and `pptx()` creates them (`createFontDecodeWorker`,
 `createPptxSaveWorker`). Test files may import these packages directly (a dev edge);
-non-test code may not. Acceptance (`packages/artboard/tests/capabilities.test.ts`):
+non-test code may not. Two temporary exceptions remain until the Tailwind removal's
+rewrite of artboard's components merges: `UploadsPanel.svelte` imports the SVG asset
+picker (`@gladoffice/svg/asset-picker`) and `RemoveBackgroundDialog.svelte` the picture
+editor (`@gladoffice/image-editor`), so `@gladoffice/svg` and `@gladoffice/image-editor`
+stay in artboard's `dependencies`; then those two call `svgAssetPicker()` and
+`imageEditor()`, and both packages leave them (templates and pptx-artboard are already
+`devDependencies`, for the dev harness and tests). Acceptance (`packages/artboard/tests/capabilities.test.ts`):
 `artboard reaches templates, PowerPoint, SVG and the picture editor only through registered capabilities`,
 `a capability used before registration names itself`,
 `a registered capability loads on its first use, not at registration`.

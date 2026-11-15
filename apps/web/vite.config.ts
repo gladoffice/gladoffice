@@ -609,17 +609,13 @@ function staticOutput(): Plugin {
           }
         }
         // The design island reaches its editor and template index through import(),
-        // so the shell never parses them; a first offline open still needs both. The
-        // template library and PowerPoint come through the capabilities it registers
-        // first (artboard-capabilities.ts, a chunk it may share with the shell's modules);
-        // of those loaders the SVG editor's and the picture editor's load on use, as when
-        // the editor imported them itself (docs/spec/architecture.md, Artboard capabilities).
+        // so the shell never parses them; a first offline open still needs both. Its entry
+        // (artboard-island.ts) also holds the editor's capability loaders: of those the SVG
+        // editor's and the picture editor's load on use, as when the editor imported them
+        // itself (docs/spec/architecture.md, Artboard capabilities).
         const island = findSourceChunk(chunks, editorSources.design!)
-        const capabilities = findSourceChunk(chunks, '/apps/web/src/artboard-capabilities.ts')
         const loadedOnUse = /\/apps\/svg\/src\/|\/packages\/image-editor\/src\//
-        const islandLazy = [
-          ...new Set([...(island?.dynamicImports ?? []), ...(capabilities?.dynamicImports ?? [])]),
-        ].filter((lazy) => {
+        const islandLazy = (island?.dynamicImports ?? []).filter((lazy) => {
           const target = bundle[lazy]
           return !(
             target?.type === 'chunk' &&

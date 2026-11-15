@@ -4,7 +4,7 @@
 // pictures it needs (the page can draw SVG; a worker cannot).
 import type { ArtboardDocument } from '@gladoffice/artboard/model'
 import type { FromSaver, Picture, ToSaver } from '@gladoffice/artboard/pptx-saver'
-import { savePptxOnto, type PptxBase } from './index'
+import { savePptxOnto, type PptxBase } from './save'
 
 /** the message handler of a save worker that posts its replies with `post` */
 export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) => void) {
