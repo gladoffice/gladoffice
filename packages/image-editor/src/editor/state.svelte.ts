@@ -117,6 +117,15 @@ export class EditorState {
   squareMarquee = false
   // Patch's preview: the selected area shows the pixels the outline is over, unblended
   readonly preview: HTMLCanvasElement
+  /** what `preview` was last built from (the drag, its offset, the selection and the layer) and its box */
+  previewOf: {
+    drag: object
+    dx: number
+    dy: number
+    selection: Uint8Array
+    pixels: object
+    box: readonly [number, number, number, number]
+  } | null = null
 
   // ---- selection ----
   /** what Deselect or a replacing selection dropped last (Reselect) */
