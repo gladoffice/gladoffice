@@ -88,11 +88,11 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="space-y-3 p-3 text-xs">
-      <label class="block">
-        <span class="mb-1 block font-semibold text-ink-500">{t('Go to page')}</span>
+    <div class="panel">
+      <label class="field">
+        <span class="caption">{t('Go to page')}</span>
         <select
-          class="w-full rounded-md border border-ink-200 bg-surface px-2 py-1.5"
+          class="select"
           value={target?.kind === 'page' ? pages[target.index].id : ''}
           onchange={(e) => {
             const page = e.currentTarget.value
@@ -108,11 +108,11 @@
         </select>
       </label>
       {#if linkedPage && sections.length && !ranged}
-        <label class="block">
-          <span class="mb-1 block font-semibold text-ink-500">{t('Go to section')}</span>
+        <label class="field">
+          <span class="caption">{t('Go to section')}</span>
           <select
             data-link-section
-            class="w-full rounded-md border border-ink-200 bg-surface px-2 py-1.5"
+            class="select"
             value={linkedSection}
             onchange={(e) => {
               const element = e.currentTarget.value
@@ -127,13 +127,13 @@
         </label>
       {/if}
       {#if target?.kind === 'missing'}
-        <p class="text-[11px] font-medium text-warning">{t('Page deleted')}</p>
+        <p class="deleted">{t('Page deleted')}</p>
       {/if}
-      <label class="block">
-        <span class="mb-1 block font-semibold text-ink-500">{t('Or a web address')}</span>
-        <div class="flex gap-1">
+      <label class="field">
+        <span class="caption">{t('Or a web address')}</span>
+        <div class="url-row">
           <input
-            class="min-w-0 flex-1 rounded-md border border-ink-200 px-2 py-1.5"
+            class="url"
             placeholder="example.com"
             value={url}
             oninput={(e) => {
@@ -144,20 +144,16 @@
               if (e.key === 'Enter') applyUrl()
             }}
           />
-          <button
-            type="button"
-            class="rounded-md bg-brand-600 px-2 font-semibold text-on-brand hover:bg-brand-700"
-            onclick={applyUrl}
-          >
+          <button type="button" class="apply" onclick={applyUrl}>
             {t('Apply')}
           </button>
         </div>
-        {#if invalid}<p class="mt-1 text-[11px] text-danger">{t('Not a valid link')}</p>{/if}
+        {#if invalid}<p class="invalid">{t('Not a valid link')}</p>{/if}
       </label>
       {#if link}
         <button
           type="button"
-          class="text-[11px] font-semibold text-ink-500 hover:text-danger"
+          class="remove"
           onclick={() => {
             url = ''
             setLink(undefined)
@@ -169,3 +165,93 @@
     </div>
   {/snippet}
 </Popover>
+
+<style>
+  /* space-y-3; outranks the reset's margin: 0 */
+  .panel > :global(:not(:last-child)) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
+
+  .panel {
+    padding: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .field {
+    display: block;
+  }
+
+  .caption {
+    margin-bottom: 0.25rem;
+    display: block;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .select {
+    width: 100%;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+  }
+
+  .deleted {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-warning);
+  }
+
+  .url-row {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .url {
+    min-width: 0;
+    flex: 1;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+  }
+
+  .apply {
+    border-radius: 0.375rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.5rem;
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .apply:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .invalid {
+    margin-top: 0.25rem;
+    font-size: 11px;
+    color: var(--color-danger);
+  }
+
+  .remove {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .remove:hover {
+      color: var(--color-danger);
+    }
+  }
+</style>

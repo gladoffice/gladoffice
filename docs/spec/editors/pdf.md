@@ -51,7 +51,7 @@ Part of [editors.md](../editors.md).
   completion or failure.
   A link annotation opens in a new browser tab only for an `http`, `https` or `mailto`
   address; any other scheme in the file is ignored.
-  The PDF chrome maps Tailwind's white to the theme surface, so text on red and green
+  The PDF chrome maps its palette's white to the theme surface, so text on red and green
   status colours (error and success toasts, the danger button) uses `--pdf-on-accent`
   to stay light in the dark theme.
   Search hits, the active hit outline, text and redaction selections, measurement

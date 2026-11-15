@@ -265,9 +265,6 @@
       .querySelector(`[data-page-index="${editor.pageIndex}"]`)
       ?.scrollIntoView({ block: 'nearest' })
   })
-
-  const PAGE_BTN =
-    'flex h-5 w-5 items-center justify-center rounded bg-surface/90 text-ink-600 shadow-sm'
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -283,9 +280,8 @@
   ondragleave={(e) => drag.leave(e, e.currentTarget)}
   ondrop={(e) => drag.finish(e)}
   style:width={vertical ? `${ui.railShown}px` : undefined}
-  class="artboard-scroll flex shrink-0 bg-surface {vertical
-    ? 'flex-col gap-3 overflow-y-auto border-e border-ink-100 p-3 outline-none'
-    : 'items-end gap-2 overflow-x-auto border-t border-ink-100 px-3 py-2'}"
+  class="artboard-scroll pages-bar"
+  class:vertical
 >
   {#each doc.pages as page, i (page.id)}
     {@const active = i === editor.pageIndex}
@@ -293,13 +289,10 @@
     {@const section = vertical && !editor.masterView ? sectionAt.get(i) : undefined}
     {#if section}
       <!-- a section header: click folds it, double-click renames it, right-click for its menu -->
-      <div
-        class="flex shrink-0 items-center gap-1 text-xs font-semibold text-ink-600"
-        data-section={section.name}
-      >
+      <div class="section-head" data-section={section.name}>
         <button
           type="button"
-          class="rounded p-0.5 hover:bg-ink-100"
+          class="section-toggle"
           aria-label={section.collapsed ? t('Expand section') : t('Collapse section')}
           aria-expanded={!section.collapsed}
           onclick={() => editor.collapseSections(!section.collapsed, section.id)}
@@ -310,7 +303,7 @@
           <!-- svelte-ignore a11y_autofocus -->
           <input
             autofocus
-            class="min-w-0 flex-1 rounded border border-brand-400 bg-surface px-1 py-0.5"
+            class="section-name-input"
             value={section.name}
             aria-label={t('Section name')}
             onkeydown={(e) => {
@@ -326,7 +319,7 @@
         {:else}
           <button
             type="button"
-            class="min-w-0 flex-1 truncate text-left"
+            class="section-name"
             ondblclick={() => (renaming = section.id)}
             oncontextmenu={(e) => {
               e.preventDefault()
@@ -334,20 +327,15 @@
             }}
             onclick={() => editor.collapseSections(!section.collapsed, section.id)}
             >{shownName(section.name)}
-            <span class="font-normal text-ink-400">({sectionSize.get(section.id) ?? 0})</span
-            ></button
+            <span class="section-count">({sectionSize.get(section.id) ?? 0})</span></button
           >
         {/if}
       </div>
     {/if}
     {#if !(vertical && folded.has(i) && !active)}
-      <div class="flex shrink-0 {vertical ? 'flex-row items-start gap-1.5' : 'flex-col'}">
+      <div class="page-row" class:vertical>
         {#if vertical}
-          <div
-            class="w-4 pt-0.5 text-end text-[11px] tabular-nums {active
-              ? 'font-semibold text-brand-600'
-              : 'text-ink-400'} {page.hidden ? 'line-through' : ''}"
-          >
+          <div class="page-number" class:active class:struck={page.hidden}>
             {i + 1}
           </div>
         {/if}
@@ -386,26 +374,20 @@
           onkeydown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
           }}
-          class="group relative cursor-pointer rounded-md bg-surface transition-shadow {active
-            ? 'ring-2 ring-brand-500'
-            : chosen
-              ? 'ring-2 ring-brand-300'
-              : 'ring-1 ring-ink-200 hover:ring-ink-300'}"
+          class="page-thumb"
+          class:active
+          class:chosen
         >
           {#if drag.drop?.index === i}
             <!-- where the dragged pages will land -->
             <div
               data-page-drop
               aria-hidden="true"
-              class="pointer-events-none absolute z-10 rounded-full bg-brand-500"
+              class="page-drop"
               style={dropLineStyle(drag.drop, vertical ? 'y' : 'x', vertical ? 12 : 8)}
             ></div>
           {/if}
-          <div
-            class="flex {vertical
-              ? ''
-              : 'h-16'} items-center overflow-hidden rounded-md {page.hidden ? 'opacity-40' : ''}"
-          >
+          <div class="thumb-frame" class:strip={!vertical} class:faded={page.hidden}>
             <!-- a long web page shows its first screen -->
             <PageThumbnail
               {page}
@@ -416,11 +398,7 @@
               defer
             />
           </div>
-          <div
-            class="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 {editor.masterView
-              ? 'hidden'
-              : ''}"
-          >
+          <div class="page-actions" class:master={editor.masterView}>
             <button
               type="button"
               title={label('duplicate')}
@@ -429,7 +407,7 @@
                 e.stopPropagation()
                 editor.duplicatePage(i)
               }}
-              class="{PAGE_BTN} hover:text-brand-600"
+              class="page-btn"
             >
               <Icon icon={Copy} size={11} />
             </button>
@@ -444,7 +422,7 @@
                   e.stopPropagation()
                   editor.setPageHidden(i, !page.hidden)
                 }}
-                class="{PAGE_BTN} hover:text-brand-600"
+                class="page-btn"
               >
                 <Icon icon={page.hidden ? Eye : EyeOff} size={11} />
               </button>
@@ -458,7 +436,7 @@
                   e.stopPropagation()
                   deletePageWithUndo(i)
                 }}
-                class="{PAGE_BTN} hover:text-danger"
+                class="page-btn delete"
               >
                 <Icon icon={Trash2} size={11} />
               </button>
@@ -466,11 +444,7 @@
           </div>
         </div>
         {#if !vertical}
-          <div
-            class="mt-1 text-center text-[10px] {active
-              ? 'font-semibold text-brand-600'
-              : 'text-ink-400'}"
-          >
+          <div class="page-label" class:active>
             {i + 1}
           </div>
         {/if}
@@ -483,13 +457,13 @@
   {:else if resolveKind(doc) === 'deck'}
     <!-- a new slide takes the current slide's layout (Title and Content after a title);
          the menu picks another, as PowerPoint's New Slide gallery -->
-    <div class="flex shrink-0 gap-1 {vertical ? 'ms-[22px]' : 'items-center'}">
+    <div class="add-row" class:vertical>
       <button
         type="button"
         data-add-slide
         onclick={() =>
           editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))}
-        class="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-ink-200 text-xs font-semibold text-ink-500 transition-colors hover:border-brand-400 hover:text-brand-600"
+        class="add-slide"
       >
         <Icon icon={Plus} size={14} />
         {label('add')}
@@ -501,9 +475,8 @@
             data-add-slide-layout
             aria-label={t('New slide with layout')}
             title={t('New slide with layout')}
-            class="flex h-9 w-8 items-center justify-center rounded-lg border-2 border-dashed transition-colors hover:border-brand-400 hover:text-brand-600 {open
-              ? 'border-brand-400 text-brand-600'
-              : 'border-ink-200 text-ink-500'}"
+            class="add-slide-layout"
+            class:open
           >
             <Icon icon={ChevronDown} size={14} />
           </button>
@@ -523,18 +496,316 @@
       </Popover>
     </div>
   {:else}
-    <div class="flex shrink-0 flex-col">
+    <div class="add-scene">
       <button
         type="button"
         data-add-slide
         title={label('add')}
         aria-label={label('add')}
         onclick={() => addScene()}
-        class="flex h-16 w-16 items-center justify-center rounded-lg border-2 border-dashed border-ink-200 text-ink-400 transition-colors hover:border-brand-400 hover:text-brand-600"
+        class="add-scene-btn"
       >
         <Icon icon={Plus} size={16} />
       </button>
-      <div class="mt-1 text-center text-[10px] text-transparent select-none">+</div>
+      <div class="add-scene-spacer">+</div>
     </div>
   {/if}
 </div>
+
+<style>
+  .pages-bar {
+    display: flex;
+    flex-shrink: 0;
+    background-color: var(--color-surface);
+  }
+
+  .pages-bar.vertical {
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow-y: auto;
+    border-inline-end-style: solid;
+    border-inline-end-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.75rem;
+    outline-style: none;
+  }
+
+  .pages-bar:not(.vertical) {
+    align-items: flex-end;
+    gap: 0.5rem;
+    overflow-x: auto;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  /* a section header */
+  .section-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+  }
+
+  .section-toggle {
+    border-radius: 0.25rem;
+    padding: 0.125rem;
+  }
+
+  @media (hover: hover) {
+    .section-toggle:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .section-name-input {
+    min-width: 0;
+    flex: 1;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-brand-400);
+    background-color: var(--color-surface);
+    padding-inline: 0.25rem;
+    padding-block: 0.125rem;
+  }
+
+  .section-name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  .section-count {
+    font-weight: 400;
+    color: var(--color-ink-400);
+  }
+
+  /* a page: its number beside it (vertical) or below it */
+  .page-row {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .page-row.vertical {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.375rem;
+  }
+
+  .page-row:not(.vertical) {
+    flex-direction: column;
+  }
+
+  .page-number {
+    width: 1rem;
+    padding-top: 0.125rem;
+    text-align: end;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-number.struck {
+    text-decoration-line: line-through;
+  }
+
+  .page-label {
+    margin-top: 0.25rem;
+    text-align: center;
+    font-size: 10px;
+  }
+
+  .page-number,
+  .page-label {
+    color: var(--color-ink-400);
+  }
+
+  .page-number.active,
+  .page-label.active {
+    font-weight: 600;
+    color: var(--color-brand-600);
+  }
+
+  .page-thumb {
+    position: relative;
+    cursor: pointer;
+    border-radius: 0.375rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-ink-200);
+    transition-property: box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .page-thumb:not(.active, .chosen):hover {
+      box-shadow: 0 0 0 1px var(--color-ink-300);
+    }
+  }
+
+  .page-thumb.chosen {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .page-thumb.active {
+    box-shadow: 0 0 0 2px var(--color-brand-500);
+  }
+
+  .page-drop {
+    pointer-events: none;
+    position: absolute;
+    z-index: 10;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-brand-500);
+  }
+
+  .thumb-frame {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 0.375rem;
+  }
+
+  .thumb-frame.strip {
+    height: 4rem;
+  }
+
+  .thumb-frame.faded {
+    opacity: 40%;
+  }
+
+  /* Duplicate, Hide and Delete show on the page's hover */
+  .page-actions {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: flex;
+    gap: 0.125rem;
+    opacity: 0%;
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .page-actions.master {
+    display: none;
+  }
+
+  .page-btn {
+    display: flex;
+    height: 1.25rem;
+    width: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
+    color: var(--color-ink-600);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  @media (hover: hover) {
+    .page-thumb:hover .page-actions {
+      opacity: 100%;
+    }
+
+    .page-btn:hover {
+      color: var(--color-brand-600);
+    }
+
+    .page-btn.delete:hover {
+      color: var(--color-danger);
+    }
+  }
+
+  /* New slide, and New slide with layout */
+  .add-row {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.25rem;
+  }
+
+  .add-row.vertical {
+    margin-inline-start: 22px;
+  }
+
+  .add-row:not(.vertical) {
+    align-items: center;
+  }
+
+  .add-slide,
+  .add-slide-layout,
+  .add-scene-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border-style: dashed;
+    border-width: 2px;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-500);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .add-slide {
+    height: 2.25rem;
+    flex: 1;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+  }
+
+  .add-slide-layout {
+    height: 2.25rem;
+    width: 2rem;
+  }
+
+  .add-slide-layout.open {
+    border-color: var(--color-brand-400);
+    color: var(--color-brand-600);
+  }
+
+  .add-scene {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+  }
+
+  .add-scene-btn {
+    height: 4rem;
+    width: 4rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .add-slide:hover,
+    .add-slide-layout:hover,
+    .add-scene-btn:hover {
+      border-color: var(--color-brand-400);
+      color: var(--color-brand-600);
+    }
+  }
+
+  .add-scene-spacer {
+    margin-top: 0.25rem;
+    text-align: center;
+    font-size: 10px;
+    color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+</style>

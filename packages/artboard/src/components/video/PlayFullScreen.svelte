@@ -48,6 +48,15 @@
   })
 </script>
 
-<div bind:this={root} class="fixed inset-0 z-[120] bg-show" data-play-full-screen>
+<div bind:this={root} class="play-full-screen" data-play-full-screen>
   <PreviewStage full />
 </div>
+
+<style>
+  .play-full-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background-color: var(--color-show);
+  }
+</style>

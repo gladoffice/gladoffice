@@ -93,18 +93,16 @@
       close()
     }
   }
-
-  const LABEL = 'mb-1.5 block text-xs font-medium text-ink-500'
 </script>
 
 <svelte:window bind:innerWidth />
 
 <Modal {open} onClose={close} title={t('Print')} width={760}>
-  <div class="flex flex-col gap-4 sm:flex-row" data-print-dialog>
+  <div class="print-dialog" data-print-dialog>
     <!-- preview -->
-    <div class="flex shrink-0 flex-col items-center gap-2">
+    <div class="preview-column">
       <div
-        class="flex items-center justify-center rounded-lg bg-ink-100"
+        class="print-preview"
         style:width="{PREVIEW_W + 20}px"
         style:height="{PREVIEW_H + 20}px"
         data-print-preview
@@ -112,7 +110,7 @@
         {#if sheets.length}
           <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users scroll the preview.) -->
           <div
-            class="shadow"
+            class="sheet"
             style:overflow-y={o.layout === 'outline' ? 'auto' : 'hidden'}
             style:overflow-x="hidden"
             tabindex={o.layout === 'outline' ? 0 : undefined}
@@ -131,10 +129,10 @@
             </div>
           </div>
         {:else}
-          <p class="px-6 text-center text-xs text-ink-500">{t('Nothing to print')}</p>
+          <p class="empty">{t('Nothing to print')}</p>
         {/if}
       </div>
-      <div class="flex items-center gap-1 text-xs text-ink-600">
+      <div class="pager">
         <IconBtn
           label={t('Previous page')}
           disabled={current <= 0}
@@ -156,10 +154,10 @@
     </div>
 
     <!-- options -->
-    <div class="flex min-w-0 flex-1 flex-col gap-3">
+    <div class="options">
       {#if deck}
         <div>
-          <span class={LABEL}>{t('Layout')}</span>
+          <span class="field-label">{t('Layout')}</span>
           <Segmented
             options={[
               { value: 'slides', label: t('Full page') },
@@ -173,7 +171,7 @@
         </div>
         {#if o.layout === 'handouts'}
           <div data-print-per-sheet>
-            <span class={LABEL}>{t('Slides per page')}</span>
+            <span class="field-label">{t('Slides per page')}</span>
             <Segmented
               options={PER_SHEET.map((n) => ({ value: String(n), label: String(n) }))}
               value={String(o.perSheet)}
@@ -184,7 +182,7 @@
       {/if}
 
       <div>
-        <span class={LABEL}>{deck ? t('Slides') : t('Pages')}</span>
+        <span class="field-label">{deck ? t('Slides') : t('Pages')}</span>
         <Segmented
           options={[
             { value: 'all', label: t('All') },
@@ -203,12 +201,11 @@
             aria-invalid={rangeError}
             aria-describedby={rangeError ? rangeErrorId : undefined}
             data-print-range
-            class="mt-2 h-8 w-full rounded-lg border bg-surface px-2 text-sm text-ink-900 outline-none focus:border-brand-400 {rangeError
-              ? 'border-danger'
-              : 'border-ink-200'}"
+            class="print-range"
+            class:range-error={rangeError}
           />
           {#if rangeError}
-            <p id={rangeErrorId} class="mt-1 text-xs text-danger" role="alert">
+            <p id={rangeErrorId} class="range-alert" role="alert">
               {deck
                 ? t('Enter slide numbers from 1 to {count}, such as 1-3, 5', {
                     count: editor.doc.pages.length,
@@ -222,9 +219,9 @@
       </div>
 
       {#if o.layout !== 'slides'}
-        <div class="flex flex-wrap gap-3">
+        <div class="paper-row">
           <div>
-            <span class={LABEL}>{t('Paper')}</span>
+            <span class="field-label">{t('Paper')}</span>
             <Segmented
               options={[
                 { value: 'a4', label: 'A4' },
@@ -235,7 +232,7 @@
             />
           </div>
           <div>
-            <span class={LABEL}>{t('Orientation')}</span>
+            <span class="field-label">{t('Orientation')}</span>
             <Segmented
               options={[
                 { value: 'portrait', label: t('Portrait') },
@@ -249,7 +246,7 @@
       {/if}
 
       <div>
-        <span class={LABEL}>{t('Color')}</span>
+        <span class="field-label">{t('Color')}</span>
         <Segmented
           options={[
             { value: 'color', label: t('Color') },
@@ -262,7 +259,7 @@
       </div>
 
       {#if deck}
-        <label class="flex items-center justify-between gap-3 text-sm text-ink-800">
+        <label class="switch-row">
           {t('Print hidden slides')}
           <Switch
             label={t('Print hidden slides')}
@@ -271,12 +268,12 @@
           />
         </label>
       {/if}
-      <label class="flex items-center justify-between gap-3 text-sm text-ink-800">
+      <label class="switch-row">
         {t('Frame slides')}
         <Switch label={t('Frame slides')} on={o.frame} onChange={(v) => set('frame', v)} />
       </label>
 
-      <p class="text-xs leading-relaxed text-ink-500">
+      <p class="hint">
         {t('To save a PDF with real text, choose “Save as PDF” as the printer.')}
       </p>
 
@@ -286,7 +283,7 @@
         disabled={!sheets.length || busy}
         aria-busy={busy}
         onclick={print}
-        class="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
+        class="print-go"
       >
         <Icon icon={Printer} size={16} />
         {busy ? t('Working…') : t('Print')}
@@ -294,3 +291,152 @@
     </div>
   </div>
 </Modal>
+
+<style>
+  .print-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media (width >= 40rem) {
+    .print-dialog {
+      flex-direction: row;
+    }
+  }
+
+  .preview-column {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .print-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+  }
+
+  .sheet {
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  .empty {
+    padding-inline: 1.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .options {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .print-range {
+    margin-top: 0.5rem;
+    height: 2rem;
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-900);
+    outline-style: none;
+  }
+
+  .range-error {
+    border-color: var(--color-danger);
+  }
+
+  .print-range:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .range-alert {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-danger);
+  }
+
+  .paper-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-800);
+  }
+
+  .hint {
+    font-size: 0.75rem;
+    line-height: 1.625;
+    color: var(--color-ink-500);
+  }
+
+  .print-go {
+    margin-top: auto;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--color-brand-600);
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    color: var(--color-on-brand);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .print-go:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .field-label {
+    margin-bottom: 0.375rem;
+    display: block;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
+</style>

@@ -39,14 +39,14 @@
 </script>
 
 <Modal title={t('dialogs.link.title')} testId="link-dialog" {onClose}>
-  <div class="flex flex-col gap-3">
-    <label class="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="radio" name="link" value="uri" bind:group={kind} class="h-3.5 w-3.5" />
+  <div class="fields">
+    <label class="choice">
+      <input type="radio" name="link" value="uri" bind:group={kind} class="radio" />
       {t('dialogs.link.web')}
     </label>
     {#if kind === 'uri'}
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.link.url')}</span>
+        <span class="label">{t('dialogs.link.url')}</span>
         <!-- svelte-ignore a11y_autofocus -->
         <input
           {@attach (input) => input.focus()}
@@ -57,13 +57,13 @@
         />
       </label>
     {/if}
-    <label class="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="radio" name="link" value="page" bind:group={kind} class="h-3.5 w-3.5" />
+    <label class="choice">
+      <input type="radio" name="link" value="page" bind:group={kind} class="radio" />
       {t('dialogs.link.page')}
     </label>
     {#if kind === 'page'}
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.link.pageNumber')}</span>
+        <span class="label">{t('dialogs.link.pageNumber')}</span>
         <NumberInput
           min={1}
           max={pageCount}
@@ -72,10 +72,44 @@
       </label>
     {/if}
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit} testId="link-submit">
       {t('dialogs.link.submit')}
     </Button>
   </div>
 </Modal>
+
+<style>
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .radio {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .label {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

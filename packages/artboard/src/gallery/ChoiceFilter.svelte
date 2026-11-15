@@ -71,15 +71,10 @@
     type="button"
     disabled={!selected.length}
     onclick={() => (selected = [])}
-    class="rounded-lg px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50 disabled:hover:bg-transparent"
+    class="choices-clear"
     data-choices-clear>{t('Clear')}</button
   >
-  <button
-    type="button"
-    onclick={() => (open = false)}
-    class="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-700"
-    >{t('Done')}</button
-  >
+  <button type="button" onclick={() => (open = false)} class="choices-done">{t('Done')}</button>
 {/snippet}
 
 <FilterPopover
@@ -91,33 +86,31 @@
   {onOpen}
   {footer}
 >
-  <div class="border-b border-ink-100 p-2">
+  <div class="search-row">
     {@render header?.()}
     <input
       type="search"
       bind:value={query}
       placeholder={texts.search}
       aria-label={texts.search}
-      class="w-full rounded-lg border border-ink-200 bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-ink-400 focus:border-brand-400"
+      class="search-input"
     />
   </div>
-  <div class="artboard-scroll min-h-0 flex-1 overflow-y-auto p-1">
+  <div class="artboard-scroll scroll">
     {#if failed}
-      <p class="px-2 py-3 text-xs text-ink-500" role="alert">{texts.failed}</p>
+      <p class="failed" role="alert">{texts.failed}</p>
     {:else if !choices}
-      <p class="px-2 py-3 text-xs text-ink-400">{texts.loading}</p>
+      <p class="status">{texts.loading}</p>
     {:else if !shown.length}
-      <p class="px-2 py-3 text-xs text-ink-400">{texts.empty}</p>
+      <p class="status">{texts.empty}</p>
     {:else}
       <fieldset>
-        <legend class="sr-only">{label}</legend>
+        <legend class="hidden-legend">{label}</legend>
         {#each shown as choice (choice.id)}
           <label
-            class="flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pe-2 text-sm hover:bg-ink-50 {choice.group
-              ? 'ps-2 font-semibold text-ink-900'
-              : hasGroups
-                ? 'ps-7 text-ink-800'
-                : 'ps-2 text-ink-800'}"
+            class="choice"
+            class:heading={choice.group}
+            class:nested={!choice.group && hasGroups}
             {...{ [`data-${item}`]: choice.id }}
             data-group={choice.group ? '' : undefined}
           >
@@ -125,13 +118,163 @@
               type="checkbox"
               checked={selected.includes(choice.id)}
               onchange={(e) => toggle(choice.id, e.currentTarget.checked)}
-              class="accent-brand-600"
+              class="check"
             />
-            <span class="min-w-0 flex-1 truncate">{choice.name}</span>
-            <span class="text-xs text-ink-400 tabular-nums">{choice.count}</span>
+            <span class="choice-name">{choice.name}</span>
+            <span class="choice-count">{choice.count}</span>
           </label>
         {/each}
       </fieldset>
     {/if}
   </div>
 </FilterPopover>
+
+<style>
+  .choices-clear {
+    border-radius: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .choices-clear:hover {
+      background-color: var(--color-ink-50);
+    }
+
+    .choices-clear:hover:disabled {
+      background-color: transparent;
+    }
+  }
+
+  .choices-done {
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .choices-done:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .search-row {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.5rem;
+  }
+
+  .search-input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: transparent;
+    padding-inline: 0.625rem;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    outline-style: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .search-input:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .scroll {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.25rem;
+  }
+
+  .failed {
+    padding-inline: 0.5rem;
+    padding-block: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .status {
+    padding-inline: 0.5rem;
+    padding-block: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .hidden-legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .choice {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding-block: 0.375rem;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-800);
+  }
+
+  @media (hover: hover) {
+    .choice:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .heading {
+    font-weight: 600;
+    color: var(--color-ink-900);
+  }
+
+  .nested {
+    padding-inline-start: 1.75rem;
+  }
+
+  .check {
+    accent-color: var(--color-brand-600);
+  }
+
+  .choice-name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .choice-count {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

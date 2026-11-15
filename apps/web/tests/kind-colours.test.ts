@@ -201,7 +201,7 @@ describe('kind colours', () => {
 })
 
 describe('the artboard accent per kind', () => {
-  const lightBase = block(artboardCss, '@theme {')
+  const lightBase = block(artboardCss, '.gladoffice-artboard {')
   const darkBase = block(artboardCss, ".gladoffice-artboard[data-theme='dark'] {")
   const scales = [
     { kind: 'default', token: undefined, light: lightBase, dark: darkBase },

@@ -327,7 +327,6 @@
   })
 
   const title = $derived(lane === 'voice' ? t('Add voice') : t('Add a sound effect'))
-  const ROW = 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-ink-100'
 </script>
 
 {#if lane === 'music'}
@@ -340,21 +339,21 @@
     role="dialog"
     aria-modal="false"
     aria-label={title}
-    class="artboard-pop fixed z-[80] flex max-h-[min(28rem,calc(100dvh-1rem))] flex-col rounded-xl border border-ink-100 bg-surface p-2 text-sm shadow-xl"
+    class="artboard-pop add-clip-menu"
     style:left="{pos.left}px"
     style:top="{pos.top}px"
     style:width="{WIDTH}px"
     data-add-clip-menu={lane}
   >
-    <h2 class="px-2 pt-1 pb-2 text-xs font-semibold text-ink-600">{title}</h2>
+    <h2 class="menu-title">{title}</h2>
 
     {#if lane === 'sfx'}
-      <ul class="artboard-scroll min-h-0 flex-1 overflow-y-auto" aria-label={t('Sounds')}>
+      <ul class="artboard-scroll sound-list" aria-label={t('Sounds')}>
         {#each sounds as s (s.id)}
-          <li class="flex items-center gap-1" data-add-sound={s.id}>
+          <li class="sound" data-add-sound={s.id}>
             <button
               type="button"
-              class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-600 hover:bg-ink-100"
+              class="sound-preview"
               aria-label={t('Play {name}', { name: s.label })}
               title={t('Play sound')}
               data-add-sound-preview
@@ -364,47 +363,45 @@
             </button>
             <button
               type="button"
-              class="{ROW} min-w-0 flex-1 text-left text-ink-800"
+              class="menu-row sound-choose"
               data-add-sound-choose
               onclick={() => take(clipFromSound(editor.doc, s.id, at))}
             >
-              <span class="truncate">{s.label}</span>
+              <span class="sound-name">{s.label}</span>
             </button>
           </li>
         {/each}
       </ul>
     {:else}
-      <div class="flex flex-col gap-2 px-2 pb-1" data-voice>
+      <div class="voice" data-voice>
         {#if rec.state === 'idle' || rec.state === 'asking'}
           <button
             type="button"
-            class="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 py-2 font-semibold text-on-brand hover:bg-brand-700"
+            class="voice-record"
             disabled={rec.state === 'asking'}
             data-voice-record
             onclick={() => void record()}
           >
             <Icon icon={Mic} size={15} />{t('Record')}
           </button>
-          <p class="text-xs text-ink-500">
+          <p class="voice-text">
             {t('Recording starts at the playhead after a count of three.')}
           </p>
         {:else}
-          <div class="flex items-center gap-2" aria-live="polite">
+          <div class="voice-row" aria-live="polite">
             {#if rec.state === 'count'}
-              <span class="text-2xl font-bold text-ink-900 tabular-nums" data-voice-count
-                >{rec.n}</span
-              >
-              <span class="text-xs text-ink-500">{t('Get ready…')}</span>
+              <span class="voice-count" data-voice-count>{rec.n}</span>
+              <span class="voice-text">{t('Get ready…')}</span>
             {:else if rec.state === 'recording'}
-              <span class="size-2.5 shrink-0 rounded-full bg-danger" aria-hidden="true"></span>
-              <span class="text-ink-800 tabular-nums" data-voice-time>{clock(elapsed)}</span>
-              <span class="sr-only">{t('Recording')}</span>
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span class="voice-time" data-voice-time>{clock(elapsed)}</span>
+              <span class="rec-label">{t('Recording')}</span>
             {:else}
-              <span class="text-xs text-ink-500">{t('Working…')}</span>
+              <span class="voice-text">{t('Working…')}</span>
             {/if}
           </div>
           <div
-            class="h-2 overflow-hidden rounded-full bg-ink-100"
+            class="voice-level"
             role="meter"
             aria-label={t('Input level')}
             aria-valuemin="0"
@@ -412,11 +409,11 @@
             aria-valuenow={Math.round(level * 100)}
             data-voice-level
           >
-            <div class="h-full bg-brand-500" style:width="{Math.round(level * 100)}%"></div>
+            <div class="level-fill" style:width="{Math.round(level * 100)}%"></div>
           </div>
           <button
             type="button"
-            class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 px-3 py-2 font-semibold text-ink-700 hover:bg-ink-100"
+            class="voice-stop"
             disabled={rec.state === 'saving'}
             data-voice-stop
             onclick={() => void stop()}
@@ -428,13 +425,13 @@
     {/if}
 
     {#if error}
-      <p class="px-2 py-1 text-xs text-danger" role="alert" data-add-clip-error>{error}</p>
+      <p class="add-clip-error" role="alert" data-add-clip-error>{error}</p>
     {/if}
 
-    <div class="mt-1 border-t border-ink-100 pt-1">
+    <div class="menu-foot">
       <button
         type="button"
-        class="{ROW} w-full text-ink-700"
+        class="menu-row upload"
         disabled={busy || rec.state !== 'idle'}
         data-add-clip-upload
         onclick={() => fileInput?.click()}
@@ -444,7 +441,7 @@
       <input
         bind:this={fileInput}
         type="file"
-        class="hidden"
+        class="file-input"
         accept={mediaAccept('audio')}
         data-add-clip-file
         onchange={(e) => {
@@ -456,3 +453,225 @@
     </div>
   </div>
 {/if}
+
+<style>
+  .add-clip-menu {
+    position: fixed;
+    z-index: 80;
+    display: flex;
+    max-height: min(28rem, calc(100dvh - 1rem));
+    flex-direction: column;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    box-shadow:
+      0 20px 25px -5px var(--ab-black-10),
+      0 8px 10px -6px var(--ab-black-10);
+  }
+
+  .menu-title {
+    padding-inline: 0.5rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+  }
+
+  .sound-list {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .sound {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .sound-preview {
+    display: flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-ink-600);
+  }
+
+  @media (hover: hover) {
+    .sound-preview:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .sound-choose {
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+    color: var(--color-ink-800);
+  }
+
+  .sound-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .voice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .voice-record {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .voice-record:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .voice-text {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .voice-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .voice-count {
+    font-size: 1.5rem;
+    line-height: calc(2 / 1.5);
+    font-weight: 700;
+    color: var(--color-ink-900);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rec-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex-shrink: 0;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-danger);
+  }
+
+  .voice-time {
+    color: var(--color-ink-800);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rec-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .voice-level {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-100);
+  }
+
+  .level-fill {
+    height: 100%;
+    background-color: var(--color-brand-500);
+  }
+
+  .voice-stop {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .voice-stop:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+
+  .add-clip-error {
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-danger);
+  }
+
+  .menu-foot {
+    margin-top: 0.25rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-top: 0.25rem;
+  }
+
+  .upload {
+    width: 100%;
+    color: var(--color-ink-700);
+  }
+
+  .file-input {
+    display: none;
+  }
+
+  .menu-row {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+  }
+
+  @media (hover: hover) {
+    .menu-row:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+</style>

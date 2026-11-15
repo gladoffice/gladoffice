@@ -164,20 +164,13 @@
     const to = (v: number) => Math.round(v).toString(16).padStart(2, '0')
     return `#${to(clamp(r * 0.55 + 40, 0, 255))}${to(clamp(g * 0.55 + 10, 0, 255))}${to(clamp(b * 0.7 + 70, 0, 255))}`
   }
-
-  const SECTION = 'mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wide text-ink-400'
 </script>
 
 {#snippet swatches(colors: string[])}
-  <div class="grid grid-cols-8 gap-1.5">
+  <div class="swatches">
     {#each colors as c (c)}
-      <button
-        type="button"
-        title={c}
-        class="artboard-checker h-6 w-6 rounded-md border border-ink-200/70 transition-transform hover:scale-110"
-        onclick={() => pick(c)}
-      >
-        <span class="block h-full w-full rounded-[5px]" style:background={c}></span>
+      <button type="button" title={c} class="artboard-checker swatch" onclick={() => pick(c)}>
+        <span class="swatch-fill" style:background={c}></span>
       </button>
     {/each}
   </div>
@@ -185,19 +178,18 @@
 
 <div
   role="presentation"
-  class="p-3"
+  class="picker"
   onpointerdowncapture={() => editor.beginGesture()}
   onpointerupcapture={() => editor.endGesture()}
 >
   {#if allowGradient}
-    <div class="mb-3 flex rounded-lg bg-ink-100 p-0.5">
+    <div class="tabs">
       {#each TABS as mode (mode)}
         <button
           type="button"
           data-fill-tab={mode}
-          class="flex-1 rounded-md py-1 text-xs font-semibold capitalize {tab === mode
-            ? 'bg-surface text-ink-900 shadow-sm'
-            : 'text-ink-500'}"
+          class="tab"
+          class:on={tab === mode}
           onclick={() => {
             // another kind of fill replaces the texture
             if (mode !== 'texture' && texture?.texture) onTexture?.(null)
@@ -220,7 +212,7 @@
     <TexturePicker image={texture} base={textureBase(value)} onChange={onTexture} />
   {:else if tab === 'pattern' && pattern}
     <!-- PowerPoint's Pattern fill: its 48 patterns, then the foreground or background -->
-    <div class="grid grid-cols-8 gap-1.5" data-patterns>
+    <div class="swatches" data-patterns>
       {#each PATTERNS as preset (preset)}
         <button
           type="button"
@@ -228,13 +220,11 @@
           title={patternName(preset)}
           aria-label={patternName(preset)}
           aria-pressed={pattern.preset === preset}
-          class="h-6 w-6 overflow-hidden rounded-md border transition-transform hover:scale-110 {pattern.preset ===
-          preset
-            ? 'border-brand-500 ring-2 ring-brand-300'
-            : 'border-ink-200/70'}"
+          class="pattern"
+          class:on={pattern.preset === preset}
           onclick={() => onPattern?.({ ...pattern, preset })}
         >
-          <svg viewBox="0 0 16 16" class="block h-full w-full" aria-hidden="true">
+          <svg viewBox="0 0 16 16" class="pattern-art" aria-hidden="true">
             <defs>
               <pattern
                 id="artboard-pattern-{preset}"
@@ -251,38 +241,35 @@
         </button>
       {/each}
     </div>
-    <div class="mt-3 mb-2 flex rounded-lg bg-ink-100 p-0.5">
+    <div class="sides">
       {#each ['fg', 'bg'] as const as which (which)}
         <button
           type="button"
           data-pattern-side={which}
-          class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1 text-xs font-semibold {side ===
-          which
-            ? 'bg-surface text-ink-900 shadow-sm'
-            : 'text-ink-500'}"
+          class="side"
+          class:on={side === which}
           onclick={() => (side = which)}
         >
-          <span class="h-3 w-3 rounded-sm border border-ink-200" style:background={pattern[which]}
-          ></span>
+          <span class="chip" style:background={pattern[which]}></span>
           {which === 'fg' ? t('Foreground') : t('Background')}
         </button>
       {/each}
     </div>
     <HexAlphaPicker color={normalizeHex(pattern[side])} onChange={pick} height={120} />
-    <div class="mt-2 flex items-center gap-2">
-      <span class="text-xs font-medium text-ink-400">HEX</span>
+    <div class="hex-row">
+      <span class="hex-label">HEX</span>
       <HexInput color={normalizeHex(pattern[side])} onChange={pick} />
     </div>
   {:else if tab === 'solid' || !gradient}
     <HexAlphaPicker color={normalizeHex(solidColor)} {onChange} height={168} />
-    <div class="mt-2 flex items-center gap-2">
-      <span class="text-xs font-medium text-ink-400">HEX</span>
+    <div class="hex-row">
+      <span class="hex-label">HEX</span>
       <HexInput color={normalizeHex(solidColor)} {onChange} />
       {#if canEyeDrop}
         <button
           type="button"
           title={t('Pick color from screen')}
-          class="flex h-7 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 text-ink-600 hover:bg-ink-50"
+          class="eye-drop"
           onclick={eyeDrop}
         >
           <Icon icon={Pipette} size={13} />
@@ -290,12 +277,12 @@
       {/if}
     </div>
     <!-- Shades: a ramp of this colour for the document (docs/spec/editors.md, Shades) -->
-    <div class="mt-2 flex items-center gap-1.5">
+    <div class="controls">
       <button
         type="button"
         data-make-shades
         disabled={!parseColor(solidColor)}
-        class="h-7 flex-1 truncate rounded-lg border border-ink-200 px-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        class="make-shades"
         onclick={() => editor.addRamp(solidColor, rampSteps)}
       >
         {t('Make shades from this color')}
@@ -312,17 +299,13 @@
     </div>
   {:else}
     <!-- gradient preview + stops -->
-    <div
-      class="h-10 w-full rounded-lg border border-ink-200"
-      style:background={fillToCss(gradient)}
-    ></div>
-    <div class="mt-2 flex items-center gap-1.5">
+    <div class="gradient-bar" style:background={fillToCss(gradient)}></div>
+    <div class="controls">
       {#each gradient.stops as s, i (i)}
         <button
           type="button"
-          class="h-6 w-6 rounded-full border-2 {i === stopIndex
-            ? 'border-brand-500'
-            : 'border-surface'} shadow"
+          class="stop"
+          class:on={i === stopIndex}
           style:background={s.color}
           onclick={() => (stopIndex = i)}
           title={t('Stop {n}', { n: i + 1 })}
@@ -331,7 +314,7 @@
       {#if gradient.stops.length < 4}
         <button
           type="button"
-          class="flex h-6 w-6 items-center justify-center rounded-full border border-dashed border-ink-300 text-ink-400 hover:text-ink-700"
+          class="add-stop"
           title={t('Add stop')}
           onclick={() =>
             updateGradient({
@@ -346,7 +329,7 @@
       {#if gradient.stops.length > 2}
         <button
           type="button"
-          class="ml-auto flex h-6 w-6 items-center justify-center rounded-lg text-ink-400 hover:text-danger"
+          class="remove-stop"
           title={t('Remove stop')}
           onclick={() => {
             const stops = gradient.stops.filter((_, j) => j !== stopIndex)
@@ -359,7 +342,7 @@
       {/if}
     </div>
 
-    <div class="mt-2">
+    <div class="stop-color">
       <HexAlphaPicker
         color={normalizeHex(gradient.stops[stopIndex]?.color ?? '#000')}
         onChange={(c) => updateStop(stopIndex, { color: c })}
@@ -367,20 +350,20 @@
       />
     </div>
 
-    <div class="mt-2 flex items-center gap-2 text-xs text-ink-500">
+    <div class="slider-row">
       <span>{t('Position')}</span>
       <input
         type="range"
         min="0"
         max="100"
         value={Math.round((gradient.stops[stopIndex]?.offset ?? 0) * 100)}
-        class="flex-1 accent-brand-600"
+        class="slider"
         oninput={(e) =>
           updateStop(stopIndex, { offset: clamp(parseInt(e.currentTarget.value) / 100, 0, 1) })}
       />
     </div>
 
-    <div class="mt-1 flex items-center gap-2 text-xs text-ink-500">
+    <div class="slider-row tight">
       <span>{t('Angle')}</span>
       <input
         type="range"
@@ -388,14 +371,13 @@
         max="360"
         value={gradient.angle}
         disabled={gradient.type === 'radial'}
-        class="flex-1 accent-brand-600"
+        class="slider"
         oninput={(e) => updateGradient({ angle: parseInt(e.currentTarget.value) })}
       />
       <button
         type="button"
-        class="rounded-md px-1.5 py-0.5 font-semibold {gradient.type === 'radial'
-          ? 'bg-brand-50 text-brand-600'
-          : 'bg-ink-100 text-ink-500'}"
+        class="radial-toggle"
+        class:on={gradient.type === 'radial'}
         onclick={() => updateGradient({ type: gradient.type === 'radial' ? 'linear' : 'radial' })}
       >
         {t('Radial')}
@@ -403,8 +385,8 @@
     </div>
 
     <!-- PowerPoint's Light and Dark Variations, four directions each -->
-    <div class={SECTION}>{t('Variations')}</div>
-    <div class="grid grid-cols-8 gap-1.5" data-gradient-variations>
+    <div class="section">{t('Variations')}</div>
+    <div class="swatches" data-gradient-variations>
       {#each VARIATIONS as v (v.tone + v.direction)}
         {@const fill = gradientVariation(variationBase, v.tone, v.direction)}
         <button
@@ -413,7 +395,7 @@
           title="{v.tone === 'light' ? t('Light variation') : t('Dark variation')}: {t(
             v.direction,
           )}"
-          class="h-6 w-6 rounded-md border border-ink-200/70 transition-transform hover:scale-110"
+          class="swatch"
           style:background={fillToCss(fill)}
           onclick={() => onChange(fill)}
         ></button>
@@ -425,10 +407,10 @@
   {#if tab !== 'texture'}
     {#if themeGrid.length}
       <!-- PowerPoint's Theme Colors: each column a theme colour over its five variations -->
-      <div class={SECTION}>{t('Theme colors')}</div>
-      <div class="grid grid-cols-10 gap-x-1" data-theme-colors>
+      <div class="section">{t('Theme colors')}</div>
+      <div class="theme-colors" data-theme-colors>
         {#each themeGrid as column (column.slot)}
-          <div class="flex flex-col gap-px">
+          <div class="theme-column">
             {#each column.colors as c, i (i)}
               <button
                 type="button"
@@ -439,10 +421,8 @@
                 aria-label={i === 0
                   ? slotName(column.slot)
                   : shadeName(column.slot, column.shades[i - 1]!)}
-                class="h-4 w-full border border-ink-200/70 transition-transform hover:scale-110 {i ===
-                0
-                  ? 'mb-1 rounded-sm'
-                  : ''}"
+                class="theme-swatch"
+                class:first={i === 0}
                 style:background={c}
                 onclick={() => pick(c)}
               ></button>
@@ -453,16 +433,16 @@
     {/if}
 
     {#if ramps.length > 0}
-      <div class={SECTION}>{t('Shades')}</div>
-      <div class="flex flex-col gap-1" data-ramps>
+      <div class="section">{t('Shades')}</div>
+      <div class="ramps" data-ramps>
         {#each ramps as ramp (ramp.base)}
-          <div class="flex gap-px" data-ramp={ramp.base}>
+          <div class="ramp" data-ramp={ramp.base}>
             {#each ramp.colors as c, i (i)}
               <button
                 type="button"
                 title={c}
                 aria-label={c}
-                class="h-5 flex-1 border border-ink-200/70 transition-transform first:rounded-l-md last:rounded-r-md hover:scale-110"
+                class="shade"
                 style:background={c}
                 onclick={() => pick(c)}
               ></button>
@@ -473,11 +453,389 @@
     {/if}
 
     {#if docColors.length > 0}
-      <div class={SECTION}>{t('Document colors')}</div>
+      <div class="section">{t('Document colors')}</div>
       {@render swatches(docColors)}
     {/if}
 
-    <div class={SECTION}>{t('Default')}</div>
+    <div class="section">{t('Default')}</div>
     {@render swatches(DEFAULT_SWATCHES)}
   {/if}
 </div>
+
+<style>
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .swatch {
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-ink-200) 70%, transparent);
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .swatch:hover {
+      scale: 110% 110%;
+    }
+  }
+
+  .swatch-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: 5px;
+  }
+
+  .picker {
+    padding: 0.75rem;
+  }
+
+  .tabs {
+    margin-bottom: 0.75rem;
+    display: flex;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+    padding: 0.125rem;
+  }
+
+  .tab {
+    flex: 1;
+    border-radius: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  .tab,
+  .side {
+    color: var(--color-ink-500);
+  }
+
+  .tab.on,
+  .side.on {
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  .pattern {
+    height: 1.5rem;
+    width: 1.5rem;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-ink-200) 70%, transparent);
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .pattern:hover {
+      scale: 110% 110%;
+    }
+  }
+
+  .pattern.on {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .pattern-art {
+    display: block;
+    height: 100%;
+    width: 100%;
+  }
+
+  .sides {
+    margin-top: 0.75rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+    padding: 0.125rem;
+  }
+
+  .side {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+  }
+
+  .chip {
+    height: 0.75rem;
+    width: 0.75rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .hex-row {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .hex-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-400);
+  }
+
+  .eye-drop {
+    display: flex;
+    height: 1.75rem;
+    width: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-600);
+  }
+
+  @media (hover: hover) {
+    .eye-drop:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .controls {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .make-shades {
+    height: 1.75rem;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .make-shades:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .gradient-bar {
+    height: 2.5rem;
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+  }
+
+  .stop {
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--color-surface);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  .stop.on {
+    border-color: var(--color-brand-500);
+  }
+
+  .add-stop {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(infinity * 1px);
+    border-style: dashed;
+    border-width: 1px;
+    border-color: var(--color-ink-300);
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .add-stop:hover {
+      color: var(--color-ink-700);
+    }
+  }
+
+  .remove-stop {
+    margin-left: auto;
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-400);
+  }
+
+  @media (hover: hover) {
+    .remove-stop:hover {
+      color: var(--color-danger);
+    }
+  }
+
+  .stop-color {
+    margin-top: 0.5rem;
+  }
+
+  .slider-row {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .slider-row.tight {
+    margin-top: 0.25rem;
+  }
+
+  .slider {
+    flex: 1;
+    accent-color: var(--color-brand-600);
+  }
+
+  .radial-toggle {
+    border-radius: 0.375rem;
+    padding-inline: 0.375rem;
+    padding-block: 0.125rem;
+    font-weight: 600;
+    background-color: var(--color-ink-100);
+    color: var(--color-ink-500);
+  }
+
+  .radial-toggle.on {
+    background-color: var(--color-brand-50);
+    color: var(--color-brand-600);
+  }
+
+  .theme-colors {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    column-gap: 0.25rem;
+  }
+
+  .theme-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .theme-swatch {
+    height: 1rem;
+    width: 100%;
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-ink-200) 70%, transparent);
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .theme-swatch:hover {
+      scale: 110% 110%;
+    }
+  }
+
+  .theme-swatch.first {
+    margin-bottom: 0.25rem;
+    border-radius: 0.25rem;
+  }
+
+  .ramps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .ramp {
+    display: flex;
+    gap: 1px;
+  }
+
+  .shade {
+    height: 1.25rem;
+    flex: 1;
+    border-style: solid;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--color-ink-200) 70%, transparent);
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .shade:first-child {
+    border-top-left-radius: 0.375rem;
+    border-bottom-left-radius: 0.375rem;
+  }
+
+  .shade:last-child {
+    border-top-right-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+  }
+
+  @media (hover: hover) {
+    .shade:hover {
+      scale: 110% 110%;
+    }
+  }
+
+  .section {
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+</style>

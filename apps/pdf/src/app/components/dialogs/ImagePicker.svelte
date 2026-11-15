@@ -18,8 +18,8 @@
 </script>
 
 <label class={field}>
-  <span class="mb-1 block">{label}</span>
-  <div class="flex gap-2">
+  <span class="caption">{label}</span>
+  <div class="picker">
     <input
       class={input}
       readonly
@@ -29,3 +29,15 @@
     <Button onclick={pick}>{t('common.browse')}</Button>
   </div>
 </label>
+
+<style>
+  .caption {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .picker {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>

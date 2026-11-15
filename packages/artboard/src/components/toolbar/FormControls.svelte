@@ -15,18 +15,16 @@
   let { el }: { el: FormControlElement } = $props()
   const set = (patch: Partial<FormControlElement>, transient = false) =>
     editor.updateElements([el.id], patch, { transient })
-  const FIELD = 'w-full rounded-md border border-ink-200 bg-surface px-2 py-1 text-xs text-ink-800'
+  const FIELD = 'field'
   const toggle = $derived(el.control === 'checkbox' || el.control === 'radio')
 </script>
 
 <Popover width={272}>
   {#snippet trigger(open)}
-    <button type="button" class="{GHOST_BTN} {open ? 'ring-2 ring-brand-300' : ''}"
-      >{t('Form control')}</button
-    >
+    <button type="button" class="{GHOST_BTN} {open ? 'open' : ''}">{t('Form control')}</button>
   {/snippet}
   {#snippet children()}
-    <div class="flex flex-col gap-2 p-3 text-xs text-ink-600">
+    <div class="fields">
       <label
         >{t('Label')}<input
           class={FIELD}
@@ -69,7 +67,7 @@
         >
       {/if}
       {#if toggle}
-        <label class="flex items-center gap-2"
+        <label class="check"
           ><input
             type="checkbox"
             checked={el.checked}
@@ -160,3 +158,39 @@
     onCommit={(radius) => set({ radius })}
   />
 {/if}
+
+<style>
+  .open {
+    box-shadow: 0 0 0 2px var(--color-brand-300);
+  }
+
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-800);
+  }
+</style>

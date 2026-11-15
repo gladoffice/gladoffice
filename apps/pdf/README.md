@@ -18,10 +18,10 @@ conversions and printing. Everything runs in the browser through WebAssembly.
 - `save()` serializes the current bytes; an unchanged document saves byte-identically
   (signatures stay valid). Every content change is reported through `onDirty(true)`.
 - `setLang(lang)` switches i18next live; `setTheme('light' | 'dark')` sets
-  `data-theme`. Tailwind's palette is re-pointed at the GladOffice tokens in
-  `src/web/theme.css`; page surfaces (`.pdf-paper`) keep their own colours.
-- `vite.gladoffice.ts` plugs the app into the web build: the React Compiler and Tailwind
-  for this app only, its `@/` alias, browser stand-ins for the Node-only parts of
+  `data-theme`. Components use plain scoped CSS with the GladOffice tokens; the palette
+  in `src/web/theme.css` maps onto them, and page surfaces (`.pdf-paper`) keep their own
+  colours.
+- `vite.gladoffice.ts` plugs the app into the web build: its `@/` alias, browser stand-ins for the Node-only parts of
   `pdf2docx`, and the OCR data under the fixed path `pdf/tessdata/`.
 
 ## Conversions

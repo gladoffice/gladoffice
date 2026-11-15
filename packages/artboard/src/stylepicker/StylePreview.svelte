@@ -68,7 +68,7 @@
 
 <div
   bind:clientWidth={measured}
-  class="relative w-full overflow-hidden bg-ink-50"
+  class="style-preview"
   style:height="{shownWidth * aspect}px"
   data-style-preview={styled ? 'ready' : failed ? 'failed' : 'loading'}
 >
@@ -80,6 +80,28 @@
       targetWidth={shownWidth}
     />
   {:else if !failed}
-    <div class="absolute inset-0 animate-pulse bg-ink-100" aria-hidden="true"></div>
+    <div class="placeholder" aria-hidden="true"></div>
   {/if}
 </div>
+
+<style>
+  .style-preview {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--color-ink-50);
+  }
+
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    background-color: var(--color-ink-100);
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+</style>

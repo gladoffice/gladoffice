@@ -11,7 +11,7 @@
   const theme = $derived(themeOf(editor.doc))
 </script>
 
-<div class="grid grid-cols-4 gap-1.5" data-wordart-gallery>
+<div class="word-art-gallery" data-wordart-gallery>
   {#each WORDART as _, i (i)}
     {@const look = wordArtLook(i, theme, 30)}
     <button
@@ -19,7 +19,7 @@
       data-wordart={i}
       title="{t('WordArt')} {i + 1}"
       aria-label="{t('WordArt')} {i + 1}"
-      class="flex h-11 items-center justify-center rounded-md border border-ink-200 bg-ink-50 text-[30px] font-bold leading-none hover:border-brand-400"
+      class="look"
       style:font-family="'{theme.fonts.major}', sans-serif"
       style:color={look.color}
       style:-webkit-text-stroke={look.strokeWidth
@@ -32,3 +32,32 @@
     >
   {/each}
 </div>
+
+<style>
+  .word-art-gallery {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .look {
+    display: flex;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-ink-50);
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 700;
+  }
+
+  @media (hover: hover) {
+    .look:hover {
+      border-color: var(--color-brand-400);
+    }
+  }
+</style>

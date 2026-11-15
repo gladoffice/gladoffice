@@ -39,24 +39,15 @@
   bind:open
   name="size"
 >
-  <div
-    class="artboard-scroll min-h-0 flex-1 overflow-y-auto p-1"
-    role="radiogroup"
-    aria-label={t('Size')}
-  >
+  <div class="artboard-scroll size-list" role="radiogroup" aria-label={t('Size')}>
     {#each tiers.filter((tier) => tier.list.length) as tier (tier.id)}
       {#if tier.heading}
-        <div
-          class="mt-1 border-t border-ink-100 px-2 pt-2 pb-1 text-[11px] font-bold tracking-wider text-ink-400 uppercase"
-        >
+        <div class="tier-heading">
           {tier.heading}
         </div>
       {/if}
       {#each tier.list as option (option.value)}
-        <label
-          class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-800 hover:bg-ink-50"
-          data-size={option.value}
-        >
+        <label class="size-option" data-size={option.value}>
           <input
             type="radio"
             name={radio}
@@ -65,12 +56,74 @@
               value = option.value
               open = false
             }}
-            class="accent-brand-600"
+            class="radio"
           />
-          <span class="min-w-0 flex-1 truncate">{label(option)}</span>
-          <span class="text-xs text-ink-400 tabular-nums">{option.count}</span>
+          <span class="size-name">{label(option)}</span>
+          <span class="size-count">{option.count}</span>
         </label>
       {/each}
     {/each}
   </div>
 </FilterPopover>
+
+<style>
+  .size-list {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.25rem;
+  }
+
+  .tier-heading {
+    margin-top: 0.25rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--color-ink-100);
+    padding-inline: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.25rem;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .size-option {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-800);
+  }
+
+  @media (hover: hover) {
+    .size-option:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .radio {
+    accent-color: var(--color-brand-600);
+  }
+
+  .size-name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .size-count {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -200,7 +200,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="absolute inset-0 cursor-text select-none"
+  class="text-layer"
   data-testid={`text-layer-${pageIndex}`}
   onpointerdown={onPointerDown}
   onpointermove={onPointerMove}
@@ -218,7 +218,7 @@
   {/if}
   {#if imageRect && imageSelection}
     <div
-      class="pointer-events-none absolute"
+      class="mark"
       data-testid={`image-selection-${pageIndex}`}
       style:left={`${imageRect.left}px`}
       style:top={`${imageRect.top}px`}
@@ -253,7 +253,7 @@
   {/if}
   {#each showRects as r, i (i)}
     <div
-      class="pointer-events-none absolute"
+      class="mark"
       style:left={`${r.left}px`}
       style:top={`${r.top}px`}
       style:width={`${r.width}px`}
@@ -266,3 +266,18 @@
     ></div>
   {/each}
 </div>
+
+<style>
+  .text-layer {
+    position: absolute;
+    inset: 0;
+    cursor: text;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .mark {
+    pointer-events: none;
+    position: absolute;
+  }
+</style>

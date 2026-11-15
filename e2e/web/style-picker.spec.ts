@@ -26,7 +26,7 @@ test("clicking a style card's body chooses the style", async ({ page }) => {
   // a sub-category lists its styles (those with templates)
   const tree = picker.locator('[data-style-categories]')
   await tree.getByRole('button', { name: 'Printmaking', exact: true }).click()
-  const subs = tree.locator('.ml-6 button')
+  const subs = tree.locator('[data-style-subcategories] button')
   await expect(subs.first()).toBeVisible()
   let listed = false
   for (let i = 0; i < (await subs.count()) && !listed; i++) {

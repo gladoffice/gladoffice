@@ -70,19 +70,19 @@
   })
 </script>
 
-<p class="mt-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-400">
+<p class="heading">
   {t('Suggested')}
 </p>
 {#if failed}
-  <p class="text-xs text-ink-500">{t('Suggested images could not be loaded.')}</p>
+  <p class="failed">{t('Suggested images could not be loaded.')}</p>
 {:else if !list}
-  <p class="text-xs text-ink-400">{t('Searching…')}</p>
+  <p class="searching">{t('Searching…')}</p>
 {:else}
-  <div class="grid grid-cols-3 gap-1.5" data-suggested-pictures>
+  <div class="pictures" data-suggested-pictures>
     {#each list as choice (choice.name)}
       <button
         type="button"
-        class="overflow-hidden rounded-md border border-ink-100 hover:ring-2 hover:ring-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500"
+        class="picture"
         data-suggested-picture={choice.name}
         onclick={() => onPick(choice)}
       >
@@ -90,9 +90,68 @@
           src={pictures.url(choice.name, { thumb: choice.thumb })}
           alt=""
           loading="lazy"
-          class="block aspect-[3/2] w-full object-cover"
+          class="thumb"
         />
       </button>
     {/each}
   </div>
 {/if}
+
+<style>
+  .heading {
+    margin-top: 0.75rem;
+    margin-bottom: 0.375rem;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .failed {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-500);
+  }
+
+  .searching {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .pictures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .picture {
+    overflow: hidden;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
+  .picture:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-brand-500);
+  }
+
+  @media (hover: hover) {
+    .picture:hover {
+      box-shadow: 0 0 0 2px var(--color-brand-400);
+    }
+
+    .picture:hover:focus-visible {
+      box-shadow: 0 0 0 2px var(--color-brand-500);
+    }
+  }
+
+  .thumb {
+    display: block;
+    aspect-ratio: 3/2;
+    width: 100%;
+    object-fit: cover;
+  }
+</style>

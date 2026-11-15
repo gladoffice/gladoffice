@@ -46,52 +46,44 @@
     editor.mapDocument((d) => applyFooter(d, all ? d.pages : [d.pages[at]!], options))
     close()
   }
-
-  const ROW = 'flex items-center justify-between gap-3 text-sm text-ink-800'
-  const BTN = 'flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors'
 </script>
 
 <Modal {open} onClose={close} title={t('Header & Footer')}>
-  <div class="flex flex-col gap-3" data-header-footer>
-    <label class={ROW}>
+  <div class="header-footer-dialog" data-header-footer>
+    <label class="switch-row">
       {t('Date and time')}
       <Switch label={t('Date and time')} on={date} onChange={(v) => (date = v)} />
     </label>
     {#if date}
-      <div class="ms-3 flex flex-col gap-2 text-sm text-ink-700">
-        <label class="flex items-center gap-2"
+      <div class="date-options">
+        <label class="date-option"
           ><input type="radio" bind:group={auto} value={true} data-date-auto />
-          {t('Update automatically')} <span class="text-ink-400">({today()})</span></label
+          {t('Update automatically')} <span class="today">({today()})</span></label
         >
-        <label class="flex items-center gap-2"
+        <label class="date-option"
           ><input type="radio" bind:group={auto} value={false} />
           {t('Fixed')}
           <input
             bind:value={fixed}
             disabled={auto}
             aria-label={t('Fixed')}
-            class="h-7 flex-1 rounded-md border border-ink-200 bg-surface px-2"
+            class="fixed-date"
           /></label
         >
       </div>
     {/if}
-    <label class={ROW}>
+    <label class="switch-row">
       {t('Slide number')}
       <Switch label={t('Slide number')} on={number} onChange={(v) => (number = v)} />
     </label>
-    <label class={ROW}>
+    <label class="switch-row">
       {t('Footer')}
       <Switch label={t('Footer')} on={footer} onChange={(v) => (footer = v)} />
     </label>
     {#if footer}
-      <input
-        bind:value={text}
-        aria-label={t('Footer')}
-        data-footer-text
-        class="ms-3 h-8 rounded-lg border border-ink-200 bg-surface px-2 text-sm"
-      />
+      <input bind:value={text} aria-label={t('Footer')} data-footer-text class="footer-text" />
     {/if}
-    <label class={ROW}>
+    <label class="switch-row">
       {t("Don't show on title slide")}
       <Switch
         label={t("Don't show on title slide")}
@@ -99,18 +91,119 @@
         onChange={(v) => (notOnTitle = v)}
       />
     </label>
-    <div class="mt-2 flex gap-2">
-      <button
-        type="button"
-        class="{BTN} border border-ink-200 text-ink-700 hover:bg-ink-50"
-        onclick={() => apply(false)}>{t('Apply')}</button
-      >
+    <div class="actions">
+      <button type="button" class="action apply" onclick={() => apply(false)}>{t('Apply')}</button>
       <button
         type="button"
         data-footer-apply-all
-        class="{BTN} bg-brand-600 text-on-brand hover:bg-brand-700"
+        class="action apply-all"
         onclick={() => apply(true)}>{t('Apply to All')}</button
       >
     </div>
   </div>
 </Modal>
+
+<style>
+  .header-footer-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .date-options {
+    margin-inline-start: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-700);
+  }
+
+  .date-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .today {
+    color: var(--color-ink-400);
+  }
+
+  .fixed-date {
+    height: 1.75rem;
+    flex: 1;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+  }
+
+  .footer-text {
+    margin-inline-start: 0.75rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .actions {
+    margin-top: 0.5rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .apply {
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .apply:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .apply-all {
+    background-color: var(--color-brand-600);
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .apply-all:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    color: var(--color-ink-800);
+  }
+
+  .action {
+    flex: 1;
+    border-radius: 0.75rem;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+</style>

@@ -636,9 +636,6 @@
       exporting = false
     }
   }
-
-  const ROW = 'flex items-center justify-between'
-  const LABEL = 'text-xs font-medium text-ink-700'
 </script>
 
 {#snippet tile(f: (typeof formats)[number])}
@@ -651,20 +648,19 @@
       picked = true
       pickFormat(f.id)
     }}
-    class="rounded-xl border p-3 text-left transition-colors {selected
-      ? 'border-brand-500 bg-brand-50/50'
-      : 'border-ink-200 hover:border-ink-300'}"
+    class="format"
+    class:selected
   >
-    <div class="flex items-center gap-2">
-      <Icon icon={f.icon} size={15} class={selected ? 'text-brand-600' : 'text-ink-400'} />
-      <span class="text-[13px] font-semibold text-ink-900">{t(f.title)}</span>
+    <div class="format-head">
+      <Icon icon={f.icon} size={15} class="format-icon" />
+      <span class="format-title">{t(f.title)}</span>
     </div>
-    <div class="mt-0.5 text-[11px] text-ink-400">
+    <div class="format-desc">
       {t(f.id === 'html' ? HTML_CAPTION[kind] : f.caption)}
     </div>
   </button>
   {#if f.id === 'html' && selected}
-    <div class="col-span-2">
+    <div class="wide">
       <Segmented
         options={[
           { value: 'folder' as const, label: t('Website folder (.zip)') },
@@ -679,18 +675,23 @@
 {/snippet}
 
 <Modal open={ui.dialog === 'export'} onClose={dismiss} title={t('Export')}>
-  <div class="grid grid-cols-2 gap-2">
+  <div class="formats">
     {#each formats.filter((f) => !DEVELOPER.includes(f.id)) as f (f.id)}
       {@render tile(f)}
     {/each}
   </div>
   {#if formats.some((f) => DEVELOPER.includes(f.id))}
     <!-- formats a first-time user cannot judge, apart at the end (docs/spec/video.md, 4) -->
-    <div class="mt-3" role="group" aria-labelledby="export-developers" data-developer-formats>
-      <div id="export-developers" class="mb-1.5 text-[11px] font-semibold text-ink-500">
+    <div
+      class="developer-formats"
+      role="group"
+      aria-labelledby="export-developers"
+      data-developer-formats
+    >
+      <div id="export-developers" class="dev-title">
         {t('For developers')}
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="formats">
         {#each formats.filter((f) => DEVELOPER.includes(f.id)) as f (f.id)}
           {@render tile(f)}
         {/each}
@@ -699,9 +700,9 @@
   {/if}
 
   {#if format === 'html'}
-    <div class="mt-4 space-y-2">
-      <div class="{ROW} gap-3">
-        <span class={LABEL}>{t('Export as')}</span>
+    <div class="html-options">
+      <div class="option-row wide-gap">
+        <span class="option-label">{t('Export as')}</span>
         <Segmented
           options={[
             { value: 'deck', label: t('Slides') },
@@ -713,7 +714,7 @@
           onChange={(k) => (kind = k)}
         />
       </div>
-      {#if htmlChoice === 'folder'}<p class="text-[11px] leading-relaxed text-ink-400">
+      {#if htmlChoice === 'folder'}<p class="note">
           {t(
             'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
           )}
@@ -725,7 +726,7 @@
           disabled={generating}
           onclick={() => void generateCode()}
           title={t('Responsive HTML and CSS written by your AI provider, opened as code')}
-          class="gladoffice-ai flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 py-2 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+          class="gladoffice-ai export-code"
         >
           <Icon icon={Sparkles} size={14} />
           {generating ? t('Generating code…') : t('Generate semantic code')}
@@ -735,10 +736,10 @@
   {/if}
 
   {#if animated}
-    <div class="mt-4 space-y-3">
+    <div class="motion-options">
       {#if format === 'video'}
-        <div class={ROW}>
-          <span class={LABEL}>{t('Export as')}</span>
+        <div class="option-row">
+          <span class="option-label">{t('Export as')}</span>
           <Segmented
             options={[
               { value: 'mp4', label: 'MP4' },
@@ -748,8 +749,8 @@
             onChange={(c) => (container = c)}
           />
         </div>
-        <div class={ROW}>
-          <span class={LABEL}>{t('Resolution')}</span>
+        <div class="option-row">
+          <span class="option-label">{t('Resolution')}</span>
           <Segmented
             options={[
               { value: '720' as const, label: '720p', title: sizeTitle(720) },
@@ -762,8 +763,8 @@
             onChange={(r) => (videoRes = r)}
           />
         </div>
-        <div class={ROW}>
-          <span class={LABEL}>{t('Frame rate')}</span>
+        <div class="option-row">
+          <span class="option-label">{t('Frame rate')}</span>
           <Segmented
             options={(['30', '60'] as const).map((f) => ({
               value: f,
@@ -774,8 +775,8 @@
           />
         </div>
       {:else}
-        <div class={ROW}>
-          <span class={LABEL}>{t('Export as')}</span>
+        <div class="option-row">
+          <span class="option-label">{t('Export as')}</span>
           <Segmented
             options={[
               { value: 'gif' as const, label: 'GIF' },
@@ -786,8 +787,8 @@
             onChange={(f) => (imageFormat = f)}
           />
         </div>
-        <div class={ROW}>
-          <span class={LABEL}>{t('Resolution')}</span>
+        <div class="option-row">
+          <span class="option-label">{t('Resolution')}</span>
           <Segmented
             options={(['360', '480', '720'] as const).map((r) => ({
               value: r,
@@ -798,8 +799,8 @@
             onChange={(r) => (gifRes = r)}
           />
         </div>
-        <div class={ROW}>
-          <span class={LABEL}>{t('Frame rate')}</span>
+        <div class="option-row">
+          <span class="option-label">{t('Frame rate')}</span>
           <Segmented
             options={(['10', '15'] as const).map((f) => ({
               value: f,
@@ -812,8 +813,8 @@
       {/if}
       <!-- a video document's scenes have their own lengths (export/video/plan.ts) -->
       {#if !isVideo(doc)}
-        <div class={ROW}>
-          <span class={LABEL}>{t('Seconds per page')}</span>
+        <div class="option-row">
+          <span class="option-label">{t('Seconds per page')}</span>
           <Segmented
             options={(['3', '5', '8', '10'] as const).map((s) => ({
               value: s,
@@ -825,8 +826,8 @@
         </div>
       {/if}
       {#if format === 'video'}
-        <label class="flex cursor-pointer select-none items-center justify-between">
-          <span class={LABEL}>{t('Sound')}</span>
+        <label class="toggle-row">
+          <span class="option-label">{t('Sound')}</span>
           <input
             type="checkbox"
             class="sr-only"
@@ -834,19 +835,14 @@
             onchange={(e) => (soundChoice = e.currentTarget.checked)}
             data-testid="export-sound"
           />
-          <span
-            aria-hidden="true"
-            class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {soundOn
-              ? 'border-brand-600 bg-brand-600 text-on-brand'
-              : 'border-ink-300 bg-surface text-transparent'}"
-          >
+          <span aria-hidden="true" class="checkbox" class:on={soundOn}>
             <Icon icon={Check} size={12} strokeWidth={3} />
           </span>
         </label>
       {/if}
       {#if hasCaptions}
-        <label class="flex cursor-pointer select-none items-center justify-between">
-          <span class={LABEL}>{t('Captions')}</span>
+        <label class="toggle-row">
+          <span class="option-label">{t('Captions')}</span>
           <input
             type="checkbox"
             class="sr-only"
@@ -854,42 +850,32 @@
             onchange={(e) => (captionsChoice = e.currentTarget.checked)}
             data-testid="export-captions"
           />
-          <span
-            aria-hidden="true"
-            class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {captionsOn
-              ? 'border-brand-600 bg-brand-600 text-on-brand'
-              : 'border-ink-300 bg-surface text-transparent'}"
-          >
+          <span aria-hidden="true" class="checkbox" class:on={captionsOn}>
             <Icon icon={Check} size={12} strokeWidth={3} />
           </span>
         </label>
         {#if format === 'video'}
-          <label class="flex cursor-pointer select-none items-center justify-between">
-            <span class={LABEL}>{t('Subtitle file (.srt)')}</span>
+          <label class="toggle-row">
+            <span class="option-label">{t('Subtitle file (.srt)')}</span>
             <input
               type="checkbox"
               class="sr-only"
               bind:checked={subtitleFile}
               data-testid="export-subtitles"
             />
-            <span
-              aria-hidden="true"
-              class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {subtitleFile
-                ? 'border-brand-600 bg-brand-600 text-on-brand'
-                : 'border-ink-300 bg-surface text-transparent'}"
-            >
+            <span aria-hidden="true" class="checkbox" class:on={subtitleFile}>
               <Icon icon={Check} size={12} strokeWidth={3} />
             </span>
           </label>
         {/if}
       {/if}
       {#if summary}
-        <p class="text-[11px] leading-relaxed text-ink-400" data-video-summary>
+        <p class="note" data-video-summary>
           {t('{time} long, {frames} frames', { time: summary.time, frames: summary.frames })}
           · {summary.size.width} × {summary.size.height}px
         </p>
         {#if format === 'gif' && imageFormat === 'gif' && summary.gifMb > 15}
-          <p class="text-[11px] leading-relaxed text-ink-600">
+          <p class="video-note">
             {t('This GIF may be large (about {size} MB). A video is much smaller.', {
               size: summary.gifMb,
             })}
@@ -900,8 +886,8 @@
   {/if}
 
   {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion'].includes(format) && !animated}
-    <div class="mt-4 {ROW}">
-      <span class={LABEL}>{t('Quality')}</span>
+    <div class="option-row quality-row">
+      <span class="option-label">{t('Quality')}</span>
       <Segmented
         options={(['1', '2', '3'] as const).map((s) => ({
           value: s,
@@ -915,43 +901,33 @@
   {/if}
 
   {#if format === 'html' && (kind === 'site' || kind === 'app') && editor.doc.pages.some((p) => p.autoLayout)}
-    <label class="mt-3 flex cursor-pointer select-none items-center justify-between">
-      <span class={LABEL}>{t('Exact layout')}</span>
+    <label class="toggle-row spaced">
+      <span class="option-label">{t('Exact layout')}</span>
       <input
         type="checkbox"
         class="sr-only"
         bind:checked={exactLayout}
         data-testid="export-exact-layout"
       />
-      <span
-        aria-hidden="true"
-        class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {exactLayout
-          ? 'border-brand-600 bg-brand-600 text-on-brand'
-          : 'border-ink-300 bg-surface text-transparent'}"
-      >
+      <span aria-hidden="true" class="checkbox" class:on={exactLayout}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
   {/if}
 
   {#if format === 'png'}
-    <label class="mt-3 flex cursor-pointer select-none items-center justify-between">
-      <span class={LABEL}>{t('Transparent background')}</span>
+    <label class="toggle-row spaced">
+      <span class="option-label">{t('Transparent background')}</span>
       <input type="checkbox" class="sr-only" bind:checked={transparent} />
-      <span
-        aria-hidden="true"
-        class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {transparent
-          ? 'border-brand-600 bg-brand-600 text-on-brand'
-          : 'border-ink-300 bg-surface text-transparent'}"
-      >
+      <span aria-hidden="true" class="checkbox" class:on={transparent}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
   {/if}
 
   {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion'].includes(format) && multiPage}
-    <div class="mt-3 {ROW}">
-      <span class={LABEL}>{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
+    <div class="option-row pages-row">
+      <span class="option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented
         options={[
           { value: 'current', label: isVideo(doc) ? t('Current scene') : t('Current page') },
@@ -967,15 +943,15 @@
   {#snippet footer()}
     {#if frames}
       <!-- a video in the making: frames done of all, and Cancel -->
-      <div class="space-y-2" data-video-progress>
+      <div class="progress-box" data-video-progress>
         <progress
-          class="video-progress h-2 w-full overflow-hidden rounded-full bg-ink-100"
+          class="video-progress"
           aria-label={t('Exporting…')}
           max={frames.total || 1}
           value={frames.done}
         ></progress>
-        <div class="{ROW} gap-3">
-          <span class="text-xs text-ink-600">
+        <div class="option-row wide-gap">
+          <span class="frame-count">
             {frames.realtime
               ? t('Recording in real time, frame {n} of {total}', {
                   n: frames.done,
@@ -983,11 +959,7 @@
                 })
               : t('Frame {n} of {total}', { n: frames.done, total: frames.total })}
           </span>
-          <button
-            type="button"
-            onclick={() => videoAbort?.abort()}
-            class="rounded-lg border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
-          >
+          <button type="button" onclick={() => videoAbort?.abort()} class="cancel">
             {t('Cancel')}
           </button>
         </div>
@@ -998,18 +970,18 @@
         disabled={exporting}
         aria-busy={exporting}
         onclick={handleExport}
-        class="w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
+        class="export"
       >
         {exporting ? (progress ?? t('Exporting…')) : t('Export')}
       </button>
     {/if}
     {#if failure}
-      <p role="alert" class="mt-2 text-xs text-ink-600">
+      <p role="alert" class="failure">
         {failure}
         {#if canCopyEditorError()}
           <button
             type="button"
-            class="ml-1 cursor-pointer underline"
+            class="report"
             onclick={() => copyEditorError(failureError ?? failure)}>{t('Report on GitHub')}</button
           >
         {/if}
@@ -1020,7 +992,7 @@
         type="button"
         disabled={exporting}
         onclick={() => void copyToClipboard()}
-        class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        class="copy-image"
       >
         <Icon icon={ClipboardCopy} size={14} />
         {t('Copy this page as an image')}
@@ -1030,8 +1002,309 @@
 </Modal>
 
 <style>
+  .format {
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    padding: 0.75rem;
+    text-align: left;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    border-color: var(--color-ink-200);
+    transition-duration: 150ms;
+  }
+
+  .selected {
+    border-color: var(--color-brand-500);
+    background-color: color-mix(in oklab, var(--color-brand-50) 50%, transparent);
+  }
+
+  @media (hover: hover) {
+    .format:not(.selected):hover {
+      border-color: var(--color-ink-300);
+    }
+  }
+
+  .format :global(.format-icon) {
+    color: var(--color-ink-400);
+  }
+
+  .selected :global(.format-icon) {
+    color: var(--color-brand-600);
+  }
+
+  .format-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .format-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink-900);
+  }
+
+  .format-desc {
+    margin-top: 0.125rem;
+    font-size: 11px;
+    color: var(--color-ink-400);
+  }
+
+  .wide {
+    grid-column: span 2 / span 2;
+  }
+
+  .formats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .developer-formats {
+    margin-top: 0.75rem;
+  }
+
+  .dev-title {
+    margin-bottom: 0.375rem;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .html-options {
+    margin-top: 1rem;
+  }
+
+  .html-options > :global(:not(:last-child)) {
+    margin-block-start: 0;
+    margin-block-end: 0.5rem;
+  }
+
+  .wide-gap {
+    gap: 0.75rem;
+  }
+
+  .note {
+    font-size: 11px;
+    line-height: 1.625;
+    color: var(--color-ink-400);
+  }
+
+  .export-code {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-brand-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-brand-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .export-code:hover {
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .motion-options {
+    margin-top: 1rem;
+  }
+
+  .motion-options > :global(:not(:last-child)) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
+
+  .toggle-row {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* visually hidden; the class name also keeps it out of the E2E reachability checks */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .checkbox {
+    display: flex;
+    height: 18px;
+    width: 18px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-300);
+    background-color: var(--color-surface);
+    color: transparent;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .checkbox.on {
+    border-color: var(--color-brand-600);
+    background-color: var(--color-brand-600);
+    color: var(--color-on-brand);
+  }
+
+  .video-note {
+    font-size: 11px;
+    line-height: 1.625;
+    color: var(--color-ink-600);
+  }
+
+  .quality-row {
+    margin-top: 1rem;
+  }
+
+  .spaced,
+  .pages-row {
+    margin-top: 0.75rem;
+  }
+
+  .progress-box > :global(:not(:last-child)) {
+    margin-block-start: 0;
+    margin-block-end: 0.5rem;
+  }
+
+  .frame-count {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .cancel {
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .cancel:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .export {
+    width: 100%;
+    border-radius: 0.75rem;
+    background-color: var(--color-brand-600);
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+    font-weight: 600;
+    color: var(--color-on-brand);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .export:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+
+  .failure {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .report {
+    margin-left: 0.25rem;
+    cursor: pointer;
+    text-decoration-line: underline;
+  }
+
+  .copy-image {
+    margin-top: 0.5rem;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .copy-image:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .option-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
   /* the video's native progress bar, drawn in the editor's tokens */
   .video-progress {
+    height: 0.5rem;
+    width: 100%;
+    overflow: hidden;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-100);
     display: block;
     border: 0;
     appearance: none;

@@ -36,9 +36,8 @@
       type="button"
       title={t(label)}
       aria-label={t(label)}
-      class="h-7 w-7 shrink-0 cursor-pointer rounded-lg border border-ink-200 shadow-inner transition-transform hover:scale-105 {open
-        ? 'ring-2 ring-brand-400'
-        : ''}"
+      class="swatch"
+      class:open
       style:background={fillToCss(value)}
     ></button>
   {/snippet}
@@ -46,3 +45,32 @@
     <ColorPicker {value} {onChange} {allowGradient} {pattern} {onPattern} {texture} {onTexture} />
   {/snippet}
 </Popover>
+
+<style>
+  .swatch {
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    box-shadow: inset 0 2px 4px 0 var(--ab-black-5);
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .swatch:hover {
+      scale: 105% 105%;
+    }
+  }
+
+  .swatch.open {
+    box-shadow:
+      0 0 0 2px var(--color-brand-400),
+      inset 0 2px 4px 0 var(--ab-black-5);
+  }
+</style>

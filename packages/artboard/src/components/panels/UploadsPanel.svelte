@@ -190,7 +190,7 @@
   role="region"
   aria-label={t('Uploads')}
   data-file-drop
-  class="flex min-h-full flex-col"
+  class="uploads-panel"
   ondragover={(e) => {
     if (e.dataTransfer?.types.includes('Files')) {
       e.preventDefault()
@@ -205,18 +205,17 @@
     void importFiles(e.dataTransfer.files)
   }}
 >
-  <div class="px-3 pt-1">
+  <div class="upload-area">
     <button
       type="button"
       title={t('Upload images, video or audio')}
       onclick={() => fileInput?.click()}
-      class="flex w-full flex-col items-center gap-1.5 rounded-xl border-2 border-dashed p-4 text-center transition-colors {dragOver
-        ? 'border-brand-400 bg-brand-50/60 text-brand-600'
-        : 'border-ink-200 text-ink-500 hover:border-brand-400 hover:bg-brand-50/40 hover:text-brand-600'}"
+      class="drop-zone"
+      class:drag-over={dragOver}
     >
       <Icon icon={ImageUp} size={16} />
-      <span class="text-xs font-semibold">{t('Upload images, video or audio')}</span>
-      <span class="text-[10px] text-ink-400">{t('or drop files here')}</span>
+      <span class="drop-title">{t('Upload images, video or audio')}</span>
+      <span class="drop-note">{t('or drop files here')}</span>
     </button>
     <input
       bind:this={fileInput}
@@ -224,7 +223,7 @@
       accept="image/*,{mediaAccept()},.json,application/json"
       data-uploads-input
       multiple
-      class="hidden"
+      class="uploads-input"
       onchange={(e) => {
         if (e.currentTarget.files?.length) void importFiles(e.currentTarget.files)
         e.currentTarget.value = ''
@@ -234,14 +233,14 @@
       type="button"
       aria-expanded={assetsOpen}
       onclick={toggleAssets}
-      class="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+      class="svg-assets-toggle"
       data-svg-assets-toggle
     >
       <Icon icon={Shapes} size={14} />
       {t('SVG assets')}
     </button>
     {#if assetsOpen && assetsSource}
-      <div class="mt-2">
+      <div class="assets">
         {#await assetsSource then [{ default: AssetPicker }, { placeSvgAsset }]}
           <AssetPicker
             lang={locale.current}
@@ -255,23 +254,23 @@
             onpick={(asset) => void placeAsset(asset, placeSvgAsset)}
           />
         {:catch}
-          <p class="py-2 text-center text-xs text-ink-400">{t('Could not load SVG assets')}</p>
+          <p class="assets-error">{t('Could not load SVG assets')}</p>
         {/await}
       </div>
     {/if}
   </div>
 
   {#if items.length === 0}
-    <div class="px-6 py-10 text-center text-xs text-ink-400">
+    <div class="empty">
       {t('Your uploaded images, video and audio will appear here.')}
     </div>
   {:else}
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 p-3">
+    <div class="uploads">
       {#each items as item (item.id)}
         <div
           role="button"
           tabindex="0"
-          class="group relative cursor-pointer"
+          class="upload"
           data-upload={item.media?.kind ?? 'image'}
           aria-label={item.media
             ? `${item.media.kind === 'video' ? t('Video') : t('Audio')}${item.media.name ? `: ${item.media.name}` : ''}`
@@ -293,24 +292,14 @@
           }}
         >
           {#if !item.media || item.media.poster}
-            <img
-              src={item.media?.poster ?? item.src}
-              alt=""
-              draggable="false"
-              class="aspect-square w-full rounded-lg border border-ink-100 object-cover"
-            />
+            <img src={item.media?.poster ?? item.src} alt="" draggable="false" class="thumb" />
           {:else}
-            <div
-              class="flex aspect-square w-full items-center justify-center rounded-lg border border-ink-100 bg-ink-50 text-ink-400"
-            >
+            <div class="media-icon">
               <Icon icon={item.media.kind === 'video' ? Film : Music} size={32} />
             </div>
           {/if}
           {#if item.media}
-            <span
-              class="absolute bottom-1 left-1 flex items-center gap-1 rounded bg-surface/90 px-1.5 py-0.5 text-[10px] font-semibold text-ink-700 shadow-sm"
-              data-upload-badge
-            >
+            <span class="upload-badge" data-upload-badge>
               <Icon icon={item.media.kind === 'video' ? Film : Music} size={11} />
               {item.media.kind === 'video' ? t('Video') : t('Audio')}
             </span>
@@ -323,7 +312,7 @@
               e.stopPropagation()
               save(items.filter((it) => it.id !== item.id))
             }}
-            class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-surface/90 text-ink-500 opacity-0 shadow-sm transition-opacity hover:text-danger group-hover:opacity-100"
+            class="remove"
           >
             <Icon icon={Trash2} size={13} />
           </button>
@@ -334,19 +323,19 @@
   {#if isVideo(editor.doc)}
     <!-- for developers, apart at the panel's end (docs/spec/video.md, 4) -->
     <div
-      class="mt-auto px-3 pt-2 pb-3"
+      class="developer-formats"
       role="group"
       aria-labelledby="uploads-developers"
       data-developer-formats
     >
-      <div id="uploads-developers" class="mb-1.5 text-[11px] font-semibold text-ink-500">
+      <div id="uploads-developers" class="developers-label">
         {t('For developers')}
       </div>
       <button
         type="button"
         title={t('Import HyperFrames composition')}
         onclick={() => compositionInput?.click()}
-        class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
+        class="import-hyperframes"
         data-import-hyperframes
       >
         <Icon icon={Clapperboard} size={14} />
@@ -357,7 +346,7 @@
         type="file"
         accept=".html,.htm,.zip,text/html,application/zip"
         data-hyperframes-input
-        class="hidden"
+        class="uploads-input"
         onchange={(e) => {
           const file = e.currentTarget.files?.[0]
           if (file) void importComposition(file)
@@ -367,3 +356,242 @@
     </div>
   {/if}
 </div>
+
+<style>
+  .uploads-panel {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+  }
+
+  .upload-area {
+    padding-inline: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  .drop-zone {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    border-style: dashed;
+    border-width: 2px;
+    padding: 1rem;
+    text-align: center;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    border-color: var(--color-ink-200);
+    color: var(--color-ink-500);
+  }
+
+  .drop-zone.drag-over {
+    border-color: var(--color-brand-400);
+    background-color: color-mix(in oklab, var(--color-brand-50) 60%, transparent);
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .drop-zone:not(.drag-over):hover {
+      border-color: var(--color-brand-400);
+      color: var(--color-brand-600);
+      background-color: color-mix(in oklab, var(--color-brand-50) 40%, transparent);
+    }
+  }
+
+  .drop-title {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+  }
+
+  .drop-note {
+    font-size: 10px;
+    color: var(--color-ink-400);
+  }
+
+  .uploads-input {
+    display: none;
+  }
+
+  .svg-assets-toggle {
+    margin-top: 0.5rem;
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .svg-assets-toggle:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .assets {
+    margin-top: 0.5rem;
+  }
+
+  .assets-error {
+    padding-block: 0.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .empty {
+    padding-inline: 1.5rem;
+    padding-block: 2.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .uploads {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .upload {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .thumb {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    object-fit: cover;
+  }
+
+  .media-icon {
+    display: flex;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-ink-50);
+    color: var(--color-ink-400);
+  }
+
+  .upload-badge {
+    position: absolute;
+    bottom: 0.25rem;
+    left: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
+    padding-inline: 0.375rem;
+    padding-block: 0.125rem;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-ink-700);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+
+  .remove {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    background-color: color-mix(in oklab, var(--color-surface) 90%, transparent);
+    color: var(--color-ink-500);
+    opacity: 0%;
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .upload:hover .remove {
+      opacity: 100%;
+    }
+
+    .remove:hover {
+      color: var(--color-danger);
+    }
+  }
+
+  .developer-formats {
+    margin-top: auto;
+    padding-inline: 0.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .developers-label {
+    margin-bottom: 0.375rem;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .import-hyperframes {
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .import-hyperframes:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

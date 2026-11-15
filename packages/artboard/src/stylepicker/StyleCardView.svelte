@@ -41,50 +41,35 @@
     onFavourite: () => void
     onSimilar?: (card: StyleCard) => void
   } = $props()
-
-  const control =
-    'flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-ink-100'
 </script>
 
-<div
-  class="group relative flex h-full flex-col rounded-xl border bg-surface p-1.5 transition-shadow hover:shadow-md {current
-    ? 'border-brand-500 ring-1 ring-brand-500'
-    : 'border-ink-100'}"
-  data-style-card={card.id}
-  role="listitem"
->
+<div class="style-card" class:current data-style-card={card.id} role="listitem">
   <!-- the whole card chooses the style; the controls below sit above this button -->
   <button
     type="button"
-    class="absolute inset-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500"
+    class="style-choose"
     title={t('Choose this style')}
     aria-label={t('Choose the style {name}', { name: label })}
     aria-current={current ? 'true' : undefined}
     onclick={() => onPick(choice)}
     data-style-choose
   ></button>
-  <div class="pointer-events-none shrink-0">
+  <div class="pictures">
     <StylePictures pictures={card.pictures} {url} />
   </div>
-  <div
-    class="pointer-events-none mt-1 min-w-0 shrink-0 truncate px-0.5 text-xs leading-4 font-semibold text-ink-800"
-    title={label}
-    data-style-name
-  >
+  <div class="style-name" title={label} data-style-name>
     {label}
   </div>
-  <div class="relative mt-0.5 flex min-w-0 shrink-0 items-center gap-0.5 self-start" data-style-controls>
+  <div class="style-controls" data-style-controls>
     {#if count !== undefined}
-      <span
-        class="shrink-0 px-0.5 text-[11px] text-ink-400 tabular-nums"
-        title={t('{count} templates', { count })}
-        data-template-count>{count}</span
+      <span class="template-count" title={t('{count} templates', { count })} data-template-count
+        >{count}</span
       >
     {/if}
     {#if onSimilar}
       <button
         type="button"
-        class="{control} text-ink-400 hover:text-ink-700"
+        class="control"
         title={t('More styles like this')}
         aria-label={t('More like {name}', { name: label })}
         onclick={() => onSimilar?.(card)}
@@ -95,25 +80,164 @@
     {/if}
     <button
       type="button"
-      class="{control} {favourite ? 'text-brand-600' : 'text-ink-400 hover:text-ink-700'}"
+      class="control"
+      class:favourite
       title={favourite ? t('Remove from favorites') : t('Add to favorites')}
       aria-label={favourite ? t('Remove from favorites') : t('Add to favorites')}
       aria-pressed={favourite}
       onclick={onFavourite}
       data-favourite
     >
-      <Icon icon={Star} size={14} class={favourite ? 'fill-current' : ''} />
+      <Icon icon={Star} size={14} class="star" />
     </button>
     {#if href}
       <a
         {href}
         target="_blank"
         rel="noopener noreferrer"
-        class="flex h-6 shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-1 text-[11px] font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800"
+        class="style-details"
         title={t('Open the style page in a new tab')}
-        data-style-details
-        >{t('Details')}<Icon icon={ExternalLink} size={11} /></a
+        data-style-details>{t('Details')}<Icon icon={ExternalLink} size={11} /></a
       >
     {/if}
   </div>
 </div>
+
+<style>
+  .style-card {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding: 0.375rem;
+    transition-property: box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .style-card.current {
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 1px var(--color-brand-500);
+  }
+
+  @media (hover: hover) {
+    .style-card:hover {
+      box-shadow:
+        0 4px 6px -1px var(--ab-black-10),
+        0 2px 4px -2px var(--ab-black-10);
+    }
+
+    .style-card.current:hover {
+      box-shadow:
+        0 0 0 1px var(--color-brand-500),
+        0 4px 6px -1px var(--ab-black-10),
+        0 2px 4px -2px var(--ab-black-10);
+    }
+  }
+
+  .style-choose {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    border-radius: 0.75rem;
+  }
+
+  .style-choose:where(:focus-visible) {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-color: var(--color-brand-500);
+  }
+
+  .pictures {
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  .style-name {
+    pointer-events: none;
+    margin-top: 0.25rem;
+    min-width: 0;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .style-controls {
+    position: relative;
+    margin-top: 0.125rem;
+    display: flex;
+    min-width: 0;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.125rem;
+    align-self: flex-start;
+  }
+
+  .template-count {
+    flex-shrink: 0;
+    padding-inline: 0.125rem;
+    font-size: 11px;
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .control {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-ink-400);
+  }
+
+  .control.favourite {
+    color: var(--color-brand-600);
+  }
+
+  .control.favourite :global(.star) {
+    fill: currentcolor;
+  }
+
+  .style-details {
+    display: flex;
+    height: 1.5rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.125rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.25rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .control:hover {
+      background-color: var(--color-ink-100);
+    }
+
+    .control:not(.favourite):hover {
+      color: var(--color-ink-700);
+    }
+
+    .style-details:hover {
+      color: var(--color-ink-800);
+      background-color: var(--color-ink-100);
+    }
+  }
+</style>

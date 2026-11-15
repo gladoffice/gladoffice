@@ -24,7 +24,6 @@
     "check:theme-colors": "node tools/check-theme-colors.mjs",
     "check:core-env": "node tools/check-core-env.mjs",
     "check:file-size": "node tools/check-file-size.mjs",
-    "check:artboard-css": "node packages/artboard/tools/build-css.mjs --check",
     "check:english-comments": "node tools/check-english-comments.mjs",
     "check:imports": "node tools/check-imports.mjs",
     "check:cycles": "node tools/check-imports.mjs --cycles",

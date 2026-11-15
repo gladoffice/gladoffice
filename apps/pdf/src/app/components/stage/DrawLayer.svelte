@@ -223,7 +223,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->
 <div
-  class="absolute inset-0 cursor-crosshair"
+  class="draw-layer"
   data-testid={`draw-layer-${pageIndex}`}
   onpointerdown={onPointerDown}
   onpointermove={onPointerMove}
@@ -237,7 +237,7 @@
   }}
   tabindex={-1}
 >
-  <svg class="pointer-events-none absolute inset-0 h-full w-full" style:opacity={style.opacity}>
+  <svg class="sketch" style:opacity={style.opacity}>
     {#if band && (tool === 'rect' || tool === 'textbox' || tool === 'callout')}
       <rect
         x={Math.min(band.start.x, band.end.x)}
@@ -291,3 +291,19 @@
     {/if}
   </svg>
 </div>
+
+<style>
+  .draw-layer {
+    position: absolute;
+    inset: 0;
+    cursor: crosshair;
+  }
+
+  .sketch {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+  }
+</style>

@@ -25,7 +25,7 @@ function block(selector: string): Record<string, string> {
   return props
 }
 
-const light = block('@theme {')
+const light = block('.gladoffice-artboard {')
 const themes = { light, dark: { ...light, ...block(".gladoffice-artboard[data-theme='dark'] {") } }
 
 it("the chosen segment's border reaches 3:1 against the track in both themes", () => {
@@ -35,9 +35,10 @@ it("the chosen segment's border reaches 3:1 against the track in both themes", (
     const fill = tokens['--color-segment-on']!
     expect(contrastRatio(edge, track), `${name}: border on the track`).toBeGreaterThanOrEqual(3)
     // its label (ink-900) stays easy to read on its own fill
-    expect(contrastRatio(tokens['--color-ink-900']!, fill), `${name}: label`).toBeGreaterThanOrEqual(
-      4.5,
-    )
+    expect(
+      contrastRatio(tokens['--color-ink-900']!, fill),
+      `${name}: label`,
+    ).toBeGreaterThanOrEqual(4.5)
   }
   // in the dark theme the fill no longer sinks into the track (it was 1.03:1)
   expect(
@@ -56,8 +57,15 @@ it("the chosen segment's border reaches 3:1 against the track in both themes", (
     },
   })
   const [chosen, other] = [...document.querySelectorAll('button')]
-  expect(chosen!.className).toMatch(/\bbg-segment-on\b/)
-  expect(chosen!.className).toMatch(/\bborder-segment-edge\b/)
-  expect(other!.className).toMatch(/\bborder-transparent\b/)
-  expect(other!.className).not.toMatch(/\bbg-segment-on\b/)
+  expect(chosen!.classList.contains('on')).toBe(true)
+  expect(other!.classList.contains('on')).toBe(false)
+  const source = readFileSync(join(import.meta.dirname, 'Segmented.svelte'), 'utf8')
+  const rule = (selector: string) => {
+    const open = source.indexOf(`${selector} {`)
+    return source.slice(open, source.indexOf('}', open))
+  }
+  expect(rule('.segment.on')).toMatch(/background-color: var\(--color-segment-on\)/)
+  expect(rule('.segment.on')).toMatch(/border-color: var\(--color-segment-edge\)/)
+  expect(rule('  .segment')).toMatch(/border-color: transparent/)
+  expect(rule('  .segment')).toMatch(/border-width: 1px/)
 })

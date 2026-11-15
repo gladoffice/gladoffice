@@ -26,15 +26,42 @@
   })
 </script>
 
-<div
-  class="relative aspect-video w-full overflow-hidden rounded bg-ink-200"
-  aria-hidden="true"
-  data-transition-thumb
->
-  <div class="absolute inset-[18%] rounded-sm bg-ink-300"></div>
+<div class="transition-thumb" aria-hidden="true" data-transition-thumb>
+  <div class="page"></div>
   {#key run}
-    <div class="absolute inset-0 bg-brand-500" style:animation>
-      <div class="absolute inset-[18%] rounded-sm bg-brand-200"></div>
+    <div class="incoming" style:animation>
+      <div class="incoming-page"></div>
     </div>
   {/key}
 </div>
+
+<style>
+  .transition-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background-color: var(--color-ink-200);
+  }
+
+  .page {
+    position: absolute;
+    inset: 18%;
+    border-radius: 0.25rem;
+    background-color: var(--color-ink-300);
+  }
+
+  .incoming {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-brand-500);
+  }
+
+  .incoming-page {
+    position: absolute;
+    inset: 18%;
+    border-radius: 0.25rem;
+    background-color: var(--color-brand-200);
+  }
+</style>

@@ -137,7 +137,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={layer}
-  class={['absolute inset-0', placing && 'cursor-crosshair']}
+  class={['form-layer', placing && 'placing']}
   style:pointer-events={placing ? 'auto' : 'none'}
   data-testid={`form-layer-${pageIndex}`}
   onpointerdown={(e) => {
@@ -156,7 +156,7 @@
 >
   {#if band}
     <div
-      class="pointer-events-none absolute border border-dashed border-blue-600 bg-blue-500/10"
+      class="band"
       style:left={`${Math.min(band.x0, band.x1)}px`}
       style:top={`${Math.min(band.y0, band.y1)}px`}
       style:width={`${Math.abs(band.x1 - band.x0)}px`}
@@ -175,12 +175,7 @@
       <div
         data-testid={`field-${pageIndex}-${field.index}`}
         data-field-type={field.type}
-        class={[
-          'absolute cursor-move border',
-          isSel
-            ? 'border-blue-600 bg-blue-500/10'
-            : 'border-dashed border-blue-400/70 hover:bg-blue-500/10',
-        ]}
+        class={['field', isSel && 'selected']}
         {style}
         title={field.name}
         onpointerdown={(e) => {
@@ -222,15 +217,12 @@
         }}
         onpointerup={commitDrag}
       >
-        <span
-          class="absolute -top-4 left-0 whitespace-nowrap rounded bg-blue-600 px-1 text-[9px] leading-4 text-white"
-          >{field.name}</span
-        >
+        <span class="name">{field.name}</span>
         {#if isSel}
           {#each HANDLES as h (h)}
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <span
-              class="absolute h-2 w-2 border border-blue-600 bg-white"
+              class="handle"
               style:left={h.includes('w') ? '-4px' : 'calc(100% - 4px)'}
               style:top={h.includes('n') ? '-4px' : 'calc(100% - 4px)'}
               style:cursor={`${h}-resize`}
@@ -277,3 +269,66 @@
     {/if}
   {/each}
 </div>
+
+<style>
+  .form-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .placing {
+    cursor: crosshair;
+  }
+
+  .band {
+    pointer-events: none;
+    position: absolute;
+    border-style: dashed;
+    border-width: 1px;
+    border-color: var(--accent);
+    background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+  }
+
+  .field {
+    position: absolute;
+    cursor: move;
+    border-style: dashed;
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--accent) 70%, transparent);
+  }
+
+  .selected {
+    border-style: solid;
+    border-color: var(--accent);
+    background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+  }
+
+  @media (hover: hover) {
+    .field:hover {
+      background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+    }
+  }
+
+  .name {
+    position: absolute;
+    top: -1rem;
+    left: 0;
+    border-radius: 0.25rem;
+    background-color: var(--accent);
+    padding-inline: 0.25rem;
+    font-size: 9px;
+    line-height: 1rem;
+    white-space: nowrap;
+    color: var(--paper-white);
+  }
+
+  .handle {
+    position: absolute;
+    height: 0.5rem;
+    width: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--accent);
+    background-color: var(--paper-white);
+  }
+</style>

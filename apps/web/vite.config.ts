@@ -44,7 +44,7 @@ import {
 } from './config/build-env'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
-// The PDF editor brings its own Tailwind and engine resolution.
+// The PDF editor brings its own engine resolution and OCR language files.
 import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffice'
 import { cutoutDevFiles, cutoutFolder } from '../../packages/cutout/files'
 

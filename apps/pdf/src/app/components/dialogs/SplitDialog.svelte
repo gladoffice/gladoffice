@@ -31,38 +31,94 @@
 </script>
 
 <Modal title={t('dialogs.split.title')} width="md" {onClose}>
-  <div class="flex flex-col gap-3">
-    <span class="flex items-center gap-2">
-      <label class="flex items-center gap-2 text-[13px] text-slate-700">
-        <input type="radio" name="split" value="every" bind:group={mode} class="h-3.5 w-3.5" />
+  <div class="fields">
+    <span class="every">
+      <label class="choice">
+        <input type="radio" name="split" value="every" bind:group={mode} class="radio" />
         {t('dialogs.split.every')}
       </label>
       <NumberInput
         min={1}
         max={pageCount}
-        class="w-20"
         disabled={mode !== 'every'}
         bind:value={() => every, (n) => (every = Math.max(1, Math.round(n)))}
       />
-      <span class="text-[13px] text-slate-600">{t('dialogs.split.pages')}</span>
+      <span class="unit">{t('dialogs.split.pages')}</span>
     </span>
-    <label class="flex items-center gap-2 text-[13px] text-slate-700">
-      <input type="radio" name="split" value="ranges" bind:group={mode} class="h-3.5 w-3.5" />
+    <label class="choice">
+      <input type="radio" name="split" value="ranges" bind:group={mode} class="radio" />
       {t('dialogs.split.ranges')}
     </label>
     {#if mode === 'ranges'}
       <label class={field}>
-        <span class="mb-1 block">{t('dialogs.split.rangesLabel')}</span>
+        <span class="label">{t('dialogs.split.rangesLabel')}</span>
         <input placeholder="1-3; 4-6; 7-" class={input} bind:value={ranges} />
-        <span class="mt-1 block text-[11px] text-slate-400">{t('dialogs.split.rangesHint')}</span>
+        <span class="hint">{t('dialogs.split.rangesHint')}</span>
       </label>
     {/if}
-    <p class="text-[12px] text-slate-500">{t('dialogs.split.zipNote')}</p>
+    <p class="note">{t('dialogs.split.zipNote')}</p>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={mode === 'ranges' && !rangesValid} onclick={submit}>
       {t('dialogs.split.submit')}
     </Button>
   </div>
 </Modal>
+
+<style>
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .every {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .radio {
+    height: 0.875rem;
+    width: 0.875rem;
+  }
+
+  .unit {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .label {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .hint {
+    margin-top: 0.25rem;
+    display: block;
+    font-size: 11px;
+    color: var(--text-tertiary);
+  }
+
+  .note {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>
