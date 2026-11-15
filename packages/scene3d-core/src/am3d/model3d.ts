@@ -4,7 +4,7 @@
 // without 3D, in a PowerPoint slide or a Word document. Reading and writing only, on
 // strings and bytes: no DOM, no rendering. Moved from packages/pptx-artboard.
 import { XMLParser } from 'fast-xml-parser'
-import { partPath } from './part-path'
+import { partPath } from '@gladoffice/platform/part-path'
 
 export const AM3D_NS = 'http://schemas.microsoft.com/office/drawing/2017/model3d'
 export const MODEL3D_REL_TYPE = 'http://schemas.microsoft.com/office/2017/06/relationships/model3d'

@@ -4,7 +4,7 @@ import { XMLBuilder, XMLParser } from 'fast-xml-parser'
 import type { PptxTableImageSource } from '@gladoffice/artboard/model'
 import { escapeXmlAttr, type PackageArchive } from '@gladoffice/pptx-engine'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
-import { partPath } from './part-path'
+import { partPath } from '@gladoffice/platform/part-path'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
 const builder = new XMLBuilder({

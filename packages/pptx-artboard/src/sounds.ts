@@ -8,7 +8,7 @@
 import { sfxFromWav, sfxInfo, sfxWav } from '@gladoffice/music-core/sfx'
 import { escapeXmlAttr, type OpenedPptx, type Slide } from '@gladoffice/pptx-engine'
 import type { EffectSound } from '@gladoffice/artboard/model'
-import { partPath } from './part-path'
+import { partPath } from '@gladoffice/platform/part-path'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 
 const AUDIO_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/audio'
