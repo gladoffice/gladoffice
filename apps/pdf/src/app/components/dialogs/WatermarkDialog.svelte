@@ -50,7 +50,7 @@
 </script>
 
 <Modal title={t('dialogs.watermark.title')} width="md" onClose={operation.close}>
-  <div class="fields">
+  <div class="pdf-fields">
     <div class="kinds">
       <label class="choice">
         <input type="radio" name="wm" value="text" bind:group={kind} class="tick" />
@@ -63,12 +63,12 @@
     </div>
     {#if kind === 'text'}
       <label class={field}>
-        <span class="label">{t('dialogs.watermark.textLabel')}</span>
+        <span class="pdf-label">{t('dialogs.watermark.textLabel')}</span>
         <input data-testid="watermark-text" class={input} bind:value={text} />
       </label>
       <div class="typeface">
         <label class={[field, 'wide']}>
-          <span class="label">{t('dialogs.text.font')}</span>
+          <span class="pdf-label">{t('dialogs.text.font')}</span>
           <select class={input} bind:value={font}>
             {#each BASE14_OPTIONS as option (option.value)}
               <option value={option.value}>
@@ -78,32 +78,32 @@
           </select>
         </label>
         <label class={field}>
-          <span class="label">{t('dialogs.text.size')}</span>
+          <span class="pdf-label">{t('dialogs.text.size')}</span>
           <NumberInput min={6} max={300} bind:value={size} />
         </label>
         <label class={field}>
-          <span class="label">{t('dialogs.text.color')}</span>
+          <span class="pdf-label">{t('dialogs.text.color')}</span>
           <input type="color" bind:value={color} class="color" />
         </label>
       </div>
     {:else}
       <ImagePicker label={t('dialogs.watermark.imageFile')} bind:value={image} />
       <label class={field}>
-        <span class="label">{t('dialogs.watermark.scale')}</span>
+        <span class="pdf-label">{t('dialogs.watermark.scale')}</span>
         <NumberInput min={5} max={100} bind:value={scale} />
       </label>
     {/if}
     <div class="placement">
       <label class={field}>
-        <span class="label">{t('dialogs.watermark.opacity')}</span>
+        <span class="pdf-label">{t('dialogs.watermark.opacity')}</span>
         <NumberInput min={1} max={100} bind:value={opacity} />
       </label>
       <label class={field}>
-        <span class="label">{t('dialogs.watermark.rotation')}</span>
+        <span class="pdf-label">{t('dialogs.watermark.rotation')}</span>
         <NumberInput min={-180} max={180} bind:value={rotation} />
       </label>
       <label class={field}>
-        <span class="label">{t('dialogs.watermark.position')}</span>
+        <span class="pdf-label">{t('dialogs.watermark.position')}</span>
         <select class={input} bind:value={position}>
           {#each ['center', 'tile', 'top', 'bottom'] as option}
             <option value={option}>
@@ -119,7 +119,7 @@
     </label>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={operation.close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -133,12 +133,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
   .kinds {
     display: flex;
     gap: 1rem;
@@ -155,11 +149,6 @@
   .tick {
     height: 0.875rem;
     width: 0.875rem;
-  }
-
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
   }
 
   .typeface {
@@ -200,13 +189,5 @@
     .placement {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

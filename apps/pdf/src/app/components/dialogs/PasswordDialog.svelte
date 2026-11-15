@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import './form.css';
   import { t, watch } from '@/web-svelte/reactive';
   import { uiStore } from '@/app/stores/uiStore';
   import { openFile } from '@/app/hooks/fileActions';
@@ -41,7 +42,7 @@
             {t('dialogs.password.wrong')}
           </p>
         {/if}
-        <div class="actions">
+        <div class="pdf-actions">
           <Button onclick={cancel}>{t('common.cancel')}</Button>
           <Button type="submit" variant="primary" testId="password-submit">
             {t('dialogs.password.open')}
@@ -77,13 +78,5 @@
     margin-top: 0.5rem;
     font-size: 12px;
     color: var(--danger);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

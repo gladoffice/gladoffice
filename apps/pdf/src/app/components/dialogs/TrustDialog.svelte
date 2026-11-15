@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import './form.css';
   import { t, watch, lang } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -59,7 +60,7 @@
   {#if error}
     <p role="alert" class="alert">{error}</p>
   {/if}
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={pick}>{t('signatures.importCertificates')}</Button>
     {#if !!pending.length}
       <Button
@@ -142,13 +143,5 @@
     margin-top: 0.5rem;
     font-size: 12px;
     color: var(--danger);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

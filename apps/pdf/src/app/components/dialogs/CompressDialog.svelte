@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import './form.css';
   import { t, watch } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -57,7 +58,7 @@
       </label>
     </div>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" onclick={submit}>{t('dialogs.compress.submit')}</Button>
   </div>
@@ -88,13 +89,5 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

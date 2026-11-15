@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Shared dialog form controls (form.ts: input, field). */
+/* Shared dialog form controls (form.ts: input, field) and layout classes. */
 .pdf-input {
   height: 1.75rem;
   width: 100%;
@@ -29,4 +29,45 @@
   min-width: 0;
   font-size: 12px;
   color: var(--text-secondary);
+}
+
+/* A dialog's layout (shared by the dialogs, which copied these rules before):
+   its fields in a column, two fields side by side from 480px, a field's caption and
+   hint, and the action buttons at the end. */
+.pdf-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pdf-pair {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (width >= 480px) {
+  .pdf-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pdf-label {
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+.pdf-hint {
+  margin-top: 0.25rem;
+  display: block;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.pdf-actions {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }

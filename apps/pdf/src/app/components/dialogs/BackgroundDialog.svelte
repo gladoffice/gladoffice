@@ -32,8 +32,8 @@
 </script>
 
 <Modal title={t('dialogs.background.title')} width="md" {onClose}>
-  <div class="fields">
-    <div class="pair">
+  <div class="pdf-fields">
+    <div class="pdf-pair">
       <label class="option">
         <input type="checkbox" bind:checked={useColor} class="checkbox" />
         {t('dialogs.background.useColor')}
@@ -44,7 +44,7 @@
       </label>
     </div>
     <ImagePicker label={t('dialogs.background.image')} bind:value={image} />
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={field}>
         <span class="caption">{t('dialogs.background.fit')}</span>
         <select class={input} bind:value={fit}>
@@ -59,7 +59,7 @@
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit}>
       {t('common.apply')}
@@ -68,24 +68,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  @media (width >= 480px) {
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   .option {
     display: flex;
     align-items: center;
@@ -114,13 +96,5 @@
     border-color: var(--border-strong);
     background-color: var(--surface);
     padding: 0.125rem;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

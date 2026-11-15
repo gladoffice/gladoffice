@@ -209,7 +209,7 @@
           {#if enabled.includes(kind) && kind === 'watermark'}
             <input class={input} aria-label={t('batch.watermark')} bind:value={watermark} />{/if}
           {#if enabled.includes(kind) && kind === 'bates'}
-            <div class="pair">
+            <div class="pdf-pair">
               <label class={field}>
                 <span class="caption">{t('bates.start')} </span>
                 <NumberInput bind:value={start} min={0} step={1} />
@@ -253,7 +253,7 @@
       </p>
     {/if}
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
     {#if running}
       <Button onclick={() => abort?.abort()}>{t('common.cancel')}</Button>
@@ -358,18 +358,6 @@
     width: 0.875rem;
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  @media (width >= 480px) {
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   .caption {
     margin-bottom: 0.25rem;
     display: block;
@@ -382,13 +370,5 @@
   .error {
     font-size: 12px;
     color: var(--danger);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

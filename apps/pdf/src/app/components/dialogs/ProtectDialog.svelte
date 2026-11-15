@@ -43,15 +43,15 @@
   testId="protect-dialog"
   {onClose}
 >
-  <div class="fields">
+  <div class="pdf-fields">
     <label class={field}>
-      <span class="label">{t('dialogs.protect.userPassword')}</span>
+      <span class="pdf-label">{t('dialogs.protect.userPassword')}</span>
       <!-- svelte-ignore a11y_autofocus -->
       <input type="password" autofocus data-testid="protect-user" class={input} bind:value={user} />
-      <span class="hint">{t('dialogs.protect.userHint')}</span>
+      <span class="pdf-hint">{t('dialogs.protect.userHint')}</span>
     </label>
     <label class={field}>
-      <span class="label">{t('dialogs.protect.confirm')}</span>
+      <span class="pdf-label">{t('dialogs.protect.confirm')}</span>
       <input
         type="password"
         data-testid="protect-user-confirm"
@@ -63,9 +63,9 @@
       <p class="error">{t('dialogs.protect.mismatch')}</p>
     {/if}
     <label class={field}>
-      <span class="label">{t('dialogs.protect.ownerPassword')}</span>
+      <span class="pdf-label">{t('dialogs.protect.ownerPassword')}</span>
       <input type="password" data-testid="protect-owner" class={input} bind:value={owner} />
-      <span class="hint">{t('dialogs.protect.ownerHint')}</span>
+      <span class="pdf-hint">{t('dialogs.protect.ownerHint')}</span>
     </label>
     <div>
       <div class="heading">
@@ -81,7 +81,7 @@
       </div>
     </div>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit} testId="protect-submit">
       {t('dialogs.protect.submit')}
@@ -90,24 +90,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
-  .hint {
-    margin-top: 0.25rem;
-    display: block;
-    font-size: 11px;
-    color: var(--text-tertiary);
-  }
-
   .error {
     font-size: 12px;
     color: var(--danger);
@@ -138,13 +120,5 @@
   .check {
     height: 0.875rem;
     width: 0.875rem;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

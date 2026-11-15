@@ -49,7 +49,7 @@
   description={t('dialogs.headerFooter.macros')}
   onClose={operation.close}
 >
-  <div class="fields">
+  <div class="pdf-fields">
     <div class="cells">
       {#each [{ label: 'header', cells: h }, { label: 'footer', cells: f }] as row}
         {#each ['left', 'center', 'right'] as column}
@@ -86,7 +86,7 @@
         <NumberInput min={0} max={200} bind:value={margin} />
       </label>
     </div>
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={field}>
         <span class="caption">{t('dialogs.headerFooter.start')}</span>
         <NumberInput min={0} bind:value={() => start, (n) => (start = Math.round(n))} />
@@ -94,7 +94,7 @@
     </div>
     <PageScopeField bind:value={scope} />
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={operation.close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -107,12 +107,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
   .cells {
     display: grid;
     grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -156,25 +150,5 @@
     border-color: var(--border-strong);
     background-color: var(--surface);
     padding: 0.125rem;
-  }
-
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  @media (width >= 480px) {
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

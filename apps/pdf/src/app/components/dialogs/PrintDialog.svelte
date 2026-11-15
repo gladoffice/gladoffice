@@ -18,10 +18,10 @@
 </script>
 
 <Modal title={t('dialogs.print.title')} testId="print-dialog" {onClose}>
-  <div class="fields">
+  <div class="pdf-fields">
     <PageScopeField bind:value={scope} />
     <label class={field}>
-      <span class="label">{t('dialogs.print.quality')}</span>
+      <span class="pdf-label">{t('dialogs.print.quality')}</span>
       <select class={input} bind:value={quality}>
         <option value="96">{t('dialogs.print.draft')}</option>
         <option value="150">{t('dialogs.print.normal')}</option>
@@ -30,7 +30,7 @@
     </label>
     <p class="hint">{t('dialogs.print.hint')}</p>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit} testId="print-submit">
       {t('dialogs.print.submit')}
@@ -39,27 +39,8 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
   .hint {
     font-size: 12px;
     color: var(--text-muted);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

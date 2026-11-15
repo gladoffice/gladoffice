@@ -164,7 +164,7 @@
       {/if}
     {/if}
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
   </div>
 </Modal>
@@ -233,14 +233,6 @@
   .side-by-side {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
     gap: 0.5rem;
   }
 </style>
