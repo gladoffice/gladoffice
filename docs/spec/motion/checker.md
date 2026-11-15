@@ -168,6 +168,50 @@ text-stack` takes that check's fails into the entries of templates whose motion 
     `tempoLookup`), a template picture (`asset:…`) taken as the library's 1,536 px on its
     long side at its recorded aspect (`assets/library.json`).
 
+## Batch variety
+
+Owner rule, 2026-11-15: no two video templates of a batch share a shot sequence or a
+signature move; the recipes are a vocabulary, not a formula. `batchVariety(items, { reference?
+})` (`packages/artboard/src/video/motion-variety.ts`, pure, on the same film as the checker)
+compares documents with each other and with a reference (the software demo). Warnings only;
+it gates nothing.
+
+- **Shots.** A scene splits into shots at its cuts inside the scene: where an element covering
+  half the frame starts or ends by its time, and where a dive or a whip of the camera ends.
+- **Fingerprint.** Per shot a token of four fields: its length (**S** under 1.5 s, **M** up to
+  4 s, **L** longer), its camera (the largest camera move overlapping half the shot, else
+  `hold`), how it ends (the seam's kind, `dive` or `whip` for a camera move ending it, `cut`
+  for a cut inside the scene, `end` for the last), and whether an actor moves in it
+  (`actorSteps`, A or -). Plus its **signature move**: the largest of its camera moves and of its transitions that
+  are not cuts or crossfades, each measured against its unit (a dive, push or pull of 1.5×,
+  a whip of 1.5 frame widths a second, a lateral of half the width, a rack of 30 px of
+  blur, a roll of 20°, a transition 1); only when none reaches half its unit, the largest
+  actor move (`actor:travel` against 30 % of the diagonal, `actor:turn` against 20°,
+  `actor:path`). Its **place**: the film's first, middle or last third.
+- **Distance.** The edit distance of two token sequences (a token differing in k of its four
+  fields costs k/4, a shot more or fewer costs 1), divided by the longer sequence.
+- **Warnings.** A pair closer than **0.35** shares a shot sequence; a pair whose signature
+  moves have the same kind at the same place shares a signature move. With a reference,
+  each document is compared with it the same way.
+- **Script.** `node packages/templates/scripts/motion-variety.mjs <ids or files…>
+[--against-demo]` prints each fingerprint and the pairs, the flagged ones marked;
+  `--against-demo` adds the software demo (`tmp/motion-craft-2/work/trials/demo-software.glad`,
+  or `--demo <file>`) as the reference. A `.glad` file or a template `.json` both work.
+- **Calibration** (2026-11-15): the round-2 trials are mutually distinct (demo, explainer
+  and Golden Coast v2: distances 0.62-0.93, signatures camera:dive, camera:pull and a
+  whip-pan), and so is trial A from each. Golden Coast v2 against trial C, of which it is
+  a revision, shares the sequence (0.07) and the signature (whip-pan in the middle); the demo's
+  template against its `.glad` 0.07. The 12 pilots (`tmp/video-pilot`, old versions) cluster:
+  15 warnings; heating-bill, larch-street, riverside and teacher-tribute share a sequence (long
+  pushes and holds joined by fades, 0.14-0.33), hollis-grill with salt-tongue and northstar
+  (0.25-0.33), kit-repair with tern-daypack (0.25), and four open on the same signature, a
+  camera push. None is close to the demo.
+
+Acceptance (`packages/artboard/src/video/motion-variety.test.ts`): `the same shot sequence
+is flagged and a different one is not`, `the same signature move at the same place is
+flagged`, `a cut inside a scene splits its shots`, `a document like the reference is
+flagged against it`.
+
 ## Calibration
 
 The checker's verdicts on the trial and test films (2026-11-15), still = the longest still
