@@ -2002,9 +2002,9 @@ package, statically or through `import()`, is checked, and a stylesheet import i
 too. It may also use `@gladoffice/fonts/{fallback, scripts, hosted/manifest.json}` and
 `@gladoffice/platform/yield-to-main`. Its allow-list holds the fonts' script table that
 `src/agent/script-fonts.ts` imports by path (`fonts/src/scripts.mjs`, plain JavaScript
-shared with the build tools) and, until the scroll runtime moves to
-`animation/scroll-dom.ts`, `artboardScroll`'s `document` and `requestAnimationFrame` in
-`animation/scroll.ts`.
+shared with the build tools). The scroll module's page half, `artboardScroll` and the
+`SCROLL_SOURCE` that embeds it, lives in `animation/scroll-dom.ts`, outside the model layer;
+`animation/scroll.ts` keeps the pure `scrollMath` the sampler shares.
 
 `bun run check:core-env` (`tools/check-core-env.mjs`, in CI) parses each core package's
 source files with the TypeScript parser, follows no imports (but those of a model layer's
