@@ -3,7 +3,7 @@
 // marked `slot`, filled in place by a picture or a video. Pure, no DOM.
 import type { CanvasElement, ImageElement, MediaElement } from '../types'
 
-export type SlotKind = NonNullable<ImageElement['slot']>
+type SlotKind = NonNullable<ImageElement['slot']>
 const KINDS = new Set<unknown>(['picture', 'video', 'screenshot'] satisfies SlotKind[])
 
 /** an empty frame left for the user's material */
@@ -70,7 +70,7 @@ export function becomeVideo(frame: ImageElement, video: VideoSource): MediaEleme
 }
 
 /** the video type of a `data:video/…` URL, else null */
-export const videoMime = (src: string): string | null =>
+const videoMime = (src: string): string | null =>
   /^data:(video\/[a-z0-9.+-]+)[;,]/i.exec(src)?.[1]?.toLowerCase() ?? null
 
 /**
