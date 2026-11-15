@@ -72,7 +72,8 @@
   } = $props()
 
   const ROW_HEIGHT = 34
-  const uid = `font-picker-${Math.random().toString(36).slice(2, 8)}`
+  const propsId = $props.id()
+  const uid = `font-picker-${propsId}`
 
   let category = $state('all')
   let script = $state('all')

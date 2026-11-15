@@ -112,8 +112,3 @@ export async function musicXmlText(input: Uint8Array | string): Promise<string> 
   if (!path || !files[path]) throw new Error('MusicXML: MXL container rootfile is missing')
   return new TextDecoder('utf-8', { fatal: true }).decode(files[path])
 }
-export const escapeXml = (text: string | number): string =>
-  String(text).replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!,
-  )

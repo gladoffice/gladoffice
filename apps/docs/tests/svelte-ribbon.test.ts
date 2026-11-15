@@ -22,10 +22,19 @@ vi.mock('react', () => {
 })
 const imageEditorMock = vi.hoisted(() => ({ openImageEditor: vi.fn() }))
 vi.mock('@gladoffice/image-editor', () => imageEditorMock)
+// IS_MAC is read once, when the module loads; a test switches the platform before it mounts
+const platform = vi.hoisted(() => ({ apple: false }))
+vi.mock('@gladoffice/i18n', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gladoffice/i18n')>()),
+  get IS_MAC() {
+    return platform.apple
+  },
+}))
 const cleanups: (() => void | Promise<void>)[] = []
 const observers: { callback: ResizeObserverCallback; targets: Set<Element> }[] = []
 beforeEach(() => {
   imageEditorMock.openImageEditor.mockReset()
+  platform.apple = false
   localStorage.clear()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.stubGlobal(
@@ -899,7 +908,7 @@ it('keeps focused drafts visible when resizing folds their group and live langua
   expect(root.dir).toBe('rtl')
 })
 it('handles Mac density shortcuts and a double-click relative to its first press', async () => {
-  vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel')
+  platform.apple = true
   const view = ui()
   const root = view.target.querySelector<HTMLElement>('.docs-ribbon')!
   press('r', { code: 'KeyR', metaKey: true, altKey: true })

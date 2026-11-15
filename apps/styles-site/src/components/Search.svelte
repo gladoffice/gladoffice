@@ -22,7 +22,8 @@
   let loading: Promise<void> | undefined
   let open = $state(false)
   let active = $state(0)
-  const id = `search-${Math.random().toString(36).slice(2, 8)}`
+  const uid = $props.id()
+  const id = `search-${uid}`
 
   function load() {
     loading ??= fetch(index)

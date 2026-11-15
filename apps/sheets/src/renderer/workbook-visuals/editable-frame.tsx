@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { useSyncExternalStore, useState, useRef, useEffect } from 'react'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { BooleanNumber } from '@univerjs/core'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { openRemoveBackground } from '@gladoffice/cutout'
@@ -688,13 +689,4 @@ export function EditableShapeVisual({
         ))}
     </div>
   )
-}
-
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(blob)
-  })
 }

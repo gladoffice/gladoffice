@@ -21,7 +21,7 @@
   import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
   import { enterMode } from '../../store/mode'
   import { placeImageFromPicker } from '../../store/place-image'
-  import { isEditableTarget } from '../../utils/dom'
+  import { isEditableTarget } from '@gladoffice/ui/editable-target'
   import { platformKeys } from '../../utils/platform-keys'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()

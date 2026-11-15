@@ -5,12 +5,16 @@
  * instead of a tiny chunk of their own (docs/spec/quality.md, Budgets): the gentle scroll,
  * the yield to the main thread, the Trusted Types policy (`svelte-html`), the worker task
  * runner the Audio, Music and Image editors open with (about 1 KB) and the menu placement
- * every right-click menu uses (about 3 KB, the shell's tab menu included). Each has no
- * imports, so it takes nothing else into that chunk. No editor code: that chunk is in the
+ * every right-click menu uses (about 3 KB, the shell's tab menu included), and the reuse
+ * helpers that several first opens share, each well under 1 KB: markup escaping and base64
+ * (`@gladoffice/platform/escape`, `/base64`), the lazy agent surface, the "does the user
+ * type here" check (`@gladoffice/ui/editable-target`) and the viewers' lazy dictionaries
+ * (`@gladoffice/i18n/lazy-strings`, whose one import, `@gladoffice/i18n`, is in that chunk
+ * already). None takes anything else into that chunk. No editor code: that chunk is in the
  * shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position|editable-target)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard

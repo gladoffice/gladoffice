@@ -2,6 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 import { tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
+import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { editor } from '../store/editorStore.svelte'
 import { cellId } from '../utils/table'
 import { escapeTarget, firstChild } from '../utils/deep-select'
@@ -26,17 +27,6 @@ import { preview } from './responsive/preview.svelte'
 import { addAutoLayoutToSelection, moveInLayout, selectedInAutoLayout } from './responsive/actions'
 import { t } from '../i18n'
 import { annotate } from '../annotate/state.svelte'
-
-function isTypingTarget(t: EventTarget | null): boolean {
-  const el = t as HTMLElement | null
-  if (!el) return false
-  return (
-    el.isContentEditable ||
-    el.tagName === 'INPUT' ||
-    el.tagName === 'TEXTAREA' ||
-    el.tagName === 'SELECT'
-  )
-}
 
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
 
@@ -95,7 +85,7 @@ export function bindShortcuts(
     // annotate mode (docs/spec/editors.md, Annotate for AI): the canvas neither selects
     // nor edits; saving and zoom still work
     if (annotate.active) {
-      if (!mod || e.altKey || isTypingTarget(e.target)) return
+      if (!mod || e.altKey || isEditableTarget(e.target)) return
       if (!['s', '=', '+', '-', '0'].includes(e.key.toLowerCase())) return
     }
 
@@ -108,7 +98,7 @@ export function bindShortcuts(
       return
     }
 
-    if (isTypingTarget(e.target)) return
+    if (isEditableTarget(e.target)) return
 
     // PowerPoint for Mac: ⌘Return from the current slide, ⌘⇧Return from the beginning.
     // PowerPoint for Windows: Ctrl+Enter goes to the next placeholder (while a text box

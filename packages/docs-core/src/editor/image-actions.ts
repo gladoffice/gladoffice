@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { t } from '../i18n/locale'
 import {
   svgBase64,
@@ -102,14 +103,11 @@ export function loadImage(dataUrl: string): Promise<HTMLImageElement> {
 /** A WebP or AVIF picture as a PNG or JPEG data URL; null when it cannot be decoded. */
 async function officeDataUrl(base64: string, mime: 'image/webp' | 'image/avif') {
   const { browserConvertPicture, pictureFormat } = await import('@gladoffice/ooxml-repair')
-  const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+  const bytes = fromBase64(base64)
   const out = await browserConvertPicture()?.(bytes, mime, pictureFormat(bytes))
   if (!out) return null
   const type = out[0] === 0xff ? 'image/jpeg' : 'image/png'
-  let binary = ''
-  for (let i = 0; i < out.length; i += 0x8000)
-    binary += String.fromCharCode(...out.subarray(i, i + 0x8000))
-  const encoded = btoa(binary)
+  const encoded = toBase64(out)
   return { mime: type, base64: encoded, dataUrl: `data:${type};base64,${encoded}` }
 }
 

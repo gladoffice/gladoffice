@@ -5,7 +5,7 @@
 import './styles.css'
 import { parseGladOfficeFile } from './export/gladoffice-file'
 import { rasterizePage } from './export/rasterize'
-import { blobToDataUrl } from './export/images'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { ensureDocumentFonts } from './fonts/loader'
 
 /** A JPEG data URL of the first page of a `.glad` file, `width` pixels wide. */

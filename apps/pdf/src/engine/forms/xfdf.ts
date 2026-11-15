@@ -2,21 +2,14 @@
 /** XFDF import/export of form field values. */
 import type { PdfDocument } from '../pdfium/document';
 import { allFields, FIELD, setFieldValue } from '../pdfium/forms';
-
-function esc(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+import { escapeMarkup } from '@gladoffice/platform/escape';
 
 export function exportXfdf(doc: PdfDocument, fileName = ''): string {
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve">',
   ];
-  if (fileName) lines.push(`  <f href="${esc(fileName)}"/>`);
+  if (fileName) lines.push(`  <f href="${escapeMarkup(fileName)}"/>`);
   lines.push('  <fields>');
   const seen = new Set<string>();
   for (const { field } of allFields(doc)) {
@@ -32,9 +25,9 @@ export function exportXfdf(doc: PdfDocument, fileName = ''): string {
     if (field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON)
       value = field.checked ? field.exportValue || 'Yes' : 'Off';
     else value = field.value;
-    lines.push(`    <field name="${esc(field.name)}">`);
+    lines.push(`    <field name="${escapeMarkup(field.name)}">`);
     for (const v of field.type === FIELD.LISTBOX ? value.split('\n').filter(Boolean) : [value]) {
-      lines.push(`      <value>${esc(v)}</value>`);
+      lines.push(`      <value>${escapeMarkup(v)}</value>`);
     }
     lines.push('    </field>');
   }

@@ -27,11 +27,11 @@ import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../typ
 import { linkHost } from '../../media/link-host'
 import { svgArtworkOf } from '../../media/artwork'
 import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { IS_MAC } from '@gladoffice/i18n'
 
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
-const MOD = isMac ? '⌘' : 'Ctrl+'
-const ALT = isMac ? '⌥' : 'Alt+'
-const SHIFT = isMac ? '⇧' : 'Shift+'
+const MOD = IS_MAC ? '⌘' : 'Ctrl+'
+const ALT = IS_MAC ? '⌥' : 'Alt+'
+const SHIFT = IS_MAC ? '⇧' : 'Shift+'
 
 /** Right-click menu for the canvas: element actions, or page actions on empty space. */
 export function openCanvasMenu(
@@ -279,7 +279,7 @@ export function openCanvasMenu(
     'divider',
     {
       label: t('Delete'),
-      shortcut: isMac ? '⌫' : 'Del',
+      shortcut: IS_MAC ? '⌫' : 'Del',
       danger: true,
       disabled: locked,
       onClick: () => deleteWithUndo(ids),

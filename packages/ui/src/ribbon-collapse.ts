@@ -4,7 +4,7 @@
  * Word for Mac "Collapse ribbon" helpers: Ctrl+F1 (⌥⌘R on macOS) toggles the
  * command band, and the collapsed state persists per app in localStorage.
  */
-const IS_MAC = typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('mac')
+import { IS_MAC } from '@gladoffice/i18n'
 
 export const RIBBON_TOGGLE_SHORTCUT = IS_MAC ? '⌥⌘R' : 'Ctrl+F1'
 

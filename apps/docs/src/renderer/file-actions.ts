@@ -70,7 +70,7 @@ import { altChunkNumbering, pruneUnreferencedNumbering } from './numbering-actio
 import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 import { adoptEmbeddedFonts } from './embedded-fonts'
-import { showToast } from '@gladoffice/docs-core/components/toast-bus'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import {
   resetEditorHistory,
   applyDocLayoutSettings,

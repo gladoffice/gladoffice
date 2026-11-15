@@ -19,6 +19,13 @@ describe('shared helpers in the svelte chunk', () => {
       // the menu placement every right-click menu uses: its own 3 KB chunk put Slides,
       // Design and Music one request over their budgets (and cost the shell a request)
       'packages/ui/src/menu-position.ts',
+      // the reuse audit's helpers that several first opens share: each was a chunk of its
+      // own, one request more in Docs, Sheets, Code, Music, Audio, PDF, SVG, Image and the
+      // viewers' openings
+      'packages/platform/src/escape.ts',
+      'packages/platform/src/base64.ts',
+      'packages/platform/src/lazy-agent-surface.ts',
+      'packages/ui/src/editable-target.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -26,6 +33,18 @@ describe('shared helpers in the svelte chunk', () => {
         /^\s*import\s(?!type\s)[^'"]*['"]/m,
       )
     }
+    // the viewers' lazy dictionaries import only `@gladoffice/i18n`, which is in that chunk
+    const lazyStrings = 'packages/i18n/src/lazy-strings.ts'
+    expect(sharedHelpers.test(`/repo/${lazyStrings}`)).toBe(true)
+    expect(
+      [
+        ...readFileSync(resolve(repo, lazyStrings), 'utf8').matchAll(
+          /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
+        ),
+      ].map((match) => match[1]),
+    ).toEqual(['./index'])
+    // the package part path loads on use only (PowerPoint and 3D import)
+    expect(sharedHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/platform/src/trusted-types.test.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/platform/src/timed-worker.ts')).toBe(false)
     expect(sharedHelpers.test('/repo/packages/ui/tests/menu-position.test.ts')).toBe(false)

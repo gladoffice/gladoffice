@@ -222,6 +222,21 @@ Both editors build their surface with `createAgentSurface` from
 capture, one active run, serialized calls and error sanitizing. Editors supply only
 a host: prompt, tools, bounded context, selection, tool execution and run undo.
 
+An editor whose surface is large loads it with the first agent call:
+`lazyAgentSurface(load)` from `@gladoffice/platform/lazy-agent-surface` wraps the
+editor's own `import('./surface')` (so the chunk split stays in the editor's package).
+A failed import is tried again on the next call; after `dispose` every call replies
+`disposed`, and a surface that finishes loading after that is disposed at once; a
+method the loaded surface lacks replies `unsupported`; `execute` passes its call
+options (progress) through. Svg, Picture, Audio and the artboard editors (Slides,
+Design, Video) use it. Acceptance (`packages/platform/tests/lazy-agent-surface.test.ts`):
+`nothing loads before the first call and the surface loads once`,
+`a failed load is tried again on the next call`,
+`after dispose every call replies disposed and a late surface is disposed`,
+`a method the surface lacks replies unsupported`,
+`execute passes its call options through`,
+`the before hook runs beside the load on every call`.
+
 ## Code & Text
 
 - Context: file name, encoding, line ending, line count, the first lines numbered

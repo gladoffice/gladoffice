@@ -59,15 +59,7 @@
   import { install, installHintShown } from '../lib/install.svelte'
   import { openViewersPage, ui, VIEWERS_ROUTE } from '../lib/ui.svelte'
 
-  const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
-    .userAgentData?.platform
-  const openShortcut = $derived(
-    platformShortcuts(
-      '⌘O',
-      currentLang(),
-      /Mac|iPhone|iPad|iPod/.test(platformName || navigator.platform),
-    ),
-  )
+  const openShortcut = $derived(platformShortcuts('⌘O', currentLang()))
 
   let query = $state('')
   const filtered = $derived(

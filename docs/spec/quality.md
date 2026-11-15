@@ -1175,6 +1175,23 @@ sink goes through the one svelte-html policy, created once`, `script URLs pass o
 page origin or blob:`, `reports Trusted Types violations for the named policies without
 enforcing them yet`, `text and colours from the document cannot add markup to the chart
 SVG`.
+- **Base64 and data URLs have one helper.** Bytes become base64 with `toBase64` and back with
+  `fromBase64`, bytes become a `data:` URL with `bytesToDataUrl`, and a blob or file becomes
+  one with `blobToDataUrl` (`@gladoffice/platform/base64`; the browser's `FileReader`, which
+  rejects with the reader's error). Callers that must not fail keep their own fallback
+  around it (a dropped or pasted picture that cannot be read is skipped). Acceptance:
+  `bytesToDataUrl writes the type and the base64 of the bytes`, `blobToDataUrl resolves with
+the reader's data URL`, `blobToDataUrl rejects with the reader's error`
+  (`packages/platform/tests/base64.test.ts`).
+- **Markup escaping has one helper.** Text written into HTML, SVG or XML, as element content
+  or as a quoted attribute value, goes through `escapeMarkup` (`@gladoffice/platform/escape`):
+  `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` (the
+  numeric reference is valid in HTML and in XML alike, where `&apos;` is not HTML 4's). The
+  former copies differed and some left `"` alone, which let an attribute value end early.
+  Escaping meant for another syntax stays where it is: CSS inside `<style>`, WebVTT cues,
+  Markdown, and the CLI, which does not depend on the platform package. Acceptance:
+  `escapeMarkup escapes the five markup characters`, `escapeMarkup keeps an attribute value
+inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escape.test.ts`).
 
 ## Release process
 
@@ -1316,9 +1333,8 @@ report`, `a report names the last uncaught error unless it is the one reported`,
 editor's Copy error details goes to the host's handler` (`packages/platform/tests/error-report.test.ts`);
   `an editor frame opens the issue page and copies a report with its kind and the last
 uncaught error, without its file name, and tells the shell`
-  (`apps/web/tests/editor-runtime-error-report.test.ts`); `a Docs error toast offers
-Report on GitHub` (`apps/docs/tests/toast-error-report.test.ts`); `a Sheets error
-toast offers Report on GitHub` (`apps/sheets/tests/toast-error-report.test.ts`); `a
+  (`apps/web/tests/editor-runtime-error-report.test.ts`); `an editor error toast offers
+Report on GitHub` (Docs and Sheets share the toast: `packages/ui/tests/toast-host.test.ts`); `a
 failed action's toast offers Report on GitHub` (`packages/artboard/src/components/overlays.test.ts`);
   `a failed import shows its error in the status line with Report on GitHub`
   (`apps/music/tests/import-export.test.ts`); `a failed Word export shows its error with

@@ -38,7 +38,7 @@ import type { Editor, ToolName } from '../store/editor.svelte'
 import { isEditableNode } from '../store/node-edit-actions'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { AddNodeCommand } from '../store/structure-commands'
-import { isEditableTarget } from '../utils/dom'
+import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { NodeEditing, type CanvasPointerEvent } from './NodeEditing.svelte'
 import {
   type TransformHandle,

@@ -4,7 +4,8 @@
  * throughout, non-ASCII headers as RFC 2047 encoded words, file names as RFC 2231
  * parameters, every body part in base64 so it reads back byte for byte. DOM-free.
  */
-import { binaryString, type Attachment, type Message } from './message'
+import { toBase64 } from '@gladoffice/platform/base64'
+import type { Attachment, Message } from './message'
 
 let boundaryCount = 0
 const boundary = () => `=_gladoffice_${Date.now().toString(36)}_${(boundaryCount++).toString(36)}`
@@ -12,9 +13,9 @@ const boundary = () => `=_gladoffice_${Date.now().toString(36)}_${(boundaryCount
 // eslint-disable-next-line no-control-regex
 const NON_ASCII = /[^\x00-\x7f]/
 
+/** base64 in lines of 76 characters, as MIME bodies are written */
 function base64(bytes: Uint8Array): string {
-  const encoded = btoa(binaryString(bytes))
-  return encoded.replace(/.{76}(?=.)/g, '$&\r\n')
+  return toBase64(bytes).replace(/.{76}(?=.)/g, '$&\r\n')
 }
 
 /** text as encoded words of at most 45 bytes each, folded onto their own lines */

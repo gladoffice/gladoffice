@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { AgentSurface, Reply } from './agent'
+
+type Method = keyof AgentSurface
+type Disposable = AgentSurface & { dispose(): void }
+
+const METHODS = [
+  'inspect',
+  'beginRun',
+  'execute',
+  'endRun',
+  'undoRun',
+  'verifyResponse',
+  'assess',
+] as const satisfies readonly Method[]
+
+/**
+ * An editor's agent surface, loaded with the first agent call (docs/spec/agent-editors.md,
+ * Lifecycle), so its tools, op catalogue and guide stay out of the editor's first open. `load` is the
+ * editor's own `import('./surface')`, so the chunk split stays in the editor's package.
+ * A failed load is tried again on the next call; after `dispose` every call replies
+ * `disposed`, and a surface that finishes loading after it is disposed at once. `before`
+ * runs beside the load on every call (Design's video ops).
+ */
+export function lazyAgentSurface(
+  load: () => Promise<Disposable>,
+  before?: () => Promise<unknown> | undefined,
+): Disposable {
+  let disposed = false
+  let loading: Promise<Disposable> | undefined
+  let loaded: Disposable | undefined
+  const closed = { ok: false, code: 'disposed', message: 'The editor was closed.' } as const
+  const surface = () =>
+    (loading ??= load().then(
+      (made) => {
+        // a surface that lands after dispose is disposed here, once
+        if (disposed) made.dispose()
+        else loaded = made
+        return made
+      },
+      (error: unknown) => {
+        // a failed load (offline, a new deploy) is tried again on the next use
+        loading = undefined
+        throw error
+      },
+    ))
+  const call =
+    (method: Method) =>
+    async (request: unknown, options?: unknown): Promise<Reply<never>> => {
+      if (disposed) return closed
+      const [made] = await Promise.all([surface(), before?.()])
+      if (disposed) return closed
+      const run = made[method] as
+        ((request: unknown, options?: unknown) => Promise<Reply<never>>) | undefined
+      if (!run) return { ok: false, code: 'unsupported', message: `${method} is not supported.` }
+      // `execute` takes the call options (its progress reports)
+      return run.call(made, request, options)
+    }
+  const lazy = Object.fromEntries(
+    METHODS.map((method) => [method, call(method)]),
+  ) as Required<AgentSurface>
+  return {
+    ...lazy,
+    dispose() {
+      if (disposed) return
+      disposed = true
+      loaded?.dispose()
+    },
+  }
+}
