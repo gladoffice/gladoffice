@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { formatHex, hslToRgb, parseHexColor, rgbToHsl } from '../src/color'
+import { formatHex, hslToRgb, hsvToRgb, parseHexColor, rgbToHsl, rgbToHsv } from '../src/color'
 
 describe('hex colours', () => {
   it('reads #rgb, #rgba, #rrggbb and #rrggbbaa in any case, with channels 0-255 and alpha 0-1', () => {
@@ -29,5 +29,18 @@ describe('HSL', () => {
     const [h, s, l] = rgbToHsl(68, 114, 196)
     expect(hslToRgb(h, s, l)).toEqual([68, 114, 196])
     expect(hslToRgb(120, 1, 0.25)).toEqual([0, 128, 0])
+  })
+})
+
+describe('HSV', () => {
+  it("converts 0-255 RGB to the pickers' hue degrees and 0-1 saturation and value, and back", () => {
+    expect(rgbToHsv(255, 0, 0)).toEqual({ h: 0, s: 1, v: 1 })
+    expect(rgbToHsv(0, 0, 0)).toEqual({ h: 0, s: 0, v: 0 })
+    expect(rgbToHsv(255, 0, 255).h).toBe(300)
+    expect(hsvToRgb({ h: 120, s: 1, v: 0.5 })).toEqual({ r: 0, g: 127.5, b: 0 })
+    const back = hsvToRgb(rgbToHsv(68, 114, 196))
+    expect([back.r, back.g, back.b].map(Math.round)).toEqual([68, 114, 196])
+    // the end of the hue circle is red again
+    expect(hsvToRgb({ h: 360, s: 1, v: 1 })).toEqual({ r: 255, g: 0, b: 0 })
   })
 })

@@ -2044,7 +2044,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
 | `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
 | `@gladoffice/ui/color`                                       | `parseHexColor`, `formatHex`, HSL and HSV conversions (the editors' colour maths)     |
-| `@gladoffice/ui/color-palette`                               | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
+| `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
 | `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect` (Docs and Sheets shape draw)                        |
 | `@gladoffice/ui/shape-path`                                  | Preset shape path data shared by the gallery and Docs shapes (`primitiveShapePathD`)  |

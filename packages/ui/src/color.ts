@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The colour parsing and conversion the editors share (hex notation and HSL); the design
+ * The colour parsing and conversion the editors share (hex notation, HSL, and the pickers'
+ * HSV); the design
  * module's OKLCH maths stays in packages/stylepick. No imports: it rides the FileMenu chunk
  * the editors open with (apps/web/config/shared-helpers.ts, editorHelpers).
  */
@@ -74,4 +75,44 @@ export function hslToRgb(
     return Math.round((lightness - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255)
   }
   return [channel(0), channel(8), channel(4)]
+}
+
+/** RGB 0-255 → hue 0-360, saturation and value 0-1 (the colour pickers' square). */
+export function rgbToHsv(
+  red: number,
+  green: number,
+  blue: number,
+): { h: number; s: number; v: number } {
+  const r = red / 255
+  const g = green / 255
+  const b = blue / 255
+  const max = Math.max(r, g, b)
+  const delta = max - Math.min(r, g, b)
+  let h = 0
+  if (delta !== 0) {
+    if (max === r) h = 60 * (((g - b) / delta) % 6)
+    else if (max === g) h = 60 * ((b - r) / delta + 2)
+    else h = 60 * ((r - g) / delta + 4)
+  }
+  return { h: h < 0 ? h + 360 : h, s: max === 0 ? 0 : delta / max, v: max }
+}
+
+/** Hue 0-360, saturation and value 0-1 → RGB 0-255, not rounded. */
+export function hsvToRgb({ h, s, v }: { h: number; s: number; v: number }): {
+  r: number
+  g: number
+  b: number
+} {
+  const chroma = v * s
+  const section = h / 60
+  const x = chroma * (1 - Math.abs((section % 2) - 1))
+  const m = v - chroma
+  let rgb: [number, number, number]
+  if (section < 1) rgb = [chroma, x, 0]
+  else if (section < 2) rgb = [x, chroma, 0]
+  else if (section < 3) rgb = [0, chroma, x]
+  else if (section < 4) rgb = [0, x, chroma]
+  else if (section < 5) rgb = [x, 0, chroma]
+  else rgb = [chroma, 0, x]
+  return { r: (rgb[0] + m) * 255, g: (rgb[1] + m) * 255, b: (rgb[2] + m) * 255 }
 }
