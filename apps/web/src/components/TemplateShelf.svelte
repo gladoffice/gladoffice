@@ -5,6 +5,8 @@
   // the shell's initial bundle.
   import type { Snippet } from 'svelte'
   import { untrack } from 'svelte'
+  // before the gallery draws a page (docs/spec/architecture.md, Artboard capabilities)
+  import '../artboard-capabilities'
   import '@gladoffice/artboard/styles.css'
   import {
     GALLERY_DEFAULTS,

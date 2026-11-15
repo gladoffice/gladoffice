@@ -65,6 +65,7 @@ import { critiqueDesign, estimateLayouter } from './critic'
 import { convertPage } from '../layout/convert'
 import { storedMeasure } from '../components/responsive/measure'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
+import { svgSamples } from '../host/capabilities'
 import { annotate as annotations, type AnnotateState } from '../annotate/state.svelte'
 import {
   ANNOTATIONS_READ,
@@ -913,7 +914,7 @@ export function createArtboardAgentSurface(
           const n = Number.isInteger(input.limit)
             ? Math.min(20, Math.max(1, input.limit as number))
             : 8
-          const { loadSvgAssets, searchSvgAssets } = await import('@gladoffice/svg/samples')
+          const { loadSvgAssets, searchSvgAssets } = await svgSamples()
           const hits = searchSvgAssets(await loadSvgAssets(locale.current), query)
             .slice(0, n)
             .map(({ id, name, tags, animated, width, height }) => ({
@@ -931,7 +932,7 @@ export function createArtboardAgentSurface(
         case 'svg_asset_insert': {
           const stopped = () =>
             rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
-          const { loadSvgAssets } = await import('@gladoffice/svg/samples')
+          const { loadSvgAssets } = await svgSamples()
           const asset = (await loadSvgAssets(locale.current)).find((a) => a.id === input.asset)
           if (!asset)
             return rejected(

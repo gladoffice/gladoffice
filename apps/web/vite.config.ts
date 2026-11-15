@@ -157,9 +157,9 @@ const styleData = stylepickData(resolve(repoRoot, 'packages/stylepick'))
 const editorSources: Record<string, string> = {
   docs: '/apps/docs/src/web/index.ts',
   sheets: '/apps/sheets/src/web/index.ts',
-  slides: '/packages/artboard/src/island.ts',
+  slides: '/apps/web/src/artboard-island.ts',
   pdf: '/apps/pdf/src/web/index.ts',
-  design: '/packages/artboard/src/island.ts',
+  design: '/apps/web/src/artboard-island.ts',
   code: '/apps/code/src/index.ts',
   music: '/apps/music/src/index.ts',
   image: '/packages/image-editor/src/shell.svelte.ts',
@@ -630,9 +630,24 @@ function staticOutput(): Plugin {
           }
         }
         // The design island reaches its editor and template index through import(),
-        // so the shell never parses them; a first offline open still needs both.
+        // so the shell never parses them; a first offline open still needs both. The
+        // template library and PowerPoint come through the capabilities it registers
+        // first (artboard-capabilities.ts, a chunk it may share with the shell's modules);
+        // of those loaders the SVG editor's and the picture editor's load on use, as when
+        // the editor imported them itself (docs/spec/architecture.md, Artboard capabilities).
         const island = findSourceChunk(chunks, editorSources.design!)
-        for (const lazy of island?.dynamicImports ?? [])
+        const capabilities = findSourceChunk(chunks, '/apps/web/src/artboard-capabilities.ts')
+        const loadedOnUse = /\/apps\/svg\/src\/|\/packages\/image-editor\/src\//
+        const islandLazy = [
+          ...new Set([...(island?.dynamicImports ?? []), ...(capabilities?.dynamicImports ?? [])]),
+        ].filter((lazy) => {
+          const target = bundle[lazy]
+          return !(
+            target?.type === 'chunk' &&
+            loadedOnUse.test((target.facadeModuleId ?? '').replaceAll('\\', '/'))
+          )
+        })
+        for (const lazy of islandLazy)
           for (const file of chunksFor(bundle, lazy))
             if (/\.(?:js|css)$/.test(file) && !editorAssets.design!.includes(file))
               editorAssets.design!.push(file)

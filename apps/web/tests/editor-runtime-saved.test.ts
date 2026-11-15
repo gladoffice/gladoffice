@@ -9,7 +9,7 @@ import { afterAll, expect, it, vi } from 'vitest'
 import type { OfficeFile } from '@gladoffice/platform'
 
 const state = vi.hoisted(() => ({ saved: vi.fn(), mounted: false }))
-vi.mock('../../../packages/artboard/src/island.ts', () => ({
+vi.mock('../src/artboard-island.ts', () => ({
   mountEditor: async () => {
     state.mounted = true
     return { save: vi.fn(), saved: state.saved, dispose: vi.fn() }

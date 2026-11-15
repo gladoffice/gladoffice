@@ -30,6 +30,7 @@ import { glyphLayout, scaledGlyphs, type GlyphLayout } from './glyphs'
 import { model3dClip, modelBytes, type Model3dClip } from './model3d'
 import { cropGeometry } from '../../utils/crop'
 import { artworkFontCss, artworkFrameWithFonts } from '../../media/artwork'
+import { svgArtwork, type SvgArtworkModule } from '../../host/capabilities'
 
 /** a page ready to draw: its layers' pictures and the clips it plays */
 export interface CapturedPage {
@@ -78,8 +79,9 @@ function svgOf(src: string): string | null {
 
 /**
  * The animated SVG editor pictures of a page's layers (`LayerMeta.artwork`) as clips, at
- * `scale` output px per page px. The editor's sampler (`@gladoffice/svg/artwork`) is
- * loaded only when there is one; a picture it cannot open is left out (it shows still).
+ * `scale` output px per page px. The editor's sampler (`svgArtwork()`, the SVG editor's
+ * `@gladoffice/svg/artwork`) is loaded only when there is one; a picture it cannot open is
+ * left out (it shows still).
  */
 export async function openArtwork(
   page: Page,
@@ -87,13 +89,13 @@ export async function openArtwork(
   scale: number,
 ): Promise<ArtworkClip[]> {
   const out: ArtworkClip[] = []
-  let sampler: typeof import('@gladoffice/svg/artwork') | null = null
+  let sampler: SvgArtworkModule | null = null
   for (const layer of meta.layers) {
     if (!layer.artwork || !layer.media) continue
     const el = findElement(page.elements, layer.media)?.el
     const text = el?.type === 'image' ? svgOf(el.src) : null
     if (!el || el.type !== 'image' || text === null) continue
-    sampler ??= await import('@gladoffice/svg/artwork')
+    sampler ??= await svgArtwork()
     const clock = sampler.artworkClock(text)
     if (!clock) continue
     // its text's fonts, which an image cannot see on the page, go into every frame

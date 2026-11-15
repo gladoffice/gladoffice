@@ -8,7 +8,7 @@ import { expect, it, vi } from 'vitest'
 const state = vi.hoisted(() => ({
   context: undefined as { lang: string; template?: string; templateLang?: string } | undefined,
 }))
-vi.mock('../../../packages/artboard/src/island.ts', () => ({
+vi.mock('../src/artboard-island.ts', () => ({
   mountEditor: async (_root: HTMLElement, context: NonNullable<typeof state.context>) => {
     state.context = context
     return { save: vi.fn(), dispose: vi.fn() }

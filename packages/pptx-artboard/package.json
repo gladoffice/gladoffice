@@ -10,7 +10,8 @@
     "./chart": "./src/chart.ts",
     "./embedded-fonts": "./src/embedded-fonts.ts",
     "./model3d": "./src/model3d.ts",
-    "./model3d-camera": "./src/model3d-camera.ts"
+    "./model3d-camera": "./src/model3d-camera.ts",
+    "./save-host": "./src/pptxSaveHost.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

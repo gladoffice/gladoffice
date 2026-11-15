@@ -9,7 +9,7 @@ import { expect, it, vi } from 'vitest'
 const events: string[] = []
 let mounted: (handle: unknown) => void = () => {}
 
-vi.mock('../../../packages/artboard/src/island.ts', () => ({
+vi.mock('../src/artboard-island.ts', () => ({
   mountEditor: () => new Promise((resolve) => (mounted = resolve)),
 }))
 vi.mock('../src/focus-guard', () => ({

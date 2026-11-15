@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Drawing charts (docs/spec/editors.md, Charts): the PowerPoint chart layout is loaded
 // on demand, the first time a chart is shown or exported.
+import { pptxChart } from '../host/capabilities'
 import type { ChartElement } from '../types'
 
 type Render = (data: ChartElement['chart'], width: number, height: number) => string
@@ -9,7 +10,7 @@ let loading: Promise<Render> | null = null
 
 /** Load the chart renderer (once; a failed load is tried again on the next call). */
 export function loadChartRenderer(): Promise<Render> {
-  loading ??= import('@gladoffice/pptx-artboard/chart').then(
+  loading ??= pptxChart().then(
     (m) => (render = m.chartToSvg),
     (error: unknown) => {
       // a failed load (offline, a new deploy) is tried again next time
