@@ -24,7 +24,7 @@ const hexOf = (c: string) => parseColour(c)?.hex ?? null
 const fillOf = (el: CanvasElement) => (el.type === 'shape' ? hexOf(firstColour(el.fill)) : null)
 
 /** Each shape's fill as hex, read before any write. */
-export type Before = Map<CanvasElement, string>
+type Before = Map<CanvasElement, string>
 
 export function fillsBefore(page: Page): Before {
   const out: Before = new Map()
