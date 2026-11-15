@@ -1,0 +1,469 @@
+// SPDX-License-Identifier: Apache-2.0
+// Closing, reopening, renaming, duplicating and creating tabs; an editor's download.
+import {
+  type DesignBlank,
+  type EditorKind,
+  type OfficeFile,
+  copyOfficeFile,
+  platform,
+} from '@gladoffice/platform'
+import { FEATURE_SVG } from '@gladoffice/platform/features'
+import {
+  NEW_DECK,
+  SCENE_LIST,
+  editorChoiceFor,
+  gladKind,
+  hasTemplates,
+  isViewer,
+  rememberEditor,
+  tileKind,
+} from '../../file-kind'
+import {
+  type SessionTab,
+  Tab,
+  activate,
+  findTab,
+  linkedTabs,
+  moveTab,
+  requests,
+  scheduleSession,
+  workspace,
+} from './state.svelte'
+import type { ShellToEditor } from '../../protocol'
+import { askClose, askConfirm } from '../dialogs.svelte'
+import { captureTab, saveTab } from './save'
+import { contentDigest } from './editor'
+import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
+import { currentLang, t } from '../../i18n/runtime.svelte'
+import { downloadEditor } from '../../prefetch'
+import { messageForError } from '../error-message'
+import { notify } from '../notices.svelte'
+import { openFile } from './open'
+import { recordEditorUse } from '../../editor-use'
+import { refreshRecent } from './recent'
+import { saveBeforeClose } from '../../recovery'
+import { ui } from '../ui.svelte'
+
+let closing = false
+/** Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them). */
+export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): Promise<void> {
+  if (tab.closed || tab.closing || tab.saveRunning || closing) return
+  // a long action that closing would stop asks first (shell.md, Long actions)
+  if (tab.busy && !options.discard) {
+    closing = true
+    const close = await askConfirm({
+      title: t('closeTab', { name: tab.title }),
+      message: tab.busy,
+      confirm: t('linkedCloseAnyway'),
+    }).finally(() => (closing = false))
+    if (!close || tab.closed) return
+  }
+  // a host whose linked tabs have unsaved changes asks first (shell.md, Linked tabs)
+  const unsavedLinks = workspace.tabs.filter(
+    (other) => other.link?.hostId === tab.id && other.dirty,
+  )
+  if (unsavedLinks.length && !options.discard) {
+    closing = true
+    const close = await (
+      await linkedTabs()
+    )
+      .confirmCloseHost(tab, unsavedLinks)
+      .finally(() => (closing = false))
+    if (!close || tab.closed) return
+  }
+  if (tab.dirty) {
+    closing = true
+    const answer = options.discard
+      ? 'discard'
+      : await askClose(tab.title).finally(() => (closing = false))
+    closing = false
+    if (
+      answer === 'cancel' ||
+      (answer === 'save' &&
+        !(await saveBeforeClose(
+          () => saveTab(tab),
+          () => tab.dirty,
+        )))
+    )
+      return
+    if (answer === 'discard') {
+      tab.closing = true
+      try {
+        // only this tab's copy: another window may hold newer work on the same file
+        await tab.recovery.discard(async () => {
+          const own = tab.recoveryFile
+          if (own) await platform.autosave.remove(own.id, own)
+        })
+      } catch (error) {
+        notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
+        tab.closing = false
+        return
+      }
+    }
+  } else if (tab.file) {
+    // Only this tab's last capture can be discarded; another window may have replaced it.
+    tab.closing = true
+    try {
+      await tab.recovery.discard(async () => {
+        const file = tab.recoveryFile
+        if (file) await platform.autosave.remove(file.id, file)
+      })
+    } catch (error) {
+      notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
+    }
+  }
+  tab.closing = true
+  await tab.agentMount?.dispose()
+  removeTab(tab)
+}
+
+/** Teardown is best effort after the tab-list commit; it cannot undo removal. */
+function finalizeRemovedTab(tab: Tab): void {
+  const safely = (action: () => unknown) => {
+    try {
+      action()
+    } catch {
+      /* Continue disposing the other resources. */
+    }
+  }
+  safely(() => tab.recovery.close())
+  clearTimeout(tab.autosaveTimer)
+  clearTimeout(tab.loadingTimer)
+  safely(() => tab.send({ type: 'dispose' }))
+  safely(() => tab.channel?.close())
+  for (const [id, request] of requests) {
+    if (request.tabId !== tab.id) continue
+    clearTimeout(request.timer)
+    request.reject(new Error(t('tabClosed')))
+    requests.delete(id)
+  }
+}
+
+/** Called after user close approval. */
+function removeTab(tab: Tab): void {
+  if (tab.closed) return
+  tab.closed = true
+  workspace.tabs = workspace.tabs.filter((other) => other !== tab)
+  finalizeRemovedTab(tab)
+  if (workspace.tabs.some((other) => other.link?.hostId === tab.id))
+    void linkedTabs().then((linked) => linked.hostClosed(tab))
+  if (workspace.active === tab.id) activate(workspace.tabs.at(-1)?.id ?? 'home')
+  scheduleSession()
+}
+
+/**
+ * Close a tab (asking about unsaved changes) and open its file again in its place;
+ * `saved` when `from` is the file the tab just saved in another format.
+ */
+export async function reopenTab(
+  tab: Tab,
+  kind: EditorKind,
+  from?: OfficeFile,
+  saved = false,
+): Promise<void> {
+  const file = from ?? tab.file
+  if (!file) return
+  const index = workspace.tabs.indexOf(tab)
+  await closeTab(tab)
+  if (findTab(tab.id)) return
+  // after Discard the tab's file is its last recovery capture; the stored file wins
+  const current = tab.file ?? file
+  const next = createTab(
+    kind,
+    from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
+  )
+  next.reopenedOnSave = saved
+  workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
+  workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
+}
+
+/** Open a file in its format's other editor, and open that format there from now on. */
+export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
+  // the format is the file's as opened: an editor may keep it as something else (Sheets
+  // keeps a CSV as a workbook), and the other editor gets the file as it was opened
+  const opened = tab.source ?? tab.file
+  const choice = opened && editorChoiceFor(opened.name)
+  const keptAs = tab.file && choice && !choice.test(tab.file.name)
+  const file = keptAs ? opened : tab.file
+  await reopenTab(tab, kind, keptAs ? opened : undefined)
+  if (choice && workspace.tabs.some((other) => other.kind === kind && other.file?.id === file?.id))
+    rememberEditor(choice, kind)
+}
+
+/**
+ * What a tab's File menu offers (docs/spec/shell.md, New and Open with): New from template…
+ * in an editor with a template library, and the editors of the document's format as
+ * opened, when more than one opens it.
+ */
+export function fileMenuState(
+  tab: Tab,
+): Omit<Extract<ShellToEditor, { type: 'file-menu' }>, 'type'> {
+  const opened = tab.source ?? tab.file
+  const editors = (opened && editorChoiceFor(opened.name)?.editors) || []
+  return {
+    fromTemplate: hasTemplates(tileKind(tab.kind, tab.docKind)),
+    // the SVG Vector editor opens an SVG asset as a new document (svg-editor.md, SVG assets)
+    ...(FEATURE_SVG && tab.kind === 'svg' ? { fromAsset: true } : {}),
+    openWith: editors.includes(tab.kind)
+      ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
+      : [],
+  }
+}
+
+/** File › Open with: the tab's document in another editor of its format, remembered. */
+export async function openWith(tab: Tab, kind: EditorKind): Promise<void> {
+  const opened = tab.source ?? tab.file
+  const choice = opened && editorChoiceFor(opened.name)
+  if (!choice?.editors.includes(kind) || kind === tab.kind) return
+  await reopenIn(tab, kind)
+}
+
+/**
+ * Home's Open with on a recent file: the file in the chosen editor of its format, which
+ * the format opens in from now on; a file already open in a tab reopens in its place.
+ */
+export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<void> {
+  const choice = editorChoiceFor(file.name)
+  if (!choice?.editors.includes(kind)) return
+  const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
+  if (open) {
+    if (open.kind === kind) activate(open.id)
+    else await openWith(open, kind)
+    return
+  }
+  rememberEditor(choice, kind)
+  await openFile(file)
+}
+
+/** File › New and New from template… (new-link.svelte.ts, loaded with Home). */
+export async function fileMenuNew(tab: Tab | undefined, fromTemplate: boolean): Promise<void> {
+  // a viewer has no new document (docs/spec/viewers.md, The viewer frame)
+  if (!tab || isViewer(tab.kind)) return
+  const { newLike, newFromTemplateLike } = await import('../new-link.svelte')
+  if (fromTemplate) newFromTemplateLike(tab)
+  else newLike(tab)
+}
+
+/** File › Rename… or the tab menu's Rename: the tab's name becomes a field (Header.svelte). */
+export function beginRename(tab: Tab): void {
+  if (workspace.active !== tab.id) activate(tab.id)
+  ui.renaming = tab.id
+}
+
+/**
+ * Give the tab the name the user typed (docs/spec/shell.md, Header › Tabs › Names): the
+ * tab, the editor, the session and the next save take it at once, and a stored file takes
+ * it too, on disk where the browser can rename the file.
+ */
+export async function renameTab(tab: Tab, input: string): Promise<void> {
+  const title = renamedTitle(tab.title, input, tab.named)
+  if (!title || title === tab.title) return
+  tab.title = title
+  tab.renamed = true
+  tab.send({ type: 'rename', name: stemOf(title, tab.named) })
+  scheduleSession()
+  const file = tab.file
+  if (!file) return
+  const name = fileNameFor(title, file.name, tab.named)
+  tab.file = { ...file, name }
+  try {
+    const outcome = (await platform.files.rename?.(file.id, name)) ?? 'none'
+    if (outcome === 'moved') notify(() => t('renamedOnDisk', { name }))
+    else if (outcome === 'save-as') {
+      tab.saveAsFirst = true
+      notify(() => t('renameSavesAnew', { name }))
+    }
+  } catch (error) {
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+  }
+  void refreshRecent()
+}
+
+/**
+ * The tab menu's Duplicate: the document as it is now, in a new unsaved tab beside it
+ * named "… (copy)", with no file behind it (docs/spec/shell.md, Tab menu).
+ */
+export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
+  let capture: OfficeFile
+  try {
+    const { notices: _notices, saveAsFormat: _format, ...file } = await captureTab(tab)
+    capture = file
+  } catch (error) {
+    notify(() => t('duplicateFailed', { name: tab.title, error: messageForError(error) }), true)
+    return
+  }
+  const title = copyTitle(tab.title, tab.named, (name) => t('copyName', { name }))
+  const copy = createTab(tab.kind, {
+    ...capture,
+    id: crypto.randomUUID(),
+    name: fileNameFor(title, capture.name, tab.named),
+    lastModified: Date.now(),
+  })
+  copy.title = title
+  copy.named = tab.named
+  copy.renamed = true
+  copy.dirty = true
+  // never saved: its first save asks where and, in another format, makes the file its own
+  copy.saveAsFirst = true
+  copy.fromFile = tab.fromFile
+  copy.docKind = tab.docKind
+  copy.openedAs = undefined
+  copy.source = undefined
+  moveTab(copy, workspace.tabs.indexOf(tab) + 1)
+  return copy
+}
+
+/** Close these tabs one after another, each asking about its changes; Cancel stops there. */
+async function closeTabs(tabs: Tab[]): Promise<void> {
+  for (const tab of tabs) {
+    await closeTab(tab)
+    if (findTab(tab.id)) return
+  }
+}
+/** The tab menu's Close other tabs. */
+export const closeOtherTabs = (tab: Tab): Promise<void> =>
+  closeTabs(workspace.tabs.filter((other) => other !== tab))
+/** The tab menu's Close tabs to the right (in the strip's order). */
+export const closeTabsToTheRight = (tab: Tab): Promise<void> =>
+  closeTabs(workspace.tabs.slice(workspace.tabs.indexOf(tab) + 1))
+
+/** Close a tab that failed to start and open the same file again. */
+export function retryTab(tab: Tab): void {
+  const { file, kind, template, templateLang } = tab
+  void closeTab(tab).then(() => {
+    if (!findTab(tab.id)) createTab(kind, file, undefined, true, template, undefined, templateLang)
+  })
+}
+
+export function createTab(
+  kind: EditorKind,
+  file?: OfficeFile,
+  saved?: SessionTab,
+  activateOnCreate = true,
+  template?: string,
+  blank?: DesignBlank,
+  templateLang?: string,
+): Tab {
+  if (file) {
+    const existing = workspace.tabs.find((tab) => tab.file?.id === file.id)
+    if (existing) {
+      if (activateOnCreate) activate(existing.id)
+      return existing
+    }
+  }
+  // the installed app's metered prefetch follows this browser's own use (shell.md, Home)
+  if (!saved) recordEditorUse(kind)
+  const tab = new Tab(
+    saved?.id ?? crypto.randomUUID(),
+    kind,
+    // a viewer always holds a file (docs/spec/viewers.md, The viewer frame)
+    saved?.title ?? file?.name ?? t(isViewer(kind) ? `label_${kind}` : `untitled_${kind}`),
+    // A file from a reactive list (Home's recent files) is a $state proxy, which
+    // postMessage cannot clone: the editor frame would never initialize.
+    file && copyOfficeFile(file),
+    saved?.dirty ?? false,
+  )
+  tab.renamed = !!saved?.renamed
+  tab.template = template
+  tab.templateLang = template ? templateLang : undefined
+  // a new deck, however it was started, is named as its tab (docs/spec/editors.md)
+  tab.blank =
+    blank ??
+    (kind === 'slides' && !file && !template
+      ? { ...NEW_DECK, name: t('untitled_slides') }
+      : undefined)
+  if (tab.blank?.name && !saved) tab.title = tab.blank.name
+  tab.docKind = tab.blank?.kind ?? (kind === 'design' && file ? gladKind(file.bytes) : undefined)
+  // an opened file or a template has a real name; a blank document keeps "Untitled …", as
+  // does the 3D editor's scene list until a scene is chosen
+  tab.named = (!!file || (!!template && template !== SCENE_LIST)) && !saved
+  tab.fromFile = !!file && !template
+  if (file && !saved)
+    tab.openedAs = {
+      name: file.name,
+      lastModified: file.lastModified,
+      size: file.bytes.byteLength,
+      digest: contentDigest(file.bytes),
+    }
+  // only formats two editors open need the original (a copy of each would double memory)
+  if (file && !saved && editorChoiceFor(file.name)) tab.source = copyOfficeFile(file)
+  workspace.tabs.push(tab)
+  armLoading(tab)
+  startDownload(tab)
+  if (activateOnCreate) activate(tab.id)
+  return tab
+}
+
+/** "Downloading the Spreadsheet editor… 45%", in the current language and number format. */
+export function downloadCaption(tab: Tab): string {
+  const share = new Intl.NumberFormat(currentLang(), { style: 'percent' }).format(tab.download ?? 0)
+  return `${t('downloadingEditor', { name: t(`label_${tab.kind}`) })} ${share}`
+}
+
+/**
+ * An editor not loaded in 15 s gets the failure panel. Each download progress report
+ * restarts the limit (docs/spec/shell.md, Opening); it ends when the editor starts.
+ * Any file the page finishes downloading restarts it too: on a slow connection the
+ * editor's files can wait behind the page's own (docs/spec/quality.md, Bad networks).
+ */
+function armLoading(tab: Tab): void {
+  watchPageDownloads()
+  clearTimeout(tab.loadingTimer)
+  tab.loadingTimer = window.setTimeout(() => {
+    if (tab.closed) return
+    tab.failure = true
+    tab.failureLimit = false
+    tab.failureStack = undefined
+  }, 15_000)
+}
+let pageDownloads: PerformanceObserver | undefined
+function watchPageDownloads(): void {
+  if (pageDownloads || typeof PerformanceObserver === 'undefined') return
+  try {
+    pageDownloads = new PerformanceObserver(() => {
+      for (const tab of workspace.tabs)
+        if (tab.loadingTimer !== undefined && !tab.closed && tab.failure === undefined)
+          armLoading(tab)
+    })
+    pageDownloads.observe({ type: 'resource' })
+  } catch {
+    /* without resource timing only the download's own progress restarts the limit */
+  }
+}
+export function stopLoading(tab: Tab): void {
+  clearTimeout(tab.loadingTimer)
+  tab.loadingTimer = undefined
+}
+
+/**
+ * Download the editor's code. Its share shows once the download has run for 300 ms and,
+ * at its pace since its first bytes, has more than a second to go (with no bytes yet,
+ * after a second): an editor read from the browser's caches shows nothing.
+ */
+function startDownload(tab: Tab): void {
+  const started = performance.now()
+  let share = 0
+  let first: { at: number; share: number } | undefined
+  const update = () => {
+    const now = performance.now()
+    if (tab.download === undefined) {
+      if (now - started < 300) return
+      const moved = first && share > first.share
+      if (moved && ((now - first!.at) * (1 - share)) / (share - first!.share) < 1000) return
+      if (!moved && now - started < 1000) return
+    }
+    tab.download = share
+  }
+  const timers = [300, 1000].map((delay) => window.setTimeout(update, delay))
+  tab.downloaded = downloadEditor(tab.kind, (next) => {
+    if (!first && next > 0) first = { at: performance.now(), share: next }
+    share = next
+    update()
+    if (tab.loadingTimer !== undefined) armLoading(tab)
+  })
+    .catch(() => {})
+    .finally(() => {
+      timers.forEach((timer) => clearTimeout(timer))
+      tab.download = undefined
+    })
+}

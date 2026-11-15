@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: Apache-2.0
+// The files a build serves from the asset sites beside dist (templates, pictures, fonts,
+// the music library) or, without them, from dist itself; with Remove Background's and the
+// office converter's files (docs/spec/architecture.md, Templates, Pictures site, Fonts site).
+import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { musicLibraryOut, writeMusicLibrary, writeSvgSamples } from './music-library'
+import {
+  allowSiteFetch,
+  allowTemplateImages,
+  writeTemplateFiles,
+  writeTemplateSite,
+} from './template-site'
+import { allowFontSite, writeFontFiles, writeFontSite } from './font-site'
+import { allowPictureSite, writePictureSites } from './picture-site'
+import { writeStylepickData } from './stylepick-data'
+import { writeConverterFiles } from './convert-files'
+import { cutoutFolder, writeCutoutFiles } from '../../../packages/cutout/files'
+import {
+  fontSiteDir,
+  fontsUrl,
+  hostedFonts,
+  imagesUrls,
+  musicLibrary,
+  musicUrl,
+  outDir,
+  ownFonts,
+  ownTemplates,
+  pictureSiteDirs,
+  repoRoot,
+  sparse,
+  styleData,
+  svgSamples,
+  templatePictures,
+  templateSiteDir,
+  templatesUrl,
+  writeModelLibrary,
+} from './build-env'
+
+/** The asset sites a build has, beside dist, with dist/_headers allowing them. */
+export function writeAssetSites(): void {
+  if (templatesUrl) {
+    // the template site's pictures (when no picture site serves them), the model
+    // library's and the SVG samples' thumbnails, and the samples themselves
+    const headers = resolve(outDir, '_headers')
+    let main = allowSiteFetch(readFileSync(headers, 'utf8'), templatesUrl)
+    if (musicUrl) main = allowSiteFetch(main, musicUrl)
+    main = allowTemplateImages(main, templatesUrl)
+    writeFileSync(headers, main)
+    const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
+      pictures: !imagesUrls && !sparse,
+    })
+    const styles = writeStylepickData(styleData.data(), templateSiteDir)
+    // the music library beside the templates, or on its own origin (music-library.md)
+    const music = writeMusicLibrary(
+      musicLibrary,
+      musicLibraryOut(repoRoot, templateSiteDir, musicUrl),
+    )
+    const models = writeModelLibrary(resolve(templateSiteDir, 'models'))
+    const samples = writeSvgSamples(svgSamples, resolve(templateSiteDir, 'svg'))
+    console.log(
+      `\nTemplate site for ${templatesUrl}: ${count + styles + music + models + samples} files in ${templateSiteDir}`,
+    )
+  }
+  if (imagesUrls) {
+    const headers = resolve(outDir, '_headers')
+    let next = readFileSync(headers, 'utf8')
+    for (const url of imagesUrls) next = allowPictureSite(next, url)
+    writeFileSync(headers, next)
+    const counts = sparse ? [] : writePictureSites(templatePictures, pictureSiteDirs)
+    counts.forEach((count, n) =>
+      console.log(`\nPicture site for ${imagesUrls![n]}: ${count} files in ${pictureSiteDirs[n]}`),
+    )
+  }
+  if (fontsUrl) {
+    const headers = resolve(outDir, '_headers')
+    writeFileSync(headers, allowFontSite(readFileSync(headers, 'utf8'), fontsUrl))
+    const count = writeFontSite(hostedFonts, fontSiteDir, fontsUrl)
+    console.log(`\nFont site for ${fontsUrl}: ${count} files in ${fontSiteDir}`)
+  }
+}
+
+/**
+ * The template and font files when there is no site for them, Remove Background's files and
+ * the office converter: written after the build version is hashed and its report measured.
+ */
+export function writeLastFiles(): void {
+  // The template files, when there is no template site: written last, like the
+  // converter below, so they are neither precached nor hashed into the version nor
+  // measured; the service worker keeps them in its template cache once fetched.
+  if (!templatesUrl) {
+    const count = writeTemplateFiles(
+      resolve(repoRoot, 'packages/templates'),
+      resolve(outDir, ownTemplates),
+      { pictures: !imagesUrls && !sparse },
+    )
+    const styles = writeStylepickData(styleData.data(), resolve(outDir, ownTemplates))
+    const music = writeMusicLibrary(
+      musicLibrary,
+      musicLibraryOut(repoRoot, resolve(outDir, ownTemplates), musicUrl),
+    )
+    const models = writeModelLibrary(resolve(outDir, ownTemplates, 'models'))
+    const samples = writeSvgSamples(svgSamples, resolve(outDir, ownTemplates, 'svg'))
+    console.log(
+      `Templates: ${count + styles} files, the music library's ${music}, the model library's ${models} and the SVG samples' ${samples} in ${resolve(outDir, ownTemplates)}`,
+    )
+  }
+  // The font files, when there is no font site: written last for the same reasons.
+  if (!fontsUrl) {
+    const count = writeFontFiles(hostedFonts, resolve(outDir, ownFonts))
+    console.log(`Fonts: ${count} files in ${resolve(outDir, ownFonts)}`)
+  }
+  // Remove Background's model and runtime, loaded on first use: written last for the
+  // same reasons (packages/cutout/files.ts; docs/spec/architecture.md, Heavy files on use).
+  console.log(`Cutout: ${writeCutoutFiles(outDir)} files in ${resolve(outDir, cutoutFolder())}`)
+  // The office-format converter (tools/lo-wasm/package.mjs output), when given: written
+  // last, in packed pieces under the host's file limit (config/convert-files.ts), so
+  // it is not precached, not hashed into the build version and not measured (hundreds
+  // of MB, loaded only when a legacy file is opened; the worker keeps it once used).
+  const convert = process.env.GLADOFFICE_CONVERT_DIR
+  if (convert) {
+    const modules = writeConverterFiles(
+      convert,
+      resolve(outDir, 'convert'),
+      resolve(repoRoot, 'tools/lo-wasm/runtime'),
+    )
+    console.log(`Converter: ${modules.join(', ')}`)
+  }
+}

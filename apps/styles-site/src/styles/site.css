@@ -2,7 +2,7 @@
 /* The style site (docs/spec/styles-site.md). Colours come from the page style's variables
    (--s-*, written per style page) with the GladOffice tokens as the fallback, so Home and
    the chrome keep the neutral look. No raw colours below. */
-@import '../../../../packages/ui/src/tokens.css';
+@import '@gladoffice/ui/tokens.css';
 
 :root {
   --g: var(--s-ground, var(--surface));

@@ -11,7 +11,7 @@ it('every editor mounts the shared File menu', () => {
     '../../../apps/sheets/src/chrome/Chrome.svelte',
     '../../../apps/pdf/src/web-svelte/PdfFileMenu.svelte',
     '../../../apps/code/src/CodeEditor.svelte',
-    '../../../apps/music/src/MusicEditor.svelte',
+    '../../../apps/music/src/MusicToolbar.svelte',
     '../../artboard/src/components/toolbar/TopBar.svelte',
     '../../../apps/svg/src/components/MenuBar/MenuBar.svelte',
   ]
@@ -55,7 +55,7 @@ it("every editor's File row uses the shared row geometry", () => {
     ['../../../apps/sheets/src/chrome/Chrome.svelte', 'FileMenu'],
     ['../../../apps/pdf/src/app/components/ribbon/Ribbon.svelte', 'PdfFileMenu'],
     ['../../../apps/code/src/CodeEditor.svelte', 'FileMenu'],
-    ['../../../apps/music/src/MusicEditor.svelte', 'FileMenu'],
+    ['../../../apps/music/src/MusicToolbar.svelte', 'FileMenu'],
     ['../../artboard/src/components/toolbar/TopBar.svelte', 'FileMenu'],
     ['../../../apps/svg/src/components/MenuBar/MenuBar.svelte', 'FileMenu'],
   ]
@@ -93,7 +93,7 @@ it('every editor shows quick access right after File', () => {
     ['../../../apps/sheets/src/chrome/Chrome.svelte', 'FileMenu', 'QuickAccess'],
     ['../../../apps/pdf/src/app/components/ribbon/Ribbon.svelte', 'PdfFileMenu', 'QuickAccess'],
     ['../../../apps/code/src/CodeEditor.svelte', 'FileMenu', 'QuickAccess'],
-    ['../../../apps/music/src/MusicEditor.svelte', 'FileMenu', 'QuickAccess'],
+    ['../../../apps/music/src/MusicToolbar.svelte', 'FileMenu', 'QuickAccess'],
     ['../../artboard/src/components/toolbar/TopBar.svelte', 'FileMenu', 'QuickAccess'],
     ['../../../apps/svg/src/components/MenuBar/MenuBar.svelte', 'FileMenu', 'QuickAccess'],
   ]
@@ -130,7 +130,7 @@ it('every editor shows quick access right after File', () => {
   for (const path of [
     '../../../apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte',
     '../../artboard/src/components/toolbar/TopBar.svelte',
-    '../../../apps/music/src/MusicEditor.svelte',
+    '../../../apps/music/src/MusicToolbar.svelte',
     '../../../apps/sheets/src/chrome/Chrome.svelte',
     '../../../apps/svg/src/components/MenuBar/MenuBar.svelte',
     '../../../apps/svg/src/components/Toolbar/Toolbar.svelte',

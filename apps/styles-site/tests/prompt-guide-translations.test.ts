@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/styles-site.md, Prompt, Design guide: translated guides, English fallback, staleness
 import { expect, it } from 'vitest'
+// TODO(arch): use @gladoffice/artboard exports after the Tailwind merge (check-imports)
 import { DESIGN_GUIDE } from '../../../packages/artboard/src/agent/design-guide'
 import { DESIGN_RULES } from '../../../packages/artboard/src/agent/design-rules'
 import { sourceHash } from '../../../packages/stylepick/tools/prompts/translate-core'

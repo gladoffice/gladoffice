@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Each style page wears its own style, readably (docs/spec/styles-site.md).
 import { expect, it } from 'vitest'
-import { contrast } from '../../../packages/stylepick/src/core/color'
-import { promptData } from '../../../packages/stylepick/tools/prompts/data'
+import { contrast } from '@gladoffice/stylepick/core/color'
+import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import { readable } from '../src/lib/readable'
 import { readStyles } from '../src/lib/paths.mjs'
 

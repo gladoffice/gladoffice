@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { applySvgOps } from '../../../apps/svg/src/agent/svg-ops'
-import { boneWorldMatrices, poseAt } from '../../../apps/svg/src/bones/pose'
-import { applyMatrix } from '../../../apps/svg/src/model/geometry'
-import { createBlankProject } from '../../../apps/svg/src/model/factories'
-import type { Project } from '../../../apps/svg/src/model/types'
+import { applySvgOps } from '@gladoffice/svg/agent-ops'
+import { boneWorldMatrices, poseAt } from '@gladoffice/svg/bones/pose'
+import { applyMatrix } from '@gladoffice/svg/model/geometry'
+import { createBlankProject } from '@gladoffice/svg/model/factories'
+import type { Project } from '@gladoffice/svg/model/types'
 import { defaultRegistry } from '../src/cli'
 import { ensureDom } from '../src/dom'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
@@ -92,11 +92,11 @@ const LEG = [
 ]
 
 // the editor's file module creates its XML serializer at load: after the DOM is there
-let readSvgFile: typeof import('../../../apps/svg/src/io/svg-file').readSvgFile
-let serializeSvgFile: typeof import('../../../apps/svg/src/io/svg-file').serializeSvgFile
+let readSvgFile: typeof import('@gladoffice/svg/io/svg-file').readSvgFile
+let serializeSvgFile: typeof import('@gladoffice/svg/io/svg-file').serializeSvgFile
 beforeAll(async () => {
   await ensureDom()
-  ;({ readSvgFile, serializeSvgFile } = await import('../../../apps/svg/src/io/svg-file'))
+  ;({ readSvgFile, serializeSvgFile } = await import('@gladoffice/svg/io/svg-file'))
 })
 
 describe('svg command', () => {

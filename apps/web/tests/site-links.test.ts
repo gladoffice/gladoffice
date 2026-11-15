@@ -2,7 +2,7 @@
 // Home's footer links to the style site (docs/spec/shell.md, Home › Footer).
 import { expect, it } from 'vitest'
 import { LANGS } from '@gladoffice/i18n'
-import { SITE_LANGS } from '../../styles-site/src/lib/types'
+import { SITE_LANGS } from '@gladoffice/styles-site/src/lib/types'
 import { STYLE_SITE_LANGS, styleSitePagePath, stylesSitePath } from '../src/site-links'
 
 it('the app links the style site in the interface language or else in English', () => {

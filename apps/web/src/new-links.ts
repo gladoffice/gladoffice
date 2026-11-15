@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links): `#/new/<type>` names a kind of new document.
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
-import { homeCategories, viewerKinds, type ViewerKind } from './file-kind'
+import { editors, homeCategories, viewerKinds, type ViewerKind } from './file-kind'
+import { homeCardRegistry, type FeatureSwitch, type NewFormat } from './shell-registry'
 
 /**
  * a Home card id, which names the new document `Home`'s New button makes, or a viewer,
@@ -9,12 +10,7 @@ import { homeCategories, viewerKinds, type ViewerKind } from './file-kind'
  */
 type CategoryId = (typeof homeCategories)[number]['id'] | ViewerKind
 
-/**
- * The format a link starts a document in. `xlsx` and `docx` are Sheets' and Docs' own
- * defaults, so they need nothing more; `pptx` and `md` start Slides and Code & Text on a
- * file in that format. `csv` is `xlsx`: Sheets keeps a workbook and has no CSV start.
- */
-export type NewFormat = 'pptx' | 'xlsx' | 'docx' | 'md'
+export type { NewFormat }
 
 export interface NewTarget {
   category: CategoryId
@@ -27,47 +23,23 @@ export interface NewTarget {
   assets?: true
 }
 
-const table: [CategoryId, [string, NewFormat?][]][] = [
-  ['docs', [['doc'], ['docs'], ['docx', 'docx'], ['word', 'docx'], ['document']]],
-  [
-    'sheets',
-    [
-      ['sheet'],
-      ['sheets'],
-      ['xlsx', 'xlsx'],
-      ['csv', 'xlsx'],
-      ['xls', 'xlsx'],
-      ['excel', 'xlsx'],
-      ['spreadsheet'],
-    ],
-  ],
-  [
-    'slides',
-    [
-      ['slides'],
-      ['slide'],
-      ['pptx', 'pptx'],
-      ['ppt', 'pptx'],
-      ['powerpoint', 'pptx'],
-      ['presentation'],
-    ],
-  ],
-  ['pdf', [['pdf']]],
-  ['design', [['design']]],
-  ['web', [['site'], ['app'], ['website'], ['web'], ['mobile']]],
-  // a new video document (video.md, 2); the Video viewer's link is `player`
-  ['movie', [['video'], ['movie'], ['clip']]],
-  ['code', [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']]],
-  ['music', [['music'], ['sound'], ['song'], ['score'], ['scores']]],
-  ['image', [['image'], ['picture'], ['photo']]],
-  ['svg', [['svg'], ['vector'], ['drawing']]],
-  ['audio', [['audio'], ['wav'], ['recording']]],
-  ['scene3d', [['3d'], ['scene'], ['glb']]],
+// each Home card's types and each viewer's (shell-registry.ts, `newTypes`)
+const table: [CategoryId, readonly (readonly [string, NewFormat?])[]][] = [
+  ...homeCardRegistry.map(({ id, newTypes }): [CategoryId, typeof newTypes] => [
+    id as CategoryId,
+    newTypes,
+  ]),
   ...viewerKinds.map((kind): [CategoryId, [string][]] => [
     kind,
-    [[kind === 'video' ? 'player' : kind]],
+    editors[kind].newTypes!.map((name): [string] => [name]),
   ]),
 ]
+/** the switch that hides each card's types (architecture.md, Feature switches) */
+const switches = new Map<CategoryId, FeatureSwitch>(
+  homeCardRegistry.flatMap((card) =>
+    'feature' in card ? [[card.id as CategoryId, card.feature] as const] : [],
+  ),
+)
 const aliases = new Map<string, NewTarget>(
   table.flatMap(([category, names]) =>
     names.map(([name, format]) => [name, { category, ...(format ? { format } : {}) }] as const),
@@ -96,13 +68,8 @@ export function newRoute(
   const type = parts?.[1]
   const target = type === undefined ? undefined : aliases.get(type.toLowerCase())
   // a part whose switch is off has unknown types (architecture.md, Feature switches)
-  if (
-    !target ||
-    (!with3d && target.category === 'scene3d') ||
-    (!withSvg && target.category === 'svg') ||
-    (!withVideo && target.category === 'movie')
-  )
-    return {}
+  const feature = target && switches.get(target.category)
+  if (!target || (feature && !{ '3d': with3d, svg: withSvg, video: withVideo }[feature])) return {}
   const params = new URLSearchParams(parts?.[2] ?? '')
   const piece = target.category === 'music' && params.get('piece')
   if (piece) return { target: { ...target, piece } }

@@ -4,7 +4,9 @@
 // strips included (docs/spec/motion.md, 9.36).
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createPage, createText } from '../utils/factory'
+import { createPage, createText, docFromTemplate } from '../utils/factory'
+import routeSync from '../utils/fixtures/route-sync-template.json'
+import type { GroupElement, Template } from '../types'
 import { livePieces } from './pieces'
 import { artboardPlayer } from './player'
 import { buildTimeline } from './timeline'
@@ -42,4 +44,44 @@ describe('the player sought before an entrance', () => {
       expect(node.classList.contains('artboard-anim-hidden')).toBe(true)
       player.cancel()
     })
+})
+
+describe('the player sought before a synced entrance (docs/spec/motion.md, 9.7 Sync)', () => {
+  it('every element synced to a route-draw stays hidden until the head reaches it', () => {
+    // made from a template, as the editor, render --time and the exports see it: new ids
+    const page = docFromTemplate(routeSync as unknown as Template).pages[0]!
+    const group = page.elements[0] as GroupElement
+    const line = group.children.find((c) => c.animation?.effect === 'route-draw')!
+    const points = group.children.filter((c) => c.animation?.sync)
+    expect(points).toHaveLength(4)
+    const timeline = buildTimeline(page, { width: 1920, height: 1080, seed: 's' })
+    const start = new Map<string, number>()
+    let at = 0
+    for (const s of timeline.auto) start.set(s.id, (at += s.delay))
+    const root = document.createElement('div')
+    root.innerHTML = `<div data-el-id="${group.id}">${group.children
+      .map((c) => `<div data-el-id="${c.id}"></div>`)
+      .join('')}</div>`
+    const node = (id: string) => root.querySelector(`[data-el-id="${id}"]`)!
+    const hidden = (id: string) => node(id).classList.contains('artboard-anim-hidden')
+    const player = artboardPlayer(root, timeline, livePieces)
+    player.reset()
+    void player.playAuto()
+    // the line starts at 984 ms; each point after it, in turn along the line
+    const lineStart = start.get(line.id)!
+    let prev = lineStart
+    for (const p of points) {
+      expect(start.get(p.id)!, p.id).toBeGreaterThan(prev)
+      prev = start.get(p.id)!
+    }
+    player.seek(lineStart + 50)
+    for (const p of points) expect(hidden(p.id), p.id).toBe(true)
+    for (const p of points) {
+      player.seek(start.get(p.id)! - 1)
+      expect(hidden(p.id), `${p.id} before`).toBe(true)
+      player.seek(start.get(p.id)! + 1)
+      expect(hidden(p.id), `${p.id} after`).toBe(false)
+    }
+    player.cancel()
+  })
 })

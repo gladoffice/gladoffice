@@ -86,6 +86,8 @@ describe('Trusted Types collector', () => {
       )
     for (const path of walk(resolve('src')))
       expect(readFileSync(path, 'utf8'), path).not.toContain('tt-report')
-    expect(readFileSync(resolve('vite.config.ts'), 'utf8')).toContain('GLADOFFICE_TT_REPORT')
+    expect(readFileSync(resolve('config/production-preview-headers.ts'), 'utf8')).toContain(
+      'GLADOFFICE_TT_REPORT',
+    )
   })
 })

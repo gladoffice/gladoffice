@@ -9,7 +9,7 @@ import {
 } from '@gladoffice/music-core'
 import { trackName } from '../src/names'
 import { en } from '../src/strings'
-import { INSTRUMENT_NAMES } from '../../../packages/music-library/scripts/instrument-names'
+import { INSTRUMENT_NAMES } from '@gladoffice/music-library/instrument-names'
 
 describe('music names', () => {
   it('every preset, preset family and parameter has an English label', () => {
