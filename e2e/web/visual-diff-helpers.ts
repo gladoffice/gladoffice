@@ -18,10 +18,8 @@ export type ViewportName = keyof typeof VIEWPORTS
 
 /**
  * Per-pixel colour distance (0..1, Playwright's `threshold`) and the number of pixels that
- * may differ. Measured 2026-11-14 by comparing one build with itself: the only noise is
- * anti-aliasing on transform-scaled page thumbnails and the text inside them (up to a few
- * hundred pixels per state, at most 41 of 255 on one channel, YIQ distance 0.122). 0.15
- * absorbs it; a real colour change still fails the exact computed-style comparison.
+ * may differ. Measured at the top of visual-diff.spec.ts: anti-aliasing noise needs up to
+ * 0.1223; 0.15 accepts it, and every pixel beyond that distance fails.
  */
 const SCREENSHOT_TOLERANCE = { threshold: 0.15, maxDiffPixels: 0 }
 
@@ -358,7 +356,7 @@ export async function preparePage(page: Page, theme: Theme): Promise<void> {
  * artboard's page thumbnails and template tiles on screen: they draw a few elements per
  * idle period and stay `visibility: hidden` until whole (PageThumbnail.svelte).
  */
-async function settle(page: Page): Promise<void> {
+export async function settle(page: Page): Promise<void> {
   const state = inflight.get(page)
   const quiet = async () => {
     if (state)
@@ -448,9 +446,17 @@ function compareDumps(base: StyleDump, now: StyleDump): string[] {
     const is = now[key]
     if (!is) continue
     const changes: string[] = []
-    if (was.b.join() !== is.b.join()) changes.push(`box: ${was.b.join(' ')} -> ${is.b.join(' ')}`)
+    const moved = was.b.join() !== is.b.join()
+    if (moved) changes.push(`box: ${was.b.join(' ')} -> ${is.b.join(' ')}`)
+    // An `auto` margin reads back as the space it took when the browser last laid it out,
+    // which Chromium may report as 0px or as the space (the template preview's centred page
+    // strip, measured: 0px -> 200px with the same boxes). A margin that matters moves the
+    // element, a sibling or its parent, and those boxes are compared; so an element whose
+    // own box stayed put has its margins left out (pseudo-elements have no box: kept).
+    const skipMargins = !moved && was.b.length > 0
     for (const prop of new Set([...Object.keys(was.s), ...Object.keys(is.s)]))
-      if (value(was, prop) !== value(is, prop))
+      if (skipMargins && prop.startsWith('margin-')) continue
+      else if (value(was, prop) !== value(is, prop))
         changes.push(`${prop}: ${value(was, prop)} -> ${value(is, prop)}`)
     if (changes.length)
       lines.push(`~ ${key} (${is.l})`, ...changes.map((change) => `    ${change}`))
