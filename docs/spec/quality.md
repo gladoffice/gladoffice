@@ -968,6 +968,20 @@ preview worker, within its gzip budget`.
   `reports a file over the ceiling, a grown allow-listed file and stale entries`,
   `skips a file the sparse checkout leaves out and never reports its entry stale`,
   `update lowers counts and drops stale entries; only --add adds or raises`.
+- **One copy of each job** (owner, 2026-11-15; AGENTS.md, Search before you write a helper).
+  `bun run check:duplicates` (`tools/check-duplicates.mjs`, in CI) runs jscpd (`.jscpd.json`)
+  over `apps/` and `packages/` without the engine packages, generated files, dictionaries
+  (`i18n/`, `locales/`), tests, fixtures, vendored code and the template library. A clone is
+  15 lines and 80 tokens or more; files over 1,000 lines are not scanned (jscpd's default,
+  the file-size ceiling above). Two limits on the duplicated share of lines: **code** (every
+  format but CSS, the scripts and markup of Svelte files included) at most 0.25 %, and
+  **CSS** (stylesheets and Svelte `<style>` blocks) at most 3.0 %. The CSS limit sits just
+  above the figure the Tailwind removal left (2.8 %, 2026-11-15) and comes down to that
+  figure plus a small margin once the shared artboard classes are in (TODO). A failure
+  lists the largest clones. One scan takes about 2.5 minutes and 2.5 GB, inside Node's
+  default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
+  `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,
+  `lists the largest clones first`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig

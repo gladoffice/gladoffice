@@ -20,6 +20,12 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   the code. Acceptance criteria in the specs are phrased as test names.
 - **KISS, reuse, delete.** Prefer an existing module to a new one. Delete code,
   dependencies and files as soon as nothing uses them.
+- **Search before you write a helper.** Before adding a function, component or module,
+  search `packages/ui`, `packages/platform`, `packages/i18n` and the editor's own
+  package for one that does the job (`rg` for the verb: escape, base64, toast, clamp,
+  menu position, editable target, lazy strings…). Reuse it or extend it; never copy it
+  into another package. A helper that two editors need moves to a shared package in the
+  same change, and the old copies are deleted. `bun run check:duplicates` must pass.
 - **No third-party requests at runtime.** Fonts are served from our own domain (the
   font site `font0.gladoffice.com`; `docs/spec/architecture.md` → Fonts site); OCR data
   from our own origin; templates from our own domain (the template site

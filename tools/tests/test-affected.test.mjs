@@ -63,6 +63,7 @@ test('planChecks runs tests and typechecks of touched workspaces and their depen
     'bun run --filter @gladoffice/music-core test',
     'bun run --filter @gladoffice/music-core typecheck',
     'bun run check:english-comments',
+    'bun run check:duplicates',
   ])
   assert.deepEqual(plan.e2e, ['e2e/web/music.spec.ts', 'e2e/web/score-import.spec.ts'])
 })

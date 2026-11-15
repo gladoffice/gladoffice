@@ -109,6 +109,11 @@ jobs:
       - name: Check file sizes
         run: bun run check:file-size
 
+      # One copy of each job: jscpd's duplicated share of code and of CSS stays under
+      # its limits (docs/spec/quality.md, Code; about 2.5 minutes).
+      - name: Check for duplicated code
+        run: bun run check:duplicates
+
       # skills/*/SKILL.md ship to users' agent directories; a body change
       # without a metadata.version bump would never be offered as an update.
       - name: Check skill versions
