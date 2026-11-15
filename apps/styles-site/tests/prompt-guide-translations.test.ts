@@ -6,7 +6,7 @@ import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import { sourceHash } from '../../../packages/stylepick/tools/prompts/translate-core'
 import { guideEnglish, staleGuides } from '../../../packages/stylepick/tools/prompts/translate'
 import en from '../src/i18n/en'
-import { GUIDE_KEYS, REVIEW_REQUEST, rulesText } from '../src/lib/guide-source'
+import { GUIDE_KEYS, REVIEW_REQUEST, rulesText } from '@gladoffice/stylepick/prompt/guide-source'
 import { guideFrom, promptGuide } from '../src/lib/prompt-guide'
 
 it('the guide and rules follow the prompt language where translated, else English', async () => {

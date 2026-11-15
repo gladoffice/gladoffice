@@ -1093,7 +1093,6 @@
       },
       "devDependencies": {
         "@gladoffice/fonts": "*",
-        "@gladoffice/styles-site": "*",
         "@phosphor-icons/core": "2.1.1",
         "@types/node": "^24.10.1",
         "esbuild": "^0.25.12",

@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PromptGuide } from '@gladoffice/stylepick/prompt'
-import { GUIDE_TITLES, REVIEW_REQUEST, rulesText, type GuideTranslation } from './guide-source'
+import {
+  GUIDE_TITLES,
+  REVIEW_REQUEST,
+  rulesText,
+  type GuideTranslation,
+} from '@gladoffice/stylepick/prompt/guide-source'
 
 export { REVIEW_REQUEST }
 
