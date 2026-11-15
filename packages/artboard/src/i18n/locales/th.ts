@@ -2709,8 +2709,8 @@ export default {
   'Play full screen': 'เล่นแบบเต็มหน้าจอ',
   'Play full screen (Ctrl+Alt+P)': 'เล่นแบบเต็มหน้าจอ (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': 'วางรูปภาพของคุณที่นี่',
+  'Drop your video here': 'วางวิดีโอของคุณที่นี่',
+  'Drop your screenshot here': 'วางภาพหน้าจอของคุณที่นี่',
+  'Upload video': 'อัปโหลดวิดีโอ',
 } satisfies Record<MessageKey, string>

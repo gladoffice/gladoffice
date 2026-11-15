@@ -2756,8 +2756,8 @@ export default {
   'Play full screen': 'Přehrát na celou obrazovku',
   'Play full screen (Ctrl+Alt+P)': 'Přehrát na celou obrazovku (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': 'Přetáhněte sem svůj obrázek',
+  'Drop your video here': 'Přetáhněte sem své video',
+  'Drop your screenshot here': 'Přetáhněte sem svůj snímek obrazovky',
+  'Upload video': 'Nahrát video',
 } satisfies Record<MessageKey, string>

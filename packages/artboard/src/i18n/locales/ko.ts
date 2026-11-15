@@ -2743,8 +2743,8 @@ export default {
   'Play full screen': '전체 화면으로 재생',
   'Play full screen (Ctrl+Alt+P)': '전체 화면으로 재생(Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': '이미지를 여기에 끌어다 놓으세요',
+  'Drop your video here': '비디오를 여기에 끌어다 놓으세요',
+  'Drop your screenshot here': '스크린샷을 여기에 끌어다 놓으세요',
+  'Upload video': '비디오 업로드',
 } satisfies Record<MessageKey, string>

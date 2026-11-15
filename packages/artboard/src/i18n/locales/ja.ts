@@ -2744,8 +2744,8 @@ export default {
   'Play full screen': '全画面で再生',
   'Play full screen (Ctrl+Alt+P)': '全画面で再生(Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': '画像をここにドロップ',
+  'Drop your video here': 'ビデオをここにドロップ',
+  'Drop your screenshot here': 'スクリーンショットをここにドロップ',
+  'Upload video': 'ビデオをアップロード',
 } satisfies Record<MessageKey, string>

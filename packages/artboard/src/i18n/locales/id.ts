@@ -2777,8 +2777,8 @@ export default {
   'Play full screen': 'Putar dalam layar penuh',
   'Play full screen (Ctrl+Alt+P)': 'Putar dalam layar penuh (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': 'Letakkan gambar Anda di sini',
+  'Drop your video here': 'Letakkan video Anda di sini',
+  'Drop your screenshot here': 'Letakkan cuplikan layar Anda di sini',
+  'Upload video': 'Unggah video',
 } satisfies Record<MessageKey, string>

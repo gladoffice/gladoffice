@@ -2744,8 +2744,8 @@ export default {
   'Play full screen': 'Phát toàn màn hình',
   'Play full screen (Ctrl+Alt+P)': 'Phát toàn màn hình (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': 'Thả ảnh của bạn vào đây',
+  'Drop your video here': 'Thả video của bạn vào đây',
+  'Drop your screenshot here': 'Thả ảnh chụp màn hình của bạn vào đây',
+  'Upload video': 'Tải video lên',
 } satisfies Record<MessageKey, string>

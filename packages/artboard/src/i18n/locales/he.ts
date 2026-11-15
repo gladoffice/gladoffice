@@ -2684,8 +2684,8 @@ export default {
   'Play full screen': 'הפעלה במסך מלא',
   'Play full screen (Ctrl+Alt+P)': 'הפעלה במסך מלא (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': 'גרור לכאן את התמונה שלך',
+  'Drop your video here': 'גרור לכאן את הוידאו שלך',
+  'Drop your screenshot here': 'גרור לכאן את צילום המסך שלך',
+  'Upload video': 'העלאת וידאו',
 } satisfies Record<MessageKey, string>

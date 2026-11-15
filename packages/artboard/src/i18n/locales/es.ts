@@ -2795,8 +2795,8 @@ export default {
   'Play full screen': 'Reproducir en pantalla completa',
   'Play full screen (Ctrl+Alt+P)': 'Reproducir en pantalla completa (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': 'Suelta aquí tu imagen',
+  'Drop your video here': 'Suelta aquí tu vídeo',
+  'Drop your screenshot here': 'Suelta aquí tu captura de pantalla',
+  'Upload video': 'Subir vídeo',
 } satisfies Record<MessageKey, string>

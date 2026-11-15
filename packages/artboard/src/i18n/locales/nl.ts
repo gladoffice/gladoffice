@@ -2780,8 +2780,8 @@ export default {
   'Play full screen': 'Afspelen op volledig scherm',
   'Play full screen (Ctrl+Alt+P)': 'Afspelen op volledig scherm (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
-  'Drop your picture here': 'Drop your picture here',
-  'Drop your video here': 'Drop your video here',
-  'Drop your screenshot here': 'Drop your screenshot here',
-  'Upload video': 'Upload video',
+  'Drop your picture here': 'Sleep je afbeelding hierheen',
+  'Drop your video here': 'Sleep je video hierheen',
+  'Drop your screenshot here': 'Sleep je schermafbeelding hierheen',
+  'Upload video': 'Video uploaden',
 } satisfies Record<MessageKey, string>
