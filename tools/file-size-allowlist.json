@@ -39,7 +39,6 @@
   "apps/svg/src/styles/global.css": 4392,
   "apps/web/config/site-pages.ts": 1043,
   "apps/web/src/control.ts": 1236,
-  "apps/web/src/lib/workspace.svelte.ts": 1943,
   "apps/web/src/styles.css": 1961,
   "apps/web/vite.config.ts": 1147,
   "e2e/styles-site/styles-site.spec.ts": 2225,
