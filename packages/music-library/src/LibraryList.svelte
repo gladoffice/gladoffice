@@ -1,0 +1,428 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  // The music library's list of pieces: a row per piece with ▶, its facts and Open
+  // (MusicLibrary.svelte).
+  import type { Params } from '@gladoffice/i18n'
+  import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
+  import { formatLength, type Facet } from './facets'
+  import { composerName, type ComposerNames } from './composers'
+  import type { PreviewControl } from './preview.svelte'
+  import type { LibraryView } from './url'
+  import type { LibraryKey } from './strings'
+
+  let {
+    t,
+    number,
+    catalog,
+    shown,
+    visible = $bindable(),
+    page,
+    list = $bindable(),
+    sentinel = $bindable(),
+    player,
+    opening,
+    composers,
+    styles,
+    nameOf,
+    styleName,
+    rowStyleName,
+    valueLabel,
+    href,
+    valueView,
+    follow,
+    prepare,
+    preview,
+    open,
+  }: {
+    t: (key: LibraryKey, params?: Params) => string
+    number: Intl.NumberFormat
+    catalog: LibraryCatalog
+    shown: LibraryPiece[]
+    visible: number
+    page: number
+    list: HTMLElement | undefined
+    sentinel: HTMLElement | undefined
+    player: PreviewControl
+    opening: string | null
+    composers: ComposerNames | null
+    styles: Map<string, LibraryStyle>
+    nameOf: (piece: LibraryPiece) => string
+    styleName: (style: LibraryStyle | undefined, qualified?: boolean) => string
+    rowStyleName: (piece: LibraryPiece) => string
+    valueLabel: (facet: Exclude<Facet, 'style' | 'collection'>, value: string) => string
+    href: (next: LibraryView) => string
+    valueView: (facet: 'style' | 'mood' | 'author', value: string) => LibraryView
+    follow: (event: MouseEvent, next: LibraryView) => boolean
+    prepare: (piece: LibraryPiece) => void
+    preview: (piece: LibraryPiece) => void
+    open: (piece: LibraryPiece) => Promise<void>
+  } = $props()
+</script>
+
+{#snippet playIcon(state: 'play' | 'stop' | 'loading')}
+  {#if state === 'loading'}
+    <svg class="ml-spinner" viewBox="0 0 16 16" aria-hidden="true"
+      ><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" /></svg
+    >
+  {:else if state === 'stop'}
+    <svg viewBox="0 0 16 16" aria-hidden="true"
+      ><rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor" /></svg
+    >
+  {:else}
+    <svg viewBox="0 0 16 16" aria-hidden="true"
+      ><path d="M5 3.5v9l7-4.5z" fill="currentColor" /></svg
+    >
+  {/if}
+{/snippet}
+
+<section class="ml-list" aria-label={t('libraryTitle')} bind:this={list}>
+  <div class="ml-row ml-head" aria-hidden="true">
+    <span></span><span>{t('columnName')}</span><span class="ml-col-style">{t('columnStyle')}</span
+    ><span class="ml-col-moods">{t('columnMood')}</span><span class="ml-col-num"
+      >{t('columnLength')}</span
+    ><span class="ml-col-num">{t('columnTempo')}</span><span class="ml-col-author"
+      >{t('columnAuthor')}</span
+    ><span></span>
+  </div>
+  {#if !shown.length}
+    <p class="ml-state">{t('noResults')}</p>
+  {:else}
+    <ul class="ml-rows">
+      {#each shown.slice(0, visible) as piece (piece.id)}
+        {@const name = nameOf(piece)}
+        {@const styleText = rowStyleName(piece)}
+        {@const author = catalog.authors[piece.author] ?? ''}
+        {@const composer = composerName(author, composers)}
+        {@const active = player.current === piece.id}
+        {@const state = active
+          ? player.status === 'loading'
+            ? 'loading'
+            : player.status === 'playing'
+              ? 'stop'
+              : 'play'
+          : 'play'}
+        <li class="ml-row" class:is-playing={active && player.status !== 'idle'}>
+          <button
+            type="button"
+            class="ml-play"
+            aria-label={state === 'play'
+              ? t('play', { name })
+              : state === 'loading'
+                ? t('preparing', { name })
+                : t('stop', { name })}
+            title={state === 'play'
+              ? t('play', { name })
+              : state === 'loading'
+                ? t('preparing', { name })
+                : t('stop', { name })}
+            onpointerenter={() => prepare(piece)}
+            onfocus={() => prepare(piece)}
+            onclick={() => preview(piece)}>{@render playIcon(state)}</button
+          >
+          <span class="ml-name"
+            ><span class="ml-name-text" title={name}>{name}</span>{#if piece.loop}<span
+                class="ml-loop"
+                title={t('loopTitle')}>{t('loopBadge')}</span
+              >{/if}</span
+          >
+          <a
+            class="ml-col-style"
+            class:ml-style-path={styleText !== styleName(styles.get(piece.style), false)}
+            href={href(valueView('style', piece.style))}
+            title={styleName(styles.get(piece.style))}
+            onclick={(event) => follow(event, valueView('style', piece.style))}>{styleText}</a
+          >
+          <span class="ml-phone-meta" title={styleName(styles.get(piece.style))}
+            >{styleText} · {formatLength(piece.seconds)} · {t('bpmValue', {
+              n: number.format(piece.bpm),
+            })}</span
+          >
+          <span class="ml-col-moods"
+            >{#each piece.moods.slice(0, 3) as mood (mood)}<a
+                class="ml-tag"
+                href={href(valueView('mood', mood))}
+                onclick={(event) => follow(event, valueView('mood', mood))}
+                >{valueLabel('mood', mood)}</a
+              >{/each}</span
+          >
+          <span class="ml-col-num">{formatLength(piece.seconds)}</span>
+          <span class="ml-col-num" title={t('bpmValue', { n: number.format(piece.bpm) })}
+            >{number.format(piece.bpm)}</span
+          >
+          {#if piece.collection}
+            <!-- a composer is not a filter value -->
+            <!-- the short name where space is tight; the full one on hover and for readers -->
+            <span class="ml-col-author" title={composer}
+              ><span aria-hidden="true">{composerName(author, composers, { short: true })}</span
+              ><span class="ml-sr">{composer}</span></span
+            >
+          {:else}
+            <a
+              class="ml-col-author"
+              href={href(valueView('author', author))}
+              title={author}
+              onclick={(event) => follow(event, valueView('author', author))}>{author}</a
+            >
+          {/if}
+          <button
+            type="button"
+            class="ml-open"
+            title={t('openTitle', { name })}
+            aria-label={t('openTitle', { name })}
+            disabled={opening === piece.id}
+            onclick={() => void open(piece)}>{t('open')}</button
+          >
+        </li>
+      {/each}
+    </ul>
+    {#if visible < shown.length}
+      <div class="ml-more" bind:this={sentinel}>
+        <button type="button" class="ml-text-button" onclick={() => (visible += page)}
+          >{t('showMore')}</button
+        >
+      </div>
+    {/if}
+  {/if}
+</section>
+
+<style>
+  button,
+  a {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+  a {
+    text-decoration: none;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--kind-music-accent);
+    outline-offset: 1px;
+  }
+  .ml-text-button {
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--kind-music-accent);
+    font-weight: 600;
+  }
+  .ml-text-button:hover {
+    background: var(--hover);
+  }
+  .ml-state {
+    margin: 0;
+    padding: 32px 20px;
+    color: var(--text-secondary);
+  }
+  .ml-list {
+    --ml-columns: 36px minmax(130px, 2fr) minmax(100px, 1.3fr) minmax(60px, 1.6fr) 52px 48px 130px
+      64px;
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+  }
+  .ml-rows {
+    margin: 0;
+    padding: 0 0 16px;
+    list-style: none;
+  }
+  .ml-row {
+    display: grid;
+    grid-template-columns: var(--ml-columns);
+    align-items: center;
+    gap: 12px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .ml-row:not(.ml-head):hover,
+  .ml-row.is-playing {
+    background: var(--surface-subtle);
+  }
+  .ml-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: 8px;
+    background: var(--surface);
+    color: var(--text-tertiary);
+    font-size: 12px;
+  }
+  .ml-play {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--kind-music-accent);
+  }
+  .ml-play:hover,
+  .is-playing .ml-play {
+    border-color: var(--kind-music-accent);
+    background: var(--kind-music-accent);
+    color: var(--kind-music-on-accent);
+  }
+  /* above the dialog's 16px for every svg (same specificity, later in one stylesheet before the split) */
+  :global(.music-library) .ml-play svg {
+    width: 14px;
+    height: 14px;
+  }
+  .ml-spinner circle {
+    stroke-dasharray: 26 12;
+    transform-origin: center;
+    animation: ml-spin 0.9s linear infinite;
+  }
+  @keyframes ml-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ml-spinner circle {
+      animation-duration: 2.4s;
+    }
+  }
+  .ml-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .ml-name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* read by screen readers, not shown */
+  .ml-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ml-loop {
+    flex: none;
+    padding: 1px 6px;
+    border: 1px solid var(--kind-music-accent);
+    border-radius: 999px;
+    color: var(--kind-music-accent);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .ml-col-style,
+  .ml-col-author {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+  a.ml-col-style:hover,
+  a.ml-col-author:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .ml-col-moods {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .ml-col-style.ml-style-path {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .ml-tag {
+    flex: none;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  a.ml-tag:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .ml-col-num {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .ml-open {
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    font-weight: 600;
+  }
+  .ml-open:hover:not(:disabled) {
+    border-color: var(--kind-music-accent);
+    background: var(--hover);
+  }
+  .ml-phone-meta {
+    display: none;
+  }
+  .ml-more {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 20px;
+  }
+
+  @media (max-width: 1040px) {
+    .ml-list {
+      --ml-columns: 36px minmax(140px, 2fr) minmax(110px, 1.3fr) 52px 48px 64px;
+    }
+    .ml-col-moods,
+    .ml-col-author {
+      display: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .ml-head {
+      display: none;
+    }
+    .ml-row {
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      grid-template-areas:
+        'play name open'
+        'play meta open';
+      row-gap: 2px;
+      padding: 8px 16px;
+    }
+    .ml-play {
+      grid-area: play;
+    }
+    .ml-name {
+      grid-area: name;
+    }
+    .ml-open {
+      grid-area: open;
+    }
+    .ml-phone-meta {
+      grid-area: meta;
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    .ml-col-style,
+    .ml-col-num {
+      display: none;
+    }
+  }
+</style>
