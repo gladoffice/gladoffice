@@ -332,7 +332,12 @@ describe('fit the window', () => {
     })
     await fireEvent.contextMenu($('[data-pe-group="healing"]')!)
     const popup = $('[data-pe-flyout]')!
-    await waitFor(() => expect(parseFloat(popup.style.top)).toBe(600 - 8 - 212))
+    // the shared menu placement (docs/spec/shell.md, Menus stay in the window): no room
+    // below the group at 540, so the 212 px flyout flips up and ends where the group starts
+    await waitFor(() => expect(parseFloat(popup.style.top)).toBe(540 - 212))
+    const top = parseFloat(popup.style.top)
+    expect(top).toBeGreaterThanOrEqual(8)
+    expect(top + 212).toBeLessThanOrEqual(600 - 8)
   })
 })
 

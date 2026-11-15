@@ -291,7 +291,9 @@ Shift+letter steps through the group's tools.
 
 - **Fits the window** (usability review, 2026-11-13): when the window is too short for the
   rail, the tools and the colours wrap into a second column instead of scrolling out of
-  sight; a flyout or menu that would cross the window's edge opens moved back inside it.
+  sight; a flyout or menu that would cross the window's edge opens moved back inside it,
+  placed by the shared menu helper (docs/spec/shell.md, Menus stay in the window): a
+  flyout with no room below its group flips up.
 - **Foreground and background colour** sit under the tools: two overlapping swatches
   (a click opens the colour input for that one), a swap button (X) and a reset button (D:
   black on white, the start values). Brush, text, bucket, shapes and Alt+Backspace use the
