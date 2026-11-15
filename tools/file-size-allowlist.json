@@ -51,7 +51,6 @@
   "packages/cli/src/formats/xlsx.ts": 1602,
   "packages/docs-core/src/ai/table-ops.ts": 1097,
   "packages/docs-core/src/editor/decoration-extensions.ts": 1257,
-  "packages/docs-core/src/editor/hf-dom.ts": 1469,
   "packages/docs-core/src/editor/revisions.ts": 1170,
   "packages/docs-core/src/pagination-lines.ts": 1311,
   "packages/music-core/src/arrange.ts": 1110,
