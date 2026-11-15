@@ -35,17 +35,29 @@ const parser = new XMLParser({
     ['cx:data', 'cx:lvl', 'cx:pt', 'cx:series', 'cx:numDim', 'cx:strDim', 'cx:idx'].includes(name),
 })
 
-function level(lvl: any): string[] {
-  const n = Math.min(Math.max(0, parseInt(lvl?.['@_ptCount'], 10) || 0), MAX_POINTS)
+/** a node of the parsed tree (fast-xml-parser): attributes as `@_name`, children by tag */
+type Xml = unknown
+
+/** `node[key]`, or undefined when node is not an object or array */
+const at = (node: Xml, key: string | number): Xml =>
+  node !== null && typeof node === 'object' ? (node as Record<string, Xml>)[key] : undefined
+/** a list the parser always makes an array (its `isArray` tags), or [] when absent */
+const list = (node: Xml): Xml[] => (Array.isArray(node) ? node : [])
+/** `parseInt` of an attribute, as the parser keeps it (a string, or absent: NaN) */
+const int = (node: Xml) => parseInt(node as string, 10)
+
+function level(lvl: Xml): string[] {
+  const n = Math.min(Math.max(0, int(at(lvl, '@_ptCount')) || 0), MAX_POINTS)
   const out = Array.from({ length: n }, () => '')
-  for (const pt of lvl?.['cx:pt'] ?? []) {
-    const i = parseInt(pt?.['@_idx'], 10)
-    if (i >= 0 && i < n) out[i] = typeof pt === 'object' ? String(pt['#text'] ?? '') : String(pt)
+  for (const pt of list(at(lvl, 'cx:pt'))) {
+    const i = int(at(pt, '@_idx'))
+    if (i >= 0 && i < n)
+      out[i] = typeof pt === 'object' ? String(at(pt, '#text') ?? '') : String(pt)
   }
   return out
 }
 
-function text(node: any): string {
+function text(node: Xml): string {
   if (node == null) return ''
   if (typeof node === 'string') return node
   if (Array.isArray(node)) return node.map(text).join('')
@@ -59,16 +71,16 @@ function text(node: any): string {
 
 /** A chartex part as one of the charts drawn here, or null (funnel, sunburst, others). */
 export function parseChartEx(xml: string, palette: string[] = OFFICE): ChartEx | null {
-  let doc: any
+  let doc: Xml
   try {
     doc = parser.parse(xml)
   } catch {
     return null
   }
-  const space = doc?.['cx:chartSpace']
-  const chart = space?.['cx:chart']
-  const all: any[] = chart?.['cx:plotArea']?.['cx:plotAreaRegion']?.['cx:series'] ?? []
-  const layouts = all.map((s) => String(s?.['@_layoutId'] ?? ''))
+  const space = at(doc, 'cx:chartSpace')
+  const chart = at(space, 'cx:chart')
+  const all = list(at(at(at(chart, 'cx:plotArea'), 'cx:plotAreaRegion'), 'cx:series'))
+  const layouts = all.map((s) => String(at(s, '@_layoutId') ?? ''))
   const main = all[0]
   const id = layouts[0]
   let kind: ChartExKind | null = null
@@ -78,43 +90,50 @@ export function parseChartEx(xml: string, palette: string[] = OFFICE): ChartEx |
   else if (id === 'clusteredColumn') kind = layouts.includes('paretoLine') ? 'pareto' : 'histogram'
   if (!kind || !main) return null
 
-  const datas: any[] = space?.['cx:chartData']?.['cx:data'] ?? []
-  const dataOf = (s: any) =>
-    datas.find((d) => String(d?.['@_id']) === String(s?.['cx:dataId']?.['@_val'] ?? '0')) ??
+  const datas = list(at(at(space, 'cx:chartData'), 'cx:data'))
+  const dataOf = (s: Xml) =>
+    datas.find((d) => String(at(d, '@_id')) === String(at(at(s, 'cx:dataId'), '@_val') ?? '0')) ??
     datas[0]
-  const numbers = (d: any) =>
-    level(d?.['cx:numDim']?.[0]?.['cx:lvl']?.[0]).map((v) => {
+  const numbers = (d: Xml) =>
+    level(at(at(at(at(d, 'cx:numDim'), 0), 'cx:lvl'), 0)).map((v) => {
       const n = parseFloat(v)
       return Number.isFinite(n) ? n : null
     })
   const owned =
-    kind === 'boxWhisker' ? all.filter((s) => s?.['@_layoutId'] === 'boxWhisker') : [main]
+    kind === 'boxWhisker' ? all.filter((s) => at(s, '@_layoutId') === 'boxWhisker') : [main]
   const series = owned.map((s) => ({
-    name: text(s?.['cx:tx']) || undefined,
+    name: text(at(s, 'cx:tx')) || undefined,
     values: numbers(dataOf(s)),
   }))
   if (!series.some((s) => s.values.some((v) => v != null))) return null
-  const levels: string[][] = (dataOf(main)?.['cx:strDim']?.[0]?.['cx:lvl'] ?? []).map(level)
+  const levels: string[][] = list(at(at(at(dataOf(main), 'cx:strDim'), 0), 'cx:lvl')).map(level)
 
   const out: ChartEx = { kind, levels, series, palette: palette.length >= 3 ? palette : OFFICE }
-  const title = chart?.['cx:title']
-  if (title !== undefined) out.title = text(title?.['cx:tx']).trim() || 'Chart Title'
-  const layout = main?.['cx:layoutPr']
+  const title = at(chart, 'cx:title')
+  if (title !== undefined) out.title = text(at(title, 'cx:tx')).trim() || 'Chart Title'
+  const layout = at(main, 'cx:layoutPr')
   if (kind === 'waterfall') {
-    out.subtotals = (layout?.['cx:subtotals']?.['cx:idx'] ?? [])
-      .map((i: any) => parseInt(i?.['@_val'], 10))
-      .filter((i: number) => Number.isFinite(i))
+    out.subtotals = list(at(at(layout, 'cx:subtotals'), 'cx:idx'))
+      .map((i) => int(at(i, '@_val')))
+      .filter((i) => Number.isFinite(i))
   }
-  const binning = layout?.['cx:binning']
+  const binning = at(layout, 'cx:binning')
   if (binning) {
-    const count = parseInt(text(binning['cx:binCount']?.['@_val'] ?? binning['cx:binCount']), 10)
-    const size = parseFloat(text(binning['cx:binSize']?.['@_val'] ?? binning['cx:binSize']))
+    const count = parseInt(
+      text(at(at(binning, 'cx:binCount'), '@_val') ?? at(binning, 'cx:binCount')),
+      10,
+    )
+    const size = parseFloat(
+      text(at(at(binning, 'cx:binSize'), '@_val') ?? at(binning, 'cx:binSize')),
+    )
     if (count > 0) out.binCount = Math.min(count, 1000)
     if (size > 0) out.binSize = size
   }
   if (kind === 'boxWhisker')
     out.quartiles =
-      layout?.['cx:statistics']?.['@_quartileMethod'] === 'inclusive' ? 'inclusive' : 'exclusive'
+      at(at(layout, 'cx:statistics'), '@_quartileMethod') === 'inclusive'
+        ? 'inclusive'
+        : 'exclusive'
   return out
 }
 
