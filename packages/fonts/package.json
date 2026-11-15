@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./device": "./src/device.ts",
+    "./face": "./src/face.ts",
     "./urls": "./src/urls.ts",
     "./fallback": "./src/fallback.ts",
     "./metric-compatible": "./src/metric-compatible.ts",

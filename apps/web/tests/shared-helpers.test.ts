@@ -58,6 +58,8 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/dialog-tab.ts',
       // the hex, HSL and HSV colour helpers of Sheets, the PDF, SVG, Music and design editors
       'packages/ui/src/color.ts',
+      // the face loader from font bytes Docs and the PDF editor open documents with
+      'packages/fonts/src/face.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)

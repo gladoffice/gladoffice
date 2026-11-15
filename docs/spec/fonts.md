@@ -505,6 +505,19 @@ Acceptance:
   (Docs PDF)
 - `each picture face is read and cut once per export, however many rules name it`
 
+### Faces from bytes
+
+A face made from a file's own bytes (the fonts a Word document embeds, the faces PDFium
+hands back for a PDF's text) loads through `loadFontFace(family, bytes, descriptors?)` in
+`@gladoffice/fonts/face`: the loaded face, or null when the browser cannot read it, and
+null at once (no promise) when no face can be made (an invalid descriptor, no `FontFace`),
+so a caller that holds a byte budget frees it before its next face; the caller adds it to `document.fonts`
+when it still wants it (Docs after its newest document's faces, the PDF editor while its
+document is open). The font viewer and the XPS viewer keep their own few lines: the
+helper's chunk is one the viewers' small first opens do not load. Acceptance:
+`resolves null for bytes the browser cannot read, and is null at once without a face`
+(`packages/fonts/tests/face.test.ts`).
+
 ## Rendering and saving, per editor
 
 A document always stores the family **name** the user chose. Editors render it with the
