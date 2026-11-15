@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
-  import { wrapTab } from '@gladoffice/ui/dialog-tab'
+  import { modal, onBackdrop } from '@gladoffice/ui/modal'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { t, locale } from '../i18n'
   import { closeContextMenu, finishDialog, overlays, pickInDialog } from './overlays.svelte'
@@ -26,19 +26,6 @@
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   })
-
-  /** a press on the choice dialog's backdrop: the dialog itself, outside its box */
-  function outside(event: PointerEvent): boolean {
-    const node = event.currentTarget as HTMLElement
-    if (event.target !== node) return false
-    const box = node.getBoundingClientRect()
-    return (
-      event.clientX < box.left ||
-      event.clientX > box.right ||
-      event.clientY < box.top ||
-      event.clientY > box.bottom
-    )
-  }
 
   $effect(() => {
     const menu = overlays.menu
@@ -105,19 +92,9 @@
     aria-modal="true"
     aria-label={dialog.title}
     class="artboard-choice artboard-pop"
-    {@attach (node) => {
-      node.showModal()
-      // showModal focuses the first control; the default choice takes it back
-      node.querySelector<HTMLElement>('[data-primary]')?.focus()
-      return () => node.close()
-    }}
-    oncancel={(e) => {
-      e.preventDefault()
-      finishDialog(null)
-    }}
-    onkeydown={(e) => wrapTab(e.currentTarget, e)}
+    use:modal={() => finishDialog(null)}
     onpointerdown={(e) => {
-      if (outside(e)) finishDialog(null)
+      if (onBackdrop(e.currentTarget, e)) finishDialog(null)
     }}
   >
     <h2 class="choice-title">{dialog.title}</h2>
@@ -156,6 +133,7 @@
         <button
           type="button"
           data-primary={c.primary || undefined}
+          data-autofocus={c.primary || undefined}
           {@attach c.primary && ((node) => node.focus())}
           onclick={() => finishDialog(c.id)}
           class="choice"

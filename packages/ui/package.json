@@ -25,6 +25,7 @@
     "./linked-picture": "./src/linked-picture.ts",
     "./markdown.css": "./src/markdown.css",
     "./menu-position": "./src/menu-position.ts",
+    "./modal": "./src/modal.ts",
     "./pasted-html": "./src/pasted-html.ts",
     "./plain-click": "./src/plain-click.ts",
     "./popover-dismiss": "./src/popover-dismiss.ts",

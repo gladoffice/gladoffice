@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { CjkPreference } from '@/app/preferences/cjk-region';
   import { i18next } from '@/app/i18n';
+  import { modal, onBackdrop } from '@gladoffice/ui/modal';
 
   let {
     lang,
@@ -16,44 +17,20 @@
   } = $props();
   const t = $derived(i18next.getFixedT(lang));
   const titleId = $props.id();
-  let dialog: HTMLDialogElement;
-  let select: HTMLSelectElement;
-  $effect(() => {
-    dialog.showModal();
-    select.focus();
-    return () => dialog.close();
-  });
-
-  function close(): void {
-    dialog.close();
-    onClose();
-  }
 </script>
 
+<!-- a native modal dialog (@gladoffice/ui/modal); its select takes the focus -->
 <dialog
-  bind:this={dialog}
+  use:modal={onClose}
   aria-labelledby={titleId}
-  oncancel={(event) => {
-    event.preventDefault();
-    close();
-  }}
   onclick={(event) => {
     // The dialog's own padding is the dialog element too: only a click outside its box
     // is on the backdrop.
-    const box = dialog.getBoundingClientRect();
-    if (
-      event.target === dialog &&
-      (event.clientX < box.left ||
-        event.clientX > box.right ||
-        event.clientY < box.top ||
-        event.clientY > box.bottom)
-    )
-      close();
+    if (onBackdrop(event.currentTarget, event)) onClose();
   }}
 >
   <h2 id={titleId}>{t('file.cjkRegion')}</h2>
   <select
-    bind:this={select}
     aria-label={t('file.cjkRegion')}
     value={preference}
     onchange={(event) => onPreference(event.currentTarget.value as CjkPreference)}
@@ -63,7 +40,7 @@
     <option value="TC">{t('file.cjkTC')}</option>
     <option value="JP">{t('file.cjkJP')}</option>
   </select>
-  <footer><button type="button" onclick={close}>{t('common.close')}</button></footer>
+  <footer><button type="button" onclick={onClose}>{t('common.close')}</button></footer>
 </dialog>
 
 <style>

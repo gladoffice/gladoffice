@@ -53,19 +53,25 @@ describe("the editors' shared helpers", () => {
       // the Roman and letter numbering Docs (notes, page numbers) and the design editor's
       // list markers open with
       'packages/i18n/src/numbering.ts',
+      // the modal dialog action every editor's dialogs use, and its Tab wrap
+      'packages/ui/src/modal.ts',
+      'packages/ui/src/dialog-tab.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
-      // nothing outside @gladoffice/i18n, which is in the svelte chunk
+      // nothing outside @gladoffice/i18n and Svelte, which are in the svelte chunk, and the
+      // Tab wrap, which is in this one
       const imports = [
         ...readFileSync(resolve(repo, file), 'utf8').matchAll(
           /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
         ),
       ].map((match) => match[1])
       expect(
-        imports.every((name) => name === './index' || name === '@gladoffice/ui/toast-bus'),
+        imports.every((name) =>
+          ['./index', '@gladoffice/ui/toast-bus', './dialog-tab', 'svelte/events'].includes(name!),
+        ),
       ).toBe(true)
     }
     // the package part path loads on use only (PowerPoint and 3D import)

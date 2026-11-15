@@ -1119,6 +1119,22 @@ editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are nati
 Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
 text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
 not` (`apps/sheets/tests/modal-dialog.test.ts`).
+- **One modal action** does all of the above for the editors' dialogs: `modal` in
+  `@gladoffice/ui/modal` (from the Sheets one, reuse audit 2026-11-15), with `onBackdrop` for
+  the backdrop press. It listens for keys after the dialog's controls, Svelte's delegated
+  handlers included, so a picker inside closes on Escape alone; it keeps Escape and Tab
+  from the editor's shortcuts; the first focus is a control the dialog focused itself, else
+  `[data-autofocus]`, else the first control that is not a `[data-close]` button (the PDF
+  dialogs no longer start on their close button); the opener gets the focus back unless
+  the user moved it elsewhere. The Docs, Sheets, PDF and artboard shells, the artboard
+  choice dialog and the PDF XFA warning and CJK region dialogs use it. The shell's own
+  dialogs (`apps/web`, always mounted and closed through `close()`), the picture editor's
+  batch dialog and the music library (their own chunks), Docs' image viewer (its own keys)
+  and Paste Special (moved after it opens) and the PDF busy overlay (reopens itself) keep
+  their own. Acceptance (`packages/ui/tests/modal.test.ts`): `opens modal and focuses its
+  first control, not the close button`, `Escape closes it once, also from a search field
+  with text; not while composing or handled`, `gives the focus back to the opener on
+  close, unless the user moved it elsewhere`.
 - **Anchored lists fall back to a plain position**: the shared dropdown list
   (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
   panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)
