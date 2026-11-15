@@ -78,7 +78,7 @@ for (const kind of ['Design', 'Web'] as const) {
       await clickReachable(sheet.getByRole('button', { name: /^Mobile App/ }))
       await clickReachable(sheet.getByRole('button', { name: /^Website/ }))
     }
-    const tile = sheet.locator('button.group').first()
+    const tile = sheet.locator('button.template-tile').first()
     await clickReachable(tile)
     const content = frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type]')
     await expect.poll(() => content.count()).toBeGreaterThan(0)
