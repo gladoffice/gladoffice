@@ -537,3 +537,37 @@ describe('what an entrance animates (docs/spec/motion.md, 9.6)', () => {
     }
   })
 })
+
+// docs/spec/motion/custom-motion-extras.md, 11.3
+describe('additive Custom motion', () => {
+  it('an additive step is made after the others of its group', () => {
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="t">t</div>'
+    const kf = (add: boolean): Step => ({
+      id: 't',
+      effect: 'keyframes',
+      duration: 1000,
+      delay: 0,
+      ...compileEffect(
+        {
+          effect: 'keyframes',
+          duration: 1000,
+          params: { kf: '[{"offset":0,"x":3},{"offset":1,"x":3}]', ...(add ? { add } : {}) },
+        },
+        { ...BOX, id: 't' },
+        CTX,
+      ),
+    })
+    const extra = kf(true)
+    expect(extra.add).toBe(true)
+    const p = artboardPlayer(root, {
+      auto: [extra, kf(false)],
+      clicks: [[kf(true), kf(false)]],
+    })
+    p.reset()
+    void p.playAuto()
+    expect(animations.map((a) => a.options.composite)).toEqual(['replace', 'add'])
+    p.next()
+    expect(animations.slice(2).map((a) => a.options.composite)).toEqual(['replace', 'add'])
+  })
+})

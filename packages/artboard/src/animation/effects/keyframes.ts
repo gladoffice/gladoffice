@@ -10,7 +10,8 @@
 import { CLIP_KINDS, POLYGON_POINTS, ROUND_MAX } from '../../template-rules/composite-rules.mjs'
 import { easing, isEasingId } from '../easing'
 import type { MotionFrame } from '../frame'
-import type { MotionEffect } from '../registry'
+import type { EffectContext, MotionEffect } from '../registry'
+import { additive, noiseAt, pivotOf, pivoted } from './keyframes-extras'
 import { r3 } from './units'
 
 export interface Keyframe {
@@ -25,6 +26,12 @@ export interface Keyframe {
   /** degrees, −89–89 */
   skewX?: number
   skewY?: number
+  /** a turn about the x or y axis in perspective, degrees (custom-motion-extras.md 11.5) */
+  rx?: number
+  ry?: number
+  /** a factor on the width or the height alone (11.5) */
+  sx?: number
+  sy?: number
   /** a clip: top, right, bottom, left in % of the box, each 0–100 */
   inset?: [number, number, number, number]
   /** the inset's corner radius, px 0–10000 (masks-blend.md 10.3) */
@@ -46,7 +53,20 @@ export const MAX_KEYFRAMES = 64
  */
 export const KF_MAX_LENGTH = 131072
 
-const PROPS = ['x', 'y', 'scale', 'rotate', 'opacity', 'blur', 'skewX', 'skewY'] as const
+const PROPS = [
+  'x',
+  'y',
+  'scale',
+  'rotate',
+  'opacity',
+  'blur',
+  'skewX',
+  'skewY',
+  'rx',
+  'ry',
+  'sx',
+  'sy',
+] as const
 type Prop = (typeof PROPS)[number]
 const LIMITS: Record<Prop, [number, number]> = {
   x: [-100000, 100000],
@@ -57,6 +77,10 @@ const LIMITS: Record<Prop, [number, number]> = {
   blur: [0, 200],
   skewX: [-89, 89],
   skewY: [-89, 89],
+  rx: [-3600, 3600],
+  ry: [-3600, 3600],
+  sx: [0, 100],
+  sy: [0, 100],
 }
 const REST: Record<Prop, number> = {
   x: 0,
@@ -67,6 +91,10 @@ const REST: Record<Prop, number> = {
   blur: 0,
   skewX: 0,
   skewY: 0,
+  rx: 0,
+  ry: 0,
+  sx: 1,
+  sy: 1,
 }
 /** each side of the clip, and the clip at rest */
 const INSET: [number, number] = [0, 100]
@@ -253,6 +281,23 @@ export function keyframesAt(list: readonly Keyframe[], p: number): MotionFrame {
   return out
 }
 
+/**
+ * the step's frame at `p`: its keyframes, its noise on top, moved so its pivot stays put,
+ * only what it can add when it is additive (docs/spec/motion/custom-motion-extras.md, 11)
+ */
+function frameOf(p: number, ctx: EffectContext): MotionFrame {
+  const f = keyframesAt(cached(ctx.params.kf), p)
+  const noise = noiseAt(p, ctx)
+  if (noise) {
+    f.x = r3((f.x ?? 0) + noise.x)
+    f.y = r3((f.y ?? 0) + noise.y)
+    f.rotate = r3((f.rotate ?? 0) + noise.rotate)
+  }
+  const pivot = pivotOf(ctx.params.origin)
+  const out = pivot ? pivoted(f, pivot, ctx.box) : f
+  return ctx.params.add === true ? additive(out) : out
+}
+
 export const keyframes: MotionEffect = {
   id: 'keyframes',
   kind: 'emphasis',
@@ -260,7 +305,9 @@ export const keyframes: MotionEffect = {
   // each segment eases by its own keyframe; the run itself is linear
   easing: 'linear',
   params: { kf: '[]' },
-  sample: (p, { params }) => keyframesAt(cached(params.kf), p),
+  sample: frameOf,
+  // `params.add`: its move adds to the element's other steps (11.3)
+  adds: ({ params }) => params.add === true,
   // its last frame stays, as a CSS animation's with fill-mode both
   holds: true,
   reduced: 'final',

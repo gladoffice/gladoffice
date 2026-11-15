@@ -20,9 +20,14 @@ export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
     pct ? (px ? `calc(${r(pct)}% + ${r(px)}px)` : `${r(pct)}%`) : `${r(px || 0)}px`
   if (f.x !== undefined || f.y !== undefined || f.xp !== undefined || f.yp !== undefined)
     out.translate = `${len(f.x, f.xp)} ${len(f.y, f.yp)}`
-  if (f.scale !== undefined || f.squash !== undefined) {
+  if (f.scale !== undefined || f.squash !== undefined || f.sx !== undefined || f.sy !== undefined) {
     const k = f.scale ?? 1
-    out.scale = f.squash === undefined ? String(r(k)) : `${r(k / f.squash)} ${r(k * f.squash)}`
+    const q = f.squash ?? 1
+    // width and height alone too, as the player writes them (custom-motion-extras.md 11.5)
+    out.scale =
+      f.squash === undefined && f.sx === undefined && f.sy === undefined
+        ? String(r(k))
+        : `${r((k / q) * (f.sx ?? 1))} ${r(k * q * (f.sy ?? 1))}`
   }
   if (f.rotate !== undefined) out.rotate = `${r(f.rotate)}deg`
   // batch 2: a turn in perspective (docs/spec/motion.md, 9.10)

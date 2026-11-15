@@ -581,22 +581,31 @@ export function artboardPlayer(
    * start a group of steps at clock time `at` (`later`: the caller mounts them); returns the
    * ms until the last one ends
    */
+  /** an additive Custom motion step: made after the others of its group (11.3) */
+  function top(s: Step): boolean {
+    return !!s.add && s.kind === 'emphasis' && !s.win
+  }
   function play(steps: Step[], at: number, later?: 1): number {
     let start = 0
     let end = 0
+    const tops: Run[] = []
     for (const s of steps) {
       start += s.delay
       const run: Run = { s, at: at + start, nodes: nodes(s), anims: [] }
       runs.push(run)
-      if (!later) mount(run)
+      if (!later) (top(s) ? tops.push(run) : mount(run))
       end = Math.max(end, start + s.duration)
     }
+    tops.forEach(mount)
     if (!raf) tick()
     return end
   }
   /** back at rest: no element moved along its paths, every clip paused at its start */
   function rest() {
-    pathEnds().forEach((_, el) => (el.style.translate = ''))
+    pathEnds().forEach((_, el) => {
+      el.style.translate = ''
+      el.style.rotate = ''
+    })
     for (const s of all)
       if (s.kind === 'media')
         for (const el of nodes(s)) {
@@ -607,13 +616,18 @@ export function artboardPlayer(
           }
         }
   }
-  /** where an element's motion paths leave it (the last one that ran on it) */
-  function pathEnds(): Map<HTMLElement, string> {
-    const out = new Map<HTMLElement, string>()
+  /**
+   * where an element's motion paths leave it (the last one that ran on it), and its turn
+   * when the path orients it (custom-motion-extras.md, 11.4)
+   */
+  function pathEnds(): Map<HTMLElement, [string, string]> {
+    const out = new Map<HTMLElement, [string, string]>()
     for (const s of all)
       if (s.kind === 'path' && s.kf && s.kf.length) {
         const end = s.kf[s.kf.length - 1]!
-        for (const el of nodes(s)) out.set(el, (end.x || 0) + 'px ' + (end.y || 0) + 'px')
+        const turn = end.rotate === undefined ? '' : end.rotate + 'deg'
+        for (const el of nodes(s))
+          out.set(el, [(end.x || 0) + 'px ' + (end.y || 0) + 'px', turn])
       }
     return out
   }
@@ -639,7 +653,9 @@ export function artboardPlayer(
       // animations by when they were made (loops, the camera's clip; 9.26); after a reset
       // these are all the runs there are
       // and a video element's time over all of them (`win`: video.md, 1)
-      runs.sort((a, b) => (a.s.win ? 2 : +!a.s.under) - (b.s.win ? 2 : +!b.s.under)).forEach(mount)
+      // an additive Custom motion step on top of the others (custom-motion-extras.md, 11.3)
+      const rank = (s: Step) => (s.win ? 3 : s.under ? 0 : top(s) ? 2 : 1)
+      runs.sort((a, b) => rank(a.s) - rank(b.s)).forEach(mount)
       until = ms
       return new Promise((resolve) => {
         waiting.push(resolve)
@@ -665,7 +681,10 @@ export function artboardPlayer(
       runs = []
       clickIndex = timeline.clicks.length
       // every motion path played: each element where its paths end; the camera at rest
-      pathEnds().forEach((at, el) => (el.style.translate = at))
+      pathEnds().forEach(([at, turn], el) => {
+        el.style.translate = at
+        el.style.rotate = turn
+      })
       for (const s of all) {
         if (s.kind === 'media') continue
         for (const el of nodes(s)) {
