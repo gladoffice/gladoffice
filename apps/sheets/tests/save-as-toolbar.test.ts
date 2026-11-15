@@ -7,7 +7,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import Chrome from '../src/chrome/Chrome.svelte'
 import { click, mountChromePart, type Mounted } from './chrome-harness'
 
-const appSrc = readFileSync(join(__dirname, '../src/renderer/App.tsx'), 'utf8')
+// The controller: App.tsx and the chrome actions it builds (src/renderer/app/).
+const appSrc = ['../src/renderer/App.tsx', '../src/renderer/app/chrome-actions.ts']
+  .map((file) => readFileSync(join(__dirname, file), 'utf8'))
+  .join('\n')
 
 let mounted: Mounted | null = null
 afterEach(() => {

@@ -2,7 +2,8 @@
 
 # Shared agent session runtime
 
-`packages/ai-web/src/agent-session.ts`: one conversation per editor mount. It
+`packages/ai-web/src/agent-session.ts` (its public types in `agent-session-types.ts`): one
+conversation per editor mount. It
 reuses the provider vault (`settings.ts`), the browser-direct completion client
 (`client.ts`, `provider-stream.ts`) and agent-core's `AgentLoop`. The editor's
 [`AgentSurface`](agent-rpc.md) is its only way to touch a document.

@@ -133,6 +133,7 @@ packages/stylepick/review/
 /apps/styles-site/.cache/
 /apps/styles-site/.astro/
 /dist-styles/
+/dist-style-bundles/
 /dist-styles-thumb/
 /dist-styles-preview/
 /dist-knowledge/
