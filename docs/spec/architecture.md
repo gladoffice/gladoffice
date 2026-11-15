@@ -1638,21 +1638,28 @@ release versions and keep their own numbers.
   `bun run check:imports` (`tools/check-imports.mjs`, in CI) refuses the rest; its
   `ALLOWED` list names each exception with its reason, grouped by what it reaches: imports
   into `packages/artboard` and `apps/pdf` until the Tailwind merge, the internals of the
-  upstream engines (whose `exports` stay as upstream has them) and repository-level
-  `tools/` and `fixtures/`, which are not workspaces. Acceptance
+  upstream engines (whose `exports` stay as upstream has them), repository-level
+  `tools/` and `fixtures/`, which are not workspaces, and the few places whose tooling needs
+  a path: the shell's Vite config and the `config/` modules it bundles (Node loads a
+  package import there and needs file extensions), `import.meta.glob()` patterns, and the
+  CLI page bundle's `?raw` files. Acceptance
   (`tools/tests/check-imports.test.mjs`):
   `a relative import that leaves its workspace is refused`,
   `a package import through exports is accepted`,
   `dynamic imports, mocks, globs and query suffixes are checked`,
   `svelte and astro files are checked`, `an import in a comment is ignored`,
-  `an allow-listed import is reported as allowed with its reason`.
+  `an allow-listed import is reported as allowed with its reason`,
+  `an allow-listed folder covers an import of the folder itself`.
 - Packages form no dependency cycles, neither in their import statements (static and
   dynamic imports of `@gladoffice/*`) nor in their `package.json` dependencies.
   `bun run check:cycles` (`tools/check-imports.mjs --cycles`) prints every cycle and fails
-  on one that is not in its temporary `KNOWN_CYCLES` list; that list holds the cycles
-  around `@gladoffice/artboard` and is emptied when the artboard inversion lands, and
-  `check:cycles` then joins CI. Acceptance (`tools/tests/check-imports.test.mjs`):
-  `a package cycle is reported`, `an acyclic package graph has no cycles`,
+  on one with an edge that is not in its temporary `KNOWN_CYCLE_EDGES` list, so a new
+  cycle needs a new edge. That list holds the edges on today's cycles: most run through
+  `@gladoffice/artboard` and go with the artboard inversion, the rest were hidden behind
+  relative imports. It only shrinks; when it is empty, `check:cycles` joins CI.
+  Acceptance (`tools/tests/check-imports.test.mjs`): `a package cycle is reported`,
+  `an acyclic package graph has no cycles`,
+  `a cycle through known edges only is known, one with a new edge is not`,
   `every elementary cycle of a component is listed once`.
 
 ### React-free subpaths of `@gladoffice/ui`

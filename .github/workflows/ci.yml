@@ -147,6 +147,11 @@ jobs:
       - name: Check comments/docs are English-only
         run: bun run check:english-comments
 
+      # A workspace imports another only through its package exports, never by a relative
+      # path out of its own folder (tools/check-imports.mjs, docs/spec/architecture.md).
+      - name: Check imports between workspaces
+        run: bun run check:imports
+
       - name: Lint
         run: bun run lint
 

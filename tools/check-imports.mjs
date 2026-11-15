@@ -10,7 +10,7 @@
 //
 // --cycles: the graph of @gladoffice/* imports between workspaces, built from the
 // import statements and, as a second view, from package.json dependencies. Every
-// cycle is printed; a cycle not in KNOWN_CYCLES fails the check.
+// cycle is printed; a cycle with an edge not in KNOWN_CYCLE_EDGES fails the check.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -30,20 +30,128 @@ const SKIP_DIRS = new Set([
 // Relative imports that may leave their workspace, grouped by what they reach. `from`
 // and `target` are repository-relative prefixes (a directory ends in '/') of the
 // importing file and of the file it reaches; an entry with both needs both to match.
+const TAILWIND = 'after the Tailwind merge'
+const ENGINE = 'engine internals; no export edits to upstream'
+const VITE_CONFIG = 'loaded by the Vite config, which bundles only relative imports'
+
 export const ALLOWED = [
+  // packages/artboard and apps/pdf change in the Tailwind merge; their imports and the
+  // artboard files others reach move to package exports after it (one entry per folder)
+  { from: 'packages/artboard/', reason: TAILWIND },
+  { from: 'apps/pdf/', reason: TAILWIND },
+  { target: 'packages/artboard/src/agent/', reason: TAILWIND },
+  { target: 'packages/artboard/src/animation/', reason: TAILWIND },
+  { target: 'packages/artboard/src/chart/', reason: TAILWIND },
+  { target: 'packages/artboard/src/components/', reason: TAILWIND },
+  { target: 'packages/artboard/src/data/', reason: TAILWIND },
+  { target: 'packages/artboard/src/export/', reason: TAILWIND },
+  { target: 'packages/artboard/src/fonts/', reason: TAILWIND },
+  { target: 'packages/artboard/src/gallery/', reason: TAILWIND },
+  { target: 'packages/artboard/src/i18n/', reason: TAILWIND },
+  { target: 'packages/artboard/src/island.ts', reason: TAILWIND },
+  { target: 'packages/artboard/src/keep/', reason: TAILWIND },
+  { target: 'packages/artboard/src/layout/', reason: TAILWIND },
+  { target: 'packages/artboard/src/layouts/', reason: TAILWIND },
+  { target: 'packages/artboard/src/masters/', reason: TAILWIND },
+  { target: 'packages/artboard/src/media/', reason: TAILWIND },
+  { target: 'packages/artboard/src/restyle/', reason: TAILWIND },
+  { target: 'packages/artboard/src/roles', reason: TAILWIND },
+  { target: 'packages/artboard/src/search/', reason: TAILWIND },
+  { target: 'packages/artboard/src/sound/', reason: TAILWIND },
+  { target: 'packages/artboard/src/store/', reason: TAILWIND },
+  { target: 'packages/artboard/src/stylepicker/', reason: TAILWIND },
+  { target: 'packages/artboard/src/text/', reason: TAILWIND },
+  { target: 'packages/artboard/src/types', reason: TAILWIND },
+  { target: 'packages/artboard/src/utils/', reason: TAILWIND },
+  { target: 'packages/artboard/src/video/', reason: TAILWIND },
+  // the upstream engines keep their exports as GenOffice has them
+  { from: 'packages/pdf2docx/', reason: ENGINE },
+  { target: 'packages/docx-engine/tests/helpers/', reason: ENGINE },
+  { target: 'packages/pdf2docx/src/ocr-vision', reason: ENGINE },
+  { target: 'packages/xlsx-wasm/generated/', reason: ENGINE },
+  // Vite bundles a config's relative imports but leaves package imports to Node, which
+  // cannot load our extensionless TypeScript imports: config code stays relative
+  { from: 'apps/web/vite.config.ts', reason: VITE_CONFIG },
+  { from: 'apps/web/config/', reason: VITE_CONFIG },
+  { from: 'packages/ai-web/tests/browser/vite.config.ts', reason: VITE_CONFIG },
+  // import.meta.glob takes relative or root paths only, not package names
+  { from: 'apps/web/src/editor-runtime.ts', reason: 'import.meta.glob takes no package names' },
+  // the CLI's esbuild raw-text plugin reads a ?raw path relative to the importing file
+  {
+    from: 'packages/cli/src/design-page.ts',
+    target: 'packages/artboard/src/styles.css',
+    reason: 'the CLI page bundle reads ?raw files by relative path',
+  },
   // repository-level tools and fixtures: not workspaces, so they have no package to import
   { target: 'tools/', reason: 'repository-level tool, not a workspace' },
   { target: 'fixtures/', reason: 'repository-level fixture, not a workspace' },
+  // a third-party file read as text through import.meta.glob (apps/code/src/math.ts)
+  { target: 'node_modules/katex/dist/', reason: 'third-party stylesheet loaded lazily' },
 ]
 
-// Package cycles that exist today. The artboard inversion removes them; then this
-// list is emptied for good (docs/spec/architecture.md -> Dependency rules).
-export const KNOWN_CYCLES = [
-  '@gladoffice/artboard -> @gladoffice/image-editor -> @gladoffice/templates -> @gladoffice/artboard',
-  '@gladoffice/artboard -> @gladoffice/pptx-artboard -> @gladoffice/artboard',
-  '@gladoffice/artboard -> @gladoffice/svg -> @gladoffice/artboard',
-  '@gladoffice/artboard -> @gladoffice/templates -> @gladoffice/artboard',
+// The package edges ("a -> b") that lie on today's cycles; a cycle made only of these is
+// known, so a new cycle needs a new edge. Most run through @gladoffice/artboard and go with
+// the artboard inversion; the rest were hidden behind relative imports until check:imports
+// turned them into package imports. The list only shrinks and is emptied for good
+// (docs/spec/architecture.md -> Dependency rules).
+export const KNOWN_CYCLE_EDGES = [
+  '@gladoffice/ai-web -> @gladoffice/web',
+  '@gladoffice/artboard -> @gladoffice/ai-web',
+  '@gladoffice/artboard -> @gladoffice/image-editor',
+  '@gladoffice/artboard -> @gladoffice/pptx-artboard',
+  '@gladoffice/artboard -> @gladoffice/svg',
+  '@gladoffice/artboard -> @gladoffice/templates',
+  '@gladoffice/docs -> @gladoffice/ai-web',
+  '@gladoffice/docs -> @gladoffice/image-editor',
+  '@gladoffice/docs -> @gladoffice/stylepick',
+  '@gladoffice/docs -> @gladoffice/svg',
+  '@gladoffice/docs -> @gladoffice/templates',
+  '@gladoffice/docs -> @gladoffice/web',
+  '@gladoffice/fonts -> @gladoffice/pdf-text',
+  '@gladoffice/image-editor -> @gladoffice/templates',
+  '@gladoffice/pdf -> @gladoffice/ai-web',
+  '@gladoffice/pdf -> @gladoffice/image-editor',
+  '@gladoffice/pdf-text -> @gladoffice/fonts',
+  '@gladoffice/pptx-artboard -> @gladoffice/artboard',
+  '@gladoffice/sheets -> @gladoffice/ai-web',
+  '@gladoffice/sheets -> @gladoffice/image-editor',
+  '@gladoffice/stylepick -> @gladoffice/artboard',
+  '@gladoffice/stylepick -> @gladoffice/styles-site',
+  '@gladoffice/styles-site -> @gladoffice/artboard',
+  '@gladoffice/styles-site -> @gladoffice/stylepick',
+  '@gladoffice/styles-site -> @gladoffice/templates',
+  '@gladoffice/styles-site -> @gladoffice/web',
+  '@gladoffice/svg -> @gladoffice/artboard',
+  '@gladoffice/templates -> @gladoffice/artboard',
+  '@gladoffice/templates -> @gladoffice/stylepick',
+  '@gladoffice/templates -> gladoffice',
+  '@gladoffice/viewer-paged -> @gladoffice/image-editor',
+  '@gladoffice/web -> @gladoffice/ai-web',
+  '@gladoffice/web -> @gladoffice/artboard',
+  '@gladoffice/web -> @gladoffice/docs',
+  '@gladoffice/web -> @gladoffice/image-editor',
+  '@gladoffice/web -> @gladoffice/pdf',
+  '@gladoffice/web -> @gladoffice/sheets',
+  '@gladoffice/web -> @gladoffice/stylepick',
+  '@gladoffice/web -> @gladoffice/styles-site',
+  '@gladoffice/web -> @gladoffice/svg',
+  '@gladoffice/web -> @gladoffice/templates',
+  '@gladoffice/web -> @gladoffice/viewer-paged',
+  'gladoffice -> @gladoffice/artboard',
+  'gladoffice -> @gladoffice/image-editor',
+  'gladoffice -> @gladoffice/pptx-artboard',
+  'gladoffice -> @gladoffice/stylepick',
+  'gladoffice -> @gladoffice/svg',
+  'gladoffice -> @gladoffice/templates',
+  'gladoffice -> @gladoffice/viewer-paged',
+  'gladoffice -> @gladoffice/web',
 ]
+
+/** True when every edge of a cycle ("a -> b -> a") is in `knownEdges`. */
+export function isKnownCycle(cycle, knownEdges) {
+  const nodes = cycle.split(' -> ')
+  return nodes.slice(1).every((to, i) => knownEdges.has(`${nodes[i]} -> ${to}`))
+}
 
 const toPosix = (p) => p.split(sep).join('/')
 
@@ -143,8 +251,11 @@ export function specifiers(text) {
   return found.map(({ index, spec, glob }) => ({ line: line(index), spec, glob }))
 }
 
+// a folder entry ('a/b/') also covers an import of the folder itself (its index)
 const matches = (prefix, path) =>
-  prefix === undefined || path === prefix || (prefix.endsWith('/') && path.startsWith(prefix))
+  prefix === undefined ||
+  path === prefix ||
+  (prefix.endsWith('/') && (path.startsWith(prefix) || path === prefix.slice(0, -1)))
 
 function allowed(file, target, allow) {
   return allow.find((a) => matches(a.from, file) && matches(a.target, target))
@@ -186,7 +297,7 @@ export function packageGraphs(root) {
     const fromImports = new Set()
     for (const file of sourceFiles(root, ws.dir)) {
       for (const { spec } of specifiers(readFileSync(join(root, file), 'utf8'))) {
-        const m = /^(@[^/]+\/[^/?#]+)/.exec(spec)
+        const m = /^(@[^/]+\/[^/?#]+|[^@./][^/?#]*)/.exec(spec)
         if (m && names.has(m[1]) && m[1] !== ws.name) fromImports.add(m[1])
       }
     }
@@ -270,8 +381,8 @@ function main(argv) {
     process.env.GLADOFFICE_CHECK_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), '..')
   if (argv.includes('--cycles')) {
     const { imports, manifests } = packageGraphs(root)
-    const known = new Set(KNOWN_CYCLES)
-    let failed = false
+    const known = new Set(KNOWN_CYCLE_EDGES)
+    const newEdges = new Set()
     for (const [label, graph] of [
       ['import statements', imports],
       ['package.json dependencies', manifests],
@@ -279,12 +390,24 @@ function main(argv) {
       const cycles = findCycles(graph)
       console.log(`Package cycles from ${label}: ${cycles.length}`)
       for (const c of cycles) {
-        const isKnown = known.has(c)
-        if (!isKnown) failed = true
+        const isKnown = isKnownCycle(c, known)
+        if (!isKnown) {
+          const nodes = c.split(' -> ')
+          for (let i = 1; i < nodes.length; i++) {
+            const edge = `${nodes[i - 1]} -> ${nodes[i]}`
+            if (!known.has(edge)) newEdges.add(edge)
+          }
+        }
         console.log(`  ${isKnown ? 'known' : 'NEW  '} ${c}`)
       }
     }
-    if (failed) {
+    if (newEdges.size) {
+      console.error(
+        `New edges on a cycle:\n${[...newEdges]
+          .sort()
+          .map((e) => `  ${e}`)
+          .join('\n')}`,
+      )
       console.error(
         'check:cycles: packages must form no dependency cycles (docs/spec/architecture.md -> Dependency rules).',
       )

@@ -4,7 +4,13 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { findCycles, findViolations, packageGraphs, specifiers } from '../check-imports.mjs'
+import {
+  findCycles,
+  findViolations,
+  isKnownCycle,
+  packageGraphs,
+  specifiers,
+} from '../check-imports.mjs'
 
 /** A throw-away repository (no .git, so the check walks the files). */
 function repo(files) {
@@ -141,4 +147,18 @@ test('every elementary cycle of a component is listed once', () => {
     ['c', new Set(['a'])],
   ])
   assert.deepEqual(findCycles(graph), ['a -> b -> a', 'a -> b -> c -> a', 'a -> c -> a'])
+})
+
+test('a cycle through known edges only is known, one with a new edge is not', () => {
+  const known = new Set(['a -> b', 'b -> a'])
+  assert.equal(isKnownCycle('a -> b -> a', known), true)
+  assert.equal(isKnownCycle('a -> b -> c -> a', known), false)
+})
+
+test('an allow-listed folder covers an import of the folder itself', () => {
+  const { violations } = check(
+    { 'apps/site/src/page.ts': "import x from '../../../packages/core/src'\n" },
+    { allow: [{ target: 'packages/core/src/', reason: 'test' }] },
+  )
+  assert.deepEqual(violations, [])
 })
