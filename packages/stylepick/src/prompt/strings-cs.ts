@@ -318,7 +318,30 @@ export const PROMPT_CS: PromptStrings = {
     frame:
       'Formát obrazu: 16:9 (1920 × 1080) nebo 9:16 (1080 × 1920), 30 fps. Text a obličeje držte v bezpečné oblasti, 5 % od každého okraje; v poměru 9:16 nechte navíc volných horních 15 % a spodních 20 %, kde aplikace umisťují svá tlačítka.',
     shots:
-      'Záběry po {min}–{max} s kolem jednoho nosného předmětu, za kterým oko putuje přes střihy; každý záběr říká, co ten předmět dělá (slovesem děje: „objeví se“ jím není). Výše uvedená rozvržení střídejte záběr od záběru.',
+      'Záběry po {min}–{max} s; každý záběr říká, co dělá objekt (slovesem děje: „objeví se“ jím není). Výše uvedená rozvržení střídejte záběr od záběru.',
+    subject:
+      'Natáčejte objekt, ne stránku: {subject}. Tento objekt v každém záběru něco dělá (putuje, otáčí se, naklání se, dosedá) a vede oko přes střihy; alespoň v polovině záběrů se něco otáčí.',
+    subjects: {
+      photo: 'jedna skutečná věc z fotografií, vystřižená z pozadí (loď, hrnek, kolo)',
+      painting: 'jeden namalovaný předmět (loď, ovoce, pták)',
+      drawing: 'jeden předmět nakreslený linkou, který se sám kreslí',
+      print: 'jeden tištěný motiv, řezaný jako tisková forma nebo razítko (pták, klíč, slunce)',
+      craft:
+        'jeden předmět z papíru nebo ruční práce (vystřižený papírový pták, složená loďka, vyšité srdce)',
+      digital: 'jeden plochý vektorový objekt nebo piktogram',
+      'art-movement': 'jeden předmět nakreslený vlastními tvary daného směru',
+      'east-asian': 'jeden předmět malovaný štětcem (ryba, větvička, měsíc)',
+      'world-folk': 'jeden lidový motiv (pták, květina, postava)',
+      design:
+        'jeden geometrický předmět, který se chová jako věc (disk a držadlo: pánev zvednutá, nakloněná a odložená)',
+      animation: 'jedna postava nebo rekvizita nakreslená v tomto stylu',
+      genre: 'jeden příznačný předmět daného žánru',
+      literature: 'jeden předmět ze světa příběhu (kniha, lampa, dopis)',
+      profession: 'jeden nástroj nebo výrobek daného řemesla',
+      'world-contemporary': 'jeden předmět z ulic a obrazovek dané kultury',
+    },
+    phrase:
+      'Vždy jedna fráze o 1–5 slovech, v jedné velikosti; před závěrečnou plansou žádný nadpis s podřádkem a závěrečná plansa se dál hýbe (objekt se posune o 1–2 % nebo pootočí o 1–3°).',
     cuts: 'Každý střih má na obrazovce příčinu (předmět se otře o objektiv, naroste přes okraj záběru nebo jím projede kamera); 3–5 druhů přechodů, nejvýše třetina z nich prosté střihy, žádné prolnutí.',
     density:
       'Jeden hlavní pohyb na záběr, nejvýše třetina prvků se hýbe zároveň; nic nestojí déle než 1.5 s kromě posledního snímku; titulek, který už dosedl, zůstane stát.',

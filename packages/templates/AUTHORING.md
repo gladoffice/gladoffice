@@ -776,9 +776,18 @@ photo travel promo carried by a sail (recipes 11-20). Every snippet below comes 
 template that passes the validator and was checked frame by frame with `render --time` or in
 the MP4. The sizes are for a 1920 × 1080 video at 122 bpm (a beat is 492 ms).
 
+The recipes are a vocabulary to mix, not a formula: each film picks its own subject, camera
+language, transition kinds, palette and pacing from its style and brief. No two templates in a
+batch share a shot sequence or a signature move; the software demo of recipe 21 (owner-approved
+reference, 2026-11-15) is one example among several, not a template to copy.
+
 Plan before any JSON (TASTE.md 15, Plan): the treatment, the shot table with its lint and the
 beat map. The recipes serve the plan; a film made of recipes without one is a slideshow with
-better animation.
+better animation. Five rules from the Remotion study (TASTE.md 15, rules 10-14) decide most of
+it: film a subject, not a page (every shot names its subject and verb); no slide stacks (one
+phrase of 1-5 words at a time, a headline with a subline only on a living end card); something
+turns in at least half the shots; cross, then land; never freeze the end. Recipes 23-27 build
+them.
 
 ### Timing: absolute starts on the beat
 
@@ -810,8 +819,9 @@ The `keyframes` effect ("Custom motion", docs/spec/video.md, 5) is the tool for 
 drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
 
 - `offset` 0-1 of the step's run; `x`, `y` (a move in page px), `scale`, `rotate` (degrees),
-  `opacity` (0-1), `blur` (px), `skewX`, `skewY` (degrees) and `inset` (a clip,
-  `[top, right, bottom, left]` in % of the box).
+  `opacity` (0-1), `blur` (px), `skewX`, `skewY` (degrees), `inset` (a clip,
+  `[top, right, bottom, left]` in % of the box), and `brightness` and `saturate` (0-4, rest 1:
+  a dip to dark, a golden flood, colour draining out; motion/film-post.md 11.4).
 - `ease` eases the segment that starts at that keyframe. Use the named easings (`reveal`,
   `settle`, `glide`, `leave`, `overshoot`, the springs, `linear`); no ease means linear.
 - A property a keyframe leaves out is interpolated between the keyframes that name it, and
@@ -1119,9 +1129,19 @@ plate, and 9 px already shows a doubled edge. Prefer scale-only parallax centred
 subject. Over the photo, the camera's total scale stays under about 1.15: library photos are 1536 px wide (already 1.25 at
 1080p) and go soft past about 1.2.
 
-**12. Cut-out transplant.** To move a subject freely, put its cut-out on another photo's empty
-plate with the same light (a sail cut from Marseille on the open sea of another photo): the
-plate has no ghost, so the cut-out can sail, cross the frame or come at the lens.
+**12. Cut-out: design gesture, not fake physics.** Photo cut-outs: a design gesture works, a fake physical event does not (owner, 2026-11-15,
+after the Golden Coast v2 boat). The test: does the move read as a design gesture or as a fake
+physical event? Good: depth layers whose parallax moves with the camera; text behind the
+subject; the subject as a wipe or mask; a gentle scale breathe or pop; the subject breaking
+out of its frame or photo border; a cut-out on a flat colour, graphic or illustrated ground
+(collage, sticker or magazine style, chosen on purpose); a cut-out product on a clean ground.
+Bad: a cut-out pretending to move physically in its own photo world (a boat sailing, a car
+driving, a person walking) with no wake, bob, shadow or motion blur; a cut-out moved off its
+plate so that the original subject or a duplicate shows; a cut-out transplanted onto a photo
+whose light, perspective or grain does not match; halo or jagged edges. Fake physics needs
+footage or a drawn subject. `design check` warns `cutout-travel` (a warning, never an error)
+when a cut-out travels more than about 3 % of the frame diagonal against its plate: look at it
+with this test.
 
 **13. Matte window and the dive through it.** Cut a foreground photo's openings transparent (an
 arcade, a doorway, a window: a matte cut-out) and lay it over the next place's photo. Push the
@@ -1207,10 +1227,13 @@ of a few words names what happened.
 
 **22. The user's material.** Video templates leave room for the user's own footage,
 screenshots and words. Footage is the hero: give it the frame and keep type and shapes off its
-subject. A template cannot ship an empty video slot today (a `media` element needs its own data
-URL, and an empty picture frame fails validation), so hold the clip's place with a picture of
-the right subject at the clip's size, named for the clip it stands for, and make the shot work
-with any clip: the motion lives around it. Around it:
+subject. Leave the clip's place as a slot: an image with `"slot": "video"` (or `"picture"`,
+`"screenshot"`), a `name` for what goes in it ("Product clip") and, preferably, a sample: a
+library picture of the right subject as its `src` (an empty slot, `"src": ""`, exports as a
+blank panel); the editor badges it "Drop your video here" and the user's file replaces the
+sample in place as a clip, keeping its effects and time (docs/spec/video.md 11, Slots;
+video templates only). Make the shot work with
+any clip: the motion lives around it. Around it:
 - **Lower third**: a bar and a name with a role in the bottom third, inside the safe area; the
   bar wipes in from the left (keyframes `inset` from `[0, 100, 0, 0]` to `[0, 0, 0, 0]`,
   `reveal`, 400-500 ms), the words follow 120 ms later, everything leaves together in 250 ms;
@@ -1222,6 +1245,70 @@ with any clip: the motion lives around it. Around it:
   corner inside the safe area, with a corner radius and a thin border, entering in the camera's
   direction.
 - **Device frame**: recipe 21.
+
+**23. A subject that acts.** One drawn subject per film (a library icon or illustration, a
+product cut-out, a group of shapes drawn as an object) with a verb in every shot: it flies,
+tips, fills, pours, stacks or spins, and it carries the cuts (the same position across a cut,
+or a dive into it). Travel: `x`/`y` keys across 40-70 % of the frame with `glide`, so it crosses
+instead of landing, turning 8-20° on the way; a follower (a tag, its shadow, a second part)
+takes the same keys 80-120 ms later and ends on an `overshoot` key.
+
+```json
+{
+  "id": "rocket", "type": "group", "x": 160, "y": 640, "width": 240, "height": 240,
+  "rotation": 0, "opacity": 1,
+  "animation": {"effect": "keyframes", "duration": 1476, "delay": 0, "trigger": "auto", "order": 2, "at": 492, "params": {"kf": "[{\"offset\":0,\"x\":0,\"y\":0,\"rotate\":-14,\"ease\":\"glide\"},{\"offset\":0.75,\"x\":1050,\"y\":-300,\"rotate\":6,\"ease\":\"settle\"},{\"offset\":1,\"x\":1080,\"y\":-310,\"rotate\":0}]"}},
+  "children": [
+    {
+      "id": "rocket-body", "type": "shape", "x": 60, "y": 0, "width": 120, "height": 240,
+      "rotation": 0, "opacity": 1, "shapeId": "rect",
+      "path": "M50 0 C80 20 90 60 85 100 L15 100 C10 60 20 20 50 0 Z", "fill": "#E1372B",
+      "strokeWidth": 0
+    }
+  ]
+}
+```
+
+**24. Text as an object.** One phrase of 1-5 words at one size until the end card; supporting
+facts go into the picture as a small tag (a pill) attached to the subject and moving with it.
+Vary only that phrase: `word-swap`, `text-rise`, `text-pop`, `letters-converge`. A camera rush
+over one giant word (1.3-2 s) is a keyframed full-frame group.
+
+**25. Something turns.** In at least half the shots: a tilted arrival (`rotate` −8° to 0° with
+`settle`), a spinning prop (`rotate-loop`, or keyframes 0 to 360 with `linear`), a tip (a
+seesaw, a lid, a tilted pan), or a 2-4° roll of the camera group. A turn is about the element's
+centre; to turn about a hinge at (`px`, `py`) from the centre, add `x = px − (px cos a − py sin
+a)` and `y = py − (px sin a + py cos a)` to each key, one key per 10-15° of turn, or put the
+element in a group centred on the hinge and turn the group.
+
+**26. Cross, then land.** `glide` or `linear` for streams, conveyors and flights that cross the
+frame at an even speed; `settle` and `reveal` for arrivals; overshoot only where an object
+lands, with `overshoot`, `spring-bouncy` or explicit keys (`scale` 0, 1.12 at 0.55, 0.97 at
+0.75, 1).
+
+**27. A living end card.** The end card may carry a headline and a subline, held at least 2 s,
+but it never freezes: the subject drifts 1-2 % (`scale` 1 to 1.015 with `glide` over the hold)
+or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.2 s.
+
+**28. Drawing craft for a drawn subject.** A subject drawn as SVG lines must read as a drawn
+object, not a child's sketch (owner verdict on the water-cycle trial, 2026-11-15), unless a
+naive or children's style is the deliberate choice. Name the illustration style first
+(editorial line art, technical or isometric, naive children's, the style's own medium) and
+hold it for the whole film.
+- **Stroke weights:** one hierarchy, at most three weights: the silhouette heaviest, inner
+  edges lighter, details and hatching lightest; the same weight for the same role everywhere.
+- **Proportion and view:** draw from real proportions; one view for the film (front, side,
+  or isometric at azimuth 45° and elevation 30°, a 2:1 projection); verticals stay vertical;
+  every line lands on another line or ends on a real edge, none stops in mid-air.
+- **Enough detail to read:** name the two or three features that make each part recognisable
+  (a cloud's lobes and flat base, a mountain's ridge line and one shadow crease) and draw
+  those; leave out the rest. It must still read at 240 px wide.
+- **No wobbly primitives** (lumpy circles, uneven freehand curves) unless the style asks for
+  them; build curves from clean arcs and smooth Béziers, round the corners deliberately.
+- **One highlight:** the stroke itself carries the drawing; at most one accent colour on the
+  part that acts; no fills, glows or text inside the figure unless the style has them.
+- **Draw-on order:** silhouette first, then inner edges, then details; the most important
+  stroke is the slowest; lines draw at an even speed (`linear`), everything else on one ease.
 
 <!-- prettier-ignore-end -->
 
@@ -1246,6 +1333,14 @@ with any clip: the motion lives around it. Around it:
 - **Off-frame content belongs to a group.** The validator warns about an element whose box
   lies wholly off the page; put wide content in a group whose box starts on the page (the
   canvas of recipe 2).
+- **One grade and grain for the whole film; fast moves blur** (motion/film-post.md 11). A
+  template's top-level `film` sets the look over every frame so photos and drawn shapes sit in
+  one world: a light grade (`contrast` 1.05-1.15, `saturation` 0.85-1.1, `temperature`
+  ±0.1-0.3), `vignette` 0.2-0.4, `grain` 0.15-0.4 (more on photo films, less on clean
+  vector explainers). Motion blur is on by default in the MP4 and WebM export (shutter 180°,
+  8 samples): a whip or a fast slide smears, slow moves stay crisp; give an element
+  `"motionBlur": false` to keep it sharp (a ticker, UI text). `render --time` and the preview
+  show the look but not the blur.
 - **Exports that keep less.** HyperFrames writes text segments, count-ups and strokes drawn
   along their length at their end state; Remotion keeps opacity, position, scale and turn only
   (video.md 5 and 13). Their export notices list what is lost.

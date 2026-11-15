@@ -23,7 +23,7 @@ export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
   if (f.scale !== undefined || f.squash !== undefined || f.sx !== undefined || f.sy !== undefined) {
     const k = f.scale ?? 1
     const q = f.squash ?? 1
-    // width and height alone too, as the player writes them (custom-motion-extras.md 11.5)
+    // width and height alone too, as the player writes them (custom-motion-extras.md 12.5)
     out.scale =
       f.squash === undefined && f.sx === undefined && f.sy === undefined
         ? String(r(k))

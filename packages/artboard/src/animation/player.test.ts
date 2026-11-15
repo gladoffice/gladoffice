@@ -538,7 +538,7 @@ describe('what an entrance animates (docs/spec/motion.md, 9.6)', () => {
   })
 })
 
-// docs/spec/motion/custom-motion-extras.md, 11.3
+// docs/spec/motion/custom-motion-extras.md, 12.3
 describe('additive Custom motion', () => {
   it('an additive step is made after the others of its group', () => {
     const root = document.createElement('div')

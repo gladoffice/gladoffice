@@ -328,7 +328,32 @@ export const PROMPT_DE: PromptStrings = {
     frame:
       'Bildformat: 16:9 (1920 × 1080) oder 9:16 (1080 × 1920), 30 fps. Halten Sie Text und Gesichter im sicheren Bereich, 5 % von jedem Rand entfernt; in 9:16 lassen Sie außerdem oben 15 % und unten 20 % frei, wo Apps ihre Schaltflächen platzieren.',
     shots:
-      'Einstellungen von {min}–{max} s um ein Trägerobjekt, dem das Auge über die Schnitte hinweg folgt; jede Einstellung sagt, was dieses Objekt tut (mit einem Tätigkeitsverb: „erscheint“ ist keins). Wechseln Sie die Layouts oben von Einstellung zu Einstellung ab.',
+      'Einstellungen von {min}–{max} s; jede sagt, was das Motiv tut (mit einem Tätigkeitsverb: „erscheint“ ist keins). Wechseln Sie die Layouts oben von Einstellung zu Einstellung ab.',
+    subject:
+      'Filmen Sie ein Motiv, keine Seite: {subject}. Das Motiv agiert in jeder Einstellung (wandert, dreht sich, kippt, landet) und führt das Auge über die Schnitte hinweg; in mindestens der Hälfte der Einstellungen dreht sich etwas.',
+    subjects: {
+      photo:
+        'ein Freisteller eines echten Gegenstands aus den Fotos (ein Boot, eine Tasse, ein Fahrrad)',
+      painting: 'ein gemalter Gegenstand (ein Boot, eine Frucht, ein Vogel)',
+      drawing: 'ein mit Linien gezeichneter Gegenstand, der sich selbst zeichnet',
+      print:
+        'ein Druckmotiv, geschnitten wie ein Druckstock oder ein Stempel (ein Vogel, ein Schlüssel, eine Sonne)',
+      craft:
+        'ein Papier- oder Bastelobjekt (ein Vogel aus Scherenschnitt, ein gefaltetes Boot, ein genähtes Herz)',
+      digital: 'ein flaches Vektorobjekt oder Piktogramm',
+      'art-movement': 'ein Gegenstand in den eigenen Formen der Kunstrichtung',
+      'east-asian': 'ein mit dem Pinsel gemalter Gegenstand (ein Fisch, ein Zweig, der Mond)',
+      'world-folk': 'ein Volkskunstmotiv (ein Vogel, eine Blume, eine Gestalt)',
+      design:
+        'ein geometrischer Gegenstand, der sich wie ein Ding verhält (eine Scheibe und ein Griff: eine Pfanne, die angehoben, gekippt und abgesetzt wird)',
+      animation: 'eine im Stil gezeichnete Figur oder ein im Stil gezeichnetes Requisit',
+      genre: 'ein Gegenstand, der für das Genre steht',
+      literature: 'ein Gegenstand aus der Welt der Geschichte (ein Buch, eine Lampe, ein Brief)',
+      profession: 'ein Werkzeug oder Erzeugnis des Berufs',
+      'world-contemporary': 'ein Gegenstand von den Straßen und Bildschirmen dieser Kultur',
+    },
+    phrase:
+      'Immer nur eine Wortgruppe von 1–5 Wörtern, in einer Größe; vor der Endkarte kein Titel mit Unterzeile, und die Endkarte bleibt in Bewegung (das Motiv driftet um 1–2 % oder dreht sich um 1–3°).',
     cuts: 'Jeder Schnitt hat einen Grund im Bild (ein Objekt streift das Objektiv, wächst über den Bildrand hinaus oder wird durchfahren); 3–5 Arten von Übergängen, höchstens ein Drittel davon harte Schnitte, keine Überblendung.',
     density:
       'Eine Hauptbewegung pro Einstellung, höchstens ein Drittel der Elemente bewegt sich gleichzeitig; nichts steht länger als 1.5 s still, außer dem letzten Bild; ein gelandeter Titel bleibt ruhig.',

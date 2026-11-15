@@ -185,7 +185,7 @@ describe("a step's own easing", () => {
     const p = page([text])
     expect(samplePage(p, 500, SIZE).get(text.id)!.y).toBeGreaterThan(100)
   })
-  // docs/spec/motion/custom-motion-extras.md, 11.6
+  // docs/spec/motion/custom-motion-extras.md, 12.6
   it('spring, back and elastic easings are accepted and shaped', () => {
     for (const id of ['spring(0.45,10)', 'spring(1, 20)', 'back(1.70158)', 'elastic(3)'])
       expect(isEasingId(id), id).toBe(true)

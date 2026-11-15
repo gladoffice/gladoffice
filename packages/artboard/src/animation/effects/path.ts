@@ -211,7 +211,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000
 /**
  * the heading at each point in degrees (from the point before to the point after; at the
  * ends the one neighbour), unwrapped so a loop turns on; a point that does not move keeps
- * the heading before it (docs/spec/motion/custom-motion-extras.md, 11.4)
+ * the heading before it (docs/spec/motion/custom-motion-extras.md, 12.4)
  */
 export function headings(points: readonly Point[]): number[] {
   const out: number[] = []
@@ -239,7 +239,7 @@ export const path: MotionEffect = {
   holds: true,
   keyframes: ({ path: d, at = { x: 0, y: 0 }, params }) => {
     const points = pathPoints(d || 'M0 0')
-    // `orient`: it turns along the path, less the way the drawing faces at rest (11.4)
+    // `orient`: it turns along the path, less the way the drawing faces at rest (custom-motion-extras.md 12.4)
     const facing = typeof params.facing === 'number' ? params.facing : 0
     const turn = params.orient === true ? headings(points) : null
     return points.map((p, i) => ({

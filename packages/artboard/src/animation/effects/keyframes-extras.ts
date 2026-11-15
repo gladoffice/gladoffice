@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Custom motion extras (docs/spec/motion/custom-motion-extras.md, 11): the pivot a step
+// Custom motion extras (docs/spec/motion/custom-motion-extras.md, 12): the pivot a step
 // turns about, seeded noise on top of its keyframes and what an additive step keeps. Pure
 // functions of the frame, the step's params and its element's box: every renderer plays the
 // frame they make.
@@ -32,7 +32,7 @@ const rot = (deg: number): M => {
 
 /**
  * The move that keeps the pivot `origin` (% of the box) where it is under the frame's turn,
- * scale and shear, added to its x and y (11.2): R(ρ)·d − M·d for the pivot `d` from the
+ * scale and shear, added to its x and y (12.2): R(ρ)·d − M·d for the pivot `d` from the
  * box's centre in the element's own axes, M as the player composes the frame (a 3-D turn
  * flattened, as the video export draws it).
  */
@@ -65,7 +65,7 @@ const num = (v: unknown, lo: number, hi: number, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback
 
 /**
- * The step's noise at progress `p` (11.3): x, y in px and a turn in degrees, from
+ * The step's noise at progress `p` (12.3): x, y in px and a turn in degrees, from
  * `params.noise`, `noiseTurn`, `noiseHz` and `seed` (else the element's), easing in over
  * the first and out over the last min(10 %, 400 ms) of the run; null when it has none.
  */
@@ -90,7 +90,7 @@ export function noiseAt(
   }
 }
 
-/** what an additive step adds (11.3): its move, turn and scale */
+/** what an additive step adds (12.3): its move, turn and scale */
 const ADDITIVE = ['x', 'y', 'rotate', 'scale'] as const
 
 /** the frame an additive step plays: the fields it can add, no others */

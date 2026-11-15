@@ -220,7 +220,7 @@ export interface MotionEffect {
   drag?: true
   /**
    * its frames add to the element's other steps and play on top of those of its group
-   * (an additive Custom motion step, docs/spec/motion/custom-motion-extras.md, 11.3)
+   * (an additive Custom motion step, docs/spec/motion/custom-motion-extras.md, 12.3)
    */
   adds?(ctx: EffectContext): boolean
   /** its overlays cover the element as drawn: it reads the element's outline (`ctx.clip`) */

@@ -115,6 +115,9 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     survives save and reopen`, `a malformed at or one on another trigger is dropped and the
     step kept`, `the validator accepts at on auto steps`, `toAbsolute and toChain keep
     every start`, `PowerPoint gets at steps as a chain`.
+- **Film post** (2026-11-15). `ArtboardDocument.film` (motion blur in the MP4 and WebM
+  export, on by default; one grade, vignette and grain over every frame) and
+  `ElementBase.motionBlur: false`: [motion/film-post.md](motion/film-post.md).
 - **Audio tracks.** `ArtboardDocument.audio?: AudioClip[]`, on the video's clock (across
   scenes):
 
@@ -849,7 +852,8 @@ loads only when a composition is opened`.
   `emphasis`, label "Custom motion"): plays a list of keyframes (`offset` 0–1, `x`, `y`
   px, `scale`, `rotate` deg, `opacity`, `blur` px 0–200, `skewX` and `skewY` deg −89–89,
   `inset` a clip `[top, right, bottom, left]` in % of the box, each 0–100, as
-  MotionFrame's `inset`, and an easing id) kept in `params.kf` as JSON; shown in the
+  MotionFrame's `inset`, `brightness` and `saturate` 0–4 (the element's own grade, rest 1;
+  motion/film-post.md, 11.4), and an easing id) kept in `params.kf` as JSON; shown in the
   Animate panel with its duration only. The HyperFrames import, templates and the AI write
   it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
   keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
@@ -1030,7 +1034,10 @@ initial JS or another kind's first open.
 - **Motion guide** (motion craft round, 2026-11-15; owner feedback on the trial films). A
   user's AI had no guidance on making a video move like a film: the design guide's only motion
   rule is the website one. `VIDEO_MOTION_GUIDE` (`agent/video-motion-guide.ts`, English, no
-  imports) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today:
+  imports) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today,
+  led by the Remotion study's four rules (film a subject, not a page; no slide stacks;
+  something turns; cross, then land), a living end card and recipes for a subject that acts
+  (travel with a follower, tilted arrivals, a pivot by compensating keys, overshoot keys):
   the treatment (world, carrier, signature shot, an ending that echoes the opening); a shot
   table and its lint (shots 1.5-4 s, camera kinds, text-led share, 3-5 kinds of transition, no
   fade or dissolve between shots); a beat map from `video.beats` and `at`; easing by role
@@ -1384,6 +1391,66 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
     source's end) over the fade out, both scaled by the rate; silent past the end.
   - Not yet: the CLI's `render --time` shows a video element's poster (it cannot decode
     video without new dependencies).
+- **Slots for the user's material** (owner-approved, 2026-11-15). A template or a design
+  leaves a frame for the user's own clip, picture or screenshot. One model, the editor's
+  existing empty picture frame (`src: ""`, `components/canvas/placeholders.ts`), marked as
+  meant: `ImageElement.slot?: 'picture' | 'video' | 'screenshot'`. The kind picks the
+  frame's label and icon only; every slot takes a picture or a video.
+  - **Sample content** (lead decision, 2026-11-15: empty slots made slot-heavy templates
+    look unfinished in the gallery, previews and review films). A slot may hold a sample
+    picture: a `slot` on an image with a `src` (a library picture in a template). It draws
+    and exports as that picture everywhere; it is replaced in place exactly as an empty
+    slot is filled. Templates should prefer a sample; an empty slot stays valid. A sample
+    video is not in this step (a video element has no `slot`).
+  - **Editor.** On the editing canvas an empty slot shows the empty frame's checkerboard, an
+    icon of its kind and its label: "Drop your picture here", "Drop your video here", "Drop
+    your screenshot here" (the label scales with the frame and is left out below 80 px). A
+    sample slot shows its picture with a small icon of its kind in its top-left corner at
+    rest, and the label beside the icon while it is selected or hovered. A slot's Upload
+    button (shown while it is selected, a sample slot's too) and an empty slot's
+    double-click open a file chooser for pictures and videos; a sample slot's double-click
+    crops its picture, as any picture's does.
+  - **Everywhere else** (thumbnails, the gallery card, the show, PNG, PDF, print, the HTML
+    export, the MP4 export, `gladoffice render`, SVG): an empty slot is a quiet neutral frame
+    (`#eef0f4`, the SVG export's empty frame) with no icon and no text, a sample slot its
+    picture. UI words never reach an export.
+  - **Filling.** A picture or a video dropped on the frame, pasted while it is selected,
+    placed from Uploads or chosen with its Upload button fills it in one undo step, the
+    same for any empty frame and for a sample slot (its sample goes). A picture: Replace's
+    own path (`setImageSource`), and the `slot` goes: the user's own material is in. A video: the frame becomes a video element in place, keeping its id, box,
+    rotation, opacity, name, role, effects (keyframes included), `time`, layout and its own
+    `clipShape` and `blend`; a corner radius becomes a `clipShape` (an inset with that
+    round, a circle an ellipse), and the clip fills its box: `MediaElement.fit: 'cover'`
+    (absent: contained, as before), in the editor's player, the preview, the HTML and
+    Remotion exports and the MP4 export. The picture's own fields go (crop, filters,
+    flips, border, shadow, a library mask). In a video it keeps the slot's time instead of
+    being placed at the playhead. Audio dropped on a slot goes where audio always goes.
+  - **File and checks.** The reader keeps `slot` only on an image, with a known kind,
+    and `fit` only as `'cover'`. `design check` takes a slot in any design; the design
+    critic does not count it as an empty frame. A template may hold a slot only in a video
+    template, and each one, sample or empty, names what goes in it (`name`, "Product
+    clip"); IMAGES.md, No empty frames, has this one exception.
+  - **AI.** `design read` shows a slot's src as `(empty video slot)` or `(video slot,
+    sample: <name>)` (its kind; the library picture's name, else the src summary). No new
+    ops: `updateElement` with a picture `src` fills it; a video `src` (a `data:video/…`
+    URL; in the CLI a local `.mp4`, `.m4v`, `.webm` or `.mov` path) turns any image into a
+    video element in place as above.
+  - Acceptance (`media/slot.test.ts`, `components/canvas/ImageBody.test.ts`,
+    `components/canvas/placeholders.test.ts`, `export/gladoffice-file.test.ts`,
+    `packages/templates/src/assets-validate.test.ts`, `agent/critic.test.ts`,
+    `agent/video-ops.test.ts`, `export/video/composite.test.ts`,
+    `packages/cli/tests/design-video.test.ts`): `a video filling a slot keeps its box,
+    effects, time and clip`, `a slot's corner radius becomes the video's clip shape`, `a
+    slot shows its label only on the editing canvas`, `a video dropped on a slot becomes a
+    video element in place in one undo step`, `the reader keeps a slot only on an image`,
+    `a sample slot draws its picture and shows its badge in the editor`, `a sample slot is
+    replaced in place`, `a video template may hold a named sample slot`, `a video template may leave a named slot for the user's material`, `a slot
+    outside a video template fails validation`, `a slot is not an empty frame`, `design
+    read lists a slot and a video src fills it in place`, `a cover clip fills its box in
+    the video export`, `a video file path in src is embedded and fills a slot as a video`.
+  - Not yet: a video's own mask from a library shape (a slot's `mask` is dropped when a
+    video fills it), effects that work on a picture only (`shader-bg`) on a video slot, and
+    applying a template to kept content still drops an unused slot (`keep/fill.ts`).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, cropping and colour correction of video (the Format panel's
   existing picture tools apply where they already do), proxies for large files.

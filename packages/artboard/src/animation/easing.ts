@@ -138,7 +138,7 @@ const isCubicBezier = (id: string): boolean => {
 }
 
 /**
- * the custom forms of motion/custom-motion-extras.md 11.6 and their ranges:
+ * the custom forms of motion/custom-motion-extras.md 12.6 and their ranges:
  * `spring(ζ,ω)`, `back(s)`, `elastic(n)` (template-rules/motion-rules.mjs has the same)
  */
 const SHAPED: Record<string, [number, number][]> = {
@@ -217,7 +217,7 @@ function makeEasing(spec: string | undefined): Ease {
   return (p) => Math.min(1, Math.max(0, p))
 }
 
-/** a custom spring over its settle time, back or elastic (custom-motion-extras.md 11.6) */
+/** a custom spring over its settle time, back or elastic (custom-motion-extras.md 12.6) */
 function shapedEasing(name: string, [a = 0, b = 0]: number[]): Ease {
   if (name === 'spring') {
     const spring = { damping: a, omega: b }

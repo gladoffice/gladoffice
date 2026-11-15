@@ -67,6 +67,37 @@ describe('image src rules', () => {
     const doc = { schema: 3, name: 'Mine', width, height, pages }
     expect(validateDocument(doc, cat).errors.join()).not.toMatch(/empty picture frame/)
   })
+  // docs/spec/video.md, 11, Slots: the one exception, in a video template
+  it('a video template may leave a named slot for the user\'s material', () => {
+    const t = tpl('')
+    Object.assign(t.pages[0]!.elements[0]!, { slot: 'video', name: 'Product clip' })
+    const video = { ...t, id: 'video-asset-test', category: 'video', width: 1920, height: 1080 }
+    const errs = validateTemplate(video, 'video-asset-test.json', cat).join()
+    expect(errs).not.toMatch(/empty picture frame|slot/)
+    delete (t.pages[0]!.elements[0] as { name?: string }).name
+    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).toMatch(/slot needs a name/)
+  })
+  it('a slot outside a video template fails validation', () => {
+    const t = tpl('')
+    Object.assign(t.pages[0]!.elements[0]!, { slot: 'picture', name: 'Your photo' })
+    expect(validateTemplate(t, 'poster-asset-test.json', cat).join()).toMatch(
+      /slot .*video template/,
+    )
+    // a design may hold one; a slot holds no picture and has a known kind
+    const doc = { schema: 3, name: 'Mine', width: t.width, height: t.height, pages: t.pages }
+    expect(validateDocument(doc, cat).errors.join()).not.toMatch(/slot/)
+    Object.assign(t.pages[0]!.elements[0]!, { slot: 'clip' })
+    expect(validateDocument(doc, cat).errors.join()).toMatch(/slot must be/)
+  })
+  it('a video template may hold a named sample slot', () => {
+    const t = tpl('data:image/png;base64,AA')
+    Object.assign(t.pages[0]!.elements[0]!, { slot: 'video', name: 'Product clip' })
+    const video = { ...t, id: 'video-asset-test', category: 'video', width: 1920, height: 1080 }
+    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).not.toMatch(/slot/)
+    delete (t.pages[0]!.elements[0] as { name?: string }).name
+    expect(validateTemplate(video, 'video-asset-test.json', cat).join()).toMatch(/slot needs a name/)
+    expect(validateTemplate(t, 'poster-asset-test.json', cat).join()).toMatch(/slot .*video template/)
+  })
   it('rejects remote and relative URLs', () => {
     expect(
       validateTemplate(tpl('https://x.y/z.png'), 'poster-asset-test.json', cat).join(),

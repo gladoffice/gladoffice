@@ -191,6 +191,8 @@ interface Unit {
   clock?: number
   /** an animated SVG editor picture, drawn at its clock (docs/spec/svg-editor.md) */
   artwork?: true
+  /** opted out of motion blur, itself or a group around it (motion/film-post.md, 11.1) */
+  still?: true
 }
 
 /** an animated SVG picture: one the SVG editor's sampler draws (`sampled`), or still */
@@ -282,9 +284,10 @@ export function splitLayers(
       if (p.part !== PICTURE) measured.set(`${key}@${p.part}`, { id: s.id, part: p.part })
     }
   const units: Unit[] = []
-  const walk = (els: CanvasElement[], chain: string[], parent: Mat, from = 0) => {
+  const walk = (els: CanvasElement[], chain: string[], parent: Mat, from = 0, quiet = false) => {
     for (const el of els) {
       if (el.hidden) continue
+      const still = quiet || el.motionBlur === false
       const box = boxOf(el, parent)
       // an element's own clip and blend are drawn here: it is a target (masks-blend.md 10.5)
       const clip = el.clipShape ? clipOf(el.clipShape, el.width, el.height) : null
@@ -312,7 +315,7 @@ export function splitLayers(
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
       if (el.type === 'group') {
-        walk(el.children, own, box, start)
+        walk(el.children, own, box, start, still)
         continue
       }
       const paras = [...measured.entries()]
@@ -334,15 +337,18 @@ export function splitLayers(
           frame: true,
         }
       }
+      const mark = still ? { still: true as const } : {}
       if (paras.length || parts.length) {
-        units.push({ chain: own, el, part: 'own' })
-        for (const [key, p] of paras) units.push({ chain: [...own, key], el, part: p.index })
+        units.push({ chain: own, el, part: 'own', ...mark })
+        for (const [key, p] of paras)
+          units.push({ chain: [...own, key], el, part: p.index, ...mark })
         for (const part of parts)
-          units.push({ chain: [...own, `${el.id}@${part}`], el, piece: part })
+          units.push({ chain: [...own, `${el.id}@${part}`], el, piece: part, ...mark })
       } else
         units.push({
           chain: own,
           el,
+          ...mark,
           ...(media ? { media: el.id } : {}),
           ...(model || artwork ? { clock: start } : {}),
           ...(artwork ? { artwork: true as const } : {}),
@@ -357,7 +363,11 @@ export function splitLayers(
   for (const u of units) {
     const last = groups.length - 1
     const prev = groups[last]!.at(-1)
-    const same = chains[last]!.join('\n') === u.chain.join('\n') && !u.media && !prev?.media
+    const same =
+      chains[last]!.join('\n') === u.chain.join('\n') &&
+      !u.media &&
+      !prev?.media &&
+      !u.still === !prev?.still
     if (same) groups[last]!.push(u)
     else {
       groups.push([u])
@@ -369,8 +379,11 @@ export function splitLayers(
     chain: chains[i]!,
     rect: full,
     ...(g[0]?.media ? { media: g[0].media } : {}),
+    // a filled slot's clip covers its box (docs/spec/video.md, 11, Slots)
+    ...(g[0]?.media && g[0].el.type === 'media' && g[0].el.fit ? { cover: true as const } : {}),
     ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
     ...(g[0]?.artwork ? { artwork: true as const } : {}),
+    ...(g[0]?.still ? { still: true as const } : {}),
   }))
 
   // what each target's steps set once: its transform origin and a material mask

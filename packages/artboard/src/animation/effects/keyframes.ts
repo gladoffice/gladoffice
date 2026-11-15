@@ -26,14 +26,17 @@ export interface Keyframe {
   /** degrees, −89–89 */
   skewX?: number
   skewY?: number
-  /** a turn about the x or y axis in perspective, degrees (custom-motion-extras.md 11.5) */
+  /** a turn about the x or y axis in perspective, degrees (custom-motion-extras.md 12.5) */
   rx?: number
   ry?: number
-  /** a factor on the width or the height alone (11.5) */
+  /** a factor on the width or the height alone (custom-motion-extras.md 12.5) */
   sx?: number
   sy?: number
   /** a clip: top, right, bottom, left in % of the box, each 0–100 */
   inset?: [number, number, number, number]
+  /** the element's own grade, CSS brightness() and saturate(), 0–4 (motion/film-post.md, 11.4) */
+  brightness?: number
+  saturate?: number
   /** the inset's corner radius, px 0–10000 (masks-blend.md 10.3) */
   round?: number
   /** clip shapes, as an element's clipShape: [r, cx, cy], [rx, ry, cx, cy], x y pairs (%) */
@@ -66,6 +69,8 @@ const PROPS = [
   'ry',
   'sx',
   'sy',
+  'brightness',
+  'saturate',
 ] as const
 type Prop = (typeof PROPS)[number]
 const LIMITS: Record<Prop, [number, number]> = {
@@ -81,6 +86,8 @@ const LIMITS: Record<Prop, [number, number]> = {
   ry: [-3600, 3600],
   sx: [0, 100],
   sy: [0, 100],
+  brightness: [0, 4],
+  saturate: [0, 4],
 }
 const REST: Record<Prop, number> = {
   x: 0,
@@ -95,6 +102,8 @@ const REST: Record<Prop, number> = {
   ry: 0,
   sx: 1,
   sy: 1,
+  brightness: 1,
+  saturate: 1,
 }
 /** each side of the clip, and the clip at rest */
 const INSET: [number, number] = [0, 100]
@@ -264,8 +273,10 @@ export function keyframesAt(list: readonly Keyframe[], p: number): MotionFrame {
     const v = valueAt(list, prop, REST[prop], q)
     if (v !== undefined) at[prop] = r3(v)
   }
-  const { skewX, skewY, ...rest } = at
+  const { skewX, skewY, brightness, ...rest } = at
   Object.assign(out, rest)
+  // the sampler's name for brightness
+  if (brightness !== undefined) out.bright = brightness
   if (skewX !== undefined || skewY !== undefined) out.skew = [skewX ?? 0, skewY ?? 0]
   const inset = valueAt(list, 'inset', INSET_REST!, q)
   if (inset) out.inset = inset.map(r3) as [number, number, number, number]
@@ -283,7 +294,7 @@ export function keyframesAt(list: readonly Keyframe[], p: number): MotionFrame {
 
 /**
  * the step's frame at `p`: its keyframes, its noise on top, moved so its pivot stays put,
- * only what it can add when it is additive (docs/spec/motion/custom-motion-extras.md, 11)
+ * only what it can add when it is additive (docs/spec/motion/custom-motion-extras.md, 12)
  */
 function frameOf(p: number, ctx: EffectContext): MotionFrame {
   const f = keyframesAt(cached(ctx.params.kf), p)
@@ -306,7 +317,7 @@ export const keyframes: MotionEffect = {
   easing: 'linear',
   params: { kf: '[]' },
   sample: frameOf,
-  // `params.add`: its move adds to the element's other steps (11.3)
+  // `params.add`: its move adds to the element's other steps (custom-motion-extras.md 12.3)
   adds: ({ params }) => params.add === true,
   // its last frame stays, as a CSS animation's with fill-mode both
   holds: true,

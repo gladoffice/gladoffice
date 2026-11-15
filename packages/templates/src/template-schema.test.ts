@@ -54,6 +54,7 @@ const TEMPLATE_KEYS = [
   'colorScheme',
   'audio',
   'captions',
+  'film',
   'pageCount',
   'scroll',
   'photos',
@@ -107,8 +108,11 @@ const ELEMENT_KEYS = [
   'custom',
   'layout',
   'time',
+  'motionBlur',
   'responsive',
   'chrome',
+  'clipShape',
+  'blend',
 ] as const
 const MOTION_KEYS = ['seed', 'family', 'palette', 'version', 'policy'] as const
 const SCHEME_KEYS = ['light', 'dark', 'shown', 'map'] as const

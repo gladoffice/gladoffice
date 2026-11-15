@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Video prompts (docs/spec/stylepick.md 8.1, Video).
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ownPromptStrings, PROMPT_LANGS, stylePrompt, videoWords } from '../src/prompt'
+import { familyIn, ownPromptStrings, PROMPT_LANGS, stylePrompt, videoWords } from '../src/prompt'
+import { FAMILY_STYLES } from '../src/prompt/families'
+import { familiesSource } from '../tools/prompts/families'
 import { PROMPT_EN } from '../src/prompt/strings'
 import {
   composePrompt,
   type PromptPurpose,
+  type PromptFamily,
   type PromptStrings,
   type StylePromptData,
   type VideoStrings,
@@ -116,11 +120,11 @@ describe('video prompts', () => {
     const d = promptData('memphis', 'en')
     const at = (personality: string, energy: number) =>
       video({ ...d, motion: { ...d.motion!, personality, energy } as StylePromptData['motion'] })
-    expect(at('calm', 2)).toContain('Shots of 2.5–4 s around')
-    expect(at('smooth', 4)).toContain('Shots of 2–3.5 s around')
-    expect(at('stop-motion', 6)).toContain('Shots of 2–3.5 s around')
-    expect(at('spring', 7)).toContain('Shots of 1.5–3 s around')
-    expect(at('showcase', 9)).toContain('Shots of 1.5–3 s around')
+    expect(at('calm', 2)).toContain('Shots of 2.5–4 s; each says')
+    expect(at('smooth', 4)).toContain('Shots of 2–3.5 s; each says')
+    expect(at('stop-motion', 6)).toContain('Shots of 2–3.5 s; each says')
+    expect(at('spring', 7)).toContain('Shots of 1.5–3 s; each says')
+    expect(at('showcase', 9)).toContain('Shots of 1.5–3 s; each says')
     expect(at('calm', 2)).toContain('Easing: ease-out.')
     expect(at('stop-motion', 6)).toContain('4 visible steps')
   })
@@ -130,13 +134,13 @@ describe('video prompts', () => {
     const text = video(d)
     expect(text).not.toContain('## Motion\n')
     expect(text).toContain('## Video\n')
-    expect(text).toContain('Shots of 2–3.5 s around')
+    expect(text).toContain('Shots of 2–3.5 s; each says')
   })
 
   it('a video prompt plans shots around a carrier with caused cuts and never a cross-fade', () => {
     for (const id of ['memphis', 'ink-wash', 'photo-golden-hour', 'woodcut']) {
       const text = sections(promptData(id, 'en'), PROMPT_EN)
-      expect(text, id).toContain('one carrier object the eye follows across the cuts')
+      expect(text, id).toContain('carries the eye across the cuts')
       expect(text, id).toContain('Every cut has a cause on screen')
       expect(text, id).toContain('3–5 kinds of transition')
       expect(text, id).toContain("Signature transition, from the style's own medium")
@@ -172,6 +176,34 @@ describe('video prompts', () => {
     expect(text).toContain('nothing still for over 1.5 s')
   })
 
+  it("a video prompt names the style's acting subject and bans the slide stack before the end", async () => {
+    const ai = (id: string) =>
+      stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'en', purpose: 'ai', kind: 'video' })
+    const jp = await ai('jp-modernist')
+    expect(jp).toContain(
+      'Film a subject, not a page: one geometric object that behaves like a thing',
+    )
+    expect(jp).toContain('something turns in at least half the shots')
+    expect(jp).toContain('no headline with a subline before the end card')
+    expect(jp).toContain('the end card keeps moving')
+    expect(await ai('photo-golden-hour')).toContain('a cut-out of one real thing from the photos')
+    // the family comes from one shared table, never from the per-style prompt data
+    expect(promptData('jp-modernist', 'en').family).toBeUndefined()
+    expect(familyIn(FAMILY_STYLES, 'jp-modernist')).toBe('design')
+    expect(familyIn(FAMILY_STYLES, 'no-such-style')).toBeUndefined()
+    const families = readJson<{ id: string }[]>('data/families.json').map((f) => f.id)
+    for (const f of families) expect(PROMPT_EN.video!.subjects[f as PromptFamily], f).toBeTruthy()
+  })
+
+  it('the shared family table is the style data, as tools/prompts/families.ts writes it', () => {
+    // fails after a change to data/styles.json: run bun tools/prompts/families.ts
+    expect(readFileSync(new URL('../src/prompt/families.ts', import.meta.url), 'utf8')).toBe(
+      familiesSource(),
+    )
+    for (const s of readJson<{ id: string; family: string }[]>('data/styles.json'))
+      expect(familyIn(FAMILY_STYLES, s.id), s.id).toBe(s.family)
+  })
+
   it('a language whose video words lack a key falls back to the English video words', async () => {
     const own = (await ownPromptStrings('fr'))!.video!
     const { realism: _, ...stale } = PROMPT_EN.video!
@@ -204,13 +236,13 @@ describe('video prompts', () => {
       const key = JSON.stringify(d.motion)
       if (!perOption.has(key)) perOption.set(key, id)
     }
-    expect(longest).toBeLessThanOrEqual(2800)
+    expect(longest).toBeLessThanOrEqual(3200)
     for (const lang of PROMPT_LANGS) {
       const s = await ownPromptStrings(lang)
       // a translation older than the English words is measured once it is translated again
       if (!s?.video || videoWords(s.video) !== s.video) continue
       for (const id of perOption.values())
-        expect(sections(promptData(id, 'en'), s).length, `${lang} ${id}`).toBeLessThanOrEqual(5000)
+        expect(sections(promptData(id, 'en'), s).length, `${lang} ${id}`).toBeLessThanOrEqual(5800)
     }
   })
 

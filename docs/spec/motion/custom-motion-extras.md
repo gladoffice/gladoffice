@@ -8,9 +8,9 @@ professional motion pieces use and that Custom motion (`keyframes`, docs/spec/vi
 Keyframes effect) could only fake with many compensating keyframes. Applies to every
 document kind; written for videos.
 
-## 11. Custom motion extras
+## 12. Custom motion extras
 
-### 11.1 What it is for
+### 12.1 What it is for
 
 - **Pivot**: a tilted arrival, a seesaw, a swinging sign, a lid or a door turns about an edge
   or a corner, not about its centre.
@@ -26,7 +26,7 @@ easing functions), so every renderer that plays a frame plays it unchanged: the 
 the HTML export, the sampler (`gladoffice render`, the motion checker), the MP4/WebM export
 and the HyperFrames writer. The Remotion writer lists what it lists today (13).
 
-### 11.2 Pivot (`params.origin`)
+### 12.2 Pivot (`params.origin`)
 
 - A Custom motion step's `params.origin` is the point its turn, scale and shear keep still:
   text `"x y"`, two numbers in % of the element's own box (`"0 100"` the bottom-left corner,
@@ -41,7 +41,7 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
 - The keyframes' own `x` and `y` move the pivot with the element; the keyframe lane shows and
   edits the keyframes as written.
 
-### 11.3 Noise (`params.noise`, `noiseTurn`, `noiseHz`, `seed`) and additive steps (`params.add`)
+### 12.3 Noise (`params.noise`, `noiseTurn`, `noiseHz`, `seed`) and additive steps (`params.add`)
 
 - `noise` (px, 0–1000) and `noiseTurn` (degrees, 0–180) are the largest drift in x and y and
   the largest turn the step adds to its own keyframes; `noiseHz` (0.05–10, default 0.7) is
@@ -62,7 +62,7 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
 "kf": "[{\"offset\":0}]", "add": true, "noise": 6, "noiseTurn": 0.6, "noiseHz": 0.5 } }`
   on the subject or the camera group.
 
-### 11.4 Path orient (`params.orient`, `facing`)
+### 12.4 Path orient (`params.orient`, `facing`)
 
 - A motion path (`effect: "path"`) with `params.orient: true` turns its element along the
   path's tangent: each of its keyframes gets a `rotate` of the heading (from the point
@@ -72,7 +72,7 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
   does not move keeps the heading before it.
 - The turn holds with the path's end, as its move does.
 
-### 11.5 3-D turns and squash in keyframes
+### 12.5 3-D turns and squash in keyframes
 
 - New keyframe fields `rx`, `ry` (a turn about the x or y axis in perspective, degrees,
   −3600–3600, rest 0) and `sx`, `sy` (a factor on the width or the height alone, 0–100,
@@ -81,7 +81,7 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
   3-D turn flattened, as it draws every turn), `frameCss` writes `sx` and `sy` in `scale` (it
   wrote only `scale` and `squash`) and the HyperFrames writer carries them.
 
-### 11.6 Custom springs, back and elastic
+### 12.6 Custom springs, back and elastic
 
 Three easing forms beside the named set (1.4), each accepted wherever an easing is: a step's
 own `easing`, a keyframe's `ease`, the file reader and the template validator (one rule in
@@ -98,7 +98,7 @@ own `easing`, a keyframe's `ease`, the file reader and the template validator (o
 CSS has none of them: the player and the HTML export sample them (`runtimeEasing`'s
 `linear()` stops, as for the named springs).
 
-### 11.7 AI and templates
+### 12.7 AI and templates
 
 - No new ops: `guide("design", "animation")`'s keyframes and path notes list the fields and
   the three easings; the MCP tool descriptions do not change.
@@ -109,7 +109,7 @@ CSS has none of them: the player and the HTML export sample them (`runtimeEasing
 - `packages/templates/AUTHORING.md` (Motion recipes for video) and the `video-motion` guide
   give one line each.
 
-### 11.8 Acceptance
+### 12.8 Acceptance
 
 - `animation/effects/keyframes-extras.test.ts`: `a pivot keeps its point still while the
 step turns`, `a pivot keeps its point still under scale and the element's own rotation`,

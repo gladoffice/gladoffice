@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The motion checker (docs/spec/motion/checker.md): each check on tiny documents.
 import { describe, expect, it } from 'vitest'
-import type {
-  AudioClip,
-  CanvasElement,
-  ElementAnimation,
-  GroupElement,
-  Page,
-} from '../types'
+import type { AudioClip, CanvasElement, ElementAnimation, GroupElement, Page } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
 import { motionCheck, type MotionCheckId, type MotionCheckOptions } from './motion-check'
 
@@ -43,7 +37,11 @@ const shape = (id: string, x: number, animations: ElementAnimation[] = [], w = 2
 const text = (id: string, words: string, animations: ElementAnimation[] = [], y = 100) =>
   createText({ id, text: words, x: 100, y, width: 1200, height: 100, fontSize: 64, animations })
 
-const photo = (id: string, animations: ElementAnimation[] = [], over: Record<string, unknown> = {}) =>
+const photo = (
+  id: string,
+  animations: ElementAnimation[] = [],
+  over: Record<string, unknown> = {},
+) =>
   createImage({
     id,
     src: `asset:${id}.webp`,
@@ -58,7 +56,16 @@ const photo = (id: string, animations: ElementAnimation[] = [], over: Record<str
 
 /** something moving from `at` for `ms` (a shape gliding 400 px) */
 const mover = (id: string, at: number, ms: number) =>
-  shape(id, 100, [kf([{ offset: 0, x: 0 }, { offset: 1, x: 400 }], at, ms)])
+  shape(id, 100, [
+    kf(
+      [
+        { offset: 0, x: 0 },
+        { offset: 1, x: 400 },
+      ],
+      at,
+      ms,
+    ),
+  ])
 
 /** a final scene that holds 2.5 s after its arrival */
 const endCard = (): Scene => ({
@@ -72,13 +79,21 @@ const of = (d: ReturnType<typeof doc>, check: MotionCheckId, opts?: MotionCheckO
 
 describe('fails', () => {
   it('a still stretch over 1.5 s fails and one over 1 s warns', () => {
-    const long = of(doc([{ advanceAfter: 4000, elements: [mover('a', 0, 500)] }, endCard()]), 'still')
+    const long = of(
+      doc([{ advanceAfter: 4000, elements: [mover('a', 0, 500)] }, endCard()]),
+      'still',
+    )
     expect(long).toHaveLength(1)
     expect(long[0]).toMatchObject({ level: 'fail', scene: 0 })
     expect(long[0]!.at).toBeGreaterThan(300)
-    const mid = of(doc([{ advanceAfter: 1800, elements: [mover('a', 0, 600)] }, endCard()]), 'still')
+    const mid = of(
+      doc([{ advanceAfter: 1800, elements: [mover('a', 0, 600)] }, endCard()]),
+      'still',
+    )
     expect(mid.map((f) => f.level)).toEqual(['warn'])
-    expect(of(doc([{ advanceAfter: 1400, elements: [mover('a', 0, 600)] }, endCard()]), 'still')).toEqual([])
+    expect(
+      of(doc([{ advanceAfter: 1400, elements: [mover('a', 0, 600)] }, endCard()]), 'still'),
+    ).toEqual([])
   })
 
   it('the end hold and a marked breath are not still stretches', () => {
@@ -108,15 +123,27 @@ describe('fails', () => {
   it('a fade or dissolve between scenes fails as a crossfade', () => {
     for (const effect of ['fade', 'dissolve'] as const) {
       const into = { ...endCard(), transition: { effect, duration: 500 } }
-      const found = of(doc([{ advanceAfter: 1000, elements: [mover('a', 0, 1000)] }, into]), 'crossfade')
+      const found = of(
+        doc([{ advanceAfter: 1000, elements: [mover('a', 0, 1000)] }, into]),
+        'crossfade',
+      )
       expect(found).toMatchObject([{ level: 'fail', scene: 1, time: 1000 }])
     }
     const wipe = { ...endCard(), transition: { effect: 'wipe' as const, duration: 500 } }
-    expect(of(doc([{ advanceAfter: 1000, elements: [mover('a', 0, 1000)] }, wipe]), 'crossfade')).toEqual([])
+    expect(
+      of(doc([{ advanceAfter: 1000, elements: [mover('a', 0, 1000)] }, wipe]), 'crossfade'),
+    ).toEqual([])
   })
 
   it('a whole-scene uniform slow push as the only move fails', () => {
-    const glide = kf([{ offset: 0, scale: 1, ease: 'glide' }, { offset: 1, scale: 1.06 }], 0, 4000)
+    const glide = kf(
+      [
+        { offset: 0, scale: 1, ease: 'glide' },
+        { offset: 1, scale: 1.06 },
+      ],
+      0,
+      4000,
+    )
     const pushed: Scene = {
       advanceAfter: 4000,
       elements: [photo('plate', [glide]), text('t', 'A harbour at dusk', [step({ at: 300 })])],
@@ -142,29 +169,80 @@ describe('fails', () => {
       0,
       4000,
     )
-    expect(of(doc([{ advanceAfter: 4000, elements: [photo('plate', [punch])] }, endCard()]), 'slow-push')).toEqual([])
-    const glide = kf([{ offset: 0, scale: 1, ease: 'glide' }, { offset: 1, scale: 1.06 }], 0, 4000)
-    const boat = shape('boat', 100, [kf([{ offset: 0, x: 0 }, { offset: 1, x: 600 }], 1000, 2000)])
-    expect(of(doc([{ advanceAfter: 4000, elements: [photo('plate', [glide]), boat] }, endCard()]), 'slow-push')).toEqual([])
+    expect(
+      of(
+        doc([{ advanceAfter: 4000, elements: [photo('plate', [punch])] }, endCard()]),
+        'slow-push',
+      ),
+    ).toEqual([])
+    const glide = kf(
+      [
+        { offset: 0, scale: 1, ease: 'glide' },
+        { offset: 1, scale: 1.06 },
+      ],
+      0,
+      4000,
+    )
+    const boat = shape('boat', 100, [
+      kf(
+        [
+          { offset: 0, x: 0 },
+          { offset: 1, x: 600 },
+        ],
+        1000,
+        2000,
+      ),
+    ])
+    expect(
+      of(
+        doc([{ advanceAfter: 4000, elements: [photo('plate', [glide]), boat] }, endCard()]),
+        'slow-push',
+      ),
+    ).toEqual([])
   })
 })
 
 describe('warnings', () => {
   it('a text read too briefly warns', () => {
     const brief = { ...text('t', 'Five words fit this line'), time: { start: 0, end: 1000 } }
-    const found = of(doc([{ advanceAfter: 2000, elements: [brief, mover('a', 0, 2000)] }, endCard()]), 'read-time')
+    const found = of(
+      doc([{ advanceAfter: 2000, elements: [brief, mover('a', 0, 2000)] }, endCard()]),
+      'read-time',
+    )
     expect(found).toMatchObject([{ level: 'warn', scene: 0, ids: ['t'] }])
     expect(found[0]!.message).toContain('needs 2.00 s')
   })
 
   it('a scene over 6 s warns', () => {
-    const found = of(doc([{ advanceAfter: 7000, elements: [mover('a', 0, 7000)] }, endCard()]), 'shot-length')
+    const found = of(
+      doc([{ advanceAfter: 7000, elements: [mover('a', 0, 7000)] }, endCard()]),
+      'shot-length',
+    )
     expect(found).toMatchObject([{ level: 'warn', scene: 0 }])
   })
 
   it('many elements moving at once warn', () => {
-    const els = [0, 1, 2, 3].map((i) => shape(`s${i}`, 100 + i * 300, [kf([{ offset: 0, y: 0 }, { offset: 1, y: 300 }], 500, 600)], 100))
-    const found = of(doc([{ advanceAfter: 2000, elements: [...els, shape('still', 1700, [], 100)] }, endCard()]), 'movers')
+    const els = [0, 1, 2, 3].map((i) =>
+      shape(
+        `s${i}`,
+        100 + i * 300,
+        [
+          kf(
+            [
+              { offset: 0, y: 0 },
+              { offset: 1, y: 300 },
+            ],
+            500,
+            600,
+          ),
+        ],
+        100,
+      ),
+    )
+    const found = of(
+      doc([{ advanceAfter: 2000, elements: [...els, shape('still', 1700, [], 100)] }, endCard()]),
+      'movers',
+    )
     expect(found).toHaveLength(1)
     expect(found[0]!.ids).toHaveLength(4)
   })
@@ -181,7 +259,17 @@ describe('warnings', () => {
     const pushed = (): Scene => ({
       advanceAfter: 2000,
       elements: [
-        photo('plate', [kf([{ offset: 0, scale: 1, ease: 'reveal' }, { offset: 0.3, scale: 1.1, ease: 'glide' }, { offset: 1, scale: 1.12 }], 0, 2000)]),
+        photo('plate', [
+          kf(
+            [
+              { offset: 0, scale: 1, ease: 'reveal' },
+              { offset: 0.3, scale: 1.1, ease: 'glide' },
+              { offset: 1, scale: 1.12 },
+            ],
+            0,
+            2000,
+          ),
+        ]),
       ],
     })
     const d = doc([pushed(), pushed(), pushed(), endCard()])
@@ -191,14 +279,18 @@ describe('warnings', () => {
   })
 
   it('the same entrance on most texts warns', () => {
-    const texts = [0, 1, 2, 3].map((i) => text(`t${i}`, 'Word', [step({ effect: 'rise', at: i * 200 })], 100 + i * 150))
+    const texts = [0, 1, 2, 3].map((i) =>
+      text(`t${i}`, 'Word', [step({ effect: 'rise', at: i * 200 })], 100 + i * 150),
+    )
     const found = of(doc([{ advanceAfter: 3000, elements: texts }]), 'entrance-variety')
     expect(found).toHaveLength(1)
     expect(found[0]!.message).toContain('4 of 4 text entrances are rise')
   })
 
   it('one easing and duration on most steps warns', () => {
-    const els = [0, 1, 2, 3, 4, 5].map((i) => shape(`s${i}`, i * 300, [step({ effect: 'fade', at: i * 300, duration: 400 })], 100))
+    const els = [0, 1, 2, 3, 4, 5].map((i) =>
+      shape(`s${i}`, i * 300, [step({ effect: 'fade', at: i * 300, duration: 400 })], 100),
+    )
     expect(of(doc([{ advanceAfter: 4000, elements: els }]), 'easing-monotony')).toHaveLength(1)
   })
 
@@ -207,18 +299,42 @@ describe('warnings', () => {
       step({ effect: 'fade', at: 0, duration: 300 }),
       step({ effect: 'fade-out', at: 1000, duration: 300, order: 1 }),
     ])
-    expect(of(doc([{ advanceAfter: 2000, elements: [el] }, endCard()]), 'exit-length')).toMatchObject([{ ids: ['s'] }])
+    expect(
+      of(doc([{ advanceAfter: 2000, elements: [el] }, endCard()]), 'exit-length'),
+    ).toMatchObject([{ ids: ['s'] }])
     const quick = shape('s', 100, [
       step({ effect: 'fade', at: 0, duration: 400 }),
       step({ effect: 'fade-out', at: 1000, duration: 200, order: 1 }),
     ])
-    expect(of(doc([{ advanceAfter: 2000, elements: [quick] }, endCard()]), 'exit-length')).toEqual([])
+    expect(of(doc([{ advanceAfter: 2000, elements: [quick] }, endCard()]), 'exit-length')).toEqual(
+      [],
+    )
   })
 
   it('overshoot on text warns', () => {
-    const bouncy = text('t', 'Hello', [kf([{ offset: 0, scale: 0.5, ease: 'spring-bouncy' }, { offset: 1, scale: 1 }], 0, 600)])
-    expect(of(doc([{ advanceAfter: 3000, elements: [bouncy] }]), 'overshoot')).toMatchObject([{ ids: ['t'] }])
-    const calm = text('t', 'Hello', [kf([{ offset: 0, scale: 0.5, ease: 'reveal' }, { offset: 1, scale: 1 }], 0, 600)])
+    const bouncy = text('t', 'Hello', [
+      kf(
+        [
+          { offset: 0, scale: 0.5, ease: 'spring-bouncy' },
+          { offset: 1, scale: 1 },
+        ],
+        0,
+        600,
+      ),
+    ])
+    expect(of(doc([{ advanceAfter: 3000, elements: [bouncy] }]), 'overshoot')).toMatchObject([
+      { ids: ['t'] },
+    ])
+    const calm = text('t', 'Hello', [
+      kf(
+        [
+          { offset: 0, scale: 0.5, ease: 'reveal' },
+          { offset: 1, scale: 1 },
+        ],
+        0,
+        600,
+      ),
+    ])
     expect(of(doc([{ advanceAfter: 3000, elements: [calm] }]), 'overshoot')).toEqual([])
   })
 
@@ -233,32 +349,113 @@ describe('warnings', () => {
   })
 
   it("cuts off the music's beat warn", () => {
-    const music: AudioClip[] = [{ id: 'm', track: 'music', src: '', name: 'm', start: 0, duration: 9000, bpm: 120 }]
+    const music: AudioClip[] = [
+      { id: 'm', track: 'music', src: '', name: 'm', start: 0, duration: 9000, bpm: 120 },
+    ]
     const scene = (ms: number): Scene => ({ advanceAfter: ms, elements: [mover('a', 0, ms)] })
     const off = of(doc([scene(1900), scene(2100), endCard()], music), 'off-beat')
     expect(off.map((f) => f.scene)).toEqual([1])
     expect(of(doc([scene(2000), scene(2000), endCard()], music), 'off-beat')).toEqual([])
     // a library piece's tempo comes from the lookup
-    const piece: AudioClip[] = [{ id: 'm', track: 'music', src: '', name: 'm', start: 0, duration: 9000, piece: 'p' }]
-    expect(of(doc([scene(1900), endCard()], piece), 'off-beat', { tempo: () => ({ bpm: 120 }) })).toHaveLength(1)
+    const piece: AudioClip[] = [
+      { id: 'm', track: 'music', src: '', name: 'm', start: 0, duration: 9000, piece: 'p' },
+    ]
+    expect(
+      of(doc([scene(1900), endCard()], piece), 'off-beat', { tempo: () => ({ bpm: 120 }) }),
+    ).toHaveLength(1)
   })
 
   it('a loop on text warns', () => {
-    const floating = text('t', 'Hello', [step({ effect: 'float' as ElementAnimation['effect'], trigger: 'loop', at: undefined, duration: 3000 })])
-    expect(of(doc([{ advanceAfter: 3000, elements: [floating] }]), 'text-loop')).toMatchObject([{ ids: ['t'] }])
+    const floating = text('t', 'Hello', [
+      step({
+        effect: 'float' as ElementAnimation['effect'],
+        trigger: 'loop',
+        at: undefined,
+        duration: 3000,
+      }),
+    ])
+    expect(of(doc([{ advanceAfter: 3000, elements: [floating] }]), 'text-loop')).toMatchObject([
+      { ids: ['t'] },
+    ])
   })
 
-  it('a cut-out sliding against its own plate warns', () => {
-    const plate = photo('plate')
-    const cut = photo('boat-cut', [kf([{ offset: 0, x: 0 }, { offset: 1, x: 40 }], 0, 2000)])
-    const found = of(doc([{ advanceAfter: 3000, elements: [plate, cut] }]), 'cutout-plate')
-    expect(found).toMatchObject([{ ids: ['boat-cut', 'plate'] }])
-    const together = photo('boat-cut')
-    expect(of(doc([{ advanceAfter: 3000, elements: [plate, together] }]), 'cutout-plate')).toEqual([])
+  it('a cut-out travelling against its photo warns, and not with the camera, breathing, as a wipe, on a drawn ground or breaking out of its frame', () => {
+    const slide = (x: number) => [
+      kf(
+        [
+          { offset: 0, x: 0 },
+          { offset: 1, x },
+        ],
+        500,
+        2000,
+      ),
+    ]
+    const at = (els: CanvasElement[]) =>
+      of(doc([{ advanceAfter: 4000, elements: els }]), 'cutout-travel')
+    // its own plate: 40 px shows the subject twice
+    expect(at([photo('plate'), photo('boat-cut', slide(40))])).toMatchObject([
+      { level: 'warn', ids: ['boat-cut', 'plate'] },
+    ])
+    // a transplant: a small cut-out sailing 600 px across another photo
+    const boat = (anims: ElementAnimation[]) =>
+      photo('boat-cut', anims, { x: 300, y: 500, width: 400, height: 300, naturalAspect: 4 / 3 })
+    expect(at([photo('sea'), boat(slide(600))])).toMatchObject([{ ids: ['boat-cut', 'sea'] }])
+    // 30 px across another photo is under 3 % of the diagonal
+    expect(at([photo('sea'), boat(slide(30))])).toEqual([])
+    // the camera: a group carrying both moves
+    const camera = {
+      id: 'cam',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: W,
+      height: H,
+      rotation: 0,
+      opacity: 1,
+      children: [photo('sea'), boat([])],
+      animations: slide(600),
+    } as unknown as GroupElement
+    expect(at([camera])).toEqual([])
+    // breathing: scale about its own centre
+    const breathe = kf(
+      [
+        { offset: 0, scale: 1 },
+        { offset: 1, scale: 1.08 },
+      ],
+      0,
+      4000,
+    )
+    expect(at([photo('sea'), boat([breathe])])).toEqual([])
+    // a wipe: it grows past the frame in the scene's last second, and the cut lands under it
+    const wipe = kf(
+      [
+        { offset: 0, x: 0, scale: 1 },
+        { offset: 1, x: 700, scale: 6 },
+      ],
+      3200,
+      800,
+    )
+    expect(at([photo('sea'), boat([wipe])])).toEqual([])
+    // a drawn ground (an SVG) or a flat colour behind it: collage, sticker, product
+    const drawn = photo('ground', [], { src: 'data:image/svg+xml;base64,PHN2Zy8+' })
+    expect(at([drawn, boat(slide(600))])).toEqual([])
+    expect(at([shape('flat', 0, [], W), boat(slide(600))])).toEqual([])
+    // breaking out of a framed photo: its own plate does not cover the frame
+    const framed = { x: 600, y: 200, width: 600, height: 400, naturalAspect: 1.5 }
+    expect(at([photo('frame', [], framed), photo('pop-cut', slide(200), framed)])).toEqual([])
   })
 
   it('a photo zoomed past 1.15x its fitted size warns', () => {
-    const zoom = photo('plate', [kf([{ offset: 0, scale: 1 }, { offset: 1, scale: 1.3 }], 0, 1000)])
+    const zoom = photo('plate', [
+      kf(
+        [
+          { offset: 0, scale: 1 },
+          { offset: 1, scale: 1.3 },
+        ],
+        0,
+        1000,
+      ),
+    ])
     const found = of(doc([{ advanceAfter: 3000, elements: [zoom] }]), 'magnification', {
       pictureSize: () => ({ width: 1536, height: 1024 }),
     })
@@ -266,15 +463,52 @@ describe('warnings', () => {
       expect.stringContaining('1.30× its fitted size'),
       expect.stringContaining('screen px per source px'),
     ])
-    const small = photo('plate', [kf([{ offset: 0, scale: 1 }, { offset: 1, scale: 1.1 }], 0, 1000)])
+    const small = photo('plate', [
+      kf(
+        [
+          { offset: 0, scale: 1 },
+          { offset: 1, scale: 1.1 },
+        ],
+        0,
+        1000,
+      ),
+    ])
     expect(of(doc([{ advanceAfter: 3000, elements: [small] }]), 'magnification')).toEqual([])
   })
 
   it('a large picture moving fast without blur warns, and with blur does not', () => {
     const box = { width: 960, height: 540, x: 0, y: 270 }
-    const fast = photo('p', [kf([{ offset: 0, x: 0 }, { offset: 1, x: 1920 }], 0, 500)], box)
-    expect(of(doc([{ advanceAfter: 3000, elements: [fast] }]), 'heavy-fast')).toMatchObject([{ ids: ['p'] }])
-    const blurred = photo('p', [kf([{ offset: 0, x: 0, blur: 8 }, { offset: 1, x: 1920, blur: 8 }], 0, 500)], box)
+    const fast = photo(
+      'p',
+      [
+        kf(
+          [
+            { offset: 0, x: 0 },
+            { offset: 1, x: 1920 },
+          ],
+          0,
+          500,
+        ),
+      ],
+      box,
+    )
+    expect(of(doc([{ advanceAfter: 3000, elements: [fast] }]), 'heavy-fast')).toMatchObject([
+      { ids: ['p'] },
+    ])
+    const blurred = photo(
+      'p',
+      [
+        kf(
+          [
+            { offset: 0, x: 0, blur: 8 },
+            { offset: 1, x: 1920, blur: 8 },
+          ],
+          0,
+          500,
+        ),
+      ],
+      box,
+    )
     expect(of(doc([{ advanceAfter: 3000, elements: [blurred] }]), 'heavy-fast')).toEqual([])
   })
 })
@@ -292,7 +526,16 @@ describe('groups', () => {
       rotation: 0,
       opacity: 1,
       children: [child],
-      animations: [kf([{ offset: 0, x: 0 }, { offset: 1, x: 300 }], 0, 500)],
+      animations: [
+        kf(
+          [
+            { offset: 0, x: 0 },
+            { offset: 1, x: 300 },
+          ],
+          0,
+          500,
+        ),
+      ],
     } as unknown as GroupElement
     // the child moves with its group: no still stretch while the group moves
     const m = run(doc([{ advanceAfter: 1400, elements: [group] }, endCard()])).measures
@@ -301,3 +544,143 @@ describe('groups', () => {
   })
 })
 
+describe('subjects, turns and type (Remotion study)', () => {
+  /** a headline over a subline, stacked as a slide's text block */
+  const stack = (): CanvasElement[] => [
+    createText({
+      id: 'h',
+      text: 'Big title',
+      x: 100,
+      y: 100,
+      width: 1200,
+      height: 140,
+      fontSize: 120,
+    }),
+    createText({
+      id: 's',
+      text: 'A smaller line below',
+      x: 100,
+      y: 260,
+      width: 1200,
+      height: 60,
+      fontSize: 48,
+    }),
+  ]
+  const turner = (id: string) =>
+    shape(id, 900, [
+      kf(
+        [
+          { offset: 0, rotate: 0 },
+          { offset: 1, rotate: 12 },
+        ],
+        300,
+        1200,
+      ),
+    ])
+
+  it('a headline stacked over a subline warns and over 40 % of the film fails', () => {
+    const slide: Scene = { advanceAfter: 2000, elements: [...stack(), mover('a', 300, 1000)] }
+    const plain: Scene = {
+      advanceAfter: 2000,
+      elements: [text('t', 'One phrase'), mover('a', 300, 1000)],
+    }
+    const all = of(doc([slide, slide, endCard()]), 'text-stack')
+    expect(all).toMatchObject([{ level: 'fail' }])
+    expect(run(doc([slide, slide, endCard()])).measures.textStack).toBeCloseTo(1, 1)
+    expect(of(doc([slide, plain, plain, endCard()]), 'text-stack')).toMatchObject([
+      { level: 'warn' },
+    ])
+    expect(of(doc([plain, plain, endCard()]), 'text-stack')).toEqual([])
+    // the end card may stack its lines
+    expect(of(doc([plain, { advanceAfter: 3000, elements: stack() }]), 'text-stack')).toEqual([])
+  })
+
+  it('shots without an actor warn', () => {
+    const words: Scene = {
+      advanceAfter: 2000,
+      elements: [text('t', 'Only words', [step({ at: 0 })])],
+    }
+    expect(of(doc([words, words, endCard()]), 'no-actor')).toHaveLength(1)
+    const acted: Scene = { advanceAfter: 2000, elements: [mover('a', 300, 1000)] }
+    expect(of(doc([acted, acted, acted, endCard()]), 'no-actor')).toEqual([])
+    expect(run(doc([acted, acted, acted, endCard()])).measures.actorShots).toBeCloseTo(0.75)
+  })
+
+  it('shots without a turn warn', () => {
+    const still: Scene = { advanceAfter: 2000, elements: [mover('a', 300, 1000)] }
+    expect(of(doc([still, still, endCard()]), 'no-turn')).toHaveLength(1)
+    const turning: Scene = { advanceAfter: 2000, elements: [turner('r')] }
+    expect(of(doc([turning, turning, endCard()]), 'no-turn')).toEqual([])
+  })
+
+  it('an end card standing still for over 1.2 s warns', () => {
+    expect(of(doc([endCard()]), 'end-still')).toMatchObject([{ level: 'warn', scene: 0 }])
+    // a slow drift of 2 % keeps it alive, and the end hold stays 2.5 s
+    const alive: Scene = {
+      ...endCard(),
+      elements: [
+        ...endCard().elements,
+        shape('d', 900, [
+          kf(
+            [
+              { offset: 0, x: 0 },
+              { offset: 1, x: 40 },
+            ],
+            0,
+            3000,
+          ),
+        ]),
+      ],
+    }
+    expect(of(doc([alive]), 'end-still')).toEqual([])
+    expect(of(doc([alive]), 'end-hold')).toEqual([])
+  })
+
+  it('landings only and no crossing is noted', () => {
+    const land = (id: string, y: number) =>
+      createShape({
+        id,
+        x: 100,
+        y,
+        width: 100,
+        height: 100,
+        fill: '#336699',
+        animations: [
+          kf(
+            [
+              { offset: 0, x: -300, ease: 'reveal' },
+              { offset: 1, x: 0 },
+            ],
+            300,
+            600,
+          ),
+        ],
+      })
+    const landings: Scene = {
+      advanceAfter: 3000,
+      elements: [land('a', 100), land('b', 300), land('c', 500)],
+    }
+    expect(of(doc([landings]), 'landing-only')).toMatchObject([{ level: 'info' }])
+    const cross = createShape({
+      id: 'x',
+      x: 100,
+      y: 800,
+      width: 100,
+      height: 100,
+      fill: '#336699',
+      animations: [
+        kf(
+          [
+            { offset: 0, x: 0, ease: 'glide' },
+            { offset: 1, x: 900 },
+          ],
+          300,
+          1500,
+        ),
+      ],
+    })
+    const crossing: Scene = { ...landings, elements: [...landings.elements, cross] }
+    expect(of(doc([crossing]), 'landing-only')).toEqual([])
+    expect(run(doc([crossing])).measures.moves).toMatchObject({ travel: 4, crossing: 1 })
+  })
+})

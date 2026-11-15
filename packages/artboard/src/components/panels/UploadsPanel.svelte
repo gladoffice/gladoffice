@@ -12,7 +12,7 @@
   import { isJsonFile, isSvgFile } from '../../media/artwork'
   import { uid } from '../../utils/id'
   import { designScale, insertElements } from '../actions'
-  import { IMAGE_DRAG_MIME, selectedPlaceholderId } from '../canvas/placeholders'
+  import { IMAGE_DRAG_MIME, fillWithVideo, selectedPlaceholderId } from '../canvas/placeholders'
   import { getEditorConfig } from '../config'
   import { errorToast, toast } from '../overlays.svelte'
   import { isVideo } from '../../video/model'
@@ -169,6 +169,9 @@
   }
 
   const placeImage = (item: UploadItem) => {
+    // a video fills the selected empty frame in place (docs/spec/video.md, 11, Slots)
+    const frame = item.media?.kind === 'video' && selectedPlaceholderId()
+    if (frame) return fillWithVideo(frame, $state.snapshot(item.media!))
     if (item.media) {
       // a video's sound goes on its Music lane (docs/spec/video.md, 3, One place for sound)
       if (editor.soundToLane?.($state.snapshot(item.media))) return

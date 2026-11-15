@@ -314,7 +314,29 @@ export const PROMPT_VI: PromptStrings = {
     frame:
       'Khung hình: 16:9 (1920 × 1080) hoặc 9:16 (1080 × 1920), 30 fps. Giữ văn bản và khuôn mặt trong vùng an toàn, cách mỗi mép 5 %; với 9:16, cũng chừa trống 15 % phía trên và 20 % phía dưới, nơi các ứng dụng đặt nút của chúng.',
     shots:
-      'Mỗi cảnh quay dài {min}–{max} s, xoay quanh một vật dẫn mà mắt đi theo qua các cú cắt; mỗi cảnh quay nói rõ vật đó làm gì (bằng một động từ hành động: "xuất hiện" không phải). Luân phiên các bố cục ở trên giữa các cảnh quay.',
+      'Mỗi cảnh quay dài {min}–{max} s; mỗi cảnh quay nói rõ chủ thể làm gì (bằng một động từ hành động: "xuất hiện" không phải). Luân phiên các bố cục ở trên giữa các cảnh quay.',
+    subject:
+      'Hãy quay một chủ thể, không phải một trang: {subject}. Chủ thể này hành động trong từng cảnh quay (di chuyển, xoay, nghiêng, đáp xuống) và dẫn mắt đi qua các cú cắt; ít nhất một nửa số cảnh quay có thứ gì đó xoay.',
+    subjects: {
+      photo: 'bản tách nền của một vật thật trong ảnh (thuyền, cốc, xe đạp)',
+      painting: 'một vật được vẽ bằng màu (thuyền, trái cây, chim)',
+      drawing: 'một vật vẽ bằng nét, tự vẽ mình ra',
+      print: 'một họa tiết in, khắc như khuôn in hoặc con dấu (chim, chìa khóa, mặt trời)',
+      craft: 'một vật bằng giấy hoặc thủ công (chim giấy cắt, thuyền gấp, trái tim khâu)',
+      digital: 'một vật vector phẳng hoặc biểu tượng hình',
+      'art-movement': 'một vật được vẽ bằng chính các hình khối của trường phái',
+      'east-asian': 'một vật vẽ bằng bút lông (cá, cành cây, mặt trăng)',
+      'world-folk': 'một họa tiết dân gian (chim, hoa, nhân vật)',
+      design:
+        'một vật hình học hành xử như đồ vật thật (một cái đĩa và một tay cầm: chiếc chảo được nhấc lên, nghiêng đi và đặt xuống)',
+      animation: 'một nhân vật hoặc đạo cụ được vẽ theo phong cách đó',
+      genre: 'một vật biểu tượng của thể loại',
+      literature: 'một vật từ thế giới của câu chuyện (sách, đèn, lá thư)',
+      profession: 'một công cụ hoặc sản phẩm của nghề',
+      'world-contemporary': 'một vật từ đường phố và màn hình của nền văn hóa đó',
+    },
+    phrase:
+      'Mỗi lần một cụm từ 1–5 từ, cùng một cỡ; không có tiêu đề kèm dòng phụ trước màn hình kết, và màn hình kết vẫn chuyển động (chủ thể trôi 1–2 % hoặc xoay 1–3°).',
     cuts: 'Mỗi cú cắt đều có lý do trên màn hình (một vật lướt qua ống kính, lớn vượt ra ngoài khung hình hoặc bị đẩy xuyên qua); dùng 3–5 kiểu chuyển cảnh, trong đó cắt thẳng tối đa một phần ba, không dùng mờ chồng.',
     density:
       'Mỗi cảnh quay chỉ một chuyển động chủ đạo, tối đa một phần ba số phần tử chuyển động cùng lúc; không có gì đứng yên quá 1.5 s ngoại trừ khung hình cuối; tiêu đề đã vào vị trí thì đứng yên.',

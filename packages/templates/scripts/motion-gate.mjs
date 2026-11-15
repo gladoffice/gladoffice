@@ -8,6 +8,7 @@
  *
  *   node scripts/motion-gate.mjs [<id|file.json>…]   # check (all video templates, or these)
  *   node scripts/motion-gate.mjs --rebaseline        # record what passes now (never a new fail)
+ *   node scripts/motion-gate.mjs --rebaseline --record <check>   # a new check: unchanged templates keep its fails
  */
 import '../tools/lib/ts-imports.mjs'
 import { createHash } from 'node:crypto'
@@ -107,11 +108,14 @@ export function motionGate(templates, baseline = readBaseline()) {
 /**
  * The baseline rewritten: every video template with its hash and the fails it has now, so
  * an unchanged one is not checked again; a listed template keeps only the fails it still
- * has, and one not listed joins only when it passes (a fail is never taken into it).
+ * has, and one not listed joins only when it passes (a fail is never taken into it). The
+ * checks in `record` (a check added after the baseline) are taken in for templates whose
+ * motion is unchanged since they were listed: their recorded state, never a change's.
  * @param {any[]} templates
  * @param {ReturnType<typeof readBaseline>} baseline
+ * @param {{ record?: string[] }} [opts]
  */
-export function rebaseline(templates, baseline = readBaseline()) {
+export function rebaseline(templates, baseline = readBaseline(), opts = {}) {
   /** @type {Record<string, { hash: string, fails: string[] }>} */
   const out = {}
   for (const t of templates) {
@@ -124,7 +128,10 @@ export function rebaseline(templates, baseline = readBaseline()) {
           .map((f) => f.check),
       ),
     ].sort()
-    if (fails.every((f) => listed?.fails.includes(f))) out[t.id] = { hash: motionHash(t), fails }
+    const hash = motionHash(t)
+    const recorded = listed && listed.hash === hash ? (opts.record ?? []) : []
+    if (fails.every((f) => listed?.fails.includes(f) || recorded.includes(f)))
+      out[t.id] = { hash, fails }
   }
   const sorted = Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)))
   return { version: 1, templates: sorted }
@@ -133,6 +140,8 @@ export function rebaseline(templates, baseline = readBaseline()) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const dir = join(here, '..', 'templates')
   const args = process.argv.slice(2)
+  const r = args.indexOf('--record')
+  const record = r >= 0 ? args.splice(r, 2).slice(1) : []
   const ids = args
     .filter((a) => !a.startsWith('--'))
     .map((a) =>
@@ -145,7 +154,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     .filter((f) => f.endsWith('.json') && (!ids.length || ids.includes(f.slice(0, -5))))
     .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
   if (args.includes('--rebaseline')) {
-    const next = rebaseline(templates)
+    const next = rebaseline(templates, readBaseline(), { record })
     writeFileSync(BASELINE_FILE, `${JSON.stringify(next, null, 1)}\n`)
     const failing = Object.values(next.templates).filter((e) => e.fails.length).length
     console.log(

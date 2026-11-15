@@ -393,19 +393,22 @@ function boxArea(c: ArrayLike<number>, at: number): number {
   return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys))
 }
 
-const CHANGES = new WeakMap<FilmScene, boolean[]>()
+const CHANGES = new WeakMap<FilmScene, Map<number, boolean[]>>()
 
 /**
  * Whether each frame of a scene differs from the frame before (frame 0: the cut, true):
  * a transition or a playing clip, or an element on screen whose box, opacity, blur or
- * anything else drawn changes faster than the still limits.
+ * anything else drawn changes faster than the still limits (times `scale`: the end hold's
+ * check counts a slow drift at a tenth).
  */
-export function frameChanges(film: Film, scene: FilmScene): boolean[] {
-  const hit = CHANGES.get(scene)
+export function frameChanges(film: Film, scene: FilmScene, scale = 1): boolean[] {
+  const cache = CHANGES.get(scene) ?? new Map<number, boolean[]>()
+  CHANGES.set(scene, cache)
+  const hit = cache.get(scale)
   if (hit) return hit
-  const px = L.stillSpeed / film.fps
-  const fade = L.stillFade / film.fps
-  const blur = L.stillBlur / film.fps
+  const px = (scale * L.stillSpeed) / film.fps
+  const fade = (scale * L.stillFade) / film.fps
+  const blur = (scale * L.stillBlur) / film.fps
   const out = scene.frames.map((f, k) => {
     if (k === 0 || f.transition || f.playing) return true
     const p = scene.frames[k - 1]!
@@ -426,7 +429,7 @@ export function frameChanges(film: Film, scene: FilmScene): boolean[] {
     }
     return false
   })
-  CHANGES.set(scene, out)
+  cache.set(scale, out)
   return out
 }
 

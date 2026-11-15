@@ -14,12 +14,14 @@ import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
 import {
+  filmProblems,
   keyframesExtrasProblem,
   keyframesProblem,
   keyframesSlide,
   pathExtrasProblem,
   stepEasing,
 } from './motion-rules.mjs'
+export { filmProblems } from './motion-rules.mjs'
 import * as composite from './composite-rules.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
@@ -531,6 +533,8 @@ const PAGE_ROLES_BY_KIND = {
   site: new Set(SITE_PAGE_ROLES),
   app: new Set(APP_PAGE_ROLES),
 }
+/** the kinds of slot for the user's material (docs/spec/video.md, 11, Slots) */
+const SLOT_KINDS = new Set(['picture', 'video', 'screenshot'])
 /** a template's kind of document (docKindFor in packages/artboard/src/utils/pages.ts) */
 const KIND_OF_CATEGORY = { presentation: 'deck', website: 'site', 'mobile-app': 'app' }
 
@@ -1052,6 +1056,9 @@ function checkElement(errors, el, W, H, path, cat) {
     !(el.depth === null || (Number.isFinite(el.depth) && el.depth >= -1 && el.depth <= 1))
   )
     errors.push(`${where}: depth must be a number in −1–1 or null`)
+  // kept sharp in a video's motion blur (docs/spec/motion/film-post.md, 11.1)
+  if (el.motionBlur !== undefined && el.motionBlur !== false)
+    errors.push(`${where}: motionBlur takes only false (kept sharp)`)
   composite.checkComposite(el, where, errors, cat.warnings) // own mask and blend (masks-blend.md)
 
   // a picture cut to a shape: a shape of the library, on pictures only (AUTHORING.md)
@@ -1189,7 +1196,8 @@ function checkElement(errors, el, W, H, path, cat) {
       // owner decision, 2026-11-10: a template's empty frame renders as a checkerboard
       // (IMAGES.md, No empty frames); a user's design may hold one
       else if (el.src === '') {
-        if (cat.noEmptyFrames)
+        // a slot for the user's material is the one exception (docs/spec/video.md, 11, Slots)
+        if (cat.noEmptyFrames && el.slot === undefined)
           errors.push(
             `${where}: empty picture frame (src ""): put in a library picture ("asset:<file>"), a generated QR code, or make it the shape the design means`,
           )
@@ -1204,6 +1212,13 @@ function checkElement(errors, el, W, H, path, cat) {
         errors.push(
           `${where}: image src must be "asset:<file>" or a data URL — no remote/relative URLs`,
         )
+      // a slot, empty or with a sample picture (docs/spec/video.md, 11, Slots)
+      if (el.slot !== undefined && !SLOT_KINDS.has(el.slot))
+        errors.push(`${where}: slot must be picture, video or screenshot`)
+      else if (cat.noEmptyFrames && el.slot !== undefined && !cat.slots)
+        errors.push(`${where}: a slot for the user's material belongs in a video template only`)
+      else if (cat.noEmptyFrames && el.slot !== undefined && !el.name?.trim?.())
+        errors.push(`${where}: a slot needs a name that says what goes in it ("Product clip")`)
       for (const k of ['cropX', 'cropY', 'cropScale']) {
         if (typeof el[k] !== 'number') errors.push(`${where}: ${k} must be number`)
       }
@@ -1291,6 +1306,8 @@ function checkElement(errors, el, W, H, path, cat) {
         !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp|gif);/i.test(el.poster))
       )
         errors.push(`${where}: media poster must be an embedded picture`)
+      if (el.fit !== undefined && el.fit !== 'cover')
+        errors.push(`${where}: media fit must be cover`)
       break
     }
     // a 3D model carries its GLB and a picture of it (docs/spec/scene3d-embed.md)
@@ -1690,6 +1707,7 @@ export function validatePages(
     uniqueIds,
     noCustom,
     noEmptyFrames,
+    slots,
   },
 ) {
   const errors = []
@@ -1705,6 +1723,7 @@ export function validatePages(
     fallbackFonts,
     noCustom,
     noEmptyFrames,
+    slots,
     warnings,
     pageIds: new Set(t.pages.map((p) => p.id)),
     // each page's element ids, for in-page links (docs/spec/motion.md, 9.11)
@@ -1877,6 +1896,7 @@ export function validateDocument(doc, cat) {
     errors.push(
       'motion needs a seed, family and version of the right types, a list palette and a policy of never, hover-only, system or always',
     )
+  errors.push(...filmProblems(doc?.film))
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
   const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })

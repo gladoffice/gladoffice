@@ -50,7 +50,7 @@ describe('the video motion guide', () => {
       '0.5 s plus 0.3 s per word',
       'Ken Burns) is texture',
       '1.15 times',
-      'One grade for the whole video',
+      'One grade and grain for the whole film: setFilm',
       'well-paced animated slides',
       'Lower third',
       'Picture in picture',
@@ -58,6 +58,12 @@ describe('the video motion guide', () => {
       'software demo',
       'ripple',
       'design check reports motion problems for videos',
+      'Film a subject, not a page',
+      'No slide stacks',
+      'Something turns',
+      'Cross, then land',
+      'never freezes',
+      'Pivot',
     ])
       expect(VIDEO_MOTION_GUIDE).toContain(part)
     // about 60-90 lines of guidance, plus the two pointer pictures

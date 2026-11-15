@@ -326,7 +326,32 @@ export const PROMPT_IT: PromptStrings = {
     frame:
       'Formato: 16:9 (1920 × 1080) o 9:16 (1080 × 1920), 30 fps. Tieni testo e volti nell’area di sicurezza, a una distanza del 5 % da ogni bordo; in 9:16 lascia libero anche il 15 % in alto e il 20 % in basso, dove le app mettono i loro pulsanti.',
     shots:
-      'Inquadrature di {min}–{max} s attorno a un oggetto portante che l’occhio segue da un taglio all’altro; ogni inquadratura dice che cosa fa quell’oggetto (con un verbo d’azione: «appare» non lo è). Alterna da un’inquadratura all’altra le impaginazioni indicate sopra.',
+      'Inquadrature di {min}–{max} s; ognuna dice che cosa fa il soggetto (con un verbo d’azione: «appare» non lo è). Alterna da un’inquadratura all’altra le impaginazioni indicate sopra.',
+    subject:
+      'Riprendi un soggetto, non una pagina: {subject}. Il soggetto agisce in ogni inquadratura (si sposta, ruota, si inclina, atterra) e guida l’occhio attraverso i tagli; in almeno metà delle inquadrature qualcosa ruota.',
+    subjects: {
+      photo:
+        'il ritaglio di una sola cosa reale tratta dalle foto (una barca, una tazza, una bicicletta)',
+      painting: 'un solo oggetto dipinto (una barca, un frutto, un uccello)',
+      drawing: 'un solo oggetto disegnato a tratto, che si disegna da sé',
+      print:
+        'un solo motivo stampato, inciso come una matrice o un timbro (un uccello, una chiave, un sole)',
+      craft:
+        'un solo oggetto di carta o artigianale (un uccello di carta ritagliata, una barca piegata, un cuore cucito)',
+      digital: 'un solo oggetto vettoriale piatto o pittogramma',
+      'art-movement': 'un solo oggetto disegnato con le forme proprie del movimento',
+      'east-asian': 'un solo oggetto dipinto a pennello (un pesce, un ramo, la luna)',
+      'world-folk': 'un solo motivo popolare (un uccello, un fiore, una figura)',
+      design:
+        'un solo oggetto geometrico che si comporta come una cosa vera (un disco e un manico: una padella sollevata, inclinata e riappoggiata)',
+      animation: 'un solo personaggio o accessorio disegnato nello stile',
+      genre: 'un solo oggetto emblematico del genere',
+      literature: 'un solo oggetto del mondo della storia (un libro, una lampada, una lettera)',
+      profession: 'un solo strumento o prodotto del mestiere',
+      'world-contemporary': 'un solo oggetto delle strade e degli schermi di quella cultura',
+    },
+    phrase:
+      'Una sola frase di 1–5 parole alla volta, in un’unica dimensione; nessun titolo con riga di supporto prima della schermata finale, e la schermata finale continua a muoversi (il soggetto si sposta dell’1–2 % o ruota di 1–3°).',
     cuts: 'Ogni taglio ha una causa sullo schermo (un oggetto sfiora l’obiettivo, cresce oltre il quadro o viene attraversato); da 3 a 5 tipi di transizione, al massimo un terzo di tagli netti, nessuna dissolvenza incrociata.',
     density:
       'Un solo movimento protagonista per inquadratura, al massimo un terzo degli elementi in movimento contemporaneamente; niente resta fermo per più di 1.5 s tranne l’ultimo fotogramma; un titolo già atterrato resta fermo.',

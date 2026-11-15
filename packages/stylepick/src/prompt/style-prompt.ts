@@ -36,6 +36,23 @@ export type MotionTransition =
   | 'morph'
   | 'circle'
 export type MotionPart = 'heading' | 'text' | 'picture' | 'other'
+/** the style families of data/families.json; a video names the kind of subject that acts */
+export type PromptFamily =
+  | 'photo'
+  | 'painting'
+  | 'drawing'
+  | 'print'
+  | 'craft'
+  | 'digital'
+  | 'art-movement'
+  | 'east-asian'
+  | 'world-folk'
+  | 'design'
+  | 'animation'
+  | 'genre'
+  | 'literature'
+  | 'profession'
+  | 'world-contemporary'
 
 /**
  * A style's motion for a video (8.1, Video): its default motion option, or the first
@@ -144,6 +161,9 @@ export interface StylePromptData {
   design?: PromptDesign
   /** the style's motion, for a video prompt (8.1, Video) */
   motion?: PromptMotion
+  /** the style's family (data/styles.json), for a video's subject: set by `stylePrompt` from
+   * the shared table `families.ts`, never stored in the prompt data (8.1, Video) */
+  family?: PromptFamily
 }
 
 /** A colour role of the style's palette, as the shape item names it. */
@@ -298,6 +318,11 @@ export interface VideoStrings {
   /** the Video section's lines; `shots` has `{min}` and `{max}` seconds */
   frame: string
   shots: string
+  /** `{subject}`: the subject that acts, from `subjects` by the style's family */
+  subject: string
+  subjects: Record<PromptFamily, string>
+  /** one phrase at a time, no headline + subline before a living end card */
+  phrase: string
   cuts: string
   density: string
   read: string
@@ -650,11 +675,13 @@ function motionLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
 }
 
 /** The Video section's lines (8.1, Video): fixed rules, the shot length by style. */
-function videoLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
-  const [min, max] = shotLength(m?.energy)
+function videoLines(d: StylePromptData, v: VideoStrings): string[] {
+  const [min, max] = shotLength(d.motion?.energy)
   return [
     v.frame,
     fill(v.shots, { min: String(min), max: String(max) }),
+    fill(v.subject, { subject: v.subjects[d.family ?? 'design'] }),
+    v.phrase,
     v.cuts,
     v.density,
     v.read,
@@ -726,7 +753,7 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
   )
   if (video) {
     section(video.motion, ...motionLines(d.motion, video))
-    section(video.rules, ...videoLines(d.motion, video))
+    section(video.rules, ...videoLines(d, video))
   }
   if (o.purpose !== 'ai')
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)

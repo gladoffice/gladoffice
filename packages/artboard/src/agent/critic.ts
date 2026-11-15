@@ -1856,8 +1856,8 @@ function checkPictures(c: Ctx): void {
   for (const it of c.items) {
     if (it.el.type !== 'image') continue
     const el = it.el as ImageElement
-    // owner decision, 2026-11-09: an empty frame reads as unfinished (ai.md, Design rules)
-    if (!el.src && !el.generated && !el.equation)
+    // owner decision, 2026-11-09: an empty frame reads as unfinished (ai.md); a slot is meant
+    if (!el.src && !el.generated && !el.equation && !el.slot)
       push(c, {
         check: 'empty-frame',
         severity: 'warn',

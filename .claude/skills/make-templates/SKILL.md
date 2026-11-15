@@ -71,7 +71,10 @@ the layout.
   signature shot, ending that echoes the opening); the shot table (per shot: beats, object,
   verb, camera, words, cause of the cut out), linted (shots 1.5-4 s, camera kinds, text-led
   share, 3-5 kinds of transition, no crossfade); the beat map from the music's bpm with one
-  acceleration and one breath. Plan room for the user's own footage, screenshots, lower thirds
+  acceleration and one breath. Each scene's motion brief starts with its subject and verb
+  ("the pan tips onto the hob"), then its one phrase of 1-5 words; no headline + subline stack
+  before the end card, something turns in at least half the shots, the end card never
+  freezes (TASTE.md §15, rules 10-14). Plan room for the user's own footage, screenshots, lower thirds
   and captions where the template is about their material (recipe 22).
 - **Build** from a script: `at` on every step, times from `beatsToMs` (`tools/lib/beats.mjs`),
   the recipes' camera, dive, wipe, cut-out, montage and word-swap patterns, and the traps'
@@ -82,7 +85,21 @@ the layout.
   then one MP4 export for the final check (AUTHORING.md, Review: frame by frame). The
   reviewer is a fresh subagent that sees only the plan (treatment, shot table, beat map) and
   the sheets, never your transcript or the JSON; it writes notes as `time · where · problem →
-  change`, worst first, and you fix only what it names.
+  change`, worst first, and you fix only what it names. A scene that would pass as a slide (a layout
+  of text and pictures with no acting subject) is redone, not polished.
+- **Photo cut-outs:** a design gesture works (depth parallax with the camera, text behind the
+  subject, wipe or mask, a gentle breathe or pop, breaking out of the frame, a chosen collage or
+  sticker look on a flat ground, a product on a clean ground); a fake physical event does not (a
+  boat sailing with no wake or bob, a duplicate showing, mismatched light or grain, halos).
+  Fake physics needs footage or a drawn subject (AUTHORING.md recipe 12).
+- **Drawn subjects:** name the illustration style before drawing (editorial line art,
+  technical/isometric, naive children's only when chosen) and follow AUTHORING.md recipe 28
+  (stroke-weight hierarchy, proportions and view, detail, no wobbly primitives).
+- **Variety across a batch:** the recipes are a vocabulary, not a formula. Vary the subject,
+  camera language, transition kinds, palette and pacing per film and per style; no two
+  templates in a batch share a shot sequence or a signature move (compare the shot tables before
+  building). The cold reviewer also flags a film that "looks like the reference demo" (the
+  screenshot + cursor software demo) or like another template of the batch.
 
 ## Batches
 

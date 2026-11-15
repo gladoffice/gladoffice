@@ -1248,4 +1248,28 @@ describe('element masks and blends in the file (docs/spec/motion/masks-blend.md,
     expect(by('g').clipShape).toEqual({ circle: [30, 20, 80] })
     expect(by('g').blend).toBeUndefined()
   })
+
+  // docs/spec/video.md, 11, Slots
+  it('the reader keeps a slot only on an image', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const video = createMedia({
+      kind: 'video',
+      src: 'data:video/mp4;base64,AA',
+      mimeType: 'video/mp4',
+    })
+    doc.pages[0].elements.push(
+      createImage({ id: 'slot', src: '', slot: 'screenshot' }),
+      createImage({ id: 'full', src: 'data:image/png;base64,AA', slot: 'video' }),
+      createImage({ id: 'odd', src: '', slot: 'clip' as never }),
+      { ...video, id: 'cover', fit: 'cover' },
+      { ...video, id: 'fill', fit: 'fill' as never },
+    )
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements
+    const by = (id: string) => back.find((el) => el.id === id) as unknown as Record<string, unknown>
+    expect(by('slot').slot).toBe('screenshot')
+    expect(by('full').slot).toBe('video')
+    expect(by('odd')).not.toHaveProperty('slot')
+    expect(by('cover').fit).toBe('cover')
+    expect(by('fill')).not.toHaveProperty('fit')
+  })
 })

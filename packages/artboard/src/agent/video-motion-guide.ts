@@ -23,11 +23,17 @@ const dataUrl = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`
 export const ARROW_POINTER_SRC = dataUrl(POINTER(ARROW_POINTER_PATH))
 export const HAND_POINTER_SRC = dataUrl(POINTER(HAND_POINTER_PATH))
 
-export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. Ops and fields: guide video and guide animation.
+export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief. Ops and fields: guide video and guide animation.
 
 ### 1. Treatment, before any op
 
-Write five lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a sail, a pan, a cursor, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening.
+Write five lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a pan, a cursor, a drawn drop, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening.
+
+Four rules decide whether it reads as a film:
+- **Film a subject, not a page.** Every shot names its subject (a drawn object, a cut-out, a pictogram, a product: one per video, the carrier) and its verb (flies, tips, fills, pours, stacks, spins). A shot without an acting subject is a slide.
+- **No slide stacks.** One phrase of 1-5 words on screen at a time, at one size; supporting facts sit on the subject as a small tag. A headline with a subline only on the end card, and only while something there keeps moving.
+- **Something turns** in at least half the shots: a tilted arrival, a tip, a spinning prop, a 2-4° roll of the camera group.
+- **Cross, then land.** Travel crosses 40-70 % of the frame in one glide (linear for a stream or a conveyor); arrivals land with settle or reveal; overshoot only where an object lands.
 
 ### 2. Shot table, then lint it
 
@@ -55,9 +61,8 @@ Keyframes extras (guide animation): params.origin turns a lid, a sign or a seesa
 ### 5. Density
 
 - One hero move per shot; secondary moves smaller and 100-200 ms later; at most a third of the elements in motion at once.
-- Nothing stands still for more than 1.5 s, except the end card, which holds at least 2 s after its last arrival.
-- A landed title stays still: no float, pulse or creep. The life in a held shot comes from the camera, the world behind or the subject itself.
-- No move crosses more than a third of the frame at one speed: hold, glide, hold.
+- Nothing stands still for more than 1.5 s. The end card holds at least 2 s after its last arrival and never freezes: the subject drifts 1-2 % or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.2 s.
+- A landed phrase stays still: no float, pulse or creep. Hold means the phrase holds while the subject keeps moving; the life comes from the subject, the camera or the world behind.
 
 ### 6. Transitions with a cause
 
@@ -78,13 +83,14 @@ Name every property a keyframes step animates in its first keyframe: one named l
 
 - A photo is a place to enter, not a slide to zoom: push to the detail the words name, glide to reveal, or dive through a window or doorway in it. A slow zoom over the whole shot (Ken Burns) is texture, never the shot's idea.
 - Keep a photo's scale under about 1.15 times its frame: library photos are 1536 px wide and go soft past it. Dive into a shape or a drawing, not into photo pixels.
-- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo.
-- One grade for the whole video: the same image filters on every photo. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight.
+- With a cut-out of the subject (a transparent picture aligned with its photo), stack photo, title, cut-out: the title sits behind the subject. Never move the cut-out more than 3-4 px against its own photo. A cut-out move must read as a design gesture, not a fake physical event: good are depth parallax with the camera, text behind the subject, a wipe or mask, a gentle breathe or pop, breaking out of the frame, a chosen collage or sticker look on a flat ground, a product on a clean ground; bad is a boat sailing or a person walking with no wake, bob, shadow or blur, a duplicate of the subject showing, a photo whose light or grain does not match, halos. Fake physics needs the user's footage or a drawn subject.
+- One grade and grain for the whole film: setFilm (contrast 1.05-1.15, saturation 0.85-1.1, temperature ±0.1-0.3, vignette 0.2-0.4, grain 0.15-0.4), not filters photo by photo. Motion blur is on in the export: fast moves smear, so a whip needs no blur keyframes; setFilm sharp keeps text crisp. No crisp flat shape over a soft photo (draw it soft or leave it out). Heavy things move slowly; nothing rushes in faster than its weight.
+- A drawn subject must look drawn by an illustrator, not a child, unless a naive style is the choice: name its style (editorial line art, technical or isometric at 45°/30°, naive), use at most three stroke weights (silhouette heaviest, details lightest), real proportions in one view, the two or three features that make each part recognisable, clean arcs and smooth curves (no lumpy circles), and draw silhouette first, details last.
 - Be honest about text and photos: at best they make well-paced animated slides. Real motion comes from a subject that moves (a line drawing whose parts move or come apart with keyframes) or from real footage, so ask the user for footage when the subject has it.
 
 ### 9. The user's material
 
-- **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows.
+- **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows. A slot (design read: "(video slot, sample: …)" or "(empty video slot)") waits for the user's own material: fill it with updateElement src (their picture or video file), never another stand-in.
 - **Lower third**: a bar and a name with a role, in the bottom third inside the safe area; the bar wipes in from the left (keyframes inset from [0, 100, 0, 0] to [0, 0, 0, 0], reveal, 400-500 ms), the words follow 120 ms later, all leave together in 250 ms; on screen 3-5 s.
 - **Callout**: a ring or a short line pointing at one part of a picture or clip, with a label of a few words; one at a time, each gone before the next.
 - **Captions**: setCaptions or addCaption, never typed into text boxes.
@@ -100,6 +106,14 @@ Name every property a keyframes step animates in its first keyframe: one named l
 3. One keyframes step moves the cursor along its path: a glide between stops, a reveal into each target, a short hold (200-400 ms) before each click, never a straight constant-speed slide across the screen. At a click its scale dips to 0.85 and back in 150 ms.
 4. Each click gets a ripple: a circle shape with an outline and no fill, centred on the tip, with keyframes from scale 0.2 and opacity 0, to opacity 1 at offset 0.05, to scale 2.4 and opacity 0 at the end (reveal, 500-600 ms), its at the click's time.
 5. The interface reacts on the next frame (a menu opens, a value changes: a new picture or text shown with setElementTime), and a caption or a label of a few words names what just happened.
+
+### 11. Recipes: a subject that acts
+
+- **Travel**: x and y keys across 40-70 % of the frame with glide, turning 8-20° on the way; a follower (a tag, a shadow, a second part) takes the same keys 80-120 ms later and ends on an overshoot key.
+- **Tilted arrival**: rotate from -8° to 0° with settle as it lands. **Tip**: a turn about a hinge, then back. **Spinning prop**: keyframes rotate 0 to 360 with linear over the shot.
+- **Pivot**: a turn is about the element's centre. To turn about a hinge at (px, py) from the centre, add x = px - (px cos a - py sin a), y = py - (px sin a + py cos a) to each key, one key per 10-15° of turn; or put the element in a group centred on the hinge and turn the group.
+- **Landing with overshoot**, keys only: scale 0, then 1.12 at 0.55, 0.97 at 0.75, 1 at the end.
+- **Text as an object**: the one phrase rides with the subject or sits beside it; word-swap, text-rise or text-pop on that phrase; a camera rush over one giant word is a keyframed full-frame group.
 
 design check reports motion problems for videos; read its findings before you call the video done.
 `

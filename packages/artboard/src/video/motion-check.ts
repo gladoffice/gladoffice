@@ -18,9 +18,10 @@ import {
   slowPush,
   type CameraMove,
 } from './motion-camera'
-import { cornerMove, filmOf, onScreen, type Film, type FilmScene } from './motion-film'
+import { cornerMove, filmOf, isCutout, onScreen, type Film, type FilmScene } from './motion-film'
 import { BLURRED_TRANSITIONS, MOTION_LIMITS as L, type MotionFinding } from './motion-limits'
 import { beatFindings, entering, stepFindings } from './motion-steps'
+import { subjectChecks } from './motion-subject'
 
 export type { MotionFinding, MotionCheckId } from './motion-limits'
 export { MOTION_LIMITS } from './motion-limits'
@@ -46,6 +47,20 @@ export interface MotionMeasures {
   camera: string[][]
   cameraKinds: number
   textLed: number
+  /** the Remotion study's measures (report only beyond their checks) */
+  textStack: number
+  actorShots: number
+  turnShots: number
+  /** the end hold's longest still stretch, ms (a change at a tenth of the still speeds) */
+  endStill: number
+  moves: {
+    travel: number
+    landing: number
+    crossing: number
+    curved: number
+    turning: number
+    spring: number
+  }
   fails: number
   warnings: number
 }
@@ -77,7 +92,13 @@ export function breaths(notes: string | undefined): [number, number][] {
 export function lastArrival(scene: FilmScene, diagonal: number): number {
   let last = 0
   for (const { s, at } of scene.runs) {
-    if (s.win || s.effect === 'time' || s.kind === 'loop' || s.kind === 'camera' || s.kind === 'media')
+    if (
+      s.win ||
+      s.effect === 'time' ||
+      s.kind === 'loop' ||
+      s.kind === 'camera' ||
+      s.kind === 'media'
+    )
       continue
     if (!entering(s) || scene.cameras.has(s.id) || s.member || s.more) continue
     last = Math.max(last, at + s.duration * settles(s, diagonal))
@@ -230,7 +251,11 @@ export function motionCheck(
   }
   for (let k = L.cameraRepeat - 1; k < camera.length; k++) {
     const run = camera.slice(k - L.cameraRepeat + 1, k + 1).map((c) => c.join('+'))
-    if (run[0] !== 'hold' && run.every((c) => c === run[0]) && (k + 1 === camera.length || camera[k + 1]!.join('+') !== run[0]))
+    if (
+      run[0] !== 'hold' &&
+      run.every((c) => c === run[0]) &&
+      (k + 1 === camera.length || camera[k + 1]!.join('+') !== run[0])
+    )
       add({
         check: 'camera-repeat',
         level: 'warn',
@@ -249,7 +274,10 @@ export function motionCheck(
         level: 'warn',
         scene: scene.index,
         message: `scene ${scene.index} lasts ${s1(scene.length)} (${s1(L.shotShort)}-${s1(L.shotLong)})`,
-        fix: scene.length > L.shotLong ? 'split it into shots of 1.5-4 s' : 'hold it longer or merge it',
+        fix:
+          scene.length > L.shotLong
+            ? 'split it into shots of 1.5-4 s'
+            : 'hold it longer or merge it',
       })
   }
   const led = film.scenes.slice(0, film.scenes.length > 1 ? -1 : undefined)
@@ -267,14 +295,18 @@ export function motionCheck(
       ...readTimes(film, scene),
       ...movers(film, scene),
       ...pictureFindings(film, scene, opts),
-      ...plateSlips(film, scene),
+      ...cutoutTravel(film, scene),
     )
   }
   findings.push(...stepFindings(film), ...beatFindings(film, doc, opts.tempo))
+  const subject = subjectChecks(film, arrival)
+  findings.push(...subject.findings)
 
   const fails = findings.filter((f) => f.level === 'fail').length
   return {
-    findings: findings.sort((a, b) => +(a.level !== 'fail') - +(b.level !== 'fail') || (a.time ?? -1) - (b.time ?? -1)),
+    findings: findings.sort(
+      (a, b) => +(a.level !== 'fail') - +(b.level !== 'fail') || (a.time ?? -1) - (b.time ?? -1),
+    ),
     measures: {
       duration: Math.round(film.duration),
       scenes: film.scenes.length,
@@ -289,6 +321,7 @@ export function motionCheck(
       camera,
       cameraKinds: cameraKinds.size,
       textLed,
+      ...subject.measures,
       fails,
       warnings: findings.length - fails,
     },
@@ -341,7 +374,11 @@ function isTextLed(film: Film, scene: FilmScene): boolean {
       const a = scene.frames[k - 1]!.own.get(id)
       const b = scene.frames[k]!.own.get(id)
       if (!a || !b) continue
-      if (cornerMove(a.corners, b.corners) >= px || Math.abs(a.alpha - b.alpha) >= fade || a.rest !== b.rest)
+      if (
+        cornerMove(a.corners, b.corners) >= px ||
+        Math.abs(a.alpha - b.alpha) >= fade ||
+        a.rest !== b.rest
+      )
         return false
     }
   return true
@@ -358,7 +395,10 @@ function readTimes(film: Film, scene: FilmScene): MotionFinding[] {
     let best = 0
     let run = 0
     for (const f of scene.frames) {
-      const ok = f.alpha[j]! >= 0.9 * top && f.blur[j]! < 2 && onScreen(f.corners, j * 8, film.width, film.height)
+      const ok =
+        f.alpha[j]! >= 0.9 * top &&
+        f.blur[j]! < 2 &&
+        onScreen(f.corners, j * 8, film.width, film.height)
       run = ok ? run + 1 : 0
       best = Math.max(best, run)
     }
@@ -383,7 +423,8 @@ function movers(film: Film, scene: FilmScene): MotionFinding[] {
   const fade = L.stillFade / film.fps
   const units = new Map<string, string[]>()
   scene.leaves.forEach((leaf) => {
-    if (leaf.el.deco === 'ground' || leaf.el.deco === 'texture' || scene.cameras.has(leaf.id)) return
+    if (leaf.el.deco === 'ground' || leaf.el.deco === 'texture' || scene.cameras.has(leaf.id))
+      return
     const ids = [...leaf.groups.filter((g) => !scene.cameras.has(g)), leaf.id]
     units.set(leaf.unit, [...new Set([...(units.get(leaf.unit) ?? []), ...ids])])
   })
@@ -397,7 +438,10 @@ function movers(film: Film, scene: FilmScene): MotionFinding[] {
     const moving: string[] = []
     for (const [unit, ids] of units) {
       const visible = scene.leaves.some(
-        (l, j) => l.unit === unit && b.alpha[j]! > 0.05 && onScreen(b.corners, j * 8, film.width, film.height),
+        (l, j) =>
+          l.unit === unit &&
+          b.alpha[j]! > 0.05 &&
+          onScreen(b.corners, j * 8, film.width, film.height),
       )
       if (!visible) continue
       shown++
@@ -407,12 +451,15 @@ function movers(film: Film, scene: FilmScene): MotionFinding[] {
         return (
           !!p &&
           !!q &&
-          (cornerMove(p.corners, q.corners) >= px || Math.abs(p.alpha - q.alpha) >= fade || p.rest !== q.rest)
+          (cornerMove(p.corners, q.corners) >= px ||
+            Math.abs(p.alpha - q.alpha) >= fade ||
+            p.rest !== q.rest)
         )
       })
       if (moves) moving.push(unit)
     }
-    const share = shown >= L.moversVisible && moving.length >= L.moversMin ? moving.length / shown : 0
+    const share =
+      shown >= L.moversVisible && moving.length >= L.moversMin ? moving.length / shown : 0
     run = share > L.moversShare ? run + 1 : 0
     if (run >= need && share > worst.share) worst = { share, at: b.t, ids: moving }
   }
@@ -445,8 +492,11 @@ function pictureFindings(film: Film, scene: FilmScene, opts: MotionCheckOptions)
     // a dive goes into a cut-out or a shape, not the photo (docs/spec/motion/checker.md)
     const cutout = el.type === 'image' && isCutout(el)
     const aspect = el.naturalAspect || el.width / el.height
-    const drawn = Math.max(el.width, el.height * aspect) * (el.stretch ? 1 : Math.max(1, el.cropScale ?? 1))
-    const fitted = fullFrame(el, film) ? Math.max(film.width, film.height * aspect) : Math.max(el.width, el.height * aspect)
+    const drawn =
+      Math.max(el.width, el.height * aspect) * (el.stretch ? 1 : Math.max(1, el.cropScale ?? 1))
+    const fitted = fullFrame(el, film)
+      ? Math.max(film.width, film.height * aspect)
+      : Math.max(el.width, el.height * aspect)
     const size = el.type === 'image' && el.src ? opts.pictureSize?.(el.src) : undefined
     let zoom = { v: 0, at: 0 }
     let fast = { v: 0, at: 0 }
@@ -463,10 +513,17 @@ function pictureFindings(film: Film, scene: FilmScene, opts: MotionCheckOptions)
       if (boxArea < L.heavyArea * area) continue
       const p = scene.frames[k - 2]!
       const speed = (centreMove(p.corners, c, j * 8) * film.fps) / 2 / film.width
-      const blurred = f.blur[j]! >= L.motionBlur || (f.transition && BLURRED_TRANSITIONS.has(scene.transition?.effect ?? ''))
+      const blurred =
+        f.blur[j]! >= L.motionBlur ||
+        (f.transition && BLURRED_TRANSITIONS.has(scene.transition?.effect ?? ''))
       if (!blurred && speed > fast.v) fast = { v: speed, at: f.t }
     }
-    const where = (at: number) => ({ scene: scene.index, at: Math.round(at), time: Math.round(scene.start + at), ids: [leaf.id] })
+    const where = (at: number) => ({
+      scene: scene.index,
+      at: Math.round(at),
+      time: Math.round(scene.start + at),
+      ids: [leaf.id],
+    })
     if (!cutout && zoom.v > L.zoomMax + 0.005)
       out.push({
         check: 'magnification',
@@ -499,12 +556,10 @@ function pictureFindings(film: Film, scene: FilmScene, opts: MotionCheckOptions)
 }
 
 const centreMove = (a: ArrayLike<number>, b: ArrayLike<number>, at: number) =>
-  Math.hypot((a[at]! + a[at + 4]! - b[at]! - b[at + 4]!) / 2, (a[at + 1]! + a[at + 5]! - b[at + 1]! - b[at + 5]!) / 2)
-
-const CUT_NAME = /(^|[-_/:.])cut(out)?([-_.]|$)/i
-
-/** a picture named as a cut-out (`…-cut.webp`, `cutout-…`) */
-const isCutout = (el: ImageElement) => CUT_NAME.test(el.src ?? '') || CUT_NAME.test(el.picture ?? '')
+  Math.hypot(
+    (a[at]! + a[at + 4]! - b[at]! - b[at + 4]!) / 2,
+    (a[at + 1]! + a[at + 5]! - b[at + 1]! - b[at + 5]!) / 2,
+  )
 
 /** two pictures cropped alike (the same aspect, crop zoom and pan) */
 const sameCrop = (a: ImageElement, b: ImageElement) =>
@@ -513,54 +568,115 @@ const sameCrop = (a: ImageElement, b: ImageElement) =>
   Math.abs((a.cropX ?? 0.5) - (b.cropX ?? 0.5)) < 0.01 &&
   Math.abs((a.cropY ?? 0.5) - (b.cropY ?? 0.5)) < 0.01
 
-/** a cut-out over its own plate (the same box at rest) that slides against it */
-function plateSlips(film: Film, scene: FilmScene): MotionFinding[] {
+/** a drawing, not a photo: an SVG picture or one the editor generated */
+const isDrawing = (el: CanvasElement) =>
+  el.type === 'image' && (!!el.generated || /^data:image\/svg|\.svg(\?|$)/i.test(el.src ?? ''))
+
+/** a point of a box (its corners at `at`) in that box's own frame, px of its box at rest */
+function inFrame(c: ArrayLike<number>, at: number, w: number, h: number, px: number, py: number) {
+  const ox = c[at]!
+  const oy = c[at + 1]!
+  // the box's axes on screen per px of the box
+  const ax = (c[at + 2]! - ox) / w
+  const ay = (c[at + 3]! - oy) / w
+  const bx = (c[at + 6]! - ox) / h
+  const by = (c[at + 7]! - oy) / h
+  const det = ax * by - bx * ay
+  if (!det) return undefined
+  const dx = px - ox
+  const dy = py - oy
+  return { u: (dx * by - bx * dy) / det, v: (ax * dy - dx * ay) / det, scale: Math.hypot(ax, ay) }
+}
+
+/**
+ * A cut-out travelling against the photo it stands on (docs/spec/motion/checker.md,
+ * cutout-travel): its own plate (the same box and crop at rest) by more than 4 px, or the
+ * photo behind it by more than 3 % of the diagonal, measured in the photo's own frame (the
+ * camera and a group carrying both are not travel; scaling about its centre is breathing);
+ * frames of its wipe or a dive through it (1.15× its own size against the photo) left out, and a
+ * subject breaking out of a framed photo, or standing on a drawing or a flat ground, not
+ * checked. A warning to look at, never a fail: photo cut-outs are allowed.
+ */
+function cutoutTravel(film: Film, scene: FilmScene): MotionFinding[] {
   const out: MotionFinding[] = []
-  const images = scene.leaves
+  const pictures = scene.leaves
     .map((leaf, j) => ({ leaf, j }))
-    .filter(({ leaf }) => leaf.el.type === 'image' && leaf.picture)
-  const first = scene.frames[0]
-  if (!first) return out
-  for (const cut of images) {
-    const el = cut.leaf.el as ImageElement
-    if (!isCutout(el)) continue
-    // its plate: another picture whose box sits where the cut-out's does at rest
-    const box = (e: CanvasElement, groups: string[]) => {
-      let x = e.x
-      let y = e.y
-      for (const g of groups) {
-        const p = scene.elements.get(g)!.el
-        x += p.x
-        y += p.y
-      }
-      return [x, y, e.width, e.height]
+    .filter(({ leaf }) => leaf.picture && (leaf.el.type === 'image' || leaf.el.type === 'media'))
+  const place = (e: CanvasElement, groups: string[]) => {
+    let x = e.x
+    let y = e.y
+    for (const g of groups) {
+      const p = scene.elements.get(g)!.el
+      x += p.x
+      y += p.y
     }
-    const mine = box(el, cut.leaf.groups)
-    const plate = images.find(
+    return [x, y, e.width, e.height]
+  }
+  const reach = L.cutoutTravel * Math.hypot(film.width, film.height)
+  for (const cut of pictures) {
+    const el = cut.leaf.el
+    if (!isCutout(el)) continue
+    const mine = place(el, cut.leaf.groups)
+    const ownPlate = pictures.find(
       (o) =>
         o !== cut &&
-        !isCutout(o.leaf.el as ImageElement) &&
-        sameCrop(o.leaf.el as ImageElement, el) &&
-        box(o.leaf.el, o.leaf.groups).every((v, k) => Math.abs(v - mine[k]!) <= 2),
+        !isCutout(o.leaf.el) &&
+        o.leaf.el.type === 'image' &&
+        sameCrop(o.leaf.el, el as ImageElement) &&
+        place(o.leaf.el, o.leaf.groups).every((v, k) => Math.abs(v - mine[k]!) <= 2),
     )
-    if (!plate) continue
+    // a framed photo (not covering the frame) the subject breaks out of is a design gesture
+    const framed =
+      ownPlate &&
+      !(
+        ownPlate.leaf.el.width >= 0.95 * film.width && ownPlate.leaf.el.height >= 0.95 * film.height
+      )
+    if (framed) continue
+    const own = ownPlate
+    let plate = own
+    let ref: { u: number; v: number; size: number } | undefined
     let worst = { v: 0, at: 0 }
     for (const f of scene.frames) {
-      if (f.alpha[cut.j]! < 0.1 || f.alpha[plate.j]! < 0.1) continue
-      const slip = cornerMove(f.corners.subarray(cut.j * 8, cut.j * 8 + 8), f.corners.subarray(plate.j * 8, plate.j * 8 + 8))
-      if (slip > worst.v) worst = { v: slip, at: f.t }
-    }
-    if (worst.v > L.plateSlip)
-      out.push({
-        check: 'cutout-plate',
-        level: 'warn',
-        scene: scene.index,
-        at: Math.round(worst.at),
-        time: Math.round(scene.start + worst.at),
-        ids: [cut.leaf.id, plate.leaf.id],
-        message: `cut-out ${cut.leaf.id} slides ${Math.round(worst.v)} px against its own plate ${plate.leaf.id}: the subject shows twice`,
-        fix: 'move the cut-out and its plate together (scale-driven parallax about the subject), or set it on another photo',
+      if (f.alpha[cut.j]! < 0.1) continue
+      const c = f.corners
+      const cx = (c[cut.j * 8]! + c[cut.j * 8 + 4]!) / 2
+      const cy = (c[cut.j * 8 + 1]! + c[cut.j * 8 + 5]!) / 2
+      // the photo behind it: the topmost picture drawn before it under its centre (a transplant)
+      plate ??= [...pictures].reverse().find((o) => {
+        // a photo: not a cut-out, not a drawing (SVG) on a graphic or illustrated ground
+        if (o.j >= cut.j || isCutout(o.leaf.el) || f.alpha[o.j]! < 0.5 || isDrawing(o.leaf.el))
+          return false
+        const p = inFrame(c, o.j * 8, o.leaf.el.width, o.leaf.el.height, cx, cy)
+        return !!p && p.u >= 0 && p.v >= 0 && p.u <= o.leaf.el.width && p.v <= o.leaf.el.height
       })
+      if (!plate || f.alpha[plate.j]! < 0.1) continue
+      const p = inFrame(c, plate.j * 8, plate.leaf.el.width, plate.leaf.el.height, cx, cy)
+      if (!p) continue
+      const size =
+        Math.hypot(c[cut.j * 8 + 2]! - c[cut.j * 8]!, c[cut.j * 8 + 3]! - c[cut.j * 8 + 1]!) /
+        p.scale
+      // its wipe or a dive through it: grown past its own size against the photo (a zoom
+      // about an off-centre subject shifts the box; breathing stays under this)
+      if (size >= L.cutoutGrown * el.width) continue
+      ref ??= { u: p.u, v: p.v, size }
+      const travel = Math.hypot(p.u - ref.u, p.v - ref.v) * p.scale
+      if (travel > worst.v) worst = { v: travel, at: f.t }
+    }
+    const limit = plate === own ? L.plateSlip : reach
+    if (!plate || worst.v <= limit) continue
+    out.push({
+      check: 'cutout-travel',
+      level: 'warn',
+      scene: scene.index,
+      at: Math.round(worst.at),
+      time: Math.round(scene.start + worst.at),
+      ids: [cut.leaf.id, plate.leaf.id],
+      message:
+        plate === own
+          ? `cut-out ${cut.leaf.id} slides ${Math.round(worst.v)} px against its own plate ${plate.leaf.id}: look for the subject showing twice`
+          : `cut-out ${cut.leaf.id} travels ${Math.round(worst.v)} px across the photo ${plate.leaf.id}: does the move read as a design gesture or as a fake physical event?`,
+      fix: 'fake physics (a boat sailing with no wake, bob, shadow or blur, a duplicate showing, mismatched light) needs footage or a drawn subject; a design gesture (a depth layer, breathing, a wipe) can stay',
+    })
   }
   return out
 }

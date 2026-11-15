@@ -618,7 +618,7 @@ export function artboardPlayer(
   }
   /**
    * where an element's motion paths leave it (the last one that ran on it), and its turn
-   * when the path orients it (custom-motion-extras.md, 11.4)
+   * when the path orients it (custom-motion-extras.md, 12.4)
    */
   function pathEnds(): Map<HTMLElement, [string, string]> {
     const out = new Map<HTMLElement, [string, string]>()
@@ -652,7 +652,7 @@ export function artboardPlayer(
       // animations by when they were made (loops, the camera's clip; 9.26); after a reset
       // these are all the runs there are
       // and a video element's time over all of them (`win`: video.md, 1)
-      // an additive Custom motion step on top of the others (custom-motion-extras.md, 11.3)
+      // an additive Custom motion step on top of the others (custom-motion-extras.md, 12.3)
       const rank = (s: Step) => (s.win ? 3 : s.under ? 0 : top(s) ? 2 : 1)
       runs.sort((a, b) => rank(a.s) - rank(b.s)).forEach(mount)
       until = ms

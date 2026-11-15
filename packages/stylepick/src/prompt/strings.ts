@@ -308,7 +308,29 @@ export const PROMPT_EN: PromptStrings = {
     frame:
       'Frame: 16:9 (1920 × 1080) or 9:16 (1080 × 1920), 30 fps. Keep text and faces in the safe area, 5 % in from every edge; in 9:16 also clear the top 15 % and the bottom 20 %, where apps put their buttons.',
     shots:
-      'Shots of {min}–{max} s around one carrier object the eye follows across the cuts; each shot says what that object does (a verb: "appears" is not one). Vary the layouts above from shot to shot.',
+      'Shots of {min}–{max} s; each says what the subject does (a verb: "appears" is not one). Vary the layouts above from shot to shot.',
+    subject:
+      'Film a subject, not a page: {subject} acts in every shot (travels, turns, tips, lands) and carries the eye across the cuts; something turns in at least half the shots.',
+    subjects: {
+      photo: 'a cut-out of one real thing from the photos (a boat, a cup, a bicycle)',
+      painting: 'one painted object (a boat, a fruit, a bird)',
+      drawing: 'one line-drawn object that draws itself on',
+      print: 'one printed motif, cut like a block or a stamp (a bird, a key, a sun)',
+      craft: 'one paper or craft object (a cut-paper bird, a folded boat, a stitched heart)',
+      digital: 'one flat vector object or pictogram',
+      'art-movement': "one object drawn in the movement's own forms",
+      'east-asian': 'one brushed object (a fish, a branch, the moon)',
+      'world-folk': 'one folk motif (a bird, a flower, a figure)',
+      design:
+        'one geometric object that behaves like a thing (a disc and a handle: a pan lifted, tipped and set down)',
+      animation: 'one character or prop drawn in the style',
+      genre: 'one emblem object of the genre',
+      literature: "one object from the story's world (a book, a lamp, a letter)",
+      profession: 'one tool or product of the trade',
+      'world-contemporary': "one object from that culture's streets and screens",
+    },
+    phrase:
+      'One phrase of 1–5 words at a time, at one size; no headline with a subline before the end card, and the end card keeps moving (the subject drifts 1–2 % or turns 1–3°).',
     cuts: 'Every cut has a cause on screen (an object passes the lens, grows past the frame or is pushed through); 3–5 kinds of transition, at most a third of them plain cuts, no cross-fade.',
     density:
       'One hero move per shot, at most a third of the elements moving at once; nothing still for over 1.5 s but the final frame; a landed title stays still.',

@@ -57,8 +57,11 @@ export interface DrawnPage {
   samples?: Map<number, Picture | null>
 }
 
-/** canvases of the frame's size for the work between layers: `page`, `layer`, `mask` */
-export type Scratch = (name: 'page' | 'layer' | 'mask') => {
+/**
+ * canvases of the frame's size for the work between layers: `page`, `layer`, `mask`, `blur`
+ * (a motion-blurred layer's samples) and `film` (the grade, look.ts)
+ */
+export type Scratch = (name: 'page' | 'layer' | 'mask' | 'blur' | 'film') => {
   canvas: CanvasImageSource
   ctx: Ctx2D
 }
@@ -187,10 +190,16 @@ function paintLayer(ctx: Ctx2D, op: DrawOp, page: DrawnPage, at: Mat, alpha: num
     ctx.filter = filterString(op.filters, page.placement.scale * scaleOf(op.matrix))
   const frame = meta?.media ? page.clips?.get(meta.media) : undefined
   if (op.clip !== undefined && op.clipBox && frame) {
-    // the clip's own picture, contained in its box as the show's player shows it
-    const { w, h } = op.clipBox
-    const s = Math.min(w / frame.width, h / frame.height)
+    // the clip's own picture, contained in its box as the show's player shows it, or
+    // covering it, cut at its edges (a filled slot: docs/spec/video.md, 11, Slots)
+    const { w, h, cover } = op.clipBox
+    const s = (cover ? Math.max : Math.min)(w / frame.width, h / frame.height)
     ctx.setTransform(...mul(at, op.clipBox.matrix))
+    if (cover) {
+      ctx.beginPath()
+      ctx.rect(0, 0, w, h)
+      ctx.clip()
+    }
     ctx.drawImage(
       frame,
       (w - frame.width * s) / 2,
@@ -263,6 +272,92 @@ function paintPiece(ctx: Ctx2D, p: PieceOp, page: DrawnPage, at: Mat) {
   ctx.restore()
 }
 
+/**
+ * A motion-blurred layer (blur.ts): its samples added on the `blur` canvas at 1/n opacity
+ * each (`lighter`: the average of their premultiplied colours), then drawn on the frame as
+ * one picture, through a soft blur where the samples lie far apart
+ */
+function drawTrail(
+  ctx: Ctx2D,
+  trail: NonNullable<DrawOp['trail']>,
+  page: DrawnPage,
+  scratch: Scratch,
+  blend: GlobalCompositeOperation,
+  shake?: [number, number],
+) {
+  const b = scratch('blur')
+  const { width, height } = b.ctx.canvas
+  b.ctx.setTransform(1, 0, 0, 1, 0, 0)
+  b.ctx.globalAlpha = 1
+  b.ctx.filter = 'none'
+  b.ctx.globalCompositeOperation = 'source-over'
+  b.ctx.clearRect(0, 0, width, height)
+  // each sample added (`lighter`), whatever its own blend; the blend mixes the average below
+  const lighter = 'lighter' as unknown as NonNullable<DrawOp['blend']>
+  for (const s of trail.ops)
+    drawOp(
+      b.ctx,
+      { ...s, alpha: s.alpha / trail.n, pieces: undefined, blend: lighter },
+      page,
+      scratch,
+      shake,
+    )
+  b.ctx.globalCompositeOperation = 'source-over'
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = 1
+  ctx.globalCompositeOperation = blend
+  if (trail.smear) ctx.filter = `blur(${num(trail.smear)}px)`
+  // only the box the samples cover goes through the filter (a frame-wide blur is slow
+  // where the browser draws without a GPU)
+  const box = trailBox(trail, page, placed(page.placement, shake), width, height)
+  if (box) ctx.drawImage(b.canvas, box[0], box[1], box[2], box[3], box[0], box[1], box[2], box[3])
+  else ctx.drawImage(b.canvas, 0, 0)
+  ctx.restore()
+}
+
+/**
+ * The output px box a trail's samples cover, with room for its smear; null where a filter
+ * (a shadow, a glow) may draw past the layer's picture, or the box is the whole frame
+ */
+function trailBox(
+  trail: NonNullable<DrawOp['trail']>,
+  page: DrawnPage,
+  at: Mat,
+  width: number,
+  height: number,
+): [number, number, number, number] | null {
+  let x0 = Infinity
+  let y0 = Infinity
+  let x1 = -Infinity
+  let y1 = -Infinity
+  for (const op of trail.ops) {
+    const r = page.meta.layers[op.layer]?.rect
+    if (!r || op.filters?.length) return null
+    const m = mul(at, op.matrix)
+    for (const [x, y] of [
+      [r.x, r.y],
+      [r.x + r.w, r.y],
+      [r.x, r.y + r.h],
+      [r.x + r.w, r.y + r.h],
+    ] as const) {
+      const px = m[0] * x + m[2] * y + m[4]
+      const py = m[1] * x + m[3] * y + m[5]
+      x0 = Math.min(x0, px)
+      y0 = Math.min(y0, py)
+      x1 = Math.max(x1, px)
+      y1 = Math.max(y1, py)
+    }
+  }
+  const pad = 2 + (trail.smear ?? 0) * 3
+  const left = Math.max(0, Math.floor(x0 - pad))
+  const top = Math.max(0, Math.floor(y0 - pad))
+  const right = Math.min(width, Math.ceil(x1 + pad))
+  const bottom = Math.min(height, Math.ceil(y1 + pad))
+  if (right <= left || bottom <= top) return null
+  return [left, top, right - left, bottom - top]
+}
+
 function drawOp(
   ctx: Ctx2D,
   op: DrawOp,
@@ -273,7 +368,8 @@ function drawOp(
   const at = placed(page.placement, shake)
   // a blend mixes the layer with what is drawn below it (motion/masks-blend.md 10.5)
   const blend = op.blend ?? 'source-over'
-  if (op.alpha > 0) {
+  if (op.trail) drawTrail(ctx, op.trail, page, scratch, blend, shake)
+  else if (op.alpha > 0) {
     if (!op.masks?.length) {
       ctx.save()
       ctx.globalCompositeOperation = blend

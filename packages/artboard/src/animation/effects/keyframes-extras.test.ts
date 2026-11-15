@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Custom motion extras (docs/spec/motion/custom-motion-extras.md, 11): pivot, seeded noise,
+// Custom motion extras (docs/spec/motion/custom-motion-extras.md, 12): pivot, seeded noise,
 // additive steps, path orient, rx/ry/sx/sy keyframes.
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement, ElementAnimation, Page } from '../../types'
@@ -49,7 +49,7 @@ function placed(f: MotionFrame, d: [number, number], own = 0): [number, number] 
   return [x + (f.x ?? 0), y + (f.y ?? 0)]
 }
 
-describe('pivot (11.2)', () => {
+describe('pivot (12.2)', () => {
   it('a pivot keeps its point still while the step turns', () => {
     const at = sampler([
       anim({
@@ -117,7 +117,7 @@ describe('pivot (11.2)', () => {
   })
 })
 
-describe('noise and additive steps (11.3)', () => {
+describe('noise and additive steps (12.3)', () => {
   const handheld = (params: Record<string, number | boolean | string> = {}) =>
     anim({
       duration: 4000,
@@ -210,7 +210,7 @@ describe('noise and additive steps (11.3)', () => {
   })
 })
 
-describe('path orient (11.4)', () => {
+describe('path orient (12.4)', () => {
   it('a path with orient turns along its tangent', () => {
     const path = (params: Record<string, number | boolean | string>) =>
       sampler([
@@ -240,7 +240,7 @@ describe('path orient (11.4)', () => {
   })
 })
 
-describe('rx, ry, sx and sy keyframes (11.5)', () => {
+describe('rx, ry, sx and sy keyframes (12.5)', () => {
   it('keyframes sample rx, ry, sx and sy', () => {
     const at = sampler([
       anim({
@@ -272,7 +272,7 @@ describe('rx, ry, sx and sy keyframes (11.5)', () => {
   })
 })
 
-describe('the AI guides (11.7)', () => {
+describe('the AI guides (12.7)', () => {
   it('the guides name the extras', () => {
     const notes = ANIMATION_NOTES.join('\n')
     for (const part of [
