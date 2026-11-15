@@ -1,6 +1,8 @@
 {
   "apps/docs/src/renderer/doc-style-css.ts": 1153,
-  "apps/docs/src/renderer/document-controller.svelte.ts": 6722,
+  "apps/docs/src/renderer/document-controller.svelte.ts": 1495,
+  "apps/docs/src/renderer/document-panels.svelte.ts": 1273,
+  "apps/docs/src/renderer/document-state.svelte.ts": 1225,
   "apps/docs/src/renderer/file-actions.ts": 1224,
   "apps/docs/src/renderer/fonts/fonts.css": 1742,
   "apps/docs/src/renderer/pagination-controller.ts": 1820,
@@ -39,7 +41,7 @@
   "apps/web/src/control.ts": 1236,
   "apps/web/src/lib/workspace.svelte.ts": 1943,
   "apps/web/src/styles.css": 1961,
-  "apps/web/vite.config.ts": 1168,
+  "apps/web/vite.config.ts": 1147,
   "e2e/styles-site/styles-site.spec.ts": 2225,
   "packages/agent-core/src/loop.ts": 1448,
   "packages/agent-core/tests/loop.test.ts": 2246,
@@ -74,7 +76,8 @@
   "packages/docs-core/src/ai/tools.ts": 2106,
   "packages/docs-core/src/editor/convert.ts": 3833,
   "packages/docs-core/src/editor/decoration-extensions.ts": 1257,
-  "packages/docs-core/src/editor/extensions.ts": 6809,
+  "packages/docs-core/src/editor/extensions/protected-node.ts": 1324,
+  "packages/docs-core/src/editor/extensions/tables.ts": 1096,
   "packages/docs-core/src/editor/hf-dom.ts": 1469,
   "packages/docs-core/src/editor/pagination-gaps.ts": 1641,
   "packages/docs-core/src/editor/protected-render.ts": 2473,
@@ -104,7 +107,7 @@
   "packages/templates/tools/infer-roles-core.mjs": 2912,
   "packages/templates/tools/translations.mjs": 1398,
   "packages/templates/tools/website-qa-page.mjs": 1182,
-  "tools/check-web-build.mjs": 1705,
+  "tools/check-web-build.mjs": 1655,
   "tools/fuzz-smoke.mjs": 1515,
   "tools/tests/check-web-build.test.mjs": 2123
 }
