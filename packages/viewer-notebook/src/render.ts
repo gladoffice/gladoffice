@@ -8,7 +8,9 @@
  * their plain-text form shows, if they have one.
  */
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { ansiHtml } from './ansi'
 import { ansiHtml } from './ansi'
 import { highlighter } from './highlight'
 import type { Cell, MimeBundle, Notebook, Output } from './nbformat'

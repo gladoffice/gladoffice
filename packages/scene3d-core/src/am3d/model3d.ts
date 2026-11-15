@@ -6,6 +6,7 @@
 import { XMLParser } from 'fast-xml-parser'
 import { partPath } from '@gladoffice/platform/part-path'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export const AM3D_NS = 'http://schemas.microsoft.com/office/drawing/2017/model3d'
 export const MODEL3D_REL_TYPE = 'http://schemas.microsoft.com/office/2017/06/relationships/model3d'
