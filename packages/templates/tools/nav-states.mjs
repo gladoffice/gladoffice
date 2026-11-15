@@ -178,7 +178,7 @@ function backdrop(page, link, skip, boxes) {
       b.y <= cy &&
       b.y + b.height >= cy
     )
-      bg = hex(el.fill)
+      bg = /** @type {string} */ (hex(el.fill))
   return bg
 }
 
@@ -196,7 +196,10 @@ let categories
 const styleCategory = (id) => {
   categories ??= new Map(
     JSON.parse(
-      readFileSync(join(import.meta.dirname, '..', '..', 'stylepick', 'data', 'styles.json'), 'utf8'),
+      readFileSync(
+        join(import.meta.dirname, '..', '..', 'stylepick', 'data', 'styles.json'),
+        'utf8',
+      ),
     ).map((st) => [st.id, st.category]),
   )
   return categories.get(id)

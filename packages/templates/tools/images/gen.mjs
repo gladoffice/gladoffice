@@ -163,6 +163,7 @@ async function google({ prompt, w, h, model, key }) {
   )
   // find the first image block anywhere in the response (steps[].content[] today;
   // also accepts generateContent's inlineData shape)
+  /** @type {{ data: string, mime?: string } | null} */
   let found = null
   const walk = (v) => {
     if (found || !v || typeof v !== 'object') return
@@ -173,7 +174,8 @@ async function google({ prompt, w, h, model, key }) {
   }
   walk(json)
   if (!found) throw new Error(`no image in Gemini response: ${JSON.stringify(json).slice(0, 300)}`)
-  return { bytes: Buffer.from(found.data, 'base64'), mime: found.mime ?? 'image/png' }
+  const image = /** @type {{ data: string, mime?: string }} */ (found)
+  return { bytes: Buffer.from(image.data, 'base64'), mime: image.mime ?? 'image/png' }
 }
 
 async function fal({ prompt, w, h, model, key }) {

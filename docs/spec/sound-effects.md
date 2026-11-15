@@ -10,7 +10,7 @@ nothing is fetched. A deck keeps its sounds through PowerPoint, the HTML export 
 ## Sounds
 
 22 sounds: the useful ones of PowerPoint's built-in list, a few modern interface sounds and
-three for the humour motion families (docs/spec/motion.md, 3.12). `id` is what files and the
+three for the humour motion families (docs/spec/motion/families-and-choreographies.md, 3.12). `id` is what files and the
 AI use; the label's artboard dictionary key is the label with the `|sound` context
 (`Push|sound`: "Push" is also a transition), listed in `sound/sounds.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound

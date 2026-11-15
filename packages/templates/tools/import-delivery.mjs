@@ -167,6 +167,7 @@ const inputs = argv
 
 class Stop extends Error {}
 /** A hard failure: the step is marked failed and the run stops with this message. */
+/** @type {(message: string) => never} */
 const stop = (message) => {
   throw new Stop(message)
 }
@@ -299,13 +300,15 @@ const steps = {
         mkdirSync(dirname(zip), { recursive: true })
         const outStream = createWriteStream(zip)
         for (const part of d.parts)
-          await new Promise((done, fail) => {
-            const rs = createReadStream(part)
-            rs.on('error', fail).on('end', done)
-            rs.pipe(outStream, { end: false })
-          })
+          await /** @type {Promise<void>} */ (
+            new Promise((done, fail) => {
+              const rs = createReadStream(part)
+              rs.on('error', fail).on('end', done)
+              rs.pipe(outStream, { end: false })
+            })
+          )
         outStream.end()
-        await new Promise((r) => outStream.on('close', r))
+        await /** @type {Promise<void>} */ (new Promise((r) => outStream.on('close', r)))
         if (statSync(zip).size !== note.size || sha256File(zip) !== note.sha256)
           stop(`delivery ${d.label}: the joined zip differs from its merge note`)
       } else if (d.note) {
@@ -462,7 +465,9 @@ const steps = {
 
   copy(state) {
     // later deliveries replace what earlier ones of the batch delivered (Dot's corrections)
+    /** @type {Record<string, string>} */
     const incoming = {}
+    /** @type {Record<string, string>} */
     const from = {}
     for (const d of state.deliveries) {
       for (const [rel, sha] of Object.entries(d.entries)) {
@@ -604,7 +609,7 @@ const steps = {
       } else {
         const base = gitShow(d.baseCommit, rel)
         const m = mergeRelayout({
-          baseText: base.toString('utf8'),
+          baseText: /** @type {Buffer} */ (base).toString('utf8'),
           theirsText: readFileSync(theirsPath, 'utf8'),
           oursText: readFileSync(oursPath, 'utf8'),
           pagesChanged: info.pagesChanged,
@@ -616,7 +621,7 @@ const steps = {
         how = 'merged'
         took = m.took
         backupOnce(state, rel)
-        writeFileSync(abs, m.text)
+        writeFileSync(abs, /** @type {string} */ (m.text))
       }
       counts[how]++
       state.relaid[id] = {
@@ -927,7 +932,7 @@ const steps = {
       // subjects and prompt hints concern the new pictures: relaid templates keep theirs
       if (!fresh.has(id)) continue
       const hints = new Set()
-      for (const name of assetsOf.get(id)) {
+      for (const name of /** @type {string[]} */ (assetsOf.get(id))) {
         const a = manifest[name]
         if (!a) continue
         if (a.method === 'native' && !hasSubject(a.prompt)) noSubject.push(name)
@@ -1345,7 +1350,7 @@ async function main() {
       stop('--status and --rollback need --work <dir> with a state.json')
     if (!inputs.length) stop('usage: import-delivery.mjs <zip|part|folder…> [--work <dir>]')
     const deliveries = deliveryFiles(inputs)
-    const label = `d${deliveries[0].label}${deliveries.length > 1 ? `-${deliveries.at(-1).label}` : ''}`
+    const label = `d${deliveries[0].label}${deliveries.length > 1 ? `-${/** @type {typeof deliveries[number]} */ (deliveries.at(-1)).label}` : ''}`
     const work = resolve(opts.work ?? join(REPO, '..', 'dot-import', label))
     mkdirSync(work, { recursive: true })
     state = loadState(work) ?? {
@@ -1396,11 +1401,13 @@ async function main() {
         status: 'failed',
         ms: ms(t),
         at: new Date().toISOString(),
-        note: err.message.split('\n')[0],
+        note: /** @type {Error} */ (err).message.split('\n')[0],
       }
       saveState(state.work, state)
       console.log('FAILED')
-      console.error(`\n${name}: ${err instanceof Stop ? err.message : err.stack}`)
+      console.error(
+        `\n${name}: ${err instanceof Stop ? err.message : /** @type {Error} */ (err).stack}`,
+      )
       console.error(
         `\nFix the cause, then rerun the same command (done steps are skipped). See IMPORT.md › ${name}.`,
       )

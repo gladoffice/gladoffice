@@ -176,7 +176,7 @@ function cargoMetadata(root, manifest) {
     )
   } catch (error) {
     throw new Error(
-      `WASM notices require cargo metadata and the exact locked crate sources. Use the same Cargo environment as build:wasm. ${error.stderr?.toString().trim() || error.message}`,
+      `WASM notices require cargo metadata and the exact locked crate sources. Use the same Cargo environment as build:wasm. ${/** @type {{ stderr?: Buffer }} */ (error).stderr?.toString().trim() || /** @type {Error} */ (error).message}`,
       { cause: error },
     )
   }
@@ -517,6 +517,7 @@ export function generateWebNotices({
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  /** @type {Record<string, string>} */
   const options = {}
   for (let index = 2; index < process.argv.length; index += 2) {
     const flag = process.argv[index]
@@ -535,9 +536,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   options.dist ||= join(options.root, 'dist')
   options.graph ||= join(options.dist, 'gladoffice-build.json')
   try {
-    console.log(JSON.stringify(generateWebNotices(options)))
+    console.log(
+      JSON.stringify(
+        generateWebNotices(/** @type {Parameters<typeof generateWebNotices>[0]} */ (options)),
+      ),
+    )
   } catch (error) {
-    console.error(`Web notice generation failed: ${error.message}`)
+    console.error(`Web notice generation failed: ${/** @type {Error} */ (error).message}`)
     process.exit(1)
   }
 }

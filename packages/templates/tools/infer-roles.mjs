@@ -36,12 +36,7 @@ const show = flag('--show')
 const category = opt('--category')
 const authored = opt('--authored')
 const dir = join(TEMPLATES_ROOT, 'templates')
-const only = args.map((a) =>
-  a
-    .split('/')
-    .pop()
-    .replace(/\.json$/, ''),
-)
+const only = args.map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
 const files = readdirSync(dir)
   .filter((f) => f.endsWith('.json'))
   .filter((f) => !only.length || only.includes(f.replace(/\.json$/, '')))

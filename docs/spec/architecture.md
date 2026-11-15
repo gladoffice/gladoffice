@@ -1830,8 +1830,10 @@ release versions and keep their own numbers.
   (`tools/check-imports.mjs --cycles`) prints every such cycle and fails on one with an edge
   that is not in its temporary `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
   `--types` adds the cycles that also need type imports and `--manifest` those of the
-  `package.json` dependencies, both for information. The list holds the edges around
-  `@gladoffice/artboard` and is emptied when the artboard inversion lands; then
+  `package.json` dependencies, both for information. After the artboard inversion
+  (Artboard capabilities) the list holds only `@gladoffice/artboard` ↔
+  `@gladoffice/templates`, from artboard's relative imports of the template scripts
+  (`templates/scripts`, `templates/tools`); it is emptied when those move, and then
   `check:cycles` joins CI. Acceptance (`tools/tests/check-imports.test.mjs`):
   `a package cycle is reported`,
   `a cycle only through tests, tools or build configs is not a package cycle`,
@@ -1870,13 +1872,8 @@ The PowerPoint workers (embedded-font decoding, saving onto the original) run in
 of their own, so their entries live in pptx-artboard (`src/fontDecode.worker.ts`,
 `src/pptxSave.worker.ts`) and `pptx()` creates them (`createFontDecodeWorker`,
 `createPptxSaveWorker`). Test files may import these packages directly (a dev edge);
-non-test code may not. Two temporary exceptions remain until the Tailwind removal's
-rewrite of artboard's components merges: `UploadsPanel.svelte` imports the SVG asset
-picker (`@gladoffice/svg/asset-picker`) and `RemoveBackgroundDialog.svelte` the picture
-editor (`@gladoffice/image-editor`), so `@gladoffice/svg` and `@gladoffice/image-editor`
-stay in artboard's `dependencies`; then those two call `svgAssetPicker()` and
-`imageEditor()`, and both packages leave them (templates and pptx-artboard are already
-`devDependencies`, for the dev harness and tests). Acceptance (`packages/artboard/tests/capabilities.test.ts`):
+non-test code may not, and none of the four is in artboard's `dependencies` (they are
+`devDependencies`, for the dev harness and the tests). Acceptance (`packages/artboard/tests/capabilities.test.ts`):
 `artboard reaches templates, PowerPoint, SVG and the picture editor only through registered capabilities`,
 `a capability used before registration names itself`,
 `a registered capability loads on its first use, not at registration`.

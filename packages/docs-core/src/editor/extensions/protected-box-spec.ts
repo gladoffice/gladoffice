@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { DiagramDisplay, TextboxDisplay } from '@gladoffice/docx-engine'
+import { renderTextboxSpec } from '../protected-render'
+import { quarterTurnInsetPx } from '../image-rotation'
+import type { DomSpec } from './block-attrs'
+import { EMU_PER_PX } from './pictures'
+
+/**
+ * SmartArt / drawing-canvas display: absolutely positioned shapes (picture
+ * fills, solid fills, centered texts) at the parse-resolved geometry. All
+ * colors are document data (theme-resolved at parse), hence inline. Canvas
+ * displays (lockedCanvas) keep raw-size text overflowing the scaled child
+ * boxes instead of clipping, like LO renders them.
+ */
+export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
+  const shapeSpecs: DomSpec[] = diagram.shapes.map((s) => {
+    // connectors (prst=line, zero cx or cy) render as solid rules along the axis
+    if (s.lnHex && (s.wPx <= 0 || s.hPx <= 0)) {
+      const w = Math.max(1, s.lnWPx ?? 1)
+      const style = (
+        s.hPx <= 0
+          ? [
+              `left:${s.xPx}px`,
+              `top:${(s.yPx - w / 2).toFixed(1)}px`,
+              `width:${s.wPx}px`,
+              `height:${w}px`,
+            ]
+          : [
+              `left:${(s.xPx - w / 2).toFixed(1)}px`,
+              `top:${s.yPx}px`,
+              `width:${w}px`,
+              `height:${s.hPx}px`,
+            ]
+      )
+        .concat(`background:#${s.lnHex}`)
+        .join(';')
+      return ['span', { class: 'doc-diagram-shape', style }] as DomSpec
+    }
+    const radius =
+      s.prst === 'ellipse' || s.prst === 'circle'
+        ? '50%'
+        : s.prst === 'roundRect'
+          ? `${Math.round(Math.min(s.wPx, s.hPx) * 0.12)}px`
+          : '0'
+    const style = [
+      `left:${s.xPx}px`,
+      `top:${s.yPx}px`,
+      `width:${s.wPx}px`,
+      `height:${s.hPx}px`,
+      `border-radius:${radius}`,
+      s.fillHex ? `background:#${s.fillHex}` : '',
+      s.lnHex
+        ? `border:${Math.max(1, s.lnWPx ?? 1)}px solid #${s.lnHex};box-sizing:border-box`
+        : '',
+      s.rotDeg ? `transform:rotate(${s.rotDeg}deg)` : '',
+      s.fontSizePt ? `font-size:${s.fontSizePt}pt` : '',
+      s.textColorHex ? `color:#${s.textColorHex}` : '',
+    ]
+      .filter(Boolean)
+      .join(';')
+    const kids: DomSpec[] = []
+    if (s.imageDataUrl) {
+      let imgStyle = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover'
+      if (s.fillRect) {
+        const sw = s.wPx * (1 - s.fillRect.l - s.fillRect.r)
+        const sh = s.hPx * (1 - s.fillRect.t - s.fillRect.b)
+        imgStyle =
+          `position:absolute;left:${(s.fillRect.l * s.wPx).toFixed(1)}px;` +
+          `top:${(s.fillRect.t * s.hPx).toFixed(1)}px;` +
+          `width:${sw.toFixed(1)}px;height:${sh.toFixed(1)}px;max-width:none`
+      }
+      kids.push(['img', { src: s.imageDataUrl, class: 'doc-diagram-img', style: imgStyle }])
+    }
+    if (s.texts?.length) {
+      kids.push(['span', { class: 'doc-diagram-text' }, s.texts.join('\n')])
+    }
+    return ['span', { class: 'doc-diagram-shape', style }, ...kids]
+  })
+  const spanStyle = [
+    `width:${diagram.widthPx}px`,
+    `height:${diagram.heightPx}px`,
+    diagram.floating
+      ? `position:absolute;left:${((diagram.offsetXEmu ?? 0) / EMU_PER_PX).toFixed(1)}px;` +
+        `top:${((diagram.offsetYEmu ?? 0) / EMU_PER_PX).toFixed(1)}px`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(';')
+  return [
+    'span',
+    {
+      class: `doc-diagram${diagram.canvas ? ' doc-diagram-canvas' : ''}`,
+      style: spanStyle,
+    },
+    ...shapeSpecs,
+  ]
+}
+
+/** in-column wrapSquare box in a floated carrier (the box's own style is
+ *  rewritten by autogrow): the column-edge margin keeps Word's horizontal
+ *  position (negative when the box protrudes), the text-side margin is the
+ *  anchor's clearance; a paragraph-relative offset below the anchor top starts
+ *  the float (and its exclusion) there — above it Word would clamp the box
+ *  onto the page, which the flow cannot express */
+export function sideWrappedBoxSpec(box: TextboxDisplay): DomSpec {
+  const px = (v: number) => `${v.toFixed(1)}px`
+  const top = px(Math.max(0, (box.offsetYEmu ?? 0) / EMU_PER_PX))
+  const edge = px(box.wrapEdgePx ?? 0)
+  const gap = px(box.wrapGapPx ?? 12)
+  const margin = box.wrapSide === 'right' ? `${top} ${edge} 0 ${gap}` : `${top} ${gap} 0 ${edge}`
+  // a float excludes its whole margin box: the lines above the offset box stay full width
+  const shape = top === '0.0px' ? '' : `;shape-outside:inset(${top} 0 0 0)`
+  return [
+    'div',
+    { class: 'doc-textbox-side', style: `float:${box.wrapSide};margin:${margin}${shape}` },
+    renderTextboxSpec(box),
+  ]
+}
+
+/**
+ * Page-relative wrapTopAndBottom box over the body: a column-wide float that
+ * pagination pushes down to the box's page Y (--tblp-dy, like a page-anchored
+ * w:tblpPr table). Body text keeps the full width above it (the shape starts at
+ * the box) and resumes below it, wherever on the page the anchor sits (Word).
+ * A negative shift hangs the box above its anchor line: the margin box then
+ * covers only the part below that line, which is what the text must clear.
+ */
+export function pageBandBoxSpec(box: TextboxDisplay): DomSpec {
+  // the box's X rides a variable: the textbox node view rewrites the box's own
+  // style attribute (geometry) after mounting
+  const x = (box.offsetXEmu ?? 0) / EMU_PER_PX
+  return [
+    'div',
+    {
+      class: 'doc-textbox-band',
+      style:
+        // the downward push is padding: WebKit places shape-outside without the top
+        // margin, so a margin push lets the text run under the box in Safari
+        'float:left;width:100%;padding-top:max(0px,var(--tblp-dy,0px));' +
+        'margin-top:min(0px,var(--tblp-dy,0px));' +
+        'shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)' +
+        (Math.abs(x) >= 0.05 ? `;--band-x:${x.toFixed(1)}px` : ''),
+    },
+    renderTextboxSpec(box),
+  ]
+}
+
+/** wrapTopAndBottom band bottom (px) for a box at the given (live) height */
+export function textboxBandBottom(box: TextboxDisplay, height = box.heightPx): number {
+  if (box.bandTopPx !== undefined && height !== undefined) {
+    // a quarter-turned box turns about its centre: its visual band is the
+    // swapped extent, sticking out (w-h)/2 above and below the layout box
+    return box.bandTopPx + height + quarterTurnInsetPx(box.widthPx ?? 0, height, box.rotDeg)
+  }
+  return box.bandBottomPx ?? 0
+}
+
+/** wrapTopAndBottom band top (px), lifted by the quarter-turn overhang */
+export function textboxBandTop(box: TextboxDisplay, height = box.heightPx): number {
+  return (box.bandTopPx ?? 0) - quarterTurnInsetPx(box.widthPx ?? 0, height ?? 0, box.rotDeg)
+}
+
+/** narrowest column gap beside a float that Word still fills with text (px) */
+const MIN_WRAP_SLIVER_PX = 36
+
+/**
+ * Word never wraps text into a sliver narrower than a word; CSS break-word
+ * shatters it one character per line instead. When a freely positioned float
+ * (posOffset X) leaves such a sliver, hand it to the float's margin so text
+ * flows above/below (Word behavior). The right-side sliver is only known at
+ * layout time ((100% - x - w)), hence the clamp step function: it consumes
+ * the whole sliver when below the threshold, else keeps the wrap distance.
+ */
+export function wrapSliverGuardCss(
+  wrap: string,
+  txPx: number,
+  wPx: number,
+  distRightPx: number | null,
+  /** run images carry the guard on the unrotated img box; the block wrapper already shrink-wraps the turned picture */
+  quarterTurnInsetPx = 0,
+): string | null {
+  if (!(wPx > 0)) return null
+  if (wrap.endsWith('-right')) {
+    // the margin pins the box, which starts the inset before the visual edge
+    return txPx > 0 && txPx < MIN_WRAP_SLIVER_PX
+      ? `margin-left:${(txPx - quarterTurnInsetPx).toFixed(1)}px`
+      : null
+  }
+  if (!wrap.endsWith('-left')) return null
+  const keep = ((distRightPx && distRightPx > 0 ? distRightPx : 12) - quarterTurnInsetPx).toFixed(1)
+  const avail = `100% - ${(txPx + wPx).toFixed(1)}px`
+  return (
+    `margin-right:clamp(${keep}px, (${MIN_WRAP_SLIVER_PX}px - (${avail})) * 999, ` +
+    `max(${keep}px, ${avail}))`
+  )
+}

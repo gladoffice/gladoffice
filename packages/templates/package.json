@@ -20,11 +20,12 @@
     "./validate-core": "./scripts/validate-core.mjs",
     "./category-synonyms": "./src/category-synonyms.ts",
     "./picture-records": "./scripts/picture-records.mjs",
-    "./picture-search": "./src/picture-search.ts"
+    "./picture-search": "./src/picture-search.ts",
+    "./schema/template.json": "./schema/template.json"
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p tsconfig.tools.json",
     "validate": "node scripts/validate.mjs",
     "created": "node tools/backfill-created.mjs",
     "render": "node tools/render.mjs",
@@ -44,6 +45,7 @@
     "@gladoffice/stylepick": "*",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/svelte": "^5.4.2",
+    "ajv": "8.20.0",
     "gladoffice": "*",
     "jsdom": "^28.1.0",
     "minisearch": "^7.2.0",

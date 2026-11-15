@@ -497,7 +497,7 @@ link (`role: nav` text linking to a page or a section of one, in the top 220 px)
 others none. Draw no marker of your own (no line or box
 under or behind the active link), give no link `underline` or `hover-underline`, and keep the
 active link's weight and colour the same as the others': the state draws the difference, on the
-word's own runs, so it stays centred in every language (`docs/spec/motion.md`, 9.30;
+word's own runs, so it stays centred in every language (`docs/spec/motion/build-policy-and-hovers.md`, 9.30;
 `validate` checks all of this).
 
 ```jsonc
@@ -541,7 +541,7 @@ a nav link.
 ### Hovers never move links
 
 A hover that moves its element (a lift, a tilt, a scale) jitters: the element leaves the
-pointer, drops back, meets it again and lifts again (`docs/spec/motion.md`, 9.31). So:
+pointer, drops back, meets it again and lifts again (`docs/spec/motion/build-policy-and-hovers.md`, 9.31). So:
 
 - **Links, nav items and buttons never move on hover.** Nav takes its nav state (above);
   buttons (`cta`) `hover-fill` or a colour change; other links `hover-underline`.
@@ -619,7 +619,7 @@ it, so a screen that is both a tab and a button's target arrives differently fro
 `{ "page": "cart", "transition": { "effect": "shared-axis", "params": { "axis": "z" } } }` on
 the button (`duration` in ms is optional). Going back through such a link plays the
 transition's back form. Without one, the screen's own `transition` plays
-(`docs/spec/motion.md`, 9.18).
+(`docs/spec/motion/build-flagships.md`, 9.18).
 
 A button drawn as a shape with a label (and an icon) on it presses as one: `tap-press` on the
 label, or on the shape, presses the whole button about its centre (9.18), so there is no need
@@ -661,7 +661,7 @@ Fields:
   `easing`, `split` (`line`, `word`, `grapheme` for text effects), `sync` (the id of
   the element whose step this one starts with; a route's nodes start when the line's head
   reaches them) and `at` (ms on the page's clock at which an automatic step starts, instead
-  of the chain of delays; how videos are timed, Motion recipes for video below). Pages may also set `camera` and elements `depth` (motion.md 5).
+  of the chain of delays; how videos are timed, Motion recipes for video below). Pages may also set `camera` and elements `depth` (motion/camera-and-web.md 5).
 - Pages may set `"transition": { "effect": "fade", "duration": 600 }` (ids in the
   validator's list). Use one family per deck.
 - `morph` (PowerPoint's Morph) goes on the slide it moves to: elements of the previous
@@ -672,7 +672,7 @@ Fields:
   default.
 - Pages may set `"advanceAfter": 5200` (ms): the page moves on by itself that long after it
   appears, once its animations have played (PowerPoint's Advance Slide › After).
-- Taste: `docs/spec/motion.md` 1 (what motion is for, restraint, the timing scale and
+- Taste: `docs/spec/motion/principles.md` 1 (what motion is for, restraint, the timing scale and
   easings) and 4 (the choreography of each page kind). Large pictures first, then the
   title, then what supports it, in reading order; a number with its label; never animate
   backgrounds, textures, footers or tiny ornaments; at most three clicks and about 3 s of
@@ -733,7 +733,7 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   Edge, as `gladoffice render` does; the first run builds the CLI. Without `--time` the
   tool draws each page at rest, as before.
 
-**v3, the family choreographer** (docs/spec/motion.md, 7.10 and 7.11; the flag is still
+**v3, the family choreographer** (docs/spec/motion/auto-animate.md, 7.10 and 7.11; the flag is still
 `--v2`): picks each template's effects from its motion family's voice (pools of effects
 per element class in `packages/artboard/src/animation/data/families.json`), a
 choreography per page kind, and variety rules (neighbouring pages differ, at most 35 % of a
@@ -903,7 +903,7 @@ Panels 2 and 3 sit at `x` 1920 and 3840 inside the group, like panel 1:
 **3. Kinetic type and the word slot.** Names by letter (`split: "grapheme"`), lines by word,
 statements by line, with `text-rise`, `text-blur` or `text-pop`. Their `stagger` (ms between
 segments), `distance` (% of a segment's height) and `blur` (px) parameters set the rhythm
-(motion.md 9.35): about 24 ms a letter, 60-80 ms a word, 90 ms a line. A rotating slot is
+(motion/build-policy-and-hovers.md 9.35): about 24 ms a letter, 60-80 ms a word, 90 ms a line. A rotating slot is
 one text with `word-swap`: its `words` are shown first, separated by `|`, and it ends on the
 element's own text, which every still shows. Each change takes `swap` ms.
 
@@ -1088,11 +1088,11 @@ body text.
 
 - **The page at rest is the still.** The template gallery, the editor's canvas and every
   static export (PNG, PDF, print) show each page at rest: every element where its own fields
-  put it, entrances finished, no keyframe applied (motion.md 1.6). Make the rest state the
+  put it, entrances finished, no keyframe applied (motion/principles.md 1.6). Make the rest state the
   scene's key frame: an element that comes late and covers the frame (a wipe, a growing
   disc) rests small or off the frame, never over the scene.
 - **`render --time` draws what the export draws:** text segments mid-rise, a count-up's
-  number, strokes drawn so far, nothing before an entrance starts (motion.md 9.36, video.md
+  number, strokes drawn so far, nothing before an entrance starts (motion/build-policy-and-hovers.md 9.36, video.md
   6). Use it for every motion check, and an MP4 export for the final one.
 - **The MP4 export captures each layer in full and at the largest scale it reaches**
   (editors.md, Video and animated GIF export, Capture extent and scale, 2026-11-14): content

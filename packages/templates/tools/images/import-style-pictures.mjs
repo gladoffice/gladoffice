@@ -239,7 +239,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     await main()
   } catch (error) {
-    console.error(`✗ ${error.message}`)
+    console.error(`✗ ${/** @type {Error} */ (error).message}`)
     process.exit(1)
   }
 }

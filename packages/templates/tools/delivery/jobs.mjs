@@ -442,8 +442,8 @@ function prepare(kind, flags) {
               ? [
                   Math.round(node.x),
                   Math.round(node.y),
-                  Math.round(el.width ?? 0),
-                  Math.round(el.height ?? 0),
+                  Math.round(/** @type {number} */ (el.width ?? 0)),
+                  Math.round(/** @type {number} */ (el.height ?? 0)),
                 ]
               : undefined,
             shape: el.shapeId,
@@ -502,8 +502,8 @@ function prepare(kind, flags) {
               box: [
                 Math.round(x),
                 Math.round(y),
-                Math.round(el.width ?? 0),
-                Math.round(el.height ?? 0),
+                Math.round(/** @type {number} */ (el.width ?? 0)),
+                Math.round(/** @type {number} */ (el.height ?? 0)),
               ],
               ...(el.type === 'text'
                 ? { text: String(el.text ?? '').slice(0, 80), fontSize: el.fontSize }
@@ -595,7 +595,7 @@ const outputOf = (dir, file = 'output.json') => {
   try {
     return { value: readJson(p) }
   } catch (err) {
-    return { error: `${file} is not JSON: ${err.message}` }
+    return { error: `${file} is not JSON: ${/** @type {Error} */ (err).message}` }
   }
 }
 
@@ -701,10 +701,10 @@ function merge(kind, flags) {
           continue
         }
         // styles after tags, looks after them
-        const fields = [
+        const fields = /** @type {[string, string[]][]} */ ([
           ['styles', styles],
           ['looks', looks],
-        ].filter(([, list]) => list.length)
+        ]).filter(([, list]) => list.length)
         if (
           editTemplate(
             id,
@@ -872,7 +872,9 @@ function merge(kind, flags) {
             (text) => setRole(text, c.page, c.element, c.role),
             (x) => {
               const p = x.pages.find((pp, i) => pp.id === c.page || i + 1 === Number(c.page))
-              const e = flatElements(p.elements).find((n) => n.el.id === c.element).el
+              const e = /** @type {{ el: Record<string, unknown> }} */ (
+                flatElements(p.elements).find((n) => n.el.id === c.element)
+              ).el
               if (c.role === null) delete e.role
               else e.role = c.role
               return x
@@ -886,7 +888,7 @@ function merge(kind, flags) {
             )
           }
         } catch (err) {
-          problems.push(`${name}: ${c.template}: ${err.message}`)
+          problems.push(`${name}: ${c.template}: ${/** @type {Error} */ (err).message}`)
         }
       }
     }
@@ -964,38 +966,40 @@ async function checkTr(flags) {
   if (langs.includes('zh')) langs.push('zh-TW')
   const summary = join(checks, `${tag}-summary.txt`)
   const run = (lang) =>
-    new Promise((done) => {
-      const ids = idsOf(lang === 'zh-TW' ? 'zh' : lang)
-      const report = join(checks, `${tag}-${lang}.json`)
-      const log = join(checks, `${tag}-${lang}.log`)
-      const child = spawn(
-        'node',
-        [
-          join(ROOT, 'tools', 'translations.mjs'),
-          'check',
-          ...ids,
-          '--lang',
-          lang,
-          '--fix-sizes',
-          '--report',
-          report,
-        ],
-        {
-          cwd: ROOT,
-          env: { ...process.env, TMPDIR: RENDER_TMP },
-        },
-      )
-      let out = ''
-      child.stdout.on('data', (d) => (out += d))
-      child.stderr.on('data', (d) => (out += d))
-      child.on('close', (code) => {
-        writeFileSync(log, out)
-        const line = `${lang}: exit=${code} ${out.trim().split('\n').pop()}`
-        writeFileSync(summary, `${line}\n`, { flag: 'a' })
-        console.log(line)
-        done()
+    /** @type {Promise<void>} */ (
+      new Promise((done) => {
+        const ids = idsOf(lang === 'zh-TW' ? 'zh' : lang)
+        const report = join(checks, `${tag}-${lang}.json`)
+        const log = join(checks, `${tag}-${lang}.log`)
+        const child = spawn(
+          'node',
+          [
+            join(ROOT, 'tools', 'translations.mjs'),
+            'check',
+            ...ids,
+            '--lang',
+            lang,
+            '--fix-sizes',
+            '--report',
+            report,
+          ],
+          {
+            cwd: ROOT,
+            env: { ...process.env, TMPDIR: RENDER_TMP },
+          },
+        )
+        let out = ''
+        child.stdout.on('data', (d) => (out += d))
+        child.stderr.on('data', (d) => (out += d))
+        child.on('close', (code) => {
+          writeFileSync(log, out)
+          const line = `${lang}: exit=${code} ${out.trim().split('\n').pop()}`
+          writeFileSync(summary, `${line}\n`, { flag: 'a' })
+          console.log(line)
+          done()
+        })
       })
-    })
+    )
   mkdirSync(RENDER_TMP, { recursive: true })
   // translations.mjs: run at most two checks at once
   const queue = [...langs]

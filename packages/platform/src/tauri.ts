@@ -294,7 +294,7 @@ function bodyBytes(body: BodyInit | null | undefined): Uint8Array | undefined {
  * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body; the app
  * never follows a redirect, so `redirect: 'error'` fails on one like a browser does.
  */
-export const desktopFetch: typeof fetch = async (input, init = {}) => {
+export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) => {
   const url = input instanceof Request ? input.url : String(input)
   const bytes = bodyBytes(init.body)
   if ((init.method ?? 'GET').toUpperCase() !== 'POST' || !bytes)

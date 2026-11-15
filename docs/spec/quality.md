@@ -436,7 +436,7 @@ opens every page in headless Chromium:
   transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves
   with no running bounded animation of its own (a single long pass, a 14 s Ken Burns, is
   not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
-  changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
+  changes while it plays (its zoom must move the picture inside its frame, motion/effects.md 2.4).
   `parallax-static` (owner, 2026-11-03) lists an element the page's timeline gives a
   `scroll-parallax` whose picture (the part that pans in its frame, else the element) moves
   under 5 px per 100 px of scroll against the page: brought to 60 % of the viewport, left
@@ -979,6 +979,18 @@ preview worker, within its gzip budget`.
   tokens of `packages/artboard/src/theme.css` (`on-brand`, `scrim`/`on-scrim`,
   `danger`/`danger-strong`, `warning`, `success`, `note`, `show`).
 - **English** in code and tracked docs (`check-english-comments`).
+- **Typed tools** (architecture refactor K2, 2026-11-15). Our own Node tools stay plain
+  JavaScript (`.mjs`) and are type-checked with JSDoc: `tsc` with `allowJs` and `checkJs`
+  under the strict base settings, except `noImplicitAny` (an untyped parameter stays
+  `any`; a type error elsewhere fails). The root `tools/*.mjs` are checked by
+  `bun run typecheck:tools` (`tsconfig.tools.json`, part of `typecheck:all`); the template
+  package's `scripts/` and `tools/` by its `typecheck` (`packages/templates/tsconfig.tools.json`).
+  A fix is a JSDoc type or cast, never a change of behaviour. The globals the tools use
+  in a browser page (the render harness's `window.__…` functions, an exported page's
+  `TIMELINE`) and `JSON.rawJSON` are declared in `packages/templates/tools/lib/globals.d.ts`.
+  A `.d.mts` beside a module is its type for TypeScript importers and lists every export
+  they use. A file another change is editing at the time may be left out of a check for
+  a while (`exclude`), never for good.
 - **Links to addresses** (owner decision, 2026-10-29). In the app and in the static pages
   we ship, every control whose action is to go to an address (a route such as `#/about`,
   `#/music-library` or `#/templates/<id>`, a site page, another site) is an `<a href>` to

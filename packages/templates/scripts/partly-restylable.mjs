@@ -15,7 +15,7 @@ const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 /**
  * The templates that use a picture the library leaves out as a frame, texture or ornament,
  * each with a reason naming the pictures.
- * @param {{ id: string, pages?: unknown[] }[]} templates
+ * @param {{ id: string, styles?: string[], pages: { elements: unknown[] }[] }[]} templates
  * @param {Record<string, string>} exclusions `assets/library-exclude.json`: picture → why
  * @returns {Record<string, string>}
  */
@@ -43,7 +43,7 @@ export function decorationPictureMarks(templates, exclusions) {
  * Problems of the marks: an id that is no template, an empty reason, ids out of order, and
  * a template with a decoration picture (`decorationPictureMarks`) that is not marked.
  * @param {Record<string, unknown>} marks
- * @param {{ id: string, pages?: unknown[] }[]} templates
+ * @param {{ id: string, styles?: string[], pages: { elements: unknown[] }[] }[]} templates
  * @param {Record<string, string>} exclusions
  * @returns {string[]}
  */
