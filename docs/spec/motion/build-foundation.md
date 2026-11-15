@@ -184,6 +184,11 @@ export). Thirty elements flying in at once in headless Chromium play at the fram
 browser's own Web Animations of them get (50–54 against 52 fps on a loaded machine with
 software rendering; 60 when idle), with 0.03 ms of script a frame and no layout while they
 play (E2E, `thirty elements animate at 60 fps without layout`, which compares the two).
+The test measures while every element moves: from the start until 100 ms before the first
+element ends (its least delay + duration), when it clears the player's timers, so the count
+holds one layout as the motion starts and none of the end cleanup (each end cancels its
+animation, one layout each); read after a wall-clock 1.5 s, a loaded machine counted 5–9
+ends (2026-11-15).
 Each run starts on a settled page: a run that starts while the one before it is still
 drawing gets 10–15 % fewer frames in headless Chromium whichever animates, so the test
 waits through an idle run before each of them. A simple entrance animates only what it

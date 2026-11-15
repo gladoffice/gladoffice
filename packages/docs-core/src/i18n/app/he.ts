@@ -38,7 +38,6 @@ export const he = {
   appSave: 'שמור',
   appUpdate: 'עדכון',
   appInsert: 'הוספה',
-  appNew: 'חדש',
   appReady: 'מוכן',
   appParagraph: 'פסקה',
   appUntitledDocx: 'ללא שם.docx',
@@ -80,7 +79,6 @@ export const he = {
   appExportingPdfPage: 'מייצא PDF… עמוד {n} מתוך {total}',
   appExportingHtml: 'מייצא HTML…',
   appExportPdf: 'ייצוא PDF',
-  appExportHtml: 'ייצוא HTML…',
   appExportHtmlSingle: 'HTML (קובץ יחיד)',
   appExportHtmlFolder: 'HTML (תיקיית אתר .zip)',
   appExportHtmlFontUnavailable:

@@ -106,7 +106,6 @@ export const th = {
   appHoleSize: 'ขนาดรูโดนัท',
   appSelectDataSource: 'เลือกแหล่งข้อมูล',
   appSeriesNeedsValues: 'ชุดข้อมูล "{name}" ต้องมีช่วงค่า (เช่น B2:B13)',
-  appChartNoRepoint: 'แผนภูมินี้ไม่รองรับการกำหนดช่วงข้อมูลใหม่',
   appKeepOneSeries: 'ต้องเก็บชุดข้อมูลไว้อย่างน้อยหนึ่งชุด',
   appNoCategoriesToSwitch: 'ไม่มีประเภทให้สลับ',
   appComboNoSelectData: 'ยังไม่รองรับการเปลี่ยนแหล่งข้อมูลของแผนภูมิผสม',

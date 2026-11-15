@@ -186,7 +186,8 @@ Home, About, AI settings and the install guide` (`e2e/web/site-pages.spec.ts`).
   just a word in a sentence. Acceptance: `the brand wordmark markup is the same in Svelte and
   in HTML strings`, `brand strings keep the {brand} placeholder in every language`, `the
   static pages and the sites use the brand wordmark in the listed places`
-  (`apps/web/tests/wordmark.test.ts`), `the brand wordmark matches the logo's wordmark in
+  (`apps/web/tests/wordmark.test.ts`), `the Knowledge intro keeps the {brand} placeholder in
+  every language` (`apps/styles-site/tests/knowledge-brand.test.ts`), `the brand wordmark matches the logo's wordmark in
   both themes` (`e2e/web/site-pages.spec.ts`).
 
 - **Kind colours** (owner decision 2026-10-20). Each kind of document has one hue, used
@@ -1504,7 +1505,7 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   document never scrolls and nothing follows the footer. Acceptance:
   `Home scrolls only in its panel and ends with the footer` (`e2e/web/home-layout.spec.ts`),
   `the app links the style site in the
-interface language or else in English` (`apps/web/tests/site-links.test.ts`), `the Home panel's footer links all four pages
+interface language or else in English` (`apps/styles-site/tests/site-links.test.ts`), `the Home panel's footer links all four pages
 in the interface language` (`e2e/web/site-pages.spec.ts`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 

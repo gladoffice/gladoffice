@@ -1,9 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
+  import { isEditableTarget as typing } from '@gladoffice/ui/editable-target'
   import {
     ChevronDown,
     ChevronUp,
+    Drum,
     Magnet,
     Pause,
     Play,
@@ -22,6 +24,8 @@
   import { toast } from '../overlays.svelte'
   import { placeMedia } from '../../video/media-clip'
   import { audioLanes, sceneBlocks, sceneRows } from '../../video/rows'
+  import { beatGrid, rulerMarks, type Tempo } from '../../video/beats'
+  import { loadPieceTempos, piecesWithoutTempo } from '../../video/piece-tempo'
   import NumberField from '../ui/NumberField.svelte'
   import Icon from '../ui/Icon.svelte'
   import Splitter from '../panels/Splitter.svelte'
@@ -90,6 +94,32 @@
     return out
   })
   const tickLabel = (ms: number) => rulerLabel(ms, major)
+
+  // ── the beat grid (docs/spec/video.md, 3, Beat grid): a library piece's tempo, looked up
+  // in the catalogue for a clip made before clips kept it; kept here, never in the document
+  let tempos = $state.raw(new Map<string, Tempo>())
+  const asked = new Set<string>()
+  $effect(() => {
+    const ids = piecesWithoutTempo(editor.doc).filter((id) => !asked.has(id))
+    if (!ids.length) return
+    for (const id of ids) asked.add(id)
+    void loadPieceTempos(ids).then((found) => {
+      if (found.size) tempos = new Map([...tempos, ...found])
+    })
+  })
+  const grid = $derived(beatGrid(editor.doc, (id) => tempos.get(id)))
+  /** ms on the video's clock the tracks reach */
+  const reach = $derived((width * 1000) / timeline.zoom)
+  $effect(() => {
+    timeline.grid = grid
+    timeline.reach = reach
+  })
+  $effect(() => () => {
+    timeline.grid = null
+  })
+  /** the ruler's beat and bar marks, those closer than 6 px left out */
+  const marks = $derived(grid && timeline.beats ? rulerMarks(grid, 0, reach, timeline.zoom) : [])
+  const barMarks = $derived(marks.filter((m) => m.bar))
 
   let scroller = $state<HTMLElement>()
 
@@ -188,10 +218,6 @@
       timeline.clip = null
   })
 
-  const typing = (target: EventTarget | null) => {
-    const el = target as HTMLElement | null
-    return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))
-  }
   const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
   /** Space on a button, or on a block or edge reached with the keyboard, is its own; a block
    *  focused by a press (drag.ts) leaves Space to Play */
@@ -421,10 +447,24 @@
       aria-label={t('Snapping')}
       aria-pressed={timeline.snap}
       data-snap
-      onclick={() => (timeline.snap = !timeline.snap)}
+      onclick={() => timeline.toggleSnap()}
     >
       <Icon icon={Magnet} size={15} />
     </button>
+    {#if grid}
+      <button
+        type="button"
+        class="tool"
+        class:snap={timeline.beats}
+        title={t('Beat grid')}
+        aria-label={t('Beat grid')}
+        aria-pressed={timeline.beats}
+        data-beat-grid
+        onclick={() => timeline.toggleBeats()}
+      >
+        <Icon icon={Drum} size={15} />
+      </button>
+    {/if}
     <div class="transport-end">
       <NumberField
         label={narrow ? undefined : t('Scene length (s)')}
@@ -466,6 +506,19 @@
       onkeydown={onPanelKey}
     >
       <div class="tracks-body" style:width="{LABEL + width}px">
+        {#if barMarks.length}
+          <!-- a faint line behind the rows at each bar (video.md, 3, Beat grid) -->
+          <div
+            class="beat-lines"
+            style:top="{RULER + STRIP}px"
+            style:left="{LABEL}px"
+            aria-hidden="true"
+          >
+            {#each barMarks as m (m.beat)}
+              <div class="bar-line" style:left="{px(m.ms)}px" data-bar-line></div>
+            {/each}
+          </div>
+        {/if}
         <!-- the ruler: click or drag to move the playhead -->
         <div class="ruler-row" style:height="{RULER}px">
           <div class="corner" style:width="{LABEL}px"></div>
@@ -481,6 +534,17 @@
             onpointerdown={onRulerDown}
             onkeydown={onRulerKey}
           >
+            {#each marks as m (m.beat)}
+              <!-- a bar: the ruler's height; a beat: a short tick from its top -->
+              <div
+                class="beat-mark"
+                class:bar={m.bar}
+                style:left="{px(m.ms)}px"
+                aria-hidden="true"
+                data-beat-mark
+                data-bar-mark={m.bar ? '' : undefined}
+              ></div>
+            {/each}
             {#each ticks as tk (tk.at)}
               <div
                 class="tick"
@@ -664,6 +728,36 @@
     bottom: 0;
     width: 1px;
     background-color: var(--color-ink-200);
+  }
+
+  .beat-mark {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    height: 5px;
+    width: 1px;
+    background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);
+  }
+
+  .beat-mark.bar {
+    bottom: 0;
+    height: auto;
+    background: color-mix(in srgb, var(--color-brand-500) 60%, transparent);
+  }
+
+  .beat-lines {
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+
+  .bar-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--color-brand-500) 14%, transparent);
   }
 
   .tick-label {

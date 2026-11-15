@@ -82,6 +82,8 @@ const config: KnipConfig = {
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
       // e2e/web/tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
       paths: { '@/*': ['apps/pdf/src/*'] },
+      // tools/check-duplicates.mjs runs its CLI by path (the package exports no bin path)
+      ignoreDependencies: ['jscpd'],
     },
     'apps/desktop': {
       // the launch smoke test is run by hand against a built app (docs/spec/desktop.md)
@@ -151,8 +153,6 @@ const config: KnipConfig = {
     },
     'packages/artboard': {
       entry: [
-        // Design → Word, phase 1: converter without a menu entry yet (docs/spec/design-docx-export.md).
-        'src/export/docx.ts',
         // Render harness (dev/render.html) used by e2e and the template tools.
         'dev/src/*.ts',
         // Generators run by hand (usage in each file).
@@ -194,6 +194,10 @@ const config: KnipConfig = {
     'packages/image-editor': { entry: ['bench/*.ts'] },
     'packages/templates': {
       entry: ['scripts/*.mjs', 'tools/**/*.{mjs,ts}'],
+      // The validator and the tools read packages/fonts/hosted by file path, not by import;
+      // the dependency keeps that link visible (and tools/test-affected.mjs runs the template
+      // tests when the fonts change).
+      ignoreDependencies: ['@gladoffice/fonts'],
     },
     ...engineWorkspaces,
   },

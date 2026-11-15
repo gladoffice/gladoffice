@@ -30,7 +30,7 @@ import {
   rulesText,
   type GuideKey,
   type GuideTranslation,
-} from '@gladoffice/styles-site/src/lib/guide-source'
+} from '../../src/prompt/guide-source'
 import { DATA_LANGS, DATA_ONLY_LANGS, type DataLang } from '../../src/core/i18n'
 import { headingsOf, requiredSections, type Fragment } from '../../src/core/fragments'
 import { ROOT, readJson } from '../lib/data'

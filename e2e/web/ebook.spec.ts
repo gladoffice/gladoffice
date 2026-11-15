@@ -91,9 +91,14 @@ test('an in-book link and the arrow keys work from inside the page', async ({ pa
     if ((await progress(root)) !== start) await page.keyboard.press('ArrowLeft')
     await expect.poll(() => progress(root), { timeout: 2_000 }).toBe(start)
   }).toPass({ timeout: 30_000 })
-  // the link goes to the place it names, and the page frame stays in the book
-  await (await frame()).locator('#jump').click()
-  await expect(root.locator('.eb-chapter')).toHaveText('Chapter Two')
+  // the link goes to the place it names, and the page frame stays in the book; the
+  // paginator ignores a link for 100 ms after a turn (paginator.js #locked): click again
+  // when the first click fell in that window
+  await expect(async () => {
+    if ((await root.locator('.eb-chapter').textContent()) !== 'Chapter Two')
+      await (await frame()).locator('#jump').click({ timeout: 2_000 })
+    await expect(root.locator('.eb-chapter')).toHaveText('Chapter Two', { timeout: 2_000 })
+  }).toPass({ timeout: 30_000 })
   expect(page.frames().every((f) => !/^https?:\/\/(?!127\.0\.0\.1|localhost)/.test(f.url()))).toBe(
     true,
   )

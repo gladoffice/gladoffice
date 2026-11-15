@@ -7,9 +7,6 @@ import { isEditableTarget } from '@gladoffice/ui/editable-target'
 /** how long after a middle release its paste may still arrive */
 export const MIDDLE_PASTE_MS = 600
 
-/** inputs and text being edited keep the browser's own middle click (CanvasViewport imports it here) */
-export { isEditableTarget }
-
 const isKeyboardPaste = (e: KeyboardEvent) =>
   ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyV') ||
   (e.shiftKey && e.key === 'Insert')

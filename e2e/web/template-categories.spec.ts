@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 import { TEMPLATE_CATEGORIES } from '../../packages/templates/src/categories'
 import { SHELF_CATEGORIES } from '../../packages/templates/scripts/shelf-core.mjs'
 import { galleryEntries } from '../../apps/web/src/template-counts'
-import { editor, fallbackFileApis, featureSvg, featureVideo, repoRoot } from './helpers'
+import { editor, fallbackFileApis, featureVideo, repoRoot } from './helpers'
 
 const summary = JSON.parse(
   readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8'),
@@ -46,12 +46,9 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
   )
   await home.getByRole('link', { name: 'Story', exact: true }).click()
   const gallery = page.locator('#template-gallery')
-  // every category under the editor that opens it (shell.md, Category groups); with SVG on,
-  // the SVG editor's samples close the list (svg-editor.md, Samples)
-  const categoryLabels = [
-    ...galleryLabels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id))),
-    ...(featureSvg ? ['SVG Vector'] : []),
-  ]
+  // every category under the editor that opens it (shell.md, Category groups); the SVG
+  // Vector editor's samples are SVG assets, not a gallery category (svg-editor.md, SVG assets)
+  const categoryLabels = galleryLabels(ordered(TEMPLATE_CATEGORIES.map((category) => category.id)))
   await expect(gallery.locator('aside nav a')).toHaveText(['All', ...categoryLabels])
   await expect(gallery.getByTestId('template-count')).toHaveText(
     `${counts.get('social-story')} templates`,

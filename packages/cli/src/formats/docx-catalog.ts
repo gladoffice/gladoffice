@@ -1,0 +1,199 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// The Word op catalog for the CLI and the MCP server (docx.ts).
+import {
+  signatureFromSchema,
+  withFingerprint,
+  type JsonSchema,
+  type OpCatalog,
+  type OpEntry,
+} from '../op-catalog'
+import { DESIGN_MD_NOTE } from './design-md'
+import { docsModules } from './docx'
+
+const CONTENT_OPS = [
+  'insert_content',
+  'replace_blocks',
+  'insert_image',
+  'insert_picture',
+  'insert_text_box',
+  'insert_chart',
+  'edit_chart',
+  'set_header_footer',
+  'set_page_setup',
+  'insert_section_break',
+  'set_watermark',
+  'define_style',
+  'add_comment',
+  'reply_comment',
+  'resolve_comment',
+  'accept_changes',
+  'reject_changes',
+  'insert_footnote',
+  'insert_endnote',
+  'edit_note',
+  'delete_note',
+  'delete_comment',
+] as const
+
+const CONTENT_NOTES: Record<(typeof CONTENT_OPS)[number], string> = {
+  insert_content: 'new blocks after an index (-1 = start of document; omitted = end of document)',
+  replace_blocks:
+    "rewrite a block range; the new blocks inherit the replaced blocks' paragraph and text formatting",
+  insert_image:
+    'url is a local path (absolute, or relative to the current directory then to the ops file), a data: URL or an http(s) URL; png/jpg/gif (webp becomes png or jpg); scaled down to maxWidthPx; appended when afterBlockIndex is omitted',
+  insert_picture:
+    'sized / floating variant of insert_image (same url forms); width/height/float offsets take "2.54cm", "1in", "72pt", "96px" or points; float.anchor paragraph|page|margin, float.wrap square|tight|topAndBottom|behind|inFront',
+  insert_text_box:
+    'floating text box anchored after a block; x/y/width/height in cm/in/pt/px; anchor paragraph (default) or page; wrap topAndBottom (text resumes below) or none',
+  set_watermark:
+    'watermark behind every page, written into the page header (Word Design > Watermark): gray text (color "#RRGGBB", opacity 0-1, diagonal true/false) or a picture (image = local path / data: / http(s) URL; scale percent, default fits the margins; washout true/false); text null or image null removes it',
+  define_style:
+    'create or patch a style in styles.xml; only the given fields change; put it on paragraphs with the block op { op: "applyStyle", target, styleId }; `gladoffice docs read --styles` lists ids',
+  insert_chart:
+    'native Word chart; values per series match the categories; appended when afterBlockIndex is omitted',
+  edit_chart:
+    'change the data of a chart block (`gladoffice docs read` lists blocks with kind "chart"); counts must match the original, null keeps a position',
+  set_header_footer:
+    'plain text, \\n between lines, {PAGE} / {NUMPAGES} become page-number fields, "" clears; view first/even switches the different-first-page / odd-even setting on; `gladoffice docs read --header-footer` shows the current text',
+  set_page_setup:
+    'paper (A3/A4/A5/B5/Letter/Legal/Tabloid) or width/height, orientation, margins {top,right,bottom,left,header,footer,gutter}, columns {count,spacing}, titlePg, pageNumberStart/pageNumberFormat; lengths as "2.54cm" / "1in" / "72pt" or twips; section or blockIndex picks one section, neither = all; `gladoffice docs read --sections` lists them',
+  insert_section_break:
+    'the blocks after afterBlockIndex become a new section (a copy of the current setup, then change it with set_page_setup section: N); type nextPage (default) / continuous / evenPage / oddPage',
+  add_comment:
+    'new thread on a block, or on an exact text span inside it (occurrence picks one of several matches); the document text is untouched; author defaults to "AI Assistant"',
+  reply_comment: 'ids from `gladoffice docs read --comments`; replies attach to the thread root',
+  resolve_comment: 'ids from `gladoffice docs read --comments`',
+  accept_changes:
+    'selector: all: true, ids from `gladoffice docs read --revisions` (positional, re-read after every edit), or author / type / blockIndex / blockRange / before; insertions become plain text, deleted text goes',
+  reject_changes:
+    'same selector as accept_changes; inserted text goes, deleted text comes back, formatting reverts',
+  insert_footnote:
+    'a superscript reference mark goes into blockIndex (right after afterText, else at the block end) and the note text prints at the page bottom; `gladoffice docs read --notes` lists notes',
+  insert_endnote: 'like insert_footnote, but the note text collects at the end of the document',
+  edit_note:
+    'findReplace inside one footnote or endnote (id from `gladoffice docs read --notes`; kind only when a footnote and an endnote share the id): every occurrence of find becomes replace, the note keeps its id, reference mark and formatting; matchCase defaults to true',
+  delete_note:
+    'kind footnote|endnote and an id from `gladoffice docs read --notes`; removes the reference mark too',
+  delete_comment:
+    'removes the comment and its anchor; a thread root with replies needs withReplies: true, a reply id removes just that reply',
+}
+
+const AFTER_BLOCK_INDEX =
+  'insert after this block index; -1 = start of document; omitted = end of document'
+
+const INSERT_IMAGE_SCHEMA: JsonSchema = {
+  type: 'object',
+  properties: {
+    url: {
+      type: 'string',
+      description:
+        'local path, data: URL or http(s) URL of a png/jpg/gif (webp becomes png or jpg)',
+    },
+    maxWidthPx: { type: 'integer', description: 'maximum width in px, default 480' },
+    afterBlockIndex: { type: 'integer', description: AFTER_BLOCK_INDEX },
+  },
+  required: ['url'],
+}
+
+/** insert_picture / set_watermark headless: the in-app schema, with the image source widened to local paths */
+function insertPictureSchema(tool: JsonSchema, key: 'url' | 'image' = 'url'): JsonSchema {
+  const copy = cliToolSchema(tool)
+  const src = copy.properties?.[key]
+  if (src)
+    src.description =
+      key === 'url'
+        ? 'local path, data: URL or http(s) URL of a png/jpg/gif'
+        : 'picture watermark: local path, data: URL or http(s) URL of a png/jpg/gif, centered behind the body; null removes the watermark'
+  return copy
+}
+
+/** The in-app tool schemas describe the cursor default; headless, an omitted position appends. */
+function cliToolSchema(schema: JsonSchema): JsonSchema {
+  const copy = JSON.parse(JSON.stringify(schema)) as JsonSchema
+  const after = copy.properties?.afterBlockIndex
+  if (after) after.description = AFTER_BLOCK_INDEX
+  return copy
+}
+
+/** reply_comment headless takes the reply's author (the in-app reply is always the assistant's). */
+function withReplyAuthor(schema: JsonSchema): JsonSchema {
+  schema.properties = {
+    ...schema.properties,
+    author: { type: 'string', description: 'reply author, default "AI Assistant"' },
+  }
+  return schema
+}
+
+/** The engine signatures read `{ op: "name", fields }  // note`; the catalog keeps the two apart. */
+function splitSignature(signature: string): { signature: string; note?: string } {
+  const [sig, note] = signature.split(/\s+\/\/\s+/, 2)
+  const fields = sig!.replace(/^\{\s*op:\s*"[^"]+",\s*/, '{ ')
+  return note ? { signature: fields, note } : { signature: fields }
+}
+
+export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: string }> {
+  const mods = await docsModules()
+  const block: OpEntry[] = mods.ops.opCatalog().map((d) => ({
+    op: d.name,
+    group: 'block',
+    ...splitSignature(d.signature),
+    target: d.target,
+    keys: [...d.keys],
+  }))
+  const tools = new Map(mods.tools.AGENT_TOOLS.map((t) => [t.name, t]))
+  const content: OpEntry[] = CONTENT_OPS.map((op) => {
+    const tool = tools.get(op)
+    if (!tool && op !== 'insert_image') throw new Error(`docs op catalog: no tool named ${op}`)
+    const schema =
+      op === 'insert_image'
+        ? INSERT_IMAGE_SCHEMA
+        : op === 'insert_picture'
+          ? insertPictureSchema(tool!.inputSchema as JsonSchema)
+          : op === 'set_watermark'
+            ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'image')
+            : op === 'reply_comment'
+              ? withReplyAuthor(cliToolSchema(tool!.inputSchema as JsonSchema))
+              : cliToolSchema(tool!.inputSchema as JsonSchema)
+    return {
+      op,
+      group: 'content',
+      signature: signatureFromSchema(schema, []),
+      note: CONTENT_NOTES[op],
+      schema,
+    }
+  })
+  // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1)
+  const designMd: JsonSchema = {
+    type: 'object',
+    properties: {
+      op: { const: 'importDesignMd' },
+      markdown: { type: 'string', description: "the DESIGN.md file's text" },
+    },
+    required: ['op', 'markdown'],
+  }
+  content.push({
+    op: 'importDesignMd',
+    group: 'content',
+    signature: signatureFromSchema(designMd),
+    note: DESIGN_MD_NOTE,
+    schema: designMd,
+  })
+  const groups = [
+    {
+      name: 'block',
+      summary: 'edits of existing blocks, addressed by target',
+      ops: block.map((o) => o.op),
+    },
+    {
+      name: 'content',
+      summary:
+        'new content, pictures, text boxes, charts, header/footer, page setup, watermark, styles, comments, tracked changes, footnotes',
+      ops: [...CONTENT_OPS, 'importDesignMd'],
+    },
+  ]
+  return {
+    catalog: withFingerprint({ domain: 'docs', groups, ops: [...block, ...content] }),
+    htmlRules: mods.protocol.HTML_RULES,
+  }
+}

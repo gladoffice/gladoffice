@@ -4,15 +4,7 @@
  * bars of timed items, with every pitch resolved. `abc-import.ts` turns them into a score.
  * Written from the standard (abcnotation.com, standard v2.1); no other parser's code.
  */
-import {
-  ARTICULATIONS,
-  DYNAMICS,
-  ornamentNeeds,
-  type Bar,
-  type NoteEvent,
-  type TimeSig,
-  type TrackClef,
-} from '../model'
+import { ARTICULATIONS, DYNAMICS, ornamentNeeds, type NoteEvent, type TrackClef } from '../model'
 import {
   LETTERS,
   NATURAL,
@@ -23,168 +15,24 @@ import {
   parseFraction,
   transposition,
   abcClef,
-  type AbcKey,
 } from './abc-keys'
 import { MAX_BARS } from '../file'
-
-type ReportFn = (kind: 'dropped' | 'approximated', what: string, voice?: Voice) => void
-
-/** One written note, chord or rest; `written` in ticks (fractional until checked). */
-export interface Item {
-  event: NoteEvent
-  written: number
-  grace?: boolean
-  /** an `x` rest: a spacer that shows nothing */
-  invisible?: boolean
-  group?: Group
-  chords?: string[]
-  /** a tempo change at this place (a marker: no event) */
-  tempo?: number
-  /** the letter (0-6) and octave `pitch` was written with, for ornament auxiliaries */
-  spell?: { letter: number; octave: number }
-}
-/** A tuplet `(p:q:r`: p notes in the time of q, over the next r notes. */
-export interface Group {
-  p: number
-  q: number
-  left: number
-  members: Item[]
-}
-export interface VoiceBar {
-  section: number
-  /** overlay voices (`&`): index 0 is the voice itself */
-  layers: Item[][]
-  fields: Omit<Bar, 'notes' | 'key' | 'timeSig' | 'chords' | 'tempoAt' | 'partial'>
-  key: string
-  /** undefined: free meter */
-  meter?: TimeSig
-  /** a multi-measure rest bar: its rest fills whatever the bar's length is */
-  measureRest?: boolean
-}
-export interface Voice {
-  id: string
-  name?: string
-  /** the clef its V: field (or a tune's K:) names (Tracks › Clef) */
-  clef?: TrackClef
-  program?: number
-  percussion?: boolean
-  bars: VoiceBar[]
-  /** reading state */
-  key: AbcKey
-  meter?: TimeSig
-  free: boolean
-  unit: number
-  cur: VoiceBar
-  layer: number
-  barAcc: Map<string, number>
-  tiedFrom: Map<string, number>
-  last?: Item
-  /** pending broken rhythm multiplier for the next item */
-  broken?: number
-  group?: Group
-  decos: string[]
-  chords: string[]
-  words: string[]
-  slurs: number[]
-  slurStarts: number[]
-  hairpinEnd: boolean
-  ending?: number[]
-  repeatStart: boolean
-  lyricNotes: { item: Item; bar: VoiceBar }[]
-  lyricBlock?: { notes: { item: Item; bar: VoiceBar }[]; verse: number }
-}
-export interface Section {
-  label: string
-  name?: string
-}
-export interface Tune {
-  x?: number
-  /** the clef the header's K: names: the voices' unless their V: names one */
-  clef?: TrackClef
-  title: string
-  composer?: string
-  bpm?: number
-  key: AbcKey
-  meter?: TimeSig
-  free: boolean
-  voices: Voice[]
-  sections: Section[]
-  /** header P: play order, as part labels */
-  order?: string[]
-}
-
-const TICKS = 192
-const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
-const BAR_FIELD_DECOS: Record<string, keyof VoiceBar['fields'] | 'jumpDc' | 'jumpDs'> = {
-  segno: 'segno',
-  coda: 'coda',
-  'D.C.': 'jumpDc',
-  dacapo: 'jumpDc',
-  'D.S.': 'jumpDs',
-  dalsegno: 'jumpDs',
-  fine: 'fine',
-  dacoda: 'toCoda',
-  tocoda: 'toCoda',
-}
-/** A chord symbol (ABC 2.1 §4.18): root, quality, an optional bass. */
-const CHORD = /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|alt|m|M|[°ø+\-#b()]|\d)*(?:\/[A-G][#b]?)?$/
-const DEFAULT_SHORTHANDS: Record<string, string> = {
-  '.': 'staccato',
-  '~': 'roll',
-  H: 'fermata',
-  L: 'accent',
-  M: 'lowermordent',
-  O: 'coda',
-  P: 'uppermordent',
-  S: 'segno',
-  T: 'trill',
-  u: 'upbow',
-  v: 'downbow',
-}
-const INFORMATION: Record<string, string> = {
-  A: 'area',
-  B: 'book',
-  D: 'discography',
-  F: 'file URL',
-  G: 'group',
-  H: 'history',
-  N: 'notes',
-  O: 'origin',
-  R: 'rhythm',
-  S: 'source',
-  Z: 'transcription',
-  W: 'unaligned words',
-}
-
-/** Split a file into tunes: each starts at an X: line and ends at an empty line. */
-export function splitTunes(text: string): { header: string[]; tunes: string[][] } {
-  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)
-  const header: string[] = []
-  const tunes: string[][] = []
-  let current: string[] | undefined
-  for (const line of lines) {
-    if (/^X:/.test(line)) {
-      current = [line]
-      tunes.push(current)
-    } else if (current) {
-      if (!line.trim()) current = undefined
-      else current.push(line)
-    } else if (!tunes.length) header.push(line)
-  }
-  return { header, tunes }
-}
-
-/** A line without its comment: `%` outside quotes, unless escaped `\%`. */
-function stripComment(line: string): string {
-  let quoted = false
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i]
-    if (c === '\\') i++
-    else if (c === '"') quoted = !quoted
-    else if (c === '%' && !quoted) return line.slice(0, i)
-  }
-  return line
-}
+import type { ReportFn, Item, VoiceBar, Voice, Tune } from './abc-read-types'
+import {
+  TICKS,
+  close,
+  BAR_FIELD_DECOS,
+  CHORD,
+  DEFAULT_SHORTHANDS,
+  INFORMATION,
+  stripComment,
+  lengthOf,
+  endingNumbers,
+  expandOrder,
+} from './abc-read-text'
+import { lyrics } from './abc-read-lyrics'
+export type { Item, VoiceBar, Voice, Tune } from './abc-read-types'
+export { splitTunes } from './abc-read-text'
 
 /** Read one tune: header lines (file header first) and body lines. */
 /** Notes a tune may hold: each costs about 1.2 KB once notated (MIDI's limit too). */
@@ -480,7 +328,7 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
         return
       }
       case 'w':
-        if (v) lyrics(v, value)
+        if (v) lyrics(v, value, report)
         return
       case 's':
         report('dropped', 'symbol line (s:)', v)
@@ -498,97 +346,6 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
     }
   }
   const pendingTempoWords: string[] = []
-
-  // ── lyrics (ABC 2.1 §5.1) ──
-  function lyrics(v: Voice, text: string) {
-    if (!v.lyricBlock) {
-      v.lyricBlock = { notes: v.lyricNotes, verse: 1 }
-      v.lyricNotes = []
-    } else v.lyricBlock.verse++
-    const { notes, verse } = v.lyricBlock
-    if (verse > 8) {
-      report('dropped', 'lyric verse above 8', v)
-      return
-    }
-    type Token = { syl: string; hyphen: boolean } | '_' | '*' | '-' | '|'
-    const tokens: Token[] = []
-    let syl = ''
-    let open = false
-    const flush = () => {
-      if (open) tokens.push({ syl, hyphen: false })
-      syl = ''
-      open = false
-    }
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i]!
-      if (c === '\\' && text[i + 1] === '-') {
-        syl += '-'
-        open = true
-        i++
-      } else if (c === '-') {
-        if (open) {
-          tokens.push({ syl, hyphen: true })
-          syl = ''
-          open = false
-        } else tokens.push('-')
-      } else if (c === '_' || c === '*' || c === '|') {
-        flush()
-        tokens.push(c)
-      } else if (/\s/.test(c)) flush()
-      else {
-        syl += c === '~' ? ' ' : c
-        open = true
-      }
-    }
-    flush()
-    let cursor = 0
-    let inWord = false
-    let lastLyric: NonNullable<NoteEvent['lyric']>[number] | undefined
-    let leftover = false
-    for (const token of tokens) {
-      if (token === '|') {
-        const prev = notes[cursor - 1]
-        while (cursor < notes.length && prev && notes[cursor]!.bar === prev.bar) cursor++
-        continue
-      }
-      const target = notes[cursor]
-      if (!target) {
-        if (token !== '-' && token !== '*') leftover = true
-        continue
-      }
-      cursor++
-      if (token === '_') {
-        if (lastLyric) lastLyric.extend = true
-        continue
-      }
-      if (token === '*' || token === '-') continue
-      let textOut = token.syl
-      if (textOut.length > 40) {
-        report('approximated', 'lyric syllable cut to 40 characters', v)
-        textOut = textOut.slice(0, 40)
-      }
-      if (!textOut.trim()) continue
-      const syllabic = inWord
-        ? token.hyphen
-          ? 'middle'
-          : 'end'
-        : token.hyphen
-          ? 'begin'
-          : undefined
-      inWord = token.hyphen
-      lastLyric = {
-        text: textOut,
-        ...(verse > 1 ? { verse } : {}),
-        ...(syllabic ? { syllabic } : {}),
-      }
-      const event = target.item.event
-      event.lyric = [
-        ...(event.lyric ?? []).filter((l) => (l.verse ?? 1) !== verse),
-        lastLyric,
-      ].sort((a, b) => (a.verse ?? 1) - (b.verse ?? 1))
-    }
-    if (leftover) report('dropped', 'lyric syllables with no note', v)
-  }
 
   // ── music ──
   let spelled = { letter: 0, octave: 4 }
@@ -813,24 +570,6 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
 
   const NOTE = /^((?:\^\^|\^\/?|__|_\/?|=)?)([A-Ga-g])([,']*)(\d*(?:\/+\d*)*)/
   const REST = /^([zx])(\d*(?:\/+\d*)*)/
-  function lengthOf(text: string): number {
-    if (!text) return 1
-    const match = /^(\d*)((?:\/+)?)(\d*)$/.exec(text)
-    if (!match) {
-      // "a/2/2" and other chains: each slash halves unless a number follows
-      let value = 1
-      const head = /^(\d*)/.exec(text)![1]
-      if (head) value = Number(head)
-      for (const part of text.slice(head!.length).split('/').slice(1))
-        value /= part ? Number(part) : 2
-      return value
-    }
-    const num = match[1] ? Number(match[1]) : 1
-    const slashes = match[2]!.length
-    if (!slashes) return num
-    if (match[3]) return num / Number(match[3]) / 2 ** (slashes - 1)
-    return num / 2 ** slashes
-  }
 
   function readMusic(line: string, v0: Voice) {
     let v = v0
@@ -1213,44 +952,4 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
   }
   if (inHeader) throw new Error('ABC: the tune has no K: field')
   return tune
-}
-
-function endingNumbers(text: string): number[] {
-  const out = new Set<number>()
-  for (const part of text.split(',')) {
-    const range = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(part)
-    if (!range) continue
-    const from = Number(range[1])
-    const to = range[2] ? Number(range[2]) : from
-    for (let k = from; k <= to && k <= 16; k++) if (k >= 1) out.add(k)
-  }
-  return [...out].sort((a, b) => a - b)
-}
-
-/** A header P: play order: "AABB", "A2B", "(AB)3C", "A.B.A". */
-function expandOrder(text: string, report: ReportFn): string[] {
-  let i = 0
-  const s = text.replace(/[\s.]/g, '')
-  const group = (): string[] => {
-    const out: string[] = []
-    while (i < s.length && s[i] !== ')') {
-      let unit: string[]
-      if (s[i] === '(') {
-        i++
-        unit = group()
-        i++
-      } else if (/[A-Za-z]/.test(s[i]!)) unit = [s[i++]!]
-      else {
-        report('dropped', `play order symbol "${s[i]}" in P:`)
-        i++
-        continue
-      }
-      const count = /^\d+/.exec(s.slice(i))
-      const times = count ? Number(count[0]) : 1
-      if (count) i += count[0].length
-      for (let k = 0; k < times; k++) out.push(...unit)
-    }
-    return out
-  }
-  return group()
 }

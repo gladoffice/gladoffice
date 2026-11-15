@@ -7,8 +7,6 @@ import { describe, expect, it } from 'vitest'
 import { siteChrome, sitePageFiles } from '../config/site-pages'
 import { SITE_DICTIONARIES, type SiteKey } from '../site'
 import { BRAND_TOKEN, brandHtml, brandText, WORDMARK_HTML } from '../src/wordmark'
-import { LANGS as KNOWLEDGE_LANGS } from '@gladoffice/styles-site/src/knowledge/lib/content'
-import { knowledgeStrings } from '@gladoffice/styles-site/src/knowledge/i18n/strings'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const REPO = resolve(ROOT, '../..')
@@ -56,8 +54,7 @@ describe('brand wordmark', () => {
       expect(match, file).not.toBeNull()
       once(match![1]!, `styles ${file} openGladOffice`)
     }
-    for (const lang of KNOWLEDGE_LANGS)
-      once(knowledgeStrings(lang).introLead, `knowledge ${lang} introLead`)
+    // the Knowledge site's introLead: apps/styles-site/tests/knowledge-brand.test.ts
   })
 
   it('the static pages and the sites use the brand wordmark in the listed places', async () => {

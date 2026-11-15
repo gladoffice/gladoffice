@@ -49,6 +49,7 @@
       ...lanes.flatMap((l) =>
         l.clips.filter((c) => c.id !== except).flatMap((c) => [c.start, c.start + c.duration]),
       ),
+      ...timeline.beatSnaps(),
     ],
     tolerance: msOf(6),
   })

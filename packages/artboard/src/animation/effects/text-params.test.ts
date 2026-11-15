@@ -7,6 +7,7 @@ import { createPage, createText } from '../../utils/factory'
 import { sampledStep } from '../../export/video/split'
 import { segmentTiming } from '../sample'
 import { buildTimeline, compileEffect } from '../timeline'
+import { staggerDefault } from './text-stagger'
 
 const CTX = { width: 1920, height: 1080, seed: 'tp' }
 const TEXT = 'Grand opening day'
@@ -99,5 +100,15 @@ describe('text parameters (docs/spec/motion.md, 9.35)', () => {
     expect(seg('text-rise', { distance: 115, blur: 0 })).toEqual(rise)
     expect(seg('text-blur', { distance: 0, blur: 10 })).toEqual(blur)
     expect(seg('text-pop', { distance: 0, blur: 0 })).toEqual(pop)
+  })
+
+  it("the panel's stagger default is the split's", () => {
+    for (const effect of ['text-rise', 'text-blur', 'text-pop'])
+      for (const split of [undefined, 'line', 'word', 'grapheme'] as const)
+        expect(staggerDefault(effect, split), `${effect} ${split}`).toBe(
+          seg(effect, undefined, split).st,
+        )
+    expect(staggerDefault('text-rise', undefined)).toBe(90)
+    expect(staggerDefault('fade', 'word')).toBeUndefined()
   })
 })

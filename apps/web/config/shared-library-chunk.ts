@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { artboardShared, sharedHelpers, uiShapes } from './shared-helpers'
+import { artboardShared, editorHelpers, sharedHelpers, uiShapes } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
 
 /** The chunk of a library Rollup would otherwise cut into many tiny shared chunks. */
@@ -25,8 +25,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component
-  // they draw with: every editor's opening loads them all, so one request instead of several
-  if (fileMenuParts.test(path)) return 'FileMenu'
+  // they draw with: every editor's opening loads them all, so one request instead of several;
+  // with the small helpers the editors share (config/shared-helpers.ts, editorHelpers)
+  if (fileMenuParts.test(path) || editorHelpers.test(path)) return 'FileMenu'
   // the artboard's export fonts and the list markers they read: Design's and Slides' first
   // open loads them, and the SVG editor's SVG export too, from outside the artboard; one
   // chunk instead of two split off the artboard's; with the editor's capability registry and

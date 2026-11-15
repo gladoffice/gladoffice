@@ -166,6 +166,76 @@ test.describe('video timeline', () => {
     await expect(bar).toHaveAttribute('aria-label', label!)
   })
 
+  test('a video with library music shows a beat grid and bars snap to beats', async ({ page }) => {
+    const doc = video()
+    // a 3 s first scene, the square from 0.5 s to 0.9 s, without its fade (whose segment
+    // would cover the whole bar and take the drag)
+    doc.pages[0]!.advanceAfter = 3000
+    doc.pages[0]!.elements[1]!.time = { start: 500, end: 900 }
+    delete doc.pages[0]!.elements[1]!.animation
+    // a library piece at 130 bpm: beats at 0, 462, 923, 1385 … ms, off the 100 ms grid
+    doc.audio!.push({
+      id: 'song',
+      track: 'music',
+      src: 'applause',
+      name: 'Song',
+      piece: 'song',
+      start: 0,
+      duration: 4000,
+      bpm: 130,
+      beatsPerBar: 4,
+    })
+    const frame = await open(page, doc)
+    const timeline = frame.locator('[data-video-timeline]')
+    const toggle = timeline.getByRole('button', { name: 'Beat grid' })
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(timeline.locator('[data-bar-mark]').first()).toBeAttached()
+    await expect(timeline.locator('[data-bar-line]').first()).toBeAttached()
+    // 66 px at the default 80 px a second: 825 ms, to 1.325 s, which snaps to the beat at
+    // 1.385 s (the end, at 1.725 s, is too far from a beat to snap)
+    const bar = timeline.locator('[data-time-bar="timed"]')
+    await dragBy(page, bar, 66)
+    await expect(bar).toHaveAttribute('aria-label', /from 1\.4 s to 1\.8 s/)
+    await page.keyboard.press('ControlOrMeta+z')
+    // the grid off: the same drag lands on the 100 ms grid
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await expect(timeline.locator('[data-beat-mark]')).toHaveCount(0)
+    await expect(bar).toHaveAttribute('aria-label', /from 0\.5 s to 0\.9 s/)
+    await dragBy(page, bar, 66)
+    await expect(bar).toHaveAttribute('aria-label', /from 1\.3 s to 1\.7 s/)
+  })
+
+  test('a piece trimmed at its start keeps its beats on the grid', async ({ page }) => {
+    const doc = video()
+    // the picker rendered a 120 bpm piece from 1.25 s in: its beats play at 0.25 s, 0.75 s …
+    // on the video's clock (the piece's beats 3, 4, 5: the second starts its bar 2)
+    doc.audio!.push({
+      id: 'song',
+      track: 'music',
+      src: 'applause',
+      name: 'Song',
+      piece: 'song',
+      start: 0,
+      duration: 2500,
+      bpm: 120,
+      beatsPerBar: 4,
+      pieceStart: 1250,
+    })
+    const frame = await open(page, doc)
+    const marks = frame.locator('[data-video-timeline] [data-ruler] [data-beat-mark]')
+    await expect(marks.first()).toBeAttached()
+    const lefts = await marks.evaluateAll((els) =>
+      els.slice(0, 3).map((el) => parseFloat((el as HTMLElement).style.left)),
+    )
+    const beat = lefts[1]! - lefts[0]!
+    expect(lefts[2]! - lefts[1]!).toBeCloseTo(beat, 1)
+    // a quarter of a second in (half a beat), not at 0 as an untrimmed piece's grid would be
+    expect(lefts[0]!).toBeCloseTo(beat / 2, 1)
+    await expect(marks.first()).not.toHaveAttribute('data-bar-mark')
+    await expect(marks.nth(1)).toHaveAttribute('data-bar-mark', '')
+  })
+
   test('the timeline is not loaded in a design', async ({ page }) => {
     const scripts: string[] = []
     page.on('response', async (r) => {

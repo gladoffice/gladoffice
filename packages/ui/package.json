@@ -13,7 +13,6 @@
     "./ai-panel-prefs": "./src/ai-panel-prefs.ts",
     "./ai-panel-prefs.css": "./src/ai-panel-prefs.css",
     "./ai-panel-prefs-store": "./src/ai-panel-prefs-store.ts",
-    "./ai-scope-quote.css": "./src/ai-scope-quote.css",
     "./color-palette": "./src/color-palette.ts",
     "./color-picker.css": "./src/color-picker.css",
     "./dialog-tab": "./src/dialog-tab.ts",

@@ -41,6 +41,8 @@ export default defineConfig({
       ...Object.entries({
         '@gladoffice/docx-engine/lazy-media': local('../../packages/docx-engine/src/lazy-media.ts'),
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
+        '@gladoffice/i18n/lazy-strings': local('../../packages/i18n/src/lazy-strings.ts'),
+        '@gladoffice/i18n/lazy-strings': local('../../packages/i18n/src/lazy-strings.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
         '@gladoffice/ooxml-repair': local('../../packages/ooxml-repair/src/index.ts'),
         '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),

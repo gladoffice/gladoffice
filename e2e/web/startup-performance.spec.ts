@@ -43,7 +43,7 @@ test('a new PDF paints its page without first painting the welcome screen', asyn
       if (watched.has(document)) return
       watched.add(document)
       const measure = () => {
-        const stage = document.querySelector('main > div.relative')
+        const stage = document.querySelector('main > div.stage-slot')
         if (stage) seen.stageWidths.push(Math.round(stage.getBoundingClientRect().width))
         requestAnimationFrame(measure)
       }

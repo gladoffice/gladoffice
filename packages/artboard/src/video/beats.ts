@@ -11,7 +11,7 @@ export type Tempo = Pick<AudioClip, 'bpm' | 'beatsPerBar'> & { bpm: number }
 interface BeatGrid {
   bpm: number
   beatsPerBar: number
-  /** where beat 0 is, ms on the video's clock (the music's source start) */
+  /** where beat 0 is, ms on the video's clock (where the music's piece starts) */
   origin: number
   /** ms a beat */
   beat: number
@@ -43,7 +43,8 @@ export function tempoOf(entry: { bpm: number; meter?: string }): Tempo | null {
 
 /**
  * The video's beat grid: the earliest-starting Music clip with a tempo (its own, else what
- * `lookup` gives for its piece), beat 0 where its source starts (`start − offset`); null
+ * `lookup` gives for its piece), beat 0 where its piece starts (`start − offset −
+ * pieceStart`); null
  * when no Music clip has a tempo (an uploaded or recorded clip has none).
  */
 export function beatGrid(
@@ -65,7 +66,7 @@ export function beatGrid(
   return {
     bpm,
     beatsPerBar: validBeatsPerBar(beatsPerBar) ? beatsPerBar : DEFAULT_BEATS_PER_BAR,
-    origin: best.clip.start - (best.clip.offset ?? 0),
+    origin: best.clip.start - (best.clip.offset ?? 0) - (best.clip.pieceStart ?? 0),
     beat: 60_000 / bpm,
   }
 }

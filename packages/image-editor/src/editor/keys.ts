@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture editor's keys: what each row of the key table does, Enter and Escape
 // (docs/spec/image-editor.md, Code layout).
+import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { eventKey, findRow, type KeyRow } from '../keys'
 import { zoomAbout } from '../view'
 import { contentAwareFill, newLayer } from './actions'
@@ -25,7 +26,7 @@ import { dropText } from './text.svelte'
 import { cancelTransform, commitTransform, nudge, startTransform } from './transform'
 
 /** Enter: what is under way is finished */
-export function commitKey(ed: EditorState): boolean {
+function commitKey(ed: EditorState): boolean {
   // a long action is under way: Enter waits for it (Escape stops it)
   if (ed.busy) return true
   if (ed.mode) {
@@ -136,7 +137,7 @@ export function keyHandlers(ed: EditorState) {
     // a Picture tab in the background stays mounted, hidden: the keys are the visible one's
     if (!ed.root || ed.root.closest('[hidden]')) return
     const target = e.target instanceof Element ? e.target : null
-    if (target?.closest('input, textarea, select, [contenteditable]')) return
+    if (isEditableTarget(e.target)) return
     const used = () => {
       e.preventDefault()
       e.stopImmediatePropagation()

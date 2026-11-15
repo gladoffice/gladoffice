@@ -77,6 +77,8 @@ const ROOT_WIDE = new Set([
   'knip.ts',
 ])
 const isCss = (f) => /\.(css|scss|svelte)$/.test(f)
+/** sources the duplication check scans (.jscpd.json) */
+const isOwnCode = (f) => /^(?:apps|packages)\/.*\.(ts|tsx|js|svelte)$/.test(f)
 const isSource = (f) => /\.(ts|tsx|js|mjs|cjs|svelte|css|md)$/.test(f)
 
 /** Workspace folders of the repository: { dir, name, deps, scripts }. */
@@ -203,6 +205,7 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [] }) 
   if (tools.size) commands.push(`node --test ${[...tools].sort().join(' ')}`)
   if (changed.some(isCss)) commands.push('bun run check:theme-colors')
   if (changed.some(isSource)) commands.push('bun run check:english-comments')
+  if (changed.some(isOwnCode)) commands.push('bun run check:duplicates')
 
   const coverage = e2eCoverage(e2eImports, workspaces)
   const touchedSet = new Set(touched)

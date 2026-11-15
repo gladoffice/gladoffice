@@ -149,7 +149,7 @@ export function clipFromSound(
 /**
  * A music clip as the background music picker makes it: the piece rendered, trimmed and
  * faded into `src` (`seconds` long), its volume and loop, the library piece's id and tempo
- * when it came from the library. It ends with the video (`end`, ms, the video's length): a
+ * when it came from the library, and where `src` begins in the piece (`pieceStart`). It ends with the video (`end`, ms, the video's length): a
  * looped clip fills the video from `at` to `end`, a longer piece is cut there with a short
  * fade.
  */
@@ -167,6 +167,8 @@ export function clipFromPiece(
     /** the piece's tempo from the library's catalogue (beats.ts `tempoOf`) */
     bpm?: number
     beatsPerBar?: number
+    /** ms into the piece where `src` begins (the picker's start trim) */
+    pieceStart?: number
   },
 ): ClipResult {
   if (!AUDIO_DATA.test(m.src) || !(m.seconds > 0)) return { ok: false, reason: 'not-audio' }
@@ -182,6 +184,7 @@ export function clipFromPiece(
     ...(m.piece ? { piece: m.piece } : {}),
     ...(m.bpm !== undefined ? { bpm: m.bpm } : {}),
     ...(m.beatsPerBar !== undefined ? { beatsPerBar: m.beatsPerBar } : {}),
+    ...(m.pieceStart ? { pieceStart: Math.round(m.pieceStart) } : {}),
   })
 }
 

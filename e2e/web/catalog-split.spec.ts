@@ -153,12 +153,12 @@ test('editor template panels load only their category scope', async ({ page }) =
     'aria-pressed',
     'true',
   )
-  await expect(frame.locator('button.group[title]').first()).toBeVisible()
+  await expect(frame.locator('button.template-tile[title]').first()).toBeVisible()
   expect([...paths]).toEqual(['/catalog/website.json'])
   await frame.getByRole('button', { name: /^Mobile App \([\d,]+\)$/ }).click()
   await search.fill('app')
   await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
-  await expect(frame.locator('button.group[title]').first()).toBeVisible()
+  await expect(frame.locator('button.template-tile[title]').first()).toBeVisible()
   expect([...paths].sort()).toEqual(
     // an English word under the English UI needs only the English shard
     [
@@ -168,7 +168,7 @@ test('editor template panels load only their category scope', async ({ page }) =
       '/search/mobile-app.json',
     ].sort(),
   )
-  await frame.locator('button.group[title]').first().click()
+  await frame.locator('button.template-tile[title]').first().click()
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
 })
@@ -305,7 +305,7 @@ for (const kind of ['slides', 'design'] as const) {
     }
     await search.fill(kind === 'slides' ? 'annual report' : '海报')
     await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
-    const tile = frame.locator('button.group[title]').first()
+    const tile = frame.locator('button.template-tile[title]').first()
     await expect(tile).toBeVisible()
     const searchPaths = [...paths].filter((path) => path.startsWith('/search/')).sort()
     expect(searchPaths).toEqual(
