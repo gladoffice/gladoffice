@@ -163,6 +163,22 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
 - Temporary job files (renders, scans, extracts, comparisons) go under `../tmp/<job>/`
   next to the checkout, never in new top-level folders; remove them when the job is merged.
 
+## The easiest pitfalls
+
+Owner-approved, 2026-11-15 (from the architecture refactor):
+
+1. Import another workspace only through its package `exports`, never `../../packages/...`; `bun run check:imports` refuses it (docs/spec/architecture.md → Dependency rules).
+2. Packages form no dependency cycles; artboard reaches templates, PowerPoint, SVG and the picture editor only through host capabilities (`bun run check:cycles`; architecture.md → Artboard capabilities).
+3. A new document kind or viewer is one entry in `apps/web/src/shell-registry.ts` (kindRegistry, kindBuild, homeCardRegistry), not edits in five files (architecture.md → Shell registry; docs/spec/map.md).
+4. Core packages (docs-core, music-core, audio-core, scene3d-core, agent-core, …) use no browser global or UI package outside the allow-list (`bun run check:core-env`).
+5. No own source file over 1,000 lines (tests 2,000); split before it grows, and never raise `tools/file-size-allowlist.json` without the owner's reason (`bun run check:file-size`; quality.md → Code).
+6. Splitting a Svelte component: a child's CSS loads before the parent's, so a specificity tie flips to the parent; compare compiled selectors before and after, and run the visual-diff harness (e2e/web/visual-diff.spec.ts).
+7. Splitting a module: a module-level `let` stays one binding in one module, and no top-level statement may read a sibling inside an import cycle; keep the old path as the re-export entry so imports and `vi.mock` paths keep working.
+8. Builds and E2E runs go through the shared locks (`flock ../tmp/build.lock`, `../tmp/e2e.lock`); workers never build; every Playwright run uses `--workers=1`.
+9. A new lazy module joins an existing chunk (apps/web/config/shared-helpers.ts), and every first-open request budget in kindBuild must still pass `node tools/check-web-build.mjs`; never raise a budget to make a change fit.
+10. Test helpers and fixtures are never package exports; upstream engine packages keep upstream's `exports`; publishable packages are packed by `bun run pack:packages`, never by editing package.json for publishing.
+11. E2E selectors use component classes or data attributes, never styling utility classes (the Tailwind removal broke 14 tests that selected `group`).
+
 ## UI rules
 
 - **Theme:** two states, light and dark. The first visit follows the system; a
