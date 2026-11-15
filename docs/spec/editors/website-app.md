@@ -125,7 +125,7 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       box is clickable, it is the one stop for the keyboard, and its label inside is a plain
       element. A frame holding more texts (a card with a title and a "Read more" link) keeps
       its link where it is. An external link opens in a new tab with `rel="noopener
-noreferrer"`. A link around links (motion.md, 9.21) keeps the inner links and is not
+noreferrer"`. A link around links (motion/build-flagships.md, 9.21) keeps the inner links and is not
       keyboard focusable itself (no nested interactive elements); it follows a click outside
       the inner links.
     - **A button's label is centred in it** (owner decision, 2026-11-02). In a one-link
@@ -183,7 +183,7 @@ clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, 
       moving). A collapsed menu's links are underlined too. The browser's own focus ring stays.
       A link with a hover of its own also carries its kind's default as a still fallback
       (`gl-oht`, `gl-ohr`, `gl-ohb`, `gl-ohc`), shown where its own hover does not play
-      (owner finding, 2026-11-03; docs/spec/motion.md, 1.5): with no animation (`never`)
+      (owner finding, 2026-11-03; docs/spec/motion/principles.md, 1.5): with no animation (`never`)
       always, under reduced motion when the viewer's system decides, never under `always`.
       Without motion nothing moves and nothing fades: the tint and the underline are there at
       once, a card or picture brightens (`filter: brightness(1.08)`) instead of lifting.
@@ -213,14 +213,14 @@ press on a box holding one link plays on that link`, `a header's band is not pre
 logo link on it`, `no animation: a card brightens on hover instead of lifting`, `an external link opens a new tab without the
 referrer`; E2E (`e2e/web/semantic-export.spec.ts`, Chromium): `editing a button's label and
 ground colour exports one link that carries both, with no SVG`.
-  - **Still when idle** (owner decision, 2026-11-02; docs/spec/motion.md, 1.5): entrances,
+  - **Still when idle** (owner decision, 2026-11-02; docs/spec/motion/principles.md, 1.5): entrances,
     scroll effects and hovers play; once the page is still nothing keeps moving. A loop plays
-    a few periods and rests (motion.md, 1.5, Loops are bounded); on a website a loop starts
+    a few periods and rests (motion/principles.md, 1.5, Loops are bounded); on a website a loop starts
     when its element first comes into view. A long single pass (a 14 s Ken Burns) plays once
     and rests, with no pause toggle; the toggle is only written for motion that never ends.
     A picture's zoom moves the picture inside its frame, and a section's fading ground
-    picture fades to the colour designed behind it (motion.md, 2.4).
-- **Present** (owner request, 2026-10-21; motion.md §6.9). Present (the top bar,
+    picture fades to the colour designed behind it (motion/effects.md, 2.4).
+- **Present** (owner request, 2026-10-21; motion/camera-and-web.md §6.9). Present (the top bar,
   Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
   export full screen, and it behaves as the exported files do in a browser: it scrolls,
   plays scroll reveals and hovers (and whatever later runtime the export gains), and
@@ -253,7 +253,7 @@ ground colour exports one link that carries both, with no SVG`.
     desktop app's single CSP already allows `blob:` scripts.
   - **Links.** A link to another page of the site opens that page in the frame, from its
     top, or at the element it names; a link to an element of the same page scrolls there
-    (docs/spec/motion.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
+    (docs/spec/motion/build-batches.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
     (`safeLinkUrl`); any other link goes nowhere (the frame never navigates itself).
   - **Apps** present the same way, as the clickable prototype: the screen the editor is on,
     in a phone-sized frame (the document's width and height), scaled to fit the window and

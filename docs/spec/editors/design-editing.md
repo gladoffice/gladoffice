@@ -881,7 +881,7 @@ variable axes), such as Archivo at 125 % or Fraunces' optical size.
   a width axis, within its range, and `fontVariation` only with axes the family hosts,
   within their ranges; template runs may set `fontStretch` besides a family and weight.
   A saved design gets warnings instead of errors.
-- **Motion:** `axis-morph` and `axis-lens` (motion.md, 9.3) will animate these fields;
+- **Motion:** `axis-morph` and `axis-lens` (motion/build-foundation.md, 9.3) will animate these fields;
   the model and the rendering are ready for them.
 - **Acceptance:**
   - `font width and axes reach the text CSS of the box and its runs`
