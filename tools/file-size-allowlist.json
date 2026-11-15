@@ -8,7 +8,6 @@
   "apps/music/src/MusicEditor.svelte": 1649,
   "apps/music/src/ScoreView.svelte": 1363,
   "apps/music/src/music.css": 1240,
-  "apps/music/src/notation.ts": 1275,
   "apps/pdf/src/engine/text/commands/EditTextCommand.ts": 1674,
   "apps/pdf/src/engine/text/commands/editTextHelpers.ts": 1756,
   "apps/pdf/src/engine/text/commands/partialEdit.ts": 1737,
