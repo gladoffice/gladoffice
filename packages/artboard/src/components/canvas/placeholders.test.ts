@@ -32,7 +32,8 @@ vi.mock('../../media/import', async (importOriginal) => ({
         },
 }))
 
-const { fillImageFromFile, pickAndFillImage, replaceImageFromFile } = await import('./placeholders')
+const { fillImageFromFile, isImagePlaceholder, pickAndFillImage, replaceImageFromFile } =
+  await import('./placeholders')
 
 const broken = () => new File(['<svg><g></svg>'], 'broken.svg', { type: 'image/svg+xml' })
 const good = () =>
@@ -122,5 +123,27 @@ describe('a slot filled with a video', () => {
       fillImageFromFile('slot', new File(['x'], 'broken.mp4', { type: 'video/mp4' })),
     ).rejects.toThrow()
     expect(editor.doc).toBe(before)
+  })
+
+  it('a sample slot is replaced in place', async () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const sample = { src: 'data:image/png;base64,AA', slot: 'video' as const, picture: 'x.webp' }
+    doc.pages[0]!.elements.push(
+      createImage({ id: 'a', ...sample }),
+      createImage({ id: 'b', ...sample, time: { start: 0, end: 900 } }),
+    )
+    editor.loadDoc(doc)
+    expect(isImagePlaceholder(image('a'))).toBe(true)
+    await fillImageFromFile('a', good())
+    expect(image('a').src.startsWith('data:image/svg+xml;base64,')).toBe(true)
+    expect(image('a')).toMatchObject({ slot: undefined })
+    expect(image('a').picture).toBeUndefined()
+    await fillImageFromFile('b', new File(['x'], 'clip.mp4', { type: 'video/mp4' }))
+    expect(editor.doc.pages[0]!.elements[1]).toMatchObject({
+      id: 'b',
+      type: 'media',
+      fit: 'cover',
+      time: { start: 0, end: 900 },
+    })
   })
 })

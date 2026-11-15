@@ -17,6 +17,7 @@
   import { embedPlace } from '../../embed/preview.svelte'
   import { mediaIsStill } from '../../media/playing.svelte'
   import { isSlot } from '../../media/slot'
+  import { canvasHost } from './host'
 
   let { el }: { el: ImageElement } = $props()
 
@@ -51,6 +52,12 @@
   const editing = embedPlace() === 'canvas' && !mediaIsStill()
   const slot = $derived(isSlot(el) ? el.slot : null)
   const slotSize = $derived(Math.min(el.width, el.height))
+  const slotIcon = $derived(
+    slot === 'video' ? Clapperboard : slot === 'screenshot' ? Monitor : ImagePlus,
+  )
+  /** a sample slot's badge: its icon at rest, its label too while selected or hovered */
+  const sample = $derived(!!slot && !!el.src && editing)
+  const open = $derived(sample && canvasHost.selection().includes(el.id))
   const label = $derived(
     slot === 'video'
       ? t('Drop your video here')
@@ -192,11 +199,7 @@
         style:text-align="center"
         style:pointer-events="none"
       >
-        <Icon
-          icon={slot === 'video' ? Clapperboard : slot === 'screenshot' ? Monitor : ImagePlus}
-          size={Math.max(16, Math.min(96, slotSize * 0.2))}
-          strokeWidth={1.5}
-        />
+        <Icon icon={slotIcon} size={Math.max(16, Math.min(96, slotSize * 0.2))} strokeWidth={1.5} />
         {#if slotSize >= 80}<span>{label}</span>{/if}
       </div>
     {:else if !slot}
@@ -304,4 +307,40 @@
       </svg>
     {/if}
   </div>
+  {#if sample}
+    <div
+      class="artboard-slot-badge"
+      data-slot-badge={slot}
+      data-open={open || undefined}
+      style:font="500 {Math.max(12, Math.min(28, slotSize * 0.045))}px/1.2 system-ui, sans-serif"
+      style:color="#ffffff"
+      style:background="rgba(17, 20, 28, 0.62)"
+    >
+      <Icon icon={slotIcon} size={Math.max(14, Math.min(32, slotSize * 0.05))} strokeWidth={1.75} />
+      <span>{label}</span>
+    </div>
+  {/if}
 </div>
+
+<style>
+  .artboard-slot-badge {
+    position: absolute;
+    left: 2%;
+    top: 2%;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.35em;
+    border-radius: 0.5em;
+    pointer-events: none;
+  }
+  .artboard-slot-badge span {
+    display: none;
+    padding-right: 0.3em;
+    white-space: nowrap;
+  }
+  :global([data-el-id]:hover) .artboard-slot-badge span,
+  .artboard-slot-badge[data-open] span {
+    display: inline;
+  }
+</style>

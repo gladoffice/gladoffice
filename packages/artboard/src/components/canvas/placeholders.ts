@@ -12,9 +12,12 @@ import { mediaAccept } from '../../media/media'
 /** marker type on internal image drags (payload data is unreadable during dragover) */
 export const IMAGE_DRAG_MIME = 'application/x-gladoffice-artboard-image'
 
-/** An image element with no picture yet — the frames templates leave for the user's photos. */
+/**
+ * An image element with no picture yet, or a slot holding a sample: the frames templates
+ * leave for the user's photos and clips (docs/spec/video.md, 11, Slots)
+ */
 export function isImagePlaceholder(el: CanvasElement | undefined | null): el is ImageElement {
-  return !!el && el.type === 'image' && !el.src && !el.locked
+  return !!el && el.type === 'image' && (!el.src || isSlot(el)) && !el.locked
 }
 
 /** The placeholder image the user can fill right now: the single selected one, if any. */
