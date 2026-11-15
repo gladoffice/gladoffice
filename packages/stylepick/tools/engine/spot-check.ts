@@ -44,7 +44,7 @@ function fontFaces(html: string): string {
   const hosted = readJson<{ families: Record<string, { slug: string }> }>(
     '../fonts/hosted/manifest.json',
   ).families
-  const used = new Set([...html.matchAll(/font-family="'?([^',"]+)/g)].map((m) => m[1]!.trim()))
+  const used = new Set([...html.matchAll(/font-family="(?:'|&#39;)?([^',"&]+)/g)].map((m) => m[1]!.trim()))
   return [...used]
     .filter((family) => hosted[family])
     .flatMap((family) => {
