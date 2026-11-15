@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video's film settings (docs/spec/motion/film-post.md, 10.1).
 import { describe, expect, it } from 'vitest'
-import { createDocument } from '../utils/factory'
+import { createDocument, createShape, docFromTemplate } from '../utils/factory'
+import type { Template } from '../types'
 import type { ArtboardDocument } from '../types'
 import { FILM_DEFAULTS, filmOf, hasLook } from './film'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 
 const video = (film?: unknown): ArtboardDocument =>
   ({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video', film }) as ArtboardDocument
@@ -45,5 +47,31 @@ describe('film settings', () => {
     expect(hasLook(f)).toBe(true)
     expect(filmOf(video({ motionBlur: false })).motionBlur).toBe(false)
     expect(filmOf(video('broken'))).toEqual(FILM_DEFAULTS)
+  })
+
+  it('a video template gives its film settings to the document made from it', () => {
+    const t = {
+      id: 'v',
+      name: 'V',
+      category: 'video',
+      tags: [],
+      width: 1920,
+      height: 1080,
+      palette: [],
+      pages: [{ id: 'p', elements: [], background: '#000000' }],
+      film: { grain: 0.3, motionBlur: false },
+    } as unknown as Template
+    const doc = docFromTemplate(t)
+    expect(doc.film).toEqual({ grain: 0.3, motionBlur: false })
+    expect(doc.film).not.toBe(t.film)
+    expect(docFromTemplate({ ...t, category: 'poster' }).film).toBeUndefined()
+  })
+
+  it('film settings and an element kept sharp survive save and reopen', () => {
+    const doc = video({ grain: 0.3, motionBlur: false, shutter: 90 })
+    doc.pages[0]!.elements = [{ ...createShape(), motionBlur: false }]
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.film).toEqual(doc.film)
+    expect(back.pages[0]!.elements[0]!.motionBlur).toBe(false)
   })
 })

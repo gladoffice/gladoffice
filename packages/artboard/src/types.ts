@@ -1837,6 +1837,8 @@ export interface Template extends TemplateMeta {
   audio?: AudioClip[]
   /** a video template's captions (docs/spec/video.md, 10) */
   captions?: Captions
+  /** a video template's film look and motion blur (docs/spec/motion/film-post.md) */
+  film?: FilmSettings
 }
 
 export type SizePreset = {

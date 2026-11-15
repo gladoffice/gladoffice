@@ -118,7 +118,7 @@ export const ANIMATION_NOTES = [
   "params (addAnimation, setAnimation): an effect's own settings, as design read shows them; given, they replace the effect's others. At most 16 names, each a number, true or false, or text of up to 200 characters.",
   "text-rise, text-blur, text-pop: params.stagger (ms between segments, 0-500), params.distance (how far each segment travels, % of its height, 0-300), params.blur (px each segment starts blurred, 0-40); absent: the effect's own look.",
   'word-swap (text boxes): one text shows other words in turn in its place, then its own text. params.words: those words, separated by | (at most 12 words, 200 characters); a text "Stories" with words "Ideas|Brands" shows Ideas, Brands, Stories. params.swap: ms each change takes (100-1000, default 300); params.split: none or grapheme (each letter params.stagger ms after the one before). Default duration 2400 ms.',
-  'keyframes (Custom motion): params.kf is JSON text of a list of 1-64 keyframes {offset 0-1, x, y (px), scale, rotate (degrees), opacity 0-1, blur (px, 0-200), skewX, skewY (degrees, -89-89), inset [top, right, bottom, left] (% clip), ease}, up to 49152 characters.',
+  'keyframes (Custom motion): params.kf is JSON text of a list of 1-64 keyframes {offset 0-1, x, y (px), scale, rotate (degrees), opacity 0-1, blur (px, 0-200), skewX, skewY (degrees, -89-89), inset [top, right, bottom, left] (% clip), brightness and saturate (0-4, rest 1: the element's own grade), ease}, up to 49152 characters.',
   "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos); later steps without one count their delays from it. null removes it.",
 ]
 

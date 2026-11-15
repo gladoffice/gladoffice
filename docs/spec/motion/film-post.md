@@ -112,12 +112,14 @@ HyperFrames' `frameCss`).
 ### 10.5 AI ops and the validator
 
 - `setFilm {motionBlur?, shutter?, samples?, brightness?, contrast?, saturation?,
-temperature?, grain?, vignette?}` in the video op group (`agent/video-ops.ts`): the
-  fields given are set (null removes one, back to its default); out-of-range values are
-  rejected with the range. There was no document-settings op to extend; one op keeps the
-  apply tools' op list short (they list names only; the MCP schema budget is unchanged).
-  `design read` of a video shows `film` when it is set.
-- `updateElement` takes `motionBlur: false` (true removes the opt-out).
+temperature?, grain?, vignette?, sharp?}` in the video op group (`agent/video-film.ts`,
+  registered with `agent/video-ops.ts`): the fields given are set (null removes one, back
+  to its default); out-of-range values are rejected with the range. `sharp` lists the
+  elements kept sharp (`motionBlur: false` on exactly those; `[]` clears every opt-out).
+  There was no document-settings op to extend; one op keeps the apply tools' op list
+  short (they list names only; the MCP schema budget is unchanged). `design read` of a
+  video shows `film` (with `sharp`) when anything is set. The guide's video notes say
+  when to use it.
 - The template validator (`template-rules/motion-rules.mjs`) checks `film` (known fields,
   numbers in range, `motionBlur` a boolean) and an element's `motionBlur` (only `false`),
   and the keyframes' `brightness` and `saturate` ranges.
