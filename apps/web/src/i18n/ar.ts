@@ -412,7 +412,6 @@ export default {
   installMarkOffline: 'يعمل دون اتصال بعد التثبيت',
   installMarkOnUse: 'يُنزَّل عند أول استخدام ثم يعمل دون اتصال',
   installWithSize: 'تثبيت (نحو {size})',
-  installAboutSize: 'نحو {size}',
   installMacSoon: 'قريبًا في Beta',
   installWindowsNote:
     'غير موقّع بعد: إذا ظهر تحذير من Windows، فاختر مزيد من المعلومات › تشغيل على أي حال.',

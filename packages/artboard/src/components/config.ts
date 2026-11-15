@@ -8,20 +8,11 @@ import type { EditorStorage, TemplateLibrary } from '../host/catalog-types'
 import type { SemanticRequest } from '../export/semantic'
 
 export type {
-  TemplateSummary,
   TemplateLibrary,
-  PictureSlotText,
-  PictureSlot,
-  PictureOptions,
   PictureChoice,
   PictureLibrary,
   PictureHit,
-  PictureKind,
-  PictureBrowseOptions,
-  PictureBrowsePage,
-  CategoryGroup,
   CategoryEntry,
-  TemplateCatalog,
   EditorStorage,
 } from '../host/catalog-types'
 

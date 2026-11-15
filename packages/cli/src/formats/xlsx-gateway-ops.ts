@@ -65,7 +65,6 @@ export {
   REFUSED_DSL_OPS,
   hasGatewayPayloads,
   refusedOpVariant,
-  type BakedCell,
   type GatewayPayloads,
   type SheetFileState,
   type SheetTabOps,

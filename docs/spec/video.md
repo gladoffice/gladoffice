@@ -472,7 +472,10 @@ fitted with the preview stage margin, so Play does not resize it`).
   start or duration for one step rewrites `order` and `delay`s so every other step keeps
   its absolute start, and writes `at` on the scene's automatic steps (`toAbsolute`, 1:
   the moved one at its new start, never before its element's start, every other at the
-  start it had), so no other step moves whatever followed the moved one. Snapping (on by default): to the playhead, to other bars' edges, to
+  start it had), so no other step moves whatever followed the moved one. Snapping (on by default; the choice is remembered in this
+  browser as the panel's fold and zoom are, `localStorage['artboard:timeline-snap']`, so a
+  blocked storage keeps it for the visit: `components/video/state.test.ts` `the snapping
+  choice is kept in this browser`): to the playhead, to other bars' edges, to
   scene ends, to 100 ms. Every drag is one undo step.
 - **Keyboard:** rows and clips are focusable; arrow keys move the selected bar by 100 ms
   (Shift 1 s), Alt+arrows trim; Home/End move the playhead; all controls have labels. The
@@ -500,7 +503,11 @@ fitted with the preview stage margin, so Play does not resize it`).
     (files made before) is looked up in the catalogue when the timeline opens; the
     catalogue is loaded only then, and only for such a clip. An uploaded or recorded clip
     has no tempo. The grid follows the earliest-starting Music clip with a tempo: beat 0 is
-    where its source starts (`start − offset`), so a trimmed piece keeps its beats; beats
+    where its piece starts (`start − offset − pieceStart`), so a trimmed piece keeps its
+    beats: a beat `b` ms into the piece plays at `start + (b − offset − pieceStart)`.
+    `AudioClip.pieceStart` (ms, absent 0) is where the clip's `src` begins in the piece:
+    the music picker renders a piece from its start trim, and writes that trim here (the
+    timeline's own start trim moves `offset` instead); an invalid one is dropped. Beats
     run across the whole video at `60000 / bpm` ms, a bar every `beatsPerBar` beats.
   - **Marks:** a bar mark is a full-height line in the ruler and a faint line behind the
     rows; a beat mark is a short tick in the ruler only. Marks closer than 6 px are left
@@ -524,8 +531,7 @@ fitted with the preview stage margin, so Play does not resize it`).
     tempo. The catalogue lookup is `video/piece-tempo.ts` (`piecesWithoutTempo(doc)`,
     `loadPieceTempos(ids)`), which loads the catalogue only when called; the lane's `+`
     looks a piece's tempo up the same way before it adds the clip
-    (`components/video/addClip.ts`). A piece trimmed at its start by the music picker is rendered from its trim point, so its
-    beats are off by the trim until the clip records it (open).
+    (`components/video/addClip.ts`).
   - **Files and the AI:** the `.glad` parser keeps a valid `bpm` and `beatsPerBar` and drops
     an invalid one, keeping the clip; the CLI and the in-app agent write them for a piece
     added by `addAudioClip` or a template's music; `design read` shows the grid as
@@ -534,7 +540,7 @@ fitted with the preview stage margin, so Play does not resize it`).
     from `packages/templates/tools/lib/beats.mjs`.
   Acceptance (`video/beats.test.ts`, `components/video/Timeline.test.ts`): `a library piece
   added as music keeps its tempo and bar length`, `the grid starts where the music's source
-  starts`, `beatsToMs and msToBeats invert each other`, `a bar snaps to the nearest beat
+  starts`, `a piece trimmed at its start keeps its beats`, `beatsToMs and msToBeats invert each other`, `a bar snaps to the nearest beat
   when the grid and snapping are on`, `marks closer than 6 px are left out`, `the Beat grid
   toggle shows only when the video has a tempo`, `an uploaded clip gives no grid`.
 - **Keyframe lane** (owner decision 2026-11-14, pro-motion). The keyframes of an element's

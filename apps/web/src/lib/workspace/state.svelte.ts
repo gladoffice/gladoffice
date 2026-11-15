@@ -38,7 +38,7 @@ export interface SessionTab {
   /** the user named the tab (`Tab.renamed`) */
   renamed?: boolean
 }
-export interface SavedSession {
+interface SavedSession {
   tabs: SessionTab[]
   active: string
 }

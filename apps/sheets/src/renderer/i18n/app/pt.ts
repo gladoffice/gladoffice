@@ -113,7 +113,6 @@ export const pt = {
   appHoleSize: 'Tamanho do orifício da rosca',
   appSelectDataSource: 'Selecionar Fonte de Dados',
   appSeriesNeedsValues: 'A série "{name}" precisa de um intervalo de valores (ex.: B2:B13).',
-  appChartNoRepoint: 'Este gráfico não permite redefinir os intervalos de dados.',
   appKeepOneSeries: 'Mantenha pelo menos uma série.',
   appNoCategoriesToSwitch: 'Não há categorias para alternar.',
   appComboNoSelectData:

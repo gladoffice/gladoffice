@@ -127,6 +127,7 @@ const AUDIO_KEYS = [
   'piece',
   'bpm',
   'beatsPerBar',
+  'pieceStart',
 ] as const
 const CUE_KEYS = ['id', 'start', 'end', 'text'] as const
 const CAPTION_STYLE_KEYS = ['font', 'size', 'color', 'background', 'position'] as const

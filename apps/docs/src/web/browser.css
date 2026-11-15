@@ -15,11 +15,6 @@
     sans-serif;
 }
 
-[data-gladoffice-web] .md-diagram-preview img {
-  max-width: 100%;
-  height: auto;
-}
-
 /* The office converter's progress over the editor (convert-progress.ts). */
 .docs-conversion {
   position: absolute;

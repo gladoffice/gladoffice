@@ -110,7 +110,6 @@ export const ms = {
   appHoleSize: 'Saiz Lubang Donat',
   appSelectDataSource: 'Pilih Sumber Data',
   appSeriesNeedsValues: 'Siri "{name}" memerlukan julat nilai (cth. B2:B13).',
-  appChartNoRepoint: 'Carta ini tidak menyokong penetapan semula julat datanya.',
   appKeepOneSeries: 'Kekalkan sekurang-kurangnya satu siri.',
   appNoCategoriesToSwitch: 'Tiada kategori untuk ditukar.',
   appComboNoSelectData: 'Menukar sumber data carta kombo belum disokong.',

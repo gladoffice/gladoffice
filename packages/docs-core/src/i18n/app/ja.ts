@@ -39,7 +39,6 @@ export const ja = {
   appSave: '保存',
   appUpdate: '更新',
   appInsert: '挿入',
-  appNew: '新規作成',
   appReady: '準備完了',
   appParagraph: '段落',
   // File / save status
@@ -89,7 +88,6 @@ export const ja = {
   appExportingPdfPage: 'PDFをエクスポートしています… {n} / {total}ページ',
   appExportingHtml: 'HTMLをエクスポートしています…',
   appExportPdf: 'PDFのエクスポート',
-  appExportHtml: 'HTMLのエクスポート…',
   appExportHtmlSingle: 'HTML（単一ファイル）',
   appExportHtmlFolder: 'HTML（ウェブサイトのフォルダー、.zip）',
   appExportHtmlFontUnavailable:

@@ -105,6 +105,37 @@ describe('beat grid', () => {
     expect(beatsToMs(grid, -2)).toBe(1000)
   })
 
+  it('a piece trimmed at its start keeps its beats', () => {
+    // the picker rendered the piece from 1.25 s in: its beat at 1500 ms (120 bpm, beat 3)
+    // plays 250 ms after the clip's start
+    const made = clipFromPiece(video([]), {
+      src: WAV,
+      name: 'Copper',
+      piece: 'house-03',
+      seconds: 10,
+      volume: 1,
+      loop: false,
+      at: 4000,
+      pieceStart: 1250,
+      bpm: 120,
+    })
+    expect(made.ok && made.clip.pieceStart).toBe(1250)
+    const doc = addClip(video([]), made.ok ? made.clip : clip({}))
+    const grid = beatGrid(doc)!
+    expect(grid.origin).toBe(4000 - 1250)
+    expect(nearestBeat(grid, 4200)).toBe(4250)
+    // the timeline's own start trim (offset) adds to it: beat b at start + (b − offset − pieceStart)
+    const trimmed = updateClip(doc, doc.audio![0]!.id, { start: 4300, offset: 300 })
+    expect(beatGrid(trimmed)!.origin).toBe(4300 - 300 - 1250)
+    expect(beatTimes(beatGrid(trimmed)!, 4000, 5000).map((m) => m.ms)).toEqual([4250, 4750])
+    // the file keeps it; an invalid one is dropped, the clip kept
+    expect(parseGladOfficeFile(serializeDoc(trimmed)).audio![0]!.pieceStart).toBe(1250)
+    const bad = video([clip({ id: 'x', bpm: 120, pieceStart: -5 })])
+    const back = parseGladOfficeFile(serializeDoc(bad)).audio![0]!
+    expect(back.id).toBe('x')
+    expect(back.pieceStart).toBeUndefined()
+  })
+
   it('an uploaded clip gives no grid', () => {
     expect(beatGrid(video([clip({})]))).toBeNull()
     expect(beatGrid(video([]))).toBeNull()

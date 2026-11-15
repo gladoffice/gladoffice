@@ -8,7 +8,7 @@ import type { PlanContext } from '../plan-operations'
 import type { FrozenSelection } from '../ai/tools'
 import type { WorkbookReadContext } from '../ai/workbook-readers'
 
-export interface SheetsAgentDeps {
+interface SheetsAgentDeps {
   readonly agentBinding: SheetsAgentBinding | undefined
   readonly planContext: () => PlanContext
   readonly readContext: () => WorkbookReadContext

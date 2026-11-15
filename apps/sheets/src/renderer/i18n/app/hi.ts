@@ -109,7 +109,6 @@ export const hi = {
   appHoleSize: 'डोनट छिद्र का आकार',
   appSelectDataSource: 'डेटा स्रोत चुनें',
   appSeriesNeedsValues: 'शृंखला "{name}" के लिए मानों की रेंज चाहिए (जैसे B2:B13)।',
-  appChartNoRepoint: 'यह चार्ट अपनी डेटा रेंज को फिर से निर्दिष्ट करने का समर्थन नहीं करता।',
   appKeepOneSeries: 'कम से कम एक शृंखला रखें।',
   appNoCategoriesToSwitch: 'बदलने के लिए कोई श्रेणियाँ नहीं हैं।',
   appComboNoSelectData: 'कॉम्बो चार्ट का डेटा स्रोत बदलना अभी समर्थित नहीं है।',

@@ -421,7 +421,6 @@ export default {
   installMarkOffline: 'Po instalaci funguje offline',
   installMarkOnUse: 'Při prvním použití se stáhne, poté funguje offline',
   installWithSize: 'Nainstalovat (asi {size})',
-  installAboutSize: 'asi {size}',
   installMacSoon: 'Připravujeme ve verzi Beta',
   installWindowsNote:
     'Zatím nepodepsáno: pokud Windows zobrazí upozornění, zvolte Další informace › Přesto spustit.',

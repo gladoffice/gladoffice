@@ -3,7 +3,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { t } from '../i18n/locale'
 
-export interface SaveCompleteDeps {
+interface SaveCompleteDeps {
   readonly setNeedsSave: Dispatch<SetStateAction<boolean>>
   readonly setMessage: Dispatch<SetStateAction<string>>
 }
@@ -21,7 +21,7 @@ export function listenSaveComplete(deps: SaveCompleteDeps): () => void {
   return () => window.removeEventListener('gladoffice-save-complete', saved)
 }
 
-export interface SavingDeps {
+interface SavingDeps {
   readonly setMessage: Dispatch<SetStateAction<string>>
 }
 

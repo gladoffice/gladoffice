@@ -38,7 +38,6 @@ export const id = {
   appSave: 'Simpan',
   appUpdate: 'Perbarui',
   appInsert: 'Sisipkan',
-  appNew: 'Baru',
   appReady: 'Siap',
   appParagraph: 'Paragraf',
   appUntitledDocx: 'Dokumen tanpa judul.docx',
@@ -85,7 +84,6 @@ export const id = {
   appExportingPdfPage: 'Mengekspor PDF… halaman {n} dari {total}',
   appExportingHtml: 'Mengekspor HTML…',
   appExportPdf: 'Ekspor PDF',
-  appExportHtml: 'Ekspor HTML…',
   appExportHtmlSingle: 'HTML (file tunggal)',
   appExportHtmlFolder: 'HTML (folder situs web .zip)',
   appExportHtmlFontUnavailable:
