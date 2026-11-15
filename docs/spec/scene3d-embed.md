@@ -322,7 +322,7 @@ PowerPoint (`packages/pptx-artboard/tests/model3d-element.test.ts`):
 - `an imported 3D model with a turned camera saves its block again with the new camera`
 - `an imported 3D model exports its PowerPoint parts back`
 
-Budgets (`tools/tests/check-web-build.test.mjs`): `three.js and the 3D model element's
+Budgets (`tools/tests/check-web-build-lazy.test.mjs`): `three.js and the 3D model element's
 lazy parts stay out of Design's and Slides' first open`, `the website model viewer is its
 own chunk within 200 KiB Brotli`.
 

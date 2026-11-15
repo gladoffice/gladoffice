@@ -842,7 +842,7 @@ opens as its largest embedded JPEG, turned as the file says`, `a RAW without a p
 so`, `JPEG XL opens where the browser decodes it and says why where it does not`, `a PDF
 page opens as a picture at the chosen page`; E2E `image-editor-formats.spec.ts`: `a TGA
 and a page of a PDF open in the Image tab and the picture saves as TGA`;
-`tools/tests/check-web-build.test.mjs`: the existing `the picture formats stay out of the
+`tools/tests/check-web-build-lazy.test.mjs`: the existing `the picture formats stay out of the
 picture editor's first open` covers the new modules.
 
 More acceptance, moved from conversions.md (`packages/image-editor/tests/`): `image size
@@ -991,7 +991,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`
-- `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build.test.mjs`)
+- `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`
@@ -1330,7 +1330,7 @@ E2E (`e2e/web/image-editor-pending.spec.ts`, Chromium):
 - `a filter previews a large image on a screen-sized copy and runs on the full image only on OK` (`tests/filters.test.ts`)
 
 
-`tools/tests/check-web-build.test.mjs`: `the picture formats stay out of the picture
+`tools/tests/check-web-build-lazy.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out
 of the picture editor's first open`; `the library browser stays out of the picture editor's
 first open`.

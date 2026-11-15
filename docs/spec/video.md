@@ -319,7 +319,7 @@ a video says the scene's new length`, `auto-animate that keeps the length says n
   by the card, its strings and its icon; the Design, Slides and Website & App first-open
   chunks do not contain the timeline, audio, captions or HyperFrames modules (a test names
   the chunks: `the video modules load only for a video document`,
-  `tools/tests/check-web-build.test.mjs`). A first-open helper that a part loaded from
+  `tools/tests/check-web-build-lazy.test.mjs`). A first-open helper that a part loaded from
   outside the artboard also imports (the SVG editor's exports) becomes a chunk of its own
   and a request more; such parts import no more than they use.
 - **First key.** The shell asks the open tab's editor for the focus with its first
@@ -1434,7 +1434,7 @@ its model's animation plays and its camera turns while it is shown.
   (`model3d/moves.ts`: `glbBytes`, `modelMoves`, checked against core's).
 
 Acceptance (`export/video/model3d.test.ts`, `components/video/stage-model3d.test.ts`,
-`tools/tests/check-web-build.test.mjs`): `a moving 3D model in a video is a layer of its
+`tools/tests/check-web-build-lazy.test.mjs`): `a moving 3D model in a video is a layer of its
 own with its clock`, `a still 3D model and a 3D model in a deck stay in their layer`,
 `a 3D clip's frame is drawn at its seconds on its clock and its poster before`,
 `the Turn speed field sets a 3D clip's turn in one undo step and only in a video`
