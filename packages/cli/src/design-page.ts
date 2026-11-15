@@ -9,7 +9,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import css from '../../artboard/src/styles.css?raw'
 import PageRenderer from '../../artboard/src/components/canvas/PageRenderer.svelte'
 import { hasChart, loadChartRenderer } from '../../artboard/src/chart/render'
-import { registerArtboardCapabilities } from '../../artboard/src/host/capabilities'
+import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
 import type { ArtboardDocument } from '../../artboard/src/types'
 import { pageHeight } from '../../artboard/src/utils/pages'
 import {
@@ -37,7 +37,7 @@ import { fontStack } from '@gladoffice/fonts/fallback'
 
 // the chart renderer is the only capability these pages reach (docs/spec/architecture.md,
 // Artboard capabilities); the others would put whole editors into this script
-registerArtboardCapabilities({ pptxChart: () => import('../../pptx-artboard/src/chart') })
+registerArtboardCapabilities({ pptxChart: () => import('@gladoffice/pptx-artboard/chart') })
 
 let shown: { apps: ReturnType<typeof mount>[]; host: HTMLElement; player?: Player } | undefined
 
