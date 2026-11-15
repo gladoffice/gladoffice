@@ -14,7 +14,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p tsconfig.tools.json",
     "validate": "node scripts/validate.mjs",
     "created": "node tools/backfill-created.mjs",
     "render": "node tools/render.mjs",

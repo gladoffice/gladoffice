@@ -83,6 +83,7 @@ function readTemplate(id) {
 }
 
 /** Drops the listed ids (all, or only `ids`) whose metadata is translated; returns how many. */
+/** @param {string[] | null} [ids] */
 export function prunePendingMeta(ids = null, file = PENDING_META_FILE) {
   const pending = readPendingMeta(file)
   const check = ids && new Set(ids)
@@ -95,12 +96,7 @@ export function prunePendingMeta(ids = null, file = PENDING_META_FILE) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [command, ...args] = process.argv.slice(2)
-  const ids = args.map((a) =>
-    a
-      .split('/')
-      .pop()
-      .replace(/\.json$/, ''),
-  )
+  const ids = args.map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
   if (command === 'add' && ids.length) {
     const missing = ids.filter((id) => !readTemplate(id))
     if (missing.length) {

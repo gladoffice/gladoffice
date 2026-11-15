@@ -54,12 +54,7 @@ for (const t of all) {
 
 const wanted = args
   .filter((a) => !a.startsWith('--'))
-  .map((a) =>
-    a
-      .split('/')
-      .pop()
-      .replace(/\.json$/, ''),
-  )
+  .map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
 const byId = new Map(all.map((t) => [t.id, t]))
 for (const slug of wanted)
   if (!byId.has(slug)) {

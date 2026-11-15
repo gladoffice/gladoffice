@@ -33,12 +33,7 @@ const categoryArg = opt('--category')
 const excludeArg = opt('--exclude')
 const reportArg = opt('--report')
 // a path on any system, or a bare id
-const ids = args.map((a) =>
-  a
-    .split(/[\\/]/)
-    .pop()
-    .replace(/\.json$/, ''),
-)
+const ids = args.map((a) => /** @type {string} */ (a.split(/[\\/]/).pop()).replace(/\.json$/, ''))
 if (!all && !ids.length && !categoryArg && !familyArg) {
   console.error(
     'usage: node tools/auto-animate.mjs --v2 [<id…>] [--all] [--category <a,b>] [--family <id>] [--exclude <list.json>] [--dry-run] [--report <file.md>]',
@@ -80,8 +75,10 @@ for (const id of ids)
     process.exit(2)
   }
 chosen = chosen.filter((c) => !excluded.has(c.t.id))
+/** @typedef {ReturnType<typeof planTemplateV2>} Plan */
 const plans = new Map(chosen.map((c) => [c, planTemplateV2(c.t, ctx, { parallax })]))
-if (familyArg) chosen = chosen.filter((c) => plans.get(c).family.family === familyArg)
+if (familyArg)
+  chosen = chosen.filter((c) => /** @type {Plan} */ (plans.get(c)).family.family === familyArg)
 
 const catalog = loadCatalog()
 let invalid = 0
@@ -90,7 +87,7 @@ const skips = {}
 /** templates changed per category, for the dry run's summary */
 const changedBy = {}
 for (const c of chosen) {
-  const plan = plans.get(c)
+  const plan = /** @type {Plan} */ (plans.get(c))
   if (plan.skip) {
     skips[plan.skip] = (skips[plan.skip] ?? 0) + 1
     continue
@@ -103,7 +100,7 @@ for (const c of chosen) {
   } catch (e) {
     // a write that broke the JSON counts as invalid; the file stays as it was
     invalid++
-    console.error(`✗ ${c.t.id}: ${e.message}`)
+    console.error(`✗ ${c.t.id}: ${/** @type {Error} */ (e).message}`)
     continue
   }
   const errors = validateTemplate(parsed, c.file, catalog, [])

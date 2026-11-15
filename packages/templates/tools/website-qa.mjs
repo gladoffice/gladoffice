@@ -140,10 +140,10 @@ export async function scanPage(
   {
     deliberate = new Map(),
     seen = new Map(),
-    shots = null,
+    shots = /** @type {string | null} */ (null),
     hover = true,
     label = 'page',
-    stats = {},
+    stats = /** @type {Record<string, number>} */ ({}),
     structure = true,
     idle = true,
     menu = true,
@@ -270,10 +270,13 @@ export async function scanPage(
   }
   tick('staticSeconds', t0)
   const t1 = Date.now()
-  for (const f of still ? narrowFindings(layouts[1280], layouts[390], layouts[320], deliberate) : []) {
+  for (const f of still
+    ? narrowFindings(layouts[1280], layouts[390], layouts[320], deliberate)
+    : []) {
     const pics = [{ src: save(images['320-light'], f.box, f.kind), label: '320 px' }]
-    if (f.box1280)
-      pics.push({ src: save(images['1280-light'], f.box1280, `${f.kind}-1280`), label: '1280 px' })
+    const box1280 = /** @type {{ box1280?: unknown }} */ (f).box1280
+    if (box1280)
+      pics.push({ src: save(images['1280-light'], box1280, `${f.kind}-1280`), label: '1280 px' })
     add(f, 320, null, pics)
   }
   for (const w of still ? [1280, 390] : [])
@@ -295,7 +298,7 @@ export async function scanPage(
       const targets = (await page.evaluate(hoverTargets)).filter((t) => !done.has(t.sig))
       // keyboard focus shows its ring once a key was pressed
       await page.keyboard.press('Tab')
-      await page.evaluate(() => document.activeElement?.blur())
+      await page.evaluate(() => /** @type {HTMLElement | null} */ (document.activeElement)?.blur())
       // a target whose hover changes nothing (at 1280 px light, first) is not hovered again
       const changed = seen.get('changed') ?? new Map()
       seen.set('changed', changed)
@@ -315,13 +318,17 @@ export async function scanPage(
         const h0 = decode(await page.screenshot({ clip, type: 'png' }))
         await page.evaluate(hideText, [false, t.i])
         const m0 = inkOf(v0, h0, box.lines)
+        /** @type {[string, () => Promise<unknown>][]} */
         const states = [['hover', () => page.mouse.move(box.point[0], box.point[1])]]
         if (w === 1280 && scheme === 'light')
           states.push([
             'focus',
             () =>
               page.evaluate(
-                (i) => document.querySelector(`[data-qa-t="${i}"]`).focus({ preventScroll: true }),
+                (i) =>
+                  /** @type {HTMLElement} */ (document.querySelector(`[data-qa-t="${i}"]`)).focus({
+                    preventScroll: true,
+                  }),
                 t.i,
               ),
           ])
@@ -362,7 +369,10 @@ export async function scanPage(
           if (state === 'hover' && states.length > 1) {
             await page.mouse.move(rest[0], rest[1])
             await wait(260)
-          } else if (state === 'focus') await page.evaluate(() => document.activeElement?.blur())
+          } else if (state === 'focus')
+            await page.evaluate(() =>
+              /** @type {HTMLElement | null} */ (document.activeElement)?.blur(),
+            )
         }
       }
       await ctx.close()
@@ -381,11 +391,18 @@ export async function scanPage(
   }
   if (menu) {
     const t4 = Date.now()
-    for (const f of await menuChecks(browser, url, shots && ((png, tag) => {
-      const file = join(shots, `${label}-${++n}-${tag}.png`)
-      writeFileSync(file, png)
-      return file
-    }))) {
+    for (const f of await menuChecks(
+      browser,
+      url,
+      /** @type {((png: Buffer, tag: string) => string) | null} */ (
+        shots &&
+          ((png, tag) => {
+            const file = join(shots, `${label}-${++n}-${tag}.png`)
+            writeFileSync(file, png)
+            return file
+          })
+      ),
+    )) {
       const { width, scheme, shot: src, ...rest } = f
       add(rest, width, scheme, src ? [{ src, label: `${width} px ${scheme}, menu open` }] : [])
     }
@@ -421,7 +438,10 @@ export async function scanPage(
  * the pointer on it is the same as at rest.
  */
 export async function structureFindings(browser, url) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    deviceScaleFactor: 1,
+  })
   const page = await ctx.newPage()
   page.on('pageerror', () => {})
   await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
@@ -452,7 +472,10 @@ export async function structureFindings(browser, url) {
  * box changed.
  */
 export async function idleFindings(browser, url, { settleMs = 8000, sampleMs = 3000 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    deviceScaleFactor: 1,
+  })
   const page = await ctx.newPage()
   page.on('pageerror', () => {})
   await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
@@ -507,7 +530,10 @@ export async function idleFindings(browser, url, { settleMs = 8000, sampleMs = 3
  * moved under 5 px per 100 px of scroll against the page.
  */
 export async function parallaxFindings(browser, url, { settleMs = 1200 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    deviceScaleFactor: 1,
+  })
   const page = await ctx.newPage()
   page.on('pageerror', () => {})
   await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
@@ -523,9 +549,14 @@ export async function parallaxFindings(browser, url, { settleMs = 1200 } = {}) {
       const n = document.querySelector(`[data-el-id="${CSS.escape(id)}"]`)
       if (!n) return null
       const t = n.querySelector('[data-motion-part="picture"]') ?? n
-      return { y: t.getBoundingClientRect().top + scrollY, top: n.getBoundingClientRect().top + scrollY, scroll: scrollY }
+      return {
+        y: t.getBoundingClientRect().top + scrollY,
+        top: n.getBoundingClientRect().top + scrollY,
+        scroll: scrollY,
+      }
     }, id)
-  const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  const frames = () =>
+    page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
   const out = []
   for (const id of ids) {
     const at = await where(id)
@@ -548,6 +579,7 @@ export async function parallaxFindings(browser, url, { settleMs = 1200 } = {}) {
 }
 
 /** the menu passes: width, scheme */
+/** @type {[number, string][]} */
 const MENU = [
   [390, 'light'],
   [390, 'dark'],
@@ -561,7 +593,12 @@ const MENU = [
  * judged by `menuFindings`; a finding the two schemes share is listed once. `save(png, tag)`
  * keeps a shot of the window with the menu open.
  */
-export async function menuChecks(browser, url, save = null) {
+export async function menuChecks(
+  browser,
+  url,
+  save = /** @type {((png: Buffer, tag: string) => string) | null} */ (null),
+) {
+  /** @type {{ kind: string, id: string | null, width: number, scheme: string, shot?: string, side?: string, [field: string]: unknown }[]} */
   const out = []
   for (const [w, scheme] of MENU) {
     const ctx = await browser.newContext({
@@ -581,19 +618,29 @@ export async function menuChecks(browser, url, save = null) {
         await all.nth(i).click({ timeout: 5000 })
       } catch {
         const off = await page.evaluate((k) => {
-          const r = document.querySelectorAll('details.al-menu>summary,details.r-menu>summary')[k].getBoundingClientRect()
+          const r = document
+            .querySelectorAll('details.al-menu>summary,details.r-menu>summary')
+            [k].getBoundingClientRect()
           return r.left < -1 || r.right > document.documentElement.clientWidth + 1
         }, i)
-        out.push({ kind: 'menu-off-screen', id: null, why: off ? 'button off screen' : 'button cannot be clicked', width: w, scheme })
+        out.push({
+          kind: 'menu-off-screen',
+          id: null,
+          why: off ? 'button off screen' : 'button cannot be clicked',
+          width: w,
+          scheme,
+        })
         continue
       }
       await wait(150)
       const fs = menuFindings(await page.evaluate(menuPanel, i))
-      const shot = fs.length && save ? save(await page.screenshot({ type: 'png' }), fs[0].kind) : null
+      const shot =
+        fs.length && save ? save(await page.screenshot({ type: 'png' }), fs[0].kind) : null
       for (const f of fs) out.push({ ...f, width: w, scheme, ...(shot ? { shot } : {}) })
       await page.evaluate((k) => {
-        const d = document.querySelectorAll('details.al-menu>summary,details.r-menu>summary')[k]?.parentElement
-        if (d) d.open = false
+        const d = document.querySelectorAll('details.al-menu>summary,details.r-menu>summary')[k]
+          ?.parentElement
+        if (d) /** @type {HTMLDetailsElement} */ (d).open = false
       }, i)
     }
     await ctx.close()
@@ -668,6 +715,7 @@ async function scanTemplate(browser, harness, id, scheme, out, hover, more = {})
   const seen = new Map()
   const findings = []
   const timing = {}
+  /** @type {Record<string, number>} */
   const stats = {}
   for (const name of names) {
     const p0 = Date.now()
@@ -713,15 +761,12 @@ async function main() {
   const more = { structure, idle, menu: on('menu'), gap: on('gap'), still: on('static') }
   const ids = args
     .filter((a) => !a.startsWith('--'))
-    .map((a) =>
-      a
-        .split('/')
-        .pop()
-        .replace(/\.json$/, ''),
-    )
+    .map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
   if (idsFile) ids.push(...readFileSync(idsFile, 'utf8').split(/\s+/).filter(Boolean))
   if (!ids.length) {
-    console.error('usage: website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover] [--no-structure] [--no-idle] [--only static,hover,structure,idle,menu,gap]')
+    console.error(
+      'usage: website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover] [--no-structure] [--no-idle] [--only static,hover,structure,idle,menu,gap]',
+    )
     process.exit(2)
   }
   mkdirSync(out, { recursive: true })
@@ -756,9 +801,21 @@ async function main() {
         const id = queue.shift()
         let r
         try {
-          r = await scanTemplate(browser, harness, id, schemes[id], out, !hoverOff && on('hover'), more)
+          r = await scanTemplate(
+            browser,
+            harness,
+            id,
+            schemes[id],
+            out,
+            !hoverOff && on('hover'),
+            more,
+          )
         } catch (e) {
-          r = { id, error: String(e?.message ?? e).slice(0, 500), findings: [] }
+          r = {
+            id,
+            error: String(/** @type {Error | undefined} */ (e)?.message ?? e).slice(0, 500),
+            findings: [],
+          }
         }
         results.push(r)
         const c = r.findings.filter(counts).length

@@ -52,9 +52,18 @@ async function scanShard(k, n, file) {
       const path = join(ROOT, 'translations', lang, `${id}.json`)
       if (!existsSync(path)) continue
       try {
-        variants.push([lang, applyTranslation(structuredClone(t), JSON.parse(readFileSync(path, 'utf8')), lang)])
+        variants.push([
+          lang,
+          applyTranslation(structuredClone(t), JSON.parse(readFileSync(path, 'utf8')), lang),
+        ])
       } catch (err) {
-        lines.push(JSON.stringify({ id, lang, failed: `translation: ${err.message}` }))
+        lines.push(
+          JSON.stringify({
+            id,
+            lang,
+            failed: `translation: ${/** @type {Error} */ (err).message}`,
+          }),
+        )
       }
     }
     for (const [lang, tpl] of variants) {
@@ -63,7 +72,7 @@ async function scanShard(k, n, file) {
       try {
         issues = critiqueDesign(doc, { layouter, estimate: true })
       } catch (err) {
-        lines.push(JSON.stringify({ id, lang, failed: err.message }))
+        lines.push(JSON.stringify({ id, lang, failed: /** @type {Error} */ (err).message }))
         continue
       }
       lines.push(
@@ -100,14 +109,16 @@ const parts = Array.from({ length: workers }, (_, k) => join(out, `part-${k}.jso
 await Promise.all(
   parts.map(
     (part, k) =>
-      new Promise((ok, fail) => {
-        const child = spawn(
-          process.execPath,
-          [fileURLToPath(import.meta.url), ...args, '--shard', `${k}/${workers}`, '--part', part],
-          { stdio: 'inherit' },
-        )
-        child.on('exit', (code) => (code ? fail(new Error(`worker ${k} exited ${code}`)) : ok()))
-      }),
+      /** @type {Promise<void>} */ (
+        new Promise((ok, fail) => {
+          const child = spawn(
+            process.execPath,
+            [fileURLToPath(import.meta.url), ...args, '--shard', `${k}/${workers}`, '--part', part],
+            { stdio: 'inherit' },
+          )
+          child.on('exit', (code) => (code ? fail(new Error(`worker ${k} exited ${code}`)) : ok()))
+        })
+      ),
   ),
 )
 const seconds = (Date.now() - started) / 1000
@@ -144,17 +155,25 @@ md.push(
   'Measured as `gladoffice design check` measures: per-script text estimates and no pixels behind text, so text-on-picture ground, stretched and upscaled pictures (asset: sources) are not measured.',
   '',
 )
-md.push('## Per check', '', '| check | errors | warnings | info | templates | pages |', '|---|---:|---:|---:|---:|---:|')
+md.push(
+  '## Per check',
+  '',
+  '| check | errors | warnings | info | templates | pages |',
+  '|---|---:|---:|---:|---:|---:|',
+)
 const checks = Object.keys(by).sort((a, b) => by[b].error + by[b].warn - (by[a].error + by[a].warn))
 for (const c of checks)
-  md.push(`| ${c}${NEW_CHECKS.includes(c) ? ' (new)' : ''} | ${by[c].error} | ${by[c].warn} | ${by[c].info} | ${by[c].templates.size} | ${by[c].pages.size} |`)
+  md.push(
+    `| ${c}${NEW_CHECKS.includes(c) ? ' (new)' : ''} | ${by[c].error} | ${by[c].warn} | ${by[c].info} | ${by[c].templates.size} | ${by[c].pages.size} |`,
+  )
 md.push('', 'Templates and pages count errors and warnings only.', '')
 
 // what the new checks caught: crossings by kind, leftovers by the words matched
 const tally = (check, keyOf) => {
   const n = {}
   for (const r of scanned)
-    for (const i of r.issues) if (i.check === check) n[keyOf(i.message)] = (n[keyOf(i.message)] ?? 0) + 1
+    for (const i of r.issues)
+      if (i.check === check) n[keyOf(i.message)] = (n[keyOf(i.message)] ?? 0) + 1
   return Object.entries(n).sort((a, b) => b[1] - a[1])
 }
 const crossingKind = (m) =>
@@ -162,15 +181,26 @@ const crossingKind = (m) =>
 md.push('## Crossing by kind', '')
 for (const [k, n] of tally('crossing', crossingKind)) md.push(`- ${k}: ${n}`)
 md.push('', '## Leftover by matched words', '')
-for (const [k, n] of tally('leftover', (m) => (/contains "([^"]*)"/.exec(m)?.[1] ?? '?').toLowerCase()))
+for (const [k, n] of tally('leftover', (m) =>
+  (/contains "([^"]*)"/.exec(m)?.[1] ?? '?').toLowerCase(),
+))
   md.push(`- "${k}": ${n}`)
 md.push('')
 
 const cats = [...new Set(scanned.map((r) => r.category))].sort()
-const docsIn = Object.fromEntries(cats.map((c) => [c, scanned.filter((r) => r.category === c).length]))
-md.push('## Templates affected, by category', '', `| category (documents) | ${checks.join(' | ')} |`, `|---|${checks.map(() => '---:').join('|')}|`)
+const docsIn = Object.fromEntries(
+  cats.map((c) => [c, scanned.filter((r) => r.category === c).length]),
+)
+md.push(
+  '## Templates affected, by category',
+  '',
+  `| category (documents) | ${checks.join(' | ')} |`,
+  `|---|${checks.map(() => '---:').join('|')}|`,
+)
 for (const cat of cats)
-  md.push(`| ${cat} (${docsIn[cat]}) | ${checks.map((c) => by[c].cats[cat]?.size ?? 0).join(' | ')} |`)
+  md.push(
+    `| ${cat} (${docsIn[cat]}) | ${checks.map((c) => by[c].cats[cat]?.size ?? 0).join(' | ')} |`,
+  )
 md.push('')
 
 const worst = scanned
@@ -181,7 +211,12 @@ const worst = scanned
   }))
   .sort((a, b) => b.e - a.e || b.w - a.w)
   .slice(0, 20)
-md.push('## The 20 worst', '', '| template | lang | category | pages | errors | warnings | top checks |', '|---|---|---|---:|---:|---:|---|')
+md.push(
+  '## The 20 worst',
+  '',
+  '| template | lang | category | pages | errors | warnings | top checks |',
+  '|---|---|---|---:|---:|---:|---|',
+)
 for (const { r, e, w } of worst) {
   const n = {}
   for (const i of r.issues) if (i.severity !== 'info') n[i.check] = (n[i.check] ?? 0) + 1
@@ -211,7 +246,9 @@ for (const check of NEW_CHECKS) {
   }
   md.push(`## Examples: ${check} (${found.length} findings)`, '')
   for (const { r, i } of picks)
-    md.push(`- ${r.id} (${r.lang}) page ${i.page + 1}, ${i.severity}, box [${i.box.join(', ')}]: ${i.message.replace(/\|/g, '/')}`)
+    md.push(
+      `- ${r.id} (${r.lang}) page ${i.page + 1}, ${i.severity}, box [${i.box.join(', ')}]: ${i.message.replace(/\|/g, '/')}`,
+    )
   md.push('')
 }
 if (failed.length) {
@@ -220,4 +257,6 @@ if (failed.length) {
   md.push('')
 }
 writeFileSync(join(out, 'summary.md'), md.join('\n'))
-console.log(`${scanned.length} documents, ${pageCount} pages in ${seconds.toFixed(0)} s; ${join(out, 'summary.md')}`)
+console.log(
+  `${scanned.length} documents, ${pageCount} pages in ${seconds.toFixed(0)} s; ${join(out, 'summary.md')}`,
+)

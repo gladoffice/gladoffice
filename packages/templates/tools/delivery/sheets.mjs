@@ -37,11 +37,11 @@ export async function renderEvidence(dir, evidence) {
             JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${e.id}.json`), 'utf8')),
           )
         } catch (err) {
-          console.error(`${e.id}: ${err.message}`)
+          console.error(`${e.id}: ${/** @type {Error} */ (err).message}`)
           continue
         }
         for (const rel of e.renders) {
-          const n = Number(/p(\d+)\.jpg$/.exec(rel)[1])
+          const n = Number(/** @type {RegExpExecArray} */ (/p(\d+)\.jpg$/.exec(rel))[1])
           const height = t.pages[n - 1].height ?? t.height
           await page.setViewportSize({ width: t.width, height })
           try {
@@ -61,7 +61,7 @@ export async function renderEvidence(dir, evidence) {
               },
             })
           } catch (err) {
-            console.error(`${e.id} p${n}: ${err.message}`)
+            console.error(`${e.id} p${n}: ${/** @type {Error} */ (err).message}`)
           }
         }
       }
@@ -128,7 +128,9 @@ export async function writeSheets(dir, evidence) {
           await page.screenshot({ path: join(dir, sheet), type: 'jpeg', quality: 85 })
           break
         } catch (err) {
-          console.error(`${join(dir, sheet)} (try ${attempt}): ${err.message}`)
+          console.error(
+            `${join(dir, sheet)} (try ${attempt}): ${/** @type {Error} */ (err).message}`,
+          )
         }
       }
       rmSync(html)

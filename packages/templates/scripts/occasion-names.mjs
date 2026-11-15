@@ -38,7 +38,7 @@ export function occasionDateTerms(date, lang) {
   const day = new Date(Date.UTC(2024, m - 1, d))
   const terms = new Set([date])
   for (const locale of [`${lang}-u-ca-gregory`, `${lang}-u-ca-gregory-nu-latn`])
-    for (const month of ['numeric', 'short', 'long']) {
+    for (const month of /** @type {const} */ (['numeric', 'short', 'long'])) {
       const text = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month, day: 'numeric' })
         .format(day)
         .replace(MARKS, '')

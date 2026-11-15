@@ -365,14 +365,22 @@ export function rtlEdgeFindings(lay) {
   if (lay?.dir !== 'rtl') return []
   const out = []
   for (const e of lay.els) {
-    if (e.type !== 'text' || !e.vis || e.inScroller || !e.ink?.length || (e.inkShown ?? 1) < 0.9) continue
-    const b = unionBox(e.ink)
+    if (e.type !== 'text' || !e.vis || e.inScroller || !e.ink?.length || (e.inkShown ?? 1) < 0.9)
+      continue
+    const b = /** @type {{ x: number, y: number, w: number, h: number }} */ (unionBox(e.ink))
     if (b.w >= 0.9 * lay.vw) continue
     const left = b.x
     const right = lay.vw - (b.x + b.w)
     const side = right <= 2 && left >= 16 ? 'start' : left <= 2 && right >= 16 ? 'end' : null
     if (side)
-      out.push({ kind: 'rtl-edge', id: e.id, text: e.text, side, gap: Math.round(side === 'start' ? left : right), box: b })
+      out.push({
+        kind: 'rtl-edge',
+        id: e.id,
+        text: e.text,
+        side,
+        gap: Math.round(side === 'start' ? left : right),
+        box: b,
+      })
   }
   return out
 }
@@ -494,7 +502,10 @@ export function gapFindings(sections, limits = GAP) {
   for (const s of sections) {
     const blocks = [...s.blocks].sort((a, b) => a.y - b.y)
     if (blocks.length < 2) continue
-    const sizes = blocks.filter((b) => b.fontSize > 0).map((b) => b.fontSize).sort((a, b) => a - b)
+    const sizes = blocks
+      .filter((b) => b.fontSize > 0)
+      .map((b) => b.fontSize)
+      .sort((a, b) => a - b)
     const body = Math.max(14, sizes.length ? sizes[Math.floor((sizes.length - 1) / 2)] : 16)
     let bottom = blocks[0].y + blocks[0].h
     let last = blocks[0]
