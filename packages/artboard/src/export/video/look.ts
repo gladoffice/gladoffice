@@ -123,3 +123,17 @@ export function filmJob(
   }
   return out.blur || out.look ? out : undefined
 }
+
+let tileUrl: string | undefined
+/** the grain tile as a PNG data URL for the preview's CSS (made once; undefined: no canvas) */
+export function grainTileUrl(): string | undefined {
+  if (tileUrl) return tileUrl
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = GRAIN_TILE
+  const g = canvas.getContext('2d')
+  if (!g) return undefined
+  const img = g.createImageData(GRAIN_TILE, GRAIN_TILE)
+  img.data.set(grainPixels())
+  g.putImageData(img, 0, 0)
+  return (tileUrl = canvas.toDataURL('image/png'))
+}

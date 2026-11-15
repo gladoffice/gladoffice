@@ -74,4 +74,19 @@ describe.skipIf(!findBrowser())('render --time as the export draws it', () => {
     expect(await ink(file, 400)).toBe(0)
     expect(await ink(file, 2000)).toBeGreaterThan(1000)
   }, 180_000)
+
+  it('render --time draws the film look over the frame', async () => {
+    // a white scene, darkened by the grade and its corners by the vignette (film-post.md, 10.3)
+    const file = video('', step('fade'))
+    const doc = JSON.parse(readFileSync(file, 'utf8'))
+    writeFileSync(file, JSON.stringify({ ...doc, film: { brightness: 0.5, vignette: 1 } }))
+    const r = await run(['render', file, '--out', tempDir(), '--time', '2000', '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+    const at = (x: number, y: number) => png.data[(y * png.width + x) * 4]!
+    const centre = at(png.width >> 1, png.height >> 1)
+    expect(centre).toBeGreaterThan(110)
+    expect(centre).toBeLessThan(145)
+    expect(at(1, 1)).toBeLessThan(centre - 40)
+  }, 180_000)
 })
