@@ -2,16 +2,17 @@
 import { showToast } from '@gladoffice/ui/toast-bus'
 
 /**
- * A component Docs loads on first use, never at its opening (editors.md, Docs, First
- * open). `component` is undefined until `load()` has resolved; then a render takes it at
- * once, so a second use waits for nothing. A failed load can be tried again.
+ * A component an editor loads on first use, never at its opening (editors/document.md,
+ * First open; editors/design.md, First open). `component` is undefined until `load()` has
+ * resolved; then a render takes it at once, so a second use waits for nothing. A failed
+ * load can be tried again.
  */
 export interface LazyPart<C> {
   readonly component: C | undefined
   load(): Promise<C>
   /**
    * The component, or undefined while it loads; markup that shows the part calls it. A
-   * failed load goes to `report`, by default an error toast.
+   * failed load goes to `report`, by default an error toast on the toast bus.
    */
   need(report?: (error: unknown) => void): C | undefined
 }

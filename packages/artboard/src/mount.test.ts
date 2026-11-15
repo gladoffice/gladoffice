@@ -18,11 +18,15 @@ import { createDocument, createText } from './utils/factory'
 import { exportPdf } from './export/pdf'
 import { createChart } from './chart/data'
 import { loadChartRenderer } from './chart/render'
+import { loadLazyParts } from './components/lazy-parts'
 
 // rendering pages needs a browser; the workspace control's export only hands them over
 vi.mock('./export/pdf', () => ({
   exportPdf: vi.fn(async () => new Blob(['%PDF'], { type: 'application/pdf' })),
 }))
+
+// the dialogs and panels load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 beforeAll(() => {
   Object.defineProperty(document, 'fonts', {

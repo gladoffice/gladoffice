@@ -266,7 +266,7 @@
       type="button"
       data-toolbar-effects
       title={t('Effects: shadow, outline, highlight')}
-      class="trigger {active ? 'active' : ''} {open ? 'open' : ''}"
+      class="artboard-tool-btn {active ? 'active' : ''} {open ? 'open' : ''}"
     >
       <Icon icon={Blend} size={14} />
       {t('Effects')}
@@ -427,33 +427,6 @@
   @media (hover: hover) {
     .preset:hover {
       border-color: var(--color-brand-400);
-    }
-  }
-
-  .trigger {
-    display: flex;
-    height: 2rem;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.375rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.625rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-ink-700);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .trigger:hover {
-      background-color: var(--color-ink-50);
     }
   }
 

@@ -261,7 +261,7 @@
   </div>
 
   {#if items.length === 0}
-    <div class="empty">
+    <div class="artboard-panel-empty">
       {t('Your uploaded images, video and audio will appear here.')}
     </div>
   {:else}
@@ -452,15 +452,6 @@
 
   .assets-error {
     padding-block: 0.5rem;
-    text-align: center;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-400);
-  }
-
-  .empty {
-    padding-inline: 1.5rem;
-    padding-block: 2.5rem;
     text-align: center;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);

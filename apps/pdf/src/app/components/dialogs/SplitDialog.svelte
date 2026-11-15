@@ -31,7 +31,7 @@
 </script>
 
 <Modal title={t('dialogs.split.title')} width="md" {onClose}>
-  <div class="fields">
+  <div class="pdf-fields">
     <span class="every">
       <label class="choice">
         <input type="radio" name="split" value="every" bind:group={mode} class="radio" />
@@ -51,14 +51,14 @@
     </label>
     {#if mode === 'ranges'}
       <label class={field}>
-        <span class="label">{t('dialogs.split.rangesLabel')}</span>
+        <span class="pdf-label">{t('dialogs.split.rangesLabel')}</span>
         <input placeholder="1-3; 4-6; 7-" class={input} bind:value={ranges} />
-        <span class="hint">{t('dialogs.split.rangesHint')}</span>
+        <span class="pdf-hint">{t('dialogs.split.rangesHint')}</span>
       </label>
     {/if}
     <p class="note">{t('dialogs.split.zipNote')}</p>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={mode === 'ranges' && !rangesValid} onclick={submit}>
       {t('dialogs.split.submit')}
@@ -67,12 +67,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
   .every {
     display: flex;
     align-items: center;
@@ -97,28 +91,8 @@
     color: var(--text-secondary);
   }
 
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
-  .hint {
-    margin-top: 0.25rem;
-    display: block;
-    font-size: 11px;
-    color: var(--text-tertiary);
-  }
-
   .note {
     font-size: 12px;
     color: var(--text-muted);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

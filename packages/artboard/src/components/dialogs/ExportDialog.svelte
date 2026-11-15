@@ -580,8 +580,8 @@
   {/if}
 
   {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion'].includes(format) && !animated}
-    <div class="option-row quality-row">
-      <span class="option-label">{t('Quality')}</span>
+    <div class="artboard-option-row quality-row">
+      <span class="artboard-option-label">{t('Quality')}</span>
       <Segmented
         options={(['1', '2', '3'] as const).map((s) => ({
           value: s,
@@ -595,33 +595,33 @@
   {/if}
 
   {#if format === 'html' && (kind === 'site' || kind === 'app') && editor.doc.pages.some((p) => p.autoLayout)}
-    <label class="toggle-row spaced">
-      <span class="option-label">{t('Exact layout')}</span>
+    <label class="artboard-toggle-row spaced">
+      <span class="artboard-option-label">{t('Exact layout')}</span>
       <input
         type="checkbox"
         class="sr-only"
         bind:checked={exactLayout}
         data-testid="export-exact-layout"
       />
-      <span aria-hidden="true" class="checkbox" class:on={exactLayout}>
+      <span aria-hidden="true" class="artboard-checkbox" class:on={exactLayout}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
   {/if}
 
   {#if format === 'png'}
-    <label class="toggle-row spaced">
-      <span class="option-label">{t('Transparent background')}</span>
+    <label class="artboard-toggle-row spaced">
+      <span class="artboard-option-label">{t('Transparent background')}</span>
       <input type="checkbox" class="sr-only" bind:checked={transparent} />
-      <span aria-hidden="true" class="checkbox" class:on={transparent}>
+      <span aria-hidden="true" class="artboard-checkbox" class:on={transparent}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
   {/if}
 
   {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion'].includes(format) && multiPage}
-    <div class="option-row pages-row">
-      <span class="option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
+    <div class="artboard-option-row pages-row">
+      <span class="artboard-option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented
         options={[
           { value: 'current', label: isVideo(doc) ? t('Current scene') : t('Current page') },
@@ -650,52 +650,6 @@
 </Modal>
 
 <style>
-  .toggle-row {
-    display: flex;
-    cursor: pointer;
-    align-items: center;
-    justify-content: space-between;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
-  /* visually hidden; the class name also keeps it out of the E2E reachability checks */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
-  }
-
-  .checkbox {
-    display: flex;
-    height: 18px;
-    width: 18px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-300);
-    background-color: var(--color-surface);
-    color: transparent;
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  .checkbox.on {
-    border-color: var(--color-brand-600);
-    background-color: var(--color-brand-600);
-    color: var(--color-on-brand);
-  }
-
   .quality-row {
     margin-top: 1rem;
   }
@@ -705,16 +659,4 @@
     margin-top: 0.75rem;
   }
 
-  .option-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .option-label {
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-700);
-  }
 </style>

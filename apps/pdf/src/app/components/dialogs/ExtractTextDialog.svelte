@@ -27,14 +27,14 @@
 </script>
 
 <Modal title={t('dialogs.extractText.title')} width="md" testId="extract-text-dialog" {onClose}>
-  <div class="fields">
+  <div class="pdf-fields">
     {#if text === null}
       <PageScopeField bind:value={scope} />
     {:else}
       <textarea readonly value={text} data-testid="extract-text-output" class="output"></textarea>
     {/if}
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
     {#if text === null}
       <Button
@@ -57,12 +57,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
   .output {
     height: 16rem;
     width: 100%;
@@ -76,13 +70,5 @@
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
       monospace;
     font-size: 12px;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

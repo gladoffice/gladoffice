@@ -158,7 +158,7 @@ it("each Home category chip is a link to its category's address", async () => {
       (c) => templateLibrary.categoryLabel!(c) === chip.textContent?.trim(),
     )
     expect(chip.getAttribute('href')).toBe(`#/templates?category=${id}`)
-    expect(chip.className).toMatch(/cursor-pointer/)
+    expect(chip.classList.contains('chip')).toBe(true)
   }
   expect(target.querySelector('[data-see-all]')?.getAttribute('href')).toBe('#/templates')
   const cards = [...target.querySelectorAll('[data-strip-row] [data-testid="template-card"]')]

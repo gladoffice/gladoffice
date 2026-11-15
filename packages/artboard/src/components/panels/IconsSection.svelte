@@ -124,23 +124,23 @@
 <div>
   <div class="label first">{t('Icons')}</div>
   <div class="inset">
-    <label class="search">
+    <label class="artboard-search">
       <Icon icon={Search} size={14} class="search-icon" />
       <input
         bind:value={query}
         placeholder={choice.library === 'lucide'
           ? t('Search 1,600+ icons (English)')
           : t('Search 1,500+ icons (English)')}
-        class="search-input"
+        class="artboard-search-input"
       />
     </label>
     <div class="choices">
-      <select bind:value={choice.library} aria-label={t('Icon set')} class="select">
+      <select bind:value={choice.library} aria-label={t('Icon set')} class="artboard-select">
         <option value="lucide">{t('Lucide')}</option>
         <option value="phosphor">{t('Phosphor')}</option>
       </select>
       {#if choice.library === 'phosphor'}
-        <select bind:value={choice.weight} aria-label={t('Icon weight')} class="select">
+        <select bind:value={choice.weight} aria-label={t('Icon weight')} class="artboard-select">
           {#each ICON_WEIGHTS as weight (weight)}
             <option value={weight}>{t(ICON_WEIGHT_LABELS[weight])}</option>
           {/each}
@@ -201,41 +201,6 @@
 
   .inset {
     padding-inline: 0.75rem;
-  }
-
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.625rem;
-    padding-block: 0.375rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-700);
-  }
-
-  .search:focus-within {
-    border-color: var(--color-brand-400);
-  }
-
-  .search :global(.search-icon) {
-    flex-shrink: 0;
-    color: var(--color-ink-400);
-  }
-
-  .search-input {
-    width: 100%;
-    background-color: transparent;
-    outline-style: none;
-  }
-
-  .search-input::placeholder {
-    color: var(--color-ink-400);
   }
 
   .choices {
@@ -348,25 +313,6 @@
     letter-spacing: 0.025em;
     color: var(--color-ink-400);
     text-transform: uppercase;
-  }
-
-  .select {
-    min-width: 0;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.375rem;
-    padding-block: 0.25rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-700);
-    outline-style: none;
-  }
-
-  .select:focus {
-    border-color: var(--color-brand-400);
   }
 
   .empty {

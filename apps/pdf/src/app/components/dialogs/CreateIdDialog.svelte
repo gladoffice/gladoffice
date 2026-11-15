@@ -60,7 +60,7 @@
       <!-- svelte-ignore a11y_autofocus -->
       <input autofocus data-testid="create-id-name" class={input} bind:value={name} />
     </label>
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={[field, 'cell']}>
         <span class="caption">{t('dialogs.createId.email')}</span>
         <input type="email" class={input} bind:value={email} />
@@ -70,7 +70,7 @@
         <input class={input} bind:value={org} />
       </label>
     </div>
-    <div class="pair">
+    <div class="pdf-pair">
       <label class={[field, 'cell']}>
         <span class="caption">{t('dialogs.createId.password')}</span>
         <input
@@ -93,7 +93,7 @@
       <NumberInput min={1} max={20} bind:value={() => years, (n) => (years = Math.round(n))} />
     </label>
     <p class="hint">{t('dialogs.createId.selfSignedNote')}</p>
-    <div class="actions">
+    <div class="pdf-actions">
       <Button onclick={onClose}>{t('common.cancel')}</Button>
       <Button type="submit" variant="primary" disabled={!ready} testId="create-id-submit">
         {t('dialogs.createId.submit')}
@@ -119,18 +119,6 @@
     display: block;
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  @media (width >= 480px) {
-    .pair {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   .mismatch {
     font-size: 12px;
     color: var(--danger);
@@ -139,13 +127,5 @@
   .hint {
     font-size: 12px;
     color: var(--text-muted);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

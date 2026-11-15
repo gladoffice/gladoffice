@@ -41,7 +41,7 @@
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import DocsDialogs from './DocsDialogs.svelte'
   import { docsPanels } from './docs-panels'
-  import type { LazyPart } from './lazy-part.svelte'
+  import type { LazyPart } from '@gladoffice/ui/svelte/lazy-part'
   let {
     host,
     lang,

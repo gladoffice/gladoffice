@@ -20,7 +20,7 @@
 </script>
 
 <Modal title={t('dialogs.extractImages.title')} width="md" testId="extract-images-dialog" {onClose}>
-  <div class="fields">
+  <div class="pdf-fields">
     <PageScopeField bind:value={scope} />
     <label class="option">
       <input
@@ -59,7 +59,7 @@
       </div>
     </fieldset>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
@@ -73,12 +73,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
   .choice {
     height: 0.875rem;
     width: 0.875rem;
@@ -103,14 +97,6 @@
     flex-wrap: wrap;
     column-gap: 1rem;
     row-gap: 0.25rem;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 
   .option {

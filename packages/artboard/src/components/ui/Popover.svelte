@@ -39,8 +39,23 @@
       pos = { left, top }
     }
     place()
+    // content loaded on first use (LazyPart) arrives after the panel opened empty: place it
+    // again once, with its size
+    const node = panel
+    const filled =
+      node.childElementCount || typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(() => {
+            if (!node.childElementCount) return
+            filled?.disconnect()
+            place()
+          })
+    filled?.observe(node)
     window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
+    return () => {
+      filled?.disconnect()
+      window.removeEventListener('resize', place)
+    }
   })
 
   $effect(() => {

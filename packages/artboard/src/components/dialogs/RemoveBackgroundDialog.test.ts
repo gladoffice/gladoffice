@@ -4,7 +4,7 @@
 // shared dialog.
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 
 const shared = vi.hoisted(() => ({ openRemoveBackground: vi.fn() }))
 vi.mock('@gladoffice/cutout', () => shared)
@@ -17,6 +17,10 @@ import { ui } from '../uiState.svelte'
 import { overlays } from '../overlays.svelte'
 import { openCanvasMenu } from '../canvas/contextMenu'
 import RemoveBackgroundDialog from './RemoveBackgroundDialog.svelte'
+import { loadLazyParts } from '../lazy-parts'
+
+// the dialogs and panels load when first shown; the app's idle preload fetches them early
+beforeAll(() => loadLazyParts())
 
 afterEach(() => {
   ui.dialog = null

@@ -36,7 +36,7 @@
 </script>
 
 <Modal title={t('dialogs.extract.title')} testId="extract-dialog" {onClose}>
-  <div class="fields">
+  <div class="pdf-fields">
     <PageScopeField bind:value={scope} />
     <label class="option">
       <input type="checkbox" bind:checked={separate} class="checkbox" />
@@ -47,7 +47,7 @@
       {t('dialogs.extract.remove')}
     </label>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit}>
       {t('dialogs.extract.submit')}
@@ -56,12 +56,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
   .option {
     display: flex;
     align-items: center;
@@ -73,13 +67,5 @@
   .checkbox {
     height: 0.875rem;
     width: 0.875rem;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

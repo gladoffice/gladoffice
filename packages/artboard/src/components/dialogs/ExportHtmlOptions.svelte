@@ -24,8 +24,8 @@
 </script>
 
 <div class="html-options">
-  <div class="option-row wide-gap">
-    <span class="option-label">{t('Export as')}</span>
+  <div class="artboard-option-row wide-gap">
+    <span class="artboard-option-label">{t('Export as')}</span>
     <Segmented
       options={[
         { value: 'deck', label: t('Slides') },
@@ -104,16 +104,4 @@
     }
   }
 
-  .option-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .option-label {
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-700);
-  }
 </style>

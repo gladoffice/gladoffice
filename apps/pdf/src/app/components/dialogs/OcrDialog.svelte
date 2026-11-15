@@ -35,9 +35,9 @@
   testId="ocr-dialog"
   {onClose}
 >
-  <div class="fields">
+  <div class="pdf-fields">
     <label class={field}>
-      <span class="label">{t('dialogs.ocr.language')}</span>
+      <span class="pdf-label">{t('dialogs.ocr.language')}</span>
       <select class={input} data-testid="ocr-language" bind:value={lang}>
         {#each OCR_LANGUAGES as option (option.code)}
           <option value={option.code}>
@@ -46,7 +46,7 @@
         {/each}
       </select>
       {#if lang !== 'eng'}
-        <span class="hint">
+        <span class="pdf-hint">
           {t('dialogs.ocr.downloadHint')}
         </span>
       {/if}
@@ -57,7 +57,7 @@
       {t('dialogs.ocr.skip')}
     </label>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit} testId="ocr-submit">
       {t('dialogs.ocr.submit')}
@@ -66,24 +66,6 @@
 </Modal>
 
 <style>
-  .fields {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
-  }
-
-  .hint {
-    margin-top: 0.25rem;
-    display: block;
-    font-size: 11px;
-    color: var(--text-tertiary);
-  }
-
   .choice {
     display: flex;
     align-items: center;
@@ -95,13 +77,5 @@
   .check {
     height: 0.875rem;
     width: 0.875rem;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

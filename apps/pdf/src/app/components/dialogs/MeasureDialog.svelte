@@ -83,7 +83,7 @@
   <div class="panel">
     <div class="settings">
       <label class={field}>
-        <span class="label">{t('compare.page')} </span>
+        <span class="pdf-label">{t('compare.page')} </span>
         <select
           class={input}
           value={String(page)}
@@ -101,7 +101,7 @@
         </select>
       </label>
       <label class={field}>
-        <span class="label">{t('measure.mode')} </span>
+        <span class="pdf-label">{t('measure.mode')} </span>
         <select
           class={input}
           value={kind}
@@ -119,7 +119,7 @@
         </select>
       </label>
       <label class={field}>
-        <span class="label">{t('measure.unit')} </span>
+        <span class="pdf-label">{t('measure.unit')} </span>
         <select class={input} bind:value={unit}>
           {#each Object.keys(UNITS) as v}
             <option value={v}>{v} </option>
@@ -127,7 +127,7 @@
         </select>
       </label>
       <label class={field}>
-        <span class="label">{t('measure.scale')} </span>
+        <span class="pdf-label">{t('measure.scale')} </span>
         <NumberInput bind:value={ratio} min={0.000001} max={1e9} step={0.001} />
       </label>
     </div>
@@ -145,7 +145,7 @@
       </Button>
       {#if calibrating}
         <label class={field}>
-          <span class="label">{t('measure.knownLength')} ({unit})</span>
+          <span class="pdf-label">{t('measure.knownLength')} ({unit})</span>
           <NumberInput bind:value={known} min={0.000001} />
         </label>
         <Button disabled={points.length !== 2} onclick={calibrate}>{t('common.apply')}</Button>
@@ -226,7 +226,7 @@
       {/if}
     </div>
   </div>
-  <div class="actions">
+  <div class="pdf-actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
     <Button
       variant="primary"
@@ -255,11 +255,6 @@
     .settings {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-  }
-
-  .label {
-    margin-bottom: 0.25rem;
-    display: block;
   }
 
   .help {
@@ -311,13 +306,5 @@
     width: 100%;
     cursor: crosshair;
     touch-action: none;
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

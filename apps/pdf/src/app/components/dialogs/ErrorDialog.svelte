@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import './form.css';
   import {
     BUG_REPORT_EMAIL,
     BUG_REPORT_ISSUES,
@@ -51,7 +52,7 @@
         {copied ? t('dialogs.error.copied') : t('dialogs.error.copyFailed')}
       </p>
     {/if}
-    <div class="actions">
+    <div class="pdf-actions">
       <Button onclick={() => void report()} testId="error-dialog-copy"
         >{t('dialogs.error.copyDetails')}</Button
       >
@@ -80,13 +81,5 @@
     margin-top: 0.5rem;
     font-size: 12px;
     color: var(--text);
-  }
-
-  .actions {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 </style>

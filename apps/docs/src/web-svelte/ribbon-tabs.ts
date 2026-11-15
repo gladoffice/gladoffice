@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { lazyPart } from './lazy-part.svelte'
+import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 
 /**
  * The ribbon tabs other than Home, each loaded on its first use (editors.md, Docs, First

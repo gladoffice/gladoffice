@@ -21,7 +21,7 @@
       <span class="tab-icon">
         <Icon icon={tab.icon} size={18} />
         {#if tab.id === 'comments' && editor.page?.comments?.length}
-          <span data-comment-count class="comment-count">{editor.page.comments.length}</span>
+          <span data-comment-count class="artboard-comment-count">{editor.page.comments.length}</span>
         {/if}
       </span>
       {t(tab.label)}
@@ -65,17 +65,5 @@
 
   .tab-icon {
     position: relative;
-  }
-
-  .comment-count {
-    position: absolute;
-    top: -0.375rem;
-    right: -0.625rem;
-    border-radius: calc(infinity * 1px);
-    background-color: var(--color-brand-600);
-    padding-inline: 0.25rem;
-    font-size: 9px;
-    line-height: 1.25;
-    color: var(--color-on-brand);
   }
 </style>

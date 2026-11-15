@@ -15,7 +15,8 @@
   import Icon from '../ui/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import TemplateTile from './TemplateTile.svelte'
-  import MyTemplates from './MyTemplates.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
 
   /**
    * Template gallery: searchable, lazily-rendered thumbnails. Each editor offers its own
@@ -192,19 +193,19 @@
   </div>
 {/if}
 <!-- Slides: the user's own templates first (Save as template) -->
-{#if kind === 'deck'}<MyTemplates {withContent} />{/if}
+{#if kind === 'deck'}<LazyPart part={lazyParts.myTemplates} {withContent} />{/if}
 {#if !summaries.length || !loadTemplate}
-  <div class="empty">{t('No templates available.')}</div>
+  <div class="artboard-panel-empty">{t('No templates available.')}</div>
 {:else}
   <div class="templates">
     <div class="search-bar">
-      <label class="search">
+      <label class="artboard-search">
         <Icon icon={Search} size={14} class="search-icon" />
         <input
           type="text"
           bind:value={query}
           placeholder={t('Search templates')}
-          class="search-input"
+          class="artboard-search-input"
         />
       </label>
       {#if kind === 'deck'}
@@ -238,7 +239,7 @@
         {/if}
       {:else}
         <div class="filters">
-          <select bind:value={category} aria-label={t('Category')} class="select">
+          <select bind:value={category} aria-label={t('Category')} class="artboard-select">
             <option value="all">{t('All categories')}</option>
             {#each categories as c (c)}
               <option value={c}>{label(c)}</option>
@@ -248,7 +249,7 @@
             value={sizeShown}
             onchange={(event) => (size = event.currentTarget.value)}
             aria-label={t('Size')}
-            class="select"
+            class="artboard-select"
           >
             {#if sizeMatches}
               <option value="this">{t('This size ({count})', { count: sizeMatches })}</option>
@@ -269,7 +270,7 @@
     {:else if loading || pending}
       <p class="searching">{t('Searching…')}</p>
     {:else if filtered.length === 0}
-      <div class="empty">
+      <div class="artboard-panel-empty">
         {t('No templates match “{query}”.', { query: query.trim() })}
       </div>
     {:else}
@@ -307,15 +308,6 @@
     text-transform: uppercase;
   }
 
-  .empty {
-    padding-inline: 1.5rem;
-    padding-block: 2.5rem;
-    text-align: center;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-400);
-  }
-
   .templates {
     display: flex;
     flex-direction: column;
@@ -325,41 +317,6 @@
     padding-inline: 0.75rem;
     padding-top: 0.25rem;
     padding-bottom: 0.25rem;
-  }
-
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.625rem;
-    padding-block: 0.375rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-700);
-  }
-
-  .search:focus-within {
-    border-color: var(--color-brand-400);
-  }
-
-  .search :global(.search-icon) {
-    flex-shrink: 0;
-    color: var(--color-ink-400);
-  }
-
-  .search-input {
-    width: 100%;
-    background-color: transparent;
-    outline-style: none;
-  }
-
-  .search-input::placeholder {
-    color: var(--color-ink-400);
   }
 
   .sizes {
@@ -410,22 +367,4 @@
     height: 2rem;
   }
 
-  .select {
-    min-width: 0;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.375rem;
-    padding-block: 0.25rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-700);
-    outline-style: none;
-  }
-
-  .select:focus {
-    border-color: var(--color-brand-400);
-  }
 </style>

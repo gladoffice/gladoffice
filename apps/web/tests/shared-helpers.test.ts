@@ -42,6 +42,10 @@ describe("the editors' shared helpers", () => {
       'packages/platform/src/lazy-agent-surface.ts',
       'packages/ui/src/editable-target.ts',
       'packages/i18n/src/lazy-strings.ts',
+      // the toast bus Docs and Sheets open with, and the loader of first-use parts (Docs, the
+      // artboard editor) that reports to it: each a chunk of its own otherwise
+      'packages/ui/src/toast-bus.ts',
+      'packages/ui/src/svelte/lazy-part.svelte.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
@@ -53,7 +57,9 @@ describe("the editors' shared helpers", () => {
           /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
         ),
       ].map((match) => match[1])
-      expect(imports.every((name) => name === './index')).toBe(true)
+      expect(
+        imports.every((name) => name === './index' || name === '@gladoffice/ui/toast-bus'),
+      ).toBe(true)
     }
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
