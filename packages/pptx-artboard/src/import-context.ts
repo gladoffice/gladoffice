@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: Apache-2.0
+// PPTX import: the report, the source and options, and the per-slide context (import.ts).
+import type { CanvasElement, LineCap, LineElement } from '@gladoffice/artboard/model'
+import {
+  elementSpid,
+  type LinkTarget,
+  type SlideElement,
+  type TextElement as PptxText,
+} from '@gladoffice/pptx-engine'
+import type { ArrowEndRender, FontMetricsProvider, RenderNode } from '@gladoffice/pptx-render'
+import type { CompatReason } from './compat'
+import type { TableStyleContext } from './table-styles'
+import type { CommentRef } from './comments'
+import type { EmbeddedFont } from './embedded-fonts'
+import { frameMarkers } from './frame'
+
+export interface ImportReportItem {
+  /** e.g. 'text.vertical-align', 'picture.stretched-crop' */
+  code: string
+  severity: 'info' | 'approx' | 'lost'
+  /** 0-based */
+  slide: number
+  count: number
+}
+
+export interface ImportReport {
+  /** what the editor cannot edit yet: shown as a picture or placeholder, kept on save */
+  compat: CompatReason[]
+  items: ImportReportItem[]
+}
+
+/**
+ * Where each page and top-level element came from, for saving onto the original
+ * (docs/spec/pptx-mapping.md, Saving onto the original): the slide part of a page, and
+ * per element the shape ids (`p:cNvPr id`) it was written as, or `decoration` (drawn by
+ * the master or layout).
+ */
+export interface PptxSource {
+  pages: Record<
+    string,
+    {
+      slide: string
+      elements: Record<string, number[] | 'decoration'>
+      /** each child of a top-level group: the shape ids of what it is in that group */
+      children?: Record<string, number[]>
+      /** each comment's place in the slide's comments part */
+      comments?: Record<string, CommentRef>
+    }
+  >
+  /** master pages by id: the master or layout part, and each element's shape ids there */
+  masters?: Record<string, { part: string; elements: Record<string, number[]> }>
+}
+
+export interface ImportOptions {
+  /** document name, usually the file name without its extension */
+  name?: string
+  /** EMF, WMF and TIFF → a data URL the browser can draw; without it they import as empty frames */
+  rasterize?: (bytes: Uint8Array, ext: string) => Promise<string | null>
+  /** font metrics for text layout (vertical anchors); heuristic metrics without it */
+  metrics?: FontMetricsProvider
+  /**
+   * Decodes the embedded fonts as stored (`decodeEmbeddedFonts`), for example in a
+   * worker: a large compressed font takes seconds. Without it they decode here.
+   */
+  decodeFonts?: (files: EmbeddedFont[]) => Promise<EmbeddedFont[]>
+}
+
+export const MIME: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  webp: 'image/webp',
+  svg: 'image/svg+xml',
+}
+
+export const RASTERIZE = new Set(['emf', 'wmf', 'emz', 'wmz', 'tif', 'tiff'])
+
+/** a data URL of a picture the browser cannot draw: its extension */
+export const RASTER_URL = /^data:image\/(?:x-)?(emf|wmf|emz|wmz|tiff?);base64,/
+
+export const extOf = (path: string) => path.split('.').pop()!.toLowerCase()
+
+/** engine colours are `#RRGGBB(AA)`; artboard documents write lower case */
+export const css = (color: string | undefined, fallback = '#000000') =>
+  (color ?? fallback).toLowerCase()
+
+export const round = (n: number) => Math.round(n * 100) / 100
+
+/** PowerPoint's date and time field types (datetime1–datetime13) */
+export const DATE_FIELD_TYPE = /^datetime(?:[1-9]|1[0-3])$/
+
+export const ARROW_CAPS: Record<ArrowEndRender['type'], LineCap> = {
+  arrow: 'arrow',
+  triangle: 'triangle',
+  stealth: 'stealth',
+  oval: 'circle',
+  diamond: 'diamond',
+}
+
+export interface SlideContext {
+  index: number
+  /** engine elements by id, including group children, decorations and table cells */
+  byId: Map<string, SlideElement>
+  pageIds: string[]
+  report: Map<string, ImportReportItem>
+  /** metafiles to rasterize once every page exists, shared by slides and master pages: a
+   * picture's bytes and extension, and what to do with the raster (null: a miss) */
+  pictures: Array<{
+    bytes: () => Uint8Array | undefined
+    ext: string
+    done: (url: string | null) => void
+  }>
+  /** imported elements by their pptx shape id, for animations */
+  bySpid: Map<number, CanvasElement>
+  /** the children of a slide's groups by element id: their shape id in the group */
+  childSpids?: Map<string, number>
+  /** element links of the slide's top-level elements, by engine element id */
+  links: Map<string, LinkTarget>
+  media: Map<string, Uint8Array>
+  /** the chartex part a chart frame points at, as text */
+  chartExXml?: (el: SlideElement) => string | null
+  /** a PowerPoint 365 3D model block as the 3D model element over its frame (scene3d-embed.md, Files) */
+  model3d?: (
+    el: SlideElement,
+  ) =>
+    | ((
+        box: { x: number; y: number; width: number; height: number },
+        poster: string | undefined,
+      ) => CanvasElement)
+    | null
+  /** the deck's theme accents, for charts drawn here */
+  palette?: string[]
+  /** Theme and custom definitions for this slide's tables. */
+  tableStyles: TableStyleContext
+  /** the page size in px */
+  size: { width: number; height: number }
+  /** shapes marked as empty picture frames, by engine element id: their marker */
+  frames?: Map<string, string>
+  /** connectors glued to shapes, resolved once the slide's elements exist */
+  glue?: Array<{ line: LineElement; connection: NonNullable<PptxText['connection']> }>
+}
+
+export function note(ctx: SlideContext, code: string, severity: ImportReportItem['severity']) {
+  const key = `${ctx.index}|${code}`
+  const item = ctx.report.get(key)
+  if (item) item.count += 1
+  else ctx.report.set(key, { code, severity, slide: ctx.index, count: 1 })
+}
+
+export function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideElement>) {
+  for (const el of els ?? []) {
+    into.set(el.id, el)
+    if (el.type === 'group') indexElements(el.children, into)
+    if (el.type === 'passthrough') indexElements(el.previewShapes, into)
+  }
+}
+
+/** the shapes of these top-level elements, group children included, marked as empty
+ * picture frames (docs/spec/pptx-mapping.md, Empty picture frames) */
+export function indexFrames(els: SlideElement[] | undefined, into: Map<string, string>) {
+  for (const top of els ?? []) {
+    const markers = frameMarkers(top.anchor?.originalXml ?? '')
+    if (!markers.size) continue
+    const visit = (el: SlideElement) => {
+      const spid = elementSpid(el) ?? (Number(el.nvId) || null)
+      const marker = spid != null ? markers.get(spid) : undefined
+      if (marker && el.type !== 'group') into.set(el.id, marker)
+      if (el.type === 'group') el.children.forEach(visit)
+    }
+    visit(top)
+  }
+}
+
+export function placed(el: CanvasElement, node: RenderNode): CanvasElement {
+  el.rotation = round(node.box.rotationDeg)
+  return el
+}
