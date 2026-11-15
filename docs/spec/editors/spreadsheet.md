@@ -707,7 +707,7 @@ note`, `only remote IMAGE() sources are replaced`.
   xlsx save is the Office compatibility repair (architecture.md, Office compatibility on
   save): `a saved workbook gets the Office compatibility repair as its last step`.
 - **One command registry.** `apps/sheets/src/chrome/commands.ts` lists the tabs, groups,
-  buttons and menu options as data. Every entry runs a command string; the ribbon,
+  buttons and menu options as data (the tabs themselves in `chrome/ribbon/`). Every entry runs a command string; the ribbon,
   its menus and the keyboard shortcuts all go through the same dispatcher. Strings that
   open a dialog are handled by the chrome; every other string goes to the existing
   dispatcher (`ribbon-actions.ts`), which edits the workbook through Univer's facade

@@ -1,0 +1,178 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { transitionRow, transitionsFor, type MotionCategory } from '../../../animation/catalogue'
+  import { setTransition, setTransitionParam, transitionToAll } from '../../../animation/effects'
+  import { TRANSITIONS } from '../../../animation/effects/transitions'
+  import type { ParamValue } from '../../../animation/registry'
+  import { editor } from '../../../store/editorStore.svelte'
+  import { ui } from '../../uiState.svelte'
+  import { t } from '../../../i18n'
+  import type { EffectSound, Page, TransitionEffect } from '../../../types'
+  import { isVideo } from '../../../video/model'
+  import NumberField from '../../ui/NumberField.svelte'
+  import SoundPicker from '../SoundPicker.svelte'
+  import PrintNote from './PrintNote.svelte'
+
+  /**
+   * The page's transition in the Animate panel: None, the picker, its duration and options,
+   * its sound, Advance after, Apply to all and Rehearse timings. The panel holds the stack
+   * and its label.
+   */
+  let {
+    category,
+    sounds,
+    motion,
+    editPage,
+    onShowAnyway,
+  }: {
+    category: MotionCategory
+    /** sounds are offered (presentations); a set sound stays editable anyway */
+    sounds: boolean
+    /** the panel's lazy chunk: the picker and the parameters */
+    motion: Promise<typeof import('../motion')>
+    editPage: (fn: (p: Page) => void) => void
+    onShowAnyway: () => void
+  } = $props()
+
+  const page = $derived(editor.page)
+  const transition = $derived(page.transition)
+  const setTransitionSound = (sound: EffectSound | undefined) =>
+    editPage((p) => {
+      if (sound === undefined) delete p.transitionSound
+      else p.transitionSound = sound
+    })
+  const transitionRows = $derived(transitionsFor(category))
+  const pickTransition = (effect: 'none' | TransitionEffect) =>
+    editPage((p) => setTransition(p, effect))
+  /** the transition's own options (docs/spec/motion.md, 9.20) */
+  const transitionOptions = $derived(transition ? transitionRow(transition.effect) : undefined)
+  const setTransitionOption = (key: string, value: ParamValue | undefined) =>
+    editPage((p) => setTransitionParam(p, key, value))
+</script>
+
+{#if category === 'print' && !transition}
+  <PrintNote {onShowAnyway} />
+{:else}
+  <button
+    type="button"
+    aria-pressed={!transition}
+    data-transition="none"
+    onclick={() => pickTransition('none')}
+    class="none-choice"
+    class:on={!transition}>{t('None')}</button
+  >
+  {#await motion then m}
+    <m.MotionPicker
+      mode="transition"
+      rows={transitionRows}
+      value={transition?.effect}
+      onPick={(r) => pickTransition(r.id as TransitionEffect)}
+    />
+  {/await}
+{/if}
+{#if transition}
+  <NumberField
+    label={t('Duration')}
+    suffix="ms"
+    min={100}
+    max={3000}
+    step={100}
+    value={transition.duration}
+    onCommit={(duration) => editPage((p) => setTransition(p, transition.effect, duration))}
+  />
+  {#if transitionOptions?.params?.length}
+    {#await motion then m}
+      <m.MotionParams
+        row={transitionOptions}
+        params={transition.params}
+        defaults={TRANSITIONS[transition.effect]?.params}
+        onChange={setTransitionOption}
+      />
+    {/await}
+  {/if}
+{/if}
+{#if sounds || page.transitionSound}
+  <!-- PowerPoint's transition sound: also without a transition -->
+  <SoundPicker value={page.transitionSound} onChange={setTransitionSound} />
+{/if}
+<!-- Advance Slide: on a click, and after a time (seconds) when one is set; a video's
+     scene length is the timeline's (docs/spec/video.md, 1) -->
+{#if !isVideo(editor.doc)}
+  <label class="advance-after" data-advance-after>
+    <span class="advance-after-text">{t('Advance after (seconds)')}</span>
+    <input
+      type="number"
+      min="0"
+      step="0.5"
+      class="advance-input"
+      value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
+      onchange={(e) => {
+        const v = e.currentTarget.value.trim()
+        editPage((p) => {
+          if (v === '' || !Number.isFinite(Number(v))) delete p.advanceAfter
+          else p.advanceAfter = Math.max(0, Math.round(Number(v) * 1000))
+        })
+      }}
+    />
+  </label>
+{/if}
+<button
+  type="button"
+  data-transition-all
+  class="wide-action"
+  onclick={() => editor.mapDocument((d) => transitionToAll(d, d.pages[editor.pageIndex]!))}
+  >{isVideo(editor.doc) ? t('Apply to all scenes') : t('Apply to all pages')}</button
+>
+<button
+  type="button"
+  data-rehearse
+  class="wide-action"
+  onclick={() => {
+    ui.rehearse = true
+    ui.presenting = true
+  }}>{t('Rehearse timings')}</button
+>
+
+<style>
+  .advance-after {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .advance-after-text {
+    color: var(--color-ink-600);
+  }
+
+  .advance-input {
+    height: 1.75rem;
+    width: 5rem;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wide-action {
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.375rem;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .wide-action:hover {
+      border-color: var(--color-ink-300);
+      background-color: var(--color-ink-50);
+    }
+  }
+</style>

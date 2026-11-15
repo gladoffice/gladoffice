@@ -1,0 +1,318 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
+import type { LineAnchor } from '../../pagination'
+import { TopLevelPositions } from '../top-level-pos'
+import { anchorRange, key, type LayoutBatch } from './gap-plugins'
+import { syncPhantomRowspans, sameGaps } from './sync'
+
+export interface GapMetrics {
+  marginTop: number
+  marginBottom: number
+  /** bleed the gap needs to reach the paper edges: the next page's side margins for
+   *  block gaps, the host block's / cell's offset from the paper for inline and
+   *  in-cell gaps (that offset includes paragraph indents) */
+  marginLeft: number
+  marginRight: number
+  /** the next page's section side margins regardless of gap kind: where its
+   *  header/footer strips belong (alignGapHfStrips); defaults to marginLeft/Right */
+  sectionMarginLeft?: number
+  sectionMarginRight?: number
+  sectionMarginTop?: number
+  /** the next page's left edge and width on the shared paper (differing-width
+   *  documents center narrower pages); absent = the page spans the paper */
+  pageLeft?: number
+  pageWidth?: number
+}
+
+/** height of the gray inter-page band inside a page gap */
+export const GAP_BAND = 28
+
+export type GapKind = 'block' | 'inline' | 'table' | 'cut' | 'cell'
+
+export function makeGapEl(m: GapMetrics, kind: GapKind, cols?: number): HTMLElement {
+  const gap = document.createElement(kind === 'table' ? 'tr' : 'div')
+  gap.contentEditable = 'false'
+  if (m.pageLeft !== undefined && m.pageWidth !== undefined) {
+    gap.style.setProperty('--gap-page-x', `${m.pageLeft}px`)
+    gap.style.setProperty('--gap-page-w', `${m.pageWidth}px`)
+  }
+  if (kind === 'cut') {
+    // in-row table break cut point: zero-height dashed marker (takes no layout height, coordinate bookkeeping unchanged)
+    gap.className = 'page-gap-cut'
+    return gap
+  }
+  gap.style.height = `${m.marginBottom + GAP_BAND + m.marginTop}px`
+  gap.style.setProperty('--gap-mb', `${m.marginBottom}px`)
+  gap.style.setProperty('--gap-mt', `${m.marginTop}px`)
+  // written even when zero: a page without a header push must clear the previous one
+  if (m.sectionMarginTop !== undefined)
+    gap.dataset.topPush = Math.max(0, m.marginTop - m.sectionMarginTop).toFixed(1)
+  // the next page's own section side margins: a section whose margins differ from
+  // the canvas' first section gets its header/footer strips placed on ITS text
+  // column (alignGapHfStrips), not the cover's margin-less one. Every gap kind
+  // carries them — inline/cell gaps' marginLeft is the host block's paper offset
+  // (indent included), which is the wrong place for a strip
+  gap.style.setProperty('--gap-ml', `${m.sectionMarginLeft ?? m.marginLeft}px`)
+  gap.style.setProperty('--gap-mr', `${m.sectionMarginRight ?? m.marginRight}px`)
+  if (kind === 'table') {
+    // A real spanning cell is required here. Chromium's collapsed-border table
+    // painting can leak the neighboring row's border/fill through a cell-less
+    // display:table-row, leaving a colored remnant in the gray page gutter.
+    gap.className = 'page-gap page-gap-inline page-gap-table'
+    const cell = document.createElement('td')
+    // colSpan must equal the table's real column count: a larger span widens the
+    // column grid, and in a fixed-layout table WITHOUT a <colgroup> (AI-inserted
+    // tables carry no colWidthsPct) Chromium then splits width:100% across all
+    // phantom columns, collapsing every real cell to ~1px — which changes the
+    // measured heights and sets off an endless remeasure/re-gap flicker loop
+    cell.colSpan = Math.max(1, Math.round(cols ?? 1))
+    cell.contentEditable = 'false'
+    const fill = document.createElement('div')
+    fill.className = 'page-gap-table-fill'
+    cell.appendChild(fill)
+    gap.appendChild(cell)
+    return gap
+  }
+  gap.className =
+    kind === 'cell'
+      ? // in-cell gap (single-column in-row table cut): inline gap + opaque bands covering the cell's fill/borders
+        'page-gap page-gap-inline page-gap-cell'
+      : kind === 'inline'
+        ? 'page-gap page-gap-inline'
+        : 'page-gap'
+  gap.style.marginLeft = `-${m.marginLeft}px`
+  gap.style.marginRight = `-${m.marginRight}px`
+  // inline-block (not block-level): avoids block-in-inline anonymous-box splitting,
+  // which would re-apply text-indent/alignment on continuation lines and drift line
+  // breaks; negative margins don't widen an inline-block, so width explicitly adds the bleed
+  if (kind !== 'block') gap.style.width = `calc(100% + ${m.marginLeft + m.marginRight}px)`
+  return gap
+}
+
+/** Page gap anchor: el = top-level page-leading block (inserted before it); pos = document position at a mid-paragraph/mid-table break */
+export type PageGapSpec = {
+  metrics: GapMetrics
+  /** Previous page's bottom footnote area (a ready-made positioned/sized element) and its content signature (change triggers rebuild) */
+  notes?: HTMLElement
+  notesKey?: string
+  /** Previous page's footer / next page's header (ready-made positioned .page-gap-hf elements) and their content signature */
+  hfEls?: HTMLElement[]
+  hfKey?: string
+  /** w:tblHeader repetition: cloned header rows rendered right after a table gap
+   *  (the slicing engine already reserved their height on the new page) */
+  repeatHeaderEls?: HTMLElement[]
+  repeatHeaderKey?: string
+  /** page forced by an explicit break (w:br page / pageBreakBefore): Word drops the
+   *  lead block's space-before, so a node decoration zeroes its margin-top */
+  suppressLeadMt?: boolean
+  /** mixed-column page above: pull the gap (and everything below) up over the
+   *  vacated stacked-column space (negative margin-top, neutralized while measuring) */
+  pullUp?: number
+  /** slice boundary (gapless flow px) this gap opens; syncFloatShifts prefers it
+   *  over the widget's DOM position (they differ at trailing float-spill pages) */
+  boundaryY?: number
+  /** table gaps: the host table's real column count (the spanning cell's colSpan
+   *  must not widen the column grid — see makeGapEl) */
+  cols?: number
+} & (
+  | {
+      el: HTMLElement
+      /** invisible spacer of this height instead of a page gap: the anchor
+       *  paragraph of a split floating table skips the table's in-table gaps */
+      carryPx?: number
+    }
+  | { pos: number; kind?: Exclude<GapKind, 'block'> }
+)
+
+/** Rebuild all page gaps (an empty list clears them); each gap carries its own margins (sections differ) */
+export function setPageGaps(
+  view: EditorView,
+  gaps: PageGapSpec[],
+  /** first page's floating header images (later pages get theirs via their gap):
+   *  a zero-height page-float-host widget that measurement/clones ignore
+   *  (not page-gap: page-boundary consumers must not count it as a page) */
+  firstPageEls?: { els: HTMLElement[]; key: string },
+  batch?: LayoutBatch,
+): void {
+  const positions = new TopLevelPositions(view)
+  const decos: Decoration[] = []
+  if (firstPageEls?.els.length) {
+    decos.push(
+      Decoration.widget(
+        0,
+        () => {
+          const wrap = document.createElement('div')
+          wrap.className = 'page-float-host page-first-floats'
+          wrap.contentEditable = 'false'
+          for (const el of firstPageEls.els) wrap.appendChild(el)
+          return wrap
+        },
+        { side: -1, key: `page-first-floats-${firstPageEls.key}` },
+      ),
+    )
+  }
+  let ordinal = -1
+  for (const gap of gaps) {
+    ordinal++
+    const { metrics, notes, hfEls } = gap
+    let pos: number
+    let kind: GapKind
+    if ('el' in gap) {
+      kind = 'block'
+      try {
+        let after: number
+        const range = positions.of(gap.el)
+        if (range) ({ from: pos, to: after } = range)
+        else {
+          const $inside = view.state.doc.resolve(view.posAtDOM(gap.el, 0))
+          pos = $inside.before(1)
+          after = $inside.after(1)
+        }
+        if (gap.carryPx !== undefined) {
+          const carry = Math.round(gap.carryPx)
+          decos.push(
+            Decoration.widget(
+              pos,
+              () => {
+                const div = document.createElement('div')
+                div.className = 'page-gap page-gap-carry'
+                div.contentEditable = 'false'
+                div.style.height = `${carry}px`
+                return div
+              },
+              { side: -1, key: `page-gap-carry-${ordinal}-${carry}` },
+            ),
+          )
+          continue
+        }
+        if (gap.suppressLeadMt)
+          decos.push(
+            Decoration.node(
+              pos,
+              after,
+              { class: 'page-break-lead' },
+              { key: `page-lead-${ordinal}` },
+            ),
+          )
+      } catch {
+        continue
+      }
+    } else {
+      pos = gap.pos
+      kind = gap.kind ?? 'inline'
+    }
+    // boundaryY in the key: a reused widget must not keep a stale boundary
+    // (cols too: a table-structure edit must rebuild the spanning cell)
+    const mKey = `${metrics.marginTop},${metrics.marginBottom},${metrics.marginLeft},${metrics.marginRight},${Math.round(gap.pullUp ?? 0)},${Math.round(gap.boundaryY ?? -1)},${gap.cols ?? 0},${Math.round(metrics.pageLeft ?? -1)}`
+    decos.push(
+      Decoration.widget(
+        pos,
+        () => {
+          const el = makeGapEl(metrics, kind, gap.cols)
+          if (gap.boundaryY != null) el.dataset.boundaryY = gap.boundaryY.toFixed(1)
+          // margins don't apply to table-rows and cuts are zero-height markers;
+          // tables inside mixed-column regions are out of scope anyway (v1)
+          if (gap.pullUp && kind !== 'cut' && kind !== 'table')
+            el.style.marginTop = `-${gap.pullUp}px`
+          if (notes) el.appendChild(notes)
+          if (hfEls && (kind === 'block' || kind === 'inline' || kind === 'cell')) {
+            for (const hf of hfEls) el.appendChild(hf)
+          } else if (hfEls && kind === 'table') {
+            // table-row gaps position their strips inside the absolutely-filled cell;
+            // only zero-height cut markers still can't carry them
+            const fill = el.querySelector('.page-gap-table-fill')
+            if (fill) for (const hf of hfEls) fill.appendChild(hf)
+          }
+          return el
+        },
+        {
+          side: -1,
+          // keyed by page ordinal, NOT pos: edits above a gap shift its mapped
+          // position without changing the page, so an ordinal key lets sameGaps
+          // skip the dispatch entirely and lets PM reuse the widget DOM when a
+          // dispatch does happen
+          // full kind, not kind[0]: 'cut' and 'cell' would collide and skip the rebuild
+          key: `page-gap-${kind}-${ordinal}-${mKey}${gap.notesKey ? `-${gap.notesKey}` : ''}${gap.hfKey ? `-${gap.hfKey}` : ''}`,
+        },
+      ),
+    )
+    // repeated header rows (w:tblHeader) directly after the table gap: one widget per
+    // cloned tr, side 0 so they land between the gap (side -1) and the split row
+    if (kind === 'table' && gap.repeatHeaderEls?.length) {
+      gap.repeatHeaderEls.forEach((rowEl, i) => {
+        decos.push(
+          Decoration.widget(pos, () => rowEl, {
+            side: 0,
+            key: `page-gap-rh-${pos}-${i}-${gap.repeatHeaderKey ?? ''}`,
+          }),
+        )
+      })
+    }
+  }
+  const next = DecorationSet.create(view.state.doc, decos)
+  const prev = key.getState(view.state)
+  if (!prev || !sameGaps(prev, next)) {
+    if (batch) batch.set(key, next)
+    else view.dispatch(view.state.tr.setMeta(key, next).setMeta('addToHistory', false))
+  }
+  // DOM-only rowspan bridging; observer paused so PM never re-parses the mutated
+  // cells (a reparse would wipe cell attrs that don't round-trip through DOM)
+  const bridge = () => {
+    const obs = (view as unknown as { domObserver?: { stop(): void; start(): void } }).domObserver
+    obs?.stop()
+    try {
+      syncPhantomRowspans(view.dom as HTMLElement)
+    } finally {
+      obs?.start()
+    }
+  }
+  if (batch) batch.then(bridge)
+  else bridge()
+}
+
+/** Line top of a cut anchor (screen px); falls back to the parent element's top. */
+function anchorTop(a: LineAnchor): number | null {
+  if (a.node instanceof Element) return a.node.getBoundingClientRect().top
+  if (a.node.length > 0) {
+    const range = anchorRange()
+    range.setStart(a.node, Math.min(a.charOffset, a.node.length - 1))
+    range.setEnd(a.node, Math.min(a.charOffset + 1, a.node.length))
+    for (const r of range.getClientRects()) if (r.height > 0) return r.top
+  }
+  return a.node.parentElement?.getBoundingClientRect().top ?? null
+}
+
+/**
+ * Cut markers whose anchor lives in a non-PM-addressable subtree (the read-only
+ * nested-table NodeView renders arbitrarily deep tables as one PM node): a widget
+ * decoration would collapse to the node's start position, stacking every page gap
+ * at one spot. Draw them as zero-height absolute overlays on the page wrap instead
+ * (no layout height, matching the multi-cell in-row cut markers).
+ */
+export function syncCutOverlays(
+  wrap: HTMLElement,
+  anchors: LineAnchor[],
+  zoomFactor: number,
+): void {
+  let layer = wrap.querySelector(':scope > .page-cut-overlays') as HTMLElement | null
+  if (anchors.length === 0) {
+    layer?.remove()
+    return
+  }
+  if (!layer) {
+    layer = document.createElement('div')
+    layer.className = 'page-cut-overlays'
+    wrap.appendChild(layer)
+  }
+  layer.textContent = ''
+  const wrapTop = wrap.getBoundingClientRect().top
+  for (const a of anchors) {
+    const top = anchorTop(a)
+    if (top == null) continue
+    const el = document.createElement('div')
+    el.className = 'page-gap-cut page-cut-overlay'
+    el.style.top = `${(top - wrapTop) / zoomFactor}px`
+    layer.appendChild(el)
+  }
+}

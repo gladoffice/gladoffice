@@ -105,7 +105,6 @@ export const zh = {
   appHoleSize: '环孔大小',
   appSelectDataSource: '选择数据源',
   appSeriesNeedsValues: '系列“{name}”需要一个数值区域（如B2:B13）。',
-  appChartNoRepoint: '这个图表不支持重新指定数据区域。',
   appKeepOneSeries: '至少保留一个系列。',
   appNoCategoriesToSwitch: '没有分类可切换。',
   appComboNoSelectData: '组合图暂不支持改数据源。',

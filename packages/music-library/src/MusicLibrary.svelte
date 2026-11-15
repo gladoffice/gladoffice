@@ -5,21 +5,12 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
   import { STYLE_GROUPS } from './catalog'
-  import {
-    LENGTH_BANDS,
-    TEMPO_BANDS,
-    facetCounts,
-    filterPieces,
-    formatLength,
-    resolveStyles,
-    type Facet,
-    type Selection,
-  } from './facets'
+  import { facetCounts, filterPieces, resolveStyles, type Facet, type Selection } from './facets'
   import { LibraryFiles } from './files'
-  import { composerName, type ComposerNames } from './composers'
+  import type { ComposerNames } from './composers'
   import { loadComposerNames } from './load-composers'
   import { PreviewPlayer, type PreviewControl } from './preview.svelte'
-  import { LIBRARY_SORTS, sortPieces, type LibrarySort } from './sort'
+  import { sortPieces, type LibrarySort } from './sort'
   import { buildSearchIndex, searchPieces } from './search'
   import {
     DEFAULT_VIEW,
@@ -39,6 +30,8 @@
     type LibraryStrings,
   } from './strings'
   import type { Params } from '@gladoffice/i18n'
+  import LibraryFilters, { type Listed } from './LibraryFilters.svelte'
+  import LibraryList from './LibraryList.svelte'
 
   let {
     lang,
@@ -65,9 +58,6 @@
   } = $props()
 
   const PAGE = 60
-  /** facets chosen from a list in a popover; tempo, length and loops are inline chips */
-  const LISTED = ['mood', 'use', 'instrument', 'place', 'author'] as const
-  type Listed = (typeof LISTED)[number]
 
   let dialog = $state<HTMLDialogElement>()
   let catalog = $state.raw<LibraryCatalog | null>(null)
@@ -444,22 +434,6 @@
   }
 </script>
 
-{#snippet playIcon(state: 'play' | 'stop' | 'loading')}
-  {#if state === 'loading'}
-    <svg class="ml-spinner" viewBox="0 0 16 16" aria-hidden="true"
-      ><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" /></svg
-    >
-  {:else if state === 'stop'}
-    <svg viewBox="0 0 16 16" aria-hidden="true"
-      ><rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor" /></svg
-    >
-  {:else}
-    <svg viewBox="0 0 16 16" aria-hidden="true"
-      ><path d="M5 3.5v9l7-4.5z" fill="currentColor" /></svg
-    >
-  {/if}
-{/snippet}
-
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <dialog
   class="music-library"
@@ -512,132 +486,24 @@
     />
   </div>
 
-  <div class="ml-filters" role="group" aria-label={t('filters')}>
-    <div class="ml-facet" onkeydown={(event) => facetKeydown(event, 'sort')} role="presentation">
-      <button
-        type="button"
-        class="ml-chip ml-facet-button"
-        data-facet-button="sort"
-        aria-expanded={openFacet === 'sort'}
-        aria-haspopup="true"
-        onclick={() => (openFacet = openFacet === 'sort' ? null : 'sort')}
-        >{t('sortBy')}: {t(`sort_${sort}`)}<svg
-          class="ml-caret"
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          ><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg
-        ></button
-      >
-      {#if openFacet === 'sort'}
-        <div class="ml-popover" role="group" aria-label={t('sortBy')}>
-          <div class="ml-popover-chips">
-            {#each LIBRARY_SORTS as value (value)}
-              <a
-                class="ml-chip"
-                href={href({ ...view, sort: value })}
-                aria-current={sort === value ? 'page' : undefined}
-                onkeydown={spaceClicks}
-                onclick={(event) => {
-                  if (!follow(event, { ...view, sort: value })) return
-                  openFacet = null
-                  dialog?.querySelector<HTMLElement>('[data-facet-button="sort"]')?.focus()
-                }}>{t(`sort_${value}`)}</a
-              >
-            {/each}
-          </div>
-        </div>
-      {/if}
-    </div>
-    {#each LISTED as facet (facet)}
-      {@const count = selection[facet].length}
-      <div class="ml-facet" onkeydown={(event) => facetKeydown(event, facet)} role="presentation">
-        <button
-          type="button"
-          class="ml-chip ml-facet-button"
-          data-facet-button={facet}
-          aria-expanded={openFacet === facet}
-          aria-haspopup="true"
-          aria-pressed={count > 0}
-          onclick={() => (openFacet = openFacet === facet ? null : facet)}
-          >{t(`facet_${facet}`)}{#if count}<span class="ml-badge">{number.format(count)}</span
-            >{/if}<svg class="ml-caret" viewBox="0 0 16 16" aria-hidden="true"
-            ><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg
-          ></button
-        >
-        {#if openFacet === facet}
-          <div class="ml-popover" role="group" aria-label={t(`facet_${facet}`)}>
-            <div class="ml-popover-chips">
-              {#each facetValues(facet) as { value, count: n } (value)}
-                <button
-                  type="button"
-                  class="ml-chip"
-                  aria-pressed={selection[facet].includes(value)}
-                  onclick={() => toggle(facet, value)}
-                  >{valueLabel(facet, value)} <span class="ml-n">{number.format(n)}</span></button
-                >
-              {/each}
-            </div>
-            <div class="ml-popover-actions">
-              <button
-                type="button"
-                class="ml-text-button"
-                onclick={() => {
-                  openFacet = null
-                  dialog?.querySelector<HTMLElement>(`[data-facet-button="${facet}"]`)?.focus()
-                }}>{t('done')}</button
-              >
-            </div>
-          </div>
-        {/if}
-      </div>
-    {/each}
-    <span class="ml-divider" aria-hidden="true"></span>
-    {#each TEMPO_BANDS as value (value)}
-      <button
-        type="button"
-        class="ml-chip"
-        aria-pressed={selection.tempo.includes(value)}
-        onclick={() => toggle('tempo', value)}>{t(`tempo_${value}`)}</button
-      >
-    {/each}
-    <span class="ml-divider" aria-hidden="true"></span>
-    {#each LENGTH_BANDS as value (value)}
-      <button
-        type="button"
-        class="ml-chip"
-        aria-pressed={selection.length.includes(value)}
-        onclick={() => toggle('length', value)}>{t(`length_${value}`)}</button
-      >
-    {/each}
-    <span class="ml-divider" aria-hidden="true"></span>
-    <button
-      type="button"
-      class="ml-chip"
-      aria-pressed={selection.loop.includes('loop')}
-      onclick={() => toggle('loop', 'loop')}>{t('loopsOnly')}</button
-    >
-  </div>
-
-  {#if filtered}
-    <div class="ml-chosen">
-      {#each LISTED as facet (facet)}
-        {#each selection[facet] as value (value)}
-          <button
-            type="button"
-            class="ml-chip ml-chosen-chip"
-            aria-label={t('removeFilter', { name: valueLabel(facet, value) })}
-            onclick={() => toggle(facet, value)}
-            >{valueLabel(facet, value)}<svg viewBox="0 0 16 16" aria-hidden="true"
-              ><path d="m5 5 6 6M11 5l-6 6" stroke="currentColor" stroke-width="1.5" /></svg
-            ></button
-          >
-        {/each}
-      {/each}
-      <button type="button" class="ml-text-button" onclick={clearFilters}
-        >{t('clearFilters')}</button
-      >
-    </div>
-  {/if}
+  <LibraryFilters
+    bind:openFacet
+    {t}
+    {number}
+    {dialog}
+    {sort}
+    {view}
+    {selection}
+    {filtered}
+    {href}
+    {follow}
+    {spaceClicks}
+    {facetKeydown}
+    {facetValues}
+    {valueLabel}
+    {toggle}
+    {clearFilters}
+  />
 
   {#if message}<p class="ml-message" role="alert">{message}</p>{/if}
 
@@ -667,117 +533,30 @@
           >
         {/each}
       </nav>
-      <section class="ml-list" aria-label={t('libraryTitle')} bind:this={list}>
-        <div class="ml-row ml-head" aria-hidden="true">
-          <span></span><span>{t('columnName')}</span><span class="ml-col-style"
-            >{t('columnStyle')}</span
-          ><span class="ml-col-moods">{t('columnMood')}</span><span class="ml-col-num"
-            >{t('columnLength')}</span
-          ><span class="ml-col-num">{t('columnTempo')}</span><span class="ml-col-author"
-            >{t('columnAuthor')}</span
-          ><span></span>
-        </div>
-        {#if !shown.length}
-          <p class="ml-state">{t('noResults')}</p>
-        {:else}
-          <ul class="ml-rows">
-            {#each shown.slice(0, visible) as piece (piece.id)}
-              {@const name = nameOf(piece)}
-              {@const styleText = rowStyleName(piece)}
-              {@const author = catalog.authors[piece.author] ?? ''}
-              {@const composer = composerName(author, composers)}
-              {@const active = player.current === piece.id}
-              {@const state = active
-                ? player.status === 'loading'
-                  ? 'loading'
-                  : player.status === 'playing'
-                    ? 'stop'
-                    : 'play'
-                : 'play'}
-              <li class="ml-row" class:is-playing={active && player.status !== 'idle'}>
-                <button
-                  type="button"
-                  class="ml-play"
-                  aria-label={state === 'play'
-                    ? t('play', { name })
-                    : state === 'loading'
-                      ? t('preparing', { name })
-                      : t('stop', { name })}
-                  title={state === 'play'
-                    ? t('play', { name })
-                    : state === 'loading'
-                      ? t('preparing', { name })
-                      : t('stop', { name })}
-                  onpointerenter={() => prepare(piece)}
-                  onfocus={() => prepare(piece)}
-                  onclick={() => preview(piece)}>{@render playIcon(state)}</button
-                >
-                <span class="ml-name"
-                  ><span class="ml-name-text" title={name}>{name}</span>{#if piece.loop}<span
-                      class="ml-loop"
-                      title={t('loopTitle')}>{t('loopBadge')}</span
-                    >{/if}</span
-                >
-                <a
-                  class="ml-col-style"
-                  class:ml-style-path={styleText !== styleName(styles.get(piece.style), false)}
-                  href={href(valueView('style', piece.style))}
-                  title={styleName(styles.get(piece.style))}
-                  onclick={(event) => follow(event, valueView('style', piece.style))}>{styleText}</a
-                >
-                <span class="ml-phone-meta" title={styleName(styles.get(piece.style))}
-                  >{styleText} · {formatLength(piece.seconds)} · {t('bpmValue', {
-                    n: number.format(piece.bpm),
-                  })}</span
-                >
-                <span class="ml-col-moods"
-                  >{#each piece.moods.slice(0, 3) as mood (mood)}<a
-                      class="ml-tag"
-                      href={href(valueView('mood', mood))}
-                      onclick={(event) => follow(event, valueView('mood', mood))}
-                      >{valueLabel('mood', mood)}</a
-                    >{/each}</span
-                >
-                <span class="ml-col-num">{formatLength(piece.seconds)}</span>
-                <span class="ml-col-num" title={t('bpmValue', { n: number.format(piece.bpm) })}
-                  >{number.format(piece.bpm)}</span
-                >
-                {#if piece.collection}
-                  <!-- a composer is not a filter value -->
-                  <!-- the short name where space is tight; the full one on hover and for readers -->
-                  <span class="ml-col-author" title={composer}
-                    ><span aria-hidden="true"
-                      >{composerName(author, composers, { short: true })}</span
-                    ><span class="ml-sr">{composer}</span></span
-                  >
-                {:else}
-                  <a
-                    class="ml-col-author"
-                    href={href(valueView('author', author))}
-                    title={author}
-                    onclick={(event) => follow(event, valueView('author', author))}>{author}</a
-                  >
-                {/if}
-                <button
-                  type="button"
-                  class="ml-open"
-                  title={t('openTitle', { name })}
-                  aria-label={t('openTitle', { name })}
-                  disabled={opening === piece.id}
-                  onclick={() => void open(piece)}>{t('open')}</button
-                >
-              </li>
-            {/each}
-          </ul>
-          {#if visible < shown.length}
-            <div class="ml-more" bind:this={sentinel}>
-              <button type="button" class="ml-text-button" onclick={() => (visible += PAGE)}
-                >{t('showMore')}</button
-              >
-            </div>
-          {/if}
-        {/if}
-      </section>
+      <LibraryList
+        bind:visible
+        bind:list
+        bind:sentinel
+        page={PAGE}
+        {t}
+        {number}
+        {catalog}
+        {shown}
+        {player}
+        {opening}
+        {composers}
+        {styles}
+        {nameOf}
+        {styleName}
+        {rowStyleName}
+        {valueLabel}
+        {href}
+        {valueView}
+        {follow}
+        {prepare}
+        {preview}
+        {open}
+      />
     {/if}
   </div>
 </dialog>
@@ -886,99 +665,10 @@
   .ml-search input:focus-visible {
     outline: none;
   }
-  .ml-filters,
-  .ml-chosen {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 20px 0;
-  }
-  .ml-divider {
-    width: 1px;
-    height: 20px;
-    margin: 0 4px;
-    background: var(--border);
-  }
-  .ml-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 30px;
-    padding: 4px 10px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text-secondary);
-    white-space: nowrap;
-  }
-  .ml-chip:hover {
-    background: var(--hover);
-    color: var(--text);
-  }
-  .ml-chip[aria-pressed='true'],
-  .ml-chip[aria-current='page'],
-  .ml-chosen-chip {
-    border-color: var(--kind-music-accent);
-    background: var(--kind-music-accent);
-    color: var(--kind-music-on-accent);
-  }
-  .ml-chip[aria-pressed='true'] .ml-n,
-  .ml-chip[aria-current='page'] .ml-n {
-    color: inherit;
-  }
-  .ml-chip[aria-pressed='true'] .ml-badge {
-    background: var(--kind-music-on-accent);
-    color: var(--kind-music-accent);
-  }
-  .ml-chosen-chip svg {
-    width: 12px;
-    height: 12px;
-  }
-  .ml-badge {
-    min-width: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: var(--kind-music-accent);
-    color: var(--kind-music-on-accent);
-    font-size: 11px;
-    text-align: center;
-  }
-  .ml-caret {
-    width: 12px;
-    height: 12px;
-  }
   .ml-n {
     color: var(--text-tertiary);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
-  }
-  .ml-facet {
-    position: relative;
-  }
-  .ml-popover {
-    position: absolute;
-    top: calc(100% + 6px);
-    inset-inline-start: 0;
-    z-index: 5;
-    width: min(420px, calc(100vw - 48px));
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    box-shadow: var(--shadow-menu);
-  }
-  .ml-popover-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    max-height: 280px;
-    overflow-y: auto;
-  }
-  .ml-popover-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
   }
   .ml-text-button {
     padding: 6px 10px;
@@ -1068,178 +758,6 @@
   .ml-nav-path {
     display: none;
   }
-  .ml-list {
-    --ml-columns: 36px minmax(130px, 2fr) minmax(100px, 1.3fr) minmax(60px, 1.6fr) 52px 48px 130px
-      64px;
-    flex: 1;
-    min-width: 0;
-    overflow-y: auto;
-  }
-  .ml-rows {
-    margin: 0;
-    padding: 0 0 16px;
-    list-style: none;
-  }
-  .ml-row {
-    display: grid;
-    grid-template-columns: var(--ml-columns);
-    align-items: center;
-    gap: 12px;
-    padding: 6px 16px;
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  .ml-row:not(.ml-head):hover,
-  .ml-row.is-playing {
-    background: var(--surface-subtle);
-  }
-  .ml-head {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding-block: 8px;
-    background: var(--surface);
-    color: var(--text-tertiary);
-    font-size: 12px;
-  }
-  .ml-play {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: var(--surface);
-    color: var(--kind-music-accent);
-  }
-  .ml-play:hover,
-  .is-playing .ml-play {
-    border-color: var(--kind-music-accent);
-    background: var(--kind-music-accent);
-    color: var(--kind-music-on-accent);
-  }
-  .ml-play svg {
-    width: 14px;
-    height: 14px;
-  }
-  .ml-spinner circle {
-    stroke-dasharray: 26 12;
-    transform-origin: center;
-    animation: ml-spin 0.9s linear infinite;
-  }
-  @keyframes ml-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ml-spinner circle {
-      animation-duration: 2.4s;
-    }
-  }
-  .ml-name {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    font-weight: 600;
-  }
-  .ml-name-text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  /* read by screen readers, not shown */
-  .ml-sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .ml-loop {
-    flex: none;
-    padding: 1px 6px;
-    border: 1px solid var(--kind-music-accent);
-    border-radius: 999px;
-    color: var(--kind-music-accent);
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .ml-col-style,
-  .ml-col-author {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--text-secondary);
-  }
-  a.ml-col-style:hover,
-  a.ml-col-author:hover {
-    color: var(--text);
-    text-decoration: underline;
-  }
-  .ml-col-moods {
-    display: flex;
-    gap: 4px;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .ml-col-style.ml-style-path {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    font-size: 12px;
-    line-height: 1.35;
-  }
-  .ml-tag {
-    flex: none;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: var(--surface-subtle);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-    font-size: 12px;
-  }
-  a.ml-tag:hover {
-    background: var(--hover);
-    color: var(--text);
-  }
-  .ml-col-num {
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-    text-align: end;
-  }
-  .ml-open {
-    padding: 5px 14px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    font-weight: 600;
-  }
-  .ml-open:hover:not(:disabled) {
-    border-color: var(--kind-music-accent);
-    background: var(--hover);
-  }
-  .ml-phone-meta {
-    display: none;
-  }
-  .ml-more {
-    display: flex;
-    justify-content: center;
-    padding: 8px 0 20px;
-  }
-
-  @media (max-width: 1040px) {
-    .ml-list {
-      --ml-columns: 36px minmax(140px, 2fr) minmax(110px, 1.3fr) 52px 48px 64px;
-    }
-    .ml-col-moods,
-    .ml-col-author {
-      display: none;
-    }
-  }
   /* phones: the whole screen; the styles become a row of chips above the list */
   @media (max-width: 720px) {
     .music-library {
@@ -1253,23 +771,6 @@
     }
     .ml-search {
       margin: 0 16px;
-    }
-    .ml-filters,
-    .ml-chosen {
-      padding: 8px 16px 0;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-    }
-    .ml-facet {
-      position: static;
-    }
-    .ml-popover {
-      position: fixed;
-      top: auto;
-      bottom: 0;
-      inset-inline: 0;
-      width: auto;
-      border-radius: 14px 14px 0 0;
     }
     .ml-body {
       flex-direction: column;
@@ -1299,40 +800,6 @@
     }
     .ml-nav-path {
       display: inline;
-    }
-    .ml-head {
-      display: none;
-    }
-    .ml-row {
-      grid-template-columns: 36px minmax(0, 1fr) auto;
-      grid-template-areas:
-        'play name open'
-        'play meta open';
-      row-gap: 2px;
-      padding: 8px 16px;
-    }
-    .ml-play {
-      grid-area: play;
-    }
-    .ml-name {
-      grid-area: name;
-    }
-    .ml-open {
-      grid-area: open;
-    }
-    .ml-phone-meta {
-      grid-area: meta;
-      display: block;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--text-secondary);
-      font-size: 12px;
-    }
-    .ml-col-style,
-    .ml-col-num {
-      display: none;
     }
   }
 </style>

@@ -32,7 +32,6 @@ export const zh = {
   // Picture Format
   ribbonRemoveBg: '去除背景',
   ribbonEditPicture: '编辑图片',
-  ribbonRemoveBgTip: '去除背景：基于颜色容差抠图（替换为透明PNG）',
   ribbonCrop: '裁剪',
   ribbonRotateRight: '向右旋转90°',
   ribbonRotateLeft: '向左旋转90°',
@@ -50,13 +49,9 @@ export const zh = {
   ribbonGroupAdjust: '调整',
   ribbonGroupSize: '大小',
   ribbonApply: '应用',
-  ribbonProcessing: '处理中…',
   ribbonLoading: '加载中…',
   ribbonImageLoadFail: '图片加载失败',
   ribbonImageProcessFail: '图片处理失败',
-  ribbonCutoutTolerance: '容差',
-  ribbonCutoutHint:
-    '自动从图片边缘采样背景色；容差越大，去除的相近颜色越多。当前预览已移除约{pct}%像素。',
   // Common
   ribbonOk: '确定',
   ribbonCancel: '取消',
@@ -926,7 +921,6 @@ export const zh = {
   ribbonAltTitle: '标题',
   ribbonAltDescription: '说明',
   ribbonAltTextHint: '为无法看到表格的读者描述表格内容',
-  ribbonNotInTable: '请先将光标置于表格中',
   ribbonSelectCell: '选择单元格',
   ribbonRowHeightIs: '行高值是',
   ribbonReadOnlyEdit: '文档为只读，无法修改表格',
@@ -943,7 +937,6 @@ export const zh = {
   ribbon3dModelTip: '从文件插入3D模型（GLB、glTF、OBJ或STL）',
   ribbonGroup3dModel: '3D模型',
   ribbon3dTurn: '旋转',
-  ribbon3dView: '视图',
   ribbon3dResetView: '重置视图',
   ribbon3dFront: '前视图',
   ribbon3dLeft: '左视图',

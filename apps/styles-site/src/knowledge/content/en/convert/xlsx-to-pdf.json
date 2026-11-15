@@ -31,7 +31,7 @@
       "title": "Set up the pages",
       "text": "On the Page Layout tab, check Orientation, Size, Margins, Print Area and Scale to Fit. The workbook's own page setup is used as it is.",
       "src": [
-        "apps/sheets/src/chrome/commands.ts PAGE_LAYOUT",
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts PAGE_LAYOUT",
         "apps/sheets/src/renderer/print-settings.ts"
       ]
     },
@@ -123,7 +123,7 @@
       "src": [
         "docs/spec/editors.md › Spreadsheet › File › Print",
         "docs/spec/editors.md › Spreadsheet › The print layout keeps Excel's cell geometry",
-        "apps/sheets/src/chrome/commands.ts fitSelect"
+        "apps/sheets/src/chrome/ribbon/layout-to-view.ts fitSelect"
       ]
     }
   ],

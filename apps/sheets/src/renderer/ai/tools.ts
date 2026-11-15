@@ -682,8 +682,6 @@ export function executeWorkbookTool(
 }
 
 export type {
-  SheetRef,
-  ChartRef,
   FrozenSelection,
   ActiveSheetInfo,
   FindCellsOptions,

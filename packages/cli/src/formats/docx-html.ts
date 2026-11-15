@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
+import type { NoteKind } from '@gladoffice/docs-core/ai/note-ops'
+import { CliError, EXIT } from '../result'
+import { escapeHtml } from '../escape-html'
+import type { OpenDocument } from './docx'
+
+interface ExportHtml {
+  html: string
+  /** blocks the export could not carry, by kind */
+  skipped: { images: number; fields: number }
+  /** formulas whose LaTeX was not recoverable; emitted as their token text */
+  formulasAsText: number
+  /** footnotes and endnotes in reference order (unreferenced ones last), labels as marked */
+  notes: Array<{ kind: NoteKind; label: string; text: string }>
+}
+
+interface ExportHtmlOptions {
+  /**
+   * Reference marks: "html" writes linked superscripts, "markers" writes a plain
+   * placeholder (noteMarker) that survives the HTML → Markdown step.
+   */
+  notes?: 'html' | 'markers'
+  /** pictures as data: URLs (an HTML file); otherwise they are counted in skipped.images */
+  images?: boolean
+}
+
+const ROMAN: Array<[number, string]> = [
+  [1000, 'm'],
+  [900, 'cm'],
+  [500, 'd'],
+  [400, 'cd'],
+  [100, 'c'],
+  [90, 'xc'],
+  [50, 'l'],
+  [40, 'xl'],
+  [10, 'x'],
+  [9, 'ix'],
+  [5, 'v'],
+  [4, 'iv'],
+  [1, 'i'],
+]
+const roman = (n: number): string => {
+  let out = ''
+  for (const [value, digits] of ROMAN) {
+    while (n >= value) {
+      out += digits
+      n -= value
+    }
+  }
+  return out
+}
+
+/** The Markdown placeholder of a note label; letters and digits only, so no converter escapes it. */
+const noteMarker = (label: string): string => `GLADNOTE${label}Z`
+
+/**
+ * The whole document as HTML for a human-facing export. The AI protocol's
+ * serializer describes protected blocks (images, fields, formulas without
+ * LaTeX) with "[Protected …]" notes meant for the model; here they become a
+ * math node, a picture, the field's visible text, or nothing, and inline
+ * <formula> tags take the markdown editor's math markup. Footnotes are numbered
+ * 1, 2, 3 and endnotes i, ii, iii, as Word numbers them by default.
+ */
+export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): ExportHtml {
+  const top = doc.editor.state.doc
+  const parts: string[] = []
+  const skipped = { images: 0, fields: 0 }
+  let formulasAsText = 0
+  const labels = new Map<string, string>()
+  const count: Record<NoteKind, number> = { footnote: 0, endnote: 0 }
+  const noteRef = (kind: string, id: string): string => {
+    const k: NoteKind = kind === 'endnote' ? 'endnote' : 'footnote'
+    const key = `${k}:${id}`
+    let label = labels.get(key)
+    if (!label) {
+      count[k]++
+      label = k === 'endnote' ? roman(count[k]) : String(count[k])
+      labels.set(key, label)
+    }
+    return opts.notes === 'markers'
+      ? noteMarker(label)
+      : `<sup id="ref-${label}"><a href="#note-${label}">${label}</a></sup>`
+  }
+  let runStart = -1
+  const flush = (end: number) => {
+    if (runStart >= 0)
+      parts.push(
+        doc.mods.protocol.serializeRangeToHtml(doc.editor, runStart, end, null, {
+          noteRef: opts.notes ? noteRef : undefined,
+        }),
+      )
+    runStart = -1
+  }
+  top.forEach((node, _offset, index) => {
+    if (node.type.name !== 'docProtected') {
+      if (runStart < 0) runStart = index
+      return
+    }
+    flush(index - 1)
+    // pending tracked deletions are dropped, as serializeRangeToHtml drops them
+    if (doc.mods.protocol.isTrackedDeleted(node)) return
+    const formula = node.attrs.formulaDisplay as { tokens?: string[]; latex?: string } | null
+    const picture = node.attrs.imageDataUrl as string | null
+    if (formula?.latex) {
+      parts.push(`<div data-type="block-math" data-latex="${escapeHtml(formula.latex)}"></div>`)
+    } else if (formula?.tokens?.length) {
+      formulasAsText++
+      parts.push(`<p>${escapeHtml(formula.tokens.join(' '))}</p>`)
+    } else if (node.attrs.blockType === 'image') {
+      if (opts.images && picture?.startsWith('data:image/')) {
+        const width = Number(node.attrs.imageWidthPx) || 0
+        const height = Number(node.attrs.imageHeightPx) || 0
+        const alt = String(node.attrs.previewText ?? '')
+        parts.push(
+          `<p><img src="${escapeHtml(picture)}" alt="${escapeHtml(alt)}"` +
+            (width && height
+              ? ` width="${Math.round(width)}" height="${Math.round(height)}"`
+              : '') +
+            '></p>',
+        )
+      } else skipped.images++
+    } else {
+      const preview = String(node.attrs.previewText ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+      if (preview) parts.push(`<p>${escapeHtml(preview)}</p>`)
+      else skipped.fields++
+    }
+  })
+  flush(top.childCount - 1)
+  const html = parts
+    .join('\n')
+    // the protocol escapes & < > in formula text but not quotes, which would end the attribute
+    .replace(
+      /<formula>([\s\S]*?)<\/formula>/g,
+      (_m, latex: string) =>
+        `<span data-type="inline-math" data-latex="${latex.replace(/"/g, '&quot;')}"></span>`,
+    )
+  // every note is exported: referenced ones in reference order, the rest after them
+  const notes: ExportHtml['notes'] = []
+  if (opts.notes) {
+    for (const kind of ['footnote', 'endnote'] as const) {
+      const list = kind === 'footnote' ? doc.side.footnotes : doc.side.endnotes
+      const ordered = [...list].sort(
+        (a, b) => (labels.has(`${kind}:${a.id}`) ? 0 : 1) - (labels.has(`${kind}:${b.id}`) ? 0 : 1),
+      )
+      for (const note of ordered) {
+        if (!labels.has(`${kind}:${note.id}`)) noteRef(kind, note.id)
+        notes.push({ kind, label: labels.get(`${kind}:${note.id}`)!, text: note.text })
+      }
+    }
+  }
+  return { html, skipped, formulasAsText, notes }
+}
+
+/** The notes as an HTML list after the body, each linked back to its reference mark. */
+export function notesHtml(notes: ExportHtml['notes']): string {
+  if (notes.length === 0) return ''
+  const items = notes.map(
+    (n) =>
+      `<li id="note-${n.label}">` +
+      `<a href="#ref-${n.label}">${n.label}</a>. ${escapeHtml(n.text).replace(/\n/g, '<br>')}</li>`,
+  )
+  return `\n<hr>\n<ol class="notes" style="list-style:none;padding-left:0">\n${items.join('\n')}\n</ol>`
+}
+
+/** The notes as GFM footnotes ([^1]), placeholders in the body replaced. */
+export function notesMarkdown(markdown: string, notes: ExportHtml['notes']): string {
+  let out = markdown
+  for (const n of notes) out = out.split(noteMarker(n.label)).join(`[^${n.label}]`)
+  if (notes.length === 0) return out
+  const defs = notes.map((n) => `[^${n.label}]: ${n.text.replace(/\n/g, '\n    ')}`)
+  return `${out.trimEnd()}\n\n${defs.join('\n')}\n`
+}
+
+/** Replaces the whole body with a restricted-HTML fragment (the create_document contract). */
+export function fillFromHtml(doc: OpenDocument, html: string): number {
+  const nodes = doc.mods.protocol.parseHtmlFragment(html, doc.numIds)
+  if (nodes.length === 0) {
+    throw new CliError(EXIT.usage, 'no content could be parsed from the HTML', undefined, {
+      reason: 'invalid_argument',
+    })
+  }
+  const last = doc.editor.state.doc.childCount - 1
+  doc.mods.protocol.replaceBlockRange(doc.editor, 0, last, nodes)
+  return nodes.length
+}

@@ -417,7 +417,6 @@ export default {
   installMarkOffline: 'इंस्टॉल के बाद ऑफ़लाइन काम करता है',
   installMarkOnUse: 'पहली बार उपयोग पर डाउनलोड होता है, फिर ऑफ़लाइन काम करता है',
   installWithSize: 'इंस्टॉल करें (लगभग {size})',
-  installAboutSize: 'लगभग {size}',
   installMacSoon: 'Beta में आ रहा है',
   installWindowsNote:
     'अभी साइन नहीं किया गया है: अगर Windows चेतावनी दे, तो अधिक जानकारी › फिर भी चलाएँ चुनें।',

@@ -106,7 +106,6 @@ export const ar = {
   appHoleSize: 'حجم الفتحة',
   appSelectDataSource: 'تحديد مصدر البيانات',
   appSeriesNeedsValues: 'السلسلة «{name}» تحتاج إلى نطاق قيم (مثل B2:B13).',
-  appChartNoRepoint: 'هذا المخطط لا يدعم إعادة تعيين نطاقات البيانات.',
   appKeepOneSeries: 'احتفظ بسلسلة واحدة على الأقل.',
   appNoCategoriesToSwitch: 'لا توجد فئات للتبديل.',
   appComboNoSelectData: 'تغيير مصدر بيانات المخططات المختلطة غير مدعوم بعد.',

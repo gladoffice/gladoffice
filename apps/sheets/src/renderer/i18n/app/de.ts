@@ -113,7 +113,6 @@ export const de = {
   appHoleSize: 'Größe des Ringinneren',
   appSelectDataSource: 'Datenquelle auswählen',
   appSeriesNeedsValues: 'Die Reihe „{name}“ benötigt einen Wertebereich (z. B. B2:B13).',
-  appChartNoRepoint: 'Bei diesem Diagramm können die Datenbereiche nicht neu zugewiesen werden.',
   appKeepOneSeries: 'Behalten Sie mindestens eine Reihe.',
   appNoCategoriesToSwitch: 'Keine Kategorien zum Wechseln.',
   appComboNoSelectData:

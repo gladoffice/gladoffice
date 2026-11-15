@@ -38,7 +38,6 @@ export const ar = {
   appSave: 'حفظ',
   appUpdate: 'تحديث',
   appInsert: 'إدراج',
-  appNew: 'جديد',
   appReady: 'جاهز',
   appParagraph: 'فقرة',
   appUntitledDocx: 'مستند بلا عنوان.docx',
@@ -80,7 +79,6 @@ export const ar = {
   appExportingPdfPage: 'جارٍ تصدير PDF… الصفحة {n} من {total}',
   appExportingHtml: 'جارٍ تصدير HTML…',
   appExportPdf: 'تصدير PDF',
-  appExportHtml: 'تصدير HTML…',
   appExportHtmlSingle: 'HTML (ملف واحد)',
   appExportHtmlFolder: 'HTML (مجلد موقع ويب .zip)',
   appExportHtmlFontUnavailable:
