@@ -411,7 +411,6 @@ export default {
   installMarkOffline: 'ใช้งานแบบออฟไลน์ได้หลังติดตั้ง',
   installMarkOnUse: 'ดาวน์โหลดเมื่อใช้ครั้งแรก จากนั้นใช้งานแบบออฟไลน์ได้',
   installWithSize: 'ติดตั้ง (ประมาณ {size})',
-  installAboutSize: 'ประมาณ {size}',
   installMacSoon: 'เร็วๆ นี้ใน Beta',
   installWindowsNote:
     'ยังไม่ได้ลงนาม: หากมีคำเตือนจาก Windows ให้เลือก ข้อมูลเพิ่มเติม › เรียกใช้อยู่ดี',

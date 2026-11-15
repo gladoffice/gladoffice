@@ -107,7 +107,6 @@ export const cs = {
   appHoleSize: 'Velikost otvoru prstence',
   appSelectDataSource: 'Vybrat zdroj dat',
   appSeriesNeedsValues: 'Řada „{name}“ potřebuje oblast hodnot (např. B2:B13).',
-  appChartNoRepoint: 'Tento graf nepodporuje změnu svých datových oblastí.',
   appKeepOneSeries: 'Ponechte alespoň jednu řadu.',
   appNoCategoriesToSwitch: 'Žádné kategorie k přepnutí.',
   appComboNoSelectData: 'Změna zdroje dat kombinovaného grafu zatím není podporována.',

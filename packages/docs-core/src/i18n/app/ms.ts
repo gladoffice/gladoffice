@@ -38,7 +38,6 @@ export const ms = {
   appSave: 'Simpan',
   appUpdate: 'Kemas kini',
   appInsert: 'Sisipkan',
-  appNew: 'Baharu',
   appReady: 'Sedia',
   appParagraph: 'Perenggan',
   appUntitledDocx: 'Tanpa tajuk.docx',
@@ -86,7 +85,6 @@ export const ms = {
   appExportingPdfPage: 'Mengeksport PDF… halaman {n} daripada {total}',
   appExportingHtml: 'Mengeksport HTML…',
   appExportPdf: 'Eksport PDF',
-  appExportHtml: 'Eksport HTML…',
   appExportHtmlSingle: 'HTML (fail tunggal)',
   appExportHtmlFolder: 'HTML (folder tapak web .zip)',
   appExportHtmlFontUnavailable:

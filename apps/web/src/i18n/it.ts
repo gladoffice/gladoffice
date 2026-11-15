@@ -424,7 +424,6 @@ export default {
   installMarkOffline: 'Funziona offline dopo l’installazione',
   installMarkOnUse: 'Si scarica al primo utilizzo, poi funziona offline',
   installWithSize: 'Installa (circa {size})',
-  installAboutSize: 'circa {size}',
   installMacSoon: 'In arrivo con la Beta',
   installWindowsNote:
     'Non ancora firmata: se Windows mostra un avviso, scegli Ulteriori informazioni › Esegui comunque.',

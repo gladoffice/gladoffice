@@ -38,7 +38,6 @@ export const hi = {
   appSave: 'सहेजें',
   appUpdate: 'अपडेट करें',
   appInsert: 'सम्मिलित करें',
-  appNew: 'नया',
   appReady: 'तैयार',
   appParagraph: 'अनुच्छेद',
   appUntitledDocx: 'शीर्षकहीन.docx',
@@ -83,7 +82,6 @@ export const hi = {
   appExportingPdfPage: 'PDF निर्यात हो रहा है… पृष्ठ {n}, कुल {total}',
   appExportingHtml: 'HTML निर्यात हो रहा है…',
   appExportPdf: 'PDF निर्यात करें',
-  appExportHtml: 'HTML निर्यात करें…',
   appExportHtmlSingle: 'HTML (एक फ़ाइल)',
   appExportHtmlFolder: 'HTML (वेबसाइट फ़ोल्डर .zip)',
   appExportHtmlFontUnavailable:

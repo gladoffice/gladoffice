@@ -109,7 +109,6 @@ export const vi = {
   appHoleSize: 'Kích thước lỗ vành khuyên',
   appSelectDataSource: 'Chọn nguồn dữ liệu',
   appSeriesNeedsValues: 'Chuỗi dữ liệu "{name}" cần một vùng giá trị (vd: B2:B13).',
-  appChartNoRepoint: 'Biểu đồ này không hỗ trợ chỉ định lại vùng dữ liệu.',
   appKeepOneSeries: 'Giữ lại ít nhất một chuỗi dữ liệu.',
   appNoCategoriesToSwitch: 'Không có danh mục nào để chuyển đổi.',
   appComboNoSelectData: 'Chưa hỗ trợ thay đổi nguồn dữ liệu của biểu đồ kết hợp.',
