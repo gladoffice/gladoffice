@@ -206,8 +206,13 @@ const ALLOWED = {
       reason: 'inside try/catch: measures fonts on a canvas',
     },
     {
-      path: 'src/line-metrics.ts',
-      names: ['document', 'getComputedStyle'],
+      path: 'src/line-metrics/font-availability.ts',
+      names: ['document'],
+      reason: `line layout: ${EDITOR_DOM}`,
+    },
+    {
+      path: 'src/line-metrics/line-css.ts',
+      names: ['getComputedStyle'],
       reason: `line layout: ${EDITOR_DOM}`,
     },
     {
@@ -216,7 +221,7 @@ const ALLOWED = {
       reason: `pointer targets: ${EDITOR_DOM}`,
     },
     {
-      path: 'src/pagination-lines.ts',
+      path: 'src/pagination-lines/',
       names: ['document', 'Element', 'getComputedStyle'],
       reason: `pagination: ${EDITOR_DOM}`,
     },
