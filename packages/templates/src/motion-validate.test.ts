@@ -937,9 +937,15 @@ describe('validator: Custom motion extras', () => {
     const good = [
       kf([{ offset: 0, rotate: -8, ease: 'spring(0.5,12)' }, { offset: 1 }], { origin: '0 100' }),
       kf([{ offset: 0 }], { add: true, noise: 6, noiseTurn: 0.6, noiseHz: 0.5, seed: 7 }),
-      kf([{ offset: 0, x: 0, scale: 1 }, { offset: 1, x: 20, rotate: 3, scale: 1.02 }], {
-        add: true,
-      }),
+      kf(
+        [
+          { offset: 0, x: 0, scale: 1 },
+          { offset: 1, x: 20, rotate: 3, scale: 1.02 },
+        ],
+        {
+          add: true,
+        },
+      ),
       kf([
         { offset: 0, rx: 0, ry: 0, sx: 1, sy: 1, ease: 'back(1.7)' },
         { offset: 0.5, ry: 180, sx: 1.2, sy: 0.8, ease: 'elastic(3)' },
@@ -948,10 +954,7 @@ describe('validator: Custom motion extras', () => {
       kf([{ offset: 0 }], {}, { easing: 'back(2)' }),
       path({ orient: true, facing: -90 }),
     ]
-    expect(
-      errorsOf(doc(good.map((a, i) => shape(`g${i}`, { animation: a })))),
-      'good',
-    ).toEqual([])
+    expect(errorsOf(doc(good.map((a, i) => shape(`g${i}`, { animation: a })))), 'good').toEqual([])
     const bad = [
       kf([{ offset: 0 }], { origin: '50' }),
       kf([{ offset: 0 }], { origin: '50 2000' }),

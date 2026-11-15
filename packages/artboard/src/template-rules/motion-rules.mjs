@@ -30,7 +30,14 @@ const N = '\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*'
 const BEZIER_EASING = new RegExp(`^cubic-bezier\\(${N},${N},${N},${N}\\)$`)
 // and the custom spring, back and elastic forms with their ranges (easing.ts SHAPED;
 // docs/spec/motion/custom-motion-extras.md, 11.6)
-const SHAPED = { spring: [[0.05, 4], [1, 100]], back: [[0, 10]], elastic: [[0.5, 20]] }
+const SHAPED = {
+  spring: [
+    [0.05, 4],
+    [1, 100],
+  ],
+  back: [[0, 10]],
+  elastic: [[0.5, 20]],
+}
 const SHAPED_EASING = new RegExp(`^(spring|back|elastic)\\(${N}(?:,${N})?\\)$`)
 const shapedEasing = (e) => {
   const m = e.length <= 80 ? SHAPED_EASING.exec(e) : null

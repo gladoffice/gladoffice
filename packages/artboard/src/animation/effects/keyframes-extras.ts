@@ -58,7 +58,8 @@ export function pivoted(
 
 /** two octaves of seeded value noise in −1…1 at `t` cycles */
 const wobble = (seed: number, t: number) =>
-  ((valueNoise(seed, t) - 0.5) * 2 * 0.75 + (valueNoise(seed ^ 0x9e3779b9, t * 2.1 + 7.3) - 0.5) * 2 * 0.25)
+  (valueNoise(seed, t) - 0.5) * 2 * 0.75 +
+  (valueNoise(seed ^ 0x9e3779b9, t * 2.1 + 7.3) - 0.5) * 2 * 0.25
 
 const num = (v: unknown, lo: number, hi: number, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback

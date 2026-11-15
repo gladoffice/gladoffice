@@ -189,7 +189,16 @@ describe("a step's own easing", () => {
   it('spring, back and elastic easings are accepted and shaped', () => {
     for (const id of ['spring(0.45,10)', 'spring(1, 20)', 'back(1.70158)', 'elastic(3)'])
       expect(isEasingId(id), id).toBe(true)
-    for (const id of ['spring(0,10)', 'spring(0.5)', 'spring(0.5,500)', 'back(-1)', 'back(11)', 'elastic(0)', 'elastic(x)', 'bounce(2)'])
+    for (const id of [
+      'spring(0,10)',
+      'spring(0.5)',
+      'spring(0.5,500)',
+      'back(-1)',
+      'back(11)',
+      'elastic(0)',
+      'elastic(x)',
+      'bounce(2)',
+    ])
       expect(isEasingId(id), id).toBe(false)
     // spring(0.45,10) is spring-bouncy
     const custom = easing('spring(0.45,10)')

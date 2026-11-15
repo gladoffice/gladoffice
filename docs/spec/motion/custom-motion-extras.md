@@ -59,7 +59,7 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
   combines it after them, whatever their order. Without `add` the noise moves the step's own
   keyframes, which replace the element's other steps as before.
 - A handheld hold: `{ "effect": "keyframes", "at": 0, "duration": <the scene>, "params": {
-  "kf": "[{\"offset\":0}]", "add": true, "noise": 6, "noiseTurn": 0.6, "noiseHz": 0.5 } }`
+"kf": "[{\"offset\":0}]", "add": true, "noise": 6, "noiseTurn": 0.6, "noiseHz": 0.5 } }`
   on the subject or the camera group.
 
 ### 11.4 Path orient (`params.orient`, `facing`)
@@ -113,10 +113,10 @@ CSS has none of them: the player and the HTML export sample them (`runtimeEasing
 
 - `animation/effects/keyframes-extras.test.ts`: `a pivot keeps its point still while the
 step turns`, `a pivot keeps its point still under scale and the element's own rotation`,
-`noise is seeded, smooth and starts and ends on the keyframes`, `an additive step adds to
+  `noise is seeded, smooth and starts and ends on the keyframes`, `an additive step adds to
 the element's other steps whatever their order`, `an additive step drops what it cannot add`,
-`a path with orient turns along its tangent`, `keyframes sample rx, ry, sx and sy`,
-`frameCss writes sx and sy as the player does`.
+  `a path with orient turns along its tangent`, `keyframes sample rx, ry, sx and sy`,
+  `frameCss writes sx and sy as the player does`, `the guides name the extras`.
 - `animation/motion.test.ts`: `spring, back and elastic easings are accepted and shaped`.
 - `animation/player.test.ts`: `an additive step is made after the others of its group`.
 - `packages/templates/src/motion-validate.test.ts`: `the validator checks the Custom motion

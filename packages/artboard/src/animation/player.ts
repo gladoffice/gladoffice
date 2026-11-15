@@ -593,7 +593,7 @@ export function artboardPlayer(
       start += s.delay
       const run: Run = { s, at: at + start, nodes: nodes(s), anims: [] }
       runs.push(run)
-      if (!later) (top(s) ? tops.push(run) : mount(run))
+      if (!later) top(s) ? tops.push(run) : mount(run)
       end = Math.max(end, start + s.duration)
     }
     tops.forEach(mount)
@@ -626,8 +626,7 @@ export function artboardPlayer(
       if (s.kind === 'path' && s.kf && s.kf.length) {
         const end = s.kf[s.kf.length - 1]!
         const turn = end.rotate === undefined ? '' : end.rotate + 'deg'
-        for (const el of nodes(s))
-          out.set(el, [(end.x || 0) + 'px ' + (end.y || 0) + 'px', turn])
+        for (const el of nodes(s)) out.set(el, [(end.x || 0) + 'px ' + (end.y || 0) + 'px', turn])
       }
     return out
   }

@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest'
 import type { CanvasElement, ElementAnimation, Page } from '../../types'
 import { createImage, createPage } from '../../utils/factory'
 import type { MotionFrame } from '../frame'
+import { ANIMATION_NOTES } from '../../agent/slide-ops'
+import { VIDEO_MOTION_GUIDE } from '../../agent/video-motion-guide'
 import { lossOf } from '../../export/hyperframes/motion'
 import { frameCss } from '../keyframes'
 import { samplePage } from '../sample'
@@ -267,5 +269,25 @@ describe('rx, ry, sx and sy keyframes (11.5)', () => {
     expect(frameCss({ scale: 2, squash: 2, sx: 1.5 }).scale).toBe('1.5 4')
     // the HyperFrames writer carries them
     expect(lossOf('el', { visible: true, base: 1, sx: 1.2, sy: 0.9, rx: 10 })).toBeNull()
+  })
+})
+
+describe('the AI guides (11.7)', () => {
+  it('the guides name the extras', () => {
+    const notes = ANIMATION_NOTES.join('\n')
+    for (const part of [
+      'rx, ry',
+      'sx, sy',
+      'spring(',
+      'back(',
+      'elastic(',
+      'params.origin',
+      'noiseTurn',
+      'params.add',
+      'params.orient',
+    ])
+      expect(notes).toContain(part)
+    for (const part of ['params.origin', 'params.add', 'params.orient', 'spring('])
+      expect(VIDEO_MOTION_GUIDE).toContain(part)
   })
 })
