@@ -176,7 +176,7 @@ function label(r) {
 function parseArgs(list) {
   const out = {}
   for (let i = 0; i < list.length; i++) {
-    const m = /^--([\w-]+)(?:=(.*))?$/.exec(list[i])
+    const m = /** @type {RegExpExecArray} */ (/^--([\w-]+)(?:=(.*))?$/.exec(list[i]))
     if (!m) fail(`unexpected argument ${list[i]}`)
     if (m[2] !== undefined) out[m[1]] = m[2]
     else if (list[i + 1] !== undefined && !list[i + 1].startsWith('--')) out[m[1]] = list[++i]
@@ -185,7 +185,6 @@ function parseArgs(list) {
   return out
 }
 
-/** @returns {never} */
 function fail(message) {
   console.error(message)
   process.exit(2)
@@ -389,7 +388,7 @@ function concat(...parts) {
 
 const text = (s) => new TextEncoder().encode(s)
 
-/** Entries of a zip's central directory with where their fields live. */
+/** Entries of a zip's central directory with where their fields live. @typedef {{ central: number, local: number }} ZipEntry */
 function centralEntries(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let eocd = bytes.length - 22
@@ -413,9 +412,7 @@ function centralEntries(bytes) {
 function declare(bytes, entryName, size) {
   const copy = bytes.slice()
   const { entries, view } = centralEntries(copy)
-  const entry = /** @type {{ central: number, local: number }} */ (
-    entries.find((e) => e.name === entryName)
-  )
+  const entry = /** @type {ZipEntry} */ (entries.find((e) => e.name === entryName))
   view.setUint32(entry.central + 24, size, true)
   view.setUint32(entry.local + 22, size, true)
   return copy

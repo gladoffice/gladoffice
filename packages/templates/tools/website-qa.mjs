@@ -60,17 +60,15 @@ import {
   hoverTargets,
   layoutOf,
   linkState,
-  menuPanel,
-  menuToggles,
   motionSample,
   restPoint,
-  sectionBlocks,
   settle,
   stateCheck,
   structureOf,
   styleOf,
   targetBox,
 } from './website-qa-page.mjs'
+import { menuPanel, menuToggles, sectionBlocks } from './website-qa-page-nav.mjs'
 
 /** the static passes: width, scheme */
 const STATIC = [

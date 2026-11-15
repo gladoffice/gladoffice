@@ -1018,7 +1018,11 @@ preview worker, within its gzip budget`.
   `TIMELINE`) and `JSON.rawJSON` are declared in `packages/templates/tools/lib/globals.d.ts`.
   A `.d.mts` beside a module is its type for TypeScript importers and lists every export
   they use. A file another change is editing at the time may be left out of a check for
-  a while (`exclude`), never for good.
+  a while (`exclude`), never for good. Types never grow a file past its line ceiling: a
+  module's named types live in a sibling `<name>.types.d.ts`, brought in with one JSDoc
+  `@import`, and a cast stays on one line by naming its type there. In the template
+  package's check a `catch` variable is `any` (`useUnknownInCatchVariables` off), as in
+  plain JavaScript.
 - **Links to addresses** (owner decision, 2026-10-29). In the app and in the static pages
   we ship, every control whose action is to go to an address (a route such as `#/about`,
   `#/music-library` or `#/templates/<id>`, a site page, another site) is an `<a href>` to
