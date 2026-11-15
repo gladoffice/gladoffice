@@ -141,11 +141,22 @@ export function paintPattern(roles: Roles, role: ColourRole, p: PatternFill): Pa
   return { ...p, fg: paint(roles, role, p.fg), bg: paint(roles, 'ground', p.bg) }
 }
 
-/** Ground or text, whichever contrasts more with primary. */
-export function onAccent(roles: Roles): string {
-  return contrast(roles.ground, roles.primary) >= contrast(roles.text, roles.primary)
+/** Ground or text, whichever contrasts more with `against` (primary). */
+export function onAccent(roles: Roles, against = roles.primary): string {
+  return contrast(roles.ground, against) >= contrast(roles.text, against)
     ? roles.ground
     : roles.text
+}
+
+/**
+ * On-accent for `target` on its accent backdrop: measured on the colour that accent was written
+ * with, which is primary unless it stands apart from an accent under it (5.8.5).
+ */
+export function onAccentOf(target: CanvasElement, page: Page, roles: Roles): string {
+  const under = backdropElement(target, page)
+  const hex =
+    under?.type === 'shape' && under.fill ? parseColour(firstColour(under.fill))?.hex : undefined
+  return onAccent(roles, hex ?? roles.primary)
 }
 
 interface Placed {
@@ -175,6 +186,18 @@ export function backdropOf(target: CanvasElement, page: Page): 'picture' | 'acce
   if (el?.role === 'picture') return 'picture'
   if (el?.deco === 'accent') return 'accent'
   return null
+}
+
+/** The share (0–1) of `target`'s box that lies outside `under`'s (absolute boxes, rotation ignored). */
+export function shareOutside(target: CanvasElement, under: CanvasElement, page: Page): number {
+  const all = placed(page.elements)
+  const a = all.find((p) => p.el === target)
+  const b = all.find((p) => p.el === under)
+  const area = target.width * target.height
+  if (!a || !b || area <= 0) return 0
+  const ix = Math.max(0, Math.min(a.x + target.width, b.x + under.width) - Math.max(a.x, b.x))
+  const iy = Math.max(0, Math.min(a.y + target.height, b.y + under.height) - Math.max(a.y, b.y))
+  return 1 - (ix * iy) / area
 }
 
 /** The topmost visible element painted before `target` that contains its centre, if any. */

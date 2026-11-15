@@ -14,7 +14,8 @@ import {
   type LineValues,
   type ShapeValues,
 } from '../items/types'
-import { writePages } from './apply'
+import { allPages, writePages } from './apply'
+import { paintShaders } from './stacks'
 import { optionScheme } from './dark'
 import { DESIGN_ITEMS, designOf, type DesignItem } from './design'
 import { pageGround, parseColour, rolesOf } from './scheme'
@@ -304,6 +305,8 @@ export function applyItems(
       ...m,
       page: mergePage(m.page, written.doc.masters![i]!.page, g),
     }))
+  // a shader background keeps up with the colours its page took (5.8.5)
+  if (chosen.has('colour')) paintShaders(allPages(doc), written.shaders)
   if (doc.kind === 'deck' && (chosen.has('colour') || chosen.has('fonts'))) {
     const dark = written.sets.filter((s) => s === 'dark').length
     const set = dark > written.sets.length - dark ? 'dark' : 'light'
