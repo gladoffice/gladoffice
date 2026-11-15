@@ -329,10 +329,10 @@ async function paletteCommand(frame: FrameLocator, label: string) {
   await frame.getByRole('dialog', { name: 'Commands' }).getByText(label, { exact: true }).click()
 }
 
-/** a File menu item */
+/** a File menu item (its name may end with its shortcut) */
 async function fileMenuItem(frame: FrameLocator, label: string) {
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: label, exact: true }).click()
+  await frame.getByRole('menuitem', { name: label }).first().click()
 }
 
 /**
