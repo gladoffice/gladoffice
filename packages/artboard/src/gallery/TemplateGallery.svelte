@@ -21,14 +21,14 @@
     loadCatalog,
     searchCatalog,
   } from './catalogSearch'
-  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import TemplateCard from './TemplateCard.svelte'
-  import ChoiceFilter from './ChoiceFilter.svelte'
-  import SizeFilter from './SizeFilter.svelte'
+  import GallerySidebar from './GallerySidebar.svelte'
+  import GalleryFilterRow from './GalleryFilterRow.svelte'
+  import GalleryFilterChips from './GalleryFilterChips.svelte'
   import { sizeOptions, withSize } from './sizes'
   import { countIds, lookChoices, withLooks, withStyle, withTag } from './looks'
   import { authorChoices, isOldAuthor, withAuthors } from './models'
-  import { countUses, searchUseChoices, useChoices, withUses } from './uses'
+  import { countUses, useChoices, withUses } from './uses'
   import type { UseNames } from '../types'
   import { GALLERY_DEFAULTS, galleryHref, type GalleryFilters } from './galleryUrl'
   import { docKindFor } from '../utils/pages'
@@ -67,8 +67,6 @@
     const name = tree.find((entry) => entry.id === id)?.name
     return name ? name() : t(library.categoryLabel?.(id) ?? id)
   }
-  /** parents the user folded; every parent starts open */
-  let folded = $state<Record<string, boolean>>({})
 
   const PAGE = 48
 
@@ -357,21 +355,6 @@
   })
 </script>
 
-{#snippet categoryButton(id: string | undefined, label: string, icon?: string)}
-  <a
-    href={galleryHref({ ...filters, category: id })}
-    onclick={(event) => chooseCategory(event, id)}
-    aria-current={category === id ? 'page' : undefined}
-    class="category-link"
-    class:current={category === id}
-  >
-    <span class="category-name">{label}</span>{#if icon}<span
-        class="category-icon"
-        aria-hidden="true">{@html trustedHtml(icon)}</span
-      >{/if}
-  </a>
-{/snippet}
-
 {#snippet categoryChip(id: string | undefined, label: string)}
   <a
     href={galleryHref({ ...filters, category: id })}
@@ -386,64 +369,7 @@
 
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
   <div class="gallery">
-    <!-- category sidebar -->
-    <aside class="sidebar">
-      <p class="sidebar-title">
-        {t('Categories')}
-      </p>
-      <nav>
-        <ul class="category-list">
-          <li class="category-item">{@render categoryButton(undefined, t('All'))}</li>
-          {#each tree as entry (entry.id)}
-            {@const name = categoryName(entry.id)}
-            <li>
-              <div class="category-row">
-                {@render categoryButton(entry.id, name, entry.icon)}
-                {#if entry.children}
-                  <button
-                    type="button"
-                    class="fold"
-                    aria-expanded={!folded[entry.id]}
-                    aria-label={t(
-                      folded[entry.id] ? 'Show {name} categories' : 'Hide {name} categories',
-                      {
-                        name,
-                      },
-                    )}
-                    title={t(
-                      folded[entry.id] ? 'Show {name} categories' : 'Hide {name} categories',
-                      {
-                        name,
-                      },
-                    )}
-                    onclick={() => (folded[entry.id] = !folded[entry.id])}
-                  >
-                    <svg
-                      viewBox="0 0 16 16"
-                      class="chevron"
-                      aria-hidden="true"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                    >
-                      <path d="M3.5 8h9" />{#if folded[entry.id]}<path d="M8 3.5v9" />{/if}
-                    </svg>
-                  </button>
-                {/if}
-              </div>
-              {#if entry.children && !folded[entry.id]}
-                <ul class="subcategory-list">
-                  {#each entry.children as id (id)}
-                    <li class="category-item">{@render categoryButton(id, categoryName(id))}</li>
-                  {/each}
-                </ul>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      </nav>
-    </aside>
+    <GallerySidebar {tree} {categoryName} {category} {filters} onChoose={chooseCategory} />
 
     <main class="results">
       <h1 class="title">
@@ -482,166 +408,46 @@
         </div>
       </div>
 
-      <!-- the size, the host's facets in its order, then Made with, Style, Looks and Use -->
-      <div class="filters">
-        <SizeFilter
-          options={sizeChoices}
-          bind:value={() => size, (value) => set({ size: value })}
-        />
-        {#each facetFilters as { id, filter, options } (id)}
-          {#if filter.control === 'select'}
-            <select
-              value={choice(id)}
-              onchange={(event) => setChoice(id, event.currentTarget.value)}
-              aria-label={t(filter.label)}
-              title={t(filter.label)}
-              class="filter-select"
-            >
-              {#each options as option (option.value)}
-                <option value={option.value}>{option.raw ? option.label : t(option.label)}</option>
-              {/each}
-            </select>
-          {:else if filter.control === 'toggle'}
-            <label class="filter-toggle">
-              <input
-                type="checkbox"
-                checked={choice(id) !== filter.any}
-                onchange={(event) =>
-                  setChoice(id, event.currentTarget.checked ? options[0]!.value : filter.any)}
-                class="check"
-              />
-              {t(options[0]!.label)}
-            </label>
-          {/if}
-        {/each}
-        {#if scopeAuthors.length > 1}
-          {#snippet modelGroups()}
-            <div class="author-groups">
-              {#each [[t('All old'), oldAuthors], [t('All new'), newAuthors]] as const as [label, group] (label)}
-                <button
-                  type="button"
-                  disabled={!group.length}
-                  aria-pressed={chosenAre(group)}
-                  onclick={() => set({ authors: [...group] })}
-                  class="author-group"
-                  class:on={chosenAre(group)}>{label}</button
-                >
-              {/each}
-            </div>
-          {/snippet}
-          <ChoiceFilter
-            label={t('Made with')}
-            name="model"
-            item="model"
-            texts={{ search: t('Search models'), empty: t('No models found') }}
-            choices={modelOptions}
-            bind:selected={() => authors, (selected) => set({ authors: selected })}
-            header={modelGroups}
-          />
-        {/if}
-        {#if stylePicker && hasStyles}
-          <button
-            type="button"
-            onclick={openPicker}
-            aria-haspopup="dialog"
-            class="style-filter"
-            class:on={!!style}
-            data-style-filter
-          >
-            {t('Style|design style')}
-            <svg
-              viewBox="0 0 24 24"
-              class="chevron"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" /></svg
-            >
-          </button>
-        {/if}
-        {#if library.loadLookNames && hasLooks}
-          <ChoiceFilter
-            label={t('Looks')}
-            name="looks"
-            item="look"
-            texts={{
-              search: t('Search looks'),
-              loading: t('Loading looks…'),
-              failed: t('Could not load looks'),
-              empty: t('No looks found'),
-            }}
-            choices={lookOptions}
-            failed={lookNamesFailed}
-            bind:selected={() => looks, (selected) => set({ looks: selected })}
-            onOpen={() => (wantLookNames = true)}
-          />
-        {/if}
-        {#if library.loadUseNames && (hasUses || uses.length)}
-          <ChoiceFilter
-            label={t('Use|what a template is for')}
-            name="uses"
-            item="use"
-            texts={{
-              search: t('Search uses'),
-              loading: t('Loading uses…'),
-              failed: t('Could not load uses'),
-              empty: t('No uses found'),
-            }}
-            choices={useOptions}
-            failed={useNamesFailed}
-            search={searchUseChoices}
-            bind:selected={() => uses, (selected) => set({ uses: selected })}
-            onOpen={() => (wantUseNames = true)}
-          />
-        {/if}
-      </div>
+      <GalleryFilterRow
+        {set}
+        {sizeChoices}
+        {size}
+        {facetFilters}
+        {choice}
+        {setChoice}
+        {scopeAuthors}
+        {oldAuthors}
+        {newAuthors}
+        {chosenAre}
+        {modelOptions}
+        {authors}
+        showStyle={!!stylePicker && hasStyles}
+        {style}
+        onStyle={openPicker}
+        showLooks={!!library.loadLookNames && hasLooks}
+        {lookOptions}
+        {lookNamesFailed}
+        {looks}
+        onLooksOpen={() => (wantLookNames = true)}
+        showUses={!!library.loadUseNames && !!(hasUses || uses.length)}
+        {useOptions}
+        {useNamesFailed}
+        {uses}
+        onUsesOpen={() => (wantUseNames = true)}
+      />
 
       {#if style || looks.length || uses.length || filters.tag || authors.length}
-        <!-- the chosen tag, models, style and looks, each removable -->
-        <div class="filter-chips" data-filter-chips>
-          {#snippet chip(label: string, clear: () => void, kind: string)}
-            <span class="chip" data-filter-chip={kind}>
-              <span class="chip-label">{label}</span>
-              <button
-                type="button"
-                onclick={clear}
-                aria-label={t('Remove {name}', { name: label })}
-                class="chip-remove">✕</button
-              >
-            </span>
-          {/snippet}
-          {#if filters.tag}
-            {@render chip(filters.tag, () => set({ tag: undefined }), 'tag')}
-          {/if}
-          {#each authors as author (author)}
-            {@render chip(
-              author,
-              () => set({ authors: authors.filter((x) => x !== author) }),
-              'model',
-            )}
-          {/each}
-          {#if style}
-            {@render chip(
-              (styleName?.id === style && styleName.name) || style,
-              () => set({ style: undefined }),
-              'style',
-            )}
-          {/if}
-          {#each looks as id (id)}
-            {@render chip(
-              lookNames?.[id] ?? id,
-              () => set({ looks: looks.filter((x) => x !== id) }),
-              'look',
-            )}
-          {/each}
-          {#each uses as id (id)}
-            {@render chip(
-              names?.groups[id] ?? names?.uses[id]?.[0] ?? id,
-              () => set({ uses: uses.filter((x) => x !== id) }),
-              'use',
-            )}
-          {/each}
-        </div>
+        <GalleryFilterChips
+          {filters}
+          {set}
+          {authors}
+          {style}
+          {styleName}
+          {looks}
+          {lookNames}
+          {uses}
+          {names}
+        />
       {/if}
 
       <!-- small screens: categories as chips -->
@@ -713,55 +519,6 @@
 </div>
 
 <style>
-  .category-link {
-    display: flex;
-    min-width: 0;
-    flex: 1;
-    cursor: pointer;
-    align-items: center;
-    gap: 0.375rem;
-    border-radius: 0.5rem;
-    padding-inline: 0.75rem;
-    padding-block: 0.375rem;
-    text-align: left;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 500;
-    color: var(--color-ink-600);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  .category-link.current {
-    background-color: var(--color-brand-50);
-    color: var(--color-brand-700);
-  }
-
-  @media (hover: hover) {
-    .category-link:not(.current):hover {
-      color: var(--color-ink-900);
-      background-color: var(--color-ink-50);
-    }
-  }
-
-  .category-name {
-    min-width: 0;
-  }
-
-  .category-icon {
-    display: inline-flex;
-    height: 1rem;
-    width: 1rem;
-    flex-shrink: 0;
-  }
-
-  .category-icon > :global(svg) {
-    height: 1rem;
-    width: 1rem;
-  }
-
   .category-chip {
     flex-shrink: 0;
     cursor: pointer;
@@ -783,78 +540,6 @@
   .gallery {
     display: flex;
     gap: 2rem;
-  }
-
-  .sidebar {
-    display: none;
-    width: 12rem;
-    flex-shrink: 0;
-  }
-
-  @media (width >= 64rem) {
-    .sidebar {
-      display: block;
-    }
-  }
-
-  .sidebar-title {
-    margin-bottom: 0.5rem;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--color-ink-400);
-    text-transform: uppercase;
-  }
-
-  .category-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-  }
-
-  .category-item {
-    display: flex;
-  }
-
-  .category-row {
-    display: flex;
-    align-items: center;
-  }
-
-  .fold {
-    display: flex;
-    height: 1.75rem;
-    width: 1.75rem;
-    flex-shrink: 0;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.5rem;
-    color: var(--color-ink-400);
-  }
-
-  @media (hover: hover) {
-    .fold:hover {
-      color: var(--color-ink-900);
-      background-color: var(--color-ink-50);
-    }
-  }
-
-  .chevron {
-    height: 0.875rem;
-    width: 0.875rem;
-  }
-
-  .subcategory-list {
-    margin-inline-start: 0.75rem;
-    margin-top: 0.125rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    border-inline-start-style: solid;
-    border-inline-start-width: 1px;
-    border-color: var(--color-ink-100);
-    padding-inline-start: 0.25rem;
   }
 
   .results {
@@ -923,156 +608,6 @@
   @media (hover: hover) {
     .search-clear:hover {
       color: var(--color-ink-700);
-    }
-  }
-
-  .filters {
-    margin-top: 0.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .filter-select {
-    max-width: 100%;
-    min-width: 0;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.75rem;
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-700);
-    outline-style: none;
-  }
-
-  .filter-select:focus {
-    border-color: var(--color-brand-400);
-  }
-
-  .filter-toggle {
-    display: flex;
-    cursor: pointer;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.75rem;
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-ink-700);
-  }
-
-  .check {
-    accent-color: var(--color-brand-600);
-  }
-
-  .author-groups {
-    margin-bottom: 0.5rem;
-    display: flex;
-    gap: 0.375rem;
-  }
-
-  .author-group {
-    flex: 1;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    padding-inline: 0.5rem;
-    padding-block: 0.25rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    border-color: var(--color-ink-200);
-    color: var(--color-ink-700);
-  }
-
-  .author-group.on {
-    border-color: var(--color-brand-400);
-    background-color: var(--color-brand-50);
-    color: var(--color-brand-700);
-  }
-
-  .style-filter {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    padding-inline: 0.75rem;
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    border-color: var(--color-ink-200);
-    color: var(--color-ink-700);
-  }
-
-  .style-filter.on {
-    border-color: var(--color-brand-400);
-    color: var(--color-brand-700);
-  }
-
-  @media (hover: hover) {
-    .author-group:not(.on):hover,
-    .style-filter:not(.on):hover {
-      background-color: var(--color-ink-50);
-    }
-  }
-
-  .filter-chips {
-    margin-top: 0.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.375rem;
-  }
-
-  .chip {
-    display: flex;
-    max-width: 100%;
-    align-items: center;
-    gap: 0.25rem;
-    border-radius: calc(infinity * 1px);
-    background-color: var(--color-brand-50);
-    padding-block: 0.25rem;
-    padding-right: 0.25rem;
-    padding-left: 0.75rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 500;
-    color: var(--color-brand-700);
-  }
-
-  .chip-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .chip-remove {
-    display: flex;
-    height: 1.25rem;
-    width: 1.25rem;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: calc(infinity * 1px);
-  }
-
-  @media (hover: hover) {
-    .chip-remove:hover {
-      background-color: var(--color-brand-100);
     }
   }
 

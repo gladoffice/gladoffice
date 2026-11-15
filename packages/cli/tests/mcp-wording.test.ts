@@ -85,7 +85,7 @@ interface Vocabulary {
 /** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
 function sheetsAppTools(): string[] {
   const source = readFileSync(
-    join(__dirname, '../../../apps/sheets/src/renderer/ai/tools.ts'),
+    join(__dirname, '../../../apps/sheets/src/renderer/ai/tools/definitions.ts'),
     'utf8',
   )
   const list = source.slice(source.indexOf('export const WORKBOOK_TOOLS'))
