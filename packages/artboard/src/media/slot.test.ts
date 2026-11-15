@@ -75,20 +75,20 @@ describe('slots', () => {
     expect(becomeVideo(slot(), VIDEO).clipShape).toBeUndefined()
   })
 
-  it('a slot is an empty frame of a known kind', () => {
+  it('a slot is a frame of a known kind, empty or holding a sample', () => {
     expect(isSlot(slot())).toBe(true)
-    expect(isSlot(slot({ src: 'data:image/png;base64,AA' }))).toBe(false)
+    expect(isSlot(slot({ src: 'data:image/png;base64,AA' }))).toBe(true)
     expect(isSlot(slot({ slot: undefined }))).toBe(false)
     expect(isSlot(slot({ slot: 'clip' as never }))).toBe(false)
   })
 
-  it('the reader keeps a slot only on an empty frame', () => {
+  it('the reader keeps a slot only on an image', () => {
     const empty = slot()
     sanitizeSlot(empty)
     expect(empty.slot).toBe('video')
-    const filled = slot({ src: 'data:image/png;base64,AA' })
-    sanitizeSlot(filled)
-    expect(filled).not.toHaveProperty('slot')
+    const sample = slot({ src: 'data:image/png;base64,AA' })
+    sanitizeSlot(sample)
+    expect(sample.slot).toBe('video')
     const odd = slot({ slot: 'clip' as never })
     sanitizeSlot(odd)
     expect(odd).not.toHaveProperty('slot')

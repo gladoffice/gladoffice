@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-// Slots for the user's material (docs/spec/video.md, 11, Slots): an empty picture frame
-// marked `slot`, filled in place by a picture or a video. Pure, no DOM.
+// Slots for the user's material (docs/spec/video.md, 11, Slots): a picture frame marked
+// `slot`, empty or holding a sample, filled in place by a picture or a video. Pure, no DOM.
 import type { CanvasElement, ImageElement, MediaElement } from '../types'
 
 type SlotKind = NonNullable<ImageElement['slot']>
 const KINDS = new Set<unknown>(['picture', 'video', 'screenshot'] satisfies SlotKind[])
 
-/** an empty frame left for the user's material */
+/** a frame left for the user's material: empty, or holding a sample picture */
 export const isSlot = (
   el: CanvasElement | null | undefined,
-): el is ImageElement & { slot: SlotKind } => el?.type === 'image' && !el.src && KINDS.has(el.slot)
+): el is ImageElement & { slot: SlotKind } => el?.type === 'image' && KINDS.has(el.slot)
 
-/** the reader's rule: a slot only on an empty frame, of a known kind; a fit only 'cover' */
+/** a slot as `design read` shows it: empty, or its sample (its library picture's name) */
+export const slotSummary = (el: ImageElement & { slot: SlotKind }, src: string): string =>
+  el.src ? `(${el.slot} slot, sample: ${el.picture ?? src})` : `(empty ${el.slot} slot)`
+
+/** the reader's rule: a slot only on a picture, of a known kind; a fit only 'cover' */
 export function sanitizeSlot(el: CanvasElement): void {
   const e = el as unknown as Record<string, unknown>
   if (e.slot !== undefined && !isSlot(el)) delete e.slot

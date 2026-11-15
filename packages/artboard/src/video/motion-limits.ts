@@ -22,7 +22,7 @@ export type MotionCheckId =
   | 'text-led'
   | 'off-beat'
   | 'text-loop'
-  | 'cutout-plate'
+  | 'cutout-travel'
   | 'magnification'
   | 'heavy-fast'
   | 'text-stack'
@@ -103,6 +103,10 @@ export const MOTION_LIMITS = {
   beatTolerance: 1000 / 30,
   /** a cut-out moving against its own plate further than this, px: warn */
   plateSlip: 4,
+  /** a cut-out travelling across another photo further than this share of the diagonal: warn */
+  cutoutTravel: 0.03,
+  /** … not while it is shown this much larger than its own size against the photo (a wipe or a dive) */
+  cutoutGrown: 1.15,
   /** a photo shown larger than this times its fitted size: warn */
   zoomMax: 1.15,
   /** screen px per source px: warn over */
