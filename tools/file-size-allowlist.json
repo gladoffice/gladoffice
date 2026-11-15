@@ -1,7 +1,6 @@
 {
   "apps/docs/src/renderer/doc-style-css.ts": 1153,
   "apps/docs/src/renderer/document-controller.svelte.ts": 1495,
-  "apps/docs/src/renderer/document-panels.svelte.ts": 1273,
   "apps/docs/src/renderer/document-state.svelte.ts": 1225,
   "apps/docs/src/renderer/file-actions.ts": 1224,
   "apps/docs/src/renderer/fonts/fonts.css": 1742,
