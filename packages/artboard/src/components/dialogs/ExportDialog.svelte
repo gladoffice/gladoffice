@@ -1,24 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import {
-    Check,
-    Clapperboard,
-    ClipboardCopy,
-    Code2,
-    FileBox,
-    FileImage,
-    FileText,
-    FileType,
-    Film,
-    FolderCode,
-    Image,
-    ImagePlay,
-    NotebookText,
-    PenTool,
-    Presentation,
-    Sparkles,
-  } from 'lucide'
+  import { Check, FileType, NotebookText } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { htmlLang } from '@gladoffice/i18n'
   import { locale, t } from '../../i18n'
@@ -33,66 +16,20 @@
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
-  import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
+  import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '../ui/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
+  import { FORMATS, PPTX, videoNotice, type Format } from './export-formats'
+  import ExportFooter from './ExportFooter.svelte'
+  import ExportFormats from './ExportFormats.svelte'
+  import ExportHtmlOptions from './ExportHtmlOptions.svelte'
+  import ExportMotionOptions from './ExportMotionOptions.svelte'
 
-  type Format =
-    | 'pptx'
-    | 'handouts'
-    | 'docx'
-    | 'png'
-    | 'jpeg'
-    | 'pdf'
-    | 'video'
-    | 'gif'
-    | 'hyperframes'
-    | 'remotion'
-    | 'html'
-    | 'svg'
-    | 'gladoffice'
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
-
-  const FORMATS: { id: Format; title: string; caption: string; icon: typeof Image }[] = [
-    { id: 'png', title: 'PNG', caption: 'Best for sharing', icon: Image },
-    { id: 'jpeg', title: 'JPG', caption: 'Smaller file', icon: FileImage },
-    { id: 'pdf', title: 'PDF', caption: 'Print & multi-page', icon: FileText },
-    { id: 'video', title: 'Video', caption: 'MP4 or WebM, with motion', icon: Film },
-    { id: 'gif', title: 'Animated GIF', caption: 'Loops anywhere, no sound', icon: ImagePlay },
-    // docs/spec/video.md, 5: an HTML composition HyperFrames renders to video
-    {
-      id: 'hyperframes',
-      title: 'HyperFrames (HTML)',
-      caption: 'A composition to render as video',
-      icon: Clapperboard,
-    },
-    // docs/spec/video.md, 13: a Remotion project (video documents only)
-    {
-      id: 'remotion',
-      title: 'Remotion project (.zip)',
-      caption: 'React code to render with Remotion',
-      icon: FolderCode,
-    },
-    { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
-    { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
-    { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .glad', icon: FileBox },
-  ]
-
-  /** the formats for developers, apart at the end of the list (docs/spec/video.md, 4) */
-  const DEVELOPER: Format[] = ['hyperframes', 'remotion']
-
-  /** what the HTML export becomes, by document kind */
-  const HTML_CAPTION: Record<DocKind, string> = {
-    deck: 'Presentation with animations',
-    site: 'Website, page by page',
-    app: 'Clickable app prototype',
-    design: 'Web page',
-    video: 'Web page',
-  }
 
   const canCopyImage =
     typeof navigator !== 'undefined' && !!navigator.clipboard && 'ClipboardItem' in window
@@ -151,12 +88,6 @@
       : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id))
     ).filter((f) => f.id !== 'remotion' || isVideo(doc)),
   )
-  const PPTX = {
-    id: 'pptx' as const,
-    title: 'PowerPoint',
-    caption: 'Editable slides (.pptx)',
-    icon: Presentation,
-  }
   // a deck exports to PowerPoint first, when the host can write it, then handouts; a
   // design also exports to PowerPoint, a slide a page (docs/spec/conversions.md, 7)
   const formats = $derived(
@@ -270,46 +201,6 @@
     return `${s.width} × ${s.height}px`
   }
 
-  /** the notice after a video export: what it could not do as the show does */
-  const videoNotice = (
-    notes: string[],
-    simplified: string[],
-    skipped: string[],
-    ext: string,
-  ): string => {
-    const lines: string[] = []
-    for (const n of notes) {
-      if (n === 'fallback')
-        lines.push(
-          t('This browser cannot write {format}, so the video was saved as {other}.', {
-            format: container === 'mp4' ? 'MP4' : 'WebM',
-            other: ext === 'mp4' ? 'MP4' : 'WebM',
-          }),
-        )
-      else if (n === 'morph') lines.push(t('Morph plays as a fade.'))
-      else if (n === 'poster') lines.push(t('Videos in the pages show their poster frame.'))
-      else if (n === 'no-sound')
-        lines.push(t('This browser cannot write sound into a video, so this one has none.'))
-      else if (n === 'gif-no-sound') lines.push(t('An animated GIF has no sound.'))
-      else if (n === 'image-no-sound')
-        lines.push(
-          t('An animated {format} has no sound.', { format: ext === 'webp' ? 'WebP' : 'APNG' }),
-        )
-      else if (n === 'artwork-still')
-        lines.push(t('An animated picture from another app is shown still in the video.'))
-      else if (n === 'sound-skipped')
-        lines.push(
-          t('Some sounds could not be read and are left out: {names}', {
-            names: skipped.join(', '),
-          }),
-        )
-      else if (n === 'simplified')
-        lines.push(
-          t('Some motion is simplified in video: {effects}', { effects: simplified.join(', ') }),
-        )
-    }
-    return lines.length ? t('Exported. {notes}', { notes: lines.join(' ') }) : t('Exported')
-  }
   // …and starts on it
   if (untrack(() => config.toPptx && resolveKind(editor.doc) === 'deck')) format = 'pptx'
   /** a format the user picked in this dialog (it then stays theirs) */
@@ -513,7 +404,9 @@
           await save(srt, `${name}.srt`)
         }
         if (saved) {
-          toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext), { duration: 8000 })
+          toast(videoNotice(out.notes, out.simplified, out.skipped, out.ext, container), {
+            duration: 8000,
+          })
           close()
           return
         }
@@ -636,272 +529,59 @@
       exporting = false
     }
   }
-
-  const ROW = 'flex items-center justify-between'
-  const LABEL = 'text-xs font-medium text-ink-700'
 </script>
 
-{#snippet tile(f: (typeof formats)[number])}
-  {@const selected = format === f.id}
-  <button
-    type="button"
-    title={t('Export as {format}', { format: t(f.title) })}
-    data-export-format={f.id}
-    onclick={() => {
-      picked = true
-      pickFormat(f.id)
-    }}
-    class="rounded-xl border p-3 text-left transition-colors {selected
-      ? 'border-brand-500 bg-brand-50/50'
-      : 'border-ink-200 hover:border-ink-300'}"
-  >
-    <div class="flex items-center gap-2">
-      <Icon icon={f.icon} size={15} class={selected ? 'text-brand-600' : 'text-ink-400'} />
-      <span class="text-[13px] font-semibold text-ink-900">{t(f.title)}</span>
-    </div>
-    <div class="mt-0.5 text-[11px] text-ink-400">
-      {t(f.id === 'html' ? HTML_CAPTION[kind] : f.caption)}
-    </div>
-  </button>
-  {#if f.id === 'html' && selected}
-    <div class="col-span-2">
-      <Segmented
-        options={[
-          { value: 'folder' as const, label: t('Website folder (.zip)') },
-          { value: 'single' as const, label: t('Single HTML file') },
-        ]}
-        value={htmlChoice}
-        onChange={pickHtmlFormat}
-        disabled={exporting}
-      />
-    </div>
-  {/if}
-{/snippet}
-
 <Modal open={ui.dialog === 'export'} onClose={dismiss} title={t('Export')}>
-  <div class="grid grid-cols-2 gap-2">
-    {#each formats.filter((f) => !DEVELOPER.includes(f.id)) as f (f.id)}
-      {@render tile(f)}
-    {/each}
-  </div>
-  {#if formats.some((f) => DEVELOPER.includes(f.id))}
-    <!-- formats a first-time user cannot judge, apart at the end (docs/spec/video.md, 4) -->
-    <div class="mt-3" role="group" aria-labelledby="export-developers" data-developer-formats>
-      <div id="export-developers" class="mb-1.5 text-[11px] font-semibold text-ink-500">
-        {t('For developers')}
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        {#each formats.filter((f) => DEVELOPER.includes(f.id)) as f (f.id)}
-          {@render tile(f)}
-        {/each}
-      </div>
-    </div>
-  {/if}
+  <ExportFormats
+    {formats}
+    {format}
+    {kind}
+    {htmlChoice}
+    {exporting}
+    onPick={(f) => {
+      picked = true
+      pickFormat(f)
+    }}
+    onHtmlFormat={pickHtmlFormat}
+  />
 
   {#if format === 'html'}
-    <div class="mt-4 space-y-2">
-      <div class="{ROW} gap-3">
-        <span class={LABEL}>{t('Export as')}</span>
-        <Segmented
-          options={[
-            { value: 'deck', label: t('Slides') },
-            { value: 'site', label: t('Website') },
-            { value: 'app', label: t('App') },
-            { value: 'design', label: t('Pages') },
-          ]}
-          value={kind}
-          onChange={(k) => (kind = k)}
-        />
-      </div>
-      {#if htmlChoice === 'folder'}<p class="text-[11px] leading-relaxed text-ink-400">
-          {t(
-            'A zip with HTML files, images, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
-          )}
-        </p>{/if}
-      {#if config.askAi && config.onOpenCode && (kind === 'site' || kind === 'app')}
-        <!-- .gladoffice-ai: hidden by the host until an AI provider is configured -->
-        <button
-          type="button"
-          disabled={generating}
-          onclick={() => void generateCode()}
-          title={t('Responsive HTML and CSS written by your AI provider, opened as code')}
-          class="gladoffice-ai flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand-200 py-2 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50"
-        >
-          <Icon icon={Sparkles} size={14} />
-          {generating ? t('Generating code…') : t('Generate semantic code')}
-        </button>
-      {/if}
-    </div>
+    <ExportHtmlOptions
+      bind:kind
+      {htmlChoice}
+      canGenerate={!!config.askAi && !!config.onOpenCode}
+      {generating}
+      onGenerate={() => void generateCode()}
+    />
   {/if}
 
   {#if animated}
-    <div class="mt-4 space-y-3">
-      {#if format === 'video'}
-        <div class={ROW}>
-          <span class={LABEL}>{t('Export as')}</span>
-          <Segmented
-            options={[
-              { value: 'mp4', label: 'MP4' },
-              { value: 'webm', label: 'WebM' },
-            ]}
-            value={container}
-            onChange={(c) => (container = c)}
-          />
-        </div>
-        <div class={ROW}>
-          <span class={LABEL}>{t('Resolution')}</span>
-          <Segmented
-            options={[
-              { value: '720' as const, label: '720p', title: sizeTitle(720) },
-              { value: '1080' as const, label: '1080p', title: sizeTitle(1080) },
-              ...(kindFamily(resolveKind(doc)) === 'design'
-                ? [{ value: 'page' as const, label: t('Page size'), title: sizeTitle('page') }]
-                : []),
-            ]}
-            value={videoRes}
-            onChange={(r) => (videoRes = r)}
-          />
-        </div>
-        <div class={ROW}>
-          <span class={LABEL}>{t('Frame rate')}</span>
-          <Segmented
-            options={(['30', '60'] as const).map((f) => ({
-              value: f,
-              label: t('{n} fps', { n: f }),
-            }))}
-            value={videoFps}
-            onChange={(f) => (videoFps = f)}
-          />
-        </div>
-      {:else}
-        <div class={ROW}>
-          <span class={LABEL}>{t('Export as')}</span>
-          <Segmented
-            options={[
-              { value: 'gif' as const, label: 'GIF' },
-              { value: 'apng' as const, label: 'APNG' },
-              ...(canWriteWebp() ? [{ value: 'webp' as const, label: 'WebP' }] : []),
-            ]}
-            value={imageFormat}
-            onChange={(f) => (imageFormat = f)}
-          />
-        </div>
-        <div class={ROW}>
-          <span class={LABEL}>{t('Resolution')}</span>
-          <Segmented
-            options={(['360', '480', '720'] as const).map((r) => ({
-              value: r,
-              label: `${r}p`,
-              title: sizeTitle(Number(r)),
-            }))}
-            value={gifRes}
-            onChange={(r) => (gifRes = r)}
-          />
-        </div>
-        <div class={ROW}>
-          <span class={LABEL}>{t('Frame rate')}</span>
-          <Segmented
-            options={(['10', '15'] as const).map((f) => ({
-              value: f,
-              label: t('{n} fps', { n: f }),
-            }))}
-            value={gifFps}
-            onChange={(f) => (gifFps = f)}
-          />
-        </div>
-      {/if}
-      <!-- a video document's scenes have their own lengths (export/video/plan.ts) -->
-      {#if !isVideo(doc)}
-        <div class={ROW}>
-          <span class={LABEL}>{t('Seconds per page')}</span>
-          <Segmented
-            options={(['3', '5', '8', '10'] as const).map((s) => ({
-              value: s,
-              label: t('{n} s', { n: s }),
-            }))}
-            value={perPage}
-            onChange={(s) => (perPage = s)}
-          />
-        </div>
-      {/if}
-      {#if format === 'video'}
-        <label class="flex cursor-pointer select-none items-center justify-between">
-          <span class={LABEL}>{t('Sound')}</span>
-          <input
-            type="checkbox"
-            class="sr-only"
-            checked={soundOn}
-            onchange={(e) => (soundChoice = e.currentTarget.checked)}
-            data-testid="export-sound"
-          />
-          <span
-            aria-hidden="true"
-            class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {soundOn
-              ? 'border-brand-600 bg-brand-600 text-on-brand'
-              : 'border-ink-300 bg-surface text-transparent'}"
-          >
-            <Icon icon={Check} size={12} strokeWidth={3} />
-          </span>
-        </label>
-      {/if}
-      {#if hasCaptions}
-        <label class="flex cursor-pointer select-none items-center justify-between">
-          <span class={LABEL}>{t('Captions')}</span>
-          <input
-            type="checkbox"
-            class="sr-only"
-            checked={captionsOn}
-            onchange={(e) => (captionsChoice = e.currentTarget.checked)}
-            data-testid="export-captions"
-          />
-          <span
-            aria-hidden="true"
-            class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {captionsOn
-              ? 'border-brand-600 bg-brand-600 text-on-brand'
-              : 'border-ink-300 bg-surface text-transparent'}"
-          >
-            <Icon icon={Check} size={12} strokeWidth={3} />
-          </span>
-        </label>
-        {#if format === 'video'}
-          <label class="flex cursor-pointer select-none items-center justify-between">
-            <span class={LABEL}>{t('Subtitle file (.srt)')}</span>
-            <input
-              type="checkbox"
-              class="sr-only"
-              bind:checked={subtitleFile}
-              data-testid="export-subtitles"
-            />
-            <span
-              aria-hidden="true"
-              class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {subtitleFile
-                ? 'border-brand-600 bg-brand-600 text-on-brand'
-                : 'border-ink-300 bg-surface text-transparent'}"
-            >
-              <Icon icon={Check} size={12} strokeWidth={3} />
-            </span>
-          </label>
-        {/if}
-      {/if}
-      {#if summary}
-        <p class="text-[11px] leading-relaxed text-ink-400" data-video-summary>
-          {t('{time} long, {frames} frames', { time: summary.time, frames: summary.frames })}
-          · {summary.size.width} × {summary.size.height}px
-        </p>
-        {#if format === 'gif' && imageFormat === 'gif' && summary.gifMb > 15}
-          <p class="text-[11px] leading-relaxed text-ink-600">
-            {t('This GIF may be large (about {size} MB). A video is much smaller.', {
-              size: summary.gifMb,
-            })}
-          </p>
-        {/if}
-      {/if}
-    </div>
+    <ExportMotionOptions
+      format={format === 'video' ? 'video' : 'gif'}
+      bind:container
+      bind:videoRes
+      bind:videoFps
+      bind:imageFormat
+      bind:gifRes
+      bind:gifFps
+      bind:perPage
+      onSound={(on) => (soundChoice = on)}
+      onCaptions={(on) => (captionsChoice = on)}
+      bind:subtitleFile
+      designFamily={kindFamily(resolveKind(doc)) === 'design'}
+      {sizeTitle}
+      {canWriteWebp}
+      videoDoc={isVideo(doc)}
+      {soundOn}
+      {hasCaptions}
+      {captionsOn}
+      {summary}
+    />
   {/if}
 
   {#if !['gladoffice', 'html', 'svg', 'handouts', 'docx', 'hyperframes', 'remotion'].includes(format) && !animated}
-    <div class="mt-4 {ROW}">
-      <span class={LABEL}>{t('Quality')}</span>
+    <div class="option-row quality-row">
+      <span class="option-label">{t('Quality')}</span>
       <Segmented
         options={(['1', '2', '3'] as const).map((s) => ({
           value: s,
@@ -915,43 +595,33 @@
   {/if}
 
   {#if format === 'html' && (kind === 'site' || kind === 'app') && editor.doc.pages.some((p) => p.autoLayout)}
-    <label class="mt-3 flex cursor-pointer select-none items-center justify-between">
-      <span class={LABEL}>{t('Exact layout')}</span>
+    <label class="toggle-row spaced">
+      <span class="option-label">{t('Exact layout')}</span>
       <input
         type="checkbox"
         class="sr-only"
         bind:checked={exactLayout}
         data-testid="export-exact-layout"
       />
-      <span
-        aria-hidden="true"
-        class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {exactLayout
-          ? 'border-brand-600 bg-brand-600 text-on-brand'
-          : 'border-ink-300 bg-surface text-transparent'}"
-      >
+      <span aria-hidden="true" class="checkbox" class:on={exactLayout}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
   {/if}
 
   {#if format === 'png'}
-    <label class="mt-3 flex cursor-pointer select-none items-center justify-between">
-      <span class={LABEL}>{t('Transparent background')}</span>
+    <label class="toggle-row spaced">
+      <span class="option-label">{t('Transparent background')}</span>
       <input type="checkbox" class="sr-only" bind:checked={transparent} />
-      <span
-        aria-hidden="true"
-        class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {transparent
-          ? 'border-brand-600 bg-brand-600 text-on-brand'
-          : 'border-ink-300 bg-surface text-transparent'}"
-      >
+      <span aria-hidden="true" class="checkbox" class:on={transparent}>
         <Icon icon={Check} size={12} strokeWidth={3} />
       </span>
     </label>
   {/if}
 
   {#if !['gladoffice', 'html', 'handouts', 'hyperframes', 'remotion'].includes(format) && multiPage}
-    <div class="mt-3 {ROW}">
-      <span class={LABEL}>{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
+    <div class="option-row pages-row">
+      <span class="option-label">{isVideo(doc) ? t('Scenes') : t('Pages')}</span>
       <Segmented
         options={[
           { value: 'current', label: isVideo(doc) ? t('Current scene') : t('Current page') },
@@ -965,93 +635,86 @@
 
   <!-- the progress, Export and a failure stay in view below the options (Modal's footer) -->
   {#snippet footer()}
-    {#if frames}
-      <!-- a video in the making: frames done of all, and Cancel -->
-      <div class="space-y-2" data-video-progress>
-        <progress
-          class="video-progress h-2 w-full overflow-hidden rounded-full bg-ink-100"
-          aria-label={t('Exporting…')}
-          max={frames.total || 1}
-          value={frames.done}
-        ></progress>
-        <div class="{ROW} gap-3">
-          <span class="text-xs text-ink-600">
-            {frames.realtime
-              ? t('Recording in real time, frame {n} of {total}', {
-                  n: frames.done,
-                  total: frames.total,
-                })
-              : t('Frame {n} of {total}', { n: frames.done, total: frames.total })}
-          </span>
-          <button
-            type="button"
-            onclick={() => videoAbort?.abort()}
-            class="rounded-lg border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
-          >
-            {t('Cancel')}
-          </button>
-        </div>
-      </div>
-    {:else}
-      <button
-        type="button"
-        disabled={exporting}
-        aria-busy={exporting}
-        onclick={handleExport}
-        class="w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700"
-      >
-        {exporting ? (progress ?? t('Exporting…')) : t('Export')}
-      </button>
-    {/if}
-    {#if failure}
-      <p role="alert" class="mt-2 text-xs text-ink-600">
-        {failure}
-        {#if canCopyEditorError()}
-          <button
-            type="button"
-            class="ml-1 cursor-pointer underline"
-            onclick={() => copyEditorError(failureError ?? failure)}>{t('Report on GitHub')}</button
-          >
-        {/if}
-      </p>
-    {/if}
-    {#if canCopyImage && (format === 'png' || format === 'jpeg')}
-      <button
-        type="button"
-        disabled={exporting}
-        onclick={() => void copyToClipboard()}
-        class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-ink-200 py-2 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
-      >
-        <Icon icon={ClipboardCopy} size={14} />
-        {t('Copy this page as an image')}
-      </button>
-    {/if}
+    <ExportFooter
+      {frames}
+      {exporting}
+      {progress}
+      {failure}
+      copyImage={canCopyImage && (format === 'png' || format === 'jpeg')}
+      onExport={handleExport}
+      onCancel={() => videoAbort?.abort()}
+      onReport={() => copyEditorError(failureError ?? failure)}
+      onCopy={() => void copyToClipboard()}
+    />
   {/snippet}
 </Modal>
 
 <style>
-  /* the video's native progress bar, drawn in the editor's tokens */
-  .video-progress {
-    display: block;
-    border: 0;
-    appearance: none;
-    color: var(--color-brand-600);
+  .toggle-row {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    -webkit-user-select: none;
+    user-select: none;
   }
-  .video-progress::-webkit-progress-bar {
-    background: var(--color-ink-100);
+
+  /* visually hidden; the class name also keeps it out of the E2E reachability checks */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
   }
-  .video-progress::-webkit-progress-value {
-    border-radius: 9999px;
-    background: var(--color-brand-600);
-    transition: inline-size 0.15s;
+
+  .checkbox {
+    display: flex;
+    height: 18px;
+    width: 18px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-300);
+    background-color: var(--color-surface);
+    color: transparent;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
   }
-  .video-progress::-moz-progress-bar {
-    border-radius: 9999px;
-    background: var(--color-brand-600);
+
+  .checkbox.on {
+    border-color: var(--color-brand-600);
+    background-color: var(--color-brand-600);
+    color: var(--color-on-brand);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .video-progress::-webkit-progress-value {
-      transition: none;
-    }
+
+  .quality-row {
+    margin-top: 1rem;
+  }
+
+  .spaced,
+  .pages-row {
+    margin-top: 0.75rem;
+  }
+
+  .option-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .option-label {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    color: var(--color-ink-700);
   }
 </style>

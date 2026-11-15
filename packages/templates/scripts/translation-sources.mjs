@@ -65,6 +65,7 @@ export function staleI18nItems(template, lang) {
   if (lang === 'en') return []
   const entry = template.i18n?.[lang]
   const source = entry?.source ?? {}
+  /** @type {{ key: string, reason: 'changed' | 'new' }[]} */
   const out = []
   for (const key of i18nKeys(entry)) {
     if (typeof source[key] !== 'string') out.push({ key: I18N_PREFIX + key, reason: 'new' })
@@ -79,6 +80,7 @@ export function staleI18nItems(template, lang) {
  * language and every text the translation holds, then the metadata it holds.
  */
 export function currentSource(template, translation) {
+  /** @type {Record<string, string>} */
   const source = {}
   for (const { key, el } of textElements(template))
     if (hasLanguage(el.text) || typeof translation.texts?.[key] === 'string')

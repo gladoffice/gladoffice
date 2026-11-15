@@ -96,7 +96,7 @@ it('PDF mounted decoration groups select across pages and remove through one und
     fireEvent.pointerDown(member, { button: 0 });
     fireEvent.click(member);
   });
-  expect(view.getByTestId('page-stage').className).not.toContain('cursor-grabbing');
+  expect(view.getByTestId('page-stage').className).not.toContain('grabbing');
   expect(decorationSelectionStore.getState().selectedId).toBe(id);
   expect(
     view.container.querySelectorAll('[data-testid="decoration-member"][aria-pressed="true"]'),

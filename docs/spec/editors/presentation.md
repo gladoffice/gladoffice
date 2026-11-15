@@ -144,8 +144,9 @@ left`, `End stops at the room the window leaves, and the handle says so`).
   - The side panel's tile grids (templates, uploads, my templates, shapes, icons, design
     options) fill the width with as many columns as fit, so a wider panel shows more
     tiles per row.
-  - The editor ships a prebuilt stylesheet (`packages/artboard/src/styles.css`); CI fails
-    when it is out of date with the components (`bun run check:artboard-css`).
+  - Components carry their own scoped styles; the shared reset, theme tokens and editor
+    styles (`packages/artboard/src/styles.css`) are scoped under `.gladoffice-artboard`, so
+    nothing styles the host page (`src/styles.test.ts`).
   - Acceptance: `the rail width is clamped and remembered per kind`, `the side panel
 width and the notes height are clamped and remembered per kind`, `blocked storage falls
 back to the default and never throws` (`panels/paneSize.test.ts`); `the rail handle

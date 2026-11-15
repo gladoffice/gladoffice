@@ -19,7 +19,7 @@ Part of [editors.md](../editors.md).
   leaves the element hidden. Grow/Shrink returns to its size at the end (PowerPoint
   keeps the grown size; approx). The player finds an element by comparing its id, so an
   id from a file never becomes part of a selector. Every effect is a module of the motion
-  engine (docs/spec/motion.md, 9.6): the timeline compiles it into keyframes and the
+  engine (docs/spec/motion/build-foundation.md, 9.6): the timeline compiles it into keyframes and the
   player plays them as Web Animations on one clock, in the show, the canvas preview and
   the HTML export alike; two effects running at once on one element both play.
 - **Animate panel:** the selected element's effects as a list (kind, effect, trigger,
@@ -65,7 +65,7 @@ with a name, a one-line description, a live preview and its parameters.
 
   A direction option's label names the side the movement starts from, as PowerPoint's
   do: a wipe and a wipe out both show From left, From right, From top, From bottom (a wipe
-  out's `to: left` covers the element starting at its left edge; motion.md 2.1, owner
+  out's `to: left` covers the element starting at its left edge; motion/effects.md 2.1, owner
   decision 2026-11-14). An effect that moves the element towards a side says so in its
   own name (Fly out to left).
 
@@ -80,16 +80,16 @@ with a name, a one-line description, a live preview and its parameters.
   | `website`      | website                                                                                                                                                   | When scrolled into view, Loop, On hover, On scroll |
   | `app`          | mobile-app                                                                                                                                                | With the page, On hover                            |
   | `video`        | video, mobile-video, social-story                                                                                                                         | With the page, Loop                                |
-  | `design`       | social-post, banner, invitation, card, announcement, quote, poster, flyer, infographic, photo-collage, youtube-thumbnail, logo (docs/spec/motion.md 7.13) | With the page, Loop                                |
-  | `print`        | every other category (the print and document ones, docs/spec/motion.md 7.6)                                                                               | none                                               |
+  | `design`       | social-post, banner, invitation, card, announcement, quote, poster, flyer, infographic, photo-collage, youtube-thumbnail, logo (docs/spec/motion/auto-animate.md 7.13) | With the page, Loop                                |
+  | `print`        | every other category (the print and document ones, docs/spec/motion/auto-animate.md 7.6)                                                                               | none                                               |
 
   By registry kind, an effect suits: entrances and emphases every category but print
   (emphases also loop); exits presentations, videos and designs; loops presentations,
-  websites, videos and designs (not apps, motion.md 6.8); hover effects websites and apps;
+  websites, videos and designs (not apps, motion/camera-and-web.md 6.8); hover effects websites and apps;
   scroll effects websites; motion paths and media commands presentations, videos and
-  designs; camera moves presentations, videos and designs (never websites, motion.md 5.1);
+  designs; camera moves presentations, videos and designs (never websites, motion/camera-and-web.md 5.1);
   transitions presentations, videos, designs and apps, and on websites only the kitsch
-  family's (motion.md 9.5, decision 5). Rows narrow this where the spec does
+  family's (motion/build-foundation.md 9.5, decision 5). Rows narrow this where the spec does
   (`cursor-trail` websites only; `bar-race` videos and presentations) or widen the
   triggers (`wordart-bounce` and `stuck-progress` also loop). The picker lists the
   effects whose triggers include the chosen one and that apply to the selection's types.
@@ -117,12 +117,12 @@ with a name, a one-line description, a live preview and its parameters.
   previews the effect on the canvas.
 - **Page transitions:** the same picker over the transition rows (no trigger): each entry
   is a thumbnail of two pages, the new one standing at 45 % of the transition, which plays
-  in full on hover or focus; then Duration, the transition's own options (motion.md 9.20:
+  in full on hover or focus; then Duration, the transition's own options (motion/build-flagships.md 9.20:
   `fade` through black, the side `wipe`, `push`, `cover` and `uncover` come from,
   `shared-axis`'s axis; a default is written as nothing, a new duration keeps them, another
   transition drops them), Advance after, Apply to all pages and Rehearse timings as before. **Camera:** the page's camera move (None, Drift, Push in, Pull out,
   2.5D parallax) with its amount and direction, in the categories that have one.
-- **Animation for viewers** (owner request 2026-10-22; motion.md 9.27): the page view
+- **Animation for viewers** (owner request 2026-10-22; motion/build-policy-and-hovers.md 9.27): the page view
   ends with the document's motion policy in every category but print, four radio
   choices: No animation, No animation, keep hover effects (owner request 2026-11-03),
   When the viewer's system allows it (the default), Always animate, each with one line
@@ -164,7 +164,7 @@ has them. The Animate panel's Auto-animate this page / all pages and the command
 palette's Auto-animate all pages run it; `packages/templates/tools/auto-animate.mjs`
 runs it on templates (AUTHORING.md, Auto-animate).
 
-- **v2** (docs/spec/motion.md, 7.10): `choreograph` in
+- **v2** (docs/spec/motion/auto-animate.md, 7.10): `choreograph` in
   `packages/artboard/src/animation/choreograph.ts` builds on this function (its optional
   `notes` map says what each animated element is in its unit) and picks the effects by
   the template's motion family, its looks and its pages' content; the template tool runs
@@ -304,7 +304,7 @@ Owner request, 2026-10-21: a figure's number rolls from 0 to its value while it 
   in `animation/countup.ts`), so an export can seek to any frame; at the end the text is
   exactly its own again. Default duration 1200 ms.
 - **What counts:** the first number of a text of 24 characters or fewer, or of a longer
-  text that opens with it ("45-minute sample programme"; docs/spec/motion.md, 9.24). Everything
+  text that opens with it ("45-minute sample programme"; docs/spec/motion/build-flagships.md, 9.24). Everything
   around it stays as written (prefix, suffix, units: `$3.2M`, `12.5%`, `+48`, `3.5×`);
   the number keeps its decimals, its separators and their grouping (`1,234`, `1 234`,
   `12,34,567`) and its digits' script (Arabic-Indic, Devanagari, Thai, full-width…) while
@@ -314,7 +314,7 @@ Owner request, 2026-10-21: a figure's number rolls from 0 to its value while it 
   (`#1`).
 - **Playing:** in the show, the canvas preview and the HTML export (the timeline carries
   the frames, so the exported player stays self-contained). With reduced motion the
-  figure fades in over 200 ms with its final number (docs/spec/motion.md, 1.5).
+  figure fades in over 200 ms with its final number (docs/spec/motion/principles.md, 1.5).
 - **PowerPoint:** PowerPoint has no count up; it exports as a fade, with the export notice
   that typewriter effects get, and comes back as a fade.
 - **Animate panel:** Count up is in the picker's Charts and data group (Animate panel).
@@ -328,7 +328,7 @@ as a fade`.
 
 ### Video and animated GIF export (Design and Slides)
 
-Owner request, 2026-10-21 (research `anim-in-gladoffice.md`, motion.md 9.1 item 5): a
+Owner request, 2026-10-21 (research `anim-in-gladoffice.md`, motion/build-foundation.md 9.1 item 5): a
 deck, a design or a video template exports as a video or an animated GIF that plays what
 the show plays.
 
@@ -352,12 +352,12 @@ the show plays.
   before has ended, and lasts the seconds per page or, when its animations take longer,
   until 1.5 s after the last one ends. The next page's transition plays over the end of
   the page before, whose clock runs on under it; `random` picks from the page's seed (the
-  show's rule, motion.md 1.7) and Morph plays as a fade (the notice says so). The first
+  show's rule, motion/principles.md 1.7) and Morph plays as a fade (the notice says so). The first
   page exported plays no transition. Loops, the camera and count ups play as in the
   show; the frame for time `t` is a function of `t` alone (`samplePage` and
-  `sampleTimeline`, motion.md 1.7), so the same document always gives the same frames.
+  `sampleTimeline`, motion/principles.md 1.7), so the same document always gives the same frames.
 - **Reduced motion does not apply:** the exported video is the full motion whatever the
-  Motion setting or the system preference (motion.md 1.5); a viewer's player is in
+  Motion setting or the system preference (motion/principles.md 1.5); a viewer's player is in
   charge of a video, not ours.
 - **Frames** (`export/video/layers.ts`, `scene.ts`, `draw.ts`): each page is mounted once
   with the renderer every export uses and split into layers in paint order: the background
@@ -365,14 +365,14 @@ the show plays.
   of a By Paragraph build, chart part, moving part (`data-motion-part`: tape, a route's
   follower, a sheen, a picture inside its frame) or camera layer on its own (an animated
   group carries its children). A picture that moves inside its frame (Ken Burns, a pan or
-  zoom of the `picture` part, motion.md 2.4) is drawn from one picture of it clipped to its
+  zoom of the `picture` part, motion/effects.md 2.4) is drawn from one picture of it clipped to its
   frame, when the frame is a plain rectangle without a shadow; a rounded, circular or
   masked frame or a shadow keeps it captured frame by frame.
   Each layer is rasterised once through the PNG export's path (the page's DOM as SVG, then
   a picture; fonts and pictures as the PNG has them), cropped to what it draws; a count
   up's layer once per number it shows, a hand-drawn boil's once per filter frame. A frame
   is drawn by compositing the layers with the sampler's numbers for that time
-  (motion.md 1.7), nested targets multiplied out:
+  (motion/principles.md 1.7), nested targets multiplied out:
   - moves, scale, squash and stretch (`squash`, `sx`, `sy`) and turns about each target's
     transform origin (its effect's `origin`, else the renderer's); 3-D turns (`rx`, `ry`)
     are drawn flat, the turned axis shrinking by the cosine, without perspective, and the

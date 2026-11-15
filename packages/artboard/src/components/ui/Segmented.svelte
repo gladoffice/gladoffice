@@ -13,7 +13,7 @@
   } = $props()
 </script>
 
-<div class="flex rounded-lg bg-ink-100 p-0.5">
+<div class="segmented">
   {#each options as o (o.value)}
     <button
       type="button"
@@ -21,12 +21,55 @@
       aria-pressed={value === o.value}
       {disabled}
       onclick={() => onChange(o.value)}
-      class="flex h-7 min-w-7 items-center justify-center rounded-md border px-1.5 text-xs font-medium transition-colors {value ===
-      o.value
-        ? 'border-segment-edge bg-segment-on text-ink-900 shadow-sm'
-        : 'border-transparent text-ink-500 hover:text-ink-800'}"
+      class="segment"
+      class:on={value === o.value}
     >
       {o.label}
     </button>
   {/each}
 </div>
+
+<style>
+  .segmented {
+    display: flex;
+    border-radius: 0.5rem;
+    background-color: var(--color-ink-100);
+    padding: 0.125rem;
+  }
+
+  .segment {
+    display: flex;
+    height: 1.75rem;
+    min-width: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    border-color: transparent;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .segment:hover {
+      color: var(--color-ink-800);
+    }
+  }
+
+  .segment.on {
+    border-color: var(--color-segment-edge);
+    background-color: var(--color-segment-on);
+    color: var(--color-ink-900);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+  }
+</style>

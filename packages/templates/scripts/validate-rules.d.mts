@@ -59,7 +59,7 @@ export function scaledTextProblems(t: Record<string, unknown>): string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
 export interface ValidationResult {
   errors: string[]
-  warnings: { code: 'layout' | 'font' | 'font-axes' | 'motion'; message: string }[]
+  warnings: { code: 'layout' | 'font' | 'font-axes' | 'motion' | 'ignored'; message: string }[]
 }
 export function validatePages(
   doc: unknown,

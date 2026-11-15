@@ -96,12 +96,46 @@
         data-fullscreen-hint
         data-shown={hint}
         aria-hidden={!hint}
-        class="pointer-events-none absolute bottom-4 end-4 rounded-full bg-scrim/75 px-3 py-1 text-xs text-on-scrim motion-safe:transition-opacity motion-safe:duration-700 print:hidden {hint
-          ? 'opacity-100'
-          : 'opacity-0'}"
+        class="fullscreen-hint"
+        class:shown={hint}
       >
         {t('Press F for full screen')}
       </div>
     </div>
   {/if}
 </div>
+
+<style>
+  .fullscreen-hint {
+    pointer-events: none;
+    position: absolute;
+    inset-inline-end: 1rem;
+    bottom: 1rem;
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--color-scrim) 75%, transparent);
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-on-scrim);
+    opacity: 0%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fullscreen-hint {
+      transition-property: opacity;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 700ms;
+    }
+  }
+
+  @media print {
+    .fullscreen-hint {
+      display: none;
+    }
+  }
+
+  .shown {
+    opacity: 100%;
+  }
+</style>

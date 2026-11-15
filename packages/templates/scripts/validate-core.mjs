@@ -113,7 +113,7 @@ export function usesProblems(uses, known = new Set()) {
 export const AUTHOR_EFFORTS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'unknown']
 
 /** models that have no effort setting: their author string is the model alone */
-export const AUTHOR_NO_EFFORT = new Set([])
+export const AUTHOR_NO_EFFORT = new Set(/** @type {string[]} */ ([]))
 
 /**
  * The one author format (AUTHORING.md, File & identity): `<model> <effort>`, words separated

@@ -264,7 +264,7 @@ replaces, and only colours switch.
   stand for: a text's ink (its colour, run and bullet colours) text, muted, primary, accent,
   accent2 or ground; a card's or ground's fill (and the page background) ground or surface;
   any other fill ground, surface, primary, accent, accent2 or line (a gradient's stops are
-  its fill's colours, never inks; so is a nav link's chip, the pill or block of motion.md 9.30
+  its fill's colours, never inks; so is a nav link's chip, the pill or block of motion/build-policy-and-hovers.md 9.30
   that its glyphs lie on: a fill that carries text, owner decision 2026-11-02, g30864). Two
   roles with one colour:
   the first in that order wins. So a band filled with the text colour, or a card in an accent

@@ -21,10 +21,39 @@
   } = $props()
 </script>
 
-<div class="mb-2.5 last:mb-0">
-  <div class="mb-1 flex items-center justify-between text-xs">
-    <span class="font-medium text-ink-600">{label}</span>
-    <span class="tabular-nums text-ink-400">{display}</span>
+<div class="slider-row">
+  <div class="head">
+    <span class="label">{label}</span>
+    <span class="value">{display}</span>
   </div>
   <GestureSlider {value} {min} {max} {step} {onChange} {label} />
 </div>
+
+<style>
+  .slider-row {
+    margin-bottom: 0.625rem;
+  }
+
+  .slider-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .head {
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .label {
+    font-weight: 500;
+    color: var(--color-ink-600);
+  }
+
+  .value {
+    color: var(--color-ink-400);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

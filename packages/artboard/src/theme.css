@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Chrome colors of the artboard editor and gallery (Tailwind v4 theme + plain tokens).
+/* Chrome colors of the artboard editor and gallery (plain tokens on the editor root).
    Light values here, dark values below. Document content never reads these. */
 
-@theme {
+.gladoffice-artboard {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 
   /* The accent scale. These defaults are the shell's brand blue, for the template galleries
@@ -86,6 +86,15 @@
   --ab-scrollbar: #c9cedd;
   --ab-checker-a: #e4e7ee;
   --ab-checker-b: #ffffff;
+  /* black at an alpha: the drop shadows of panels and popovers, in both themes */
+  --ab-black-5: rgb(0 0 0 / 0.05);
+  --ab-black-10: rgb(0 0 0 / 0.1);
+  --ab-black-15: rgb(0 0 0 / 0.15);
+  --ab-black-25: rgb(0 0 0 / 0.25);
+  /* soft drop shadows of popovers, menus, sheets and hovered tiles, in both themes */
+  --ab-drop-25: rgba(31, 35, 45, 0.25);
+  --ab-drop-30: rgba(31, 35, 45, 0.3);
+  --ab-drop-35: rgba(31, 35, 45, 0.35);
   color-scheme: light;
 }
 

@@ -38,14 +38,14 @@
   const selected = $derived(value === undefined ? '' : typeof value === 'string' ? value : IMPORTED)
 </script>
 
-<div class="space-y-1" data-sound-picker>
-  <div class="flex items-center gap-2">
-    <label class="flex min-w-0 flex-1 items-center gap-2">
-      <span class="shrink-0 text-ink-600">{t('Sound')}</span>
+<div class="sound-picker" data-sound-picker>
+  <div class="sound-row">
+    <label class="sound-field">
+      <span class="sound-label">{t('Sound')}</span>
       <select
         data-sound
         title={credit || undefined}
-        class="h-7 min-w-0 flex-1 cursor-pointer rounded-md border border-ink-200 bg-surface px-1.5 text-ink-700"
+        class="sound"
         value={selected}
         onchange={(e) => {
           const v = e.currentTarget.value
@@ -69,12 +69,78 @@
       title={t('Play sound')}
       disabled={value === undefined}
       onclick={() => value !== undefined && previewSound(value)}
-      class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-ink-100 text-ink-700 hover:bg-ink-200"
+      class="sound-preview"
     >
       <Icon icon={Play} size={12} />
     </button>
   </div>
   {#if credit}
-    <p class="truncate text-[11px] text-ink-400" data-sound-credit title={credit}>{credit}</p>
+    <p class="sound-credit" data-sound-credit title={credit}>{credit}</p>
   {/if}
 </div>
+
+<style>
+  .sound-picker > :not(:last-child) {
+    margin-block-end: 0.25rem;
+  }
+
+  .sound-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sound-field {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sound-label {
+    flex-shrink: 0;
+    color: var(--color-ink-600);
+  }
+
+  .sound {
+    height: 1.75rem;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+    border-radius: 0.375rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    color: var(--color-ink-700);
+  }
+
+  .sound-preview {
+    display: flex;
+    height: 1.75rem;
+    width: 1.75rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    background-color: var(--color-ink-100);
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .sound-preview:hover {
+      background-color: var(--color-ink-200);
+    }
+  }
+
+  .sound-credit {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--color-ink-400);
+  }
+</style>

@@ -1,0 +1,386 @@
+// SPDX-License-Identifier: Apache-2.0
+// Visual diff of the PDF editor and the artboard editors (Slides, Design, Website & App,
+// Video, the template gallery): guards a refactor that must not change how they look. Each
+// state, in both themes and at desktop (1440 x 900) and phone (390 x 844, touch) size, is a
+// full-viewport screenshot and a dump of the computed styles of every element on screen
+// (also inside the editors' iframes), keyed by a DOM path that ignores class names. Both are
+// compared with baselines recorded against another build (visual-diff-helpers.ts).
+//
+// Usage (one Chromium worker; the baselines are per browser project):
+//   1. Record the baselines against the reference build, served on some URL:
+//        GLADOFFICE_TEST_URL=http://127.0.0.1:4101 bunx playwright test \
+//          -c e2e/web/playwright.config.ts e2e/web/visual-diff.spec.ts \
+//          --project=chromium --workers=1 --update-snapshots
+//   2. Serve the build to check and compare it with them (no update flag):
+//        GLADOFFICE_TEST_URL=http://127.0.0.1:4102 bunx playwright test \
+//          -c e2e/web/playwright.config.ts e2e/web/visual-diff.spec.ts \
+//          --project=chromium --workers=1
+//   Baselines go to e2e/web/visual-baselines/chromium/ (git-ignored), or to the folder in
+//   GLADOFFICE_VISUAL_BASELINES (absolute), so worktrees can share one set. A failure leaves
+//   in test-results/web/<test>/ the expected, actual and diff pictures, the state's
+//   <name>.styles.json and <name>.styles-diff.txt (every element and property that
+//   differs; also attached to the HTML report). `--grep pdf`, `--grep "slides dark phone"`
+//   and the like run a part.
+//
+// Tolerance (SCREENSHOT_TOLERANCE in visual-diff-helpers.ts): threshold 0.15, maxDiffPixels 0,
+// computed styles exact. Measured 2026-11-15: baselines recorded against one build, then one
+// full compare against the same server (308 tests, Chromium, machine load 35-60).
+// - 185 states matched exactly.
+// - 121 differed in pixels by anti-aliasing only: 5-396 pixels each, on transform-scaled
+//   page thumbnails, template tiles, the preview's page strip and canvas text. The largest
+//   per-pixel YIQ distance was 0.1223 (Playwright's threshold scale; one channel off by
+//   41), next 0.110 and 0.105; all others stayed under 0.085.
+// - One had no baseline yet.
+// - The computed styles showed no noise except two harness gaps, both handled now: the
+//   preview strip's `auto` margins (see compareDumps), and gallery cards still drawing
+//   behind the preview (the gallery now settles before the card is clicked).
+// A full pass took 1.1 h at load 10-30 and about 3 h at load 40-60 (one worker).
+import {
+  expect,
+  test,
+  type FrameLocator,
+  type Locator,
+  type Page,
+  type TestInfo,
+} from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { dropFile, editor, featureVideo } from './helpers'
+import { samplePdf } from './pdf-helpers'
+import {
+  capture,
+  settle,
+  preparePage,
+  THEMES,
+  VIEWPORTS,
+  type Theme,
+  type ViewportName,
+} from './visual-diff-helpers'
+
+const active = (page: Page) =>
+  page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]').last()
+
+/** a state: what to do after the page loaded, given the theme and viewport it runs in */
+type Step = (page: Page, at: { phone: boolean }) => Promise<void>
+
+/** One test per state per theme per viewport, named `<editor> <theme> <viewport> <state>`. */
+function states(editorName: string, list: [string, Step][]) {
+  for (const theme of THEMES)
+    for (const size of Object.keys(VIEWPORTS) as ViewportName[])
+      test.describe(`${editorName} ${theme} ${size}`, () => {
+        test.use({
+          ...VIEWPORTS[size],
+          colorScheme: theme,
+          timezoneId: 'UTC',
+          locale: 'en-US',
+          // a control that is not there fails fast, not after the whole test timeout
+          actionTimeout: 30_000,
+        })
+        test.beforeEach(async ({ page }) => {
+          await preparePage(page, theme as Theme)
+        })
+        for (const [state, step] of list)
+          test(state, async ({ page }, info: TestInfo) => {
+            await step(page, { phone: size === 'phone' })
+            const name = [editorName, theme, size, state].join('-').replace(/[^a-z0-9-]+/gi, '-')
+            await capture(page, info, name)
+          })
+      })
+}
+
+// ---------------------------------------------------------------- PDF editor (apps/pdf)
+
+async function blankPdf(page: Page): Promise<FrameLocator> {
+  await page.goto('/#/new/pdf')
+  const frame = await editor(page, 'pdf')
+  await expect(frame.getByTestId('page-0').locator('canvas').first()).toBeVisible()
+  return frame
+}
+
+async function samplePdfOpen(page: Page): Promise<FrameLocator> {
+  await page.goto('/')
+  await dropFile(page, 'sample.pdf', await readFile(samplePdf), 'application/pdf')
+  const frame = await editor(page, 'pdf')
+  await expect(frame.getByTestId('page-0').locator('canvas').first()).toBeVisible()
+  await expect(frame.getByTestId('thumb-1')).toBeVisible()
+  return frame
+}
+
+/** a ribbon tab, through the "…" menu where a narrow strip moved it there */
+async function pdfTab(frame: FrameLocator, id: string) {
+  const control = frame.getByTestId(`tab-${id}`)
+  if (!(await control.isVisible())) {
+    await frame.getByTestId('tab-more').click()
+    await frame.getByTestId(`tab-more-${id}`).click()
+  }
+  if ((await control.getAttribute('aria-selected')) !== 'true') await control.click()
+  await expect(control).toHaveAttribute('aria-selected', 'true')
+  if (await frame.locator('#pdf-ribbon-panel').isHidden())
+    await frame.locator('.pdf-ribbon-toggle').click()
+}
+
+/** a ribbon command, from its group's menu where a narrow ribbon folded the group */
+async function ribbonCommand(frame: FrameLocator, command: Locator, group: RegExp) {
+  if (!(await command.isVisible())) await frame.getByRole('button', { name: group }).click()
+  await command.click()
+}
+
+/**
+ * A screentip shows 0.5 s after a hover or focus and hides itself 5 s later (packages/ui
+ * screentip.ts): too short to outlast settling on a busy machine, so the state captured is
+ * the hovered or focused control after its tip went.
+ */
+async function screentipCameAndWent(frame: FrameLocator) {
+  const tip = frame.locator('#ui-screentip')
+  await expect(tip).toBeVisible()
+  await expect(tip).toBeHidden({ timeout: 15_000 })
+}
+
+async function pdfPanel(frame: FrameLocator, id: string) {
+  const control = frame.getByTestId(`panel-${id}`)
+  if ((await control.getAttribute('aria-pressed')) !== 'true') await control.click()
+  await expect(control).toHaveAttribute('aria-pressed', 'true')
+}
+
+const pdfTabs = ['home', 'pages', 'convert', 'edit', 'review', 'forms', 'protect']
+const pdfPanels = ['pages', 'bookmarks', 'attachments', 'signatures', 'comments']
+
+test.describe('pdf', () => {
+  states('pdf', [
+    // a new PDF: one blank page; Home's Delete is disabled (the disabled-control state)
+    ['blank', async (page) => void (await blankPdf(page))],
+    ['document', async (page) => void (await samplePdfOpen(page))],
+    ...pdfTabs.map((id): [string, Step] => [
+      `tab ${id}`,
+      async (page) => pdfTab(await samplePdfOpen(page), id),
+    ]),
+    ...pdfPanels.map((id): [string, Step] => [
+      `panel ${id}`,
+      async (page) => pdfPanel(await samplePdfOpen(page), id),
+    ]),
+    [
+      'dialog delete pages',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        await pdfTab(frame, 'pages')
+        await ribbonCommand(frame, frame.getByTestId('layout-delete'), /^Add & remove/)
+        await expect(frame.getByTestId('delete-submit')).toBeVisible()
+      },
+    ],
+    [
+      'dialog watermark',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        await pdfTab(frame, 'pages')
+        const watermark = frame.getByRole('button', { name: 'Watermark', exact: true })
+        await ribbonCommand(frame, watermark, /^Header, footer/)
+        await expect(frame.getByTestId('watermark-text')).toBeVisible()
+      },
+    ],
+    [
+      'menu zoom',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        await ribbonCommand(frame, frame.getByTestId('home-zoom'), /^Browse/)
+        await expect(frame.getByTestId('zoom-in')).toBeVisible()
+      },
+    ],
+    [
+      'menu file',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        await frame.locator('.gladoffice-file-menu-trigger').click()
+        await expect(frame.getByRole('menuitem').first()).toBeVisible()
+      },
+    ],
+    [
+      'menu page context',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        // a right-click's own mousedown closes this menu again in a test browser: the
+        // contextmenu event alone, at the thumbnail's centre, as menus-in-window.spec.ts does
+        await frame.getByTestId('thumb-1').evaluate((node) => {
+          const box = node.getBoundingClientRect()
+          const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
+          node.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, button: 2, ...at }))
+        })
+        await expect(frame.getByRole('menu').last()).toBeVisible()
+      },
+    ],
+    [
+      'find bar',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        await ribbonCommand(frame, frame.getByTestId('home-find'), /^Browse/)
+        await expect(frame.getByTestId('find-input')).toBeVisible()
+      },
+    ],
+    [
+      'hover button',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        // a side-panel button: there at every width
+        await frame.getByTestId('panel-bookmarks').hover()
+        await screentipCameAndWent(frame)
+      },
+    ],
+    [
+      'focus button',
+      async (page) => {
+        const frame = await samplePdfOpen(page)
+        await frame.getByTestId('panel-bookmarks').focus()
+        await screentipCameAndWent(frame)
+      },
+    ],
+  ])
+})
+
+// ------------------------------------------- artboard editors (packages/artboard)
+
+/** the kinds: their new link, their template gallery category and the editor's own name */
+const kinds = [
+  { name: 'slides', link: 'slides', category: 'presentation' },
+  { name: 'design', link: 'design', category: 'poster' },
+  { name: 'site', link: 'site', category: 'website' },
+  { name: 'video', link: 'video', category: 'video' },
+] as const
+
+async function newDocument(page: Page, link: string): Promise<FrameLocator> {
+  await page.goto(`/#/new/${link}`)
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
+  const frame = active(page)
+  await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
+  return frame
+}
+
+async function gallery(page: Page, category: string) {
+  await page.goto(`/#/templates?category=${category}`)
+  const cards = page.locator('#template-gallery').getByTestId('template-card')
+  await expect(cards.first()).toBeVisible()
+  return cards
+}
+
+/**
+ * The first card's preview. `settled`: the gallery's cards finish drawing first, as they
+ * show behind the preview (a website card draws its page late; for the template states
+ * the gallery is gone once the template opens, so they skip the wait)
+ */
+async function preview(page: Page, category: string, { settled = false } = {}) {
+  const cards = await gallery(page, category)
+  if (settled) await settle(page)
+  await cards.first().click()
+  const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
+  await expect(use).toBeVisible()
+  return use
+}
+
+/** the first template of the category, opened as a new document */
+async function template(page: Page, category: string): Promise<FrameLocator> {
+  await (await preview(page, category)).click()
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
+  const frame = active(page)
+  await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
+  return frame
+}
+
+/** a left-rail panel (phones: a bottom tab), opened */
+async function railPanel(frame: FrameLocator, label: string) {
+  const tab = frame.getByRole('button', { name: label, exact: true }).first()
+  if (!(await tab.count())) test.skip(true, `no ${label} panel here`)
+  if ((await tab.getAttribute('aria-pressed')) !== 'true') await tab.click()
+  await expect(tab).toHaveAttribute('aria-pressed', 'true')
+}
+
+/** the page's first element with text, selected with a click */
+async function selectText(frame: FrameLocator) {
+  const id = await frame
+    .locator('.artboard-page-shell')
+    .first()
+    .evaluate((shell) => {
+      const all = [...shell.querySelectorAll<HTMLElement>('[data-el-id]')]
+      const shown = all.find((el) => {
+        const box = el.getBoundingClientRect()
+        return el.innerText.trim() && box.width > 8 && box.height > 8 && box.top >= 0
+      })
+      return shown?.dataset.elId ?? null
+    })
+  expect(id, 'a text element on the first page').toBeTruthy()
+  const element = frame.locator(`.artboard-page-shell [data-el-id="${id}"]`).first()
+  await element.click()
+  return element
+}
+
+/**
+ * The left rail's panels (phones: bottom tabs). Slides opens every one; the other kinds only
+ * those whose content depends on the kind, as the rest are the same components (kept short
+ * for run time).
+ */
+const railPanels = ['Templates', 'Design', 'Elements', 'Animate']
+const deckOnlyPanels = ['Text', 'Uploads', 'Draw', 'Layers', 'Comments']
+
+for (const kind of kinds)
+  test.describe(kind.name, () => {
+    if (kind.name === 'video') test.skip(!featureVideo, 'Video is off (FEATURE_VIDEO)')
+    states(kind.name, [
+      // the new document, with its Templates panel where the kind opens with it
+      ['new', async (page) => void (await newDocument(page, kind.link))],
+      ['gallery', async (page) => void (await gallery(page, kind.category))],
+      [
+        'gallery preview',
+        async (page) => void (await preview(page, kind.category, { settled: true })),
+      ],
+      // the status bar shows in every state; a video's timeline in every video state
+      ['template', async (page) => void (await template(page, kind.category))],
+      ...[...railPanels, ...(kind.name === 'slides' ? deckOnlyPanels : [])].map(
+        (label): [string, Step] => [
+          `panel ${label.toLowerCase()}`,
+          async (page) => railPanel(await template(page, kind.category), label),
+        ],
+      ),
+      ['selected', async (page) => void (await selectText(await template(page, kind.category)))],
+      [
+        'animate selected',
+        async (page) => {
+          const frame = await template(page, kind.category)
+          await selectText(frame)
+          await railPanel(frame, 'Animate')
+        },
+      ],
+      [
+        'context menu',
+        async (page) => {
+          const frame = await template(page, kind.category)
+          const element = await selectText(frame)
+          await element.click({ button: 'right' })
+          await expect(frame.getByRole('menu').last()).toBeVisible()
+        },
+      ],
+      [
+        'menu file',
+        async (page) => {
+          const frame = await template(page, kind.category)
+          await frame.locator('.gladoffice-file-menu-trigger').click()
+          await expect(frame.getByRole('menuitem').first()).toBeVisible()
+        },
+      ],
+      // a rail button hovered and focused: the same in every kind, so Slides only
+      ...(kind.name !== 'slides'
+        ? []
+        : ([
+            [
+              'hover button',
+              async (page) => {
+                const frame = await template(page, kind.category)
+                await frame.getByRole('button', { name: 'Text', exact: true }).first().hover()
+              },
+            ],
+            [
+              'focus button',
+              async (page) => {
+                const frame = await template(page, kind.category)
+                await frame.getByRole('button', { name: 'Text', exact: true }).first().focus()
+              },
+            ],
+          ] satisfies [string, Step][])),
+    ])
+  })

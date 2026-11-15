@@ -69,10 +69,10 @@
     </IconBtn>
   {/snippet}
   {#snippet children()}
-    <div class="flex flex-col gap-1 p-3 text-xs" data-text-box-options>
-      <span class="font-semibold text-ink-500">{t('Autofit')}</span>
+    <div class="panel" data-text-box-options>
+      <span class="heading">{t('Autofit')}</span>
       {#each AUTOFIT as o (o.value)}
-        <label class="flex items-center gap-2 py-0.5 text-ink-700">
+        <label class="autofit">
           <input
             type="radio"
             name="autofit"
@@ -83,11 +83,11 @@
           {t(o.label)}
         </label>
       {/each}
-      <span class="mt-2 font-semibold text-ink-500">{t('Margins')}</span>
-      <div class="grid grid-cols-2 gap-1.5">
+      <span class="margins-heading">{t('Margins')}</span>
+      <div class="margins">
         {#each SIDES as side (side.key)}
-          <div class="flex flex-col gap-0.5" data-inset={side.key}>
-            <span class="text-ink-400">{t(side.label)}</span>
+          <div class="margin" data-inset={side.key}>
+            <span class="margin-label">{t(side.label)}</span>
             <NumberField
               value={insets[side.key] / 2}
               min={0}
@@ -100,7 +100,7 @@
           </div>
         {/each}
       </div>
-      <div class="mt-2 flex items-center justify-between text-ink-700" data-wrap-text>
+      <div class="wrap" data-wrap-text>
         <span>{t('Wrap text in shape')}</span>
         <Switch
           on={tx.wrap !== false}
@@ -115,3 +115,57 @@
     </div>
   {/snippet}
 </Popover>
+
+<style>
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+  }
+
+  .heading {
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .autofit {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.125rem;
+    color: var(--color-ink-700);
+  }
+
+  .margins-heading {
+    margin-top: 0.5rem;
+    font-weight: 600;
+    color: var(--color-ink-500);
+  }
+
+  .margins {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .margin {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .margin-label {
+    color: var(--color-ink-400);
+  }
+
+  .wrap {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-ink-700);
+  }
+</style>

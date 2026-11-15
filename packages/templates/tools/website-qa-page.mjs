@@ -104,7 +104,8 @@ export function layoutOf() {
   const textNodes = (el) => {
     const out = []
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.trim()) out.push(n)
+    for (let n = w.nextNode(); n; n = w.nextNode())
+      if (/** @type {Text} */ (n).data.trim()) out.push(n)
     return out
   }
   const lineBoxes = (nodes) => {
@@ -204,11 +205,13 @@ export function layoutOf() {
   }
   // the glyphs' ink: a line box spans the font's ascent and descent, the letters less (a
   // display numeral's line box runs past a tight box its digits fit in)
-  const measure = document.createElement('canvas').getContext('2d')
+  const measure = /** @type {CanvasRenderingContext2D} */ (
+    document.createElement('canvas').getContext('2d')
+  )
   const glyphBoxes = (nodes) => {
     const out = []
     for (const n of nodes) {
-      const cs = getComputedStyle(n.parentElement)
+      const cs = getComputedStyle(/** @type {Element} */ (n.parentElement))
       const r = document.createRange()
       r.selectNodeContents(n)
       const rects = [...r.getClientRects()].filter((b) => b.width > 0.5 && b.height > 0.5)
@@ -234,7 +237,17 @@ export function layoutOf() {
     }
     return out
   }
+  /**
+   * @typedef {{ x: number, y: number, w: number, h: number }} Box
+   * @typedef {Box & { id: string | null, type: string | null, vis: boolean, link: boolean,
+   *   pinned?: boolean, why?: string, inScroller?: boolean, text?: string, ink?: Box[],
+   *   fontSize?: number, weight?: number, colour?: { hex: string | null, plain: boolean },
+   *   inkShown?: number, drawn?: number, clippedBy?: string | null, covered?: number,
+   *   coveredBy?: string | null }} ElementRecord
+   */
+  /** @type {ElementRecord[]} */
   const els = []
+  /** @type {Element[]} */
   const nodes = []
   for (const el of document.querySelectorAll('[data-el-id]')) {
     if (el.closest(clones)) continue
@@ -244,6 +257,7 @@ export function layoutOf() {
       visibilityProperty: true,
       contentVisibilityAuto: true,
     })
+    /** @type {ElementRecord} */
     const rec = {
       id: el.getAttribute('data-el-id'),
       type,
@@ -258,7 +272,7 @@ export function layoutOf() {
     if (type === 'text') {
       const tn = textNodes(el)
       rec.text = tn
-        .map((n) => n.data)
+        .map((n) => /** @type {Text} */ (n).data)
         .join(' ')
         .replace(/\s+/g, ' ')
         .trim()
@@ -267,7 +281,7 @@ export function layoutOf() {
       let fs = 1e9
       let wt = 400
       for (const n of tn) {
-        const cs = getComputedStyle(n.parentElement)
+        const cs = getComputedStyle(/** @type {Element} */ (n.parentElement))
         if (parseFloat(cs.fontSize) < fs) {
           fs = parseFloat(cs.fontSize)
           wt = parseFloat(cs.fontWeight)
@@ -368,7 +382,7 @@ export function layoutOf() {
       r.h = Math.max(r.h, parseFloat(hit.height) || 0)
     }
     const inline = [...(t.parentElement?.childNodes ?? [])].some(
-      (c) => c !== t && c.nodeType === 3 && c.data.trim(),
+      (c) => c !== t && c.nodeType === 3 && /** @type {Text} */ (c).data.trim(),
     )
     targets.push({
       id:
@@ -448,7 +462,7 @@ export function hoverTargets() {
     }
     const tn = labels[0]
       ? [...labels[0].querySelectorAll('*'), labels[0]].find((n) =>
-          [...n.childNodes].some((c) => c.nodeType === 3 && c.data.trim()),
+          [...n.childNodes].some((c) => c.nodeType === 3 && /** @type {Text} */ (c).data.trim()),
         )
       : null
     const cs = tn ? getComputedStyle(tn) : null
@@ -505,7 +519,7 @@ export function hoverTargets() {
  * snapshot of the styles a hover changes.
  */
 export function targetBox(i) {
-  const t = document.querySelector(`[data-qa-t="${i}"]`)
+  const t = /** @type {HTMLElement} */ (document.querySelector(`[data-qa-t="${i}"]`))
   t.scrollIntoView({ block: 'center', inline: 'nearest' })
   const labels = [...document.querySelectorAll(`[data-qa-label~="${i}"]`)]
   const rects = [t.getBoundingClientRect(), ...labels.map((l) => l.getBoundingClientRect())]
@@ -520,7 +534,7 @@ export function targetBox(i) {
   for (const l of labels) {
     const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT)
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!n.data.trim()) continue
+      if (!(/** @type {Text} */ (n).data.trim())) continue
       const r = document.createRange()
       r.selectNodeContents(n)
       for (const b of r.getClientRects())
@@ -551,7 +565,7 @@ export function targetBox(i) {
 
 /** the styles a hover or focus changes, on the target and on its texts */
 export function styleOf(i) {
-  const t = document.querySelector(`[data-qa-t="${i}"]`)
+  const t = /** @type {HTMLElement} */ (document.querySelector(`[data-qa-t="${i}"]`))
   const labels = [...document.querySelectorAll(`[data-qa-label~="${i}"]`)].filter((l) => l !== t)
   const snap = (n) => {
     const cs = getComputedStyle(n)
@@ -587,7 +601,7 @@ export function styleOf(i) {
   }
   const txt = labels[0] ?? t
   const tn = [...txt.querySelectorAll('*'), txt].find((c) =>
-    [...c.childNodes].some((x) => x.nodeType === 3 && x.data.trim()),
+    [...c.childNodes].some((x) => x.nodeType === 3 && /** @type {Text} */ (x).data.trim()),
   )
   const m = tn ? /rgba?\(([^)]+)\)/.exec(getComputedStyle(tn).color) : null
   const p = m ? m[1].split(/[\s,/]+/).filter(Boolean) : null
@@ -613,7 +627,7 @@ export function styleOf(i) {
  * the target its box newly runs into (`before` its box at rest).
  */
 export function stateCheck([i, before]) {
-  const t = document.querySelector(`[data-qa-t="${i}"]`)
+  const t = /** @type {HTMLElement} */ (document.querySelector(`[data-qa-t="${i}"]`))
   const labels = [...document.querySelectorAll(`[data-qa-label~="${i}"]`)]
   const alpha = (c) => {
     const m = /rgba?\(([^)]+)\)/.exec(c)
@@ -633,11 +647,11 @@ export function stateCheck([i, before]) {
   for (const l of labels) {
     const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT)
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!n.data.trim()) continue
+      if (!(/** @type {Text} */ (n).data.trim())) continue
       const r = document.createRange()
       r.selectNodeContents(n)
       for (const b of [...r.getClientRects()].slice(0, 3)) {
-        const own = n.parentElement
+        const own = /** @type {Element} */ (n.parentElement)
         for (const fx of [0.25, 0.5, 0.75]) {
           pts++
           for (const h of document.elementsFromPoint(b.left + b.width * fx, b.top + b.height / 2)) {
@@ -828,7 +842,9 @@ export function structureOf() {
         let why = null
         if (link) {
           // a card's stretched link answers for the whole card
-          const scope = link.classList.contains('gl-stretch') ? link.closest('[data-gl-card]') : link
+          const scope = /** @type {Element} */ (
+            link.classList.contains('gl-stretch') ? link.closest('[data-gl-card]') : link
+          )
           // a row or card moved as a whole by its one link's hover is fine, and so is a part
           // of a frame with one destination whose hover the export moved onto that link
           const frame = (m) => {
@@ -862,7 +878,9 @@ export function structureOf() {
   // a section's ground picture that fades with the scroll with nothing painted behind it
   const painted = (n) => {
     const c = getComputedStyle(n)
-    return !/rgba?\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) || c.backgroundImage !== 'none'
+    return (
+      !/rgba?\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) || c.backgroundImage !== 'none'
+    )
   }
   const fadeIds = new Set(
     [...(T.scroll || []), ...(T.scrub || [])]
@@ -889,7 +907,7 @@ export function structureOf() {
         )
       })
       if (grounded) continue
-      let a = p
+      let a = /** @type {Element | null} */ (p)
       while (a && a !== document.body && !painted(a)) a = a.parentElement
       if (!a || a === document.body || a.matches('.artboard-frame,.artboard-scale,[data-artboard-page]') || a === document.documentElement)
         out.push({ kind: 'fade-reveals-page', id, box: pb })
@@ -930,7 +948,12 @@ export function structureOf() {
     const ab = box(a)
     const plate = (n) => {
       const nb = box(n)
-      return paints(n) && nb.h <= 140 && nb.w <= 720 && overlap(nb, ab) >= 0.8 * Math.min(area(nb), area(ab))
+      return (
+        paints(n) &&
+        nb.h <= 140 &&
+        nb.w <= 720 &&
+        overlap(nb, ab) >= 0.8 * Math.min(area(nb), area(ab))
+      )
     }
     if ([...a.querySelectorAll('[data-el-id]')].some(plate)) return true
     const p = a.parentElement?.closest('[data-el-id]')
@@ -973,7 +996,7 @@ export function structureOf() {
         if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue
         all++
         const a = document.elementFromPoint(x, y)?.closest('a[href]')
-        if (a && a.href === href) hit++
+        if (a && /** @type {HTMLAnchorElement} */ (a).href === href) hit++
       }
     if (all && hit / all < 0.6)
       out.push({ kind: 'card-partly-linked', id: idOf(c), share: Math.round((hit / all) * 100) / 100, box: cb })
@@ -1029,7 +1052,7 @@ export function linkState([i, on]) {
     (T.hover || []).filter((s) => s.id !== id && (s.on || []).includes(id)).map((s) => s.id),
   )
   const targets = [...document.querySelectorAll('[data-el-id]')].filter(
-    (n) => listened.has(n.getAttribute('data-el-id')) && !l.contains(n),
+    (n) => listened.has(/** @type {string} */ (n.getAttribute('data-el-id'))) && !l.contains(n),
   )
   const snap = []
   for (const n of [l, ...l.querySelectorAll('*'), ...parts, ...targets]) {
@@ -1060,8 +1083,15 @@ export function motionSample() {
   // what a bounded animation still moves (a long single pass is not idle motion)
   const busy = document
     .getAnimations()
-    .filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))
-    .map((a) => a.effect?.target?.closest?.('[data-el-id]')?.getAttribute('data-el-id') ?? '?')
+    .filter(
+      (a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime),
+    )
+    .map(
+      (a) =>
+        /** @type {KeyframeEffect | null} */ (a.effect)?.target
+          ?.closest?.('[data-el-id]')
+          ?.getAttribute('data-el-id') ?? '?',
+    )
   const boxes = {}
   for (const n of document.querySelectorAll('[data-el-type="image"]')) {
     const id = n.getAttribute('data-el-id')
@@ -1072,7 +1102,12 @@ export function motionSample() {
   const endless = document
     .getAnimations()
     .filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity)
-    .map((a) => a.effect?.target?.closest?.('[data-el-id]')?.getAttribute('data-el-id') ?? '?')
+    .map(
+      (a) =>
+        /** @type {KeyframeEffect | null} */ (a.effect)?.target
+          ?.closest?.('[data-el-id]')
+          ?.getAttribute('data-el-id') ?? '?',
+    )
   return { els: out, endless, busy, boxes }
 }
 

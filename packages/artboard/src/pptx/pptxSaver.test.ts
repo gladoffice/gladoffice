@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { exportPptx, importPptx } from '@gladoffice/pptx-artboard'
 import { createDocument, createImage, createPage, createShape } from '../utils/factory'
-import { saveHost } from './pptxSaveHost'
+import { saveHost } from '@gladoffice/pptx-artboard/save-host'
 import { pptxSaver, type Picture, type ToSaver } from './pptxSaver'
 
 const PNG = Uint8Array.from(

@@ -3,20 +3,23 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
-import { NEEDS_PICTURES, NEEDS_SERVERS, ignoredSpecs } from '../../e2e/web/ci-specs.ts'
+import { NEEDS_BASELINES, NEEDS_PICTURES, NEEDS_SERVERS, ignoredSpecs } from '../../e2e/web/ci-specs.ts'
 
 const repo = new URL('../../', import.meta.url)
 const workflow = (name) => readFileSync(new URL(`.github/workflows/${name}`, repo), 'utf8')
 
 test('every spec the CI runs leave out exists', () => {
-  for (const spec of [...NEEDS_PICTURES, ...NEEDS_SERVERS])
+  for (const spec of [...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES])
     assert.ok(existsSync(new URL(`e2e/web/${spec}`, repo)), spec)
 })
 
-test('a push run leaves out the picture and server specs, the nightly run only the server specs', () => {
+test('a push run leaves out the picture, server and baseline specs, the nightly run the server and baseline specs', () => {
   const globs = (specs) => specs.map((spec) => `**/${spec}`)
-  assert.deepEqual(ignoredSpecs('push'), globs([...NEEDS_PICTURES, ...NEEDS_SERVERS]))
-  assert.deepEqual(ignoredSpecs('full'), globs(NEEDS_SERVERS))
+  assert.deepEqual(
+    ignoredSpecs('push'),
+    globs([...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES]),
+  )
+  assert.deepEqual(ignoredSpecs('full'), globs([...NEEDS_SERVERS, ...NEEDS_BASELINES]))
   // local runs and the nightly mode jobs, which name their spec files
   assert.deepEqual(ignoredSpecs(undefined), [])
   assert.deepEqual(ignoredSpecs(''), [])

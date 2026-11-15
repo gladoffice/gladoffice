@@ -6,7 +6,6 @@
   import { hexToRgb, rgbToHex } from '@/app/annotations/annotationActions';
   import { t, watch } from '@/web-svelte/reactive';
 
-  const input = 'h-6 w-32 rounded border border-slate-300 px-1 text-[12px]';
   const document = watch(documentStore);
   const form = watch(formStore);
   const selected = $derived(form.current.selected);
@@ -59,15 +58,15 @@
 </script>
 
 {#if f && selected}
-  <div class="px-3 py-2" data-testid="field-properties">
-    <div class="mb-1 text-[11px] uppercase tracking-wide text-slate-500">
+  <div class="field-properties" data-testid="field-properties">
+    <div class="kind">
       {t(`ribbon.forms.${typeLabel}`)}
     </div>
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('forms.name')}</span>
+    <label class="prop">
+      <span class="key">{t('forms.name')}</span>
       {#key `n${f.name}`}
         <input
-          class={input}
+          class="text-input"
           defaultValue={f.name}
           data-testid="field-name"
           onblur={(e) =>
@@ -77,11 +76,11 @@
         />
       {/key}
     </label>
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('forms.tooltip')}</span>
+    <label class="prop">
+      <span class="key">{t('forms.tooltip')}</span>
       {#key `t${f.name}${f.alternateName}`}
         <input
-          class={input}
+          class="text-input"
           defaultValue={f.alternateName}
           onblur={(e) =>
             e.currentTarget.value !== f.alternateName &&
@@ -90,11 +89,11 @@
       {/key}
     </label>
     {#if isText || isChoice}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('forms.value')}</span>
+      <label class="prop">
+        <span class="key">{t('forms.value')}</span>
         {#key `v${f.name}${f.value}`}
           <input
-            class={input}
+            class="text-input"
             defaultValue={f.value}
             onblur={(e) =>
               e.currentTarget.value !== f.value &&
@@ -104,13 +103,13 @@
       </label>
     {/if}
     {#if isChoice}
-      <div class="py-1 text-[12px]">
-        <div class="text-slate-500">
+      <div class="options">
+        <div class="key">
           {t('forms.options')}
         </div>
         {#key `o${f.name}${f.options?.length}`}
           <textarea
-            class="mt-1 h-20 w-full rounded border border-slate-300 p-1 text-[12px]"
+            class="options-input"
             defaultValue={f.options?.map((o) => o.label).join('\n')}
             onblur={(e) => {
               const options = e.currentTarget.value
@@ -125,15 +124,15 @@
     {/if}
     {#if f.type === FIELD.CHECKBOX || f.type === FIELD.RADIOBUTTON}
       <!-- svelte-ignore a11y_label_has_associated_control -->
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('forms.exportValue')}</span>
+      <label class="prop">
+        <span class="key">{t('forms.exportValue')}</span>
         {f.exportValue || 'Yes'}
       </label>
     {/if}
-    <div class="mt-1 flex flex-col gap-1 text-[12px]">
+    <div class="flags">
       {#each flags as [key, bit, visible, checked] (bit)}
         {#if visible}
-          <label class="flex items-center gap-2">
+          <label class="flag">
             <input type="checkbox" {checked} onchange={(e) => flag(bit, e.currentTarget.checked)} />
             {t(`forms.${key}`)}
           </label>
@@ -141,13 +140,13 @@
       {/each}
     </div>
     {#if isText}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('forms.maxLen')}</span>
+      <label class="prop">
+        <span class="key">{t('forms.maxLen')}</span>
         {#key `m${f.name}${f.maxLen}`}
           <input
             type="number"
             min={0}
-            class="h-6 w-16 rounded border border-slate-300 px-1 text-right text-[12px]"
+            class="number-input"
             defaultValue={f.maxLen ?? 0}
             onblur={(e) =>
               Number(e.currentTarget.value) !== (f.maxLen ?? 0) &&
@@ -157,14 +156,14 @@
       </label>
     {/if}
     {#if isText || isChoice}
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('dialogs.text.size')}</span>
+      <label class="prop">
+        <span class="key">{t('dialogs.text.size')}</span>
         {#key `s${f.name}${f.fontSize}`}
           <input
             type="number"
             min={0}
             max={72}
-            class="h-6 w-16 rounded border border-slate-300 px-1 text-right text-[12px]"
+            class="number-input"
             defaultValue={f.fontSize ?? 0}
             onblur={(e) =>
               Number(e.currentTarget.value) !== (f.fontSize ?? 0) &&
@@ -172,58 +171,50 @@
           />
         {/key}
       </label>
-      <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-        <span class="text-slate-500">{t('dialogs.text.color')}</span>
+      <label class="prop">
+        <span class="key">{t('dialogs.text.color')}</span>
         <input
           type="color"
           value={rgbToHex(f.textColor ?? null) ?? '#000000'}
           oninput={(e) => update({ textColor: hexToRgb(e.currentTarget.value) })}
-          class="h-6 w-10"
+          class="color-input"
         />
       </label>
     {/if}
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('forms.border')}</span>
-      <span class="flex items-center gap-1">
+    <label class="prop">
+      <span class="key">{t('forms.border')}</span>
+      <span class="swatches">
         <input
           type="color"
           value={rgbToHex(f.borderColor) ?? '#000000'}
           oninput={(e) => update({ borderColor: hexToRgb(e.currentTarget.value) })}
-          class="h-6 w-10"
+          class="color-input"
         />
         {#if f.borderColor}
-          <button
-            type="button"
-            class="text-[11px] text-slate-500 hover:underline"
-            onclick={() => update({ borderColor: null })}
-          >
+          <button type="button" class="clear" onclick={() => update({ borderColor: null })}>
             {t('forms.none')}
           </button>
         {/if}
       </span>
     </label>
-    <label class="flex items-center justify-between gap-2 py-1 text-[12px]">
-      <span class="text-slate-500">{t('forms.background')}</span>
-      <span class="flex items-center gap-1">
+    <label class="prop">
+      <span class="key">{t('forms.background')}</span>
+      <span class="swatches">
         <input
           type="color"
           value={rgbToHex(f.backgroundColor) ?? '#ffffff'}
           oninput={(e) => update({ backgroundColor: hexToRgb(e.currentTarget.value) })}
-          class="h-6 w-10"
+          class="color-input"
         />
         {#if f.backgroundColor}
-          <button
-            type="button"
-            class="text-[11px] text-slate-500 hover:underline"
-            onclick={() => update({ backgroundColor: null })}
-          >
+          <button type="button" class="clear" onclick={() => update({ backgroundColor: null })}>
             {t('forms.none')}
           </button>
         {/if}
       </span>
     </label><button
       type="button"
-      class="mt-2 text-[12px] text-red-600 hover:underline"
+      class="field-delete"
       data-testid="field-delete"
       onclick={() => void formActions.remove(selected.pageIndex, f.index)}
     >
@@ -231,3 +222,119 @@
     </button>
   </div>
 {/if}
+
+<style>
+  .field-properties {
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .kind {
+    margin-bottom: 0.25rem;
+    font-size: 11px;
+    letter-spacing: 0.025em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .prop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 12px;
+  }
+
+  .key {
+    color: var(--text-muted);
+  }
+
+  .options {
+    padding-block: 0.25rem;
+    font-size: 12px;
+  }
+
+  .options-input {
+    margin-top: 0.25rem;
+    height: 5rem;
+    width: 100%;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding: 0.25rem;
+    font-size: 12px;
+  }
+
+  .flags {
+    margin-top: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 12px;
+  }
+
+  .flag {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .text-input {
+    height: 1.5rem;
+    width: 8rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding-inline: 0.25rem;
+    font-size: 12px;
+  }
+
+  .number-input {
+    height: 1.5rem;
+    width: 4rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    padding-inline: 0.25rem;
+    text-align: right;
+    font-size: 12px;
+  }
+
+  .color-input {
+    height: 1.5rem;
+    width: 2.5rem;
+  }
+
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .clear {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) {
+    .clear:hover {
+      text-decoration-line: underline;
+    }
+  }
+
+  .field-delete {
+    margin-top: 0.5rem;
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  @media (hover: hover) {
+    .field-delete:hover {
+      text-decoration-line: underline;
+    }
+  }
+</style>

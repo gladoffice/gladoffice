@@ -84,7 +84,7 @@ const CODES = [
 ]
 const names = (locale) => {
   const dn = new Intl.DisplayNames([locale], { type: 'language' })
-  return new Map(CODES.map((code) => [code, dn.of(code)]))
+  return new Map(CODES.map((code) => [code, /** @type {string} */ (dn.of(code))]))
 }
 const EN_NAMES = names('en')
 const FR_NAMES = names('fr')
@@ -140,7 +140,7 @@ const AMBIGUOUS = new Set([
 
 /** Chinese names of a language: the spoken one (-yu) and the written one (-wen) */
 function zhForms(code) {
-  const name = ZH_NAMES.get(code)
+  const name = /** @type {string} */ (ZH_NAMES.get(code))
   return name.endsWith('语') ? [name, `${name.slice(0, -1)}文`] : [name]
 }
 const ZH_EXTRA = [
@@ -596,8 +596,16 @@ export function descriptionEdit(t, ml) {
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PATHS = { en: [], fr: ['i18n', 'fr'], zh: ['i18n', 'zh'] }
 
-/** Every template's edits, with the text written back when `write` is set. */
-export function scan({ root = ROOT, write = false, families } = {}) {
+/**
+ * Every template's edits, with the text written back when `write` is set.
+ */
+export function scan(
+  {
+    root = ROOT,
+    write = false,
+    families,
+  } = /** @type {{ root?: string, write?: boolean, families?: Record<string, { subsets: string[] }> }} */ ({}),
+) {
   families ??= JSON.parse(
     readFileSync(join(root, '..', 'fonts', 'hosted', 'manifest.json'), 'utf8'),
   ).families
@@ -608,8 +616,17 @@ export function scan({ root = ROOT, write = false, families } = {}) {
     const path = join(root, 'templates', file)
     let text = readFileSync(path, 'utf8')
     const t = JSON.parse(text)
-    const own = detectTemplateLanguage(t, families)
-    const entry = { id: t.id, lang: own, tags: [], descriptions: [] }
+    const own = detectTemplateLanguage(
+      t,
+      /** @type {Record<string, { subsets: string[] }>} */ (families),
+    )
+    const entry = {
+      id: t.id,
+      lang: own,
+      tags: /** @type {({ ml: string } & ReturnType<typeof tagEdits>[number])[]} */ ([]),
+      descriptions:
+        /** @type {({ ml: string, from: string } & NonNullable<ReturnType<typeof descriptionEdit>>)[]} */ ([]),
+    }
     for (const ml of ['en', 'fr', 'zh']) {
       const edits = tagEdits(t, ml, own)
       for (const e of edits) entry.tags.push({ ml, ...e })

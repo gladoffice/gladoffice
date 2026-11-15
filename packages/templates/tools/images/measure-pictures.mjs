@@ -116,7 +116,9 @@ async function measureInPage({ base, module, items }) {
         w = Math.max(1, Math.round(w * k))
         h = Math.max(1, Math.round(h * k))
         const canvas = new OffscreenCanvas(w, h)
-        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        const ctx = /** @type {OffscreenCanvasRenderingContext2D} */ (
+          canvas.getContext('2d', { willReadFrequently: true })
+        )
         ctx.imageSmoothingQuality = 'high'
         ctx.drawImage(source, 0, 0, w, h)
         if (source instanceof HTMLImageElement) URL.revokeObjectURL(source.src)

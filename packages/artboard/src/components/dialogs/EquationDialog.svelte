@@ -84,14 +84,14 @@
 </script>
 
 <Modal {open} onClose={close} title={t('Equation')} width={520}>
-  <div class="flex flex-col gap-3" data-equation-dialog>
-    <div class="grid grid-cols-2 gap-1.5">
+  <div class="equation-dialog" data-equation-dialog>
+    <div class="presets">
       {#each presets as p (p.latex)}
         <button
           type="button"
           title={p.latex}
           aria-label={p.latex}
-          class="flex h-14 items-center justify-center overflow-hidden rounded-lg border border-ink-200 px-2 text-ink-800 hover:bg-ink-50"
+          class="preset"
           style:font-family={MATH_FONT}
           onclick={() => (latex = p.latex)}
         >
@@ -104,42 +104,154 @@
       data-equation-latex
       aria-label={t('LaTeX')}
       placeholder={t('Type LaTeX, e.g. a^2 + b^2 = c^2')}
-      class="h-9 rounded-lg border border-ink-200 bg-surface px-2 font-mono text-sm"
+      class="equation-latex"
       onkeydown={(e) => e.key === 'Enter' && void apply()}
     />
-    <div
-      class="flex min-h-24 items-center justify-center overflow-auto rounded-lg border border-ink-100 p-3"
-      data-equation-preview
-    >
+    <div class="equation-preview" data-equation-preview>
       {#if preview === null}
-        <span class="text-xs text-ink-400">{t('The formula shows here as you type.')}</span>
+        <span class="hint">{t('The formula shows here as you type.')}</span>
       {:else if 'error' in preview}
         <!-- the parser's own message is English: the UI says it in its language -->
-        <span class="text-xs text-danger">{t('This formula cannot be read. Check the LaTeX.')}</span
-        >
+        <span class="parse-error">{t('This formula cannot be read. Check the LaTeX.')}</span>
       {:else}
         <span
           bind:this={previewNode}
-          class="text-ink-900"
+          class="formula"
           style:font-family={MATH_FONT}
           style:font-size="{MATH_PX}px"
           style:display="inline-block">{@html trustedHtml(preview.mathml)}</span
         >
       {/if}
     </div>
-    <div class="flex justify-end gap-2">
-      <button
-        type="button"
-        class="rounded-lg border border-ink-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-ink-50"
-        onclick={close}>{t('Cancel')}</button
-      >
+    <div class="actions">
+      <button type="button" class="cancel" onclick={close}>{t('Cancel')}</button>
       <button
         type="button"
         data-equation-apply
         disabled={!preview || !('mathml' in preview) || busy}
-        class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-700"
+        class="equation-apply"
         onclick={() => void apply()}>{editing ? t('Update') : t('Insert')}</button
       >
     </div>
   </div>
 </Modal>
+
+<style>
+  .equation-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .preset {
+    display: flex;
+    height: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    color: var(--color-ink-800);
+  }
+
+  @media (hover: hover) {
+    .preset:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .equation-latex {
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+      monospace;
+    font-size: 0.875rem;
+    line-height: calc(1.25 / 0.875);
+  }
+
+  .equation-preview {
+    display: flex;
+    min-height: 6rem;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-100);
+    padding: 0.75rem;
+  }
+
+  .hint {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+
+  .parse-error {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-danger);
+  }
+
+  .formula {
+    color: var(--color-ink-900);
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .cancel {
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  @media (hover: hover) {
+    .cancel:hover {
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .equation-apply {
+    border-radius: 0.5rem;
+    background-color: var(--color-brand-600);
+    padding-inline: 1rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-on-brand);
+  }
+
+  @media (hover: hover) {
+    .equation-apply:hover {
+      background-color: var(--color-brand-700);
+    }
+  }
+</style>

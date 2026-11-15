@@ -28,14 +28,13 @@ export function showConversionProgress(
   const box = document.createElement('div')
   box.setAttribute('role', 'status')
   box.setAttribute('aria-live', 'polite')
-  box.className =
-    'absolute inset-x-4 top-4 z-20 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-ink-100 bg-surface px-3.5 py-3 text-sm text-ink-900 shadow-md'
+  // the look is in src/editor.css
+  box.className = 'conversion-progress'
   const text = document.createElement('p')
-  text.className = 'm-0 flex-1'
+  text.className = 'conversion-progress-text'
   const button = document.createElement('button')
   button.type = 'button'
-  button.className =
-    'rounded-lg border border-ink-200 px-2.5 py-1 text-xs font-semibold text-ink-700 hover:bg-ink-50'
+  button.className = 'conversion-progress-cancel'
   button.addEventListener('click', cancel, { once: true })
   box.append(text, button)
   root.append(box)

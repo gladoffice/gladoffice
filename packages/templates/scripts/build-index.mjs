@@ -154,7 +154,7 @@ function facets(t, meta) {
   for (const kind of pageKinds(t)) if (!out.includes(kind)) out.push(kind)
   if (meta.lang && meta.lang !== 'und') {
     try {
-      out.push(englishNames.of(meta.lang).toLowerCase())
+      out.push(/** @type {string} */ (englishNames.of(meta.lang)).toLowerCase())
       const native = new Intl.DisplayNames([meta.lang], { type: 'language' }).of(meta.lang)
       if (native && !out.includes(native.toLowerCase())) out.push(native.toLowerCase())
     } catch {

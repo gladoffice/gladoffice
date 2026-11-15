@@ -119,35 +119,28 @@
       ),
     ])
   }
-
-  const SELECT =
-    'min-w-0 rounded-lg border border-ink-200 bg-surface px-1.5 py-1 text-xs text-ink-700 outline-none focus:border-brand-400'
-  const LABEL = 'px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-400'
-  const EMPTY = 'px-3 py-6 text-center text-xs text-ink-400'
 </script>
 
 <div>
-  <div class="{LABEL} pt-3">{t('Icons')}</div>
-  <div class="px-3">
-    <label
-      class="flex items-center gap-2 rounded-lg border border-ink-200 bg-surface px-2.5 py-1.5 text-xs text-ink-700 focus-within:border-brand-400"
-    >
-      <Icon icon={Search} size={14} class="shrink-0 text-ink-400" />
+  <div class="label first">{t('Icons')}</div>
+  <div class="inset">
+    <label class="search">
+      <Icon icon={Search} size={14} class="search-icon" />
       <input
         bind:value={query}
         placeholder={choice.library === 'lucide'
           ? t('Search 1,600+ icons (English)')
           : t('Search 1,500+ icons (English)')}
-        class="w-full bg-transparent outline-none placeholder:text-ink-400"
+        class="search-input"
       />
     </label>
-    <div class="mt-1.5 grid grid-cols-2 gap-1.5">
-      <select bind:value={choice.library} aria-label={t('Icon set')} class={SELECT}>
+    <div class="choices">
+      <select bind:value={choice.library} aria-label={t('Icon set')} class="select">
         <option value="lucide">{t('Lucide')}</option>
         <option value="phosphor">{t('Phosphor')}</option>
       </select>
       {#if choice.library === 'phosphor'}
-        <select bind:value={choice.weight} aria-label={t('Icon weight')} class={SELECT}>
+        <select bind:value={choice.weight} aria-label={t('Icon weight')} class="select">
           {#each ICON_WEIGHTS as weight (weight)}
             <option value={weight}>{t(ICON_WEIGHT_LABELS[weight])}</option>
           {/each}
@@ -156,21 +149,18 @@
     </div>
   </div>
   {#if !all}
-    <div class={EMPTY}>{t('Loading icons…')}</div>
+    <div class="empty">{t('Loading icons…')}</div>
   {:else if names.length === 0}
-    <div class={EMPTY}>{t('No icons found')}</div>
+    <div class="empty">{t('No icons found')}</div>
   {:else}
-    <div
-      class="grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-0.5 px-3 pt-2"
-      data-icon-set={choice.library}
-    >
+    <div class="icons" data-icon-set={choice.library}>
       {#each names as name (name)}
         <button
           type="button"
           title={words(name)}
           aria-label={words(name)}
           onclick={() => insertIcon(name)}
-          class="flex aspect-square items-center justify-center rounded-lg text-ink-600 transition-colors hover:bg-brand-50 hover:text-brand-600"
+          class="icon-cell"
         >
           {#if choice.library === 'lucide' && lucide?.[name]}
             <Icon icon={lucide[name]} size={20} strokeWidth={1.75} />
@@ -184,30 +174,207 @@
     </div>
   {/if}
   {#if all && !query.trim() && !expanded}
-    <div class="px-3 pt-1">
-      <button
-        type="button"
-        onclick={() => (expanded = true)}
-        class="w-full rounded-lg py-1 text-[11px] font-semibold text-brand-600 hover:bg-brand-50"
-      >
+    <div class="show-all">
+      <button type="button" onclick={() => (expanded = true)} class="show-all-button">
         {t('Show more icons')}
       </button>
     </div>
   {/if}
-  <div class="{LABEL} pt-4">{t('QR code')}</div>
-  <div class="px-3">
-    <button
-      type="button"
-      onclick={insertQr}
-      class="flex w-full items-center gap-2.5 rounded-xl border border-ink-200 p-2.5 text-left transition-colors hover:border-brand-400 hover:bg-brand-50/40"
-    >
-      <Icon icon={QrCode} size={22} class="shrink-0 text-ink-700" />
+  <div class="label qr-label">{t('QR code')}</div>
+  <div class="inset">
+    <button type="button" onclick={insertQr} class="qr">
+      <Icon icon={QrCode} size={22} class="qr-icon" />
       <span>
-        <span class="block text-xs font-semibold text-ink-800">{t('Add a QR code')}</span>
-        <span class="block text-[11px] text-ink-400">
+        <span class="qr-title">{t('Add a QR code')}</span>
+        <span class="qr-note">
           {t('Links to any website — edit the link in the toolbar')}
         </span>
       </span>
     </button>
   </div>
 </div>
+
+<style>
+  .label.first {
+    padding-top: 0.75rem;
+  }
+
+  .inset {
+    padding-inline: 0.75rem;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.625rem;
+    padding-block: 0.375rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+  }
+
+  .search:focus-within {
+    border-color: var(--color-brand-400);
+  }
+
+  .search :global(.search-icon) {
+    flex-shrink: 0;
+    color: var(--color-ink-400);
+  }
+
+  .search-input {
+    width: 100%;
+    background-color: transparent;
+    outline-style: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .choices {
+    margin-top: 0.375rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 0.125rem;
+    padding-inline: 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  .icon-cell {
+    display: flex;
+    aspect-ratio: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .icon-cell:hover {
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .show-all {
+    padding-inline: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  .show-all-button {
+    width: 100%;
+    border-radius: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-brand-600);
+  }
+
+  @media (hover: hover) {
+    .show-all-button:hover {
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .label.qr-label {
+    padding-top: 1rem;
+  }
+
+  .qr {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.625rem;
+    border-radius: 0.75rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding: 0.625rem;
+    text-align: left;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .qr:hover {
+      border-color: var(--color-brand-400);
+      background-color: color-mix(in oklab, var(--color-brand-50) 40%, transparent);
+    }
+  }
+
+  .qr :global(.qr-icon) {
+    flex-shrink: 0;
+    color: var(--color-ink-700);
+  }
+
+  .qr-title {
+    display: block;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-800);
+  }
+
+  .qr-note {
+    display: block;
+    font-size: 11px;
+    color: var(--color-ink-400);
+  }
+
+  .label {
+    padding-inline: 0.75rem;
+    padding-bottom: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .select {
+    min-width: 0;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-700);
+    outline-style: none;
+  }
+
+  .select:focus {
+    border-color: var(--color-brand-400);
+  }
+
+  .empty {
+    padding-inline: 0.75rem;
+    padding-block: 1.5rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-400);
+  }
+</style>

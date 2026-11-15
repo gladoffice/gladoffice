@@ -280,7 +280,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="flex"
+  class="caption-row"
   style:height="{HEIGHT}px"
   data-caption-row
   ondragover={(e) => {
@@ -288,15 +288,12 @@
   }}
   ondrop={onDrop}
 >
-  <div
-    class="sticky left-0 z-[3] flex shrink-0 items-center gap-1.5 border-r border-b border-ink-100 bg-surface px-2 text-xs text-ink-600"
-    style:width="{label}px"
-  >
-    <Icon icon={Captions} size={13} class="shrink-0 opacity-70" />
-    <span class="flex-1 truncate">{t('Captions')}</span>
+  <div class="lane-label" style:width="{label}px">
+    <Icon icon={Captions} size={13} class="lane-icon" />
+    <span class="lane-name">{t('Captions')}</span>
     <button
       type="button"
-      class="flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:bg-ink-50 hover:text-ink-800"
+      class="lane-btn"
       title={t('Add a caption at the playhead')}
       aria-label={t('Add a caption at the playhead')}
       data-add-caption
@@ -306,7 +303,7 @@
     </button>
     <button
       type="button"
-      class="flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:bg-ink-50 hover:text-ink-800"
+      class="lane-btn"
       title={t('Captions menu')}
       aria-label={t('Captions menu')}
       aria-haspopup="menu"
@@ -319,7 +316,7 @@
       bind:this={picker}
       type="file"
       accept=".srt,.vtt,text/vtt,application/x-subrip"
-      class="hidden"
+      class="caption-import"
       data-caption-import
       onchange={(e) => {
         const file = e.currentTarget.files?.[0]
@@ -331,17 +328,17 @@
       <div
         bind:this={styleBox}
         {@attach toRoot}
-        class="pop fixed z-[60] rounded-lg border border-ink-200 bg-surface p-3 shadow-lg"
+        class="pop"
         style:left="{styleAt.left}px"
         style:bottom="{styleAt.bottom}px"
         role="dialog"
         aria-label={t('Caption style')}
       >
-        <div class="mb-2 flex items-center justify-between">
-          <span class="text-xs font-semibold text-ink-700">{t('Caption style')}</span>
+        <div class="pop-head">
+          <span class="pop-title">{t('Caption style')}</span>
           <button
             type="button"
-            class="flex h-6 w-6 items-center justify-center rounded text-ink-500 hover:bg-ink-50 hover:text-ink-800"
+            class="lane-btn"
             title={t('Close')}
             aria-label={t('Close')}
             onclick={() => (styleOpen = false)}
@@ -353,13 +350,14 @@
       </div>
     {/if}
   </div>
-  <div class="relative flex-1 border-b border-ink-100">
+  <div class="lane-track">
     {#each cues as cue (cue.id)}
       {@const on = selected === cue.id}
       <!-- a cue from the video's end on never shows: drawn muted -->
       {@const past = timeline.length > 0 && cue.start >= timeline.length}
       <div
-        class="cue absolute top-1 bottom-1 overflow-hidden rounded {on ? 'on' : ''}"
+        class="cue"
+        class:on
         class:past
         data-cue-past={past || undefined}
         style:left="{px(cue.start)}px"
@@ -381,7 +379,7 @@
       >
         {#if editing === cue.id}
           <textarea
-            class="absolute inset-0 resize-none bg-surface px-1.5 py-0.5 text-[11px] leading-tight text-ink-900"
+            class="cue-editor"
             rows="1"
             aria-label={t('Caption text')}
             data-cue-editor={cue.id}
@@ -390,18 +388,15 @@
             onblur={() => commit()}
             onpointerdown={(e) => e.stopPropagation()}></textarea>
         {:else}
-          <span
-            class="pointer-events-none absolute inset-x-1.5 top-1/2 -translate-y-1/2 truncate text-[11px] text-ink-700"
-            >{cue.text.replace(/\n/g, ' ')}</span
-          >
+          <span class="cue-text">{cue.text.replace(/\n/g, ' ')}</span>
           <div
-            class="edge absolute top-0 bottom-0 left-0"
+            class="edge start"
             aria-hidden="true"
             data-cue-trim="start"
             onpointerdown={(e) => onTrimDown(e, cue, 'start')}
           ></div>
           <div
-            class="edge absolute top-0 right-0 bottom-0"
+            class="edge end"
             aria-hidden="true"
             data-cue-trim="end"
             onpointerdown={(e) => onTrimDown(e, cue, 'end')}
@@ -413,12 +408,144 @@
 </div>
 
 <style>
+  .caption-row {
+    display: flex;
+  }
+
+  .lane-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-right-style: solid;
+    border-right-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+    background-color: var(--color-surface);
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    color: var(--color-ink-600);
+  }
+
+  .lane-label :global(.lane-icon) {
+    flex-shrink: 0;
+    opacity: 70%;
+  }
+
+  .lane-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lane-btn {
+    display: flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.25rem;
+    color: var(--color-ink-500);
+  }
+
+  @media (hover: hover) {
+    .lane-btn:hover {
+      color: var(--color-ink-800);
+      background-color: var(--color-ink-50);
+    }
+  }
+
+  .caption-import {
+    display: none;
+  }
+
+  .pop {
+    position: fixed;
+    z-index: 60;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
+    padding: 0.75rem;
+    box-shadow:
+      0 10px 15px -3px var(--ab-black-10),
+      0 4px 6px -4px var(--ab-black-10);
+  }
+
+  .pop-head {
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pop-title {
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  .lane-track {
+    position: relative;
+    flex: 1;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--color-ink-100);
+  }
+
   .cue {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
     cursor: pointer;
     touch-action: none;
     background: color-mix(in srgb, var(--color-brand-500) 10%, var(--color-surface));
     border: 1px solid color-mix(in srgb, var(--color-brand-500) 35%, transparent);
   }
+
+  .cue-editor {
+    position: absolute;
+    inset: 0;
+    resize: none;
+    background-color: var(--color-surface);
+    padding-inline: 0.375rem;
+    padding-block: 0.125rem;
+    font-size: 11px;
+    line-height: 1.25;
+    color: var(--color-ink-900);
+  }
+
+  .cue-text {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0.375rem;
+    top: 50%;
+    translate: 0 -50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--color-ink-700);
+  }
+
+  .start {
+    left: 0;
+  }
+
+  .end {
+    right: 0;
+  }
+
   .cue.on {
     border-color: var(--color-brand-500);
     box-shadow: 0 0 0 1px var(--color-brand-500);
@@ -432,6 +559,9 @@
     outline-offset: 1px;
   }
   .edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
     cursor: ew-resize;
     touch-action: none;
     width: 10px;

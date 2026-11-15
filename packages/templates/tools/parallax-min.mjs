@@ -99,8 +99,10 @@ for (const f of files) {
           page: i,
           el: el.id,
           rate,
-          strength: a.params?.strength ?? PARALLAX_STRENGTH,
-          depth: el.depth,
+          strength:
+            /** @type {{ params?: { strength?: number } }} */ (a).params?.strength ??
+            PARALLAX_STRENGTH,
+          depth: /** @type {{ depth?: number }} */ (el).depth,
         })
       }
     }

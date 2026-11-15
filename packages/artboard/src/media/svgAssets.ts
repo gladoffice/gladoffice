@@ -5,7 +5,7 @@
  * new picture element. Loaded with the Uploads panel's assets source or the AI's asset tools,
  * never in a first open.
  */
-import { fetchSvgAsset, type SvgAsset } from '@gladoffice/svg/samples'
+import { svgSamples, type SvgAsset } from '../host/capabilities'
 import { importImageFile } from '../export/images'
 import { editor } from '../store/editorStore.svelte'
 import { createImage } from '../utils/factory'
@@ -17,7 +17,7 @@ export async function svgAssetPicture(
   asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
   fetcher: typeof fetch = fetch,
 ): Promise<{ src: string; aspect: number }> {
-  const { name, bytes } = await fetchSvgAsset(asset, fetcher)
+  const { name, bytes } = await (await svgSamples()).fetchSvgAsset(asset, fetcher)
   return importImageFile(new File([bytes as BlobPart], name, { type: 'image/svg+xml' }))
 }
 

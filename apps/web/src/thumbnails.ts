@@ -76,7 +76,7 @@ let shared: Thumbnails | undefined
 /** The shell's thumbnails: drawn by the design editor's renderer, loaded on first use. */
 export function designThumbnails(): Thumbnails {
   return (shared ??= new Thumbnails(
-    async (file) => (await import('@gladoffice/artboard/thumbnail')).designThumbnail(file.bytes),
+    async (file) => (await import('./artboard-thumbnail')).designThumbnail(file.bytes),
     {
       load: () => platform.settings.get<Record<string, CachedThumbnail>>('shell.thumbnails', {}),
       save: (entries) => platform.settings.set('shell.thumbnails', entries),

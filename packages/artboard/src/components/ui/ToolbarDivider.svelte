@@ -2,4 +2,14 @@
 <!-- thin vertical separator between toolbar groups -->
 <script lang="ts"></script>
 
-<div class="mx-1 h-6 w-px shrink-0 bg-ink-200"></div>
+<div class="toolbar-divider"></div>
+
+<style>
+  .toolbar-divider {
+    margin-inline: 0.25rem;
+    height: 1.5rem;
+    width: 1px;
+    flex-shrink: 0;
+    background-color: var(--color-ink-200);
+  }
+</style>

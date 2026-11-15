@@ -1,0 +1,299 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { Editor } from '@tiptap/core'
+import type { TableModel } from '@gladoffice/docx-engine'
+import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
+import { safeLinkHref } from '../../editor/link-actions'
+import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
+import { clip } from './context'
+import { CODE_BLOCK_PRESET, QUOTE_BLOCK_PRESET } from './parse-html'
+
+// ---- blocks -> restricted HTML ----
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function wrapInlineText(raw: string, marks: PmMark[]): string {
+  let text = escapeHtml(raw)
+  const has = (type: string) => marks.some((m: PmMark) => m.type === type)
+  if (has('bold')) text = `<strong>${text}</strong>`
+  if (has('italic')) text = `<em>${text}</em>`
+  if (has('underline')) text = `<u>${text}</u>`
+  if (has('strike')) text = `<s>${text}</s>`
+  const link = marks.find((m: PmMark) => m.type === 'link')
+  // only a target the allowlist takes is a link here (the model, the HTML and Markdown
+  // exports read this markup); any other stays its text, as it is never clickable in Docs
+  const href = safeLinkHref(link?.attrs?.href)
+  if (href) text = `<a href="${escapeHtml(href)}">${text}</a>`
+  return text
+}
+
+function inlineAtomToHtml(node: PmNode): string {
+  if (node.type === 'hardBreak') return '<br>'
+  if (node.type === 'docInlineMath') {
+    // editor-created formulas round-trip as LaTeX; parsed-from-docx ones
+    // degrade to the flat token strip (structure lost if the model rewrites)
+    const source = String(node.attrs?.latex ?? '') || String(node.attrs?.text ?? '')
+    return source ? `<formula>${escapeHtml(source)}</formula>` : ''
+  }
+  if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
+  if (node.type === 'docNoteRef' && noteRefMarkup)
+    return noteRefMarkup(String(node.attrs?.kind ?? 'footnote'), String(node.attrs?.id ?? ''))
+  return ''
+}
+
+/** set for one serializeRangeToHtml call that asked for note reference marks */
+let noteRefMarkup: ((kind: string, id: string) => string) | null = null
+
+/** Character offsets (relative to the block's content start) of the user's selection inside this block */
+export interface InlineSelection {
+  from: number
+  to: number
+}
+
+/**
+ * Inline content as restricted HTML. With `sel`, the selected span is
+ * delimited by <sel>…</sel> (text nodes split at the boundaries). Every inline
+ * node other than text is an atom, so it occupies exactly one position.
+ */
+function inlineToHtml(content: PmNode[] | undefined, sel?: InlineSelection): string {
+  if (!content) return ''
+  let html = ''
+  let pos = 0
+  let open = false
+  let pending = sel && sel.from < sel.to ? sel : null
+  const boundary = (at: number) => {
+    if (!pending) return
+    if (!open && at >= pending.from && at < pending.to) {
+      html += '<sel>'
+      open = true
+    }
+    if (open && at >= pending.to) {
+      html += '</sel>'
+      open = false
+      pending = null
+    }
+  }
+  for (const node of content) {
+    // del-marked runs are pending deletions, not current content (but they still occupy positions)
+    const deleted = (node.marks ?? []).some((m: PmMark) => m.type === 'del')
+    if (node.type === 'text') {
+      const text = node.text ?? ''
+      const marks = node.marks ?? []
+      const end = pos + text.length
+      const cuts = [pos]
+      if (pending) for (const c of [pending.from, pending.to]) if (c > pos && c < end) cuts.push(c)
+      cuts.push(end)
+      for (let i = 0; i < cuts.length - 1; i++) {
+        boundary(cuts[i])
+        if (!deleted) html += wrapInlineText(text.slice(cuts[i] - pos, cuts[i + 1] - pos), marks)
+      }
+      pos = end
+      continue
+    }
+    boundary(pos)
+    if (!deleted) html += inlineAtomToHtml(node)
+    pos += 1
+  }
+  boundary(pos)
+  if (open) html += '</sel>'
+  return html
+}
+
+/** plain text of a paragraph's inline content, hard breaks as newlines */
+function inlineToPlainText(content: PmNode[] | undefined): string {
+  if (!content) return ''
+  return content
+    .filter((n) => !(n.marks ?? []).some((m: PmMark) => m.type === 'del'))
+    .map((n) => (n.type === 'hardBreak' ? '\n' : n.type === 'text' ? (n.text ?? '') : ''))
+    .join('')
+}
+
+/** <pre> body: escaped plain text, the selected span delimited by <sel>…</sel> like the rich blocks */
+function codeToHtml(content: PmNode[] | undefined, sel?: InlineSelection): string {
+  if (!content) return ''
+  const plain = inlineToPlainText(content)
+  if (!sel || sel.from >= sel.to) return escapeHtml(plain)
+  // deleted runs are dropped from the text but still occupy positions: map positions to text offsets
+  let pos = 0
+  let offset = 0
+  let start = -1
+  let end = -1
+  for (const n of content) {
+    const size = n.type === 'text' ? (n.text ?? '').length : 1
+    const kept = !(n.marks ?? []).some((m: PmMark) => m.type === 'del')
+    const width = kept ? (n.type === 'text' ? size : n.type === 'hardBreak' ? 1 : 0) : 0
+    if (start < 0 && sel.from < pos + size)
+      start = offset + (kept ? Math.max(sel.from - pos, 0) : 0)
+    if (end < 0 && sel.to <= pos + size) end = offset + (kept ? Math.max(sel.to - pos, 0) : 0)
+    pos += size
+    offset += width
+  }
+  if (start < 0) start = plain.length
+  if (end < 0) end = plain.length
+  return `${escapeHtml(plain.slice(0, start))}<sel>${escapeHtml(plain.slice(start, end))}</sel>${escapeHtml(plain.slice(end))}`
+}
+
+/** paragraph carries the <pre> preset (see CODE_BLOCK_PRESET) */
+function isCodeParagraph(node: PmNode): boolean {
+  return (
+    node.attrs?.shadingFill === CODE_BLOCK_PRESET.shadingFill &&
+    node.attrs?.borders === CODE_BLOCK_PRESET.borders
+  )
+}
+
+/** paragraph carries the <blockquote> preset (see QUOTE_BLOCK_PRESET) */
+function isQuoteParagraph(node: PmNode): boolean {
+  return node.attrs?.borders === QUOTE_BLOCK_PRESET.borders && Number(node.attrs?.indentLeft) > 0
+}
+
+/** table block -> restricted <table> HTML so the model can read and rewrite it */
+function tableToHtml(table: TableModel): string {
+  const headerRow =
+    table.rows.length > 1 && table.rows[0].every((c) => c.bold || c.fill !== undefined)
+  const rows = table.rows.map((row, r) => {
+    const tag = headerRow && r === 0 ? 'th' : 'td'
+    const cells = row
+      .map((cell) => `<${tag}>${cell.paras.map(escapeHtml).join('<br>')}</${tag}>`)
+      .join('')
+    return `<tr>${cells}</tr>`
+  })
+  return `<table>${rows.join('')}</table>`
+}
+
+/**
+ * Serialize top-level nodes [startIndex, endIndex] into restricted HTML.
+ * Consecutive list items of the same kind are grouped into ul/ol. With `sel`
+ * (absolute positions), the selected characters are delimited by <sel>…</sel>.
+ */
+export function serializeRangeToHtml(
+  editor: Editor,
+  startIndex: number,
+  endIndex: number,
+  sel?: { from: number; to: number } | null,
+  opts: {
+    /** markup for a footnote / endnote reference mark (an export); the model sees none */
+    noteRef?: (kind: string, id: string) => string
+  } = {},
+): string {
+  noteRefMarkup = opts.noteRef ?? null
+  try {
+    return serializeRange(editor, startIndex, endIndex, sel)
+  } finally {
+    noteRefMarkup = null
+  }
+}
+
+function serializeRange(
+  editor: Editor,
+  startIndex: number,
+  endIndex: number,
+  sel?: { from: number; to: number } | null,
+): string {
+  const json = editor.getJSON() as PmNode
+  const children = (json.content ?? []).slice(startIndex, endIndex + 1)
+  const parts: string[] = []
+  // open lists, outermost first; a deeper item nests inside the item above it, whose
+  // </li> waits until the next item at its level or above (parseHtmlFragment reads
+  // nesting back as ilvl)
+  const lists: Array<{ tag: 'ul' | 'ol'; level: number }> = []
+  let listHtml = ''
+  const closeList = () => {
+    listHtml += `</li></${lists.pop()!.tag}>`
+  }
+  const flushList = () => {
+    if (lists.length === 0) return
+    while (lists.length > 0) closeList()
+    parts.push(listHtml)
+    listHtml = ''
+  }
+  const pushListItem = (tag: 'ul' | 'ol', level: number, inner: string) => {
+    while (lists.length > 1 && lists[lists.length - 1].level > level) closeList()
+    const top = lists[lists.length - 1]
+    if (top && top.level >= level) {
+      if (top.tag === tag) listHtml += '</li>'
+      else if (lists.length === 1) {
+        // a top-level list of the other kind is a list of its own
+        flushList()
+      } else closeList()
+    }
+    const open = lists[lists.length - 1]
+    if (!open || open.level < level) {
+      listHtml += `<${tag}>`
+      lists.push({ tag, level })
+    } else if (open.tag !== tag) {
+      listHtml += `<${tag}>`
+      lists.push({ tag, level })
+    }
+    listHtml += `<li>${inner}`
+  }
+  const inlineSel = (i: number): InlineSelection | undefined => {
+    if (!sel) return undefined
+    const pmNode = editor.state.doc.child(startIndex + i)
+    const start = blockRangePositions(editor, startIndex + i, startIndex + i).from + 1
+    const from = Math.max(sel.from, start) - start
+    const to = Math.min(sel.to, start + pmNode.content.size) - start
+    return from < to ? { from, to } : undefined
+  }
+
+  for (let i = 0; i < children.length; i++) {
+    const node = children[i]
+    if (isTrackedDeleted(editor.state.doc.child(startIndex + i))) {
+      // the deleted block still separates the surrounding lists in the document
+      flushList()
+      continue
+    }
+    if (node.type === 'docHeading') {
+      flushList()
+      const level = Math.min(Math.max(Number(node.attrs?.level) || 1, 1), 6)
+      parts.push(`<h${level}>${inlineToHtml(node.content, inlineSel(i))}</h${level}>`)
+    } else if (node.type === 'docListItem') {
+      const kind = (node.attrs?.kind as string) ?? 'bullet'
+      const level = Math.max(0, Number(node.attrs?.ilvl) || 0)
+      pushListItem(
+        kind === 'ordered' ? 'ol' : 'ul',
+        level,
+        inlineToHtml(node.content, inlineSel(i)),
+      )
+    } else if (node.type === 'docParagraph') {
+      flushList()
+      if (isCodeParagraph(node)) {
+        parts.push(`<pre>${codeToHtml(node.content, inlineSel(i))}</pre>`)
+      } else if (isQuoteParagraph(node)) {
+        parts.push(`<blockquote>${inlineToHtml(node.content, inlineSel(i))}</blockquote>`)
+      } else {
+        parts.push(`<p>${inlineToHtml(node.content, inlineSel(i))}</p>`)
+      }
+    } else if (node.type === 'docTable') {
+      flushList()
+      parts.push(tableToHtml(pmTableToModel(node)))
+    } else {
+      flushList()
+      const formula = node.attrs?.formulaDisplay as { tokens?: string[]; latex?: string } | null
+      if (formula?.latex) {
+        // full LaTeX recovered: the model can rewrite the formula losslessly
+        parts.push(`<formula>${escapeHtml(formula.latex)}</formula>`)
+      } else if (formula?.tokens?.length) {
+        parts.push(
+          `<p>[Protected formula: ${escapeHtml(formula.tokens.join(' '))}, structure is read-only, kept as is]</p>`,
+        )
+      } else {
+        const label = String(node.attrs?.label ?? node.attrs?.blockType ?? 'content')
+        // fields (TOC lines, page numbers, dates…) expose their visible result text
+        const preview = String(node.attrs?.previewText ?? '')
+          .replace(/\s+/g, ' ')
+          .trim()
+        parts.push(
+          `<p>[Protected content: ${escapeHtml(label)}${preview ? ` — visible text: "${escapeHtml(clip(preview, 300))}"` : ''}, kept as is]</p>`,
+        )
+      }
+    }
+  }
+  flushList()
+  return parts.join('\n')
+}

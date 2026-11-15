@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import type { Block, GeneratedBlock, ParaFormat, Run } from '@gladoffice/docx-engine'
+import { mergeRuns, charFormatKey, revisionKey } from './generated-blocks'
+
+// ---- signatures: "did the user actually change this block?" ----
+
+/** Navigation filtering does not change a saved hyperlink's identity. */
+const linkKey = (run: Run): string | null => run.link?.href ?? null
+
+export function normalizedRuns(runs: Run[]): unknown[] {
+  return mergeRuns(runs).map((r) =>
+    // a picture/rule run's rPr-derived display fields do not survive the image
+    // node round trip; its identity is the fragment plus the raw rPr it re-emits
+    r.text === '' && r.image
+      ? [
+          'image',
+          r.rawRPr ?? null,
+          r.image.xml,
+          r.image.newImage ?? null,
+          linkKey(r),
+          revisionKey(r),
+        ]
+      : [
+          r.text,
+          r.rawRPr ?? null,
+          r.styleId ?? null,
+          !!r.bold,
+          !!r.italic,
+          !!r.underline,
+          !!r.strike,
+          r.color ?? null,
+          r.sizeHalfPoints ?? null,
+          r.font ?? null,
+          r.fontAscii ?? null,
+          r.eastAsiaFont ?? null,
+          r.highlight ?? null,
+          ...charFormatKey(r),
+          r.vertAlign ?? null,
+          linkKey(r),
+          r.commentIds?.join(' ') ?? null,
+          revisionKey(r),
+          r.noteRef ? [r.noteRef.kind, r.noteRef.id] : null,
+          r.xeTerm ?? null,
+          r.refField ?? null,
+          r.instrField ?? null,
+          r.zoteroFieldPart ?? null,
+          r.fldBeginXml ?? null,
+          r.fldDirty ?? null,
+          r.sdtCheckboxXml ?? null,
+          r.sdt ? [r.sdt.key, r.sdt.pr, r.sdt.endPr ?? null, r.sdt.text] : null,
+          r.math?.omml ?? null,
+          r.sym ? [r.sym.font, r.sym.char] : null,
+          r.ptab ?? null,
+          r.ruby?.xml ?? null,
+          r.image?.xml ?? null,
+        ],
+  )
+}
+
+/** same indent twips in two paragraph formats (an explicit 0 differs from unset, as emitted) */
+export function indentSame(a: ParaFormat | undefined, b: ParaFormat | undefined): boolean {
+  const norm = (v: number | undefined) => (v !== undefined ? Math.round(v) : null)
+  return (
+    norm(a?.indentLeft) === norm(b?.indentLeft) &&
+    norm(a?.indentRight) === norm(b?.indentRight) &&
+    norm(a?.indentFirstLine) === norm(b?.indentFirstLine)
+  )
+}
+
+export function normalizedFormat(format: ParaFormat | undefined): unknown {
+  if (!format) return null
+  const key = [
+    format.align ?? null,
+    format.lineSpacing ?? null,
+    format.lineRule ?? null,
+    format.lineRawTwips ?? null,
+    format.bidi || null,
+    format.indentLeft ?? null,
+    format.indentRight ?? null,
+    format.indentFirstLine ?? null,
+    format.spaceBefore ?? null,
+    format.spaceAfter ?? null,
+    format.pageBreakBefore || null,
+    format.keepNext ?? null,
+    format.keepLines ?? null,
+    format.widowControl ?? null,
+    format.suppressLineNumbers ?? null,
+    format.contextualSpacing ?? null,
+    format.shadingFill ?? null,
+    format.borders ?? null,
+    format.borderLines ? JSON.stringify(format.borderLines) : null,
+    format.tabStops ? JSON.stringify(format.tabStops) : null,
+    format.dropCap ? JSON.stringify(format.dropCap) : null,
+    format.autoSpace ?? null,
+    format.wordWrap ?? null,
+    format.overflowPunct ?? null,
+    format.emptyRunSizeHalfPoints ?? null,
+  ]
+  // a format with only display-only fields (borderReset...) saves as none: the editor
+  // hands back no format for it, which must not read as an edit
+  return key.every((v) => v === null) ? null : key
+}
+
+export function signatureOfBlock(block: Block): string {
+  return JSON.stringify({
+    type: block.type,
+    level: block.level ?? null,
+    styleId: block.styleId ?? null,
+    list: block.list ? [block.list.kind, block.list.numId, block.list.ilvl] : null,
+    format: normalizedFormat(block.format),
+    bookmarks: block.bookmarks ?? null,
+    hiddenBookmarks: block.hiddenBookmarks ?? null,
+    commentStarts: block.commentStarts ?? null,
+    commentEnds: block.commentEnds ?? null,
+    runs: normalizedRuns(block.runs ?? []),
+    // include pPrChangeInfo in signature: present = has pPrChange, absent = clean
+    pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
+    blockRevision: block.blockRevision ?? null,
+  })
+}
+
+export function signatureOfGenerated(block: GeneratedBlock): string {
+  return JSON.stringify({
+    type: block.type,
+    level: block.level ?? null,
+    styleId: block.styleId ?? null,
+    list: block.list ? [block.list.kind, block.list.numId, block.list.ilvl] : null,
+    format: normalizedFormat(block.format),
+    bookmarks: block.bookmarks ?? null,
+    hiddenBookmarks: block.hiddenBookmarks ?? null,
+    commentStarts: block.commentStarts ?? null,
+    commentEnds: block.commentEnds ?? null,
+    runs: normalizedRuns(block.runs),
+    // include pPrChange in signature: null (accepted/rejected) != non-null (has pPrChange)
+    pPrChange: block.pPrChange ?? null,
+    blockRevision: block.blockRevision ?? null,
+  })
+}

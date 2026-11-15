@@ -35,11 +35,46 @@
   {disabled}
   {onclick}
   {...hooks}
-  class="flex {small
-    ? 'h-7 w-7'
-    : 'h-8 w-8'} shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none {active
-    ? 'bg-brand-50 text-brand-600 hover:bg-brand-100'
-    : ''} {className}"
+  class="icon-btn {className}"
+  class:small
+  class:active
 >
   {@render children()}
 </button>
+
+<style>
+  .icon-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    width: 2rem;
+    border-radius: 0.5rem;
+    color: var(--color-ink-700);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .icon-btn:disabled {
+    pointer-events: none;
+  }
+
+  .small {
+    height: 1.75rem;
+    width: 1.75rem;
+  }
+
+  /* the tint shows at rest; the text stays ink and hover keeps the plain hover */
+  .active {
+    background-color: var(--color-brand-50);
+  }
+
+  @media (hover: hover) {
+    .icon-btn:hover {
+      background-color: var(--color-ink-100);
+    }
+  }
+</style>

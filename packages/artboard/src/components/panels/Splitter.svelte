@@ -67,7 +67,7 @@
   const keys = $derived(axis === 'y' ? ['ArrowDown', 'ArrowUp'] : ['ArrowLeft', 'ArrowRight'])
 </script>
 
-<div class={axis === 'y' ? 'relative h-0 shrink-0' : 'relative w-0 shrink-0'}>
+<div class="splitter {axis}">
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     {...rest}
@@ -79,10 +79,7 @@
     aria-valuemin={pane.min}
     aria-valuemax={top}
     aria-valuenow={shown}
-    class="group absolute z-10 touch-none outline-none transition-colors hover:bg-brand-300/60 focus-visible:bg-brand-500/60 {axis ===
-    'y'
-      ? 'inset-x-0 -top-1 h-2 cursor-row-resize'
-      : 'inset-y-0 -left-1 w-2 cursor-col-resize'}"
+    class="handle {axis}"
     onpointerdown={(e) => {
       if (e.button !== 0 || drag) return
       e.preventDefault()
@@ -110,12 +107,89 @@
       e.stopPropagation()
     }}
   >
-    <span
-      aria-hidden="true"
-      class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink-300 transition-colors group-hover:bg-brand-600 group-focus-visible:bg-on-brand {axis ===
-      'y'
-        ? 'h-0.5 w-8'
-        : 'h-8 w-0.5'}"
-    ></span>
+    <span aria-hidden="true" class="grip {axis}"></span>
   </div>
 </div>
+
+<style>
+  .splitter {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .splitter.x {
+    width: 0;
+  }
+
+  .splitter.y {
+    height: 0;
+  }
+
+  .handle {
+    position: absolute;
+    z-index: 10;
+    touch-action: none;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    outline-style: none;
+  }
+
+  .handle.x {
+    inset-block: 0;
+    left: -0.25rem;
+    width: 0.5rem;
+    cursor: col-resize;
+  }
+
+  .handle.y {
+    inset-inline: 0;
+    top: -0.25rem;
+    height: 0.5rem;
+    cursor: row-resize;
+  }
+
+  .grip {
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-300);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .grip.x {
+    height: 2rem;
+    width: 0.125rem;
+  }
+
+  .grip.y {
+    height: 0.125rem;
+    width: 2rem;
+  }
+
+  /* keyboard focus outranks hover */
+  @media (hover: hover) {
+    .handle:hover {
+      background-color: color-mix(in oklab, var(--color-brand-300) 60%, transparent);
+    }
+
+    .handle:hover .grip {
+      background-color: var(--color-brand-600);
+    }
+  }
+
+  .handle:focus-visible {
+    background-color: color-mix(in oklab, var(--color-brand-500) 60%, transparent);
+  }
+
+  .handle:focus-visible .grip {
+    background-color: var(--color-on-brand);
+  }
+</style>

@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Build integration of the PDF editor into the GladOffice web build
- * (apps/web/vite.config.ts): Tailwind for this app
- * only, its `@/` import alias, browser stand-ins for the Node-only corners of
+ * (apps/web/vite.config.ts): its `@/` import alias, browser stand-ins for the Node-only corners of
  * the pdf2docx engine, and the OCR language files at a fixed static path.
  */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import tailwindModule from '@tailwindcss/vite';
 import type { Plugin, PluginOption } from 'vite';
 
 const appRoot = dirname(fileURLToPath(import.meta.url)).replaceAll('\\', '/');
@@ -34,9 +32,6 @@ export function tessdataFolder(): string {
 }
 
 const posix = (path: string) => path.replaceAll('\\', '/');
-// The web config is bundled as CommonJS, where this ESM-only plugin arrives wrapped once more.
-const tailwindcss = ((tailwindModule as unknown as { default?: typeof tailwindModule }).default ??
-  tailwindModule) as typeof tailwindModule;
 
 /** `@/…` imports from this app, and browser builds of the conversion engines. */
 export function pdfResolve(): Plugin {
@@ -102,5 +97,5 @@ function ocrLanguageFiles(): Plugin {
 
 /** Plugins for the page build. */
 export function gladofficePdf(): PluginOption[] {
-  return [pdfResolve(), tailwindcss(), ocrLanguageFiles()];
+  return [pdfResolve(), ocrLanguageFiles()];
 }

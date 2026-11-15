@@ -3,6 +3,7 @@
 // the real editor, each page drawn on its canvas until the measured text heights, the
 // pictures' aspects and the relayout of the first edit change nothing more; the settled
 // pages come back. Not part of the production build.
+import './capabilities'
 import type { Platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import { mountEditor, type ArtboardEditorHandle } from '../../src/mount'

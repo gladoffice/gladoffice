@@ -47,7 +47,7 @@
 <div
   bind:this={root}
   data-motion-preview
-  class="pointer-events-none overflow-hidden rounded-md bg-ink-50 text-brand-600"
+  class="motion-preview"
   style:width="{width}px"
   style:height="{(width * SAMPLE.height) / SAMPLE.width}px"
 >
@@ -57,3 +57,13 @@
     {/key}
   {/if}
 </div>
+
+<style>
+  .motion-preview {
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    background-color: var(--color-ink-50);
+    color: var(--color-brand-600);
+  }
+</style>

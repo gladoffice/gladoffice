@@ -80,10 +80,10 @@
 </script>
 
 <Modal {onClose} title={t('measure.title')} width="lg" testId="measure-dialog">
-  <div class="space-y-3">
-    <div class="grid grid-cols-2 gap-2 min-[640px]:grid-cols-4">
+  <div class="panel">
+    <div class="settings">
       <label class={field}>
-        <span class="mb-1 block">{t('compare.page')} </span>
+        <span class="label">{t('compare.page')} </span>
         <select
           class={input}
           value={String(page)}
@@ -101,7 +101,7 @@
         </select>
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('measure.mode')} </span>
+        <span class="label">{t('measure.mode')} </span>
         <select
           class={input}
           value={kind}
@@ -119,7 +119,7 @@
         </select>
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('measure.unit')} </span>
+        <span class="label">{t('measure.unit')} </span>
         <select class={input} bind:value={unit}>
           {#each Object.keys(UNITS) as v}
             <option value={v}>{v} </option>
@@ -127,14 +127,14 @@
         </select>
       </label>
       <label class={field}>
-        <span class="mb-1 block">{t('measure.scale')} </span>
+        <span class="label">{t('measure.scale')} </span>
         <NumberInput bind:value={ratio} min={0.000001} max={1e9} step={0.001} />
       </label>
     </div>
-    <p class="text-[12px] text-slate-600">
+    <p class="help">
       {t(calibrating ? 'measure.calibrationHelp' : 'measure.help')}
     </p>
-    <div class="flex flex-wrap items-end gap-2">
+    <div class="tools">
       <Button
         onclick={() => {
           calibrating = !calibrating;
@@ -145,7 +145,7 @@
       </Button>
       {#if calibrating}
         <label class={field}>
-          <span class="mb-1 block">{t('measure.knownLength')} ({unit})</span>
+          <span class="label">{t('measure.knownLength')} ({unit})</span>
           <NumberInput bind:value={known} min={0.000001} />
         </label>
         <Button disabled={points.length !== 2} onclick={calibrate}>{t('common.apply')}</Button>
@@ -157,28 +157,28 @@
         {t('measure.clear')}
       </Button>
       {#if !calibrating}
-        <output class="ml-auto text-[15px] font-semibold" data-testid="measure-result">
+        <output class="result" data-testid="measure-result">
           {result.label}
         </output>
       {/if}
     </div>
     {#if error || result.invalid}
-      <p role="alert" class="text-[12px] text-red-700">
+      <p role="alert" class="alert">
         {error || result.invalid}
       </p>
     {/if}
-    <div class="max-h-[min(440px,40dvh)] overflow-auto rounded border bg-slate-100 p-2">
+    <div class="viewport">
       {#if bitmap}
         <div
-          class="relative mx-auto"
+          class="frame"
           style:width={`${Math.min(620, size.width * 0.8)}px`}
           style:max-width="100%"
         >
-          <BitmapCanvas {bitmap} label={t('measure.title')} className="w-full" />
+          <BitmapCanvas {bitmap} label={t('measure.title')} />
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <svg
             viewBox={`0 0 ${size.width} ${size.height}`}
-            class="absolute inset-0 h-full w-full cursor-crosshair touch-none"
+            class="overlay"
             data-testid="measure-canvas"
             aria-label={t('measure.help')}
             onpointerdown={(event) => {
@@ -226,7 +226,7 @@
       {/if}
     </div>
   </div>
-  <div class="mt-4 flex flex-wrap justify-end gap-2">
+  <div class="actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
     <Button
       variant="primary"
@@ -238,3 +238,86 @@
     </Button>
   </div>
 </Modal>
+
+<style>
+  :where(.panel > :global(:not(:last-child))) {
+    margin-block-start: 0;
+    margin-block-end: 0.75rem;
+  }
+
+  .settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (width >= 640px) {
+    .settings {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .label {
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+
+  .help {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .result {
+    margin-left: auto;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .alert {
+    font-size: 12px;
+    color: var(--danger);
+  }
+
+  .viewport {
+    max-height: min(440px, 40dvh);
+    overflow: auto;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    background-color: var(--bg-hover-subtle);
+    padding: 0.5rem;
+  }
+
+  .frame {
+    position: relative;
+    margin-inline: auto;
+  }
+
+  .frame :global(canvas) {
+    width: 100%;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .actions {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+</style>

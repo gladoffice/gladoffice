@@ -36,13 +36,13 @@
   }
 </script>
 
-<div class="px-3">
+<div class="insert-model3d">
   <button
     type="button"
     data-insert-model3d
     disabled={busy}
     onclick={() => input?.click()}
-    class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+    class="insert"
   >
     <Icon icon={Box} size={16} />
     {t('Insert 3D model')}
@@ -57,7 +57,7 @@
           const picked = await pickLibraryModel()
           return picked && new File([picked.bytes.slice()], picked.name)
         })}
-      class="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+      class="insert library"
     >
       <Icon icon={Library} size={16} />
       {t('From the model library')}
@@ -67,7 +67,7 @@
     bind:this={input}
     type="file"
     accept=".glb,.gltf,.obj,.stl"
-    class="hidden"
+    class="file-input"
     data-model3d-input
     onchange={(e) => {
       const file = e.currentTarget.files?.[0]
@@ -76,3 +76,47 @@
     }}
   />
 </div>
+
+<style>
+  .insert-model3d {
+    padding-inline: 0.75rem;
+  }
+
+  .insert {
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 600;
+    color: var(--color-ink-600);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  @media (hover: hover) {
+    .insert:hover {
+      border-color: var(--color-brand-300);
+      color: var(--color-brand-600);
+      background-color: var(--color-brand-50);
+    }
+  }
+
+  .library {
+    margin-top: 0.5rem;
+  }
+
+  .file-input {
+    display: none;
+  }
+</style>

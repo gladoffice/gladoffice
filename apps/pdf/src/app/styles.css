@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Class sources are this app's own files (the build runs from apps/web). */
-@import 'tailwindcss' source('../');
+/* The PDF editor's global styles: its base styles (base.css, in a cascade layer so every
+   component and app rule wins over them) and the full-height frame. Components bring their
+   own scoped styles; colours come from src/web/theme.css and the suite tokens. */
+@import './base.css';
 
 html,
 body,

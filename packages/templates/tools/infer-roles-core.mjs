@@ -317,7 +317,10 @@ const SMALL_ROLES = new Set([
 
 // ───────────────────────── id and name hints
 
-/** words in an element's id and name that say what it is */
+/**
+ * words in an element's id and name that say what it is
+ * @type {[string[], string | null][]}
+ */
 const HINTS = [
   [['statusbar', 'battery', 'signal', 'wifi', 'notch', 'homebar'], null],
   [['pagenum', 'pageno', 'folio', 'slidenum', 'pagination'], 'page-number'],
@@ -508,10 +511,25 @@ function hintOf(el, onBar = false) {
 
 // ───────────────────────── geometry and text measures
 
-/** every element with its page-space box, in drawing order */
+/**
+ * @typedef {{ text: string, paras: string[], size: number, bold: boolean, chars: number, lines: number,
+ *   digits: number, numberish: number, letters: number, upper: boolean, prominence: number }} TextInfo
+ * @typedef {{ el: Record<string, any>, path: number[], parent: FlatNode | null, x: number, y: number,
+ *   w: number, h: number, order: number, info: TextInfo, hint?: string | null, skip?: boolean,
+ *   strongHint?: boolean }} FlatNode a text's `info`, `hint`, `skip` and `strongHint` are set once
+ *   it is read
+ */
+
+/**
+ * every element with its page-space box, in drawing order
+ * @param {number[]} [path]
+ * @param {FlatNode | null} [parent]
+ * @param {FlatNode[]} [out]
+ * @returns {FlatNode[]}
+ */
 function flatten(elements, ox = 0, oy = 0, path = [], parent = null, out = []) {
   elements.forEach((el, i) => {
-    const node = {
+    const node = /** @type {FlatNode} */ ({
       el,
       path: [...path, i],
       parent,
@@ -520,7 +538,7 @@ function flatten(elements, ox = 0, oy = 0, path = [], parent = null, out = []) {
       w: el.width,
       h: el.height,
       order: out.length,
-    }
+    })
     out.push(node)
     if (el.type === 'group') flatten(el.children ?? [], node.x, node.y, node.path, node, out)
   })
@@ -760,6 +778,7 @@ const anyOf =
   (s) =>
     res.some((re) => re.test(s))
 
+/** @type {[string, (s: string) => boolean][]} */
 const DECK_NAME_ROLES = [
   [
     'title',
@@ -2004,7 +2023,7 @@ function inferPage(t, page, ctx) {
   const applyHints = (weak) => {
     for (const n of live) {
       if (!isFree(n) || n.hint === undefined) continue
-      const role = n.hint
+      const role = /** @type {string} */ (n.hint)
       const i = n.info
       if (role === 'title') continue // decided with the geometry below
       if ((WEAK_HINTS.has(role) && !n.strongHint) !== weak) continue
@@ -2195,7 +2214,7 @@ function inferPage(t, page, ctx) {
       !/^(?:visit|check|confirm|keep|choose|discover|explore|learn|join|bring|record)\b|\b(?:presents|invites|director|programme?|fellowship|collective)\b/iu.test(
         i.text,
       ) &&
-      !['brand', 'name', 'role-title'].includes(n.hint) &&
+      !['brand', 'name', 'role-title'].includes(/** @type {string} */ (n.hint)) &&
       ['invitation', 'poster', 'flyer', 'announcement', 'ticket', 'banner'].includes(category) &&
       i.paras.every((p) => p.trim().split(/\s+/u).length <= 8) &&
       nearDate
@@ -2697,7 +2716,9 @@ export function inferRoles(t) {
 function teamTitle(page) {
   const texts = flatten(page.elements ?? []).filter((n) => n.el.type === 'text')
   const top = texts.sort((a, b) => (b.el.fontSize ?? 0) - (a.el.fontSize ?? 0))[0]
-  const team = DECK_NAME_ROLES.find(([r]) => r === 'team')[1]
+  const team = /** @type {[string, (s: string) => boolean]} */ (
+    DECK_NAME_ROLES.find(([r]) => r === 'team')
+  )[1]
   return (
     (!!top && team(String(top.el.text ?? ''))) ||
     texts.some((n) => String(n.el.text ?? '').length <= 30 && team(String(n.el.text ?? '')))

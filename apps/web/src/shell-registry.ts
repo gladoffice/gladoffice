@@ -628,7 +628,7 @@ export const kindBuild = {
   },
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
   slides: {
-    source: '/packages/artboard/src/island.ts',
+    source: '/apps/web/src/artboard-island.ts',
     firstOpenRequests: 128,
     likelyAfterOpen: [
       {
@@ -649,7 +649,7 @@ export const kindBuild = {
     ],
   },
   design: {
-    source: '/packages/artboard/src/island.ts',
+    source: '/apps/web/src/artboard-island.ts',
     firstOpenRequests: 128,
     likelyAfterOpen: [
       {

@@ -140,6 +140,40 @@ extension is left alone and listed`, `a form field’s sample value is not a con
 appears in it`; in `packages/artboard/src/export/html/html.test.ts`, `a run link is an inline
 anchor around its own words`.
 
+## JSON Schema
+
+Architecture refactor K1, 2026-11-15: the shape of a template file is a JSON Schema
+(2020-12), `packages/templates/schema/template.json`, exported as
+`@gladoffice/templates/schema/template.json` for editors and outside tools.
+
+- **What it checks.** Every top-level field a template file may carry and nothing else; the
+  page fields; the fields every element type has, the element types and a group's
+  `children`; `i18n` (with `zh` and `fr`), `motion`, `colorScheme`, `audio` and `captions`
+  in full; the limits that need no catalogue (`created`'s form, at least 3 tags, 2 palette
+  colours, 0-3 uses, 0-2 occasions, sizes of at least 50). The fields the catalogue build
+  derives (`pageCount`, `scroll`, `photos`, `images`, `tr`) and `custom` (page and element)
+  are listed as never present. The fields of each element type, the vocabularies
+  (categories, styles, looks, uses, occasions, roles, fonts, shapes, assets) and the layout
+  rules stay in the validator (`scripts/validate-core.mjs`).
+- **Made from the types.** No schema generator is a dependency, so the schema is written by
+  hand and tied to the TypeScript types the templates follow (`packages/artboard/src/types.ts`:
+  `Template`, `Page`, `CanvasElement`, `DocMotion`, `ColorScheme`, `AudioClip`, `CaptionCue`,
+  `CaptionStyle`): the test lists each type's keys, a type-level check fails `typecheck` when
+  a list and its type differ, and the test fails when the schema's properties and a list
+  differ. Two fields the files carry are missing from the types: `Template.motion` and the
+  i18n entry's `source` (the source hashes, Translations).
+- **Every template passes it**, except a short list of known ones (`KNOWN` in the test), each
+  waiting for a decision (TODO.md); the list only shrinks. The validator does not run the
+  schema yet: it adds about 13 s to a full run and would fail the known templates; it joins
+  the validator once the list is empty.
+- **`.glad` files** have their own schema, made from the reader's gate
+  (architecture.md, Site metadata: `gladSchema()`, published as `schema/glad.json`); a
+  template is not a `.glad` file, so the two stay apart.
+
+Acceptance (`packages/templates/src/template-schema.test.ts`): `the schema lists exactly the
+fields of the templates' types`, `every template in the catalogue passes the schema`, `the
+schema rejects what a template never carries`.
+
 ## Creation time
 
 Owner decisions, 2026-10-29: every template has a creation time, and the Template library

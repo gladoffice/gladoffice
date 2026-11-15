@@ -6,6 +6,7 @@
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { ui } from '../uiState.svelte'
   import { linkHost } from '../../media/link-host'
+  import { imageEditor } from '../../host/capabilities'
 
   /**
    * Picture Tools › Remove Background (docs/spec/editors.md, Remove Background): the shared
@@ -29,7 +30,7 @@
     const openLinked = linkHost.openLinked
     const edited =
       kind === 'edit-picture'
-        ? import('@gladoffice/image-editor')
+        ? imageEditor()
             .then(({ openImageEditor }) =>
               openImageEditor(
                 openLinked ? { ...options, openInTab: t('Open in a new tab') } : options,

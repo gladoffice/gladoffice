@@ -64,7 +64,7 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
     `${counts.get('mobile-video')} templates`,
   )
   await page.setViewportSize({ width: 390, height: 844 })
-  const mobile = gallery.locator('main .lg\\:hidden')
+  const mobile = gallery.locator('main [data-category-chips]')
   await expect(mobile.locator('a')).toHaveText(['All', ...categoryLabels])
   await mobile.getByRole('link', { name: 'Story', exact: true }).click()
   await expect(gallery.getByTestId('template-count')).toHaveText(

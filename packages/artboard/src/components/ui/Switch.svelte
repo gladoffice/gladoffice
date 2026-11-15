@@ -10,13 +10,47 @@
   aria-checked={on}
   aria-label={label}
   onclick={() => onChange(!on)}
-  class="relative h-5 w-9 shrink-0 rounded-full transition-colors {on
-    ? 'bg-brand-600'
-    : 'bg-ink-200'}"
+  class="switch"
+  class:on
 >
-  <span
-    class="absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow transition-all {on
-      ? 'left-[18px]'
-      : 'left-0.5'}"
-  ></span>
+  <span class="knob"></span>
 </button>
+
+<style>
+  .switch {
+    position: relative;
+    height: 1.25rem;
+    width: 2.25rem;
+    flex-shrink: 0;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-ink-200);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .switch.on {
+    background-color: var(--color-brand-600);
+  }
+
+  .knob {
+    position: absolute;
+    top: 0.125rem;
+    height: 1rem;
+    width: 1rem;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--color-surface);
+    box-shadow:
+      0 1px 3px 0 var(--ab-black-10),
+      0 1px 2px -1px var(--ab-black-10);
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    left: 0.125rem;
+  }
+
+  .on .knob {
+    left: 18px;
+  }
+</style>

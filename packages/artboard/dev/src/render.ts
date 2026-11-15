@@ -2,6 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 // Dev-only page driven by packages/templates/tools/render.mjs. Not part of the
 // production build (vite only builds index.html unless told otherwise).
+import './capabilities'
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../src/components/canvas/PageRenderer.svelte'
 import { ensureDocumentFonts, textFallbacks } from '../../src/fonts/loader'

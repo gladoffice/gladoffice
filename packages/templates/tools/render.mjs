@@ -37,12 +37,7 @@ const pagesArg = opt('--pages')
 const timeArg = opt('--time')
 const scale = Number(opt('--scale') ?? 1)
 const outRoot = opt('--out') ?? join(TEMPLATES_ROOT, '.render')
-const slugs = args.map((a) =>
-  a
-    .split('/')
-    .pop()
-    .replace(/\.json$/, ''),
-)
+const slugs = args.map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
 if (!slugs.length) {
   console.error(
     'usage: node tools/render.mjs <slug…> [--pages 1,3] [--scale 1] [--out dir] [--roles] [--deco]\n' +

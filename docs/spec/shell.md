@@ -333,17 +333,17 @@ its accent and tells the host` (`packages/artboard/src/mount.test.ts`). Acceptan
   buttons, split buttons, dropdown triggers, selects, menu items, options, tabs, ribbon
   tiles and toggle buttons in the shell and in every editor, whether the control is
   `disabled` or `aria-disabled="true"`. One rule in `packages/ui/src/tokens.css`, outside
-  the cascade layers so it wins over Tailwind's utilities, dims the whole control to
+  the cascade layers so it wins over the layered base styles, dims the whole control to
   `--disabled-opacity` (0.4), so its label, its icon and any picture in it grey together
   against the theme's own surface; components keep no opacity of their own for the
   disabled state (the artboard editors restate the token in `packages/artboard/src/editor.css`,
-  above Tailwind's reset). Hover and pressed backgrounds apply to enabled controls only
+  above its reset). Hover and pressed backgrounds apply to enabled controls only
   (`:hover:not(:disabled)`). Disabled controls are exempt from WCAG contrast, but at 0.4
   the label stays legible in both themes. A control that does nothing in the current
   state is marked disabled rather than left clickable.
   A disabled control shows the not-allowed cursor, by one shared rule in the first
   cascade layer of `packages/ui/src/tokens.css` stated `!important`, so no component
-  cursor (an own `button { cursor: pointer }`, a ribbon class, a Tailwind utility) beats
+  cursor (an own `button { cursor: pointer }`, a ribbon class, a component rule) beats
   it; components keep no disabled cursor of their own (owner report 2026-11-12: disabled
   Save, Undo and Redo showed the hourglass). A control that is disabled because it is
   busy (its work is running) is marked `aria-busy="true"` and shows `wait`, by the same

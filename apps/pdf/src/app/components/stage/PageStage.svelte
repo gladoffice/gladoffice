@@ -293,8 +293,7 @@
       const onAnnot = (e.target as HTMLElement).closest(
         '[data-testid^="annot-"], [data-testid^="field-"], textarea, input, select',
       );
-      if (!onAnnot && annotationStore.getState().selected)
-        annotationStore.getState().select(null);
+      if (!onAnnot && annotationStore.getState().selected) annotationStore.getState().select(null);
       if (!onAnnot && formStore.getState().selected) formStore.getState().select(null);
     }
     if (editing) {
@@ -388,15 +387,11 @@
   data-testid="page-stage"
   tabindex={0}
   data-pdf-night={night}
-  class={[
-    'relative h-full w-full overflow-auto bg-slate-300/70',
-    tool === 'hand' && (panning ? 'cursor-grabbing' : 'cursor-grab'),
-    rectTool && 'cursor-crosshair',
-  ]}
+  class={['stage', tool === 'hand' && (panning ? 'grabbing' : 'grab'), rectTool && 'crosshair']}
 >
   {#if editing}<MarqueeSelector store={editorStore} />{/if}
   <div
-    class="relative"
+    class="pages"
     style:height={`${layout.total}px`}
     style:width={`${layout.width}px`}
     style:min-width="100%"
@@ -407,7 +402,7 @@
       {@const visible = top + h >= scrollTop && top <= scrollTop + viewportHeight}
       {@const active = top + h >= windowTop && top <= windowBottom}
       <div
-        class="absolute"
+        class="slot"
         style:top={`${top}px`}
         style:left={`${layout.lefts[i]}px`}
         style:width={`${Math.round(info.width * zoom)}px`}
@@ -415,12 +410,8 @@
       >
         {#if bandRect && bandRect.page === info.index}
           <div
-            class={[
-              'pointer-events-none absolute z-20 border-2',
-              tool === 'redact-area'
-                ? 'border-red-600 bg-red-600/10'
-                : 'border-blue-500 bg-blue-500/10',
-            ]}
+            data-testid="stage-preview"
+            class={['band', tool === 'redact-area' && 'redact']}
             style:left={`${bandRect.left}px`}
             style:top={`${bandRect.top}px`}
             style:width={`${bandRect.width}px`}
@@ -441,3 +432,48 @@
     {/each}
   </div>
 </div>
+
+<style>
+  .stage {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    overflow: auto;
+    background-color: color-mix(in oklab, var(--border-strong) 70%, transparent);
+  }
+
+  .grab {
+    cursor: grab;
+  }
+
+  .grabbing {
+    cursor: grabbing;
+  }
+
+  .crosshair {
+    cursor: crosshair;
+  }
+
+  .pages {
+    position: relative;
+  }
+
+  .slot {
+    position: absolute;
+  }
+
+  .band {
+    pointer-events: none;
+    position: absolute;
+    z-index: 20;
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--accent);
+    background-color: color-mix(in oklab, var(--accent) 10%, transparent);
+  }
+
+  .redact {
+    border-color: var(--danger);
+    background-color: color-mix(in oklab, var(--danger) 10%, transparent);
+  }
+</style>

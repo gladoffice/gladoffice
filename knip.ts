@@ -151,17 +151,13 @@ const config: KnipConfig = {
     },
     'packages/artboard': {
       entry: [
-        // Slides and Design, mounted by the web shell through import.meta.glob.
-        'src/island.ts',
         // Design → Word, phase 1: converter without a menu entry yet (docs/spec/design-docx-export.md).
         'src/export/docx.ts',
         // Render harness (dev/render.html) used by e2e and the template tools.
         'dev/src/*.ts',
-        // Generators run by hand or by build:css (usage in each file).
+        // Generators run by hand (usage in each file).
         'tools/*.mjs',
       ],
-      // build-css.mjs runs the Tailwind CLI from node_modules by path.
-      ignoreDependencies: ['@tailwindcss/cli', 'tailwindcss'],
     },
     'packages/cutout': {
       entry: [
@@ -206,10 +202,10 @@ const config: KnipConfig = {
     '**/*.d.mts',
     // Ambient declarations (`declare module`, globals): tsc reads them through tsconfig `include`.
     '**/*.d.ts',
-    // Stylesheets read as files: copied by the extension build, compiled by build-css.mjs.
+    // Stylesheets read as files: copied by the extension build; imported by
+    // packages/artboard/src/styles.css and read raw by packages/cli/src/design-page.ts.
     'apps/extension/src/popup.css',
-    'packages/artboard/src/{editor,theme}.css',
-    'packages/artboard/tools/tailwind.css',
+    'packages/artboard/src/{editor,theme,reset}.css',
     // Read by apps/web/config/site-pages.ts and imported by the style site's Astro layouts.
     'apps/web/site/{chrome,site}.css',
     // Vitest file snapshots (toMatchFileSnapshot in packages/stylepick/tests/profiles.test.ts).
