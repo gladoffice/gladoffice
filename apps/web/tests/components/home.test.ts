@@ -953,7 +953,7 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   // no Preview label: Video ships in Alpha (architecture.md, Feature switches)
   expect(video.querySelector('.card-heading')?.textContent?.trim()).toBe('Video')
   expect(target.querySelector('.preview-label')).toBeNull()
-  expect(video.textContent).toContain('Animated videos with a timeline and sound')
+  expect(video.textContent).toContain('Animated and motion-graphics videos, with a timeline and sound')
   // its own tile, never the Video viewer's
   expect(video.querySelector('.file-icon svg.movie')).not.toBeNull()
   expect(video.querySelector('.file-icon svg.video')).toBeNull()

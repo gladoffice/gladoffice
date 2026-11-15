@@ -260,7 +260,7 @@ export default {
   untitled_web: '未命名网站',
   label_movie: '视频',
   action_movie: '新建视频',
-  description_movie: '带时间轴和声音的动画视频',
+  description_movie: '动画和动效视频，带时间轴和声音',
   untitled_movie: '未命名视频',
   templates: '模板',
   templateCount: '{n}个模板',
