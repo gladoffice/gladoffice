@@ -1123,9 +1123,14 @@ plate, and 9 px already shows a doubled edge. Prefer scale-only parallax centred
 subject. Over the photo, the camera's total scale stays under about 1.15: library photos are 1536 px wide (already 1.25 at
 1080p) and go soft past about 1.2.
 
-**12. Cut-out transplant.** To move a subject freely, put its cut-out on another photo's empty
-plate with the same light (a sail cut from Marseille on the open sea of another photo): the
-plate has no ghost, so the cut-out can sail, cross the frame or come at the lens.
+**12. Cut-out transplant (withdrawn).** Moving a cut-out across another photo's plate was tried
+in trial C and rejected. A photo cut-out never travels as if it moved by itself (owner verdict on Golden Coast v2,
+2026-11-15: a cut-out boat sliding across a photo reads as a sticker, with no wake, no bob, no
+contact with its surroundings). A cut-out may only move as a depth layer with the camera
+(parallax of a few percent), breathe in scale, or act as a mask or wipe. Real object motion in
+a photo film needs real footage (a footage slot) or a drawn subject. `design check` warns
+`cutout-travel` when a cut-out travels more than about 3 % of the frame diagonal against its
+plate.
 
 **13. Matte window and the dive through it.** Cut a foreground photo's openings transparent (an
 arcade, a doorway, a window: a matte cut-out) and lay it over the next place's photo. Push the

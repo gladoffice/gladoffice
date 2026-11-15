@@ -441,7 +441,7 @@ to build it. It applies to `video`, `mobile-video` and `social-story` templates.
 **Plan** (written in the brief before any JSON)
 
 1. **Treatment**, five lines: the subject; the world it happens in; the carrier (one object or
-   shape the eye follows across the cuts: a sail, a pan, a sun disc); the signature shot (the
+   shape the eye follows across the cuts: a pan, a cursor, a sun disc); the signature shot (the
    one move people remember); how the ending echoes the opening.
 2. **Shot table**: per shot its time in beats, the object (a noun you can point at, never
    "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs),
@@ -515,8 +515,14 @@ to build it. It applies to `video`, `mobile-video` and `social-story` templates.
   to reveal, dive through a window or doorway in it, or let a cut-out of it act (it lifts off,
   becomes the next shot's foreground or wipes the frame).
 - Text behind the subject: plate, title, aligned cut-out. The cut-out never moves more than
-  3-4 px against its own plate (the subject is still in the plate); to move it freely,
-  transplant it onto another photo's empty plate with the same light.
+  3-4 px against its own plate (the subject is still in the plate).
+- A photo cut-out never travels as if it moved by itself (owner verdict on Golden Coast v2,
+  2026-11-15: a cut-out boat sliding across a photo reads as a sticker, with no wake, no bob, no
+  contact with its surroundings). A cut-out may only move as a depth layer with the camera
+  (parallax of a few percent), breathe in scale, or act as a mask or wipe. Real object motion in
+  a photo film needs real footage (a footage slot) or a drawn subject. `design check` warns
+  `cutout-travel` when a cut-out travels more than about 3 % of the frame diagonal against its
+  plate.
 - Montage grammar: on rhythmic music one photo per strong beat in a burst, neighbours
   conflicting in direction or light; on calm music longer shots, each with a real move.
 - Resolution honesty: library photos are 1536 px wide; keep a photo's scale under about 1.15
