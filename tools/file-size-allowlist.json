@@ -23,7 +23,6 @@
   "apps/sheets/src/renderer/edit-journal.ts": 2266,
   "apps/sheets/src/renderer/plan-operations.ts": 1393,
   "apps/sheets/src/renderer/print-html.ts": 1125,
-  "apps/sheets/src/renderer/ribbon-actions.ts": 1944,
   "apps/sheets/src/renderer/rtl-grid-mirror.ts": 1260,
   "apps/sheets/src/renderer/styles.css": 5951,
   "apps/sheets/src/shared/desktop-api.ts": 1972,
