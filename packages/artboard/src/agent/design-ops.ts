@@ -954,9 +954,8 @@ export interface DesignOpGroup {
   ): OpRecord
   /** what `design read` adds for an accepted document */
   describe?(doc: ArtboardDocument, only?: number): Record<string, unknown>
-  /** guide lines after the group's ops */
+  /** guide lines after the group's ops, and guide topics of its own (video-ops.ts: video-motion) */
   notes?: string[]
-  /** guide topics of its own besides its ops (video-ops.ts: video-motion) */
   topics?: GuideTopic[]
   /** the in-app system prompt's lines for an accepted document */
   prompt?: string
@@ -1044,14 +1043,10 @@ let topicsCache: [GuideTopic[]?, GuideTopic[]?] = []
 
 /** The `guide` topics of the ops: one per op group, the element fields with the elements. */
 export function designGuideTopics(with3d = FEATURE_3D): GuideTopic[] {
-  return (topicsCache[+with3d] ??= [
-    ...opGroupTopics(designOpCatalogBody(with3d), {
-      elements: designElementFields(with3d),
-      animation: ANIMATION_NOTES,
-      ...Object.fromEntries(loaded.map((g) => [g.name, g.notes ?? []])),
-    }),
-    ...loaded.flatMap((g) => g.topics ?? []),
-  ])
+  const notes = Object.fromEntries(loaded.map((g) => [g.name, g.notes ?? []]))
+  const own = { elements: designElementFields(with3d), animation: ANIMATION_NOTES, ...notes }
+  const topics = opGroupTopics(designOpCatalogBody(with3d), own)
+  return (topicsCache[+with3d] ??= [...topics, ...loaded.flatMap((g) => g.topics ?? [])])
 }
 
 /** The introduction of `guide design`, before the op list. */
