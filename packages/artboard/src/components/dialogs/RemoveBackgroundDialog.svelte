@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { openRemoveBackground } from '@gladoffice/cutout'
+  import { blobToDataUrl } from '@gladoffice/platform/base64'
   import { untrack } from 'svelte'
   import { locale, t } from '../../i18n'
   import { editor, findElement } from '../../store/editorStore.svelte'
@@ -51,13 +52,4 @@
     })
     return () => closed.abort()
   })
-
-  function blobToDataUrl(blob: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result as string)
-      reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(blob)
-    })
-  }
 </script>

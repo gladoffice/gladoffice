@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { cellBoxes, cellId, parseCellId } from '../../utils/table'
+  import { isEditableTarget } from '@gladoffice/ui/editable-target'
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { editor, findElement, FIT_MARGIN } from '../../store/editorStore.svelte'
@@ -46,7 +47,7 @@
   import { preview } from '../responsive/preview.svelte'
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
-  import { guardMiddlePaste, isEditableTarget } from './middlePaste'
+  import { guardMiddlePaste } from './middlePaste'
   import { GLAD_CLIPBOARD, pasteRoute } from '../../slides/paste-route'
   import {
     IMAGE_DRAG_MIME,
@@ -272,11 +273,6 @@
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
-  }
-
-  const isTyping = (target: EventTarget | null) => {
-    const el = target as HTMLElement
-    return el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'
   }
 
   // ───────────────────────── selection & movement
@@ -877,7 +873,7 @@
       // the clipboard can only be read now, before the first await
       const html = data?.getData('text/html') ?? ''
       const text = data?.getData('text/plain') ?? ''
-      const route = pasteRoute({ typing: isTyping(e.target), types: data?.types ?? [], html, text })
+      const route = pasteRoute({ typing: isEditableTarget(e.target), types: data?.types ?? [], html, text })
       if (route === 'text') return
       if (route === 'own' && editor.paste()) {
         e.preventDefault()
@@ -949,13 +945,13 @@
     // elements copied on the canvas mark the system clipboard, so a later paste takes them
     // rather than whatever another app copied before
     const onCopy = (e: ClipboardEvent) => {
-      if (isTyping(e.target) || !e.clipboardData) return
+      if (isEditableTarget(e.target) || !e.clipboardData) return
       if (document.getSelection()?.toString()) return
       e.clipboardData.setData(GLAD_CLIPBOARD, '1')
       e.preventDefault()
     }
     const down = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || isTyping(e.target)) return
+      if (e.code !== 'Space' || isEditableTarget(e.target)) return
       e.preventDefault()
       spaceDown = true
     }
