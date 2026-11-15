@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The validator's rules for easings and the keyframes effect (validate-rules.mjs uses
+ * them): a step's own easing, and a keyframes step's `params.kf`. No Node APIs.
+ */
+
+// the named easings (EASING_IDS in packages/artboard/src/animation/easing.ts)
+const EASINGS = new Set([
+  'settle',
+  'reveal',
+  'glide',
+  'leave',
+  'linear',
+  'overshoot',
+  'ink',
+  'classic',
+  'spring-gentle',
+  'spring-bouncy',
+  'spring-snappy',
+  'on-twos',
+  'on-threes',
+  'flicker',
+])
+// `steps(n)` too: n held frames (isEasingId in packages/artboard/src/animation/easing.ts)
+const STEPS_EASING = /^steps\([1-9]\d?\)$/
+// and a custom curve `cubic-bezier(x1, y1, x2, y2)`, x1 and x2 in 0-1 as CSS takes them
+const N = '\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*'
+const BEZIER_EASING = new RegExp(`^cubic-bezier\\(${N},${N},${N},${N}\\)$`)
+/** whether a step's own `easing` is one it plays (isEasingId) */
+export const stepEasing = (e) => {
+  if (typeof e !== 'string') return false
+  if (EASINGS.has(e) || STEPS_EASING.test(e)) return true
+  const m = e.length <= 80 ? BEZIER_EASING.exec(e) : null
+  return !!m && +m[1] >= 0 && +m[1] <= 1 && +m[3] >= 0 && +m[3] <= 1
+}
+// the keyframes effect's list (KF_MAX_LENGTH, MAX_KEYFRAMES and the limits in
+// packages/artboard/src/animation/effects/keyframes.ts; docs/spec/video.md, 5)
+const KF_MAX_LENGTH = 49152
+const MAX_KEYFRAMES = 64
+const KEYFRAME_LIMITS = {
+  offset: [0, 1],
+  x: [-100000, 100000],
+  y: [-100000, 100000],
+  scale: [0, 100],
+  rotate: [-36000, 36000],
+  opacity: [0, 1],
+  blur: [0, 200],
+  skewX: [-89, 89],
+  skewY: [-89, 89],
+}
+// a CSS easing a keyframe may name besides the named ones (keyframes.ts CSS_EASE)
+const CSS_EASE =
+  /^(cubic-bezier\(\s*-?[\d.]+(\s*,\s*-?[\d.]+){3}\s*\)|steps\(\d{1,3}(\s*,\s*(start|end|jump-start|jump-end))?\)|ease|ease-in|ease-out|ease-in-out|linear)$/
+
+/** what is wrong with a keyframes effect's `params.kf`, or null */
+export function keyframesProblem(kf) {
+  if (typeof kf !== 'string')
+    return 'needs params.kf: JSON text of a list of keyframes (docs/spec/video.md, 5)'
+  if (kf.length > KF_MAX_LENGTH)
+    return `params.kf is ${kf.length} characters; at most ${KF_MAX_LENGTH}`
+  let list
+  try {
+    list = JSON.parse(kf)
+  } catch {
+    return 'params.kf is not JSON'
+  }
+  if (!Array.isArray(list) || !list.length || list.length > MAX_KEYFRAMES)
+    return `params.kf must be a list of 1–${MAX_KEYFRAMES} keyframes`
+  for (const [i, k] of list.entries()) {
+    const at = `params.kf keyframe ${i}:`
+    if (!k || typeof k !== 'object' || Array.isArray(k)) return `${at} not an object`
+    if (k.offset === undefined) return `${at} offset (0–1) is missing`
+    for (const [field, v] of Object.entries(k)) {
+      const range = KEYFRAME_LIMITS[field]
+      if (range) {
+        if (!(Number.isFinite(v) && v >= range[0] && v <= range[1]))
+          return `${at} ${field} must be a number in ${range[0]}–${range[1]}`
+      } else if (field === 'inset') {
+        if (
+          !Array.isArray(v) ||
+          v.length !== 4 ||
+          !v.every((n) => Number.isFinite(n) && n >= 0 && n <= 100)
+        )
+          return `${at} inset must be [top, right, bottom, left], each 0–100 (%)`
+      } else if (field === 'ease') {
+        if (
+          typeof v !== 'string' ||
+          v.length >= 80 ||
+          !(EASINGS.has(v) || STEPS_EASING.test(v) || CSS_EASE.test(v))
+        )
+          return `${at} unknown ease "${v}"`
+      } else return `${at} unknown field "${field}"`
+    }
+    // they play sorted by offset (cleanKeyframes): a list out of order is not the motion
+    // it reads as; equal offsets are a jump, in the order written
+    const before = list[i - 1]?.offset
+    if (i > 0 && k.offset < before)
+      return `${at} offset ${k.offset} comes before keyframe ${i - 1}'s ${before}; list keyframes in offset order`
+  }
+  return null
+}
