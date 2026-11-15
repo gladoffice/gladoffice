@@ -22,7 +22,7 @@ editor yet" state disappears for these editors because the handle now has a surf
   `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does
   not re-export.
 - The template validator's pure rules live in
-  `packages/templates/scripts/validate-rules.mjs`; `validate-core.mjs` adds the Node
+  `packages/artboard/src/template-rules/validate-rules.mjs`; `validate-core.mjs` adds the Node
   catalog loader and template-asset checks. The browser catalog takes the
   GladOffice font manifest and the shape library; `asset:` images are not
   available in a document and are reported.

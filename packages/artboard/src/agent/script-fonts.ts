@@ -6,7 +6,7 @@
  */
 import manifest from '@gladoffice/fonts/hosted/manifest.json'
 import { SCRIPTS, scriptRuns } from '../../../fonts/src/scripts.mjs'
-import { mapFont, needsFont } from '../../../templates/scripts/translations-core.mjs'
+import { mapFont, needsFont } from '../template-rules/translation-fonts.mjs'
 import type { CanvasElement, Page } from '../types'
 
 type Families = Record<string, { subsets: string[]; category: string }>

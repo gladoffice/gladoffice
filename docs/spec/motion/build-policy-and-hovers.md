@@ -460,7 +460,7 @@ content. A title or a product picture that fades while the reader is still on it
 broken (website-india-reuse-kit-community-g8103: the hero cut-out faded). Owner rule: a
 scroll fade is for decoration only.
 
-- **Decorative** (`isDecorative`, `packages/templates/scripts/decorative.mjs`, shared by the
+- **Decorative** (`isDecorative`, `packages/artboard/src/template-rules/decorative.mjs`, shared by the
   validator and the clean-up tool): an element with a decoration kind
   (`deco`, template-semantics.md, Roles); else one without a `role` that is not a text (an
   untagged shape, line or picture); a group only when every child is decorative. Never

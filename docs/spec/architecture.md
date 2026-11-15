@@ -1828,13 +1828,13 @@ release versions and keep their own numbers.
   through a package export ships too, with what it imports. Imports from tests and tools,
   `import type` and `devDependencies` may point anywhere. `bun run check:cycles`
   (`tools/check-imports.mjs --cycles`) prints every such cycle and fails on one with an edge
-  that is not in its temporary `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
+  that is not in its `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
   `--types` adds the cycles that also need type imports and `--manifest` those of the
-  `package.json` dependencies, both for information. After the artboard inversion
-  (Artboard capabilities) the list holds only `@gladoffice/artboard` ↔
-  `@gladoffice/templates`, from artboard's relative imports of the template scripts
-  (`templates/scripts`, `templates/tools`); it is emptied when those move, and then
-  `check:cycles` joins CI. Acceptance (`tools/tests/check-imports.test.mjs`):
+  `package.json` dependencies, both for information. The list is empty (2026-11-15): the
+  artboard inversion removed the edges to pptx-artboard, SVG and the picture editor
+  (Artboard capabilities), and the template rules artboard imported from the template
+  scripts moved into it ([Artboard layers](#artboard-layers)), so `check:cycles` (in CI)
+  allows no cycle. Acceptance (`tools/tests/check-imports.test.mjs`):
   `a package cycle is reported`,
   `a cycle only through tests, tools or build configs is not a package cycle`,
   `a cycle only through type imports is reported apart`,
@@ -1903,6 +1903,16 @@ zoom 1, no show), so a thumbnail, an export or the CLI's page renderer draws exa
 before without loading the editor. The host's catalog and picture-library types
 (`TemplateLibrary`, `PictureLibrary`, `TemplateCatalog`, …) live in
 `host/catalog-types.ts` and are exported by `./model`.
+
+The template rules the model shares with the template tools live in
+`src/template-rules/` as plain JavaScript Node runs as it is: the validator
+(`validate-rules.mjs` with `decorative.mjs`, `fill-full-width-core.mjs` and
+`no-negative-text-gap-core.mjs`), the decoration inference (`infer-deco-core.mjs`), the
+picture sources (`picture-sources.mjs`), the language detection (`detect-lang.mjs`:
+`detectLanguage`, `documentLanguage`) and the translation font table
+(`translation-fonts.mjs`: `FONT_MAP`, `LATIN_LANGS`, `needsFont`, `mapFont`). They moved
+from `packages/templates/scripts/` and `tools/`, whose old paths re-export them, so artboard
+never imports the template library and the two packages form no cycle.
 
 The package's `exports` name the lower layers explicitly: single modules (`./model`,
 `./types`, `./capabilities`, `./thumbnail`, `./PageRenderer.svelte`, `./video-encoder`,

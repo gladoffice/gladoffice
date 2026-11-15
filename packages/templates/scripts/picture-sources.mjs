@@ -1,45 +1,4 @@
 // SPDX-License-Identifier: MIT
-/**
- * Every place a template names a picture (AUTHORING.md, Pictures; IMAGES.md, Hard rules):
- * an image element's `src`, a page's `backgroundImage.src` and a shape's `fillImage.src`
- * (a picture or procedural texture fill), in groups at any depth. Each can be `asset:<file>`,
- * a data URL, or `""` for an image element's empty photo frame. Pure, no Node APIs: the
- * validator, the picture records, the render tools, the loaders and the extraction tool
- * share it.
- */
-
-/**
- * @typedef {{
- *   field: 'image' | 'background' | 'fill',
- *   holder: { src: string, texture?: unknown },
- *   page: number,
- *   element?: { id?: string, type: string, role?: string, deco?: string },
- * }} PictureSource
- */
-
-/**
- * Calls `fn` for each picture source of `template` (pages in order, then elements in
- * order, depth first). `holder.src` may be reassigned in `fn`.
- * @param {{ pages?: { backgroundImage?: any, elements?: any[] }[] }} template
- * @param {(source: PictureSource) => void} fn
- */
-export function forEachPictureSource(template, fn) {
-  const visit = (elements, page) => {
-    for (const el of elements ?? []) {
-      if (el.type === 'image' && typeof el.src === 'string')
-        fn({ field: 'image', holder: el, page, element: el })
-      if (el.fillImage && typeof el.fillImage.src === 'string')
-        fn({ field: 'fill', holder: el.fillImage, page, element: el })
-      if (el.type === 'group') visit(el.children, page)
-    }
-  }
-  ;(template.pages ?? []).forEach((p, page) => {
-    if (p.backgroundImage && typeof p.backgroundImage.src === 'string')
-      fn({ field: 'background', holder: p.backgroundImage, page })
-    visit(p.elements, page)
-  })
-}
-
-/** The file name in an `asset:<file>` source, else undefined. */
-export const assetName = (src) =>
-  typeof src === 'string' && src.startsWith('asset:') ? src.slice('asset:'.length) : undefined
+// The template tools' path of packages/artboard/src/template-rules/picture-sources.mjs, which moved
+// to the design editor's model (docs/spec/architecture.md, Artboard layers).
+export * from '../../artboard/src/template-rules/picture-sources.mjs'

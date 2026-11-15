@@ -92,8 +92,10 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/scroll-into-view',
   '@gladoffice/ui/shape-clip',
   '@gladoffice/ui/wordart-presets',
-  // the artboard model's font fallbacks and hosted-font list, and the yield helper
+  // the artboard model's font fallbacks, script tables and hosted-font list, and the
+  // yield helper
   '@gladoffice/fonts/fallback',
+  '@gladoffice/fonts/scripts',
   '@gladoffice/fonts/hosted/manifest.json',
   '@gladoffice/platform/yield-to-main',
 ])
@@ -297,19 +299,9 @@ const ALLOWED = {
         'artboardScroll runs in an exported page; it moves to animation/scroll-dom.ts (Artboard layers, wave B)',
     },
     {
-      path: 'src/agent/validate.ts',
-      names: ['../../../templates/scripts/validate-rules.mjs'],
-      reason: "the template validator's rules: plain JavaScript without a package export",
-    },
-    {
-      path: 'src/layout/direction.ts',
-      names: ['../../../templates/scripts/detect-lang.mjs'],
-      reason: "the template tools' language detection: plain JavaScript without a package export",
-    },
-    {
       path: 'src/agent/script-fonts.ts',
-      names: ['../../../fonts/src/scripts.mjs', '../../../templates/scripts/translations-core.mjs'],
-      reason: 'script and font tables shared with the build tools: plain JavaScript',
+      names: ['../../../fonts/src/scripts.mjs'],
+      reason: "the fonts' script table shared with the build tools: plain JavaScript",
     },
   ],
   ui: [

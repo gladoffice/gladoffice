@@ -118,16 +118,12 @@ export const ALLOWED = [
   { target: 'node_modules/katex/dist/', reason: 'third-party stylesheet loaded lazily' },
 ]
 
-// The package edges ("a -> b") on today's cycles in shipped source; a cycle made only of
-// these is known, so a new cycle needs a new edge. The artboard inversion removed the
-// pptx-artboard, SVG and picture-editor ones (Artboard capabilities); what is left is
-// artboard's relative imports of the template scripts (templates/scripts, templates/tools),
-// which move out of templates next, emptying this list for good
+// The package edges ("a -> b") a cycle may still use; a cycle made only of these is known,
+// so a new cycle needs a new edge. Empty: the artboard inversion removed the
+// pptx-artboard, SVG and picture-editor edges (Artboard capabilities) and the template
+// rules artboard used moved into it (Artboard layers), so no cycle is allowed
 // (docs/spec/architecture.md -> Dependency rules).
-export const KNOWN_CYCLE_EDGES = [
-  '@gladoffice/artboard -> @gladoffice/templates',
-  '@gladoffice/templates -> @gladoffice/artboard',
-]
+export const KNOWN_CYCLE_EDGES = []
 
 /**
  * The layers of @gladoffice/artboard. `ui`: the editor's entry modules and stores (files of

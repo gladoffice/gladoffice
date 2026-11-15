@@ -4,7 +4,7 @@
 // page the way the export does.
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { tableTexts } from '../utils/table'
-import { documentLanguage } from '../../../templates/scripts/detect-lang.mjs'
+import { documentLanguage } from '../template-rules/detect-lang.mjs'
 
 /** the document's text, page by page, for its language */
 export function documentText(doc: Pick<ArtboardDocument, 'pages'>): string {
@@ -45,12 +45,16 @@ export function physicalSides<T extends { l?: number; r?: number }>(i: T, rtl: b
   return out
 }
 
-type Sided = { layout?: { margin?: { l?: number; r?: number } }; autoLayout?: { padding?: { l?: number; r?: number } } }
+type Sided = {
+  layout?: { margin?: { l?: number; r?: number } }
+  autoLayout?: { padding?: { l?: number; r?: number } }
+}
 
 function swapSpacing<T extends Sided>(o: T): T {
   const out = { ...o }
   if (o.layout?.margin) out.layout = { ...o.layout, margin: physicalSides(o.layout.margin, true) }
-  if (o.autoLayout?.padding) out.autoLayout = { ...o.autoLayout, padding: physicalSides(o.autoLayout.padding, true) }
+  if (o.autoLayout?.padding)
+    out.autoLayout = { ...o.autoLayout, padding: physicalSides(o.autoLayout.padding, true) }
   return out
 }
 
@@ -60,9 +64,15 @@ function swapSpacing<T extends Sided>(o: T): T {
  * physical CSS (`physicalSides`).
  */
 export function physicalSpacing<T extends CanvasElement | Page>(el: T): T {
-  const out = swapSpacing(el as T & Sided) as T & { responsive?: Record<string, Sided | undefined>; children?: CanvasElement[] }
+  const out = swapSpacing(el as T & Sided) as T & {
+    responsive?: Record<string, Sided | undefined>
+    children?: CanvasElement[]
+  }
   const r = (el as { responsive?: Record<string, Sided | undefined> }).responsive
-  if (r) out.responsive = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ? swapSpacing(v) : v]))
+  if (r)
+    out.responsive = Object.fromEntries(
+      Object.entries(r).map(([k, v]) => [k, v ? swapSpacing(v) : v]),
+    )
   if ('children' in el && el.type === 'group') out.children = el.children.map(physicalSpacing)
   if ('elements' in el) (out as unknown as Page).elements = el.elements.map(physicalSpacing)
   return out
