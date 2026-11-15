@@ -321,6 +321,7 @@ const LAYERS = {
   ui: ['src/index.ts', 'src/store.svelte.ts'],
   uiExports: ['.'],
   lower: ['./model', './view', './lib/*'],
+  uiModules: ['src/lib/draw.ts'],
   consumers: ['apps/site'],
 }
 
@@ -340,6 +341,34 @@ test('a lower export whose value imports reach a UI root is refused with the cha
   ])
 })
 
+test('every module behind a lower folder pattern is checked unless listed as UI', () => {
+  const files = {
+    'packages/board/src/view.ts': 'export const v = 1\n',
+    'packages/board/src/lib/deep/edit.ts':
+      "import { store } from '../../store.svelte'\nexport { store }\n",
+  }
+  // deep/edit.ts reaches the store and no list names it (draw.ts is listed as UI)
+  assert.deepEqual(layers(files).problems, [
+    'packages/board/src/lib/deep/edit.ts (export ./lib/*) reaches the UI: packages/board/src/lib/deep/edit.ts -> packages/board/src/store.svelte.ts',
+  ])
+  const root = layered({
+    ...files,
+    'apps/site/src/a.ts': "import { store } from '@x/board/lib/draw'\n",
+  })
+  try {
+    const listed = {
+      ...LAYERS,
+      uiModules: ['src/lib/draw.ts', 'src/lib/deep/edit.ts', 'src/lib/pure.ts'],
+    }
+    assert.deepEqual(checkLayers(root, { layers: listed, forbidden: [] }).problems, [
+      'packages/board/src/lib/pure.ts reaches no UI root: remove it from ARTBOARD_LAYERS.uiModules',
+      'apps/site/src/a.ts:1: @x/board/lib/draw is not a lower export of @x/board',
+    ])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('a consumer imports only lower exports; a test is reported instead', () => {
   const { problems, reported } = layers({
     'packages/board/src/view.ts': 'export const v = 1\n',
@@ -355,7 +384,7 @@ test('a consumer imports only lower exports; a test is reported instead', () => 
   })
   assert.deepEqual(problems, [
     'apps/site/src/a.ts:3: @x/board is not a lower export of @x/board',
-    'apps/site/src/a.ts:4: @x/board/lib/draw reaches the UI: packages/board/src/lib/draw.ts -> packages/board/src/store.svelte.ts',
+    'apps/site/src/a.ts:4: @x/board/lib/draw is not a lower export of @x/board',
     'apps/site/src/a.ts:5: ../../../packages/board/src/lib/draw reaches the UI: packages/board/src/lib/draw.ts -> packages/board/src/store.svelte.ts',
   ])
   assert.deepEqual(reported, [

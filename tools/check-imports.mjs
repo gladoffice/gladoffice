@@ -156,6 +156,16 @@ export const ARTBOARD_LAYERS = {
     './style-picker',
     './styles.css',
   ],
+  // modules in a lower folder that use the editor's state: UI, so no lower pattern exports them
+  uiModules: [
+    'src/agent/lazy.ts',
+    'src/agent/surface.ts',
+    'src/media/linked.ts',
+    'src/media/linkedAudio.ts',
+    'src/media/linkedMusic.ts',
+    'src/media/svgAssets.ts',
+    'src/video/ops.ts',
+  ],
   lower: [
     './model',
     './types',
@@ -644,12 +654,36 @@ export function checkLayers(
   for (const key of lower) if (!(key in exp)) problems.push(`lower export ${key} is not exported`)
   const cache = new Map()
   const chainText = (chain) => chain.join(' -> ')
-  // each lower export that names one file
+  // the editor's modules in a lower folder: not exported, and each must really be UI
+  const uiModules = new Set((layers.uiModules ?? []).map((f) => `${layers.dir}/${f}`))
+  for (const f of uiModules) {
+    if (!existsSync(join(root, f))) problems.push(`${f}: UI module is missing`)
+    else if (!uiChain(root, f, uiRoots, cache)) {
+      problems.push(`${f} reaches no UI root: remove it from ARTBOARD_LAYERS.uiModules`)
+    }
+  }
+  // each lower export that names one file, and every module behind a lower folder pattern
   for (const key of lower) {
-    if (!(key in exp) || key.includes('*')) continue
-    const file = posix.join(ws.dir, exp[key])
-    const chain = uiChain(root, file, uiRoots, cache)
-    if (chain) problems.push(`export ${key} reaches the UI: ${chainText(chain)}`)
+    if (!(key in exp)) continue
+    if (!key.includes('*')) {
+      const file = posix.join(ws.dir, exp[key])
+      const chain = uiChain(root, file, uiRoots, cache)
+      if (chain) problems.push(`export ${key} reaches the UI: ${chainText(chain)}`)
+      continue
+    }
+    const [prefix, suffix] = posix.join(ws.dir, exp[key]).split('*')
+    const files = sourceFiles(root, prefix.replace(/\/$/, '')).filter(
+      (f) =>
+        f.startsWith(prefix) &&
+        f.endsWith(suffix) &&
+        !f.endsWith('.d.ts') &&
+        !isTestFile(f.slice(ws.dir.length + 1)) &&
+        !uiModules.has(f),
+    )
+    for (const file of files) {
+      const chain = uiChain(root, file, uiRoots, cache)
+      if (chain) problems.push(`${file} (export ${key}) reaches the UI: ${chainText(chain)}`)
+    }
   }
   for (const dir of layers.consumers) {
     for (const file of sourceFiles(root, dir)) {
@@ -662,7 +696,7 @@ export function checkLayers(
         if (spec === ws.name || spec.startsWith(`${ws.name}/`)) {
           const sub = '.' + spec.slice(ws.name.length).replace(/[?#].*$/, '')
           const key = exportKey(exp, sub)
-          if (!key || !lower.has(key)) {
+          if (!key || !lower.has(key) || uiModules.has(resolveExport(ws, spec))) {
             const hit = `${at}: ${spec} is not a lower export of ${ws.name}`
             ;(test ? reported : problems).push(hit)
             continue

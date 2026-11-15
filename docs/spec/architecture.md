@@ -1933,15 +1933,20 @@ prompt readers, `createBriefs` in `@gladoffice/stylepick/picker/brief` and
 `bun run check:layers` (`tools/check-imports.mjs --layers`, in CI) holds this. It fails
 when an export of the package is in neither layer list (`ARTBOARD_LAYERS`), when the value
 imports (static and `import()`, followed inside the package) of a single-module lower
-export reach a UI root (it prints the chain), when a consumer imports an export that is
-not lower, when a lower module a consumer imports, by export or by an allow-listed
+export, or of any module behind a lower folder pattern, reach a UI root (it prints the
+chain), when a consumer imports an export that is not lower, when a lower module a consumer imports, by export or by an allow-listed
 relative path, reaches a UI root, and on an import `FORBIDDEN_IMPORTS` lists (the CLI's
 of `@gladoffice/web`, tests included). A consumer's test may reach UI modules: it is
-reported, not refused. A new lower export goes into `exports` and into
-`ARTBOARD_LAYERS.lower`; a new UI root into `ARTBOARD_LAYERS.ui`. Acceptance
+reported, not refused. A module in a lower folder that uses the editor's state is UI and
+listed in `ARTBOARD_LAYERS.uiModules` (today `agent/lazy.ts`, `agent/surface.ts`,
+`media/linked.ts`, `media/linkedAudio.ts`, `media/linkedMusic.ts`, `media/svgAssets.ts`,
+`video/ops.ts`): no consumer may import it through the pattern, and the check fails on a
+listed module that no longer reaches a UI root. A new lower export goes into `exports` and
+into `ARTBOARD_LAYERS.lower`; a new UI root into `ARTBOARD_LAYERS.ui`. Acceptance
 (`tools/tests/check-imports.test.mjs`):
 `a lower export whose value imports reach a UI root is refused with the chain`,
 `a consumer imports only lower exports; a test is reported instead`,
+`every module behind a lower folder pattern is checked unless listed as UI`,
 `an export in no layer and a forbidden package import are refused`,
 `the artboard layers and the forbidden imports hold in this repository`.
 
@@ -1991,9 +1996,10 @@ same rule from its entries (`src/model.ts`, `src/export/video/encoder.ts`,
 `src/agent/{design-ops,tools,critic,validate}.ts`, `src/layout/resolve.ts`,
 `src/keep/fit.ts`, `src/video/rows.ts`): every module their value imports reach inside the
 package, statically or through `import()`, is checked, and a stylesheet import is refused
-too. It may also use `@gladoffice/fonts/{fallback, hosted/manifest.json}` and
-`@gladoffice/platform/yield-to-main`. Its allow-list holds the template tools' plain
-JavaScript tables it imports by path and, until the scroll runtime moves to
+too. It may also use `@gladoffice/fonts/{fallback, scripts, hosted/manifest.json}` and
+`@gladoffice/platform/yield-to-main`. Its allow-list holds the fonts' script table that
+`src/agent/script-fonts.ts` imports by path (`fonts/src/scripts.mjs`, plain JavaScript
+shared with the build tools) and, until the scroll runtime moves to
 `animation/scroll-dom.ts`, `artboardScroll`'s `document` and `requestAnimationFrame` in
 `animation/scroll.ts`.
 
