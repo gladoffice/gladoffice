@@ -21,7 +21,7 @@ import { OFFICE_TOOLS } from './tools-office'
 import { DESIGN_TOOLS } from './tools-design'
 import { MEDIA_TOOLS } from './tools-media'
 
-export type { ResolvedParam, ResolvedTool } from './tool-spec'
+export type { ResolvedTool } from './tool-spec'
 
 const INTEGER_OPTIONS = new Set([
   'slide',

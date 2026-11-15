@@ -65,8 +65,6 @@ export type {
 } from './notation-types'
 export { STAVE_Y, systemHeight, staveNotes } from './notation-notes'
 
-export type { Clef } from './staff-events'
-
 let fonts: Promise<void> | undefined
 
 /** Bravura from our own origin; VexFlow never reaches its default host (jsDelivr). */
