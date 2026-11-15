@@ -76,6 +76,8 @@ export function validatePages(
     noCustom?: boolean
     /** templates: an empty picture frame is an error (IMAGES.md, No empty frames) */
     noEmptyFrames?: boolean
+    /** templates: slots for the user's material are allowed (a video template's) */
+    slots?: boolean
   },
 ): ValidationResult
 /** Validate one saved design document (.glad content), separating errors from warnings. */

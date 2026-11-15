@@ -246,8 +246,9 @@ export function validateTemplate(t, fname, cat, notes = []) {
       uniqueIds: true,
       // the user's own properties come from their edits, never from a template
       noCustom: true,
-      // IMAGES.md, No empty frames
+      // IMAGES.md, No empty frames; a video template's slots (docs/spec/video.md, 11, Slots)
       noEmptyFrames: true,
+      slots: VIDEO_CATEGORIES.includes(t.category),
     },
   )
   // Templates must also pass the layout and font-quality checks.
