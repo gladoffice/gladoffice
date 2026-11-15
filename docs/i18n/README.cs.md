@@ -8,6 +8,8 @@ Vychází z GenOffice od Mainfunc, Inc., pod licencí Apache-2.0. Původní hist
 
 ## Příprava prostředí pro vývoj
 
+Pro rychlý klon použijte `git clone --filter=blob:none https://github.com/gladoffice/gladoffice`; soubory starších commitů se stáhnou, až když je některý příkaz potřebuje.
+
 Po naklonování a znovu po každém stažení změn (pull) spusťte oba příkazy z kořenového adresáře repozitáře:
 
     bun install            # dependencies

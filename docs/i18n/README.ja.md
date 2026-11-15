@@ -8,6 +8,8 @@ Mainfunc, Inc. の GenOffice を基にしており、ライセンスは Apache-2
 
 ## 開発環境のセットアップ
 
+高速にクローンするには、`git clone --filter=blob:none https://github.com/gladoffice/gladoffice`を使います。過去のコミットのファイルは、コマンドが必要としたときにだけ取得されます。
+
 クローンした後と、プルするたびに、リポジトリのルートで次の2つのコマンドを実行してください。
 
     bun install            # dependencies

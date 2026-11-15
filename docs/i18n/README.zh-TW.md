@@ -9,6 +9,8 @@
 
 ## 配置開發環境
 
+若要快速克隆，請使用`git clone --filter=blob:none https://github.com/gladoffice/gladoffice`，它只在命令需要時才獲取舊提交中的檔案。
+
 克隆之後，以及每次拉取之後，請在倉庫根目錄執行這兩條命令：
 
     bun install            # dependencies

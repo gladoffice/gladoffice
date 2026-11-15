@@ -8,6 +8,8 @@ Basata su GenOffice di Mainfunc, Inc., con licenza Apache-2.0. La cronologia ori
 
 ## Preparazione per lo sviluppo
 
+Per un clone veloce, `git clone --filter=blob:none https://github.com/gladoffice/gladoffice` recupera i file dei commit meno recenti solo quando un comando ne ha bisogno.
+
 Dopo la clonazione, e di nuovo dopo ogni pull, esegui entrambi i comandi dalla radice del repository:
 
     bun install            # dependencies

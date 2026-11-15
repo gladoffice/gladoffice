@@ -8,6 +8,8 @@ Basiert auf GenOffice von Mainfunc, Inc., unter Apache-2.0. Der ursprüngliche V
 
 ## Für die Entwicklung einrichten
 
+Für einen schnellen Klon holt `git clone --filter=blob:none https://github.com/gladoffice/gladoffice` die Dateien älterer Commits erst ab, wenn ein Befehl sie braucht.
+
 Führen Sie nach dem Klonen und erneut nach jedem Pull beide Befehle im Stammverzeichnis des Repositorys aus:
 
     bun install            # dependencies

@@ -8,6 +8,8 @@ Mainfunc, Inc.의 GenOffice를 기반으로 하며 Apache-2.0 라이선스를 �
 
 ## 개발 환경 설정하기
 
+빠르게 클론하려면 `git clone --filter=blob:none https://github.com/gladoffice/gladoffice`를 사용합니다. 이전 커밋의 파일은 어떤 명령이 필요로 할 때만 가져옵니다.
+
 클론한 후와 pull할 때마다 저장소 루트에서 두 명령을 모두 실행하세요.
 
     bun install            # dependencies

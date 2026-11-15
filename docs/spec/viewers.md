@@ -1059,6 +1059,6 @@ shell's initial JavaScript is 110.9 KiB Brotli, against 106.9 KiB before the vie
 wired in (2026-11-11); none of the viewers' or Audio's code is in it.
 
 Tests
-(`tools/tests/check-web-build.test.mjs`, `viewerChecks`): `the viewers and Audio stay
+(`tools/tests/check-web-build-lazy.test.mjs`, `viewerChecks`): `the viewers and Audio stay
 out of the shell and every other first open`, `a viewer's lazy parts stay out of its first
 open`, `each viewer's first open stays within its Brotli budget`.

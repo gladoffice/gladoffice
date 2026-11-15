@@ -8,6 +8,8 @@ Mainfunc, Inc. के GenOffice पर आधारित, Apache-2.0 के अ
 
 ## डेवलपमेंट के लिए सेट अप करें
 
+तेज़ क्लोन के लिए `git clone --filter=blob:none https://github.com/gladoffice/gladoffice` चलाएँ; यह पुराने कमिट की फ़ाइलें तभी डाउनलोड करता है, जब किसी कमांड को उनकी ज़रूरत होती है।
+
 क्लोन करने के बाद, और हर pull के बाद दोबारा, रिपॉज़िटरी की रूट डायरेक्टरी से दोनों कमांड चलाएँ:
 
     bun install            # dependencies

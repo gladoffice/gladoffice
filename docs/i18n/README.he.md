@@ -8,6 +8,8 @@
 
 ## הכנת סביבת פיתוח
 
+לשכפול מהיר, הפקודה `git clone --filter=blob:none https://github.com/gladoffice/gladoffice` מורידה את הקבצים של קומיטים ישנים יותר רק כאשר פקודה זקוקה להם.
+
 לאחר השכפול, ושוב לאחר כל pull, הריצו את שתי הפקודות משורש המאגר:
 
     bun install            # dependencies

@@ -12,6 +12,9 @@ under the `upstream` remote; see UPSTREAM.md for the exact baseline.
 
 ## Set up for development
 
+For a fast clone, `git clone --filter=blob:none https://github.com/gladoffice/gladoffice`
+fetches the files of older commits only when a command needs them.
+
 After cloning, and again after each pull, run both commands from the repository
 root:
 
