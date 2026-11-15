@@ -1248,50 +1248,78 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   Composition: **Motion** (varies by style) and **Video** (fixed rules, one value by style). It
   opens with its own line ("Make a video in the … style.", `video.intro`) for every purpose,
   in place of `forKind`, `forUserKind`, `forUser` and `forAi`. It keeps the look, palette,
-  type, Fonts, lines and shapes, Composition's density and layouts to vary between (each
-  scene is a frame), pictures, avoid, the light touch, examples and the design guide, as the
+  type, Fonts, lines and shapes, Composition's density and layouts to vary between (from shot
+  to shot), pictures, avoid, the light touch, examples and the design guide, as the
   purpose and options give them. It drops the page plan (`plan` changes nothing): the Video
-  section's scene line takes its place. `length: 'short'` keeps both sections.
+  section's shot line takes its place. `length: 'short'` keeps both sections.
+- **Film, not slideshow** (motion craft round, 2026-11-15; the study's 7.1). The first version
+  was a slideshow recipe ("fade in, 500 ms" for every part, "Between scenes: cross-fade",
+  "One idea per scene, 4–6 s each"), and that is what a user's AI made from it. The prompt now
+  gives film rules, still driven by the style's motion: arrivals by role, exits 40–50 %
+  shorter, a signature transition from the style's own medium, no cross-fade, shots of
+  1.5–4 s around one carrier object with caused cuts and 3–5 kinds of transition, the reading
+  formula, the photo rules and the realism rules. It names nothing the engine cannot do today.
 - **Where the motion comes from.** `StylePromptData.motion` (written by `tools/prompts/data.ts`,
   the same in every language): the style's default motion option (`data/defaults.json`, the
   engine's choice, 5.8.8), or, when that is `none` (167 styles, which stand still on a page),
   the first of its alternatives that moves; every style has one. Its values give each part's
   entrance effect and duration (heading, text, picture, other), the stagger, the emphasis
-  effect (or none) and the scene transition with its duration. Its personality
+  effect (or none) and the transition with its duration. Its personality
   (`data/motion.json`: calm, smooth, spring, stop-motion, showcase) is the option id's prefix,
   `editorial` counted as smooth and `cinematic` as calm; the personality's `energy` sets the
-  scene length (energy up to 3: 4–6 s; up to 6: 3–5 s; above: 2–4 s). The profile's
+  shot length (energy up to 3: 2.5–4 s; up to 6: 2–3.5 s; above: 1.5–3 s). The profile's
   `signatureTechnique` is a quiz answer, not style data, and is not used. Data without
-  `motion` (a bucket built before it) gives the Video section with 3–5 s scenes and no
+  `motion` (a bucket built before it) gives the Video section with 2–3.5 s shots and no
   Motion section.
 - **Motion section.** One sentence for the personality, with its easing from
   `data/motion.json` (calm: ease-out; smooth: about 12 px of travel and
   `cubic-bezier(0.22, 1, 0.36, 1)`; spring: from 96 % with a slight overshoot; stop-motion: 4
   visible steps and a random tilt up to 1°; showcase: one signature move carries the energy,
   with the smooth curve). Then a line per part (titles and numbers, text and buttons,
-  pictures, icons and shapes) with its entrance in words and its duration ("800 ms (24
-  frames)"), the stagger in reading order, the emphasis on the key number or call to action
-  (or: emphasis by size and colour), and the transition between scenes in words with its
-  duration. Effects and transitions are described, never named by an editor's id.
-- **Video section** (fixed text, the scene length by style): 16:9 (1920 × 1080) or 9:16
+  pictures, icons and shapes) with how it arrives in words and its duration ("Images arrive:
+  grow from slightly smaller, 1200 ms (36 frames)"); the stagger, outward from what caused
+  the move, the next element starting when the one before is a third done; the exits, 50–60 %
+  of the title's arrival to the nearest 10 ms ("Exits 500–600 ms, 40–50 % shorter than the
+  arrival and accelerating, or leaving with the camera; never a fade after a hold"); the
+  emphasis on the key number or call to action (or: emphasis by size and colour); and the
+  **signature transition**, grown from the style's own medium (paper folds or tears, ink
+  bleeds, a photo opens through an object in it), at the cut that matters most, with its
+  duration. Each transition of the data is worded as a cut with a cause on screen, never as
+  a cross-fade (`fade`: the ground colour floods out from an object on screen and clears onto
+  the next shot; `dissolve`: a match cut on a shape or colour both shots share; `zoom`: the
+  camera pushes through an object; `circle`: an iris from an object on screen; and so on).
+  Effects and transitions are described, never named by an editor's id.
+- **Video section** (fixed text, the shot length by style): 16:9 (1920 × 1080) or 9:16
   (1080 × 1920) at 30 fps, text and faces inside the safe area (5 % in from every edge, as the
-  Video editor's captions; in 9:16 also clear of the top 15 % and the bottom 20 %); one idea
-  per scene for the style's scene length, layouts varied; text on screen long enough to read
-  twice (at least 2 s plus 1 s per 15 characters, per 6 in Chinese, Japanese or Korean);
-  captions at the bottom centre, at most two lines, never faster than 25 characters a second
-  (the Video editor's caption check), on a dark translucent plate over a busy image, at the
-  top only when the bottom must stay clear; with music, cuts and key entrances on the beat,
-  without it, a cut once the last text is read; a clip under 15 s for a social feed loops (its
-  last frame leads into its first), a longer video ends on a final frame held at least 2 s.
-- **Length.** In English the Motion and Video sections together stay within **1,600
-  characters** for every style; in every language within 2,900.
+  Video editor's captions; in 9:16 also clear of the top 15 % and the bottom 20 %); shots of
+  the style's length around one carrier object the eye follows across the cuts, each shot
+  saying what that object does (a verb), layouts varied from shot to shot; every cut caused on
+  screen, 3–5 kinds of transition, at most a third plain cuts, no cross-fade; one hero move per
+  shot, at most a third of the elements moving at once, nothing still for over 1.5 s but the
+  final frame, a landed title still; reading time after a line lands of 0.5 s plus 0.3 s per
+  word (Chinese, Japanese or Korean: 1.5 s plus 1 s per 4.5 characters); photos as places to
+  enter, not slides to zoom (a push to the detail the words name, a glide that reveals, a way
+  through a window in it), a slow zoom (Ken Burns) as texture only and under about 1.15×, a
+  title behind the subject under a cut-out of it that moves no more than 3–4 px against its
+  photo; realism: one grade and grain for the whole film, no crisp vector shape over a soft
+  photo, heavy things moving slowly, fast moves with motion blur; captions at the bottom
+  centre, at most two lines, never faster than 25 characters a second (the Video editor's
+  caption check), on a dark translucent plate over a busy image, at the top only when the
+  bottom must stay clear; with music, cuts and key entrances on the beat, without it, a cut
+  once the last text is read; a clip under 15 s for a social feed loops (its last frame leads
+  into its first), a longer video ends on a final frame held at least 2 s.
+- **Length.** In English the Motion and Video sections together stay within **2,800
+  characters** for every style; in every translated language within 5,000.
 - **Strings.** One `PromptStrings.video` block: the intro, the two headings, the personality
   sentences, the part names, line patterns with `{part}`, `{effect}`, `{ms}`, `{frames}`,
-  `{min}` and `{max}`, and the words for each entrance, emphasis and transition effect the
-  motion options use. It is optional in the type, so a language without it gets the English
-  block (as `fonts` and `examples`); the parity test requires it in every strings file, so
-  every language carries its own translation. Translated by Sonnet; Traditional Chinese
-  generated.
+  `{min}` and `{max}`, the words for each entrance, emphasis and transition effect the
+  motion options use, and the Video lines (`frame`, `shots`, `cuts`, `density`, `read`,
+  `photos`, `realism`, `captions`, `beat`, `loop`). It is optional in the type, so a language
+  without it gets the English block (as `fonts` and `examples`); the parity test requires it in
+  every strings file, so every language carries its own translation. A language whose block
+  lacks a key the English block has (the English changed and the translation has not caught
+  up) gets the English block (`videoWords`), never a blank line. Translated by Sonnet;
+  Traditional Chinese generated.
 - **Where it appears.** The styles site's Made for select (after Card, styles-site.md,
   Prompt), the CLI `gladoffice guide style <id> --prompt --kind video` and the MCP
   `style_prompt` with `kind: "video"`. The app's picker and the in-app agent do not offer it.
@@ -1299,12 +1327,15 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
 Acceptance (`packages/stylepick/tests/prompt-video.test.ts`): `a video prompt adds Motion and
 Video after Composition and drops the page plan`, `a video prompt's motion comes from the
 style's motion option, or its first alternative that moves`, `a video prompt gives durations
-in ms and frames at 30 fps, and no library calls`, `scene length follows the motion
-personality's energy`, `a video prompt without motion data keeps the Video rules`, `every
-motion effect and transition in the data has words`, `the Motion and Video sections stay
-within their character budget`, `video prompt output stays stable in all six languages`;
-CLI (`packages/cli/tests/guide-style.test.ts`): `guide style --kind video prints the video
-prompt`.
+in ms and frames at 30 fps, and no library calls`, `shot length follows the motion
+personality's energy`, `a video prompt without motion data keeps the Video rules`, `a video
+prompt plans shots around a carrier with caused cuts and never a cross-fade`, `exits are 40-50 %
+shorter than the style's title arrival`, `a video prompt carries the reading formula, the photo
+rules and the realism rules`, `a language whose video words lack a key falls back to the English
+video words`, `every motion effect and transition in the data has words`, `the Motion and Video
+sections stay within their character budget`, `video prompt output stays stable in all six
+languages`; CLI (`packages/cli/tests/guide-style.test.ts`): `guide style --kind video prints the
+video prompt`.
 
 #### DESIGN.md (owner decisions, 2026-11-11)
 

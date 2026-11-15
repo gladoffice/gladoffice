@@ -284,19 +284,25 @@ export interface VideoStrings {
   entrance: string
   /** `{ms}`, `{frames}` */
   stagger: string
+  /** `{min}`, `{max}`: ms, 50–60 % of the title's arrival */
+  exit: string
   /** `{effect}` */
   emphasis: string
   noEmphasis: string
-  /** `{effect}`, `{ms}`, `{frames}` */
+  /** `{effect}`, `{ms}`, `{frames}`: the style's signature transition */
   transition: string
   /** each entrance and emphasis effect in words */
   effects: Record<MotionEffect, string>
-  /** each scene transition in words */
+  /** each transition in words, as a cut with a cause on screen */
   transitions: Record<MotionTransition, string>
-  /** the Video section's lines; `scenes` has `{min}` and `{max}` seconds */
+  /** the Video section's lines; `shots` has `{min}` and `{max}` seconds */
   frame: string
-  scenes: string
+  shots: string
+  cuts: string
+  density: string
   read: string
+  photos: string
+  realism: string
   captions: string
   beat: string
   loop: string
@@ -616,8 +622,10 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
 const frames = (ms: number) => String(Math.round((ms * 30) / 1000))
 const fill = (text: string, values: Record<string, string>) =>
   text.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all)
-/** a scene's length in seconds by the motion personality's energy (8.1, Video) */
-const sceneLength = (energy = 5) => (energy <= 3 ? [4, 6] : energy <= 6 ? [3, 5] : [2, 4])
+/** a shot's length in seconds by the motion personality's energy (8.1, Video) */
+const shotLength = (energy = 5) => (energy <= 3 ? [2.5, 4] : energy <= 6 ? [2, 3.5] : [1.5, 3])
+/** ms to the nearest 10 */
+const ms10 = (ms: number) => String(Math.round(ms / 10) * 10)
 const PARTS: MotionPart[] = ['heading', 'text', 'picture', 'other']
 
 /** The Motion lines of a video prompt (8.1, Video), [] without motion data. */
@@ -635,18 +643,23 @@ function motionLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
         : []
     }),
     `- ${fill(v.stagger, time(m.stagger))}`,
+    `- ${fill(v.exit, { min: ms10(m.duration.heading * 0.5), max: ms10(m.duration.heading * 0.6) })}`,
     `- ${m.emphasis ? fill(v.emphasis, { effect: v.effects[m.emphasis] }) : v.noEmphasis}`,
     `- ${fill(v.transition, { effect: v.transitions[m.transition.effect], ...time(m.transition.duration) })}`,
   ]
 }
 
-/** The Video section's lines (8.1, Video): fixed rules, the scene length by style. */
+/** The Video section's lines (8.1, Video): fixed rules, the shot length by style. */
 function videoLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
-  const [min, max] = sceneLength(m?.energy)
+  const [min, max] = shotLength(m?.energy)
   return [
     v.frame,
-    fill(v.scenes, { min: String(min), max: String(max) }),
+    fill(v.shots, { min: String(min), max: String(max) }),
+    v.cuts,
+    v.density,
     v.read,
+    v.photos,
+    v.realism,
     v.captions,
     v.beat,
     v.loop,
