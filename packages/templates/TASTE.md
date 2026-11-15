@@ -565,5 +565,6 @@ a crisp vector sun, a boat rushing in too fast)
 - Floating, bobbing or pulsing titles; loops on type.
 - Every scene the same length, or cuts that ignore the music.
 - A blur or overshoot on everything, so it stops meaning speed or impact.
-- A cut-out sliding against its own photo; a photo zoomed past its pixels.
+- A cut-out faking a physical move in its photo (a duplicate showing, no wake or shadow); a photo
+  zoomed past its pixels.
 - Auto-animate's output shipped as the video's motion (AUTHORING.md, Motion recipes for video).
