@@ -18,12 +18,21 @@ export interface ParagraphDialogProps extends FormatDialogProps {
   pageWidth?: number
 }
 
-/** A modal owns the editor and selection that opened it. It never silently
- * applies a saved draft to another paragraph, document or textbox. */
-export function createFormatDialogSession(main: () => Editor, canEdit: () => boolean) {
-  const owner = untrack(main)
-  const target = getActiveSubEditor() ?? owner
-  const initial = target.state
+/**
+ * The part every Docs dialog session shares: the dialog writes only while the editor that
+ * opened it (`owner`) is still the main one, both it and `target` are alive and editable,
+ * `target` is still the active editor (unless `followsActive` is false), and `unchanged()`
+ * holds. `writable` follows every transaction, update, destroy and sub-editor change.
+ */
+export function createEditorSession(options: {
+  main: () => Editor
+  canEdit: () => boolean
+  owner: Editor
+  target: Editor
+  followsActive: boolean
+  unchanged: () => boolean
+}) {
+  const { main, canEdit, owner, target, followsActive, unchanged } = options
   let revision = $state(0)
   let disposed = false
   function valid() {
@@ -35,10 +44,8 @@ export function createFormatDialogSession(main: () => Editor, canEdit: () => boo
       owner.isEditable &&
       !target.isDestroyed &&
       target.isEditable &&
-      (getActiveSubEditor() ?? owner) === target &&
-      target.state.doc === initial.doc &&
-      target.state.selection.eq(initial.selection) &&
-      target.state.storedMarks === initial.storedMarks
+      (!followsActive || (getActiveSubEditor() ?? owner) === target) &&
+      unchanged()
     )
   }
   const writable = $derived.by(() => {
@@ -67,11 +74,40 @@ export function createFormatDialogSession(main: () => Editor, canEdit: () => boo
     }
   })
   return {
-    target,
-    initial,
     valid,
+    /** re-reads `writable` after a change `unchanged()` now accepts */
+    refresh() {
+      revision++
+    },
     get writable() {
       return writable
+    },
+  }
+}
+
+/** A modal owns the editor and selection that opened it. It never silently
+ * applies a saved draft to another paragraph, document or textbox. */
+export function createFormatDialogSession(main: () => Editor, canEdit: () => boolean) {
+  const owner = untrack(main)
+  const target = getActiveSubEditor() ?? owner
+  const initial = target.state
+  const session = createEditorSession({
+    main,
+    canEdit,
+    owner,
+    target,
+    followsActive: true,
+    unchanged: () =>
+      target.state.doc === initial.doc &&
+      target.state.selection.eq(initial.selection) &&
+      target.state.storedMarks === initial.storedMarks,
+  })
+  return {
+    target,
+    initial,
+    valid: session.valid,
+    get writable() {
+      return session.writable
     },
   }
 }
