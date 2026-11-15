@@ -351,7 +351,8 @@ export function colorSchemeProblems(t) {
   return out
 }
 
-const VIDEO_CATEGORIES = ['video', 'mobile-video', 'social-story']
+/** the gallery categories whose templates open as videos (docs/spec/video.md, 1, Templates) */
+export const VIDEO_CATEGORIES = ['video', 'mobile-video', 'social-story']
 const TRACKS = ['music', 'sfx', 'voice']
 const finite = (v) => typeof v === 'number' && Number.isFinite(v)
 const nonNegative = (v) => finite(v) && v >= 0

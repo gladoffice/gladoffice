@@ -71,34 +71,43 @@ count up's text).
 
 ## Fails
 
-| Check        | Fails when                                                                                                                                                                                                                                                                                                                                           |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `still`      | Nothing changes on screen for more than **1.5 s** (warn over **1.0 s**). The end hold (from the last scene's last arrival) is left out, and so is a stretch inside a marked breath of at most 3 s: a line `breath <from>-<to>` (ms on the scene's clock) in the scene's notes.                                                                         |
-| `end-hold`   | The last scene holds less than **2.0 s** after its last arrival.                                                                                                                                                                                                                                                                                     |
-| `crossfade`  | A scene enters with `fade` or `dissolve` (or `morph`, which the video export plays as a fade). `random` warns.                                                                                                                                                                                                                                       |
-| `slow-push`  | A scene's camera makes exactly one move, a push, pull or lateral glide over at least **75 %** of the scene, scaling by at most **1.25×** and travelling at most **15 %** of the width, with one rise and fall of speed and, as written, no keyframe segment twice as fast as its neighbour or the other way; and nothing else acts in the shot: no clip plays, no motion path, no step (not a loop, an exit, or a move within the scene's first or last 800 ms that starts or ends with it) of an element holding no text travels **5 %** of the frame's diagonal or scales by **10 %**. |
+| Check       | Fails when                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `still`     | Nothing changes on screen for more than **1.5 s** (warn over **1.0 s**). The end hold (from the last scene's last arrival) is left out, and so is a stretch inside a marked breath of at most 3 s: a line `breath <from>-<to>` (ms on the scene's clock) in the scene's notes.                                                                                                                                                                                |
+| `end-hold`  | The last scene holds less than **2.0 s** after its last arrival.                                                                                                                                                                                                                                                                                                                                                                                              |
+| `crossfade` | A scene enters with `fade` or `dissolve` (or `morph`, which the video export plays as a fade). `random` warns.                                                                                                                                                                                                                                                                                                                                                |
+| `slow-push` | A scene's camera makes exactly one move (its eased ends included): a push, pull or lateral glide over at least **75 %** of the scene, scaling by at most **1.25×** and travelling at most **15 %** of the width, whose speed rises and falls once (a peak twice the low before it, a valley half the peak) and whose keyframes, as written, have no segment twice as fast as its neighbour or going the other way; and nothing else acts in the shot (below). |
+
+**Acting in the shot** (the slow push's "only move"): a video clip playing, a motion path,
+or a step of an element that is not only text, not a loop or an exit, and not the cut's own
+move (one within the scene's first or last 800 ms that starts or ends with the scene, as a
+hand-made slide transition is): keyframes that travel **5 %** of the frame's diagonal, scale
+by **10 %** or turn **3°**, or, for an element that is not a picture or clip, that do more
+than fade (draw, fill, grow) for at least **600 ms**. Words arriving and a lower third's
+plate wiping in are not the shot's action; a drawing, a chart filling or a subject crossing
+the frame are.
 
 ## Warnings
 
-| Check              | Warns when                                                                                                                                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `read-time`        | A text's longest readable run (at least 90 % of its top opacity, sharp, on screen) is shorter than **0.5 s + 0.3 s a word** (a one-word line 0.4 s; a CJK character half a word).                   |
-| `shot-length`      | A scene lasts over **6 s** or under **0.4 s**.                                                                                                                                                       |
-| `movers`           | For 150 ms, more than **a third** of the units on screen move at once, with at least 4 on screen and 3 moving.                                                                                       |
-| `transition-kinds` | Fewer than **3** kinds of seam (or than the seams there are), or more than **5**.                                                                                                                    |
-| `hard-cuts`        | Over **a third** of the seams are plain cuts.                                                                                                                                                       |
-| `camera-kinds`     | Fewer than **4** kinds of camera move in the film, hold and a `whip-pan` seam included (or than the scenes there are).                                                                              |
-| `camera-repeat`    | The same camera move (not hold) on **3** shots in a row.                                                                                                                                             |
-| `entrance-variety` | More than **60 %** of at least 4 text entrances use one effect (keyframes count by the properties they move).                                                                                       |
-| `easing-monotony`  | More than **70 %** of at least 6 steps share one easing and duration.                                                                                                                                |
-| `exit-length`      | An element's exit is not shorter than its entrance.                                                                                                                                                  |
-| `overshoot`        | A step on text, or one moving only opacity, eases past its end (overshoot, springs), or text keyframes pass their rest and come back. The engine has no colour tween, so colour is not checked.      |
-| `text-led`         | Over **30 %** of the shots (the last, the end card, left out) have nothing but text moving below the camera.                                                                                        |
-| `off-beat`         | With a beat grid (a Music clip's tempo, or the library piece's): a cut more than **one frame (33 ms)** from a beat (a transition may sit on the beat at its start, middle or end), and the hits (steps with a sound, sound-effect clips) that are. |
-| `text-loop`        | A loop (float, pulse, breathe…) plays on text or a group holding text.                                                                                                                              |
-| `cutout-plate`     | A cut-out (a picture named `…-cut…` or `cutout…`) over its own plate (another picture with the same box and crop at rest) slides more than **4 px** against it: the subject shows twice.               |
+| Check              | Warns when                                                                                                                                                                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `read-time`        | A text's longest readable run (at least 90 % of its top opacity, sharp, on screen) is shorter than **0.5 s + 0.3 s a word** (a one-word line 0.4 s; a CJK character half a word).                                                                              |
+| `shot-length`      | A scene lasts over **6 s** or under **0.4 s**.                                                                                                                                                                                                                 |
+| `movers`           | For 150 ms, more than **a third** of the units on screen move at once, with at least 4 on screen and 3 moving.                                                                                                                                                 |
+| `transition-kinds` | Fewer than **3** kinds of seam (or than the seams there are), or more than **5**.                                                                                                                                                                              |
+| `hard-cuts`        | Over **a third** of the seams are plain cuts.                                                                                                                                                                                                                  |
+| `camera-kinds`     | Fewer than **4** kinds of camera move in the film, hold and a `whip-pan` seam included (or than the scenes there are).                                                                                                                                         |
+| `camera-repeat`    | The same camera move (not hold) on **3** shots in a row.                                                                                                                                                                                                       |
+| `entrance-variety` | More than **60 %** of at least 4 text entrances use one effect (keyframes count by the properties they move).                                                                                                                                                  |
+| `easing-monotony`  | More than **70 %** of at least 6 steps share one easing and duration.                                                                                                                                                                                          |
+| `exit-length`      | An element's exit is not shorter than its entrance.                                                                                                                                                                                                            |
+| `overshoot`        | A step on text, or one moving only opacity, eases past its end (overshoot, springs), or text keyframes pass their rest and come back. The engine has no colour tween, so colour is not checked.                                                                |
+| `text-led`         | Over **30 %** of the shots (the last, the end card, left out) have nothing but text moving below the camera.                                                                                                                                                   |
+| `off-beat`         | With a beat grid (a Music clip's tempo, or the library piece's): a cut more than **one frame (33 ms)** from a beat (a transition may sit on the beat at its start, middle or end), and the hits (steps with a sound, sound-effect clips) that are.             |
+| `text-loop`        | A loop (float, pulse, breathe…) plays on text or a group holding text.                                                                                                                                                                                         |
+| `cutout-plate`     | A cut-out (a picture named `…-cut…` or `cutout…`) over its own plate (another picture with the same box and crop at rest) slides more than **4 px** against it: the subject shows twice.                                                                       |
 | `magnification`    | A photo is shown over **1.15×** its fitted size (the frame's cover for a full-frame picture, else its own box at rest), or, when its source size is known, over **1.5** screen px per source px. Cut-outs are left out: a dive goes into a cut-out or a shape. |
-| `heavy-fast`       | A picture or clip whose box covers **15 %** of the frame moves faster than **1 frame width a second** without motion blur (its blur at least 2 px, or a `whip-pan` playing).                         |
+| `heavy-fast`       | A picture or clip whose box covers **15 %** of the frame moves faster than **1 frame width a second** without motion blur (its blur at least 2 px, or a `whip-pan` playing).                                                                                   |
 
 The pixel pass on an exported MP4 (STUDY 7.5) is not part of this checker: it needs a
 render, and the document measures above separate films from slideshows where pixels do not.
@@ -109,9 +118,10 @@ render, and the document measures above separate films from slideshows where pix
   as an issue `motion-<check>`, its path the scene (`page n`), its message with the time
   and its `ids`. A fail is a **warning** and a warning **info**: for a user's video the
   checker advises (the user may want a crossfade); the template gate is where it blocks.
-  `detail.motion` carries the measures. The tempo of a library piece comes from the music
-  library's catalogue when the library is there (`musicLibraryDir`); a picture's source
-  size from its bytes (the critic's `pictureHeaderSize`).
+  `detail.motion` carries the measures. The MCP tool's description gains four words (the
+  schema budget). The tempo of a library piece comes from the music library's catalogue
+  when the library is there (`musicLibraryDir`, `tempoLookup`); a picture's source size
+  from its bytes (the critic's `pictureHeaderSize`).
 - **In-app `design_check`** (`agent/design-check.ts`), for a video document: the findings
   as `motion` in its output (loaded on use, only for a video), the tempo through
   `loadPieceTempos`.
@@ -121,27 +131,54 @@ render, and the document measures above separate films from slideshows where pix
   `scripts/motion-gate.mjs`), for templates of the video categories (`video`,
   `mobile-video`, `social-story`):
   - a **fail blocks**; warnings are printed for each template checked;
-  - **baseline** (owner-delegated decision, 2026-11-15): when the gate was added, 345 of
-    the 768 video templates on `next` failed (still 281, slow-push 122, crossfade 67,
-    end-hold 10). They are listed in `packages/templates/scripts/motion-baseline.json`
-    with a hash of their motion (pages, audio, size) and the fails they had. A listed
-    template whose motion is unchanged is not checked; a changed one may keep the fails it
-    is listed with, and any other fail blocks; a template not listed (every new one) must
-    pass. `node scripts/motion-gate.mjs --rebaseline` rewrites the hashes and fail lists of
-    templates already listed and drops those that now pass; it never adds a template.
-  - the music's tempo from the music library's catalogue, a template picture
-    (`asset:…`) taken as the library's 1,536 px on its long side.
+  - **baseline** (owner-delegated decision, 2026-11-15): when the gate was added, 304
+    of the 768 video templates on `next` failed (still 271, slow-push 80, crossfade 67, end-hold 10:
+    the auto-animated stories hold still and push slowly). Every video template is listed in
+    `packages/templates/scripts/motion-baseline.json` with a hash of its motion (pages,
+    audio, size) and the fails it had. A listed template whose motion is unchanged is not
+    checked again (a full run stays fast); a changed one may keep the fails it is listed
+    with, and any other fail blocks; a template not listed (every new one) must pass.
+    `node scripts/motion-gate.mjs --rebaseline` records every video template as it is now,
+    but takes in no fail a template was not listed with (a new failing template stays out
+    and keeps failing). `node scripts/motion-gate.mjs <ids>` checks templates on their own.
+  - the music's tempo from the music library's catalogue (`video/beats.ts`
+    `tempoLookup`), a template picture (`asset:…`) taken as the library's 1,536 px on its
+    long side at its recorded aspect (`assets/library.json`).
 
 ## Calibration
 
 The checker's verdicts on the trial and test films (2026-11-15), still = the longest still
 stretch outside the end hold, end = the end hold, both in s:
 
-TABLE
+| Film | Fails | Warnings | still | end |
+| --- | --- | --- | --- | --- |
+| Trial A (Ferro Light) | none | read-time 2, off-beat 1, movers 2 | 0.50 | 3.10 |
+| Trial C (Golden Coast) | none | text-led 1, read-time 2, exit-length 1, magnification 9, off-beat 1, heavy-fast 2, movers 1 | 0.70 | 2.08 |
+| pilot mobile-video-hollis-grill-route-g3351 | slow-push 3, crossfade 2, still 1 | transition-kinds 1, camera-kinds 1, camera-repeat 1, shot-length 2, text-led 1, entrance-variety 1, off-beat 3, magnification 3 | 4.30 | 4.10 |
+| pilot mobile-video-salt-tongue-storm-jacket-g7270 | slow-push 2, still 1 | transition-kinds 1, camera-kinds 1, text-led 1, entrance-variety 1, off-beat 3, magnification 3 | 3.20 | 4.10 |
+| pilot story-merri-flats-team-table-g5205 | crossfade 3, still 2, slow-push 1 | transition-kinds 1, camera-kinds 1, text-led 1, read-time 1, still 2, magnification 4, off-beat 1 | 2.83 | 2.54 |
+| pilot story-northstar-cool-horizon-g9024 | slow-push 2, still 1 | transition-kinds 1, camera-kinds 1, text-led 1, read-time 1, magnification 1, movers 1 | 2.33 | 4.25 |
+| pilot video-heating-bill-explainer-g34336 | still 8, crossfade 5, slow-push 1 | transition-kinds 1, camera-kinds 1, camera-repeat 1, shot-length 6, read-time 1, off-beat 1, movers 2, still 4 | 6.33 | 6.10 |
+| pilot video-kit-repair-open-day-g8495 | still 3, slow-push 1 | transition-kinds 1, camera-kinds 1, camera-repeat 1, shot-length 2, off-beat 3, magnification 7 | 3.30 | 3.70 |
+| pilot video-larch-street-house-tour-g34334 | slow-push 5, still 7, crossfade 6 | transition-kinds 1, camera-kinds 1, camera-repeat 1, shot-length 1, read-time 1, entrance-variety 1, still 1, off-beat 5, movers 2, magnification 3 | 6.10 | 5.80 |
+| pilot video-our-family-day-nz-g10709 | slow-push 2, still 3 | transition-kinds 1, camera-kinds 1, text-led 1, magnification 4 | 4.47 | 3.77 |
+| pilot video-pan-and-pantry-channel-intro-g34331 | still 1, end-hold 1 | transition-kinds 1, camera-kinds 1, read-time 1, still 1, overshoot 1, off-beat 1 | 2.33 | 1.47 |
+| pilot video-riverside-night-market-recap-g34333 | slow-push 3, still 8, crossfade 3 | transition-kinds 1, camera-kinds 1, shot-length 1, text-led 1, read-time 1, off-beat 4, magnification 4 | 4.20 | 3.30 |
+| pilot video-teacher-retirement-tribute-g34335 | slow-push 4, still 5, crossfade 5 | transition-kinds 1, camera-kinds 1, shot-length 6, off-beat 4, still 1 | 5.90 | 4.75 |
+| pilot video-tern-daypack-promo-g34332 | slow-push 4, still 4 | transition-kinds 1, camera-kinds 1, camera-repeat 1, shot-length 1, off-beat 1, still 1 | 4.27 | 3.97 |
+| blind astra video-ferro-light-launch-g34331 | still 2 | read-time 2, entrance-variety 1, movers 1 | 2.57 | 2.46 |
+| blind astra video-golden-coast-journey-g34333 | slow-push 4 | transition-kinds 1, camera-kinds 1, camera-repeat 1, text-led 1, entrance-variety 1, magnification 3, heavy-fast 2, movers 1 | 0.40 | 3.73 |
+| blind astra video-northvale-water-report-g34332 | still 1 | transition-kinds 1, camera-kinds 1, shot-length 1, text-led 1, read-time 1, entrance-variety 1, movers 4, still 1 | 1.53 | 3.06 |
+| blind opus video-ferro-light-launch-g34331 | none | read-time 3, entrance-variety 1, still 2, movers 1 | 1.43 | 2.52 |
+| blind opus video-golden-coast-journey-g34333 | slow-push 3, crossfade 1 | text-led 1, read-time 2, entrance-variety 1, magnification 4, heavy-fast 1, movers 1 | 0.77 | 2.00 |
+| blind opus video-northvale-water-report-g34332 | slow-push 1, still 1 | hard-cuts 1, shot-length 2, read-time 4, entrance-variety 1, easing-monotony 1, movers 5 | 1.67 | 2.48 |
 
 Reading: the two trial films (one carrier, every cut caused) pass every fail; the blind-test
-travel films that the owner called slideshows fail the uniform slow push; every pilot fails
-(crossfades, slow pushes, long stills), as the study expected before their rebuild.
+travel films the owner called slideshows fail the uniform slow push; of the launch films the
+one whose pixels stood still 2.6 s fails the still stretch (2.57 s here) and the other passes;
+every pilot fails (crossfades, slow pushes, long stills), as the study expected before their
+rebuild. The still threshold of one px a frame reproduces the trial workers' and the pixel
+pass's own numbers (trial A 0.50 s, the a-X launch film 2.57 s against 2.60 s).
 
 ## Acceptance
 
@@ -161,5 +198,6 @@ picture moving fast without blur warns, and with blur does not`.
 `a baselined template unchanged is not checked`, `a changed baselined template may keep its
 listed fails but not add one`, `a real video template is measured as its baseline says`.
 `packages/cli/tests/design-video.test.ts`: `design check reports a video's motion findings
-with scene, time and ids`. `packages/artboard/src/agent/validate.test.ts`… (in-app):
-`design_check lists a video's motion findings`.
+with scene, time and ids`. `packages/artboard/src/agent/video-ops.test.ts` (in
+`write_design writes a video's scenes and design_check accepts its kind`): design_check
+lists a video's motion findings. Also `a group's move carries its children on screen`.

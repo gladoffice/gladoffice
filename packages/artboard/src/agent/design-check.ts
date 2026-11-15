@@ -16,6 +16,7 @@ import { pageHeight } from '../utils/pages'
 import {
   critiqueDesign,
   estimateLayouter,
+  pictureHeaderSize,
   picturePages,
   type Box,
   type CriticIssue,
@@ -26,6 +27,7 @@ import { factCheck, pageTexts, reviewErrors, reviewMeasures } from './design-rev
 import { drawPage } from './render'
 import { checkDesign } from './validate'
 import { forEachPictureSource } from '../template-rules/picture-sources.mjs'
+import { isVideo } from '../video/model'
 
 /** issues listed in a result */
 const MAX_LISTED = 60
@@ -315,6 +317,24 @@ async function contactSheet(doc: ArtboardDocument) {
   }
 }
 
+/**
+ * A video's motion findings and measures (docs/spec/motion/checker.md), loaded on use: the
+ * checker and the library pieces' tempos only for a video.
+ */
+async function motionOf(doc: ArtboardDocument) {
+  if (!isVideo(doc)) return undefined
+  const [{ motionCheck }, { loadPieceTempos, piecesWithoutTempo }] = await Promise.all([
+    import('../video/motion-check'),
+    import('../video/piece-tempo'),
+  ])
+  const tempos = await loadPieceTempos(piecesWithoutTempo(doc))
+  const { findings, measures } = motionCheck(doc, {
+    tempo: (piece) => tempos.get(piece),
+    pictureSize: pictureHeaderSize,
+  })
+  return { findings: findings.slice(0, MAX_LISTED), measures }
+}
+
 export async function designCheck(
   doc: ArtboardDocument,
   input: Record<string, unknown>,
@@ -357,6 +377,7 @@ export async function designCheck(
     }
   }
   const listed = issues.slice(0, MAX_LISTED)
+  const motion = await motionOf(doc)
   const facts =
     typeof input.brief === 'string'
       ? factCheck(pageTexts(doc), `${input.brief}\n${given}`)
@@ -388,6 +409,8 @@ export async function designCheck(
       : {}),
     ...(estimate ? { estimate: true } : {}),
     ...templatePictures(doc),
+    // a fail is the motion checker's, not the validator's: the design stays valid
+    ...(motion ? { motion } : {}),
   }
   const problems = counts.error + counts.warn
   return {

@@ -41,6 +41,17 @@ export function tempoOf(entry: { bpm: number; meter?: string }): Tempo | null {
   return { bpm: entry.bpm, ...(validBeatsPerBar(beats) ? { beatsPerBar: beats } : {}) }
 }
 
+/** a lookup of library pieces' tempos by id (the beat grid's `lookup`), from catalogue entries */
+export function tempoLookup(
+  pieces: readonly { id: string; bpm: number; meter?: string }[],
+): (piece: string) => Tempo | null | undefined {
+  const byId = new Map(pieces.map((p) => [p.id, p]))
+  return (piece) => {
+    const entry = byId.get(piece)
+    return entry ? tempoOf(entry) : undefined
+  }
+}
+
 /**
  * The video's beat grid: the earliest-starting Music clip with a tempo (its own, else what
  * `lookup` gives for its piece), beat 0 where its piece starts (`start − offset −
