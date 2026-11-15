@@ -1277,6 +1277,26 @@ lands, with `overshoot`, `spring-bouncy` or explicit keys (`scale` 0, 1.12 at 0.
 but it never freezes: the subject drifts 1-2 % (`scale` 1 to 1.015 with `glide` over the hold)
 or turns 1-3°, or the ground shifts, so nothing is still for more than about 1.2 s.
 
+**28. Drawing craft for a drawn subject.** A subject drawn as SVG lines must read as a drawn
+object, not a child's sketch (owner verdict on the water-cycle trial, 2026-11-15), unless a
+naive or children's style is the deliberate choice. Name the illustration style first
+(editorial line art, technical or isometric, naive children's, the style's own medium) and
+hold it for the whole film.
+- **Stroke weights:** one hierarchy, at most three weights: the silhouette heaviest, inner
+  edges lighter, details and hatching lightest; the same weight for the same role everywhere.
+- **Proportion and view:** draw from real proportions; one view for the film (front, side,
+  or isometric at azimuth 45° and elevation 30°, a 2:1 projection); verticals stay vertical;
+  every line lands on another line or ends on a real edge, none stops in mid-air.
+- **Enough detail to read:** name the two or three features that make each part recognisable
+  (a cloud's lobes and flat base, a mountain's ridge line and one shadow crease) and draw
+  those; leave out the rest. It must still read at 240 px wide.
+- **No wobbly primitives** (lumpy circles, uneven freehand curves) unless the style asks for
+  them; build curves from clean arcs and smooth Béziers, round the corners deliberately.
+- **One highlight:** the stroke itself carries the drawing; at most one accent colour on the
+  part that acts; no fills, glows or text inside the figure unless the style has them.
+- **Draw-on order:** silhouette first, then inner edges, then details; the most important
+  stroke is the slowest; lines draw at an even speed (`linear`), everything else on one ease.
+
 <!-- prettier-ignore-end -->
 
 ### Export rules

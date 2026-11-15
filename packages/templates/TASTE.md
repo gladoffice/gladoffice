@@ -528,6 +528,12 @@ to build it. It applies to `video`, `mobile-video` and `social-story` templates.
 - Resolution honesty: library photos are 1536 px wide; keep a photo's scale under about 1.15
   and dive into shapes, cut-outs and mattes, not into photo pixels.
 
+**Drawn subjects** (owner verdict on the water-cycle trial, 2026-11-15: line drawings that look
+like a child drew them): name the illustration style (editorial line art, technical or
+isometric, naive children's) and hold it; one stroke-weight hierarchy; real proportions in one
+view; enough detail to read as the object; no wobbly primitives unless the style asks for them
+(AUTHORING.md recipe 28).
+
 **Realism** (owner feedback on the trial travel film, 2026-11-15: a low-resolution photo next to
 a crisp vector sun, a boat rushing in too fast)
 
