@@ -8,7 +8,7 @@ import {
   SAVE_THROUGH_WORKSPACE,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
-import type { TemplateLibrary } from '../components/config'
+import type { TemplateLibrary } from '../host/catalog-types'
 import { resolveKind } from '../export/html/kind'
 import { catalogCategories, loadCatalog, searchCatalog } from '../gallery/catalogSearch'
 import { locale, t } from '../i18n'
