@@ -2,8 +2,22 @@
 // Nothing of an element shows in the video export before its first entrance starts, also
 // when the player draws its layer (docs/spec/motion.md, 9.36).
 import { describe, expect, it } from 'vitest'
-import type { AnimationEffect, ArtboardDocument, ElementAnimation, Page } from '../../types'
-import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import type {
+  AnimationEffect,
+  ArtboardDocument,
+  ElementAnimation,
+  GroupElement,
+  Page,
+  Template,
+} from '../../types'
+import {
+  createDocument,
+  createPage,
+  createShape,
+  createText,
+  docFromTemplate,
+} from '../../utils/factory'
+import routeSync from '../../utils/fixtures/route-sync-template.json'
 import { pageTexts, planVideo } from './plan'
 import { frameScene } from './scene'
 import { glyphStep, sampledStep, splitLayers } from './split'
@@ -128,5 +142,33 @@ describe('before an entrance starts', () => {
     )
     // in after the fade; the decode waits from its first frame from 300 ms to its start
     expect(at(500)?.sample).toBe(600)
+  })
+})
+
+describe('before a synced entrance (docs/spec/motion.md, 9.7 Sync)', () => {
+  it('a node synced to a route-draw draws nothing in the video before the head reaches it', () => {
+    // made from a template, as a video document is: new ids
+    const doc = docFromTemplate(routeSync as unknown as Template)
+    const page = doc.pages[0]!
+    const plan = planVideo(doc, { pages: [0], perPage: 5000 })
+    const p = plan.pages[0]!
+    const meta = splitLayers(page, 1920, 1080, p.timeline, p.clicks, true).meta
+    const input = { meta, texts: pageTexts(page) }
+    const group = page.elements[0] as GroupElement
+    const points = group.children.filter((c) => c.animation?.sync)
+    let at = 0
+    const start = new Map<string, number>()
+    for (const s of p.timeline.auto) start.set(s.id, (at += s.delay))
+    for (const pt of points) {
+      const layer = meta.layers.findIndex((l) => l.chain.at(-1) === pt.id)
+      expect(layer, pt.id).toBeGreaterThanOrEqual(0)
+      const op = (t: number) =>
+        frameScene(plan, t, () => input)[0]!.ops.find((o) => o.layer === layer)
+      const from = start.get(pt.id)!
+      // the line starts at 984 ms; no point is there while the head has not reached it
+      expect(from, pt.id).toBeGreaterThan(1000)
+      for (const t of [0, 1000, from - 20]) expect(op(t), `${pt.id} at ${t} ms`).toBeUndefined()
+      expect(op(from + 200), `${pt.id} playing`).toBeDefined()
+    }
   })
 })

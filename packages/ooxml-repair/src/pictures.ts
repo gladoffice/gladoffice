@@ -56,9 +56,7 @@ const extOf = (bytes: Uint8Array) => (bytes[0] === 0xff && bytes[1] === 0xd8 ? '
  * null where they are missing (Node).
  */
 export function browserConvertPicture(): ConvertPicture | null {
-  const g = globalThis as { createImageBitmap?: unknown; OffscreenCanvas?: unknown }
-  if (typeof g.createImageBitmap !== 'function' || typeof g.OffscreenCanvas !== 'function')
-    return null
+  if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function') return null
   return async (bytes, mime, format) => {
     try {
       const bitmap = await createImageBitmap(new Blob([bytes.slice()], { type: mime }))

@@ -104,6 +104,54 @@ Acceptance criteria:
 - PDF keeps its editor frame after the Svelte rewrite to isolate document CSS and
   frame-scoped engine state.
 
+## Shell registry
+
+Every document kind the shell knows (each `EditorKind`: the editors, the viewers, the 3D
+editor and the hex view) and every Home create card is one entry of
+`apps/web/src/shell-registry.ts`. It is data only (and `kindsWith`, the kinds a build with
+given switches has): no `import()`, no imports but types, so the shell's initial bundle, `apps/web/vite.config.ts` (through Vite) and
+`tools/check-web-build.mjs` (plain Node, which strips the types) all read the same file.
+
+- **`kindRegistry`**, one entry per kind in the order of `listEditorKinds`: its extensions
+  (`typical`, `saves`, `openOnly`, `aliases`, as Home's format bubbles read them), its MIME
+  types, whether it is a `viewer`, where it mounts (`island`: an editor frame, loaded by
+  `editor-runtime.ts`; `page`: in the shell page, loaded by `page-editors.ts`), the feature
+  switch that removes it (`3d`, `svg`; [Feature switches](#feature-switches)) and, for a
+  viewer, its new-link types (`#/new/<type>`; the hex view has none).
+- **`homeCardRegistry`**, Home's create cards in their default order: the card id, the
+  kind it opens, the blank it opens on (Website & App and Video are the design editor on a
+  site or video), its exports bubble, its new-link types with their formats, and its switch
+  (`3d`, `svg`, `video`). A card's label, action and description are the dictionary keys
+  `label_<id>`, `action_<id>` and `description_<id>`; its tile is `fileTile(<id>)` in
+  `icons.ts`.
+- **`kindBuild`**, what the build and its check need of each kind: the entry module whose
+  chunk is the kind's editor (`editorSources` in `vite.config.ts`), its first-open request
+  budget (`FIRST_OPEN_REQUESTS`), and for the viewers, Audio, the 3D editor and the hex view
+  its own code and first-open Brotli budget (`viewerCode`, `VIEWER_FIRST_OPEN_BROTLI`;
+  [quality.md](quality.md), Budgets). The shell never reads it, so the build drops it from
+  the initial bundle.
+
+Readers: `file-kind.ts` (`editors`, `listEditorKinds`, `viewerKinds`, `listHomeCategories`,
+the MIME table of `fileKind`), `new-links.ts` (the new-link table and its switches),
+`home-layout.ts` (the cards a switch takes out), `vite.config.ts` (`editorSources`),
+`tools/check-web-build.mjs` (the budgets, each viewer's own code, the kinds whose bundle and
+first-open list must be recorded) and `e2e/web/helpers.ts` (which kinds mount in the page).
+The entry lists keep their signatures and switch parameters.
+
+What stays code: the editor loaders, since each must be a literal `import()` (behind its
+`if (FEATURE_…)` guard) for the build to split it and fold it away: `page-editors.ts` for
+the page kinds, the `import.meta.glob` of `editor-runtime.ts` for the islands. Also the
+format choices (`editorChoices` in `file-kind.ts`), which test file names.
+
+To add a kind: add `EditorKind` in `@gladoffice/platform`, then one entry in each of
+`kindRegistry` and `kindBuild` (the type requires both), a Home card entry if it makes new
+documents, its loader in `page-editors.ts` or `editor-runtime.ts`, its dictionary keys and
+its tile. The registry test fails until every reader agrees.
+
+Acceptance criteria:
+
+- `every document kind is one registry entry read by the routes, Home and the build checks`
+
 ## File formats (to do; parity with Microsoft Office and LibreOffice)
 
 User decision, 2026-10-10: each editor opens and saves as many formats as Office and
@@ -1489,6 +1537,77 @@ dependencies the bundle leaves external`). Build-time tools stay out of the bund
   57.9 MB unpacked with it). `packages/cli/tests/dist.test.ts`: `the bundle carries no
 TypeScript compiler and no OpenCC`.
 
+### Publishable packages
+
+Owner decision, 2026-11-14: the DOM-free packages that the CLI and outside users would
+consume can be published to npm on their own, as ES modules with `.d.ts` files. They are
+ESM-only: every `exports` entry has a `types` and an `import` file, and no `require` or
+`default` condition (CommonJS callers use `import()`). Inside
+the monorepo nothing changes: every package keeps exporting its `src/*.ts` files, and Vite,
+Vitest, tsc and the CLI build resolve those as before.
+
+- **Mechanism: a publish-time tool.** `bun run pack:packages [name …]`
+  (`tools/pack-packages.mjs`, run from any folder; esbuild and TypeScript are root
+  `devDependencies`) writes each listed package to `dist-packages/<folder>/`
+  (gitignored; `--out <dir>` for another folder). For each package it
+  - bundles every module its `exports` name (a `./*` export: every matching file under
+    `src/`, subfolders included, as Node's `*` matches `/` too) with
+    esbuild into `dist/` (ES2022, `platform: neutral`, code split into shared chunks); npm
+    and `@gladoffice/*` imports stay external; Vite's `?raw` text imports become strings;
+    the package's own tsconfig `paths` (which point into other packages' `src/`) are
+    ignored;
+  - writes the declarations with tsc (`emitDeclarationOnly`) from a generated tsconfig that
+    extends the package's own and maps each workspace dependency to its packed `.d.ts`
+    files, copies hand-written `.d.ts` files from `src/`, and gives the relative imports in
+    the `.d.ts` files their `.js` extension, so consumers type-check with `moduleResolution`
+    `bundler` as well as `node16`/`nodenext` (packages whose types name `Buffer` or `NodeJS`
+    expect the consumer to have `@types/node`);
+  - writes a `package.json`: name, version, description and license as in the workspace,
+    `exports` with a `types` and an `import` file for every entry (conditions such as
+    `browser` kept), `dependencies` with each `@gladoffice/*` range replaced by that
+    package's own version, and no `private`, `scripts` or `devDependencies`;
+  - copies the package's README, the licence texts its `license` names (`LICENSE-APACHE`,
+    `LICENSE-APACHE`) and, for Apache-2.0, the root NOTICE.
+
+  With no names it packs every publishable package; a listed package brings its workspace
+  dependencies along, packed first. The alternative, a `source` condition in every
+  package's `exports` with `dist` as the default, would touch every package (the engines
+  included) and every resolver config, for no gain while only a handful of packages are
+  published.
+
+- **Which packages.** The list is `PUBLISHABLE` in `tools/pack-packages.mjs`: `zip-gate`,
+  `agent-core`, `bridge-protocol`, `ooxml-repair`, `platform`, `pptx-engine`,
+  `pptx-render`, `docx-engine`, `pptx-ops`, `pipelines`, `xlsx-gateway` and `music-core`.
+  `platform` is in it only as a dependency of `xlsx-gateway` and `music-core`. `music-core`
+  needs its synthesizer data (`packages/music-core/models`) only to render sound; the data
+  is not in the package, and the caller passes it with `setDataSource`. A package
+  joins the list when it and every workspace package it depends on pack cleanly. The tool
+  refuses a package that is not in the list or depends on one that is not, that imports
+  another package's files by relative path, that imports a package its `dependencies` or
+  `peerDependencies` do not declare (Node built-ins aside), or whose output still holds a
+  bundler-only feature (`import.meta.glob`, `import.meta.env`, an asset `new URL(…, import.meta.url)`).
+  Not publishable yet, and why:
+  - `pdf2docx` imports `docx-engine`, `pptx-engine` and `font-metrics` by relative path
+    into their `src/` (an upstream engine; fixing it means editing it);
+  - `markdown-docx` and `docs-core` need a DOM (Tiptap, Mermaid, DOMPurify; `docs-core`
+    also imports `@gladoffice/ui`);
+  - `xlsx-wasm`, `stylepick`, `fonts`, `ebook`, the viewers and the editors load assets,
+    use Svelte or `import.meta.glob`, or depend on the design editor.
+
+- **Versions.** Nothing is published yet; the owner publishes, by hand, after setting the
+  versions in the workspace `package.json` files (they stay `0.1.0` until then;
+  Releases and version numbers). An agent never runs `npm publish` or `npm login`.
+  Publish from the packed folder: `npm publish dist-packages/<folder> --access public`,
+  dependencies first, with a prerelease dist-tag while the product is Alpha or Beta.
+
+`tools/tests/pack-packages.test.mjs` (in `test:web:unit`): `packs a package into dist with
+exports that point at existing .js and .d.ts files`, `the packed ES modules import in Node
+without TypeScript`, `the packed package names no src/ path and holds no TypeScript sources`,
+`a workspace dependency is pinned to the version of that package and the private flag is
+dropped`, `a package that is not publishable, or depends on one, is refused`, `a bare import
+the package does not declare is refused; Node built-ins are not`, `dependencies are packed
+before the packages that use them`.
+
 ### Feature switches
 
 Owner decisions, 2026-11-13 (`TODO.md`, Alpha scope) and 2026-11-14: there is no `beta`
@@ -1594,7 +1713,9 @@ release versions and keep their own numbers.
   template, picture and font sites and with the office converter
   ([desktop.md](desktop.md)).
 - Native open and save go through `@gladoffice/platform`; the Tauri implementation of the
-  file API sits behind the same interface.
+  file API sits behind the same interface. Sharing, persistent storage and background
+  work, for the phone shells, are `@gladoffice/platform/mobile`
+  ([mobile.md](mobile.md#mobile-platform-layer)).
 - Bundles (owner decision 2026-11-10): Alpha ships Linux AppImage and `deb` and Windows
   `nsis`, without code signing; macOS `dmg` (arm64 and x64) is Beta. rpm is not built.
 - File associations: every format the shell opens ([desktop.md](desktop.md#native-integration)).
@@ -1615,7 +1736,8 @@ release versions and keep their own numbers.
 ## Dependency rules
 
 - The shell never imports an editor, engine or WASM module statically.
-- An engine package never imports UI code, the DOM or the shell.
+- An engine package never imports UI code or the shell; its use of the DOM follows
+  [Environment-free core packages](#environment-free-core-packages).
 - `apps/*` never import each other. Shared code moves to a package.
 - React remains in the Sheets controller, grid overlays, selection Ask and Univer UI.
   PDF uses Svelte 5 throughout, as do the shell and the shared Svelte controls.
@@ -1630,6 +1752,59 @@ release versions and keep their own numbers.
   `peerDependencies` from every workspace, so this split is what keeps a build tool's
   licence (sharp's LGPL libvips, lightningcss's MPL-2.0, both under Astro) out of the
   shipped-code check and a shipped package's licence in it.
+
+### Environment-free core packages
+
+The code shared by the web app, the desktop app, the npm packages and the CLI lives in
+**core packages**. They run in Node without a browser and without a UI framework:
+
+- `agent-core`, `audio-core`, `bridge-protocol`, `docs-core`, `i18n`, `markdown-docx`,
+  `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`;
+- the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
+  `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.
+
+Not core: `platform` (the browser boundary), `ui`, `fonts`, `artboard`, `templates`,
+`stylepick`, `pptx-artboard` (builds artboard documents), `ai-web` (the AI panel),
+`cutout` and `image-editor` (picture editing in the browser), `music-library` (its library
+view), `pdf-text` (reads words from the DOM), `office-convert` (LibreOffice in the
+browser), `ebook`, `djvu` and the other viewers, `cli` itself and every app.
+
+The rule: a core package's source (its `src/`, without tests, `.d.ts`, `vendor/` and
+`generated/` folders) imports no UI framework (Svelte, React, Preact, Vue), no `.svelte` file and no GladOffice package that is not core, except these
+environment-free subpaths, whose own module is checked by the same rule:
+`@gladoffice/platform/{op-catalog, agent-surface, base64, zip-parts, trusted-types,
+timed-worker, features, text, text-legacy}` and the React-free `@gladoffice/ui` subpaths
+`font-list`, `pasted-html`, `safe-external-url`, `scroll-into-view`, `shape-clip` and
+`wordart-presets`. A relative import stays in the package or reaches another core
+package. A browser global (`window`, `document`, `navigator`, `localStorage`, `DOMParser`,
+`requestAnimationFrame`, `OffscreenCanvas`, `Worker`, …; also as `globalThis.x` or
+`self.x`) is used only where a `typeof` test of the bare global says it exists: the branch
+of an `if` or `?:` where `typeof x !== 'undefined'` (or `=== 'function'`, or
+`'x' in globalThis`) holds, the right side of `&&` or `||` on that condition, or after an
+early exit (`return`, `throw`, `break`, `continue`) on `typeof x === 'undefined'` in the
+same block. Otherwise the
+value is injected, or the allow-list in the check names the file, exactly the globals used
+there and a one-line reason. The allowed uses are of three kinds:
+
+- code that needs a standard DOM: the Docs editor's node views, pagination and layout
+  probes, the AI protocol's HTML reader, Mermaid in `markdown-docx`. Node gets that DOM
+  from jsdom, which the CLI installs first (`packages/cli/src/dom.ts`);
+- code that runs only in a browser page or worker: the 3D view and WebGL rendering in
+  `scene3d-core` (a later step moves the live view to a subpath outside the core), the
+  page-side half of `html2docx` (its browser comes from the injected `BrowserDriver`);
+- defaults a host can replace: `xlsx-wasm`'s worker when no `workerFactory` is given.
+
+`bun run check:core-env` (`tools/check-core-env.mjs`, in CI) parses each core package's
+source files with the TypeScript parser, follows no imports, and fails on a use the rule
+and the allow-list do not permit, and on an allowed name nothing uses any more.
+Acceptance (`tools/tests/check-core-env.test.mjs`):
+`core packages use no browser global or UI package outside the allow-list`,
+`reports a free browser global but not a local, a property, a type or a guarded use`,
+`reports UI framework imports and non-core GladOffice packages, not type-only imports`,
+`reports a relative import that leaves the package for a non-core package`,
+`accepts a typeof guard only where it holds that the global exists`,
+`finds a global reached through globalThis or self and a template-literal import`,
+`skips tests, allows listed uses and reports allowed names nobody uses`.
 
 ### React-free subpaths of `@gladoffice/ui`
 
