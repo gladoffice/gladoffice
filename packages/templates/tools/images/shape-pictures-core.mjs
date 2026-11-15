@@ -159,7 +159,11 @@ export function fillsPanel(s, p, W) {
   const right = near(s.x + s.w, p.x + p.w, tol)
   const top = near(s.y, p.y, tol)
   const bottom = near(s.y + s.h, p.y + p.h, tol)
-  return (left && right) || (top && bottom) || left + right + top + bottom >= 2
+  return (
+    (left && right) ||
+    (top && bottom) ||
+    Number(left) + Number(right) + Number(top) + Number(bottom) >= 2
+  )
 }
 
 /**

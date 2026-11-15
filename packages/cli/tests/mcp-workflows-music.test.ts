@@ -141,7 +141,7 @@ describe('mcp music workflow', () => {
     expect(svg).toContain('>-</text>')
     const pdf = await ok('music_render', { file: song, out: join(dir, 'tune.pdf') })
     expect(pdf.detail.pages).toBe(1)
-    const { pdfToText } = await import('../../file-parse/src/index')
+    const { pdfToText } = await import('@gladoffice/file-parse')
     const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'tune.pdf'))))
     expect(text).toContain('Lantern Song')
     expect(text).toContain('hap')

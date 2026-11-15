@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The site's strings (docs/spec/styles-site.md, Languages).
 import { readdirSync, readFileSync } from 'node:fs'
-import { LANGS, htmlDir } from '../../../packages/i18n/src/index'
+import { LANGS, htmlDir } from '@gladoffice/i18n'
 import { expect, it } from 'vitest'
 import en from '../src/i18n/en'
-import { ownPromptStrings } from '../../../packages/stylepick/src/prompt'
-import type { DataLang } from '../../../packages/stylepick/src/core/i18n'
-import { promptData } from '../../../packages/stylepick/tools/prompts/data'
+import { ownPromptStrings } from '@gladoffice/stylepick/prompt'
+import type { DataLang } from '@gladoffice/stylepick/core/i18n'
+import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import { SITE_LANGS } from '../src/lib/types'
 import { buildPrompts, buildPromptBuckets } from '../src/lib/build-data'
 

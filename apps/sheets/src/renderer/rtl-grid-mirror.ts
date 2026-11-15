@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Whole-grid mirroring for Excel's `sheetView rightToLeft="1"`: column A at
  * the right edge, columns running right-to-left, the row-header strip on the
@@ -27,45 +29,55 @@
  * that state in LTR terms is re-derived in scene space here: relative (wheel)
  * scrolls, the minimal reveal of an off-screen cell, and the column freeze
  * divider drag.
+ *
+ * The skeleton, font, header and freeze-drag patches live in rtl-grid-mirror/.
  */
 import {
+  type Nullable,
   BooleanNumber,
-  createInterceptorKey,
-  ICommandService,
+  type IAccessor,
   IUniverInstanceService,
-  WrapStrategy,
+  ICommandService,
+  type Workbook,
 } from '@univerjs/core'
-import type { IRange, Nullable } from '@univerjs/core'
 import {
-  Border,
-  ColumnHeaderLayout,
-  CURSOR_TYPE,
-  Font,
-  getDocsSkeletonPageSize,
-  IRenderManagerService,
-  SHEET_VIEWPORT_KEY,
-  Spreadsheet,
-  SpreadsheetColumnHeader,
-  SpreadsheetRowHeader,
-  SpreadsheetSkeleton,
   Viewport,
+  SHEET_VIEWPORT_KEY,
+  type Scene,
+  type SpreadsheetSkeleton,
+  IRenderManagerService,
 } from '@univerjs/engine-render'
-import { getSheetCommandTarget, SetFrozenCommand } from '@univerjs/sheets'
+import { getSheetCommandTarget } from '@univerjs/sheets'
 import {
-  getCoordByOffset,
   HeaderFreezeRenderController,
-  ScrollCommand,
-  SetScrollOperation,
   SetScrollRelativeCommand,
   SheetSkeletonManagerService,
+  SetScrollOperation,
   SheetsScrollRenderController,
+  ScrollCommand,
 } from '@univerjs/sheets-ui'
+import type {
+  ScrollManagerLike,
+  SkeletonLike,
+  FreezeLike,
+  ViewportProtoLike,
+  RtlMainViewport,
+  ViewportPrivateLike,
+} from './rtl-grid-mirror-types'
+import {
+  patchSkeletonGeometry,
+  patchSpreadsheetGridlines,
+  patchBorderExtension,
+} from './rtl-grid-mirror/skeleton-paint'
+import { patchFreezeDrag, type FreezeControllerLike } from './rtl-grid-mirror/freeze-drag'
+import { patchFontExtension } from './rtl-grid-mirror/font-extension'
+import { patchColumnHeader, patchRowHeader } from './rtl-grid-mirror/headers'
 
 /** Scenes whose active sheet is RTL — consulted by shared prototype patches. */
-const rtlScenes = new WeakSet<object>()
+export const rtlScenes = new WeakSet<object>()
 
 /** Scene → scroll manager, so viewport patches can ask "is this sheet at home?". */
-const sceneScrollManagers = new WeakMap<object, any>()
+const sceneScrollManagers = new WeakMap<object, ScrollManagerLike>()
 
 let reapplyingRtlMainScroll = false
 
@@ -163,67 +175,17 @@ export function rtlMaxViewportScrollX(
  * stock scroll would clamp the home X to NaN/stale and park every strip and
  * the float layer on the empty far end of the mirrored scene.
  */
-export function rtlMainPaneCollapsed(
-  width: number | undefined,
-  height: number | undefined,
-): boolean {
+export function rtlMainPaneCollapsed(width: Nullable<number>, height: Nullable<number>): boolean {
   return !((width ?? 0) > 1 && (height ?? 0) > 1)
 }
 
-interface SkeletonLike {
-  worksheet?: { getConfig?(): { rightToLeft?: BooleanNumber } } | null
-  columnTotalWidth: number
-  columnWidthAccumulation: number[]
-  rowHeaderWidthAndMarginLeft: number
-  columnHeaderHeightAndMarginTop: number
-}
-
-function isRtlSkeleton(skeleton: SkeletonLike | null | undefined): boolean {
+export function isRtlSkeleton(skeleton: Nullable<SkeletonLike>): boolean {
   if (rtlMirrorSuspended) return false
   try {
     return skeleton?.worksheet?.getConfig?.().rightToLeft === BooleanNumber.TRUE
   } catch {
     return false
   }
-}
-
-interface CellCoordLike {
-  startX: number
-  endX: number
-  startY: number
-  endY: number
-  mergeInfo?: { startX: number; endX: number; startY: number; endY: number }
-}
-
-interface ViewBoundLike {
-  left: number
-  right: number
-  top: number
-  bottom: number
-}
-
-interface RenderCtxLike {
-  save(): void
-  restore(): void
-  translate(x: number, y: number): void
-  scale(x: number, y: number): void
-  fillText?: unknown
-  rectByPrecision(x: number, y: number, w: number, h: number): void
-  clip(): void
-}
-
-function mirrorCellCoord<T extends CellCoordLike>(
-  cell: T,
-  totalWidth: number,
-  headerOffset: number,
-): T {
-  const span = mirrorSpanX(cell.startX, cell.endX, totalWidth, headerOffset)
-  const mirrored = { ...cell, startX: span.startX, endX: span.endX }
-  if (cell.mergeInfo) {
-    const merge = mirrorSpanX(cell.mergeInfo.startX, cell.mergeInfo.endX, totalWidth, headerOffset)
-    mirrored.mergeInfo = { ...cell.mergeInfo, startX: merge.startX, endX: merge.endX }
-  }
-  return mirrored
 }
 
 let installed = false
@@ -252,9 +214,9 @@ export function installRtlGridMirror(): void {
  * the stock placement lands one column into the scrollable pane.
  */
 function patchFreezeBars(): void {
-  const proto = HeaderFreezeRenderController.prototype as any
+  const proto = HeaderFreezeRenderController.prototype as unknown as FreezeControllerLike
   const origCreate = proto._createFreeze
-  proto._createFreeze = function (freezeDirectionType = 0, freezeConfig?: any) {
+  proto._createFreeze = function (freezeDirectionType = 0, freezeConfig?: FreezeLike) {
     const result = origCreate.call(this, freezeDirectionType, freezeConfig)
     if (freezeDirectionType === 0) return result
     const skeleton = this._sheetSkeletonManagerService?.getCurrentParam?.()?.skeleton
@@ -280,7 +242,7 @@ function patchFreezeBars(): void {
  * grid clamps `headerWidth` short of flush-right.
  */
 function patchViewportMargin(): void {
-  const proto = Viewport.prototype as any
+  const proto = Viewport.prototype as unknown as ViewportProtoLike
   const origSetMargin = proto.setMargin
   proto.setMargin = function (marginLeft: number, marginTop: number) {
     const rtl = rtlScenes.has(this._scene) && this.viewportKey === SHEET_VIEWPORT_KEY.VIEW_MAIN
@@ -361,7 +323,7 @@ function patchViewportMargin(): void {
 }
 
 /** Untriggered / recorded scrolls bypass the stock header-strip sync. */
-function syncRtlStrips(viewport: any): void {
+function syncRtlStrips(viewport: ViewportProtoLike): void {
   for (const key of [SHEET_VIEWPORT_KEY.VIEW_COLUMN_RIGHT, SHEET_VIEWPORT_KEY.VIEW_MAIN_TOP]) {
     const sibling = viewport._scene.getViewport(key)
     if (sibling) sibling.viewportScrollX = viewport.viewportScrollX
@@ -374,7 +336,7 @@ function syncRtlStrips(viewport: any): void {
 
 /** A pane with no canvas (rtlMainPaneCollapsed) takes the request as-is. */
 function recordCollapsedScroll(
-  viewport: any,
+  viewport: ViewportProtoLike,
   pos: { viewportScrollX?: number; viewportScrollY?: number },
 ): { viewportScrollX: number; viewportScrollY: number; isLimitedX: boolean; isLimitedY: boolean } {
   viewport.updateScrollVal(pos)
@@ -395,7 +357,7 @@ function recordCollapsedScroll(
  * stale Y here would pin vertical wheel scrolling while the sheet sits at its
  * horizontal home, and the sibling strips / lazy loader follow the publish.
  */
-function recordHomeScrollState(viewport: any): void {
+function recordHomeScrollState(viewport: ViewportProtoLike): void {
   const sm = sceneScrollManagers.get(viewport._scene)
   const skeleton = sm?._sheetSkeletonManagerService?.getCurrentSkeleton?.()
   if (!sm || !skeleton) return
@@ -415,25 +377,16 @@ function recordHomeScrollState(viewport: any): void {
   sm.validViewportScrollInfo$?.next?.(state)
 }
 
-interface RtlMainViewport {
-  scene: any
-  skeleton: any
-  viewMain: any
-  scaleX: number
-  /** Scene-unit width of the scrollable pane. */
-  paneWidth: number
-  /** viewportScrollX range: [minScrollX, maxScrollX] (max = RTL home). */
-  minScrollX: number
-  maxScrollX: number
-}
-
 /**
  * The RTL main viewport of a sheet scene, or null when the sheet is not RTL.
  * The RTL viewMain is anchored at canvas x=0 (patchFreezeViewportAnchors), so
  * its visible scene window is exactly [viewportScrollX, viewportScrollX +
  * paneWidth].
  */
-function rtlMainViewport(scene: any, skeleton: any): RtlMainViewport | null {
+function rtlMainViewport(
+  scene: Nullable<Scene>,
+  skeleton: Nullable<SpreadsheetSkeleton>,
+): RtlMainViewport | null {
   if (!scene || !skeleton || !rtlScenes.has(scene) || !isRtlSkeleton(skeleton)) return null
   const viewMain = scene.getViewport(SHEET_VIEWPORT_KEY.VIEW_MAIN)
   if (!viewMain) return null
@@ -442,8 +395,8 @@ function rtlMainViewport(scene: any, skeleton: any): RtlMainViewport | null {
     scene.width,
     viewMain.width || 0,
     scaleX,
-    viewMain._paddingStartX,
-    viewMain._paddingEndX,
+    (viewMain as unknown as ViewportPrivateLike)._paddingStartX,
+    (viewMain as unknown as ViewportPrivateLike)._paddingEndX,
   )
   return {
     scene,
@@ -487,7 +440,7 @@ export function rtlHorizontalScrollState(
  */
 function patchRelativeScroll(): void {
   const command = SetScrollRelativeCommand as unknown as {
-    handler: (accessor: any, params?: { offsetX?: number; offsetY?: number }) => unknown
+    handler: (accessor: IAccessor, params?: { offsetX?: number; offsetY?: number }) => unknown
   }
   const origHandler = command.handler
   command.handler = (accessor, params) => {
@@ -545,7 +498,14 @@ export function rtlRevealScrollX(
  * horizontal move on mirrored scene edges.
  */
 function patchRevealScroll(): void {
-  const proto = SheetsScrollRenderController.prototype as any
+  const proto = SheetsScrollRenderController.prototype as unknown as {
+    _context: { scene: Scene; unit: Workbook }
+    _sheetSkeletonManagerService: { getCurrentSkeleton(): Nullable<SpreadsheetSkeleton> }
+    _scrollManagerService: ScrollManagerLike
+    _commandService: ICommandService
+    _getViewportBounding(): Nullable<{ startRow: number; endRow: number }>
+    _scrollToCell(row: number, column: number, forceTop?: boolean, forceLeft?: boolean): unknown
+  }
   const origScrollToCell = proto._scrollToCell
   proto._scrollToCell = function (
     row: number,
@@ -581,10 +541,10 @@ function patchRevealScroll(): void {
         forceTop = true
       }
       if (row >= viewMainEndRow) {
-        const minRowAccumulation = rowHeightAccumulation[row] - viewMain.height
+        const minRowAccumulation = rowHeightAccumulation[row]! - viewMain.height!
         for (let r = viewMainStartRow; r <= row; r += 1) {
           startSheetViewRow = r + 1
-          if (rowHeightAccumulation[r] >= minRowAccumulation) break
+          if (rowHeightAccumulation[r]! >= minRowAccumulation) break
         }
       }
     }
@@ -637,464 +597,12 @@ function patchRevealScroll(): void {
 }
 
 /**
- * Number of frozen columns after dropping the column divider at `column`.
- * Univer derives it from the scroll state's start column (the first visible
- * scrollable column minus the old split); on an RTL sheet that state column
- * is the visually-left (highest) index, so use the LOWEST visible column of
- * the scrollable pane as the anchor instead. Drops inside the frozen band
- * anchor at the first frozen column, as in LTR.
- */
-export function rtlFreezeXSplit(params: {
-  column: number
-  lowestVisibleColumn: number
-  oldFreeze: { startColumn: number; xSplit: number }
-  droppedInFrozenBand: boolean
-}): number {
-  const { column, lowestVisibleColumn, oldFreeze, droppedInFrozenBand } = params
-  const anchor = droppedInFrozenBand
-    ? oldFreeze.startColumn - oldFreeze.xSplit
-    : lowestVisibleColumn - oldFreeze.xSplit
-  return Math.max(0, column - anchor)
-}
-
-const FREEZE_BAR_SIZE = 2
-const FREEZE_PERMISSION_KEY = createInterceptorKey('freezePermissionCheck')
-const FROZEN_SIDE_VIEWPORTS: string[] = [
-  SHEET_VIEWPORT_KEY.VIEW_LEFT_TOP,
-  SHEET_VIEWPORT_KEY.VIEW_MAIN_LEFT_TOP,
-  SHEET_VIEWPORT_KEY.VIEW_MAIN_LEFT,
-  SHEET_VIEWPORT_KEY.VIEW_COLUMN_LEFT,
-]
-
-/**
- * Dragging the column freeze divider. The stock pointer handlers snap the
- * preview bar to the hovered column's LTR left edge, clamp it against an LTR
- * "last visible column" and derive the split from the LTR scroll state. Let
- * the stock `_freezeDown` do its permission/cursor setup, then swap its
- * move/up subscriptions for mirrored ones: the bar snaps to the hovered
- * column's mirrored END edge (the frozen band sits to its right) and the
- * split anchors at the lowest visible column. Row-divider drags are untouched.
- */
-function patchFreezeDrag(): void {
-  const proto = HeaderFreezeRenderController.prototype as any
-  const origDown = proto._freezeDown
-  proto._freezeDown = function (
-    evt: unknown,
-    headerRect: any,
-    mainRect: any,
-    freezeDirectionType = 0,
-  ) {
-    const skeleton = this._sheetSkeletonManagerService?.getCurrentParam?.()?.skeleton
-    const scene = this._getSheetObject?.()?.scene
-    const rtl =
-      freezeDirectionType === 1 && !!scene && rtlScenes.has(scene) && isRtlSkeleton(skeleton)
-    const before = this._scenePointerMoveSub
-    const result = origDown.call(this, evt, headerRect, mainRect, freezeDirectionType)
-    // Stock bailed out (permission / no skeleton) without subscribing.
-    if (!rtl || !this._scenePointerMoveSub || this._scenePointerMoveSub === before) return result
-    this._clearObserverEvent()
-    const barSize = FREEZE_BAR_SIZE / Math.max(scene.scaleX, scene.scaleY)
-    const columnCount = skeleton.columnWidthAccumulation.length
-    this._scenePointerMoveSub = scene.onPointerMove$.subscribeEvent((moveEvt: any) => {
-      if (!this.interceptor.fetchThroughInterceptors(FREEZE_PERMISSION_KEY)(true, null))
-        return false
-      const activeViewport = this._getActiveViewport(moveEvt)
-      const { row, column: hovered } = getCoordByOffset(
-        moveEvt.offsetX,
-        moveEvt.offsetY,
-        scene,
-        skeleton,
-        activeViewport || undefined,
-        true,
-      )
-      scene.setCursor(CURSOR_TYPE.GRABBING)
-      const column = Math.max(0, Math.min(hovered, columnCount - 1))
-      // Mirrored coords: the divider between column-1 (right) and column
-      // (left) is the hovered column's mirrored end edge.
-      const boundary = this._getPositionByIndex(Math.max(0, row), column)?.endX
-      if (typeof boundary === 'number' && Number.isFinite(boundary)) {
-        headerRect
-          .transformByState({ left: boundary - barSize / 2 })
-          ?.setProps({ fill: this._freezeActiveColor })
-        mainRect
-          .transformByState({ left: boundary - barSize / 2 })
-          ?.setProps({ fill: this._freezeNormalHeaderColor })
-        this._changeToOffsetX = boundary
-      }
-      this._changeToColumn = column
-      this._activeViewport = activeViewport
-    })
-    this._scenePointerUpSub = scene.onPointerUp$.subscribeEvent(() => {
-      scene.resetCursor()
-      scene.enableObjectsEvent()
-      this._clearObserverEvent()
-      const cancelled = this._changeToColumn === 0 || this._changeToColumn === -1
-      headerRect?.setProps({ fill: this._freezeNormalHeaderColor })
-      mainRect?.setProps({
-        fill: cancelled ? this._freezeNormalMainColor : this._freezeNormalHeaderColor,
-      })
-      if (cancelled) {
-        // Stock ghost-bar spot (kept out of sight on RTL sheets, see patchFreezeBars).
-        const ghostLeft = skeleton.rowHeaderWidthAndMarginLeft - barSize
-        headerRect?.transformByState({ left: ghostLeft })
-        mainRect?.transformByState({ left: ghostLeft })
-      }
-      const workbook = this._context.unit
-      const worksheet = workbook.getActiveSheet()
-      const oldFreeze = worksheet?.getConfig?.()?.freeze
-      if (!worksheet || !oldFreeze) return
-      const viewportKey = this._activeViewport?.viewportKey
-      const visible = skeleton.getRangeByViewBound(
-        scene.getViewport(SHEET_VIEWPORT_KEY.VIEW_MAIN)?.calcViewportInfo?.().viewBound,
-      )
-      const xSplit = rtlFreezeXSplit({
-        column: this._changeToColumn,
-        lowestVisibleColumn: visible?.startColumn ?? 0,
-        oldFreeze,
-        droppedInFrozenBand: !viewportKey || FROZEN_SIDE_VIEWPORTS.includes(viewportKey),
-      })
-      const ySplit = oldFreeze.ySplit || 0
-      this._commandService.executeCommand(SetFrozenCommand.id, {
-        startRow: ySplit === 0 ? -1 : this._changeToRow,
-        startColumn: xSplit === 0 ? -1 : this._changeToColumn,
-        ySplit,
-        xSplit,
-        unitId: workbook.getUnitId(),
-        subUnitId: worksheet.getSheetId(),
-      })
-    })
-    return result
-  }
-}
-
-function patchSkeletonGeometry(): void {
-  const proto = SpreadsheetSkeleton.prototype as any
-
-  const origCellByIndex = proto.getCellWithCoordByIndex
-  proto.getCellWithCoordByIndex = function (row: number, column: number, header = true) {
-    const cell = origCellByIndex.call(this, row, column, header)
-    if (!isRtlSkeleton(this) || !cell) return cell
-    const offset = header === false ? 0 : this.rowHeaderWidthAndMarginLeft
-    return mirrorCellCoord(cell, this.columnTotalWidth, offset)
-  }
-
-  const origNoMerge = proto.getNoMergeCellWithCoordByIndex
-  proto.getNoMergeCellWithCoordByIndex = function (row: number, column: number, header = true) {
-    const cell = origNoMerge.call(this, row, column, header)
-    if (!isRtlSkeleton(this) || !cell) return cell
-    const offset = header === false ? 0 : this.rowHeaderWidthAndMarginLeft
-    return mirrorCellCoord(cell, this.columnTotalWidth, offset)
-  }
-
-  // Pointer x → column. The original maps the event offset to grid space via
-  // gridX = offsetX / scaleX + scrollX - rowHeaderWidth; feed it a synthetic
-  // offset whose grid position is the mirror of the real one.
-  const origColByOffset = proto.getColumnIndexByOffsetX
-  proto.getColumnIndexByOffsetX = function (
-    evtOffsetX: number,
-    scaleX: number,
-    scrollXY: { x: number; y: number },
-    options?: unknown,
-  ) {
-    if (!isRtlSkeleton(this))
-      return origColByOffset.call(this, evtOffsetX, scaleX, scrollXY, options)
-    const gridX = evtOffsetX / scaleX + scrollXY.x - this.rowHeaderWidthAndMarginLeft
-    const mirroredEvt =
-      (this.columnTotalWidth - gridX + this.rowHeaderWidthAndMarginLeft - scrollXY.x) * scaleX
-    return origColByOffset.call(this, mirroredEvt, scaleX, scrollXY, options)
-  }
-
-  // Scroll-state round trip: viewportScrollX → (column, columnOffset) must
-  // invert the mirrored getCellWithCoordByIndex so restores land back on the
-  // same pixel.
-  const origOffsetRelative = proto.getOffsetRelativeToRowCol
-  proto.getOffsetRelativeToRowCol = function (offsetX: number, offsetY: number) {
-    if (!isRtlSkeleton(this)) return origOffsetRelative.call(this, offsetX, offsetY)
-    const total = this.columnTotalWidth
-    const result = origOffsetRelative.call(this, total - offsetX, offsetY)
-    const accumulation = this.columnWidthAccumulation
-    const mirroredStart = total - (accumulation[result.column] ?? total)
-    return { ...result, columnOffset: Math.max(0, offsetX - mirroredStart) }
-  }
-
-  // Visible-range culling (and lazy loading through getVisibleRange): the
-  // horizontal view window shows the MIRRORED positions of logical columns.
-  const origRangeByBounding = proto._getRangeByViewBounding
-  proto._getRangeByViewBounding = function (
-    rowAcc: number[],
-    colAcc: number[],
-    viewBound: ViewBoundLike | undefined,
-    isPrinting?: boolean,
-  ) {
-    if (!isRtlSkeleton(this) || !viewBound) {
-      return origRangeByBounding.call(this, rowAcc, colAcc, viewBound, isPrinting)
-    }
-    const offset = this.rowHeaderWidthAndMarginLeft
-    const span = mirrorSpanX(viewBound.left, viewBound.right, this.columnTotalWidth, offset)
-    return origRangeByBounding.call(
-      this,
-      rowAcc,
-      colAcc,
-      { ...viewBound, left: span.startX, right: span.endX },
-      isPrinting,
-    )
-  }
-}
-
-function patchSpreadsheetGridlines(): void {
-  const proto = Spreadsheet.prototype as any
-  const origAuxiliary = proto._drawAuxiliary
-  proto._drawAuxiliary = function (ctx: RenderCtxLike) {
-    const skeleton = this.getSkeleton()
-    if (!isRtlSkeleton(skeleton)) return origAuxiliary.call(this, ctx)
-    // Gridlines and merge/overflow clears are text-free: a plain flip lands
-    // every line at its mirrored position.
-    ctx.save()
-    ctx.translate(skeleton.columnTotalWidth, 0)
-    ctx.scale(-1, 1)
-    origAuxiliary.call(this, ctx)
-    ctx.restore()
-  }
-}
-
-interface BorderCacheValue {
-  type: string
-  style: number
-  color?: string
-}
-
-function patchBorderExtension(): void {
-  const proto = Border.prototype as any
-  const origRender = proto.renderBorderByCell
-  proto.renderBorderByCell = function (
-    renderBorderContext: { spreadsheetSkeleton: SkeletonLike },
-    row: number,
-    col: number,
-    borderCacheItem: Record<string, BorderCacheValue>,
-  ) {
-    if (!isRtlSkeleton(renderBorderContext.spreadsheetSkeleton)) {
-      return origRender.call(this, renderBorderContext, row, col, borderCacheItem)
-    }
-    const swapped: Record<string, BorderCacheValue> = {}
-    for (const key of Object.keys(borderCacheItem)) {
-      const item = borderCacheItem[key]
-      if (!item) continue
-      const mapped = RTL_BORDER_TYPE_SWAP[item.type]
-      swapped[key] = mapped ? { ...item, type: mapped } : item
-    }
-    return origRender.call(this, renderBorderContext, row, col, swapped)
-  }
-}
-
-/** Skeleton of the in-flight RTL Font.draw, for helpers without a skeleton arg. */
-let activeRtlFontSkeleton: SkeletonLike | null = null
-
-function patchFontExtension(): void {
-  const proto = Font.prototype as any
-
-  const origDraw = proto.draw
-  proto.draw = function (...args: unknown[]) {
-    const skeleton = args[2] as SkeletonLike
-    activeRtlFontSkeleton = isRtlSkeleton(skeleton) ? skeleton : null
-    try {
-      return origDraw.apply(this, args)
-    } finally {
-      activeRtlFontSkeleton = null
-    }
-  }
-
-  const origClip = proto._clipRectangleForOverflow
-  proto._clipRectangleForOverflow = function (
-    ctx: RenderCtxLike,
-    startRow: number,
-    endRow: number,
-    startColumn: number,
-    endColumn: number,
-    scale: number,
-    rowAcc: number[],
-    colAcc: number[],
-    padding = 0,
-  ) {
-    if (!activeRtlFontSkeleton) {
-      return origClip.call(
-        this,
-        ctx,
-        startRow,
-        endRow,
-        startColumn,
-        endColumn,
-        scale,
-        rowAcc,
-        colAcc,
-        padding,
-      )
-    }
-    const startY = rowAcc[startRow - 1] || 0
-    const endY = rowAcc[endRow] ?? rowAcc[rowAcc.length - 1] ?? 0
-    const startX = colAcc[startColumn - 1] || 0
-    const endX = colAcc[endColumn] ?? colAcc[colAcc.length - 1] ?? 0
-    const span = mirrorSpanX(startX, endX, activeRtlFontSkeleton.columnTotalWidth)
-    ctx.rectByPrecision(
-      span.startX + padding,
-      startY + padding,
-      span.endX - span.startX - 2 * padding,
-      endY - startY - 2 * padding,
-    )
-    ctx.clip()
-  }
-
-  // Stock code takes the overflow box from startCell.startX / endCell.endX;
-  // mirrored coords reverse that order and produce a negative width, so
-  // normalize. Everything else matches the original implementation.
-  const origRenderDocuments = proto._renderDocuments
-  proto._renderDocuments = function (
-    ctx: unknown,
-    row: number,
-    col: number,
-    renderFontCtx: any,
-    overflowCache: { getValue(row: number, col: number): Nullable<IRange> },
-  ) {
-    if (!activeRtlFontSkeleton) {
-      return origRenderDocuments.call(this, ctx, row, col, renderFontCtx, overflowCache)
-    }
-    const documents = this.getDocuments()
-    if (documents == null) throw new Error('documents is null')
-    const { fontCache } = renderFontCtx
-    if (!fontCache) return
-    const { documentSkeleton, vertexAngle = 0, wrapStrategy } = fontCache
-    if (!documentSkeleton) return
-    const documentDataModel = documentSkeleton.getViewModel().getDataModel()
-    let { startX, startY, endX, endY } = renderFontCtx
-    const cellWidth = endX - startX
-    const cellHeight = endY - startY
-    if (wrapStrategy === WrapStrategy.WRAP && vertexAngle === 0) {
-      documentDataModel.updateDocumentDataPageSize(endX - startX)
-      documentSkeleton.calculate()
-    } else {
-      documentDataModel.updateDocumentDataPageSize(Number.POSITIVE_INFINITY)
-    }
-    const overflowRectangle = overflowCache.getValue(row, col)
-    if (!(wrapStrategy === WrapStrategy.WRAP && vertexAngle === 0) && overflowRectangle) {
-      const contentSize = getDocsSkeletonPageSize(documentSkeleton)
-      const documentStyle = documentDataModel.getSnapshot().documentStyle
-      if (contentSize && documentStyle) {
-        const { width } = contentSize
-        const { marginRight = 0, marginLeft = 0 } = documentStyle
-        documentSkeleton
-          .getViewModel()
-          .getDataModel()
-          .updateDocumentDataPageSize(width + marginLeft + marginRight)
-        documentSkeleton.calculate()
-      }
-      const skeleton = renderFontCtx.spreadsheetSkeleton
-      const endCell = skeleton.getCellWithCoordByIndex(
-        overflowRectangle.endRow,
-        overflowRectangle.endColumn,
-      )
-      const startCell = skeleton.getCellWithCoordByIndex(
-        overflowRectangle.startRow,
-        overflowRectangle.startColumn,
-      )
-      startX = Math.min(startCell.startX, endCell.startX)
-      endX = Math.max(startCell.endX, endCell.endX)
-      startY = startCell.startY
-      endY = endCell.endY
-    }
-    documentSkeleton.makeDirty(false)
-    documents.resize(cellWidth, cellHeight)
-    documents.changeSkeleton(documentSkeleton).render(ctx, {
-      viewBound: { left: 0, top: 0, right: endX - startX, bottom: endY - startY },
-    })
-  }
-}
-
-/** Flip paint but keep glyphs upright: re-flip around each label's anchor. */
-function withMirroredTextCtx(ctx: any, totalWidth: number, run: () => void): void {
-  ctx.save()
-  ctx.translate(totalWidth, 0)
-  ctx.scale(-1, 1)
-  const origFillText = ctx.fillText
-  ctx.fillText = function (text: string, x: number, y: number) {
-    this.save()
-    this.translate(x, y)
-    this.scale(-1, 1)
-    origFillText.call(this, text, 0, 0)
-    this.restore()
-  }
-  try {
-    run()
-  } finally {
-    delete ctx.fillText
-    ctx.restore()
-  }
-}
-
-function patchColumnHeader(): void {
-  const layoutProto = ColumnHeaderLayout.prototype as any
-  const origLayoutDraw = layoutProto.draw
-  layoutProto.draw = function (ctx: any, parentScale: unknown, skeleton: SkeletonLike) {
-    if (!isRtlSkeleton(skeleton)) return origLayoutDraw.call(this, ctx, parentScale, skeleton)
-    withMirroredTextCtx(ctx, skeleton.columnTotalWidth, () =>
-      origLayoutDraw.call(this, ctx, parentScale, skeleton),
-    )
-  }
-
-  // In RTL the strips are re-anchored, so stray renders into other viewports
-  // (which stock geometry happened to clip away) must be filtered.
-  const headerProto = SpreadsheetColumnHeader.prototype as any
-  const origHeaderDraw = headerProto.draw
-  headerProto.draw = function (ctx: unknown, bounds?: { viewportKey?: string }) {
-    if (isRtlSkeleton(this.getSkeleton())) {
-      const key = bounds?.viewportKey
-      if (
-        key !== SHEET_VIEWPORT_KEY.VIEW_COLUMN_RIGHT &&
-        key !== SHEET_VIEWPORT_KEY.VIEW_COLUMN_LEFT
-      )
-        return
-    }
-    return origHeaderDraw.call(this, ctx, bounds)
-  }
-}
-
-function rowHeaderRtlShift(component: any, skeleton: SkeletonLike): number {
-  const scene = component.getScene?.()
-  const engine = scene?.getEngine?.()
-  if (!engine) return 0
-  const scaleX = scene.scaleX || 1
-  return Math.max(0, engine.width / scaleX - skeleton.rowHeaderWidthAndMarginLeft)
-}
-
-function patchRowHeader(): void {
-  const proto = SpreadsheetRowHeader.prototype as any
-  const origDraw = proto.draw
-  proto.draw = function (ctx: any, bounds?: { viewportKey?: string }) {
-    const skeleton = this.getSkeleton()
-    if (!isRtlSkeleton(skeleton)) return origDraw.call(this, ctx, bounds)
-    const key = bounds?.viewportKey
-    if (key !== SHEET_VIEWPORT_KEY.VIEW_ROW_BOTTOM && key !== SHEET_VIEWPORT_KEY.VIEW_ROW_TOP)
-      return
-    ctx.save()
-    ctx.translate(rowHeaderRtlShift(this, skeleton), 0)
-    origDraw.call(this, ctx, bounds)
-    ctx.restore()
-  }
-
-  const origIsHit = proto.isHit
-  proto.isHit = function (coord: { x: number; y: number }) {
-    const skeleton = this.getSkeleton()
-    if (!isRtlSkeleton(skeleton)) return origIsHit.call(this, coord)
-    const shift = rowHeaderRtlShift(this, skeleton)
-    return origIsHit.call(this, { ...coord, x: coord.x - shift })
-  }
-}
-
-/**
  * Re-anchor the viewports after every stock reset (`_updateViewport` runs on
  * each skeleton change / freeze change and rewrites all strip rects): main
  * grid gets the left band, the row-header strip and corner move to the right.
  */
 function patchFreezeViewportAnchors(): void {
-  const proto = HeaderFreezeRenderController.prototype as any
+  const proto = HeaderFreezeRenderController.prototype as unknown as FreezeControllerLike
   const origUpdate = proto._updateViewport
   proto._updateViewport = function (
     row = -1,
@@ -1148,12 +656,12 @@ function patchFreezeViewportAnchors(): void {
     rtlScenes.add(scene)
     if (this._scrollManagerService) sceneScrollManagers.set(scene, this._scrollManagerService)
     const scaleX = scene.scaleX || 1
-    const headerWidth = skeleton.rowHeaderWidthAndMarginLeft
+    const headerWidth = skeleton!.rowHeaderWidthAndMarginLeft
     const { stripLeft, freezeGap, paneLeft, mainRightInset, frozenScrollX } = rtlFreezeLayout({
       engineWidth: engine.width,
       scaleX,
       headerWidth,
-      totalWidth: skeleton.columnTotalWidth,
+      totalWidth: skeleton!.columnTotalWidth,
       freezeStartX,
       freezeEndX,
     })
@@ -1162,7 +670,7 @@ function patchFreezeViewportAnchors(): void {
     const viewRowBottom = scene.getViewport(SHEET_VIEWPORT_KEY.VIEW_ROW_BOTTOM)
     const viewRowTop = scene.getViewport(SHEET_VIEWPORT_KEY.VIEW_ROW_TOP)
     const viewLeftTop = scene.getViewport(SHEET_VIEWPORT_KEY.VIEW_LEFT_TOP)
-    viewMain?.setMargin(0, skeleton.columnHeaderHeightAndMarginTop)
+    viewMain?.setMargin(0, skeleton!.columnHeaderHeightAndMarginTop)
     viewMain?.resizeWhenFreezeChange({ left: 0, right: mainRightInset })
     // The stock pass set the pane's horizontal padding to the frozen band's
     // LTR span [bandStart, bandEnd] (header-less x): its scrollbar maps that
@@ -1175,8 +683,8 @@ function patchFreezeViewportAnchors(): void {
     viewMain?.setPadding({
       startX: 0,
       endX: freezeEndX,
-      startY: viewMain._paddingStartY,
-      endY: viewMain._paddingEndY,
+      startY: (viewMain as unknown as ViewportPrivateLike)._paddingStartY,
+      endY: (viewMain as unknown as ViewportPrivateLike)._paddingEndY,
     })
     viewColumnRight?.resizeWhenFreezeChange({ left: 0, right: mainRightInset })
     const viewMainTop = scene.getViewport(SHEET_VIEWPORT_KEY.VIEW_MAIN_TOP)
@@ -1214,7 +722,7 @@ function patchFreezeViewportAnchors(): void {
     // after a freeze change (resetScroll & 1) is poisoned the same way: it
     // ran under the LTR padding window, whose scrollbar clamped it onto the
     // band's data-space start and recorded that mid-grid column.
-    const sheetId = skeleton.worksheet?.getSheetId?.()
+    const sheetId = skeleton!.worksheet?.getSheetId?.()
     let anchored = anchoredRtlSheets.get(this)
     if (!anchored) anchoredRtlSheets.set(this, (anchored = new Set()))
     const firstActivation = typeof sheetId === 'string' && !anchored.has(sheetId)
@@ -1245,7 +753,7 @@ function patchFreezeViewportAnchors(): void {
  * of sight, but the RTL anchors do not, so the corner Rect must render only
  * in its own viewport while an RTL sheet is active.
  */
-function filterCornerPlaceholder(controller: any): void {
+function filterCornerPlaceholder(controller: FreezeControllerLike): void {
   const placeholder = controller._context?.components?.get('__SpreadsheetLeftTopPlaceholder__')
   if (!placeholder || placeholder.__rtlViewportFiltered) return
   placeholder.__rtlViewportFiltered = true
@@ -1258,3 +766,5 @@ function filterCornerPlaceholder(controller: any): void {
     return origRender(ctx, vpInfo)
   }
 }
+
+export { rtlFreezeXSplit } from './rtl-grid-mirror/freeze-drag'

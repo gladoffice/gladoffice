@@ -203,7 +203,7 @@ export function* textElements(template) {
  * Links the contacts of one template's JSON text. `only` (a Set of element ids) limits it
  * to those elements. Returns the new text and one row per element with contacts.
  */
-export function linkTemplate(json, { only } = {}) {
+export function linkTemplate(json, { only } = /** @type {{ only?: Set<string> }} */ ({})) {
   const template = JSON.parse(json)
   const rows = []
   let text = json

@@ -6,7 +6,7 @@ import {
   type JsonSchema,
   type OpCatalogBody,
   type OpEntry,
-} from '../../platform/src/op-catalog'
+} from '@gladoffice/platform/op-catalog'
 
 // The catalog types are shared with the in-app agent (packages/platform/src/op-catalog.ts).
 export type { GuideDomain, JsonSchema, OpEntry }

@@ -38,12 +38,7 @@ const args = process.argv.slice(2)
 const strict = args.includes('--strict')
 const only = args
   .filter((a) => a !== '--strict')
-  .map((a) =>
-    a
-      .split('/')
-      .pop()
-      .replace(/\.json$/, ''),
-  )
+  .map((a) => /** @type {string} */ (a.split('/').pop()).replace(/\.json$/, ''))
 const allFiles = readdirSync(templatesDir).filter((f) => f.endsWith('.json'))
 const files = only.length
   ? allFiles.filter((f) => only.includes(f.replace(/\.json$/, '')))
@@ -59,7 +54,7 @@ for (const fname of files) {
   try {
     t = JSON.parse(readFileSync(join(templatesDir, fname), 'utf8'))
   } catch (e) {
-    errors.push(`${fname}: invalid JSON: ${e.message}`)
+    errors.push(`${fname}: invalid JSON: ${/** @type {Error} */ (e).message}`)
     continue
   }
   parsed.push(t)

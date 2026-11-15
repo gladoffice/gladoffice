@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { MessageChannel } from 'node:worker_threads'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createAgentRpcClient, createAgentRpcServer } from '../../platform/src/agent-rpc'
+import { createAgentRpcClient, createAgentRpcServer } from '@gladoffice/platform/agent-rpc'
 import { createAgentSession, type AgentSession } from '../src/agent-session'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 import { config, deferred, editor, response } from './agent-session-fixtures'
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 const cleanup: Array<() => void> = []

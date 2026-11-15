@@ -3,8 +3,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { exportAbc, exportMusicXml, parseMusicFile } from '../../music-core/src/index'
-import { scoreText } from '../../music-core/src/score-text'
+import { exportAbc, exportMusicXml, parseMusicFile } from '@gladoffice/music-core'
+import { scoreText } from '@gladoffice/music-core/score-text'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -287,7 +287,7 @@ describe('music command', () => {
     expect(pdf.json().detail.pages).toBeGreaterThan(0)
     const bytes = readFileSync(join(dir, 'score.pdf'))
     expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-')
-    const { pdfToText } = await import('../../file-parse/src/index')
+    const { pdfToText } = await import('@gladoffice/file-parse')
     expect(await pdfToText(new Uint8Array(bytes))).toContain('Lantern Waltz')
 
     const svg = await cli(

@@ -99,3 +99,17 @@ export function sheetPlan(templates: { id: string; pages: unknown[] }[]): {
 }[]
 /** a template's JSON text with its palette completed, only `palette` changed, or null */
 export function completePaletteText(text: string): string | null
+/** `values` written like the array `node` of `text` is (one line or one item per line) */
+export function formatArrayLike(
+  text: string,
+  node:
+    | { type: string; start: number; end: number; items: { start: number; end: number }[] }
+    | null
+    | undefined,
+  values: unknown[],
+): string
+/** a template's JSON text with members of its `i18n` entries set (language → member → value) */
+export function setI18nMembers(
+  text: string,
+  entries: Record<string, Record<string, unknown>>,
+): string

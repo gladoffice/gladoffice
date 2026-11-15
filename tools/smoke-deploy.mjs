@@ -94,7 +94,9 @@ const { values: flags } = parseArgs({
 })
 if (flags.help) {
   const source = readFileSync(fileURLToPath(import.meta.url), 'utf8')
-  console.log(/\/\*\*([\s\S]*?)\*\//.exec(source)[1].replace(/^ \* ?/gm, ''))
+  console.log(
+    /** @type {RegExpExecArray} */ (/\/\*\*([\s\S]*?)\*\//.exec(source))[1].replace(/^ \* ?/gm, ''),
+  )
   process.exit(0)
 }
 
@@ -116,6 +118,11 @@ const origin = (url) => new URL(url).origin
 const results = []
 /** a failed expectation inside a check */
 class Fail extends Error {}
+/**
+ * @param {unknown} ok
+ * @param {string} message
+ * @returns {asserts ok}
+ */
 function expect(ok, message) {
   if (!ok) throw new Fail(message)
 }
@@ -127,7 +134,8 @@ async function check(name, run) {
     console.log(`PASS ${name}${detail ? ` — ${detail}` : ''} (${Date.now() - started} ms)`)
   } catch (error) {
     results.push({ name, ok: false })
-    const message = error instanceof Fail ? error.message : (error?.stack ?? String(error))
+    const failure = /** @type {Error | undefined} */ (error)
+    const message = error instanceof Fail ? error.message : (failure?.stack ?? String(error))
     console.log(`FAIL ${name} — ${message}`)
   }
 }
@@ -259,14 +267,14 @@ const CHECKS = {
 
   async 'site-metadata'() {
     const seen = []
-    for (const [path, type] of [
+    for (const [path, type] of /** @type {[string, RegExp][]} */ ([
       ['llms.txt', /^text\/plain/],
       ['agents.md', /^text\/markdown/],
       ['schema/glad.json', /^application\/schema\+json/],
       ['manifest.webmanifest', /manifest\+json|json/],
       ['robots.txt', /^text\/plain/],
       ['sitemap.xml', /xml/],
-    ]) {
+    ])) {
       const { status, headers } = await get(new URL(path, sites.main))
       expect(status === 200, `/${path} answered ${status}`)
       expectHeader(headers, 'content-type', type, `/${path}`)
@@ -420,7 +428,7 @@ const CHECKS = {
       for (const file of FILES) {
         const bytes = file.text
           ? Buffer.from(file.text)
-          : readFileSync(resolve(repoRoot, file.path))
+          : readFileSync(resolve(repoRoot, /** @type {string} */ (file.path)))
         await dropFile(page, file.name, bytes)
         await editorShown(page, file.kind, 120_000)
         opened.push(`${file.name} → ${file.kind}`)
@@ -564,6 +572,7 @@ async function sampleFontFile() {
 
 // ── the browser ──────────────────────────────────────────────────────────────
 
+/** @type {import('playwright').Browser | undefined} */
 let browser
 async function launch() {
   if (!browser) {

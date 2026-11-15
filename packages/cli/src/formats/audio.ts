@@ -10,11 +10,11 @@ import {
   resample,
   writeWav,
   type Channels,
-} from '../../../audio-core/src/index'
-import { encodeFlacFile } from '../../../audio-core/src/flac'
-import { readFlac } from '../../../audio-core/src/flac-decode'
-import { checkAudio, type AudioIssueCode } from '../../../audio-core/src/inspect'
-import { audioOpCatalogBody } from '../../../audio-core/src/ops'
+} from '@gladoffice/audio-core'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
+import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
+import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
 import { mp3WasmPath } from '../resources'
@@ -169,6 +169,6 @@ export async function encodeMix(
     Float32Array,
     Float32Array,
   ]
-  const { encodeMp3 } = await import('../../../audio-core/src/encoders/mp3')
+  const { encodeMp3 } = await import('@gladoffice/audio-core/encoders/mp3')
   return encodeMp3({ left, right, sampleRate: rate }, readFileSync(path), kbps)
 }

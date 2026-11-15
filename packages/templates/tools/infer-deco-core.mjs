@@ -85,7 +85,16 @@ function inter(a, b) {
 /** how much of a lies inside b, 0–1 */
 const inside = (a, b) => (area(a) ? inter(a, b) / area(a) : 0)
 
-/** every element with its page box, in page order (later is in front) */
+/**
+ * @typedef {{ el: Record<string, any>, parent: FlatNode | null, z: number, b: { x: number, y: number, w: number, h: number } }} FlatNode
+ */
+
+/**
+ * every element with its page box, in page order (later is in front)
+ * @param {FlatNode | null} [parent]
+ * @param {FlatNode[]} [out]
+ * @returns {FlatNode[]}
+ */
 function flatten(elements, ox = 0, oy = 0, parent = null, out = []) {
   for (const el of elements ?? []) {
     const node = {

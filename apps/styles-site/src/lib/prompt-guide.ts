@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { PromptGuide } from '../../../../packages/stylepick/src/prompt/index'
+import type { PromptGuide } from '@gladoffice/stylepick/prompt'
 import { GUIDE_TITLES, REVIEW_REQUEST, rulesText, type GuideTranslation } from './guide-source'
 
 export { REVIEW_REQUEST }
@@ -17,6 +17,8 @@ export async function promptGuide(short: boolean, lang = 'en'): Promise<PromptGu
   return guideFrom(await TRANSLATIONS[`../guides/${lang}.json`]?.(), short)
 }
 
+// TODO(arch): import the guides through @gladoffice/artboard exports after the Tailwind merge
+// (tools/check-imports.mjs ALLOWED)
 /** the text from a language's translation where it has it, else the English with its English heading */
 export async function guideFrom(
   own: GuideTranslation | undefined,

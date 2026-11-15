@@ -1784,6 +1784,57 @@ release versions and keep their own numbers.
   `peerDependencies` from every workspace, so this split is what keeps a build tool's
   licence (sharp's LGPL libvips, lightningcss's MPL-2.0, both under Astro) out of the
   shipped-code check and a shipped package's licence in it.
+- A workspace imports another only through its package exports
+  (`@gladoffice/<pkg>/<subpath>`, listed in that package's `exports`; a package without an
+  `exports` field is imported by its file path under the package name), never by a relative
+  path that leaves its own directory. This covers static, dynamic and re-exporting imports,
+  `require()`, `vi.mock()`, `import.meta.glob()` and stylesheet `@import`, with `?raw` and
+  `?url` suffixes. `bun run check:imports` (`tools/check-imports.mjs`, in CI) refuses the
+  rest; its `ALLOWED` list names each exception with its reason, grouped by what it
+  reaches:
+  - imports from and into `packages/artboard` and `apps/pdf`, until the Tailwind merge;
+  - the internals of the upstream engines: their `exports` stay exactly as upstream has
+    them, so a file they do not export is reached by relative path;
+  - test helpers and fixtures of another workspace (its `tests/` helpers, sample pieces,
+    test-only tools): they stay relative and never become package exports;
+  - repository-level `tools/` and `fixtures/`, which are not workspaces;
+  - the places whose tooling needs a path: the shell's Vite config and the `config/`
+    modules it bundles (Node loads a package import there and needs file extensions),
+    the patterns of `import.meta.glob()`, which takes relative or root paths only (an
+    entry may allow a file's glob patterns and nothing else), and the CLI page bundle's
+    `?raw` files.
+
+  Acceptance (`tools/tests/check-imports.test.mjs`):
+  `a relative import that leaves its workspace is refused`,
+  `a package import through exports is accepted`,
+  `dynamic imports, mocks, globs and query suffixes are checked`,
+  `svelte and astro files are checked`, `an import in a comment is ignored`,
+  `a comment marker inside a string hides no import`,
+  `a stylesheet @import that leaves its workspace is refused`,
+  `an allow-listed import is reported as allowed with its reason`,
+  `an allow-listed folder covers an import of the folder itself`,
+  `only the glob patterns of a glob-only entry are allowed`.
+
+- Packages form no dependency cycles in the code they ship: the value imports (static and
+  dynamic, by package name or by an allow-listed relative path) of everything but tests and
+  test helpers, `tools/`, `scripts/`, `dev/` and `config/` folders, build configs and other
+  files at a workspace's root; a file under `scripts/` or `tools/` that shipped code reaches
+  through a package export ships too, with what it imports. Imports from tests and tools,
+  `import type` and `devDependencies` may point anywhere. `bun run check:cycles`
+  (`tools/check-imports.mjs --cycles`) prints every such cycle and fails on one with an edge
+  that is not in its temporary `KNOWN_CYCLE_EDGES` list, so a new cycle needs a new edge;
+  `--types` adds the cycles that also need type imports and `--manifest` those of the
+  `package.json` dependencies, both for information. The list holds the edges around
+  `@gladoffice/artboard` and is emptied when the artboard inversion lands; then
+  `check:cycles` joins CI. Acceptance (`tools/tests/check-imports.test.mjs`):
+  `a package cycle is reported`,
+  `a cycle only through tests, tools or build configs is not a package cycle`,
+  `a cycle only through type imports is reported apart`,
+  `a script reached through a package export ships with the code that imports it`,
+  `shipped source excludes tests, tools, scripts, dev harnesses and configs`,
+  `an acyclic package graph has no cycles`,
+  `a cycle through known edges only is known, one with a new edge is not`,
+  `every elementary cycle of a component is listed once`.
 
 ### Artboard capabilities
 

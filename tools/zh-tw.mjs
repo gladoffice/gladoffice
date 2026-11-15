@@ -140,6 +140,7 @@ export const PRESENTATION_KEYS = {
  * for clear OpenCC mistakes in an office-suite UI for Taiwan. A third element
  * limits an entry to sources whose path matches it.
  */
+/** @type {[string, string, ({ test: (path: string) => boolean } | RegExp)?][]} */
 export const OVERRIDES = [
   // Taiwan writes quotation marks as corner brackets
   ['“', '「'],
@@ -446,12 +447,15 @@ const notice = (from) => `Generated from ${from} by tools/zh-tw.mjs; do not edit
 /** The zh-TW form of a zh .ts dictionary: string values converted, keys kept */
 export function convertModule(source, path = 'zh.ts') {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
+  /** @type {[number, number, string][]} */
   const edits = []
+  /** @type {import('typescript').VariableDeclaration | undefined} */
   let zhDeclaration
   /** the dictionary key whose value holds `node` */
   const keyOf = (node) => {
     for (let at = node.parent; at; at = at.parent)
-      if (ts.isPropertyAssignment(at)) return at.name.text ?? at.name.getText(file)
+      if (ts.isPropertyAssignment(at))
+        return /** @type {{ text?: string }} */ (at.name).text ?? at.name.getText(file)
     return ''
   }
   const isKey = (node) =>
@@ -485,7 +489,7 @@ export function convertModule(source, path = 'zh.ts') {
   visit(file)
   if (zhDeclaration) {
     // `export const zh = {…}` shards export `zhTW` checked against zh's keys
-    const init = zhDeclaration.initializer
+    const init = /** @type {import('typescript').Expression} */ (zhDeclaration.initializer)
     edits.push([init.getEnd(), init.getEnd(), ' satisfies Record<keyof typeof zh, string>'])
     edits.push([zhDeclaration.name.getStart(file), zhDeclaration.name.getEnd(), 'zhTW'])
   }

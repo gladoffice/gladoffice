@@ -1,0 +1,190 @@
+// SPDX-License-Identifier: Apache-2.0
+// Picture editor, picture format, Slides conversion and PDF picture decoder checks, split out
+// of tools/check-web-build.mjs.
+
+/**
+ * docs/spec/image-editor.md (Full picture editor, Budgets): the whole editor with every
+ * module loaded, and the patch worker, Brotli
+ */
+export const IMAGE_EDITOR_BROTLI = 260 * 1024
+/**
+ * docs/spec/image-editor.md (Full picture editor, Budgets): the picture editor's first open
+ * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
+ * rounded up to the next KiB. Nothing of the full editor may add to it.
+ */
+export const PICTURE_FIRST_OPEN_BROTLI = 93 * 1024
+const PICTURE_PATCH_BROTLI = 20 * 1024
+const pictureModule = /packages\/image-editor\/src\//
+const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
+
+/**
+ * The picture editor (image-editor.md, Budgets): its own page chunks together within
+ * 120 KiB Brotli, the patch worker within 20 KiB; `sizes` for the build's summary.
+ */
+export function imageEditorChecks(report) {
+  const errors = []
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
+  let editor = 0
+  let patch = 0
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    if (!ids.some((id) => pictureModule.test(id))) continue
+    const file = chunk.replace(/^worker:/, '')
+    const brotli = size.get(file)?.brotli ?? 0
+    if (chunk.startsWith('worker:')) {
+      if (ids.some((id) => patchModule.test(id))) patch += brotli
+      continue
+    }
+    if (ids.some((id) => patchModule.test(id)))
+      errors.push(`${chunk} bundles the patch fill on the page; it belongs in its worker`)
+    // the editor's own chunks: mostly its modules (a shared chunk is counted elsewhere)
+    if (ids.filter((id) => pictureModule.test(id)).length * 2 >= ids.length) editor += brotli
+  }
+  if (editor > IMAGE_EDITOR_BROTLI)
+    errors.push(
+      `The picture editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${IMAGE_EDITOR_BROTLI / 1024} KiB.`,
+    )
+  if (patch > PICTURE_PATCH_BROTLI)
+    errors.push(
+      `The picture patch worker is ${(patch / 1024).toFixed(1)} KiB Brotli, over its budget of ${PICTURE_PATCH_BROTLI / 1024} KiB.`,
+    )
+  return { errors, sizes: { editor, patch } }
+}
+
+/** the picture editor's first open in Brotli bytes, and an error when it is over `cap` */
+export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
+  const bytes = [...new Set(preload.opening?.image ?? [])].reduce(
+    (sum, file) => sum + (size.get(file) ?? 0),
+    0,
+  )
+  const errors =
+    bytes > cap
+      ? [
+          `The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`,
+        ]
+      : []
+  return { errors, bytes }
+}
+
+/**
+ * the picture formats loaded on use (image-editor.md, Formats) and their libraries, and
+ * the PDF editor's renderer, which draws a PDF page as a picture
+ */
+const pictureFormatModule =
+  /packages\/image-editor\/src\/formats\/|node_modules\/(?:ag-psd|utif2|gifenc|gifuct-js|js-binary-schema-parser|@jsquash\/avif|@embedpdf\/pdfium)\//
+
+/**
+ * The picture formats loaded on use (image-editor.md, Budgets): none of their code is in
+ * the picture editor's first open or the initial shell; `sizes` gives each format's own
+ * chunks (Brotli) and the AVIF encoder's WebAssembly, for the build's summary.
+ */
+export function pictureFormatChecks(report) {
+  const errors = []
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
+  const firstOpen = new Set(report.firstOpen?.image ?? [])
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const sizes = {}
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    const found = ids.find((id) => pictureFormatModule.test(id))
+    if (!found) continue
+    const file = chunk.replace(/^worker:/, '')
+    if (firstOpen.has(file))
+      errors.push(`A picture format entered the picture editor's first open: ${found}`)
+    if (initial.has(file)) errors.push(`A picture format entered the initial shell: ${found}`)
+    const own = ids
+      .map((id) => /packages\/image-editor\/src\/formats\/([\w-]+)/.exec(id)?.[1])
+      .find(Boolean)
+    if (!own) continue
+    const name = own.startsWith('avif')
+      ? 'avif'
+      : own === 'formats'
+        ? 'worker'
+        : own === 'run'
+          ? 'loader'
+          : own
+    sizes[name] = (sizes[name] ?? 0) + (size.get(file)?.brotli ?? 0)
+  }
+  for (const file of firstOpen)
+    if (/avif_enc.*\.wasm$/.test(file))
+      errors.push(`The AVIF encoder entered the picture editor's first open: ${file}`)
+  const wasm = (report.sizes ?? []).find((entry) => /avif_enc[^/]*\.wasm$/.test(entry.file))
+  if (wasm) sizes['avif wasm'] = wasm.brotli ?? 0
+  return { errors, sizes }
+}
+
+/**
+ * the parts of the picture editor loaded on use (image-editor.md, Budgets), and the
+ * templates package's picture library module, which only its library browser loads
+ */
+const pictureLazyModule =
+  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+
+/**
+ * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
+ * with the picture library module, the AI's agent surface (all of `src/agent/` but its small
+ * lazy loader; image-editor.md, AI) and the full editor's parts (the layer model, filters,
+ * warps, quick selection, the pen and Image size; image-editor.md, Budgets) load on use: none of
+ * their modules is in the picture editor's first open.
+ */
+export function pictureLazyErrors(report) {
+  const firstOpen = new Set(report.firstOpen?.image ?? [])
+  const errors = []
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    if (!firstOpen.has(chunk.replace(/^worker:/, ''))) continue
+    for (const id of modules.map((m) => m.replaceAll('\\', '/')))
+      if (pictureLazyModule.test(id))
+        errors.push(`A part loaded on use entered the picture editor's first open: ${id}`)
+  }
+  return errors
+}
+
+/**
+ * Slides and Design conversions (conversions.md, Budgets): the handouts writer and the
+ * Design → Word exporter (with pdf2docx) load on their export, never in the initial
+ * shell or in the Slides or Design first open (the build's first-open list and the
+ * preload's opening list).
+ */
+const slidesConversion =
+  /packages\/artboard\/src\/export\/(?:handouts|docx)\.ts$|packages\/pdf2docx\/src\//
+export function slidesConversionErrors(report, preload = {}) {
+  const errors = []
+  const initial = new Set((report.initialJavaScript ?? []).map((entry) => entry.file))
+  const opening = new Set(
+    ['slides', 'design'].flatMap((kind) => [
+      ...(report.firstOpen?.[kind] ?? []),
+      ...(preload.opening?.[kind] ?? []),
+    ]),
+  )
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const file = chunk.replace(/^worker:/, '')
+    if (!initial.has(file) && !opening.has(file)) continue
+    for (const id of modules.map((m) => m.replaceAll('\\', '/')))
+      if (slidesConversion.test(id))
+        errors.push(
+          initial.has(file)
+            ? `A Slides or Design conversion entered the initial shell: ${id}`
+            : `A Slides or Design conversion entered the Slides or Design first open: ${id}`,
+        )
+  }
+  return errors
+}
+
+/**
+ * The picture editor's decoder (conversions.md, 8. PDF, and Budgets): the PDF editor loads
+ * it only when an AVIF, TIFF, HEIC/HEIF or PSD picture becomes a page, so none of the
+ * picture editor's code or format libraries is in the PDF editor's first open.
+ */
+export function pdfPictureDecoderErrors(report) {
+  const errors = []
+  for (const file of new Set(report.firstOpen?.pdf ?? []))
+    for (const id of [...(report.modules[file] ?? []), ...(report.modules[`worker:${file}`] ?? [])])
+      // PDFium is the PDF editor's own renderer (the picture editor borrows it for a PDF page)
+      if (
+        pictureModule.test(id.replaceAll('\\', '/')) ||
+        (pictureFormatModule.test(id) && !/node_modules\/@embedpdf\/pdfium\//.test(id))
+      )
+        errors.push(`The picture decoder entered the PDF editor's first open: ${id}`)
+  return errors
+}

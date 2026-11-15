@@ -6,8 +6,8 @@
 // scripts/build-knowledge.mjs.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { buildVersion } from '../../web/config/build-version'
-import { OG_IMAGE, knowledgeChrome } from '../../web/config/site-pages'
+import { buildVersion } from '@gladoffice/web/config/build-version'
+import { OG_IMAGE, knowledgeChrome } from '@gladoffice/web/config/site-pages'
 import type { Strings } from '../src/i18n/types'
 import { readAppData } from '../src/knowledge/lib/app-data'
 import { APP_LINKS, APP_SLUGS } from '../src/knowledge/lib/apps'

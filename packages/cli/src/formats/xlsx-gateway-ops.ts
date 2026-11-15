@@ -51,7 +51,13 @@ import {
   sameArea,
   type FilterDraft,
 } from './xlsx-gateway-wire'
-import type { SheetFileState, GatewayPayloads, WorkbookFileState } from './xlsx-gateway-payloads'
+import type {
+  BakedCell,
+  GatewayPayloads,
+  SheetFileState,
+  SheetTabOps,
+  WorkbookFileState,
+} from './xlsx-gateway-payloads'
 
 export {
   EMPTY_PAYLOADS,

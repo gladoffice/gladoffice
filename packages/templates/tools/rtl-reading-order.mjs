@@ -216,7 +216,7 @@ export function actionOf(seq, pageIndex, opts) {
     isBrand(seq[0]) &&
     sigs.every(([k, w]) => (k === 'brand' ? w > 0 : w < 0))
   )
-    return pageRun(seq.slice(1), pageIndex) < 0 ? 'reverse-links' : null
+    return /** @type {number} */ (pageRun(seq.slice(1), pageIndex)) < 0 ? 'reverse-links' : null
   return null
 }
 

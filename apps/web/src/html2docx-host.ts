@@ -20,7 +20,7 @@ import {
   type Viewport,
 } from '@gladoffice/html2docx'
 import { extractIR, installHelpers } from 'virtual:html2docx-extractor'
-import { inertHtml } from '../../code/src/inert-html'
+import { inertHtml } from '@gladoffice/code/inert-html'
 
 export interface Html2DocxRequest {
   html: string
@@ -83,7 +83,7 @@ export function pageDriver(): BrowserDriver {
     },
     // the HTML is already this page; a resize reflows it
     async goto() {},
-    async evaluate<T>(fn: string | ((arg?: any) => T | Promise<T>), arg?: unknown) {
+    async evaluate<T>(fn: string | ((arg?: unknown) => T | Promise<T>), arg?: unknown) {
       if (fn === EXTRACTOR_CALL) return extractIR() as T
       if (typeof fn === 'string') throw new Error('Unexpected page script')
       return fn(arg)

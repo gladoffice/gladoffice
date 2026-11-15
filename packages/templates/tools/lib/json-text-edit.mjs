@@ -27,7 +27,7 @@ function locate(text, path) {
 /** the indentation of the line that holds `pos` */
 function lineIndent(text, pos) {
   const start = text.lastIndexOf('\n', pos - 1) + 1
-  return /^[ \t]*/.exec(text.slice(start))[0]
+  return /** @type {RegExpExecArray} */ (/^[ \t]*/.exec(text.slice(start)))[0]
 }
 
 /** a value as JSON: laid out over lines (2 spaces deeper per level) when its container is */

@@ -85,10 +85,12 @@ async function main() {
         args: [`--remote-debugging-port=${port}`, '--headless=new', '--no-sandbox'],
       })
       try {
-        const result = await lighthouse(
-          base + path,
-          { port, onlyCategories: CATEGORIES, output: 'json', logLevel: 'error' },
-          preset === 'desktop' ? desktopConfig : undefined,
+        const result = /** @type {{ lhr: unknown, report: string }} */ (
+          await lighthouse(
+            base + path,
+            { port, onlyCategories: CATEGORIES, output: 'json', logLevel: 'error' },
+            preset === 'desktop' ? desktopConfig : undefined,
+          )
         )
         const report = result.lhr
         if (out) writeFileSync(join(out, `${page}-${preset}.json`), result.report)

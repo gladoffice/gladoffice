@@ -185,6 +185,7 @@ function parseArgs(list) {
   return out
 }
 
+/** @returns {never} */
 function fail(message) {
   console.error(message)
   process.exit(2)
@@ -412,7 +413,9 @@ function centralEntries(bytes) {
 function declare(bytes, entryName, size) {
   const copy = bytes.slice()
   const { entries, view } = centralEntries(copy)
-  const entry = entries.find((e) => e.name === entryName)
+  const entry = /** @type {{ central: number, local: number }} */ (
+    entries.find((e) => e.name === entryName)
+  )
   view.setUint32(entry.central + 24, size, true)
   view.setUint32(entry.local + 22, size, true)
   return copy

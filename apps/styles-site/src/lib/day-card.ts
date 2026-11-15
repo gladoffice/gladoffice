@@ -2,12 +2,9 @@
 // The calendar's day card (docs/spec/styles-site.md, Today's style, The calendar): which day it
 // shows, the occasions of that day, and the day in other calendars. Pure functions over the
 // calendar data, so the tests call what ships.
-import { createChineseLunar } from '../../../../packages/templates/src/calendars/chinese-lunar'
-import { createHijri } from '../../../../packages/templates/src/calendars/hijri-umalqura'
-import {
-  createSolarTerms,
-  type SolarTermsData,
-} from '../../../../packages/templates/src/calendars/solar-terms'
+import { createChineseLunar } from '@gladoffice/templates/calendars/chinese-lunar'
+import { createHijri } from '@gladoffice/templates/calendars/hijri-umalqura'
+import { createSolarTerms, type SolarTermsData } from '@gladoffice/templates/calendars/solar-terms'
 
 /** [id, name in the page language, MMDD of a fixed date or ""] */
 export type CalendarOccasion = [string, string, string]

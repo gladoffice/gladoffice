@@ -277,8 +277,14 @@ export function parallaxSet(templates, ctx, registered) {
   return out
 }
 
-/** v2's plan for a template; `parallax` is the set from `parallaxSet` */
-export function planTemplateV2(t, ctx, { parallax, registered } = {}) {
+/**
+ * v2's plan for a template; `parallax` is the set from `parallaxSet`
+ */
+export function planTemplateV2(
+  t,
+  ctx,
+  { parallax, registered } = /** @type {{ parallax?: Set<string>, registered?: unknown }} */ ({}),
+) {
   return choreograph(t, {
     ...ctx,
     ...(registered ? { registered } : {}),

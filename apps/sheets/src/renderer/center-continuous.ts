@@ -27,12 +27,40 @@ function centerAcrossEnd(
   return typeof value === 'number' && Number.isInteger(value) && value > column ? value : undefined
 }
 
+interface RenderFontCtxLike {
+  startX: number
+  endX: number
+  spreadsheetSkeleton?: {
+    worksheet?: WorksheetLike
+    getColumnCount?(): number
+    getCellWithCoordByIndex?(row: number, column: number, header: boolean): { endX: number }
+  }
+}
+
+type RenderFontMethod = (
+  this: unknown,
+  ctx: unknown,
+  row: number,
+  col: number,
+  renderFontCtx: RenderFontCtxLike,
+  overflowCache: unknown,
+) => unknown
+
 let installed = false
 
 export function installCenterContinuousRender(): void {
   if (installed) return
   installed = true
-  const skeletonProto = SpreadsheetSkeleton.prototype as any
+  const skeletonProto = SpreadsheetSkeleton.prototype as unknown as {
+    worksheet: WorksheetLike | null | undefined
+    getOverflowPosition(
+      contentSize: unknown,
+      horizontalAlign: unknown,
+      row: number,
+      column: number,
+      columnCount: number,
+    ): unknown
+  }
   const origOverflow = skeletonProto.getOverflowPosition
   skeletonProto.getOverflowPosition = function (
     contentSize: unknown,
@@ -49,25 +77,20 @@ export function installCenterContinuousRender(): void {
     }
     return origOverflow.call(this, contentSize, horizontalAlign, row, column, columnCount)
   }
-  const fontProto = Font.prototype as any
+  const fontProto = Font.prototype as unknown as Record<
+    '_renderText' | '_renderDocuments',
+    RenderFontMethod
+  >
   // Both text paths center within renderFontCtx's cell box (Text.drawWith
   // width / documents.resize width); stretch that box to the run so the
   // centering midpoint is the run's, not the anchor cell's.
-  for (const method of ['_renderText', '_renderDocuments']) {
+  for (const method of ['_renderText', '_renderDocuments'] as const) {
     const orig = fontProto[method]
     fontProto[method] = function (
       ctx: unknown,
       row: number,
       col: number,
-      renderFontCtx: {
-        startX: number
-        endX: number
-        spreadsheetSkeleton?: {
-          worksheet?: WorksheetLike
-          getColumnCount?(): number
-          getCellWithCoordByIndex?(row: number, column: number, header: boolean): { endX: number }
-        }
-      },
+      renderFontCtx: RenderFontCtxLike,
       overflowCache: unknown,
     ) {
       const skeleton = renderFontCtx?.spreadsheetSkeleton

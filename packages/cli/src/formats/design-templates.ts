@@ -39,7 +39,7 @@ import {
   keepsContent,
   takeTemplate,
 } from '../../../artboard/src/utils/take-template'
-import { CATEGORY_SYNONYMS } from '../../../templates/src/category-synonyms'
+import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import { templatesDir } from '../resources'
 import { CliError, EXIT } from '../result'
 import { designFromTemplate, type LoadedTemplate } from './design'

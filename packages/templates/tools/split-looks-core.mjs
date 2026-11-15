@@ -23,7 +23,7 @@ export function splitIds(ids, map, aliases = {}, looks = []) {
   const out = [...new Set(looks)]
   for (const given of ids) {
     let id = aliases[given] ?? given
-    if (map[id]?.kind === 'alias') id = map[id].to
+    if (map[id]?.kind === 'alias') id = /** @type {string} */ (map[id].to)
     const list = map[id]?.kind === 'look' ? out : styles
     if (!list.includes(id)) list.push(id)
   }
@@ -87,7 +87,8 @@ export function lookVocabulary(map, rows, names) {
     throw new Error(`looks without a row in the vocabulary: ${missing.join(', ')}`)
   return {
     rows: ids.map((id) => {
-      const { group, en, zh } = byId.get(id)
+      const { group, en, zh } =
+        /** @type {{ id: string, group: string, en: string, zh: string }} */ (byId.get(id))
       return { id, group, en, zh }
     }),
     names: Object.fromEntries(

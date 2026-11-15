@@ -14,7 +14,6 @@ import {
 } from '../src/settings'
 import { createAgentSession, type AgentSession } from '../src/agent-session'
 
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 const saved = vi.hoisted(() => new Map<string, unknown>())
 vi.mock('@gladoffice/platform', () => ({
   platform: {

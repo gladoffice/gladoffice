@@ -8,8 +8,8 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { readerTranslation } from '../../../packages/templates/scripts/build-translations.mjs'
-import { applyTranslation } from '../../../packages/templates/scripts/translations-core.mjs'
+import { readerTranslation } from '@gladoffice/templates/build-translations'
+import { applyTranslation } from '@gladoffice/templates/translations-core'
 import { TEMPLATES } from '../src/lib/paths.mjs'
 import { previewLangs } from '../src/lib/preview.mjs'
 

@@ -503,7 +503,7 @@ E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 As built (viewers.md, E-book › Docs and Markdown export to EPUB):
 
 - **Docs**: File › Export › EPUB (.epub), after the two HTML formats
-  (`exportEpub` in `apps/docs/src/renderer/file-actions.ts`).
+  (`exportEpub` in `apps/docs/src/renderer/file-export.ts`).
 - **Code & Text**: File › Export as EPUB… for Markdown files only (`onExportEpub` in
   `apps/code/src/mount.svelte.ts`; the Markdown is made HTML by
   `@gladoffice/markdown-docx` first).
