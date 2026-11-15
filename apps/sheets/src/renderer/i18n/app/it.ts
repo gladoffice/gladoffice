@@ -112,7 +112,6 @@ export const it = {
   appHoleSize: 'Dimensioni foro anello',
   appSelectDataSource: 'Seleziona origine dati',
   appSeriesNeedsValues: 'La serie "{name}" richiede un intervallo di valori (es. B2:B13).',
-  appChartNoRepoint: 'Questo grafico non supporta la ridefinizione degli intervalli di dati.',
   appKeepOneSeries: 'Mantieni almeno una serie.',
   appNoCategoriesToSwitch: 'Nessuna categoria da scambiare.',
   appComboNoSelectData:

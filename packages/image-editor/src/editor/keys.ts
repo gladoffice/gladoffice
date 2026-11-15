@@ -25,7 +25,7 @@ import { dropText } from './text.svelte'
 import { cancelTransform, commitTransform, nudge, startTransform } from './transform'
 
 /** Enter: what is under way is finished */
-export function commitKey(ed: EditorState): boolean {
+function commitKey(ed: EditorState): boolean {
   // a long action is under way: Enter waits for it (Escape stops it)
   if (ed.busy) return true
   if (ed.mode) {

@@ -110,7 +110,6 @@ export const ja = {
   appHoleSize: 'ドーナツの穴の大きさ',
   appSelectDataSource: 'データソースの選択',
   appSeriesNeedsValues: '系列「{name}」には数値範囲（例: B2:B13）が必要です。',
-  appChartNoRepoint: 'このグラフはデータ範囲の再指定に対応していません。',
   appKeepOneSeries: '少なくとも1つの系列を残してください。',
   appNoCategoriesToSwitch: '切り替えられる分類がありません。',
   appComboNoSelectData: '組み合わせグラフのデータソース変更には未対応です。',

@@ -108,7 +108,6 @@ export const ru = {
   appHoleSize: 'Диаметр отверстия',
   appSelectDataSource: 'Выбор источника данных',
   appSeriesNeedsValues: 'Ряду «{name}» нужен диапазон значений (напр. B2:B13).',
-  appChartNoRepoint: 'Эта диаграмма не поддерживает переназначение диапазонов данных.',
   appKeepOneSeries: 'Оставьте хотя бы один ряд.',
   appNoCategoriesToSwitch: 'Нет категорий для переключения.',
   appComboNoSelectData:

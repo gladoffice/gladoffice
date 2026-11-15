@@ -12,15 +12,6 @@ html[data-ai-panel-side='right'] {
   --ai-panel-border-right: 0px;
 }
 
-html[data-ai-panel-side='right'] .ai-dock {
-  order: 1;
-}
-
-html[data-ai-panel-side='right'] .ai-panel-resizer {
-  left: 0;
-  right: auto;
-}
-
 /* Sheets has a two-column grid instead of the other apps' flex docks. */
 html[data-ai-panel-side='right'] .sheet-body {
   grid-template-columns: minmax(0, 1fr) var(--copilot-width, 360px);
@@ -28,12 +19,4 @@ html[data-ai-panel-side='right'] .sheet-body {
 
 html[data-ai-panel-side='right'] .sheet-body > .copilot {
   order: 1;
-}
-
-html[data-ai-panel-side='right'] .app-shell.copilot-collapsed .sheet-body {
-  grid-template-columns: minmax(0, 1fr) 34px;
-}
-
-html[data-ai-panel-side='right'] .ai-panel-collapse svg {
-  transform: scaleX(-1);
 }

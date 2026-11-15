@@ -113,7 +113,6 @@ export const es = {
   appHoleSize: 'Tamaño del agujero del anillo',
   appSelectDataSource: 'Seleccionar origen de datos',
   appSeriesNeedsValues: 'La serie "{name}" necesita un rango de valores (p. ej. B2:B13).',
-  appChartNoRepoint: 'Este gráfico no admite reasignar sus rangos de datos.',
   appKeepOneSeries: 'Conserva al menos una serie.',
   appNoCategoriesToSwitch: 'No hay categorías que intercambiar.',
   appComboNoSelectData: 'Cambiar el origen de datos de un gráfico combinado aún no se admite.',

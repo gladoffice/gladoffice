@@ -39,7 +39,6 @@ export const ko = {
   appSave: '저장',
   appUpdate: '업데이트',
   appInsert: '삽입',
-  appNew: '새로 만들기',
   appReady: '준비',
   appParagraph: '단락',
   // File / save status
@@ -89,7 +88,6 @@ export const ko = {
   appExportingPdfPage: 'PDF 내보내는 중… {n}/{total} 페이지',
   appExportingHtml: 'HTML 내보내는 중…',
   appExportPdf: 'PDF 내보내기',
-  appExportHtml: 'HTML 내보내기…',
   appExportHtmlSingle: 'HTML (단일 파일)',
   appExportHtmlFolder: 'HTML (웹사이트 폴더 .zip)',
   appExportHtmlFontUnavailable:

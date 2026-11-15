@@ -38,7 +38,6 @@ export const th = {
   appSave: 'บันทึก',
   appUpdate: 'อัปเดต',
   appInsert: 'แทรก',
-  appNew: 'สร้างใหม่',
   appReady: 'พร้อม',
   appParagraph: 'ย่อหน้า',
   appUntitledDocx: 'เอกสารไม่มีชื่อ.docx',
@@ -83,7 +82,6 @@ export const th = {
   appExportingPdfPage: 'กำลังส่งออก PDF… หน้า {n} จาก {total}',
   appExportingHtml: 'กำลังส่งออก HTML…',
   appExportPdf: 'ส่งออก PDF',
-  appExportHtml: 'ส่งออก HTML…',
   appExportHtmlSingle: 'HTML (ไฟล์เดียว)',
   appExportHtmlFolder: 'HTML (โฟลเดอร์เว็บไซต์ .zip)',
   appExportHtmlFontUnavailable:

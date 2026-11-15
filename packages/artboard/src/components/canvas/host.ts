@@ -13,13 +13,13 @@ import type { ArtboardDocument } from '../../types'
 import { createDocument } from '../../utils/factory'
 
 /** Options of a document change (the editor store's `UpdateOpts`). */
-export interface CanvasUpdateOpts {
+interface CanvasUpdateOpts {
   transient?: boolean
   noHistory?: boolean
 }
 
 /** What the canvas reads from the editor store (store/editorStore.svelte.ts). */
-export interface CanvasEditor {
+interface CanvasEditor {
   /** the ids of the selected elements */
   readonly selection: readonly string[]
   select(ids: string[]): void
@@ -37,7 +37,7 @@ export interface CanvasEditor {
 }
 
 /** What the canvas reads from the editor's UI state (components/uiState.svelte.ts). */
-export interface CanvasUi {
+interface CanvasUi {
   /** a slide show is running */
   readonly presenting: boolean
 }

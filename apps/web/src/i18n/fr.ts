@@ -429,7 +429,6 @@ export default {
   installMarkOffline: 'Fonctionne hors ligne après l’installation',
   installMarkOnUse: 'Téléchargé à la première utilisation, puis fonctionne hors ligne',
   installWithSize: 'Installer (environ {size})',
-  installAboutSize: 'environ {size}',
   installMacSoon: 'Prévu dans la Beta',
   installWindowsNote:
     'Pas encore signé : si Windows affiche un avertissement, choisissez Informations complémentaires › Exécuter quand même.',

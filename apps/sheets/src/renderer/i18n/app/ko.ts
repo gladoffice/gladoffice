@@ -108,7 +108,6 @@ export const ko = {
   appHoleSize: '도넛 구멍 크기',
   appSelectDataSource: '데이터 원본 선택',
   appSeriesNeedsValues: '계열 "{name}"에는 값 범위(예: B2:B13)가 필요합니다.',
-  appChartNoRepoint: '이 차트는 데이터 범위 다시 지정을 지원하지 않습니다.',
   appKeepOneSeries: '계열을 하나 이상 남겨 두십시오.',
   appNoCategoriesToSwitch: '전환할 항목이 없습니다.',
   appComboNoSelectData: '혼합 차트는 아직 데이터 원본 변경을 지원하지 않습니다.',

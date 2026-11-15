@@ -31,7 +31,7 @@ import {
   expandOrder,
 } from './abc-read-text'
 import { lyrics } from './abc-read-lyrics'
-export type { Item, Group, VoiceBar, Voice, Section, Tune } from './abc-read-types'
+export type { Item, VoiceBar, Voice, Tune } from './abc-read-types'
 export { splitTunes } from './abc-read-text'
 
 /** Read one tune: header lines (file header first) and body lines. */

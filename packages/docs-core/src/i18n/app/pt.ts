@@ -38,7 +38,6 @@ export const pt = {
   appSave: 'Salvar',
   appUpdate: 'Atualizar',
   appInsert: 'Inserir',
-  appNew: 'Novo',
   appReady: 'Pronto',
   appParagraph: 'Parágrafo',
   appUntitledDocx: 'Sem título.docx',
@@ -85,7 +84,6 @@ export const pt = {
   appExportingPdfPage: 'Exportando PDF… página {n} de {total}',
   appExportingHtml: 'Exportando HTML…',
   appExportPdf: 'Exportar PDF',
-  appExportHtml: 'Exportar HTML…',
   appExportHtmlSingle: 'HTML (arquivo único)',
   appExportHtmlFolder: 'HTML (pasta do site .zip)',
   appExportHtmlFontUnavailable:

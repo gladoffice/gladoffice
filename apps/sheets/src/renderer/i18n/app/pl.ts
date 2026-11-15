@@ -109,7 +109,6 @@ export const pl = {
   appHoleSize: 'Rozmiar otworu pierścienia',
   appSelectDataSource: 'Wybieranie źródła danych',
   appSeriesNeedsValues: 'Seria „{name}” wymaga zakresu wartości (np. B2:B13).',
-  appChartNoRepoint: 'Ten wykres nie obsługuje zmiany zakresów danych.',
   appKeepOneSeries: 'Zachowaj co najmniej jedną serię.',
   appNoCategoriesToSwitch: 'Brak kategorii do przełączenia.',
   appComboNoSelectData: 'Zmiana źródła danych wykresu kombi nie jest jeszcze obsługiwana.',

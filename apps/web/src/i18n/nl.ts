@@ -425,7 +425,6 @@ export default {
   installMarkOffline: 'Werkt offline na installatie',
   installMarkOnUse: 'Wordt bij het eerste gebruik gedownload en werkt daarna offline',
   installWithSize: 'Installeren (ongeveer {size})',
-  installAboutSize: 'ongeveer {size}',
   installMacSoon: 'Komt in de Beta',
   installWindowsNote:
     'Nog niet ondertekend: als Windows waarschuwt, kies Meer informatie › Toch uitvoeren.',
