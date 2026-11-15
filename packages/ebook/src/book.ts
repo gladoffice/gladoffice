@@ -5,6 +5,7 @@
  * are relative to the book's content folder and use no `..`: a chapter `chapter-1.xhtml`
  * shows `images/1.png` as `<img src="images/1.png"/>`. DOM-free.
  */
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export interface BookFile {
   /** the path inside the book, e.g. `images/1.png` or `style.css` */
@@ -53,17 +54,6 @@ export interface Book {
   fixedLayout?: boolean
 }
 
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&apos;',
-}
-
-/** text for XML content and attribute values */
-export const escapeXml = (text: string): string => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!)
-
 /** a chapter document from its body markup (already XHTML) */
 export function xhtmlDocument(
   title: string,
@@ -71,15 +61,15 @@ export function xhtmlDocument(
   options: { lang?: string; stylesheets?: string[] } = {},
 ): string {
   const lang = options.lang
-    ? ` xml:lang="${escapeXml(options.lang)}" lang="${escapeXml(options.lang)}"`
+    ? ` xml:lang="${escapeMarkup(options.lang)}" lang="${escapeMarkup(options.lang)}"`
     : ''
   const links = (options.stylesheets ?? [])
-    .map((href) => `<link rel="stylesheet" type="text/css" href="${escapeXml(href)}"/>`)
+    .map((href) => `<link rel="stylesheet" type="text/css" href="${escapeMarkup(href)}"/>`)
     .join('')
   return (
     `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n` +
     `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"${lang}>` +
-    `<head><meta charset="utf-8"/><title>${escapeXml(title)}</title>${links}</head>` +
+    `<head><meta charset="utf-8"/><title>${escapeMarkup(title)}</title>${links}</head>` +
     `<body>${body}</body></html>\n`
   )
 }

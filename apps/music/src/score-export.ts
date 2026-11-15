@@ -15,6 +15,7 @@ import { paperFor, scorePdf } from './score-pdf'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { DrawnBar } from './notation'
 import { translate, type MusicStrings } from './strings'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 type ScoreFormat = 'pdf' | 'svg' | 'png'
 export { paperFor } from './score-pdf'
@@ -529,9 +530,6 @@ const ROOT_ONLY = new Set([
   'font-family',
 ])
 
-const escapeXml = (text: string) =>
-  text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
-
 /** The whole score as one SVG: white paper, the title and composer, then every system. */
 function scoreSvg(
   systems: PrintedSystem[],
@@ -543,13 +541,13 @@ function scoreSvg(
   if (meta.title) {
     y += 26
     parts.push(
-      `<text x="${width / 2}" y="${y}" text-anchor="middle" font-family="serif" font-size="26px" font-weight="700" fill="${INK}">${escapeXml(meta.title)}</text>`,
+      `<text x="${width / 2}" y="${y}" text-anchor="middle" font-family="serif" font-size="26px" font-weight="700" fill="${INK}">${escapeMarkup(meta.title)}</text>`,
     )
   }
   if (meta.composer) {
     y += 22
     parts.push(
-      `<text x="${width - 24}" y="${y}" text-anchor="end" font-family="serif" font-size="14px" fill="${INK}">${escapeXml(meta.composer)}</text>`,
+      `<text x="${width - 24}" y="${y}" text-anchor="end" font-family="serif" font-size="14px" fill="${INK}">${escapeMarkup(meta.composer)}</text>`,
     )
   }
   y += 12
@@ -561,7 +559,7 @@ function scoreSvg(
     // the drawing's defaults (fill, stroke, font) are on VexFlow's own <svg>
     const defaults = [...system.svg.attributes]
       .filter((a) => !ROOT_ONLY.has(a.name))
-      .map((a) => ` ${a.name}="${escapeXml(a.value)}"`)
+      .map((a) => ` ${a.name}="${escapeMarkup(a.value)}"`)
       .join('')
     parts.push(`<g transform="translate(0 ${r(y - system.top)})"${defaults}>${inner}</g>`)
     y += system.height
@@ -570,7 +568,7 @@ function scoreSvg(
   const text =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<svg xmlns="${SVG_NS}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
-    `<title>${escapeXml(meta.title)}</title>${parts.join('')}</svg>\n`
+    `<title>${escapeMarkup(meta.title)}</title>${parts.join('')}</svg>\n`
   return { text, width, height }
 }
 

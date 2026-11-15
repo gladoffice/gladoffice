@@ -2,28 +2,17 @@
 import { hasBackground } from '../model/background'
 import { isIdentityTransform } from '../model/geometry'
 import type { Paint, Project, SceneNode, Transform } from '../model/types'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 export function formatSvgNumber(value: number): string {
   if (!Number.isFinite(value)) return '0'
   return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(6)))
 }
 
-function escapeAttribute(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-}
-
-function escapeText(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
 export function serializeAttributes(values: Record<string, string | number | undefined>): string {
   return Object.entries(values)
     .filter((entry): entry is [string, string | number] => entry[1] !== undefined)
-    .map(([name, value]) => ` ${name}="${escapeAttribute(String(value))}"`)
+    .map(([name, value]) => ` ${name}="${escapeMarkup(String(value))}"`)
     .join('')
 }
 
@@ -527,7 +516,7 @@ export function serializeNodeElement(
           },
           options,
         ),
-        `${preserved}${escapeText(node.text)}`,
+        `${preserved}${escapeMarkup(node.text)}`,
       )
     case 'image':
       return element(

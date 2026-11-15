@@ -11,6 +11,7 @@ import { GLAD_SCHEMA_VERSION, gladSchema } from '../../../packages/artboard/src/
 import { sitePagePath } from '../src/site-links'
 import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
 import { sitemapIndexXml } from './sitemap-index'
+import { escapeMarkup } from '../../../packages/platform/src/escape'
 
 /** the published schema files: the current one and the one pinned to its version */
 export const GLAD_SCHEMA_FILES = ['schema/glad.json', `schema/glad-${GLAD_SCHEMA_VERSION}.json`]
@@ -74,13 +75,10 @@ export function jsonLdScript(siteUrl: string): string {
   return `<script type="application/ld+json">\n${json}\n</script>`
 }
 
-const xmlEscape = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
 /** `sitemap-app.xml`: the app and every site page, each page with its language alternates */
 export function sitemapXml(siteUrl: string, langs = siteLangs()): string {
   const url = (loc: string, alternates = '') =>
-    `  <url>\n    <loc>${xmlEscape(siteUrl + loc)}</loc>\n${alternates}  </url>\n`
+    `  <url>\n    <loc>${escapeMarkup(siteUrl + loc)}</loc>\n${alternates}  </url>\n`
   const entries = [url('')]
   for (const page of SITE_PAGES) {
     const alternates = [
@@ -89,7 +87,7 @@ export function sitemapXml(siteUrl: string, langs = siteLangs()): string {
     ]
       .map(
         ([code, path]) =>
-          `    <xhtml:link rel="alternate" hreflang="${code}" href="${xmlEscape(siteUrl + path)}"/>\n`,
+          `    <xhtml:link rel="alternate" hreflang="${code}" href="${escapeMarkup(siteUrl + path)}"/>\n`,
       )
       .join('')
     for (const lang of langs) entries.push(url(sitePagePath(page, lang, langs), alternates))

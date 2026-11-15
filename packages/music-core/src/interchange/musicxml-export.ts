@@ -23,7 +23,7 @@ import {
 import { trackClef } from '../tracks'
 import { programForPreset } from './gm'
 import type { InterchangeNote } from './report'
-import { escapeXml as x } from './musicxml-xml'
+import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
 import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
 import { midiOf, parseKey, spell, type KeyInfo } from '../theory'

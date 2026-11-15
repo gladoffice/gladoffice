@@ -6,16 +6,12 @@
  * a table of text; this module loads only on Save As XLSX. DOM-free.
  */
 import { strToU8, zipSync } from 'fflate'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
+/** text for XML, without the characters XML 1.0 cannot hold */
 const escape = (text: string) =>
-  text
-    // characters XML 1.0 cannot hold
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+  // eslint-disable-next-line no-control-regex
+  escapeMarkup(text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, ''))
 
 /** A, B, …, Z, AA, … */
 function column(index: number): string {

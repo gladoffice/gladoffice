@@ -12,6 +12,7 @@ import { ICommandService } from '@univerjs/core'
 
 import { t } from './i18n/locale'
 import type { UniverRuntime } from './univer-state'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** Whether loading `source` from the page at `here` would ask another site. */
 export function isRemotePicture(source: string, here: string): boolean {
@@ -25,12 +26,6 @@ export function isRemotePicture(source: string, here: string): boolean {
   if (url.protocol === 'data:') return false
   return url.origin !== new URL(here).origin
 }
-
-const escapeXml = (text: string) =>
-  text.replace(
-    /[<>&"]/g,
-    (char) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[char]!,
-  )
 
 /**
  * A picture-sign frame with `note` beside it, as an SVG data URL with a natural size.
@@ -50,7 +45,7 @@ export function remotePicturePlaceholder(note: string): string {
     '<rect x="5.5" y="4.5" width="15" height="11" fill="none" stroke="#8a8a8a"/>' +
     '<circle cx="10" cy="8" r="1.5" fill="#8a8a8a"/>' +
     '<path d="M6 15l5-5 3 3 2-2 4 4z" fill="#8a8a8a"/>' +
-    `<text x="25" y="14" font-family="sans-serif" font-size="11" fill="#555">${escapeXml(note)}</text>` +
+    `<text x="25" y="14" font-family="sans-serif" font-size="11" fill="#555">${escapeMarkup(note)}</text>` +
     '</svg>'
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }

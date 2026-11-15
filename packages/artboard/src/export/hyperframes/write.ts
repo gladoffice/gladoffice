@@ -17,18 +17,10 @@ import { compositionSounds, mediaWindow, soundFiles, stepStarts } from './sounds
 import { captionClips, captionsVtt, cueClips } from './captions'
 import type { LineMeasurer } from '../../keep/fit'
 import { clipSettings, isVideo } from '../../video/model'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** ms a page of a deck or design without its own time stays (the Export dialog's default) */
 const PER_PAGE = 5000
-
-const ESC: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]!)
 
 export interface LossyItem {
   id: string
@@ -217,7 +209,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
     if (!src) return
     const attrs = [
       `id="sound-${i + 1}"`,
-      `src="${esc(src)}"`,
+      `src="${escapeMarkup(src)}"`,
       `data-start="${seconds(s.start)}"`,
       ...(s.duration !== undefined ? [`data-duration="${seconds(s.duration)}"`] : []),
       `data-track-index="${s.track + 1}"`,
@@ -227,7 +219,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
       ...(s.fadeOut ? [`data-fade-out="${seconds(s.fadeOut)}"`] : []),
       ...(s.loop ? ['loop'] : []),
       ...(s.rate ? [`data-playback-rate="${s.rate}"`] : []),
-      `data-name="${esc(s.name)}"`,
+      `data-name="${escapeMarkup(s.name)}"`,
     ]
     clips.push(`<audio ${attrs.join(' ')}></audio>`)
   })
@@ -238,12 +230,12 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
       ...captionClips(doc, cues, opts.caption.markup, plan.pages.length + 1, opts.caption.measurer),
     )
   const html = `<!doctype html>
-<html lang="${esc(opts.lang ?? 'en')}">
+<html lang="${escapeMarkup(opts.lang ?? 'en')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=${doc.width},initial-scale=1">
 <meta name="generator" content="GladOffice">
-<title>${esc(doc.name || 'Video')}</title>
+<title>${escapeMarkup(doc.name || 'Video')}</title>
 <style>
 ${opts.fontCss ?? ''}
 *{box-sizing:border-box}
