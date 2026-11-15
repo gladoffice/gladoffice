@@ -283,11 +283,14 @@ export const PROMPT_CS: PromptStrings = {
       picture: 'Obrázky',
       other: 'Ikony, grafy a tvary',
     },
-    entrance: '{part}: {effect}, {ms} ms (snímků: {frames})',
-    stagger: 'Jeden po druhém ve směru čtení, s odstupem {ms} ms (snímků: {frames}).',
+    entrance: '{part} nastupují: {effect}, {ms} ms (snímků: {frames})',
+    stagger:
+      'Odstup {ms} ms (snímků: {frames}), směrem ven od toho, co pohyb vyvolalo; každý prvek začne, když je předchozí z jedné třetiny hotov.',
+    exit: 'Odchody {min}–{max} ms, o 40–50 % kratší než nástup a zrychlující, nebo odjíždějící s kamerou; nikdy zeslábnutí po výdrži.',
     emphasis: 'Zdůraznění: {effect}, jednou, na klíčovém čísle nebo výzvě k akci.',
     noEmphasis: 'Zdůraznění velikostí a barvou, ne pohybem.',
-    transition: 'Mezi scénami: {effect}, {ms} ms (snímků: {frames}).',
+    transition:
+      'Podpisový přechod z vlastního média stylu (papír se skládá nebo trhá, inkoust se rozpíjí, fotografie se otevírá skrz předmět v ní): {effect}, {ms} ms (snímků: {frames}), u střihu, na kterém záleží nejvíc.',
     effects: {
       fade: 'plynulé objevení',
       'fly-up': 'vyjetí zdola na místo',
@@ -301,22 +304,29 @@ export const PROMPT_CS: PromptStrings = {
       spin: 'jedna celá otočka',
     },
     transitions: {
-      fade: 'prolnutí',
-      dissolve: 'rozpuštění',
-      push: 'nová scéna vytlačí starou',
-      wipe: 'stírání',
-      zoom: 'přiblížení do další scény',
-      cover: 'nová scéna se přesune přes starou',
-      uncover: 'stará scéna odjede a odkryje novou',
-      split: 'rozevření od středu',
-      morph: 'morfování, společné prvky putují na svá nová místa',
-      circle: 'kruh otevírající se od středu',
+      fade: 'barva pozadí se vyvalí z předmětu na obrazovce a odtáhne se na další záběr',
+      dissolve: 'shodný střih na tvar nebo barvu, které mají oba záběry společné',
+      push: 'další záběr vytlačí starý ve směru, kterým se věci už pohybují',
+      wipe: 'stírání tvarem ze světa obrazu (okraj stránky, tah štětcem, předmět procházející záběrem)',
+      zoom: 'kamera projede skrz předmět (okno, písmeno, tečku) do dalšího záběru',
+      cover: 'další záběr se přesune přes starý za předmětem, který prochází záběrem',
+      uncover: 'starý záběr odjede jako stránka nebo karta a odkryje další',
+      split: 'záběr se rozevře podél čáry v obraze',
+      morph: 'společné prvky putují na svá nová místa',
+      circle: 'clona, která se otevírá od předmětu na obrazovce (slunce, tečky, čočky)',
     },
     frame:
       'Formát obrazu: 16:9 (1920 × 1080) nebo 9:16 (1080 × 1920), 30 fps. Text a obličeje držte v bezpečné oblasti, 5 % od každého okraje; v poměru 9:16 nechte navíc volných horních 15 % a spodních 20 %, kde aplikace umisťují svá tlačítka.',
-    scenes:
-      'Jeden nápad na scénu, každá {min}–{max} s; výše uvedená rozvržení střídejte scénu od scény.',
-    read: 'Každý text nechte na obrazovce tak dlouho, aby se dal dvakrát přečíst: nejméně 2 s plus 1 s na každých 15 znaků (na každých 6 u čínštiny, japonštiny nebo korejštiny).',
+    shots:
+      'Záběry po {min}–{max} s kolem jednoho nosného předmětu, za kterým oko putuje přes střihy; každý záběr říká, co ten předmět dělá (slovesem děje: „objeví se“ jím není). Výše uvedená rozvržení střídejte záběr od záběru.',
+    cuts: 'Každý střih má na obrazovce příčinu (předmět se otře o objektiv, naroste přes okraj záběru nebo jím projede kamera); 3–5 druhů přechodů, nejvýše třetina z nich prosté střihy, žádné prolnutí.',
+    density:
+      'Jeden hlavní pohyb na záběr, nejvýše třetina prvků se hýbe zároveň; nic nestojí déle než 1.5 s kromě posledního snímku; titulek, který už dosedl, zůstane stát.',
+    read: 'Když řádek dosedne, držte ho 0.5 s plus 0.3 s na slovo; u čínštiny, japonštiny nebo korejštiny 1.5 s plus 1 s na každých 4.5 znaku.',
+    photos:
+      'Fotografie: místo, do kterého se vchází, ne statický snímek k přibližování: najeďte na detail, který slova jmenují, klouzejte a odkrývejte, nebo projděte oknem v ní. Pomalé přiblížení (Ken Burns) je textura, nikdy nápad záběru, a zůstává pod zhruba 1.15×. Titulek může stát za objektem, pod jeho vystřiženou kopií, která se vůči fotografii pohne nejvýše o 3–4 px.',
+    realism:
+      'Realismus: jedno barevné ladění a jedno zrno pro celý film; žádný ostrý vektorový tvar nad měkkou fotografií; těžké věci se pohybují pomalu; rychlý pohyb potřebuje pohybové rozmazání.',
     captions:
       'Titulky: dole uprostřed v bezpečné oblasti, nejvýše dva řádky, nikdy rychleji než 25 znaků za sekundu; přes rušný obrázek na tmavé průsvitné podložce. Nahoru je přesuňte jen tehdy, když musí spodní část zůstat volná.',
     beat: 'S hudbou stříhejte v rytmu a klíčové nástupy umisťujte na úder; bez hudby stříhejte, jakmile je přečten poslední text.',
