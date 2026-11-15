@@ -51,6 +51,7 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
+import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validParams } from '../animation/params'
 import { refreshEmbed } from '../embed/embed'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
@@ -1089,6 +1090,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
       if (el.depth !== undefined && !validDepth(el.depth)) delete el.depth
+      sanitizeComposite(el) // its own mask and blend (docs/spec/motion/masks-blend.md, 10.6)
       // when it shows in a video (docs/spec/video.md, 1); every kind keeps it
       if (el.time !== undefined && !validTime(el.time)) delete el.time
       // what the element is for: a listed role, and a band only on a section
@@ -1110,11 +1112,9 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.strokeParams !== undefined && !validStrokeParams(el.strokeParams))
           delete el.strokeParams
       }
-      if (el.animations !== undefined) {
-        const more = Array.isArray(el.animations) ? el.animations.filter(validAnimation) : []
-        if (more.length) el.animations = more
-        else delete el.animations
-      }
+      const more = Array.isArray(el.animations) ? el.animations.filter(validAnimation) : []
+      if (more.length) el.animations = more
+      else delete el.animations
       if (el.type === 'text') {
         sanitizeParagraphs(el)
         if (

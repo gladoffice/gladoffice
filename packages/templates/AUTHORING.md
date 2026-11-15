@@ -821,6 +821,15 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   keyframe's state: start at `opacity` 0 or `scale` 0, or give the element a `time.start`.
 - Scale and turn are around the element's centre; a group with keyframes moves its children
   as one (a camera).
+- **Masks and blends** (docs/spec/motion/masks-blend.md): a keyframes list may animate one clip
+  shape, `circle` `[r, cx, cy]`, `ellipse` `[rx, ry, cx, cy]`, `polygon` `[x, y, …]` (3-16
+  points, the same count in every keyframe) or `inset` with `round` (corner px), all in % of
+  the box. On a full-frame group holding the next scene, a `circle` growing from `r` 0 to 142
+  is an iris from any point; moving `cx`, `cy` slides a window over a still scene; a
+  `polygon` with a slanted edge is a split screen. A still mask is the element's
+  `clipShape` (the same shapes). `blend` (`screen` for light leaks and glows, `multiply` for
+  duotones, `overlay`, `soft-light` …) goes on an element, not a group, and never inside a
+  clipped or animated group (the validator warns).
 - **One entrance per element.** A second entrance waits at its first frame, which is usually
   invisible: the element disappears until that entrance starts. (A `light-sweep` after a
   `blur-in` hid a product for a second.) Do the extra motion with keyframes, or put the second
@@ -1101,8 +1110,7 @@ better than the in-app model). The title sits behind the sail or the rigging and
 the sky. Parallax by layer: plate 1.0, title 0.85, cut-out 1.15-1.3 of the camera's move, but
 **the cut-out never moves more than 3-4 px against its own plate**: the subject is still in the
 plate, and 9 px already shows a doubled edge. Prefer scale-only parallax centred on the
-subject. Give the title `time.start` at its entrance's `at` (Traps, below). Over the photo, the
-camera's total scale stays under about 1.15: library photos are 1536 px wide (already 1.25 at
+subject. Over the photo, the camera's total scale stays under about 1.15: library photos are 1536 px wide (already 1.25 at
 1080p) and go soft past about 1.2.
 
 **12. Cut-out transplant.** To move a subject freely, put its cut-out on another photo's empty
@@ -1112,7 +1120,7 @@ plate has no ghost, so the cut-out can sail, cross the frame or come at the lens
 **13. Matte window and the dive through it.** Cut a foreground photo's openings transparent (an
 arcade, a doorway, a window: a matte cut-out) and lay it over the next place's photo. Push the
 matte with `glide` (1 to 1.08), then dive through one opening with `leave` (to 5-7 times; the
-formula of recipe 1, with about 20 % extra, Traps) while the place behind counter-pulls from
+formula of recipe 1) while the place behind counter-pulls from
 1.25 to 1.0 with `reveal`. A title may sit between the place and the matte. The export captures
 the matte at its largest scale, so the dive stays sharp.
 
@@ -1236,36 +1244,23 @@ with any clip: the motion lives around it. Around it:
   along their length at their end state; Remotion keeps opacity, position, scale and turn only
   (video.md 5 and 13). Their export notices list what is lost.
 
-### Traps (2026-11-15; work around them until they are fixed)
+### Traps (2026-11-15)
 
-Found by the motion craft trials; each has a workaround. When one is fixed on `next`, its line
-says so.
+Found by the motion craft trials. Fixed on `next` the same day (motion/bugs; docs/spec/video.md,
+editors/design-animation.md): an element is hidden until its first entrance even with a
+keyframes step before it; a letter-by-letter entrance on text resting off the page keeps its
+off-page letters in the MP4; the last frame before a cut shows the scene at its end;
+`cubic-bezier(…)` is a valid step `easing`; `render --time` draws the GladOffice fonts; the
+validator reports keyframes out of offset order. What still needs care:
 
-- **An element with an entrance plus a keyframes step is drawn in full from frame 0**, before
-  its entrance. Give it `time.start` at the entrance's `at`, or put the keyframes on a wrapper
-  group.
-- **A letter-by-letter entrance on text resting off the page loses its off-page letters in the
-  MP4** while it plays ("Ferro" without its F). Keep a text with a segment entrance inside the
-  frame at rest; bring it in with its group instead.
-- **A picture whose box lies far outside the page can draw in the wrong place in the MP4** (a
-  doubled sail). Keep a picture's box on or near the page at rest and move it in with keyframes
-  or its group.
-- **A text with a letter-by-letter entrance plus keyframes can vanish** between a photo and a
-  cut-out. Put the keyframes on a wrapper group, the entrance on the text.
-- **`steps(1)` does not jump in the MP4.** Make a jump with two keyframes whose offsets
-  are a hair apart, or with a hard cut.
-- **The last frame before a cut is sampled about one frame early** (2867 ms for a 2880 ms
-  scene): a dive needs about 20 % more zoom than the formula gives, or full cover one frame
-  early and a hold.
-- **`cubic-bezier(…)` is valid only as a keyframe's `ease`.** As a step's own `easing` the
-  validator rejects it and `design create --template` silently drops the step; use a named
-  easing there.
-- **`render --time` draws text segments in a fallback font** and showed `text-rise` and
-  `axis-morph` before their start: judge type in the MP4.
-- **`design create` does not overwrite without `--force`**: check that a re-export is the new
-  file.
-- **Keyframes are sorted by offset**: write them in order; an out-of-order keyframe silently
-  changes the motion.
+- **Group children are placed relative to their group.** A child at the group's own page
+  position is drawn twice as far out (the "doubled sail" was this).
+- **A property a keyframe list names only after its first keyframe slides from rest from
+  offset 0** (CSS's rule): it does not hold. Name every animated property in the first
+  keyframe; the validator warns otherwise. (The "vanishing" title and the `steps(1)` that did
+  not jump were this.)
+- **`design create` refuses to overwrite** without `--force` (exit 2, `output_exists`): check
+  the exit code in scripts, or a re-export is the old file.
 
 ### Review: frame by frame
 

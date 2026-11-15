@@ -397,6 +397,18 @@ export async function openPage(
         .filter(([id]) => findElement(page.elements, id)?.el.type === 'group')
         .map(([, n]) => n),
     )
+    // the elements whose own clip and blend the compositor draws (masks-blend.md 10.5):
+    // captured without them, the player's pictures with the clip
+    const composited = [...elNodes.entries()].flatMap(([id, n]) => {
+      const el = findElement(page.elements, id)?.el
+      return el?.clipShape || el?.blend ? [{ n, clip: n.style.clipPath }] : []
+    })
+    const bare = (clipped: boolean) => {
+      for (const c of composited) {
+        c.n.style.clipPath = clipped ? c.clip : 'none'
+        c.n.style.mixBlendMode = 'normal'
+      }
+    }
     const bgNodes = [...root.children].filter(
       (n): n is HTMLElement => n instanceof HTMLElement && !n.hasAttribute('data-el-id'),
     )
@@ -411,6 +423,7 @@ export async function openPage(
         n.style.overflow = f.layer === layer ? 'visible' : f.overflow
         n.style.clipPath = f.layer === layer ? 'none' : f.clip
       }
+      bare(false)
       root.style.background = layer === 0 ? background : 'transparent'
       for (const n of bgNodes)
         if (n.isConnected) n.style.visibility = layer === 0 ? 'visible' : 'hidden'
@@ -634,6 +647,7 @@ export async function openPage(
         if (laid !== undefined) return laid
         seek(local)
         show(layer)
+        bare(true)
         // the player's generated pieces are drawn by the compositor
         for (const n of root.querySelectorAll<HTMLElement>('i[aria-hidden="true"]'))
           n.style.visibility = 'hidden'

@@ -190,3 +190,5 @@ heading and its acceptance test names; the anchors below keep old links to this 
   - <a id="936-nothing-shows-before-an-entrance-starts-2026-11-14"></a>[9.36 Nothing shows before an entrance starts (2026-11-14)](motion/build-policy-and-hovers.md#936-nothing-shows-before-an-entrance-starts-2026-11-14)
 - [Motion: the motion-quality checker](motion/checker.md): what a video's document shows of its
   pacing, camera, cuts, type and photos; four fails gate video templates (2026-11-15)
+- [Motion: element masks and blend modes](motion/masks-blend.md)
+  - <a id="10-element-masks-and-blend-modes"></a>[10. Element masks and blend modes](motion/masks-blend.md#10-element-masks-and-blend-modes)

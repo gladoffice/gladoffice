@@ -64,12 +64,14 @@ Mirror the eases at a cut (leave out of one shot, reveal into the next) so the s
 - An object of the shot grows past the frame, or a shape of the world (a page edge, a sail, a bar of the palette) crosses it, then a plain cut (setTransition none) on the beat.
 - setTransition push, wipe, circle (an iris from the middle), zoom, cover or uncover, each where something on screen already moves that way. Use fade and dissolve only into the end card or not at all.
 - A fast move is a blur: give its middle keyframe a blur of 8-16 px.
+- Masks: an element's clipShape (circle [r,cx,cy], ellipse [rx,ry,cx,cy], polygon, inset with round, in % of its box) animates in keyframes; on a full-frame group holding the next shot, a circle growing from r 0 to 142 is an iris from any point, moving cx and cy slides a window, a slanted polygon is a split screen.
+- Blend: screen for light leaks and glows, multiply for duotones, overlay or soft-light for washes; on elements, never inside a clipped or animated group.
 
 ### 7. Type as motion
 
 Three to seven words a shot, one line at a time. Names letter by letter, lines word by word, statements line by line, with text-rise, text-blur or text-pop (params.stagger about 24 ms a letter, 60-80 ms a word) or word-swap for a word that changes; vary the reveal through the video. Hold each line 0.5 s plus 0.3 s per word after it lands (Chinese, Japanese, Korean: 1.5 s plus 1 s per 4.5 characters). Words leave with the camera or by a quick exit, never by a fade after a hold.
 
-An element with an entrance and a keyframes step shows in full before its entrance: set its start (setElementTime) to the entrance's at.
+Name every property a keyframes step animates in its first keyframe: one named later slides from rest from offset 0 instead of holding.
 
 ### 8. Photos and realism
 

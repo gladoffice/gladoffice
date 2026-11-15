@@ -4,6 +4,8 @@
  * them): a step's own easing, and a keyframes step's `params.kf`. No Node APIs.
  */
 
+import * as composite from './composite-rules.mjs'
+
 // the named easings (EASING_IDS in packages/artboard/src/animation/easing.ts)
 const EASINGS = new Set([
   'settle',
@@ -35,7 +37,7 @@ export const stepEasing = (e) => {
 }
 // the keyframes effect's list (KF_MAX_LENGTH, MAX_KEYFRAMES and the limits in
 // packages/artboard/src/animation/effects/keyframes.ts; docs/spec/video.md, 5)
-const KF_MAX_LENGTH = 49152
+const KF_MAX_LENGTH = 131072
 const MAX_KEYFRAMES = 64
 const KEYFRAME_LIMITS = {
   offset: [0, 1],
@@ -75,13 +77,9 @@ export function keyframesProblem(kf) {
       if (range) {
         if (!(Number.isFinite(v) && v >= range[0] && v <= range[1]))
           return `${at} ${field} must be a number in ${range[0]}–${range[1]}`
-      } else if (field === 'inset') {
-        if (
-          !Array.isArray(v) ||
-          v.length !== 4 ||
-          !v.every((n) => Number.isFinite(n) && n >= 0 && n <= 100)
-        )
-          return `${at} inset must be [top, right, bottom, left], each 0–100 (%)`
+      } else if (composite.CLIP_FIELDS.has(field)) {
+        const problem = composite.clipFieldProblem(field, v)
+        if (problem) return `${at} ${problem}`
       } else if (field === 'ease') {
         if (
           typeof v !== 'string' ||
@@ -97,7 +95,7 @@ export function keyframesProblem(kf) {
     if (i > 0 && k.offset < before)
       return `${at} offset ${k.offset} comes before keyframe ${i - 1}'s ${before}; list keyframes in offset order`
   }
-  return null
+  return composite.keyframeClipsProblem(list)
 }
 
 /**

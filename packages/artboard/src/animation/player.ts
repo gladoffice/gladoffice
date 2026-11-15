@@ -165,10 +165,21 @@ export function artboardPlayer(
       out.d = 'path("M' + d.join('L') + 'Z")'
     }
     if (f.rotate !== undefined) out.rotate = r(f.rotate) + 'deg'
-    if (f.inset) out.clipPath = 'inset(' + f.inset.map((n) => r(n) + '%').join(' ') + ')'
+    if (f.inset)
+      out.clipPath =
+        'inset(' +
+        f.inset.map((n) => r(n) + '%').join(' ') +
+        (f.round ? ' round ' + r(f.round) + 'px' : '') +
+        ')'
     if (f.circle)
       out.clipPath =
         'circle(' + r(f.circle[0]) + '% at ' + r(f.circle[1]) + '% ' + r(f.circle[2]) + '%)'
+    // the clip shapes of motion/masks-blend.md 10.3
+    if (f.ellipse) {
+      const e = f.ellipse
+      out.clipPath =
+        'ellipse(' + r(e[0]) + '% ' + r(e[1]) + '% at ' + r(e[2]) + '% ' + r(e[3]) + '%)'
+    }
     if (f.polygon) {
       const pts: string[] = []
       for (let i = 0; i + 1 < f.polygon.length; i += 2)

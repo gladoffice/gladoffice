@@ -14,6 +14,7 @@ import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
 import { keyframesProblem, keyframesSlide, stepEasing } from './motion-rules.mjs'
+import * as composite from './composite-rules.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -1044,6 +1045,7 @@ function checkElement(errors, el, W, H, path, cat) {
     !(el.depth === null || (Number.isFinite(el.depth) && el.depth >= -1 && el.depth <= 1))
   )
     errors.push(`${where}: depth must be a number in −1–1 or null`)
+  composite.checkComposite(el, where, errors, cat.warnings) // own mask and blend (masks-blend.md)
 
   // a picture cut to a shape: a shape of the library, on pictures only (AUTHORING.md)
   if (el.mask !== undefined) {
