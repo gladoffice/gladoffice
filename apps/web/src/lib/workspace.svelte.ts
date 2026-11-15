@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tabs, files, saving, recovery and the session: everything the shell does with
 // documents. Components only render this state and call these functions. The parts
-// live in ./workspace/, in the order the code ran in when it was one file.
+// live in ./workspace/, in the order the code ran in when it was one file (the startup part
+// at the end of state.svelte.ts).
 export {
   Tab,
   workspace,
@@ -49,4 +50,9 @@ export {
   forgetRecent,
   setRecentSort,
 } from './workspace/recent'
-export { prepareReload, confirmReload, startWorkspace, restoreSession } from './workspace/lifecycle'
+export {
+  prepareReload,
+  confirmReload,
+  startWorkspace,
+  restoreSession,
+} from './workspace/state.svelte'
