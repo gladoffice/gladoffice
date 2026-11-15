@@ -38,7 +38,7 @@ import { AudioSourceError, addTemplateMusic, readAudioSources } from '../formats
 import { templateMusic } from '@gladoffice/artboard/utils/template-sound'
 import type { AudioClip } from '@gladoffice/artboard/types'
 import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
-import { videoHints, videoOutline, videoSize } from '../formats/design-video'
+import { motionHints, videoHints, videoOutline, videoSize } from '../formats/design-video'
 import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { pictureLibrary } from '../resources'
@@ -290,9 +290,11 @@ async function check(
     estimate: true,
     ...(only === undefined ? {} : { pages: [only] }),
   })
+  // a video's motion (docs/spec/motion/checker.md)
+  const motion = motionHints(doc, ctx.env)
   const drafts = [
     // a video's timeline (docs/spec/video.md, 6)
-    ...videoHints(doc).filter(
+    ...[...videoHints(doc), ...motion.issues].filter(
       (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
     ),
     // with a page, the validator's findings of other pages stay out
@@ -311,6 +313,7 @@ async function check(
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)
+  if (motion.measures) result.detail = { ...result.detail, motion: motion.measures }
   const fonts = scriptFontHint(drafts.map((d) => d.message))
   if (fonts) result.detail = { ...result.detail, script_fonts: fonts }
   // the design review's fact check (docs/spec/ai.md, Design review)

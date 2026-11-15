@@ -137,6 +137,46 @@ describe('gladoffice design: video', () => {
     expect(loud).not.toContainEqual(expect.objectContaining({ code: 'video-silent' }))
   })
 
+  it("design check reports a video's motion findings with scene, time and ids", async () => {
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+    }
+    const late = {
+      effect: 'fade' as const,
+      duration: 500,
+      delay: 0,
+      trigger: 'auto' as const,
+      order: 0,
+      at: 1000,
+    }
+    doc.pages = [
+      { ...doc.pages[0]!, advanceAfter: 1000, elements: [createShape({ id: 's', x: 0, y: 0 })] },
+      {
+        ...doc.pages[0]!,
+        id: 'p2',
+        advanceAfter: 2000,
+        transition: { effect: 'fade', duration: 400 },
+        elements: [createText({ id: 'cta', text: 'Book now', x: 100, y: 100, animations: [late] })],
+      },
+    ]
+    const file = join(tempDir(), 'motion.glad')
+    writeFileSync(file, serializeDesign(doc))
+    const detail = (await run(['design', 'check', file, '--json'])).json().detail
+    expect(detail.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'motion-crossfade',
+        level: 'warning',
+        path: 'page 1',
+        message: expect.stringContaining('motion fail at 1.00 s'),
+      }),
+    )
+    expect(detail.issues).toContainEqual(
+      expect.objectContaining({ code: 'motion-end-hold', path: 'page 1' }),
+    )
+    expect(detail.motion).toMatchObject({ scenes: 2, seams: ['fade'], endHold: 500 })
+  })
+
   it('the media clip ops run in the CLI and check warns of a clip past its source', async () => {
     const doc: ArtboardDocument = {
       ...createDocument({ width: 1920, height: 1080 }),

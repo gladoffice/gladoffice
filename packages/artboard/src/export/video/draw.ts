@@ -74,10 +74,15 @@ const placed = (p: Placement, shake?: [number, number]): Mat => [
 
 function clipPath(ctx: Ctx2D, shape: ClipShape) {
   ctx.beginPath()
-  if ('rect' in shape) ctx.rect(...shape.rect)
-  else if ('circle' in shape)
+  if ('rect' in shape) {
+    if (shape.r && typeof ctx.roundRect === 'function') ctx.roundRect(...shape.rect, shape.r)
+    else ctx.rect(...shape.rect)
+  } else if ('circle' in shape)
     ctx.arc(shape.circle[0], shape.circle[1], Math.max(0, shape.circle[2]), 0, Math.PI * 2)
-  else {
+  else if ('ellipse' in shape) {
+    const [cx, cy, rx, ry] = shape.ellipse
+    ctx.ellipse(cx, cy, Math.max(0, rx), Math.max(0, ry), 0, 0, Math.PI * 2)
+  } else {
     const p = shape.poly
     ctx.moveTo(p[0]!, p[1]!)
     for (let i = 2; i + 1 < p.length; i += 2) ctx.lineTo(p[i]!, p[i + 1]!)
@@ -266,9 +271,15 @@ function drawOp(
   shake?: [number, number],
 ) {
   const at = placed(page.placement, shake)
+  // a blend mixes the layer with what is drawn below it (motion/masks-blend.md 10.5)
+  const blend = op.blend ?? 'source-over'
   if (op.alpha > 0) {
-    if (!op.masks?.length) paintLayer(ctx, op, page, at, op.alpha)
-    else {
+    if (!op.masks?.length) {
+      ctx.save()
+      ctx.globalCompositeOperation = blend
+      paintLayer(ctx, op, page, at, op.alpha)
+      ctx.restore()
+    } else {
       // masked: the layer on its own canvas, each mask cut out of it, then on the frame
       const layer = scratch('layer')
       const mask = scratch('mask')
@@ -288,6 +299,7 @@ function drawOp(
       ctx.save()
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.globalAlpha = Math.min(1, op.alpha)
+      ctx.globalCompositeOperation = blend
       ctx.drawImage(layer.canvas, 0, 0)
       ctx.restore()
     }

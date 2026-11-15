@@ -1277,7 +1277,11 @@ also ships without Node as a standalone installer and inside the desktop app, an
     (agent-editors.md, Design and Slides: an op with an element id and a page it is not on is refused). `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.
     `create` takes a template (library id in a checkout, or a template file) or
-    `--blank WxH`.
+    `--blank WxH`. Like `create` and `convert`, it refuses an existing output without
+    `--force`: exit 2, `output_exists`, the message naming `--force`, the file untouched
+    (`design create refuses an existing file without --force, with exit 2 and
+    output_exists`, `packages/cli/tests/design.test.ts`; a script that ignores the exit
+    code goes on with the older file).
     `read` includes canonical `paragraphs` when a text element has run overrides.
     `setText` replaces content in the base style and removes those overrides;
     `setRichText` takes paragraphs of styled runs and updates both the runs and the

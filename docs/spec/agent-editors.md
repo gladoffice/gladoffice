@@ -709,6 +709,9 @@ and the `missing` ones with the `fallback` they were drawn in, and a missing fam
 warns `font_missing`, naming the families and the fallback and suggesting a GladOffice
 font. An installed package without the font files draws GladOffice fonts from the
 machine too, and warns the same way when it lacks them.
+The page script adds those rules itself (`gladofficeUseFonts`); `render --time` draws
+with the same page, so its type is the MP4's (2026-11-15: from 2026-11-14 the rules were
+replaced by the stylesheets by mistake and every render drew a fallback face).
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
 Excel pages need the app's layout engines (pagination, the sheet's print layout): they
 answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,

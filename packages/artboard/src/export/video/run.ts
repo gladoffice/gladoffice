@@ -258,7 +258,7 @@ export async function runFrames(
     for (let n = 0; n < total; n++) {
       if (hooks.signal?.aborted) throw new DOMException('Export cancelled', 'AbortError')
       const t = frameTime(n, job.fps)
-      const at = videoAt(job.plan, t)
+      const at = videoAt(job.plan, t, 1000 / job.fps)
       const first = at.previous?.index ?? at.current
       for (const i of [...loaded.keys()]) if (i < first) release(i)
       await load(at.current)
@@ -266,7 +266,7 @@ export async function runFrames(
       // the next page renders while this one encodes
       if (at.current + 1 < job.plan.pages.length) void load(at.current + 1).catch(() => undefined)
 
-      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input)
+      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input, 1000 / job.fps)
       for (const draw of scene) {
         const page = loaded.get(draw.page)!
         page.drawn.clips!.clear()

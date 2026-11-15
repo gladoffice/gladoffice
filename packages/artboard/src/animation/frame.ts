@@ -21,6 +21,10 @@ export interface MotionFrame {
   inset?: [number, number, number, number]
   /** clip-path circle(r at cx cy), each in % */
   circle?: [number, number, number]
+  /** clip-path ellipse(rx ry at cx cy), each in % (motion/masks-blend.md 10.3) */
+  ellipse?: [number, number, number, number]
+  /** the inset clip's corner radius, page px (10.3) */
+  round?: number
   // the humour effects' fields (docs/spec/motion.md, 9.8)
   /** filter: blur in px, saturate and contrast as factors, hue-rotate in degrees */
   blur?: number
@@ -93,10 +97,14 @@ type FrameProp = keyof MotionFrame
 
 /** each property at rest: what a missing first or last keyframe stands for */
 const REST: Required<
-  Omit<MotionFrame, 'inset' | 'circle' | 'polygon' | 'shake' | 'plates' | 'spot' | 'pts' | 'skew'>
+  Omit<
+    MotionFrame,
+    'inset' | 'circle' | 'ellipse' | 'polygon' | 'shake' | 'plates' | 'spot' | 'pts' | 'skew'
+  >
 > & {
   inset: [number, number, number, number]
   circle: [number, number, number]
+  ellipse: [number, number, number, number]
   polygon: number[]
   shake: [number, number]
   plates: [number, number]
@@ -113,6 +121,8 @@ const REST: Required<
   rotate: 0,
   inset: [0, 0, 0, 0],
   circle: [75, 50, 50],
+  ellipse: [75, 75, 50, 50],
+  round: 0,
   blur: 0,
   saturate: 1,
   contrast: 1,
@@ -159,6 +169,8 @@ const PROPS: FrameProp[] = [
   'rotate',
   'inset',
   'circle',
+  'ellipse',
+  'round',
   'blur',
   'saturate',
   'contrast',
@@ -319,13 +331,13 @@ export function filled(frames: MotionKeyframe[], ease: Ease): MotionKeyframe[] {
 }
 
 /** the frame fields that draw a clip-path */
-export const CLIPS = ['inset', 'circle', 'polygon'] as const
+export const CLIPS = ['inset', 'circle', 'ellipse', 'polygon', 'round'] as const
 
 /**
  * Frames on one element combined in the order their animations started: later ones replace
  * a property (as the browser composites animations), `add` frames add their move and
  * multiply their scale on top (the camera and scroll parallax). The clip is one CSS property
- * whatever its shape: a later inset, circle or polygon replaces any earlier one (9.26).
+ * whatever its shape: a later inset, circle, ellipse or polygon replaces any earlier one (9.26).
  */
 export function combine(frames: readonly { frame: MotionFrame; add?: boolean }[]): MotionFrame {
   const out: MotionFrame = {}

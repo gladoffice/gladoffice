@@ -284,11 +284,14 @@ export const PROMPT_PL: PromptStrings = {
       picture: 'Obrazy',
       other: 'Ikony, wykresy i kształty',
     },
-    entrance: '{part}: {effect}, {ms} ms (klatek: {frames})',
-    stagger: 'Kolejno, zgodnie z kierunkiem czytania, w odstępach {ms} ms (klatek: {frames}).',
+    entrance: '{part} wchodzą: {effect}, {ms} ms (klatek: {frames})',
+    stagger:
+      'Przesunięcie {ms} ms (klatek: {frames}), na zewnątrz od tego, co wywołało ruch; każdy element startuje, gdy poprzedni jest w jednej trzeciej gotowy.',
+    exit: 'Wyjścia {min}–{max} ms, o 40–50 % krótsze niż wejście i przyspieszające, albo odjeżdżające razem z kamerą; nigdy zanikanie po chwili bezruchu.',
     emphasis: 'Wyróżnienie: {effect}, jednorazowo, na kluczowej liczbie lub wezwaniu do działania.',
     noEmphasis: 'Wyróżnienie przez rozmiar i kolor, a nie przez ruch.',
-    transition: 'Między scenami: {effect}, {ms} ms (klatek: {frames}).',
+    transition:
+      'Przejście firmowe, zaczerpnięte z własnego medium stylu (papier zgina się lub rwie, tusz się rozlewa, zdjęcie otwiera się przez znajdujący się w nim obiekt): {effect}, {ms} ms (klatek: {frames}), przy cięciu, które liczy się najbardziej.',
     effects: {
       fade: 'wyłanianie się',
       'fly-up': 'wjazd z dołu na miejsce',
@@ -302,21 +305,29 @@ export const PROMPT_PL: PromptStrings = {
       spin: 'jeden pełny obrót',
     },
     transitions: {
-      fade: 'przenikanie',
-      dissolve: 'rozpuszczanie',
-      push: 'nowa scena wypycha starą',
-      wipe: 'wycieranie',
-      zoom: 'przybliżenie do następnej sceny',
-      cover: 'nowa scena wsuwa się na starą',
-      uncover: 'stara scena odsuwa się, odsłaniając nową',
-      split: 'rozsunięcie od środka',
-      morph: 'morfing, wspólne elementy przechodzą na nowe miejsca',
-      circle: 'koło otwierające się od środka',
+      fade: 'kolor tła wylewa się z obiektu na ekranie i ustępuje miejsca następnemu ujęciu',
+      dissolve: 'cięcie na dopasowanie kształtu lub koloru wspólnego dla obu ujęć',
+      push: 'następne ujęcie wypycha poprzednie w kierunku, w którym już poruszają się rzeczy',
+      wipe: 'wycieranie za pomocą kształtu ze świata obrazu (krawędzi kartki, pociągnięcia pędzla, obiektu przecinającego kadr)',
+      zoom: 'kamera przechodzi przez obiekt (okno, literę, kropkę) do następnego ujęcia',
+      cover: 'następne ujęcie wsuwa się na poprzednie za obiektem przecinającym kadr',
+      uncover: 'poprzednie ujęcie odsuwa się jak kartka lub karta, odsłaniając następne',
+      split: 'kadr rozchyla się wzdłuż linii na obrazie',
+      morph: 'wspólne elementy przechodzą na nowe miejsca',
+      circle: 'przesłona irysowa otwierająca się od obiektu na ekranie (słońca, kropki, soczewki)',
     },
     frame:
       'Kadr: 16:9 (1920 × 1080) lub 9:16 (1080 × 1920), 30 fps. Trzymaj tekst i twarze w bezpiecznym obszarze, 5 % od każdej krawędzi; w formacie 9:16 zostaw też wolne górne 15 % i dolne 20 %, gdzie aplikacje umieszczają swoje przyciski.',
-    scenes: 'Jeden pomysł na scenę, po {min}–{max} s; zmieniaj powyższe układy ze sceny na scenę.',
-    read: 'Zostaw każdy tekst na ekranie na tyle długo, by dało się go przeczytać dwa razy: co najmniej 2 s plus 1 s na każde 15 znaków (na każde 6 w przypadku chińskiego, japońskiego lub koreańskiego).',
+    shots:
+      'Ujęcia po {min}–{max} s wokół jednego obiektu przewodniego, za którym oko podąża przez cięcia; każde ujęcie mówi, co ten obiekt robi (czasownikiem czynności: „pojawia się” nim nie jest). Zmieniaj powyższe układy z ujęcia na ujęcie.',
+    cuts: 'Każde cięcie ma przyczynę na ekranie (obiekt muska obiektyw, rośnie poza kadr albo jest przebijany na wylot); 3–5 rodzajów przejść, co najwyżej jedna trzecia z nich to zwykłe cięcia, bez przenikania.',
+    density:
+      'Jeden główny ruch na ujęcie, co najwyżej jedna trzecia elementów rusza się naraz; nic nie stoi w bezruchu dłużej niż 1.5 s oprócz ostatniej klatki; tytuł, który już wylądował, pozostaje nieruchomy.',
+    read: 'Gdy linijka wyląduje, trzymaj ją 0.5 s plus 0.3 s na słowo; w chińskim, japońskim lub koreańskim 1.5 s plus 1 s na każde 4.5 znaku.',
+    photos:
+      'Zdjęcia: miejsce, do którego się wchodzi, a nie slajd do przybliżania: zbliżaj się do detalu, który nazywają słowa, ślizgaj się, by odsłaniać, albo przechodź przez okno w nim. Powolny zoom (Ken Burns) to faktura, nigdy pomysł na ujęcie, i nie przekracza około 1.15×. Tytuł może leżeć za głównym motywem, pod jego wycinką, która względem zdjęcia przesuwa się najwyżej o 3–4 px.',
+    realism:
+      'Realizm: jedna korekcja kolorów i jedno ziarno na cały film; żadnego ostrego kształtu wektorowego na miękkim zdjęciu; ciężkie rzeczy poruszają się wolno; szybki ruch wymaga rozmycia ruchu.',
     captions:
       'Napisy: na dole pośrodku, w bezpiecznym obszarze, najwyżej dwa wiersze, nigdy szybciej niż 25 znaków na sekundę; na tle ruchliwego obrazu umieść je na ciemnej, półprzezroczystej podkładce. Przenieś je na górę tylko wtedy, gdy dół musi zostać wolny.',
     beat: 'Przy muzyce tnij w rytm i zgrywaj z rytmem kluczowe wejścia; bez muzyki tnij, gdy tylko ostatni tekst zostanie przeczytany.',
