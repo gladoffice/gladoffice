@@ -66,7 +66,7 @@
     <button
       type="button"
       title={t('Design colors — change a color everywhere')}
-      class="tool {open ? 'open' : ''}"
+      class="artboard-tool-btn {open ? 'open' : ''}"
     >
       <Icon icon={Palette} size={14} />
       {t('Colors')}
@@ -81,7 +81,7 @@
   <!-- Design › Themes: colours and fonts on every slide -->
   <Popover width={300}>
     {#snippet trigger(open)}
-      <button type="button" data-themes title={t('Themes')} class="tool {open ? 'open' : ''}">
+      <button type="button" data-themes title={t('Themes')} class="artboard-tool-btn {open ? 'open' : ''}">
         <Icon icon={SwatchBook} size={14} />
         {t('Themes')}
       </button>
@@ -121,7 +121,7 @@
         type="button"
         data-change-layout
         title={t('Layout')}
-        class="tool {open ? 'open' : ''}"
+        class="artboard-tool-btn {open ? 'open' : ''}"
       >
         <Icon icon={LayoutTemplate} size={14} />
         {t('Layout')}
@@ -222,33 +222,6 @@
 
   .open {
     box-shadow: 0 0 0 2px var(--color-brand-300);
-  }
-
-  .tool {
-    display: flex;
-    height: 2rem;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.375rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.625rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-ink-700);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .tool:hover {
-      background-color: var(--color-ink-50);
-    }
   }
 
   .themes {
