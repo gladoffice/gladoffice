@@ -159,11 +159,15 @@ const ALLOWED = {
       reason: `scrolls the streamed text: ${EDITOR_DOM}`,
     },
     {
-      path: 'src/ai/protocol.ts',
+      path: 'src/ai/protocol/parse-html.ts',
       names: ['Node', 'DOMParser'],
       reason: `reads HTML into the document: ${EDITOR_DOM}`,
     },
-    { path: 'src/ai/tools.ts', names: ['Image'], reason: `reads a picture's size: ${EDITOR_DOM}` },
+    {
+      path: 'src/ai/tools/tool-helpers.ts',
+      names: ['Image'],
+      reason: `reads a picture's size: ${EDITOR_DOM}`,
+    },
     { path: 'src/dom-range.ts', names: ['document'], reason: `probe ranges: ${EDITOR_DOM}` },
     {
       path: 'src/font-check.ts',
