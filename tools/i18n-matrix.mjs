@@ -35,7 +35,6 @@ import { chromium } from 'playwright'
 import { ALLOW_FILE, dictionaries } from './i18n-untranslated.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-
 const LANGS = [
   'en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko', 'pt', 'it', 'ru',
   'ar', 'hi', 'id', 'vi', 'th', 'nl', 'pl', 'cs', 'ms', 'he',
