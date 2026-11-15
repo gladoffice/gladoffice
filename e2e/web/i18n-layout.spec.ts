@@ -73,6 +73,10 @@ test('Music lowest-note labels expose their full translated names on hover', asy
   await startLanguage(page, 'fr')
   await page.goto('/new/music')
   const music = await editor(page, 'music')
+  // the Register field is behind each row's Track settings (Tracks in the panel › Mixer rows)
+  const more = music.locator('.music-track .music-track-more')
+  await expect(more.first()).toBeVisible()
+  for (const button of await more.all()) await button.click()
   const label = music
     .locator('.music-field')
     .filter({ has: page.locator('input[type="number"][min="12"][max="100"]') })
