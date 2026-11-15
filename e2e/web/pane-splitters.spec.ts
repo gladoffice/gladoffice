@@ -42,7 +42,7 @@ async function drag(page: Page, handle: Locator, dx: number, dy: number) {
 
 /** how many template tiles share the first row */
 const firstRow = (panel: Locator) =>
-  panel.locator('button.group[title]').evaluateAll((tiles) => {
+  panel.locator('button.template-tile[title]').evaluateAll((tiles) => {
     const top = tiles[0]?.getBoundingClientRect().top
     return tiles.filter((t) => Math.abs(t.getBoundingClientRect().top - top!) < 2).length
   })
@@ -56,7 +56,7 @@ test('the side panel resizes on its inner edge and keeps its width per kind', as
   await expect(handle).toHaveAttribute('aria-orientation', 'vertical')
   await expect(handle).toHaveAttribute('aria-valuenow', '300')
   expect(await width(panel)).toBe(300)
-  await expect(panel.locator('button.group[title]').first()).toBeVisible({ timeout: 30_000 })
+  await expect(panel.locator('button.template-tile[title]').first()).toBeVisible({ timeout: 30_000 })
   const columns = await firstRow(panel)
 
   // dragged towards the canvas it widens, and the tile grid fills the width
