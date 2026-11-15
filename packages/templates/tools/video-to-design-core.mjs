@@ -103,14 +103,16 @@ function lastEarlyLeave(scene, page) {
  * motion checker's) or its last early leave, at the latest its last ms; states by element id.
  */
 function sceneMoments(t) {
-  const doc = {
-    id: t.id,
-    width: t.width,
-    height: t.height,
-    pages: t.pages,
-    motion: t.motion,
-    kind: 'video',
-  }
+  const doc = /** @type {import('../../artboard/src/types.ts').ArtboardDocument} */ (
+    /** @type {unknown} */ ({
+      id: t.id,
+      width: t.width,
+      height: t.height,
+      pages: t.pages,
+      motion: t.motion,
+      kind: 'video',
+    })
+  )
   // one frame a second: only the scenes' runs are read
   const film = filmOf(doc, 1)
   const plan = planVideo(doc, { pages: t.pages.map((_, i) => i), perPage: 5000 })
@@ -208,6 +210,10 @@ function motionWords(t) {
  * id already (never overwritten). Returns the template, the kept element ids per page (for
  * the translations) and a report.
  */
+/**
+ * @param {any} source
+ * @param {{ exists?: (id: string) => boolean }} [opts]
+ */
 export function convertTemplate(source, { exists = () => false } = {}) {
   const target = TARGETS[source.category]
   if (!target) throw new Error(`${source.id}: not a video template (${source.category})`)
@@ -227,11 +233,18 @@ export function convertTemplate(source, { exists = () => false } = {}) {
   const doc = { width: source.width, height: source.height, pages }
   const scale = target.width ? target.width / source.width : 1
   if (target.width) {
-    resizeDocument(doc, target.width, target.height, true)
+    resizeDocument(
+      /** @type {import('../../artboard/src/types.ts').ArtboardDocument} */ (
+        /** @type {unknown} */ (doc)
+      ),
+      target.width,
+      target.height,
+      true,
+    )
     for (const page of pages) for (const el of walk(page.elements)) roundGeometry(el)
   }
   const meta = staticMeta(source, target.category)
-  /** @type {Record<string, unknown>} */
+  /** @type {Record<string, any>} */
   const template = { id, from: source.id }
   for (const [key, value] of Object.entries(source)) {
     if (key === 'id' || VIDEO_TEMPLATE_KEYS.includes(key)) continue
