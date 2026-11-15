@@ -25,7 +25,7 @@ test('a music export shows a percentage and Cancel stops it without a download',
   // slowed down, the export runs long enough to be cancelled
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 })
   try {
-    await fileMenuItem(page, /^FLAC/)
+    await fileMenuItem(page, /^FLAC/, /^Export$/)
     const status = music.locator('.music-status [role="status"] .music-message')
     // waiting for the song's render, or encoding it: either step counts
     await expect(status).toHaveText(/^(Exporting|Encoding) FLAC… \d+\s?%$/, { timeout: 30_000 })
