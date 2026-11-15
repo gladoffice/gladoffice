@@ -49,7 +49,7 @@ test('the fill popover sets a pattern fill', async ({ page }) => {
   await expect(shape.locator('svg > path').first()).toHaveAttribute('fill', /url\(#.*-pattern\)/)
   // the background colour is the other side of the pattern
   await frame.locator('[data-pattern-side="bg"]').click()
-  await expect(frame.locator('[data-pattern-side="bg"]')).toHaveAttribute('class', /shadow-sm/)
+  await expect(frame.locator('[data-pattern-side="bg"]')).toHaveClass(/\bon\b/)
   // a solid colour takes the pattern away
   await frame.locator('[data-fill-tab="solid"]').click()
   await expect(shape.locator('pattern')).toHaveCount(0)
