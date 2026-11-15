@@ -11,7 +11,6 @@ import {
   critiqueDefects,
 } from '../src/agent-review'
 
-vi.mock('@gladoffice/agent-core', () => import('../../agent-core/src/index'))
 
 const png = (fill: string) => ({ base64: fill.repeat(8), mime: 'image/png' })
 const clean = JSON.stringify({

@@ -4,19 +4,19 @@
 // checkout's index and pictures, and the `src` fields of design ops that name a picture file.
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, isAbsolute, join, resolve } from 'node:path'
-import type { IndexHead, IndexRow } from '../../../templates/scripts/picture-records.mjs'
+import type { IndexHead, IndexRow } from '@gladoffice/templates/picture-records'
 import {
   decode,
   searchPictures,
   type DescribedEntry,
   type PictureKind,
-} from '../../../templates/src/picture-search'
-import { PICTURE_KINDS } from '../../../templates/scripts/picture-records.mjs'
+} from '@gladoffice/templates/picture-search'
+import { PICTURE_KINDS } from '@gladoffice/templates/picture-records'
 import {
   subjectOf,
   subjectsNamed,
   type SubjectData,
-} from '../../../stylepick/src/picker/subjects'
+} from '@gladoffice/stylepick/picker/subjects'
 import { assertAllowed, type PathContext } from '../fs'
 import type { PictureLibraryFiles } from '../resources'
 import { imageSize } from './image-size'

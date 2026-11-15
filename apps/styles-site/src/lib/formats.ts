@@ -2,7 +2,7 @@
 // Start blank in this style (docs/spec/styles-site.md, Style page): the formats GladOffice
 // makes a blank document in (the app's `?format=`, apps/web/src/blank-formats.ts), in one fixed
 // order for every style (owner decision, 2026-11-02).
-import type { BlankFormatId } from '../../../web/src/blank-formats'
+import type { BlankFormatId } from '@gladoffice/web/src/blank-formats'
 
 /** the formats a style page offers, in their order */
 export const FORMATS = [

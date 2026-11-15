@@ -20,7 +20,8 @@
     "./embed/live": "./src/embed/live.ts",
     "./embed/file": "./src/embed/file.ts",
     "./embed/clip": "./src/embed/clip.ts",
-    "./am3d": "./src/am3d/index.ts"
+    "./am3d": "./src/am3d/index.ts",
+    "./io/decoders": "./src/io/decoders.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",

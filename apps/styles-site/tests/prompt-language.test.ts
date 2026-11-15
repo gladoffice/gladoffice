@@ -2,15 +2,15 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'
-import { promptData } from '../../../packages/stylepick/tools/prompts/data'
+import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import ru from '../src/i18n/ru'
 import { SITE_LANGS } from '../src/lib/types'
 import { buildPrompts } from '../src/lib/build-data'
-import { stylePrompt, withGuide } from '../../../packages/stylepick/src/prompt'
+import { stylePrompt, withGuide } from '@gladoffice/stylepick/prompt'
 import { promptGuide } from '../src/lib/prompt-guide'
-import { briefBucket } from '../../../packages/stylepick/src/picker/brief'
-import type { DataLang } from '../../../packages/stylepick/src/core/i18n'
+import { briefBucket } from '@gladoffice/stylepick/picker/brief'
+import type { DataLang } from '@gladoffice/stylepick/core/i18n'
 
 afterEach(() => {
   cleanup()

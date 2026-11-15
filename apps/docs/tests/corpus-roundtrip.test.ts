@@ -38,7 +38,7 @@ import {
 
 // jsdom has no canvas, so EMF and WMF pictures would fail to convert and parse would leave
 // them out, unlike the browser; any picture stands in for the converted one
-vi.mock('../../../packages/docx-engine/src/metafile', async (original) => ({
+vi.mock('@gladoffice/docx-engine/metafile', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   metafileToDataUrl: async () =>
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',

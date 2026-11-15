@@ -26,7 +26,7 @@ import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
 import { STYLE_PROMPT_CHOICES } from './guide'
 import { viewersGuide } from './viewers'
-import { createBriefs } from '../../../../apps/web/src/stylepick-brief'
+import { createBriefs } from '@gladoffice/web/src/stylepick-brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
@@ -283,7 +283,7 @@ export async function styleText(
   let text: string
   try {
     if (prompt) {
-      const { createPrompts } = await import('../../../../apps/web/src/stylepick-prompt')
+      const { createPrompts } = await import('@gladoffice/web/src/stylepick-prompt')
       text = await createPrompts(read)(style, {
         lang: locale,
         purpose: 'ai',

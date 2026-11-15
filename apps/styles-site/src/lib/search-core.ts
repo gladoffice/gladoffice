@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Style search (docs/spec/styles-site.md, Search): pure, shared by the build and the island.
+// TODO(arch): use @gladoffice/artboard exports after the Tailwind merge (check-imports)
 import type { Expansion } from '../../../../packages/artboard/src/search/expand'
 // the islands build the expansion over `synonyms-<lang>.json`
 export { queryExpansion } from '../../../../packages/artboard/src/search/expand'

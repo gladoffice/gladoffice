@@ -5,7 +5,7 @@
 import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
 
-vi.mock('../../docs/src/web/index.ts', () => ({
+vi.mock('@gladoffice/docs/src/web/index.ts', () => ({
   mountEditor: async () => {
     const error = new Error('The engine could not start')
     error.stack = 'Error: The engine could not start\n    at mountEditor (docs.js:1:1)'

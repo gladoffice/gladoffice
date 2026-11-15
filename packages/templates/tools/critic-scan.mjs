@@ -39,7 +39,7 @@ function ids() {
 /** one worker: its share of the templates, one JSON line per template and language */
 async function scanShard(k, n, file) {
   const { critiqueDesign } = await import('../../artboard/src/agent/critic.ts')
-  const { fontLayouter } = await import('../../cli/src/formats/font-layouter.ts')
+  const { fontLayouter } = await import('gladoffice/src/formats/font-layouter.ts')
   const layouter = await fontLayouter(join(here, '..', '..', 'fonts', 'hosted'))
   const { docKindFor } = await import('../../artboard/src/utils/pages.ts')
   const { applyTranslation } = await import('../scripts/translations-core.mjs')

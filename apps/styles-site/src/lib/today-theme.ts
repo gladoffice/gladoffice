@@ -5,8 +5,8 @@
  * shape languages, made at build time from the template's JSON, its first style's design
  * filling what the template does not say.
  */
-import { createDocument, type ArtboardDocument } from '../../../../packages/artboard/src/model'
-import { schemeOf } from '../../../../packages/stylepick/src/engine/dark'
+import { createDocument, type ArtboardDocument } from '@gladoffice/artboard/model'
+import { schemeOf } from '@gladoffice/stylepick/engine/dark'
 import { calm } from './readable'
 import type { Design } from './types'
 

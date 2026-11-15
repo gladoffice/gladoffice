@@ -29,7 +29,7 @@ import {
   importMusicXml,
   serialize,
   type InterchangeNote,
-} from '../../../music-core/src/index'
+} from '@gladoffice/music-core'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'

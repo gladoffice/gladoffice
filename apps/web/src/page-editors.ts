@@ -8,8 +8,8 @@ import type { EditorModule } from './lib/workspace.svelte'
  * as an island in its own iframe (editor.html). Each loader is a lazy chunk.
  */
 export const pageEditors: Partial<Record<EditorKind, () => Promise<EditorModule>>> = {
-  code: () => import('../../code/src/index.ts'),
-  music: () => import('../../music/src/index.ts'),
+  code: () => import('@gladoffice/code'),
+  music: () => import('@gladoffice/music'),
   image: () => import('@gladoffice/image-editor/shell'),
   // the SVG editor only when SVG is on (docs/spec/svg-editor.md, Feature switch)
   ...(FEATURE_SVG ? { svg: () => import('@gladoffice/svg') } : {}),

@@ -4,8 +4,8 @@
  * PNG or WebP, drawn in a local Chrome, Chromium or Edge, or its animation as Lottie JSON
  * or a dotLottie file through the SVG editor's own exporters.
  */
-import { NO_BACKGROUND, hasBackground } from '../../../../apps/svg/src/model/background'
-import type { Project } from '../../../../apps/svg/src/model/types'
+import { NO_BACKGROUND, hasBackground } from '@gladoffice/svg/model/background'
+import type { Project } from '@gladoffice/svg/model/types'
 import { DiagramBrowser, findBrowser } from './diagrams'
 
 export const SVG_EXPORT_FORMATS = ['png', 'webp', 'lottie', 'dotlottie'] as const
@@ -71,7 +71,7 @@ export async function frameMarkup(
   time: number,
   background: string | undefined,
 ): Promise<string> {
-  const { frameSvg } = await import('../../../../apps/svg/src/io/png-export')
+  const { frameSvg } = await import('@gladoffice/svg/io/png-export')
   const ground = background === undefined ? project.background : background
   const color = ground === 'none' || !hasBackground(ground ?? NO_BACKGROUND) ? null : ground
   return frameSvg(project, time, color)
@@ -129,10 +129,10 @@ export async function animationFile(
   project: Project,
   format: 'lottie' | 'dotlottie',
 ): Promise<{ bytes: Uint8Array | string; warnings: string[] }> {
-  const { exportLottie } = await import('../../../../apps/svg/src/io/lottie-export')
+  const { exportLottie } = await import('@gladoffice/svg/io/lottie-export')
   const { lottie, warnings } = exportLottie(project)
   if (format === 'lottie') return { bytes: `${JSON.stringify(lottie)}\n`, warnings }
-  const { dotLottieId, toDotLottie } = await import('../../../../apps/svg/src/dotlottie')
+  const { dotLottieId, toDotLottie } = await import('@gladoffice/svg/dotlottie')
   const animation = { id: dotLottieId(project.name), json: lottie, loop: project.loop !== false }
   return { bytes: toDotLottie([animation]), warnings }
 }
