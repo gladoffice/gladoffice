@@ -19,7 +19,6 @@
   "apps/sheets/src/chrome/commands.ts": 1583,
   "apps/sheets/src/renderer/edit-journal.ts": 2266,
   "apps/sheets/src/renderer/print-html.ts": 1125,
-  "apps/sheets/src/renderer/rtl-grid-mirror.ts": 1260,
   "apps/sheets/src/renderer/styles.css": 5951,
   "apps/styles-site/src/knowledge/styles/knowledge.css": 1709,
   "apps/styles-site/src/styles/site.css": 3519,
