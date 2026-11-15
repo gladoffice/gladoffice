@@ -107,8 +107,8 @@ function fontFamilies(doc: ArtboardDocument): string[] {
 async function useFonts(css: string, probe: string[]): Promise<string[]> {
   if (css) {
     const style = document.createElement('style')
-    // the sheets src/styles.css imports, in its order
-    style.textContent = [resetCss, themeCss, editorCss].join('\n')
+    // the fonts' @font-face rules (renderPage adds the stylesheets)
+    style.textContent = css
     document.head.append(style)
   }
   return probeDeviceFonts(probe)

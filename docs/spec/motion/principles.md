@@ -93,6 +93,15 @@ pure function of progress.
 | `on-twos`   | time quantised to 12 fps (`on-threes`: 8 fps), over any easing  | Stop-motion, hand-drawn, cut-out, kitsch                 |
 | `flicker`   | seeded pattern of dips over a base easing (never > 3 flashes/s) | Neon, candle, CRT, livestream flash                      |
 
+A step's own `easing` may also be a custom curve `cubic-bezier(x1, y1, x2, y2)` (four
+numbers, x1 and x2 in 0–1 as CSS takes them), as a keyframe's `ease` may (2026-11-15:
+before, the template validator rejected it and the file reader dropped the whole step
+without a word). The file reader drops an easing it cannot play and keeps the step, as it
+drops a bad `at`; the template validator reports it as an invalid animation. Acceptance
+(`animation/motion.test.ts`, `export/gladoffice-file.test.ts`,
+`templates/src/motion-validate.test.ts`): `a step's easing may be a cubic-bezier, as a
+keyframe's`.
+
 **Springs** are closed form, never simulated step by step, so any frame can be computed on
 its own: `x(t) = 1 − e^(−ζωt) · (cos(ω_d t) + (ζω / ω_d) · sin(ω_d t))`, `ω_d = ω·√(1 − ζ²)`;
 the effect's duration is the settle time `6.9 / (ζω)` (within 0.1 %), rounded to 10 ms.

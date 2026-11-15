@@ -23,6 +23,7 @@ import type {
   ElementAnimation,
   Fill,
   GroupElement,
+  NumberStyle,
   Page,
   Shadow,
   TextParagraph,
@@ -42,6 +43,8 @@ import { addRamp } from '../utils/ramp'
 import { parseColor } from '../utils/color'
 import { isShapeId, resolveShapeId, SHAPE_NAMES } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
+import { COMPOSITE_GUIDE, COMPOSITE_KEYS, COMPOSITE_SETTABLE } from './composite-fields'
+import { NUMBER_STYLES } from '../text/list'
 import {
   checkOnPage,
   color,
@@ -386,6 +389,7 @@ const SETTABLE = {
   name: z.string(),
   hidden: z.boolean(),
   locked: z.boolean().describe('locked elements cannot be selected or moved on the canvas'),
+  ...COMPOSITE_SETTABLE,
   // text (fontFamily … color also tables)
   text: z.string().min(1),
   ...textStyle,
@@ -404,15 +408,7 @@ const SETTABLE = {
   bulletChar: z.string().min(1).max(4),
   bulletColor: color,
   bulletSize: z.number().min(25).max(400).describe('% of the text'),
-  numberStyle: z.enum([
-    'arabicPeriod',
-    'arabicParenR',
-    'alphaLcPeriod',
-    'alphaUcPeriod',
-    'alphaLcParenR',
-    'romanLcPeriod',
-    'romanUcPeriod',
-  ]),
+  numberStyle: z.enum(NUMBER_STYLES as [NumberStyle, ...NumberStyle[]]),
   numberStart: z.number().int().min(1),
   vertical: z.enum(['vert', 'vert270', 'stacked']),
   // shapes and lines
@@ -483,6 +479,7 @@ const COMMON_KEYS: SettableKey[] = [
   'name',
   'hidden',
   'locked',
+  ...COMPOSITE_KEYS,
 ]
 const TEXT_STYLE_KEYS = Object.keys(textStyle) as SettableKey[]
 /** what each element type takes besides the common fields */
@@ -558,6 +555,7 @@ const OWN_OP: Record<string, string> = {
   y2: 'x, y, width and rotation',
 }
 
+const NULLS = ['mask', 'clipShape', 'blend'] as const // the fields a null removes
 const settable = z
   .object(Object.fromEntries(Object.entries(SETTABLE).map(([k, v]) => [k, v.optional()])))
   .strict() as unknown as z.ZodType<Partial<{ [K in SettableKey]: z.infer<(typeof SETTABLE)[K]> }>>
@@ -565,6 +563,7 @@ const settable = z
 /** The fields of `set` an element of `type` does not take, as an error; none: null. */
 function foreignFields(type: CanvasElement['type'], set: object): string | null {
   const own = new Set<string>([...COMMON_KEYS, ...TYPE_KEYS[type]])
+  if (type === 'group') own.delete('blend') // a group's parts would blend with each other
   const bad = Object.keys(set).filter((k) => !own.has(k))
   if (!bad.length) return null
   return `a ${type} element takes no ${bad.join(', ')} (its fields: ${[...own].join(', ')})`
@@ -577,8 +576,8 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
   // filters change only the ones named, as the Filters sliders do
   if (filters !== undefined && el.type === 'image')
     el.filters = { ...el.filters, ...(filters as Partial<typeof el.filters>) }
-  // a picture's mask is a shape id, or none
-  if (set.mask === null) delete (el as { mask?: string }).mask
+  // a picture's mask is a shape id, an element's clip a shape, its blend a mode; null: none
+  for (const k of NULLS) if (set[k] === null) delete (el as unknown as Record<string, unknown>)[k]
   // another source is no longer the library picture it showed (editors.md, Library pictures)
   if (set.src !== undefined && el.type === 'image') {
     delete el.picture
@@ -641,7 +640,7 @@ export function newElementOf(raw: unknown): CanvasElement | string {
   const foreign = foreignFields(type, plain)
   if (foreign) return foreign
   if (runs && type !== 'text') return `a ${type} element takes no paragraphs`
-  if (plain.mask === null) delete plain.mask
+  for (const k of NULLS) if (plain[k] === null) delete plain[k]
   // a new picture's filters start neutral, with the ones named on top
   if (plain.filters) plain.filters = { ...NEUTRAL_FILTERS, ...plain.filters }
   // a new element has no runs or picture fill yet: the factory takes the fields as they are
@@ -954,8 +953,9 @@ export interface DesignOpGroup {
   ): OpRecord
   /** what `design read` adds for an accepted document */
   describe?(doc: ArtboardDocument, only?: number): Record<string, unknown>
-  /** guide lines after the group's ops */
+  /** guide lines after the group's ops, and guide topics of its own (video-ops.ts: video-motion) */
   notes?: string[]
+  topics?: GuideTopic[]
   /** the in-app system prompt's lines for an accepted document */
   prompt?: string
 }
@@ -1042,11 +1042,10 @@ let topicsCache: [GuideTopic[]?, GuideTopic[]?] = []
 
 /** The `guide` topics of the ops: one per op group, the element fields with the elements. */
 export function designGuideTopics(with3d = FEATURE_3D): GuideTopic[] {
-  return (topicsCache[+with3d] ??= opGroupTopics(designOpCatalogBody(with3d), {
-    elements: designElementFields(with3d),
-    animation: ANIMATION_NOTES,
-    ...Object.fromEntries(loaded.map((g) => [g.name, g.notes ?? []])),
-  }))
+  const notes = Object.fromEntries(loaded.map((g) => [g.name, g.notes ?? []]))
+  const own = { elements: designElementFields(with3d), animation: ANIMATION_NOTES, ...notes }
+  const topics = opGroupTopics(designOpCatalogBody(with3d), own)
+  return (topicsCache[+with3d] ??= [...topics, ...loaded.flatMap((g) => g.topics ?? [])])
 }
 
 /** The introduction of `guide design`, before the op list. */
@@ -1069,6 +1068,7 @@ export const designElementFields = (with3d = FEATURE_3D): string[] => [
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  image filters: {grayscale, sepia 0..100 (0 = none, 100 = full: grayscale 100 is black and white), brightness, contrast, saturate 0..200 (100 = unchanged), blur 0..20 px, hueRotate 0..360 degrees}; name only the ones to change, the others stay.',
+  COMPOSITE_GUIDE,
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
   `  model3d: the fields of any element; ${with3d ? 'its model comes with addModel3d, ' : ''}its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).`,
 ]

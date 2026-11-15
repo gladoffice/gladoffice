@@ -11,6 +11,7 @@
 
 import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
+import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 
 export type Fill = string | GradientFill
@@ -355,7 +356,7 @@ export interface ElementAnimation {
   byParagraph?: boolean
   /** the effect's parameters where they differ from its defaults (animation/effects) */
   params?: Record<string, number | string | boolean>
-  /** a named easing (animation/easing.ts EASING_IDS) instead of the effect's own */
+  /** a named easing (EASING_IDS), steps(n) or cubic-bezier(…), not the effect's own */
   easing?: EasingId
   /**
    * the id of an element on the same page whose effect this one follows in time: it
@@ -690,7 +691,7 @@ export interface StrokeParams {
 /** PowerPoint's compound line types (`a:ln cmpd`); single when absent */
 export type StrokeCompound = 'dbl' | 'thickThin' | 'thinThick' | 'tri'
 
-interface ElementBase {
+interface ElementBase extends ElementComposite {
   id: string
   x: number
   y: number
@@ -919,8 +920,7 @@ export interface TextElement extends ElementBase {
   fontWeight: number
   /**
    * the width, % of the face's normal width (CSS font-stretch), 50–200; 100 when absent.
-   * Draws in a family hosted with a width axis (docs/spec/editors.md, Font width and
-   * variable axes)
+   * Draws in a family hosted with a width axis (docs/spec/editors.md, Font width and variable axes)
    */
   fontStretch?: number
   /**

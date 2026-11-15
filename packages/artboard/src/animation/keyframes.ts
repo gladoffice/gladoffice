@@ -2,6 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import type { TransitionEffect } from '../types'
+import { clipShapeCss, frameClip } from './clip-shape'
 import { cssEasing } from './easing'
 import { TRANSITIONS, PLAYED_TRANSITIONS } from './effects/transitions'
 import { CT_BOX, formOf, TRANSITION_FORMS } from './effects/transitions-b3'
@@ -33,15 +34,8 @@ export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
     const skew = `skew(${r(f.skew[0])}deg,${r(f.skew[1])}deg)`
     out.transform = turn ? `${out.transform} ${skew}` : skew
   }
-  if (f.inset) out['clip-path'] = `inset(${f.inset.map((n) => `${r(n)}%`).join(' ')})`
-  if (f.circle)
-    out['clip-path'] = `circle(${r(f.circle[0])}% at ${r(f.circle[1])}% ${r(f.circle[2])}%)`
-  if (f.polygon) {
-    const pts: string[] = []
-    for (let i = 0; i + 1 < f.polygon.length; i += 2)
-      pts.push(`${r(f.polygon[i]!)}% ${r(f.polygon[i + 1]!)}%`)
-    out['clip-path'] = `polygon(${pts.join(',')})`
-  }
+  const clip = frameClip(f)
+  if (clip) out['clip-path'] = clipShapeCss(clip)
   // one CSS filter from every field that draws through it (the player writes the same)
   const filter: string[] = []
   // batch 1, part 2's brightness, grayscale and sepia first, as the player writes them (9.12)

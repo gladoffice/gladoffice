@@ -13,6 +13,7 @@ import { forbiddenConstructs } from '../src/mcp/op-schemas'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
+import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
   buildArgv,
@@ -821,6 +822,10 @@ describe('mcp server', () => {
     expect((spec.contents[0] as { text: string }).text.length).toBeGreaterThan(200)
     const guide = await client.readResource({ uri: 'gladoffice://guide/design/design' })
     expect((guide.contents[0] as { text: string }).text).toBe(DESIGN_GUIDE)
+    const motion = await client.readResource({ uri: 'gladoffice://guide/design/video-motion' })
+    expect((motion.contents[0] as { text: string }).text).toBe(VIDEO_MOTION_GUIDE)
+    const topic = await call('guide', { domain: 'design', topic: 'video-motion' })
+    expect(topic.text).toBe(VIDEO_MOTION_GUIDE)
   })
 
   it('walks the deck stages in order and refuses to skip one', async () => {

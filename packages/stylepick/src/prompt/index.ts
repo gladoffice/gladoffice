@@ -22,6 +22,7 @@ import {
   type PromptPurpose,
   type PromptStrings,
   type StylePromptData,
+  type VideoStrings,
 } from './style-prompt'
 
 export type {
@@ -119,8 +120,19 @@ async function promptStrings(lang: string): Promise<PromptStrings> {
     ...strings,
     examples: strings.examples ?? PROMPT_EN.examples,
     fonts: strings.fonts ?? PROMPT_EN.fonts,
-    video: strings.video ?? PROMPT_EN.video,
+    video: videoWords(strings.video),
   }
+}
+
+/**
+ * A language's video words, or English while they lack a key the English words have: after the
+ * English source changes, until the translation catches up (8.1, Video, Strings).
+ */
+export function videoWords(own: VideoStrings | undefined): VideoStrings {
+  const en = PROMPT_EN.video!
+  return own && Object.keys(en).every((key) => own[key as keyof VideoStrings] !== undefined)
+    ? own
+    : en
 }
 
 /**

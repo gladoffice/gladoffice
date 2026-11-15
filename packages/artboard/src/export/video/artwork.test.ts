@@ -149,7 +149,8 @@ describe('SVG editor artwork in the video export', () => {
     const notes: string[] = []
     const design2 = frameJob(docOf([picture(EDITOR)]))
     await runFrames(...design2.args, { onProgress() {}, onNote: (n) => notes.push(n) })
-    expect(state.drawn).toEqual([0, 250, 500, 750, 0, 250, 500, 750])
+    // (the last frame shows the page at its end: the loop back at its start)
+    expect(state.drawn).toEqual([0, 250, 500, 750, 0, 250, 500, 0])
     expect(design2.asked).toEqual([0, 250, 500, 750])
     expect(notes).toEqual([])
 
@@ -157,7 +158,7 @@ describe('SVG editor artwork in the video export', () => {
     state.drawn = []
     const video = frameJob(timed)
     await runFrames(...video.args, { onProgress() {} })
-    expect(state.drawn).toEqual([-1, -1, 0, 250, 500, 750, 0, 250])
+    expect(state.drawn).toEqual([-1, -1, 0, 250, 500, 750, 0, 500])
   })
 
   it('an animated picture from another app is still in the video export with a notice', async () => {

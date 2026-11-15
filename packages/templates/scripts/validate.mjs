@@ -3,8 +3,8 @@
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
 /**
  * Template validator CLI. Checks every templates/*.json against the document
- * schema, catalog constraints (fonts, shapes, categories), script/font coverage
- * and layout sanity. The actual rules live in validate-core.mjs (shared with the
+ * schema, catalog constraints (fonts, shapes, categories), script/font coverage,
+ * layout sanity and a video's motion (motion-gate.mjs). The actual rules live in validate-core.mjs (shared with the
  * test suite). Exits non-zero with a report.
  *
  *   node scripts/validate.mjs                 # all templates
@@ -27,6 +27,7 @@ import { checkPartlyRestylable } from './partly-restylable.mjs'
 import { chineseScriptProblems } from './build-translations.mjs'
 import { pendingMetaProblems, readPendingMeta } from './pending-meta.mjs'
 import { staleCounts, staleTranslations } from './translation-sources.mjs'
+import { motionGate } from './motion-gate.mjs'
 import { REPO_ROOT, readLock, status } from '../../../tools/packs/packs-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -65,6 +66,14 @@ for (const fname of files) {
   for (const msg of own) notes.push(`${fname}: ${msg}`)
   if (typeof t.author === 'string' && t.author.endsWith(' unknown')) unknownEffort.push(fname)
 }
+
+// video templates' motion (docs/spec/motion/checker.md, Wiring): a fail blocks, warnings print
+const motion = motionGate(parsed)
+errors.push(...motion.errors)
+if (motion.notes.length)
+  console.warn(
+    `! motion, ${motion.checked} video template(s) checked:\n  ${motion.notes.join('\n  ')}`,
+  )
 
 // Chinese is written in Simplified Chinese (template-semantics.md, Translations)
 for (const t of parsed)
