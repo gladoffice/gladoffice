@@ -547,4 +547,7 @@ export default {
   svgAssetsFailed: 'Không thể tải tài nguyên SVG',
   svgAssetsLoading: 'Đang tải tài nguyên SVG…',
   svgAssetOpenFailed: 'Không mở được {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} ảnh',
+  openImageLibrary: 'Mở thư viện ảnh',
 } satisfies ShellStrings

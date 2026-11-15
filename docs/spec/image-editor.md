@@ -604,6 +604,13 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
 
 - **Open from image library** (Image tab only: the File menu, next to Open): opens the
   chosen picture as a new picture document in a new tab, at its own size.
+- **`#/new/image?library`** (Home's Image card count; shell.md, Library count buttons;
+  owner decision, 2026-11-15): a new Image tab whose browser opens at once in the Open mode
+  (the shell's tab template `library`, as `#/new/3d?scenes`). The chosen picture becomes
+  this tab's image, at its own size, named after it and unsaved (it exists nowhere yet, so
+  the first save asks where); the start card goes. Closing the browser leaves the new
+  blank image with its start card. If the image was edited before the choice, the picture
+  opens in a new tab as Open from image library does.
 - **Insert from image library** (the Image menu; Image tab and Edit image modal):
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
@@ -1253,6 +1260,8 @@ Image library (`tests/library.test.ts`):
 - `the library browser shows 60 pictures and more as it scrolls`
 - `insert from the picture library adds a fitted layer as one undo step and chooses Move`
 - `open from the picture library opens the picture as a new document`
+- `a new image with the library template opens the browser and the choice becomes its image`
+- `the library new link makes an Image tab with the library template` (`apps/web/tests/new-links.test.ts`)
 
 Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
 
@@ -1274,7 +1283,7 @@ Standalone (`apps/web`, E2E Chromium `e2e/web/image-editor.spec.ts`):
 - `image-editor-paint.spec.ts`: `a gradient and a shape are drawn and each undoes in one step`
 - `image-editor-retouch.spec.ts`: `the clone stamp copies from the Alt-clicked source`
 - `image-editor-adjust.spec.ts`: `curves previews live, OK applies, and the history panel jumps back`
-- `image-editor-library.spec.ts`: `a library picture is found by a query and a kind and inserted as a layer`
+- `image-editor-library.spec.ts`: `a library picture is found by a query and a kind and inserted as a layer`, `Home's image count opens the Image editor with the image library`
 
 Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 

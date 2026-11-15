@@ -21,6 +21,8 @@ export interface NewTarget {
   scenes?: true
   /** the SVG assets dialog over Home (`#/new/svg?assets`; svg-editor.md, SVG assets) */
   assets?: true
+  /** a new Image tab on the image library (`#/new/image?library`; image-editor.md, Image library) */
+  library?: true
 }
 
 // each Home card's types and each viewer's (shell-registry.ts, `newTypes`)
@@ -77,11 +79,16 @@ export function newRoute(
     return { target: { ...target, scenes: true } }
   if (target.category === 'svg' && params.has('assets'))
     return { target: { ...target, assets: true } }
+  if (target.category === 'image' && params.has('library'))
+    return { target: { ...target, library: true } }
   return { target }
 }
 
 /** The SVG assets dialog's address (Home's SVG Vector card count; svg-editor.md, SVG assets) */
 export const SVG_ASSETS_ROUTE = '#/new/svg?assets'
+
+/** The image library's address (Home's Image card count; image-editor.md, Image library) */
+export const IMAGE_LIBRARY_ROUTE = '#/new/image?library'
 
 /** A music library piece's address: a copy of it in a new music tab (shell.md, New links). */
 export function musicPieceRoute(id: string): string {

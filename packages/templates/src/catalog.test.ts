@@ -23,6 +23,8 @@ describe('category catalogue', () => {
     expect(json('./counts.json')).toEqual({
       templates: (json('./index.json') as unknown[]).length,
       styles: (json('../styles/styles.json') as unknown[]).length,
+      // the image library's pictures (picture-library.test.ts checks it against library.json)
+      pictures: expect.any(Number),
     })
   })
 

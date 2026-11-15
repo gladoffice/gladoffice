@@ -512,4 +512,7 @@ export default {
   svgAssetsFailed: '无法加载SVG素材',
   svgAssetsLoading: '正在加载SVG素材…',
   svgAssetOpenFailed: '无法打开{name}。',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n}张图片',
+  openImageLibrary: '打开图片库',
 } satisfies ShellStrings

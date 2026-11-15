@@ -541,4 +541,7 @@ export default {
   svgAssetsFailed: 'SVG 에셋을 불러올 수 없습니다',
   svgAssetsLoading: 'SVG 에셋 불러오는 중…',
   svgAssetOpenFailed: '{name}을(를) 열 수 없습니다.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '이미지 {n}개',
+  openImageLibrary: '이미지 라이브러리 열기',
 } satisfies ShellStrings

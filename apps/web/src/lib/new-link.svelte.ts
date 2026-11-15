@@ -5,6 +5,7 @@ import { BLANK_FORMATS, type BlankFormatId } from '../blank-formats'
 import {
   categoryGalleryRoute,
   homeCategories,
+  IMAGE_LIBRARY,
   isViewer,
   messageForError,
   readHashRoute,
@@ -47,6 +48,14 @@ export function newLike(tab: Tab): void {
  */
 export function openSceneList(): void {
   createTab('scene3d', undefined, undefined, true, SCENE_LIST)
+}
+
+/**
+ * A new Image tab with the image library browser open (docs/spec/image-editor.md, Image
+ * library): Home's Image card count and its new link.
+ */
+export function openImageLibrary(): void {
+  createTab('image', undefined, undefined, true, IMAGE_LIBRARY)
 }
 
 /**
@@ -131,6 +140,10 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   if (target.scenes) {
     activate('home', false)
     return openSceneList()
+  }
+  if (target.library) {
+    activate('home', false)
+    return openImageLibrary()
   }
   if (target.assets) {
     activate('home', false)

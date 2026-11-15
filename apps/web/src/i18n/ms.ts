@@ -554,4 +554,7 @@ export default {
   svgAssetsFailed: 'Aset SVG tidak dapat dimuatkan',
   svgAssetsLoading: 'Memuatkan aset SVG…',
   svgAssetOpenFailed: 'Tidak dapat membuka {name}.',
+  // Home's Image card count (docs/spec/shell.md, Library count buttons)
+  imageCount: '{n} imej',
+  openImageLibrary: 'Buka pustaka imej',
 } satisfies ShellStrings

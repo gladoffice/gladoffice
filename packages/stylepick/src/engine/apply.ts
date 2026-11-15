@@ -26,6 +26,7 @@ import {
   type SetName,
 } from './scheme'
 import { writeTexture } from './texture'
+import { fillsBefore, paintShaders, shaderKey, standApart, writeShader } from './stacks'
 import { optionScheme } from './dark'
 import { writeCopy, writeTable, writeText, type WriteCtx } from './text'
 import { DESIGN_ITEMS, designOf } from './design'
@@ -49,6 +50,8 @@ const flat = (els: CanvasElement[]): CanvasElement[] =>
 interface PageResult {
   refit: Set<string>
   reicon: Set<string>
+  /** shader backgrounds' new colours (stacks.ts `shaderKey`) */
+  shaders: Map<string, string>
 }
 
 /** A panel: a card, or a ground shape that does not cover the page. */
@@ -94,7 +97,6 @@ function stylePage(
   pageSet: SetName,
   decor: boolean,
 ): PageResult {
-  const out: PageResult = { refit: new Set(), reicon: new Set() }
   const sets = panelSets(page, doc, ctx, pageSet)
   const colour = ctx.style.values.colour
   /** A panel writes in its own set, and so does whatever lies on it; the rest in the page's. */
@@ -103,6 +105,8 @@ function stylePage(
     const set = (under && sets.get(under)) ?? pageSet
     return set === pageSet ? ctx : { ...ctx, roles: rolesOf(colour, set) }
   }
+  const before = fillsBefore(page)
+  const out: PageResult = { refit: new Set(), reicon: new Set(), shaders: new Map() }
   // copies are found before any write, by the geometry and words the engine never changes
   const copies = new Map(
     [...textCopies(page, { width: doc.width, height: doc.height })].map(([c, o]) => [c.id, o.id]),
@@ -130,7 +134,13 @@ function stylePage(
         return
       }
       if (!rule) {
-        if (el.deco) writeDeco(el, el.deco, ctxOf(el))
+        if (!el.deco) return
+        const own = ctxOf(el)
+        writeDeco(el, el.deco, own)
+        if (el.type !== 'shape') return
+        if (el.deco === 'accent') standApart(el, page, before, own)
+        const colors = writeShader(el, before.get(el), own.roles)
+        if (colors) out.shaders.set(shaderKey(page, el), colors)
         return
       }
       const role = rule.style
@@ -164,7 +174,11 @@ export function applyStyle(
   options: ApplyOptions = {},
 ): { doc: ArtboardDocument; refit: string[]; reicon: string[] } {
   const photoColour = options.photoColour ?? designOf(input).photoColour ?? false
-  const { doc, refit, reicon, sets } = writePages(input, style, { ...options, photoColour })
+  const { doc, refit, reicon, sets, shaders } = writePages(input, style, {
+    ...options,
+    photoColour,
+  })
+  paintShaders(allPages(doc), shaders)
   const colour = style.values.colour
   // the same record applyItems keeps: the design items of the style
   doc.design = {
@@ -194,7 +208,13 @@ export function writePages(
     decor?: boolean
     colourFor?: (page: Page) => ColourValues
   },
-): { doc: ArtboardDocument; refit: string[]; reicon: string[]; sets: SetName[] } {
+): {
+  doc: ArtboardDocument
+  refit: string[]
+  reicon: string[]
+  sets: SetName[]
+  shaders: Map<string, string>
+} {
   const doc = structuredClone(input)
   const { photoColour, decor = true } = options
   // the document's previous colour option, fetched by the caller (rule 1 of 5.8.3); without it
@@ -209,6 +229,7 @@ export function writePages(
   const refit: string[] = []
   const reicon: string[] = []
   const sets: SetName[] = []
+  const shaders = new Map<string, string>()
   for (const [page, master] of targets) {
     const colour = options.colourFor?.(page) ?? style.values.colour
     const set = pickSet(pageGround(page, doc), colour, previous)
@@ -223,13 +244,20 @@ export function writePages(
       previous,
     }
     const r = stylePage(page, doc, ctx, photoColour, master, set, decor)
+    for (const [k, v] of r.shaders) shaders.set(k, v)
     for (const el of flat(page.elements)) {
       if (r.refit.has(el.id)) refit.push(el.id)
       if (r.reicon.has(el.id)) reicon.push(el.id)
     }
   }
-  return { doc, refit, reicon, sets }
+  return { doc, refit, reicon, sets, shaders }
 }
+
+/** Every page of `doc` and of its masters. */
+export const allPages = (doc: ArtboardDocument): Page[] => [
+  ...doc.pages,
+  ...(doc.masters ?? []).map((m) => m.page),
+]
 
 const withColour = (style: ResolvedStyle, colour: ColourValues): ResolvedStyle => ({
   ...style,
