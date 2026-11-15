@@ -34,7 +34,6 @@
   "e2e/styles-site/styles-site.spec.ts": 2225,
   "packages/agent-core/src/loop.ts": 1448,
   "packages/agent-core/tests/loop.test.ts": 2246,
-  "packages/ai-web/src/AgentPanel.svelte": 1233,
   "packages/artboard/src/agent/critic.ts": 2164,
   "packages/artboard/src/agent/design-ops.ts": 1409,
   "packages/artboard/src/agent/surface.ts": 1602,
